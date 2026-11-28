@@ -226,7 +226,8 @@ export default function SmartVideoStudio() {
             }
           }, 'SmartVideo Studio')
         ),
-        h('div', { className: 'smart-video-studio-header-actions' },
+        // data-video-pages-slot: the shared Video Pages button goes here (components/studio/videoPagesFallback.js).
+        h('div', { className: 'smart-video-studio-header-actions', 'data-video-pages-slot': '' },
           userBalance !== null && h('div', { className: 'smart-video-balance' },
             h('span', { className: 'smart-video-balance-label' }, 'Balance:'),
             h('span', { className: 'smart-video-balance-value' }, userBalance.toFixed(2)),
