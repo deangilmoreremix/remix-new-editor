@@ -87,8 +87,8 @@ describe('saving, loading, listing and deleting', () => {
   it('saving the same name again replaces it (one row)', async () => {
     const db = createFakeDb();
     const c = fakeClient(db, 'user_1');
-    await saveCloudProject(c, 'Launch', state());
-    await saveCloudProject(c, 'Launch', state({ frames: [{ id: 'z', prompt: 'only', duration: 2 }] }));
+    const first = await saveCloudProject(c, 'Launch', state());
+    await saveCloudProject(c, 'Launch', state({ frames: [{ id: 'z', prompt: 'only', duration: 2 }] }), { expectedUpdatedAt: first.updatedAt });
     expect(db.rows.size).toBe(1);
     expect((await loadCloudProject(c, 'Launch')).state.frames).toHaveLength(1);
   });
@@ -150,6 +150,48 @@ describe('conflicts between devices', () => {
     const c = fakeClient(db, 'user_1');
     const first = await saveCloudProject(c, 'Launch', state());
     await expect(saveCloudProject(c, 'Launch', state(), { expectedUpdatedAt: first.updatedAt })).resolves.toBeTruthy();
+  });
+
+  it('two devices saving at the same moment: exactly one wins, the other gets a conflict', async () => {
+    const db = createFakeDb();
+    const a = fakeClient(db, 'user_1');
+    const first = await saveCloudProject(a, 'Race', state({ layout: 'grid' }));
+    const results = await Promise.allSettled([
+      saveCloudProject(fakeClient(db, 'user_1'), 'Race', state({ layout: 'device-A' }), { expectedUpdatedAt: first.updatedAt }),
+      saveCloudProject(fakeClient(db, 'user_1'), 'Race', state({ layout: 'device-B' }), { expectedUpdatedAt: first.updatedAt }),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const lost = results.find((r) => r.status === 'rejected');
+    expect(lost.reason).toMatchObject({ code: 'conflict' });
+    const stored = (await loadCloudProject(a, 'Race')).state.layout;
+    expect(['device-A', 'device-B']).toContain(stored); // the winner's content, never a blend
+  });
+
+  it('a first save of a name that already exists in the account is a conflict, not a silent overwrite', async () => {
+    const db = createFakeDb();
+    await saveCloudProject(fakeClient(db, 'user_1'), 'Taken', state({ layout: 'original' }));
+    await expect(saveCloudProject(fakeClient(db, 'user_1'), 'Taken', state({ layout: 'newcomer' }))).rejects.toMatchObject({ code: 'conflict' });
+    expect((await loadCloudProject(fakeClient(db, 'user_1'), 'Taken')).state.layout).toBe('original');
+  });
+
+  it('...and with force it replaces it', async () => {
+    const db = createFakeDb();
+    await saveCloudProject(fakeClient(db, 'user_1'), 'Taken', state({ layout: 'original' }));
+    await saveCloudProject(fakeClient(db, 'user_1'), 'Taken', state({ layout: 'newcomer' }), { force: true });
+    expect((await loadCloudProject(fakeClient(db, 'user_1'), 'Taken')).state.layout).toBe('newcomer');
+  });
+
+  it('a stamp for a project deleted elsewhere recreates it, and two racing re-creates conflict', async () => {
+    const db = createFakeDb();
+    const c = fakeClient(db, 'user_1');
+    const first = await saveCloudProject(c, 'Gone', state());
+    await deleteCloudProject(c, 'Gone');
+    const results = await Promise.allSettled([
+      saveCloudProject(fakeClient(db, 'user_1'), 'Gone', state({ layout: 'A' }), { expectedUpdatedAt: first.updatedAt }),
+      saveCloudProject(fakeClient(db, 'user_1'), 'Gone', state({ layout: 'B' }), { expectedUpdatedAt: first.updatedAt }),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(results.find((r) => r.status === 'rejected').reason).toMatchObject({ code: 'conflict' });
   });
 
   it('a first save with a known stamp but no cloud row just creates it', async () => {

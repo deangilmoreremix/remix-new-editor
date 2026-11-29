@@ -149,35 +149,53 @@ export async function loadCloudProject(client, name) {
 }
 
 /**
- * Save (create or replace) a project.
+ * Save a project without ever silently overwriting a newer copy.
  *
- * `expectedUpdatedAt` is the server timestamp this device last saw for the
- * project. If the cloud copy has moved on since (saved from another browser),
- * a `conflict` error is thrown rather than silently overwriting it; pass
- * `force: true` once the user has agreed to overwrite.
+ * The check and the write are ONE database statement, so two devices saving at
+ * the same moment cannot both win:
+ *   - this device has seen the cloud copy (`expectedUpdatedAt`): an UPDATE that
+ *     only matches while the row still has that exact timestamp. No row changed
+ *     means someone else saved first, which is a `conflict`.
+ *   - this device has not seen it (first sync of this name): a plain INSERT, so a
+ *     same-named project already in the account is a `conflict` (unique key),
+ *     not an overwrite.
+ * `force: true` (the user agreed to overwrite) is an upsert.
  * @returns {{ updatedAt: string, strippedImages: number, frameCount: number }}
  */
 export async function saveCloudProject(client, name, state, { expectedUpdatedAt = null, force = false } = {}) {
   const n = assertName(name);
   const { project, frameCount, totalSeconds, strippedImages } = prepareCloudProject(state);
+  const row = { name: n, project, frame_count: frameCount, total_seconds: totalSeconds };
+  const conflict = (extra) => new CloudSyncError('conflict', 'This storyboard was changed on another device.', extra);
+  const table = () => client.from(CLOUD_TABLE);
 
-  if (expectedUpdatedAt && !force) {
-    const { data, error } = await client.from(CLOUD_TABLE).select('updated_at').eq('name', n).maybeSingle();
+  if (force) {
+    const { data, error } = await table().upsert(row, { onConflict: 'clerk_user_id,name' }).select('updated_at').single();
     if (error) throw toCloudError(error);
-    if (data && data.updated_at !== expectedUpdatedAt) {
-      throw new CloudSyncError('conflict', 'This storyboard was changed on another device.', { remoteUpdatedAt: data.updated_at });
-    }
+    return { updatedAt: data.updated_at, strippedImages, frameCount };
   }
 
-  const { data, error } = await client
-    .from(CLOUD_TABLE)
-    .upsert(
-      { name: n, project, frame_count: frameCount, total_seconds: totalSeconds },
-      { onConflict: 'clerk_user_id,name' },
-    )
-    .select('updated_at')
-    .single();
-  if (error) throw toCloudError(error);
+  if (expectedUpdatedAt) {
+    const { data, error } = await table()
+      .update({ project, frame_count: frameCount, total_seconds: totalSeconds })
+      .eq('name', n)
+      .eq('updated_at', expectedUpdatedAt)
+      .select('updated_at')
+      .maybeSingle();
+    if (error) throw toCloudError(error);
+    if (data) return { updatedAt: data.updated_at, strippedImages, frameCount };
+    // Nothing matched: it was changed (or deleted) since this device last saw it.
+    const { data: current, error: readError } = await table().select('updated_at').eq('name', n).maybeSingle();
+    if (readError) throw toCloudError(readError);
+    if (current) throw conflict({ remoteUpdatedAt: current.updated_at });
+    // Deleted elsewhere: recreate it. A racing re-create is a conflict, never an overwrite.
+  }
+
+  const { data, error } = await table().insert(row).select('updated_at').single();
+  if (error) {
+    if (String(error.code) === '23505' || /duplicate key|already exists/i.test(error.message || '')) throw conflict({});
+    throw toCloudError(error);
+  }
   return { updatedAt: data.updated_at, strippedImages, frameCount };
 }
 

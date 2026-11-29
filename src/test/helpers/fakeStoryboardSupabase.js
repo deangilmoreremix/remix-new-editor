@@ -46,6 +46,24 @@ export function fakeClient(db, owner) {
           db.rows.set(key, row);
           return { data: q.returning ? pick(row, q.cols) : null, error: null };
         }
+        if (q.op === 'insert') {
+          const key = `${owner}|${q.payload.name}`;
+          if (db.rows.has(key)) return { data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "storyboard_projects_pkey"' } };
+          const row = { ...q.payload, clerk_user_id: owner, created_at: db.now(), updated_at: db.now() };
+          db.rows.set(key, row);
+          return { data: q.returning ? pick(row, q.cols) : null, error: null };
+        }
+        if (q.op === 'update') {
+          // One synchronous step: the match and the write can't be interleaved with another caller's.
+          const hits = mine().filter((r) => q.filters.every(([k, v]) => r[k] === v));
+          const out = hits.map((r) => {
+            const row = { ...r, ...q.payload, updated_at: db.now() };
+            db.rows.set(`${owner}|${r.name}`, row);
+            return pick(row, q.cols);
+          });
+          if (shape === 'one') return { data: out[0] ?? null, error: null };
+          return { data: q.returning ? out : null, error: null };
+        }
         if (q.op === 'delete') {
           mine().filter((r) => q.filters.every(([k, v]) => r[k] === v)).forEach((r) => db.rows.delete(`${owner}|${r.name}`));
           return { data: null, error: null };
@@ -58,8 +76,10 @@ export function fakeClient(db, owner) {
         return { data: out, error: null };
       };
       const b = {
-        select(cols) { q.cols = cols; if (q.op === 'upsert') q.returning = true; return b; },
+        select(cols) { q.cols = cols; if (['upsert', 'insert', 'update'].includes(q.op)) q.returning = true; return b; },
         upsert(payload) { q.op = 'upsert'; q.payload = payload; return b; },
+        insert(payload) { q.op = 'insert'; q.payload = payload; return b; },
+        update(payload) { q.op = 'update'; q.payload = payload; return b; },
         delete() { q.op = 'delete'; return b; },
         eq(col, val) { q.filters.push([col, val]); return b; },
         order(col, o) { q.order = { col, asc: o?.ascending !== false }; return b; },

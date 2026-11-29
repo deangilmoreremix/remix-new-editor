@@ -162,16 +162,6 @@ async function defaultCloudProvider() {
   return { client: m.supabase, reason: null };
 }
 
-/** Update fields of one saved record without touching the rest (best effort). */
-function patchProject(name, patch) {
-  try {
-    const projects = readProjects();
-    if (!projects[name]) return;
-    projects[name] = { ...projects[name], ...patch };
-    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
-  } catch { /* storage unavailable */ }
-}
-
 function removeLocalProject(name) {
   try {
     const projects = readProjects();
@@ -1841,7 +1831,8 @@ export function StoryboardStudio(options = {}) {
     try {
       const rows = await listCloudProjects(cloud.client);
       cloud.names = new Map(rows.map((r) => [r.name, r]));
-      rows.forEach((r) => { if (!cloud.remoteStamp.has(r.name)) cloud.remoteStamp.set(r.name, r.updated_at); });
+      // Note: no "last seen" timestamps are recorded from this list. A device only counts as having
+      // seen a project once it has loaded or saved it, so saving a same-named one asks first.
       setSyncStatus(rows.length ? `☁ ${rows.length} in your account` : '☁ Sync on', 'ok');
     } catch (err) {
       const e = toCloudError(err);
@@ -1871,12 +1862,15 @@ export function StoryboardStudio(options = {}) {
       return { ok: false, reason: 'name' };
     }
     setSyncStatus('☁ Syncing…');
+    // One snapshot is both uploaded and written locally, so the device copy that gets the
+    // new server timestamp is always the exact content the account now holds.
+    const snapshot = getStoryboardState();
     try {
-      const res = await saveCloudProject(cloud.client, name, getStoryboardState(), { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
+      const res = await saveCloudProject(cloud.client, name, snapshot, { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
       cloud.remoteStamp.set(name, res.updatedAt);
       cloud.names.set(name, { name, updated_at: res.updatedAt, frame_count: res.frameCount });
       cloud.conflictBlocked.delete(name);
-      patchProject(name, { cloudUpdatedAt: res.updatedAt });
+      writeProject(name, { ...snapshot, cloudUpdatedAt: res.updatedAt });
       setSyncStatus(`☁ Synced ${clock()}`, 'ok');
       refreshProjectList();
       return { ok: true, strippedImages: res.strippedImages };
@@ -2114,6 +2108,12 @@ export function StoryboardStudio(options = {}) {
   // Cleanup hook called by the router when the page is left.
   container.cleanup = () => {
     commitTypingSnapshot();
+    // Leaving within the autosave delay must not lose the last edits: write the device copy now,
+    // then (if the account copy was waiting too) push the same state.
+    if (projectName && (autosaveTimer || cloudTimer)) {
+      clearTimeout(autosaveTimer);
+      writeProject(projectName, getStoryboardState());
+    }
     if (cloudTimer && projectName) { clearTimeout(cloudTimer); cloudTimer = null; pushCloud(projectName, { silent: true }); }
     if (outsideClickHandler) document.removeEventListener('click', outsideClickHandler);
     generation.stop = true;

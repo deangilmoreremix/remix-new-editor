@@ -429,6 +429,59 @@ describe('cloud sync: two devices', () => {
   });
 });
 
+describe('cloud sync: review fixes', () => {
+  it('leaving the page right after an edit keeps that edit on the device AND stamps it correctly', async () => {
+    const db = createFakeDb();
+    const root = await mountBoard(ready(db), 'First');
+    await vi.waitFor(() => expect(status(root)).toMatch(/Sync on|in your account/));
+    projectBox(root).value = 'Leaver';
+    click(btn(root, 'Save'));
+    await vi.waitFor(() => expect(status(root)).toMatch(/Synced/));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    type(cards(root)[0].querySelector('textarea'), 'Edited just before leaving');
+    // navigate away inside the 1.5s local-autosave window
+    root.cleanup();
+    vi.useRealTimers();
+    await vi.waitFor(() => expect([...db.rows.values()][0].project.frames[0].prompt).toBe('Edited just before leaving'));
+    await vi.waitFor(() => expect(stored()['Leaver'].cloudUpdatedAt).toBe([...db.rows.values()][0].updated_at));
+    expect(stored()['Leaver'].frames[0].prompt).toBe('Edited just before leaving'); // local copy matches what was uploaded
+    // reopening picks the up-to-date content
+    root.remove();
+    const root2 = mount(ready(db));
+    await vi.waitFor(() => expect(root2.querySelector('#saved-select').options.length).toBe(1));
+    click(root2.querySelector('#open-saved'));
+    await vi.waitFor(() => expect(cards(root2)).toHaveLength(3));
+    expect(cards(root2)[0].querySelector('textarea').value).toBe('Edited just before leaving');
+  });
+
+  it('leaving right after an edit also keeps it when signed out (no cloud)', async () => {
+    const root = await mountBoard(off('signed_out'), 'First');
+    projectBox(root).value = 'LocalLeaver';
+    click(btn(root, 'Save'));
+    await vi.waitFor(() => expect(stored()['LocalLeaver']).toBeTruthy());
+    type(cards(root)[0].querySelector('textarea'), 'Typed then left immediately');
+    root.cleanup();
+    expect(stored()['LocalLeaver'].frames[0].prompt).toBe('Typed then left immediately');
+  });
+
+  it('saving a name that already exists in the account, from a device that has never synced it, asks first', async () => {
+    const db = createFakeDb();
+    await saveCloudProject(fakeClient(db, 'user_1'), 'Same name', { frames: [{ id: 'o', prompt: 'the original', duration: 3 }] });
+    const root = await mountBoard(ready(db), 'a different storyboard');
+    await vi.waitFor(() => expect(status(root)).toMatch(/1 in your account/));
+    window.confirm = vi.fn(() => false);
+    projectBox(root).value = 'Same name';
+    click(btn(root, 'Save'));
+    await vi.waitFor(() => expect(window.confirm).toHaveBeenCalled());
+    expect(String(window.confirm.mock.calls[0][0])).toMatch(/changed on another device/i);
+    await vi.waitFor(() => expect(status(root)).toMatch(/changed elsewhere/i));
+    expect([...db.rows.values()][0].project.frames[0].prompt).toBe('the original'); // untouched
+    window.confirm = vi.fn(() => true);
+    click(btn(root, 'Save'));
+    await vi.waitFor(() => expect([...db.rows.values()][0].project.frames[0].prompt).toBe('a different storyboard'));
+  });
+});
+
 describe('cloud sync: delete', () => {
   it('removes a storyboard from this device and the account', async () => {
     const db = createFakeDb();
