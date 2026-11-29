@@ -9,7 +9,7 @@ import { PageContext } from '../editor/context.js';
 import { ListBuilderForm, OptinGate, PixelLoader, publicOptinConfig, pageOptinFields, leadPayload, personalizerTokens, pixelIds, answerKey, optinConfigField } from '../editor/optinForm.jsx';
 import { defaultListBuilder } from '../optin/listBuilder.js';
 import { collectTexts } from '../rewrite.js';
-import { sanitizePuck } from '../templates.js';
+import { sanitizeEditorData } from '../templates.js';
 
 const mount = (el, ctx, node) => { const root = document.createElement('div'); document.body.appendChild(root); const r = createRoot(root); act(() => r.render(<PageContext.Provider value={ctx}>{node}</PageContext.Provider>)); return { root, r }; };
 const ctx = (extra = {}) => ({ page: { id: 'page1234' }, tokens: {}, handlers: {}, preview: false, ...extra });
@@ -91,7 +91,7 @@ describe('List Builder / Lead Generator on a page', () => {
     const texts = collectTexts(data).map((t) => t.text);
     expect(texts).toEqual(expect.arrayContaining(['Join our list today', 'Count me in']));
     ['Raleway', '#112233', 'EMAIL', 'list-builder'].forEach((t) => expect(texts).not.toContain(t));
-    expect(sanitizePuck(data).content[0].props.config.caption).toBe('Join our list today');
+    expect(sanitizeEditorData(data).content[0].props.config.caption).toBe('Join our list today');
   });
   it('the settings editor mounts the timeline panel and reports edits without delivery keys', () => {
     const f = optinConfigField('List Builder settings'); const seen = [];
