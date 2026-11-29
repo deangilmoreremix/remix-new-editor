@@ -21,7 +21,7 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 27.58,
-   "size_bytes": 4946618,
+   "size_bytes": 4955334,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
@@ -40,7 +40,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "342921d47b8da613b1a082bac6f5cc508621d4d39b093304a404cb2797aede32"
+   "sha256": "416903b4be6b57069726bee1fc62d8db1a4959b69e27c6b3ddbe03ee454a6dac"
   },
   {
    "id": "v1-hero-nobgm",
@@ -52,7 +52,7 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 27.58,
-   "size_bytes": 4726660,
+   "size_bytes": 4735376,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
@@ -70,7 +70,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "cbfe0edc7bda347b2d05c30383742f7ae6c67355505ce702cdcfaed7d916b9a2"
+   "sha256": "d7dfd804013e6dc9916c5a07bc7d006931d42ee6459b65b1b12239b77c872302"
   },
   {
    "id": "v2-feature",
@@ -81,27 +81,29 @@
    "width": 1920,
    "height": 1080,
    "fps": 30.0,
-   "duration_s": 53.16,
-   "size_bytes": 13004632,
+   "duration_s": 48.26,
+   "size_bytes": 12021965,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-21.0 dB",
+   "audio_mean_volume": "-20.9 dB",
    "has_music": true,
    "sound_effects": true,
-   "source": "mixed",
+   "source": "screenshots-with-camera-moves",
    "captions_burned_in": "yes: per-shot headline captions",
-   "quality_notes": "Real app captures with camera moves. The Backlot shot is a fictional seeded project (\"The Last Lighthouse\") run in the local Backlot tool, not a live generation. 3D shots (carousel, deck) are not bit-exact between renders.",
+   "quality_notes": "Real app captures with camera moves (the Backlot shot was removed after review: Backlot is a local OpenMontage tool, not part of the app). 3D shots (carousel, deck) are not bit-exact between renders. Edit-tool names are small in the oblique deck.",
    "open_review_items": [
     "audio never auditioned by a person",
-    "SFX licence untraceable for some cues"
+    "SFX licence untraceable for some cues",
+    "carousel still rotating at the cut",
+    "Edit deck text small (12-14 px)"
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "f23692b75da00d58f7f198594d7fea8826c3c64c54e02cf4734630bc52e995bf"
+   "sha256": "1510dddfc62d5474a88aa5e717705186eb9894ef317ac01585682981318aeab2"
   },
   {
    "id": "v2-feature-nobgm",
@@ -112,18 +114,18 @@
    "width": 1920,
    "height": 1080,
    "fps": 30.0,
-   "duration_s": 53.16,
-   "size_bytes": 12649717,
+   "duration_s": 48.26,
+   "size_bytes": 11710791,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.4 dB",
+   "audio_mean_volume": "-25.3 dB",
    "has_music": false,
    "sound_effects": true,
-   "source": "mixed",
+   "source": "screenshots-with-camera-moves",
    "captions_burned_in": "yes: same as V2",
    "quality_notes": "Same picture as V2 without the music bed.",
    "open_review_items": [
@@ -131,7 +133,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "e56616677a578a615ca734b98c87f1e84a0a9ec19efa233252ba0eb947c146f6"
+   "sha256": "567f637575519068bf3650e7cc8ab1f9d173153a5c03caaee0bbfb2216cc1bf0"
   },
   {
    "id": "v3-create",
@@ -143,25 +145,25 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.44,
-   "size_bytes": 1139841,
+   "size_bytes": 1140356,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.2 dB",
+   "audio_mean_volume": "-26.6 dB",
    "has_music": true,
    "sound_effects": true,
    "source": "screenshots-with-camera-moves",
    "captions_burned_in": "yes: engine name and the landing card description",
-   "quality_notes": "Single shot card per clip, 6.4 s, real app captures in idle states. Does not loop: use poster + play-once.",
+   "quality_notes": "Single shot card per clip, real app captures in idle states. 6.4 s. Does not loop: use poster + play-once.",
    "open_review_items": [
     "audio never auditioned by a person"
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "fc39dc9f9ebf5e146bc53e96a36a8eb8b16dcad4d1c03d26e7830d87c820988c"
+   "sha256": "725a07e38d623dc1ab734267abb18b821f450239ddb4462ef9bb27ddf34b5d53"
   },
   {
    "id": "v3-create-nobgm",
@@ -203,25 +205,26 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.44,
-   "size_bytes": 959458,
+   "size_bytes": 942180,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.3 dB",
+   "audio_mean_volume": "-27.0 dB",
    "has_music": true,
    "sound_effects": true,
    "source": "screenshots-with-camera-moves",
    "captions_burned_in": "yes: engine name and the landing card description",
-   "quality_notes": "Single shot card per clip, 6.4 s, real app captures in idle states. Does not loop: use poster + play-once.",
+   "quality_notes": "Single shot card per clip, real app captures in idle states. 6.4 s. Does not loop: use poster + play-once.",
    "open_review_items": [
-    "audio never auditioned by a person"
+    "audio never auditioned by a person",
+    "Enhance/Produce share one technique"
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "c0b5a5e1cc02a429b0d93c3c5e939f4e4f64ae3b433c92eccc07aefd72af99c2"
+   "sha256": "aaae70d3b07fadea9bfa6b35a888fc72d6c176ad967448cb15c7808cad2fc75f"
   },
   {
    "id": "v3-enhance-nobgm",
@@ -233,7 +236,7 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.42,
-   "size_bytes": 878493,
+   "size_bytes": 861070,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
@@ -251,7 +254,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "7ebbec8fdea7b57bee48002b23907e759bda37dd107ff2a62e5e19fbaf8af174"
+   "sha256": "4bdedb41fd2f9820df65b3489fd35576c0d4cbc9ec6dfb2a80e38f00ee98f5d9"
   },
   {
    "id": "v3-produce",
@@ -263,25 +266,26 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.44,
-   "size_bytes": 1118107,
+   "size_bytes": 1110689,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.3 dB",
+   "audio_mean_volume": "-27.0 dB",
    "has_music": true,
    "sound_effects": true,
    "source": "screenshots-with-camera-moves",
    "captions_burned_in": "yes: engine name and the landing card description",
-   "quality_notes": "Single shot card per clip, 6.4 s, real app captures in idle states. Does not loop: use poster + play-once.",
+   "quality_notes": "Single shot card per clip, real app captures in idle states. 6.4 s. Does not loop: use poster + play-once.",
    "open_review_items": [
-    "audio never auditioned by a person"
+    "audio never auditioned by a person",
+    "Enhance/Produce share one technique"
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "2372a0a496e56ec4568c01a1a6f7471e76c5518291cb76880ea47d5f68b89ede"
+   "sha256": "a448743cb31c706454f607ff9faa5d2d61eba2aab9544d517ebb1cf12e01d4fd"
   },
   {
    "id": "v3-produce-nobgm",
@@ -293,7 +297,7 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.42,
-   "size_bytes": 1037142,
+   "size_bytes": 1029579,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
@@ -311,7 +315,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "db29aea8632ba652226ab6c82210f83be2075bcacc80172922e0fc665da19c7e"
+   "sha256": "6bf3f17514d32359503273a307d3e4c3066aeff7a58d624f7d38f8c4e59239b3"
   },
   {
    "id": "v3-localize",
@@ -323,26 +327,25 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.44,
-   "size_bytes": 1059046,
+   "size_bytes": 563343,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.2 dB",
+   "audio_mean_volume": "-27.2 dB",
    "has_music": true,
    "sound_effects": true,
-   "source": "screenshots-with-camera-moves",
-   "captions_burned_in": "yes: engine name and the landing card description",
-   "quality_notes": "Single shot card per clip, 6.4 s, real app captures in idle states. Does not loop: use poster + play-once.",
+   "source": "real-screen-recording",
+   "captions_burned_in": "yes: \"Lip Sync\" and the app hub description (not the Localize card text)",
+   "quality_notes": "Real screen recording of the Lip Sync studio (typed prompt, model list, resolution); relabelled because dubbing is \"Coming soon\" in the app. 6.4 s. Does not loop: use poster + play-once.",
    "open_review_items": [
-    "audio never auditioned by a person",
-    "Localize does not demonstrate localization (shows related studios)"
+    "audio never auditioned by a person"
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "cd5c4cc72eba9d50a1bf002317a0e6b52de3b138f034df34a31980e11159d1fd"
+   "sha256": "5e4059aa6958af3ef4ee9a2e95611678c7a6175417a78cef2c768edb7842b21f"
   },
   {
    "id": "v3-localize-nobgm",
@@ -354,17 +357,17 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.42,
-   "size_bytes": 989254,
+   "size_bytes": 491343,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-29.3 dB",
+   "audio_mean_volume": "-30.4 dB",
    "has_music": false,
    "sound_effects": true,
-   "source": "screenshots-with-camera-moves",
+   "source": "real-screen-recording",
    "captions_burned_in": "yes: same as the music version",
    "quality_notes": "Same picture without the music bed.",
    "open_review_items": [
@@ -372,7 +375,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "05071f65b71e6382f76a0e87c44603151784287d685974063954be784f30004e"
+   "sha256": "479ce195674efefdfc57d7dbd9f24ae24404797ae0a1b4235e014f0b07e06160"
   },
   {
    "id": "v3-automate",
@@ -384,25 +387,25 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.44,
-   "size_bytes": 495980,
+   "size_bytes": 489445,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.7 dB",
+   "audio_mean_volume": "-28.9 dB",
    "has_music": true,
    "sound_effects": true,
    "source": "screenshots-with-camera-moves",
    "captions_burned_in": "yes: engine name and the landing card description",
-   "quality_notes": "Single shot card per clip, 6.4 s, real app captures in idle states. Does not loop: use poster + play-once.",
+   "quality_notes": "Single shot card per clip, real app captures in idle states. 6.4 s. Does not loop: use poster + play-once.",
    "open_review_items": [
     "audio never auditioned by a person"
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "6a9208bd677f5a40e28d2f9472afc4c5d20a32a40ba29d5f067fbb06ecf15954"
+   "sha256": "abda41759ad02c66d10712e4bb27ad618b6034f1d92062bf8c6975531ba07f41"
   },
   {
    "id": "v3-automate-nobgm",
@@ -413,15 +416,15 @@
    "width": 1920,
    "height": 1080,
    "fps": 30.0,
-   "duration_s": 6.44,
-   "size_bytes": 451193,
+   "duration_s": 6.42,
+   "size_bytes": 403437,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-30.9 dB",
+   "audio_mean_volume": "-35.1 dB",
    "has_music": false,
    "sound_effects": true,
    "source": "screenshots-with-camera-moves",
@@ -432,7 +435,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "86567991cb776e9f1844b57c1441b96347972d16f7048493bb2b43fd67ddbd62"
+   "sha256": "3addcd98700492840eb1105fc6daca4c78279939c54451bf652fb7e974d7f0d0"
   },
   {
    "id": "v3-scale",
@@ -444,25 +447,25 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.44,
-   "size_bytes": 2671167,
+   "size_bytes": 2474518,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.1 dB",
+   "audio_mean_volume": "-26.6 dB",
    "has_music": true,
    "sound_effects": true,
    "source": "screenshots-with-camera-moves",
    "captions_burned_in": "yes: engine name and the landing card description",
-   "quality_notes": "Single shot card per clip, 6.4 s, real app captures in idle states. Does not loop: use poster + play-once.",
+   "quality_notes": "Single shot card per clip, real app captures in idle states. 6.4 s. Does not loop: use poster + play-once.",
    "open_review_items": [
     "audio never auditioned by a person"
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "dd0998447bd9be87f91e7529ed198ee1f6eeb4151fb91e07a228353b80625f4c"
+   "sha256": "dda0b36164b51d4b7f811ba95a43f2a08c23e9a0f4449b33bcf2acf2f41d4ce9"
   },
   {
    "id": "v3-scale-nobgm",
@@ -474,7 +477,7 @@
    "height": 1080,
    "fps": 30.0,
    "duration_s": 6.42,
-   "size_bytes": 2614330,
+   "size_bytes": 2421524,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
@@ -492,7 +495,69 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "917acf989528adfdca72acae8ae3b4fe767a67e8a54d947a564d8b1dab93a7f2"
+   "sha256": "31356393a89ce2ae42b9c43f9c5fb0fac6f0974e654f543a8b4d215f4260a4d7"
+  },
+  {
+   "id": "v4-social",
+   "title": "V4 Social cut 9:16 (with music)",
+   "file": "v4-social.mp4",
+   "poster_jpg": "v4-social.poster.jpg",
+   "poster_webp": "v4-social.poster.webp",
+   "width": 1080,
+   "height": 1920,
+   "fps": 30.0,
+   "duration_s": 19.71,
+   "size_bytes": 2591319,
+   "pixel_format": "yuv420p",
+   "color_range": "tv",
+   "color_space": "bt709",
+   "video_codec": "h264",
+   "profile": "High",
+   "audio_codec": "aac",
+   "audio_mean_volume": "-24.4 dB",
+   "has_music": true,
+   "sound_effects": true,
+   "source": "real-screen-recording",
+   "captions_burned_in": "yes: step captions and a \"Real app walkthrough. Nothing is generated.\" line",
+   "quality_notes": "Own 1080x1920 Composition built from windows of real screen recordings (2x zoom of 1080p source, so text is soft). Model name chip blurred and the example gallery / tips masked in the Video Studio clips. No keyboard or sparkle SFX (untraceable licences).",
+   "open_review_items": [
+    "audio never auditioned by a person",
+    "source text soft at 2x",
+    "clip 'Choose a scene' is thin"
+   ],
+   "faststart": true,
+   "decode_errors": false,
+   "sha256": "80324556a00020d597c8984d817b8fb76693498428a7940d0395c1cba6aa76ab"
+  },
+  {
+   "id": "v4-social-nobgm",
+   "title": "V4 Social cut 9:16 (no music, SFX kept)",
+   "file": "v4-social-nobgm.mp4",
+   "poster_jpg": "v4-social-nobgm.poster.jpg",
+   "poster_webp": "v4-social-nobgm.poster.webp",
+   "width": 1080,
+   "height": 1920,
+   "fps": 30.0,
+   "duration_s": 19.71,
+   "size_bytes": 2428802,
+   "pixel_format": "yuv420p",
+   "color_range": "tv",
+   "color_space": "bt709",
+   "video_codec": "h264",
+   "profile": "High",
+   "audio_codec": "aac",
+   "audio_mean_volume": "-27.9 dB",
+   "has_music": false,
+   "sound_effects": true,
+   "source": "real-screen-recording",
+   "captions_burned_in": "yes: same as V4",
+   "quality_notes": "Same picture without the music bed.",
+   "open_review_items": [
+    "audio never auditioned by a person"
+   ],
+   "faststart": true,
+   "decode_errors": false,
+   "sha256": "2170fd3028daaa84eef06baf575a50b5e0ab6b18be1860c16e439d5eb96c0734"
   },
   {
    "id": "v5-tour",
@@ -503,15 +568,15 @@
    "width": 1920,
    "height": 1080,
    "fps": 30.0,
-   "duration_s": 325.08,
-   "size_bytes": 44341196,
+   "duration_s": 398.36,
+   "size_bytes": 53042560,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-25.6 dB",
+   "audio_mean_volume": "-26.0 dB",
    "has_music": true,
    "sound_effects": true,
    "source": "real-screen-recording",
@@ -525,7 +590,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "ef7f2843f206fe233573e4b3b7c761296c75e15037d70c6d0fc2e8df546607fc"
+   "sha256": "97d0c5cc1202ea9bed8214a6658bb56e009c45cb430c579505d4c2e568a1fd08"
   },
   {
    "id": "v5-tour-nomusic",
@@ -536,15 +601,15 @@
    "width": 1920,
    "height": 1080,
    "fps": 30.0,
-   "duration_s": 325.08,
-   "size_bytes": 39938186,
+   "duration_s": 398.36,
+   "size_bytes": 47137824,
    "pixel_format": "yuv420p",
    "color_range": "tv",
    "color_space": "bt709",
    "video_codec": "h264",
    "profile": "High",
    "audio_codec": "aac",
-   "audio_mean_volume": "-34.0 dB",
+   "audio_mean_volume": "-38.2 dB",
    "has_music": false,
    "sound_effects": true,
    "source": "real-screen-recording",
@@ -556,7 +621,7 @@
    ],
    "faststart": true,
    "decode_errors": false,
-   "sha256": "905f88c066c235f2ba2b13600d98997b21b8786521670bfac3a0500d128f5720"
+   "sha256": "99b59e323ebdc79887f24a8984e1e208ab814ffd7a6a97730f3bb60ce43eadb4"
   }
  ]
 }
