@@ -286,3 +286,91 @@ async def test_failure_after_cancel_does_not_overwrite_cancelled(tmp_path, files
                               "source_url": "x", "options": {}, "status": "cancelled", "stage": "cancelled"})
     await Finalizer(s, store, up, MemoryBlobs()).run(row)
     assert (await store.get("remix", "u1", row["id"]))["status"] == "cancelled"
+
+
+# --- races between overlapping requests --------------------------------------------------------------------------
+class SlowUpstream(FileUpstream):
+    """get_job yields to the event loop, like a real network call, so overlapping requests interleave."""
+
+    async def get_job(self, upstream_id):
+        await asyncio.sleep(0.02)
+        return await super().get_job(upstream_id)
+
+
+async def test_overlapping_status_requests_start_only_one_finalizer(tmp_path, files, monkeypatch):
+    starts = []
+    real_run = Finalizer.run
+
+    async def counting_run(self, row):
+        starts.append(row["id"])
+        await real_run(self, row)
+
+    monkeypatch.setattr(Finalizer, "run", counting_run)
+    s = Settings(**{**SETTINGS, "scratch_dir": str(tmp_path / "scratch")})
+    store, blobs, up = MemoryStore(), MemoryBlobs(), SlowUpstream(files["h264_aac_mp4"])
+    app = create_app(s, store, up, FakeAnalyzer(), resolver=PUBLIC, blobs=blobs)
+    c = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://worker")
+    jid = (await c.post("/v1/jobs", json={"url": "https://vimeo.com/1"}, headers=h())).json()["id"]
+    up.jobs["u1"].update(status="done", percent=100)
+    uploads = []
+    orig = blobs.upload
+
+    async def counting(*a, **k):
+        uploads.append(a[0])
+        await orig(*a, **k)
+
+    blobs.upload = counting  # type: ignore[method-assign]
+    await asyncio.gather(*[c.get(f"/v1/jobs/{jid}", headers=h()) for _ in range(5)])
+    await asyncio.gather(*app.state.finalize_tasks)
+    assert len(starts) == 1  # one finalizer per job, however many requests overlap
+    assert len(uploads) == 1
+    assert (await c.get(f"/v1/jobs/{jid}", headers=h())).json()["status"] == "done"
+
+
+class SlowAnalyzer(FakeAnalyzer):
+    async def analyze(self, url):
+        await asyncio.sleep(0.05)
+        return await super().analyze(url)
+
+
+async def test_simultaneous_submissions_cannot_exceed_the_user_limit(tmp_path, files):
+    s = Settings(**{**SETTINGS, "user_active_jobs": 2, "global_active_jobs": 5, "scratch_dir": str(tmp_path / "s")})
+    store, up = MemoryStore(), FileUpstream(files["h264_aac_mp4"])
+    app = create_app(s, store, up, SlowAnalyzer(), resolver=PUBLIC, blobs=MemoryBlobs())
+    c = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://worker")
+    rs = await asyncio.gather(*[c.post("/v1/jobs", json={"url": "https://vimeo.com/1"}, headers=h(user="same")) for _ in range(4)])
+    codes = sorted(r.status_code for r in rs)
+    assert codes == [201, 201, 429, 429]
+    assert len(up.created) == 2
+
+
+async def test_global_limit_holds_under_simultaneous_submissions(tmp_path, files):
+    s = Settings(**{**SETTINGS, "user_active_jobs": 5, "global_active_jobs": 3, "scratch_dir": str(tmp_path / "s")})
+    store, up = MemoryStore(), FileUpstream(files["h264_aac_mp4"])
+    app = create_app(s, store, up, SlowAnalyzer(), resolver=PUBLIC, blobs=MemoryBlobs())
+    c = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://worker")
+    rs = await asyncio.gather(*[c.post("/v1/jobs", json={"url": "https://vimeo.com/1"}, headers=h(user=f"u{i}")) for i in range(6)])
+    assert sorted(r.status_code for r in rs).count(201) == 3 and len(up.created) == 3
+
+
+async def test_rejected_submission_releases_its_reservation(tmp_path, files):
+    s = Settings(**{**SETTINGS, "user_active_jobs": 1, "scratch_dir": str(tmp_path / "s")})
+    store, up = MemoryStore(), FileUpstream(files["h264_aac_mp4"])
+    app = create_app(s, store, up, FakeAnalyzer(is_live=True), resolver=PUBLIC, blobs=MemoryBlobs())
+    c = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://worker")
+    for _ in range(3):  # a rejected live stream must not use up the single slot
+        assert (await c.post("/v1/jobs", json={"url": "https://vimeo.com/1"}, headers=h())).json() == {"error": "live_not_supported"}
+    assert await store.count_active() == 0 and store.rows == {}
+    app2 = create_app(s, store, up, FakeAnalyzer(), resolver=PUBLIC, blobs=MemoryBlobs())
+    c2 = httpx.AsyncClient(transport=httpx.ASGITransport(app=app2), base_url="http://worker")
+    assert (await c2.post("/v1/jobs", json={"url": "https://vimeo.com/1"}, headers=h())).status_code == 201
+
+
+async def test_restart_fails_submissions_that_never_reached_the_engine(tmp_path, files):
+    app, c, store, blobs, up = build(tmp_path, files["h264_aac_mp4"])
+    stuck = await store.create({"app_id": "remix", "user_id": "u1", "kind": "video", "source_url": "x", "options": {},
+                                "status": "queued", "stage": "analyzing"})  # crashed between reserving and submitting
+    async with app.router.lifespan_context(app):
+        pass
+    got = await store.get("remix", "u1", stuck["id"])
+    assert got["status"] == "failed" and got["error"] == "worker_restarted"

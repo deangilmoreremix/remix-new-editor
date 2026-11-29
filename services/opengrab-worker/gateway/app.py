@@ -54,6 +54,7 @@ def create_app(settings: Settings, store: JobStore, upstream: Upstream, analyzer
     blobs = blobs or MemoryBlobs()
     finalizer = Finalizer(settings, store, upstream, blobs)
     tasks: set[asyncio.Task[None]] = set()
+    reserve_lock = asyncio.Lock()
     finalizing: dict[str, asyncio.Task[None]] = {}
 
     async def maybe_finalize(row: dict[str, Any]) -> None:
@@ -68,6 +69,10 @@ def create_app(settings: Settings, store: JobStore, upstream: Upstream, analyzer
     async def recover() -> None:
         """After a restart, jobs left in 'uploading' are retried if the engine still has the file, else failed."""
         for r in await store.list_active(500):
+            if r["status"] == "queued" and not r.get("upstream_job_id"):
+                # reserved a slot but never reached the engine (crash during analysis): free it
+                await store.update(r["id"], status="failed", stage="failed", error="worker_restarted")
+                continue
             if r["status"] != "uploading":
                 continue
             still_there = bool(r.get("upstream_job_id")) and await upstream.get_job(r["upstream_job_id"]) is not None
@@ -152,29 +157,37 @@ def create_app(settings: Settings, store: JobStore, upstream: Upstream, analyzer
         if quality.endswith("p") and int(quality[:-1]) > settings.max_height:
             raise _fail(400, "quality_too_high")
 
-        if await store.count_active(who.app_id, who.user_id) >= settings.user_active_jobs:
-            raise _fail(429, "user_job_limit")
-        if await store.count_active() >= settings.global_active_jobs:
-            raise _fail(429, "global_job_limit")
-
-        info = await analyze_or_fail(url)
-        if info.get("is_live"):
-            raise _fail(422, "live_not_supported")
-        if info.get("is_playlist"):
-            raise _fail(422, "playlist_requires_selection")
-        length = (req.clip_end - req.clip_start) if clip else info.get("duration")  # type: ignore[operator]
-        if length is None or length > settings.max_duration_s:
-            raise _fail(422, "duration_limit" if length else "duration_unknown")
-
-        row = await store.create({
-            "app_id": who.app_id, "user_id": who.user_id, "source_url": url,
-            "canonical_url": info.get("webpage_url") or url, "source_platform": info.get("platform"),
-            "source_media_id": info.get("media_id"), "title": info.get("title"),
-            "kind": "audio" if quality == "audio" else ("clip" if clip else "video"),
-            "options": {"quality": quality, "clip_start": req.clip_start, "clip_end": req.clip_end,
-                        "subs": req.subs, "thumb": req.thumb},
-            "status": "queued", "stage": "queued", "percent": 0,
-        })
+        # Reserve capacity before the slow analysis, under a lock: the checks and the reservation (a queued row) happen
+        # as one step, so simultaneous submissions cannot all pass the same count. The gateway runs as a single process;
+        # a multi-process deployment would need the same step done in the database.
+        async with reserve_lock:
+            if await store.count_active(who.app_id, who.user_id) >= settings.user_active_jobs:
+                raise _fail(429, "user_job_limit")
+            if await store.count_active() >= settings.global_active_jobs:
+                raise _fail(429, "global_job_limit")
+            row = await store.create({
+                "app_id": who.app_id, "user_id": who.user_id, "source_url": url,
+                "kind": "audio" if quality == "audio" else ("clip" if clip else "video"),
+                "options": {"quality": quality, "clip_start": req.clip_start, "clip_end": req.clip_end,
+                            "subs": req.subs, "thumb": req.thumb},
+                "status": "queued", "stage": "analyzing", "percent": 0,
+            })
+        try:
+            info = await analyze_or_fail(url)
+            if info.get("is_live"):
+                raise _fail(422, "live_not_supported")
+            if info.get("is_playlist"):
+                raise _fail(422, "playlist_requires_selection")
+            length = (req.clip_end - req.clip_start) if clip else info.get("duration")  # type: ignore[operator]
+            if length is None or length > settings.max_duration_s:
+                raise _fail(422, "duration_limit" if length else "duration_unknown")
+            await store.update(row["id"], canonical_url=info.get("webpage_url") or url,
+                               source_platform=info.get("platform"), source_media_id=info.get("media_id"),
+                               title=info.get("title"), stage="queued")
+        except BaseException:
+            await store.delete(row["id"])  # a rejected request leaves no row and frees its slot
+            raise
+        row = {**row, "title": info.get("title"), "source_platform": info.get("platform"), "stage": "queued"}
         try:
             uid = await upstream.create_job(url, quality, req.clip_start, req.clip_end, req.subs, req.thumb)
         except httpx.HTTPError:
@@ -207,7 +220,11 @@ def create_app(settings: Settings, store: JobStore, upstream: Upstream, analyzer
                      "downloaded_bytes": up.get("downloaded"), "total_bytes": up.get("total")}
             if s == "error":
                 patch["error"] = "download_failed"  # engine text can contain URLs; not passed through
-        await store.update(row["id"], **patch)
+        # Conditional on the status this request read: if another request or the finalizer moved the job on while we
+        # were waiting for the engine, this progress report is stale and must not overwrite it.
+        fields = {k: v for k, v in patch.items() if k != "status"}
+        if not await store.claim(row["id"], row["status"], patch["status"], **fields):
+            return await store.get(row["app_id"], row["user_id"], row["id"]) or row
         row = {**row, **patch}
         if patch["status"] == "processing" and patch["stage"] == "finalizing":
             await maybe_finalize(row)
