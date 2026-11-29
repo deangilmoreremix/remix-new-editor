@@ -327,6 +327,10 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
 
   // ================= 8. Clip properties =================
   await chapter('clip-properties', 'Clip properties: captions, effects, transitions', async () => {
+    await step('close-overlay-panel', 'Close the overlay settings', async () => {
+      if (await panel.count()) await closePanel();
+      await sleep(600);
+    });
     await step('select-clip', 'Select the video clip', () => click(page, page.locator('.clip-card--video').first()));
     await step('show-inspector', 'Open the inspector', async () => {
       if (!(await T('inspector-find').isVisible().catch(() => false))) await click(page, page.locator('button[title="Show inspector"]'));
@@ -459,11 +463,12 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     await step('stock-media', 'AI and stock media: search, and write an AI prompt (not generated)', async () => {
       await click(page, T('open-stock-media'));
       await sleep(1200);
-      await type(page, page.locator('input[aria-label^="Search stock"]').first(), 'city skyline');
-      await click(page, T('tab-pexels-images'));
-      await sleep(1200);
       await type(page, T('ai-prompt'), 'A drone shot over a city at sunrise');
       await sleep(1000);
+      await click(page, T('tab-pexels-images'));
+      await sleep(1200);
+      await type(page, page.locator('input[aria-label^="Search stock"]').first(), 'city skyline');
+      await sleep(1500);
       await page.keyboard.press('Escape');
     });
     for (const [label, name, say] of [['Smart Speech', 'smart', 'Smart Speech: a personalised voice-over'], ['Template Generator', 'tg', 'Template Generator'], ['Personalization', 'pers', 'Personalization hub']]) {
@@ -497,7 +502,12 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await click(page, clips.nth(1).locator('button[aria-label="Remove clip"], button[title="Remove clip"]'));
       await sleep(1200);
       await tool('Fill Gap');
-      await click(page, page.getByText('Generate AI fill').first());
+      // With the Fill Gap tool, hovering a gap shows a "Click to fill this gap" button on it.
+      const a = await clips.nth(0).boundingBox();
+      const c2 = await clips.nth(1).boundingBox();
+      await page.mouse.move((a.x + a.width + c2.x) / 2, a.y + a.height / 2, { steps: 25 });
+      await sleep(800);
+      await click(page, page.locator('button[title="Click to fill this gap"]'));
       await sleep(1200);
       await type(page, page.locator('textarea[placeholder^="Describe what should happen"]'), 'A smooth zoom into the product in soft golden light');
       await sleep(1500);
