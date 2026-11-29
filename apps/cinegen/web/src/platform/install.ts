@@ -1,5 +1,6 @@
 import type { ElectronAPI } from '../../../electron';
 import { browserEvents } from './events';
+import { getHostStore } from './host';
 import {
   getBrowserTranscription,
   isBrowserTranscriptionJob,
@@ -26,6 +27,11 @@ export type BrowserElectronAPI = Omit<ElectronAPI, 'claudeMcp' | 'mcpBridge'>
 
 const browserObjectUrls = new WeakMap<File, string>();
 const RUNPOD_STATUS_RPC_TIMEOUT_MS = 30_000;
+const hostStore = getHostStore();
+
+function uploadMedia(file: Blob, options: Parameters<typeof uploadFile>[1]) {
+  return hostStore ? hostStore.uploadFile(file, options) : uploadFile(file, options);
+}
 const LOCAL_COMPANION_ORIGIN = 'http://127.0.0.1:8787';
 
 function rpc<T>(namespace: string, method: string, ...args: unknown[]): Promise<T> {
@@ -238,7 +244,7 @@ async function showOpen(options?: DialogOpenOptions): Promise<string[] | string 
   if (!files?.length) return null;
 
   const references = await Promise.all(files.map(async (file) => {
-    const result = await uploadFile(file, {
+    const result = await uploadMedia(file, {
       name: file.name,
       type: file.type,
       purpose: 'dialog',
@@ -450,7 +456,7 @@ export const browserElectronAPI: BrowserElectronAPI = {
   elements: {
     upload: async (fileData, apiKey) => {
       const file = new Blob([fileData.buffer], { type: fileData.type || 'application/octet-stream' });
-      const result = await uploadFile(file, {
+      const result = await uploadMedia(file, {
         name: fileData.name,
         type: fileData.type,
         apiKey,
@@ -643,6 +649,15 @@ export const browserElectronAPI: BrowserElectronAPI = {
     destroySurface: () => {},
   },
 };
+
+// Inside SmartVideo, projects, assets and the Elements library live in
+// Supabase (see host.ts) rather than on the CineGen server.
+if (hostStore) {
+  const api = browserElectronAPI as unknown as Record<string, Record<string, unknown>>;
+  Object.assign(api.project, hostStore.project);
+  Object.assign(api.db, hostStore.db);
+  Object.assign(api.elements, hostStore.elements);
+}
 
 export function installBrowserElectronAPI(): BrowserElectronAPI {
   if (typeof window === 'undefined') return browserElectronAPI;

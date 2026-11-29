@@ -1,3 +1,4 @@
+import { hasCineGenHost } from './host';
 import { normalizeBrowserMediaReferences } from './rpc';
 
 type EventCallback = (payload: unknown) => void;
@@ -76,7 +77,8 @@ class BrowserEventDispatcher {
   }
 
   private ensureConnected(): void {
-    if (this.source || typeof EventSource === 'undefined') return;
+    // Inside SmartVideo there is no CineGen server to stream events from.
+    if (this.source || typeof EventSource === 'undefined' || hasCineGenHost()) return;
 
     const source = new EventSource(EVENT_STREAM_URL, { withCredentials: true });
     this.source = source;

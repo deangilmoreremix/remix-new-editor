@@ -1,3 +1,4 @@
+import { hasCineGenHost } from './host';
 const RPC_ROOT = '/api/rpc';
 const UPLOAD_URL = '/api/uploads';
 
@@ -218,12 +219,21 @@ async function post<T>(
   }
 }
 
+// Inside SmartVideo there is no CineGen server: features that still need it
+// report themselves unavailable instead of calling the host site's /api.
+function serverUnavailable(operation: string): BrowserBridgeError {
+  return new BrowserBridgeError(`${operation} is not available in SmartVideo yet.`, {
+    code: 'WEB_CAPABILITY_UNAVAILABLE',
+  });
+}
+
 export function invokeRpc<T>(
   namespace: string,
   method: string,
   args: readonly unknown[] = [],
   options: RpcRequestOptions = {},
 ): Promise<T> {
+  if (hasCineGenHost()) return Promise.reject(serverUnavailable(`${namespace}.${method}`));
   const encodedNamespace = encodeURIComponent(namespace);
   const encodedMethod = encodeURIComponent(method);
   return post<T>(
@@ -251,6 +261,7 @@ export function invokeRpcAt<T>(
   args: readonly unknown[] = [],
   options: RpcRequestOptions = {},
 ): Promise<T> {
+  if (hasCineGenHost()) return Promise.reject(serverUnavailable(`${namespace}.${method}`));
   const encodedNamespace = encodeURIComponent(namespace);
   const encodedMethod = encodeURIComponent(method);
   const root = origin.replace(/\/+$/, '');

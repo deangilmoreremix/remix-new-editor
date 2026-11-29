@@ -1,3 +1,5 @@
+import { hasCineGenHost } from './host';
+
 // Host-app sign-in for the SmartVideo embed.
 //
 // When the server runs behind the Clerk gateway (CINEGEN_AUTH=clerk), the
@@ -64,6 +66,8 @@ async function exchangeToken(token: string): Promise<void> {
 
 /** Resolves once the user is signed in (or immediately when auth is off). */
 export async function ensureHostSession(): Promise<void> {
+  // Inside SmartVideo, Supabase carries the session; no gateway to sign in to.
+  if (hasCineGenHost()) return;
   const config = await fetchAuthConfig();
   if (!config || config.mode !== 'clerk') return;
 
