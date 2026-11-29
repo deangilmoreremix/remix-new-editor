@@ -224,17 +224,9 @@ export async function deleteFromContentLibrary(id) {
   }
 
   // Delete the file from storage
-  try {
-    const { error: storageError } = await supabase.storage
-      .from('uploads')
-      .remove([data.storage_path]);
-
-    if (storageError) {
-      console.error('Failed to delete file from storage:', storageError);
-    }
-  } catch (err) {
-    console.error('Error deleting file from storage:', err);
-  }
+  // Signed-in users' files are deleted on the server (see uploadService.deleteUploadedFiles); never throws.
+  const { deleteUploadedFiles } = await import('./uploadService.js');
+  await deleteUploadedFiles([data.storage_path]);
 
   // Delete the metadata record
   const { error: deleteError } = await supabase

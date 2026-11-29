@@ -3,13 +3,14 @@
 // and the extension is not doubled.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const state = vi.hoisted(() => ({ userId: null, token: null, result: { data: { path: 'p' }, error: null }, calls: [] }));
+const state = vi.hoisted(() => ({ userId: null, token: null, result: { data: { path: 'p' }, error: null }, calls: [], removed: [], removeError: null }));
 
 vi.mock('../supabase.js', () => ({
   supabase: {
     storage: {
       from: () => ({
         upload: async (path, file, opts) => { state.calls.push({ path, opts }); return state.result; },
+        remove: async (paths) => { state.removed.push(paths); return { error: state.removeError }; },
         getPublicUrl: (path) => ({ data: { publicUrl: `https://example.supabase.co/storage/v1/object/public/uploads/${path}` } }),
       }),
     },
@@ -19,9 +20,10 @@ vi.mock('../supabase.js', () => ({
   getSupabaseAnonKey: () => 'anon',
   getClerkUserId: () => state.userId,
   primeSupabaseIdentity: async () => state.token,
+  getClerkSessionToken: async () => 'clerk-session',
 }));
 
-const { uploadFileToSupabase, buildObjectPath, UploadError } = await import('../uploadService.js');
+const { uploadFileToSupabase, buildObjectPath, UploadError, deleteUploadedFiles } = await import('../uploadService.js');
 
 const video = (name = 'clip.mp4') => new File([new Uint8Array(32)], name, { type: 'video/mp4' });
 
@@ -81,5 +83,28 @@ describe('uploadService', () => {
   it('gives a sign-in hint when the storage rules refuse it', async () => {
     state.result = { data: null, error: { statusCode: '403', message: 'new row violates row-level security policy' } };
     await expect(uploadFileToSupabase(video(), { category: 'video' })).rejects.toThrow(/Sign in and try again/);
+  });
+});
+
+describe('deleteUploadedFiles', () => {
+  beforeEach(() => { state.userId = null; state.token = null; state.removed = []; state.removeError = null; });
+
+  it('sends a signed-in user\'s own files to the storage-delete function', async () => {
+    state.userId = 'user_A';
+    const fetchImpl = vi.fn(async (_url, init) => new Response(JSON.stringify({ deleted: JSON.parse(init.body).paths }), { status: 200 }));
+    const out = await deleteUploadedFiles(['smartvideo/user_A/1_a.mp4'], { fetchImpl });
+    expect(fetchImpl.mock.calls[0][0]).toMatch(/\/\.netlify\/functions\/storage-delete$/);
+    expect(fetchImpl.mock.calls[0][1].headers.Authorization).toBe('Bearer clerk-session');
+    expect(out).toEqual({ deleted: ['smartvideo/user_A/1_a.mp4'], failed: [] });
+    expect(state.removed).toEqual([]);
+  });
+
+  it('removes signed-out files with the storage client, and reports a server refusal as failed', async () => {
+    state.userId = 'user_A';
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const fetchImpl = vi.fn(async () => new Response('{}', { status: 502 }));
+    const out = await deleteUploadedFiles(['smartvideo/anonymous/1_b.mp4', 'smartvideo/user_A/1_a.mp4'], { fetchImpl });
+    expect(state.removed).toEqual([['smartvideo/anonymous/1_b.mp4']]);
+    expect(out).toEqual({ deleted: ['smartvideo/anonymous/1_b.mp4'], failed: ['smartvideo/user_A/1_a.mp4'] });
   });
 });
