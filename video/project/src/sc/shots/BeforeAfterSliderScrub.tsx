@@ -98,11 +98,11 @@ const TileView: React.FC<{ k: Tile; f: number; opacity: number; scaleIn: number 
 
 export const BeforeAfterSliderScrub: React.FC<{ D: number }> = () => {
   const frame = useCurrentFrame();
-  const out = interpolate(frame, [CUT - XFADE, CUT - 1], [1, 0], { easing: Easing.in(Easing.quad), ...CL });
-  const inn = interpolate(frame, [CUT, CUT + 6], [0, 1], { easing: Easing.bezier(0.16, 1, 0.3, 1), ...CL });
+  const out = interpolate(frame, [CUT - XFADE, CUT], [1, 0], { easing: Easing.in(Easing.quad), ...CL });
+  const inn = interpolate(frame, [CUT, CUT + 6], [0.3, 1], { easing: Easing.bezier(0.16, 1, 0.3, 1), ...CL });
   return (
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
-      {frame < CUT - 1 && <TileView k={TILES[0]} f={frame} opacity={out} scaleIn={interpolate(out, [0, 1], [0.96, 1])} />}
+      {frame < CUT && <TileView k={TILES[0]} f={frame} opacity={out} scaleIn={interpolate(out, [0, 1], [0.96, 1])} />}
       {frame >= CUT && <TileView k={TILES[1]} f={frame - CUT} opacity={inn} scaleIn={interpolate(inn, [0, 1], [1.05, 1])} />}
     </AbsoluteFill>
   );
