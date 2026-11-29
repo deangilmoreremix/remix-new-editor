@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../lib/supabase.js', () => ({ getSupabaseAccessToken: vi.fn(async () => 'tok-123') }));
+const registryRow = { url: null };
+vi.mock('../lib/supabase.js', () => ({
+  getSupabaseAccessToken: vi.fn(async () => 'tok-123'),
+  supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: registryRow.url ? { url: registryRow.url } : null }) }) }) }) },
+}));
 vi.mock('../lib/loading.js', () => ({ showToast: vi.fn() }));
 
 import {
-  describeError, formatBytes, formatDuration, mediaDownload, MediaDownloadError, parseTimestamp, watchJob,
+  describeError, formatBytes, formatDuration, mediaDownload, MediaDownloadError, parseTimestamp, resetBackendBase, resolveBackendBase, watchJob,
 } from '../lib/mediaDownloadClient.js';
 import { MediaDownloader } from '../components/media-download/MediaDownloader.js';
 import { showToast } from '../lib/loading.js';
@@ -14,7 +18,7 @@ const json = (status, body) => ({ ok: status < 400, status, json: async () => bo
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 describe('client', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); registryRow.url = null; resetBackendBase(); });
 
   it('sends the sign-in token to this app only and returns the body', async () => {
     const f = vi.fn(async () => json(200, { title: 'T' }));
@@ -69,6 +73,52 @@ describe('client', () => {
     expect(formatDuration(75)).toBe('1:15');
     expect(formatBytes(3351257)).toBe('3.2 MB');
     expect(new MediaDownloadError('not_found', 404).message).toBe('That download could not be found.');
+  });
+});
+
+describe('backend address', () => {
+  const A = 'https://aaaa1111-2222-3333-4444-555566667777-3001.app.beam.cloud';
+  const B = 'https://bbbb1111-2222-3333-4444-555566667777-3001.app.beam.cloud';
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); registryRow.url = null; resetBackendBase(); });
+
+  it('uses a pinned address first, with no lookup', async () => {
+    vi.stubEnv('VITE_VIDBEE_BACKEND_URL', 'http://127.0.0.1:3001/');
+    registryRow.url = A;
+    expect(await resolveBackendBase()).toBe('http://127.0.0.1:3001');
+  });
+
+  it('otherwise reads the registry, and calls that address', async () => {
+    registryRow.url = A;
+    const f = vi.fn(async () => json(200, { enabled: true }));
+    vi.stubGlobal('fetch', f);
+    expect(await mediaDownload.isEnabled()).toBe(true);
+    expect(f.mock.calls[0][0]).toBe(`${A}/api/media-download/config`);
+  });
+
+  it('ignores a registry row that is not a Beam address', async () => {
+    registryRow.url = 'https://evil.example.com';
+    expect(await resolveBackendBase()).toBe('');
+  });
+
+  it('looks the address up again when the backend is unreachable, and retries once if it moved', async () => {
+    registryRow.url = A;
+    expect(await resolveBackendBase()).toBe(A);
+    registryRow.url = B; // redeployed while this page was open
+    const f = vi.fn(async (url) => {
+      if (String(url).startsWith(A)) throw new TypeError('network');
+      return json(200, { enabled: true });
+    });
+    vi.stubGlobal('fetch', f);
+    expect(await mediaDownload.isEnabled()).toBe(true);
+    expect(f.mock.calls.map((c) => c[0])).toEqual([`${A}/api/media-download/config`, `${B}/api/media-download/config`]);
+  });
+
+  it('does not loop when the address did not change', async () => {
+    registryRow.url = A;
+    const f = vi.fn(async () => { throw new TypeError('network'); });
+    vi.stubGlobal('fetch', f);
+    await expect(mediaDownload.listJobs()).rejects.toMatchObject({ code: 'worker_unavailable' });
+    expect(f).toHaveBeenCalledTimes(1);
   });
 });
 
