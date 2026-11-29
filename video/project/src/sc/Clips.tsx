@@ -65,13 +65,18 @@ const VShot: React.FC<{ D: number; name: string; children: React.ReactNode }> = 
     <Name text={name} D={D} />
   </AbsoluteFill>
 );
+const VCenter: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <AbsoluteFill>
+    <div style={{ position: 'absolute', left: 0, top: (1920 - 1080 * 0.5625) / 2, width: 1920, height: 1080, transform: 'scale(0.5625)', transformOrigin: '0 0' }}>{children}</div>
+  </AbsoluteFill>
+);
 type SItem = { id: string; beats: number; name?: string; render: (D: number) => React.ReactNode };
 export const SOCIAL_ITEMS: SItem[] = [
   { id: 'orbit', beats: 10, name: 'Video', render: (D) => heroItem('neon-frame-orbit-drop').render(D) },
   { id: 'slider', beats: 10, name: 'Edit', render: (D) => byId('before-after-slider-scrub')!.render(D) },
   { id: 'quad', beats: 6, name: 'Avatar. Lip sync.', render: (D) => byId('quad-split-parallel-scenes')!.render(D) },
   { id: 'vfx', beats: 11, name: 'AI-VFX. Effects.', render: (D) => byId('light-play-moves')!.render(D) },
-  { id: 'lockup', beats: 7, render: (D) => <LogoShrinkLockup D={D} /> },
+  { id: 'lockup', beats: 7, render: (D) => <VCenter><LogoShrinkLockup D={D} /></VCenter> },
 ];
 export const socialFrames = () => beatF(SOCIAL_ITEMS.reduce((a, i) => a + i.beats, 0));
 export const SocialFilm: React.FC = () => {
@@ -82,7 +87,7 @@ export const SocialFilm: React.FC = () => {
         const s = beatF(b); b += it.beats; const D = beatF(b) - s;
         return (
           <Sequence key={it.id} from={s} durationInFrames={D}>
-            {it.name ? <VShot D={D} name={it.name}>{it.render(D)}</VShot> : <AbsoluteFill><VBG />{it.render(D)}</AbsoluteFill>}
+            {it.name ? <VShot D={D} name={it.name}>{it.render(D)}</VShot> : <AbsoluteFill style={{ background: BRAND.bg }}>{it.render(D)}</AbsoluteFill>}
           </Sequence>
         );
       })}
