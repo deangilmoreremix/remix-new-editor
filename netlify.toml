@@ -48,6 +48,17 @@
 
 # Brand Studio site scraper (POST /api/scrape): headless Chromium behind the
 # discovery SSRF guard. Declares its own path, so no redirect is needed.
+# SmartVid MCP gateway and hosted MCP endpoint. Bundled with esbuild so the MCP SDK (a dependency of the
+# workspace package packages/studio-mcp-core, not of the root) is inlined instead of traced at runtime.
+# The gateway also runs the Lead Finder / brand-scrape handlers in-process, so the browser packages stay external.
+[functions."mcp-gateway"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
+
+[functions."mcp-http"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]
+
 [functions."brand-scrape"]
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core", "playwright"]

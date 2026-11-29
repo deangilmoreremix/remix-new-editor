@@ -6,7 +6,7 @@
  */
 import '../../../styles/video-site.css';
 // One stylesheet per pixel-matched design (styles/site/NN-name.css), loaded automatically.
-import.meta.glob('../../../styles/site/*.css', { eager: true });
+try { import.meta.glob('../../../styles/site/*.css', { eager: true }); } catch { /* not running under Vite: no stylesheets to load */ }
 import { safeUrl } from './templates.js';
 import { icon } from './siteIcons.js';
 

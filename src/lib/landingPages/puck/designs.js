@@ -54,7 +54,10 @@ const STARTER = [
 ];
 
 // One file per converted design (puck/designs/NN-name.js, default export = a template object), registered automatically.
-const EXTRA = Object.entries(import.meta.glob('./designs/*.js', { eager: true }))
+// `import.meta.glob` exists only under Vite; server bundles (the MCP gateway) have just the starter designs.
+let EXTRA_MODULES = {};
+try { EXTRA_MODULES = import.meta.glob('./designs/*.js', { eager: true }); } catch { /* not running under Vite */ }
+const EXTRA = Object.entries(EXTRA_MODULES)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([, m]) => m.default)
   .filter(Boolean);
