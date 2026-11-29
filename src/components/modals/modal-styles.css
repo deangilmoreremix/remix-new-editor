@@ -4323,3 +4323,29 @@
   .pm-root .volume-controls .volume-input { display: none; } /* system volume on touch devices */
 }
 @media (prefers-reduced-motion: reduce) { .pm-root * { transition: none !important; } }
+
+/* Improve Picture / Zoom & View */
+.pm-root .pm-tool { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+.pm-badge { min-width: 16px; padding: 1px 5px; border-radius: 999px; background: var(--primary); color: var(--on-primary, #000); font-size: 10px; }
+.pm-badge[hidden], .pm-panel[hidden] { display: none; }
+.pm-panel { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); }
+.pm-note { margin: 0; font-size: 12px; color: var(--muted); }
+.pm-chips, .pm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pm-chip { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; }
+.pm-chip:hover { border-color: var(--primary); }
+.pm-chip[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.pm-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; }
+.pm-slider { display: grid; grid-template-columns: 82px 1fr 48px 24px; align-items: center; gap: 8px; font-size: 12px; }
+.pm-slider input { accent-color: var(--primary); min-width: 0; }
+.pm-reset-one { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; }
+.pm-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.pm-zoom-readout { font-size: 12px; color: var(--muted); min-width: 40px; }
+.pm-pannable { cursor: grab; touch-action: none; }
+.pm-pannable:active { cursor: grabbing; }
+.pm-root .media-video { transform-origin: center center; will-change: transform, filter; }
+.pm-root.pm-cinema .viewport-wrapper { max-height: 78vh; border-radius: 0; }
+.pm-root.pm-cinema .media-video { max-height: 78vh; }
+.pm-root.pm-cinema .previewmedia-info, .pm-root.pm-focus .previewmedia-info,
+.pm-root.pm-focus .previewmedia-header, .pm-root.pm-focus .pm-section-bar, .pm-root.pm-focus .pm-panel { display: none; }
+.pm-root.pm-focus .viewport-wrapper { max-height: 80vh; }
+@media (max-width: 640px) { .pm-slider { grid-template-columns: 70px 1fr 44px 28px; } .pm-tool-label { display: none; } }

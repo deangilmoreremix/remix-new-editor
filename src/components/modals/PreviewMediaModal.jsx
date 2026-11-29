@@ -4,6 +4,11 @@ import {
   validateRange, loopSeekTarget, describeMetadata, aspectCss, describeMediaError,
   escapeAttr, isEditableTarget, loadPrefs, savePrefs,
 } from '../../lib/playback/playbackCore.js';
+import {
+  PICTURE_PRESETS, PICTURE_CONTROLS, ZOOM_STEPS, normalizePicture, normalizeView, buildFilter, buildTransform,
+  isPictureDefault, activePictureCount, matchingPreset, nextZoomStep, actualSizeZoom, pinchZoom, clampPan,
+  loadPicture, savePicture, clearPicture,
+} from '../../lib/playback/viewAdjust.js';
 
 const SKIP_SECONDS = 10;
 const ARROW_SECONDS = 5;
@@ -38,6 +43,15 @@ export class PreviewMediaModal extends BaseModal {
     this.aspectRatio = 'Auto';
     this.section = { start: null, end: null, enabled: false };
 
+    // Viewing-only adjustments: never saved to the project or applied to exports.
+    const savedPicture = loadPicture(this.userId);
+    this.rememberPicture = !!savedPicture;
+    this.picture = normalizePicture(savedPicture);
+    this.view = normalizeView({});
+    this.compare = false;
+    this.box = { width: 0, height: 0 };
+    this._pointers = new Map();
+
     this._boundOverlay = null; // overlay we already attached listeners to
     this._scrubbing = false;
     this._raf = 0;
@@ -63,6 +77,8 @@ export class PreviewMediaModal extends BaseModal {
           </div>
           <div class="header-controls">
             <button type="button" class="control-btn" data-action="loop" aria-label="Loop whole video" aria-pressed="false" title="Loop whole video">🔁</button>
+            ${isVideo ? `<button type="button" class="control-btn pm-tool" data-panel="picture" aria-expanded="false" aria-controls="pm-panel-picture" title="Improve Picture">🎨 <span class="pm-tool-label">Improve Picture</span><span class="pm-badge" hidden></span></button>
+            <button type="button" class="control-btn pm-tool" data-panel="view" aria-expanded="false" aria-controls="pm-panel-view" title="Zoom &amp; View">🔍 <span class="pm-tool-label">Zoom &amp; View</span></button>` : ''}
             ${isVideo ? '<button type="button" class="control-btn" data-action="pip" aria-label="Picture in picture" title="Picture in picture">⊟</button>' : ''}
             <button type="button" class="control-btn" data-action="fullscreen" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
           </div>
@@ -79,6 +95,8 @@ export class PreviewMediaModal extends BaseModal {
           </div>
           ${!isImage && this.mediaUrl ? '<div class="pm-waveform" hidden aria-label="Audio waveform"></div>' : ''}
         </div>
+
+        ${isVideo && this.mediaUrl ? this.renderPanels() : ''}
 
         ${isImage ? '' : `
         <div class="previewmedia-controls">
@@ -148,6 +166,54 @@ export class PreviewMediaModal extends BaseModal {
     `;
   }
 
+  renderPanels() {
+    const presets = Object.entries(PICTURE_PRESETS).map(([id, p]) => `<button type="button" class="pm-chip" data-picture-preset="${id}" aria-pressed="false">${escapeAttr(p.label)}</button>`).join('');
+    const sliders = PICTURE_CONTROLS.map((c) => `
+      <label class="pm-slider"><span class="pm-slider-name">${c.label}</span>
+        <input type="range" min="${c.min}" max="${c.max}" step="${c.key === 'blur' ? 0.5 : 1}" value="${this.picture[c.key]}" data-picture-key="${c.key}" aria-label="${c.label}" />
+        <output data-picture-out="${c.key}">${this.picture[c.key]}${c.unit}</output>
+        <button type="button" class="pm-reset-one" data-picture-reset="${c.key}" aria-label="Reset ${c.label}" title="Reset ${c.label}">↺</button>
+      </label>`).join('');
+    const zooms = ZOOM_STEPS.map((z) => `<button type="button" class="pm-chip" data-zoom="${z}" aria-pressed="false">${Math.round(z * 100)}%</button>`).join('');
+    return `
+      <div class="pm-panel" id="pm-panel-picture" data-panel-body="picture" hidden>
+        <p class="pm-note">Viewing adjustments only. Your original video and exports are not changed.</p>
+        <div class="pm-chips" role="group" aria-label="Picture presets">${presets}</div>
+        <div class="pm-sliders">${sliders}</div>
+        <div class="pm-row">
+          <button type="button" class="modal-btn modal-btn-secondary" data-picture-compare aria-pressed="false">Compare with original</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-picture-reset-all>Reset all</button>
+          <label class="pm-check"><input type="checkbox" data-picture-remember ${this.rememberPicture ? 'checked' : ''} /> Remember my picture settings</label>
+        </div>
+      </div>
+      <div class="pm-panel" id="pm-panel-view" data-panel-body="view" hidden>
+        <p class="pm-note">Viewing only. Zoom, rotate and flip never change the video or exports. Drag to pan when zoomed; pinch on touch screens.</p>
+        <div class="pm-row" role="group" aria-label="Fit">
+          <button type="button" class="pm-chip" data-fit="contain" aria-pressed="true">Fit to screen</button>
+          <button type="button" class="pm-chip" data-fit="cover" aria-pressed="false">Fill screen</button>
+          <button type="button" class="pm-chip" data-view="actual">Actual size</button>
+        </div>
+        <div class="pm-row" role="group" aria-label="Zoom">
+          <button type="button" class="pm-chip" data-view="zoom-out" aria-label="Zoom out">−</button>
+          ${zooms}
+          <button type="button" class="pm-chip" data-view="zoom-in" aria-label="Zoom in">+</button>
+          <span class="pm-zoom-readout" aria-live="polite">100%</span>
+        </div>
+        <div class="pm-row" role="group" aria-label="Orientation">
+          <button type="button" class="pm-chip" data-view="rotate-ccw">⟲ Rotate left</button>
+          <button type="button" class="pm-chip" data-view="rotate-cw">⟳ Rotate right</button>
+          <button type="button" class="pm-chip" data-view="flip-h" aria-pressed="false">⇋ Flip horizontal</button>
+          <button type="button" class="pm-chip" data-view="flip-v" aria-pressed="false">⇅ Flip vertical</button>
+        </div>
+        <div class="pm-row">
+          <button type="button" class="pm-chip" data-view="center">Center</button>
+          <button type="button" class="pm-chip" data-view="reset">Reset view</button>
+          <button type="button" class="pm-chip" data-mode="cinema" aria-pressed="false">Cinema mode</button>
+          <button type="button" class="pm-chip" data-mode="focus" aria-pressed="false">Distraction-free</button>
+        </div>
+      </div>`;
+  }
+
   getFileName() {
     if (!this.mediaUrl) return 'No file selected';
     try {
@@ -172,7 +238,12 @@ export class PreviewMediaModal extends BaseModal {
     if (!root) return;
 
     root.addEventListener('click', (e) => this.onClick(e));
-    root.addEventListener('input', (e) => { if (e.target.classList.contains('volume-input')) this.setVolume(parseInt(e.target.value, 10)); });
+    root.addEventListener('input', (e) => {
+      if (e.target.classList.contains('volume-input')) this.setVolume(parseInt(e.target.value, 10));
+      else if (e.target.dataset?.pictureKey) this.setPicture({ [e.target.dataset.pictureKey]: parseFloat(e.target.value) });
+    });
+    root.addEventListener('change', (e) => { if (e.target.matches?.('[data-picture-remember]')) this.setRemember(e.target.checked); });
+    this.bindViewport();
     this.overlay.addEventListener('keydown', (e) => this.onKeyDown(e));
     this.bindScrubber();
     this.bindMedia();
@@ -186,8 +257,172 @@ export class PreviewMediaModal extends BaseModal {
     this.applyInitialState();
   }
 
+  /* ---------------- Improve Picture / Zoom & View ---------------- */
+
+  /** @returns {boolean} true if the click belonged to the picture/view tools */
+  onToolClick(e) {
+    const t = e.target;
+    const panelBtn = t.closest?.('[data-panel]');
+    if (panelBtn) { this.togglePanel(panelBtn.dataset.panel); return true; }
+    const preset = t.closest?.('[data-picture-preset]');
+    if (preset) { this.setPicture(PICTURE_PRESETS[preset.dataset.picturePreset].values, true); return true; }
+    const one = t.closest?.('[data-picture-reset]');
+    if (one) { this.setPicture({ [one.dataset.pictureReset]: normalizePicture({})[one.dataset.pictureReset] }); return true; }
+    if (t.closest?.('[data-picture-reset-all]')) { this.setPicture(normalizePicture({}), true); return true; }
+    if (t.closest?.('[data-picture-compare]')) { this.setCompare(!this.compare); return true; }
+    const fit = t.closest?.('[data-fit]');
+    if (fit) { this.setView({ fit: fit.dataset.fit }); return true; }
+    const zoom = t.closest?.('[data-zoom]');
+    if (zoom) { this.setView({ zoom: parseFloat(zoom.dataset.zoom) }); return true; }
+    const mode = t.closest?.('[data-mode]');
+    if (mode) { this.toggleMode(mode.dataset.mode); return true; }
+    const v = t.closest?.('[data-view]')?.dataset.view;
+    if (!v) return false;
+    const cur = this.view;
+    const actions = {
+      'zoom-in': () => this.setView({ zoom: nextZoomStep(cur.zoom, 1) }),
+      'zoom-out': () => this.setView({ zoom: nextZoomStep(cur.zoom, -1) }),
+      actual: () => {
+        const z = actualSizeZoom(this.media?.videoWidth, this.media?.videoHeight, this.box);
+        if (z === null) this.showStatus('Actual size needs the video to finish loading first.', 'warn');
+        else this.setView({ zoom: z });
+      },
+      'rotate-cw': () => this.setView({ rotate: cur.rotate + 90 }),
+      'rotate-ccw': () => this.setView({ rotate: cur.rotate - 90 }),
+      'flip-h': () => this.setView({ flipH: !cur.flipH }),
+      'flip-v': () => this.setView({ flipV: !cur.flipV }),
+      center: () => this.setView({ panX: 0, panY: 0 }),
+      reset: () => { this.setView(normalizeView({})); this.setMode(null); },
+    };
+    actions[v]?.();
+    return true;
+  }
+
+  togglePanel(name) {
+    const open = this.q(`[data-panel-body="${name}"]`)?.hidden !== false;
+    this.closePanels();
+    if (!open) return;
+    const body = this.q(`[data-panel-body="${name}"]`);
+    if (body) body.hidden = false;
+    this.q(`[data-panel="${name}"]`)?.setAttribute('aria-expanded', 'true');
+  }
+
+  /** @returns {boolean} true if a panel was open */
+  closePanels() {
+    let was = false;
+    this.overlay?.querySelectorAll('.pm-panel').forEach((p) => { if (!p.hidden) was = true; p.hidden = true; });
+    this.overlay?.querySelectorAll('[data-panel]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    return was;
+  }
+
+  setPicture(patch) {
+    this.picture = normalizePicture({ ...this.picture, ...patch });
+    if (this.compare) this.compare = false;
+    this.applyPicture();
+    if (this.rememberPicture) savePicture(this.userId, this.picture);
+  }
+
+  setRemember(on) {
+    this.rememberPicture = on;
+    if (on) savePicture(this.userId, this.picture); else clearPicture(this.userId);
+  }
+
+  setCompare(on) {
+    this.compare = on;
+    this.applyPicture();
+  }
+
+  applyPicture() {
+    const video = this.q('.media-video');
+    if (video) video.style.filter = this.compare ? 'none' : buildFilter(this.picture);
+    PICTURE_CONTROLS.forEach((c) => {
+      const input = this.q(`[data-picture-key="${c.key}"]`);
+      if (input && String(input.value) !== String(this.picture[c.key])) input.value = String(this.picture[c.key]);
+      const out = this.q(`[data-picture-out="${c.key}"]`);
+      if (out) out.textContent = `${this.picture[c.key]}${c.unit}`;
+    });
+    const current = matchingPreset(this.picture);
+    this.overlay?.querySelectorAll('[data-picture-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.picturePreset === current)));
+    this.setPressed('[data-picture-compare]', this.compare);
+    const n = activePictureCount(this.picture);
+    const badge = this.q('[data-panel="picture"] .pm-badge');
+    if (badge) { badge.hidden = n === 0; badge.textContent = String(n); }
+    this.q('[data-panel="picture"]')?.classList.toggle('active', !isPictureDefault(this.picture));
+  }
+
+  setView(patch) {
+    this.view = normalizeView({ ...this.view, ...patch });
+    const c = clampPan(this.view.panX, this.view.panY, this.view.zoom, this.box);
+    this.view.panX = c.panX; this.view.panY = c.panY;
+    this.applyView();
+  }
+
+  applyView() {
+    const video = this.q('.media-video');
+    if (!video) return;
+    video.style.transform = buildTransform(this.view, this.box);
+    video.style.objectFit = this.view.fit;
+    this.q('.viewport-wrapper')?.classList.toggle('pm-pannable', this.view.zoom > 1);
+    this.overlay.querySelectorAll('[data-zoom]').forEach((b) => b.setAttribute('aria-pressed', String(Math.abs(parseFloat(b.dataset.zoom) - this.view.zoom) < 0.01)));
+    this.overlay.querySelectorAll('[data-fit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fit === this.view.fit)));
+    this.setPressed('[data-view="flip-h"]', this.view.flipH);
+    this.setPressed('[data-view="flip-v"]', this.view.flipV);
+    const readout = this.q('.pm-zoom-readout');
+    if (readout) readout.textContent = `${Math.round(this.view.zoom * 100)}%`;
+  }
+
+  toggleMode(mode) { this.setMode(this.mode === mode ? null : mode); }
+
+  setMode(mode) {
+    this.mode = mode;
+    const root = this.q('.pm-root');
+    root?.classList.toggle('pm-cinema', mode === 'cinema');
+    root?.classList.toggle('pm-focus', mode === 'focus');
+    this.setPressed('[data-mode="cinema"]', mode === 'cinema');
+    this.setPressed('[data-mode="focus"]', mode === 'focus');
+    if (mode === 'focus') this.closePanels();
+  }
+
+  /** Drag to pan and pinch to zoom, on the picture only; the controls are separate elements. */
+  bindViewport() {
+    const wrap = this.q('.viewport-wrapper');
+    if (!wrap || this.mediaType !== 'video') return;
+    if (typeof globalThis.ResizeObserver !== 'undefined') {
+      this._ro = new globalThis.ResizeObserver(() => { this.measure(); this.setView({}); });
+      this._ro.observe(wrap);
+    }
+    this.measure();
+    const dist = () => { const [a, b] = [...this._pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    wrap.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { wrap.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+      if (this._pointers.size === 2) this._pinch = { zoom: this.view.zoom, d: dist() };
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      const prev = this._pointers.get(e.pointerId);
+      if (!prev) return;
+      if (this._pointers.size === 2 && this._pinch) {
+        this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        this.setView({ zoom: pinchZoom(this._pinch.zoom, this._pinch.d, dist()) });
+      } else if (this._pointers.size === 1 && this.view.zoom > 1) {
+        this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        this.setView({ panX: this.view.panX + (e.clientX - prev.x), panY: this.view.panY + (e.clientY - prev.y) });
+      }
+    });
+    const up = (e) => { this._pointers.delete(e.pointerId); if (this._pointers.size < 2) this._pinch = null; };
+    wrap.addEventListener('pointerup', up);
+    wrap.addEventListener('pointercancel', up);
+  }
+
+  measure() {
+    const wrap = this.q('.viewport-wrapper');
+    if (wrap) this.box = { width: wrap.clientWidth, height: wrap.clientHeight };
+  }
+
   destroy() {
     cancelAnimationFrame(this._raf);
+    this._ro?.disconnect();
     try { this._wavesurfer?.destroy(); } catch { /* already gone */ }
     this._wavesurfer = null;
     try { this.media?.pause(); } catch { /* ignore */ }
@@ -213,6 +448,8 @@ export class PreviewMediaModal extends BaseModal {
     this.syncTransport();
     this.syncSection();
     this.syncPip();
+    this.applyPicture();
+    this.applyView();
   }
 
   /* ---------------- media events ---------------- */
@@ -252,6 +489,7 @@ export class PreviewMediaModal extends BaseModal {
   /* ---------------- input ---------------- */
 
   onClick(e) {
+    if (this.onToolClick(e)) return;
     const speedBtn = e.target.closest('[data-speed]');
     if (speedBtn) return this.setSpeed(parseFloat(speedBtn.dataset.speed));
     const aspectBtn = e.target.closest('[data-aspect]');
@@ -291,7 +529,11 @@ export class PreviewMediaModal extends BaseModal {
   onKeyDown(e) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     if (isEditableTarget(e.target)) return;
-    if (e.key === 'Escape') { if (this.closeMenus()) e.stopPropagation(); return; }
+    if (e.key === 'Escape') {
+      // Close the innermost thing first: menu, then panel, then a viewing mode.
+      if (this.closeMenus() || this.closePanels() || (this.mode && (this.setMode(null), true))) e.stopPropagation();
+      return;
+    }
     // Buttons and the seek slider handle Space/Enter/arrows themselves.
     const onButton = e.target.closest?.('button');
     const onSlider = e.target.classList?.contains('scrubber-track');

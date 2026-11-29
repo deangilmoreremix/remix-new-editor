@@ -157,4 +157,100 @@ describe('PreviewMediaModal playback surface', () => {
     const names = remove.mock.calls.map((c) => c[0]);
     expect(names).toEqual(expect.arrayContaining(['fullscreenchange', 'pointerdown']));
   });
+
+  describe('Improve Picture and Zoom & View', () => {
+    const click = (m, sel) => m.overlay.querySelector(sel).click();
+
+    test('panels are closed by default, open on demand and close with Escape', () => {
+      const m = open();
+      expect(m.overlay.querySelector('[data-panel-body="picture"]').hidden).toBe(true);
+      click(m, '[data-panel="picture"]');
+      expect(m.overlay.querySelector('[data-panel-body="picture"]').hidden).toBe(false);
+      click(m, '[data-panel="view"]'); // only one panel at a time
+      expect(m.overlay.querySelector('[data-panel-body="picture"]').hidden).toBe(true);
+      m.overlay.querySelector('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(m.overlay.querySelector('[data-panel-body="view"]').hidden).toBe(true);
+    });
+
+    test('picture filter goes on the video only, never the controls, and keeps the same element', () => {
+      const m = open();
+      const el = media(m);
+      click(m, '[data-picture-preset="blackWhite"]');
+      expect(el.style.filter).toContain('grayscale(100%)');
+      expect(m.overlay.querySelector('.previewmedia-controls').style.filter).toBe('');
+      expect(m.overlay.querySelector('.pm-root').style.filter).toBe('');
+      expect(media(m)).toBe(el);
+      expect(m.overlay.querySelector('[data-panel="picture"] .pm-badge').hidden).toBe(false);
+    });
+
+    test('compare shows the original, single reset and reset-all restore defaults', () => {
+      const m = open();
+      const el = media(m);
+      const slider = m.overlay.querySelector('[data-picture-key="brightness"]');
+      slider.value = '130'; slider.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(el.style.filter).toContain('brightness(130%)');
+      click(m, '[data-picture-compare]');
+      expect(el.style.filter).toBe('none');
+      click(m, '[data-picture-compare]');
+      expect(el.style.filter).toContain('brightness(130%)');
+      click(m, '[data-picture-reset="brightness"]');
+      expect(el.style.filter).toBe('none');
+      click(m, '[data-picture-preset="vivid"]');
+      click(m, '[data-picture-reset-all]');
+      expect(el.style.filter).toBe('none');
+      expect(m.overlay.querySelector('[data-panel="picture"] .pm-badge').hidden).toBe(true);
+    });
+
+    test('picture settings persist only when the user opts in', () => {
+      const a = open({ userId: 'pic_user' });
+      click(a, '[data-picture-preset="warm"]');
+      expect(open({ userId: 'pic_user' }).picture.warmth).toBe(0);
+      const cb = a.overlay.querySelector('[data-picture-remember]');
+      cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(open({ userId: 'pic_user' }).picture.warmth).toBe(45);
+      expect(open({ userId: 'someone_else' }).picture.warmth).toBe(0);
+    });
+
+    test('zoom, rotate and flip change only the video transform', () => {
+      const m = open();
+      const el = media(m);
+      click(m, '[data-zoom="2"]');
+      expect(el.style.transform).toContain('scale(2)');
+      click(m, '[data-view="flip-h"]');
+      click(m, '[data-view="rotate-cw"]');
+      expect(el.style.transform).toContain('rotate(90deg)');
+      expect(el.style.transform).toContain('scaleX(-1)');
+      click(m, '[data-view="reset"]');
+      expect(el.style.transform).toBe('none');
+      expect(m.overlay.querySelector('.previewmedia-controls').style.transform).toBe('');
+    });
+
+    test('dragging pans only while zoomed', () => {
+      const m = open();
+      m.box = { width: 800, height: 450 };
+      const wrap = m.overlay.querySelector('.viewport-wrapper');
+      const ptr = (type, x, id = 1) => { const e = new Event(type, { bubbles: true }); Object.assign(e, { pointerId: id, clientX: x, clientY: 0, button: 0, pointerType: 'mouse' }); wrap.dispatchEvent(e); };
+      ptr('pointerdown', 100); ptr('pointermove', 160);
+      expect(m.view.panX).toBe(0); // at 1x nothing to pan
+      ptr('pointerup', 160);
+      click(m, '[data-zoom="2"]');
+      ptr('pointerdown', 100); ptr('pointermove', 160); ptr('pointerup', 160);
+      expect(m.view.panX).toBe(60);
+      click(m, '[data-view="center"]');
+      expect(m.view.panX).toBe(0);
+    });
+
+    test('cinema and distraction-free modes toggle and Escape leaves them', () => {
+      const m = open();
+      click(m, '[data-mode="focus"]');
+      expect(m.overlay.querySelector('.pm-root').classList.contains('pm-focus')).toBe(true);
+      m.overlay.querySelector('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(m.overlay.querySelector('.pm-root').classList.contains('pm-focus')).toBe(false);
+    });
+
+    test('audio has no picture or zoom tools', () => {
+      const m = open({ mediaType: 'audio' });
+      expect(m.overlay.querySelector('[data-panel]')).toBeNull();
+    });
+  });
 });
