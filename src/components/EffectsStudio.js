@@ -66,7 +66,9 @@ function getEffectsForModel(modelId) {
 
 async function EffectsCatalogStudio() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden relative';
+  // Phones stack the effects list above the prompt controls, which together are taller than the screen: let the page
+  // scroll there. From md up the studio is a fixed two-pane layout whose panes scroll on their own.
+  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-y-auto md:overflow-hidden relative';
   mountStudioChrome(container, { currentRoute: 'effects' });
 
   let activeTab = EFFECT_TABS[0];
@@ -182,7 +184,7 @@ async function EffectsCatalogStudio() {
   container.appendChild(topBar);
 
   const bodyArea = document.createElement('div');
-  bodyArea.className = 'flex flex-1 overflow-hidden';
+  bodyArea.className = 'flex flex-1 min-h-[420px] md:min-h-0 shrink-0 md:shrink overflow-hidden';
 
   const effectsPanel = document.createElement('div');
   effectsPanel.className = 'w-full md:w-[340px] lg:w-[400px] shrink-0 overflow-y-auto px-4 md:px-6 pb-6 md:border-r border-white/5';
