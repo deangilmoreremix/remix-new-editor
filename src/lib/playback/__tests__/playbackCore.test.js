@@ -140,3 +140,23 @@ describe('media session', () => {
     delete navigator.mediaSession;
   });
 });
+
+import { parseTimestamp, timestampUrl } from '../playbackCore.js';
+describe('timestamp links', () => {
+  test('parses common forms and rejects junk', () => {
+    expect(parseTimestamp('90')).toBe(90);
+    expect(parseTimestamp('90s')).toBe(90);
+    expect(parseTimestamp('1m30s')).toBe(90);
+    expect(parseTimestamp('1:30')).toBe(90);
+    expect(parseTimestamp('1:02:03')).toBe(3723);
+    ['', 'abc', '-5', '99999999', null, undefined, '1:99x'].forEach((v) => expect(parseTimestamp(v)).toBeNull());
+  });
+  test('keeps campaign and recipient parameters', () => {
+    const out = timestampUrl('https://go.example.com/watch/abc?utm_source=email&r=123', 154.9);
+    const u = new URL(out);
+    expect(u.searchParams.get('t')).toBe('154');
+    expect(u.searchParams.get('utm_source')).toBe('email');
+    expect(u.searchParams.get('r')).toBe('123');
+    expect(timestampUrl('https://x.com/w?t=5', 20)).toContain('t=20');
+  });
+});

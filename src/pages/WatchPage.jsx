@@ -15,6 +15,7 @@ import { fetchPersonalVoice, usesAiVoice } from '../lib/editor/publish/personalV
 import { createHeatmapCapture, singleLeadClipId } from '../lib/editor/publish/heatmapCapture.js';
 import { createInteractivePlayer } from '../lib/editor/publish/interactivePlayer.js';
 import { fillTemplate, calendarEmbedUrl } from '../lib/outreach/draft.js';
+import { parseTimestamp } from '../lib/playback/playbackCore.js';
 import { cleanTranscript, clock } from '../lib/outreach/transcript.js';
 import { searchLines, highlightPieces } from '../lib/outreach/transcriptSearch.js';
 import { captureEarlyPlay } from '../lib/editor/publish/earlyPlay.js';
@@ -311,6 +312,9 @@ export async function mountWatchPage(container, ref, deps = {}) {
   });
   frame.style.aspectRatio = `${player.model.width} / ${player.model.height}`;
   $('[data-dur]').textContent = fmt(player.duration);
+  // A shared moment (?t=90, 1m30s, 1:30): cue the video there. It still waits for the viewer to press play.
+  const startAt = parseTimestamp(params.get('t'));
+  if (startAt !== null && player.duration > 0) player.seek(Math.min(startAt, Math.max(0, player.duration - 0.5)));
 
   // AI animations play in their own sandboxed frame over the video.
   if (player.model.layers.some((l) => l.kind === 'code') && !deps.createEngine) {

@@ -5,6 +5,15 @@ import {
   escapeAttr, isEditableTarget, loadPrefs, savePrefs,
 } from '../../lib/playback/playbackCore.js';
 import {
+  mediaKeyFromUrl, loadMarks, addBookmark, renameBookmark, deleteBookmark, saveResume, clearResume,
+  shouldOfferResume, markerPercents,
+} from '../../lib/playback/bookmarks.js';
+import { createThumbnailProvider } from '../../lib/playback/thumbnails.js';
+import {
+  captureVideoFrame, captureFileName, copyImageToClipboard, canCopyImage, downloadBlob, CaptureError,
+} from '../../lib/playback/capture.js';
+import { timestampUrl } from '../../lib/playback/playbackCore.js';
+import {
   PICTURE_PRESETS, PICTURE_CONTROLS, ZOOM_STEPS, normalizePicture, normalizeView, buildFilter, buildTransform,
   isPictureDefault, activePictureCount, matchingPreset, nextZoomStep, actualSizeZoom, pinchZoom, clampPan,
   loadPicture, savePicture, clearPicture,
@@ -45,6 +54,12 @@ export class PreviewMediaModal extends BaseModal {
 
     // Viewing-only adjustments: never saved to the project or applied to exports.
     const savedPicture = loadPicture(this.userId);
+    // Navigation state. mediaKey is an app-supplied stable id, else a hash of origin+path (never the URL itself).
+    this.mediaKey = options.mediaKey || mediaKeyFromUrl(this.mediaUrl);
+    this.shareUrl = options.shareUrl || null; // only set by callers whose destination supports ?t=
+    this.onUseFrame = typeof options.onUseFrame === 'function' ? options.onUseFrame : null;
+    this.frameRate = null;
+    this._lastResumeSave = 0;
     this.rememberPicture = !!savedPicture;
     this.picture = normalizePicture(savedPicture);
     this.view = normalizeView({});
@@ -78,6 +93,8 @@ export class PreviewMediaModal extends BaseModal {
           <div class="header-controls">
             <button type="button" class="control-btn" data-action="loop" aria-label="Loop whole video" aria-pressed="false" title="Loop whole video">🔁</button>
             ${isVideo ? `<button type="button" class="control-btn pm-tool" data-panel="picture" aria-expanded="false" aria-controls="pm-panel-picture" title="Improve Picture">🎨 <span class="pm-tool-label">Improve Picture</span><span class="pm-badge" hidden></span></button>
+            <button type="button" class="control-btn pm-tool" data-panel="navigate" aria-expanded="false" aria-controls="pm-panel-navigate" title="Navigate Video">🔖 <span class="pm-tool-label">Navigate</span></button>
+            <button type="button" class="control-btn pm-tool" data-panel="capture" aria-expanded="false" aria-controls="pm-panel-capture" title="Capture &amp; Share">📸 <span class="pm-tool-label">Capture &amp; Share</span></button>
             <button type="button" class="control-btn pm-tool" data-panel="view" aria-expanded="false" aria-controls="pm-panel-view" title="Zoom &amp; View">🔍 <span class="pm-tool-label">Zoom &amp; View</span></button>` : ''}
             ${isVideo ? '<button type="button" class="control-btn" data-action="pip" aria-label="Picture in picture" title="Picture in picture">⊟</button>' : ''}
             <button type="button" class="control-btn" data-action="fullscreen" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
@@ -85,6 +102,12 @@ export class PreviewMediaModal extends BaseModal {
         </div>
 
         <div class="pm-status" role="status" aria-live="polite" hidden></div>
+        <div class="pm-resume" role="group" aria-label="Continue watching" hidden>
+          <span class="pm-resume-text"></span>
+          <button type="button" class="modal-btn modal-btn-primary" data-resume="continue">Continue</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-resume="restart">Start over</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-resume="dismiss" aria-label="Dismiss">✕</button>
+        </div>
 
         <div class="previewmedia-viewport">
           <div class="viewport-wrapper" style="aspect-ratio: ${aspectCss(this.aspectRatio)};">
@@ -103,6 +126,8 @@ export class PreviewMediaModal extends BaseModal {
           <div class="timeline-scrubber">
             <div class="scrubber-track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00">
               <div class="pm-section" hidden></div>
+              <div class="pm-markers" aria-hidden="true"></div>
+              <div class="pm-hover" hidden><canvas class="pm-hover-thumb" width="160" height="90" hidden></canvas><span class="pm-hover-time">0:00</span></div>
               <div class="scrubber-progress"></div>
               <div class="scrubber-handle"></div>
             </div>
@@ -186,6 +211,33 @@ export class PreviewMediaModal extends BaseModal {
           <label class="pm-check"><input type="checkbox" data-picture-remember ${this.rememberPicture ? 'checked' : ''} /> Remember my picture settings</label>
         </div>
       </div>
+      <div class="pm-panel" id="pm-panel-navigate" data-panel-body="navigate" hidden>
+        <div class="pm-row">
+          <button type="button" class="modal-btn modal-btn-secondary" data-nav="add-bookmark" title="Bookmark this moment (B)">🔖 Bookmark this moment</button>
+          <button type="button" class="pm-chip" data-nav="start">⏮ Start</button>
+          <button type="button" class="pm-chip" data-nav="end">End ⏭</button>
+          <button type="button" class="pm-chip" data-nav="prev-frame" disabled title="Frame stepping needs the video's frame rate">◀ Frame</button>
+          <button type="button" class="pm-chip" data-nav="next-frame" disabled title="Frame stepping needs the video's frame rate">Frame ▶</button>
+          <span class="pm-frame-readout" aria-live="polite"></span>
+        </div>
+        <p class="pm-note">Bookmarks are saved in this browser only, for your account.</p>
+        <ul class="pm-bookmarks" aria-label="Bookmarks"></ul>
+        <div class="pm-row"><button type="button" class="pm-chip" data-nav="clear-history">Clear saved bookmarks and resume point for this video</button></div>
+      </div>
+      <div class="pm-panel" id="pm-panel-capture" data-panel-body="capture" hidden>
+        <p class="pm-note">Captures the source video frame at the current moment (no overlays or picture adjustments). Nothing is saved unless you choose to.</p>
+        <div class="pm-row">
+          <button type="button" class="modal-btn modal-btn-secondary" data-capture="copy">Copy frame</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-capture="png">Download PNG</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-capture="jpeg">Download JPEG</button>
+          ${this.onUseFrame ? '<button type="button" class="modal-btn modal-btn-primary" data-capture="use">Use this frame</button>' : ''}
+        </div>
+        <div class="pm-row">
+          <button type="button" class="modal-btn modal-btn-secondary" data-share="time">Copy timestamp</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-share="link" ${this.shareUrl ? '' : 'disabled title="This video\'s page doesn\'t support links to a moment"'}>Copy link at this time</button>
+          ${typeof navigator !== 'undefined' && navigator.share && this.shareUrl ? '<button type="button" class="modal-btn modal-btn-secondary" data-share="native">Share…</button>' : ''}
+        </div>
+      </div>
       <div class="pm-panel" id="pm-panel-view" data-panel-body="view" hidden>
         <p class="pm-note">Viewing only. Zoom, rotate and flip never change the video or exports. Drag to pan when zoomed; pinch on touch screens.</p>
         <div class="pm-row" role="group" aria-label="Fit">
@@ -243,6 +295,14 @@ export class PreviewMediaModal extends BaseModal {
       else if (e.target.dataset?.pictureKey) this.setPicture({ [e.target.dataset.pictureKey]: parseFloat(e.target.value) });
     });
     root.addEventListener('change', (e) => { if (e.target.matches?.('[data-picture-remember]')) this.setRemember(e.target.checked); });
+    root.addEventListener('keydown', (e) => {
+      if (!e.target.matches?.('[data-bm-input]')) return;
+      if (e.key === 'Enter') { renameBookmark(this.userId, this.mediaKey, e.target.dataset.bmInput, e.target.value); this.editingBm = null; this.renderBookmarks(); }
+      if (e.key === 'Escape') { e.stopPropagation(); this.editingBm = null; this.renderBookmarks(); }
+    });
+    root.addEventListener('focusout', (e) => {
+      if (e.target.matches?.('[data-bm-input]') && this.editingBm) { renameBookmark(this.userId, this.mediaKey, e.target.dataset.bmInput, e.target.value); this.editingBm = null; this.renderBookmarks(); }
+    });
     this.bindViewport();
     this.overlay.addEventListener('keydown', (e) => this.onKeyDown(e));
     this.bindScrubber();
@@ -255,6 +315,173 @@ export class PreviewMediaModal extends BaseModal {
     document.addEventListener('pointerdown', this._onDocClick);
 
     this.applyInitialState();
+  }
+
+  /* ---------------- Navigate: bookmarks, resume, hover thumbnails ---------------- */
+
+  onNav(action) {
+    switch (action) {
+      case 'add-bookmark':
+        if (!this.media) return;
+        addBookmark(this.userId, this.mediaKey, this.media.currentTime, '');
+        this.renderBookmarks();
+        this.showStatus(`Bookmarked ${formatTime(this.media.currentTime)}. Open Navigate to rename it.`, 'info');
+        return;
+      case 'start': return this.seekTo(0);
+      case 'end': return this.seekTo(this.duration);
+      case 'prev-frame': return this.stepFrame(-1);
+      case 'next-frame': return this.stepFrame(1);
+      case 'clear-history':
+        this.media?.pause();
+        loadMarks(this.userId, this.mediaKey).bookmarks.forEach((b) => deleteBookmark(this.userId, this.mediaKey, b.id));
+        clearResume(this.userId, this.mediaKey);
+        this.renderBookmarks();
+        this.showStatus('Saved bookmarks and resume point cleared for this video.', 'info');
+    }
+  }
+
+  renderBookmarks() {
+    const list = this.q('.pm-bookmarks');
+    const { bookmarks } = loadMarks(this.userId, this.mediaKey);
+    if (list) {
+      list.innerHTML = bookmarks.length ? bookmarks.map((b) => `
+        <li class="pm-bookmark">
+          <button type="button" class="pm-chip" data-bm-jump="${b.t}">${formatTime(b.t)}</button>
+          ${this.editingBm === b.id
+            ? `<input class="pm-bm-input" data-bm-input="${escapeAttr(b.id)}" value="${escapeAttr(b.label)}" maxlength="60" aria-label="Bookmark name" />`
+            : `<span class="pm-bm-label">${escapeAttr(b.label) || '<em>Untitled</em>'}</span>`}
+          <button type="button" class="pm-reset-one" data-bm-edit="${escapeAttr(b.id)}" aria-label="Rename bookmark">✎</button>
+          <button type="button" class="pm-reset-one" data-bm-delete="${escapeAttr(b.id)}" aria-label="Delete bookmark">🗑</button>
+        </li>`).join('') : '<li class="pm-note">No bookmarks yet. Press B while watching to add one.</li>';
+      list.querySelector('[data-bm-input]')?.focus();
+    }
+    this.renderMarkers();
+  }
+
+  renderMarkers() {
+    const host = this.q('.pm-markers');
+    if (!host) return;
+    const { bookmarks } = loadMarks(this.userId, this.mediaKey);
+    host.innerHTML = markerPercents(bookmarks, this.duration).map((b) => `<span class="pm-marker" style="left:${b.pct}%" title="${escapeAttr(b.label || formatTime(b.t))}"></span>`).join('');
+  }
+
+  offerResume() {
+    if (this._resumeOffered) return;
+    this._resumeOffered = true;
+    const { resume } = loadMarks(this.userId, this.mediaKey);
+    if (!resume || !shouldOfferResume(resume.t, this.duration)) return;
+    this._resumeAt = resume.t;
+    const box = this.q('.pm-resume');
+    if (!box) return;
+    this.q('.pm-resume-text').textContent = `Continue watching from ${formatTime(resume.t)}?`;
+    box.hidden = false;
+  }
+
+  onResume(choice) {
+    if (choice === 'continue') this.seekTo(this._resumeAt || 0);
+    if (choice === 'restart') clearResume(this.userId, this.mediaKey);
+    const box = this.q('.pm-resume');
+    if (box) box.hidden = true;
+  }
+
+  /** Frame stepping only when the file itself tells us its frame rate. */
+  stepFrame(delta) {
+    if (!this.frameRate || !this.media) return;
+    this.media.pause();
+    this.seekTo(this.media.currentTime + delta / this.frameRate);
+    this.syncFrameReadout();
+  }
+
+  syncFrameReadout() {
+    const el = this.q('.pm-frame-readout');
+    if (el) el.textContent = this.frameRate && this.media ? `Frame ${Math.round(this.media.currentTime * this.frameRate) + 1}` : '';
+  }
+
+  thumbs() {
+    if (!this._thumbs && this.mediaUrl && this.mediaType === 'video') this._thumbs = createThumbnailProvider(this.mediaUrl);
+    return this._thumbs;
+  }
+
+  /** Frame rate is read from the file only once the viewer opens Navigate (on demand, no eager fetch). */
+  async learnFrameRate() {
+    if (this.frameRate || this._learningFps) return;
+    this._learningFps = true;
+    const fps = await this.thumbs()?.getFrameRate();
+    this._learningFps = false;
+    if (!fps) return;
+    this.frameRate = fps;
+    this.q('[data-nav="prev-frame"]')?.removeAttribute('disabled');
+    this.q('[data-nav="next-frame"]')?.removeAttribute('disabled');
+    const cell = this.q('[data-info="frameRate"]');
+    if (cell) cell.textContent = describeMetadata({ frameRate: fps }).frameRate;
+    this.syncFrameReadout();
+  }
+
+  bindHover() {
+    const track = this.q('.scrubber-track');
+    const tip = this.q('.pm-hover');
+    if (!track || !tip) return;
+    const canvas = tip.querySelector('canvas');
+    const label = tip.querySelector('.pm-hover-time');
+    track.addEventListener('pointermove', (e) => {
+      if (!(this.duration > 0)) return;
+      const rect = track.getBoundingClientRect();
+      const t = timeFromPointer(e.clientX, rect, this.duration);
+      tip.hidden = false;
+      tip.style.left = `${clamp(((e.clientX - rect.left) / (rect.width || 1)) * 100, 8, 92)}%`;
+      label.textContent = formatTime(t);
+      if (this.mediaType !== 'video' || e.pointerType === 'touch') return;
+      clearTimeout(this._hoverTimer);
+      this._hoverTimer = setTimeout(async () => { // wait for the pointer to settle before fetching a frame
+        try {
+          const frame = await this.thumbs()?.getThumbnail(t);
+          if (!frame) return;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
+          canvas.hidden = false;
+        } catch { canvas.hidden = true; /* unreadable or blocked: the time label still works */ }
+      }, 120);
+    });
+    track.addEventListener('pointerleave', () => { clearTimeout(this._hoverTimer); tip.hidden = true; });
+  }
+
+  /* ---------------- Capture & Share ---------------- */
+
+  async onCapture(kind) {
+    const type = kind === 'jpeg' ? 'image/jpeg' : 'image/png';
+    try {
+      const blob = await captureVideoFrame(this.media, type);
+      const time = this.media.currentTime;
+      if (kind === 'copy') {
+        if (!canCopyImage()) throw new CaptureError('unsupported', "Copying images isn't supported in this browser. Use Download instead.");
+        await copyImageToClipboard(blob);
+        this.showStatus('Frame copied to the clipboard.', 'info');
+      } else if (kind === 'use') {
+        await this.onUseFrame?.({ blob, time, type });
+        this.showStatus('Frame sent.', 'info');
+      } else {
+        downloadBlob(blob, captureFileName(this.getFileName(), time, type));
+      }
+    } catch (err) {
+      this.showStatus(err instanceof CaptureError ? err.message : "The frame couldn't be captured.", 'warn');
+    }
+  }
+
+  async onShare(kind) {
+    const t = this.media ? this.media.currentTime : 0;
+    try {
+      if (kind === 'time') {
+        await navigator.clipboard.writeText(formatTime(t));
+        this.showStatus(`Copied ${formatTime(t)}.`, 'info');
+      } else {
+        const link = timestampUrl(this.shareUrl, t);
+        if (!link) throw new Error('bad-url');
+        if (kind === 'native') await navigator.share({ title: this.getFileName(), url: link });
+        else { await navigator.clipboard.writeText(link); this.showStatus(`Link copied (starts at ${formatTime(t)}).`, 'info'); }
+      }
+    } catch (err) {
+      if (err?.name !== 'AbortError') this.showStatus("Couldn't copy. Your browser blocked clipboard access.", 'warn');
+    }
   }
 
   /* ---------------- Improve Picture / Zoom & View ---------------- */
@@ -270,6 +497,20 @@ export class PreviewMediaModal extends BaseModal {
     if (one) { this.setPicture({ [one.dataset.pictureReset]: normalizePicture({})[one.dataset.pictureReset] }); return true; }
     if (t.closest?.('[data-picture-reset-all]')) { this.setPicture(normalizePicture({}), true); return true; }
     if (t.closest?.('[data-picture-compare]')) { this.setCompare(!this.compare); return true; }
+    const nav = t.closest?.('[data-nav]');
+    if (nav && !nav.disabled) { this.onNav(nav.dataset.nav); return true; }
+    const bmJump = t.closest?.('[data-bm-jump]');
+    if (bmJump) { this.seekTo(parseFloat(bmJump.dataset.bmJump)); return true; }
+    const bmDel = t.closest?.('[data-bm-delete]');
+    if (bmDel) { deleteBookmark(this.userId, this.mediaKey, bmDel.dataset.bmDelete); this.renderBookmarks(); return true; }
+    const bmEdit = t.closest?.('[data-bm-edit]');
+    if (bmEdit) { this.editingBm = bmEdit.dataset.bmEdit; this.renderBookmarks(); return true; }
+    const resume = t.closest?.('[data-resume]');
+    if (resume) { this.onResume(resume.dataset.resume); return true; }
+    const cap = t.closest?.('[data-capture]');
+    if (cap) { this.onCapture(cap.dataset.capture); return true; }
+    const share = t.closest?.('[data-share]');
+    if (share && !share.disabled) { this.onShare(share.dataset.share); return true; }
     const fit = t.closest?.('[data-fit]');
     if (fit) { this.setView({ fit: fit.dataset.fit }); return true; }
     const zoom = t.closest?.('[data-zoom]');
@@ -305,6 +546,7 @@ export class PreviewMediaModal extends BaseModal {
     const body = this.q(`[data-panel-body="${name}"]`);
     if (body) body.hidden = false;
     this.q(`[data-panel="${name}"]`)?.setAttribute('aria-expanded', 'true');
+    if (name === 'navigate') this.learnFrameRate();
   }
 
   /** @returns {boolean} true if a panel was open */
@@ -423,6 +665,9 @@ export class PreviewMediaModal extends BaseModal {
   destroy() {
     cancelAnimationFrame(this._raf);
     this._ro?.disconnect();
+    this._thumbs?.dispose();
+    this._thumbs = null;
+    if (this.media && this.duration > 0) saveResume(this.userId, this.mediaKey, this.media.currentTime, this.duration);
     try { this._wavesurfer?.destroy(); } catch { /* already gone */ }
     this._wavesurfer = null;
     try { this.media?.pause(); } catch { /* ignore */ }
@@ -450,6 +695,8 @@ export class PreviewMediaModal extends BaseModal {
     this.syncPip();
     this.applyPicture();
     this.applyView();
+    this.renderBookmarks();
+    this.bindHover();
   }
 
   /* ---------------- media events ---------------- */
@@ -457,9 +704,13 @@ export class PreviewMediaModal extends BaseModal {
   bindMedia() {
     const m = this.media;
     if (!m) return;
-    m.addEventListener('loadedmetadata', () => { this.duration = m.duration; this.syncMetadata(); this.syncProgress(); this.syncAspect(); });
+    m.addEventListener('loadedmetadata', () => { this.duration = m.duration; this.syncMetadata(); this.syncProgress(); this.syncAspect(); this.offerResume(); this.renderMarkers(); });
     m.addEventListener('durationchange', () => { this.duration = m.duration; this.syncMetadata(); });
-    m.addEventListener('timeupdate', () => { this.currentTime = m.currentTime; this.syncProgress(); });
+    m.addEventListener('timeupdate', () => {
+      this.currentTime = m.currentTime; this.syncProgress();
+      if (Date.now() - this._lastResumeSave > 5000 && this.duration > 0) { this._lastResumeSave = Date.now(); saveResume(this.userId, this.mediaKey, m.currentTime, this.duration); }
+    });
+    m.addEventListener('ended', () => clearResume(this.userId, this.mediaKey));
     m.addEventListener('play', () => { this.isPlaying = true; this.syncTransport(); this.startSectionWatch(); });
     m.addEventListener('pause', () => { this.isPlaying = false; this.syncTransport(); });
     m.addEventListener('ended', () => { this.isPlaying = false; this.syncTransport(); });
@@ -547,6 +798,9 @@ export class PreviewMediaModal extends BaseModal {
         case 'ArrowRight': if (onSlider || e.target.type === 'range') return false; this.seekBy(ARROW_SECONDS); return true;
         case 'ArrowUp': if (e.target.classList?.contains('volume-input')) return false; this.setVolume(this.volume + 5); return true;
         case 'ArrowDown': if (e.target.classList?.contains('volume-input')) return false; this.setVolume(this.volume - 5); return true;
+        case 'b': case 'B': if (this.mediaType === 'image') return false; this.onNav('add-bookmark'); return true;
+        case ',': if (!this.frameRate) return false; this.stepFrame(-1); return true;
+        case '.': if (!this.frameRate) return false; this.stepFrame(1); return true;
         case 'm': case 'M': this.setMuted(!this.isMuted); return true;
         case 'f': case 'F': this.toggleFullscreen(); return true;
         default: return false;

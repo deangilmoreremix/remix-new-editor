@@ -158,3 +158,29 @@ export function validateFrameRange(inFrame, outFrame, durationInFrames) {
 
 export const frameToSeconds = (frame, fps) => (fps > 0 ? frame / fps : 0);
 export const frameLabel = (frame, durationInFrames) => `Frame ${Math.floor(frame) + 1} of ${Math.max(1, Math.floor(durationInFrames || 1))}`;
+
+/* ---------- timestamp links ---------- */
+
+/** Accepts 90, "90", "90s", "1m30s", "1:30", "1:02:03". Returns seconds or null. */
+export function parseTimestamp(value) {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim().toLowerCase();
+  if (!text) return null;
+  let secs = null;
+  if (/^\d+(\.\d+)?s?$/.test(text)) secs = parseFloat(text);
+  else if (/^\d+:\d{1,2}(:\d{1,2})?$/.test(text)) secs = text.split(':').reduce((acc, p) => acc * 60 + Number(p), 0);
+  else {
+    const m = text.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?$/);
+    if (m && (m[1] || m[2] || m[3])) secs = Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
+  }
+  return secs !== null && Number.isFinite(secs) && secs >= 0 && secs < 86400 ? secs : null;
+}
+
+/** Adds ?t= to a destination URL the app says supports seeking. Other parameters (campaign, recipient) are preserved. */
+export function timestampUrl(url, seconds, base = 'https://local.invalid/') {
+  try {
+    const u = new URL(url, base);
+    u.searchParams.set('t', String(Math.max(0, Math.floor(seconds))));
+    return base === 'https://local.invalid/' && !/^[a-z]+:/i.test(url) ? u.pathname + u.search + u.hash : u.toString();
+  } catch { return null; }
+}

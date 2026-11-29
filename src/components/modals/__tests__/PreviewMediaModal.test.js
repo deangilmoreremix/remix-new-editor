@@ -253,4 +253,95 @@ describe('PreviewMediaModal playback surface', () => {
       expect(m.overlay.querySelector('[data-panel]')).toBeNull();
     });
   });
+
+  describe('Navigate and Capture & Share', () => {
+    const click = (m, sel) => m.overlay.querySelector(sel).click();
+    const ready = (m, duration = 100) => {
+      const el = media(m);
+      Object.defineProperty(el, 'duration', { value: duration, configurable: true });
+      el.dispatchEvent(new Event('loadedmetadata'));
+      return el;
+    };
+
+    test('B bookmarks the current moment, shows a timeline marker, and jumps back to it', () => {
+      const m = open({ userId: 'nav_user' });
+      const el = ready(m);
+      el.currentTime = 30;
+      m.overlay.querySelector('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true }));
+      expect(m.overlay.querySelectorAll('.pm-marker')).toHaveLength(1);
+      expect(m.overlay.querySelector('.pm-marker').style.left).toBe('30%');
+      el.currentTime = 80;
+      click(m, '[data-bm-jump]');
+      expect(el.currentTime).toBe(30);
+    });
+
+    test('rename and delete bookmarks', () => {
+      const m = open({ userId: 'nav_user2' });
+      const el = ready(m); el.currentTime = 12; click(m, '[data-nav="add-bookmark"]');
+      click(m, '[data-bm-edit]');
+      const input = m.overlay.querySelector('[data-bm-input]');
+      input.value = 'Pricing'; input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      expect(m.overlay.querySelector('.pm-bm-label').textContent).toBe('Pricing');
+      click(m, '[data-bm-delete]');
+      expect(m.overlay.querySelectorAll('.pm-bookmark [data-bm-jump]')).toHaveLength(0);
+    });
+
+    test('offers to continue from where the viewer stopped, and honours the choice', () => {
+      const a = open({ userId: 'resume_user', mediaKey: 'vidR' });
+      const el = ready(a, 300); el.currentTime = 154; el.dispatchEvent(new Event('timeupdate'));
+      a.destroy();
+      const b = open({ userId: 'resume_user', mediaKey: 'vidR' });
+      const el2 = ready(b, 300);
+      const box = b.overlay.querySelector('.pm-resume');
+      expect(box.hidden).toBe(false);
+      expect(box.textContent).toContain('Continue watching from 2:34?');
+      click(b, '[data-resume="continue"]');
+      expect(el2.currentTime).toBe(154);
+      expect(box.hidden).toBe(true);
+      const c = open({ userId: 'other_user', mediaKey: 'vidR' });
+      ready(c, 300);
+      expect(c.overlay.querySelector('.pm-resume').hidden).toBe(true);
+    });
+
+    test('frame stepping is disabled until the file reports a frame rate', () => {
+      const m = open();
+      expect(m.overlay.querySelector('[data-nav="next-frame"]').disabled).toBe(true);
+      m.frameRate = 25; const el = ready(m); el.currentTime = 1;
+      m.overlay.querySelector('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: '.', bubbles: true }));
+      expect(el.currentTime).toBeCloseTo(1.04);
+    });
+
+    test('timestamp link is disabled unless the destination supports it, and keeps other parameters', async () => {
+      const writeText = vi.fn().mockResolvedValue();
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+      const none = open();
+      expect(none.overlay.querySelector('[data-share="link"]').disabled).toBe(true);
+      const m = open({ shareUrl: 'https://go.example.com/watch/abc?cr=tok&utm_source=mail' });
+      const el = ready(m); el.currentTime = 75.6;
+      await m.onShare('link');
+      const link = new URL(writeText.mock.calls[0][0]);
+      expect(link.searchParams.get('t')).toBe('75');
+      expect(link.searchParams.get('cr')).toBe('tok');
+      await m.onShare('time');
+      expect(writeText).toHaveBeenLastCalledWith('1:15');
+    });
+
+    test('capture explains why it cannot save a cross-origin frame', async () => {
+      const m = open();
+      await m.onCapture('png'); // video has no frame yet in jsdom
+      expect(m.overlay.querySelector('.pm-status').textContent).toMatch(/load a frame/i);
+      expect(m.overlay.querySelector('[data-capture="use"]')).toBeNull(); // only when the host app provides a handler
+      const used = open({ onUseFrame: () => {} });
+      expect(used.overlay.querySelector('[data-capture="use"]')).toBeTruthy();
+    });
+
+    test('thumbnail provider is created only on hover and disposed with the modal', () => {
+      const m = open();
+      expect(m._thumbs).toBeUndefined();
+      const p = m.thumbs();
+      const spy = vi.spyOn(p, 'dispose');
+      m.destroy();
+      expect(spy).toHaveBeenCalled();
+    });
+  });
 });
