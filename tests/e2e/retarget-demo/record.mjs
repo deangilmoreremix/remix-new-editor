@@ -2,20 +2,16 @@
 // Records: (1) attach Retarget  (2) a viewer watches  (3) Analytics + Retarget stats.
 // Usage: node tests/e2e/retarget-demo/record.mjs [workdir]   (see README.md; run signin.mjs first)
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { chromium } from 'playwright';
+import { chromium, workDir, VIDEO, TITLE, SECTIONS, sectionsText, durationSeconds } from './config.mjs';
 
-const dir = process.argv[2] || process.env.RETARGET_DEMO_DIR || path.join(os.tmpdir(), 'retarget-demo');
+const dir = workDir(process.argv[2]);
 fs.mkdirSync(dir, { recursive: true });
 
-// Free, local test clip (20s, 3 sections at 0:00 / 0:08 / 0:14). Nothing paid is generated.
-const clip = `${dir}/demo-clip.mp4`;
-if (!fs.existsSync(clip)) {
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=1280x720:rate=30:duration=20',
-    '-f', 'lavfi', '-i', 'sine=frequency=440:duration=20', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', clip]);
-}
+// The real video that gets published (see config.mjs). Nothing is generated.
+const clip = VIDEO;
+if (!fs.existsSync(clip)) throw new Error(`Demo video not found: ${clip} (set RETARGET_DEMO_VIDEO)`);
+const clipSeconds = durationSeconds(clip);
 const out = `${dir}/out`;
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 
@@ -98,12 +94,12 @@ const results = {};
     await glide(page, page.getByText('Add a video from elsewhere', { exact: true }));
     await sleep(1200);
     await glide(page, page.getByLabel('Title', { exact: true }));
-    await page.getByLabel('Title', { exact: true }).pressSequentially('Retarget Demo', { delay: 70 });
+    await page.getByLabel('Title', { exact: true }).pressSequentially(TITLE, { delay: 55 });
     await sleep(500);
     await page.getByLabel('Video file').setInputFiles(clip);
     await sleep(900);
     await glide(page, page.getByLabel('Sections'));
-    await page.getByLabel('Sections').pressSequentially('0:00 Intro\n0:08 Pricing\n0:14 Book a call', { delay: 35 });
+    await page.getByLabel('Sections').pressSequentially(sectionsText(), { delay: 22 });
     await sleep(1200);
     await caption(page, 'Sections tie parts of the video to interests Retarget can follow');
     await sleep(1800);
@@ -121,10 +117,10 @@ const results = {};
     await glide(page, page.getByText('Retarget', { exact: true }));
     await sleep(2500);
     await page.screenshot({ path: `${out}/s1-retarget.png` });
-    await caption(page, 'Map each section to an interest: Pricing, Book a call');
+    await caption(page, 'Map each section to an interest Retarget can follow');
     await wheel(page, 900);
     await sleep(1500);
-    const MAP = [['0', 'topic', 'Intro'], ['1', 'pricing', 'Pricing plans'], ['2', 'cta', 'Book a call']];
+    const MAP = SECTIONS.map((sec, i) => [String(i), sec.type, sec.label]);
     for (const [i, type, label] of MAP) {
       const inp = page.locator(`input[data-label="${i}"]`);
       await glide(page, inp, { pause: 250 });
@@ -155,7 +151,7 @@ if (watchUrl.startsWith('/')) watchUrl = 'https://smartvid.app' + watchUrl;
     await sleep(2500);
     await glide(page, page.getByRole('button', { name: 'Play video' }));
     await caption(page, 'Every play, watch and click is recorded for the owner');
-    await sleep(22500);
+    await sleep(Math.round((clipSeconds + 2.5) * 1000)); // the whole clip plays, then a short pause
     await page.screenshot({ path: `${out}/s2-watched.png` });
     // Stay on the page: the tracker ships the final watch time + completion on its normal 15s flush.
     try { await glide(page, page.getByText('What this page records', { exact: false }), { pause: 300 }); } catch { /* the disclosure is optional */ }

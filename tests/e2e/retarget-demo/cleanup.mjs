@@ -1,9 +1,8 @@
 /* global process, console */
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { chromium } from 'playwright';
-const dir = process.argv[2] || process.env.RETARGET_DEMO_DIR || path.join(os.tmpdir(), 'retarget-demo');
+import { chromium, workDir, TITLE } from './config.mjs';
+
+const dir = workDir(process.argv[2]);
 fs.mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, storageState: `${dir}/state.json` });
@@ -16,7 +15,7 @@ const skip = page.getByRole('button', { name: /skip for now/i });
 if (await skip.isVisible().catch(() => false)) await skip.click();
 await page.getByText('Published & analytics', { exact: true }).first().click();
 await page.waitForTimeout(3000);
-const n = await page.getByText('Retarget Demo', { exact: true }).count();
+const n = await page.getByText(TITLE, { exact: true }).count();
 console.log('FOUND_CARDS', n);
 if (n === 0) { await browser.close(); process.exit(0); }
 await page.getByRole('button', { name: 'Details', exact: true }).first().click();

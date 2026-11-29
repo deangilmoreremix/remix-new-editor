@@ -1,9 +1,8 @@
 /* global process, console, window, setTimeout */
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { chromium } from 'playwright';
-const dir = process.argv[2] || process.env.RETARGET_DEMO_DIR || path.join(os.tmpdir(), 'retarget-demo');
+import { chromium, workDir } from './config.mjs';
+
+const dir = workDir(process.argv[2]);
 fs.mkdirSync(dir, { recursive: true });
 const email = process.env.QA_TEST_EMAIL;
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
