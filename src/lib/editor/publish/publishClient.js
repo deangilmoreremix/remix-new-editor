@@ -388,7 +388,7 @@ const RECIPIENT_PRIVATE_RE = /(mail|phone|tel|mobile|fax|address|ssn|passw|token
 
 /** Minimal RFC-4180 reader: quoted cells, "" escapes, CRLF/LF, commas or tabs (pasted from a spreadsheet). */
 function csvRows(text) {
-  const src = String(text || '').replace(/^﻿/, '');
+  const src = String(text || '').replace(/^\uFEFF/, '');
   const delim = (src.split('\n', 1)[0].match(/\t/g) || []).length > (src.split('\n', 1)[0].match(/,/g) || []).length ? '\t' : ',';
   const rows = [];
   let row = [];

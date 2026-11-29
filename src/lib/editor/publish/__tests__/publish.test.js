@@ -730,7 +730,7 @@ describe('watch page recipient lookup (?c=<recipient id>)', () => {
     return p;
   };
   const run = async (search, fetchRecipient) => {
-    history.pushState({}, '', `/watch/abcdefgh12${search}`);
+    window.history.pushState({}, '', `/watch/abcdefgh12${search}`);
     const box = document.createElement('div');
     document.body.appendChild(box);
     const { e, create } = fakeEngine();
@@ -740,7 +740,7 @@ describe('watch page recipient lookup (?c=<recipient id>)', () => {
     });
     const model = JSON.stringify(e.model);
     player.destroy();
-    history.pushState({}, '', '/');
+    window.history.pushState({}, '', '/');
     return model;
   };
 
