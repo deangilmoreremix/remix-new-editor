@@ -376,15 +376,10 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     await step('props-search', 'Find any setting', () => type(page, T('inspector-find'), 'caption'));
     await step('props-clear', 'Show all settings again', async () => { await type(page, T('inspector-find'), 'effect'); await sleep(900); await T('inspector-find').fill(''); await sleep(700); });
     const openCaptions = async () => {
-      if (!(await T('caption-spoken-language').isVisible().catch(() => false))) await click(page, T('inspector-group-toggle-captions'));
+      if (!(await T('clip-captions').isVisible().catch(() => false))) await click(page, T('inspector-group-toggle-captions'));
       await sleep(700);
     };
     await step('captions-open', 'Captions: open the group', async () => { await T('inspector-find').fill(''); await openCaptions(); });
-    await step('captions-srt', 'Import captions from an SRT file', async () => {
-      await openCaptions();
-      await T('caption-srt-file').setInputFiles(SRT);
-      await sleep(2500);
-    });
     await step('captions-language', 'Spoken language and speech model', async () => {
       await openCaptions();
       const lang = T('caption-spoken-language');
@@ -394,6 +389,11 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await choose(page, lang, { index: 0 });
       await hover(page, T('caption-speech-model'));
       await sleep(1000);
+    });
+    await step('captions-srt', 'Import captions from an SRT file', async () => {
+      await openCaptions();
+      await T('caption-srt-file').setInputFiles(SRT);
+      await sleep(2500);
     });
     await step('captions-cues', 'Edit the caption text', async () => {
       await openCaptions();
