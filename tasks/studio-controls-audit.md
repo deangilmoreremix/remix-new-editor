@@ -83,11 +83,34 @@ Left out on purpose: **Pitch** for MiniMax (an integer -12..12; the studio's Pit
 wiring it would send a wrong value) and the Suno **model version** (V3_5 to V6; the studio's own `model` key clashes with it).
 Guarded by `src/test/audio-live-settings.test.js` and `src/test/muapi-extra-params.test.js`.
 
+## Video-to-video and Video Tools: done (2026-11-30)
+
+* **47 settings added across 20 video-to-video and 10 Video Tools models**, from the live model list: Resolution on the
+  upscalers, Seedance 2.5 edit / extend, Dance Effects, Wan 2.2 and Gemini Omni (the estimate-cost endpoint prices it, for
+  example upscaler 720p $0.05 vs 4k $0.20); Topaz upscale factor; translate and caption Language and Theme; motion-control
+  orientation and sound; reframe aspect ratio and duration; clipping highlight count; background-remover colour, format and
+  audio; face-swap target and index; Gemini Omni trim, duration, seed and resolution. Topaz factor and a few durations do not
+  change the estimate (flat or per-second pricing), so those rest on the live list alone.
+* **The generic control engine drew every choice as a free text box.** Bundled schemas write a choice as `type: "string"`
+  (or int) plus `enum`; the engine dispatched on `type` only. Any setting with an `enum` is now a dropdown (more than 6
+  values) or a row of buttons, and the picked value keeps its type (4, not "4"). This also fixes the Video Studio settings I
+  added earlier (Wan 2.6 Shot type, PixVerse Style / Thinking, Grok Mode), which would have been text boxes.
+* **Video Studio, video-to-video mode** hid every control and its Advanced panel was limited to seed and negative prompt; it
+  now draws the model's own settings there and sends them (only that model's own, non-empty values).
+* Checked in the real app: Video Tools Studio shows AI Captions Language (45) and Theme (18), Topaz Upscale Factor 1/2/4,
+  HeyGen's 178 languages, Luma aspect ratio and duration, Wan Animate Mode and Resolution, AI Video Upscaler Resolution and
+  Copy Audio; the Video Studio opened in video-to-video mode shows the same for Topaz, Upscaler Pro and HeyGen. Request
+  building is covered by unit tests; I could not complete a mocked upload in the browser, so the end-to-end send for these two
+  studios is not browser-verified.
+
+Left out on purpose: lists of ids (`character_ids`, `audio_ids` on Gemini Omni video edit) and media inputs (the watermark
+image on Add Video Watermark needs an upload picker, not a control).
+Guarded by `src/test/models-live-v2v.test.js`, `src/test/controls-choices.test.js` and `src/test/muapi-extra-params.test.js`.
+
 ## Not done
 * Suno model version selector and MiniMax Pitch (above).
 * `draft` / `draft_request_id` (12 Seedance 2.5 models): a two-step preview-then-final workflow, not a single setting.
-* Video-to-video and Video tools (resolution, aspect ratio, duration, language, upscale factor, theme, trim, and so on),
-  Lip sync, Avatar and Training: each is a different studio with its own panel, so each needs its own wiring and a check against the real endpoint.
+* Lip sync, Avatar and Training: each is a different studio with its own panel, so each needs its own wiring and a check against the real endpoint.
 * Change Angle's own settings, and `aigc_watermark` on one MiniMax H3 model.
 * The Cinema Studio reads the same model definitions, so it should show the same settings, but I only exercised the Video Studio.
 

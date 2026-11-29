@@ -5,6 +5,9 @@ import { ValidatedState } from './ValidatedState.js';
 import { evaluateVisibility } from './visibility.js';
 import * as renderers from './renderers.js';
 
+/** Lists up to this long are drawn as buttons, longer ones as a dropdown. */
+const ENUM_BUTTONS_MAX = 6;
+
 const TYPE_MAP = {
   string: renderers.renderTextInput,
   text: renderers.renderTextInput,
@@ -34,7 +37,11 @@ export class ControlGenerator {
 
   // Normalize raw model input schema into ControlConfig
   normalize(key, schema, modelId) {
-    const type = schema.type || 'string';
+    // A setting with a list of allowed values is a choice, whatever its declared type: bundled schemas write them as
+    // `type: "string"` (or int) plus `enum`, which would otherwise be drawn as a free text box. Short lists are buttons.
+    const declared = schema.type || 'string';
+    const isChoice = Array.isArray(schema.enum) && schema.enum.length > 0 && ['string', 'text', 'number', 'int', 'integer'].includes(declared);
+    const type = isChoice ? (schema.enum.length > ENUM_BUTTONS_MAX ? 'select' : 'enum') : declared;
     const metadata = {
       default: schema.default,
       min: schema.minValue,

@@ -80,4 +80,19 @@ describe('extraParams passthrough', () => {
     expect(p.empty).toBeUndefined();
     expect(p.nested).toBeUndefined();
   });
+
+  test('Video Tools and video-to-video requests carry the model\'s new settings as the right types', async () => {
+    await client.processVideoTool({ model: 'topaz-video-upscale', video_url: 'https://x/clip.mp4', upscale_factor: 4 });
+    expect(sentBody().params).toMatchObject({ video_url: 'https://x/clip.mp4', upscale_factor: 4 });
+    expect(typeof sentBody().params.upscale_factor).toBe('number');
+
+    global.fetch.mockClear();
+    await client.processVideoTool({ model: 'ai-captions', video_url: 'https://x/clip.mp4', language: 'Spanish', theme: 'Hormozi_2', not_a_setting: 'x' });
+    expect(sentBody().params).toMatchObject({ language: 'Spanish', theme: 'Hormozi_2' });
+    expect(sentBody().params.not_a_setting).toBeUndefined();
+
+    global.fetch.mockClear();
+    await client.processV2V({ model: 'heygen-video-translate', video_url: 'https://x/clip.mp4', extraParams: { language: 'French' } });
+    expect(sentBody().params).toMatchObject({ language: 'French' });
+  });
 });

@@ -34220,3 +34220,1084 @@ for (const model of audioModels) {
   // The live endpoint requires a prompt (the sample text the cloned voice speaks).
   if (model.id === 'minimax-voice-clone') model.hasPrompt = true;
 }
+
+// ── Live-catalog patch: video-to-video and Video Tools settings (2026-11-30) ─────────────────────────────────
+// Settings the live model list declares for these models but the definitions above left out: Resolution on the upscalers,
+// Seedance 2.5 edit / extend, Dance Effects, Wan 2.2 and Gemini Omni (the estimate-cost endpoint prices it), Topaz upscale
+// factor, translate / caption language and theme, motion-control orientation, reframe aspect ratio and duration, and so on.
+// Definitions are from the live request schema. Skipped: lists (character_ids) and media fields. The Video Tools Studio draws
+// everything in `inputs`; the Video Studio draws it in its Advanced panel in video-to-video mode.
+// src/test/models-live-v2v.test.js keeps this in step with the live catalog.
+const LIVE_V2V_SETTINGS = {
+  "v2v": {
+    "nano-banana-2-edit": {
+      "google_search": {
+        "type": "boolean",
+        "title": "Google Search",
+        "name": "google_search",
+        "description": "Let the model look things up on the web.",
+        "default": false
+      }
+    },
+    "ai-video-face-swap": {
+      "target_gender": {
+        "type": "string",
+        "title": "Target Gender",
+        "name": "target_gender",
+        "description": "Which faces to swap.",
+        "enum": [
+          "All",
+          "Female",
+          "Male"
+        ],
+        "default": "All"
+      },
+      "target_index": {
+        "type": "integer",
+        "title": "Target Index",
+        "name": "target_index",
+        "description": "Which face to swap, counting from 0.",
+        "default": 0,
+        "minValue": 0,
+        "maxValue": 10
+      }
+    },
+    "kling-v3.0-pro-motion-control": {
+      "character_orientation": {
+        "type": "string",
+        "title": "Character Orientation",
+        "name": "character_orientation",
+        "description": "Follow the pose of the image or of the video.",
+        "enum": [
+          "image",
+          "video"
+        ],
+        "default": "image"
+      },
+      "keep_original_sound": {
+        "type": "boolean",
+        "title": "Keep Original Sound",
+        "name": "keep_original_sound",
+        "description": "Keep the sound of the source video.",
+        "default": true
+      }
+    },
+    "mmaudio-v2-video-to-video": {
+      "duration": {
+        "type": "integer",
+        "title": "Duration",
+        "name": "duration",
+        "default": 8,
+        "minValue": 1,
+        "maxValue": 30
+      }
+    },
+    "runway-aleph-v2v": {
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "enum": [
+          "9:16",
+          "16:9",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9"
+        ],
+        "default": "16:9"
+      }
+    },
+    "ai-dance-effects": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "480p"
+      }
+    },
+    "ai-video-upscaler": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "copy_audio": {
+        "type": "boolean",
+        "title": "Copy Audio",
+        "name": "copy_audio",
+        "description": "Keep the original audio track.",
+        "default": true
+      }
+    },
+    "heygen-video-translate": {
+      "language": {
+        "type": "string",
+        "title": "Language",
+        "name": "language",
+        "description": "Language of the speech or text.",
+        "enum": [
+          "English",
+          "Spanish",
+          "French",
+          "Hindi",
+          "Italian",
+          "German",
+          "Polish",
+          "Portuguese",
+          "Chinese",
+          "Japanese",
+          "Dutch",
+          "Turkish",
+          "Korean",
+          "Danish",
+          "Arabic",
+          "Romanian",
+          "Mandarin",
+          "Filipino",
+          "Swedish",
+          "Indonesian",
+          "Ukrainian",
+          "Greek",
+          "Czech",
+          "Bulgarian",
+          "Malay",
+          "Slovak",
+          "Croatian",
+          "Tamil",
+          "Finnish",
+          "Russian",
+          "Afrikaans (South Africa)",
+          "Albanian (Albania)",
+          "Amharic (Ethiopia)",
+          "Arabic (Algeria)",
+          "Arabic (Bahrain)",
+          "Arabic (Egypt)",
+          "Arabic (Iraq)",
+          "Arabic (Jordan)",
+          "Arabic (Kuwait)",
+          "Arabic (Lebanon)",
+          "Arabic (Libya)",
+          "Arabic (Morocco)",
+          "Arabic (Oman)",
+          "Arabic (Qatar)",
+          "Arabic (Saudi Arabia)",
+          "Arabic (Syria)",
+          "Arabic (Tunisia)",
+          "Arabic (United Arab Emirates)",
+          "Arabic (Yemen)",
+          "Armenian (Armenia)",
+          "Azerbaijani (Latin, Azerbaijan)",
+          "Bangla (Bangladesh)",
+          "Basque",
+          "Bengali (India)",
+          "Bosnian (Bosnia and Herzegovina)",
+          "Bulgarian (Bulgaria)",
+          "Burmese (Myanmar)",
+          "Catalan",
+          "Chinese (Cantonese, Traditional)",
+          "Chinese (Jilu Mandarin, Simplified)",
+          "Chinese (Mandarin, Simplified)",
+          "Chinese (Northeastern Mandarin, Simplified)",
+          "Chinese (Southwestern Mandarin, Simplified)",
+          "Chinese (Taiwanese Mandarin, Traditional)",
+          "Chinese (Wu, Simplified)",
+          "Chinese (Zhongyuan Mandarin Henan, Simplified)",
+          "Chinese (Zhongyuan Mandarin Shaanxi, Simplified)",
+          "Croatian (Croatia)",
+          "Czech (Czechia)",
+          "Danish (Denmark)",
+          "Dutch (Belgium)",
+          "Dutch (Netherlands)",
+          "English (Australia)",
+          "English (Canada)",
+          "English (Hong Kong SAR)",
+          "English (India)",
+          "English (Ireland)",
+          "English (Kenya)",
+          "English (New Zealand)",
+          "English (Nigeria)",
+          "English (Philippines)",
+          "English (Singapore)",
+          "English (South Africa)",
+          "English (Tanzania)",
+          "English (UK)",
+          "English (United States)",
+          "Estonian (Estonia)",
+          "Filipino (Philippines)",
+          "Finnish (Finland)",
+          "French (Belgium)",
+          "French (Canada)",
+          "French (France)",
+          "French (Switzerland)",
+          "Galician",
+          "Georgian (Georgia)",
+          "German (Austria)",
+          "German (Germany)",
+          "German (Switzerland)",
+          "Greek (Greece)",
+          "Gujarati (India)",
+          "Hebrew (Israel)",
+          "Hindi (India)",
+          "Hungarian (Hungary)",
+          "Icelandic (Iceland)",
+          "Indonesian (Indonesia)",
+          "Irish (Ireland)",
+          "Italian (Italy)",
+          "Japanese (Japan)",
+          "Javanese (Latin, Indonesia)",
+          "Kannada (India)",
+          "Kazakh (Kazakhstan)",
+          "Khmer (Cambodia)",
+          "Korean (Korea)",
+          "Lao (Laos)",
+          "Latvian (Latvia)",
+          "Lithuanian (Lithuania)",
+          "Macedonian (North Macedonia)",
+          "Malay (Malaysia)",
+          "Malayalam (India)",
+          "Maltese (Malta)",
+          "Marathi (India)",
+          "Mongolian (Mongolia)",
+          "Nepali (Nepal)",
+          "Norwegian Bokm\u00e5l (Norway)",
+          "Pashto (Afghanistan)",
+          "Persian (Iran)",
+          "Polish (Poland)",
+          "Portuguese (Brazil)",
+          "Portuguese (Portugal)",
+          "Romanian (Romania)",
+          "Russian (Russia)",
+          "Serbian (Latin, Serbia)",
+          "Sinhala (Sri Lanka)",
+          "Slovak (Slovakia)",
+          "Slovenian (Slovenia)",
+          "Somali (Somalia)",
+          "Spanish (Argentina)",
+          "Spanish (Bolivia)",
+          "Spanish (Chile)",
+          "Spanish (Colombia)",
+          "Spanish (Costa Rica)",
+          "Spanish (Cuba)",
+          "Spanish (Dominican Republic)",
+          "Spanish (Ecuador)",
+          "Spanish (El Salvador)",
+          "Spanish (Equatorial Guinea)",
+          "Spanish (Guatemala)",
+          "Spanish (Honduras)",
+          "Spanish (Mexico)",
+          "Spanish (Nicaragua)",
+          "Spanish (Panama)",
+          "Spanish (Paraguay)",
+          "Spanish (Peru)",
+          "Spanish (Puerto Rico)",
+          "Spanish (Spain)",
+          "Spanish (United States)",
+          "Spanish (Uruguay)",
+          "Spanish (Venezuela)",
+          "Sundanese (Indonesia)",
+          "Swahili (Kenya)",
+          "Swahili (Tanzania)",
+          "Swedish (Sweden)",
+          "Tamil (India)",
+          "Tamil (Malaysia)",
+          "Tamil (Singapore)",
+          "Tamil (Sri Lanka)",
+          "Telugu (India)",
+          "Thai (Thailand)",
+          "Turkish (T\u00fcrkiye)",
+          "Ukrainian (Ukraine)",
+          "Urdu (India)",
+          "Urdu (Pakistan)",
+          "Uzbek (Latin, Uzbekistan)",
+          "Vietnamese (Vietnam)",
+          "Welsh (United Kingdom)",
+          "Zulu (South Africa)",
+          "English - Your Accent",
+          "English - American Accent"
+        ],
+        "default": "Hindi"
+      }
+    },
+    "topaz-video-upscale": {
+      "upscale_factor": {
+        "type": "integer",
+        "title": "Upscale Factor",
+        "name": "upscale_factor",
+        "description": "How much to enlarge the video.",
+        "enum": [
+          1,
+          2,
+          4
+        ],
+        "default": 2
+      }
+    },
+    "ai-video-upscaler-pro": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    },
+    "remix-video": {
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "enum": [
+          "1:1",
+          "9:16",
+          "16:9"
+        ],
+        "default": "9:16"
+      }
+    },
+    "ai-captions": {
+      "language": {
+        "type": "string",
+        "title": "Language",
+        "name": "language",
+        "description": "Language of the speech or text.",
+        "enum": [
+          "English",
+          "English (USA)",
+          "English (UK)",
+          "English (Australia)",
+          "English (Canada)",
+          "Japanese",
+          "Chinese",
+          "German",
+          "Hindi",
+          "French",
+          "French (France)",
+          "French (Canada)",
+          "Korean",
+          "Portuguese (Brazil)",
+          "Portuguese (Portugal)",
+          "Portuguese",
+          "Spanish (Spain)",
+          "Spanish (Mexico)",
+          "Italian",
+          "Spanish",
+          "Indonesian",
+          "Dutch",
+          "Turkish",
+          "Filipino",
+          "Polish",
+          "Swedish",
+          "Bulgarian",
+          "Romanian",
+          "Arabic (Saudi Arabia)",
+          "Arabic (UAE)",
+          "Arabic",
+          "Czech",
+          "Greek",
+          "Finnish",
+          "Croatian",
+          "Malay",
+          "Slovak",
+          "Danish",
+          "Tamil",
+          "Telugu",
+          "Ukrainian",
+          "Russian",
+          "Hungarian",
+          "Norwegian",
+          "Vietnamese"
+        ],
+        "default": "English"
+      },
+      "theme": {
+        "type": "string",
+        "title": "Theme",
+        "name": "theme",
+        "description": "Caption style.",
+        "enum": [
+          "Hormozi_1",
+          "Hormozi_2",
+          "Hormozi_3",
+          "Beast",
+          "Ali",
+          "Noah",
+          "Karl",
+          "Luke",
+          "Devin",
+          "Celine",
+          "Maya",
+          "Ella",
+          "Dan",
+          "David",
+          "Tracy",
+          "Umi",
+          "Iman",
+          "William"
+        ],
+        "default": "Hormozi_1"
+      }
+    },
+    "gemini-omni-video-edit": {
+      "trim_start": {
+        "type": "number",
+        "title": "Trim Start",
+        "name": "trim_start",
+        "description": "Start of the part to edit, in seconds.",
+        "default": 0,
+        "minValue": 0,
+        "step": 0.1
+      },
+      "trim_end": {
+        "type": "number",
+        "title": "Trim End",
+        "name": "trim_end",
+        "description": "End of the part to edit, in seconds.",
+        "default": 10,
+        "minValue": 0,
+        "step": 0.1
+      },
+      "duration": {
+        "type": "integer",
+        "title": "Duration",
+        "name": "duration",
+        "enum": [
+          4,
+          6,
+          8,
+          10
+        ],
+        "default": 8
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "1080p"
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "enum": [
+          "16:9",
+          "9:16"
+        ],
+        "default": "16:9"
+      },
+      "seed": {
+        "type": "integer",
+        "title": "Seed",
+        "name": "seed",
+        "minValue": 0,
+        "maxValue": 2147483647
+      }
+    },
+    "video-background-remover": {
+      "preserve_audio": {
+        "type": "boolean",
+        "title": "Preserve Audio",
+        "name": "preserve_audio",
+        "description": "Keep the audio track.",
+        "default": true
+      },
+      "background_color": {
+        "type": "string",
+        "title": "Background Color",
+        "name": "background_color",
+        "description": "Colour behind the subject. Transparent needs a format that supports it.",
+        "enum": [
+          "Transparent",
+          "Black",
+          "White",
+          "Gray",
+          "Red",
+          "Green",
+          "Blue",
+          "Yellow",
+          "Cyan",
+          "Magenta",
+          "Orange"
+        ],
+        "default": "Transparent"
+      },
+      "output_container_and_codec": {
+        "type": "string",
+        "title": "Output Container And Codec",
+        "name": "output_container_and_codec",
+        "description": "File format of the result.",
+        "enum": [
+          "webm_vp9",
+          "mp4_h264",
+          "mp4_h265",
+          "mov_h265",
+          "mov_proresks",
+          "mkv_h264",
+          "mkv_h265",
+          "mkv_vp9",
+          "gif"
+        ],
+        "default": "webm_vp9"
+      }
+    },
+    "seedance-2.5-video-edit": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    },
+    "seedance-2.5-video-extend": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    },
+    "seedance-2.5-intl-video-edit": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    },
+    "seedance-2.5-spicy-video-edit": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    },
+    "seedance-2.5-intl-video-extend": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    },
+    "seedance-2.5-spicy-video-extend": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    }
+  },
+  "videoTools": {
+    "ai-video-upscaler": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "default": "720p"
+      },
+      "copy_audio": {
+        "type": "boolean",
+        "title": "Copy Audio",
+        "name": "copy_audio",
+        "description": "Keep the original audio track.",
+        "default": true
+      }
+    },
+    "ai-video-upscaler-pro": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "720p",
+          "1080p",
+          "2k",
+          "4k"
+        ],
+        "default": "720p"
+      }
+    },
+    "topaz-video-upscale": {
+      "upscale_factor": {
+        "type": "integer",
+        "title": "Upscale Factor",
+        "name": "upscale_factor",
+        "description": "How much to enlarge the video.",
+        "enum": [
+          1,
+          2,
+          4
+        ],
+        "default": 2
+      }
+    },
+    "wan2.2-edit-video": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "480p"
+      }
+    },
+    "wan2.2-animate": {
+      "mode": {
+        "type": "string",
+        "title": "Mode",
+        "name": "mode",
+        "description": "What to do with the person in the video.",
+        "enum": [
+          "animate",
+          "replace"
+        ],
+        "default": "animate"
+      },
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "480p"
+      }
+    },
+    "luma-flash-reframe": {
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "enum": [
+          "9:16",
+          "16:9",
+          "1:1",
+          "4:3",
+          "3:4",
+          "21:9",
+          "9:21"
+        ],
+        "default": "1:1"
+      },
+      "duration": {
+        "type": "integer",
+        "title": "Duration",
+        "name": "duration",
+        "enum": [
+          5,
+          8,
+          10
+        ],
+        "default": 5
+      }
+    },
+    "ai-clipping": {
+      "num_highlights": {
+        "type": "integer",
+        "title": "Num Highlights",
+        "name": "num_highlights",
+        "description": "How many highlight clips to find.",
+        "default": 3
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "enum": [
+          "9:16",
+          "16:9",
+          "1:1",
+          "4:5",
+          "4:3",
+          "3:4"
+        ],
+        "default": "9:16"
+      },
+      "return_coordinates_only": {
+        "type": "boolean",
+        "title": "Return Coordinates Only",
+        "name": "return_coordinates_only",
+        "description": "Return crop coordinates instead of a rendered video.",
+        "default": false
+      }
+    },
+    "remix-video": {
+      "aspect_ratio": {
+        "type": "string",
+        "title": "Aspect Ratio",
+        "name": "aspect_ratio",
+        "enum": [
+          "1:1",
+          "9:16",
+          "16:9"
+        ],
+        "default": "9:16"
+      }
+    },
+    "heygen-video-translate": {
+      "language": {
+        "type": "string",
+        "title": "Language",
+        "name": "language",
+        "description": "Language of the speech or text.",
+        "enum": [
+          "English",
+          "Spanish",
+          "French",
+          "Hindi",
+          "Italian",
+          "German",
+          "Polish",
+          "Portuguese",
+          "Chinese",
+          "Japanese",
+          "Dutch",
+          "Turkish",
+          "Korean",
+          "Danish",
+          "Arabic",
+          "Romanian",
+          "Mandarin",
+          "Filipino",
+          "Swedish",
+          "Indonesian",
+          "Ukrainian",
+          "Greek",
+          "Czech",
+          "Bulgarian",
+          "Malay",
+          "Slovak",
+          "Croatian",
+          "Tamil",
+          "Finnish",
+          "Russian",
+          "Afrikaans (South Africa)",
+          "Albanian (Albania)",
+          "Amharic (Ethiopia)",
+          "Arabic (Algeria)",
+          "Arabic (Bahrain)",
+          "Arabic (Egypt)",
+          "Arabic (Iraq)",
+          "Arabic (Jordan)",
+          "Arabic (Kuwait)",
+          "Arabic (Lebanon)",
+          "Arabic (Libya)",
+          "Arabic (Morocco)",
+          "Arabic (Oman)",
+          "Arabic (Qatar)",
+          "Arabic (Saudi Arabia)",
+          "Arabic (Syria)",
+          "Arabic (Tunisia)",
+          "Arabic (United Arab Emirates)",
+          "Arabic (Yemen)",
+          "Armenian (Armenia)",
+          "Azerbaijani (Latin, Azerbaijan)",
+          "Bangla (Bangladesh)",
+          "Basque",
+          "Bengali (India)",
+          "Bosnian (Bosnia and Herzegovina)",
+          "Bulgarian (Bulgaria)",
+          "Burmese (Myanmar)",
+          "Catalan",
+          "Chinese (Cantonese, Traditional)",
+          "Chinese (Jilu Mandarin, Simplified)",
+          "Chinese (Mandarin, Simplified)",
+          "Chinese (Northeastern Mandarin, Simplified)",
+          "Chinese (Southwestern Mandarin, Simplified)",
+          "Chinese (Taiwanese Mandarin, Traditional)",
+          "Chinese (Wu, Simplified)",
+          "Chinese (Zhongyuan Mandarin Henan, Simplified)",
+          "Chinese (Zhongyuan Mandarin Shaanxi, Simplified)",
+          "Croatian (Croatia)",
+          "Czech (Czechia)",
+          "Danish (Denmark)",
+          "Dutch (Belgium)",
+          "Dutch (Netherlands)",
+          "English (Australia)",
+          "English (Canada)",
+          "English (Hong Kong SAR)",
+          "English (India)",
+          "English (Ireland)",
+          "English (Kenya)",
+          "English (New Zealand)",
+          "English (Nigeria)",
+          "English (Philippines)",
+          "English (Singapore)",
+          "English (South Africa)",
+          "English (Tanzania)",
+          "English (UK)",
+          "English (United States)",
+          "Estonian (Estonia)",
+          "Filipino (Philippines)",
+          "Finnish (Finland)",
+          "French (Belgium)",
+          "French (Canada)",
+          "French (France)",
+          "French (Switzerland)",
+          "Galician",
+          "Georgian (Georgia)",
+          "German (Austria)",
+          "German (Germany)",
+          "German (Switzerland)",
+          "Greek (Greece)",
+          "Gujarati (India)",
+          "Hebrew (Israel)",
+          "Hindi (India)",
+          "Hungarian (Hungary)",
+          "Icelandic (Iceland)",
+          "Indonesian (Indonesia)",
+          "Irish (Ireland)",
+          "Italian (Italy)",
+          "Japanese (Japan)",
+          "Javanese (Latin, Indonesia)",
+          "Kannada (India)",
+          "Kazakh (Kazakhstan)",
+          "Khmer (Cambodia)",
+          "Korean (Korea)",
+          "Lao (Laos)",
+          "Latvian (Latvia)",
+          "Lithuanian (Lithuania)",
+          "Macedonian (North Macedonia)",
+          "Malay (Malaysia)",
+          "Malayalam (India)",
+          "Maltese (Malta)",
+          "Marathi (India)",
+          "Mongolian (Mongolia)",
+          "Nepali (Nepal)",
+          "Norwegian Bokm\u00e5l (Norway)",
+          "Pashto (Afghanistan)",
+          "Persian (Iran)",
+          "Polish (Poland)",
+          "Portuguese (Brazil)",
+          "Portuguese (Portugal)",
+          "Romanian (Romania)",
+          "Russian (Russia)",
+          "Serbian (Latin, Serbia)",
+          "Sinhala (Sri Lanka)",
+          "Slovak (Slovakia)",
+          "Slovenian (Slovenia)",
+          "Somali (Somalia)",
+          "Spanish (Argentina)",
+          "Spanish (Bolivia)",
+          "Spanish (Chile)",
+          "Spanish (Colombia)",
+          "Spanish (Costa Rica)",
+          "Spanish (Cuba)",
+          "Spanish (Dominican Republic)",
+          "Spanish (Ecuador)",
+          "Spanish (El Salvador)",
+          "Spanish (Equatorial Guinea)",
+          "Spanish (Guatemala)",
+          "Spanish (Honduras)",
+          "Spanish (Mexico)",
+          "Spanish (Nicaragua)",
+          "Spanish (Panama)",
+          "Spanish (Paraguay)",
+          "Spanish (Peru)",
+          "Spanish (Puerto Rico)",
+          "Spanish (Spain)",
+          "Spanish (United States)",
+          "Spanish (Uruguay)",
+          "Spanish (Venezuela)",
+          "Sundanese (Indonesia)",
+          "Swahili (Kenya)",
+          "Swahili (Tanzania)",
+          "Swedish (Sweden)",
+          "Tamil (India)",
+          "Tamil (Malaysia)",
+          "Tamil (Singapore)",
+          "Tamil (Sri Lanka)",
+          "Telugu (India)",
+          "Thai (Thailand)",
+          "Turkish (T\u00fcrkiye)",
+          "Ukrainian (Ukraine)",
+          "Urdu (India)",
+          "Urdu (Pakistan)",
+          "Uzbek (Latin, Uzbekistan)",
+          "Vietnamese (Vietnam)",
+          "Welsh (United Kingdom)",
+          "Zulu (South Africa)",
+          "English - Your Accent",
+          "English - American Accent"
+        ],
+        "default": "Hindi"
+      }
+    },
+    "ai-captions": {
+      "language": {
+        "type": "string",
+        "title": "Language",
+        "name": "language",
+        "description": "Language of the speech or text.",
+        "enum": [
+          "English",
+          "English (USA)",
+          "English (UK)",
+          "English (Australia)",
+          "English (Canada)",
+          "Japanese",
+          "Chinese",
+          "German",
+          "Hindi",
+          "French",
+          "French (France)",
+          "French (Canada)",
+          "Korean",
+          "Portuguese (Brazil)",
+          "Portuguese (Portugal)",
+          "Portuguese",
+          "Spanish (Spain)",
+          "Spanish (Mexico)",
+          "Italian",
+          "Spanish",
+          "Indonesian",
+          "Dutch",
+          "Turkish",
+          "Filipino",
+          "Polish",
+          "Swedish",
+          "Bulgarian",
+          "Romanian",
+          "Arabic (Saudi Arabia)",
+          "Arabic (UAE)",
+          "Arabic",
+          "Czech",
+          "Greek",
+          "Finnish",
+          "Croatian",
+          "Malay",
+          "Slovak",
+          "Danish",
+          "Tamil",
+          "Telugu",
+          "Ukrainian",
+          "Russian",
+          "Hungarian",
+          "Norwegian",
+          "Vietnamese"
+        ],
+        "default": "English"
+      },
+      "theme": {
+        "type": "string",
+        "title": "Theme",
+        "name": "theme",
+        "description": "Caption style.",
+        "enum": [
+          "Hormozi_1",
+          "Hormozi_2",
+          "Hormozi_3",
+          "Beast",
+          "Ali",
+          "Noah",
+          "Karl",
+          "Luke",
+          "Devin",
+          "Celine",
+          "Maya",
+          "Ella",
+          "Dan",
+          "David",
+          "Tracy",
+          "Umi",
+          "Iman",
+          "William"
+        ],
+        "default": "Hormozi_1"
+      }
+    }
+  }
+};
+for (const [list, byId] of [[v2vModels, LIVE_V2V_SETTINGS.v2v], [videoToolsModels, LIVE_V2V_SETTINGS.videoTools]]) {
+  for (const model of list) {
+    const extra = byId[model.id];
+    if (!extra) continue;
+    model.inputs = model.inputs || {};
+    for (const [key, spec] of Object.entries(extra)) {
+      if (model.inputs[key]) continue;
+      model.inputs[key] = { ...spec, ...(spec.enum ? { enum: [...spec.enum] } : {}) };
+    }
+  }
+}

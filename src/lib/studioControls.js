@@ -25,6 +25,36 @@ export function pickAdvancedExtras(payload = {}) {
   return out;
 }
 
+/** Fields the studio fills itself in video-to-video mode (media, prompt, hidden switches): never drawn as settings. */
+const V2V_STUDIO_KEYS = new Set([
+  'video_url', 'image_url', 'prompt', 'thumbnail_url', 'webhook_url', 'native_audio', 'last_image_url', 'sheet_url',
+  'reference_images', 'reference_videos', 'reference_audios', 'images_list', 'videos_list', 'audios_list', 'audio_url',
+]);
+
+/** True for a video-to-video model input the Advanced panel should draw as a setting. */
+export function isV2VSetting(key, schema) {
+  if (V2V_STUDIO_KEYS.has(key)) return false;
+  // Media pickers (type video / image / audio, or a media field) are the studio's, not settings.
+  if (schema && ['video', 'image', 'image[]', 'audio'].includes(schema.type)) return false;
+  if (schema && schema.field && ['video', 'image', 'audio', 'audios_list'].includes(schema.field)) return false;
+  return true;
+}
+
+/**
+ * The Advanced-panel values to send with a video-to-video request: only this model's own settings, so a value left over
+ * from another model never goes out.
+ */
+export function pickV2VSettings(payload = {}, inputs = {}) {
+  const out = {};
+  for (const [key, value] of Object.entries(payload || {})) {
+    if (key === 'model' || !inputs || !Object.prototype.hasOwnProperty.call(inputs, key)) continue;
+    if (!isV2VSetting(key, inputs[key])) continue;
+    if (value === undefined || value === null || value === '') continue;
+    out[key] = value;
+  }
+  return out;
+}
+
 export function createAdvancedControls({ model, state, container, extraInputs = {}, onChange, exclude = new Set() }) {
   if (!model) return;
   const generator = new ControlGenerator();
