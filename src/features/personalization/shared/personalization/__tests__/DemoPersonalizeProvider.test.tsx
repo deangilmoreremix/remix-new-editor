@@ -1524,6 +1524,53 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     fetchSpy.mockRestore()
   })
 
+  it('signed-out visitor: an image this page cannot read is downloaded through the public route and kept in memory, never uploaded', async () => {
+    // The scan's logo displays but its site sends no CORS headers, so the probe fails and it is not linked.
+    imageProbe.loads.mockResolvedValue(false)
+    const { uploadPersonalizationAsset } = await import('../assetUploadService')
+    vi.mocked(uploadPersonalizationAsset).mockClear()
+    const routes: string[] = []
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      routes.push(String(url))
+      if (String(url).includes('/api/demo/download-image')) {
+        const urls: string[] = JSON.parse(String(init?.body)).urls
+        return { ok: true, status: 200, json: async () => ({ ok: true, results: urls.map((u) => ({ url: u, ok: true, dataUrl: 'data:image/png;base64,iVBORw0KGgo=' })) }) } as Response
+      }
+      // Anything else, the signed-in route included, refuses a visitor.
+      return { ok: false, status: 401, json: async () => ({ error: 'Unauthorized' }) } as Response
+    })
+
+    await renderProvider()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({
+        source: { id: 'demo-1', title: 'Test', mediaType: 'video', originalPrompt: 'test', sourceMedia: null, poster: null, fullPrompt: 'test', shortPrompt: 'test', sourceType: 'landing-demo', model: 'kling-o1-video-edit', sourceMetadata: {} },
+        access: 'anonymous',
+      })
+    })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50))
+    })
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([
+        { id: 'w1', sourceUrl: 'https://nocors.example/logo.png', previewUrl: 'https://nocors.example/logo.png', sourceType: 'WEBSITE', category: 'logo', confidence: 90, selected: true, recommended: true, rejected: false, assignedSection: 'logo', autoAssigned: true, originalPreviewUrl: 'https://nocors.example/logo.png', edited: false, videoReady: false, hasTransparency: false },
+      ])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(routes.some((u) => u.includes('/api/personalization/download-image'))).toBe(false)
+    expect(routes.some((u) => u.includes('/api/demo/download-image'))).toBe(true)
+    expect(uploadPersonalizationAsset).not.toHaveBeenCalled()
+    // Its own in-memory copy, not the site's address (which the renderer cannot read).
+    expect(ctx.assets.primaryLogo?.url).not.toBe('https://nocors.example/logo.png')
+    expect(ctx.assets.primaryLogo?.uploadStatus).toBe('local')
+    expect(ctx.discoveryError ?? '').not.toMatch(/failed|sign in|upload/i)
+
+    fetchSpy.mockRestore()
+  })
+
   it('reports and keeps blocked images whose download fails, alongside linked ones', async () => {
     imageProbe.loads.mockImplementation(async (url: string) => !url.includes('blocked'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {

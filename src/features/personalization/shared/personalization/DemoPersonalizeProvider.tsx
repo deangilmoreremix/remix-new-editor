@@ -105,6 +105,7 @@ import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 import { normalizeUrl, TRACKING_PARAMS } from './urlNormalizer'
 import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestoredAssetUrl, type LoadProjectResult, type PersonalizationProjectState } from './supabaseProjectPersistence'
 import { imageLoadsInBrowser } from './imageLoadProbe'
+import { downloadImagesForImport } from './importDownload'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
@@ -442,9 +443,6 @@ function toAdvancedSections(value: unknown): AdvancedEditingSections {
   }
   return next
 }
-/** The download route accepts at most this many URLs per request. */
-const DOWNLOAD_BATCH_SIZE = 20
-
 /**
  * Build the localStorage key for the preview mirror. The key is scoped to the
  * current user so two visitors sharing a browser never see each other's
@@ -4221,49 +4219,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     let partialDownloadError: string | null = null
 
     if (remoteItems.length > 0) {
-      // The download route takes at most 20 URLs per request, so a full
-      // import goes out in batches.
-      const urls = remoteItems.map((a) => a.previewUrl)
-      const results: Array<{ ok?: boolean; url?: string; dataUrl?: string }> = []
-      for (let start = 0; start < urls.length; start += DOWNLOAD_BATCH_SIZE) {
-        let downloadRes: Response
-        try {
-          downloadRes = await fetch('/api/personalization/download-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ urls: urls.slice(start, start + DOWNLOAD_BATCH_SIZE) }),
-            credentials: 'same-origin',
-          })
-        } catch (err) {
-          setDiscoveryError(err instanceof Error ? err.message : 'Failed to reach download service')
-          setDiscoveryStatus('reviewing')
-          return []
-        }
-
-        if (!downloadRes.ok) {
-          let data: Record<string, unknown>
-          try {
-            data = await downloadRes.json()
-          } catch {
-            data = {}
-          }
-          const status = downloadRes.status
-          if (status === 401) {
-            setDiscoveryError('Authentication required. Please sign in to continue.')
-          } else if (status === 403) {
-            setDiscoveryError('You do not have access to this feature. Contact your administrator.')
-          } else {
-            setDiscoveryError(typeof data?.error === 'string' ? data.error : `Download failed (HTTP ${status})`)
-          }
-          setDiscoveryStatus('reviewing')
-          return []
-        }
-
-        const downloadData = await downloadRes.json()
-        if (Array.isArray(downloadData?.results)) results.push(...downloadData.results)
+      // Signed-in users download through the personalization route, visitors through the public one
+      // (see importDownload.ts, which also batches to each route's limit).
+      const outcome = await downloadImagesForImport(remoteItems.map((a) => a.previewUrl), { anonymous: access === 'anonymous' })
+      if (!outcome.ok) {
+        setDiscoveryError(outcome.error)
+        setDiscoveryStatus('reviewing')
+        return []
       }
       const failedDownloads: string[] = []
-      for (const result of results) {
+      for (const result of outcome.results) {
         if (result?.ok && result?.url && result?.dataUrl) {
           downloadedByUrl.set(result.url, result.dataUrl)
         } else if (result?.url) {
@@ -4348,7 +4313,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
     // 4. Store the assets that carry bytes; linked website images are ready.
     const uploadErrors: string[] = []
-    const storedAssets = createdAssets.filter((asset) => asset.file)
+    // Free (signed-out) visitors cannot store files: a downloaded image stays their in-memory copy (a blob
+    // URL, which the video renderer can read), so there is nothing to upload and no sign-in to ask for.
+    const storedAssets = access === 'anonymous' ? [] : createdAssets.filter((asset) => asset.file)
     for (const asset of storedAssets) {
       try {
         await uploadAsset(asset)

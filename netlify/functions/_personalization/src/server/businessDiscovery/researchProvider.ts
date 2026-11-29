@@ -557,6 +557,15 @@ async function detectBrandColors(html: string, pageUrl: string): Promise<BrandCo
   return stylesheets.length ? extractBrandColors(html, stylesheets) : inline
 }
 
+/**
+ * Text taken from markup with a regex still carries HTML entities ("Beans &amp; Shops"). This returns what a
+ * browser would show. Only the text is kept: tags are dropped and nothing is run.
+ */
+export function decodeHtmlText(raw: string): string {
+  if (!raw || !raw.includes('&')) return raw
+  return cheerio.load(raw, null, false).root().text()
+}
+
 export async function researchBusiness(websiteUrl: string): Promise<BusinessResearchResult> {
   // Normalise up front so an unreachable or blocked caller still gets a
   // well-formed `canonicalUrl` back (the public route's contract is to
@@ -605,14 +614,14 @@ export async function researchBusiness(websiteUrl: string): Promise<BusinessRese
     if (html && looksLikeHtml(result.contentType, html)) {
       // Title and description
       const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i)
-      if (titleMatch) result.title = titleMatch[1].trim()
+      if (titleMatch) result.title = decodeHtmlText(titleMatch[1]).trim()
 
       const metaDescMatch = html.match(/<meta[^>]+(?:name|property)=["'](?:description|og:description)["'][^>]+content=["']([^"']+)["']/i)
-      if (metaDescMatch) result.description = metaDescMatch[1].trim()
+      if (metaDescMatch) result.description = decodeHtmlText(metaDescMatch[1]).trim()
 
-      // Logo from Open Graph or JSON-LD
+      // Logo from Open Graph or JSON-LD. A "&amp;" in an attribute value is part of the markup, not the URL.
       const ogImage = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
-      if (ogImage) result.logoUrl = ogImage[1]
+      if (ogImage) result.logoUrl = decodeHtmlText(ogImage[1])
 
       if (!result.logoUrl) {
         const jsonLd = extractJsonLd(html, canonicalUrl)
