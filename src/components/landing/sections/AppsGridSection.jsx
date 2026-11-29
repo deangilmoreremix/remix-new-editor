@@ -27,12 +27,12 @@ export function AppsGridSection({ apps }) {
   // Get unique categories from apps
   const categories = ['All', 'Create', 'Enhance', 'Produce', 'Localize', 'Automate', 'Scale'];
   const categoryMap = {
-    'All': ['image', 'video', 'cinema', 'character', 'ai-vfx', 'influencer', 'storyboard', 'effects', 'vfx', 'edit', 'upscale', 'audio', 'avatar', 'videotools', 'render', 'director', 'timeline', 'runway-motion', 'tiktok-carousel', 'advanced-dubbing', 'commercial', 'templates', 'explore', 'library', 'lip-sync', 'video-agent', 'agents'],
+    'All': ['image', 'video', 'cinema', 'character', 'ai-vfx', 'influencer', 'storyboard', 'effects', 'vfx', 'edit', 'upscale', 'audio', 'avatar', 'videotools', 'render', 'director', 'timeline', 'runway-motion', 'advanced-dubbing', 'commercial', 'templates', 'explore', 'library', 'lip-sync', 'video-agent'],
     'Create': ['image', 'video', 'cinema', 'character', 'influencer', 'commercial'],
     'Enhance': ['effects', 'vfx', 'ai-vfx', 'runway-motion', 'upscale', 'edit'],
     'Produce': ['storyboard', 'director', 'timeline', 'render', 'videotools', 'audio'],
-    'Localize': ['advanced-dubbing', 'lip-sync', 'avatar', 'tiktok-carousel'],
-    'Automate': ['video-agent', 'agents'],
+    'Localize': ['advanced-dubbing', 'lip-sync', 'avatar'],
+    'Automate': ['video-agent'],
     'Scale': ['templates', 'explore', 'library']
   };
 
@@ -234,14 +234,12 @@ function getAppIcon(appId) {
     'director': '🎬',
     'timeline': '⏱️',
     'runway-motion': '🎪',
-    'tiktok-carousel': '📱',
     'advanced-dubbing': '🎙️',
     'commercial': '💼',
     'templates': '📁',
     'explore': '🔍',
     'library': '📚',
     'lip-sync': '🎭',
-        'agents': '🤖',
       };
   
   return icons[appId] || '🔧';
