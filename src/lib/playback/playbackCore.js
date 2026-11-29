@@ -1,0 +1,138 @@
+/**
+ * Pure helpers shared by the playback viewers (no DOM, no network).
+ * Kept separate so the logic is unit-testable and reusable across viewers.
+ */
+
+export const PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+export const ASPECT_OPTIONS = ['Auto', '16:9', '9:16', '1:1', '4:3', '21:9'];
+export const NOT_AVAILABLE = 'Not Available';
+
+export const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+
+const isFiniteNumber = (n) => typeof n === 'number' && Number.isFinite(n);
+
+/** m:ss, or h:mm:ss for an hour or more. Invalid input renders as 0:00. */
+export function formatTime(seconds) {
+  const s = isFiniteNumber(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = String(s % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+}
+
+/** Playback progress 0..100. */
+export function progressPercent(currentTime, duration) {
+  if (!isFiniteNumber(duration) || duration <= 0) return 0;
+  return clamp((currentTime / duration) * 100, 0, 100);
+}
+
+/** Pointer x position within a track rect -> seconds. */
+export function timeFromPointer(clientX, rect, duration) {
+  if (!rect || !rect.width || !isFiniteNumber(duration) || duration <= 0) return 0;
+  return clamp((clientX - rect.left) / rect.width, 0, 1) * duration;
+}
+
+/**
+ * Validate a Loop Section. Returns { ok, start, end, error }.
+ * Start must be before end and both must sit inside the media.
+ */
+export function validateRange(start, end, duration) {
+  if (!isFiniteNumber(start) || !isFiniteNumber(end)) {
+    return { ok: false, error: 'Set both a start and an end.' };
+  }
+  const max = isFiniteNumber(duration) && duration > 0 ? duration : Infinity;
+  const s = clamp(start, 0, max);
+  const e = clamp(end, 0, max);
+  if (e - s < 0.1) return { ok: false, error: 'The end must be after the start.' };
+  return { ok: true, start: s, end: e };
+}
+
+/**
+ * Where playback should jump when a Loop Section is active.
+ * Returns the time to seek to, or null when no seek is needed.
+ */
+export function loopSeekTarget(currentTime, range) {
+  if (!range || !range.ok) return null;
+  if (currentTime >= range.end) return range.start;
+  if (currentTime < range.start - 0.25) return range.start; // played/seeked from before the section
+  return null;
+}
+
+/** Real metadata only — anything unknown is reported as "Not Available". */
+export function describeMetadata({ videoWidth, videoHeight, duration, frameRate } = {}) {
+  const hasSize = isFiniteNumber(videoWidth) && isFiniteNumber(videoHeight) && videoWidth > 0 && videoHeight > 0;
+  return {
+    duration: isFiniteNumber(duration) && duration > 0 && duration !== Infinity ? formatTime(duration) : NOT_AVAILABLE,
+    resolution: hasSize ? `${videoWidth} × ${videoHeight}` : NOT_AVAILABLE,
+    frameRate: isFiniteNumber(frameRate) && frameRate > 0 ? `${Math.round(frameRate * 100) / 100} fps` : NOT_AVAILABLE,
+  };
+}
+
+/** CSS aspect-ratio for the selected option; "Auto" follows the real video. */
+export function aspectCss(option, videoWidth, videoHeight) {
+  if (option && option !== 'Auto') return option.replace(':', ' / ');
+  if (videoWidth > 0 && videoHeight > 0) return `${videoWidth} / ${videoHeight}`;
+  return '16 / 9';
+}
+
+/** Plain-language message for a MediaError code (no codec jargon). */
+export function describeMediaError(error) {
+  switch (error && error.code) {
+    case 1: return 'Playback was stopped before the video loaded.';
+    case 2: return 'The video could not be loaded. Check your connection and try again.';
+    case 3: return 'This browser could not play the video. The file may be damaged.';
+    case 4: return "This video's format or its location isn't supported here. It may be blocked by the host or use a format this browser can't play.";
+    default: return 'This video could not be played.';
+  }
+}
+
+export function escapeAttr(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/** Keyboard shortcuts must never fire while the user is typing. */
+export function isEditableTarget(el) {
+  if (!el || !el.tagName) return false;
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'textarea' || tag === 'select') return true;
+  if (tag === 'input') return !['range', 'button', 'checkbox', 'radio'].includes((el.type || '').toLowerCase());
+  return !!el.isContentEditable;
+}
+
+/* ---------- local preferences, scoped per signed-in user ---------- */
+
+const PREFS_PREFIX = 'sv.playback.v1';
+const prefsKey = (userId) => `${PREFS_PREFIX}:${userId || 'anon'}`;
+
+const safeStorage = (storage) => {
+  try { return storage || globalThis.localStorage || null; } catch { return null; }
+};
+
+/** Only whitelisted, primitive playback preferences are stored — never URLs or media. */
+export function sanitizePrefs(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  if (isFiniteNumber(raw.volume)) out.volume = clamp(Math.round(raw.volume), 0, 100);
+  if (typeof raw.muted === 'boolean') out.muted = raw.muted;
+  if (isFiniteNumber(raw.speed) && PLAYBACK_SPEEDS.includes(raw.speed)) out.speed = raw.speed;
+  if (raw.view === 'simple' || raw.view === 'advanced') out.view = raw.view;
+  return out;
+}
+
+export function loadPrefs(userId, storage) {
+  const s = safeStorage(storage);
+  if (!s) return {};
+  try { return sanitizePrefs(JSON.parse(s.getItem(prefsKey(userId)) || '{}')); } catch { return {}; }
+}
+
+export function savePrefs(userId, patch, storage) {
+  const s = safeStorage(storage);
+  if (!s) return;
+  try { s.setItem(prefsKey(userId), JSON.stringify({ ...loadPrefs(userId, s), ...sanitizePrefs(patch) })); } catch { /* quota / private mode: preferences are a convenience */ }
+}
+
+export function clearPrefs(userId, storage) {
+  const s = safeStorage(storage);
+  if (!s) return;
+  try { s.removeItem(prefsKey(userId)); } catch { /* ignore */ }
+}

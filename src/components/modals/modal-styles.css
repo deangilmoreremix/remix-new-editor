@@ -4270,3 +4270,56 @@
   width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; resize: vertical;
   border: 1px solid var(--border, rgba(255,255,255,.12)); background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: 13px;
 }
+
+/* ===== PreviewMediaModal playback controls (scoped; the viewer renders once and patches these nodes) ===== */
+.pm-root { display: flex; flex-direction: column; gap: 12px; }
+.pm-root .previewmedia-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pm-root .media-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pm-root .media-type-badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--primary-soft, rgba(217,255,0,.15)); color: var(--primary, #d9ff00); }
+.pm-root .media-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 13px; }
+.pm-root .header-controls, .pm-root .control-group, .pm-root .control-bar, .pm-root .pm-section-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pm-root .control-bar { justify-content: space-between; }
+.pm-root .viewport-wrapper { position: relative; width: 100%; max-height: 60vh; margin: 0 auto; background: #000; border-radius: var(--radius-md, 10px); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pm-root .media-video { width: 100%; height: 100%; max-height: 60vh; object-fit: contain; }
+.pm-root .control-btn, .pm-root .speed-btn, .pm-root .aspect-btn {
+  min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; line-height: 1;
+}
+.pm-root .control-btn:hover, .pm-root .speed-btn:hover, .pm-root .aspect-btn:hover { border-color: var(--primary); }
+.pm-root .control-btn.active, .pm-root .control-btn[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.pm-root .control-btn.is-unsupported { opacity: .45; }
+.pm-root .play-btn { min-width: 44px; background: var(--primary); color: var(--on-primary, #000); border-color: var(--primary); }
+.pm-root :is(button, .scrubber-track, input):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pm-root .timeline-scrubber { display: flex; flex-direction: column; gap: 6px; }
+.pm-root .scrubber-track { position: relative; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); cursor: pointer; touch-action: none; margin: 12px 0 4px; }
+.pm-root .scrubber-track.scrubbing { cursor: grabbing; }
+.pm-root .scrubber-progress { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 6px; background: var(--primary); pointer-events: none; }
+.pm-root .scrubber-handle { position: absolute; top: 50%; left: 0; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--primary); pointer-events: none; }
+.pm-root .pm-section { position: absolute; top: -4px; bottom: -4px; border-radius: 4px; background: rgba(217,255,0,.22); border: 1px dashed var(--primary); pointer-events: none; }
+.pm-root .pm-section.active { background: rgba(217,255,0,.4); border-style: solid; }
+.pm-root .time-display { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pm-root .time-separator { margin: 0 4px; }
+.pm-root .volume-input { width: 90px; accent-color: var(--primary); }
+.pm-root .volume-value { font-size: 12px; color: var(--muted); min-width: 36px; }
+.pm-menu-wrap { position: relative; }
+.pm-menu { position: absolute; bottom: calc(100% + 6px); right: 0; z-index: 5; min-width: 88px; display: flex; flex-direction: column; padding: 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg, #0b0b0b); box-shadow: var(--shadow); }
+.pm-menu[hidden] { display: none; }
+.pm-menu-item { padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text); text-align: left; cursor: pointer; font-size: 13px; }
+.pm-menu-item:hover { background: var(--panel); }
+.pm-menu-item[aria-checked="true"] { color: var(--primary); font-weight: 700; }
+.pm-section-bar { font-size: 12px; color: var(--muted); }
+.pm-section-bar .modal-btn.active { background: var(--primary-soft); color: var(--primary); }
+.pm-waveform { margin-top: 8px; min-height: 56px; border-radius: 8px; background: var(--panel); color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.pm-waveform[hidden], .pm-status[hidden] { display: none; }
+.pm-status { padding: 8px 12px; border-radius: 8px; font-size: 13px; background: var(--panel); border: 1px solid var(--border); }
+.pm-status[data-tone="error"] { border-color: var(--danger); color: #fecaca; }
+.pm-status[data-tone="warn"] { border-color: #f5b301; }
+.pm-root .previewmedia-info { display: flex; gap: 24px; flex-wrap: wrap; font-size: 12px; }
+.pm-root .info-section { display: flex; flex-direction: column; gap: 2px; }
+.pm-root .info-label { color: var(--muted); }
+@media (pointer: coarse), (max-width: 640px) {
+  .pm-root .control-btn, .pm-root .speed-btn, .pm-root .aspect-btn { min-width: 44px; min-height: 44px; }
+  .pm-root .scrubber-track { height: 14px; }
+  .pm-root .volume-controls .volume-input { display: none; } /* system volume on touch devices */
+}
+@media (prefers-reduced-motion: reduce) { .pm-root * { transition: none !important; } }

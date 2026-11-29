@@ -2391,8 +2391,16 @@ export function TimelineEditorPage() {
 
     function openPreviewMediaModal(state, showToast) {
       try {
+        // The modal reads mediaUrl/mediaType; it previously got mediaData,
+        // so it always showed "No media loaded".
+        const selected = findSelectedClip();
+        if (!selected || !selected.src || !['video', 'audio', 'image'].includes(selected.type)) {
+          showToast('Select a video, audio or image clip first', 'info');
+          return;
+        }
         const modal = new PreviewMediaModal({
-          mediaData: state.tracks.flatMap(t => t.clips),
+          mediaUrl: selected.src,
+          mediaType: selected.type,
           onComplete: (result) => {
           },
           onError: (error) => console.log(`Media preview failed: ${error}`, 'error')
