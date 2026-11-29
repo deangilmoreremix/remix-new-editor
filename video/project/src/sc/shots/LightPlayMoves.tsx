@@ -5,7 +5,7 @@
 // spot x = 960 + 560*sin(2*pi*f/55), two swings to f110; f110-125 full brighten out-cubic while the light (cone + soft spot + mask layer) fades LINEARLY
 // (spread/decay decoupled); light layers are mounted conditionally and unmounted at f125; 35f true stillness at the end; cone polygon and spot geometry.
 // Changed: title text -> the real wall (6x3 AI-VFX effect thumbnails from the ai-vfx page + 2x4 effect templates from the effects page), light skinned
-// white/lime on #05070b. Shot is 11 beats (~162f) so the full 35f demo hold fits exactly; the extra frames beyond f160 are still.
+// white/lime on #05070b; the cone's bottom edge gets a soft fade (the demo's polygon edge shows as a hard line on a lit wall). Shot is 11 beats (~162f) so the full 35f demo hold fits exactly; the extra frames beyond f160 are still.
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { BRAND } from '../beat';
@@ -38,7 +38,7 @@ const GAP = 14;
 const EF_XS = [101, 281];
 const EF_YS = [712, 930, 1148, 1366];
 const EF_W = 154;
-const EF_H = 190; // thumbnail + its own name caption
+const EF_H = 178; // thumbnail + its own name caption (the "Image" sub-label is cut away)
 const WALL_H = AI_YS.length * AI_H + (AI_YS.length - 1) * GAP; // 793
 const EF_GAP = (WALL_H - EF_YS.length * EF_H) / (EF_YS.length - 1);
 const EF_BLOCK_W = EF_W * 2 + GAP;
@@ -89,6 +89,8 @@ export const LightPlayMoves: React.FC<{ D: number }> = () => {
           <AbsoluteFill
             style={{
               opacity: fadeOut,
+              WebkitMaskImage: `linear-gradient(to bottom, #000 ${CY + 20}px, transparent ${CY + 230}px)`,
+              maskImage: `linear-gradient(to bottom, #000 ${CY + 20}px, transparent ${CY + 230}px)`,
               clipPath: `polygon(${CX - 70}px -40px, ${CX + 70}px -40px, ${x + 420}px ${CY + 230}px, ${x - 420}px ${CY + 230}px)`,
               background: 'linear-gradient(to bottom, rgba(236,255,140,0.16), rgba(236,255,140,0.03) 85%, rgba(236,255,140,0) 100%)',
             }}
