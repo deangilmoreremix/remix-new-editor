@@ -12,6 +12,9 @@ import { EDITABLE_TEMPLATES } from './designs.js';
 import { slotFields, SLOT_DEFAULTS } from './slotFields.js';
 import { ThanksContext, AfterSubmitContext } from './context.js';
 import { AFTER_SUBMIT_OPTIONS } from '../afterSubmit.js';
+import { choicesField } from './choicesField.jsx';
+import { formOptionsField } from './formOptions.jsx';
+import { ListBuilderForm, OptinGate, PixelLoader, optinConfigField, defaultListBuilder, publicOptinConfig } from './optinForm.jsx';
 
 // Designs may ship extra components (editor/extensions/NN-name.jsx exporting `components`), merged in automatically.
 const EXT = Object.entries(import.meta.glob('./extensions/*.jsx', { eager: true })).sort(([a], [b]) => a.localeCompare(b)).map(([, m]) => m);
@@ -23,7 +26,12 @@ const iconField = { type: 'select', label: 'Icon', options: [{ label: 'None', va
 const cols = { type: 'select', label: 'Width (grid columns)', options: [1, 2, 3, 4, 5, 6].map((n) => ({ label: `${n}`, value: n })) };
 const buttonArray = { type: 'array', label: 'Buttons', arrayFields: { label: T('Text'), url: T('Link (https, mailto: or tel:)'), style: { type: 'radio', label: 'Style', options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }] } }, getItemSummary: (i) => i.label || 'Button', defaultItemProps: { label: 'Button', url: '', style: 'secondary' } };
 const linkArray = (label) => ({ type: 'array', label, arrayFields: { label: T('Text'), url: T('Link (optional)') }, getItemSummary: (i) => i.label || 'Link', defaultItemProps: { label: 'Link', url: '' } });
-const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), placeholder: T('Placeholder (empty = the label)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v, value: v })) }, options: T('Dropdown choices (comma separated)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
+const formFieldArray = { type: 'array', label: 'Form fields', arrayFields: { key: T('Field name (a-z)'), label: T('Label / placeholder'), type: { type: 'select', label: 'Type', options: ['text', 'email', 'tel', 'number', 'date', 'textarea', 'select'].map((v) => ({ label: v === 'select' ? 'dropdown' : v === 'tel' ? 'phone' : v, value: v })) }, options: choicesField('Dropdown choices'), placeholder: T('Placeholder (shown before a choice is picked)'), required: { type: 'radio', label: 'Required', options: [{ label: 'Yes', value: true }, { label: 'No', value: false }] } }, getItemSummary: (i) => i.label || 'Field', defaultItemProps: { key: 'name', label: 'Name', type: 'text', required: true } };
+
+// Every design's form gets the same controls: the full box list and the List Builder / Lead Generator options.
+for (const c of Object.values(EXT_COMPONENTS)) {
+  if (c?.fields?.formFields) c.fields = { ...c.fields, formFields: formFieldArray, formOptions: formOptionsField() };
+}
 
 const HERO_FIELDS = [{ key: 'name', label: 'Your Name', type: 'text', required: true }, { key: 'email', label: 'Your Email', type: 'email', required: true }, { key: 'company', label: 'Your Company', type: 'text', required: false }];
 
@@ -82,9 +90,10 @@ export const editorConfig = {
         subhead: A('Sub-headline'),
         bullets: { type: 'array', label: 'Tick list', arrayFields: { text: T('Text') }, getItemSummary: (i) => i.text || 'Item', defaultItemProps: { text: 'New point' } },
         buttons: buttonArray,
-        chip: T('Label on the video'),
+        chip: T("Label on the video (your own words over the picture; text inside a photo can't be edited, so swap the picture)"),
         photo: T('Placeholder image before the video plays (https link)'),
         ...slotFields(),
+        formOptions: formOptionsField(),
         showForm: { type: 'radio', label: 'Lead form', options: [{ label: 'Show', value: 'yes' }, { label: 'Hide', value: 'no' }] },
         formTitle: T('Form title'),
         formSubtitle: T('Form subtitle'),
@@ -126,9 +135,21 @@ export const editorConfig = {
     },
     ContactBand: {
       label: 'Contact form band',
-      fields: { eyebrow: T('Small label'), title: T('Headline'), text: A('Text'), fields: formFieldArray, submitLabel: T('Button text'), successMessage: T('Thank-you message') },
+      fields: { eyebrow: T('Small label'), title: T('Headline'), text: A('Text'), fields: formFieldArray, submitLabel: T('Button text'), successMessage: T('Thank-you message'), formOptions: formOptionsField() },
       defaultProps: { eyebrow: "Let's talk", title: 'Ready to get started?', text: 'Tell us a little about your team and we will get back to you.', fields: [{ key: 'name', label: 'Name', type: 'text', required: true }, { key: 'email', label: 'Work email', type: 'email', required: true }, { key: 'message', label: 'How can we help?', type: 'textarea', required: false }], submitLabel: 'Contact us', successMessage: 'Thanks! We will be in touch.' },
       render: (p) => <C.ContactBand {...p} />,
+    },
+    ListBuilderForm: {
+      label: 'Sign-up form (List Builder)',
+      fields: { config: optinConfigField('List Builder settings', 'list-builder') },
+      defaultProps: { config: publicOptinConfig(defaultListBuilder('list-builder')) },
+      render: (p) => <><ListBuilderForm {...p} /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
+    },
+    LeadGeneratorForm: {
+      label: 'Lead form (Lead Generator)',
+      fields: { config: optinConfigField('Lead Generator settings', 'lead-generator') },
+      defaultProps: { config: publicOptinConfig(defaultListBuilder('lead-generator')) },
+      render: (p) => <><ListBuilderForm {...p} kind="lead-generator" /><OptinGate config={p.config} /><PixelLoader config={p.config} /></>,
     },
     CtaBar: { label: 'Bottom button bar', fields: { text: T('Text beside the button (empty = button only)'), label: T('Button text'), url: T('Link (https, mailto:, tel: or #lead)'), label2: T('Second button text (empty = none)'), url2: T('Second button link'), icon: iconField, icons: { type: 'array', label: 'Social icons (button-only bar)', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { text: '', label: 'Book a Free Consultation', url: '#lead', label2: '', url2: '', icon: 'calendar', icons: [] }, render: (p) => <C.CtaBar {...p} /> },
     Footer: { label: 'Footer', fields: { logo: T('Footer logo (https link)'), logoAlt: T('Screen-reader description of the footer mark (alt text)'), text: T('Footer text'), links: linkArray('Footer links'), social: { type: 'array', label: 'Social icons', arrayFields: { icon: iconField, url: T('Link (https)') }, getItemSummary: (i) => i.icon || 'Icon', defaultItemProps: { icon: 'facebook', url: '' } } }, defaultProps: { logo: '', logoAlt: '', text: 'Sent by {{sender|us}} · {{brand|your brand}}', links: [], social: [] }, render: (p) => <C.Footer {...p} /> },

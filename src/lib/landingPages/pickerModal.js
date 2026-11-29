@@ -39,7 +39,7 @@ export const CUSTOMER_LOAD_LIMIT_MS = 5000;
 export const CHIPS = Object.freeze([
   { id: 'all', label: 'All', match: () => true },
   { id: 'saas', label: 'SaaS & outreach', match: (id) => /^editable-(starter|leadiq|lead|reach|mono|poster|enterprise|neon|pb-(pro|agency|enterprise|analytics|creator))$/.test(id) },
-  { id: 'local', label: 'Local business', match: (id) => /^editable-(local|persona|spark|pb-(eats|auto|health|shop)|pa-(bistro|motors|local|spa|fitness)|pc-gym|pc-(grooming|drone)-short|pd-(grooming|drone|bees)-long|pd-restaurant)$/.test(id) },
+  { id: 'local', label: 'Local business', match: (id) => /^editable-(local|persona|spark|pb-(eats|auto|health|shop)|pa-(bistro|motors|local|spa|fitness)|pc-gym|pc-(grooming|drone)-short|pc-bees-short|pd-(grooming|drone|bees)-long|pd-restaurant)$/.test(id) },
   { id: 'real', label: 'Property & travel', match: (id) => /^editable-(pb-agent|pa-(estate|travel)|pc-realestate|realtor|dreamhome)$/.test(id) },
   { id: 'trades', label: 'Home services', match: (id) => /^editable-pc-(plumbing|pest|landscape|cleaning|moving|solar|roofing|hvac|detailing|(septic|radon|crawl|tub|pool)-(long|short))$|^editable-pd-(grease-long|backflow-long|septic-pumping|crawl-worker|crawl-neon)$|^editable-pc-(crawl-beforeafter|septic-elite)$/.test(id) },
   { id: 'care', label: 'Health, beauty & kids', match: (id) => /^editable-pc-(vet|vision|preschool)$/.test(id) || /^editable-pd-(dental|chiro|medspa|salon)$/.test(id) },
@@ -78,12 +78,12 @@ export function toPickerVideo(input) {
 // so the pieces that must always look right carry inline styles as well as classes.
 const CSS = {
   // Never filled, like the studios' prompt bar: outlined; the main action has a lime left edge (like Generate).
-  [BTN]: 'background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer',
-  [BTN_PRIMARY]: 'background:transparent;border:1px solid rgba(255,255,255,.14);border-left:2px solid var(--lp-accent, #d9ff00);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer',
-  [`${INPUT} max-w-sm`]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;min-width:220px',
-  [INPUT]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;width:100%',
-  card: 'background:#141414;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;text-align:left;color:#fff;cursor:pointer',
-  dialog: 'background:#0a0a0a;border:1px solid rgba(255,255,255,.12);border-radius:18px;color:#fff;overflow:hidden',
+  [BTN]: 'background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer',
+  [BTN_PRIMARY]: 'background:transparent;border:1px solid rgba(255,255,255,.14);border-left:2px solid var(--lp-accent, #d9ff00);color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer',
+  [`${INPUT} max-w-sm`]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:10px 18px;font-size:13px;min-width:220px',
+  [INPUT]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:9px 12px;font-size:13px;width:100%',
+  card: 'background:#141414;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px;text-align:left;color:#fff;cursor:pointer',
+  dialog: 'background:#0b0c10;border:1px solid rgba(255,255,255,.12);border-radius:28px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9);color:#fff;overflow:hidden',
 };
 
 function el(tag, className, text) {
@@ -121,7 +121,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   const overlay = el('div', 'fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-xl p-2 md:p-6');
   overlay.style.zIndex = String(zIndex);
   overlay.dataset.landingPicker = '';
-  const dialog = el('div', 'w-full max-w-7xl h-full max-h-[94vh] flex flex-col rounded-2xl border border-white/10 bg-panel-bg overflow-hidden text-white');
+  const dialog = el('div', 'w-full max-w-7xl h-full max-h-[94vh] flex flex-col rounded-3xl border border-white/10 bg-panel-bg overflow-hidden text-white');
   dialog.style.cssText += CSS.dialog + ';width:100%;max-width:1280px;height:100%;max-height:94vh;display:flex;flex-direction:column';
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
@@ -199,7 +199,8 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     }
     head.appendChild(el('h2', 'text-sm font-black uppercase tracking-widest', title));
     head.appendChild(el('div', 'flex-1'));
-    if (view === 'grid' && !onEdit) {
+    // My pages: on the designs, and on the first chooser when there is no video yet (that is where the window opens then).
+    if ((view === 'grid' || (view === 'video' && !src)) && !onEdit) {
       const mine = el('button', BTN, 'My pages');
       mine.type = 'button';
       mine.dataset.myPages = '';
@@ -629,7 +630,10 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     Promise.race([loaded, limit]).then(() => { clearTimeout(timer); if (overlay.isConnected) showEdit(template); });
   } else {
     if (!onEdit) void cp.load();
-    showGrid();   // designs first; with no video yet the bar above them says "Choose a video", and picking a design asks for one
+    // With a video: designs first. With none yet: straight to "upload / pick / paste a link"; choosing one then shows the
+    // designs (every design needs a video, so starting on the designs only bounced people back to this chooser).
+    if (src || onEdit) showGrid();
+    else { back = () => showGrid(); showVideos(); }
   }
   dialog.focus();
   return { close, element: overlay };
