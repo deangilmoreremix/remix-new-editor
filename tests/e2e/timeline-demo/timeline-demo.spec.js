@@ -12,7 +12,7 @@
 //   3. npm run cut:timeline-demo
 //
 // Nothing here generates (paid), exports, publishes or sends email: every chapter stops before such a button.
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import { closeApiModal } from '../guide-helpers.js';
@@ -22,7 +22,9 @@ const ROOT = process.cwd();
 const BASE = process.env.DEMO_BASE_URL || 'http://127.0.0.1:3100';
 const OUT = process.env.TIMELINE_DEMO_DIR || path.join(ROOT, 'node_modules/.cache/timeline-demo');
 const VIDEO = path.join(ROOT, 'scripts/guide-videos/media/sample-video.mp4');
-const AUDIO = path.join(ROOT, 'scripts/guide-videos/media/sample-audio.mp3');
+// Small files the demo uploads like a user would (generated at run time, outside the repo).
+const SRT = path.join(OUT, 'demo-captions.srt');
+const CSV = path.join(OUT, 'demo-contacts.csv');
 const only = (process.env.CHAPTERS || '').split(',').filter(Boolean);
 const chromePath = process.env.PW_CHROMIUM_PATH || (fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 
@@ -39,6 +41,9 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
   const T = (id) => page.locator(`[data-testid="${id}"]`);
   const panel = page.locator('aside.addon-panel');
   const rec = new Recorder(page, OUT);
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(SRT, '1\n00:00:00,500 --> 00:00:02,500\nWelcome to our spring launch\n\n2\n00:00:03,000 --> 00:00:05,500\nHere is how it works in under a minute\n');
+  fs.writeFileSync(CSV, 'name,email\nAlex Rivera,alex@example.com\nJamie Lee,jamie@example.com\n');
 
   // A step never stops the recording: a missing control is logged (with a screenshot) and the walkthrough goes on.
   const step = async (name, say, fn) => {
@@ -53,7 +58,7 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     }
     await sleep(900);
   };
-  const run = (id) => !only.length || only.includes(id);
+  const run = (id) => !only.length || id === 'project-and-media' || only.includes(id);
   const chapter = async (id, title, fn) => {
     if (!run(id)) return;
     rec.chapter(id, title);
@@ -138,7 +143,21 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await click(page, page.locator('button[title="Go to start"], button[aria-label="Go to start"]').last()).catch(() => {});
       await playPreview(3000);
     });
-    for (const [title, say] of [['Blade Tool (B)', 'Blade: split a clip'], ['Ripple Trim (R)', 'Ripple trim'], ['Slip (Y)', 'Slip'], ['Slide (U)', 'Slide'], ['Selection Tool (V)', 'Back to the selection tool']]) {
+    await step('blade-split', 'Blade: split the clip, then undo', async () => {
+      const clips = page.locator('.clip-card--video');
+      await click(page, page.locator('.tool-sidebar button[title^="Blade"]'));
+      const box = await clips.first().boundingBox();
+      await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2, { steps: 20 });
+      await sleep(500);
+      await page.mouse.click(box.x + box.width * 0.4, box.y + box.height / 2);
+      await sleep(1500);
+      expect(await clips.count()).toBeGreaterThan(1);
+      await click(page, page.locator('.tool-sidebar button[title^="Selection"]'));
+      await page.keyboard.press('Control+Z');
+      await sleep(1500);
+      expect(await clips.count()).toBe(1);
+    });
+    for (const [title, say] of [['Ripple Trim (R)', 'Ripple trim'], ['Roll Trim (N)', 'Roll trim'], ['Slip (Y)', 'Slip'], ['Slide (U)', 'Slide'], ['Selection Tool (V)', 'Back to the selection tool']]) {
       await step(`tool-${title}`, say, async () => { await click(page, page.locator(`.tool-sidebar button[title^="${title.split(' (')[0]}"]`)); await sleep(900); });
     }
     await step('zoom-fit', 'Fit the timeline to the view', () => click(page, page.locator('button[title="Fit timeline to view"]')));
@@ -195,7 +214,14 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await sleep(1800);
     });
     await step('lead-timing', 'Show the form near the end of the video', () => setTimes(4, 6));
-    await step('lead-design', 'Design: preview of the form', async () => { await panelTab('Design'); await sleep(1800); });
+    await step('lead-design', 'Design: what the viewer sees, filled in like a visitor', async () => {
+      await panelTab('Design');
+      await sleep(1200);
+      const vis = (ph) => panel.locator(`input[placeholder^="${ph}"]`).filter({ visible: true }).first();
+      await type(page, vis('First Name'), 'Alex');
+      await type(page, vis('Email'), 'alex@example.com');
+      await sleep(1200);
+    });
     await step('lead-styles', 'Styles: colours and fonts', async () => { await panelTab('Styles'); await sleep(1800); });
     await step('lead-text', 'Text: headline, sub-title and button', async () => {
       await panelTab('Text');
@@ -208,6 +234,12 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await panelTab('Fields');
       await sleep(1000);
       await typeField(0, 'Work email');
+    });
+    await step('lead-trigger', 'Trigger: at its place, at the end, on pause', async () => {
+      const sel = panel.locator('select').filter({ has: page.locator('option', { hasText: /timeline/i }) }).first();
+      const n = await sel.locator('option').count();
+      for (let i = 0; i < n; i++) { await sel.selectOption({ index: i }); await sleep(1400); }
+      await sel.selectOption({ index: 0 });
     });
     await step('lead-integrations', 'Integrations: tracking pixels and where leads go', async () => {
       await panelTab('Integrations');
@@ -231,6 +263,12 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     await step('lb-button', 'Play button text', () => typeField(1, 'Watch now'));
     await step('lb-success', 'Success message', () => typeField(2, 'Thanks, enjoy the video!'));
     await step('lb-fields', 'Fields: ask for an email', async () => { await panelTab('Fields'); await sleep(1500); });
+    await step('lb-viewer', 'The gate a viewer sees: fill it in to watch', async () => {
+      await panelTab('Design');
+      await sleep(1200);
+      await type(page, panel.locator('input[placeholder^="Email"]').filter({ visible: true }).first(), 'jamie@example.com');
+      await sleep(1200);
+    });
     await step('lb-styles', 'Styles: colours and layout', async () => { await panelTab('Styles'); await sleep(1800); });
     await step('lb-integrations', 'Integrations', async () => { await panelTab('Integrations'); await sleep(1800); });
   });
@@ -246,6 +284,12 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       ['add-addon-pause', 'Pause the video', [[0, 'Ready to continue?']]],
       ['add-addon-hotspot', 'Clickable hotspot', [[0, 'Learn more']]],
       ['add-addon-path-choice', 'Choose-your-path question', [[0, 'What do you want to see next?'], [1, 'Pricing'], [2, 'Features']]],
+      ['add-overlay-text-mask', 'Text mask', null],
+      ['add-overlay-image', 'Image overlay', null],
+      ['add-overlay-personalized-image', 'Personalized image', null],
+      ['add-addon-skip', 'Skip button', null],
+      ['add-addon-loop', 'Loop a section', null],
+      ['add-overlay-studio-design', 'Studio design', null],
     ];
     for (const [id, say, fill] of more) {
       await step(id, say, async () => {
@@ -290,23 +334,184 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     });
     await step('props-search', 'Find any setting', () => type(page, T('inspector-find'), 'caption'));
     await step('props-clear', 'Show all settings again', async () => { await type(page, T('inspector-find'), 'effect'); await sleep(900); await T('inspector-find').fill(''); await sleep(700); });
-    for (const [sec, say] of [['clip-captions', 'Captions'], ['clip-effects', 'Effects and colour looks'], ['clip-transition', 'Transitions'], ['clip-animation', 'Animation keyframes'], ['clip-transform', 'Position, scale and rotation']]) {
-      await step(sec, say, async () => {
-        const el = T(sec).first();
-        await el.scrollIntoViewIfNeeded();
-        await hover(page, el);
-        await sleep(1700);
-      });
-    }
+    await step('captions-open', 'Captions: open the group', async () => {
+      await T('inspector-find').fill('');
+      await click(page, T('inspector-group-toggle-captions'));
+      await sleep(1000);
+    });
+    await step('captions-language', 'Spoken language and speech model', async () => {
+      const lang = T('caption-spoken-language');
+      await lang.scrollIntoViewIfNeeded();
+      await choose(page, lang, { index: 1 });
+      await sleep(900);
+      await choose(page, lang, { index: 0 });
+      await hover(page, T('caption-speech-model'));
+      await sleep(1000);
+    });
+    await step('captions-srt', 'Import captions from an SRT file', async () => {
+      await T('caption-srt-file').setInputFiles(SRT);
+      await sleep(2500);
+    });
+    await step('captions-cues', 'Edit the caption text', async () => {
+      const cue = T('caption-cue-editor');
+      await cue.scrollIntoViewIfNeeded();
+      await hover(page, cue);
+      await sleep(1500);
+    });
+    await step('captions-export', 'Export captions as SRT or VTT', async () => {
+      await hover(page, T('caption-export-srt'));
+      await sleep(900);
+      await hover(page, T('caption-export-vtt'));
+      await sleep(900);
+    });
+    await step('effects-add', 'Effects: add an effect', async () => {
+      const sel = page.locator('[aria-label="Add effect"]').first();
+      await sel.scrollIntoViewIfNeeded();
+      await choose(page, sel, { index: 1 });
+      await sleep(1500);
+    });
+    await step('effects-lut', 'Colour look (LUT)', async () => {
+      const sel = page.locator('[aria-label="LUT"]').first();
+      await sel.scrollIntoViewIfNeeded();
+      await choose(page, sel, { index: 1 });
+      await sleep(1500);
+    });
+    await step('effects-blend', 'Blend mode', async () => {
+      const sel = page.locator('[aria-label="Blend mode"]').first();
+      await sel.scrollIntoViewIfNeeded();
+      await choose(page, sel, { index: 2 });
+      await sleep(1500);
+    });
+    await step('effects-scopes', 'Colour scopes', async () => { await click(page, T('toggle-scopes')); await sleep(1800); await click(page, T('toggle-scopes')); });
+    await step('transition', 'Transition', async () => {
+      const sel = T('clip-transition').locator('select').first();
+      await sel.scrollIntoViewIfNeeded();
+      await choose(page, sel, { index: 1 });
+      await sleep(1500);
+    });
+    await step('keyframes', 'Animation: auto-key, keyframes, dopesheet', async () => {
+      const auto = T('auto-key');
+      await auto.scrollIntoViewIfNeeded();
+      await click(page, auto);
+      await click(page, T('anim-key-opacity'));
+      await click(page, T('dopesheet-toggle'));
+      await sleep(1800);
+      await click(page, T('dopesheet-toggle'));
+    });
+    await step('transform', 'Position and scale: type exact values', async () => {
+      const num = T('clip-transform').locator('input[type=number], input[type=text]').filter({ visible: true }).first();
+      await num.scrollIntoViewIfNeeded();
+      await type(page, num, '40');
+    });
   });
 
   // ================= 9. Export, Publish, Analytics =================
   await chapter('export-and-publish', 'Export, publish and analytics', async () => {
     await step('export-tab', 'Export settings', async () => { await click(page, page.locator('button.top-nav__tab', { hasText: /^Export$/i })); await sleep(2500); });
-    await step('export-format', 'Format and aspect ratio', async () => { await hover(page, T('export-format')); await sleep(1500); await hover(page, T('export-aspect')); await sleep(1500); });
-    await step('publish-tab', 'Publish: share and contacts', async () => { await click(page, page.locator('button.top-nav__tab', { hasText: /^Publish$/i })); await sleep(2500); });
+    for (const [id, say] of [['export-format', 'Output format'], ['export-aspect', 'Aspect ratio'], ['export-bitrate-mode', 'Bitrate']]) {
+      await step(id, say, async () => { await choose(page, T(id), { index: 1 }); await sleep(1200); await choose(page, T(id), { index: 0 }); });
+    }
+    await step('export-more', 'Fit, FCPXML and personalised output (not rendered here)', async () => {
+      await hover(page, T('export-fit')); await sleep(900);
+      await hover(page, T('export-fcpxml')); await sleep(900);
+      await hover(page, T('personalized-output')); await sleep(900);
+    });
+    await step('publish-tab', 'Publish: share and leads', async () => { await click(page, page.locator('button.top-nav__tab', { hasText: /^Publish$/i })); await sleep(2500); });
+    await step('publish-leads', 'Leads from the video forms', async () => { await hover(page, T('leads-table')); await sleep(1800); });
+    await step('publish-contacts', 'Contacts: import a CSV', async () => {
+      await click(page, T('pub-chip-contacts'));
+      await sleep(900);
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 8000 }), click(page, T('contacts-import'))]);
+      await chooser.setFiles(CSV);
+      await sleep(2500);
+    });
+    await step('publish-email', 'Email: add the video link', async () => {
+      await click(page, T('pub-chip-email'));
+      await sleep(900);
+      await type(page, T('email-link'), 'https://example.com/spring-launch');
+    });
+    await step('publish-social', 'Social', async () => { await click(page, T('pub-chip-social')); await sleep(1800); });
     await step('analytics-tab', 'Analytics', async () => { await click(page, page.locator('button.top-nav__tab', { hasText: /^Analytics$/i })); await sleep(2500); });
     await step('back-to-edit', 'Back to the editor', async () => { await click(page, page.locator('button.top-nav__tab', { hasText: /^Edit$/i })); await sleep(1500); });
+  });
+
+  // ================= 10. Editing tools and AI panels =================
+  await chapter('editing-tools-and-ai', 'Editing tools, sounds, stock media and AI panels', async () => {
+    const tool = (t) => click(page, page.locator(`.tool-sidebar button[title^="${t}"]`));
+    const clips = page.locator('.clip-card--video');
+    await step('mask-tool', 'Mask tool: describe what to mask', async () => {
+      await click(page, clips.first());
+      await tool('Mask');
+      await type(page, page.locator('input[placeholder^="Describe what to mask"]'), 'the eye');
+      await tool('Selection');
+    });
+    await step('music-tool', 'Music tool', async () => { await tool('Music'); await sleep(1800); await tool('Selection'); });
+    await step('sound-library', 'Sound effects: search and add one', async () => {
+      await click(page, T('open-sound-library'));
+      await sleep(1000);
+      await type(page, page.locator('input[placeholder="Search sounds"], input[aria-label="Search sounds"]').first(), 'whoosh');
+      const card = page.locator('[data-testid^="sound-"]').first();
+      await hover(page, card);
+      await click(page, card.locator('button', { hasText: 'Add' }));
+      await sleep(1500);
+      await page.keyboard.press('Escape');
+    });
+    await step('stock-media', 'AI and stock media: search, and write an AI prompt (not generated)', async () => {
+      await click(page, T('open-stock-media'));
+      await sleep(1200);
+      await type(page, page.locator('input[aria-label^="Search stock"]').first(), 'city skyline');
+      await click(page, T('tab-pexels-images'));
+      await sleep(1200);
+      await type(page, T('ai-prompt'), 'A drone shot over a city at sunrise');
+      await sleep(1000);
+      await page.keyboard.press('Escape');
+    });
+    for (const [label, name, say] of [['Smart Speech', 'smart', 'Smart Speech: a personalised voice-over'], ['Template Generator', 'tg', 'Template Generator'], ['Personalization', 'pers', 'Personalization hub']]) {
+      await step(`lane-${name}`, say, async () => {
+        await click(page, T('overlay-lane').locator(`button[aria-label^="${label}"]`));
+        await sleep(1500);
+        if (name === 'smart') await type(page, page.locator('[role=dialog] textarea').filter({ visible: true }).first(), 'Hi {{firstname}}, thanks for watching our spring launch!');
+        await sleep(1500);
+        await page.keyboard.press('Escape');
+        await sleep(600);
+        if (await page.locator('[role=dialog]').count()) await page.keyboard.press('Escape');
+      });
+    }
+    await step('extend-tool', 'Extend tool: drag a clip edge to grow it', async () => {
+      await tool('Extend');
+      const box = await clips.first().boundingBox();
+      await page.mouse.move(box.x + box.width - 3, box.y + box.height / 2, { steps: 20 });
+      await sleep(1500);
+      await tool('Selection');
+    });
+    await step('fill-gap', 'Fill Gap: cut a gap, then describe what belongs there', async () => {
+      await tool('Blade');
+      let b = await clips.first().boundingBox();
+      await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2);
+      await sleep(900);
+      b = await clips.nth(1).boundingBox();
+      await page.mouse.click(b.x + b.width * 0.4, b.y + b.height / 2);
+      await sleep(900);
+      await tool('Selection');
+      await click(page, clips.nth(1));
+      await click(page, clips.nth(1).locator('button[aria-label="Remove clip"], button[title="Remove clip"]'));
+      await sleep(1200);
+      await tool('Fill Gap');
+      await click(page, page.getByText('Generate AI fill').first());
+      await sleep(1200);
+      await type(page, page.locator('textarea[placeholder^="Describe what should happen"]'), 'A smooth zoom into the product in soft golden light');
+      await sleep(1500);
+      await page.keyboard.press('Escape');
+      await tool('Selection');
+    });
+  });
+
+  // ================= 11. The other workspace tabs =================
+  await chapter('workspace-tabs', 'Other workspace tabs', async () => {
+    for (const [name, say] of [['Elements', 'Elements: the project assets'], ['Spaces', 'Spaces: the node canvas'], ['Director', 'Director'], ['LLM', 'LLM tools']]) {
+      await step(`tab-${name}`, say, async () => { await click(page, page.locator('button.top-nav__tab', { hasText: new RegExp(`^${name}$`, 'i') })); await sleep(3500); });
+    }
+    await step('tab-edit-again', 'Back to the editor', async () => { await click(page, page.locator('button.top-nav__tab', { hasText: /^Edit$/i })); await sleep(1500); });
   });
 
   await caption(page, '');
@@ -315,4 +520,6 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
   fs.writeFileSync(path.join(OUT, 'failures.json'), JSON.stringify(failures, null, 2));
   console.log(`\nMaster: ${rec.file}\nSteps that did not find their control: ${failures.length}`);
   failures.forEach((f) => console.log(`  ! ${f}`));
+  // A video that is missing a feature is not done: fail the run so it cannot pass silently.
+  expect(failures, 'every step of the walkthrough must find its control').toEqual([]);
 });
