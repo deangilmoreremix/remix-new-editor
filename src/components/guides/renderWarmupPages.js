@@ -115,7 +115,7 @@ export function renderPageHtml(p) {
   <section class="sec faq"><h2>Questions</h2><p class="sub"></p>${p.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>
   <section class="sec"><h2>More features</h2><p class="sub"></p>
     <div class="grid">${related.map((r) => `<a class="card" href="${esc(pageHref(r.slug))}">${img(r.shot, `${r.nav} in ${PRODUCT}`)}<div><h3>${esc(r.nav)}</h3><p>${esc(r.title)}</p></div></a>`).join('')}</div></section>
-  <section class="band"><h2>Try ${esc(p.nav)} in the studio</h2><p>Open ${esc(PRODUCT)} and explore it on a sample workspace.</p>
+  <section class="band"><h2>Try ${esc(p.nav)} in the studio</h2><p>Open ${esc(PRODUCT)} and try it with your own mailboxes.</p>
     <div class="cta"><a class="btn primary" href="${esc(p.studio)}">${esc(p.studioLabel)}</a></div></section>
 </div>
 </main>

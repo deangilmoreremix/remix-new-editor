@@ -37,14 +37,14 @@ const MENU_APPS = [
   { id: 'influencer', name: 'AI Influencer', description: 'Create a consistent AI persona and post-ready content', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>', badge: 'Influencer', color: 'bg-pink-500/10 text-pink-400 border-pink-500/20' },
   { id: 'motion-director', name: 'Motion Director', description: 'Chat with an AI to build motion graphics', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>', badge: 'Motion', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
   { id: 'leadfinder', name: 'Lead Finder', description: 'Find prospects to send personalized videos to', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>', badge: 'Leads', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
-  { id: 'outreach', name: 'Video Outreach', description: 'Send personalized video outreach campaigns', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20', extraLink: { label: 'Feature pages →', href: '/email-warmup/' } },
+  { id: 'outreach', name: 'Video Outreach', description: 'Send personalized video outreach campaigns', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
   { id: 'recorder', name: 'Recorder', description: 'Record your screen and camera', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>', badge: 'Record', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
   { id: 'find-my-brand', name: 'Find My Brand', description: 'Discover and capture your brand style', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.4 5.7 20.8 8 13.6 2 9.2h7.6z"/></svg>', badge: 'Brand', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
   { id: 'cinema-template', name: 'Cinema Templates', description: 'Ready-made cinematic templates: add your media and generate', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>', badge: 'Templates', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
   { id: 'director', name: 'Director', description: 'AI editor that cuts and directs your footage', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6l4-4h4l4 4"/><path d="M2 6h20v14a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>', badge: 'AI Editor', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
   { id: 'timeline', name: 'Timeline Editor', description: 'Multi-track timeline for editing and rendering', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/></svg>', badge: 'Editor', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
   { id: 'workbench', name: 'Workbench', description: 'Node-based workspace to chain generations together', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="13" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>', badge: 'Workflow', color: 'bg-violet-500/10 text-violet-400 border-violet-500/20' },
-  { id: 'smartwarmupai', name: 'SmartWarmupAI', description: 'Email warmup, cold outreach, inbox, CRM and reply automations', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
+  { id: 'smartwarmupai', name: 'SmartWarmupAI', description: 'Email warmup, cold outreach, inbox, CRM and reply automations', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' , extraLink: { label: 'Feature pages →', href: '/email-warmup/' } },
   { id: 'website-builder', name: 'Website Builder', description: 'Generate and publish a site from a prompt', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="2" y1="7" x2="22" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/></svg>', badge: 'Websites', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
   { id: 'library', name: 'Library', description: 'Everything you have generated, in one place', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>', badge: 'My work', color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
   { id: 'content-library', name: 'Content', description: 'Browse and reuse your saved content', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>', badge: 'My work', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
@@ -222,17 +222,6 @@ export function createSection(title, items, isStudio = false) {
       ${item.badge ? `<div class="text-[10px] font-bold text-muted mt-1 ml-11">${item.badge}</div>` : ''}
     `;
     card.appendChild(content);
-    if (item.extraLink) {
-      // A second link on the card (e.g. SmartWarmupAI's public feature pages) without triggering the card's own click.
-      const extra = document.createElement('a');
-      extra.href = item.extraLink.href;
-      extra.textContent = item.extraLink.label;
-      extra.className = 'block text-[11px] font-bold text-primary hover:underline ml-14 mb-3';
-      extra.onclick = (e) => e.stopPropagation();
-      extra.onkeydown = (e) => e.stopPropagation();
-      card.appendChild(extra);
-    }
-
     card.onclick = item.onClick;
     card.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -240,7 +229,21 @@ export function createSection(title, items, isStudio = false) {
         item.onClick();
       }
     };
-    grid.appendChild(card);
+    if (item.extraLink) {
+      // A second link (e.g. SmartWarmupAI's public feature pages) sits beside the card, not inside it, so no interactive
+      // element is nested in the role="button" card. The wrapper carries the search text so filtering hides both together.
+      const holder = document.createElement('div');
+      holder.dataset.searchable = card.dataset.searchable;
+      delete card.dataset.searchable;
+      const extra = document.createElement('a');
+      extra.href = item.extraLink.href;
+      extra.textContent = item.extraLink.label;
+      extra.className = 'block text-[11px] font-bold text-primary hover:underline px-1 pt-1.5';
+      holder.append(card, extra);
+      grid.appendChild(holder);
+    } else {
+      grid.appendChild(card);
+    }
   });
 
   section.appendChild(grid);

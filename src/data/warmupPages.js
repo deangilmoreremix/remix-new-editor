@@ -2,7 +2,7 @@
 // Pure data: rendered by src/components/guides/renderWarmupPages.js and written to static HTML by
 // scripts/build-warmup-pages.mjs. Screenshots are dark-mode captures of the dashboard in public/email-warmup/img/.
 // Copy is written for SmartWarmupAI and only claims what the studio does (see src/data/askKb/smartwarmupai.json):
-// it runs on recorded demo data unless a real backend is configured, and warmup never guarantees inbox placement.
+// warmup never guarantees inbox placement, and the pages must not promise anything about demo or sandbox behavior.
 
 export const WARMUP_BASE = '/email-warmup';
 export const STUDIO_PATH = '/smartwarmupai';
@@ -327,7 +327,7 @@ export const WARMUP_PAGES = [
       'Use the Help tab to read the API reference.',
     ],
     faq: [
-      { q: 'Is there a sandbox?', a: 'The studio runs on recorded demo data by default, which is a safe place to explore before you connect a real backend.' },
+      { q: 'Where is the API reference?', a: 'Open the Help tab in the studio. It has the API reference, guides and learn articles.' },
     ],
   },
   {
@@ -430,5 +430,5 @@ export const HUB = {
     { title: 'Send your campaigns', text: 'Build a sequence, add contacts and spread sending across mailboxes.', slug: 'campaigns' },
     { title: 'Watch your deliverability', text: 'Track inbox, spam and bounce rates and run placement tests.', slug: 'deliverability' },
   ],
-  demoNote: 'The studio opens on a recorded sample workspace, so you can click around safely. Nothing is sent until a real backend is connected.',
+  demoNote: 'Sign in with your SmartVideo account to use every feature in the studio.',
 };
