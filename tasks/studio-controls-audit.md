@@ -61,11 +61,33 @@ Added from the live model list, each in the Video Studio's Advanced panel (and s
 Checked in the built app: with Generate audio off, the request to `seedance-v1.5-pro-t2v` carries `generate_audio: false`.
 Guarded by `src/test/models-live-resolution.test.js` and `src/test/muapi-extra-params.test.js`.
 
+## Audio Studio: done (2026-11-30)
+
+* **A bigger bug than the missing settings.** `generateAudio` and `generateMusic` forwarded only a fixed list of fields, so
+  every setting the studio drew from a model's schema was silently dropped: ElevenLabs TTS Turbo sent only `prompt` and
+  `speed` (voice, stability, similarity and language never reached the API), Suno Add Vocals sent only `prompt` and `style`
+  (vocal gender, style weight, weirdness, title, negative tags dropped). Both now merge `extraParams`, and the studio passes
+  its schema values through it. Flat lists of URLs (`audios_list`) are accepted there too.
+* **Six stub models had no `inputs` at all**, so none of their settings could show: MiniMax Speech 2.6 Turbo and HD (Voice ID,
+  Volume, Emotion, English normalization, Sample rate, Bitrate, Channel, Format, Language boost), MiniMax Voice Clone
+  (Custom voice ID, noise reduction, volume normalization, Accuracy) and Suno Create / Extend / Remix (Custom mode, Title,
+  Persona, Instrumental, Negative tags, Vocal gender, Style / Weirdness / Audio weight, Continue at). They now list them.
+* MiniMax speech endpoints require `voice_id`; the studio's Voice picker sent `voice`. It is now also sent as `voice_id`
+  (MiniMax models only, and only when no Voice ID was typed).
+* Voice Clone now asks for the sample text the live endpoint requires.
+* Checked in the real Audio Studio: with Format wav, Sample rate 44100 and Language boost English chosen, the MiniMax Speech
+  HD request carries all three plus `voice_id`.
+* The other 18 audio models already match the live catalog exactly.
+
+Left out on purpose: **Pitch** for MiniMax (an integer -12..12; the studio's Pitch control is a 0.5-2.0 multiplier, so
+wiring it would send a wrong value) and the Suno **model version** (V3_5 to V6; the studio's own `model` key clashes with it).
+Guarded by `src/test/audio-live-settings.test.js` and `src/test/muapi-extra-params.test.js`.
+
 ## Not done
+* Suno model version selector and MiniMax Pitch (above).
 * `draft` / `draft_request_id` (12 Seedance 2.5 models): a two-step preview-then-final workflow, not a single setting.
 * Video-to-video and Video tools (resolution, aspect ratio, duration, language, upscale factor, theme, trim, and so on),
-  Lip sync, Avatar, Training, Audio (MiniMax Speech voice, speed, pitch, format; Suno custom mode, style, title and others):
-  each is a different studio with its own panel, so each needs its own wiring and a check against the real endpoint.
+  Lip sync, Avatar and Training: each is a different studio with its own panel, so each needs its own wiring and a check against the real endpoint.
 * Change Angle's own settings, and `aigc_watermark` on one MiniMax H3 model.
 * The Cinema Studio reads the same model definitions, so it should show the same settings, but I only exercised the Video Studio.
 

@@ -7,15 +7,23 @@ import { modelHasField, deliveryParams, hardcodedAudioKeys, DELIVERY_HINT } from
 const byId = (id) => audioModels.find((m) => m.id === id);
 
 describe('Audio Studio delivery controls (Tone / Emotion / Pitch)', () => {
-  it('no audio model today has a tone, emotion or pitch field, so none of the controls apply', () => {
-    for (const m of audioModels) for (const f of ['tone', 'emotion', 'pitch']) expect(modelHasField(m, f), `${m.id}.${f}`).toBe(false);
+  it('only the MiniMax speech models have an emotion field; no audio model has tone or pitch', () => {
+    // Pitch is left out on purpose: MiniMax takes an integer -12..12 but the studio's Pitch control is a 0.5-2.0 multiplier.
+    const withEmotion = ['minimax-speech-2.6-turbo', 'minimax-speech-2.6-hd'];
+    for (const m of audioModels) {
+      expect(modelHasField(m, 'emotion'), `${m.id}.emotion`).toBe(withEmotion.includes(m.id));
+      for (const f of ['tone', 'pitch']) expect(modelHasField(m, f), `${m.id}.${f}`).toBe(false);
+    }
   });
   it('sends only what the model schema supports', () => {
     const model = { inputs: { emotion: {}, pitch: {} } };
     expect(deliveryParams(model, { tone: 'warm', emotion: 'happy', pitch: 1.2 })).toEqual({ emotion: 'happy', pitch: 1.2 });
     expect(deliveryParams(model, { tone: 'warm', emotion: 'none', pitch: 1 })).toEqual({ pitch: 1 });
     expect(deliveryParams({ inputs: { tone: {} } }, { tone: 'neutral' })).toEqual({});
-    expect(deliveryParams(byId('minimax-speech-2.6-turbo'), { tone: 'warm', emotion: 'happy', pitch: 1.5 })).toEqual({});
+    // MiniMax speech takes an emotion but neither tone nor (this scale of) pitch.
+    expect(deliveryParams(byId('minimax-speech-2.6-turbo'), { tone: 'warm', emotion: 'happy', pitch: 1.5 })).toEqual({ emotion: 'happy' });
+    expect(deliveryParams(byId('minimax-speech-2.6-turbo'), { tone: 'warm', emotion: 'none', pitch: 1.5 })).toEqual({});
+    expect(deliveryParams(byId('suno-create-music'), { tone: 'warm', emotion: 'happy', pitch: 1.5 })).toEqual({});
     expect(deliveryParams(undefined, { tone: 'x', emotion: 'y', pitch: 2 })).toEqual({});
   });
   it('explains what to do instead', () => expect(DELIVERY_HINT).toMatch(/Describe the delivery in your prompt/));
@@ -42,7 +50,7 @@ describe('Audio Studio wiring', () => {
     expect(src).toContain('deliveryParams(selectedModel');
     expect(src).toMatch(/prompt: processedPrompt,[^\n]*\n\s*text: processedPrompt/);
   });
-  it('mounts and, for a speech model, shows the hint and hides Tone / Emotion / Pitch', async () => {
+  it('mounts and, for MiniMax speech, shows Emotion but hides Tone / Pitch and the hint', async () => {
     localStorage.clear();
     localStorage.setItem('audio_studio_state', JSON.stringify({ selectedModelId: 'minimax-speech-2.6-turbo' }));
     const { AudioStudio } = await import('../components/AudioStudio.js');
@@ -51,14 +59,15 @@ describe('Audio Studio wiring', () => {
     const labels = (t) => [...el.querySelectorAll('label')].filter((l) => l.textContent.trim() === t);
     const modelSel = [...el.querySelectorAll('[data-model-id]')];
     expect(el.textContent).toContain('Audio');
-    // Tone / Emotion / Pitch groups exist but are hidden for models without those fields.
-    for (const t of ['Tone', 'Emotion', 'Pitch']) {
+    // Each group exists, and is shown only when this model's schema has the field.
+    for (const [t, shown] of [['Tone', false], ['Emotion', true], ['Pitch', false]]) {
       expect(labels(t), `${t} control exists`).toHaveLength(1);
-      expect(labels(t)[0].parentElement.classList.contains('hidden'), `${t} visible`).toBe(true);
+      expect(labels(t)[0].parentElement.classList.contains('hidden'), `${t} hidden`).toBe(!shown);
     }
+    // The hint only explains what to do when a speech model has none of the three.
     const hint = [...el.querySelectorAll('p')].find((p) => p.textContent === DELIVERY_HINT);
     expect(hint, 'hint exists').toBeTruthy();
-    expect(hint.classList.contains('hidden'), 'hint visible for a speech model').toBe(false);
+    expect(hint.classList.contains('hidden'), 'hint hidden: this model has an Emotion control').toBe(true);
     expect(modelSel).toBeDefined();
   });
 });

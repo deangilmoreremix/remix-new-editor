@@ -44,4 +44,40 @@ describe('extraParams passthrough', () => {
     await client.generateI2V({ model: 'wan2.2-image-to-video', image_url: 'https://x/a.png', prompt: 'go', lastFrameUrl: 'https://x/end.png', last_image_url: 'https://x/end.png' });
     expect(sentBody().params.last_image).toBe('https://x/end.png');
   });
+
+  test('audio and music requests send the model\'s own settings, which used to be dropped', async () => {
+    await client.generateAudio({ model: 'elevenlabs-tts-turbo-2-5', prompt: 'hi', speed: 1.1, extraParams: { voice_id: 'v1', stability: 0.3, similarity_boost: 0.9, language_code: 'en' } });
+    expect(sentBody().params).toMatchObject({ prompt: 'hi', speed: 1.1, voice_id: 'v1', stability: 0.3, similarity_boost: 0.9, language_code: 'en' });
+
+    global.fetch.mockClear();
+    await client.generateMusic({ model: 'suno-add-vocals', prompt: 'x', style: 'pop', extraParams: { vocal_gender: 'female', style_weight: 0.7, title: 'T', negative_tags: 'no drums' } });
+    expect(sentBody().params).toMatchObject({ prompt: 'x', style: 'pop', vocal_gender: 'female', style_weight: 0.7, title: 'T', negative_tags: 'no drums' });
+  });
+
+  test('extra settings never replace what the client already set', async () => {
+    await client.generateAudio({ model: 'elevenlabs-tts-turbo-2-5', prompt: 'real text', speed: 1, extraParams: { prompt: 'evil', speed: 9 } });
+    expect(sentBody().params).toMatchObject({ prompt: 'real text', speed: 1 });
+  });
+
+  test('MiniMax speech sends the picked Voice as voice_id, unless a Voice ID was typed', async () => {
+    await client.generateAudio({ model: 'minimax-speech-2.6-hd', prompt: 'hello', voice: 'female-1', extraParams: { format: 'wav', sample_rate: 44100 } });
+    expect(sentBody().params).toMatchObject({ voice_id: 'female-1', format: 'wav', sample_rate: 44100 });
+
+    global.fetch.mockClear();
+    await client.generateAudio({ model: 'minimax-speech-2.6-hd', prompt: 'hello', voice: 'female-1', extraParams: { voice_id: 'my-own-voice' } });
+    expect(sentBody().params.voice_id).toBe('my-own-voice');
+
+    // Another provider's model never receives a MiniMax voice id.
+    global.fetch.mockClear();
+    await client.generateAudio({ model: 'elevenlabs-tts-turbo-2-5', prompt: 'hello', voice: 'female-1' });
+    expect(sentBody().params.voice_id).toBeUndefined();
+  });
+
+  test('flat lists of URLs go through; empty or nested lists do not', async () => {
+    await client.generateMusic({ model: 'suno-generate-mashup', prompt: 'x', extraParams: { audios_list: ['https://x/a.mp3', 'https://x/b.mp3'], empty: [], nested: [{ a: 1 }] } });
+    const p = sentBody().params;
+    expect(p.audios_list).toEqual(['https://x/a.mp3', 'https://x/b.mp3']);
+    expect(p.empty).toBeUndefined();
+    expect(p.nested).toBeUndefined();
+  });
 });

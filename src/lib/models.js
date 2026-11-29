@@ -33665,3 +33665,558 @@ for (const model of i2vModels) {
     model.inputs.aspect_ratio = { type: 'string', title: 'Aspect Ratio', name: 'aspect_ratio', enum: [...LIVE_GROK_I2V_ASPECT.enum], default: LIVE_GROK_I2V_ASPECT.default };
   }
 }
+
+// ── Live-catalog patch: audio settings for the six stub models (2026-11-29) ────────────────────────────────
+// MiniMax Speech 2.6 (Turbo, HD), MiniMax Voice Clone and Suno Create / Extend / Remix were listed with no `inputs`, so the
+// Audio Studio showed none of their settings. Definitions are from the live request schema (src/lib/muapi/liveModels.json).
+// Left out on purpose: `pitch` (MiniMax takes an integer -12..12; the studio's Pitch control is a 0.5-2.0 multiplier),
+// `model` (the studio's own key), prompt / speed / style / duration (the studio draws those itself) and the media
+// fields (the studio has its own uploaders). src/test/audio-live-settings.test.js keeps this in step with the live catalog.
+const LIVE_AUDIO_INPUTS = {
+  "minimax-speech-2.6-turbo": {
+    "voice_id": {
+      "type": "string",
+      "title": "Voice ID (optional)",
+      "name": "voice_id",
+      "description": "A MiniMax voice id. Leave empty to use the Voice above."
+    },
+    "volume": {
+      "type": "float",
+      "title": "Volume",
+      "name": "volume",
+      "description": "Output loudness.",
+      "minValue": 0.1,
+      "maxValue": 10,
+      "step": 0.1,
+      "default": 1
+    },
+    "emotion": {
+      "type": "string",
+      "title": "Emotion",
+      "name": "emotion",
+      "enum": [
+        "happy",
+        "sad",
+        "angry",
+        "fearful",
+        "disgusted",
+        "surprised",
+        "neutral"
+      ],
+      "default": "happy"
+    },
+    "english_normalization": {
+      "type": "boolean",
+      "title": "English Normalization",
+      "name": "english_normalization",
+      "default": false
+    },
+    "sample_rate": {
+      "type": "integer",
+      "title": "Sample Rate",
+      "name": "sample_rate",
+      "enum": [
+        8000,
+        16000,
+        22050,
+        24000,
+        32000,
+        44100
+      ],
+      "default": 8000
+    },
+    "bitrate": {
+      "type": "integer",
+      "title": "Bitrate",
+      "name": "bitrate",
+      "enum": [
+        32000,
+        64000,
+        128000,
+        256000
+      ],
+      "default": 32000
+    },
+    "channel": {
+      "type": "integer",
+      "title": "Channel",
+      "name": "channel",
+      "enum": [
+        1,
+        2
+      ],
+      "default": 1
+    },
+    "format": {
+      "type": "string",
+      "title": "Format",
+      "name": "format",
+      "enum": [
+        "mp3",
+        "wav",
+        "pcm",
+        "flac"
+      ],
+      "default": "mp3"
+    },
+    "language_boost": {
+      "type": "string",
+      "title": "Language Boost",
+      "name": "language_boost",
+      "enum": [
+        "Chinese",
+        "Chinese,Yue",
+        "English",
+        "Arabic",
+        "Russian",
+        "Spanish",
+        "French",
+        "Portuguese",
+        "German",
+        "Turkish",
+        "Dutch",
+        "Ukrainian",
+        "Vietnamese",
+        "Indonesian",
+        "Japanese",
+        "Italian",
+        "Korean",
+        "Thai",
+        "Polish",
+        "Romanian",
+        "Greek",
+        "Czech",
+        "Finnish",
+        "Hindi",
+        "Bulgarian",
+        "Danish",
+        "Hebrew",
+        "Malay",
+        "Persian",
+        "Slovak",
+        "Swedish",
+        "Croatian",
+        "Filipino",
+        "Hungarian",
+        "Norwegian",
+        "Slovenian",
+        "Catalan",
+        "Nynorsk",
+        "Tamil",
+        "Afrikaans",
+        "auto"
+      ],
+      "default": "auto"
+    }
+  },
+  "minimax-speech-2.6-hd": {
+    "voice_id": {
+      "type": "string",
+      "title": "Voice ID (optional)",
+      "name": "voice_id",
+      "description": "A MiniMax voice id. Leave empty to use the Voice above."
+    },
+    "volume": {
+      "type": "float",
+      "title": "Volume",
+      "name": "volume",
+      "description": "Output loudness.",
+      "minValue": 0.1,
+      "maxValue": 10,
+      "step": 0.1,
+      "default": 1
+    },
+    "emotion": {
+      "type": "string",
+      "title": "Emotion",
+      "name": "emotion",
+      "enum": [
+        "happy",
+        "sad",
+        "angry",
+        "fearful",
+        "disgusted",
+        "surprised",
+        "neutral"
+      ],
+      "default": "happy"
+    },
+    "english_normalization": {
+      "type": "boolean",
+      "title": "English Normalization",
+      "name": "english_normalization",
+      "default": false
+    },
+    "sample_rate": {
+      "type": "integer",
+      "title": "Sample Rate",
+      "name": "sample_rate",
+      "enum": [
+        8000,
+        16000,
+        22050,
+        24000,
+        32000,
+        44100
+      ],
+      "default": 8000
+    },
+    "bitrate": {
+      "type": "integer",
+      "title": "Bitrate",
+      "name": "bitrate",
+      "enum": [
+        32000,
+        64000,
+        128000,
+        256000
+      ],
+      "default": 32000
+    },
+    "channel": {
+      "type": "integer",
+      "title": "Channel",
+      "name": "channel",
+      "enum": [
+        1,
+        2
+      ],
+      "default": 1
+    },
+    "format": {
+      "type": "string",
+      "title": "Format",
+      "name": "format",
+      "enum": [
+        "mp3",
+        "wav",
+        "pcm",
+        "flac"
+      ],
+      "default": "mp3"
+    },
+    "language_boost": {
+      "type": "string",
+      "title": "Language Boost",
+      "name": "language_boost",
+      "enum": [
+        "Chinese",
+        "Chinese,Yue",
+        "English",
+        "Arabic",
+        "Russian",
+        "Spanish",
+        "French",
+        "Portuguese",
+        "German",
+        "Turkish",
+        "Dutch",
+        "Ukrainian",
+        "Vietnamese",
+        "Indonesian",
+        "Japanese",
+        "Italian",
+        "Korean",
+        "Thai",
+        "Polish",
+        "Romanian",
+        "Greek",
+        "Czech",
+        "Finnish",
+        "Hindi",
+        "Bulgarian",
+        "Danish",
+        "Hebrew",
+        "Malay",
+        "Persian",
+        "Slovak",
+        "Swedish",
+        "Croatian",
+        "Filipino",
+        "Hungarian",
+        "Norwegian",
+        "Slovenian",
+        "Catalan",
+        "Nynorsk",
+        "Tamil",
+        "Afrikaans",
+        "auto"
+      ],
+      "default": "auto"
+    }
+  },
+  "minimax-voice-clone": {
+    "custom_voice_id": {
+      "type": "string",
+      "title": "Custom voice ID",
+      "name": "custom_voice_id",
+      "description": "A name for the cloned voice, for example my-voice-01."
+    },
+    "need_noise_reduction": {
+      "type": "boolean",
+      "title": "Need Noise Reduction",
+      "name": "need_noise_reduction",
+      "default": false
+    },
+    "need_volume_normalization": {
+      "type": "boolean",
+      "title": "Need Volume Normalization",
+      "name": "need_volume_normalization",
+      "default": false
+    },
+    "accuracy": {
+      "type": "float",
+      "title": "Accuracy",
+      "name": "accuracy",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "default": 0.7
+    }
+  },
+  "suno-create-music": {
+    "custom_mode": {
+      "type": "boolean",
+      "title": "Custom Mode",
+      "name": "custom_mode",
+      "default": true,
+      "description": "Use your own style and title instead of a single description."
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "name": "title"
+    },
+    "persona_id": {
+      "type": "string",
+      "title": "Persona Id",
+      "name": "persona_id",
+      "description": "Optional Suno persona id."
+    },
+    "persona_model": {
+      "type": "string",
+      "title": "Persona Model",
+      "name": "persona_model",
+      "enum": [
+        "style_persona",
+        "voice_persona"
+      ]
+    },
+    "instrumental": {
+      "type": "boolean",
+      "title": "Instrumental",
+      "name": "instrumental",
+      "default": true
+    },
+    "negative_tags": {
+      "type": "string",
+      "title": "Negative Tags",
+      "name": "negative_tags",
+      "description": "Styles to avoid."
+    },
+    "vocal_gender": {
+      "type": "string",
+      "title": "Vocal Gender",
+      "name": "vocal_gender",
+      "enum": [
+        "male",
+        "female"
+      ]
+    },
+    "style_weight": {
+      "type": "float",
+      "title": "Style Weight",
+      "name": "style_weight",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How closely to follow the style (0 to 1)."
+    },
+    "weirdness_constraint": {
+      "type": "float",
+      "title": "Weirdness Constraint",
+      "name": "weirdness_constraint",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How experimental the result can be (0 to 1)."
+    },
+    "audio_weight": {
+      "type": "float",
+      "title": "Audio Weight",
+      "name": "audio_weight",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How closely to follow the uploaded audio (0 to 1)."
+    }
+  },
+  "suno-extend-music": {
+    "custom_mode": {
+      "type": "boolean",
+      "title": "Custom Mode",
+      "name": "custom_mode",
+      "default": true,
+      "description": "Use your own style and title instead of a single description."
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "name": "title"
+    },
+    "persona_id": {
+      "type": "string",
+      "title": "Persona Id",
+      "name": "persona_id",
+      "description": "Optional Suno persona id."
+    },
+    "persona_model": {
+      "type": "string",
+      "title": "Persona Model",
+      "name": "persona_model",
+      "enum": [
+        "style_persona",
+        "voice_persona"
+      ]
+    },
+    "instrumental": {
+      "type": "boolean",
+      "title": "Instrumental",
+      "name": "instrumental",
+      "default": true
+    },
+    "negative_tags": {
+      "type": "string",
+      "title": "Negative Tags",
+      "name": "negative_tags",
+      "description": "Styles to avoid."
+    },
+    "vocal_gender": {
+      "type": "string",
+      "title": "Vocal Gender",
+      "name": "vocal_gender",
+      "enum": [
+        "male",
+        "female"
+      ]
+    },
+    "style_weight": {
+      "type": "float",
+      "title": "Style Weight",
+      "name": "style_weight",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How closely to follow the style (0 to 1)."
+    },
+    "weirdness_constraint": {
+      "type": "float",
+      "title": "Weirdness Constraint",
+      "name": "weirdness_constraint",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How experimental the result can be (0 to 1)."
+    },
+    "audio_weight": {
+      "type": "float",
+      "title": "Audio Weight",
+      "name": "audio_weight",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How closely to follow the uploaded audio (0 to 1)."
+    },
+    "continue_at": {
+      "type": "integer",
+      "title": "Continue At",
+      "name": "continue_at",
+      "default": 1,
+      "description": "Second of the track to continue from."
+    }
+  },
+  "suno-remix-music": {
+    "custom_mode": {
+      "type": "boolean",
+      "title": "Custom Mode",
+      "name": "custom_mode",
+      "default": true,
+      "description": "Use your own style and title instead of a single description."
+    },
+    "title": {
+      "type": "string",
+      "title": "Title",
+      "name": "title"
+    },
+    "persona_id": {
+      "type": "string",
+      "title": "Persona Id",
+      "name": "persona_id",
+      "description": "Optional Suno persona id."
+    },
+    "persona_model": {
+      "type": "string",
+      "title": "Persona Model",
+      "name": "persona_model",
+      "enum": [
+        "style_persona",
+        "voice_persona"
+      ]
+    },
+    "instrumental": {
+      "type": "boolean",
+      "title": "Instrumental",
+      "name": "instrumental",
+      "default": true
+    },
+    "negative_tags": {
+      "type": "string",
+      "title": "Negative Tags",
+      "name": "negative_tags",
+      "description": "Styles to avoid."
+    },
+    "vocal_gender": {
+      "type": "string",
+      "title": "Vocal Gender",
+      "name": "vocal_gender",
+      "enum": [
+        "male",
+        "female"
+      ]
+    },
+    "style_weight": {
+      "type": "float",
+      "title": "Style Weight",
+      "name": "style_weight",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How closely to follow the style (0 to 1)."
+    },
+    "weirdness_constraint": {
+      "type": "float",
+      "title": "Weirdness Constraint",
+      "name": "weirdness_constraint",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How experimental the result can be (0 to 1)."
+    },
+    "audio_weight": {
+      "type": "float",
+      "title": "Audio Weight",
+      "name": "audio_weight",
+      "minValue": 0,
+      "maxValue": 1,
+      "step": 0.05,
+      "description": "How closely to follow the uploaded audio (0 to 1)."
+    }
+  }
+};
+for (const model of audioModels) {
+  const inputs = LIVE_AUDIO_INPUTS[model.id];
+  if (!inputs || model.inputs) continue;
+  model.inputs = JSON.parse(JSON.stringify(inputs));
+  // The live endpoint requires a prompt (the sample text the cloned voice speaks).
+  if (model.id === 'minimax-voice-clone') model.hasPrompt = true;
+}

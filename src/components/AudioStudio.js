@@ -1459,6 +1459,10 @@ export function AudioStudio() {
       // Tone / Emotion / Pitch go out only for models whose schema has those fields.
       Object.assign(mergedSchemaParams, deliveryParams(selectedModel, { tone: toneValue, emotion: emotionValue, pitch }));
 
+      // The model's own settings (stability, vocal gender, title, format, ...). The API client sends only a fixed list of
+      // fields by itself, so these go through extraParams or they never reach the request. `model` is the studio's own key.
+      const { signal: _signal, onRequestId: _onRequestId, model: _model, ...schemaExtras } = mergedSchemaParams;
+
       if (modelType === 'music') {
         result = await muapi.generateMusic({
           model: selectedModel.id,
@@ -1466,6 +1470,7 @@ export function AudioStudio() {
           style: style || undefined,
           duration: parseInt(duration),
           ...mergedSchemaParams,
+          extraParams: schemaExtras,
         });
       } else if (modelType === 'tts') {
         result = await muapi.generateAudio({
@@ -1475,6 +1480,7 @@ export function AudioStudio() {
           speed: speed,
           voice: selectedVoice,
           ...mergedSchemaParams,
+          extraParams: schemaExtras,
         });
       } else {
         const params = {
@@ -1482,6 +1488,7 @@ export function AudioStudio() {
           prompt: processedPrompt,
           duration: parseInt(duration),
           ...mergedSchemaParams,
+          extraParams: schemaExtras,
         };
         if (style) params.style = style;
         result = await muapi.generateAudio(params);
