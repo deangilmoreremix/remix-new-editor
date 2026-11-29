@@ -64,7 +64,7 @@ const FloatZone: React.FC<{ z: Zone; f: number }> = ({ z, f }) => {
           position: 'absolute',
           inset: 0,
           transform: `translate(${-h * 0.34}px, ${-h * 0.78}px)`,
-          filter: `brightness(${1 + 0.3 * k})`,
+          filter: `brightness(${1.25 + 0.3 * k})`,
           borderRadius: r,
           boxShadow: `0 0 ${6 + 26 * k}px rgba(217,255,0,${0.1 + 0.32 * k}), inset 0 0 0 1px rgba(217,255,0,${0.2 + 0.45 * k})`,
         }}
@@ -79,7 +79,7 @@ const FloatZone: React.FC<{ z: Zone; f: number }> = ({ z, f }) => {
 /* ---------- the "terrain": the dimmed real page (top 1920x1080 only) ---------- */
 const Ground: React.FC<{ page: string; zones: Zone[]; f: number }> = ({ page, zones, f }) => (
   <div style={{ position: 'relative', width: 1920, height: 1080, borderRadius: 30, background: BRAND.bg, overflow: 'visible' }}>
-    <div style={{ position: 'absolute', inset: 0, borderRadius: 30, overflow: 'hidden', filter: 'brightness(0.34) saturate(0.8)' }}>
+    <div style={{ position: 'absolute', inset: 0, borderRadius: 30, overflow: 'hidden', filter: 'brightness(0.5) saturate(0.9)' }}>
       <PageTexture page={page} />
     </div>
     <div style={{ position: 'absolute', inset: 0, borderRadius: 30, boxShadow: 'inset 0 0 0 1px rgba(217,255,0,0.22)', pointerEvents: 'none' }} />
@@ -165,8 +165,8 @@ const Plane: React.FC<{ cam: Cam; t: number; edge: 'left' | 'top'; children: Rea
                 borderRadius: 30,
                 background:
                   edge === 'left'
-                    ? 'linear-gradient(105deg, rgba(0,0,10,0) 30%, rgba(0,0,10,0.28) 75%, rgba(0,0,10,0.5) 100%)'
-                    : 'linear-gradient(80deg, rgba(0,0,10,0) 40%, rgba(0,0,10,0.28) 80%, rgba(0,0,10,0.5) 100%)',
+                    ? 'linear-gradient(105deg, rgba(0,0,10,0) 30%, rgba(0,0,10,0.18) 75%, rgba(0,0,10,0.35) 100%)'
+                    : 'linear-gradient(80deg, rgba(0,0,10,0) 40%, rgba(0,0,10,0.18) 80%, rgba(0,0,10,0.35) 100%)',
                 pointerEvents: 'none',
               }}
             />
@@ -189,9 +189,9 @@ const NeonRects: React.FC<{ drift: number }> = ({ drift }) => (
 type SegDef = { cam: Cam; edge: 'left' | 'top'; page: string; zones: Zone[]; focus: [number, number] };
 const SEGS: SegDef[] = [
   // cinema: skim down from the banner title over composer, settings row, steps cards
-  { cam: { rx: 12, ry: 30, rz: -6, scale: 1.18, from: [560, 220], to: [1020, 690] }, edge: 'left', page: 'cinema', zones: CINEMA, focus: [44, 46] },
+  { cam: { rx: 12, ry: 30, rz: -6, scale: 1.0, from: [640, 230], to: [980, 690] }, edge: 'left', page: 'cinema', zones: CINEMA, focus: [44, 46] },
   // director: skim left to right over the agents grid, the player, the quick actions
-  { cam: { rx: 20, ry: -20, rz: 6, scale: 1.12, from: [300, 700], to: [1560, 740] }, edge: 'top', page: 'director', zones: DIRECTOR, focus: [40, 40] },
+  { cam: { rx: 20, ry: -20, rz: 6, scale: 1.0, from: [330, 700], to: [1500, 740] }, edge: 'top', page: 'director', zones: DIRECTOR, focus: [40, 40] },
 ];
 
 const Stage: React.FC<{ D: number; split: number }> = ({ D, split }) => {
@@ -223,16 +223,20 @@ export const GrazeFaceTour: React.FC<{ D: number }> = ({ D }) => {
   const frame = useCurrentFrame();
   const split = beatF(5); // relay cut on a beat
   const seg = frame < split - FADE / 2 ? 0 : 1;
-  const [fx, fy] = SEGS[seg].focus;
-  const mask = `radial-gradient(ellipse 58% 52% at ${fx}% ${fy}%, transparent 34%, rgba(0,0,0,0.85) 72%, black 92%)`;
+  const len = seg === 0 ? split : D - split;
+  const tt = Math.min(1, Math.max(0, (frame - (seg === 0 ? 0 : split)) / len));
+  const [fx0, fy] = SEGS[seg].focus;
+  const fx = fx0 + (seg === 0 ? 8 : 24) * easeIO(tt);
+  const fyy = fy + (seg === 0 ? 4 : 12) * easeIO(tt);
+  const mask = `radial-gradient(ellipse 64% 58% at ${fx}% ${fyy}%, transparent 38%, rgba(0,0,0,0.85) 72%, black 92%)`;
   return (
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
       <Stage D={D} split={split} />
       {/* screen-space shallow depth of field: blurred copy outside the focus band */}
-      <AbsoluteFill style={{ filter: 'blur(14px) brightness(0.92)', WebkitMaskImage: mask, maskImage: mask }}>
+      <AbsoluteFill style={{ filter: 'blur(11px)', WebkitMaskImage: mask, maskImage: mask }}>
         <Stage D={D} split={split} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 40%, rgba(3,4,8,0.55) 78%, rgba(2,3,6,0.9) 100%)', pointerEvents: 'none' }} />
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 40%, rgba(3,4,8,0.4) 78%, rgba(2,3,6,0.8) 100%)', pointerEvents: 'none' }} />
     </AbsoluteFill>
   );
 };
