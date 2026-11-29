@@ -103,7 +103,7 @@ export function vadSpansFromProbabilities(
   return { spans, confidence };
 }
 
-async function runSileroVad(
+export async function runSileroVad(
   samples: Float32Array,
   sampleRate: number,
   threshold: number,
