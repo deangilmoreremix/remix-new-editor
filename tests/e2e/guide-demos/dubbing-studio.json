@@ -1,0 +1,13 @@
+{
+  "language-search": {
+    "selector": "input[aria-label=\"Search languages\"]",
+    "type": "fren",
+    "hold": 1800,
+    "click": true
+  },
+  "dub-video": {
+    "selector": "[data-testid=\"dubbing-generate\"]",
+    "click": false,
+    "hold": 2500
+  }
+}

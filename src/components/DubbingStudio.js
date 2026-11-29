@@ -60,7 +60,7 @@ export function DubbingStudio() {
   uploadBtn.type = 'button';
   uploadBtn.setAttribute('data-testid', 'dubbing-upload');
   uploadBtn.setAttribute('aria-label', 'Upload the video to dub');
-  const sourceStatus = el('p', 'text-xs text-muted', 'MP4 or MOV. The original language is detected automatically.');
+  const sourceStatus = el('p', 'text-xs text-muted', 'MP4 or MOV, up to 50 MB. The original language is detected automatically.');
   sourceStatus.setAttribute('aria-live', 'polite');
   const sourcePreview = el('video', 'w-full rounded-xl bg-black max-h-72');
   sourcePreview.controls = true;

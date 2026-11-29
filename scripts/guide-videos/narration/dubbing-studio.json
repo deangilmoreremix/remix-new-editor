@@ -1,0 +1,13 @@
+{
+  "slug": "dubbing-studio",
+  "name": "Dubbing Studio",
+  "intro": "Dubbing Studio turns a video into another language. Upload your clip, choose a language, and get back a version with the voice translated, cloned, and the lips matched.",
+  "features": {
+    "source-video": "Start with the source video. Upload an MP4 or MOV, up to fifty megabytes, and a preview appears so you can check it is the right clip before you dub.",
+    "language-search": "With so many languages, type a few letters into the search box. The list below narrows right away, so finding French or Arabic takes a second.",
+    "target-language": "Target language is where you choose the language of the finished video. There are one hundred seventy eight, including regional versions, and the original language is detected for you.",
+    "dub-video": "Press Dub video to start. The voice is translated and cloned, and the lips are synced. Longer videos take a few minutes, and Cancel stops the job at any time.",
+    "dubbed-result": "When it finishes, the dubbed video appears here with a player and a download link. It is also saved to your history, so you can find it later in Library."
+  },
+  "outro": "That's Dubbing Studio. Upload once, pick a language, and reach a new audience in their own words."
+}

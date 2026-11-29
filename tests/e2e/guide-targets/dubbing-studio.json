@@ -1,0 +1,24 @@
+{
+  "source-video": {
+    "selector": "[data-testid=\"dubbing-source\"]",
+    "click": false
+  },
+  "language-search": {
+    "selector": "input[aria-label=\"Search languages\"]",
+    "click": false
+  },
+  "target-language": {
+    "selector": "[data-testid=\"dubbing-language-select\"]",
+    "click": false
+  },
+  "dub-video": {
+    "selector": "[data-testid=\"dubbing-generate\"]",
+    "click": false
+  },
+  "dubbed-result": {
+    "setup": "(()=>{const r=document.querySelector('[data-testid=\"dubbing-result\"]');if(!r)return 'no result panel';r.hidden=false;r.querySelector('h2').textContent='Dubbed into Spanish';const v=r.querySelector('video');v.src='/media/awesome-seedance/videos/adam.mp4';v.muted=true;v.preload='metadata';return 'ok'})()",
+    "reload": false,
+    "selector": "[data-testid=\"dubbing-result\"]",
+    "click": false
+  }
+}

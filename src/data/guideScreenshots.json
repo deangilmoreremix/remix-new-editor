@@ -199,6 +199,16 @@
     },
     "overview": "/guides/director/overview.webp"
   },
+  "dubbing-studio": {
+    "features": {
+      "source-video": "/guides/dubbing-studio/source-video.webp",
+      "language-search": "/guides/dubbing-studio/language-search.webp",
+      "target-language": "/guides/dubbing-studio/target-language.webp",
+      "dub-video": "/guides/dubbing-studio/dub-video.webp",
+      "dubbed-result": "/guides/dubbing-studio/dubbed-result.webp"
+    },
+    "overview": "/guides/dubbing-studio/overview.webp"
+  },
   "edit-studio": {
     "features": {
       "remove-object": "/guides/edit-studio/remove-object.webp",
