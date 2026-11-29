@@ -161,39 +161,6 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await sleep(1500);
       expect(await clips.count()).toBe(1);
     });
-    await step('fill-gap', 'Fill Gap: cut a gap, then describe what belongs there', async () => {
-      const clips = page.locator('.clip-card--video');
-      const tool = (t) => click(page, page.locator(`.tool-sidebar button[title^="${t}"]`));
-      await tool('Blade');
-      let b = await clips.first().boundingBox();
-      await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2);
-      await sleep(900);
-      b = await clips.nth(1).boundingBox();
-      await page.mouse.click(b.x + b.width * 0.4, b.y + b.height / 2);
-      await sleep(900);
-      await tool('Selection');
-      await click(page, clips.nth(1));
-      await page.keyboard.press('Delete');
-      await sleep(1200);
-      await tool('Fill Gap');
-      const a = await clips.nth(0).boundingBox();
-      const c2 = await clips.nth(1).boundingBox();
-      await page.mouse.move((a.x + a.width + c2.x) / 2, a.y + a.height / 2, { steps: 25 });
-      await sleep(900);
-      await page.mouse.click((a.x + a.width + c2.x) / 2, a.y + a.height / 2);
-      await sleep(1500);
-      await click(page, page.locator('.clip-card', { hasText: 'Generate AI Fill' }));
-      await sleep(1200);
-      await type(page, page.locator('textarea[placeholder^="Describe what should happen"]'), 'A smooth zoom into the product in soft golden light');
-      await sleep(1500);
-      await page.keyboard.press('Escape');
-      await sleep(600);
-      await tool('Selection');
-      // Put the timeline back (undo the fill, the delete and both splits) so later chapters start clean.
-      for (let i = 0; i < 8 && (await clips.count()) > 1; i++) { await page.keyboard.press('Control+Z'); await sleep(500); }
-      await page.keyboard.press('Control+Z').catch(() => {});
-      await sleep(600);
-    });
     for (const [title, say] of [['Ripple Trim (R)', 'Ripple trim'], ['Roll Trim (N)', 'Roll trim'], ['Slip (Y)', 'Slip'], ['Slide (U)', 'Slide'], ['Selection Tool (V)', 'Back to the selection tool']]) {
       await step(`tool-${title}`, say, async () => { await click(page, page.locator(`.tool-sidebar button[title^="${title.split(' (')[0]}"]`)); await sleep(900); });
     }
@@ -250,13 +217,11 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await click(page, T('design-lead-form-glass-split'));
       await sleep(1800);
     });
-    await step('lead-timing', 'Show the form near the end of the video', () => setTimes(4, 6));
-    await step('lead-design', 'Design: what the viewer sees, filled in like a visitor', async () => {
-      await panelTab('Design');
-      await sleep(1200);
-      const vis = (ph) => panel.locator(`input[placeholder^="${ph}"]`).filter({ visible: true }).first();
-      await type(page, vis('First Name'), 'Alex');
-      await type(page, vis('Email'), 'alex@example.com');
+    await step('lead-timing', 'Show the form near the end of the video', () => setTimes(4, 8));
+    await step('lead-viewer', 'What the viewer sees: they fill the form in', async () => {
+      const form = page.locator('.timeline-viewer');
+      await type(page, form.locator('input[placeholder^="First Name"]').first(), 'Alex');
+      await type(page, form.locator('input[placeholder^="Email"]').first(), 'alex@example.com');
       await sleep(1200);
     });
     await step('lead-styles', 'Styles: colours and fonts', async () => { await panelTab('Styles'); await sleep(1800); });
@@ -301,9 +266,7 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     await step('lb-success', 'Success message', () => typeField(2, 'Thanks, enjoy the video!'));
     await step('lb-fields', 'Fields: ask for an email', async () => { await panelTab('Fields'); await sleep(1500); });
     await step('lb-viewer', 'The gate a viewer sees: fill it in to watch', async () => {
-      await panelTab('Design');
-      await sleep(1200);
-      await type(page, panel.locator('input[placeholder^="Email"]').filter({ visible: true }).first(), 'jamie@example.com');
+      await type(page, page.locator('.timeline-viewer input[placeholder^="Email"]').first(), 'jamie@example.com');
       await sleep(1200);
     });
     await step('lb-styles', 'Styles: colours and layout', async () => { await panelTab('Styles'); await sleep(1800); });
@@ -529,6 +492,35 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
         if (await page.locator('[role=dialog]').count()) await page.keyboard.press('Escape');
       });
     }
+    await step('fill-gap', 'Fill Gap: cut a gap, then describe what belongs there', async () => {
+      const clips = page.locator('.clip-card--video');
+      const tool = (t) => click(page, page.locator(`.tool-sidebar button[title^="${t}"]`));
+      await tool('Blade');
+      let b = await clips.first().boundingBox();
+      await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2);
+      await sleep(900);
+      b = await clips.nth(1).boundingBox();
+      await page.mouse.click(b.x + b.width * 0.4, b.y + b.height / 2);
+      await sleep(900);
+      await tool('Selection');
+      await click(page, clips.nth(1));
+      await page.keyboard.press('Delete');
+      await sleep(1200);
+      await tool('Fill Gap');
+      const a = await clips.nth(0).boundingBox();
+      const c2 = await clips.nth(1).boundingBox();
+      await page.mouse.move((a.x + a.width + c2.x) / 2, a.y + a.height / 2, { steps: 25 });
+      await sleep(900);
+      await page.mouse.click((a.x + a.width + c2.x) / 2, a.y + a.height / 2);
+      await sleep(1500);
+      await click(page, page.locator('.clip-card', { hasText: 'Generate AI Fill' }));
+      await sleep(1200);
+      await type(page, page.locator('textarea[placeholder^="Describe what should happen"]'), 'A smooth zoom into the product in soft golden light');
+      await sleep(1500);
+      await page.keyboard.press('Escape');
+      await sleep(600);
+      await tool('Selection');
+    });
     await step('extend-tool', 'Extend tool: drag a clip edge to grow it', async () => {
       await tool('Extend');
       const box = await clips.first().boundingBox();

@@ -102,6 +102,14 @@ export async function hover(page, loc, { timeout = 8000 } = {}) {
 /** Click into a field, clear it, and type `text` one key at a time with human timing. */
 export async function type(page, loc, text, { clear = true, delay = [55, 120] } = {}) {
   await click(page, loc, { pause: 200 });
+  // A click that lands on a tooltip or label does not focus the field; focus it, and refuse to type into
+  // anything that is not editable (Ctrl+A on the page would select and highlight everything on screen).
+  await loc.first().focus({ timeout: 3000 }).catch(() => {});
+  const editable = await page.evaluate(() => {
+    const a = document.activeElement;
+    return !!a && (a.isContentEditable || a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button', 'submit', 'file', 'color'].includes(a.type)));
+  });
+  if (!editable) throw new Error('the field did not take focus');
   // Select-all and type over it. (Backspace first would leave a "0" in number fields, giving "01".)
   if (clear) await page.keyboard.press('Control+A');
   for (const ch of text) {
