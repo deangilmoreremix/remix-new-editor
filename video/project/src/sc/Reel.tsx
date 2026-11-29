@@ -61,7 +61,7 @@ export const REEL_ITEMS: RItem[] = [
   { id: 'steep-tilt-glide', beats: 8, render: (D) => <SteepTiltGlide D={D} />, hints: STEEPTILT_SFX_HINTS, labels: ['Storyboard'] },
   { id: 'title-blur-slide', beats: 6, render: (D) => <TitleBlurSlide D={D} />, hints: TITLE_SFX_HINTS, sfxCap: 2 },
   { id: 'before-after-slider-scrub', beats: 10, render: (D) => <BeforeAfterSliderScrub D={D} />, hints: SLIDER_SFX_HINTS, labels: ['Edit'] },
-  { id: 'avatar-bracket-carousel', beats: 10, render: (D) => <AvatarBracketCarousel D={D} />, hints: AVATAR_SFX_HINTS, labels: ['Character', 'Influencer'], sfxCap: 3 },
+  { id: 'avatar-bracket-carousel', beats: 10, render: (D) => <Zoom k={1.6}><AvatarBracketCarousel D={D} /></Zoom>, hints: AVATAR_SFX_HINTS, labels: ['Character', 'Influencer'], sfxCap: 3 },
   { id: 'quad-split-parallel-scenes', beats: 6, render: (D) => <QuadSplitParallelScenes D={D} />, hints: QUAD_SFX_HINTS, labels: ['Avatar. Lip sync.'], sfxCap: 3 },
   { id: 'light-play-moves', beats: 11, render: (D) => <LightPlayMoves D={D} />, hints: LIGHTPLAY_SFX_HINTS, labels: ['AI-VFX. Effects.'] },
   { id: 'title-marker-underline', beats: 6, render: (D) => <TitleMarkerUnderline D={D} />, hints: TITLE_SFX_HINTS, sfxCap: 2 },
