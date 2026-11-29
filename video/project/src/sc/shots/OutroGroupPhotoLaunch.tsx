@@ -31,13 +31,13 @@ type FlyEl = { key: string; page: string; rect: { x: number; y: number; w: numbe
 
 // render order = cue order (later arrivals stack on top). All slices are real captures of the app.
 const ELS: FlyEl[] = [
-  { key: 'composer', page: 'video', rect: { x: 100, y: 365, w: 1788, h: 180 }, cx: 960, cy: 100, scale: 0.62, rot: 0, dx: 0, dy: -240, cue: 4 },
+  { key: 'composer', page: 'video', rect: { x: 100, y: 365, w: 1788, h: 180 }, cx: 960, cy: 92, scale: 0.62, rot: 0, dx: 0, dy: -240, cue: 4 },
   { key: 'removebg', page: 'edit', rect: { x: 552, y: 365, w: 433, h: 244 }, cx: 270, cy: 360, scale: 0.8, rot: -5, dx: -500, dy: 0, cue: 7 },
   { key: 'colorize', page: 'edit', rect: { x: 1454, y: 689, w: 433, h: 244 }, cx: 1650, cy: 360, scale: 0.8, rot: 4, dx: 500, dy: 0, cue: 10 },
   { key: 'tmpl2', page: 'templates', rect: { x: 1180, y: 702, w: 348, h: 212 }, cx: 1650, cy: 800, scale: 0.85, rot: -3, dx: 450, dy: 260, cue: 13 },
   { key: 'enhance', page: 'edit', rect: { x: 1003, y: 689, w: 433, h: 244 }, cx: 270, cy: 800, scale: 0.8, rot: 3, dx: -400, dy: 300, cue: 16 },
   { key: 'tmpl1', page: 'templates', rect: { x: 460, y: 702, w: 348, h: 212 }, cx: 790, cy: 925, scale: 0.8, rot: 2, dx: 0, dy: 320, cue: 19 },
-  { key: 'character', page: 'character', rect: { x: 1290, y: 100, w: 600, h: 260 }, cx: 960, cy: 255, scale: 0.9, rot: -1.5, dx: 0, dy: -240, cue: 22 },
+  { key: 'character', page: 'character', rect: { x: 1290, y: 100, w: 600, h: 260 }, cx: 960, cy: 268, scale: 0.78, rot: -1.5, dx: 0, dy: -240, cue: 22 },
   { key: 'storyboard', page: 'apps', rect: { x: 1540, y: 1165, w: 348, h: 212 }, cx: 1140, cy: 925, scale: 0.8, rot: -2, dx: 380, dy: 0, cue: 25 },
 ];
 
