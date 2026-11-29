@@ -56,7 +56,7 @@ const Segment: React.FC<{ k: string; index: number; total: number; len: number }
       <AbsoluteFill style={{ opacity: ramp(f, TITLE_F - 8, 10, EASE.out), transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${scale})` }}>
         {lf >= rf - 1 ? <Freeze frame={Math.max(0, rf - 2)}><OffthreadVideo src={staticFile(`tour/${k}.mp4`)} muted style={{ width: 1920, height: 1080 }} /></Freeze> : <OffthreadVideo src={staticFile(`tour/${k}.mp4`)} muted style={{ width: 1920, height: 1080 }} />}
         {/* Video Studio, before the Advanced panel opens: cover the tips row ("Video generation takes 1-3 minutes") and the example gallery whose thumbnails contain the text "OPEN SOURCE" */}
-        {k === 'video' && stepIdx < 5 && <div style={{ position: 'absolute', left: 0, top: 570, width: 1920, height: 510, background: T.bg }} />}
+        {k === 'video' && stepIdx < 5 && <><div style={{ position: 'absolute', left: 990, top: 640, width: 930, height: 90, background: T.bg }} /><div style={{ position: 'absolute', left: 0, top: 770, width: 1920, height: 310, background: T.bg }} /></>}
       </AbsoluteFill>
       {lf >= 0 && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 44, display: 'flex', justifyContent: 'center', opacity: cap, transform: `translateY(${(1 - cap) * 24}px)` }}>

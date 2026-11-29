@@ -19,14 +19,18 @@ add('v1-hero', 'v1-hero.mp4', 'V1 Hero (with music)', True, 'screenshots-with-ca
     'Real app captures animated with shot-card camera moves. The prompt typing is a simulated reveal of a real typed capture. The example clip is the app sample (a short tower clip), labelled as an example, not a live result.',
     ['audio never auditioned by a person', 'SFX licence: keyboard/riser/sparkle/whoosh-big sources untraceable'])
 add('v1-hero-nobgm', 'v1-hero-nobgm.mp4', 'V1 Hero (no music, SFX kept)', False, 'screenshots-with-camera-moves', 'yes: same as V1', 'Same picture as V1 without the music bed.', ['audio never auditioned by a person'])
-add('v2-feature', 'v2-feature.mp4', 'V2 Feature reel (with music)', True, 'mixed', 'yes: per-shot headline captions',
-    'Real app captures with camera moves. The Backlot shot is a fictional seeded project ("The Last Lighthouse") run in the local Backlot tool, not a live generation. 3D shots (carousel, deck) are not bit-exact between renders.',
-    ['audio never auditioned by a person', 'SFX licence untraceable for some cues'])
-add('v2-feature-nobgm', 'v2-feature-nobgm.mp4', 'V2 Feature reel (no music, SFX kept)', False, 'mixed', 'yes: same as V2', 'Same picture as V2 without the music bed.', ['audio never auditioned by a person'])
+add('v2-feature', 'v2-feature.mp4', 'V2 Feature reel (with music)', True, 'screenshots-with-camera-moves', 'yes: per-shot headline captions',
+    'Real app captures with camera moves (the Backlot shot was removed after review: Backlot is a local OpenMontage tool, not part of the app). 3D shots (carousel, deck) are not bit-exact between renders. Edit-tool names are small in the oblique deck.',
+    ['audio never auditioned by a person', 'SFX licence untraceable for some cues', 'carousel still rotating at the cut', 'Edit deck text small (12-14 px)'])
+add('v2-feature-nobgm', 'v2-feature-nobgm.mp4', 'V2 Feature reel (no music, SFX kept)', False, 'screenshots-with-camera-moves', 'yes: same as V2', 'Same picture as V2 without the music bed.', ['audio never auditioned by a person'])
 for e in V3:
-    add(f'v3-{e}', f'v3-{e}.mp4', f'V3 {e.capitalize()} engine clip (with music)', True, 'screenshots-with-camera-moves', 'yes: engine name and the landing card description',
-        'Single shot card per clip, 6.4 s, real app captures in idle states. Does not loop: use poster + play-once.', ['audio never auditioned by a person'] + (['Localize does not demonstrate localization (shows related studios)'] if e == 'localize' else []))
-    add(f'v3-{e}-nobgm', f'v3-{e}-nobgm.mp4', f'V3 {e.capitalize()} engine clip (no music, SFX kept)', False, 'screenshots-with-camera-moves', 'yes: same as the music version', 'Same picture without the music bed.', ['audio never auditioned by a person'])
+    add(f'v3-{e}', f'v3-{e}.mp4', f'V3 {e.capitalize()} engine clip (with music)', True, 'real-screen-recording' if e == 'localize' else 'screenshots-with-camera-moves', 'yes: engine name and the landing card description' if e != 'localize' else 'yes: "Lip Sync" and the app hub description (not the Localize card text)',
+        ('Real screen recording of the Lip Sync studio (typed prompt, model list, resolution); relabelled because dubbing is "Coming soon" in the app. ' if e == 'localize' else 'Single shot card per clip, real app captures in idle states. ') + '6.4 s. Does not loop: use poster + play-once.', ['audio never auditioned by a person'] + (['Enhance/Produce share one technique'] if e in ('enhance', 'produce') else []))
+    add(f'v3-{e}-nobgm', f'v3-{e}-nobgm.mp4', f'V3 {e.capitalize()} engine clip (no music, SFX kept)', False, 'real-screen-recording' if e == 'localize' else 'screenshots-with-camera-moves', 'yes: same as the music version', 'Same picture without the music bed.', ['audio never auditioned by a person'])
+add('v4-social', 'v4-social.mp4', 'V4 Social cut 9:16 (with music)', True, 'real-screen-recording', 'yes: step captions and a "Real app walkthrough. Nothing is generated." line',
+    'Own 1080x1920 Composition built from windows of real screen recordings (2x zoom of 1080p source, so text is soft). Model name chip blurred and the example gallery / tips masked in the Video Studio clips. No keyboard or sparkle SFX (untraceable licences).',
+    ['audio never auditioned by a person', 'source text soft at 2x', "clip 'Choose a scene' is thin"])
+add('v4-social-nobgm', 'v4-social-nobgm.mp4', 'V4 Social cut 9:16 (no music, SFX kept)', False, 'real-screen-recording', 'yes: same as V4', 'Same picture without the music bed.', ['audio never auditioned by a person'])
 add('v5-tour', 'v5-tour.mp4', 'V5 Guided tour of 14 studios (with music)', True, 'real-screen-recording', 'yes: studio title cards, step captions, studio counter',
     'Real recordings of the real UI with a cursor overlay; nothing is generated, no result is shown, Generate buttons are only hovered. Brand open and logo lockup are shot-card renders. Music loops every 210 beats. Some prompts are off-screen in Audio and Lip Sync.',
     ['independent review not yet run', 'audio never auditioned by a person', 'SFX alignment to clicks/typing not verified', 'some studios shorter than 25 s'])
@@ -46,7 +50,7 @@ def encode_one(it):
     if r.returncode: print('ENCODE FAIL', it['id'], r.stderr[-300:])
     # posters at ~85% of the clip (V3: the existing poster frame at 185/192)
     dur = float(sh('ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', dst).stdout or 0)
-    t = dur * (0.96 if it['id'].startswith('v3') else 0.30 if it['id'].startswith('v5') else 0.85)
+    t = dur * (0.96 if it['id'].startswith('v3') else 0.30 if it['id'].startswith('v5') else 0.75 if it['id'].startswith('v4') else 0.85)
     for ext, extra in (('jpg', ['-q:v', '3']), ('webp', ['-quality', '85'])):
         sh('ffmpeg', '-y', '-v', 'error', '-ss', f'{t:.2f}', '-i', dst, '-frames:v', '1', *extra, os.path.join(DST, f"{it['id']}.poster.{ext}"))
     print('encoded', it['id'], os.path.getsize(dst) // 1024, 'KB')

@@ -15,7 +15,7 @@ const REC = data as unknown as Record<string, Rec>;
 
 type Clip = { rec: string; t0: number; beats: number; say: string; focus?: [number, number]; zoom?: number };
 export const CLIPS: Clip[] = [
-  { rec: 'video', t0: 12.0, beats: 6, say: 'Describe it' },
+  { rec: 'video', t0: 13.4, beats: 6, say: 'Describe it' },
   { rec: 'video', t0: 0.4, beats: 6, say: 'Choose how to start' },
   { rec: 'commercial', t0: 3.2, beats: 6, say: 'Choose a scene', zoom: 1.8 },
   { rec: 'storyboard', t0: 0.9, beats: 6, say: 'Plan the scenes', focus: [300, 540], zoom: 1.8 },
@@ -50,7 +50,8 @@ const ClipView: React.FC<{ c: Clip; len: number }> = ({ c, len }) => {
         {/* review fixes, in source coordinates: the Video Studio recording shows (1) a model name the product owner has not confirmed, (2) the tips row ("Video generation takes 1-3 minutes")
             and (3) the example gallery whose thumbnails contain the text "OPEN SOURCE". (1) is blurred, (2)+(3) are covered with the page background. */}
         {c.rec === 'video' && <>
-          <div style={{ position: 'absolute', left: 0, top: 580, width: 1920, height: 500, background: T.bg }} />
+          <div style={{ position: 'absolute', left: 990, top: 640, width: 930, height: 90, background: T.bg }} />
+          <div style={{ position: 'absolute', left: 0, top: 770, width: 1920, height: 310, background: T.bg }} />
           <div style={{ position: 'absolute', left: 100, top: 478, width: 270, height: 56, backdropFilter: 'blur(14px)', background: 'rgba(10,10,10,0.82)', borderRadius: 14 }} />
         </>}
       </AbsoluteFill>

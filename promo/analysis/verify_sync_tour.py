@@ -21,7 +21,7 @@ def dec(path, t=None):
     return np.frombuffer(subprocess.run(cmd, capture_output=True).stdout, dtype=np.float32)
 
 def v4():
-    clips = [('video', 12.0, 6), ('video', 19.0, 6), ('commercial', 3.2, 6), ('storyboard', 0.9, 6), ('edit', 0.5, 6)]
+    clips = [('video', 13.4, 6), ('video', 0.4, 6), ('commercial', 3.2, 6), ('storyboard', 0.9, 6), ('edit', 0.5, 6)]
     OPEN = 4; sfx = [dict(f=sf(14, 13.6), src='transition-soft.mp3', vol=0.55, dur=120, tgt=14)]
     at = beatF(OPEN); cum = OPEN
     for rec, t0, beats in clips:

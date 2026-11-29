@@ -20,7 +20,7 @@ const tplFiles = layout['cinema-template'].cutouts.filter((c) => c.w < 500 && c.
 
 const LipSyncClip: React.FC = () => {
   const f = useCurrentFrame();
-  const t0 = 16.0, t = t0 + f / 30;
+  const t0 = 16.5, t = t0 + f / 30;
   const r = (tourData as unknown as Record<string, { track: number[][] }>).lipsync;
   let sx = 0, sy = 0, n = 0;
   for (const [tt, x, y] of r.track) if (Math.abs(tt - t) <= 0.6) { sx += x; sy += y; n++; }
