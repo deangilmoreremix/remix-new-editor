@@ -112,9 +112,11 @@ describe('openLandingPagePicker', () => {
   const btn = (text) => [...document.querySelectorAll('button')].find((b) => b.textContent === text);
   const LIB = [{ key: 'gen:1', url: 'https://cdn.test/made.mp4', posterUrl: null, title: 'Made in Video', duration: 8, source: { kind: 'generation', studio: 'video' }, permanent: false }];
 
-  it('without a usable video it opens the video chooser; a link must be https', async () => {
+  it('without a usable video it opens straight on the chooser (every design needs a video); a link must be https', async () => {
     openLandingPagePicker({ video: { url: 'http://x/a.mp4' }, deps: { loadVideoSources: async () => [] } });
+    expect(grid()).toBeNull();
     expect(document.querySelector('[data-video-chooser]')).not.toBeNull();
+    expect(document.querySelector('[data-my-pages]'), 'My pages stays reachable before any video is chosen').not.toBeNull();
     expect(document.body.textContent).toContain('Choose a video first');
     const input = document.querySelector('input[aria-label="Video link"]');
     input.value = 'http://nope/a.mp4';
