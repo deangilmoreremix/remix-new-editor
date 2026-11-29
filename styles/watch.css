@@ -98,6 +98,12 @@ html.watch-root #app { height: auto; min-height: 100vh; background: transparent;
 .watch-transcript-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 12px 8px; }
 .watch-transcript-head h2 { margin: 0; font-size: 18px; font-weight: 700; }
 .watch-transcript-head select { border: 1px solid rgba(255,255,255,.2); border-radius: 8px; padding: 6px 10px; background: #0b0c10; color: inherit; }
+.watch-transcript-search { margin: 0 12px 8px; }
+.watch-transcript-q { width: 100%; box-sizing: border-box; height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: #0b0c10; color: inherit; font: inherit; font-size: 14.5px; }
+.watch-transcript-q::placeholder { color: rgba(255,255,255,.5); }
+.watch-transcript-q:focus-visible { outline: 2px solid #d9ff00; outline-offset: 2px; }
+.watch-transcript-count { margin: 6px 4px 0; min-height: 1.2em; font-size: 12.5px; opacity: .7; }
+.watch-transcript-line mark { background: rgba(217,255,0,.35); color: inherit; border-radius: 3px; padding: 0 1px; }
 .watch-transcript-lines { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow-y: auto; }
 .watch-transcript-line { display: flex; gap: 12px; width: 100%; padding: 9px 12px; border: 0; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 14.5px; line-height: 1.45; text-align: left; cursor: pointer; }
 .watch-transcript-line:hover { background: rgba(255,255,255,.06); }
@@ -126,3 +132,8 @@ html.watch-root #app { height: auto; min-height: 100vh; background: transparent;
 .watch-live-dot { width: 9px; height: 9px; border-radius: 50%; background: #2fb344; animation: watch-live-pulse 1.2s ease-in-out infinite; }
 @keyframes watch-live-pulse { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .watch-live-dot { animation: none; } }
+
+.watch-privacy { margin: 4px auto 0; max-width: 560px; text-align: center; font-size: 12px; color: #8b8b94; }
+.watch-privacy summary { cursor: pointer; display: inline-block; padding: 4px 10px; border-radius: 999px; }
+.watch-privacy summary:hover, .watch-privacy summary:focus-visible { color: #e4e4e7; outline: none; box-shadow: 0 0 0 2px rgba(217, 255, 0, 0.45); }
+.watch-privacy p { margin: 8px 0 0; line-height: 1.5; text-align: left; }
