@@ -3,7 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Player } from '@remotion/player'
 import type { PlayerRef } from '@remotion/player'
-import { AlertTriangle, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react'
+import { AlertTriangle, ChevronLeft, ChevronRight, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
+import {
+  clampFrame, frameLabel, isEditableTarget, loadPrefs, savePrefs, stepFrame, validateFrameRange,
+} from '../../../../../lib/playback/playbackCore.js'
+import { attachMediaSession } from '../../../../../lib/playback/mediaSession.js'
 import { PersonalizationComposition } from './PersonalizationComposition'
 import { totalDurationInFrames } from './presets'
 import { previewPlayerRef } from './PreviewControls'
@@ -87,6 +91,11 @@ export function PersonalizationPlayer(
   const [internalMuted, setInternalMuted] = useState(muted ?? true)
   const [mediaFailure, setMediaFailure] = useState<PreviewMediaFailure | null>(null)
   const didMountRef = useRef(false)
+  // Simple view is the default; the choice is remembered per browser.
+  const [advanced, setAdvanced] = useState(() => loadPrefs(null).view === 'advanced')
+  const [section, setSection] = useState<{ start: number | null; end: number | null; on: boolean }>({ start: null, end: null, on: false })
+  const sectionRange = validateFrameRange(section.start ?? NaN, section.end ?? NaN, durationInFrames)
+  const sectionOn = section.on && sectionRange.ok
 
   // Latest callbacks without re-subscribing the emitter listeners on every
   // render: inline arrow props from the parent (e.g. the Before/After sync
@@ -153,6 +162,73 @@ export function PersonalizationPlayer(
   }, [muted, ref])
 
   const isMuted = muted ?? internalMuted
+
+  // Hardware media keys: only a player with a visible transport owns them, and only while playing.
+  useEffect(() => {
+    if (hideTransport || !playing) return
+    const seekBy = (sec: number) => {
+      const p = ref.current
+      if (p) p.seekTo(stepFrame(p.getCurrentFrame(), Math.round(sec * fps), durationInFrames))
+    }
+    return attachMediaSession({
+      title: ariaLabel,
+      onPlay: () => ref.current?.play(),
+      onPause: () => ref.current?.pause(),
+      onSeekBy: seekBy,
+    })
+  }, [playing, hideTransport, ref, fps, durationInFrames, ariaLabel])
+
+  // Frame-accurate review: pause first so the shown frame is the one stepped to.
+  const goToFrame = (target: number) => {
+    const player = ref.current
+    if (!player) return
+    player.pause()
+    player.seekTo(clampFrame(target, durationInFrames))
+  }
+  const stepBy = (delta: number) => {
+    const player = ref.current
+    if (player) goToFrame(stepFrame(player.getCurrentFrame(), delta, durationInFrames))
+  }
+  const setSectionEdge = (edge: 'start' | 'end') => {
+    const at = ref.current?.getCurrentFrame() ?? 0
+    setSection((prev) => {
+      const next = { ...prev, [edge]: at }
+      const check = validateFrameRange(next.start ?? NaN, next.end ?? NaN, durationInFrames)
+      return { ...next, on: check.ok ? true : false }
+    })
+  }
+  const toggleAdvanced = () => {
+    setAdvanced((v) => {
+      savePrefs(null, { view: v ? 'simple' : 'advanced' })
+      return !v
+    })
+  }
+  // Starting a section from outside it would play nothing: jump to its start.
+  useEffect(() => {
+    if (sectionOn && sectionRange.ok) {
+      const p = ref.current
+      if (p) {
+        const f = p.getCurrentFrame()
+        if (f < sectionRange.inFrame || f > sectionRange.outFrame) p.seekTo(sectionRange.inFrame)
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionOn, sectionRange.ok ? sectionRange.inFrame : -1, sectionRange.ok ? sectionRange.outFrame : -1])
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) return
+    const onButton = (event.target as HTMLElement).closest?.('button')
+    const key = event.key
+    let handled = true
+    if (key === ',') stepBy(-1)
+    else if (key === '.') stepBy(1)
+    else if (key === 'k' || key === 'K' || (key === ' ' && !onButton)) handleTogglePlay()
+    else if (key === 'j' || key === 'J') stepBy(-Math.round(10 * fps))
+    else if (key === 'l' || key === 'L') stepBy(Math.round(10 * fps))
+    else if (key === 'm' || key === 'M') handleToggleMute()
+    else handled = false
+    if (handled) event.preventDefault()
+  }
 
   const handleTogglePlay = () => {
     const player = ref.current
@@ -241,6 +317,12 @@ export function PersonalizationPlayer(
       </span>
     </div>
   ) : null
+
+  const pillStyle: React.CSSProperties = {
+    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 999,
+    border: '1px solid rgba(161,161,170, 0.35)', background: 'rgba(10,10,10, 0.8)', color: '#e4e4e7', cursor: 'pointer',
+  }
+  const textPill: React.CSSProperties = { width: 'auto', padding: '0 10px', fontSize: 11, borderRadius: 8 }
 
   const transportBar = (
     <div
@@ -333,14 +415,68 @@ export function PersonalizationPlayer(
       >
         <RotateCcw size={16} />
       </button>
+      <button
+        type="button"
+        onClick={toggleAdvanced}
+        aria-pressed={advanced}
+        aria-label={advanced ? 'Switch to simple view' : 'Switch to advanced view'}
+        title={advanced ? 'Simple view' : 'Advanced view: frame stepping and loop section'}
+        style={{ ...pillStyle, width: 'auto', padding: '0 10px', fontSize: 11 }}
+      >
+        {advanced ? 'Simple' : 'Advanced'}
+      </button>
     </div>
   )
+
+  const advancedBar = advanced ? (
+    <div
+      data-testid="preview-advanced-bar"
+      style={{
+        display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, padding: '6px 10px',
+        background: 'rgba(5,5,5, 0.9)', borderTop: '1px solid rgba(161,161,170, 0.15)', color: '#d4d4d8', fontSize: 11,
+      }}
+    >
+      <button type="button" style={pillStyle} onClick={() => goToFrame(0)} aria-label="Jump to first frame" title="First frame"><SkipBack size={14} /></button>
+      <button type="button" style={pillStyle} onClick={() => stepBy(-1)} aria-label="Previous frame" title="Previous frame (,)"><ChevronLeft size={16} /></button>
+      <button type="button" style={pillStyle} onClick={() => stepBy(1)} aria-label="Next frame" title="Next frame (.)"><ChevronRight size={16} /></button>
+      <button type="button" style={pillStyle} onClick={() => goToFrame(durationInFrames - 1)} aria-label="Jump to last frame" title="Last frame"><SkipForward size={14} /></button>
+      <span data-testid="preview-frame-label" style={{ fontVariantNumeric: 'tabular-nums', minWidth: 110 }}>{frameLabel(frame, durationInFrames)}</span>
+      <span style={{ flex: '1 1 auto' }} />
+      <Repeat size={13} aria-hidden="true" />
+      <button type="button" style={{ ...pillStyle, ...textPill }} onClick={() => setSectionEdge('start')}>Set start</button>
+      <button type="button" style={{ ...pillStyle, ...textPill }} onClick={() => setSectionEdge('end')}>Set end</button>
+      <button
+        type="button"
+        style={{ ...pillStyle, ...textPill, ...(sectionOn ? { borderColor: '#d9ff00', color: '#d9ff00' } : null) }}
+        disabled={!sectionRange.ok}
+        aria-pressed={sectionOn}
+        onClick={() => setSection((prev) => ({ ...prev, on: !prev.on }))}
+      >
+        Loop section
+      </button>
+      <button
+        type="button"
+        style={{ ...pillStyle, ...textPill }}
+        disabled={section.start === null && section.end === null}
+        onClick={() => setSection({ start: null, end: null, on: false })}
+      >
+        Clear
+      </button>
+      <span data-testid="preview-section-readout" role="status" aria-live="polite">
+        {sectionRange.ok
+          ? `Frames ${sectionRange.inFrame + 1}–${sectionRange.outFrame + 1} (${((sectionRange.outFrame - sectionRange.inFrame) / (fps || 30)).toFixed(1)}s)`
+          : section.start !== null && section.end !== null ? 'The end must be after the start.' : ''}
+      </span>
+    </div>
+  ) : null
 
   return (
     <div
       className={className}
       role="region"
       aria-label={ariaLabel}
+      tabIndex={hideTransport ? undefined : 0}
+      onKeyDown={hideTransport ? undefined : handleKeyDown}
       style={{
         width,
         height,
@@ -358,7 +494,9 @@ export function PersonalizationPlayer(
           compositionWidth={compositionWidth}
           compositionHeight={compositionHeight}
           fps={fps}
-          loop={loop}
+          loop={loop || sectionOn}
+          inFrame={sectionOn && sectionRange.ok ? sectionRange.inFrame : undefined}
+          outFrame={sectionOn && sectionRange.ok ? sectionRange.outFrame : undefined}
           controls={false}
           clickToPlay
           numberOfSharedAudioTags={8}
@@ -378,6 +516,7 @@ export function PersonalizationPlayer(
         <>
           {errorBanner}
           {transportBar}
+          {advancedBar}
         </>
       )}
     </div>

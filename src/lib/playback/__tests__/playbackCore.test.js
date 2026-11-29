@@ -105,3 +105,38 @@ describe('preferences are per user and whitelisted', () => {
     expect(loadPrefs('u', broken)).toEqual({});
   });
 });
+
+import { clampFrame, stepFrame, validateFrameRange, frameLabel } from '../playbackCore.js';
+import { attachMediaSession } from '../mediaSession.js';
+
+describe('frame helpers', () => {
+  test('frames are clamped to the real composition length', () => {
+    expect(clampFrame(-3, 90)).toBe(0);
+    expect(clampFrame(500, 90)).toBe(89);
+    expect(clampFrame(NaN, 90)).toBe(0);
+    expect(stepFrame(89, 1, 90)).toBe(89);
+    expect(stepFrame(0, -1, 90)).toBe(0);
+    expect(stepFrame(10, 1, 90)).toBe(11);
+  });
+  test('frame ranges validate', () => {
+    expect(validateFrameRange(10, 40, 90)).toEqual({ ok: true, inFrame: 10, outFrame: 40 });
+    expect(validateFrameRange(40, 10, 90).ok).toBe(false);
+    expect(validateFrameRange(10, 400, 90).outFrame).toBe(89);
+    expect(frameLabel(0, 90)).toBe('Frame 1 of 90');
+  });
+});
+
+describe('media session', () => {
+  test('is a no-op without support, and only the newest owner clears handlers', () => {
+    expect(() => attachMediaSession({})()).not.toThrow();
+    const handlers = {};
+    Object.defineProperty(navigator, 'mediaSession', { configurable: true, value: { setActionHandler: (a, f) => { handlers[a] = f; }, metadata: null } });
+    const detachA = attachMediaSession({ onPlay: () => {} });
+    const detachB = attachMediaSession({ onPlay: () => {} });
+    detachA(); // stale owner must not clear B's handlers
+    expect(handlers.play).toBeTypeOf('function');
+    detachB();
+    expect(handlers.play).toBeNull();
+    delete navigator.mediaSession;
+  });
+});

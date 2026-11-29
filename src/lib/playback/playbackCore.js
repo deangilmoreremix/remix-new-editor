@@ -136,3 +136,25 @@ export function clearPrefs(userId, storage) {
   if (!s) return;
   try { s.removeItem(prefsKey(userId)); } catch { /* ignore */ }
 }
+
+/* ---------- frame-based helpers (Remotion compositions) ---------- */
+
+/** Clamp to a valid frame index for a composition of `durationInFrames`. */
+export function clampFrame(frame, durationInFrames) {
+  const last = Math.max(0, Math.floor(durationInFrames || 1) - 1);
+  return clamp(Number.isFinite(frame) ? Math.round(frame) : 0, 0, last);
+}
+
+export const stepFrame = (frame, delta, durationInFrames) => clampFrame(frame + delta, durationInFrames);
+
+/** Loop Section in frames. Returns { ok, inFrame, outFrame, error }. */
+export function validateFrameRange(inFrame, outFrame, durationInFrames) {
+  if (!Number.isFinite(inFrame) || !Number.isFinite(outFrame)) return { ok: false, error: 'Set both a start and an end.' };
+  const a = clampFrame(inFrame, durationInFrames);
+  const b = clampFrame(outFrame, durationInFrames);
+  if (b <= a) return { ok: false, error: 'The end must be after the start.' };
+  return { ok: true, inFrame: a, outFrame: b };
+}
+
+export const frameToSeconds = (frame, fps) => (fps > 0 ? frame / fps : 0);
+export const frameLabel = (frame, durationInFrames) => `Frame ${Math.floor(frame) + 1} of ${Math.max(1, Math.floor(durationInFrames || 1))}`;

@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+/** Frame stepping and Loop Section on the personalization viewer, with Remotion's Player stubbed. */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { createElement } from 'react'
+import { createDefaultPreviewSettings } from '../presets'
+import type { PreviewInputProps } from '../types'
+
+let frame = 10
+const handle = {
+  pause: vi.fn(), play: vi.fn(), seekTo: vi.fn((f: number) => { frame = f }), isPlaying: vi.fn(() => false),
+  getCurrentFrame: vi.fn(() => frame), mute: vi.fn(), unmute: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(),
+}
+let playerProps: Record<string, unknown> = {}
+vi.mock('@remotion/player', async () => {
+  const React = await import('react')
+  return {
+    Player: React.forwardRef((props: Record<string, unknown>, ref) => {
+      playerProps = props
+      React.useImperativeHandle(ref, () => handle as never)
+      return React.createElement('div', { 'data-testid': 'stub-player' })
+    }),
+  }
+})
+vi.mock('../PersonalizationComposition', () => ({ PersonalizationComposition: () => null }))
+
+import { PersonalizationPlayer } from '../PersonalizationPlayer'
+
+const inputProps = (): PreviewInputProps => ({
+  videoUrl: '/v.webm', posterUrl: '/p.png', isImageSource: false, audioUrl: null,
+  settings: createDefaultPreviewSettings(), brand: {} as PreviewInputProps['brand'],
+})
+
+beforeEach(() => { frame = 10; Object.values(handle).forEach((f) => (f as ReturnType<typeof vi.fn>).mockClear?.()); localStorage.clear() })
+afterEach(() => cleanup())
+
+describe('PersonalizationPlayer advanced controls', () => {
+  it('defaults to the simple view and reveals frame tools on demand', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+    expect(screen.queryByTestId('preview-advanced-bar')).toBeNull()
+    fireEvent.click(screen.getByLabelText('Switch to advanced view'))
+    expect(screen.getByTestId('preview-advanced-bar')).toBeTruthy()
+    expect(screen.getByTestId('preview-frame-label').textContent).toMatch(/^Frame \d+ of \d+$/)
+  })
+
+  it('steps one frame at a time, pausing first, and clamps at the start', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+    fireEvent.click(screen.getByLabelText('Switch to advanced view'))
+    fireEvent.click(screen.getByLabelText('Next frame'))
+    expect(handle.pause).toHaveBeenCalled()
+    expect(handle.seekTo).toHaveBeenLastCalledWith(11)
+    fireEvent.click(screen.getByLabelText('Jump to first frame'))
+    expect(handle.seekTo).toHaveBeenLastCalledWith(0)
+    fireEvent.click(screen.getByLabelText('Previous frame'))
+    expect(handle.seekTo).toHaveBeenLastCalledWith(0)
+  })
+
+  it('uses Remotion inFrame/outFrame for Loop Section', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps(), loop: false }))
+    fireEvent.click(screen.getByLabelText('Switch to advanced view'))
+    expect(playerProps.inFrame).toBeUndefined()
+    frame = 10; fireEvent.click(screen.getByText('Set start'))
+    frame = 40; fireEvent.click(screen.getByText('Set end'))
+    expect(playerProps.inFrame).toBe(10)
+    expect(playerProps.outFrame).toBe(40)
+    expect(playerProps.loop).toBe(true)
+    fireEvent.click(screen.getByText('Clear'))
+    expect(playerProps.inFrame).toBeUndefined()
+    expect(playerProps.loop).toBe(false)
+  })
+
+  it('rejects an end before the start', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+    fireEvent.click(screen.getByLabelText('Switch to advanced view'))
+    frame = 40; fireEvent.click(screen.getByText('Set start'))
+    frame = 10; fireEvent.click(screen.getByText('Set end'))
+    expect(screen.getByTestId('preview-section-readout').textContent).toMatch(/after the start/)
+    expect((screen.getByText('Loop section') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('keyboard: comma/period step frames; typing in a field does not', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+    const region = screen.getByRole('region')
+    fireEvent.keyDown(region, { key: '.' })
+    expect(handle.seekTo).toHaveBeenLastCalledWith(11)
+    const input = document.createElement('input'); region.appendChild(input)
+    handle.seekTo.mockClear()
+    fireEvent.keyDown(input, { key: '.' })
+    expect(handle.seekTo).not.toHaveBeenCalled()
+  })
+
+  it('remembers the advanced view locally', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+    act(() => { fireEvent.click(screen.getByLabelText('Switch to advanced view')) })
+    cleanup()
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+    expect(screen.getByTestId('preview-advanced-bar')).toBeTruthy()
+  })
+})
