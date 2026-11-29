@@ -2,6 +2,8 @@
 // Like BrandStudioIframe this is a shell: all download / queue / RSS / transcription UI is upstream's.
 // Access: the backend gate (backend/services/vidbeeProxy.js) issues a short-lived cookie after auth + allowlist.
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { mediaDownload } from '../lib/mediaDownloadClient.js';
+import { uploadToContentLibrary } from '../lib/contentLibrary.js';
 
 const backendBase = () => {
   // VITE_VIDBEE_BACKEND_URL points only SmartVidDownloader at the Beam backend; the shared VITE_BACKEND_URL also switches VideoDB, stock media, Director, etc.
@@ -69,6 +71,14 @@ export function MediaHubPage() {
   let inFlight = null;
   const run = async () => {
     try {
+      // OpenGrab downloader (feature-flagged on the backend). Off by default: the VidBee iframe below stays the downloader.
+      if (!iframe && !devUrl && await mediaDownload.isEnabled()) {
+        const { MediaDownloader } = await import('./media-download/MediaDownloader.js');
+        const panel = MediaDownloader({ importFile: uploadToContentLibrary });
+        note.replaceWith(panel);
+        container.cleanup = () => { panel.cleanup?.(); window.removeEventListener('message', onMessage); };
+        return;
+      }
       if (devUrl) {
         if (iframe) { iframe.src = frameUrl(devUrl); return; }
         iframe = document.createElement('iframe');
