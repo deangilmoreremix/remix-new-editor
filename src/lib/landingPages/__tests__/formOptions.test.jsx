@@ -4,12 +4,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 vi.hoisted(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; });
-import { LeadForm } from '../puck/components.jsx';
-import { PageContext } from '../puck/context.js';
-import { puckConfig } from '../puck/config.jsx';
-import { normalizeOptions, afterSubmitPlan, personalizePage, formOptionsField, FORM_OPTION_DEFAULTS } from '../puck/formOptions.jsx';
+import { LeadForm } from '../editor/components.jsx';
+import { PageContext } from '../editor/context.js';
+import { editorConfig } from '../editor/config.jsx';
+import { normalizeOptions, afterSubmitPlan, personalizePage, formOptionsField, FORM_OPTION_DEFAULTS } from '../editor/formOptions.jsx';
 import { collectTexts } from '../rewrite.js';
-import { PUCK_TEMPLATES } from '../puck/designs.js';
+import { EDITABLE_TEMPLATES } from '../editor/designs.js';
 
 const ctx = (extra = {}) => ({ page: { id: 'page1234' }, tokens: {}, handlers: {}, preview: false, ...extra });
 const roots = [];
@@ -97,17 +97,17 @@ describe('List Builder / Lead Generator options on the design\'s own form', () =
   });
   it('every design form carries the options field and the full box list', () => {
     const withForm = [];
-    for (const [name, c] of Object.entries(puckConfig.components)) if (c.fields?.formFields || name === 'ContactBand') withForm.push(name);
+    for (const [name, c] of Object.entries(editorConfig.components)) if (c.fields?.formFields || name === 'ContactBand') withForm.push(name);
     expect(withForm).toEqual(expect.arrayContaining(['Hero', 'ContactBand', 'PersonaHero', 'SparkHero', 'MonoHero', 'NeonHero', 'RealtorHero', 'DreamhomeHero']));
-    for (const n of withForm) expect(puckConfig.components[n].fields.formOptions?.type, n).toBe('object');
-    const types = puckConfig.components.SparkHero.fields.formFields.arrayFields.type.options.map((o) => o.value);
+    for (const n of withForm) expect(editorConfig.components[n].fields.formOptions?.type, n).toBe('object');
+    const types = editorConfig.components.SparkHero.fields.formFields.arrayFields.type.options.map((o) => o.value);
     expect(types).toEqual(expect.arrayContaining(['tel', 'number', 'date', 'select', 'textarea']));
     expect(Object.keys(formOptionsField().objectFields)).toEqual(expect.arrayContaining(['kind', 'gate', 'skip', 'afterAction', 'privacyLink', 'pointer', 'fbPixelId', 'buttonColor', 'boxRadius']));
   });
   it('existing designs are unchanged: none stores form options yet, and their copy is the same', () => {
-    for (const t of PUCK_TEMPLATES) expect(JSON.stringify(t.puckData)).not.toContain('"formOptions"');
-    const t = PUCK_TEMPLATES.find((x) => x.id === 'puck-pd-dental');
-    expect(collectTexts(t.puckData).length).toBeGreaterThan(20);
+    for (const t of EDITABLE_TEMPLATES) expect(JSON.stringify(t.editorData)).not.toContain('"formOptions"');
+    const t = EDITABLE_TEMPLATES.find((x) => x.id === 'editable-pd-dental');
+    expect(collectTexts(t.editorData).length).toBeGreaterThan(20);
   });
 });
 

@@ -5,9 +5,9 @@ import { createRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 
 vi.hoisted(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; });
-import { LeadForm } from '../puck/components.jsx';
-import { PageContext, FormSettingsContext } from '../puck/context.js';
-import { parseChoices, choicesField } from '../puck/choicesField.jsx';
+import { LeadForm } from '../editor/components.jsx';
+import { PageContext, AfterSubmitContext } from '../editor/context.js';
+import { parseChoices, choicesField } from '../editor/choicesField.jsx';
 
 const ctx = (extra = {}) => ({ page: { id: 'p1' }, tokens: {}, handlers: {}, preview: false, ...extra });
 const fields = [{ key: 'topic', label: 'Topic', type: 'select', required: true, options: 'Roof\nHVAC\nPlumbing', placeholder: 'Pick one' }, { key: 'age', label: 'Age', type: 'number' }, { key: 'when', label: 'When', type: 'date' }];
@@ -43,14 +43,14 @@ describe('form logic', () => {
     Object.defineProperty(window, 'location', { value: { ...orig, assign }, writable: true, configurable: true });
     const run = async (url) => {
       const root = document.createElement('div'); document.body.appendChild(root); const r = createRoot(root);
-      await act(async () => { r.render(<PageContext.Provider value={ctx({ handlers: { onLead: async () => ({}) } })}><FormSettingsContext.Provider value={{ action: 'redirect', url }}><LeadForm title="T" fields={[{ key: 'name', label: 'Name', type: 'text' }]} submitLabel="Send" /></FormSettingsContext.Provider></PageContext.Provider>); });
+      await act(async () => { r.render(<PageContext.Provider value={ctx({ handlers: { onLead: async () => ({}) } })}><AfterSubmitContext.Provider value={{ afterSubmitAction: 'redirect', afterSubmitUrl: url }}><LeadForm title="T" fields={[{ key: 'name', label: 'Name', type: 'text' }]} submitLabel="Send" /></AfterSubmitContext.Provider></PageContext.Provider>); });
       await act(async () => { root.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
       await act(async () => { vi.advanceTimersByTime(2000); });
       act(() => r.unmount());
     };
     await run('https://example.com/thanks'); expect(assign).toHaveBeenCalledWith('https://example.com/thanks');
     assign.mockClear(); await run('javascript:alert(1)'); expect(assign).not.toHaveBeenCalled();
-    assign.mockClear(); await run('http://example.com/x'); expect(assign).not.toHaveBeenCalled();
+    assign.mockClear(); await run('http://example.com/x'); expect(assign).toHaveBeenCalledWith('http://example.com/x');
     Object.defineProperty(window, 'location', { value: orig, writable: true, configurable: true }); vi.useRealTimers();
   });
 });

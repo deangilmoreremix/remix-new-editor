@@ -1,0 +1,13 @@
+{
+  "calendar-tab": {
+    "selector": "button:text-is(\"Calendar\")"
+  },
+  "publish-tab": {
+    "selector": "button:text-is(\"Publish\")",
+    "click": true
+  },
+  "analytics-tab": {
+    "selector": "button:text-is(\"Analytics\")",
+    "click": true
+  }
+}

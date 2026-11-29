@@ -4,9 +4,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 vi.hoisted(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} }; });
-import { puckConfig } from '../puck/config.jsx';
-import { PageContext } from '../puck/context.js';
-import { ListBuilderForm, OptinGate, PixelLoader, publicOptinConfig, pageOptinFields, leadPayload, personalizerTokens, pixelIds, answerKey, optinConfigField } from '../puck/optinForm.jsx';
+import { editorConfig } from '../editor/config.jsx';
+import { PageContext } from '../editor/context.js';
+import { ListBuilderForm, OptinGate, PixelLoader, publicOptinConfig, pageOptinFields, leadPayload, personalizerTokens, pixelIds, answerKey, optinConfigField } from '../editor/optinForm.jsx';
 import { defaultListBuilder } from '../optin/listBuilder.js';
 import { collectTexts } from '../rewrite.js';
 import { sanitizePuck } from '../templates.js';
@@ -21,7 +21,7 @@ describe('List Builder / Lead Generator on a page', () => {
     const pub = publicOptinConfig(raw);
     ['webhookEnabled', 'webhook', 'webhook2', 'emailEnabled', 'emailAddress', 'espProvider', 'espListId', '_localLeads'].forEach((k) => expect(pub).not.toHaveProperty(k));
     expect(pub.caption).toBe('Join us'); expect(pub.fbPixelId).toBe('123456789');
-    expect(JSON.stringify(puckConfig.components.ListBuilderForm.defaultProps)).not.toMatch(/webhook|email(Address|Enabled)|espProvider/);
+    expect(JSON.stringify(editorConfig.components.ListBuilderForm.defaultProps)).not.toMatch(/webhook|email(Address|Enabled)|espProvider/);
   });
   it('the page editor offers the timeline schema minus the private delivery fields, with tracking ids', () => {
     const keys = pageOptinFields(defaultListBuilder('list-builder')).map((f) => f.key);
@@ -30,10 +30,10 @@ describe('List Builder / Lead Generator on a page', () => {
     expect(pageOptinFields(defaultListBuilder('lead-generator')).find((f) => f.key === 'elements').fieldTypes.map(([t]) => t)).toContain('phone');
   });
   it('the standalone sections stay registered for saved pages but are no longer offered as new designs', () => {
-    expect(puckConfig.components.ListBuilderForm).toBeTruthy(); expect(puckConfig.components.LeadGeneratorForm).toBeTruthy();
-    expect(puckConfig.categories.sections.components).not.toEqual(expect.arrayContaining(['ListBuilderForm']));
-    expect(puckConfig.categories.sections.components).not.toEqual(expect.arrayContaining(['LeadGeneratorForm']));
-    expect(puckConfig.components.LeadGeneratorForm.defaultProps.config.kind).toBe('lead-generator');
+    expect(editorConfig.components.ListBuilderForm).toBeTruthy(); expect(editorConfig.components.LeadGeneratorForm).toBeTruthy();
+    expect(editorConfig.categories.sections.components).not.toEqual(expect.arrayContaining(['ListBuilderForm']));
+    expect(editorConfig.categories.sections.components).not.toEqual(expect.arrayContaining(['LeadGeneratorForm']));
+    expect(editorConfig.components.LeadGeneratorForm.defaultProps.config.kind).toBe('lead-generator');
   });
   it('renders the timeline form inline and sends the answers through the page lead pipeline', async () => {
     const onLead = vi.fn(async () => ({}));

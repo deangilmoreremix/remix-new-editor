@@ -15,6 +15,8 @@ import {
 import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
+import { pageVideoId } from '../lib/landingPages/retargetLink.js';
+import { createAnalytics } from '../lib/editor/publish/analyticsClient.js';
 
 function message(container, title, text) {
   container.replaceChildren();
@@ -60,7 +62,12 @@ export async function mountVideoPage(container, id, deps = {}) {
 
   document.title = page.title || 'Video';
   const track = (kind) => (deps.recordEvent || recordPageEvent)(page.id, { kind, contactId });
+  // The page's video is also a published video: its plays, watch time and retention go to the video analytics that Analytics, Heatmaps
+  // and Retarget read (only for pages whose video was linked when the page was made).
+  const videoId = pageVideoId(page);
+  const analytics = videoId ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
   const handlers = {
+    onPlayerChange: (state) => analytics?.onPlayerChange(state),
     onPlay: () => track('play'),
     onProgress: (kind) => track(kind),
     onComplete: () => track('complete'),
@@ -79,13 +86,13 @@ export async function mountVideoPage(container, id, deps = {}) {
     createHeatCollector({ send: (events) => (deps.recordHeat || recordPageHeat)(page.id, { session, events, contactId }) });
   };
   const cfg = sanitizeConfig(page.config);
-  if (cfg.puck) {
-    // Editable (Puck) page: same video, tokens and tracking, rendered by the responsive component library.
-    const { mountPuckPage } = await import('../lib/landingPages/puck/mount.jsx');
+  if (cfg.editor) {
+    // Editable page: same video, tokens and tracking, rendered by the responsive component library.
+    const { mountEditablePage } = await import('../lib/landingPages/editor/mount.jsx');
     container.replaceChildren();
     const host = document.createElement('div');
     container.appendChild(host);
-    const view = mountPuckPage(host, { page, data: cfg.puck, tokens, handlers });
+    const view = mountEditablePage(host, { page, data: cfg.editor, tokens, handlers });
     track('view');
     startHeat();
     return view;
