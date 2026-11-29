@@ -9,14 +9,14 @@
 
 import { createStudioVideoPagesButton } from './studioVideoPagesButton.js';
 
-const OWN = '[data-studio-video-pages]:not([data-video-pages-fallback] *)';
+const OWN = '[data-studio-video-pages]';
 
 const isShown = (el) => !!el && el.isConnected && el.getClientRects().length > 0
   && globalThis.getComputedStyle?.(el)?.visibility !== 'hidden';
 
 /** Pure: does `root` show the studio's own Video Pages button? */
 export function hasOwnVideoPagesButton(root) {
-  return [...(root?.querySelectorAll?.(OWN) || [])].some(isShown);
+  return [...(root?.querySelectorAll?.(OWN) || [])].some((el) => !el.closest('[data-video-pages-fallback]') && isShown(el));
 }
 
 /**

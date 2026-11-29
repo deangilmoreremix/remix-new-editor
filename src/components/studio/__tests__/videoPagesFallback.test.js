@@ -71,3 +71,25 @@ describe('videoPagesFallback slot', () => {
     expect(slot.firstElementChild.style.position).toBe('');
   });
 });
+
+describe('videoPagesFallback, a page that renders later', () => {
+  it('moves into a slot that appears after mount (React pages commit after the router mounts this)', () => {
+    vi.useFakeTimers();
+    const a = area();
+    mountVideoPagesFallback(a, 'smart-video-studio');
+    expect(a.querySelector(':scope > [data-video-pages-fallback]')).not.toBeNull();
+    a.insertAdjacentHTML('beforeend', '<header><span data-video-pages-slot></span></header>');
+    return Promise.resolve().then(() => {
+      vi.advanceTimersByTime(250);
+      expect(a.querySelector('[data-video-pages-slot] > [data-video-pages-fallback]')).not.toBeNull();
+      expect(a.querySelectorAll('[data-video-pages-fallback]').length).toBe(1);
+    });
+  });
+
+  it('stop() removes it, as the router does on navigation', () => {
+    const a = area();
+    const f = mountVideoPagesFallback(a, 'explore');
+    f.stop();
+    expect(a.querySelector('[data-video-pages-fallback]')).toBeNull();
+  });
+});
