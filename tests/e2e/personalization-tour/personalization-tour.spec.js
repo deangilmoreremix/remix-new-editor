@@ -67,7 +67,7 @@ test('personalization modal: full tour from a real business URL to a finished vi
   // Caption + ring on a control, optionally click it, then hold so the caption can be read.
   async function show(locator, caption, { click = false, hold = 2200, optional = true } = {}) {
     try {
-      await locator.first().scrollIntoViewIfNeeded({ timeout: 4000 });
+      await locator.first().scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {});
       await say(page, caption);
       await spotlight(page, locator, { ripple: click });
       await page.waitForTimeout(700);
@@ -138,6 +138,20 @@ test('personalization modal: full tour from a real business URL to a finished vi
     await show(btn(/review assets in advanced editing/i), 'Or review every asset in Advanced Editing.', { hold: 2500 });
   });
 
+  // ---- Advanced Editing (right after the asset review: that is where the "Review in Advanced Editing" link leads) ----
+  await chapter('advanced', 'Advanced Editing', async () => {
+    await show(root.getByRole('button', { name: /advanced editing/i }).first(), 'Advanced Editing gives full control over every part.', { click: true, hold: 3000 });
+    await root.locator('[data-testid="pz-tab-client"]').waitFor({ timeout: 15000 });
+    for (const [id, line] of [
+      ['pz-tab-client', 'Client: who the video is for, with a Find My Brand scan and a local business search.'],
+      ['pz-tab-assets', 'Assets: your six slots, plus everything found on the website.'],
+      ['pz-tab-recast', 'Recast: put a person in the video (paid, shown only).'],
+      ['pz-tab-create', 'Overlays and Create: overlays, prompt, output type and engine.'],
+    ]) await show(root.locator(`[data-testid="${id}"]`), line, { click: true, hold: 4000 });
+    await show(btn(/^simple mode/i), 'Switch back to Simple Mode any time.', { click: true, hold: 2000 });
+    await btn(/^continue/i).waitFor({ timeout: 15000 });
+  });
+
   // ---- 4. Step 2: video ----
   await chapter('choose-video', 'Step 2: choose a video', async () => {
     await show(btn(/^continue/i), 'Continue to choose the video.', { click: true, hold: 2000 });
@@ -152,6 +166,10 @@ test('personalization modal: full tour from a real business URL to a finished vi
     await show(btn(/^continue/i), 'Continue to personalize.', { click: true, hold: 2500 });
     await say(page, 'Your real logo and photos are placed for you, and you choose which ones appear.');
     await page.waitForTimeout(3500);
+    // The in-browser render reads each image through the page, so a logo hosted on another origin without CORS
+    // headers (the scan's default pick here) cannot be drawn and the render stalls. Choosing the logo that is
+    // served from the business's own site is also a real feature to show.
+    await show(root.getByRole('button', { name: /apple-touch-icon.* as the main logo/i }), 'Choose which logo the video uses.', { click: true, hold: 2500 });
     await show(root.locator('#guided-headline'), 'Edit the headline…', { hold: 1200 });
     await step('headline', async () => { await root.locator('#guided-headline').fill(`${BUSINESS_NAME}: fresh roasted, fresh made`); });
     await show(root.locator('#guided-tagline'), '…the tagline…', { hold: 1200 });
@@ -215,18 +233,6 @@ test('personalization modal: full tour from a real business URL to a finished vi
   await chapter('paid-options', 'Optional AI upgrades (not used here)', async () => {
     await show(btn(/generate with ai/i), 'Generate with AI uses credits, so it is optional and always asks first.', { hold: 3500 });
     await show(btn(/remove branding/i), 'Remove branding with AI also shows its cost first.', { hold: 3500 });
-  });
-
-  // ---- 9. Advanced Editing ----
-  await chapter('advanced', 'Advanced Editing', async () => {
-    await step('top', async () => { await root.locator('[role=dialog]').last().evaluate((e) => e.scrollTo?.(0, 0)); });
-    await show(root.getByRole('button', { name: /advanced editing/i }).first(), 'Advanced Editing gives full control over every part.', { click: true, hold: 3000 });
-    for (const [id, line] of [
-      ['pz-tab-client', 'Client: who the video is for, with saved clients and a Find My Brand scan.'],
-      ['pz-tab-assets', 'Assets: your six slots, plus everything found on the website.'],
-      ['pz-tab-recast', 'Recast: replace the person in the video (paid, shown only).'],
-      ['pz-tab-create', 'Create: overlays, prompt, output type and engine.'],
-    ]) await show(root.locator(`[data-testid="${id}"]`), line, { click: true, hold: 3800 });
   });
 
   // ---- 10. The finished video ----
