@@ -28,6 +28,11 @@ import express from 'express';
 const router = express.Router();
 
 const DIRECTOR_BASE_URL = process.env.DIRECTOR_BASE_URL || 'http://localhost:8000';
+// When Director runs behind the Beam gate (apps/director/beam), every request must carry the shared secret.
+const directorHeaders = () => ({
+    'Content-Type': 'application/json',
+    ...(process.env.DIRECTOR_GATE_SECRET ? { 'X-Director-Gate': process.env.DIRECTOR_GATE_SECRET } : {}),
+});
 const VIDEODB_BASE_URL = 'https://api.videodb.io';
 
 // Pull a VideoDB key from a few possible request envelopes.
@@ -86,7 +91,7 @@ router.post('/agent/:id', async (req, res) => {
 
         const upstream = await fetch(upstreamUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: directorHeaders(),
             body: JSON.stringify(upstreamBody),
         });
 

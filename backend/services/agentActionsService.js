@@ -146,7 +146,10 @@ async function tryDirector(message, agents) {
     try {
       const r = await fetchWithTimeout(`${DIRECTOR_API_URL}/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(process.env.DIRECTOR_GATE_SECRET ? { 'X-Director-Gate': process.env.DIRECTOR_GATE_SECRET } : {}),
+        },
         body: JSON.stringify({ message, agents }),
       });
       if (!r.ok) return null;
