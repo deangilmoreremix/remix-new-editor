@@ -52,7 +52,8 @@
     "mcp:bridge-manifest": "node scripts/build-mcp-bridge-manifest.mjs",
     "mcp:director-agents": "node scripts/build-director-agents.mjs",
     "mcp:coverage": "node scripts/build-mcp-coverage.mjs",
-    "mcp:smoke": "node scripts/mcp-smoke.mjs"
+    "mcp:smoke": "node scripts/mcp-smoke.mjs",
+    "mcp:preview-checks": "node scripts/mcp-preview-checks.mjs"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.29.9",
