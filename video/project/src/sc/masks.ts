@@ -8,7 +8,7 @@ export const MASKS: Record<string, Rect[]> = {
   video: [R(121, 222, 364, 16, 4), R(1818, 813, 74, 12), R(60, 905, 1860, 360)], // "15+ models", "28 examples", gallery band incl. the "...IS OPEN SOURCE" thumbnail and caption
   image: [R(121, 222, 244, 16, 4), R(145, 613, 612, 18, 4), R(1818, 813, 74, 12)],
   cinema: [R(1842, 969, 74, 12)],
-  director: [R(115, 220, 445, 18, 4), R(185, 386, 175, 22), R(425, 1195, 730, 24)], // "48 agents" x3 (sub-line, chat title, greeting)
+  director: [R(115, 220, 445, 18, 4), R(185, 386, 175, 22), R(425, 1195, 730, 24), R(825, 695, 310, 160, 3)], // "48 agents" x3; last = the empty player's icon and "No video loaded" text (smooth fill) (sub-line, chat title, greeting)
   edit: [R(121, 222, 510, 16, 4)], // "16 AI editing tools"
   avatar: [R(1802, 1042, 74, 12)],
   character: [R(1795, 1338, 90, 20)], // "20 examples"

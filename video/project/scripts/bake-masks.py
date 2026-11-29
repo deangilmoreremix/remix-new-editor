@@ -13,7 +13,7 @@ for page, rects in masks.items():
     if not os.path.exists(raw): shutil.copy(f, raw)
     im = Image.open(raw).convert('RGB')
     for (x, y, w, h, pad) in rects:
-        if pad <= 4 and h <= 20:
+        if pad <= 4:
             # one-line count text on a smooth banner: replace it with a row-wise gradient between the pixels just left and right of it
             x0, x1, y0, y1 = (x - pad) * 2, (x + w + pad) * 2, (y - pad) * 2, (y + h + pad) * 2
             for yy in range(max(0, y0), min(im.height, y1)):
