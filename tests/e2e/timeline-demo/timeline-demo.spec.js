@@ -266,6 +266,9 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     await step('lb-success', 'Success message', () => typeField(2, 'Thanks, enjoy the video!'));
     await step('lb-fields', 'Fields: ask for an email', async () => { await panelTab('Fields'); await sleep(1500); });
     await step('lb-viewer', 'The gate a viewer sees: fill it in to watch', async () => {
+      // The gate sits at the very start of the video, so go there first.
+      await click(page, page.locator('button[title="Go to start"], button[aria-label="Go to start"]').last());
+      await sleep(1200);
       await type(page, page.locator('.timeline-viewer input[placeholder^="Email"]').first(), 'jamie@example.com');
       await sleep(1200);
     });
@@ -454,6 +457,8 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     const tool = (t) => click(page, page.locator(`.tool-sidebar button[title^="${t}"]`));
     const clips = page.locator('.clip-card--video');
     await step('mask-tool', 'Mask tool: describe what to mask', async () => {
+      await page.locator('text=sample-video.mp4').first().dblclick();   // load the source in the clip viewer
+      await sleep(1200);
       await click(page, clips.first());
       await tool('Mask');
       await type(page, page.locator('input[placeholder^="Describe what to mask"]'), 'the eye');
@@ -513,7 +518,7 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await sleep(900);
       await page.mouse.click((a.x + a.width + c2.x) / 2, a.y + a.height / 2);
       await sleep(1500);
-      await click(page, page.locator('.clip-card', { hasText: 'Generate AI Fill' }));
+      await click(page, page.locator('.clip-card__pending-music-btn', { hasText: 'Generate AI Fill' }));
       await sleep(1200);
       await type(page, page.locator('textarea[placeholder^="Describe what should happen"]'), 'A smooth zoom into the product in soft golden light');
       await sleep(1500);
