@@ -6,12 +6,14 @@
  * Neither the worker's address nor its secret ever reaches the browser, and the browser cannot pick the user id.
  *
  * Off by default: MEDIA_DOWNLOADER=opengrab turns it on (VidBee stays the downloader otherwise).
- *   MEDIA_WORKER_URL     base URL of the worker
+ *   MEDIA_WORKER_URL     optional: pin the worker's address. Leave it unset to use the address the deploy script registered
+ *                        in public.service_endpoints (needs SUPABASE_URL and SUPABASE_ANON_KEY, which the backend already has)
  *   MEDIA_WORKER_SECRET  this app's secret (the worker's WORKER_APP_SECRETS entry for "remix")
  *   MEDIA_APP_ID         app id the worker knows this app by (default "remix")
  */
 import express from 'express';
 import rateLimit from 'express-rate-limit';
+import { createEndpointResolver } from './serviceEndpoint.js';
 
 const APP_ID_DEFAULT = 'remix';
 const JOB_ID = /^[0-9a-fA-F-]{8,64}$/;
@@ -39,7 +41,12 @@ export function cleanJobBody(body = {}) {
   return { body: out };
 }
 
-export function createMediaDownloadRouter({ auth, env = process.env, fetchImpl = globalThis.fetch, limiter = true } = {}) {
+export function createMediaDownloadRouter({
+  auth, env = process.env, fetchImpl = globalThis.fetch, limiter = true,
+  resolver = createEndpointResolver({
+    name: 'opengrab-worker', pinned: env.MEDIA_WORKER_URL, supabaseUrl: env.SUPABASE_URL, anonKey: env.SUPABASE_ANON_KEY, fetchImpl,
+  }),
+} = {}) {
   const router = express.Router();
   const appId = env.MEDIA_APP_ID || APP_ID_DEFAULT;
 
@@ -50,28 +57,36 @@ export function createMediaDownloadRouter({ auth, env = process.env, fetchImpl =
 
   /** Call the worker for this user. Returns {status, json}. Network problems become 503 with a stable code. */
   const callWorker = async (req, method, path, { body, timeoutMs = 20000 } = {}) => {
-    const base = (env.MEDIA_WORKER_URL || '').replace(/\/$/, '');
-    if (!base || !env.MEDIA_WORKER_SECRET) return { status: 503, json: { error: 'worker_not_configured' } };
-    try {
-      const res = await fetchImpl(`${base}${path}`, {
-        method,
-        headers: {
-          Authorization: `Bearer ${env.MEDIA_WORKER_SECRET}`,
-          'X-App-Id': appId,
-          'X-User-Id': String(req.user.id),
-          ...(body ? { 'Content-Type': 'application/json' } : {}),
-        },
-        body: body ? JSON.stringify(body) : undefined,
-        signal: globalThis.AbortSignal.timeout(timeoutMs),
-      });
-      if (res.status === 204) return { status: 204, json: null };
-      const json = await res.json().catch(() => ({ error: 'bad_worker_response' }));
-      // The worker only answers with stable error codes; anything else from a 5xx is not passed on.
-      if (res.status >= 500 && res.status !== 503 && res.status !== 504) return { status: 502, json: { error: 'worker_error' } };
-      return { status: res.status, json };
-    } catch {
-      return { status: 503, json: { error: 'worker_unavailable' } };
+    if (!env.MEDIA_WORKER_SECRET) return { status: 503, json: { error: 'worker_not_configured' } };
+    let base = await resolver.get();
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (!base) return { status: 503, json: { error: 'worker_not_configured' } };
+      try {
+        const res = await fetchImpl(`${base}${path}`, {
+          method,
+          headers: {
+            Authorization: `Bearer ${env.MEDIA_WORKER_SECRET}`,
+            'X-App-Id': appId,
+            'X-User-Id': String(req.user.id),
+            ...(body ? { 'Content-Type': 'application/json' } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+          signal: globalThis.AbortSignal.timeout(timeoutMs),
+        });
+        if (res.status === 204) return { status: 204, json: null };
+        const json = await res.json().catch(() => ({ error: 'bad_worker_response' }));
+        // The worker only answers with stable error codes; anything else from a 5xx is not passed on.
+        if (res.status >= 500 && res.status !== 503 && res.status !== 504) return { status: 502, json: { error: 'worker_error' } };
+        return { status: res.status, json };
+      } catch {
+        // Unreachable: the worker may have been redeployed to a new address. Look it up again, and retry once if it moved.
+        resolver.invalidate();
+        const next = await resolver.get();
+        if (!next || next === base) break;
+        base = next;
+      }
     }
+    return { status: 503, json: { error: 'worker_unavailable' } };
   };
   const send = (res, { status, json }) => (status === 204 ? res.status(204).end() : res.status(status).json(json));
 
