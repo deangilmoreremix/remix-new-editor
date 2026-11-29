@@ -24,8 +24,9 @@ const PW = 1330;
 const X1 = 1900; // page content width used
 const Y0 = 56; // below the header bar
 const Y1 = 903; // above the masked gallery band (y>=905)
-const S = PW / X1; // uniform scale page px -> frame px (0.7)
-const PH = Math.round((Y1 - Y0) * S); // 593 (demo 900: the real page is a wider aspect)
+const PAD = 18; // inner margin between frame line and slices
+const S = (PW - 2 * PAD) / X1; // uniform scale page px -> frame px (~0.69)
+const PH = Math.round((Y1 - Y0) * S + 2 * PAD); // ~620 (demo 900: the real page is a wider aspect)
 const PL = 1000;
 const FRAME_D = `M 0 ${PH / 2} L 0 0 L ${PW} 0 L ${PW} ${PH} L 0 ${PH} Z`;
 const ZOOM = 1.26; // composition zoom so the real text stays readable (applied on top of the demo's 0.9-1.0 scale)
@@ -57,7 +58,7 @@ const Part: React.FC<{ r: Rect; H: number; t: number; children: React.ReactNode;
     <div style={{ width: r.w, height: r.h, transform: `scale(${S})`, transformOrigin: '0 0' }}>{c}</div>
   );
   return (
-    <div style={{ position: 'absolute', left: r.x * S, top: (r.y - Y0) * S, width: r.w * S, height: r.h * S }}>
+    <div style={{ position: 'absolute', left: PAD + r.x * S, top: PAD + (r.y - Y0) * S, width: r.w * S, height: r.h * S }}>
       <FloatWrap h={liftOf(t, H * 1.7)} shadow={shadow ? wrap(shadow) : undefined}>{wrap(children)}</FloatWrap>
     </div>
   );
@@ -89,7 +90,7 @@ const ComposerLive: React.FC = () => (
           src={staticFile('cap/s01-typing.mp4')}
           muted
           playbackRate={1.6}
-          trimBefore={Math.round(VID_SEEK * 30)}
+          trimBefore={Math.round((VID_SEEK * 30) / 1.6)}
           style={{ position: 'absolute', left: -VID.x, top: -VID.y, width: 1920, height: 1080, maxWidth: 'none' }}
         />
       </div>
