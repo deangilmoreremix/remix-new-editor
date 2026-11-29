@@ -132,7 +132,17 @@ export async function installBackend(context, { origin, recording, siteBrowserPa
   await context.route('**/__stub/files/**', (route) => {
     const f = files.get(new URL(route.request().url()).pathname.split('/').pop());
     if (!f) return route.fulfill({ status: 404, body: 'not found' });
-    return route.fulfill({ status: 200, contentType: f.type, body: f.body, headers: { 'access-control-allow-origin': '*' } });
+    // Like real storage: byte ranges are served, so a browser can seek inside a video instead of downloading it again.
+    const headers = { 'access-control-allow-origin': '*', 'accept-ranges': 'bytes' };
+    const m = /^bytes=(\d*)-(\d*)$/.exec(route.request().headers().range || '');
+    if (m && f.body.length) {
+      const start = m[1] === '' ? Math.max(0, f.body.length - Number(m[2])) : Number(m[1]);
+      const end = m[1] === '' || m[2] === '' ? f.body.length - 1 : Math.min(Number(m[2]), f.body.length - 1);
+      if (start <= end && start < f.body.length) {
+        return route.fulfill({ status: 206, contentType: f.type, body: f.body.subarray(start, end + 1), headers: { ...headers, 'content-range': `bytes ${start}-${end}/${f.body.length}` } });
+      }
+    }
+    return route.fulfill({ status: 200, contentType: f.type, body: f.body, headers });
   });
 
   // 3. Database and storage client: swap the module (Vite serves each source file on its own).

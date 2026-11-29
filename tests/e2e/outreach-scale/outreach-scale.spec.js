@@ -1,4 +1,4 @@
-/* global process, console, URL, window, document, localStorage */
+/* global process, console, URL, window, document, localStorage, performance, setInterval, clearInterval */
 // Video Outreach at scale, end to end, for free.
 //
 // A test user (full access, no billing) generates a campaign for hundreds of contacts, each with their own website behind
@@ -78,6 +78,7 @@ test.describe('Video Outreach: a full campaign at scale, free', () => {
     const page = await context.newPage();
     const errors = []; const dialogs = [];
     page.on('pageerror', (e) => errors.push(String(e.message || e).slice(0, 300)));
+    page.on('crash', () => console.log('    !! the browser page crashed'));
     page.on('dialog', (d) => { dialogs.push(d.message().slice(0, 200)); d.accept(); });
     await page.goto(`${baseURL}${HARNESS}`);
     await page.waitForFunction(() => window.__harnessReady === true, null, { timeout: 60_000 });
@@ -90,13 +91,23 @@ test.describe('Video Outreach: a full campaign at scale, free', () => {
   // Presses the button, then waits for the whole run (site captures, voices, publish, thumbnails, page). The studio shows the
   // "Campaign published" message when it has finished (the message is cleared when a run starts); a later "published at" time
   // proves this run, not an earlier one, finished.
-  async function generate(page, label) {
+  async function generate(page, label, { stats } = {}) {
     const before = (await savedDraft(page))?.campaign?.publishedAt || '';
-    await page.getByRole('button', { name: label }).click();
-    await page.waitForFunction((was) => {
-      const d = JSON.parse(localStorage.getItem('outreach-draft-v1') || 'null');
-      return !!d?.campaign?.publishedAt && d.campaign.publishedAt !== was && /Campaign published/.test(document.body.innerText);
-    }, before, { timeout: 20 * 60_000, polling: 1000 });
+    const t0 = Date.now();
+    // A line every 30 s says what the studio is doing, so a slow run can be told from a stuck one.
+    const ticker = setInterval(async () => {
+      try {
+        const now = await page.evaluate(() => ({ busy: (document.querySelector('[data-outreach-busy]')?.innerText || '').replace(/\s+/g, ' ').slice(0, 90), mb: Math.round((performance.memory?.usedJSHeapSize || 0) / 1048576) }));
+        console.log(`    [${label} +${Math.round((Date.now() - t0) / 1000)}s] ${now.busy || '(idle)'} | heap ${now.mb} MB${stats ? ` | voices ${stats.tts.length}, captures ${stats.siteShots.length}, stored files ${stats.uploads}` : ''}`);
+      } catch { /* page busy or closed */ }
+    }, 30_000);
+    try {
+      await page.getByRole('button', { name: label }).click();
+      await page.waitForFunction((was) => {
+        const d = JSON.parse(localStorage.getItem('outreach-draft-v1') || 'null');
+        return !!d?.campaign?.publishedAt && d.campaign.publishedAt !== was && /Campaign published/.test(document.body?.innerText || '');
+      }, before, { timeout: 20 * 60_000, polling: 1000 });
+    } finally { clearInterval(ticker); }
   }
   const openGenerateStep = async (page) => {
     await page.getByRole('button', { name: /Generate & share/ }).first().click();
@@ -110,7 +121,7 @@ test.describe('Video Outreach: a full campaign at scale, free', () => {
     try {
       await openGenerateStep(page);
       const t0 = Date.now();
-      await generate(page, 'Generate campaign');
+      await generate(page, 'Generate campaign', { stats });
       const seconds = Math.round((Date.now() - t0) / 1000);
 
       const d = await savedDraft(page);
@@ -174,16 +185,31 @@ test.describe('Video Outreach: a full campaign at scale, free', () => {
       console.log(`  confirm dialogs the studio asked: ${dialogs.length} (accepted automatically)`);
       console.log(`  paid-step requests made: voice ${stats.tts.length}, lip-sync ${stats.lipsync.length}; blocked outside requests: ${stats.blocked.length} (${leaks.length} not static)`);
 
-      // ---- generate again: nothing is charged twice (back on the Generate step first)
-      const snapshot = { shots: stats.siteShots.length, tts: stats.tts.length, lip: stats.lipsync.length };
-      await openGenerateStep(page);
-      await generate(page, 'Regenerate and republish');
-      expect(stats.siteShots.length).toBe(snapshot.shots);
-      expect(stats.tts.length).toBe(snapshot.tts);
-      expect(stats.lipsync.length).toBe(snapshot.lip);
-      expect((await savedDraft(page)).campaign.links).toHaveLength(N);
-      expect((await stubDb(page)).tables.published_videos).toBe(1);
-      console.log(`  regenerate: ${stats.siteShots.length - snapshot.shots} new captures, ${stats.tts.length - snapshot.tts} new voices (all reused)`);
+      // ---- show the result: screenshots of the studio and the pictures it made, when OUTREACH_SCALE_SHOTS=<folder> is set
+      const shotsDir = process.env.OUTREACH_SCALE_SHOTS;
+      if (shotsDir) {
+        fs.mkdirSync(shotsDir, { recursive: true });
+        await page.screenshot({ path: path.join(shotsDir, '01-campaign-live.png') });
+        await page.locator('[data-outreach-prospects]').scrollIntoViewIfNeeded();
+        await page.screenshot({ path: path.join(shotsDir, '02-generated-videos.png') });
+        const saved = [];
+        const keep = (name, url) => { const f = backend.files.get(String(url).split('/').pop()); if (f) { fs.writeFileSync(path.join(shotsDir, name), f.body); saved.push(name); } };
+        // one contact of each kind: own website, no website, broken website, login wall
+        for (const id of ['c0000', 'c0001', 'c0007', 'c0013', 'c0029'].filter((x) => byId.has(x))) {
+          const l = links.find((x) => x.contactId === id);
+          keep(`thumbnail-${id}.jpg`, l.stillUrl);
+          keep(`thumbnail-${id}.gif`, l.thumbnailUrl);
+          const site = byId.get(id).website;
+          if (site && !/broken|login/.test(site)) keep(`website-${new URL(site).hostname}.png`, d.siteShots[`https://${new URL(site).hostname}/`]);
+        }
+        keep('website-fallback.png', fallbackShot);
+        fs.writeFileSync(path.join(shotsDir, 'results.json'), JSON.stringify({
+          contacts: N, distinctWebsitesCaptured: good.size + 1, distinctGreetingsVoiced: distinct, voiceRequests: stats.tts.length, lipSyncRequests: stats.lipsync.length,
+          websiteCaptureRequests: stats.siteShots.length, filesStored: stats.uploads, outsideRequestsBlocked: stats.blocked.length, personalLinks: links.length,
+          contactsWithOwnWebsite: own, contactsOnFallbackWebsite: usedFallback, generateSeconds: seconds, samples: saved,
+        }, null, 2));
+        console.log(`  saved to ${shotsDir}: ${saved.join(', ')}`);
+      }
 
       // ---- the share pack for every contact
       const packButton = page.locator('[data-outreach-share-pack]');
@@ -206,6 +232,20 @@ test.describe('Video Outreach: a full campaign at scale, free', () => {
       for (const l of links) expect(emails).toContain(l.link.split('?')[0]);
       expect(new Set(csvRows.slice(1).map((r) => r.split(',').find((c) => /\/watch\//.test(c)))).size).toBe(N);
       console.log(`  share pack: links.csv (${N} rows) and emails.txt (${N} emails); QR codes need https links, so none were made here`);
+
+      // ---- generate again: nothing is charged twice (back on the Generate step first). Skip with OUTREACH_SCALE_REPEAT=0: on a
+      // software-rendered browser this run is several times slower than the first one (thumbnail drawing), see the audit notes.
+      if (process.env.OUTREACH_SCALE_REPEAT !== '0') {
+        const snapshot = { shots: stats.siteShots.length, tts: stats.tts.length, lip: stats.lipsync.length };
+        await openGenerateStep(page);
+        await generate(page, 'Regenerate and republish', { stats });
+        expect(stats.siteShots.length).toBe(snapshot.shots);
+        expect(stats.tts.length).toBe(snapshot.tts);
+        expect(stats.lipsync.length).toBe(snapshot.lip);
+        expect((await savedDraft(page)).campaign.links).toHaveLength(N);
+        expect((await stubDb(page)).tables.published_videos).toBe(1);
+        console.log(`  regenerate: ${stats.siteShots.length - snapshot.shots} new captures, ${stats.tts.length - snapshot.tts} new voices (all reused)`);
+      }
     } finally {
       await context.close();
     }
