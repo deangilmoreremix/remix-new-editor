@@ -70,7 +70,7 @@ export const PageWaterfallWall: React.FC<{ D: number }> = ({ D }) => {
   const frame = useCurrentFrame();
   const push = interpolate(frame, [0, D], [1, 1.06]);
   const fadeIn = interpolate(frame, [0, 8], [0, 1], { extrapolateRight: 'clamp' });
-  const MASK = 160;
+  const MASK = 200;
   return (
     <AbsoluteFill style={{ backgroundColor: BG, overflow: 'hidden' }}>
       <AbsoluteFill style={{ transform: `scale(${push})`, opacity: fadeIn }}>
