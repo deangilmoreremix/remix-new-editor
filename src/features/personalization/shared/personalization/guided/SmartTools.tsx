@@ -37,6 +37,12 @@ import { VOICE_CLARITY, clampVoiceParams, encodeWav, renderVoiceClarity, MAX_PRO
 import { builtInAIStatus, generateCopyOnDevice, type BuiltInStatus, type CopyKind } from '../intelligence/builtInAI'
 import { coverMapBox, detectFaceBoxes, nativeFaceDetectorAvailable, unionFaceZone, type Box } from '../intelligence/faceZones'
 import { MAX_AUDIO_TRACKS, newAudioTrack } from '../preview/audioMix'
+import { buildTrack, chooseSamples, planAvoidKeyframes, planFocusTrack, rectAt, sourceRectToComposition, type Priority, type Rect } from '../intelligence/subjectTrack'
+import { detectTrackFrames, trackSampleTimes } from '../intelligence/trackDetect'
+import { setTracking, useTracking } from '../intelligence/trackStore'
+import { focusAt } from '../preview/focusTrack'
+import type { LayerKeyframe } from '../preview/keyframes'
+import { layerBoxMetrics } from './overlayGeometry'
 import { AUTO_SUBJECT_ZONE_ID } from '../preview/placement/subjectDetect'
 import type { PreviewInputProps } from '../preview/types'
 import type { LayoutQualityState } from './useLayoutQuality'
@@ -842,6 +848,169 @@ export function OnDeviceAI({ facts, onPick }: { facts: Facts; onPick: (field: Fi
         {out.rejected > 0 && <span style={hintStyle}>{out.rejected} suggestion{out.rejected === 1 ? ' was' : 's were'} dropped for adding figures or claims that are not in your details.</span>}
         <span style={hintStyle}>Review before using. Written by the browser's AI; nothing is applied until you click.</span>
       </div>}
+    </div>
+  )
+}
+
+
+// ───────────────────────── Automatic subject tracking (A1, A2, A3) ─────────────────────────
+
+const PRIORITIES: { id: Priority; label: string }[] = [{ id: 'main', label: 'Main subject' }, { id: 'left', label: 'Left-most' }, { id: 'right', label: 'Right-most' }, { id: 'center', label: 'Closest to centre' }, { id: 'largest', label: 'Largest' }]
+const AVOID_KINDS: ReadonlySet<string> = new Set(['businessName', 'headline', 'tagline', 'offer', 'cta', 'logo', 'productImage', 'serviceImage'])
+
+type Undo = { layers: { id: string; keyframes: LayerKeyframe[] | undefined }[]; focus?: { videoFocus: { x: number; y: number } | undefined; videoFocusTrack: import('../preview/focusTrack').FocusPoint[] | undefined } }
+
+/**
+ * Follows the subject through the clip (on-device detector, asked first) and uses the track two ways: the crop follows it,
+ * and overlays get keyframes that move them off it. Locked, hand-placed or already-keyframed layers are only touched with
+ * the customer's approval. Uncertainty is shown, and everything can be undone.
+ */
+export function SubjectTrackingPanel({ advanced = false }: { advanced?: boolean }): React.JSX.Element | null {
+  const ctx = useDemoPersonalize()
+  const { previewSettings, updatePreviewLayer, updatePreviewComposition } = ctx
+  const ai = useLocalAI('detr')
+  let input: PreviewInputProps | null = null
+  try { input = buildPreviewInput(ctx) } catch { input = null }
+  const url = input?.videoUrl && !input.isImageSource ? input.videoUrl : null
+  const stored = useTracking(url)
+  const [priority, setPriority] = useState<Priority>('main')
+  const [smoothing, setSmoothing] = useState(0.5)
+  const [margin, setMargin] = useState(0.025)
+  const [approve, setApprove] = useState<Record<string, boolean>>({})
+  const [undo, setUndo] = useState<Undo | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const [scrub, setScrub] = useState(0)
+  const settingsRef = useRef(previewSettings); settingsRef.current = previewSettings
+  const track = useMemo(() => (stored ? buildTrack(chooseSamples(stored.frames, priority), stored.duration, stored.src, { smoothing }) : null), [stored, priority, smoothing])
+  if (!url) return null
+  const s = previewSettings
+  const comp = { w: s.width, h: s.height }
+  const fps = s.fps, seconds = s.durationInFrames / s.fps
+
+  const run = async () => {
+    setNote(null)
+    const probe = await probeVideo(url)
+    if (!probe) { setNote('This browser cannot read this video, so the subject cannot be tracked.'); return }
+    const out = await ai.request(async ({ signal, onProgress }) => detectTrackFrames({
+      times: trackSampleTimes(probe.duration), signal,
+      grab: (t) => grabFramePixels(url, t, { maxSize: 640, signal }),
+      detect: (f) => detectObjects(f, { signal }),
+      onProgress: (d, n) => onProgress({ progress: d / n, message: `Looking at frame ${d} of ${n}…` }),
+    }))
+    if (!out) return
+    if (!out.ok) { setNote(out.reason === 'no-frames' ? 'This footage could not be read in your browser, so the subject could not be tracked.' : 'No clear person, animal, vehicle or product was found to follow. You can still mark the subject by hand in the layout check.'); return }
+    setTracking({ url, frames: out.frames, duration: probe.duration, src: out.src, label: out.label })
+    setUndo(null)
+  }
+
+  const shotCoverage = track ? Math.round(track.coverage * 100) : 0
+  const level = !track ? '' : track.coverage >= 0.8 ? 'High' : track.coverage >= 0.5 ? 'Medium' : 'Low'
+
+  const applyCrop = () => {
+    if (!track) return
+    const c = settingsRef.current
+    const scale = Math.max(c.width / track.src.w, c.height / track.src.h)
+    if (track.src.w * scale - c.width < 1 && track.src.h * scale - c.height < 1) { setNote('This video shape shows the whole picture, so there is no crop to follow the subject with. Try a vertical or square shape.'); return }
+    const plan = planFocusTrack(track, { w: c.width, h: c.height }, c.fps, c.durationInFrames, smoothing)
+    setUndo((u) => ({ layers: u?.layers ?? [], focus: { videoFocus: c.videoFocus, videoFocusTrack: c.videoFocusTrack } }))
+    updatePreviewComposition({ videoFocusTrack: plan })
+    setNote(`The crop now follows the ${stored?.label} (${plan.length} anchor points). Same in the preview and export. ${level === 'Low' ? 'Tracking confidence is low, so check the preview.' : ''}`)
+  }
+
+  const eligibility = (l: (typeof s.layers)[number]): 'ok' | 'locked' | 'manual' | 'keyframes' | null => {
+    if (!l.visible || !AVOID_KINDS.has(l.kind)) return null
+    if (l.locked) return 'locked'
+    if (l.placementSource === 'manual') return 'manual'
+    if (l.keyframes?.length) return 'keyframes'
+    return 'ok'
+  }
+
+  const applyAvoid = () => {
+    if (!track) return
+    const c = settingsRef.current
+    const changes: Undo['layers'] = []
+    const messages: string[] = []
+    for (const l of c.layers) {
+      const e = eligibility(l)
+      if (!e) continue
+      if (e !== 'ok' && !approve[l.id]) { messages.push(`${l.kind}: left alone (${e === 'locked' ? 'locked' : e === 'manual' ? 'you placed it by hand' : 'it already has keyframes'}) — approve it below to include it`); continue }
+      const m = layerBoxMetrics(l, c.width, c.height, l.text)
+      const box: Rect = { x: m.leftPx / c.width, y: m.topPx / c.height, w: m.widthPx / c.width, h: m.heightPx / c.height }
+      const subjectAt = (t: number): Rect | null => {
+        const r = rectAt(track, t)
+        return r ? sourceRectToComposition(r, track.src, comp, focusAt(c, Math.round(t * c.fps)) ?? { x: 0.5, y: 0.5 }) : null
+      }
+      const plan = planAvoidKeyframes(box, subjectAt, { fps: c.fps, duration: c.durationInFrames / c.fps, startFrame: l.startFrame, endFrame: l.endFrame, margin, smoothing })
+      if (plan.moved) { changes.push({ id: l.id, keyframes: l.keyframes }); updatePreviewLayer(l.id, { keyframes: plan.keyframes }); messages.push(`${l.kind}: moves clear of the subject${plan.unresolved.length ? ` (no room around it at ${plan.unresolved.length} moment${plan.unresolved.length === 1 ? '' : 's'}; check the preview)` : ''}`) }
+      else messages.push(`${l.kind}: ${plan.unresolved.length ? 'could not be cleared (no room), left where it is' : 'never needs to move'}`)
+    }
+    if (changes.length) setUndo((u) => ({ layers: [...changes, ...(u?.layers ?? [])], focus: u?.focus }))
+    setNote(messages.length ? messages.join('. ') + '.' : 'There are no overlays to move yet.')
+  }
+
+  const undoAll = () => {
+    if (!undo) return
+    for (const l of undo.layers) updatePreviewLayer(l.id, { keyframes: l.keyframes })
+    if (undo.focus) updatePreviewComposition({ videoFocus: undo.focus.videoFocus, videoFocusTrack: undo.focus.videoFocusTrack })
+    setUndo(null); setNote('Restored what you had before.')
+  }
+
+  const at = track ? rectAt(track, scrub) : null
+  const W = 220, H = Math.round((W * (track?.src.h ?? 9)) / (track?.src.w ?? 16))
+  const layers = s.layers.map((l) => ({ l, e: eligibility(l) })).filter((x) => x.e)
+  return (
+    <div data-testid="subject-tracking" style={{ ...panelStyle, marginTop: 12 }}>
+      <h3 style={h3}>Follow the subject</h3>
+      <p style={{ ...hintStyle, margin: '0 0 8px' }}>Tracks the main person or object through the video on this device (boxes only, nobody is identified), then lets the crop and your overlays follow it. Free; the video never leaves your browser.</p>
+      <button type="button" data-testid="track-subject" disabled={ai.phase !== 'idle'} onClick={() => void run()} style={{ ...primaryButtonStyle, minHeight: 34, fontSize: 12 }}>{stored ? 'Track again' : 'Track the subject'}</button>
+      <LocalAINotice ai={ai} doing="finds the subject in sampled frames of your video" />
+      {track && stored && (
+        <div data-testid="track-report" style={{ marginTop: 10, display: 'grid', gap: 8 }}>
+          <div data-testid="track-summary" style={{ fontSize: 12, color: C.text }}>
+            Followed a {stored.label} in {shotCoverage}% of {stored.frames.length} sampled frames · confidence <span data-testid="track-confidence" style={badgeStyle(level === 'High' ? 'green' : level === 'Medium' ? 'cyan' : 'muted')}>{level}</span>
+            {track.lostSpans.length > 0 && <span style={{ color: '#fcd34d' }}> · lost between {track.lostSpans.map((l) => `${l.start.toFixed(1)}–${l.end.toFixed(1)}s`).join(', ')} (nothing is assumed there)</span>}
+          </div>
+          <svg data-testid="track-preview" width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Where the subject was found" style={{ background: '#000', borderRadius: 6, border: `1px solid ${C.border}` }}>
+            <polyline fill="none" stroke={C.cyan} strokeWidth="1" opacity=".7" points={track.points.map((p) => `${((p.rect.x + p.rect.w / 2) * W).toFixed(1)},${((p.rect.y + p.rect.h / 2) * H).toFixed(1)}`).join(' ')} />
+            {track.points.map((p) => <circle key={p.t} cx={(p.rect.x + p.rect.w / 2) * W} cy={(p.rect.y + p.rect.h / 2) * H} r="2.5" fill={p.state === 'detected' ? C.green : '#fcd34d'} />)}
+            {at && <rect data-testid="track-rect" x={at.x * W} y={at.y * H} width={at.w * W} height={at.h * H} fill="none" stroke="#fff" strokeWidth="1.5" />}
+          </svg>
+          <div style={{ ...hintStyle, margin: 0 }}>Green: found. Amber: filled in between two finds. Scrub below to check any moment.</div>
+          <label style={{ ...hintStyle, display: 'flex', gap: 8, alignItems: 'center', margin: 0 }}>Moment
+            <input type="range" aria-label="Check a moment" data-testid="track-scrub" min={0} max={Math.max(0.1, track.duration)} step={0.1} value={scrub} onChange={(e) => { const t = Number(e.target.value); setScrub(t); seekPreviewTo(Math.round(t * fps)) }} style={{ flex: 1, accentColor: C.cyan }} />
+            <span data-testid="track-scrub-state" style={{ minWidth: 150 }}>{scrub.toFixed(1)}s · {at ? `found at ${Math.round((at.x + at.w / 2) * 100)}%, ${Math.round((at.y + at.h / 2) * 100)}%` : 'not found here'}</span>
+          </label>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" data-testid="track-apply-crop" onClick={applyCrop} style={small}>Make the crop follow the subject</button>
+            <button type="button" data-testid="track-apply-avoid" onClick={applyAvoid} style={small}>Keep overlays clear of the subject</button>
+            {undo && <button type="button" data-testid="track-undo" onClick={undoAll} style={small}>Undo</button>}
+          </div>
+          {advanced && (
+            <div data-testid="track-advanced" style={{ display: 'grid', gap: 6 }}>
+              <label style={{ ...hintStyle, display: 'flex', gap: 8, alignItems: 'center', margin: 0 }}>Follow
+                <select aria-label="Which subject to follow" data-testid="track-priority" value={priority} onChange={(e) => setPriority(e.target.value as Priority)} style={{ ...inputStyle, width: 'auto', minHeight: 28, fontSize: 11 }}>
+                  {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                </select>
+              </label>
+              {sliderRow('Smoothing', 'track-smoothing', smoothing, 0, 1, 0.05, setSmoothing)}
+              {sliderRow('Clearance around subject', 'track-margin', margin, 0, 0.1, 0.005, setMargin)}
+              {layers.length > 0 && (
+                <div data-testid="track-layers" style={{ display: 'grid', gap: 3 }}>
+                  <div style={{ ...hintStyle, margin: 0 }}>Overlays this can move:</div>
+                  {layers.map(({ l, e }) => (
+                    <label key={l.id} data-testid="track-layer" data-eligibility={e} style={{ ...hintStyle, margin: 0, display: 'flex', gap: 6, alignItems: 'center', color: C.text }}>
+                      {e !== 'ok' && <input type="checkbox" data-testid="track-approve" checked={!!approve[l.id]} onChange={(ev) => setApprove((a) => ({ ...a, [l.id]: ev.target.checked }))} />}
+                      {l.kind}{e === 'ok' ? '' : e === 'locked' ? ' — locked: tick to allow' : e === 'manual' ? ' — placed by you: tick to allow' : ' — has your keyframes: tick to replace'}
+                    </label>
+                  ))}
+                </div>
+              )}
+              <div style={{ ...hintStyle, margin: 0 }}>Results are ordinary keyframes: fine-tune any of them in the layer’s Keyframes. Video length {seconds.toFixed(1)}s.</div>
+            </div>
+          )}
+        </div>
+      )}
+      {note && <p data-testid="track-note" style={{ ...hintStyle, margin: '8px 0 0', color: C.text }}>{note}</p>}
     </div>
   )
 }

@@ -24,6 +24,7 @@ import { rotateCss, rotatedExtent } from './rotation'
 import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from './keyframes'
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
+import { focusPositionAt } from './focusTrack'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
@@ -362,7 +363,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   }
   // The footage's look: a filter on the picture itself, plus color overlays and a vignette drawn over it (LookLayers).
   const lookCss = lookFilter(settings.look)
-  const focusPosition = settings.videoFocus ? `${Math.round(settings.videoFocus.x * 100)}% ${Math.round(settings.videoFocus.y * 100)}%` : undefined
+  const focusPosition = focusPositionAt(settings, frame)
   const cutoutActive = Boolean(settings.cutout?.enabled && videoUrl && !isImageSource && !mediaFailed)
 
   // The audio mix: the video's own sound and any number of tracks, each with its own gain per frame (volume, fades, start,

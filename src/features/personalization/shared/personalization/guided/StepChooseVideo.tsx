@@ -1,5 +1,6 @@
 'use client'
 
+import { SubjectTrackingPanel } from './SmartTools'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Film, FolderOpen, Play, Sparkles, Upload, Video } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -866,6 +867,7 @@ export function StepChooseVideo(): React.JSX.Element {
 
       {/* Free on-device checks: scenes, sharpness, loudness, clipping, silence, subject-following crop. */}
       <VideoCheckPanel />
+      <SubjectTrackingPanel />
     </div>
   )
 }

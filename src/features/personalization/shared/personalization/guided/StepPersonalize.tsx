@@ -1,5 +1,6 @@
 'use client'
 
+import { SubjectTrackingPanel } from './SmartTools'
 import { TranscriptToolsPanel } from './SmartTools'
 import { AssetUsagePanel } from './AssetUsagePanel'
 import { CopySuggestionsPanel } from './CopySuggestionsPanel'
@@ -268,6 +269,7 @@ export function StepPersonalize({
           </div>
         </div>
         <CopySuggestionsPanel client={clientForm} onPick={(field, value, layer) => setField(field, value, layer)} />
+        <SubjectTrackingPanel />
         <TranscriptToolsPanel />
         <FreeContentPanel onPick={(field, value, layer) => setField(field, value, layer)} />
       </div>

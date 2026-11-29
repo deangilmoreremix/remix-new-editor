@@ -9,6 +9,7 @@
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
+import { normalizeFocusTrack } from './focusTrack'
 import { normalizeKeyframes } from './keyframes'
 import { normalizeLayerEffects, normalizeLook } from './effects'
 import { normalizeCutout } from './cutout/cutoutSettings'
@@ -1349,6 +1350,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
     const v = raw[k]
     if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)
   }
+  const focusTrack = normalizeFocusTrack(raw.videoFocusTrack)
+  if (focusTrack) out.videoFocusTrack = focusTrack
   const focus = raw.videoFocus as { x?: unknown; y?: unknown } | undefined
   if (focus && typeof focus.x === 'number' && typeof focus.y === 'number' && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
     out.videoFocus = { x: Math.min(1, Math.max(0, focus.x)), y: Math.min(1, Math.max(0, focus.y)) }

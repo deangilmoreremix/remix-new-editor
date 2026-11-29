@@ -1,5 +1,6 @@
 'use client'
 
+import { SubjectTrackingPanel } from './SmartTools'
 import { ProtectedZonesEditor, TranscriptToolsPanel } from './SmartTools'
 import { VideoCheckPanel } from './SmartTools'
 import { SavedStylesBar } from './SavedStylesBar'
@@ -1086,6 +1087,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           <AudioPanel />
           <CaptionsPanel inputProps={inputProps} />
           <VideoCheckPanel advanced />
+          <SubjectTrackingPanel advanced />
           <TranscriptToolsPanel />
           <ProtectedZonesEditor />
           <CutoutPanel inputProps={inputProps} />
