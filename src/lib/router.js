@@ -92,6 +92,7 @@ const pageLoaders = {
   audio: () => import('../components/AudioStudio.js').then(m => m.AudioStudio()),
   videotools: () => import('../components/VideoToolsStudio.js').then(m => m.VideoToolsStudio()),
   lipsync: () => import('../components/LipSyncStudio.js').then(m => m.LipSyncStudio()),
+  'advanced-dubbing': () => import('../components/DubbingStudio.js').then(m => m.DubbingStudio()),
   leadfinder: () => import('../components/LeadFinderStudio.js').then(m => m.LeadFinderStudio()),
   outreach: () => import('../components/OutreachStudio.js').then(m => m.OutreachStudio()),
   recorder: () => import('../components/RecorderStudioPage.js').then(m => m.RecorderStudioPage()),

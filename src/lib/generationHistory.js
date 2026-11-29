@@ -29,6 +29,7 @@ const STUDIO_TYPE_MAP = {
   upscale: 'upscale',
   storyboard: 'storyboard',
   commercial: 'commercial',
+  'advanced-dubbing': 'video',
 };
 
 /** @param {string} studio */

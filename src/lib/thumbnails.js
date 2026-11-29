@@ -321,6 +321,7 @@ const STUDIO_THUMBNAILS = {
   training: '/thumbnails/studios/training.webp',
   videotools: '/thumbnails/studios/videotools.webp',
   lipsync: '/thumbnails/studios/lipsync.webp',
+  'advanced-dubbing': '/thumbnails/videoagent/dubbing.webp',
   render: '/thumbnails/studios/render.webp',
   chat: '/thumbnails/studios/chat.webp',
   // AI-generated (muapi flux-schnell) via scripts/generate-missing-studio-thumbnails.mjs
