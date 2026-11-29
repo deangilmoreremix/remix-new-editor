@@ -36,7 +36,7 @@ export const STUDIOS = {
         { click: '#v-advanced-btn', wait: 2000 },
       ] },
       { say: 'Then press Generate', sub: 'The result appears in your library when ready', do: [
-        { hover: 'text:Generate', wait: 2200 },
+        { hover: 'button:has-text("Generate")', wait: 2200 },
       ] },
     ],
   },
@@ -52,7 +52,7 @@ export const STUDIOS = {
       { say: 'Open Advanced options', do: [
         { click: '#advanced-btn', wait: 2200 } ] },
       { say: 'Then press Generate', sub: 'Your image lands in the gallery below', do: [
-        { hover: 'text:Generate', wait: 2000 } ] },
+        { hover: 'button:has-text("Generate")', wait: 2000 } ] },
     ],
   },
   cinema: {
@@ -63,11 +63,11 @@ export const STUDIOS = {
       { say: 'Switch between Video and Image output', do: [
         { hover: 'text:Image', wait: 1000 }, { hover: 'text:Video', wait: 1000 } ] },
       { say: 'Open the Builder', sub: 'Camera, lens and style controls', do: [
-        { click: 'text:Builder', wait: 2600 } ] },
+        { click: 'text:Builder', wait: 2600 }, { key: 'Escape', wait: 900 } ] },
       { say: 'Fine-tune with Advanced', do: [
         { click: 'text:Advanced', wait: 2200 } ] },
       { say: 'Then press Generate', do: [
-        { hover: 'text:GENERATE', wait: 2000 } ] },
+        { hover: 'button:has-text("GENERATE")', wait: 2000 } ] },
     ],
   },
   character: {
@@ -134,7 +134,7 @@ export const STUDIOS = {
     ],
   },
   edit: {
-    pace: 1.0, route: 'edit', title: 'Edit Studio', blurb: 'Twelve AI editing tools in one place',
+    pace: 1.0, route: 'edit', title: 'Edit Studio', blurb: 'AI editing tools in one place',
     steps: [
       { say: 'Pick an editing tool', sub: 'Remove objects, backgrounds, extend, reframe...', do: [
         { hover: 'text:Remove Background', wait: 1400 }, { hover: 'text:Extend Image', wait: 1400 },
@@ -185,7 +185,7 @@ export const STUDIOS = {
     ],
   },
   effects: {
-    pace: 1.5, route: 'effects', title: 'Effects', blurb: 'Hundreds of ready-made effects',
+    pace: 1.5, route: 'effects', title: 'Effects', blurb: 'Ready-made effects, searchable',
     steps: [
       { say: 'Browse effect families', sub: 'Image, video, motion controls', do: [
         { click: 'text:Video Effects', wait: 1800 }, { click: 'text:Motion Controls', wait: 1800 }, { click: 'text:Video FX v2', wait: 1800 } ] },

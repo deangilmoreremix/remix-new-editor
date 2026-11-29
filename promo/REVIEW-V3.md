@@ -17,3 +17,9 @@ Fresh-context subagent, per references/final-review.md. First verdict: do NOT sh
 
 Not re-reviewed by a second subagent after these fixes; checked by stills, a full sync/level measurement of all twelve renders and frame hashes.
 Open decision: Localize cannot honestly demonstrate localization. Options: ship it as the card's video anyway (shows related studios), use only its poster, or leave that card without a video until dubbing/language captures exist.
+
+---
+# Round 2: independent re-review (fresh context) and fixes
+Full record: `reviews/round1-v3-v4.md` (Create, Enhance, Produce, Automate, Scale each failed 8-10 items, mostly shared: P3, F2, V2, S4, S5, D2, D5, A4, A6, A10, Q11).
+Fixed: SFX audibility: BGM 0.22 -> 0.15 (Create snaps were +1 dB over the music); Enhance/Produce near-layer pill labels hidden (they were blurred to nothing and did not match the card in view); Scale stray cut-off card behind the title masked with a faded scrim; Automate blur replaced by an opaque panel (a ghost "(Low Reasoning)" label was legible); Automate keyboard SFX removed (untraceable licence); Localize: the clip is now a real recording of the Lip Sync studio (prompt, model list, resolution) with the app's own hub description as its title, because dubbing is "Coming soon" in the app (route /advanced-dubbing) and the card text "Adapt content for global audiences" was not shown by anything.
+Not fixed (open): F2 Enhance/Produce share one technique and layout; 2 s static tails; Automate typing 2 f/char; D5 image rights; A10 licences (Automate and V4 formerly used keyboard.mp3).

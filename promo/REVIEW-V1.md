@@ -16,3 +16,9 @@ Fresh-context subagent, per references/final-review.md. First verdict: NOT ready
 
 Not re-reviewed by a second subagent after these fixes; fixes were checked by stills (out/qa/v4-*, sheet4.png) and by the sync/level measurements above.
 Open: D5 rights, P3 residual (consider swapping the clip for one the user owns), nothing auditioned by a person, Gallery reference mp4s unavailable so card-vs-reference comparison unverified, "OPEN SOURCE" thumbnail text patch not checked on every intermediate frame.
+
+---
+# Round 2: independent re-review (fresh context) and fixes
+Full record (condensed from the reviewer's hand-back): `reviews/round1-v1-v2.md`. V1 round 2: 5 x (P3, S5, D5, A10, AR-R2).
+Fixed: P3 label now "SAMPLE CLIP, NOT GENERATED"; invented tagline "DESCRIBE IT. DIRECT IT." replaced by the app's own kicker "AI VIDEO & IMAGE STUDIO". Not fixed (open): S5 chips sliced at the frame edges f153-225, clip cadence stutter and 12 black frames f108-119, D5 image/clip rights unverified, A10 four SFX with untraceable licence records (keyboard, riser-cine, sparkle, whoosh-big), AR-R2 constant wall cadence.
+Measured: music render -19.2 LUFS, -0.5 dBTP; no clipping; SFX offsets 1.27-1.29 f (= documented encoder delay, compensated); BGM +0.34 f. No person has listened.

@@ -11,6 +11,7 @@ import { BrandOpen } from './shots/BrandOpen';
 import { LockupShot } from './shots/LockupShot';
 
 const FPS = 30;
+const PUNCH = new Set([0, 6, 12]);
 const OPEN_F = beatF(8), LOCKUP_F = beatF(12), TITLE_F = beatF(4); // shot-card open / lockup lengths from V1; every studio cut lands on a beat of the 122 BPM grid
 export const TOUR_ORDER = ['video','image','cinema','character','commercial','avatar','lipsync','upscale','edit','storyboard','templates','audio','videotools','effects'] as string[];
 type Step = { t: number; say: string; sub: string };
@@ -21,7 +22,7 @@ const recFrames = (k: string) => Math.round(REC[k].duration * FPS);
 export const segFrames = (k: string) => TITLE_F + beatF(Math.ceil(recFrames(k) / beatF(1)));
 export const tourTotal = (keys: string[]) => OPEN_F + keys.reduce((a, k) => a + segFrames(k), 0) + LOCKUP_F;
 
-const ZOOM = 1.4;
+const ZOOM = 1.65;
 const camAt = (track: number[][], t: number) => {
   // smoothed cursor position: average of samples within +-0.7s, so the camera glides instead of jittering
   let sx = 0, sy = 0, n = 0;
@@ -39,16 +40,21 @@ const Segment: React.FC<{ k: string; index: number; total: number; len: number }
   const vw = 1920 / ZOOM, vh = 1080 / ZOOM;
   const ox = Math.min(1920 - vw, Math.max(0, cx - vw / 2));
   const oy = Math.min(1080 - vh, Math.max(0, cy - vh / 2 - 40));
-  const zoomIn = ramp(lf, 40, 24, EASE.smooth); // first 40f: full-frame establishing view so the studio title/banner is never cropped
+  const step0 = r.steps.reduce((a, s, i) => (Math.max(0, lf) / FPS >= s.t - 0.2 ? i : a), 0);
+  const wide = r.steps[step0].say.startsWith('Then press'); // on the closing 'Then press Generate' step the camera pulls back so the real button is in view
+  const wideT = wide ? ramp(lf - Math.round(r.steps[step0].t * FPS), 0, 14, EASE.smooth) : 0;
+  const zoomIn = ramp(lf, 40, 24, EASE.smooth) * (1 - wideT); // first 40f: full-frame establishing view so the studio title/banner is never cropped
   const scale = 1 + (ZOOM - 1) * zoomIn;
   const tx = -ox * ZOOM * zoomIn, ty = -oy * ZOOM * zoomIn;
   const stepIdx = r.steps.reduce((a, s, i) => (t >= s.t - 0.2 ? i : a), 0);
   const step = r.steps[stepIdx];
   const stepStartF = Math.round(step.t * FPS);
   const cap = ramp(lf - stepStartF, 0, 14, EASE.out);
+  // the caption moves to the top when the cursor (the thing being demonstrated) is in the lower part of the screen, so it never covers the typed prompt
+  const capTop = (cy - oy) * (1 + (ZOOM - 1) * zoomIn) > 600;
   const titleOut = 1 - ramp(f, TITLE_F - 14, 14, EASE.smooth);
   // crash-zoom-punch exit (recipe: crash-zoom-punch): last 6f push 1 -> 1.12 with a short blur, hard cut on the beat
-  const punch = ramp(f, segLen - 6, 6, EASE.snappy);
+  const punch = PUNCH.has(index) ? ramp(f, segLen - 6, 6, EASE.snappy) : 0; // crash-zoom-punch on three cuts only (aesthetic-rules R4: at most 3 full-frame events); the rest are hard cuts on the beat
   const rf = recFrames(k);
   const t1 = ramp(f, 4, 18, EASE.out), t2 = ramp(f, 12, 18, EASE.out);
   return (
@@ -56,10 +62,10 @@ const Segment: React.FC<{ k: string; index: number; total: number; len: number }
       <AbsoluteFill style={{ opacity: ramp(f, TITLE_F - 8, 10, EASE.out), transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${scale})` }}>
         {lf >= rf - 1 ? <Freeze frame={Math.max(0, rf - 2)}><OffthreadVideo src={staticFile(`tour/${k}.mp4`)} muted style={{ width: 1920, height: 1080 }} /></Freeze> : <OffthreadVideo src={staticFile(`tour/${k}.mp4`)} muted style={{ width: 1920, height: 1080 }} />}
         {/* Video Studio, before the Advanced panel opens: cover the tips row ("Video generation takes 1-3 minutes") and the example gallery whose thumbnails contain the text "OPEN SOURCE" */}
-        {k === 'video' && stepIdx < 5 && <><div style={{ position: 'absolute', left: 990, top: 640, width: 930, height: 90, background: T.bg }} /><div style={{ position: 'absolute', left: 0, top: 770, width: 1920, height: 310, background: T.bg }} /></>}
+        {k === 'video' && <><div style={{ position: 'absolute', left: 990, top: 640, width: 930, height: 90, background: T.bg }} />{stepIdx < 5 && <div style={{ position: 'absolute', left: 0, top: 770, width: 1920, height: 310, background: T.bg }} />}</>}
       </AbsoluteFill>
       {lf >= 0 && (
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 44, display: 'flex', justifyContent: 'center', opacity: cap, transform: `translateY(${(1 - cap) * 24}px)` }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, ...(capTop ? { top: 120 } : { bottom: 44 }), display: 'flex', justifyContent: 'center', opacity: cap, transform: `translateY(${(capTop ? -1 : 1) * (1 - cap) * 24}px)` }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 26, padding: '20px 40px', borderRadius: 24, background: 'rgba(5,5,5,0.92)', border: '1px solid rgba(255,255,255,0.16)', fontFamily: INTER, maxWidth: 1700 }}>
             <div style={{ width: 84, height: 84, borderRadius: 42, background: T.accent, color: '#050505', fontSize: 44, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>{stepIdx + 1}</div>
             <div>
@@ -115,7 +121,7 @@ export const V5Tour: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
       <Sequence from={0} durationInFrames={OPEN_F}><BrandOpen /></Sequence>
       {segs.map(({ k, from, d }, i) => <Sequence key={k} from={from} durationInFrames={d}><Segment k={k} index={i} total={TOUR_ORDER.length} len={d} /></Sequence>)}
       <Sequence from={at} durationInFrames={LOCKUP_F}><LockupShot /></Sequence>
-      {bgm && <Audio src={staticFile('audio/bgm.mp3')} startFrom={BGM_START_FRAME} endAt={BGM_START_FRAME + beatF(210)} loop volume={(f) => 0.2 * interpolate(f, [0, 12, durationInFrames - 30, durationInFrames - 1], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />}
+      {bgm && <Audio src={staticFile('audio/bgm.mp3')} startFrom={BGM_START_FRAME} endAt={BGM_START_FRAME + beatF(200)} loop volume={(f) => 0.2 * interpolate(f, [0, 12, durationInFrames - 30, durationInFrames - 1], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />}
       {sfx.map((x, i) => <Sequence key={i} from={x.from} durationInFrames={x.dur}><Audio src={staticFile(`audio/sfx/${x.src}`)} volume={x.volume} /></Sequence>)}
     </AbsoluteFill>
   );

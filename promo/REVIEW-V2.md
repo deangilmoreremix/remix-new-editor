@@ -18,3 +18,9 @@ cuts on the beat, no price/count/"free" text, in-app mark and tokens); the failu
 Notes: the two renders are bit-identical in video except the carousel (frames 1348-1416, >= 46 dB PSNR, GPU noise in the 3D ring); this varies run to run.
 Not re-reviewed by a second subagent after these fixes; checked by stills, the final keyframe sheets and the sync/level measurements.
 Residual: dim card text "Video generation takes 1-3 minutes" is visible (app tutorial copy, ~17px, dimmed) in the Video Studio tour; Gallery reference mp4s unavailable; nothing auditioned.
+
+---
+# Round 2: independent re-review (fresh context) and fixes
+Full record: `reviews/round1-v1-v2.md`. V2 round 2: 14 x (P3, F3, S5, B1, B3, D1, D5, A6, A10, AR-R3, AR-Q6, AR-Q8, AR-Q11, AR-C2).
+Fixed: Backlot shot removed (it is a local OpenMontage tool, not part of the app; this also removes the D1 label gap, the P3 claim and the S5 caption overlap there); reel is now 48.3 s, later cuts renumbered on the beat grid; Edit deck shifted right and the "BUILT-IN EXAMPLE IMAGES" pill moved off the first card and shown from the start; keyboard SFX 0.6 -> 0.85; lockup tagline now the app's own kicker; storyboard note "12 tool cards" corrected to 9.
+Not fixed (open): F3/Q11 Edit-deck and Prompt Builder text is 12-14 px; B3 carousel still rotating at the cut; AR-R3 typing 2 f/char; AR-Q8 no roll-call; AR-C2 slogan; D5 image rights; A10 licences; V2 3D frames not bit-identical across renders (PSNR >= 46 dB).
