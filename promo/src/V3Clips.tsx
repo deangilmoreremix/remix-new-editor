@@ -1,5 +1,8 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import tourData from './tour-data.json';
+import { EASE, ramp } from './lib/polish';
+import { EngineTitle } from './lib/EngineTitle';
 import { WallShot } from './shots/WallShot';
 import { HubShot } from './shots/HubShot';
 import { BacklotShot } from './shots/BacklotShot';
@@ -15,6 +18,28 @@ export const BGM_VOLUME3 = 0.22; // lowered from 0.30 so the SFX stay clearly ab
 const T = (id: EngineId, pos: 'tl' | 'bc') => ({ ...ENGINES[id], pos });
 const tplFiles = layout['cinema-template'].cutouts.filter((c) => c.w < 500 && c.w > 380).slice(0, 9).map((c) => c.file);
 
+const LipSyncClip: React.FC = () => {
+  const f = useCurrentFrame();
+  const t0 = 16.0, t = t0 + f / 30;
+  const r = (tourData as unknown as Record<string, { track: number[][] }>).lipsync;
+  let sx = 0, sy = 0, n = 0;
+  for (const [tt, x, y] of r.track) if (Math.abs(tt - t) <= 0.6) { sx += x; sy += y; n++; }
+  const [cx, cy] = n ? [sx / n, sy / n] : [960, 420];
+  const Z = 1.35, vw = 1920 / Z, vh = 1080 / Z;
+  const ox = Math.min(1920 - vw, Math.max(0, cx - vw / 2)), oy = Math.min(1080 - vh, Math.max(0, cy - vh / 2 + 120));
+  const zin = ramp(f, 30, 30, EASE.smooth);
+  const sc = 1 + (Z - 1) * zin;
+  return (
+    <AbsoluteFill style={{ background: '#050505', overflow: 'hidden' }}>
+      <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${-ox * Z * zin}px, ${-oy * Z * zin}px) scale(${sc})` }}>
+        <OffthreadVideo src={staticFile('tour/lipsync.mp4')} startFrom={Math.round(t0 * 30)} muted style={{ width: 1920, height: 1080 }} />
+      </AbsoluteFill>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 1100, height: 330, background: 'linear-gradient(90deg, rgba(5,5,5,0.92) 0%, rgba(5,5,5,0.6) 55%, rgba(5,5,5,0) 100%)' }} />
+      <EngineTitle name="Lip Sync" desc="Animate portraits or sync lips to audio" pos="tl" at={10} />
+    </AbsoluteFill>
+  );
+};
+
 const Shot: React.FC<{ id: EngineId }> = ({ id }) => {
   switch (id) {
     case 'create':
@@ -28,12 +53,9 @@ const Shot: React.FC<{ id: EngineId }> = ({ id }) => {
       // the five apps the Produce card lists that have real hub cards (Storyboard, Director, Timeline Editor, Video Tools, Audio): hub order 9, 18, 19, 14, 16
       return <HubShot pick={[9, 18, 19, 14, 16]} pillNames={['Storyboard Studio', 'Audio Studio', 'Timeline Editor', 'Director']} title={T('produce', 'tl')} />;
     case 'localize':
-      return <QuadShot pill={false} title={T('localize', 'tl')} cells={[
-        { tex: 'lipsync', right: 1880, name: 'Lip Sync Studio', desc: 'Animate portraits or sync lips to audio', pop: 6, descAt: 11, pulse: 44 },
-        { tex: 'avatar', right: 1880, name: 'Avatar Studio', desc: 'AI avatars and lip sync video', pop: 14, descAt: 19, pulse: 50, whip: 30 },
-        { tex: 'videotools', right: 1880, name: 'Video Tools', desc: 'Upscale, edit, translate, and enhance videos', pop: 22, descAt: 27, pulse: 56 },
-        { tex: 'audio', right: 1880, name: 'Audio Studio', desc: 'Generate music, speech, and sound effects', pop: 30, descAt: 35, pulse: 62 },
-      ]} />;
+      // Relabelled after review: dubbing/translation is "Coming soon" in the app, so no clip may claim it. This clip is a REAL recording of the Lip Sync studio
+      // (an app the Localize card lists) and its title is the app's own hub description, not the card's "Adapt content for global audiences".
+      return <LipSyncClip />;
     case 'automate':
       return <AgentShot title={T('automate', 'bc')} />;
     case 'scale':

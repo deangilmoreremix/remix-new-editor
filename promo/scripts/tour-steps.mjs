@@ -100,7 +100,7 @@ export const STUDIOS = {
     ],
   },
   avatar: {
-    route: 'avatar', title: 'Avatar Studio', blurb: 'AI avatars and lip sync video',
+    pace: 1.0, route: 'avatar', title: 'Avatar Studio', blurb: 'AI avatars and lip sync video',
     steps: [
       { say: 'Pick an avatar model', do: [
         { click: 'text:LTX LipSync', wait: 2200 }, { key: 'Escape', wait: 500 } ] },
@@ -118,6 +118,7 @@ export const STUDIOS = {
       { say: 'Portrait image or video', sub: 'Choose what to animate', do: [
         { click: 'text:Video', wait: 1500 }, { click: 'text:Portrait Image', wait: 1500 } ] },
       { say: 'Add speech audio', do: [ { hover: 'text:AUDIO', wait: 1500 } ] },
+      { say: 'Describe the talking style', sub: 'Optional prompt', do: [ { type: { sel: 'text:Lip sync prompt', text: 'Calm, friendly presenter', delay: 70 }, wait: 1000 } ] },
       { say: 'Pick the model', do: [ { click: '#ls-model-btn', wait: 2200 }, { key: 'Escape', wait: 500 } ] },
       { say: 'Set the resolution', do: [ { click: '#ls-resolution-btn', wait: 2000 }, { key: 'Escape', wait: 500 } ] },
       { say: 'Then press Generate', do: [ { hover: '#ls-generate-btn', wait: 2000 } ] },
@@ -133,17 +134,18 @@ export const STUDIOS = {
     ],
   },
   edit: {
-    route: 'edit', title: 'Edit Studio', blurb: 'Twelve AI editing tools in one place',
+    pace: 1.0, route: 'edit', title: 'Edit Studio', blurb: 'Twelve AI editing tools in one place',
     steps: [
       { say: 'Pick an editing tool', sub: 'Remove objects, backgrounds, extend, reframe...', do: [
         { hover: 'text:Remove Background', wait: 1400 }, { hover: 'text:Extend Image', wait: 1400 },
         { hover: 'text:AI Edit', wait: 1400 } ] },
       { say: 'Scroll for more tools', sub: 'Dress change, skin, colorize...', do: [
         { scroll: 420, wait: 2200 }, { hover: 'text:Colorize', wait: 1400 } ] },
+      { say: 'Open a tool', sub: 'Each card opens its own studio', do: [ { hover: 'text:Enhance Skin', wait: 1400 }, { hover: 'text:Reframe', wait: 1400 } ] },
     ],
   },
   storyboard: {
-    route: 'storyboard', title: 'Storyboard Studio', blurb: 'Turn a premise into a scene-by-scene plan',
+    pace: 1.0, route: 'storyboard', title: 'Storyboard Studio', blurb: 'Turn a premise into a scene-by-scene plan',
     steps: [
       { say: 'Write your premise', sub: 'One sentence is enough', do: [
         { type: { sel: '#vi-premise', text: 'A short launch ad for a trail running shoe', delay: 65 }, wait: 1000 } ] },
@@ -153,7 +155,7 @@ export const STUDIOS = {
     ],
   },
   templates: {
-    route: 'templates', title: 'Templates', blurb: 'Start from a ready-made style',
+    pace: 1.6, route: 'templates', title: 'Templates', blurb: 'Start from a ready-made style',
     steps: [
       { say: 'Search templates', do: [
         { type: { sel: 'ph:Search templates', text: 'product', delay: 90 }, wait: 1400 } ] },
@@ -162,12 +164,13 @@ export const STUDIOS = {
     ],
   },
   audio: {
-    route: 'audio', title: 'Audio Studio', blurb: 'Music, speech and sound effects',
+    pace: 1.0, route: 'audio', title: 'Audio Studio', blurb: 'Music, speech and sound effects',
     steps: [
       { say: 'Pick an audio tool', sub: 'Speech, music, sound effects, voice', do: [
         { hover: 'text:Minimax Speech HD', wait: 1200 }, { hover: 'text:Suno Create Music', wait: 1200 },
         { click: 'text:Suno Create Music', wait: 1800 } ] },
       { say: 'Describe the sound', do: [
+        { scroll: 260, wait: 900 },
         { type: { sel: 'text:Audio prompt', text: 'Upbeat electronic track with a warm bassline', delay: 65 }, wait: 1000 } ] },
     ],
   },
@@ -182,7 +185,7 @@ export const STUDIOS = {
     ],
   },
   effects: {
-    route: 'effects', title: 'Effects', blurb: 'Hundreds of ready-made effects',
+    pace: 1.5, route: 'effects', title: 'Effects', blurb: 'Hundreds of ready-made effects',
     steps: [
       { say: 'Browse effect families', sub: 'Image, video, motion controls', do: [
         { click: 'text:Video Effects', wait: 1800 }, { click: 'text:Motion Controls', wait: 1800 }, { click: 'text:Video FX v2', wait: 1800 } ] },

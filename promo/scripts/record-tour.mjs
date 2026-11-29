@@ -14,7 +14,6 @@ const { chromium } = require('/opt/node-tools/node_modules/playwright');
 const OUT = path.resolve(import.meta.dirname, '../public/tour');
 fs.mkdirSync(OUT, { recursive: true });
 const keys = process.argv.slice(2);
-const WF = 0.55; // pace factor on waits/holds (a tour, not real-time)
 const DANGER = /generate|create (?:landing|video|image)|delete|remove all|publish|send|buy|purchase|upload|download|export|record|apply|connect|sign|log ?in|pay|upgrade|subscribe|regenerate|open in render/i;
 
 const HIDE = () => {
@@ -72,6 +71,7 @@ for (const key of keys) {
   const tPage = Date.now();
   const now = () => (Date.now() - tPage) / 1000;
   const meta = { key, title: S.title, blurb: S.blurb, steps: [], events: [], skipped: [], failed: [] };
+  const WF = S.pace ?? 0.55; // pace factor on waits/holds (a tour, not real-time); slow studios get pace 1.0 so they are long enough to follow
   let mx = 960, my = 700;
   await page.goto(`http://127.0.0.1:4173/?dev=#/${S.route}`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(S.loadWait ?? 9000);

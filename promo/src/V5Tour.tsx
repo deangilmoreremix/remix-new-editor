@@ -39,7 +39,7 @@ const Segment: React.FC<{ k: string; index: number; total: number; len: number }
   const vw = 1920 / ZOOM, vh = 1080 / ZOOM;
   const ox = Math.min(1920 - vw, Math.max(0, cx - vw / 2));
   const oy = Math.min(1080 - vh, Math.max(0, cy - vh / 2 - 40));
-  const zoomIn = ramp(lf, 0, 20, EASE.out);
+  const zoomIn = ramp(lf, 40, 24, EASE.smooth); // first 40f: full-frame establishing view so the studio title/banner is never cropped
   const scale = 1 + (ZOOM - 1) * zoomIn;
   const tx = -ox * ZOOM * zoomIn, ty = -oy * ZOOM * zoomIn;
   const stepIdx = r.steps.reduce((a, s, i) => (t >= s.t - 0.2 ? i : a), 0);
