@@ -2,7 +2,7 @@
 // Kept from the demo: 480x270 design coords (DesignStage), N=8 cards at i*360/N, RADIUS=190, ring transform
 // rotateY(spin) is the only per-frame variable, card container = rotateY(base) translateZ(RADIUS) every frame (never X/Z),
 // front + back faces share one face with back = rotateY(180) and backface-visibility:hidden (+ -webkit-),
-// perspective 950px, fixed camera translateZ(${-90 * K}px) rotateX(-8deg) translateY(${-10 * K}px), ground disc 460x460 rotateX(90deg)
+// perspective 950px, fixed camera translateZ(-90px) rotateX(-8deg) translateY(-10px), ground disc 460x460 rotateX(90deg)
 // radial at 14% alpha, spin = exactly one revolution over the shot so the last frame meets the first (seamless).
 // Changed: faces are real template tiles sliced from the baked Templates page (8 distinct tiles, no repeats), cards are landscape
 // 108x66 (tile aspect 348:212, left/top offsets paired), bg #05070b with a soft lime glow (ground disc + backdrop), lime hairline

@@ -1,6 +1,6 @@
 // Port of demos/rhythm/quad-split-parallel-scenes/QuadSplitParallelScenes.tsx (card quad-split-parallel-scenes).
 // Kept from the demo: hard 2x2 split with NO transition (all four panes are on screen from frame 0), 63f timeline (t = f/62),
-// staggered key beats so no two heavy events share a frame: TL slow inQuad push 1 -> 1.45 (origin 50% 78%) the whole time,
+// staggered key beats so no two heavy events share a frame: TL slow inQuad push 1 -> 1.45 (origin moved 50% 78% -> 58% 24%: the page's content sits at the top) the whole time,
 // TR whip push 0.42-0.54 to 2.1 with sin-envelope blur, BL three outBack pops at 0.24/0.46/0.56, BR chain
 // (slide 0.12-0.3, cursor bezier tour 0.3 -> 0.42 click -> 0.62-0.74 second leg -> 0.74 click -> 0.8-0.88 pop outBack).
 // Changed: the demo's placeholder mini-UIs -> the top viewport (page rect 0,0,1920,1080) of four real pages
@@ -44,12 +44,12 @@ type Cam = { scale: number; ox: number; oy: number; tx?: number; blur?: number }
 const camFor = (i: number, t: number): Cam => {
   if (i === 0) {
     // TL: slow inQuad push the whole shot
-    return { scale: lerp(E.inQuad(t), 1, 1.45), ox: 50, oy: 78 };
+    return { scale: lerp(E.inQuad(t), 1, 1.45), ox: 58, oy: 24 };
   }
   if (i === 1) {
     // TR: whip push 0.42-0.54, sin blur envelope; drifts a touch before it so the pane is never dead
     const zip = seg(t, 0.42, 0.54, E.inOutCubic);
-    return { scale: lerp(zip, 1.0 + 0.06 * seg(t, 0, 0.42), 2.1), ox: 46, oy: 42, blur: Math.sin(zip * Math.PI) * 12 };
+    return { scale: lerp(zip, 1.0 + 0.06 * seg(t, 0, 0.42), 2.1), ox: 80, oy: 14, blur: Math.sin(zip * Math.PI) * 12 };
   }
   if (i === 2) {
     // BL: three outBack pops (0.24 / 0.46 / 0.56), each a step push across the page
@@ -57,7 +57,7 @@ const camFor = (i: number, t: number): Cam => {
     const k2 = seg(t, 0.46, 0.56, E.outBack);
     const k3 = seg(t, 0.56, 0.66, E.outBack);
     const drift = seg(t, 0, 0.24);
-    return { scale: 1.02 + 0.03 * drift + 0.1 * k1 + 0.1 * k2 + 0.1 * k3, ox: 30 + 12 * k2 + 14 * k3, oy: 36 };
+    return { scale: 1.02 + 0.03 * drift + 0.1 * k1 + 0.1 * k2 + 0.1 * k3, ox: 66 + 6 * k2 + 8 * k3, oy: 16 + 6 * k3 };
   }
   // BR: slide in 0.12-0.3, cursor bezier tour, click 0.42 / 0.74, pop 0.8-0.88
   const slide = seg(t, 0.12, 0.3, E.outBack);
@@ -68,10 +68,10 @@ const camFor = (i: number, t: number): Cam => {
   const c2 = seg(t, 0.74, 0.79);
   const pop = seg(t, 0.8, 0.88, E.outBack);
   return {
-    scale: 1.22 + 0.1 * Math.sin(c1 * Math.PI) + 0.1 * Math.sin(c2 * Math.PI) + 0.14 * pop,
+    scale: 1.22 + 0.1 * Math.sin(c1 * Math.PI) + 0.1 * Math.sin(c2 * Math.PI) + 0.08 * pop,
     ox: p[0],
     oy: p[1] * 0.8,
-    tx: (1 - slide) * 7,
+    tx: (1 - slide) * 3,
   };
 };
 
