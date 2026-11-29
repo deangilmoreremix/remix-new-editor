@@ -6,6 +6,25 @@ import { ControlGenerator } from './controls/ControlGenerator.js';
 import { ValidatedState } from './controls/ValidatedState.js';
 import { buildApiPayload } from './controls/payload.js';
 
+/**
+ * Video settings the Video Studio shows in its Advanced panel besides seed and negative prompt (see the live-catalog
+ * patch at the end of src/lib/models.js). They are sent through the request's `extraParams`. The panel only draws
+ * the settings a model's own `inputs` list, so a model never sends one it does not declare.
+ */
+export const ADVANCED_EXTRA_KEYS = Object.freeze([
+  'generate_audio', 'camera_fixed', 'sound', 'shot_type', 'mode', 'style', 'thinking', 'multi_clip',
+]);
+
+/** The advanced-panel values that go through `extraParams` (empty when the panel was never opened). */
+export function pickAdvancedExtras(payload = {}) {
+  const out = {};
+  for (const key of ADVANCED_EXTRA_KEYS) {
+    const v = payload[key];
+    if (v !== undefined && v !== null && v !== '') out[key] = v;
+  }
+  return out;
+}
+
 export function createAdvancedControls({ model, state, container, extraInputs = {}, onChange, exclude = new Set() }) {
   if (!model) return;
   const generator = new ControlGenerator();

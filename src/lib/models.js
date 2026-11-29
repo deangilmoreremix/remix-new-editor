@@ -33466,3 +33466,202 @@ for (const [list, byId] of [[t2vModels, LIVE_VIDEO_RESOLUTION.t2v], [i2vModels, 
     };
   }
 }
+
+// ── Live-catalog patch: video settings the studios could not show (2026-11-29) ───────────────────────────────
+// Each is declared for the model in MuAPI's live model list (GET /api/v1/models, input_fields). generate_audio is
+// priced by the real estimate-cost endpoint (Seedance 1.5 Pro $0.34 on / $0.17 off, Kling 3.0 Pro $0.80 / $0.55);
+// the rest do not change the price, so the list is the evidence. They show in the Video Studio's Advanced panel
+// (src/lib/studioControls.js ADVANCED_EXTRA_KEYS). Types and defaults are from the request schema.
+const LIVE_VIDEO_SETTINGS = {
+  t2v: {
+    "seedance-lite-t2v": {
+      "camera_fixed": {
+        "type": "boolean",
+        "title": "Fixed camera",
+        "description": "Keep the camera still.",
+        "default": false
+      }
+    },
+    "seedance-pro-t2v": {
+      "camera_fixed": {
+        "type": "boolean",
+        "title": "Fixed camera",
+        "description": "Keep the camera still.",
+        "default": false
+      }
+    },
+    "seedance-pro-t2v-fast": {
+      "camera_fixed": {
+        "type": "boolean",
+        "title": "Fixed camera",
+        "description": "Keep the camera still.",
+        "default": false
+      }
+    },
+    "seedance-v1.5-pro-t2v": {
+      "generate_audio": {
+        "type": "boolean",
+        "title": "Generate audio",
+        "description": "Generate a soundtrack with the video. Turning it off costs less.",
+        "default": true
+      },
+      "camera_fixed": {
+        "type": "boolean",
+        "title": "Fixed camera",
+        "description": "Keep the camera still.",
+        "default": false
+      }
+    },
+    "seedance-v1.5-pro-t2v-fast": {
+      "generate_audio": {
+        "type": "boolean",
+        "title": "Generate audio",
+        "description": "Generate a soundtrack with the video. Turning it off costs less.",
+        "default": true
+      },
+      "camera_fixed": {
+        "type": "boolean",
+        "title": "Fixed camera",
+        "description": "Keep the camera still.",
+        "default": false
+      }
+    },
+    "kling-v2.6-pro-t2v": {
+      "sound": {
+        "type": "boolean",
+        "title": "Sound",
+        "description": "Generate a soundtrack with the video.",
+        "default": true
+      }
+    },
+    "kling-v3.0-pro-text-to-video": {
+      "generate_audio": {
+        "type": "boolean",
+        "title": "Generate audio",
+        "description": "Generate a soundtrack with the video. Turning it off costs less.",
+        "default": true
+      }
+    },
+    "kling-v3.0-standard-text-to-video": {
+      "generate_audio": {
+        "type": "boolean",
+        "title": "Generate audio",
+        "description": "Generate a soundtrack with the video. Turning it off costs less.",
+        "default": true
+      }
+    },
+    "wan2.6-text-to-video": {
+      "shot_type": {
+        "type": "string",
+        "title": "Shot type",
+        "description": "Single shot or several.",
+        "enum": [
+          "single",
+          "multi"
+        ],
+        "default": "single"
+      }
+    },
+    "pixverse-v5.5-t2v": {
+      "style": {
+        "type": "string",
+        "title": "Style",
+        "description": "Visual style.",
+        "enum": [
+          "none",
+          "anime",
+          "3d_animation",
+          "clay",
+          "comic",
+          "cyberpunk"
+        ],
+        "default": "none"
+      },
+      "thinking": {
+        "type": "string",
+        "title": "Thinking",
+        "description": "Let the model plan the prompt.",
+        "enum": [
+          "auto",
+          "enabled",
+          "disabled"
+        ],
+        "default": "auto"
+      },
+      "multi_clip": {
+        "type": "boolean",
+        "title": "Multi clip",
+        "description": "Split the video into several clips.",
+        "default": false
+      }
+    },
+    "grok-imagine-text-to-video": {
+      "mode": {
+        "type": "string",
+        "title": "Mode",
+        "description": "Content mode.",
+        "enum": [
+          "fun",
+          "normal",
+          "spicy"
+        ],
+        "default": "normal"
+      }
+    },
+    "ltx-2-pro-text-to-video": {
+      "generate_audio": {
+        "type": "boolean",
+        "title": "Generate audio",
+        "description": "Generate a soundtrack with the video. Turning it off costs less.",
+        "default": true
+      }
+    },
+    "ltx-2-fast-text-to-video": {
+      "generate_audio": {
+        "type": "boolean",
+        "title": "Generate audio",
+        "description": "Generate a soundtrack with the video. Turning it off costs less.",
+        "default": true
+      }
+    },
+    "seedance-2.5-spicy-text-to-video": {
+      "camera_fixed": {
+        "type": "boolean",
+        "title": "Fixed camera",
+        "description": "Keep the camera still.",
+        "default": false
+      }
+    }
+  },
+  i2v: {
+    "seedance-2.5-spicy-image-to-video": {
+      "camera_fixed": {
+        "type": "boolean",
+        "title": "Fixed camera",
+        "description": "Keep the camera still.",
+        "default": false
+      }
+    }
+  },
+};
+// Image-to-video models whose live list declares an end frame (`last_image`) but had no `lastImageField`, so an
+// uploaded end frame was sent under the wrong name. See src/test/models-live-resolution.test.js.
+const LIVE_END_FRAME_MODELS = ["kling-v2.1-pro-i2v", "wan2.2-image-to-video", "seedance-lite-i2v", "veo3.1-image-to-video", "veo3.1-fast-image-to-video", "vidu-q2-turbo-start-end-video", "vidu-q2-pro-start-end-video", "kling-o1-image-to-video", "kling-o1-standard-image-to-video", "seedance-v1.5-pro-i2v", "seedance-v1.5-pro-i2v-fast", "kling-v3.0-pro-image-to-video", "kling-v3.0-standard-image-to-video"];
+// Grok Imagine image-to-video takes an aspect ratio; it was missing here.
+const LIVE_GROK_I2V_ASPECT = { enum: ["9:16", "16:9", "2:3", "3:2", "1:1"], default: "2:3" };
+for (const [list, byId] of [[t2vModels, LIVE_VIDEO_SETTINGS.t2v], [i2vModels, LIVE_VIDEO_SETTINGS.i2v]]) {
+  for (const model of list) {
+    const extra = byId[model.id];
+    if (!extra || !model.inputs) continue;
+    for (const [key, spec] of Object.entries(extra)) {
+      if (model.inputs[key]) continue;
+      model.inputs[key] = { ...spec, ...(spec.enum ? { enum: [...spec.enum] } : {}), name: key };
+    }
+  }
+}
+for (const model of i2vModels) {
+  if (LIVE_END_FRAME_MODELS.includes(model.id) && !model.lastImageField) model.lastImageField = 'last_image';
+  if (model.id === 'grok-imagine-image-to-video' && model.inputs && !model.inputs.aspect_ratio) {
+    model.inputs.aspect_ratio = { type: 'string', title: 'Aspect Ratio', name: 'aspect_ratio', enum: [...LIVE_GROK_I2V_ASPECT.enum], default: LIVE_GROK_I2V_ASPECT.default };
+  }
+}

@@ -42,6 +42,33 @@ for example Seedance 2 VIP 720p $1.50 vs 4k $6.75, Seedance 2.5 480p $0.68 vs 4k
   the one above.
 * Two older entries list `4K` where the schema says `4k`; the API prices both the same, so they were left alone.
 
+## Other video settings: done in the Video Studio (2026-11-29)
+
+Added from the live model list, each in the Video Studio's Advanced panel (and sent through `extraParams`):
+
+* **Generate audio** (6 text-to-video models: Seedance 1.5 Pro and Fast, Kling 3.0 Pro and Standard, LTX-2 Pro and Fast).
+  It is priced by the real estimate-cost endpoint (Seedance 1.5 Pro $0.34 on vs $0.17 off, Kling 3.0 Pro $0.80 vs $0.55),
+  so users can now switch it off to save money.
+* **Fixed camera** (`camera_fixed`, 7 models), Kling 2.6 **Sound**, Wan 2.6 **Shot type**, Grok Imagine **Mode**,
+  PixVerse 5.5 **Style / Thinking / Multi clip**. These do not change the price; the live model list is the evidence.
+* **End frame field** for 13 image-to-video models (Kling 2.1 Pro, Kling O1, Kling 3.0, Wan 2.2, Seedance Lite and 1.5 Pro,
+  Veo 3.1, Vidu Q2 start-end): the studio's end-frame upload was sent as `last_image_url`, not the `last_image` these
+  models take, so it was ignored. They now name `last_image`.
+* **Aspect ratio** for Grok Imagine image-to-video.
+* A real bug fixed on the way: `generateVideo` (text to video) never merged `extraParams`, so settings passed from a
+  studio were silently dropped there. Image-to-video, image-to-image and video-to-video already merged them.
+
+Checked in the built app: with Generate audio off, the request to `seedance-v1.5-pro-t2v` carries `generate_audio: false`.
+Guarded by `src/test/models-live-resolution.test.js` and `src/test/muapi-extra-params.test.js`.
+
+## Not done
+* `draft` / `draft_request_id` (12 Seedance 2.5 models): a two-step preview-then-final workflow, not a single setting.
+* Video-to-video and Video tools (resolution, aspect ratio, duration, language, upscale factor, theme, trim, and so on),
+  Lip sync, Avatar, Training, Audio (MiniMax Speech voice, speed, pitch, format; Suno custom mode, style, title and others):
+  each is a different studio with its own panel, so each needs its own wiring and a check against the real endpoint.
+* Change Angle's own settings, and `aigc_watermark` on one MiniMax H3 model.
+* The Cinema Studio reads the same model definitions, so it should show the same settings, but I only exercised the Video Studio.
+
 ## Already handled
 * The 72 Edit Studio apps. Settings added from `src/data/muapiAppModelControls.json`: MiniMax H3 duration 5-15 s,
   face index 0-10 (Video Face Swap), all 9 Video Background Remover formats. Guarded by

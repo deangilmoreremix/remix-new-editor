@@ -6,7 +6,7 @@ import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { uploadMediaFile } from '../lib/editor/upload.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { createSafeVideo } from '../lib/security.js';
-import { createAdvancedControls } from '../lib/studioControls.js';
+import { createAdvancedControls, ADVANCED_EXTRA_KEYS, pickAdvancedExtras } from '../lib/studioControls.js';
 import { arrangeActionRow, ADVANCED_ICON } from './studio/actionRow.js';
 import { openComposerPopover } from './studio/promptComposer.js';
 import { createCostLine } from './studio/costEstimate.js';
@@ -1070,7 +1070,7 @@ generateBtn.type = 'button';
       if (!base) return null;
       const advancedInputs = {};
       for (const [key, schema] of Object.entries(base.inputs || {})) {
-        if (key === 'negative_prompt' || key === 'seed') {
+        if (key === 'negative_prompt' || key === 'seed' || ADVANCED_EXTRA_KEYS.includes(key)) {
           advancedInputs[key] = schema;
         }
       }
@@ -2166,6 +2166,8 @@ generateBtn.type = 'button';
                 const advancedPayload = dynamicControls ? dynamicControls.getPayload() : {};
                 if (!isWanI2V && advancedPayload.negative_prompt) i2vParams.negative_prompt = advancedPayload.negative_prompt;
                 if (!isWanI2V && advancedPayload.seed) i2vParams.seed = advancedPayload.seed;
+                const advancedExtras = pickAdvancedExtras(advancedPayload);
+                if (Object.keys(advancedExtras).length) i2vParams.extraParams = advancedExtras;
                 const durations = getCurrentDurations(selectedModel);
                 if (durations.length > 0) i2vParams.duration = selectedDuration;
                 const resolutions = getCurrentResolutions(selectedModel);
@@ -2211,6 +2213,8 @@ generateBtn.type = 'button';
             const advancedPayload = dynamicControls ? dynamicControls.getPayload() : {};
             if (advancedPayload.negative_prompt) params.negative_prompt = advancedPayload.negative_prompt;
             if (advancedPayload.seed) params.seed = advancedPayload.seed;
+            const advancedExtras = pickAdvancedExtras(advancedPayload);
+            if (Object.keys(advancedExtras).length) params.extraParams = advancedExtras;
 
             // Extend mode: pass stored request_id, skip aspect_ratio
             if (isExtendMode) {

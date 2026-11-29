@@ -722,6 +722,9 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
+        // Video settings the studio passes explicitly (generate_audio, camera_fixed, ...); never replace a field set above.
+        mergeExtraParams(finalPayload, params.extraParams);
+
         try {
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
