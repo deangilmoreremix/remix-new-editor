@@ -794,7 +794,7 @@ export function SmartVideoViral() {
                ${catTags.map(c => `<span class="text-[9px] px-1.5 py-0.5 bg-white/5 border border-zinc-700/80 rounded text-zinc-400">${escapeHtml(CATEGORY_LABELS[c] || c)}</span>`).join('')}
              </div>
            ` : ''}
-            <div class="mt-auto flex gap-2">
+            <div class="mt-auto flex flex-wrap gap-2">
               <button class="copy-prompt-btn btn-primary-modern" data-id="${item.imglumeId}" title="Copy prompt to clipboard">Copy Prompt</button>
               <button class="personalize-demo-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Personalize this demo for a business" aria-haspopup="dialog">Personalize This Demo</button>
               <button class="create-style-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Create this style in studio">Create This Style</button>
