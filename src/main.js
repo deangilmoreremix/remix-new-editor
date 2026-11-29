@@ -24,7 +24,7 @@ import { mountAskSmartVideo } from './features/ask-smartvideo/AskSmartVideo.js';
 import { mountGenerationNotifications } from './components/studio/generationNotifications.js';
 import { mountStudioTooltips } from './components/studio/tooltipLayer.js';
 import { mountLandingPageButtons } from './components/studio/landingPageAttach.js';
-import { mountSchedulePostButtons } from './components/studio/socialPostAttach.js';
+import { mountStaleVersionGuard } from './lib/staleVersion.js';
 import { ensureClerkLoaded } from './lib/clerkInit.js';
 import { perfMonitor } from './lib/performance.js';
 import { analytics } from './lib/analytics.js';
@@ -40,6 +40,10 @@ console.log('[App] Starting initialization...');
 
 // Track initialization performance
 const initStart = performance.now();
+
+// A tab from before a deploy: "SmartVid was updated. Reload" instead of dead buttons. Mounted here, before any page
+// branch (public pages, sign-in/account pages, the app), so every page gets it.
+mountStaleVersionGuard();
 
 // Global error handlers for uncaught exceptions
 window.addEventListener('error', (event) => {
@@ -235,7 +239,6 @@ try {
   mountGenerationNotifications((page) => navigate(page));
   mountStudioTooltips();
   mountLandingPageButtons(); // "Create landing page" beside every studio's Download link, in that studio's own style
-  mountSchedulePostButtons(); // "Schedule post" (AI-written social post) beside it, same mechanism
   mountAskSmartVideo({ navigate: (page) => navigate(page), getPage: () => getCurrentPage() || '' });
 
   const body = document.createElement('div');
