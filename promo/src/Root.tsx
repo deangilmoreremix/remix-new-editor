@@ -11,6 +11,7 @@ import { QuadShot, QUAD_DURATION } from './shots/QuadShot';
 import { CarouselShot, CAROUSEL_DURATION } from './shots/CarouselShot';
 import { V2Feature, V2_TOTAL } from './V2Feature';
 import { V3Clip } from './V3Clips';
+import { V4Social, V4_TOTAL } from './V4Social';
 import { V5Tour, TOUR_ORDER, tourTotal } from './V5Tour';
 import { V3_DURATION, EngineId } from './timeline3';
 
@@ -33,5 +34,6 @@ export const Root: React.FC = () => (
     <Composition id="V3-automate" component={V3Clip} durationInFrames={V3_DURATION} fps={30} width={1920} height={1080} defaultProps={{ id: 'automate' as EngineId, bgm: true }} />
     <Composition id="V3-scale" component={V3Clip} durationInFrames={V3_DURATION} fps={30} width={1920} height={1080} defaultProps={{ id: 'scale' as EngineId, bgm: true }} />
     <Composition id="V5Tour" component={V5Tour} durationInFrames={tourTotal(TOUR_ORDER)} fps={30} width={1920} height={1080} defaultProps={{ bgm: true }} />
+    <Composition id="V4Social" component={V4Social} durationInFrames={V4_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ bgm: true }} />
   </>
 );
