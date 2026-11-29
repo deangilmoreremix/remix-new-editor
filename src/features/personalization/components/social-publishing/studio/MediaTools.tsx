@@ -11,6 +11,8 @@ import type { Asset, ThumbnailState } from '../types'
 import { useCapabilities, useObjectUrls, blobToDataUrl, type MediaMeta, btn, btnPrimary, field, h4 } from './useStudio'
 import { AudioTools } from './AudioTools'
 import { TextOverlayTools } from './TextOverlayTools'
+import { CaptionTools } from './CaptionTools'
+import { BackgroundTools } from './BackgroundTools'
 
 interface Props {
   asset: Asset
@@ -49,6 +51,8 @@ export function MediaTools({ asset, title, meta, onReplaceAsset, onUpdateThumbna
   const dur = meta.duration && Number.isFinite(meta.duration) ? meta.duration : 0
 
   useEffect(() => { if (dur) setTrim({ start: 0, end: dur }) }, [dur, asset.url])
+  // Captions belong to one video: a different post media starts with none (a stale list would be burned into the wrong video).
+  useEffect(() => { setCues([]) }, [asset.url])
   useEffect(() => () => abortRef.current?.abort(), [])
 
   const addFiles = useCallback((files: File[]) => {
@@ -248,10 +252,12 @@ export function MediaTools({ asset, title, meta, onReplaceAsset, onUpdateThumbna
               <button type="button" className={btn} onClick={() => downloadBlob(new Blob([toSrt(cues)], { type: 'application/x-subrip' }), exportFilename('subtitles', title, 'srt'))}>Export SRT</button>
               <button type="button" className={btn} onClick={() => downloadBlob(new Blob([toVtt(cues, subPos)], { type: 'text/vtt' }), exportFilename('subtitles', title, 'vtt'))}>Export VTT</button>
             </div>
-            <p className="mt-1 text-[10px] text-white/40">Subtitle files are for download or upload to platforms that accept them. Burned-in captions and on-device speech-to-text are not part of this panel yet.</p>
+            <p className="mt-1 text-[10px] text-white/40">Subtitle files are for download or upload to platforms that accept them. To put captions into the picture, generate or import them, then use "Burn captions into video" below.</p>
           </>
         )}
       </section>
+      {asset.type === 'video' && <CaptionTools key={asset.url} cues={cues} setCues={setCues} getSource={source} onOutput={addOutput} position={subPos} />}
+      <BackgroundTools key={asset.url} mediaType={asset.type} getSource={source} onOutput={addOutput} />
     </div>
   )
 }
