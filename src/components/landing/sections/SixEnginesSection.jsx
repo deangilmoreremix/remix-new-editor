@@ -2,12 +2,15 @@ import { guideHrefFor } from '../guideLinks.js';
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 // Six Creative Engines Section - Animated with parallax and hover effects
 
+// Six engine clips rendered with the video-shotcraft pipeline (promo/V3-*). Create/Enhance/Produce/Scale/Automate animate real captures of the app;
+// the Localize slot shows the Lip Sync studio (dubbing is "Coming soon" in the app, so nothing here claims it). None of them is a live generation.
 const ENGINE_CLIPS = {
-  create: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
-  enhance: ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  produce: ['c06-director', 'The Director studio'],
-  localize: ['c10-lip-sync', 'Lip Sync Studio'],
-  scale: ['c12-templates', 'The template library']
+  create: ['p-engine-create', 'Six creation studios: Image, Video, Cinema, Character, AI Influencer and Product Shot'],
+  enhance: ['p-engine-enhance', 'Enhance apps: Edit, Upscale, Effects and AI VFX'],
+  produce: ['p-engine-produce', 'Produce apps: Storyboard, Director, Timeline Editor, Video Tools and Audio'],
+  localize: ['p-engine-localize', 'Lip Sync Studio: choosing a model and resolution'],
+  automate: ['p-engine-automate', 'Video Agent: typing a request in the agent input'],
+  scale: ['p-engine-scale', 'Cinema template previews']
 };
 
 export function SixEnginesSection() {

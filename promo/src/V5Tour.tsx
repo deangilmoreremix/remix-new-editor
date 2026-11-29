@@ -55,6 +55,8 @@ const Segment: React.FC<{ k: string; index: number; total: number; len: number }
     <AbsoluteFill style={{ background: T.bg, overflow: 'hidden', transform: `scale(${1 + 0.12 * punch})`, filter: punch > 0.05 ? `blur(${(punch * 5).toFixed(2)}px)` : undefined }}>
       <AbsoluteFill style={{ opacity: ramp(f, TITLE_F - 8, 10, EASE.out), transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) scale(${scale})` }}>
         {lf >= rf - 1 ? <Freeze frame={Math.max(0, rf - 2)}><OffthreadVideo src={staticFile(`tour/${k}.mp4`)} muted style={{ width: 1920, height: 1080 }} /></Freeze> : <OffthreadVideo src={staticFile(`tour/${k}.mp4`)} muted style={{ width: 1920, height: 1080 }} />}
+        {/* Video Studio, before the Advanced panel opens: cover the tips row ("Video generation takes 1-3 minutes") and the example gallery whose thumbnails contain the text "OPEN SOURCE" */}
+        {k === 'video' && stepIdx < 5 && <div style={{ position: 'absolute', left: 0, top: 570, width: 1920, height: 510, background: T.bg }} />}
       </AbsoluteFill>
       {lf >= 0 && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 44, display: 'flex', justifyContent: 'center', opacity: cap, transform: `translateY(${(1 - cap) * 24}px)` }}>
@@ -85,7 +87,7 @@ const Segment: React.FC<{ k: string; index: number; total: number; len: number }
   );
 };
 
-const KEY_PEAK = 0, CLICK_PEAK = 5.8, SWOOSH_PEAK = 10.1; // peaks measured in analysis/sfx_peaks.json
+const CLICK_PEAK = 5.8, SWOOSH_PEAK = 10.1; // peaks measured in analysis/sfx_peaks.json
 const sf = (peakTarget: number, lag: number) => Math.max(0, Math.round(peakTarget - lag - OUTPUT_AUDIO_OFFSET_F));
 
 export const V5Tour: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
@@ -102,12 +104,12 @@ export const V5Tour: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
     for (const e of REC[k].events) {
       const abs = at + TITLE_F + Math.round(e.t * FPS);
       if (e.kind === 'click') sfx.push({ from: sf(abs, CLICK_PEAK), src: 'click-camera.mp3', volume: 0.35, dur: 40 });
-      if (e.kind === 'type' && (e as { dur?: number }).dur) sfx.push({ from: sf(abs, KEY_PEAK), src: 'keyboard.mp3', volume: 0.5, dur: Math.min(90, Math.round(((e as { dur: number }).dur) * FPS)) });
+      // no typing SFX: keyboard.mp3 has an untraceable licence record
     }
     at += d;
   }
   // lockup (logo-shrink-wordmark-lockup): V1's riser / impact / sparkle cues, shifted to this lockup's start
-  for (const s2 of V1_SFX.slice(4)) sfx.push({ from: s2.from - V1_SHOTS.lockup.from + at, src: s2.src, volume: s2.volume, dur: s2.durationInFrames ?? 120 });
+  for (const s2 of V1_SFX.slice(4).filter((x) => x.src === 'impact-cine.mp3')) sfx.push({ from: s2.from - V1_SHOTS.lockup.from + at, src: s2.src, volume: s2.volume, dur: s2.durationInFrames ?? 120 });
   return (
     <AbsoluteFill style={{ background: T.bg }}>
       <Sequence from={0} durationInFrames={OPEN_F}><BrandOpen /></Sequence>

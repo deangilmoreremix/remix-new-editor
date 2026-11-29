@@ -22,6 +22,6 @@ export const V3_SFX: Record<EngineId, Sfx3[]> = {
   enhance: [mk(18, 'swoosh-quick.mp3', 0.7, 'parallax drive starts'), mk(108, 'transition-snap.mp3', 0.7, 'hero card lifts')],
   produce: [mk(18, 'swoosh-quick.mp3', 0.7, 'parallax drive starts'), mk(108, 'transition-snap.mp3', 0.7, 'hero card lifts')],
   localize: [mk(18, 'swoosh-quick.mp3', 0.7, 'title lands'), mk(56, 'click-camera.mp3', 0.35, 'recorded click: model picker (lipsync t=17.88s, clip t0=16.0s)'), mk(172, 'click-camera.mp3', 0.35, 'recorded click: resolution (t=21.73s)')],
-  automate: [mk(42, 'click-camera.mp3', 1.0, 'click into the agent input'), mk(50, 'keyboard.mp3', 0.6, 'typing window (94f)', 94), mk(146, 'transition-snap.mp3', 1.0, 'typing complete')],
+  automate: [mk(42, 'click-camera.mp3', 1.0, 'click into the agent input'), mk(146, 'transition-snap.mp3', 1.0, 'typing complete')],
   scale: [mk(30, 'swoosh-quick.mp3', 0.7, 'first cards dealt'), mk(62, 'whoosh-fast.mp3', 0.5, 'fast deal run'), mk(108, 'transition-snap.mp3', 0.7, 'board settles')],
 };

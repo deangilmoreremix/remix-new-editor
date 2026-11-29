@@ -14,7 +14,7 @@ import layout from './live-layout.json';
 import { BGM_START_FRAME } from './timeline';
 import { ENGINES, EngineId, V3_SFX } from './timeline3';
 
-export const BGM_VOLUME3 = 0.22; // lowered from 0.30 so the SFX stay clearly above the music (independent review)
+export const BGM_VOLUME3 = 0.15; // lowered from 0.30 so the SFX stay clearly above the music (independent review)
 const T = (id: EngineId, pos: 'tl' | 'bc') => ({ ...ENGINES[id], pos });
 const tplFiles = layout['cinema-template'].cutouts.filter((c) => c.w < 500 && c.w > 380).slice(0, 9).map((c) => c.file);
 
@@ -48,10 +48,10 @@ const Shot: React.FC<{ id: EngineId }> = ({ id }) => {
         { name: 'Character Studio', tex: 'character' }, { name: 'AI Influencer', tex: 'influencer' }, { name: 'Product Shot Studio', tex: 'commercial' },
       ]} dy={74} region={{ right: 1880, y: 82, h: 258 }} />;
     case 'enhance':
-      return <HubShot pick={[1, 2, 10, 11]} pillNames={['Upscale Suite', 'Effects Studio', 'Edit Studio', 'AI VFX Studio']} title={T('enhance', 'tl')} />; // Edit, Upscale, Effects, AI VFX (hero)
+      return <HubShot pick={[1, 2, 10, 11]} pillNames={['Upscale Suite', 'Effects Studio', 'Edit Studio', 'AI VFX Studio']} pillText={false} title={T('enhance', 'tl')} />; // Edit, Upscale, Effects, AI VFX (hero)
     case 'produce':
       // the five apps the Produce card lists that have real hub cards (Storyboard, Director, Timeline Editor, Video Tools, Audio): hub order 9, 18, 19, 14, 16
-      return <HubShot pick={[9, 18, 19, 14, 16]} pillNames={['Storyboard Studio', 'Audio Studio', 'Timeline Editor', 'Director']} title={T('produce', 'tl')} />;
+      return <HubShot pick={[9, 18, 19, 14, 16]} pillNames={['Storyboard Studio', 'Audio Studio', 'Timeline Editor', 'Director']} pillText={false} title={T('produce', 'tl')} />;
     case 'localize':
       // Relabelled after review: dubbing/translation is "Coming soon" in the app, so no clip may claim it. This clip is a REAL recording of the Lip Sync studio
       // (an app the Localize card lists) and its title is the app's own hub description, not the card's "Adapt content for global audiences".

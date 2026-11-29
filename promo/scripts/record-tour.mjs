@@ -75,6 +75,10 @@ for (const key of keys) {
   let mx = 960, my = 700;
   await page.goto(`http://127.0.0.1:4173/?dev=#/${S.route}`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(S.loadWait ?? 9000);
+  // sync calibration: a full-screen white flash at a stamped time; its first frame in the raw recording gives the offset between page time and video time
+  const tFlash = now();
+  await page.evaluate(() => { const d = document.createElement('div'); d.id = 'sync-flash'; d.style.cssText = 'position:fixed;inset:0;background:#fff;z-index:2147483647'; document.body.appendChild(d); setTimeout(() => d.remove(), 250); });
+  await page.waitForTimeout(900);
   await page.mouse.move(mx, my);
   meta.tReady = now();
   const p0 = await page.evaluate(() => performance.now());
@@ -123,14 +127,20 @@ for (const key of keys) {
   for (const [pt, x, y] of trk) { const t = +(((pt - p0) / 1000) + meta.tReady).toFixed(2); if (t - lastT >= 0.06) { meta.track.push([t, Math.round(x), Math.round(y)]); lastT = t; } }
   await ctx.close();
   const webm = fs.readdirSync(dir).find((f) => f.endsWith('.webm'));
-  const start = Math.max(0, meta.tReady - 0.4);
+  // locate the flash in the raw recording
+  const probe = spawnSync('ffmpeg', ['-v', 'error', '-i', path.join(dir, webm), '-t', '14', '-r', '30', '-vf', 'scale=64:36', '-f', 'rawvideo', '-pix_fmt', 'gray', '-'], { maxBuffer: 1 << 28 });
+  const fsz = 64 * 36; let flashIdx = -1;
+  for (let i = 0; (i + 1) * fsz <= probe.stdout.length; i++) { let sum = 0; for (let j = 0; j < fsz; j++) sum += probe.stdout[i * fsz + j]; if (sum / fsz > 200) { flashIdx = i; break; } }
+  meta.tFlash = +tFlash.toFixed(3);
+  meta.videoOffset = flashIdx >= 0 ? +(flashIdx / 30 - tFlash).toFixed(3) : 0; // video time = page stamp + videoOffset
+  const start = Math.max(0, meta.tReady - 0.4 + meta.videoOffset);
   const mp4 = path.join(OUT, `${key}.mp4`);
   spawnSync('ffmpeg', ['-y', '-v', 'error', '-ss', String(start), '-i', path.join(dir, webm), '-r', '30', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', mp4]);
-  const shift = (t) => +(t - start).toFixed(2);
+  const shift = (t) => +(t + meta.videoOffset - start).toFixed(2); // = t - tReady + 0.4
   meta.steps.forEach((s) => { s.t = shift(s.t); });
   meta.events.forEach((e) => { e.t = shift(e.t); });
   meta.track = meta.track.map(([t, x, y]) => [shift(t), x, y]).filter(([t]) => t >= 0);
-  meta.duration = +(meta.tEnd - start).toFixed(2);
+  meta.duration = +(meta.tEnd + meta.videoOffset - start).toFixed(2);
   fs.writeFileSync(path.join(OUT, `${key}.json`), JSON.stringify(meta, null, 1));
   fs.rmSync(dir, { recursive: true, force: true });
   const all = {}; for (const f of fs.readdirSync(OUT).filter((f) => f.endsWith('.json'))) { const j = JSON.parse(fs.readFileSync(path.join(OUT, f))); all[j.key] = j; }

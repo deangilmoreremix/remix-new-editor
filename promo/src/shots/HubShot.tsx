@@ -32,7 +32,7 @@ const PILLS: Pill[] = [
 ];
 const softShadow = (e: number) => `0 ${e * 0.6}px ${e * 1.6}px rgba(0,0,0,0.55), 0 ${e * 0.2}px ${e * 0.5}px rgba(0,0,0,0.6)`;
 
-export const HubShot: React.FC<{ pick?: number[]; title?: EngineTitleProps; pillNames?: string[] }> = ({ pick = HUB_PICK, title, pillNames }) => {
+export const HubShot: React.FC<{ pick?: number[]; title?: EngineTitleProps; pillNames?: string[]; pillText?: boolean }> = ({ pick = HUB_PICK, title, pillNames, pillText = true }) => {
   const frame = useCurrentFrame();
   const CARDS = pick.map((i) => CUTS[i]);
   const drive = driveAt(frame);
@@ -62,7 +62,7 @@ export const HubShot: React.FC<{ pick?: number[]; title?: EngineTitleProps; pill
       <SpeedBlur vx={vFg} amount={0.2} max={10}>
         <div style={{ position: 'absolute', inset: 0, transform: `translateX(${(-drive * 1.4).toFixed(2)}px)` }}>
           {PILLS.map((p, pi) => ({ ...p, t: pillNames?.[pi] ?? p.t })).map((p) => (
-            <div key={p.t} style={{ position: 'absolute', left: p.x, top: p.y, height: 128, padding: '0 56px', borderRadius: 64, display: 'flex', alignItems: 'center', background: p.tone === 'accent' ? T.accent : T.card, color: p.tone === 'accent' ? '#050505' : '#fff', fontFamily: INTER, fontSize: 60, fontWeight: 650, whiteSpace: 'nowrap', filter: 'blur(7px)', opacity: 0.92, boxShadow: '0 40px 70px -10px rgba(0,0,0,0.6)' }}>{p.t}</div>
+            <div key={p.t} style={{ position: 'absolute', left: p.x, top: p.y, height: 128, padding: '0 56px', borderRadius: 64, display: 'flex', alignItems: 'center', background: p.tone === 'accent' ? T.accent : T.card, color: pillText ? (p.tone === 'accent' ? '#050505' : '#fff') : 'transparent', fontFamily: INTER, fontSize: 60, fontWeight: 650, whiteSpace: 'nowrap', filter: 'blur(7px)', opacity: 0.92, boxShadow: '0 40px 70px -10px rgba(0,0,0,0.6)' }}>{p.t}</div>
           ))}
         </div>
       </SpeedBlur>

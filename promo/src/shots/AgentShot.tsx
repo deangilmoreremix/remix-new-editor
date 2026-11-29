@@ -57,7 +57,7 @@ export const AgentShot: React.FC<{ title?: EngineTitleProps }> = ({ title }) => 
             <Img src={staticFile('textures/live/video-agent-typed-full.png')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }} />
           </div>
           {/* the app shows a third-party model name in a dropdown under the input: blurred out (decision recorded in V3-STORYBOARD.md) */}
-          <div style={{ position: 'absolute', left: 620, top: 712, width: 262, height: 52, borderRadius: 14, backdropFilter: 'blur(16px)', background: 'rgba(24,24,24,0.55)' }} />
+          <div style={{ position: 'absolute', left: 620, top: 712, width: 262, height: 52, borderRadius: 14, backdropFilter: 'blur(16px)', background: '#171717' }} />
           {caretOn && <div style={{ position: 'absolute', left: caretX, top: M.y + 12, width: 2, height: 30, background: '#fff' }} />}
         </div>
       </SpeedBlur>
