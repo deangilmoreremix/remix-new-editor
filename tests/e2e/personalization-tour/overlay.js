@@ -5,6 +5,8 @@
 // injected into the page, so it appears in Playwright's recorded video. It is deliberately self-contained
 // because that spec does not export its helpers and must stay untouched.
 
+import { spawn } from 'node:child_process';
+
 export async function installOverlay(page) {
   await page.evaluate(() => {
     document.getElementById('__pztour')?.remove();
@@ -58,4 +60,30 @@ export async function spotlight(page, locator, { ripple = false } = {}) {
   }, { box, ripple });
 }
 
-export const clearRing = (page) => page.evaluate(() => { const r = document.querySelector('#__pztour .ring'); if (r) r.style.opacity = 0; }).catch(() => {});
+/**
+ * Record the page to an H.264 mp4 by piping Playwright screencast frames into the system ffmpeg (the same
+ * approach as the studio guide videos). It does not depend on Playwright's bundled video encoder.
+ * Returns { stop() } which resolves once the file is finalized.
+ */
+export async function startRecording(page, file, size = { width: 1920, height: 1080 }) {
+  const ff = spawn('ffmpeg', ['-loglevel', 'error', '-y', '-use_wallclock_as_timestamps', '1', '-f', 'image2pipe', '-c:v', 'mjpeg', '-i', 'pipe:0',
+    '-vf', `fps=30,scale=${size.width}:${size.height},format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-movflags', '+faststart', file],
+  { stdio: ['pipe', 'ignore', 'pipe'] });
+  let err = '';
+  ff.stderr.on('data', (d) => { err += d; });
+  ff.stdin.on('error', () => {});
+  const done = new Promise((resolve) => ff.on('close', (code) => resolve({ code, err })));
+  let last = null;
+  await page.screencast.start({ size, quality: 92, onFrame: ({ data }) => { last = data; if (ff.stdin.writable) ff.stdin.write(data); } });
+  return {
+    async stop() {
+      await page.screencast.stop();
+      if (last && ff.stdin.writable) ff.stdin.write(last); // closes the final hold at the stop time
+      ff.stdin.end();
+      const r = await done;
+      if (r.code !== 0) throw new Error(`ffmpeg failed: ${r.err.split('\n')[0]}`);
+    },
+  };
+}
+
+export const clearRing =(page) => page.evaluate(() => { const r = document.querySelector('#__pztour .ring'); if (r) r.style.opacity = 0; }).catch(() => {});

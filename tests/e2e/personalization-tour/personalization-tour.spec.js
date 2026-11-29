@@ -20,7 +20,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { installOverlay, say, spotlight, clearRing } from './overlay.js';
+import { installOverlay, say, spotlight, clearRing, startRecording } from './overlay.js';
 
 const OUT = process.env.TOUR_OUT || path.join(process.cwd(), 'tests/e2e/personalization-tour/out');
 const SITE = process.env.TOUR_URL || 'https://www.stumptowncoffee.com';
@@ -37,13 +37,13 @@ test('personalization modal: full tour from a real business URL to a finished vi
   const context = await browser.newContext({
     storageState: process.env.TOUR_STATE,
     viewport: { width: 1920, height: 1080 },
-    recordVideo: { dir: path.join(OUT, 'raw'), size: { width: 1920, height: 1080 } },
     acceptDownloads: true,
   });
   const blocked = [];
   await context.route(PAID, (route) => { blocked.push(route.request().url()); return route.abort(); });
 
   const page = await context.newPage();
+  const recorder = await startRecording(page, path.join(OUT, 'tour-raw.mp4'));
   const T0 = Date.now();
   const marks = [];
   const skipped = [];
@@ -198,6 +198,9 @@ test('personalization modal: full tour from a real business URL to a finished vi
   let downloaded = null;
   await chapter('approve-render', 'Approve and render the finished video', async () => {
     await show(btn(/approve this personalization/i), 'Approve it when you like what you see.', { click: true, hold: 2500 });
+    // The render stays disabled until the clip's licence is confirmed. The clip is the app's own sample video
+    // and the render is a local demo that is never published, so the tour makes that confirmation.
+    await show(root.locator('[data-testid="guided-rights-confirm"] input'), 'Confirm you have the rights to use the clip. A render is blocked until you do.', { click: true, hold: 2500 });
     const dlPromise = page.waitForEvent('download', { timeout: 8 * 60 * 1000 });
     await show(btn(/render branded video/i), 'Render the branded video. This runs in your browser and costs no credits.', { click: true, hold: 1500 });
     await say(page, 'Rendering your branded video…');
@@ -241,8 +244,7 @@ test('personalization modal: full tour from a real business URL to a finished vi
 
   const total = sec();
   fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify({ site: SITE, setupEnd, total, marks, skipped, blocked }, null, 2));
-  await page.close();
-  await page.video().saveAs(path.join(OUT, 'tour-raw.webm'));
+  await recorder.stop();
   await context.close();
 
   // The tour must never have spent credit.

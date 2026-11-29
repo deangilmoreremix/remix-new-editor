@@ -10,7 +10,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 const OUT = path.resolve(process.argv[2] || process.env.TOUR_OUT || 'tests/e2e/personalization-tour/out');
-const raw = path.join(OUT, 'tour-raw.webm');
+const raw = path.join(OUT, 'tour-raw.mp4');
 const { marks, setupEnd = 0, total } = JSON.parse(fs.readFileSync(path.join(OUT, 'marks.json'), 'utf8'));
 if (!fs.existsSync(raw)) throw new Error(`missing ${raw}; run the recording first`);
 
