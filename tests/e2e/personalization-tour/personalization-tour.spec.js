@@ -1,0 +1,251 @@
+// tests/e2e/personalization-tour/personalization-tour.spec.js
+//
+// Records ONE continuous video of the whole Personalization modal on production (smartvid.app), from a real
+// business website to a finished, personalized video, and writes chapter timestamps so slice.mjs can cut one
+// clip per feature.
+//
+//   TOUR_STATE=<qa-state.json outside the repo> TOUR_URL=https://www.stumptowncoffee.com \
+//   PW_CHROMIUM_PATH=... npx playwright test --config=playwright.personalization-tour.config.js
+//
+// What is real: the signed-in QA session, the website scrape (POST /api/demo/discover) and the in-browser
+// render ("Render branded video" runs entirely in the page, no server and no credit).
+// What is never clicked: "Generate with AI", "Remove branding (AI)" and "Replace the person" (they spend MuAPI
+// credit). They are only shown. A network guard also aborts any MuAPI / OpenAI / upload call as a backstop,
+// and the run fails if one was attempted.
+//
+// Why the modal is opened twice: its code loads lazily the first time Lead Finder's "Find businesses" is
+// clicked. The signed-in wizard scans a site with a background worker that is down on production (503), so the
+// tour reopens the modal in anonymous mode, whose free scrape works. See the plan notes in the PR description.
+
+import { test, expect } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { installOverlay, say, spotlight, clearRing } from './overlay.js';
+
+const OUT = process.env.TOUR_OUT || path.join(process.cwd(), 'tests/e2e/personalization-tour/out');
+const SITE = process.env.TOUR_URL || 'https://www.stumptowncoffee.com';
+const SAMPLE_VIDEO = process.env.TOUR_SAMPLE_VIDEO || 'https://smartvid.app/media/outreach-sample/presenter.mp4';
+const BUSINESS_NAME = process.env.TOUR_BUSINESS || 'Stumptown Coffee Roasters';
+
+// Calls that would spend MuAPI / OpenAI credit or upload user media. Never allowed during the tour.
+const PAID = /\/api\/api\/v1\/|openai-enhance|\/api\/v1\/upload_file|thumbnail-generate|personalization\/(image-edit|image-smart-edit|image-analyze|recast)/i;
+
+test.setTimeout(30 * 60 * 1000);
+
+test('personalization modal: full tour from a real business URL to a finished video', async ({ browser }) => {
+  fs.mkdirSync(OUT, { recursive: true });
+  const context = await browser.newContext({
+    storageState: process.env.TOUR_STATE,
+    viewport: { width: 1920, height: 1080 },
+    recordVideo: { dir: path.join(OUT, 'raw'), size: { width: 1920, height: 1080 } },
+    acceptDownloads: true,
+  });
+  const blocked = [];
+  await context.route(PAID, (route) => { blocked.push(route.request().url()); return route.abort(); });
+
+  const page = await context.newPage();
+  const T0 = Date.now();
+  const marks = [];
+  const skipped = [];
+  const root = page.locator('#remix-personalization-root');
+  const btn = (re) => root.getByRole('button', { name: re }).first();
+  const sec = () => (Date.now() - T0) / 1000;
+
+  // A chapter is a named stretch of the tour. Steps inside it never abort the run: a control that is
+  // missing is logged and skipped, so one UI change doesn't lose the whole recording.
+  async function chapter(key, title, fn) {
+    const m = { key, title, start: sec() };
+    await say(page, '', title);
+    try { await fn(); } catch (e) { skipped.push(`${key}: ${String(e.message).split('\n')[0]}`); }
+    m.end = sec();
+    marks.push(m);
+    fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify({ site: SITE, marks, skipped }, null, 2));
+  }
+  async function step(label, fn) {
+    try { await fn(); } catch (e) { skipped.push(`${label}: ${String(e.message).split('\n')[0]}`); }
+  }
+  // Caption + ring on a control, optionally click it, then hold so the caption can be read.
+  async function show(locator, caption, { click = false, hold = 2200, optional = true } = {}) {
+    try {
+      await locator.first().scrollIntoViewIfNeeded({ timeout: 4000 });
+      await say(page, caption);
+      await spotlight(page, locator, { ripple: click });
+      await page.waitForTimeout(700);
+      if (click) await locator.first().click({ timeout: 6000 });
+      await page.waitForTimeout(hold);
+    } catch (e) {
+      skipped.push(`${caption.slice(0, 40)}: ${String(e.message).split('\n')[0]}`);
+      if (!optional) throw e;
+    }
+    await clearRing(page);
+  }
+  const dismissWelcome = async () => {
+    const skip = page.getByRole('button', { name: /skip for now/i }).first();
+    if (await skip.isVisible().catch(() => false)) { await skip.click().catch(() => {}); await page.waitForTimeout(600); }
+  };
+
+  // ---- setup (cut from the tour): load the app and the lazily loaded modal code ----
+  await page.goto('https://smartvid.app/#/leadfinder', { waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(6000);
+  await dismissWelcome();
+  await installOverlay(page);
+  const setupEnd = sec();
+
+  // ---- 1. Entry point ----
+  await chapter('entry', 'Open the personalization modal', async () => {
+    await say(page, 'Lead Finder is one place the personalization modal opens from.');
+    await page.waitForTimeout(2500);
+    await show(page.getByRole('button', { name: 'Find businesses' }), 'Click "Find businesses" to open the modal.', { click: true, hold: 3000 });
+    await root.getByRole('button', { name: /search by name and location/i }).waitFor({ timeout: 45000 });
+  });
+
+  // ---- 2. Find a business by name and location (free, OpenStreetMap) ----
+  await chapter('find-by-location', 'Step 1: search by name and location', async () => {
+    await show(btn(/search by name and location/i), 'Search any local business by type and place.', { click: true, hold: 2500 });
+    await step('niche', async () => { await root.locator('#guided-business-niche').selectOption({ index: 1 }); });
+    await step('location', async () => { await root.locator('#guided-business-location').fill('Portland, OR'); });
+    await show(btn(/^15 mi/i), 'Pick how far to look.', { click: true, hold: 1500 });
+    await show(btn(/^search$/i), 'Search, and results come back with each business.', { click: true, hold: 5000 });
+  });
+
+  // Reopen in anonymous mode (see header note). Not part of the tour footage story: kept short.
+  await root.getByRole('button', { name: 'Close personalization modal' }).click().catch(() => page.keyboard.press('Escape'));
+  await page.waitForTimeout(1200);
+  await page.evaluate(({ mediaUrl }) => window.remixPersonalize.open({ studioId: 'video', mediaUrl, prompt: 'Coffee roaster promo', access: 'anonymous' }), { mediaUrl: SAMPLE_VIDEO });
+  await root.locator('#guided-business-website').waitFor({ timeout: 30000 });
+  await installOverlay(page);
+
+  // ---- 3. Real website scrape ----
+  await chapter('scrape-website', 'Step 1: find assets from a real website', async () => {
+    await say(page, `Paste any business website. We'll read its real logo, photos and details.`);
+    await page.waitForTimeout(2500);
+    await root.locator('#guided-business-website').click();
+    await root.locator('#guided-business-website').fill('');
+    await root.locator('#guided-business-website').pressSequentially(SITE, { delay: 45 });
+    await show(btn(/find business assets/i), 'One click scans the site. Nothing is generated and nothing is charged.', { click: true, hold: 1500 });
+    await say(page, 'Scanning the live website for logos, photos and contact details…');
+    await btn(/^use \d+ assets/i).waitFor({ timeout: 120000 });
+    await say(page, 'Here is everything it found: business details, logos and photos.');
+    await page.waitForTimeout(3500);
+  });
+
+  await chapter('review-assets', 'Step 1: review what was found', async () => {
+    await show(root.getByText(/what we found/i), 'The "What we found" panel lists the business, phone, logo and asset count.', { hold: 3500 });
+    await step('scroll-assets', async () => { await btn(/^use \d+ assets/i).scrollIntoViewIfNeeded(); await page.waitForTimeout(1500); });
+    await show(btn(/auto-remove backgrounds/i), 'Backgrounds can be removed automatically for clean cut-outs.', { hold: 2500 });
+    await show(btn(/^use \d+ assets/i), 'Choose the assets to bring into your video.', { click: true, hold: 2500 });
+    await show(btn(/save this business/i), 'You can save the business so you can come back to it.', { hold: 2500 });
+    await show(btn(/review assets in advanced editing/i), 'Or review every asset in Advanced Editing.', { hold: 2500 });
+  });
+
+  // ---- 4. Step 2: video ----
+  await chapter('choose-video', 'Step 2: choose a video', async () => {
+    await show(btn(/^continue/i), 'Continue to choose the video.', { click: true, hold: 2000 });
+    await show(root.getByRole('tab', { name: /ai demos/i }).or(btn(/^ai demos/i)), 'Pick from hundreds of AI demo videos.', { click: true, hold: 3500 });
+    await show(root.getByRole('tab', { name: /motion studio/i }).or(btn(/^motion studio/i)), 'Or start from a Motion Studio template.', { click: true, hold: 3500 });
+    await show(root.getByRole('tab', { name: /^upload/i }).or(btn(/^upload/i)), 'Or upload your own video.', { click: true, hold: 3000 });
+    await show(root.getByRole('tab', { name: /your video/i }).or(btn(/^your video/i)), 'Back to the selected video.', { click: true, hold: 2000 });
+  });
+
+  // ---- 5. Step 3: personalize ----
+  await chapter('personalize', 'Step 3: personalize', async () => {
+    await show(btn(/^continue/i), 'Continue to personalize.', { click: true, hold: 2500 });
+    await say(page, 'Your real logo and photos are placed for you, and you choose which ones appear.');
+    await page.waitForTimeout(3500);
+    await show(root.locator('#guided-headline'), 'Edit the headline…', { hold: 1200 });
+    await step('headline', async () => { await root.locator('#guided-headline').fill(`${BUSINESS_NAME}: fresh roasted, fresh made`); });
+    await show(root.locator('#guided-tagline'), '…the tagline…', { hold: 1200 });
+    await show(root.locator('#guided-offer'), '…an offer you really have…', { hold: 1200 });
+    await step('offer', async () => { await root.locator('#guided-offer').fill('Free shipping on your first bag'); });
+    await show(root.locator('#guided-cta'), '…and the call to action.', { hold: 1200 });
+    await show(btn(/^call \d/i), 'One tap fills in a call to action from the real contact details.', { click: true, hold: 2000 });
+    await show(btn(/suggest wording/i), 'Or let it suggest wording.', { hold: 2000 });
+    await show(root.locator('#guided-phone'), 'Phone number for the branded ending card.', { hold: 1500 });
+    await show(root.locator('#guided-dim'), 'Shade the video behind your text.', { hold: 2000 });
+    await show(btn(/branded ending/i), 'Choose a layout.', { click: true, hold: 2000 });
+  });
+
+  // ---- 6. Step 4: preview and approve ----
+  await chapter('preview-edit', 'Step 4: preview and edit', async () => {
+    await show(btn(/^preview my video/i), 'Preview the personalized video.', { click: true, hold: 4000 });
+    await show(btn(/^compare/i), 'Compare before and after.', { click: true, hold: 3000 });
+    await show(btn(/^switch/i), 'Switch back to your personalized version.', { click: true, hold: 2500 });
+    await show(btn(/product showcase/i), 'Try a different video layout.', { click: true, hold: 3500 });
+    await show(btn(/browse all \d+ designs/i), 'Add animated designs on top, or replace the whole layout.', { hold: 3000 });
+    await show(btn(/opening scene/i), 'Add an opening scene…', { hold: 2500 });
+    await show(btn(/closing scene/i), '…and a closing scene.', { hold: 2500 });
+  });
+
+  await chapter('editor', 'Step 4: the layer editor', async () => {
+    await show(btn(/^undo$/i), 'Every layer can be moved, resized and rotated, with undo and redo.', { hold: 2500 });
+    await show(btn(/^snap/i), 'Snap keeps layers aligned.', { click: true, hold: 1500 });
+    await show(btn(/^1\.25×/i), 'Preview at any speed.', { click: true, hold: 2000 });
+    await show(btn(/^1×/i), 'Back to normal speed.', { click: true, hold: 1500 });
+    await show(btn(/apply brand kit/i), 'Apply your brand kit in one click.', { hold: 2500 });
+    await show(btn(/save this look/i), 'Save a look to reuse on any video.', { hold: 2500 });
+    await show(btn(/color and look/i), 'Color and look…', { click: true, hold: 2500 });
+    await show(btn(/audio mix/i), '…audio mix…', { click: true, hold: 2500 });
+    await show(btn(/open caption studio/i), '…and captions.', { hold: 2500 });
+  });
+
+  await chapter('format', 'Step 4: video format', async () => {
+    await show(root.locator('#guided-aspect'), 'Pick the shape: vertical, square or wide.', { hold: 2500 });
+    await show(root.locator('#guided-fps'), 'Frame rate…', { hold: 1500 });
+    await show(root.locator('#guided-duration'), '…and length.', { hold: 2000 });
+  });
+
+  // ---- 7. Approve and render: free, in the browser ----
+  let downloaded = null;
+  await chapter('approve-render', 'Approve and render the finished video', async () => {
+    await show(btn(/approve this personalization/i), 'Approve it when you like what you see.', { click: true, hold: 2500 });
+    const dlPromise = page.waitForEvent('download', { timeout: 8 * 60 * 1000 });
+    await show(btn(/render branded video/i), 'Render the branded video. This runs in your browser and costs no credits.', { click: true, hold: 1500 });
+    await say(page, 'Rendering your branded video…');
+    const dl = await dlPromise;
+    downloaded = path.join(OUT, dl.suggestedFilename() || 'personalized.mp4');
+    await dl.saveAs(downloaded);
+    await say(page, 'Done. The finished video downloads automatically.');
+    await page.waitForTimeout(3500);
+  });
+
+  // ---- 8. Paid options: shown, never clicked ----
+  await chapter('paid-options', 'Optional AI upgrades (not used here)', async () => {
+    await show(btn(/generate with ai/i), 'Generate with AI uses credits, so it is optional and always asks first.', { hold: 3500 });
+    await show(btn(/remove branding/i), 'Remove branding with AI also shows its cost first.', { hold: 3500 });
+  });
+
+  // ---- 9. Advanced Editing ----
+  await chapter('advanced', 'Advanced Editing', async () => {
+    await step('top', async () => { await root.locator('[role=dialog]').last().evaluate((e) => e.scrollTo?.(0, 0)); });
+    await show(root.getByRole('button', { name: /advanced editing/i }).first(), 'Advanced Editing gives full control over every part.', { click: true, hold: 3000 });
+    for (const [id, line] of [
+      ['pz-tab-client', 'Client: who the video is for, with saved clients and a Find My Brand scan.'],
+      ['pz-tab-assets', 'Assets: your six slots, plus everything found on the website.'],
+      ['pz-tab-recast', 'Recast: replace the person in the video (paid, shown only).'],
+      ['pz-tab-create', 'Create: overlays, prompt, output type and engine.'],
+    ]) await show(root.locator(`[data-testid="${id}"]`), line, { click: true, hold: 3800 });
+  });
+
+  // ---- 10. The finished video ----
+  await chapter('result', 'The finished personalized video', async () => {
+    if (!downloaded) throw new Error('no file was rendered');
+    const ext = path.extname(downloaded).toLowerCase();
+    const type = ext === '.webm' ? 'video/webm' : 'video/mp4';
+    await page.route('https://smartvid.app/__tour_result', (route) => route.fulfill({ path: downloaded, contentType: type }));
+    await page.goto('about:blank');
+    await page.setContent(`<!doctype html><body style="margin:0;background:#0a0a0c;display:flex;align-items:center;justify-content:center;height:100vh"><video id="v" src="https://smartvid.app/__tour_result" controls muted autoplay style="max-height:96vh;max-width:96vw"></video></body>`);
+    await page.waitForFunction(() => document.getElementById('v')?.readyState >= 2, null, { timeout: 30000 });
+    const dur = await page.evaluate(() => document.getElementById('v').duration);
+    await page.waitForTimeout(Math.min(Math.max(dur * 1000, 4000), 30000));
+  });
+
+  const total = sec();
+  fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify({ site: SITE, setupEnd, total, marks, skipped, blocked }, null, 2));
+  await page.close();
+  await page.video().saveAs(path.join(OUT, 'tour-raw.webm'));
+  await context.close();
+
+  // The tour must never have spent credit.
+  expect(blocked, `paid/upload calls were attempted and aborted: ${blocked.join(', ')}`).toEqual([]);
+  expect(downloaded, 'the branded render did not produce a download').toBeTruthy();
+});
