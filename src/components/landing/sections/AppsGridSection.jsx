@@ -27,13 +27,13 @@ export function AppsGridSection({ apps }) {
   // Get unique categories from apps
   const categories = ['All', 'Create', 'Enhance', 'Produce', 'Localize', 'Automate', 'Scale'];
   const categoryMap = {
-    'All': ['image', 'video', 'cinema', 'character', 'ai-vfx', 'influencer', 'storyboard', 'effects', 'vfx', 'edit', 'upscale', 'audio', 'avatar', 'training', 'videotools', 'render', 'director', 'timeline', 'runway-motion', 'tiktok-carousel', 'advanced-dubbing', 'chat', 'commercial', 'templates', 'explore', 'library', 'community', 'assist', 'lip-sync', 'video-agent', 'agents'],
+    'All': ['image', 'video', 'cinema', 'character', 'ai-vfx', 'influencer', 'storyboard', 'effects', 'vfx', 'edit', 'upscale', 'audio', 'avatar', 'videotools', 'render', 'director', 'timeline', 'runway-motion', 'tiktok-carousel', 'advanced-dubbing', 'commercial', 'templates', 'explore', 'library', 'lip-sync', 'video-agent', 'agents'],
     'Create': ['image', 'video', 'cinema', 'character', 'influencer', 'commercial'],
     'Enhance': ['effects', 'vfx', 'ai-vfx', 'runway-motion', 'upscale', 'edit'],
     'Produce': ['storyboard', 'director', 'timeline', 'render', 'videotools', 'audio'],
     'Localize': ['advanced-dubbing', 'lip-sync', 'avatar', 'tiktok-carousel'],
-    'Automate': ['video-agent', 'agents', 'assist', 'chat'],
-    'Scale': ['templates', 'explore', 'library', 'community', 'training']
+    'Automate': ['video-agent', 'agents'],
+    'Scale': ['templates', 'explore', 'library']
   };
 
   section.innerHTML = `
@@ -228,7 +228,6 @@ function getAppIcon(appId) {
     'upscale': '🔍',
     'audio': '🎵',
     'avatar': '👤',
-    'training': '🏋️',
     'videotools': '🔧',
     'render': '🚀',
     'video-agent': '🤖',
@@ -237,13 +236,10 @@ function getAppIcon(appId) {
     'runway-motion': '🎪',
     'tiktok-carousel': '📱',
     'advanced-dubbing': '🎙️',
-    'chat': '💬',
     'commercial': '💼',
     'templates': '📁',
     'explore': '🔍',
     'library': '📚',
-    'community': '👥',
-    'assist': '🧠',
     'lip-sync': '🎭',
         'agents': '🤖',
       };

@@ -22,7 +22,6 @@ const ALIASES = {
   commercial: 'product-shot-studio',
   'product shot': 'product-shot-studio',
   academy: 'smart-video-academy',
-  training: 'smart-video-academy',
   content: 'content-library',
   brightbean: 'smart-video-scheduler',
   'media hub': 'smartviddownloader',
