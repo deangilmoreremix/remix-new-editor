@@ -1,0 +1,672 @@
+{
+ "pageW": 1920,
+ "templates": {
+  "pageH": 3200,
+  "cards": [
+   {
+    "x": 100,
+    "y": 702,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udfb5 | TikTok Video Creator | Create viral 9:16 videos with tr",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 702,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udcf8 | Instagram Reel Generator | Aesthetic reels with cinemat",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 702,
+    "w": 348,
+    "h": 212,
+    "t": "\u25b6\ufe0f | YouTube Thumbnail | Bold, eye-catching thumbnails that ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1180,
+    "y": 702,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\ude31 | Reaction Thumbnail | Expressive reaction images for con",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1540,
+    "y": 702,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udce2 | Short-Form Ad | Product promo videos for social feeds |",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 926,
+    "w": 348,
+    "h": 212,
+    "t": "\u2b50 | Story Highlight Cover | Minimalist icon-style story cove",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 926,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udc64 | Profile Picture Generator | Professional AI-generated p",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 926,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\uddbc\ufe0f | Banner Creator | Wide cinematic banners for channels a",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 1221,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udf8c | Anime Converter | Transform any photo into anime style ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 1221,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udca5 | Comic Book Style | Turn photos into American comic art ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 1221,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udfae | GTA Loading Screen | Rockstar Games satirical illustrat",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1180,
+    "y": 1221,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udc7e | Pixel Art Creator | Retro 16-bit pixel art from photos ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1540,
+    "y": 1221,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udf3f | Ghibli Style | Studio Ghibli-inspired transformation | ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 1445,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udf03 | Cyberpunk Style | Neon-soaked cyberpunk transformation ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 1445,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udcfc | VHS Retro | Analog VHS tape effect with scan lines | Vi",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 1445,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udfac | Film Noir | Classic black & white detective cinema | Vi",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1180,
+    "y": 1445,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udd2e | Glass Ball | Scene captured inside a crystal glass ball",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 1740,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udfa5 | Movie Poster | Cinematic theatrical movie poster design",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 1740,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udcf0 | Magazine Cover | High fashion magazine cover aesthetic ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 1740,
+    "w": 348,
+    "h": 212,
+    "t": "\u23f1\ufe0f | Bullet Time Scene | Matrix-style freeze-frame rotation ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1180,
+    "y": 1740,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83e\uddf8 | Action Figure | Turn yourself into a collectible action",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1540,
+    "y": 1740,
+    "w": 348,
+    "h": 212,
+    "t": "\u2728 | Disney / Pixar Style | Pixar-quality 3D character render",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 1964,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83e\uddb8 | Superhero Transform | Epic transformation into a superh",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 1964,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83e\uddf1 | Lego Style | Everything is awesome in Lego form | Video",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 1964,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\uddbc | \ud83d\udd34 | Squid Game Style | Korean drama survival game aest",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1180,
+    "y": 1964,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\uddff | 3D Figurine | Turn yourself into a collectible 3D figur",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 2259,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udce6 | Product Hero Shot | Studio-quality product photography ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 2259,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udcf7 | Product Photography | Professional commercial product p",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 2259,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udfd7\ufe0f | Billboard Ad | Ultra-wide billboard advertisement desi",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1180,
+    "y": 2259,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udfa7 | ASMR Video | Satisfying slow-motion close-up content | ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1540,
+    "y": 2259,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udecd\ufe0f | Product Placement | Natural lifestyle product integrat",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 2483,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udced | Unboxing Scene | Dramatic product unboxing reveal | Vid",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 2778,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udca3 | Building Explosion | Hollywood-grade building explosion",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 2778,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\ude97 | Car Explosion | Action movie car explosion effect | Vid",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 820,
+    "y": 2778,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udca8 | Disintegration | Thanos snap disintegration effect | Vi",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1180,
+    "y": 2778,
+    "w": 348,
+    "h": 212,
+    "t": "\u26a1 | Electricity / Lightning | Electric shock and lightning e",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 1540,
+    "y": 2778,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83c\udf2a\ufe0f | Tornado | Devastating tornado VFX scene | Video | \u2606",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 3002,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udd25 | Fire Breath | Dragon-style fire breath effect | Video |",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 100,
+    "y": 3297,
+    "w": 348,
+    "h": 212,
+    "t": "\ud83d\udd04 | Face Swap | Realistic AI face swap technology | Image |",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   },
+   {
+    "x": 460,
+    "y": 3297,
+    "w": 348,
+    "h": 212,
+    "t": "\u26a7\ufe0f | Gender Swap | AI-powered gender transformation | Video ",
+    "cls": "backdrop-blur-xl border rounded-xl curso"
+   }
+  ]
+ },
+ "apps": {
+  "pageH": 3200,
+  "cards": [
+   {
+    "x": 100,
+    "y": 590,
+    "w": 348,
+    "h": 212,
+    "t": "Smart Video Studio | Every model in one studio: pick a model",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 590,
+    "w": 348,
+    "h": 212,
+    "t": "Academy | Courses and guides for making AI video, with templ",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 886,
+    "w": 348,
+    "h": 196,
+    "t": "Image Studio | Generate images with 20+ AI models | 20+ mode",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 886,
+    "w": 348,
+    "h": 196,
+    "t": "Edit Studio | Remove objects, backgrounds, reframe | 16 tool",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 820,
+    "y": 886,
+    "w": 348,
+    "h": 196,
+    "t": "Upscale Suite | AI upscale and enhance images | 3 methods",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1180,
+    "y": 886,
+    "w": 348,
+    "h": 196,
+    "t": "Product Shot Studio | Studio-quality product photos from one",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1540,
+    "y": 886,
+    "w": 348,
+    "h": 196,
+    "t": "Brand Studio | Brand-consistent content generation | Brand",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 1165,
+    "w": 348,
+    "h": 212,
+    "t": "Video Studio | Create AI videos from text and images | 15+ m",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 1165,
+    "w": 348,
+    "h": 212,
+    "t": "Cinema Studio | Cinematic shots with camera controls | 6 cam",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 820,
+    "y": 1165,
+    "w": 348,
+    "h": 212,
+    "t": "Templates | Ready-to-use image and video templates: pick one",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1180,
+    "y": 1165,
+    "w": 348,
+    "h": 212,
+    "t": "Cinema Templates | Ready-made cinematic templates: add your ",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1540,
+    "y": 1165,
+    "w": 348,
+    "h": 212,
+    "t": "Storyboard Studio | Multi-frame generation for sequences | F",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 1389,
+    "w": 348,
+    "h": 196,
+    "t": "Animate Studio | Animate images and create motion graphics |",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 1389,
+    "w": 348,
+    "h": 196,
+    "t": "Effects Studio | Apply 200+ motion and visual effects | 200+",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 820,
+    "y": 1389,
+    "w": 348,
+    "h": 196,
+    "t": "AI VFX Studio | Camera moves, VFX and AI effects from one im",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1180,
+    "y": 1389,
+    "w": 348,
+    "h": 196,
+    "t": "Video Tools | Upscale, edit, translate, and enhance videos |",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 1669,
+    "w": 348,
+    "h": 212,
+    "t": "Audio Studio | Generate music, speech, and sound effects | A",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 1669,
+    "w": 348,
+    "h": 212,
+    "t": "Lip Sync Studio | Animate portraits or sync lips to audio wi",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 820,
+    "y": 1669,
+    "w": 348,
+    "h": 212,
+    "t": "Avatar Studio | AI avatars and lip sync video generation | A",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1180,
+    "y": 1669,
+    "w": 348,
+    "h": 212,
+    "t": "Character Studio | Consistent character generation | Face ID",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1540,
+    "y": 1669,
+    "w": 348,
+    "h": 212,
+    "t": "AI Influencer | Create a consistent AI persona and post-read",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 1893,
+    "w": 348,
+    "h": 196,
+    "t": "Zack D Studio | Turn one question into a 3D animated explain",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 2172,
+    "w": 348,
+    "h": 212,
+    "t": "Animation Agent | Describe an animation and the agent writes",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 2172,
+    "w": 348,
+    "h": 212,
+    "t": "Motion Director | Chat with an AI to build motion graphics |",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 820,
+    "y": 2172,
+    "w": 348,
+    "h": 212,
+    "t": "Director | AI editor that cuts and directs your footage | AI",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 2468,
+    "w": 348,
+    "h": 212,
+    "t": "Timeline Editor | Multi-track timeline for editing and rende",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 2468,
+    "w": 348,
+    "h": 212,
+    "t": "Workbench | Node-based workspace to chain generations togeth",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 2764,
+    "w": 348,
+    "h": 212,
+    "t": "Personalizer | Personalize templates and assets with your da",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 2764,
+    "w": 348,
+    "h": 212,
+    "t": "Video Outreach | Send personalized video outreach campaigns ",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 820,
+    "y": 2764,
+    "w": 348,
+    "h": 212,
+    "t": "SmartWarmupAI | Email warmup, cold outreach, inbox, CRM and ",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 1180,
+    "y": 2764,
+    "w": 348,
+    "h": 212,
+    "t": "Website Builder | Generate and publish a site from a prompt ",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 3060,
+    "w": 348,
+    "h": 212,
+    "t": "Smart Video Viral | AI-powered viral video generation | Vira",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 3060,
+    "w": 348,
+    "h": 212,
+    "t": "SmartVidDownloader | Download videos and audio from links, w",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 100,
+    "y": 3356,
+    "w": 348,
+    "h": 196,
+    "t": "Library | Everything you have generated, in one place | My w",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   },
+   {
+    "x": 460,
+    "y": 3356,
+    "w": 348,
+    "h": 196,
+    "t": "Content | Browse and reuse your saved content | My work",
+    "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+   }
+  ]
+ },
+ "bento": {
+  "tile-templates": {
+   "x": 820,
+   "y": 1165,
+   "w": 348,
+   "h": 212,
+   "t": "Templates | Ready-to-use image and video templates: pick one",
+   "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+  },
+  "tile-cinema-templates": {
+   "x": 1180,
+   "y": 1165,
+   "w": 348,
+   "h": 212,
+   "t": "Cinema Templates | Ready-made cinematic templates: add your ",
+   "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+  },
+  "tile-storyboard": {
+   "x": 1540,
+   "y": 1165,
+   "w": 348,
+   "h": 212,
+   "t": "Storyboard Studio | Multi-frame generation for sequences | F",
+   "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+  },
+  "tile-animate": {
+   "x": 100,
+   "y": 1389,
+   "w": 348,
+   "h": 196,
+   "t": "Animate Studio | Animate images and create motion graphics |",
+   "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+  },
+  "tile-ai-vfx": {
+   "x": 820,
+   "y": 1389,
+   "w": 348,
+   "h": 196,
+   "t": "AI VFX Studio | Camera moves, VFX and AI effects from one im",
+   "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+  },
+  "tile-video-tools": {
+   "x": 1180,
+   "y": 1389,
+   "w": 348,
+   "h": 196,
+   "t": "Video Tools | Upscale, edit, translate, and enhance videos |",
+   "cls": "bg-card-bg/90 backdrop-blur-xl border bo"
+  }
+ },
+ "hero": {
+  "file": "hero-card-hires.png",
+  "x": 820,
+  "y": 702,
+  "w": 348,
+  "h": 212,
+  "t": "\u25b6\ufe0f | YouTube Thumbnail | Bold, eye-catching thumbnails that ",
+  "cls": "backdrop-blur-xl border rounded-xl curso"
+ }
+}

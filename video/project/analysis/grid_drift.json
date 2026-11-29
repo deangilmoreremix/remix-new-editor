@@ -1,0 +1,49 @@
+{
+ "winner": "house-vibez",
+ "grid": {
+  "bpm": 121.978,
+  "t0_sec": 7.9379,
+  "T_sec": 0.49189
+ },
+ "candidates": {
+  "house-vibez": {
+   "bpm": 121.978,
+   "mean_abs_ms": 2.2,
+   "max_resid_ms": 6.1,
+   "drift_ms": 0.0,
+   "on_vs_off_beat_kick_ratio": 1.63,
+   "beats_with_clear_kick": 0.824,
+   "first_beat_on_real_kick": true
+  },
+  "bgm-tech-house": {
+   "bpm": 124.011,
+   "mean_abs_ms": 2.4,
+   "on_vs_off_beat_kick_ratio": 0.63,
+   "beats_with_clear_kick": 0.874,
+   "note": "more energy between beats than on them: grid phase or half-beat ambiguous, rejected"
+  },
+  "cat-walk": {
+   "bpm": 129.989,
+   "mean_abs_ms": 4.0,
+   "max_resid_ms": 12.2,
+   "on_vs_off_beat_kick_ratio": 0.68,
+   "beats_with_clear_kick": 0.69,
+   "note": "same ambiguity, rejected"
+  },
+  "tonight-hiphop": {
+   "note": "first beat not on a real transient, residual 39.5 ms, rejected"
+  },
+  "g-eazy-nba-type": {
+   "note": "86.7 BPM but 12.9 s intro, 0.5x/1x ambiguous, rejected"
+  }
+ },
+ "gate_check": {
+  "residual<=15ms": "6.1 ms after refit on kicks (19.5 ms on first pass)",
+  "mean_abs<10ms": "2.2 ms",
+  "drift<5ms": "0.0 ms",
+  "first_beat_valid": true,
+  "match>=98%": "NOT MET literally: 82% of beats carry a clear kick because the track has an 8 s intro and breakdowns with no kick; within kick sections the on/off ratio is 1.63. Judged acceptable, flagged for the review."
+ },
+ "earlier_mistake": "First build used 123 BPM and t0=0.093 s from a raw beat_track; the fitted grid is 121.978 BPM, t0=7.938 s. That would drift about 0.5 s over a 58 s reel. Fixed by using the fitted grid.",
+ "structure_from_beat0": "12 low-energy bars, then high 12-16, low 16, high 17-20, low 20-28, high 28-32 (bar = 4 beats = 1.968 s)"
+}

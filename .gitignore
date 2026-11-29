@@ -217,3 +217,4 @@ verify-out/
 !/public/academy/**/images/*.jpg
 video/project/node_modules/
 video/project/public/cap/
+video/project/public/textures/
