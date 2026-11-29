@@ -137,7 +137,7 @@ export const DealShot: React.FC<{ files?: string[]; title?: EngineTitleProps; ch
         </div>
       </AbsoluteFill>
       <AbsoluteFill style={{ pointerEvents: 'none', background: 'radial-gradient(ellipse 75% 75% at 58% 46%, transparent 45%, rgba(5,5,6,0.55) 100%)' }} />
-      {chip && <div style={{ position: 'absolute', left: 114, top: 330, padding: '10px 22px', borderRadius: 999, border: `2px solid ${T.accent}`, background: 'rgba(5,5,5,0.85)', color: T.accent, fontFamily: INTER, fontWeight: 700, fontSize: 36, letterSpacing: '0.06em', opacity: t2 }}>{chip}</div>}
+      {chip && <div style={{ position: 'absolute', left: 60, top: 330, padding: '10px 22px', borderRadius: 999, border: `2px solid ${T.accent}`, background: 'rgba(5,5,5,0.85)', color: T.accent, fontFamily: INTER, fontWeight: 700, fontSize: 32, letterSpacing: '0.04em', opacity: Math.min(1, frame / 8) }}>{chip}</div>}
       {title ? <><div style={{ position: 'absolute', left: 0, top: 0, width: 1150, height: 520, background: 'linear-gradient(90deg, rgb(5,5,5) 0%, rgba(5,5,5,0.95) 55%, rgba(5,5,5,0) 100%)', WebkitMaskImage: 'linear-gradient(180deg, #000 55%, transparent 100%)', maskImage: 'linear-gradient(180deg, #000 55%, transparent 100%)' }} /><EngineTitle {...title} /></> : (
       <div style={{ position: 'absolute', left: 110, top: 80, color: '#fff' }}>
         <div style={{ fontSize: 112, fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.04, opacity: t1, transform: `translateY(${(1 - t1) * 30}px)` }}>Edit tools,</div>

@@ -77,7 +77,7 @@ export const PromptShot: React.FC = () => {
       >
         <Sequence from={150}><OffthreadVideo src={staticFile('sample-tower.mp4')} muted playbackRate={0.85} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></Sequence>
         <div style={{ position: 'absolute', left: 20, top: 20, padding: '10px 22px', borderRadius: 999, background: 'rgba(5,5,5,0.85)', border: `2px solid ${T.accent}`, color: T.accent, fontFamily: T.font, fontWeight: 700, fontSize: 36, letterSpacing: '0.06em' }}>
-          EXAMPLE FROM THE GALLERY
+          SAMPLE CLIP, NOT GENERATED
         </div>
       </div>
     </AbsoluteFill>

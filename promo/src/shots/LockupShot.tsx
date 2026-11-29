@@ -10,7 +10,7 @@ import { E, lerp, seg } from '../lib/motion';
 import { AppMark, INTER, T } from '../lib/tokens';
 
 const WORDMARK = 'SmartVideo';
-const TAGLINE = 'DESCRIBE IT. DIRECT IT.';
+const TAGLINE = 'AI VIDEO & IMAGE STUDIO'; // the app's own kicker (was an invented 'DESCRIBE IT. DIRECT IT.', removed after review: 'direct' implied a Director feature that was not shown)
 const ICON = 30, MARK = 30, GAP = 9;
 const WORD_W = 128; // measured width of the wordmark row at 22px/700 (reviewer measured 511px / 4 = 128 on a render)
 const SHIFT = -(ICON + GAP + WORD_W) / 2 + ICON / 2;
