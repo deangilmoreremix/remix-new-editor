@@ -53,9 +53,10 @@ export class ImageWorkerPool {
         else finish(false, () => reject(new Error(m.message)))
       }
       slot.w.onerror = (e) => finish(true, () => reject(new Error(e?.message || 'The image worker failed.')))
-      if (signal?.aborted) return onAbort()
       signal?.addEventListener('abort', onAbort, { once: true })
-      slot.w.postMessage({ id, blob, params })
+      if (signal?.aborted) return onAbort() // checked after the listener is attached, so an abort cannot slip between the two
+      try { slot.w.postMessage({ id, blob, params }) }
+      catch (e: any) { finish(true, () => reject(new Error(e?.message || 'The image could not be sent to the worker.'))) }
     })
   }
 

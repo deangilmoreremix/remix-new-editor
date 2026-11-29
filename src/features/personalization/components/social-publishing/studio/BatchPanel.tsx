@@ -83,7 +83,8 @@ export function BatchPanel({ asset, platforms, onReplaceAsset, runners, concurre
     const jobs = specs.map((j) => ({
       id: j.id, label: j.label, estimatedBytes: j.estimatedBytes,
       run: async (ctx: { signal: AbortSignal; progress: (f: number) => void }) => {
-        const file = byFile.get(j.fileId) as File
+        const file = byFile.get(j.fileId)
+        if (!file) throw new Error('This file is no longer in the batch.')
         const out = j.kind === 'image'
           ? await run.image(file, { aspect: j.aspect, mode: settings.mode, longEdge: settings.longEdge, mime: 'image/jpeg', quality: COMPRESSION_PRESETS[settings.preset].imageQuality }, ctx.signal)
           : await videoLimit(() => run.video({ file, aspect: j.aspect, mode: settings.mode, preset: settings.preset, longEdge: settings.longEdge, onProgress: ctx.progress, signal: ctx.signal }))

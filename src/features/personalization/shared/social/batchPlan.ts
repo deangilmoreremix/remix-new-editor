@@ -50,10 +50,12 @@ export function planBatch(files: BatchFile[], targets: BatchTarget[], opts: { ma
   const max = opts.maxFiles ?? 40
   const jobs: BatchJobSpec[] = []
   const rejected: PlanResult['rejected'] = []
-  files.forEach((f, i) => {
-    if (i >= max) { rejected.push({ name: f.name, reason: `Only ${max} files per batch.` }); return }
+  let accepted = 0 // rejected files must not use up the cap
+  files.forEach((f) => {
+    if (accepted >= max) { rejected.push({ name: f.name, reason: `Only ${max} files per batch.` }); return }
     const v = validateFileType(f.type)
     if (!v.ok || !v.kind) { rejected.push({ name: f.name, reason: v.reason ?? 'Unsupported file.' }); return }
+    accepted++
     const base = f.name.replace(/\.[^.]+$/, '')
     for (const t of targets) {
       const ext = v.kind === 'image' ? 'jpg' : 'mp4'
