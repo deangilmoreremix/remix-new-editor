@@ -51,7 +51,7 @@ app but is not connected to this modal in this pass. **Missing**.
 | Burned-in captions | **Not wired** | Remotion captions (licence above) | existing `src/lib/editor/remotion/captions.js` | WebCodecs | none | existing | not connected; licence condition applies |
 | Audio adjustment (Web Audio) | **Missing** | Web Audio | — | all modern | — | — | not built |
 | Media that only exists on the device (automatic jobs) | **Limited, strict** | — | `shared/social/validation.ts` (`deviceOnlyMediaError`, `isTemporaryMediaUrl`), `SocialPublishModal.tsx` | all | — | unit tests | Jobs may only use permanent public https links (no blob/data, no signed/expiring URLs). Device-only media must be published now. Device-only Instagram covers are left out with a note. Durable storage upload is the follow-up |
-| Scheduled YouTube custom thumbnail | **Missing** for automatic jobs | — | — | — | — | UI warns | the follow-up `youtube-set-thumbnail` call is only done by the interactive Publish path |
+| Scheduled YouTube custom thumbnail | **Implemented** (server follow-up) | MuAPI `youtube-set-thumbnail` | `netlify/functions/_shared/scheduledPublish.js` (phase 3), `SocialPublishModal.tsx` (`prepareSchedule`) | YouTube | MuAPI | unit tests (4) | Only a permanent public https image link is used (device-only/expiring links are left out with a note). Runs once after the video is live, marked `submitting` before the call (never repeated if interrupted), outcome saved per destination (`thumb: set/failed`) and never fails the post. Real YouTube behaviour (verified channel, 2 MB limit) is not verified here |
 
 ## 3. Honest verification status
 

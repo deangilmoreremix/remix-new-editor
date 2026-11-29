@@ -38,8 +38,8 @@ orchestrator, account connection, payload builders and retry logic are untouched
 | 15 | Clipboard | Implemented: paste images, copy text/hashtags; denial/unsupported handled. Copy shareable link: not added | `clipboard.ts` |
 | 16 | Bulk processing | Partial: concurrency-limited, cancellable, memory-budgeted queue with failure reporting (`jobQueue.ts`, tested). **No dedicated Web Worker** (mediabunny/WebCodecs encode off the main thread internally); queue not yet exposed as a multi-post UI | — |
 | 17 | Draft autosave | Implemented (IndexedDB, memory fallback, quota errors, beforeunload guard) | `draftStore.ts` |
-| 18 | Offline drafts | Partial: drafts edit/save offline, connection indicator. Offline app-shell load depends on the existing `sw.js`, which only caches academy assets | Plan tab |
-| 19 | Notifications | Partial: Notifications API after a click, on real publish results + in-app due reminders. **Push when the app is closed is not wired** (needs server delivery) | `notifications.ts` |
+| 18 | Offline drafts | Partial: drafts edit/save offline, connection indicator. Reviewed `public/sw.js`: page loads fall back to the cached `index.html`, and other same-origin files are cached as they are fetched (network first). So the Studio opens offline only after it has been opened online once on that device; first visit offline, and the speech/background models, need a connection. Not tested in a real offline browser | Plan tab |
+| 19 | Notifications | Partial: Notifications API after a click, on real publish results + in-app due reminders. **Push when the app is closed is wired server-side** (the scheduler sends through the existing push stack when a job finishes; real delivery to a closed browser is not verified here) (needs server delivery) | `notifications.ts` |
 | 20 | Compression | Implemented: presets, estimate, before/after size | Media tab |
 | 21 | Calendar | Implemented: day/week/month, Intl timezones, drag-to-reschedule, filters, conflicts. **Local plans only** | `calendar.ts`, Plan tab |
 | 22 | Duplication | Implemented: duplicate, to platform, campaign clone; fresh ids; publish state never copied | `draftStore.duplicateDraft` |
