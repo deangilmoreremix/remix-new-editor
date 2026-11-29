@@ -106,6 +106,10 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
   await page.addStyleTag({ content: '#cinegen-editor-page > :first-child:not(:last-child),[data-ask-smartvideo],.ask-smartvideo-launcher,#ask-smartvideo-root{display:none!important}' });
   await installOverlay(page);
   await page.waitForTimeout(500);
+  // A full page load during the recording (for example Vite re-optimising a dependency) wipes the overlay and the
+  // project state, so the video would be wrong. Count those and fail the run instead of passing silently.
+  let loads = 0;
+  page.on('load', () => { loads += 1; });
   await rec.start();
 
   // ================= 1. Project and base video =================
@@ -156,6 +160,39 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await page.keyboard.press('Control+Z');
       await sleep(1500);
       expect(await clips.count()).toBe(1);
+    });
+    await step('fill-gap', 'Fill Gap: cut a gap, then describe what belongs there', async () => {
+      const clips = page.locator('.clip-card--video');
+      const tool = (t) => click(page, page.locator(`.tool-sidebar button[title^="${t}"]`));
+      await tool('Blade');
+      let b = await clips.first().boundingBox();
+      await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2);
+      await sleep(900);
+      b = await clips.nth(1).boundingBox();
+      await page.mouse.click(b.x + b.width * 0.4, b.y + b.height / 2);
+      await sleep(900);
+      await tool('Selection');
+      await click(page, clips.nth(1));
+      await page.keyboard.press('Delete');
+      await sleep(1200);
+      await tool('Fill Gap');
+      const a = await clips.nth(0).boundingBox();
+      const c2 = await clips.nth(1).boundingBox();
+      await page.mouse.move((a.x + a.width + c2.x) / 2, a.y + a.height / 2, { steps: 25 });
+      await sleep(900);
+      await page.mouse.click((a.x + a.width + c2.x) / 2, a.y + a.height / 2);
+      await sleep(1500);
+      await click(page, page.locator('.clip-card', { hasText: 'Generate AI Fill' }));
+      await sleep(1200);
+      await type(page, page.locator('textarea[placeholder^="Describe what should happen"]'), 'A smooth zoom into the product in soft golden light');
+      await sleep(1500);
+      await page.keyboard.press('Escape');
+      await sleep(600);
+      await tool('Selection');
+      // Put the timeline back (undo the fill, the delete and both splits) so later chapters start clean.
+      for (let i = 0; i < 8 && (await clips.count()) > 1; i++) { await page.keyboard.press('Control+Z'); await sleep(500); }
+      await page.keyboard.press('Control+Z').catch(() => {});
+      await sleep(600);
     });
     for (const [title, say] of [['Ripple Trim (R)', 'Ripple trim'], ['Roll Trim (N)', 'Roll trim'], ['Slip (Y)', 'Slip'], ['Slide (U)', 'Slide'], ['Selection Tool (V)', 'Back to the selection tool']]) {
       await step(`tool-${title}`, say, async () => { await click(page, page.locator(`.tool-sidebar button[title^="${title.split(' (')[0]}"]`)); await sleep(900); });
@@ -338,12 +375,18 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     });
     await step('props-search', 'Find any setting', () => type(page, T('inspector-find'), 'caption'));
     await step('props-clear', 'Show all settings again', async () => { await type(page, T('inspector-find'), 'effect'); await sleep(900); await T('inspector-find').fill(''); await sleep(700); });
-    await step('captions-open', 'Captions: open the group', async () => {
-      await T('inspector-find').fill('');
-      await click(page, T('inspector-group-toggle-captions'));
-      await sleep(1000);
+    const openCaptions = async () => {
+      if (!(await T('caption-spoken-language').isVisible().catch(() => false))) await click(page, T('inspector-group-toggle-captions'));
+      await sleep(700);
+    };
+    await step('captions-open', 'Captions: open the group', async () => { await T('inspector-find').fill(''); await openCaptions(); });
+    await step('captions-srt', 'Import captions from an SRT file', async () => {
+      await openCaptions();
+      await T('caption-srt-file').setInputFiles(SRT);
+      await sleep(2500);
     });
     await step('captions-language', 'Spoken language and speech model', async () => {
+      await openCaptions();
       const lang = T('caption-spoken-language');
       await lang.scrollIntoViewIfNeeded();
       await choose(page, lang, { index: 1 });
@@ -352,17 +395,16 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await hover(page, T('caption-speech-model'));
       await sleep(1000);
     });
-    await step('captions-srt', 'Import captions from an SRT file', async () => {
-      await T('caption-srt-file').setInputFiles(SRT);
-      await sleep(2500);
-    });
     await step('captions-cues', 'Edit the caption text', async () => {
+      await openCaptions();
       const cue = T('caption-cue-editor');
       await cue.scrollIntoViewIfNeeded();
       await hover(page, cue);
       await sleep(1500);
     });
     await step('captions-export', 'Export captions as SRT or VTT', async () => {
+      await openCaptions();
+      await T('caption-export-srt').scrollIntoViewIfNeeded();
       await hover(page, T('caption-export-srt'));
       await sleep(900);
       await hover(page, T('caption-export-vtt'));
@@ -387,8 +429,8 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await sleep(1500);
     });
     await step('effects-scopes', 'Colour scopes', async () => { await click(page, T('toggle-scopes')); await sleep(1800); await click(page, T('toggle-scopes')); });
-    await step('transition', 'Transition', async () => {
-      const sel = T('clip-transition').locator('select').first();
+    await step('zoom', 'Zoom: pick a zoom shape', async () => {
+      const sel = page.locator('[data-testid="clip-zoom"] select').first();
       await sel.scrollIntoViewIfNeeded();
       await choose(page, sel, { index: 1 });
       await sleep(1500);
@@ -402,10 +444,15 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await sleep(1800);
       await click(page, T('dopesheet-toggle'));
     });
-    await step('transform', 'Position and scale: type exact values', async () => {
-      const num = T('clip-transform').locator('input[type=number], input[type=text]').filter({ visible: true }).first();
-      await num.scrollIntoViewIfNeeded();
-      await type(page, num, '40');
+    await step('transform', 'Position and scale: drag the sliders', async () => {
+      const slider = T('transform-scale');
+      await slider.scrollIntoViewIfNeeded();
+      await click(page, slider);
+      for (let k = 0; k < 12; k++) { await page.keyboard.press('ArrowRight'); await sleep(120); }
+      await sleep(1200);
+      await click(page, T('transform-x'));
+      for (let k = 0; k < 10; k++) { await page.keyboard.press('ArrowLeft'); await sleep(120); }
+      await sleep(1200);
     });
   });
 
@@ -489,31 +536,6 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await sleep(1500);
       await tool('Selection');
     });
-    await step('fill-gap', 'Fill Gap: cut a gap, then describe what belongs there', async () => {
-      await tool('Blade');
-      let b = await clips.first().boundingBox();
-      await page.mouse.click(b.x + b.width * 0.3, b.y + b.height / 2);
-      await sleep(900);
-      b = await clips.nth(1).boundingBox();
-      await page.mouse.click(b.x + b.width * 0.4, b.y + b.height / 2);
-      await sleep(900);
-      await tool('Selection');
-      await click(page, clips.nth(1));
-      await click(page, clips.nth(1).locator('button[aria-label="Remove clip"], button[title="Remove clip"]'));
-      await sleep(1200);
-      await tool('Fill Gap');
-      // With the Fill Gap tool, hovering a gap shows a "Click to fill this gap" button on it.
-      const a = await clips.nth(0).boundingBox();
-      const c2 = await clips.nth(1).boundingBox();
-      await page.mouse.move((a.x + a.width + c2.x) / 2, a.y + a.height / 2, { steps: 25 });
-      await sleep(800);
-      await click(page, page.locator('button[title="Click to fill this gap"]'));
-      await sleep(1200);
-      await type(page, page.locator('textarea[placeholder^="Describe what should happen"]'), 'A smooth zoom into the product in soft golden light');
-      await sleep(1500);
-      await page.keyboard.press('Escape');
-      await tool('Selection');
-    });
   });
 
   // ================= 11. The other workspace tabs =================
@@ -527,6 +549,7 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
   await caption(page, '');
   await sleep(1500);
   await rec.stop();
+  if (loads > 0) failures.push(`the page reloaded ${loads} time(s) during recording (re-run; Vite caches dependencies after the first run)`);
   fs.writeFileSync(path.join(OUT, 'failures.json'), JSON.stringify(failures, null, 2));
   console.log(`\nMaster: ${rec.file}\nSteps that did not find their control: ${failures.length}`);
   failures.forEach((f) => console.log(`  ! ${f}`));
