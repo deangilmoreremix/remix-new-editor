@@ -6,13 +6,6 @@
   "note": "click into the agent input"
  },
  {
-  "from": 49,
-  "src": "keyboard.mp3",
-  "volume": 0.6,
-  "durationInFrames": 94,
-  "note": "typing window (94f)"
- },
- {
   "from": 141,
   "src": "transition-snap.mp3",
   "volume": 1,

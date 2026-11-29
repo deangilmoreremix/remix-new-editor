@@ -14,7 +14,7 @@
  {
   "from": 167,
   "src": "keyboard.mp3",
-  "volume": 0.6,
+  "volume": 0.85,
   "durationInFrames": 104,
   "note": "typing window (104f)"
  },
@@ -73,74 +73,68 @@
   "note": "camera settles"
  },
  {
-  "from": 940,
-  "src": "impact-cine.mp3",
-  "volume": 0.6,
-  "note": "travel brake"
- },
- {
-  "from": 1014,
+  "from": 867,
   "src": "whoosh-big.mp3",
   "volume": 0.5,
   "note": "pull-back / first deals"
  },
  {
-  "from": 1042,
+  "from": 895,
   "src": "whoosh-fast.mp3",
   "volume": 0.8,
   "note": "fast deal run"
  },
  {
-  "from": 1106,
+  "from": 959,
   "src": "transition-snap.mp3",
   "volume": 1,
   "note": "board settles"
  },
  {
-  "from": 1181,
+  "from": 1034,
   "src": "transition-snap.mp3",
   "volume": 1,
   "note": "quad pop 1"
  },
  {
-  "from": 1191,
+  "from": 1044,
   "src": "swoosh-quick.mp3",
   "volume": 0.8,
   "note": "quad pop 3"
  },
  {
-  "from": 1195,
+  "from": 1048,
   "src": "whoosh-fast.mp3",
   "volume": 0.9,
   "note": "quad whip push"
  },
  {
-  "from": 1287,
+  "from": 1139,
   "src": "swoosh-quick.mp3",
   "volume": 0.7,
   "note": "carousel step"
  },
  {
-  "from": 1329,
+  "from": 1181,
   "src": "swoosh-quick.mp3",
   "volume": 0.7,
   "note": "carousel step"
  },
  {
-  "from": 1390,
+  "from": 1243,
   "src": "riser-cine.mp3",
   "volume": 0.45,
   "durationInFrames": 60,
   "note": "riser into logo collapse"
  },
  {
-  "from": 1432,
+  "from": 1285,
   "src": "impact-cine.mp3",
   "volume": 0.6,
   "note": "logo lands"
  },
  {
-  "from": 1470,
+  "from": 1323,
   "src": "sparkle.mp3",
   "volume": 0.9,
   "note": "tagline fades in"
