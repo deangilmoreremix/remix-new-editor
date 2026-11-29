@@ -57,6 +57,7 @@ describe('classifyCloudError', () => {
     [{ message: 'storyboard limit reached (100 per account)' }, 'limit'],
     [new TypeError('Failed to fetch'), 'offline'],
     [{ message: 'Offline', details: '', hint: '', code: '' }, 'offline'],
+    [{ message: 'fetch failed: Offline' }, 'offline'],
     [{ message: 'TypeError: Failed to fetch', details: 'stack…', code: '' }, 'offline'],
     [{ message: 'something odd' }, 'error'],
   ])('%j -> %s', (err, code) => {

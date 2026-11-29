@@ -928,7 +928,10 @@ export function StoryboardStudio(options = {}) {
 
   let autosaveTimer = null;
   let cloudTimer = null;
+  /** Bumped on every edit, so a cloud save can tell whether the board changed while it was in flight. */
+  let editRev = 0;
   function scheduleAutosave() {
+    editRev += 1;
     if (!projectName) return;
     clearTimeout(autosaveTimer);
     autosaveTimer = setTimeout(() => writeProject(projectName, getStoryboardState()), 1500);
@@ -1673,7 +1676,9 @@ export function StoryboardStudio(options = {}) {
       seg.className = 'relative shrink-0 border-r border-white/5 last:border-r-0 hover:bg-white/10 transition-colors text-white overflow-hidden cursor-pointer';
       seg.style.width = `${segmentWidth(frame.duration, timelinePps)}px`;
       if (frame.imageUrl && /^(https?:|data:image\/)/.test(frame.imageUrl)) {
-        seg.style.backgroundImage = `linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)), url("${frame.imageUrl.replace(/"/g, '%22')}")`;
+        // Percent-encode everything that could end the CSS string or the url() early.
+        const safeUrl = frame.imageUrl.replace(/[\\"'()\s]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
+        seg.style.backgroundImage = `linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.55)), url("${safeUrl}")`;
         seg.style.backgroundSize = 'cover';
       }
       seg.title = `Frame ${idx + 1}: ${frame.shot} · ${frame.cameraMovement} · ${frame.duration}s`;
@@ -1716,10 +1721,11 @@ export function StoryboardStudio(options = {}) {
         try { handle.setPointerCapture?.(e.pointerId); } catch { /* not capturable (e.g. synthetic event) */ }
         const startX = e.clientX;
         const startSeconds = frame.duration;
+        const dragScale = timelinePps; // fixed for the whole drag, even if the window is resized
         let changed = false;
         seg.classList.add('ring-1', 'ring-primary');
         const move = (ev) => {
-          const next = secondsAfterDrag(startSeconds, ev.clientX - startX, timelinePps);
+          const next = secondsAfterDrag(startSeconds, ev.clientX - startX, dragScale);
           if (next === frame.duration) return;
           if (!changed) { pushUndo(); changed = true; }
           applyDuration(frame, next);
@@ -1847,9 +1853,11 @@ export function StoryboardStudio(options = {}) {
     await cloudReady;
     if (!cloud.client && cloud.reason !== 'not_set_up') { cloudReady = connectCloud(); await cloudReady; }
   };
-  const recheck = setTimeout(() => { if (!cloud.client && cloud.reason === 'signed_out') cloudReady = connectCloud(); }, 3000);
+  const retryable = () => !cloud.client && (cloud.reason === 'signed_out' || cloud.reason === 'offline');
+  const recheck = setTimeout(() => { if (retryable()) cloudReady = connectCloud(); }, 3000);
   cleanups.push(() => clearTimeout(recheck));
-  listen(window, 'focus', () => { if (!cloud.client && cloud.reason === 'signed_out') cloudReady = connectCloud(); });
+  listen(window, 'focus', () => { if (retryable()) cloudReady = connectCloud(); });
+  listen(window, 'online', () => { if (retryable()) cloudReady = connectCloud(); });
 
   /**
    * Push the current storyboard to the account. `silent` (autosave) never asks
@@ -1865,12 +1873,16 @@ export function StoryboardStudio(options = {}) {
     // One snapshot is both uploaded and written locally, so the device copy that gets the
     // new server timestamp is always the exact content the account now holds.
     const snapshot = getStoryboardState();
+    const snapshotRev = editRev;
     try {
       const res = await saveCloudProject(cloud.client, name, snapshot, { expectedUpdatedAt: cloud.remoteStamp.get(name) || null, force });
       cloud.remoteStamp.set(name, res.updatedAt);
       cloud.names.set(name, { name, updated_at: res.updatedAt, frame_count: res.frameCount });
       cloud.conflictBlocked.delete(name);
-      writeProject(name, { ...snapshot, cloudUpdatedAt: res.updatedAt });
+      // Only write the uploaded snapshot back if nothing changed while the request was in flight.
+      // Otherwise the device already has (or is about to write) newer edits, and replacing them with
+      // the older uploaded content would lose them; its next write carries the new timestamp anyway.
+      if (editRev === snapshotRev) writeProject(name, { ...snapshot, cloudUpdatedAt: res.updatedAt });
       setSyncStatus(`☁ Synced ${clock()}`, 'ok');
       refreshProjectList();
       return { ok: true, strippedImages: res.strippedImages };
@@ -1987,14 +1999,23 @@ export function StoryboardStudio(options = {}) {
     if (!name || (!inCloud && !inLocal)) { showToast('Type the name of a saved storyboard to delete it.', 'warning'); return; }
     const where = inCloud && inLocal ? 'this device and your account' : inCloud ? 'your account' : 'this device';
     if (typeof window.confirm === 'function' && !window.confirm(`Delete "${name}" from ${where}? This cannot be undone.`)) return;
-    removeLocalProject(name);
-    let cloudNote = '';
+    // Cloud first: if the account copy can't be removed, keep the device copy so nothing is half-deleted.
     if (inCloud && cloud.client) {
-      try { await deleteCloudProject(cloud.client, name); cloud.names.delete(name); cloud.remoteStamp.delete(name); } catch (err) { cloudNote = ` It could not be removed from your account: ${toCloudError(err).message}`; }
+      try {
+        await deleteCloudProject(cloud.client, name);
+        cloud.names.delete(name); cloud.remoteStamp.delete(name);
+      } catch (err) {
+        showToast(`Could not delete "${name}" from your account: ${toCloudError(err).message} Nothing was deleted.`, 'error');
+        return;
+      }
+    } else if (inCloud) {
+      showToast(`"${name}" is in your account, but sync is unavailable right now (${REASON_TEXT[cloud.reason] || 'try again shortly'}). Nothing was deleted.`, 'warning');
+      return;
     }
+    removeLocalProject(name);
     if (name === projectName) { projectName = ''; clearTimeout(autosaveTimer); clearTimeout(cloudTimer); }
     refreshProjectList();
-    showToast(`Deleted "${name}".${cloudNote}`, cloudNote ? 'warning' : 'success');
+    showToast(`Deleted "${name}".`, 'success');
   };
 
   loadBtn.onclick = () => loadByName(projectInput.value.trim());

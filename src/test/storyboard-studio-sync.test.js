@@ -482,6 +482,60 @@ describe('cloud sync: review fixes', () => {
   });
 });
 
+describe('cloud sync: slow requests and failures', () => {
+  it('edits made while a cloud save is in flight are never replaced by the older uploaded snapshot', async () => {
+    const db = createFakeDb();
+    const root = await mountBoard(ready(db), 'Original text');
+    await vi.waitFor(() => expect(status(root)).toMatch(/Sync on|in your account/));
+    projectBox(root).value = 'Slow';
+    click(btn(root, 'Save'));
+    await vi.waitFor(() => expect(status(root)).toMatch(/Synced/));
+    // the next save takes 2s; the user keeps typing while it is in flight
+    db.delayMs = 2000;
+    type(cards(root)[0].querySelector('textarea'), 'Uploaded version');
+    click(btn(root, 'Save'));
+    await new Promise((r) => setTimeout(r, 200));
+    type(cards(root)[0].querySelector('textarea'), 'Typed during the upload');
+    await new Promise((r) => setTimeout(r, 1700)); // local autosave (1.5s) fires while the request is still pending
+    expect(stored()['Slow'].frames[0].prompt).toBe('Typed during the upload');
+    await vi.waitFor(() => expect(status(root)).toMatch(/Synced/), { timeout: 4000 });
+    expect(stored()['Slow'].frames[0].prompt).toBe('Typed during the upload'); // not reverted to the uploaded snapshot
+    expect([...db.rows.values()][0].project.frames[0].prompt).toBe('Uploaded version');
+    db.delayMs = 0;
+  });
+
+  it('if the account copy cannot be deleted, nothing is deleted (the device copy stays)', async () => {
+    const db = createFakeDb();
+    const root = await mountBoard(ready(db));
+    await vi.waitFor(() => expect(status(root)).toMatch(/Sync on|in your account/));
+    projectBox(root).value = 'Stubborn';
+    click(btn(root, 'Save'));
+    await vi.waitFor(() => expect(status(root)).toMatch(/Synced/));
+    db.fail = { message: 'JWT expired' };
+    click(btn(root, 'Delete'));
+    await vi.waitFor(() => expect(toasts()).toMatch(/Could not delete "Stubborn" from your account/));
+    expect(toasts()).toMatch(/Nothing was deleted/);
+    expect(stored()['Stubborn']).toBeTruthy();
+    db.fail = null;
+    expect(db.rows.size).toBe(1);
+  });
+
+  it('a project that is in the account is not removed from this device while sync is unavailable', async () => {
+    const db = createFakeDb();
+    await saveCloudProject(fakeClient(db, 'user_1'), 'Remote only', { frames: [{ id: 'r', prompt: 'x', duration: 3 }] });
+    const root = mount(ready(db));
+    await vi.waitFor(() => expect(status(root)).toMatch(/1 in your account/));
+    root.querySelector('#start-blank') && click(root.querySelector('#start-blank'));
+    projectBox(root).value = 'Remote only';
+    db.fail = new TypeError('Failed to fetch');
+    click(btn(root, 'Delete'));
+    await flush();
+    await vi.waitFor(() => expect(toasts()).toMatch(/Could not delete "Remote only"|Nothing was deleted/));
+    db.fail = null;
+    expect(db.rows.size).toBe(1);
+  });
+});
+
 describe('cloud sync: delete', () => {
   it('removes a storyboard from this device and the account', async () => {
     const db = createFakeDb();

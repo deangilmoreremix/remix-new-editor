@@ -38,6 +38,7 @@ export function fakeClient(db, owner) {
       };
       const run = async (shape) => {
         db.calls.push({ op: q.op, filters: q.filters.slice() });
+        if (db.delayMs && ['upsert', 'insert', 'update'].includes(q.op)) await new Promise((r) => setTimeout(r, db.delayMs));
         if (db.fail) return { data: null, error: db.fail };
         if (q.op === 'upsert') {
           const key = `${owner}|${q.payload.name}`;

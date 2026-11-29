@@ -93,7 +93,7 @@ export function classifyCloudError(error) {
   const text = `${error?.message || ''} ${error?.details || ''} ${error?.hint || ''}`;
   const code = String(error?.code || '');
   // supabase-js reports a lost connection as "TypeError: Failed to fetch" or, in newer versions, "Offline".
-  if (/failed to fetch|networkerror|load failed|network request failed|^\s*offline\b/i.test(text) || error?.name === 'TypeError') return 'offline';
+  if (/failed to fetch|networkerror|load failed|network request failed|\boffline\b/i.test(text) || error?.name === 'TypeError') return 'offline';
   if (code === '42P01' || code === 'PGRST205' || /relation .* does not exist|could not find the table|schema cache/i.test(text)) return 'not_set_up';
   if (/storyboard limit reached/i.test(text)) return 'limit';
   if (code === '23514' && /project_size/i.test(text)) return 'too_large';
@@ -130,7 +130,7 @@ export async function listCloudProjects(client) {
     .from(CLOUD_TABLE)
     .select('name, updated_at, frame_count, total_seconds')
     .order('updated_at', { ascending: false })
-    .limit(200);
+    .limit(100);
   if (error) throw toCloudError(error);
   return data || [];
 }
