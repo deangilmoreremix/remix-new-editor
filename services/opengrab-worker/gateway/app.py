@@ -54,13 +54,16 @@ def create_app(settings: Settings, store: JobStore, upstream: Upstream, analyzer
     blobs = blobs or MemoryBlobs()
     finalizer = Finalizer(settings, store, upstream, blobs)
     tasks: set[asyncio.Task[None]] = set()
+    finalizing: dict[str, asyncio.Task[None]] = {}
 
     async def maybe_finalize(row: dict[str, Any]) -> None:
         """Start finalizing once. The conditional claim means only one caller (request or poller) wins."""
         if await store.claim(row["id"], "processing", "uploading", stage_eq="finalizing", stage="fetching"):
             t = asyncio.create_task(finalizer.run({**row, "status": "uploading", "stage": "fetching"}))
             tasks.add(t)
+            finalizing[row["id"]] = t
             t.add_done_callback(tasks.discard)
+            t.add_done_callback(lambda _t, jid=row["id"]: finalizing.pop(jid, None))
 
     async def recover() -> None:
         """After a restart, jobs left in 'uploading' are retried if the engine still has the file, else failed."""
@@ -234,8 +237,13 @@ def create_app(settings: Settings, store: JobStore, upstream: Upstream, analyzer
                     await upstream.cancel(row["upstream_job_id"])
                 except httpx.HTTPError:
                     raise _fail(503, "worker_unavailable") from None
+            # Mark cancelled first: the finalizer only publishes through conditional transitions from 'uploading',
+            # so after this it can no longer turn the job into done/failed. Then stop it and let it clean up.
             await store.update(row["id"], status="cancelled", stage="cancelled")
             row = {**row, "status": "cancelled", "stage": "cancelled"}
+            task = finalizing.get(row["id"])
+            if task is not None:
+                task.cancel()
         return _public(row)
 
     @app.get("/v1/jobs/{job_id}/download-url")
@@ -251,7 +259,7 @@ def create_app(settings: Settings, store: JobStore, upstream: Upstream, analyzer
             raise _fail(503, "storage_unavailable") from None
         return {"url": url, "expires_in": settings.signed_url_ttl_s}
 
-    @app.delete("/v1/jobs/{job_id}", status_code=204)
+    @app.delete("/v1/jobs/{job_id}", status_code=204, response_model=None)
     async def delete_job(job_id: str, who: Caller = Depends(caller)) -> None:
         row = await store.get(who.app_id, who.user_id, job_id)
         if row is None:

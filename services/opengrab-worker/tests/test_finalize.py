@@ -247,3 +247,42 @@ async def test_signed_url_is_percent_encoded():
     client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     url = await SupabaseBlobs("https://x.supabase.co", "k", "media-downloads", client).sign("remix/u1/j/a b.mp4", 60)
     assert " " not in url and url.endswith("Big%20Buck%20Bunny.mp4?token=abc") and "/storage/v1/object/sign/" in url
+
+
+# --- cancel racing the finalizer ---------------------------------------------------------------------------------
+async def test_cancel_during_upload_stays_cancelled_and_leaves_no_object(tmp_path, files):
+    gate, started = asyncio.Event(), asyncio.Event()
+
+    class SlowBlobs(MemoryBlobs):
+        async def upload(self, path, file, content_type):
+            await super().upload(path, file, content_type)  # the object lands in storage...
+            started.set()
+            await gate.wait()  # ...but the job has not been published yet
+
+    s = Settings(**{**SETTINGS, "scratch_dir": str(tmp_path / "scratch")})
+    store, blobs, up = MemoryStore(), SlowBlobs(), FileUpstream(files["h264_aac_mp4"])
+    app = create_app(s, store, up, FakeAnalyzer(), resolver=PUBLIC, blobs=blobs)
+    c = httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://worker")
+    jid = (await c.post("/v1/jobs", json={"url": "https://vimeo.com/1"}, headers=h())).json()["id"]
+    up.jobs["u1"].update(status="done", percent=100)
+    await c.get(f"/v1/jobs/{jid}", headers=h())  # starts the finalizer
+    await asyncio.wait_for(started.wait(), 10)
+    assert len(blobs.objects) == 1
+
+    assert (await c.post(f"/v1/jobs/{jid}/cancel", headers=h())).json()["status"] == "cancelled"
+    gate.set()
+    await asyncio.gather(*app.state.finalize_tasks, return_exceptions=True)
+
+    j = (await c.get(f"/v1/jobs/{jid}", headers=h())).json()
+    assert j["status"] == "cancelled" and j["size_bytes"] is None
+    assert blobs.objects == {}  # the uploaded object was removed
+    assert (await c.get(f"/v1/jobs/{jid}/download-url", headers=h())).status_code == 409
+
+
+async def test_failure_after_cancel_does_not_overwrite_cancelled(tmp_path, files):
+    s = Settings(**{**SETTINGS, "scratch_dir": str(tmp_path / "s")})
+    store, up = MemoryStore(), FileUpstream(files["html"])  # would fail with not_media
+    row = await store.create({"app_id": "remix", "user_id": "u1", "upstream_job_id": "e1", "kind": "video",
+                              "source_url": "x", "options": {}, "status": "cancelled", "stage": "cancelled"})
+    await Finalizer(s, store, up, MemoryBlobs()).run(row)
+    assert (await store.get("remix", "u1", row["id"]))["status"] == "cancelled"

@@ -87,6 +87,8 @@ describe('MediaDownloader', () => {
   const analyze = async (root, url = 'https://vimeo.com/1') => { type(root, url); byText(root, 'Analyze').click(); await tick(); };
   const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
   beforeEach(() => {
     document.body.replaceChildren();
     storage = store();
@@ -140,15 +142,71 @@ describe('MediaDownloader', () => {
     expect(storage.getItem('smartviddownloader.permission')).toBe('1');
   });
 
-  it('blocks downloads of playlists, live streams and over-length media', async () => {
-    for (const bad of [{ is_playlist: true }, { exceeds_limits: true }]) {
+  it('blocks playlists and live streams everywhere, and over-length media only as a whole download', async () => {
+    for (const bad of [{ is_playlist: true }, { is_live: true, exceeds_limits: true }]) {
       api.analyze = vi.fn(async () => ({ ...info, ...bad }));
       document.body.replaceChildren();
       const root = await mount();
       await analyze(root);
       root.querySelector('input[name=permission]').click();
       expect(byText(root, 'Download').disabled).toBe(true);
+      byText(root, 'Clip').click();
+      expect(byText(root, 'Download clip').disabled).toBe(true);
     }
+  });
+
+  it('lets you clip a section of media that is too long to download whole', async () => {
+    api.analyze = vi.fn(async () => ({ ...info, duration: 7200, exceeds_limits: true, limits: { max_duration_s: 3600, max_height: 1080 } }));
+    const root = await mount();
+    await analyze(root);
+    expect(root.textContent).toContain('Use the Clip tab.');
+    root.querySelector('input[name=permission]').click();
+    expect(byText(root, 'Download').disabled).toBe(true); // whole download: over the limit
+    byText(root, 'Clip').click();
+    const [start, end] = [...root.querySelectorAll('input[aria-label="Clip start"], input[aria-label="Clip end"]')];
+    start.value = '10:00'; start.dispatchEvent(new Event('input', { bubbles: true }));
+    end.value = '11:00'; end.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(byText(root, 'Download clip').disabled).toBe(false);
+    end.value = '1:30:00'; end.dispatchEvent(new Event('input', { bubbles: true })); // 80 minutes, over the clip limit
+    expect(root.textContent).toContain('A clip can be at most 1:00:00 long.');
+    expect(byText(root, 'Download clip').disabled).toBe(true);
+  });
+
+  it('keeps typed form values while another download reports progress', async () => {
+    const running = { id: 'job-p', status: 'downloading', stage: 'downloading', percent: 10, kind: 'video', title: 'Busy', options: {} };
+    let pct = 10;
+    api.getJob = vi.fn(async () => ({ ...running, percent: (pct += 15) }));
+    const root = await mount([running]);
+    byText(root, 'Quick Download').click();
+    type(root, 'https://vimeo.com/typed-by-user');
+    const input = root.querySelector('input[type=url]');
+    const before = Number(root.querySelector('[role=progressbar]').getAttribute('aria-valuenow'));
+    await new Promise((r) => setTimeout(r, 1700)); // at least one more progress update
+    expect(api.getJob.mock.calls.length).toBeGreaterThan(1);
+    expect(Number(root.querySelector('[role=progressbar]').getAttribute('aria-valuenow'))).toBeGreaterThan(before);
+    expect(root.querySelector('input[type=url]')).toBe(input); // same element: the form was not rebuilt
+    expect(input.value).toBe('https://vimeo.com/typed-by-user');
+    root.cleanup();
+  });
+
+  it('keeps clip times and choices while a download reports progress', async () => {
+    const running = { id: 'job-q', status: 'downloading', stage: 'downloading', percent: 10, kind: 'video', title: 'Busy', options: {} };
+    api.getJob = vi.fn(async () => ({ ...running, percent: 50 }));
+    const root = await mount([running]);
+    byText(root, 'Quick Download').click();
+    await analyze(root);
+    byText(root, 'Clip').click();
+    const start = root.querySelector('input[aria-label="Clip start"]');
+    start.value = '2:00'; start.dispatchEvent(new Event('input', { bubbles: true }));
+    const audio = [...root.querySelectorAll('input[type=checkbox]')].find((c) => c.name !== 'permission');
+    audio.checked = true;
+    const calls = api.getJob.mock.calls.length;
+    await new Promise((r) => setTimeout(r, 1700)); // at least one more poll
+    expect(api.getJob.mock.calls.length).toBeGreaterThan(calls);
+    expect(root.querySelector('input[aria-label="Clip start"]')).toBe(start);
+    expect(start.value).toBe('2:00');
+    expect(audio.checked).toBe(true);
+    root.cleanup();
   });
 
   it('downloads a clip with the chosen range and rejects an invalid one', async () => {

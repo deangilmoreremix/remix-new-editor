@@ -48,7 +48,7 @@ export function MediaDownloader({ api = mediaDownload, importFile, storage = glo
     if (state.watchers.has(id)) return;
     const ctl = new AbortController();
     state.watchers.set(id, ctl);
-    watchJob(id, (job) => { upsertJob(job); render(); }, { signal: ctl.signal, client: api })
+    watchJob(id, (job) => { upsertJob(job); refreshJobs(); }, { signal: ctl.signal, client: api })
       .catch((e) => { if (e?.name !== 'AbortError') { state.error = describeError(e.code); render(); } })
       .finally(() => state.watchers.delete(id));
   };
@@ -110,7 +110,8 @@ export function MediaDownloader({ api = mediaDownload, importFile, storage = glo
         el('div', { class: 'font-bold truncate', text: i.title || 'Untitled' }),
         el('div', { class: 'text-xs text-zinc-400', text: meta }),
         i.is_playlist ? el('div', { class: 'text-xs text-amber-400', text: describeError('playlist_requires_selection') }) : null,
-        i.exceeds_limits ? el('div', { class: 'text-xs text-amber-400', text: i.is_live ? describeError('live_not_supported') : describeError('duration_limit') }) : null));
+        i.is_live ? el('div', { class: 'text-xs text-amber-400', text: describeError('live_not_supported') }) : null,
+        !i.is_live && i.exceeds_limits ? el('div', { class: 'text-xs text-amber-400', text: `${describeError('duration_limit')} Use the Clip tab.` }) : null));
   };
 
   const permissionBox = () => el('label', { class: 'flex items-start gap-2 text-xs text-zinc-400' },
@@ -118,7 +119,7 @@ export function MediaDownloader({ api = mediaDownload, importFile, storage = glo
       state.permission = e.target.checked;
       try { storage?.setItem(NOTICE_KEY, state.permission ? '1' : '0'); } catch { /* ignore */ }
       // update the buttons in place: re-rendering here would wipe the times the user has typed
-      root.querySelectorAll('[data-needs-permission]').forEach((b) => { b.disabled = b.dataset.invalid === '1' || !canStart(); });
+      root.querySelectorAll('[data-needs-permission]').forEach((b) => { b.disabled = b.dataset.invalid === '1' || !canStart(b.dataset.kind === 'clip'); });
     } } }),
     el('span', { text: 'I have permission to download and reuse this content. Downloads from private, paid or protected sources will not work.' }));
 
@@ -131,7 +132,13 @@ export function MediaDownloader({ api = mediaDownload, importFile, storage = glo
     });
     return sel;
   };
-  const canStart = () => !!state.info && !state.info.is_playlist && !state.info.exceeds_limits && state.permission && !state.busy;
+  // A source longer than the limit cannot be downloaded whole, but a short clip of it can; live streams and playlists never.
+  const canStart = (clip = false) => {
+    const i = state.info;
+    if (!i || i.is_playlist || i.is_live || !state.permission || state.busy) return false;
+    return clip ? true : !i.exceeds_limits;
+  };
+  const maxClip = () => state.info?.limits?.max_duration_s || Infinity;
 
   const quickTab = () => {
     const kind = el('select', { class: INPUT, 'aria-label': 'Download type' }, el('option', { value: 'video', text: 'Video (MP4)' }), el('option', { value: 'audio', text: 'Audio only (MP3)' }));
@@ -141,7 +148,7 @@ export function MediaDownloader({ api = mediaDownload, importFile, storage = glo
       state.info ? el('div', { class: `${CARD} space-y-3` },
         el('div', { class: 'grid grid-cols-1 sm:grid-cols-2 gap-3' }, field('Type', kind), field('Quality', quality)),
         permissionBox(),
-        el('button', { type: 'button', class: PRIMARY, text: state.busy ? 'Starting…' : 'Download', disabled: !canStart(), 'data-needs-permission': '1', on: { click: () => start({ url: state.url.trim(), quality: kind.value === 'audio' ? 'audio' : quality.value }) } })) : null);
+        el('button', { type: 'button', class: PRIMARY, text: state.busy ? 'Starting…' : 'Download', disabled: !canStart(), 'data-needs-permission': '1', 'data-kind': 'full', on: { click: () => start({ url: state.url.trim(), quality: kind.value === 'audio' ? 'audio' : quality.value }) } })) : null);
   };
 
   const clipTab = () => {
@@ -154,20 +161,23 @@ export function MediaDownloader({ api = mediaDownload, importFile, storage = glo
     const len = el('div', { class: 'text-xs text-zinc-400', 'aria-live': 'polite' });
     const quality = qualitySelect('md-clip-quality');
     const audioOnly = el('input', { type: 'checkbox' });
-    const go = el('button', { type: 'button', class: PRIMARY, text: 'Download clip', 'data-needs-permission': '1' });
+    const go = el('button', { type: 'button', class: PRIMARY, text: 'Download clip', 'data-needs-permission': '1', 'data-kind': 'clip' });
     const range = () => ({ a: parseTimestamp(startIn.value), b: parseTimestamp(endIn.value) });
     const refresh = () => {
       const { a, b } = range();
-      const ok = a !== null && b !== null && b - a >= 1 && b <= dur + 1;
-      len.textContent = ok ? `Clip length ${formatDuration(b - a)}` : 'Enter a start and an end at least 1 second apart, within the video.';
+      const valid = a !== null && b !== null && b - a >= 1 && b <= dur + 1;
+      const tooLong = valid && b - a > maxClip();
+      const ok = valid && !tooLong;
+      len.textContent = tooLong ? `A clip can be at most ${formatDuration(maxClip())} long.`
+        : valid ? `Clip length ${formatDuration(b - a)}` : 'Enter a start and an end at least 1 second apart, within the video.';
       go.dataset.invalid = ok ? '' : '1';
-      go.disabled = !ok || !canStart();
+      go.disabled = !ok || !canStart(true);
     };
     lo.addEventListener('input', () => { startIn.value = formatDuration(+lo.value); refresh(); });
     hi.addEventListener('input', () => { endIn.value = formatDuration(+hi.value); refresh(); });
     [startIn, endIn].forEach((n) => n.addEventListener('input', () => { const { a, b } = range(); if (a !== null) lo.value = a; if (b !== null) hi.value = b; refresh(); }));
     go.addEventListener('click', () => { const { a, b } = range(); start({ url: state.url.trim(), quality: audioOnly.checked ? 'audio' : quality.value, clip_start: a, clip_end: b }); });
-    Promise.resolve().then(refresh);
+    refresh(); // set the initial enabled state before the first paint
     return el('div', { class: 'space-y-3' }, urlRow(), infoCard(),
       el('div', { class: `${CARD} space-y-3` },
         el('div', { class: 'grid grid-cols-2 gap-3' }, field('Start', startIn, 'm:ss or h:mm:ss'), field('End', endIn)),
@@ -201,21 +211,39 @@ export function MediaDownloader({ api = mediaDownload, importFile, storage = glo
         !active ? el('button', { type: 'button', class: GHOST, text: 'Delete', on: { click: () => remove(job) } }) : null));
   };
 
-  const historyTab = () => state.jobs.length
-    ? el('ul', { class: 'space-y-3' }, state.jobs.map(jobRow))
-    : el('p', { class: 'text-sm text-zinc-400', text: 'Your downloads will appear here.' });
+  // The job list is the only part redrawn while downloads progress; forms keep what the user typed.
+  const jobsView = () => {
+    if (state.tab === 'history') {
+      return state.jobs.length
+        ? el('ul', { class: 'space-y-3' }, state.jobs.map(jobRow))
+        : el('p', { class: 'text-sm text-zinc-400', text: 'Your downloads will appear here.' });
+    }
+    const running = state.jobs.filter((j) => isActive(j.status));
+    return running.length ? el('ul', { class: 'space-y-3' }, running.map(jobRow)) : null;
+  };
+  const historyLabel = () => `History${state.jobs.some((j) => isActive(j.status)) ? ' •' : ''}`;
+  function refreshJobs() {
+    if (!state.jobsHost) return;
+    state.jobsHost.replaceChildren(...[jobsView()].filter(Boolean));
+    if (state.historyBtn) state.historyBtn.textContent = historyLabel();
+  }
 
   function render() {
     const keep = root.scrollTop;
-    const tabs = [['quick', 'Quick Download'], ['clip', 'Clip'], ['history', `History${state.jobs.some((j) => isActive(j.status)) ? ' •' : ''}`]];
+    const tabs = [['quick', 'Quick Download'], ['clip', 'Clip'], ['history', historyLabel()]];
+    state.jobsHost = el('div');
+    const tabButtons = tabs.map(([id, text]) =>
+      el('button', { type: 'button', role: 'tab', 'aria-selected': state.tab === id ? 'true' : 'false', text, class: `${BTN} ${state.tab === id ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-white'}`, on: { click: () => { state.tab = id; render(); } } }));
+    state.historyBtn = tabButtons[2];
+    const body = state.tab === 'quick' ? quickTab() : state.tab === 'clip' ? clipTab() : null;
     root.replaceChildren(
       el('div', { class: 'max-w-3xl mx-auto space-y-4' },
-        el('div', { role: 'tablist', 'aria-label': 'Downloader sections', class: 'flex gap-2 flex-wrap' }, tabs.map(([id, text]) =>
-          el('button', { type: 'button', role: 'tab', 'aria-selected': state.tab === id ? 'true' : 'false', text, class: `${BTN} ${state.tab === id ? 'bg-white/15 text-white' : 'text-zinc-400 hover:text-white'}`, on: { click: () => { state.tab = id; render(); } } }))),
+        el('div', { role: 'tablist', 'aria-label': 'Downloader sections', class: 'flex gap-2 flex-wrap' }, tabButtons),
         state.error ? el('div', { class: 'rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-sm px-3 py-2', role: 'alert', text: state.error }) : null,
-        // jobs in progress stay visible on every tab, so closing and reopening the page never hides a running download
-        state.tab !== 'history' && state.jobs.some((j) => isActive(j.status)) ? el('ul', { class: 'space-y-3' }, state.jobs.filter((j) => isActive(j.status)).map(jobRow)) : null,
-        state.tab === 'quick' ? quickTab() : state.tab === 'clip' ? clipTab() : historyTab()));
+        // downloads in progress stay visible on every tab, so closing and reopening the page never hides one
+        state.jobsHost,
+        body));
+    refreshJobs();
     root.scrollTop = keep;
   }
 

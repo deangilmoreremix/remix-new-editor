@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import logging
 import mimetypes
 import shutil
@@ -25,6 +26,10 @@ def content_type(name: str) -> str:
     return _EXT_MIME.get(Path(name).suffix.lower()) or mimetypes.guess_type(name)[0] or "application/octet-stream"
 
 
+class _Superseded(Exception):
+    """The job was cancelled (or otherwise moved on) while this finalizer was running."""
+
+
 class Finalizer:
     """Turns an engine 'done' into a validated, stored asset.
 
@@ -38,16 +43,17 @@ class Finalizer:
 
     async def run(self, row: dict[str, Any]) -> None:
         job_id = row["id"]
+        uploaded: str | None = None  # object path written to storage but not yet published on the row
         scratch = Path(self._s.scratch_dir) / job_id
         started = time.monotonic()
         try:
             scratch.mkdir(parents=True, exist_ok=True)
-            await self._store.update(job_id, stage="fetching")
+            await self._stage(job_id, "fetching")
             src = scratch / "source"
             max_bytes = self._s.max_file_mb * 1024 * 1024
             raw_name = await self._up.download_file(row["upstream_job_id"], src, max_bytes)
 
-            await self._store.update(job_id, stage="validating")
+            await self._stage(job_id, "validating")
             kind = row["kind"]
             opts = row.get("options") or {}
             clip_len = None
@@ -58,7 +64,7 @@ class Finalizer:
 
             final, name = src, media.safe_filename(raw_name or row.get("title"), fallback="media")
             if media.needs_conversion(kind, info):
-                await self._store.update(job_id, stage="converting")
+                await self._stage(job_id, "converting")
                 ext = ".mp3" if kind == "audio" else ".mp4"
                 final = scratch / f"converted{ext}"
                 await media.convert(src, final, kind, info)
@@ -67,14 +73,22 @@ class Finalizer:
                 name = Path(name).stem + ext
             name = media.safe_filename(name, fallback="media")
 
-            await self._store.update(job_id, status="uploading", stage="uploading", percent=100)
+            await self._stage(job_id, "uploading", percent=100)
             path = f"{row['app_id']}/{row['user_id']}/{job_id}/{name}"
+            uploaded = path
             await self._blobs.upload(path, final, content_type(name))
-            await self._store.update(
-                job_id, status="done", stage="done", percent=100, storage_path=path, size_bytes=info.size,
+            published = await self._store.claim(
+                job_id, "uploading", "done", stage="done", percent=100, storage_path=path, size_bytes=info.size,
                 duration_s=info.duration, width=info.width, height=info.height, vcodec=info.vcodec,
                 acodec=info.acodec, finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), error=None)
+            if not published:  # cancelled during the upload: do not keep a file nobody can reach
+                raise _Superseded
+            uploaded = None
             log.info("job %s finalized in %.1fs (%d bytes, %s)", job_id, time.monotonic() - started, info.size, kind)
+        except (_Superseded, asyncio.CancelledError) as e:
+            await self._discard_object(uploaded)
+            if isinstance(e, asyncio.CancelledError):
+                raise
         except media.MediaError as e:
             await self._fail(job_id, e.code)
         except httpx.HTTPStatusError as e:
@@ -92,6 +106,19 @@ class Finalizer:
             except Exception:
                 log.warning("job %s: could not discard engine copy", job_id)
 
+    async def _stage(self, job_id: str, stage: str, **fields: Any) -> None:
+        """Record progress only while this finalizer still owns the job; otherwise stop."""
+        if not await self._store.claim(job_id, "uploading", "uploading", stage=stage, **fields):
+            raise _Superseded
+
+    async def _discard_object(self, path: str | None) -> None:
+        if path:
+            try:
+                await self._blobs.remove(path)
+            except Exception:
+                log.warning("could not remove orphaned object %s", path)
+
     async def _fail(self, job_id: str, code: str) -> None:
-        await self._store.update(job_id, status="failed", stage="failed", error=code,
-                                 finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        # conditional, so a job the user already cancelled stays cancelled
+        await self._store.claim(job_id, "uploading", "failed", stage="failed", error=code,
+                                finished_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
