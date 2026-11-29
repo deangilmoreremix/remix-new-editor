@@ -656,7 +656,11 @@ describe('protected application files — byte-for-byte integrity baseline', () 
     // dynamically imported and use the same owner client; publishing carries
     // the owner's interest map; editor-wide Delete/Backspace/Ctrl+D/Ctrl+Z
     // shortcuts no longer fire while typing in a field (isTypingTarget). Semantic coverage in section 5.
-        ['src/components/TimelineEditorPage.jsx', 'b8bc40369d738dfbe8b075a08cd00476c813366dac71cbaf0bfeb3ed84949721'], // re-recorded after merging develop with the Projects / publishing work
+    // Re-recorded once more, deliberately, for the approved email-campaign links work: the toolbar's Email entry
+    // now opens the Share panel (the simulated EmailCampaignModal was removed), and the editor passes the
+    // merge-tag / recipient-list options and the "remember the published link" step through the pure
+    // src/lib/editor/publish/shareEmailBridge.js. No upload call site, provider key or fetch was added. Semantic coverage in section 5.
+        ['src/components/TimelineEditorPage.jsx', 'e8bc115d92b7a24dd44d3a95ac352944c10925a7e9e8e1dd1ee0e2a5e6abb1dd'], // re-recorded for the approved email-campaign links work (Email entry opens the Share panel; see shareEmailBridge.js)
     ['src/components/ChatStudio.js', 'eaa16413b85735695edc1205677a1d4155d769e8f358bc93e719acefc246354a'],
     ['src/components/chat/ChatStudio.jsx', '596d60a5d1b78b38c4041af4c4606ff2e13ce667ef232218dc984b3e6943f909'],
     ['src/components/chat/ChatInput.jsx', '5401123b227dab3fe16b9e6124995b34edb96d0dcd2d54a149e8165a57a18693'],
@@ -969,6 +973,25 @@ describe('protected files — semantic integrity assertions', () => {
     // Opening a project must never silently replace an unsaved timeline.
     expect(source).toContain('is not saved as a project and will be replaced');
     // No browser-exposed provider key or direct provider fetch was introduced.
+    expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
+  });
+
+  it('TimelineEditorPage.jsx wires the email-campaign links only through the bridge module (no upload or provider path)', () => {
+    // Re-recorded for the approved email-campaign links work. The Email toolbar entry opens the existing Share panel,
+    // and everything else goes through the pure bridge, which uses the already-authenticated owner client.
+    const source = readSource('src/components/TimelineEditorPage.jsx');
+    expect(source).toContain("import * as shareEmail from '../lib/editor/publish/shareEmailBridge.js';");
+    expect(source).toContain('...shareEmail.panelOptions({ pub, tokens: () => projectTokens(state.tracks), client: publishOwnerClient, videoId })');
+    expect(source).toContain('shareEmail.remember(pub,');
+    expect(source).toMatch(/function openEmailCampaignModal\(\) \{\s*openPanel\('sharePanel'\)/);
+    // The simulated campaign modal is gone and nothing re-imports it.
+    expect(source).not.toContain('EmailCampaignModal.jsx');
+    // The shared upload entry points are untouched.
+    expect(source).toContain("import { supabase, uploadFileToStorage } from '../lib/hybrid-supabase.js';");
+    // The bridge adds no network path of its own: it only calls the publishClient module it is given.
+    const bridge = readSource('src/lib/editor/publish/shareEmailBridge.js');
+    expect(bridge).not.toMatch(/\bfetch\(|XMLHttpRequest|muapi|uploadFileToStorage|uploadService/);
+    expect(bridge).not.toMatch(DIRECT_PROVIDER_FETCH);
     expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
   });
 
