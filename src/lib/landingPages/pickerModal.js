@@ -18,6 +18,7 @@ import { sampleSections } from './sampleContent.js';
 import { createPageFromVideo, MAX_VIDEO_BYTES } from './ingest.js';
 import { updatePage, pageUrl, addContacts, personalUrl } from './client.js';
 import { createAiRewritePanel } from './aiRewritePanel.js';
+import { lockScroll, unlockScroll } from './scrollLock.js';
 import { normalizeItems, routeContent, listSlots, slotsFor, setSlot, resolveSlot, persistTrayMedia, typeOfItem } from './contentTray.js';
 import { useTrayItem } from './trayUse.js';
 import { exportLinksCsv } from './csv.js';
@@ -77,12 +78,12 @@ export function toPickerVideo(input) {
 // so the pieces that must always look right carry inline styles as well as classes.
 const CSS = {
   // Never filled, like the studios' prompt bar: outlined; the main action has a lime left edge (like Generate).
-  [BTN]: 'background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer',
-  [BTN_PRIMARY]: 'background:transparent;border:1px solid rgba(255,255,255,.14);border-left:2px solid var(--lp-accent, #d9ff00);color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer',
-  [`${INPUT} max-w-sm`]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;min-width:220px',
-  [INPUT]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:10px;padding:9px 12px;font-size:13px;width:100%',
-  card: 'background:#141414;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;text-align:left;color:#fff;cursor:pointer',
-  dialog: 'background:#0a0a0a;border:1px solid rgba(255,255,255,.12);border-radius:18px;color:#fff;overflow:hidden',
+  [BTN]: 'background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.8);border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer',
+  [BTN_PRIMARY]: 'background:transparent;border:1px solid rgba(255,255,255,.14);border-left:2px solid var(--lp-accent, #d9ff00);color:#fff;border-radius:999px;padding:9px 18px;font-size:13px;font-weight:700;cursor:pointer',
+  [`${INPUT} max-w-sm`]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:10px 18px;font-size:13px;min-width:220px',
+  [INPUT]: 'background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:14px;padding:9px 12px;font-size:13px;width:100%',
+  card: 'background:#141414;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:14px;text-align:left;color:#fff;cursor:pointer',
+  dialog: 'background:#0b0c10;border:1px solid rgba(255,255,255,.12);border-radius:28px;box-shadow:0 30px 80px -20px rgba(0,0,0,.9);color:#fff;overflow:hidden',
 };
 
 function el(tag, className, text) {
@@ -105,7 +106,6 @@ const brandDefaults = () => {
 };
 
 const MAX_IMAGE_MB = 15;
-let openCount = 0;
 
 /** `zIndex`: where the picker stacks (default 2000); a caller that is itself a full-screen window (the Template Generator, 9999) passes a higher one. */
 export function openLandingPagePicker({ video = null, items = [], template = null, data: startData = null, onEdit = null, saveLabel = 'Save page', customers = [], preselect = 'active', onPick, onClose, doneLabel = '', zIndex = 2000, deps = {} } = {}) {
@@ -116,14 +116,12 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   // the item the studio asked for stays the main one, even a local file (blob:) that the tray (https only) does not hold
   let src = asked && /^blob:/i.test(asked.url) ? asked : (routed.main || asked);      // a local file (blob:) is not https, so it is not in the tray but still the main item
   let tray = routed.all.length ? routed.all : (src ? [src] : []);
-  const prevOverflow = document.body.style.overflow;
-  document.body.style.overflow = 'hidden';
-  openCount += 1;
+  lockScroll();
 
   const overlay = el('div', 'fixed inset-0 flex items-center justify-center bg-black/80 backdrop-blur-xl p-2 md:p-6');
   overlay.style.zIndex = String(zIndex);
   overlay.dataset.landingPicker = '';
-  const dialog = el('div', 'w-full max-w-7xl h-full max-h-[94vh] flex flex-col rounded-2xl border border-white/10 bg-panel-bg overflow-hidden text-white');
+  const dialog = el('div', 'w-full max-w-7xl h-full max-h-[94vh] flex flex-col rounded-3xl border border-white/10 bg-panel-bg overflow-hidden text-white');
   dialog.style.cssText += CSS.dialog + ';width:100%;max-width:1280px;height:100%;max-height:94vh;display:flex;flex-direction:column';
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-modal', 'true');
@@ -167,8 +165,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     clearPreviews();
     overlay.remove();
     document.removeEventListener('keydown', onKey, true);
-    document.body.style.overflow = openCount > 1 ? 'hidden' : prevOverflow;
-    openCount -= 1;
+    unlockScroll();
     try { onClose?.(); } catch { /* caller bug must not leave the page locked */ }
   };
   const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea';
@@ -202,6 +199,14 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     }
     head.appendChild(el('h2', 'text-sm font-black uppercase tracking-widest', title));
     head.appendChild(el('div', 'flex-1'));
+    // My pages: on the designs, and on the first chooser when there is no video yet (that is where the window opens then).
+    if ((view === 'grid' || (view === 'video' && !src)) && !onEdit) {
+      const mine = el('button', BTN, 'My pages');
+      mine.type = 'button';
+      mine.dataset.myPages = '';
+      mine.addEventListener('click', async () => { const { openMyVideoPages } = await import('../../components/modals/MyVideoPagesModal.js'); openMyVideoPages({ zIndex: zIndex + 100 }); });
+      head.appendChild(mine);
+    }
     extras.forEach((x) => head.appendChild(x));
     const x = el('button', BTN, '✕');
     x.type = 'button';
@@ -604,7 +609,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     open.type = 'button';
     open.addEventListener('click', async () => {
       close();
-      try { const { navigate } = await import('../router.js'); navigate('video-pages'); } catch { showToast('Open Video Pages from the menu.', 'info', 3000); }
+      try { const { openMyVideoPages } = await import('../../components/modals/MyVideoPagesModal.js'); openMyVideoPages({ zIndex: zIndex + 100 }); } catch { showToast('Open My Video Pages from the Library.', 'info', 3000); }
     });
     const done = el('button', doneLabel ? BTN_PRIMARY : BTN, doneLabel || 'Done');
     done.type = 'button';
@@ -625,7 +630,10 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     Promise.race([loaded, limit]).then(() => { clearTimeout(timer); if (overlay.isConnected) showEdit(template); });
   } else {
     if (!onEdit) void cp.load();
-    if (!src) { back = () => showGrid(); showVideos(); } else showGrid();
+    // With a video: designs first. With none yet: straight to "upload / pick / paste a link"; choosing one then shows the
+    // designs (every design needs a video, so starting on the designs only bounced people back to this chooser).
+    if (src || onEdit) showGrid();
+    else { back = () => showGrid(); showVideos(); }
   }
   dialog.focus();
   return { close, element: overlay };

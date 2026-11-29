@@ -1,5 +1,5 @@
 export { registerAddon, getAddon, isAddonType, listAddons, createAddonClip, clipTimeRange, addonOptions } from './registry.js';
-export { INTERACTIVE_ADDONS, PROJECT_FORMS, PAUSE, LOOP, SKIP, HOTSPOT, LEAD_FORM, CTA_BUTTON } from './interactiveAddons.js';
+export { INTERACTIVE_ADDONS, PROJECT_FORMS, PAUSE, LOOP, SKIP, HOTSPOT, PATH_CHOICE, pathChoices, LEAD_FORM, CTA_BUTTON } from './interactiveAddons.js';
 export { AddonRuntime } from './runtime.js';
 export { renderAddonEditor, getPath, setPath } from './addonEditor.js';
 export { ensureOverlayLayer, clearOverlay, showPauseOverlay, showListBuilderOverlay, showOptinOverlay, showThanks, safeWebUrl, AFTER_SUBMIT_ACTIONS, backdropStyle, buildOptinForm, buildArrowHint, startPointer, formBackground } from './addonOverlay.js';
@@ -31,4 +31,5 @@ export { BLEND_CATEGORIES, BLEND_ITEMS, blendItemToAddon, getBlendItem, blendThu
 export { END_SCREENS, CONNECT_FORMS, TEMPLATE_LIBRARIES, getTemplate, templateToPreset, templateStart, templatePreviewProject, unknownTemplateTypes } from './templateLibrary.js';
 export { openTemplateWindow } from './templateWindow.js';
 export { POINTER_DESIGNS, POINTER_THEMES, POINTER_CATEGORIES, POINTER_MOTIONS, TARGET_MOTIONS, HINT_STYLES, HINT_POSITIONS, pointerSvg, getPointerDesign, isTargetDesign } from './pointerDesigns.js';
+export { OPTIN_DESIGNS, OPTIN_DESIGN_CATEGORIES, DESIGN_BASE, DESIGN_LAYOUTS, BADGE_ICONS, BUTTON_ICONS, applyOptinDesign, starterFields, getOptinDesign, safeDesignId, COLOR_SCHEMES, recolorOptin, schemeSwatch, contrastRatio } from './optinDesigns.js';
 export { pickVariant, applyVariant, hasVariantB, variantFor } from './abTest.js';

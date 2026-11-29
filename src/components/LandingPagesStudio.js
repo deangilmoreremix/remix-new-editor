@@ -6,6 +6,7 @@
 // src/pages/VideoPage.jsx.
 
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
 import { showToast } from '../lib/loading.js';
 import { supabase, primeSupabaseIdentity, getClerkUserId, isSupabaseConfigured } from '../lib/supabase.js';
 import { listBrands } from '../lib/brandStore.js';
@@ -15,6 +16,7 @@ import { AFTER_SUBMIT_OPTIONS } from '../lib/landingPages/afterSubmit.js';
 import { contactLabel } from '../lib/landingPages/csv.js';
 import { sampleSections } from '../lib/landingPages/sampleContent.js';
 import { ownPages } from '../lib/outreach/landingPage.js';
+import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.js';
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, listContacts,
@@ -55,9 +57,10 @@ async function copy(text, label) {
   }
 }
 
-export function LandingPagesStudio() {
-  const container = el('div', 'w-full h-full flex flex-col overflow-hidden bg-app-bg text-white');
-  mountStudioChrome(container, { title: 'My Video Pages', currentRoute: 'library' });
+/** My saved pages (list, edit, publish, share, analytics). It lives in a modal (components/modals/MyVideoPagesModal.js), not on a page of its own. */
+export function LandingPagesStudio({ embedded = false } = {}) {
+  const container = el('div', `w-full h-full flex flex-col overflow-hidden text-white ${embedded ? 'bg-panel-bg' : 'bg-app-bg'}`);
+  if (!embedded) mountStudioChrome(container, { title: 'My Video Pages', currentRoute: 'library' });
   const scroll = el('div', 'flex-1 overflow-y-auto');
   const inner = el('div', 'max-w-6xl mx-auto w-full px-4 md:px-8 py-8 flex flex-col gap-6');
   scroll.appendChild(inner);
@@ -66,9 +69,28 @@ export function LandingPagesStudio() {
   const state = { pages: [], sources: null };
 
   const signedIn = () => !!getClerkUserId();
+  // No separate sign-in here: wait for the SmartVid account (Clerk) to load, then carry on automatically.
+  // One-shot, with a bounded retry if Clerk is unavailable; removed when the page closes (container.cleanup).
+  let cancelWait = null;
+  let closed = false;
+  const waitForAccount = async () => {
+    if (cancelWait || closed) return;
+    try {
+      const { whenClerkUser } = await import('../lib/clerkInit.js');
+      // Closed (or already waiting) while the import was pending: register nothing.
+      if (cancelWait || closed) return;
+      cancelWait = whenClerkUser(() => { if (inner.isConnected) showList(); });
+    } catch { /* Clerk unavailable: stay on the connecting message */ }
+  };
+  const prevCleanup = container.cleanup;
+  container.cleanup = () => { closed = true; if (cancelWait) cancelWait(); if (typeof prevCleanup === 'function') prevCleanup(); };
   const guard = () => {
     if (!isSupabaseConfigured()) { inner.replaceChildren(el('p', 'text-sm text-secondary', 'Video pages need the Supabase connection, which is not configured here.')); return false; }
-    if (!signedIn()) { inner.replaceChildren(el('p', 'text-sm text-secondary', 'Sign in to create and manage video landing pages.')); return false; }
+    if (!signedIn()) {
+      inner.replaceChildren(el('p', 'text-sm text-secondary', 'Connecting your SmartVid account…'));
+      waitForAccount();
+      return false;
+    }
     return true;
   };
 
@@ -78,7 +100,7 @@ export function LandingPagesStudio() {
     inner.replaceChildren(el('p', 'text-sm text-secondary', 'Loading your pages…'));
     try {
       // A Video Outreach campaign's page belongs to that video (edited in Video Outreach), so it is not listed here.
-      state.pages = ownPages(await listPages(await ownerClient()));
+      state.pages = ownPages(await listPages(await ownerClient(), getClerkUserId()));
     } catch (err) {
       inner.replaceChildren(el('p', 'text-sm text-red-300', err.message || 'Could not load your pages.'));
       return;
@@ -95,7 +117,7 @@ export function LandingPagesStudio() {
     // Pages are made from a video: the shared picker lets you upload one, pick one you made, or paste a link.
     newBtn.addEventListener('click', async () => {
       const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
-      openLandingPagePicker({});
+      openLandingPagePicker({ zIndex: 2200 });   // above this window
     });
     head.append(titleWrap, newBtn);
 
@@ -175,9 +197,29 @@ export function LandingPagesStudio() {
     });
 
     const shareRow = el('div', 'flex flex-wrap items-center gap-2 text-xs text-secondary');
+    // Retarget for this page's video: on, or a button to turn it on for a page made before it was linked.
+    const retargetEl = () => {
+      if (current.source?.kind === 'outreach' || /\.(png|jpe?g|webp|gif|avif)(?:[?#]|$)/i.test(String(current.video_url || ''))) return null;
+      if (pageVideoId(current)) return el('span', 'text-xs text-secondary', '↻ Retarget is on for this page\u2019s video');
+      const b = el('button', BTN, '↻ Turn on Retarget');
+      b.type = 'button';
+      b.title = 'Track plays of this page\u2019s video in Analytics and get follow-up suggestions';
+      b.addEventListener('click', async () => {
+        b.disabled = true; b.textContent = 'Setting up…';
+        try {
+          current = { ...current, ...(await linkExistingPage(await ownerClient(), current)) };
+          showToast('Retarget is on for this page\u2019s video', 'success', 3500);
+        } catch (err) {
+          showToast(err.message || 'Could not turn on Retarget', 'error', 4500);
+        }
+        drawShare();
+      });
+      return b;
+    };
     const drawShare = () => {
       shareRow.replaceChildren();
-      if (!current.published) { shareRow.textContent = 'Draft: only you can see it. Publish to get a shareable link.'; return; }
+      const rt = retargetEl();
+      if (!current.published) { shareRow.textContent = 'Draft: only you can see it. Publish to get a shareable link.'; if (rt) shareRow.append(rt); return; }
       const url = pageUrl(current.id);
       const a = el('a', 'text-primary hover:underline break-all', url);
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -187,6 +229,7 @@ export function LandingPagesStudio() {
       copyBtn.addEventListener('click', () => copy(url, 'Link'));
       embedBtn.addEventListener('click', () => copy(embedCode(current.id), 'Embed code'));
       shareRow.append(a, copyBtn, embedBtn);
+      if (rt) shareRow.append(rt);
     };
 
     const markDirty = () => { dirty = true; dirtyTag.textContent = 'Unsaved changes'; };

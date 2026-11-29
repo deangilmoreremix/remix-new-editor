@@ -17,10 +17,10 @@ import { createMarketingAdMode, validateAd, buildAdParams } from './studios/Mark
 import { createPendingJobTracker } from '../lib/pendingJobs.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
 import { showToast } from '../lib/loading.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { uploadFileToSupabase } from '../lib/uploadService.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const SCENE_PRESETS = [
   'Studio white background', 'Luxury marble surface', 'Outdoor natural light',
@@ -203,6 +203,7 @@ const COMMERCIAL_MODELS = [
 
   const sceneGrid = document.createElement('div');
   sceneGrid.className = 'flex flex-wrap gap-2';
+  sceneGrid.dataset.help = 'scene preset';
   SCENE_PRESETS.forEach(s => {
     const chip = document.createElement('button');
     chip.className = s === selectedScene
@@ -228,6 +229,7 @@ const COMMERCIAL_MODELS = [
 
   const formatRow = document.createElement('div');
   formatRow.className = 'flex gap-2 flex-wrap';
+  formatRow.dataset.help = 'ad format';
   FORMAT_PRESETS.forEach(f => {
     const btn = document.createElement('button');
     btn.className = f.name === selectedFormat.name
@@ -301,7 +303,9 @@ const COMMERCIAL_MODELS = [
   // Action row — unified Image Studio layout (Advanced)
   const actionRow = createActionRow();
   const advanced = createAdvancedPanel({ id: 'commercial-advanced-btn', elements: [dynamicControlsContainer] });
+  let lastResult = { url: '', type: 'image' }; // the latest finished product shot or ad video, for the Video Pages button
   arrangeActionRow(actionRow, { advanced: advanced.button });
+  actionRow.appendChild(createStudioVideoPagesButton({ studioId: 'commercial', getResult: () => lastResult.url, getAsset: () => ({ type: lastResult.type }) }));
 
   const genBtn = document.createElement('button');
  genBtn.type = 'button';
@@ -311,7 +315,7 @@ const COMMERCIAL_MODELS = [
   formCard.appendChild(createStudioActionBar({ row: actionRow, generate: genBtn }));
   formCard.appendChild(advanced.panel);
 
-  // Enhancement tools overflow menu (Recipes, Monetize, Prompts)
+  // Enhancement tools overflow menu (Recipes, Prompts)
   const enhanceMenu = document.createElement('div');
   enhanceMenu.className = 'overflow-menu shrink-0';
   enhanceMenu.innerHTML = `
@@ -320,7 +324,6 @@ const COMMERCIAL_MODELS = [
     </button>
     <div class="overflow-menu__panel">
       <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-      <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
       <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
     </div>
   `;
@@ -343,11 +346,8 @@ const COMMERCIAL_MODELS = [
       const action = item.dataset.enhance;
       if (action === 'recipe') {
         openRecipeModal({
-          onRunRecipe: (url) => {
-          }
+          studio: 'commercial'
         }).catch(() => {});
-      } else if (action === 'monetize') {
-        openMonetizationHub().catch(() => {});
       } else if (action === 'prompts') {
         openPromptGallery({
           appTheme: 'commercial-studio',
@@ -448,6 +448,7 @@ const COMMERCIAL_MODELS = [
         }
         openSocialPublish({ mediaUrl, mediaType: 'video' });
       };
+      lastResult = { url: res.url, type: 'video' };
       saveGeneration({
         studio: 'commercial', type: 'video', url: res.url, prompt: script, model: 'seedance-2-vip-omni-reference',
         parameters: { format: adMode.state.format.name, aspect_ratio: adMode.state.ratio, resolution: adMode.state.res, duration: adMode.state.duration },
@@ -495,6 +496,7 @@ const COMMERCIAL_MODELS = [
       }
       const result = await muapi.generateI2I(params);
        if (result?.url) {
+         lastResult = { url: result.url, type: 'image' };
          resultArea.classList.remove('hidden');
          resultArea.innerHTML = `
            <div class="bg-card-bg/80 border border-white/10 rounded-2xl p-4 animate-fade-in-up">

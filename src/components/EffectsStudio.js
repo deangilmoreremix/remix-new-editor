@@ -30,8 +30,8 @@ import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateReso
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
 import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 const EFFECT_TABS = [
   { id: 'image-effects', label: 'Image Effects', type: 'i2i', field: 'name' },
@@ -67,7 +67,9 @@ function getEffectsForModel(modelId) {
 
 async function EffectsCatalogStudio() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden relative';
+  // Mobile: the whole studio scrolls (header + effects list + controls stack
+  // taller than the viewport). Desktop: fixed layout with per-panel scrolling.
+  container.className = 'studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-y-auto overflow-x-hidden md:overflow-hidden relative';
   mountStudioChrome(container, { currentRoute: 'effects' });
 
   let activeTab = EFFECT_TABS[0];
@@ -183,10 +185,10 @@ async function EffectsCatalogStudio() {
   container.appendChild(topBar);
 
   const bodyArea = document.createElement('div');
-  bodyArea.className = 'flex flex-1 overflow-hidden';
+  bodyArea.className = 'studio-short-body flex shrink-0 md:shrink md:flex-1 md:min-h-0 md:overflow-hidden';
 
   const effectsPanel = document.createElement('div');
-  effectsPanel.className = 'w-full md:w-[340px] lg:w-[400px] shrink-0 overflow-y-auto px-4 md:px-6 pb-6 md:border-r border-white/5';
+  effectsPanel.className = 'w-full max-h-[60vh] md:max-h-none md:w-[340px] lg:w-[400px] shrink-0 overflow-y-auto custom-scrollbar px-4 md:px-6 pb-6 md:border-r border-white/5';
 
   const searchInput = document.createElement('input');
   searchInput.type = 'text';
@@ -199,7 +201,7 @@ async function EffectsCatalogStudio() {
   effectsPanel.appendChild(effectsGrid);
 
   const previewPanel = document.createElement('div');
-  previewPanel.className = 'hidden md:flex flex-1 flex-col overflow-y-auto';
+  previewPanel.className = 'hidden md:flex flex-1 min-h-0 flex-col overflow-y-auto custom-scrollbar';
 
   const previewTop = document.createElement('div');
   previewTop.className = 'p-4 lg:p-6 flex flex-col gap-4 flex-1';
@@ -355,6 +357,17 @@ async function EffectsCatalogStudio() {
   };
   outputActions.appendChild(landingActionBtn);
 
+  // Retarget: track viewers of a video result and open its follow-up suggestions
+  const retargetActionBtn = createRetargetButton({ like: downloadActionBtn });
+  retargetActionBtn.textContent = '\u21BB Retarget';
+  retargetActionBtn.onclick = () => {
+    const url = outputPreview.getUrl();
+    if (!url) { showToast('No result yet', 'warning'); return; }
+    if (lastResultType !== 'video') { showToast('Retarget works on videos.', 'info'); return; }
+    void retargetFor({ url, type: 'video', studio: 'effects' }, { toast: (m) => showToast(m, 'info') });
+  };
+  outputActions.appendChild(retargetActionBtn);
+
   const addToLibraryBtn = document.createElement('button');
   addToLibraryBtn.type = 'button';
   addToLibraryBtn.className = 'flex-1 min-w-[100px] bg-white/10 hover:bg-white/20 border border-white/10 text-white px-3 py-2 rounded-xl text-[10px] font-bold transition-all active:scale-95';
@@ -506,7 +519,7 @@ generateBtn.type = 'button';
     promptRow.appendChild(effectsPublishBtn);
     const actionRow = createActionRow();
     const personalizeHandle = mountPersonalizeTrigger({ controlsContainer: actionRow, getTextarea: () => promptInput, appId: 'effects-studio' });
-    // Enhancement tools overflow menu (Recipes, Monetize, Prompts)
+    // Enhancement tools overflow menu (Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -515,7 +528,6 @@ generateBtn.type = 'button';
       </button>
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -538,11 +550,8 @@ generateBtn.type = 'button';
         const action = item.dataset.enhance;
         if (action === 'recipe') {
           openRecipeModal({
-            onRunRecipe: (url) => {
-            }
+            studio: 'effects'
           }).catch((err) => console.error('[Recipe] open failed:', err));
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch((err) => console.error('[Monetization] open failed:', err));
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'video-studio',
