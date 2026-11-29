@@ -186,8 +186,8 @@ export function MediaTools({ asset, title, meta, onReplaceAsset, onUpdateThumbna
         </section>
       )}
 
-      {asset.type === 'video' && <AudioTools title={title} getSource={source} onOutput={addOutput} />}
-      {asset.type === 'video' && <TextOverlayTools duration={dur} getSource={source} onOutput={addOutput} />}
+      {asset.type === 'video' && <AudioTools key={asset.url} title={title} getSource={source} onOutput={addOutput} />}
+      {asset.type === 'video' && <TextOverlayTools key={asset.url} duration={dur} getSource={source} onOutput={addOutput} />}
 
       <section aria-label="Compression">
         <h4 className={h4}>Compress</h4>

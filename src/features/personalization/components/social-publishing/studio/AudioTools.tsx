@@ -61,14 +61,19 @@ export function AudioTools({ title, getSource, onOutput, deps = defaultDeps }: P
   const run = useCallback(async (what: string, fn: (signal: AbortSignal, progress: (f: number | null) => void) => Promise<string>) => {
     abortRef.current?.abort()
     const ac = new AbortController(); abortRef.current = ac
+    const current = () => abortRef.current === ac // only the newest run may touch the screen
     setMsg(null); setBusy({ what, progress: null })
-    try { setMsg({ kind: 'ok', text: await fn(ac.signal, (f) => setBusy({ what, progress: f })) }) }
-    catch (e: any) { setMsg({ kind: 'err', text: e?.name === 'MediaCancelledError' || e?.name === 'AbortError' ? 'Cancelled. Nothing was changed.' : `${what} failed: ${e?.message ?? e}. Your video is unchanged.` }) }
-    finally { setBusy(null) }
+    try {
+      const text = await fn(ac.signal, (f) => { if (current()) setBusy({ what, progress: f }) })
+      if (current()) setMsg({ kind: 'ok', text })
+    }
+    catch (e: any) { if (current()) setMsg({ kind: 'err', text: e?.name === 'MediaCancelledError' || e?.name === 'AbortError' ? 'Cancelled. Nothing was changed.' : `${what} failed: ${e?.message ?? e}. Your video is unchanged.` }) }
+    finally { if (current()) setBusy(null) }
   }, [])
 
-  const analyse = () => run('Reading audio', async () => {
+  const analyse = () => run('Reading audio', async (signal) => {
     const buf = await deps.decode(await getSource())
+    if (signal.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError' })
     setBuffer(buf)
     const ch = buf.getChannelData(0)
     setWave(peaks(ch, 160))
@@ -99,9 +104,11 @@ export function AudioTools({ title, getSource, onOutput, deps = defaultDeps }: P
   const settings = clampSettings(s, buffer?.duration ?? Infinity)
   const changed = !isUnchanged(settings)
 
-  const downloadWav = () => run('Rendering audio', async () => {
+  const downloadWav = () => run('Rendering audio', async (signal) => {
     if (!buffer) throw new Error('Read the audio first')
-    downloadBlob(audioBufferToWav(await deps.render(buffer, settings)), exportFilename('audio', title, 'wav'))
+    const wav = audioBufferToWav(await deps.render(buffer, settings))
+    if (signal.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError' })
+    downloadBlob(wav, exportFilename('audio', title, 'wav'))
     return 'Downloaded.'
   })
 
@@ -109,6 +116,7 @@ export function AudioTools({ title, getSource, onOutput, deps = defaultDeps }: P
     if (!buffer) throw new Error('Read the audio first')
     const rendered = await deps.render(buffer, settings)
     const out = await deps.applyToVideo({ file: await getSource(), audioBuffer: rendered, onProgress: (f) => progress(f), signal })
+    if (signal.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError' })
     onOutput({ label: 'Audio adjusted', kind: 'video', blob: out.blob })
     return 'Done. Find the new video under Prepared files. (Apply audio changes after trimming, not together with it.)'
   })

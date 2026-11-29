@@ -21,16 +21,18 @@ export function TextOverlayTools({ duration, getSource, onOutput, apply = defaul
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
   const [typed, setTyped] = useState<string | null>(null)
   const previewRef = useRef<HTMLDivElement | null>(null)
+  const anim = useRef<Animation | null>(null)
   const abortRef = useRef<AbortController | null>(null)
   const raf = useRef(0)
   const d = (patch: Partial<TextOverlay>) => setDraft((x) => ({ ...x, ...patch }))
   const len = Math.max(0.5, draft.end - draft.start)
 
-  useEffect(() => () => { abortRef.current?.abort(); cancelAnimationFrame(raf.current) }, [])
+  useEffect(() => () => { abortRef.current?.abort(); cancelAnimationFrame(raf.current); anim.current?.cancel() }, [])
 
   /** Plays the preview with the Web Animations API, from the same curves the export draws with. Typewriter steps the characters instead. */
   const replay = () => {
     cancelAnimationFrame(raf.current); setTyped(null)
+    anim.current?.cancel() // a replay replaces the previous one instead of stacking on it
     const el = previewRef.current
     if (!el) return
     if (draft.preset === 'typewriter') {
@@ -45,20 +47,22 @@ export function TextOverlayTools({ duration, getSource, onOutput, apply = defaul
       return
     }
     if (typeof el.animate !== 'function') return
-    el.animate(toKeyframes(draft.preset, len, { length: draft.text.length }), { duration: len * 1000, fill: 'both', easing: 'linear' })
+    anim.current = el.animate(toKeyframes(draft.preset, len, { length: draft.text.length }), { duration: len * 1000, fill: 'both', easing: 'linear' })
   }
 
   const burn = async () => {
     abortRef.current?.abort()
     const ac = new AbortController(); abortRef.current = ac
+    const current = () => abortRef.current === ac // only the newest run may touch the screen
     setMsg(null); setBusy(null)
     try {
-      const out = await apply({ file: await getSource(), overlays: list, onProgress: (f) => setBusy(f), signal: ac.signal })
+      const out = await apply({ file: await getSource(), overlays: list, onProgress: (f) => { if (current()) setBusy(f) }, signal: ac.signal })
+      if (ac.signal.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError' })
       onOutput({ label: `Animated text (${list.length})`, kind: 'video', blob: out.blob })
       setMsg({ kind: 'ok', text: 'Done. Find the new video under Prepared files.' })
     } catch (e: any) {
-      setMsg({ kind: 'err', text: e?.name === 'MediaCancelledError' || e?.name === 'AbortError' ? 'Cancelled. Nothing was changed.' : `Adding text failed: ${e?.message ?? e}. Your video is unchanged.` })
-    } finally { setBusy(false) }
+      if (current()) setMsg({ kind: 'err', text: e?.name === 'MediaCancelledError' || e?.name === 'AbortError' ? 'Cancelled. Nothing was changed.' : `Adding text failed: ${e?.message ?? e}. Your video is unchanged.` })
+    } finally { if (current()) setBusy(false) }
   }
 
   const bad = !draft.text.trim() ? 'Type some text.' : duration && draft.start >= duration ? `The video is only ${duration.toFixed(1)} s long.` : draft.end <= draft.start ? 'The end must be after the start.' : ''
