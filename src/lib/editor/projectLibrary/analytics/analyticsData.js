@@ -70,10 +70,13 @@ export function retentionPoints(rows) {
   return pts;
 }
 
+/** An overlay click is a hotspot, except a "Choose your path" pick, which the player already labels "Path: <choice>". */
+const overlayClickLabel = (label) => (/^Path: /.test(String(label)) ? String(label) : `Hotspot: ${label}`);
+
 export function conversionRows(rows, labels = {}) {
   return (rows || []).map((r) => {
     const label = r.label || labels[String(r.clip_id)] || TYPE_LABEL[r.type] || 'Interaction';
-    return { label: r.type === 'lead_submit' ? `Lead: ${label}` : r.type === 'call_click' ? `Call: ${label}` : r.type === 'overlay_click' && (r.label || labels[String(r.clip_id)]) ? `Hotspot: ${r.label || labels[String(r.clip_id)]}` : label, clicks: Number(r.sessions) || 0, uniqueSessions: Number(r.sessions) || 0 };
+    return { label: r.type === 'lead_submit' ? `Lead: ${label}` : r.type === 'call_click' ? `Call: ${label}` : r.type === 'overlay_click' && (r.label || labels[String(r.clip_id)]) ? overlayClickLabel(r.label || labels[String(r.clip_id)]) : label, clicks: Number(r.sessions) || 0, uniqueSessions: Number(r.sessions) || 0 };
   });
 }
 
@@ -101,9 +104,11 @@ const optionalRpc = (client, name, args) => rpc(client, name, args).catch(() => 
 export async function getProjectVideo(client, projectId, videoId = null) {
   // A project can have several publications (one per published timeline): when the caller knows which one it is
   // showing, use exactly that video instead of the most recently updated one.
+  // Someone publishing without an account has no cloud project row: the video is then found by its own id.
+  if (!projectId && !videoId) return null;
   let q = client.from('published_videos')
-    .select('id, title, published, project, slug, privacy, revision, updated_at')
-    .eq('project_id', projectId);
+    .select('id, title, published, project, slug, privacy, revision, updated_at');
+  if (projectId) q = q.eq('project_id', projectId);
   if (videoId) q = q.eq('id', videoId);
   const { data, error } = await q.order('updated_at', { ascending: false }).limit(1).maybeSingle();
   if (error) throw new Error(error.message || 'Could not load the published video');
