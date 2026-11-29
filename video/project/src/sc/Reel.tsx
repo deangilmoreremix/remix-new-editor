@@ -18,8 +18,8 @@ import { UiToBrandMorph, MORPH_LAND_FRAME, MORPH_SFX_HINTS } from './shots/UiToB
 type Kind = 'whoosh' | 'impact' | 'riser' | 'sparkle' | 'pop' | 'click';
 type Hint = { at: number; kind: Kind | string; note?: string };
 const SFX_MAP: Record<string, { src: string; vol: number }> = {
-  whoosh: { src: 'air-woosh-quick', vol: 0.3 }, impact: { src: 'hit-weak', vol: 0.36 }, riser: { src: 'riser-cine', vol: 0.28 },
-  sparkle: { src: 'sparkle-touch', vol: 0.28 }, pop: { src: 'transition-snap', vol: 0.2 }, click: { src: 'click-camera', vol: 0.3 },
+  whoosh: { src: 'air-woosh-quick', vol: 0.5 }, impact: { src: 'hit-weak', vol: 0.55 }, riser: { src: 'riser-cine', vol: 0.4 },
+  sparkle: { src: 'sparkle-touch', vol: 0.4 }, pop: { src: 'transition-snap', vol: 0.3 }, click: { src: 'click-camera', vol: 0.4 },
 };
 // the BGM already carries the beat: keep at most `cap` cues per shot, big ones first, soft ticks last
 const pick = (hints: readonly Hint[], cap = 4): Hint[] => {
@@ -41,8 +41,11 @@ const Label: React.FC<{ text: string; D: number }> = ({ text, D }) => {
   );
 };
 
+// layout-level zoom (CSS `zoom`), not transform scale, so text rasterises at the final size and stays sharp (skill rule)
 const Zoom: React.FC<{ k: number; children: React.ReactNode }> = ({ k, children }) => (
-  <AbsoluteFill style={{ transform: `scale(${k})`, transformOrigin: '50% 50%' }}>{children}</AbsoluteFill>
+  <AbsoluteFill style={{ overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', left: (-(k - 1) * 960) / k, top: (-(k - 1) * 540) / k, width: 1920, height: 1080, zoom: k }}>{children}</div>
+  </AbsoluteFill>
 );
 
 export type RItem = { id: string; beats: number; render: (D: number) => React.ReactNode; hints: readonly Hint[]; labels?: string[]; sfxCap?: number };
@@ -58,7 +61,6 @@ const lab = (labels: string[] | undefined, D: number) => {
 export const REEL_ITEMS: RItem[] = [
   { id: 'runway-ground-skim', beats: 8, render: (D) => <RunwayGroundSkim D={D} />, hints: RUNWAY_SFX_HINTS, labels: ['Image'] },
   { id: 'graze-face-tour', beats: 10, render: (D) => <GrazeFaceTour D={D} />, hints: GRAZE_SFX_HINTS, labels: ['Cinema', 'Director'] },
-  { id: 'steep-tilt-glide', beats: 8, render: (D) => <SteepTiltGlide D={D} />, hints: STEEPTILT_SFX_HINTS, labels: ['Storyboard'] },
   { id: 'title-blur-slide', beats: 6, render: (D) => <TitleBlurSlide D={D} />, hints: TITLE_SFX_HINTS, sfxCap: 2 },
   { id: 'before-after-slider-scrub', beats: 10, render: (D) => <BeforeAfterSliderScrub D={D} />, hints: SLIDER_SFX_HINTS, labels: ['Edit'] },
   { id: 'avatar-bracket-carousel', beats: 10, render: (D) => <Zoom k={1.6}><AvatarBracketCarousel D={D} /></Zoom>, hints: AVATAR_SFX_HINTS, labels: ['Character', 'Influencer'], sfxCap: 3 },
@@ -85,10 +87,13 @@ export const Reel: React.FC<{ items: RItem[]; bgm?: boolean; bgmFromBeat?: numbe
           {it.render(D)}
           {lab(it.labels, D)}
           {pick(it.hints, it.sfxCap ?? 4).map((h, j) => {
-            const m = h.kind === 'bigimpact' ? { src: 'impact-cine-big', vol: 0.6 } : SFX_MAP[h.kind] ?? SFX_MAP.click;
-            return <Sequence key={j} from={Math.max(0, h.at)}><Audio src={staticFile(`sfx/${m.src}.mp3`)} volume={m.vol} /></Sequence>;
+            const big = h.kind === 'bigimpact';
+            const m0 = big ? { src: 'impact-cine-big', vol: 0.8 } : SFX_MAP[h.kind] ?? SFX_MAP.click;
+            const m = h.kind === 'whoosh' && j % 2 === 1 ? { src: 'sweep-short', vol: 0.45 } : m0; // alternate samples so cues do not machine-gun
+            const dur = big ? 80 : undefined;
+            return <Sequence key={j} from={Math.max(0, h.at)} durationInFrames={dur}><Audio src={staticFile(`sfx/${m.src}.mp3`)} volume={dur ? (ff: number) => m.vol * interpolate(ff, [dur - 14, dur], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : m.vol} /></Sequence>;
           })}
-          {i > 0 ? <Sequence from={-2}><Audio src={staticFile('sfx/transition-snap.mp3')} volume={0.18} /></Sequence> : null}
+          {i > 0 ? <Sequence from={-2} durationInFrames={20}><Audio src={staticFile('sfx/transition-snap.mp3')} volume={0.28} /></Sequence> : null}
         </Sequence>
       ))}
       {bgm ? <Audio src={staticFile('audio/bgm.mp3')} startFrom={bgmStartFrame(bgmFromBeat)} volume={vol} /> : null}

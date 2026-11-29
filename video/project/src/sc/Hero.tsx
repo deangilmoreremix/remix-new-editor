@@ -6,7 +6,7 @@ import { NeonFrameOrbitDrop } from './shots/NeonFrameOrbitDrop';
 import { PageWaterfallWall } from './shots/PageWaterfallWall';
 import { OutroGroupPhotoLaunch, SLAM_FRAME } from './shots/OutroGroupPhotoLaunch';
 
-export type Sfx = { at: number; src: string; vol: number; note: string };
+export type Sfx = { at: number; src: string; vol: number; note: string; dur?: number };
 
 export type Item = { id: string; beats: number; render: (D: number) => React.ReactNode };
 
@@ -14,7 +14,7 @@ export const HERO_ITEMS: Item[] = [
   { id: 'letterspace-materialize', beats: 7, render: (D) => <LetterspaceMaterialize D={D} /> },
   { id: 'neon-frame-orbit-drop', beats: 10, render: (D) => <NeonFrameOrbitDrop D={D} /> },
   { id: 'page-waterfall-wall', beats: 10, render: (D) => <PageWaterfallWall D={D} /> },
-  { id: 'outro-group-photo-launch', beats: 10, render: (D) => <OutroGroupPhotoLaunch D={D} /> },
+  { id: 'outro-group-photo-launch', beats: 11, render: (D) => <OutroGroupPhotoLaunch D={D} /> },
 ];
 
 const starts = (items: Item[]) => { let b = 0; return items.map((it) => { const s = beatF(b); b += it.beats; return { s, e: beatF(b), D: beatF(b) - s, it }; }); };
@@ -31,17 +31,17 @@ const sfxFor = (id: string, D: number): Sfx[] => {
       { at: D - 14, src: 'sweep-fast', vol: 0.35, note: 'hand-off into the product' },
     ];
     case 'neon-frame-orbit-drop': return [
-      { at: 0, src: 'air-woosh-quick', vol: 0.4, note: 'frame traces' },
-      { at: 34, src: 'swoosh-quick', vol: 0.35, note: 'components in the air, orbit mid-swing' },
-      { at: 66, src: 'hit-weak', vol: 0.45, note: 'everything lands on the same frame' },
-      { at: 70, src: 'keyboard', vol: 0.3, note: 'prompt typing starts' },
+      { at: 0, src: 'air-woosh-quick', vol: 0.5, note: 'frame traces' },
+      { at: 34, src: 'swoosh-quick', vol: 0.45, note: 'components in the air, orbit mid-swing' },
+      { at: 66, src: 'hit-weak', vol: 0.6, note: 'everything lands on the same frame' },
+      { at: 70, src: 'keyboard', vol: 0.4, note: 'prompt typing starts', dur: 76 },
     ];
     case 'page-waterfall-wall': return [
       { at: 0, src: 'sweep-short', vol: 0.35, note: 'wall wakes' },
     ];
     case 'outro-group-photo-launch': return [
-      { at: 4, src: 'riser-cine', vol: 0.4, note: 'riser under the assembly' },
-      { at: SLAM_FRAME, src: 'impact-cine-big', vol: 0.65, note: 'wordmark slam, the one big hit' },
+      { at: 4, src: 'riser-cine', vol: 0.5, note: 'riser under the assembly' },
+      { at: SLAM_FRAME, src: 'impact-cine-big', vol: 0.8, note: 'wordmark slam, the one big hit', dur: 80 },
       { at: 61, src: 'sparkle', vol: 0.4, note: 'rule grows' },
     ];
     default: return [];
@@ -58,7 +58,7 @@ export const Film: React.FC<{ items: Item[]; bgm?: boolean; bgmFromBeat?: number
         <Sequence key={it.id + i} from={s} durationInFrames={D}>
           {it.render(D)}
           {sfxFor(it.id, D).map((x, j) => (
-            <Sequence key={j} from={x.at}><Audio src={staticFile(`sfx/${x.src}.mp3`)} volume={x.vol} /></Sequence>
+            <Sequence key={j} from={x.at} durationInFrames={x.dur}><Audio src={staticFile(`sfx/${x.src}.mp3`)} volume={x.dur ? (ff: number) => x.vol * interpolate(ff, [(x.dur ?? 0) - 14, x.dur ?? 0], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : x.vol} /></Sequence>
           ))}
         </Sequence>
       ))}

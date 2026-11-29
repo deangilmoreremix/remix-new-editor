@@ -71,10 +71,10 @@ export const LetterspaceMaterialize: React.FC<{ D: number }> = ({ D }) => {
       }} />
       <div style={{ display: 'flex', gap: GAP, alignItems: 'center' }}>{letters}</div>
       <div style={{
-        position: 'absolute', left: 0, right: 0, top: 640, textAlign: 'center', opacity: kick * 0.6,
-        fontFamily: BRAND.font, fontWeight: 500, fontSize: 26, letterSpacing: '0.22em', color: '#ffffff', textTransform: 'none',
+        position: 'absolute', left: 0, right: 0, top: 640, textAlign: 'center', opacity: kick * 0.85,
+        fontFamily: BRAND.font, fontWeight: 600, fontSize: 34, letterSpacing: '0.18em', color: '#ffffff', textTransform: 'none',
       }}>
-        Every creative tool, one place
+        Every creative tool, one place.
       </div>
     </AbsoluteFill>
   );

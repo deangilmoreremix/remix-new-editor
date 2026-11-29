@@ -1,6 +1,6 @@
 import React from 'react';
-import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from 'remotion';
-import { BRAND, beatF } from './beat';
+import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { BRAND, beatF, bgmStartFrame } from './beat';
 import { REEL_ITEMS, RItem } from './Reel';
 import { HERO_ITEMS } from './Hero';
 import { LogoShrinkLockup, StackMark } from './shots';
@@ -15,7 +15,6 @@ export const CLIPS: { id: string; item: RItem; beats: number }[] = [
   { id: 'c02-apps', item: heroItem('page-waterfall-wall'), beats: 14 },
   { id: 'c04-image', item: byId('runway-ground-skim')!, beats: 12 },
   { id: 'c05-cinema-director', item: byId('graze-face-tour')!, beats: 14 },
-  { id: 'c06-storyboard', item: byId('steep-tilt-glide')!, beats: 12 },
   { id: 'c07-edit', item: byId('before-after-slider-scrub')!, beats: 14 },
   { id: 'c08-character-influencer', item: byId('avatar-bracket-carousel')!, beats: 14 },
   { id: 'c09-avatar-lipsync', item: byId('quad-split-parallel-scenes')!, beats: 12 },
@@ -79,18 +78,29 @@ export const SOCIAL_ITEMS: SItem[] = [
   { id: 'lockup', beats: 7, render: (D) => <VCenter><LogoShrinkLockup D={D} /></VCenter> },
 ];
 export const socialFrames = () => beatF(SOCIAL_ITEMS.reduce((a, i) => a + i.beats, 0));
-export const SocialFilm: React.FC = () => {
+export const SocialFilm: React.FC<{ bgm?: boolean }> = ({ bgm = true }) => {
   let b = 0;
+  const total = socialFrames();
+  const vol = (f: number) => 0.34 * interpolate(f, [0, 30, total - 50, total], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
     <AbsoluteFill style={{ background: BRAND.bg }}>
-      {SOCIAL_ITEMS.map((it) => {
-        const s = beatF(b); b += it.beats; const D = beatF(b) - s;
+      {SOCIAL_ITEMS.map((it, i) => {
+        const s0 = beatF(b); b += it.beats; const D = beatF(b) - s0;
         return (
-          <Sequence key={it.id} from={s} durationInFrames={D}>
+          <Sequence key={it.id} from={s0} durationInFrames={D}>
             {it.name ? <VShot D={D} name={it.name}>{it.render(D)}</VShot> : <AbsoluteFill style={{ background: BRAND.bg }}>{it.render(D)}</AbsoluteFill>}
+            {i > 0 && it.id !== 'lockup' ? <Sequence from={-2} durationInFrames={20}><Audio src={staticFile('sfx/transition-snap.mp3')} volume={0.28} /></Sequence> : null}
+            {it.id === 'lockup' ? (
+              <>
+                <Audio src={staticFile('sfx/riser-cine.mp3')} volume={0.4} />
+                <Sequence from={Math.round(0.28 * D)} durationInFrames={80}><Audio src={staticFile('sfx/impact-cine-big.mp3')} volume={(ff: number) => 0.8 * interpolate(ff, [66, 80], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} /></Sequence>
+                <Sequence from={Math.round(0.46 * D) + 12}><Audio src={staticFile('sfx/sparkle.mp3')} volume={0.4} /></Sequence>
+              </>
+            ) : null}
           </Sequence>
         );
       })}
+      {bgm ? <Audio src={staticFile('audio/bgm.mp3')} startFrom={bgmStartFrame(48)} volume={vol} /> : null}
     </AbsoluteFill>
   );
 };

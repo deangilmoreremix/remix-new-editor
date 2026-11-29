@@ -11,7 +11,7 @@ const ReelComp: React.FC<{ bgm: boolean }> = ({ bgm }) => <Reel items={REEL_ITEM
 
 export const Root: React.FC = () => (
   <>
-    <Composition id="Social" component={SocialFilm} durationInFrames={socialFrames()} fps={30} width={1080} height={1920} />
+    <Composition id="Social" component={SocialFilm} defaultProps={{ bgm: true }} durationInFrames={socialFrames()} fps={30} width={1080} height={1920} />
     {CLIPS.map((c) => (
       <Composition key={c.id} id={c.id} component={() => <ClipFilm id={c.id} />} durationInFrames={beatF(c.beats)} fps={30} width={1920} height={1080} />
     ))}

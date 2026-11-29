@@ -113,7 +113,7 @@ const DIRECTOR: Zone[] = [
       radius: 22,
     })),
   ),
-  { page: 'director', rect: { x: 372, y: 438, w: 1212, h: 600 }, land: 0.56, H: 170, radius: 26 }, // video player area
+  // (the empty 'No video loaded' player is intentionally not shown)
   { page: 'director', rect: { x: 1612, y: 436, w: 296, h: 34 }, land: 0.62, H: 140, radius: 10 }, // QUICK ACTIONS header
   ...Array.from({ length: 8 }, (_, i) => ({
     page: 'director',

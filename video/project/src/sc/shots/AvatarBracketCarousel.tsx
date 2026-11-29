@@ -7,7 +7,7 @@
 // no sentence / role labels (the lead adds the label), switch starts snapped so each portrait lands on a beat (3, 5, 7),
 // switch window 22f -> 18f at 2-beat spacing (rest stays ~12f like the demo); the rest of D is a still hold.
 import React from 'react';
-import { useCurrentFrame } from 'remotion';
+import { useCurrentFrame, Img, staticFile } from 'remotion';
 import { BRAND, beatF } from '../beat';
 import { DesignStage, E, seg } from '../Motion';
 import { Slice } from '../Slice';
@@ -68,7 +68,7 @@ export const AvatarBracketCarousel: React.FC<{ D: number }> = ({ D }) => {
                   opacity: op * enter(k), filter: `blur(${Math.min(3, d * 2.4)}px)`,
                 }}>
                   <div style={{ transform: `scale(${AV / p.rect.w})`, transformOrigin: 'top left', width: p.rect.w, height: p.rect.h }}>
-                    <Slice page="character" rect={p.rect} />
+                    <Img src={staticFile(`textures/live/char-p${k}.png`)} style={{ width: p.rect.w, height: p.rect.h, display: "block" }} />
                   </div>
                 </div>
               );

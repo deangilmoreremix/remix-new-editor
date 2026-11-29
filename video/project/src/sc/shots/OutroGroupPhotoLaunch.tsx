@@ -63,7 +63,7 @@ export const OutroGroupPhotoLaunch: React.FC<{ D: number }> = ({ D }) => {
 
   const blur = interpolate(frame, [0, 24], [0, 14], { ...clampOpt, easing: Easing.bezier(0.4, 0, 0.4, 1) });
   const rule = interpolate(frame, [58, 70], [0, 1], { ...clampOpt, easing: CRANE_EASE });
-  const fadeOut = interpolate(frame, [duration - 8, duration], [1, 0], clampOpt);
+  const fadeOut = interpolate(frame, [duration - 10, duration - 1], [1, 0], clampOpt);
   const recede = interpolate(frame, [42, 50], [0, 1], clampOpt);
   const craneT = interpolate(frame, [0, 40], [0, 1], { ...clampOpt, easing: CRANE_EASE });
   const pushT = interpolate(frame, [40, duration], [0, 1], clampOpt);
