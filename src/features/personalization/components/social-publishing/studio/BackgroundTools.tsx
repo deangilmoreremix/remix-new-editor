@@ -37,13 +37,19 @@ export function BackgroundTools({ mediaType, getSource, onOutput, confirmDownloa
     )
   }
 
+  const abortErr = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' })
   const run = async (what: string, fn: (signal: AbortSignal, progress: (f: number | null) => void) => Promise<string>) => {
     abortRef.current?.abort()
     const ac = new AbortController(); abortRef.current = ac
+    const current = () => abortRef.current === ac // only the newest run may touch the screen
     setMsg(null); setBusy({ what, progress: null })
-    try { setMsg({ kind: 'ok', text: await fn(ac.signal, (f) => setBusy({ what, progress: f })) }) }
-    catch (e: any) { setMsg({ kind: 'err', text: e?.code === 'cancelled' || e?.name === 'AbortError' ? 'Cancelled. Nothing was changed.' : `${what} failed: ${e?.message ?? e}. Your image is unchanged.` }) }
-    finally { setBusy(null) }
+    try {
+      const text = await fn(ac.signal, (f) => { if (current()) setBusy({ what, progress: f }) })
+      if (ac.signal.aborted) throw abortErr()
+      setMsg({ kind: 'ok', text })
+    }
+    catch (e: any) { if (current()) setMsg({ kind: 'err', text: e?.code === 'cancelled' || e?.name === 'AbortError' ? 'Cancelled. Nothing was changed.' : `${what} failed: ${e?.message ?? e}. Your image is unchanged.` }) }
+    finally { if (current()) setBusy(null) }
   }
 
   const remove = () => run('Background removal', async (signal, progress) => {
@@ -53,14 +59,17 @@ export function BackgroundTools({ mediaType, getSource, onOutput, confirmDownloa
       rememberBackgroundModelConsent()
     }
     const out = await m.removeAssetBackground(await getSource(), { signal, onProgress: (p: any) => progress(typeof p?.progress === 'number' ? p.progress : null) })
+    if (signal.aborted) throw abortErr()
     setCutout(out.blob)
     onOutput({ label: 'Background removed (transparent PNG)', kind: 'image', blob: out.blob })
     return `Done (${out.provider === 'webgpu' ? 'GPU' : 'CPU'}, ${Math.round(out.durationMs / 100) / 10}s). Most platforms flatten transparency, so put it on a colour or picture below before posting.`
   })
 
-  const replace = (bg: { color?: string; image?: Blob }, label: string) => run('Background replacement', async () => {
+  const replace = (bg: { color?: string; image?: Blob }, label: string) => run('Background replacement', async (signal) => {
     if (!cutout) throw new Error('Remove the background first')
-    onOutput({ label, kind: 'image', blob: await compositeOnBackground(cutout, bg) })
+    const blob = await compositeOnBackground(cutout, bg)
+    if (signal.aborted) throw abortErr() // cancelled (or superseded) while compositing: do not emit it
+    onOutput({ label, kind: 'image', blob })
     return 'Done. Find it under Prepared files.'
   })
 
@@ -77,7 +86,7 @@ export function BackgroundTools({ mediaType, getSource, onOutput, confirmDownloa
             <div className="flex flex-wrap gap-2 items-center text-[11px] text-white/70">
               <label className="flex items-center gap-1.5">Colour <input type="color" aria-label="Background colour" value={color} onChange={(e) => setColor(e.target.value)} /></label>
               <button type="button" className={btn} disabled={!!busy} onClick={() => replace({ color }, `On ${color}`)}>Put on colour</button>
-              <label className={`${btn} cursor-pointer`}>Put on picture…<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void replace({ image: f }, `On picture (${f.name})`); e.target.value = '' }} /></label>
+              <label className={`${btn} ${busy ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>Put on picture…<input type="file" disabled={!!busy} accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void replace({ image: f }, `On picture (${f.name})`); e.target.value = '' }} /></label>
             </div>
           )}
         </>

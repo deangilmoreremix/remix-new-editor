@@ -49,6 +49,8 @@ export function MediaTools({ asset, title, meta, onReplaceAsset, onUpdateThumbna
   const dur = meta.duration && Number.isFinite(meta.duration) ? meta.duration : 0
 
   useEffect(() => { if (dur) setTrim({ start: 0, end: dur }) }, [dur, asset.url])
+  // Captions belong to one video: a different post media starts with none (a stale list would be burned into the wrong video).
+  useEffect(() => { setCues([]) }, [asset.url])
   useEffect(() => () => abortRef.current?.abort(), [])
 
   const addFiles = useCallback((files: File[]) => {
@@ -249,8 +251,8 @@ export function MediaTools({ asset, title, meta, onReplaceAsset, onUpdateThumbna
           </>
         )}
       </section>
-      {asset.type === 'video' && <CaptionTools cues={cues} setCues={setCues} getSource={source} onOutput={addOutput} position={subPos} />}
-      <BackgroundTools mediaType={asset.type} getSource={source} onOutput={addOutput} />
+      {asset.type === 'video' && <CaptionTools key={asset.url} cues={cues} setCues={setCues} getSource={source} onOutput={addOutput} position={subPos} />}
+      <BackgroundTools key={asset.url} mediaType={asset.type} getSource={source} onOutput={addOutput} />
     </div>
   )
 }
