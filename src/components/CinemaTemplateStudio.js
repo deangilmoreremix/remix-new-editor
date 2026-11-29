@@ -55,6 +55,7 @@ import { createResultHistory, createResultActions, createFrameScrubber, buildExt
 import { createAbortAwareGenerateButton, startGenerationProgress } from '../lib/studioHelpers.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 /**
  * Resolve the `W:H` aspect ratio for a generation request.
@@ -81,7 +82,7 @@ export function resolveGenerationAspectRatio(inputs, template) {
 
 export function CinemaTemplateStudio() {
   const container = document.createElement('div');
-  container.className = 'cinema-template-studio w-full h-full flex flex-col bg-black overflow-hidden';
+  container.className = 'cinema-template-studio studio-short-scroll w-full h-full flex flex-col bg-black overflow-hidden';
 
   // State
   const registry = getTemplateRegistry();
@@ -341,7 +342,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     }
 
     const grid = document.createElement('div');
-    grid.className = 'flex-1 overflow-auto p-6';
+    grid.className = 'studio-short-body flex-1 overflow-auto p-6';
 
     if (browseFilter !== 'all') {
       const filterHeader = document.createElement('div');
@@ -582,7 +583,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     // two-column grid (form card left, preview/output right) that stacks on
     // narrower screens.
     const content = document.createElement('div');
-    content.className = 'flex-1 overflow-auto px-4 py-6 sm:px-8 sm:py-10';
+    content.className = 'studio-short-body flex-1 overflow-auto px-4 py-6 sm:px-8 sm:py-10';
 
     const centeredContainer = document.createElement('div');
     centeredContainer.className = 'mx-auto max-w-[980px]';
@@ -3281,6 +3282,10 @@ const firstChild = storyboardRoot.firstElementChild;
     const landingBtn = createLandingPageButton({ like: downloadBtn });
     landingBtn.onclick = () => { const url = generationResult || resultMedia.src || ''; if (url) void openLandingPageFor({ url, type: isVideoOutput ? 'video' : 'image', studio: 'cinema-template' }); };
     actions.appendChild(landingBtn);
+    const retargetBtn = createRetargetButton({ like: downloadBtn, toast: (m) => showToast(m, 'info') });
+    retargetBtn.onclick = () => { const url = generationResult || resultMedia.src || ''; if (url && isVideoOutput) void retargetFor({ url, type: 'video', studio: 'cinema-template' }, { toast: (m) => showToast(m, 'info') }); };
+    retargetBtn.hidden = !isVideoOutput;
+    actions.appendChild(retargetBtn);
 
     preview.appendChild(resultMedia);
     // Frame scrubber (Video Studio).
