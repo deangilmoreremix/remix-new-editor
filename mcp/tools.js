@@ -301,6 +301,17 @@ customTools.push(
   },
 );
 
+// ── Studio prompt builders (free): Cinema, starters, Animate, Effects ──────────────────────────────────
+const builder = (action) => (a, client) => client.studio('builders', { action, ...a });
+customTools.push(
+  { name: 'cinema_options', description: 'Cinema Studio\'s camera bodies, lenses, focal lengths (mm) and apertures.', input: {}, run: builder('cinema_options') },
+  { name: 'cinema_prompt', description: 'Cinema Studio\'s camera and lens prompt: turns a scene description plus a camera, lens, focal length and aperture (from cinema_options) into the prompt the studio sends. Free; use the result with image_generate or video_generate.', input: { prompt: z.string().min(1).max(4000), camera: z.string().max(60), lens: z.string().max(60), focal_length: z.union([z.string(), z.number()]).transform(String), aperture: z.string().max(10) }, run: builder('cinema_prompt') },
+  { name: 'prompt_starters', description: 'The Image and Video studios\' quick-start prompts and the enhancer tags (quality, lighting, mood, style) you can add to a prompt.', input: {}, run: builder('enhancers') },
+  { name: 'animate_prompts', description: 'Animate studio\'s default motion prompts, and the one it uses per source (asset, photoshoot, image).', input: {}, run: builder('animate_prompts') },
+  { name: 'effects_params', description: 'The parameter rules the Effects studio enforces (type, limits, defaults) for effect generation.', input: {}, run: builder('effect_params') },
+  { name: 'effects_validate', description: 'Check effect parameters against the Effects studio\'s own rules before generating; returns errors and the cleaned values. Free.', input: { params: z.record(z.string(), z.unknown()) }, run: builder('effect_validate') },
+);
+
 // ── Social publishing (upstream publish routes, run as the key's owner) ─────────────────────────────
 const PLATFORM = z.enum(['youtube', 'tiktok', 'instagram']);
 customTools.push(

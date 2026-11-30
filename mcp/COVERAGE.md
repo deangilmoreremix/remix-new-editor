@@ -229,3 +229,12 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | Feature | Tools | Reason / Live |
 |---|---|---|
 | Presets and shoot prompt | `photo_presets`, `photo_prompt` | not run |
+
+### Studio prompt builders and options
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| Cinema camera and lens prompt | `cinema_options`, `cinema_prompt` | not run |
+| Quick starters and enhancer tags | `prompt_starters` | not run |
+| Animate default prompts | `animate_prompts` | not run |
+| Effects parameter rules | `effects_params`, `effects_validate` | not run |

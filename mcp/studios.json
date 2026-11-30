@@ -831,6 +831,33 @@
           ]
         }
       }
+    },
+    "builders": {
+      "title": "Studio prompt builders and options",
+      "items": {
+        "Cinema camera and lens prompt": {
+          "tools": [
+            "cinema_options",
+            "cinema_prompt"
+          ]
+        },
+        "Quick starters and enhancer tags": {
+          "tools": [
+            "prompt_starters"
+          ]
+        },
+        "Animate default prompts": {
+          "tools": [
+            "animate_prompts"
+          ]
+        },
+        "Effects parameter rules": {
+          "tools": [
+            "effects_params",
+            "effects_validate"
+          ]
+        }
+      }
     }
   },
   "controlled": {
