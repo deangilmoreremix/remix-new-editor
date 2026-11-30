@@ -20,7 +20,7 @@ export function leadTrim(src) {
   return Math.min(12, Math.max(0.6, end));
 }
 
-export function encodeAll(out) {
+export function encodeAll(out, fullName = 'retarget-demo-full.mp4') {
   const rawDir = `${out}/raw`;
   const names = fs.readdirSync(rawDir).sort();
   fs.mkdirSync(`${out}/clips`, { recursive: true });
@@ -35,7 +35,7 @@ export function encodeAll(out) {
     clips.push(dst);
   }
   fs.writeFileSync(`${out}/clips.txt`, clips.map((c) => `file '${c}'`).join('\n') + '\n');
-  const full = `${out}/retarget-demo-full.mp4`;
+  const full = `${out}/${fullName}`;
   // Same codec settings for every clip, so the join needs no re-encode.
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', `${out}/clips.txt`, '-c', 'copy', '-movflags', '+faststart', full]);
   return { clips, full };

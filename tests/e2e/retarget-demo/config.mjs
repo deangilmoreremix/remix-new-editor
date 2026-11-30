@@ -58,3 +58,16 @@ export const sectionsText = () => SECTIONS.map((s) => `${s.at} ${s.title}`).join
 export const durationSeconds = (file) => Number(execFileSync('ffprobe', [
   '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file,
 ]).toString().trim());
+
+/**
+ * The "before Retarget" recordings (record-before.mjs). Production names the test items after these, and cleanup-before.mjs finds them by the same names.
+ * `libraryUrl` is a finished https video the Library item points at: the default is the same commercial, hosted on the site itself.
+ */
+export const BEFORE = {
+  projectTitle: process.env.RETARGET_BEFORE_PROJECT || 'Fashion shoot scenes',
+  publishedCard: process.env.RETARGET_BEFORE_CARD || 'Fashion shoot scenes \u2014 Timeline 1',
+  libraryPrompt: process.env.RETARGET_BEFORE_LIBRARY_PROMPT || 'Fashion commercial: red satin dress in a studio',
+  pageVideo: process.env.RETARGET_BEFORE_PAGE_VIDEO || 'Studio look',
+  libraryUrl: process.env.RETARGET_BEFORE_LIBRARY_URL
+    || 'https://smartvid.app/media/promptfeed/videos/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.mp4',
+};

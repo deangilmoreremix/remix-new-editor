@@ -1,4 +1,4 @@
-/* global process, console, document, setTimeout */
+/* global process, console, document */
 // Records the Retarget demo as five scenes, one clip per scene plus one full cut:
 //   01-attach          publish a real video with Retarget on and map its sections to interests
 //   02-alert-level     choose when Retarget alerts you (High-interest threshold)
@@ -8,7 +8,8 @@
 // Usage: node tests/e2e/retarget-demo/record.mjs [workdir]   (see README.md; run signin.mjs first, cleanup.mjs after)
 import fs from 'node:fs';
 import { encodeAll } from './encode.mjs';
-import { chromium, workDir, VIDEO, TITLE, SECTIONS, ALERT_THRESHOLD, sectionsText, durationSeconds } from './config.mjs';
+import { launch, sleep, caption, glide, wheel, openPanel, createRecorder } from './lib.mjs';
+import { workDir, VIDEO, TITLE, SECTIONS, ALERT_THRESHOLD, sectionsText, durationSeconds } from './config.mjs';
 
 const dir = workDir(process.argv[2]);
 fs.mkdirSync(dir, { recursive: true });
@@ -20,72 +21,10 @@ const clipSeconds = durationSeconds(clip);
 const out = `${dir}/out`;
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
 
-const VIEW = { width: 1920, height: 1080 };
-const browser = await chromium.launch({ args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+const browser = await launch();
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { results, scenes, runScene } = createRecorder({ browser, dir, out });
 
-// Visible cursor + click ripple, injected on every navigation.
-const OVERLAY = `(() => {
-  const css = '.__cur{position:fixed;width:26px;height:26px;border-radius:50%;background:rgba(255,90,90,.45);border:2px solid rgba(255,40,40,.9);pointer-events:none;z-index:2147483647;transform:translate(-50%,-50%);left:-50px;top:-50px;transition:transform .08s}'
-   + '.__cur.dn{transform:translate(-50%,-50%) scale(.75);background:rgba(255,40,40,.8)}'
-   + '.__rip{position:fixed;width:44px;height:44px;border-radius:50%;background:rgba(234,88,12,.45);pointer-events:none;z-index:2147483646;transform:translate(-50%,-50%) scale(0);animation:__r .45s ease-out forwards}'
-   + '@keyframes __r{to{transform:translate(-50%,-50%) scale(2.2);opacity:0}}'
-   + '#__cap{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);max-width:1400px;padding:14px 28px;border-radius:14px;background:rgba(10,12,18,.88);border:1px solid rgba(200,255,0,.55);color:#fff;font:600 28px/1.3 Inter,system-ui,sans-serif;z-index:2147483647;pointer-events:none;text-align:center}';
-  const init = () => {
-    if (document.getElementById('__curstyle')) return;
-    const st = document.createElement('style'); st.id = '__curstyle'; st.textContent = css; document.head.appendChild(st);
-    const c = document.createElement('div'); c.className = '__cur'; c.id = '__cur'; document.body.appendChild(c);
-  };
-  window.addEventListener('mousemove', (e) => { init(); const c = document.getElementById('__cur'); if (c) { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; } }, true);
-  window.addEventListener('mousedown', (e) => { init(); const c = document.getElementById('__cur'); c && c.classList.add('dn');
-    const r = document.createElement('div'); r.className = '__rip'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(() => r.remove(), 500); }, true);
-  window.addEventListener('mouseup', () => { const c = document.getElementById('__cur'); c && c.classList.remove('dn'); }, true);
-  document.addEventListener('DOMContentLoaded', init);
-})();`;
-
-const caption = (page, text) => page.evaluate((t) => {
-  let el = document.getElementById('__cap');
-  if (!el) { el = document.createElement('div'); el.id = '__cap'; document.body.appendChild(el); }
-  el.textContent = t;
-}, text).catch(() => {});
-
-async function newScene(name, { signedIn }) {
-  const ctx = await browser.newContext({
-    viewport: VIEW,
-    ...(signedIn ? { storageState: `${dir}/state.json` } : {}),
-    recordVideo: { dir: `${out}/raw/${name}`, size: VIEW },
-  });
-  await ctx.addInitScript(OVERLAY);
-  const page = await ctx.newPage();
-  page.on('dialog', (d) => d.dismiss().catch(() => {}));
-  return { ctx, page };
-}
-
-// Glide the visible cursor to an element, then click it. Never clicks a control that can spend credits.
-async function glide(page, locator, { pause = 450 } = {}) {
-  const el = locator.filter({ visible: true }).first();
-  await el.scrollIntoViewIfNeeded().catch(() => {});
-  const label = ((await el.innerText().catch(() => '')) || '').trim();
-  if (/create follow-up/i.test(label)) throw new Error('Refusing to click "Create follow-up": it can spend credits');
-  const box = await el.boundingBox();
-  if (!box) throw new Error('no bounding box for ' + locator);
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 28 });
-  await sleep(pause);
-  await el.click();
-}
-// Scroll the Project Manager panel (it is shorter than the page) with the wheel.
-async function wheel(page, total, x = 990, y = 800) {
-  await page.mouse.move(x, y, { steps: 10 });
-  const step = total < 0 ? -80 : 80;
-  for (let d = 0; d < Math.abs(total); d += 80) { await page.mouse.wheel(0, step); await sleep(60); }
-}
-async function openPanel(page) {
-  await page.goto('https://smartvid.app/timeline', { waitUntil: 'domcontentloaded' });
-  await sleep(4500);
-  const skip = page.getByRole('button', { name: /skip for now/i });
-  if (await skip.isVisible().catch(() => false)) await skip.click();
-}
 // Published & analytics -> open the video (its tabs are Overview / Analytics / Audience / Retarget / Notifications ...), then go to `tab`.
 // The card's primary button reads "Analytics", or "Retarget" once there are alerts to act on, so it is matched by class, not by name.
 const CARD_OPEN = 'button.prj-primary';
@@ -98,23 +37,9 @@ async function openVideo(page, tab = 'Analytics') {
   await sleep(2500);
 }
 
-const results = {};
-const scenes = [];
+
 let watchUrl = null;
 
-async function runScene(name, signedIn, fn) {
-  const { ctx, page } = await newScene(name, { signedIn });
-  const shot = (label) => page.screenshot({ path: `${out}/${name}-${label}.png` });
-  let ok = true;
-  try { await fn(page, shot); } catch (e) {
-    ok = false; results[`${name}Error`] = String(e).slice(0, 300);
-    await shot('error').catch(() => {});
-  }
-  const video = await page.video().path();
-  await ctx.close();
-  scenes.push({ name, video, ok });
-  return ok;
-}
 const abort = async (why) => {
   results.aborted = why;
   console.log(JSON.stringify(results, null, 1));

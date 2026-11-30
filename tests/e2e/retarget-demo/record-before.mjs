@@ -1,0 +1,265 @@
+/* global process, console, localStorage */
+// Records the three "before Retarget" scenes, one clip each plus one joined cut. They end where Retarget turns on,
+// so no viewing sessions are created:
+//   01-editor-scenes    Timeline Editor: new project, add a video, split it into scenes, publish, map the scenes
+//   02-library-retarget Library: open a finished video and choose Retarget (a sample video stands in for a studio result)
+//   03-video-page       Video Pages: upload a video, design and publish a page, turn Retarget on for its video
+// Usage: node tests/e2e/retarget-demo/record-before.mjs [workdir]   (run signin.mjs first, cleanup-before.mjs after)
+// Safe by construction: nothing is generated, "Write the page with AI" and the lead form are never touched, no email is sent.
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { encodeAll } from './encode.mjs';
+import { launch, sleep, caption, glide, point, wheel, openPanel, createRecorder } from './lib.mjs';
+import { workDir, VIDEO, BEFORE, sectionsText } from './config.mjs';
+
+const dir = workDir(process.argv[2]);
+const out = `${dir}/before-out`;
+fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+
+// Input clips cut from the demo video (kept in <workdir>/inputs; delete them to cut again).
+// Distinct, descriptive names, because the editor titles every scene after its file name.
+const EDITOR_CLIP = `${dir}/inputs/Fashion shoot.mp4`;   // 24 s
+const PAGE_CLIP = `${dir}/inputs/Studio look.mp4`;       // 12 s, +faststart so the page can read its length quickly
+fs.mkdirSync(`${dir}/inputs`, { recursive: true });
+const cut = (dst, ss, t) => {
+  if (fs.existsSync(dst)) return;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(ss), '-t', String(t), '-i', VIDEO,
+    '-c:v', 'libx264', '-crf', '24', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', dst]);
+};
+cut(EDITOR_CLIP, 0, 24);
+cut(PAGE_CLIP, 14, 12);
+
+const browser = await launch();
+const { results, scenes, runScene } = createRecorder({ browser, dir, out });
+const abort = async (why) => {
+  results.aborted = why;
+  console.log(JSON.stringify(results, null, 1));
+  console.log('\nStopped early. Run cleanup-before.mjs to remove what this run created.');
+  await browser.close();
+  process.exit(2);
+};
+const tab = (page, name) => page.locator('button.top-nav__tab').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
+
+// ---------------- 01 editor: scenes, publish, map ----------------
+const ok1 = await runScene('01-editor-scenes', true, async (page, shot) => {
+  await openPanel(page);
+  await caption(page, 'Before Retarget · Start in the Timeline Editor');
+  await sleep(1800);
+  await glide(page, page.locator('.pm-bottombar__btn', { hasText: 'New Project' }));
+  const name = page.getByPlaceholder('Project name...');
+  await name.waitFor({ timeout: 15000 });
+  await name.pressSequentially(BEFORE.projectTitle, { delay: 55 });
+  await sleep(500);
+  await name.press('Enter');
+  await page.waitForURL(/project=/, { timeout: 20000 });
+  await sleep(4000);
+
+  await caption(page, 'Add your video to the media pool');
+  await glide(page, tab(page, 'Edit'));
+  await sleep(2000);
+  await glide(page, page.locator("button[title='Add video (upload, drag and drop, or link)']"), { raw: true });
+  await sleep(1000);
+  await page.locator('[data-testid="add-video-file"]').setInputFiles(EDITOR_CLIP);
+  await page.getByText(/file added to the media pool/i).first().waitFor({ timeout: 60000 });
+  await sleep(1500);
+  await glide(page, page.locator('button.element-modal__close'));
+  await sleep(1500);
+
+  await caption(page, 'Drop it on the video track');
+  const rows = page.locator('.track-row[data-track-id]'); // V2, V1, A1, A2: V1 is the second row
+  const asset = page.locator('.mp__asset-item[data-asset-id]').first();
+  await point(page, asset);
+  await asset.dragTo(rows.nth(1).locator('.track-row__clips').first(), { targetPosition: { x: 5, y: 10 }, timeout: 20000 });
+  await sleep(3000);
+  if (!(await page.locator('.clip-card').count())) {
+    await asset.dblclick(); await sleep(1500);
+    await glide(page, page.locator('[data-testid="insert-edit"]'));
+    await sleep(2500);
+  }
+  if (!(await page.locator('.clip-card').count())) throw new Error('the video did not land on the timeline');
+  await shot('placed');
+
+  // One clip is one scene, and Retarget needs two: the Publish tab says so.
+  await caption(page, 'One clip is one scene. Retarget needs at least two');
+  await glide(page, tab(page, 'Publish'));
+  const hint = page.locator('[data-testid="retarget-scenes-hint"]');
+  await hint.waitFor({ timeout: 15000 });
+  await point(page, hint);
+  await sleep(3500);
+  await shot('hint');
+
+  // Blade (B): click the clip twice to cut it into three scenes (each cut also splits the linked audio).
+  await glide(page, tab(page, 'Edit'));
+  await sleep(2000);
+  await caption(page, 'Split it into scenes with the Blade tool (B)');
+  const v1 = rows.nth(1).locator('.clip-card').first();
+  const box = await v1.boundingBox();
+  if (!box) throw new Error('no V1 clip to split');
+  await page.keyboard.press('b');
+  await sleep(900);
+  for (const f of [0.66, 0.33]) { // right cut first, so the left cut's position is unchanged
+    await page.mouse.move(box.x + box.width * f, box.y + box.height / 2, { steps: 24 });
+    await sleep(500);
+    await page.mouse.click(box.x + box.width * f, box.y + box.height / 2);
+    await sleep(1200);
+  }
+  await page.keyboard.press('v');
+  await sleep(1500);
+  const scenesOnV1 = await rows.nth(1).locator('.clip-card').count();
+  results.scenesOnV1 = scenesOnV1;
+  if (scenesOnV1 < 3) throw new Error(`expected 3 scenes on V1 after two cuts, found ${scenesOnV1}`);
+  await shot('split');
+  await sleep(1500);
+
+  await caption(page, 'With three scenes the hint is gone: publish with Retarget');
+  await glide(page, tab(page, 'Publish'));
+  await sleep(1500);
+  if (await hint.count()) throw new Error('the two-scenes hint is still showing after the split');
+  await glide(page, page.locator('[data-testid="publish-btn"]'));
+  await page.locator('[data-testid="retarget-status"]').waitFor({ timeout: 90000 });
+  await point(page, page.locator('[data-testid="retarget-status"]'));
+  await caption(page, 'Published. Retarget is on for this video');
+  await sleep(3000);
+  await shot('published');
+
+  await glide(page, page.locator('[data-testid="open-retarget"]'));
+  await page.getByText('Map sections to interests', { exact: true }).first().waitFor({ timeout: 30000 });
+  await sleep(2500);
+  await caption(page, 'Each scene is a section. Name the part Retarget should follow in the Label');
+  await wheel(page, 900);
+  await sleep(2500);
+  const rowsN = await page.locator('input[data-label]').count();
+  results.mappingRows = rowsN;
+  const labels = ['Red satin dress', 'Hair and makeup', 'Studio styling'];
+  const types = ['product', 'service', 'topic'];
+  for (let i = 0; i < Math.min(rowsN, 3); i += 1) {
+    const inp = page.locator(`input[data-label="${i}"]`);
+    await glide(page, inp, { pause: 250 });
+    await inp.pressSequentially(labels[i], { delay: 55 });
+    await page.locator(`select[data-type="${i}"]`).selectOption(types[i]);
+    await sleep(500);
+  }
+  await shot('mapping');
+  await glide(page, page.locator('[data-save-map]'));
+  await sleep(2500);
+  await shot('mapped');
+});
+if (!ok1) await abort('scene 01 failed');
+
+// ---------------- 02 library: a finished video -> Retarget ----------------
+// The Library lists what studios generate. The QA account has no generation key, so one Library item is added to this browser
+// (same shape a studio writes) pointing at a real hosted video. It is a stand-in for a finished studio result, and the video says so.
+const ok2 = await runScene('02-library-retarget', true, async (page, shot) => {
+  await page.goto('https://smartvid.app/library', { waitUntil: 'domcontentloaded' });
+  await sleep(5000);
+  const skip = page.getByRole('button', { name: /skip for now/i });
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await caption(page, 'Before Retarget · Or start from a finished video in your Library');
+  await sleep(2200);
+  await glide(page, page.locator('[data-library-filter="videos"]'));
+  await sleep(1800);
+  await caption(page, 'A sample video stands in for a studio result here');
+  await sleep(2200);
+  await glide(page, page.locator('div.aspect-square.group.cursor-pointer'));
+  await page.locator('button[data-action="retarget"]').first().waitFor({ timeout: 15000 });
+  await sleep(1500);
+  await caption(page, 'Open the video and choose Retarget');
+  await point(page, page.locator('button[data-action="retarget"]'), { pause: 1200 });
+  await shot('preview');
+  await glide(page, page.locator('button[data-action="retarget"]'));
+  await page.getByText('Recommended follow-ups', { exact: true }).first().waitFor({ timeout: 90000 });
+  await sleep(2500);
+  await caption(page, 'Retarget is set up for this video. It opens in Analytics');
+  await sleep(2500);
+  await shot('opened');
+  await wheel(page, 900);
+  await sleep(1500);
+  await caption(page, 'A single clip has no scenes, so type its sections by time');
+  const box = page.locator('textarea[data-sections-text]');
+  await glide(page, box);
+  await box.pressSequentially(sectionsText(), { delay: 22 });
+  await sleep(1200);
+  await glide(page, page.locator('[data-save-sections]'));
+  await sleep(3000);
+  await shot('sections');
+}, {
+  init: (u) => { try { localStorage.setItem('video_history', JSON.stringify([{ id: 'sample-1', url: u, prompt: 'Fashion commercial: red satin dress in a studio', model: 'sample video', type: 'video', timestamp: new Date().toISOString() }])); } catch { /* ignore */ } },
+  initArg: BEFORE.libraryUrl,
+});
+if (!ok2) await abort('scene 02 failed');
+
+// ---------------- 03 video page: upload, design, publish, Retarget on ----------------
+await runScene('03-video-page', true, async (page, shot) => {
+  // The one confirm() the app shows is "publish with sample content?": accept that, dismiss anything else.
+  page.removeAllListeners('dialog');
+  page.on('dialog', (d) => { (/sample content/i.test(d.message()) ? d.accept() : d.dismiss()).catch(() => {}); });
+  await page.goto('https://smartvid.app/library', { waitUntil: 'domcontentloaded' });
+  await sleep(5000);
+  const skip = page.getByRole('button', { name: /skip for now/i });
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await caption(page, 'Before Retarget · Or put your video on a Video Page');
+  await sleep(2000);
+  await glide(page, page.locator('[data-testid="library-video-pages"]'));
+  await sleep(2500);
+  await glide(page, page.getByRole('button', { name: '+ New page' }));
+  await sleep(2500);
+  await caption(page, 'Upload a video');
+  await page.locator('[data-video-chooser] input[type=file]').first().setInputFiles(PAGE_CLIP);
+  await page.getByRole('button', { name: 'Change video' }).waitFor({ timeout: 60000 });
+  await sleep(2500);
+  await caption(page, 'Pick a design');
+  await glide(page, page.getByText('Editable landing page', { exact: true }));
+  await page.getByRole('button', { name: 'Save as my page' }).waitFor({ timeout: 30000 });
+  await sleep(2500);
+  await caption(page, 'Save it as your page');
+  await glide(page, page.getByRole('button', { name: 'Save as my page' }));
+  await page.getByRole('button', { name: 'Publish and copy link' }).waitFor({ timeout: 60000 });
+  await sleep(2000);
+  await caption(page, 'Publish it');
+  await glide(page, page.getByRole('button', { name: 'Publish and copy link' }));
+  await page.getByText(/attached and published/i).first().waitFor({ timeout: 60000 });
+  await sleep(2500);
+  await shot('published');
+
+  // Reopen the list (right after publishing it still reads "No pages yet"), then edit the page.
+  await glide(page, page.getByRole('button', { name: 'Done', exact: true }));
+  await sleep(1500);
+  await glide(page, page.locator('[data-testid="library-video-pages"]'));
+  await page.getByText('Live', { exact: true }).first().waitFor({ timeout: 30000 });
+  await sleep(1500);
+  await glide(page, page.getByRole('button', { name: 'Edit', exact: true }));
+  const retarget = page.getByText(/Retarget is on for this page|Turn on Retarget/).first();
+  await retarget.waitFor({ timeout: 30000 });
+  await caption(page, 'Turn on Retarget for the page’s video');
+  await sleep(1500);
+  if (/Turn on/.test(await retarget.innerText())) {
+    await glide(page, page.getByText('Turn on Retarget'));
+    await page.getByText(/Retarget is on for this page/).first().waitFor({ timeout: 60000 });
+  }
+  await caption(page, 'Retarget is on. Plays on the page are recorded');
+  await sleep(3000);
+  await shot('retarget-on');
+  const close = page.locator('button[aria-label="Close"]:visible').last();
+  if (await close.count()) await close.click().catch(() => {}); else await page.keyboard.press('Escape');
+  await sleep(1000);
+
+  await openPanel(page);
+  await glide(page, page.getByText('Published & analytics', { exact: true }));
+  await page.getByText(BEFORE.pageVideo, { exact: true }).first().waitFor({ timeout: 30000 });
+  await caption(page, 'The page’s video is in Published & analytics, ready for Analytics and Retarget');
+  await sleep(3500);
+  await shot('card');
+});
+
+fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 1));
+await browser.close();
+const failed = scenes.filter((s) => !s.ok);
+if (failed.length) {
+  console.log(JSON.stringify(results, null, 1));
+  console.log(`\nScenes failed: ${failed.map((s) => s.name).join(', ')}. No clips were encoded. Run cleanup-before.mjs.`);
+  process.exit(1);
+}
+Object.assign(results, encodeAll(out, 'before-full.mp4'));
+fs.writeFileSync(`${out}/results.json`, JSON.stringify(results, null, 1));
+console.log(JSON.stringify(results, null, 1));
+
