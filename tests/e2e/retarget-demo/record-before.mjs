@@ -15,7 +15,11 @@ import { workDir, VIDEO, BEFORE } from './config.mjs';
 
 const dir = workDir(process.argv[2]);
 const out = `${dir}/before-out`;
-fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
+// RETARGET_BEFORE_ONLY=03 records just that scene and keeps the other scenes' recordings in <out>/raw (a retake).
+const only = (process.env.RETARGET_BEFORE_ONLY || '').split(',').filter(Boolean);
+const want = (n) => !only.length || only.includes(n);
+if (!only.length) fs.rmSync(out, { recursive: true, force: true });
+fs.mkdirSync(out, { recursive: true });
 
 // Input clips cut from the demo video (kept in <workdir>/inputs; delete them to cut again).
 // Distinct, descriptive names, because the editor titles every scene after its file name.
@@ -31,7 +35,8 @@ cut(EDITOR_CLIP, 0, 24);
 cut(PAGE_CLIP, 14, 12);
 
 const browser = await launch();
-const { results, scenes, runScene } = createRecorder({ browser, dir, out });
+const { results, scenes, runScene: record } = createRecorder({ browser, dir, out });
+const runScene = (name, ...rest) => (want(name.slice(0, 2)) ? record(name, ...rest) : Promise.resolve(true));
 const abort = async (why) => {
   results.aborted = why;
   console.log(JSON.stringify(results, null, 1));
@@ -103,7 +108,7 @@ const ok2 = await runScene('02-library-retarget', true, async (page, shot) => {
 });
 if (!ok2) await abort('scene 02 failed');
 
-removeLibraryProject();
+if (want('02')) removeLibraryProject();
 
 // ---------------- 01 editor: scenes, publish, map ----------------
 const ok1 = await runScene('01-editor-scenes', true, async (page, shot) => {
@@ -247,6 +252,9 @@ await runScene('03-video-page', true, async (page, shot) => {
   // Reopen the list (right after publishing it still reads "No pages yet"), then edit the page.
   await glide(page, page.getByRole('button', { name: 'Done', exact: true }));
   await sleep(1500);
+  // The My Video Pages window opened earlier is still under the picker, with a stale list: close it and open it again.
+  await glide(page, page.locator('button[aria-label="Close"]'));
+  await sleep(1200);
   await glide(page, page.locator('[data-testid="library-video-pages"]'));
   await page.getByText('Live', { exact: true }).first().waitFor({ timeout: 30000 });
   await sleep(1500);
