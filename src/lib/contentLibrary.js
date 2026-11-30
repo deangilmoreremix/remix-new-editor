@@ -180,7 +180,9 @@ export async function saveContentLibraryEntry(url, meta = {}) {
 
     if (meta.attribution !== undefined) record.attribution = meta.attribution;
     if (meta.pexelsId !== undefined) record.pexels_id = meta.pexelsId;
-    if (meta.source !== undefined) record.source = meta.source;
+    // Always send a source: the column's old default was 'pexels', which tagged
+    // every plain upload as stock media. Pexels picks pass source: 'pexels'.
+    record.source = meta.source || 'upload';
     if (meta.thumb !== undefined) record.thumb = meta.thumb;
     if (meta.width !== undefined) record.width = meta.width;
     if (meta.height !== undefined) record.height = meta.height;
