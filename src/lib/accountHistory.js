@@ -184,16 +184,22 @@ export function setAsideUnsynced(storage) {
 }
 
 /**
- * Puts the account's history back in this browser's lists (the studios' history sidebars read only those), e.g. after
- * another account used the browser and the lists were cleared. Adds only entries the lists don't have, marked
- * `synced`, newest first, keeping each list at most `max` long. Returns the number added.
+ * Makes this browser's lists match the account's history (the studios' history sidebars read only those): puts back
+ * entries the lists lack (e.g. after another account used the browser), marked `synced`, newest first, at most `max`
+ * per list; and drops entries that were uploaded but are no longer in the account (deleted on another device).
+ * `accountEntries` must be the account's full list as just loaded. Returns the number added.
  */
 export function backfillBrowserHistory(storage, ownerId, accountEntries, max = 100) {
   if (!ownerId || !storage || !Array.isArray(accountEntries) || !accountEntries.length) return 0;
   try { if (storage.getItem(HISTORY_OWNER_KEY) !== ownerId) return 0; } catch { return 0; }
   let added = 0;
+  const inAccount = new Set(accountEntries.map((e) => e?.url));
   for (const key of LOCAL_HISTORY_KEYS) {
-    const list = readList(storage, key);
+    // Entries already uploaded but no longer in the account were deleted elsewhere: drop them here too.
+    // Entries not uploaded yet are kept (they still have to reach the account).
+    const all = readList(storage, key);
+    const list = all.filter((e) => !(e?.synced && !inAccount.has(e.url)));
+    if (list.length !== all.length) writeList(storage, key, list);
     const have = new Set(list.map((e) => e?.url));
     const wanted = accountEntries.filter((e) => e?.url && !have.has(e.url)
       && (key === 'video_history' ? e.type === 'video' || e.type === 'audio' : e.type !== 'video' && e.type !== 'audio'));

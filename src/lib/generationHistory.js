@@ -241,9 +241,11 @@ export async function loadGenerationHistory() {
 
   // 2. Load the signed-in account's history
   let cloudResults = [];
+  let cloudOk = false;
   if (ownerId) {
     try {
       cloudResults = await withAccount((client) => listAccount(client, ownerId));
+      cloudOk = true;
       // The studios' history sidebars read only the browser lists: put back the account's entries they lack.
       if (store) backfillBrowserHistory(store, ownerId, cloudResults);
     } catch (e) {
@@ -262,8 +264,12 @@ export async function loadGenerationHistory() {
     merged.push(item);
   }
 
-  // Local fallback (entries not yet persisted to cloud)
+  // Local fallback (entries not yet persisted to cloud). With the account's list loaded, an entry this browser
+  // already uploaded that is no longer in the account was deleted on another device: leave it out.
+  const accountLoaded = ownerId && cloudOk;
+  const cloudUrls = new Set(cloudResults.map((i) => i.url));
   for (const item of localResults) {
+    if (accountLoaded && item.synced && !cloudUrls.has(item.url)) continue;
     if (!item.url || seenUrls.has(item.url)) continue;
     seenUrls.add(item.url);
     merged.push(item);

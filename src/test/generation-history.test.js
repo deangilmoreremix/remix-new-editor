@@ -396,6 +396,26 @@ describe('videos you already made follow the account', () => {
     expect(ls.getItem('sv_history_owner')).toBe('user_B');
   });
 
+  test('a result deleted on another device disappears here too; results not uploaded yet stay', async () => {
+    account.owner = 'user_A';
+    ls.setItem('sv_history_owner', 'user_A');
+    ls.setItem('video_history', JSON.stringify([
+      { url: 'https://a.com/deleted-elsewhere.mp4', type: 'video', synced: true },
+      { url: 'https://a.com/kept.mp4', type: 'video', synced: true },
+    ]));
+    account.rows.push({ id: 'r1', clerk_user_id: 'user_A', url: 'https://a.com/kept.mp4', type: 'video', studio: 'video', created_at: new Date().toISOString(), parameters: {} });
+    account.fail = true;
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/offline.mp4', prompt: 'not uploaded yet' });
+    await flush(); await flush();
+    account.fail = false;
+    const results = await loadGenerationHistory();
+    const urls = results.map((r) => r.url);
+    expect(urls).not.toContain('https://a.com/deleted-elsewhere.mp4');
+    expect(urls).toContain('https://a.com/kept.mp4');
+    expect(urls).toContain('https://a.com/offline.mp4');
+    expect(JSON.parse(ls.getItem('video_history')).map((e) => e.url)).not.toContain('https://a.com/deleted-elsewhere.mp4');
+  });
+
   test('delete removes the account copy too', async () => {
     account.owner = 'user_A';
     ls.setItem('sv_history_owner', 'user_A');
