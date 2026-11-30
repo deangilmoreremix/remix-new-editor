@@ -1,0 +1,69 @@
+// supabase/functions/outreach-alerts/logic.ts
+//
+// Delivery of one outreach_alert_queue row, without duplicates (tested by src/test/outreach-alerts-logic.test.js).
+//
+// - The row is claimed first (claim(id) -> pending|stale 'sending' becomes 'sending'). Overlapping runs (the trigger's
+//   call plus the 10-minute cron) cannot both send it: only the run whose claim succeeds goes on.
+// - Email and Slack are recorded separately (email_sent_at / slack_sent_at). A retry after a Slack failure sends
+//   only Slack, never the email again, and vice versa.
+// - Resend gets an Idempotency-Key per row, so even a lost "sent" write cannot send the same email twice.
+
+export const MAX_ATTEMPTS = 5;
+
+export type QueueRow = {
+  id: number;
+  title: string;
+  summary: string;
+  attempts: number | null;
+  email_sent_at: string | null;
+  slack_sent_at: string | null;
+};
+
+export type Prefs = { enabled: boolean; email: string | null; slack_webhook: string | null } | null;
+
+export type Deps = {
+  claim: (id: number) => Promise<boolean>;
+  update: (id: number, patch: Record<string, unknown>) => Promise<void>;
+  sendEmail: (to: string, row: QueueRow, idempotencyKey: string) => Promise<{ ok: boolean; status: number }>;
+  sendSlack: (webhook: string, row: QueueRow) => Promise<{ ok: boolean; status: number }>;
+  emailConfigured: boolean;
+  now: () => string;
+};
+
+export const SLACK_HOOK = /^https:\/\/hooks\.slack\.com\/services\//;
+
+/** Returns what happened to the row: 'not-claimed' | 'skipped' | 'sent' | 'retry' | 'failed'. */
+export async function deliverRow(row: QueueRow, prefs: Prefs, deps: Deps): Promise<string> {
+  if (!(await deps.claim(row.id))) return 'not-claimed';
+
+  const wantsEmail = !!prefs?.email;
+  const wantsSlack = !!prefs?.slack_webhook && SLACK_HOOK.test(prefs.slack_webhook);
+  if (!prefs?.enabled || (!wantsEmail && !wantsSlack)) {
+    await deps.update(row.id, { status: 'skipped' });
+    return 'skipped';
+  }
+
+  const patch: Record<string, unknown> = {};
+  const errors: string[] = [];
+
+  if (wantsEmail && !row.email_sent_at) {
+    if (!deps.emailConfigured) errors.push('email is not configured');
+    else {
+      const res = await deps.sendEmail(prefs!.email!, row, `outreach-alert-${row.id}`).catch(() => ({ ok: false, status: 0 }));
+      if (res.ok) patch.email_sent_at = deps.now(); else errors.push(`email: HTTP ${res.status}`);
+    }
+  }
+  if (wantsSlack && !row.slack_sent_at) {
+    const res = await deps.sendSlack(prefs!.slack_webhook!, row).catch(() => ({ ok: false, status: 0 }));
+    if (res.ok) patch.slack_sent_at = deps.now(); else errors.push(`slack: HTTP ${res.status}`);
+  }
+
+  const attempts = (row.attempts ?? 0) + 1;
+  if (!errors.length) {
+    await deps.update(row.id, { ...patch, status: 'sent', sent_at: deps.now(), attempts });
+    return 'sent';
+  }
+  const failed = attempts >= MAX_ATTEMPTS;
+  await deps.update(row.id, { ...patch, status: failed ? 'failed' : 'pending', attempts, last_error: errors.join('; ').slice(0, 300) });
+  return failed ? 'failed' : 'retry';
+}
