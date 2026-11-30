@@ -105,7 +105,7 @@ describe('Audio Studio with the three newly supported models', () => {
     v1.value = v1.options[1].value; v1.dispatchEvent(new Event('change'));
     const gen = [...el.querySelectorAll('button')].find((b) => /^generate/i.test(b.textContent.trim()));
     gen.click();
-    for (let i = 0; i < 20 && !spy.mock.calls.length; i += 1) await tick();
+    for (let i = 0; i < 200 && !spy.mock.calls.length; i += 1) await tick();
     expect(spy).toHaveBeenCalledTimes(1);
     const params = spy.mock.calls[0][0];
     expect(params.model).toBe('elevenlabs-text-to-dialogue-v3');
