@@ -56,3 +56,21 @@ Branch `claude/lucid-cray-ftjzp9`. "Verified" means exercised in real Chromium (
 ## Rules checked
 
 No new dependencies, backend calls, API keys, database tables or AI credits. Exports are untouched: every adjustment is a CSS filter/transform or an overlay on the viewer. Preferences are local, per signed-in user, whitelisted, and clearable.
+
+## Second batch (also verified in Chromium unless noted)
+
+| Feature | Where | Status |
+|---|---|---|
+| Simple / Advanced view (Simple default, remembered per user) | modal | done |
+| Chapter ticks on the timeline; hover label names the chapter | modal, watch page | done (watch page: unit-tested only) |
+| Loop Section: draggable range handles, typed start/end times, Replay section | modal | done |
+| Media Session (hardware media keys), only for the viewer that last played | modal | done (title verified in Chromium) |
+| `requestVideoFrameCallback` for caption/loop sync, rAF fallback | modal | done |
+| Screen Orientation: landscape on fullscreen for touch + landscape video | modal | done, unit-tested only (needs a phone) |
+| Native share sheet (links when the host supplies a page, else text) | modal | done, unit-tested only (not in desktop Chromium) |
+| Copy chapter link (only with a supporting `shareUrl`) | modal | done, unit-tested |
+| Ambient background (tiny blurred copy of the frame, on demand) | modal | done |
+| Hover time + frame preview on the seek bar (Remotion `Thumbnail`) | personalization player | done, unit-tested only |
+| Hover time on the seek bar | watch page | done, unit-tested only |
+
+Deliberately not built: IndexedDB (nothing needs more than `localStorage`), a single shared control bar component (the viewers are different technologies: vanilla DOM, React/Remotion, and the interactive watch page), and the Remotion items listed above.

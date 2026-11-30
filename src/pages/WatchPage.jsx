@@ -15,7 +15,8 @@ import { fetchPersonalVoice, usesAiVoice } from '../lib/editor/publish/personalV
 import { createHeatmapCapture, singleLeadClipId } from '../lib/editor/publish/heatmapCapture.js';
 import { createInteractivePlayer } from '../lib/editor/publish/interactivePlayer.js';
 import { fillTemplate, calendarEmbedUrl } from '../lib/outreach/draft.js';
-import { parseTimestamp } from '../lib/playback/playbackCore.js';
+import { parseTimestamp, timeFromPointer } from '../lib/playback/playbackCore.js';
+import { activeChapterIndex } from '../lib/playback/chapters.js';
 import { cleanTranscript, clock } from '../lib/outreach/transcript.js';
 import { searchLines, highlightPieces } from '../lib/outreach/transcriptSearch.js';
 import { captureEarlyPlay } from '../lib/editor/publish/earlyPlay.js';
@@ -223,7 +224,7 @@ export async function mountWatchPage(container, ref, deps = {}) {
         <div class="watch-controls">
           <button type="button" class="watch-btn" data-play aria-label="Play">▶</button>
           <span class="watch-time" data-time>0:00</span>
-          <input type="range" class="watch-seek" data-seek min="0" max="1000" value="0" step="1" aria-label="Seek"/>
+          <span class="watch-seekwrap"><input type="range" class="watch-seek" data-seek min="0" max="1000" value="0" step="1" aria-label="Seek"/><span class="watch-seek-ticks" data-seek-ticks aria-hidden="true"></span><span class="watch-seek-tip" data-seek-tip hidden></span></span>
           <span class="watch-time" data-dur>0:00</span>
           <button type="button" class="watch-btn" data-fs aria-label="Full screen">⛶</button>
         </div>
@@ -387,6 +388,25 @@ export async function mountWatchPage(container, ref, deps = {}) {
     player.seek((Number(seekInput.value) / 1000) * player.duration);
   });
   seekInput.addEventListener('change', () => { scrubbing = false; });
+  // Hover: the time under the pointer (and its chapter), plus a tick where each chapter starts.
+  const seekTip = $('[data-seek-tip]');
+  const seekTicks = $('[data-seek-ticks]');
+  if (seekTicks && player.duration > 0) {
+    seekTicks.innerHTML = chapters.filter((c) => c.startMs > 0 && c.startMs / 1000 < player.duration)
+      .map((c) => `<span style="left:${(c.startMs / 1000 / player.duration) * 100}%"></span>`).join('');
+  }
+  if (seekTip) {
+    seekInput.addEventListener('pointermove', (e) => {
+      if (!(player.duration > 0)) return;
+      const rect = seekInput.getBoundingClientRect();
+      const t = timeFromPointer(e.clientX, rect, player.duration);
+      const ci = activeChapterIndex(chapters, t * 1000);
+      seekTip.textContent = ci >= 0 ? `${fmt(t)} · ${chapters[ci].title}` : fmt(t);
+      seekTip.style.left = `${Math.min(92, Math.max(8, ((e.clientX - rect.left) / (rect.width || 1)) * 100))}%`;
+      seekTip.hidden = false;
+    });
+    seekInput.addEventListener('pointerleave', () => { seekTip.hidden = true; });
+  }
   $('[data-fs]').addEventListener('click', () => {
     const el = $('.watch-player');
     if (document.fullscreenElement) document.exitFullscreen?.();

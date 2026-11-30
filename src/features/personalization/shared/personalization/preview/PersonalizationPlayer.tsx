@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import { Player } from '@remotion/player'
+import { Player, Thumbnail } from '@remotion/player'
 import type { PlayerRef } from '@remotion/player'
 import { AlertTriangle, ChevronLeft, ChevronRight, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
 import {
@@ -96,6 +96,10 @@ export function PersonalizationPlayer(
   const [section, setSection] = useState<{ start: number | null; end: number | null; on: boolean }>({ start: null, end: null, on: false })
   const sectionRange = validateFrameRange(section.start ?? NaN, section.end ?? NaN, durationInFrames)
   const sectionOn = section.on && sectionRange.ok
+  // Hover on the seek bar: the time under the pointer, and (after the pointer settles) that frame of the composition.
+  const [hover, setHover] = useState<{ pct: number; frame: number } | null>(null)
+  const [thumbFrame, setThumbFrame] = useState<number | null>(null)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Latest callbacks without re-subscribing the emitter listeners on every
   // render: inline arrow props from the parent (e.g. the Before/After sync
@@ -366,15 +370,58 @@ export function PersonalizationPlayer(
       >
         {formatTimecode(frame, fps)} / {formatTimecode(durationInFrames, fps)}
       </span>
-      <input
-        type="range"
-        min={0}
-        max={Math.max(0, durationInFrames - 1)}
-        value={Math.min(frame, Math.max(0, durationInFrames - 1))}
-        onChange={(event) => handleSeek(Number(event.target.value))}
-        aria-label="Seek preview"
-        style={{ flex: '1 1 auto', minWidth: 80, accentColor: '#d9ff00' }}
-      />
+      <div
+        style={{ position: 'relative', flex: '1 1 auto', minWidth: 80, display: 'flex', alignItems: 'center' }}
+        onPointerMove={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect()
+          const pct = rect.width ? Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) : 0
+          const hoverFrame = clampFrame(Math.round(pct * (durationInFrames - 1)), durationInFrames)
+          setHover({ pct, frame: hoverFrame })
+          if (hoverTimer.current) clearTimeout(hoverTimer.current)
+          if (event.pointerType !== 'touch') hoverTimer.current = setTimeout(() => setThumbFrame(hoverFrame), 250)
+        }}
+        onPointerLeave={() => {
+          if (hoverTimer.current) clearTimeout(hoverTimer.current)
+          setHover(null)
+          setThumbFrame(null)
+        }}
+      >
+        <input
+          type="range"
+          min={0}
+          max={Math.max(0, durationInFrames - 1)}
+          value={Math.min(frame, Math.max(0, durationInFrames - 1))}
+          onChange={(event) => handleSeek(Number(event.target.value))}
+          aria-label="Seek preview"
+          style={{ width: '100%', accentColor: '#d9ff00' }}
+        />
+        {hover ? (
+          <div
+            data-testid="preview-hover-tip"
+            style={{
+              position: 'absolute', bottom: '100%', left: `${Math.min(92, Math.max(8, hover.pct * 100))}%`, transform: 'translateX(-50%)',
+              display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: 4, borderRadius: 8,
+              background: 'rgba(0,0,0,0.88)', color: '#fff', fontSize: 11, pointerEvents: 'none', zIndex: 5,
+            }}
+          >
+            {thumbFrame !== null ? (
+              <div style={{ width: 160, aspectRatio: `${compositionWidth} / ${compositionHeight}`, overflow: 'hidden', borderRadius: 4, background: '#000' }}>
+                <Thumbnail
+                  component={PreviewComposition}
+                  inputProps={playerInputProps}
+                  compositionWidth={compositionWidth}
+                  compositionHeight={compositionHeight}
+                  fps={fps}
+                  durationInFrames={durationInFrames}
+                  frameToDisplay={thumbFrame}
+                  style={{ width: 160 }}
+                />
+              </div>
+            ) : null}
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{formatTimecode(hover.frame, fps)}</span>
+          </div>
+        ) : null}
+      </div>
       <button
         type="button"
         onClick={handleToggleMute}

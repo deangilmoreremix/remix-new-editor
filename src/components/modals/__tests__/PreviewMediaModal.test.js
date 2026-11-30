@@ -637,4 +637,157 @@ describe('PreviewMediaModal playback surface', () => {
       expect(m.overlay.querySelector('a[data-download]').getAttribute('href')).toBe('https://example.com/clip.mp4');
     });
   });
+
+  describe('Simple/Advanced view, section extras, ticks, session, share, ambient', () => {
+    const click = (m, sel) => m.overlay.querySelector(sel).click();
+    const loaded = (m, d = 100) => { const el = media(m); Object.defineProperty(el, 'duration', { value: d, configurable: true }); el.dispatchEvent(new Event('loadedmetadata')); return el; };
+    const root = (m) => m.overlay.querySelector('.pm-root');
+    const CH = [{ startMs: 0, title: 'Intro' }, { startMs: 40000, title: 'Pricing' }];
+
+    test('Simple is the default; Advanced reveals extra tools and is remembered per user', () => {
+      const m = open({ userId: 'mode_user' });
+      expect(root(m).classList.contains('pm-simple')).toBe(true);
+      ['navigate', 'capture', 'audio'].forEach((n) => expect(m.overlay.querySelector(`[data-panel="${n}"]`).hasAttribute('data-adv')).toBe(true));
+      expect(m.overlay.querySelector('.pm-section-bar').hasAttribute('data-adv')).toBe(true);
+      expect(m.overlay.querySelector('[data-panel="picture"]').hasAttribute('data-adv')).toBe(false);
+      click(m, '[data-action="ui-mode"]');
+      expect(root(m).classList.contains('pm-simple')).toBe(false);
+      expect(open({ userId: 'mode_user' }).overlay.querySelector('.pm-root').classList.contains('pm-simple')).toBe(false);
+      expect(open({ userId: 'other_user' }).overlay.querySelector('.pm-root').classList.contains('pm-simple')).toBe(true);
+    });
+
+    test('switching back to Simple closes an open advanced panel', () => {
+      const m = open({ userId: 'mode2' });
+      click(m, '[data-action="ui-mode"]'); click(m, '[data-panel="navigate"]');
+      expect(m.overlay.querySelector('[data-panel-body="navigate"]').hidden).toBe(false);
+      click(m, '[data-action="ui-mode"]');
+      expect(m.overlay.querySelector('[data-panel-body="navigate"]').hidden).toBe(true);
+    });
+
+    test('chapter ticks sit on the timeline (not at 0) and the hover label names the chapter', () => {
+      const m = open({ chapters: CH }); loaded(m);
+      const ticks = m.overlay.querySelectorAll('[data-chapter-tick]');
+      expect(ticks).toHaveLength(1);
+      expect(ticks[0].style.left).toBe('40%');
+      const track = m.overlay.querySelector('.scrubber-track');
+      track.getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, height: 10 });
+      const e = new Event('pointermove', { bubbles: true }); Object.assign(e, { clientX: 60, pointerType: 'mouse' }); track.dispatchEvent(e);
+      expect(m.overlay.querySelector('.pm-hover-time').textContent).toBe('1:00 · Pricing');
+    });
+
+    test('typed start/end times validate, enable the section, and replay jumps to the start', () => {
+      const m = open(); const el = loaded(m);
+      const input = (edge, v) => { const i = m.overlay.querySelector(`[data-section-input="${edge}"]`); i.value = v; i.dispatchEvent(new Event('change', { bubbles: true })); };
+      input('start', '0:10'); input('end', '0:20');
+      expect(m.section).toMatchObject({ start: 10, end: 20, enabled: true });
+      input('end', '0:05'); // before start
+      expect(m.section.end).toBe(20);
+      expect(m.overlay.querySelector('.pm-status').textContent).toMatch(/after the start/);
+      input('end', 'banana');
+      expect(m.section.end).toBe(20);
+      input('end', '9:00'); // past the end of the video
+      expect(m.section.end).toBe(20);
+      el.currentTime = 50; el.play = vi.fn().mockResolvedValue();
+      click(m, '[data-action="section-replay"]');
+      expect(el.currentTime).toBe(10);
+    });
+
+    test('range handles can be moved from the keyboard without crossing each other', () => {
+      const m = open(); loaded(m);
+      m.section = { start: 10, end: 12, enabled: true }; m.syncSection();
+      const startH = m.overlay.querySelector('[data-handle="start"]');
+      startH.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true, bubbles: true }));
+      expect(m.section.start).toBeCloseTo(11.8, 1); // clamped 0.2s before the end
+      startH.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+      expect(m.section.start).toBeCloseTo(11.3, 1);
+    });
+
+    test('handle drag does not also seek the video', () => {
+      const m = open(); const el = loaded(m); el.currentTime = 1;
+      m.section = { start: 10, end: 20, enabled: true }; m.syncSection();
+      const track = m.overlay.querySelector('.scrubber-track'); track.getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, height: 10 });
+      const h = m.overlay.querySelector('[data-handle="end"]');
+      const ptr = (type, x) => { const e = new Event(type, { bubbles: true }); Object.assign(e, { pointerId: 1, clientX: x, button: 0 }); h.dispatchEvent(e); };
+      ptr('pointerdown', 20); ptr('pointermove', 50); ptr('pointerup', 50);
+      expect(m.section.end).toBe(50);
+      expect(el.currentTime).toBe(1);
+    });
+
+    test('media keys attach when playback starts and release on close', () => {
+      const handlers = {};
+      Object.defineProperty(navigator, 'mediaSession', { configurable: true, value: { setActionHandler: (a, f) => { handlers[a] = f; }, metadata: null } });
+      try {
+        const m = open();
+        expect(handlers.play).toBeUndefined();
+        media(m).dispatchEvent(new Event('play'));
+        expect(handlers.play).toBeTypeOf('function');
+        m.destroy();
+        expect(handlers.play).toBeNull();
+      } finally { delete navigator.mediaSession; }
+    });
+
+    test('native share works without a destination page by sharing the moment as text', async () => {
+      const share = vi.fn().mockResolvedValue(); Object.defineProperty(navigator, 'share', { configurable: true, value: share });
+      try {
+        const m = open();
+        expect(m.overlay.querySelector('[data-share="native"]')).toBeTruthy();
+        const el = loaded(m); el.currentTime = 75; await m.onShare('native');
+        expect(share).toHaveBeenCalledWith({ title: 'clip.mp4', text: 'clip.mp4 at 1:15' });
+        const linked = open({ shareUrl: 'https://x.example/w/a?cr=1' }); loaded(linked); await linked.onShare('native');
+        expect(share.mock.calls.at(-1)[0].url).toContain('t=');
+      } finally { delete navigator.share; }
+    });
+
+    test('chapter links are offered only when the destination supports timestamps', async () => {
+      const writeText = vi.fn().mockResolvedValue(); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+      const none = open({ chapters: CH }); click(none, '[data-panel="contents"]');
+      expect(none.overlay.querySelector('[data-chapter-link]')).toBeNull();
+      const m = open({ chapters: CH, shareUrl: 'https://x.example/w/a?cr=9' }); click(m, '[data-panel="contents"]');
+      m.overlay.querySelectorAll('[data-chapter-link]')[1].click();
+      await Promise.resolve();
+      expect(new URL(writeText.mock.calls[0][0]).searchParams.get('t')).toBe('40');
+    });
+
+    test('ambient background is off by default, toggles, and stops its timer on close', () => {
+      vi.useFakeTimers();
+      try {
+        const m = open();
+        const canvas = m.overlay.querySelector('.pm-ambient');
+        expect(canvas.hidden).toBe(true);
+        const spy = vi.spyOn(m, 'drawAmbient').mockImplementation(() => {});
+        click(m, '[data-ambient]');
+        expect(canvas.hidden).toBe(false);
+        vi.advanceTimersByTime(1100);
+        expect(spy.mock.calls.length).toBeGreaterThanOrEqual(3);
+        m.destroy();
+        const n = spy.mock.calls.length; vi.advanceTimersByTime(2000);
+        expect(spy.mock.calls.length).toBe(n);
+      } finally { vi.useRealTimers(); }
+    });
+
+    test('uses requestVideoFrameCallback when available and cancels it', () => {
+      const m = open(); const el = media(m);
+      el.requestVideoFrameCallback = vi.fn(() => 7); el.cancelVideoFrameCallback = vi.fn();
+      el.dispatchEvent(new Event('play'));
+      expect(el.requestVideoFrameCallback).toHaveBeenCalled();
+      m.stopWatch();
+      expect(el.cancelVideoFrameCallback).toHaveBeenCalledWith(7);
+    });
+
+    test('fullscreen locks landscape on touch devices for landscape video, and unlocks on exit', async () => {
+      const lock = vi.fn().mockResolvedValue(); const unlock = vi.fn();
+      Object.defineProperty(globalThis.screen, 'orientation', { configurable: true, value: { lock, unlock } });
+      const mm = globalThis.matchMedia; globalThis.matchMedia = () => ({ matches: true });
+      try {
+        const m = open(); const el = media(m);
+        Object.defineProperty(el, 'videoWidth', { value: 1280, configurable: true }); Object.defineProperty(el, 'videoHeight', { value: 720, configurable: true });
+        Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => m.overlay });
+        m.syncFullscreen(); await Promise.resolve(); await Promise.resolve();
+        expect(lock).toHaveBeenCalledWith('landscape');
+        Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null });
+        m.syncFullscreen();
+        expect(unlock).toHaveBeenCalled();
+      } finally { globalThis.matchMedia = mm; delete document.fullscreenElement; delete globalThis.screen.orientation; }
+    });
+  });
 });

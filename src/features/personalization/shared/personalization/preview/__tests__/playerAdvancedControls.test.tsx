@@ -12,6 +12,7 @@ const handle = {
   getCurrentFrame: vi.fn(() => frame), mute: vi.fn(), unmute: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn(),
 }
 let playerProps: Record<string, unknown> = {}
+let thumbProps: Record<string, unknown> = {}
 vi.mock('@remotion/player', async () => {
   const React = await import('react')
   return {
@@ -20,6 +21,10 @@ vi.mock('@remotion/player', async () => {
       React.useImperativeHandle(ref, () => handle as never)
       return React.createElement('div', { 'data-testid': 'stub-player' })
     }),
+    Thumbnail: (props: Record<string, unknown>) => {
+      thumbProps = props
+      return React.createElement('div', { 'data-testid': 'stub-thumbnail' })
+    },
   }
 })
 vi.mock('../PersonalizationComposition', () => ({ PersonalizationComposition: () => null }))
@@ -95,5 +100,25 @@ describe('PersonalizationPlayer advanced controls', () => {
     cleanup()
     render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
     expect(screen.getByTestId('preview-advanced-bar')).toBeTruthy()
+  })
+
+  it('hovering the seek bar shows the time, then that frame of the composition', () => {
+    vi.useFakeTimers()
+    try {
+      render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+      const slider = screen.getByLabelText('Seek preview')
+      const wrap = slider.parentElement as HTMLElement
+      wrap.getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, height: 10, right: 100, bottom: 10, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+      expect(screen.queryByTestId('preview-hover-tip')).toBeNull()
+      fireEvent.pointerMove(wrap, { clientX: 50, pointerType: 'mouse' })
+      expect(screen.getByTestId('preview-hover-tip')).toBeTruthy()
+      expect(screen.queryByTestId('stub-thumbnail')).toBeNull() // not until the pointer settles
+      act(() => { vi.advanceTimersByTime(300) })
+      expect(screen.getByTestId('stub-thumbnail')).toBeTruthy()
+      const frames = Number(playerProps.durationInFrames)
+      expect(thumbProps.frameToDisplay).toBe(Math.round(0.5 * (frames - 1)))
+      fireEvent.pointerLeave(wrap)
+      expect(screen.queryByTestId('preview-hover-tip')).toBeNull()
+    } finally { vi.useRealTimers() }
   })
 })

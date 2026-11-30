@@ -3,7 +3,7 @@ import { addVideoErrorRecovery } from '../../lib/videoPlayer.js';
 import {
   PLAYBACK_SPEEDS, ASPECT_OPTIONS, clamp, formatTime, progressPercent, timeFromPointer,
   validateRange, loopSeekTarget, describeMetadata, aspectCss, describeMediaError,
-  escapeAttr, isEditableTarget, loadPrefs, savePrefs, clearPrefs,
+  escapeAttr, isEditableTarget, loadPrefs, savePrefs, clearPrefs, parseTimestamp,
 } from '../../lib/playback/playbackCore.js';
 import {
   mediaKeyFromUrl, loadMarks, addBookmark, renameBookmark, deleteBookmark, saveResume, clearResume,
@@ -19,6 +19,7 @@ import {
   loadCaptionPrefs, saveCaptionPrefs, clearCaptionPrefs,
 } from '../../lib/playback/captions.js';
 import { createTapDetector } from '../../lib/playback/gestures.js';
+import { attachMediaSession } from '../../lib/playback/mediaSession.js';
 import { SHORTCUTS, filterShortcuts } from '../../lib/playback/shortcuts.js';
 import { AUDIO_PRESETS, VOLUME_PRESETS, resolveAudio, canProcessAudio, levelFromSamples } from '../../lib/playback/audioPresets.js';
 import { nearestCorner, cornerPosition, clampPosition, clampMiniWidth } from '../../lib/playback/miniPlayer.js';
@@ -76,6 +77,8 @@ export class PreviewMediaModal extends BaseModal {
     this.chapters = normalizeChapters(options.chapters);
     this.transcript = cleanTranscript(options.transcript);
     this.transcriptLang = this.transcript?.lang || '';
+    this.uiMode = prefs.view === 'advanced' ? 'advanced' : 'simple'; // Simple is the default; Advanced reveals the extra tools
+    this.ambient = false;
     this.audioPreset = 'off';
     this.balance = 0;
     this.loudness = 1;
@@ -117,7 +120,7 @@ export class PreviewMediaModal extends BaseModal {
     const aspects = ASPECT_OPTIONS.map((a) => `<button type="button" class="pm-menu-item" role="menuitemradio" data-aspect="${a}" aria-checked="${a === this.aspectRatio}">${a}</button>`).join('');
 
     return `
-      <div class="previewmedia-container pm-root">
+      <div class="previewmedia-container pm-root ${this.uiMode === 'advanced' ? '' : 'pm-simple'}">
         <div class="previewmedia-header">
           <div class="media-info">
             <span class="media-type-badge">${escapeAttr(this.mediaType.toUpperCase())}</span>
@@ -126,13 +129,14 @@ export class PreviewMediaModal extends BaseModal {
           <div class="header-controls">
             <button type="button" class="control-btn" data-action="loop" aria-label="Loop whole video" aria-pressed="false" title="Loop whole video">🔁</button>
             ${isVideo ? `<button type="button" class="control-btn pm-tool" data-panel="picture" aria-expanded="false" aria-controls="pm-panel-picture" title="Improve Picture">🎨 <span class="pm-tool-label">Improve Picture</span><span class="pm-badge" hidden></span></button>
-            <button type="button" class="control-btn pm-tool" data-panel="audio" aria-expanded="false" aria-controls="pm-panel-audio" title="Sound">🎧 <span class="pm-tool-label">Sound</span></button>
+            <button type="button" class="control-btn pm-tool" data-adv data-panel="audio" aria-expanded="false" aria-controls="pm-panel-audio" title="Sound">🎧 <span class="pm-tool-label">Sound</span></button>
             ${this.chapters.length || this.transcript ? '<button type="button" class="control-btn pm-tool" data-panel="contents" aria-expanded="false" aria-controls="pm-panel-contents" title="Chapters and transcript">📑 <span class="pm-tool-label">Chapters</span></button>' : ''}
             <button type="button" class="control-btn pm-tool" data-panel="info" aria-expanded="false" aria-controls="pm-panel-info" title="Playback information and shortcuts">ℹ️ <span class="pm-tool-label">Info</span></button>
             <button type="button" class="control-btn" data-action="mini" aria-label="Mini player" title="Keep watching in a small floating player">🗗</button>
+            ${isVideo ? `<button type="button" class="control-btn" data-action="ui-mode" aria-pressed="${this.uiMode === 'advanced'}" title="${this.uiMode === 'advanced' ? 'Simple view' : 'Advanced view: navigation, capture, sound and loop tools'}">${this.uiMode === 'advanced' ? 'Simple' : 'Advanced'}</button>` : ''}
             <button type="button" class="control-btn pm-tool" data-panel="captions" aria-expanded="false" aria-controls="pm-panel-captions" title="Captions">💬 <span class="pm-tool-label">Captions</span></button>
-            <button type="button" class="control-btn pm-tool" data-panel="navigate" aria-expanded="false" aria-controls="pm-panel-navigate" title="Navigate Video">🔖 <span class="pm-tool-label">Navigate</span></button>
-            <button type="button" class="control-btn pm-tool" data-panel="capture" aria-expanded="false" aria-controls="pm-panel-capture" title="Capture &amp; Share">📸 <span class="pm-tool-label">Capture &amp; Share</span></button>
+            <button type="button" class="control-btn pm-tool" data-adv data-panel="navigate" aria-expanded="false" aria-controls="pm-panel-navigate" title="Navigate Video">🔖 <span class="pm-tool-label">Navigate</span></button>
+            <button type="button" class="control-btn pm-tool" data-adv data-panel="capture" aria-expanded="false" aria-controls="pm-panel-capture" title="Capture &amp; Share">📸 <span class="pm-tool-label">Capture &amp; Share</span></button>
             <button type="button" class="control-btn pm-tool" data-panel="view" aria-expanded="false" aria-controls="pm-panel-view" title="Zoom &amp; View">🔍 <span class="pm-tool-label">Zoom &amp; View</span></button>` : ''}
             ${isVideo ? '<button type="button" class="control-btn" data-action="pip" aria-label="Picture in picture" title="Picture in picture">⊟</button>' : ''}
             <button type="button" class="control-btn" data-action="fullscreen" aria-label="Fullscreen" title="Fullscreen (F)">⛶</button>
@@ -149,6 +153,7 @@ export class PreviewMediaModal extends BaseModal {
 
         <div class="previewmedia-viewport">
           <div class="viewport-wrapper" style="aspect-ratio: ${aspectCss(this.aspectRatio)};">
+            ${isVideo && this.mediaUrl ? '<canvas class="pm-ambient" width="64" height="36" aria-hidden="true" hidden></canvas>' : ''}
             ${!this.mediaUrl ? '<div class="media-placeholder"><span>No media loaded</span></div>'
               : isVideo ? `<video class="media-video media-el" src="${url}" playsinline preload="metadata" tabindex="-1">Your browser does not support video playback.</video>
                 <div class="pm-caption" aria-live="off" hidden></div>
@@ -163,7 +168,7 @@ export class PreviewMediaModal extends BaseModal {
         <div class="previewmedia-controls">
           <div class="timeline-scrubber">
             <div class="scrubber-track" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00">
-              <div class="pm-section" hidden></div>
+              <div class="pm-section" hidden><span class="pm-handle" data-adv data-handle="start" role="slider" tabindex="0" aria-label="Loop start"></span><span class="pm-handle" data-adv data-handle="end" role="slider" tabindex="0" aria-label="Loop end"></span></div>
               <div class="pm-markers" aria-hidden="true"></div>
               <div class="pm-hover" hidden><canvas class="pm-hover-thumb" width="160" height="90" hidden></canvas><span class="pm-hover-time">0:00</span></div>
               <div class="scrubber-progress"></div>
@@ -201,11 +206,14 @@ export class PreviewMediaModal extends BaseModal {
             </div>
           </div>
 
-          <div class="pm-section-bar">
+          <div class="pm-section-bar" data-adv>
             <span class="pm-section-label">Loop section</span>
             <button type="button" class="modal-btn modal-btn-secondary" data-action="section-start">Set start</button>
             <button type="button" class="modal-btn modal-btn-secondary" data-action="section-end">Set end</button>
+            <label class="pm-check">Start <input class="pm-time-input" data-section-input="start" placeholder="0:00" size="7" aria-label="Loop start time" /></label>
+            <label class="pm-check">End <input class="pm-time-input" data-section-input="end" placeholder="0:00" size="7" aria-label="Loop end time" /></label>
             <button type="button" class="modal-btn modal-btn-secondary" data-action="section-toggle" aria-pressed="false" disabled>Loop section</button>
+            <button type="button" class="modal-btn modal-btn-secondary" data-action="section-replay" disabled>Replay section</button>
             <button type="button" class="modal-btn modal-btn-secondary" data-action="section-clear" disabled>Clear</button>
             <span class="pm-section-readout" aria-live="polite"></span>
           </div>
@@ -252,7 +260,7 @@ export class PreviewMediaModal extends BaseModal {
           <label class="pm-check"><input type="checkbox" data-picture-remember ${this.rememberPicture ? 'checked' : ''} /> Remember my picture settings</label>
         </div>
       </div>
-      <div class="pm-panel" id="pm-panel-audio" data-panel-body="audio" hidden>
+      <div class="pm-panel" id="pm-panel-audio" data-adv data-panel-body="audio" hidden>
         <p class="pm-note">Listening adjustments for you only. The video's audio file is never changed. Not available for videos hosted on another site that doesn't allow it.</p>
         <div class="pm-chips" role="group" aria-label="Sound presets">
           ${Object.entries(AUDIO_PRESETS).map(([id, p]) => `<button type="button" class="pm-chip" data-audio-preset="${id}" aria-pressed="${id === 'off'}">${escapeAttr(p.label)}</button>`).join('')}
@@ -319,7 +327,7 @@ export class PreviewMediaModal extends BaseModal {
           <button type="button" class="pm-chip" data-cap-reset>Reset appearance</button>
         </div>
       </div>
-      <div class="pm-panel" id="pm-panel-navigate" data-panel-body="navigate" hidden>
+      <div class="pm-panel" id="pm-panel-navigate" data-adv data-panel-body="navigate" hidden>
         <div class="pm-row">
           <button type="button" class="modal-btn modal-btn-secondary" data-nav="add-bookmark" title="Bookmark this moment (B)">🔖 Bookmark this moment</button>
           <button type="button" class="pm-chip" data-nav="start">⏮ Start</button>
@@ -332,7 +340,7 @@ export class PreviewMediaModal extends BaseModal {
         <ul class="pm-bookmarks" aria-label="Bookmarks"></ul>
         <div class="pm-row"><button type="button" class="pm-chip" data-nav="clear-history">Clear saved bookmarks and resume point for this video</button></div>
       </div>
-      <div class="pm-panel" id="pm-panel-capture" data-panel-body="capture" hidden>
+      <div class="pm-panel" id="pm-panel-capture" data-adv data-panel-body="capture" hidden>
         <p class="pm-note">Captures the source video frame at the current moment (no overlays or picture adjustments). Nothing is saved unless you choose to.</p>
         <div class="pm-row">
           <button type="button" class="modal-btn modal-btn-secondary" data-capture="copy">Copy frame</button>
@@ -344,7 +352,7 @@ export class PreviewMediaModal extends BaseModal {
           ${this.mediaUrl ? `<a class="modal-btn modal-btn-secondary" data-download href="${escapeAttr(this.mediaUrl)}" download rel="noopener" title="Save the original video file (your browser may open it instead if it is hosted elsewhere)">Download video</a>` : ''}
           <button type="button" class="modal-btn modal-btn-secondary" data-share="time">Copy timestamp</button>
           <button type="button" class="modal-btn modal-btn-secondary" data-share="link" ${this.shareUrl ? '' : 'disabled title="This video\'s page doesn\'t support links to a moment"'}>Copy link at this time</button>
-          ${typeof navigator !== 'undefined' && navigator.share && this.shareUrl ? '<button type="button" class="modal-btn modal-btn-secondary" data-share="native">Share…</button>' : ''}
+          ${typeof navigator !== 'undefined' && navigator.share ? '<button type="button" class="modal-btn modal-btn-secondary" data-share="native">Share…</button>' : ''}
         </div>
       </div>
       <div class="pm-panel" id="pm-panel-view" data-panel-body="view" hidden>
@@ -371,6 +379,7 @@ export class PreviewMediaModal extends BaseModal {
           <button type="button" class="pm-chip" data-view="reset">Reset view</button>
           <button type="button" class="pm-chip" data-mode="cinema" aria-pressed="false">Cinema mode</button>
           <button type="button" class="pm-chip" data-mode="focus" aria-pressed="false">Distraction-free</button>
+          <button type="button" class="pm-chip" data-ambient aria-pressed="false">Ambient background</button>
         </div>
       </div>`;
   }
@@ -414,7 +423,8 @@ export class PreviewMediaModal extends BaseModal {
     });
     root.addEventListener('change', (e) => {
       const el = e.target;
-      if (el.matches?.('[data-picture-remember]')) this.setRemember(el.checked);
+      if (el.matches?.('[data-section-input]')) this.onSectionInput(el);
+      else if (el.matches?.('[data-picture-remember]')) this.setRemember(el.checked);
       else if (el.matches?.('[data-audio-meter]')) this.setMeter(el.checked);
       else if (el.matches?.('[data-transcript-lang]')) { this.transcriptLang = el.value; this.renderTranscript(this.q('[data-transcript-q]')?.value || ''); }
       else if (el.matches?.('[data-cap-file]')) this.importSubtitles(el.files?.[0]).finally(() => { el.value = ''; });
@@ -434,6 +444,7 @@ export class PreviewMediaModal extends BaseModal {
     ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach((ev) => root.addEventListener(ev, () => this.touchActivity(), { passive: true }));
     this.overlay.addEventListener('keydown', (e) => this.onKeyDown(e));
     this.bindScrubber();
+    this.bindSectionHandles();
     this.bindMedia();
 
     this._onFsChange = () => this.syncFullscreen();
@@ -443,6 +454,134 @@ export class PreviewMediaModal extends BaseModal {
     document.addEventListener('pointerdown', this._onDocClick);
 
     this.applyInitialState();
+  }
+
+  /* ---------------- Simple / Advanced view ---------------- */
+
+  setUiMode(mode) {
+    this.uiMode = mode === 'advanced' ? 'advanced' : 'simple';
+    this.q('.pm-root')?.classList.toggle('pm-simple', this.uiMode !== 'advanced');
+    const btn = this.q('[data-action="ui-mode"]');
+    if (btn) {
+      btn.textContent = this.uiMode === 'advanced' ? 'Simple' : 'Advanced';
+      btn.setAttribute('aria-pressed', String(this.uiMode === 'advanced'));
+      btn.dataset.tooltip = this.uiMode === 'advanced' ? 'Simple view' : 'Advanced view: navigation, capture, sound and loop tools';
+    }
+    if (this.uiMode === 'simple') {
+      // Don't leave an advanced panel open with nothing to reach it.
+      ['navigate', 'capture', 'audio'].forEach((name) => { if (this.q(`[data-panel-body="${name}"]`)?.hidden === false) this.closePanels(); });
+    }
+    savePrefs(this.userId, { view: this.uiMode });
+  }
+
+  /* ---------------- Loop Section: drag handles and typed times ---------------- */
+
+  bindSectionHandles() {
+    const track = this.overlay.querySelector('.scrubber-track');
+    if (!track) return;
+    track.querySelectorAll('[data-handle]').forEach((handle) => {
+      const edge = handle.dataset.handle;
+      let dragging = false;
+      const move = (e) => {
+        if (!dragging) return;
+        const t = timeFromPointer(e.clientX, track.getBoundingClientRect(), this.duration);
+        this.setSectionEdge(edge, t);
+      };
+      handle.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); // dragging a handle must not also seek the video
+        dragging = true;
+        try { handle.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+      });
+      handle.addEventListener('pointermove', move);
+      const end = () => { dragging = false; };
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+      handle.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 5 : 0.5;
+        const delta = { ArrowLeft: -step, ArrowDown: -step, ArrowRight: step, ArrowUp: step }[e.key];
+        if (delta === undefined) return;
+        e.preventDefault(); e.stopPropagation();
+        this.setSectionEdge(edge, (this.section[edge] ?? 0) + delta);
+      });
+    });
+  }
+
+  /** Move one edge, never letting the range invert or leave the video. */
+  setSectionEdge(edge, time) {
+    const gap = 0.2;
+    const max = this.duration > 0 ? this.duration : Infinity;
+    const { start, end } = this.section;
+    let t = clamp(time, 0, max);
+    if (edge === 'start' && end !== null) t = Math.min(t, end - gap);
+    if (edge === 'end' && start !== null) t = Math.max(t, start + gap);
+    this.section[edge] = Math.max(0, t);
+    this.syncSection();
+  }
+
+  onSectionInput(input) {
+    const edge = input.dataset.sectionInput;
+    const value = input.value.trim();
+    if (!value) { this.section[edge] = null; this.section.enabled = false; this.syncSection(); return; }
+    const secs = parseTimestamp(value);
+    const bad = secs === null || (this.duration > 0 && secs > this.duration);
+    if (bad) {
+      this.showStatus('Enter a time like 1:30 that is inside the video.', 'warn');
+      input.value = this.section[edge] === null ? '' : formatTime(this.section[edge]);
+      return;
+    }
+    const other = edge === 'start' ? this.section.end : this.section.start;
+    const check = other === null ? { ok: true } : edge === 'start' ? validateRange(secs, other, this.duration) : validateRange(other, secs, this.duration);
+    if (!check.ok) {
+      this.showStatus(check.error, 'warn');
+      input.value = this.section[edge] === null ? '' : formatTime(this.section[edge]);
+      return;
+    }
+    this.section[edge] = secs;
+    if (this.section.start !== null && this.section.end !== null) this.section.enabled = true;
+    this.syncSection();
+  }
+
+  /* ---------------- Ambient background, orientation, chapter links ---------------- */
+
+  setAmbient(on) {
+    this.ambient = on;
+    const canvas = this.q('.pm-ambient');
+    if (canvas) canvas.hidden = !on;
+    this.setPressed('[data-ambient]', on);
+    clearInterval(this._ambientTimer);
+    if (!on) return;
+    this.drawAmbient();
+    // A tiny 64x36 copy of the current frame, blurred by CSS behind the picture: cheap, and only while switched on.
+    this._ambientTimer = setInterval(() => this.drawAmbient(), 500);
+  }
+
+  drawAmbient() {
+    const canvas = this.q('.pm-ambient');
+    const m = this.media;
+    if (!canvas || !m || m.readyState < 2) return;
+    try { canvas.getContext('2d').drawImage(m, 0, 0, canvas.width, canvas.height); } catch { /* frame not drawable yet */ }
+  }
+
+  /** On touch devices a landscape video goes landscape in fullscreen (where the browser allows it). */
+  lockOrientation() {
+    const o = globalThis.screen?.orientation;
+    const coarse = globalThis.matchMedia?.('(pointer: coarse)')?.matches;
+    const landscape = (this.media?.videoWidth || 0) > (this.media?.videoHeight || 0);
+    if (!o?.lock || !coarse || !landscape) return;
+    Promise.resolve(o.lock('landscape')).then(() => { this._orientationLocked = true; }).catch(() => { /* not allowed: leave rotation alone */ });
+  }
+
+  unlockOrientation() {
+    if (!this._orientationLocked) return;
+    this._orientationLocked = false;
+    try { globalThis.screen.orientation.unlock(); } catch { /* ignore */ }
+  }
+
+  async copyChapterLink(ms) {
+    const link = timestampUrl(this.shareUrl, ms / 1000);
+    if (!link) { this.showStatus("This video's page doesn't support links to a chapter.", 'warn'); return; }
+    try { await navigator.clipboard.writeText(link); this.showStatus('Chapter link copied.', 'info'); }
+    catch { this.showStatus("Couldn't copy. Your browser blocked clipboard access.", 'warn'); }
   }
 
   /** The app shows hover tips from data-tooltip (see global.css); move any title there so there is one tooltip system, not two. */
@@ -511,7 +650,7 @@ export class PreviewMediaModal extends BaseModal {
     if (!list) return;
     const shown = searchChapters(this.chapters, query);
     list.innerHTML = shown.length
-      ? shown.map((c) => `<li><button type="button" class="pm-chip" data-chapter-jump="${c.startMs}" data-chapter-index="${this.chapters.indexOf(c)}"><span class="pm-time">${clock(c.startMs)}</span> ${escapeAttr(c.title)}</button></li>`).join('')
+      ? shown.map((c) => `<li><button type="button" class="pm-chip" data-chapter-jump="${c.startMs}" data-chapter-index="${this.chapters.indexOf(c)}"><span class="pm-time">${clock(c.startMs)}</span> ${escapeAttr(c.title)}</button>${this.shareUrl ? `<button type="button" class="pm-reset-one" data-chapter-link="${c.startMs}" aria-label="Copy link to this chapter" data-tooltip="Copy link to this chapter">🔗</button>` : ''}</li>`).join('')
       : `<li class="pm-note">${this.chapters.length ? 'No chapters match.' : 'No chapters have been added to this video.'}</li>`;
     this._chapterIdx = undefined;
     this.syncContents();
@@ -953,7 +1092,11 @@ export class PreviewMediaModal extends BaseModal {
     const host = this.q('.pm-markers');
     if (!host) return;
     const { bookmarks } = loadMarks(this.userId, this.mediaKey);
-    host.innerHTML = markerPercents(bookmarks, this.duration).map((b) => `<span class="pm-marker" style="left:${b.pct}%" title="${escapeAttr(b.label || formatTime(b.t))}"></span>`).join('');
+    const ticks = this.duration > 0
+      ? this.chapters.filter((c) => c.startMs > 0 && c.startMs / 1000 < this.duration)
+        .map((c) => `<span class="pm-chapter-tick" data-chapter-tick style="left:${progressPercent(c.startMs / 1000, this.duration)}%"></span>`).join('')
+      : '';
+    host.innerHTML = ticks + markerPercents(bookmarks, this.duration).map((b) => `<span class="pm-marker" style="left:${b.pct}%"></span>`).join('');
   }
 
   offerResume() {
@@ -1020,7 +1163,8 @@ export class PreviewMediaModal extends BaseModal {
       const t = timeFromPointer(e.clientX, rect, this.duration);
       tip.hidden = false;
       tip.style.left = `${clamp(((e.clientX - rect.left) / (rect.width || 1)) * 100, 8, 92)}%`;
-      label.textContent = formatTime(t);
+      const ci = activeChapterIndex(this.chapters, t * 1000);
+      label.textContent = ci >= 0 ? `${formatTime(t)} · ${this.chapters[ci].title}` : formatTime(t);
       if (this.mediaType !== 'video' || e.pointerType === 'touch') return;
       clearTimeout(this._hoverTimer);
       this._hoverTimer = setTimeout(async () => { // wait for the pointer to settle before fetching a frame
@@ -1064,6 +1208,9 @@ export class PreviewMediaModal extends BaseModal {
       if (kind === 'time') {
         await navigator.clipboard.writeText(formatTime(t));
         this.showStatus(`Copied ${formatTime(t)}.`, 'info');
+      } else if (kind === 'native' && !this.shareUrl) {
+        // No supporting destination: share the moment as text rather than a link that can't seek.
+        await navigator.share({ title: this.getFileName(), text: `${this.getFileName()} at ${formatTime(t)}` });
       } else {
         const link = timestampUrl(this.shareUrl, t);
         if (!link) throw new Error('bad-url');
@@ -1080,6 +1227,10 @@ export class PreviewMediaModal extends BaseModal {
   /** @returns {boolean} true if the click belonged to the picture/view tools */
   onToolClick(e) {
     const t = e.target;
+    const amb = t.closest?.('[data-ambient]');
+    if (amb) { this.setAmbient(!this.ambient); return true; }
+    const chLink = t.closest?.('[data-chapter-link]');
+    if (chLink) { this.copyChapterLink(parseFloat(chLink.dataset.chapterLink)); return true; }
     const panelBtn = t.closest?.('[data-panel]');
     if (panelBtn) { this.togglePanel(panelBtn.dataset.panel); return true; }
     const preset = t.closest?.('[data-picture-preset]');
@@ -1283,7 +1434,11 @@ export class PreviewMediaModal extends BaseModal {
   }
 
   destroy() {
-    cancelAnimationFrame(this._raf);
+    this.stopWatch();
+    this._detachSession?.();
+    this._detachSession = null;
+    clearInterval(this._ambientTimer);
+    this.unlockOrientation();
     this.teardownAudio();
     globalThis.removeEventListener('resize', this._onResizeMini);
     this._mini?.remove();
@@ -1343,7 +1498,7 @@ export class PreviewMediaModal extends BaseModal {
     m.addEventListener('ended', () => clearResume(this.userId, this.mediaKey));
     m.addEventListener('seeked', () => { this.syncCaption(); this.syncContents(); });
     m.addEventListener('timeupdate', () => this.syncCaption());
-    m.addEventListener('play', () => { this.isPlaying = true; this.syncTransport(); this.startSectionWatch(); this.touchActivity(); });
+    m.addEventListener('play', () => { this.isPlaying = true; this.syncTransport(); this.startSectionWatch(); this.touchActivity(); this.claimMediaSession(); });
     m.addEventListener('pause', () => { this.isPlaying = false; this.syncTransport(); this.touchActivity(); });
     m.addEventListener('ended', () => { this.isPlaying = false; this.syncTransport(); });
     m.addEventListener('error', () => this.showStatus(describeMediaError(m.error), 'error'));
@@ -1354,18 +1509,49 @@ export class PreviewMediaModal extends BaseModal {
   }
 
   /** Loop Section is enforced from the same media clock, checked every frame while playing. */
+  /**
+   * Per-frame work while playing (caption sync, Loop Section, frame readout). Uses requestVideoFrameCallback where the
+   * browser has it, so it runs exactly once per presented frame with the frame's own media time; otherwise rAF.
+   */
   startSectionWatch() {
-    cancelAnimationFrame(this._raf);
-    const tick = () => {
+    this.stopWatch();
+    const m = this.media;
+    if (!m) return;
+    const useVfc = this.mediaType === 'video' && typeof m.requestVideoFrameCallback === 'function';
+    const step = (_now, meta) => {
       if (!this.isPlaying || !this.media) return;
       this.syncCaption();
-      const range = this.activeRange();
-      const target = loopSeekTarget(this.media.currentTime, range);
+      this.syncFrameReadout();
+      const t = meta && Number.isFinite(meta.mediaTime) ? meta.mediaTime : this.media.currentTime;
+      const target = loopSeekTarget(t, this.activeRange());
       if (target !== null) this.media.currentTime = target;
-      this._raf = requestAnimationFrame(tick);
+      schedule();
     };
-    this._raf = requestAnimationFrame(tick);
+    const schedule = () => {
+      if (useVfc) this._vfc = m.requestVideoFrameCallback(step);
+      else this._raf = requestAnimationFrame(step);
+    };
+    schedule();
   }
+
+  stopWatch() {
+    cancelAnimationFrame(this._raf);
+    if (this._vfc && this.media?.cancelVideoFrameCallback) this.media.cancelVideoFrameCallback(this._vfc);
+    this._vfc = 0;
+  }
+
+  /** Hardware/OS media keys go to this viewer only while it is the one that last played. */
+  claimMediaSession() {
+    if (this._detachSession) return;
+    this._detachSession = attachMediaSession({
+      title: this.getFileName(),
+      onPlay: () => this.media?.play?.(),
+      onPause: () => this.media?.pause?.(),
+      onSeekBy: (sec) => this.seekBy(sec),
+    });
+  }
+
+  togglePlayIfPaused() { if (this.media?.paused) this.togglePlay(); }
 
   activeRange() {
     if (!this.section.enabled) return null;
@@ -1405,6 +1591,12 @@ export class PreviewMediaModal extends BaseModal {
       case 'toggle-waveform': return this.toggleWaveform();
       case 'toggle-captions': return this.setCaptionsOn(!this.captionsOn);
       case 'mini': return this.enterMini();
+      case 'ui-mode': return this.setUiMode(this.uiMode === 'advanced' ? 'simple' : 'advanced');
+      case 'section-replay': {
+        const r = this.activeRange() || validateRange(this.section.start, this.section.end, this.duration);
+        if (r.ok && m) { m.currentTime = r.start; this.togglePlayIfPaused(); }
+        return undefined;
+      }
       case 'section-start': this.section.start = m ? m.currentTime : 0; return this.afterSectionEdit();
       case 'section-end': this.section.end = m ? m.currentTime : 0; return this.afterSectionEdit();
       case 'section-toggle': this.section.enabled = !this.section.enabled; return this.afterSectionEdit(true);
@@ -1576,6 +1768,7 @@ export class PreviewMediaModal extends BaseModal {
   syncFullscreen() {
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
     this.isFullscreen = on;
+    if (on) this.lockOrientation(); else this.unlockOrientation();
     this.touchActivity();
     this.setPressed('[data-action="fullscreen"]', on);
   }
@@ -1752,6 +1945,16 @@ export class PreviewMediaModal extends BaseModal {
     if (toggle) { toggle.disabled = !both; toggle.setAttribute('aria-pressed', String(enabled && both)); toggle.classList.toggle('active', enabled && both); }
     const clear = this.q('[data-action="section-clear"]');
     if (clear) clear.disabled = start === null && end === null;
+    const replay = this.q('[data-action="section-replay"]');
+    if (replay) replay.disabled = !both;
+    ['start', 'end'].forEach((edge) => {
+      const input = this.q(`[data-section-input="${edge}"]`);
+      if (input && input !== document.activeElement) input.value = this.section[edge] === null ? '' : formatTime(this.section[edge]);
+    });
+    ['start', 'end'].forEach((edge) => {
+      const h = this.q(`[data-handle="${edge}"]`);
+      if (h) { h.setAttribute('aria-valuenow', String(Math.round(this.section[edge] ?? 0))); h.setAttribute('aria-valuetext', formatTime(this.section[edge] ?? 0)); }
+    });
     const readout = this.q('.pm-section-readout');
     if (readout) {
       readout.textContent = both
