@@ -75,9 +75,14 @@ async function defaultRunVad(pcm, signal) {
  * Pauses in a video's sound.
  * @returns {Promise<{ silences:{start:number,end:number}[], method:'voice'|'level', note:string }>}
  *   method 'voice': gaps between speech. method 'level': the loudness check (note says why).
+ * The voice model is downloaded the first time (about 16 MB), which can stall on a slow or blocked network, and the model's
+ * loading cannot be cancelled from inside. So the run is raced against the Stop signal (Stop answers at once) and against a
+ * time limit (45 s plus 0.05 s per second of audio, so a long recording still has time to be analysed); a run that takes too
+ * long falls back to the loudness check with a note. The download itself carries on in the background and is reused next time.
+ * @param {number} [timeoutMs]  override the time limit (tests)
  * @param {object} [deps]  (tests) { audio:{decodeAudioAt,findSilences}, runVad(pcm, signal) }
  */
-export async function detectPauses(src, { thresholdDb = -40, minSec = 0.5, signal, deps = {} } = {}) {
+export async function detectPauses(src, { thresholdDb = -40, minSec = 0.5, signal, timeoutMs, deps = {} } = {}) {
   const audio = deps.audio || await import('../editor/ml/audio.js');
   const pcm = await audio.decodeAudioAt(src, { sampleRate: SAMPLE_RATE, signal });
   if (signal?.aborted) throw abortError();
@@ -87,11 +92,25 @@ export async function detectPauses(src, { thresholdDb = -40, minSec = 0.5, signa
 
   let vad = null;
   let why = '';
+  const run = new AbortController(); // what the model run sees: stopped by the user's Stop or by the time limit
+  const stopRun = () => run.abort();
+  signal?.addEventListener('abort', stopRun, { once: true });
+  let timer;
+  const gate = new Promise((_, reject) => {
+    timer = setTimeout(() => { run.abort(); reject(Object.assign(new Error('voice model timed out'), { name: 'VadTimeout' })); }, timeoutMs ?? 45_000 + duration * 50);
+    signal?.addEventListener('abort', () => reject(abortError()), { once: true });
+  });
+  gate.catch(() => {}); // a late rejection after the race is settled is not an error
   try {
-    vad = await (deps.runVad || defaultRunVad)(pcm, signal);
+    const modelRun = Promise.resolve().then(() => (deps.runVad || defaultRunVad)(pcm, run.signal));
+    modelRun.catch(() => {}); // same: the run may fail after we gave up on it
+    vad = await Promise.race([modelRun, gate]);
   } catch (err) {
     if (err?.name === 'AbortError' || signal?.aborted) throw abortError();
-    why = 'the voice model could not be loaded';
+    why = err?.name === 'VadTimeout' ? 'the voice model took too long to load' : 'the voice model could not be loaded';
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener('abort', stopRun);
   }
   why = why || untrustedReason(vad, duration);
   if (why) return { silences: byLevel(), method: 'level', note: why };

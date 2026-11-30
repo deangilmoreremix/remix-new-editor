@@ -87,11 +87,45 @@ describe('detectPauses', () => {
     }
   });
 
-  it('passes the stop signal on and rethrows a stop as AbortError, not as a fallback', async () => {
+  it('passes a stop on to the model run and rethrows it as AbortError, not as a fallback', async () => {
     const ac = new AbortController();
-    const runVad = vi.fn(async (_p, signal) => { ac.abort(); throw Object.assign(new Error('VAD cancelled'), { aborted: signal.aborted }); });
+    let seen;
+    const runVad = vi.fn(async (_p, runSignal) => { seen = runSignal; ac.abort(); throw Object.assign(new Error('VAD cancelled'), { aborted: runSignal.aborted }); });
     await expect(detectPauses('x', { signal: ac.signal, deps: { audio: audio(10), runVad } })).rejects.toMatchObject({ name: 'AbortError' });
-    expect(runVad.mock.calls[0][1]).toBe(ac.signal);
+    expect(seen.aborted).toBe(true); // the model run was told to stop too
+  });
+
+  // The model is downloaded the first time and its loading cannot be cancelled from inside, so a stalled download must not
+  // hang "Remove pauses" (and Stop must not wait for it).
+  it('falls back to the sound level, with a note, when the model takes too long, and tells the run to stop', async () => {
+    let seen;
+    const runVad = vi.fn((_p, runSignal) => { seen = runSignal; return new Promise(() => {}); }); // never answers
+    const out = await detectPauses('x', { timeoutMs: 40, deps: { audio: audio(10), runVad } });
+    expect(out).toEqual({ silences: [{ start: 3, end: 4 }], method: 'level', note: 'the voice model took too long to load' });
+    expect(seen.aborted).toBe(true);
+  });
+
+  it('answers Stop at once even while the model is still loading', async () => {
+    const ac = new AbortController();
+    const runVad = () => new Promise(() => {}); // a download that never finishes
+    const started = Date.now();
+    const pending = detectPauses('x', { signal: ac.signal, timeoutMs: 60_000, deps: { audio: audio(10), runVad } });
+    setTimeout(() => ac.abort(), 20);
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('does not let a late failure of the abandoned model run surface as an unhandled error', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    let fail;
+    const runVad = () => new Promise((_, reject) => { fail = reject; });
+    const out = await detectPauses('x', { timeoutMs: 20, deps: { audio: audio(10), runVad } });
+    expect(out.method).toBe('level');
+    fail(new Error('network gone, much later'));
+    await new Promise((r) => setTimeout(r, 30));
+    process.off('unhandledRejection', unhandled);
+    expect(unhandled).not.toHaveBeenCalled();
   });
 
   it('handles a video with no sound', async () => {
