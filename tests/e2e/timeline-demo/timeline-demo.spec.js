@@ -484,19 +484,23 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
   await chapter('frame-chat-and-assistant', 'Frame Chat and the AI Assistant', async () => {
     await step('fresh', 'A clean timeline with the video', freshTimeline);
     await step('open-frame-chat', 'Frame Chat: park the playhead on a frame and press Ctrl+Shift+Space', async () => {
-      const ruler = page.locator('.timeline-editor__ruler').first();
-      const rb = await ruler.boundingBox();
+      const rb = await page.locator('.timeline-editor__ruler').first().boundingBox();
       await click(page, vClips.first());
-      await page.mouse.click(rb.x + rb.width * 0.08, rb.y + rb.height / 2);
+      await page.mouse.move(rb.x + 150, rb.y + rb.height / 2, { steps: 25 });
+      await page.mouse.click(rb.x + 150, rb.y + rb.height / 2);
       await sleep(900);
       await page.mouse.move(rb.x + 300, rb.y + 300, { steps: 10 });
       await page.keyboard.press('Control+Shift+Space');
       await page.locator('div.fcm[role="dialog"]').waitFor({ timeout: 6000 });
       await sleep(1200);
+      // The same shortcut also wakes Voice Director, which cannot connect without a key: close it so only Frame Chat is on screen.
+      if (await page.locator('.vdir').count()) {
+        await click(page, page.locator('.vdir__close'));
+        await sleep(800);
+      }
     });
-    await step('frame-chat-type', 'Describe a change to this frame (needs your own OpenAI key; nothing is generated here)', async () => {
+    await step('frame-chat-type', 'Describe a change to this frame. Sending needs your own OpenAI key, so we stop before sending', async () => {
       await type(page, page.locator('textarea.fcm__input'), 'Make the sky a warm sunset orange');
-      await page.keyboard.press('Enter');
       await sleep(3000);
       await page.keyboard.press('Escape');
       await sleep(700);
