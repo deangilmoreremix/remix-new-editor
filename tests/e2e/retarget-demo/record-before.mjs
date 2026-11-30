@@ -167,7 +167,19 @@ const ok2 = await runScene('02-library-retarget', true, async (page, shot) => {
   await point(page, page.locator('button[data-action="retarget"]'), { pause: 1200 });
   await shot('preview');
   await glide(page, page.locator('button[data-action="retarget"]'));
-  await page.getByText('Recommended follow-ups', { exact: true }).first().waitFor({ timeout: 90000 });
+  // The app opens the video's Retarget tab by itself; if it only lands on the project list, open the video's card by hand.
+  const followUps = page.getByText('Recommended follow-ups', { exact: true }).first();
+  if (!(await followUps.waitFor({ timeout: 30000 }).then(() => true, () => false))) {
+    await caption(page, 'Retarget is set up. Open the video from Published & analytics');
+    await sleep(2000);
+    const title = page.getByText(BEFORE.libraryPrompt, { exact: true }).first();
+    await title.waitFor({ timeout: 30000 });
+    await title.scrollIntoViewIfNeeded();
+    await glide(page, title.locator('xpath=ancestor::*[.//button[contains(@class,"prj-primary")]][1]').locator('button.prj-primary'));
+    await sleep(2500);
+    await glide(page, page.getByText('Retarget', { exact: true }));
+    await followUps.waitFor({ timeout: 30000 });
+  }
   await sleep(2500);
   await caption(page, 'Retarget is set up for this video. It opens in Analytics');
   await sleep(2500);
