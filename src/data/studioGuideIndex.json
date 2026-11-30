@@ -475,7 +475,7 @@
         "name": "Video Analytics & Retarget",
         "route": "video-analytics-retarget",
         "shortDescription": "See who watched your published videos, what they cared about, and what to follow up on.",
-        "features": 5,
+        "features": 8,
         "thumbnail": "/guides/video-analytics-retarget/overview.webp"
       }
     ]

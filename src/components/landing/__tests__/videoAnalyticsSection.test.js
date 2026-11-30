@@ -19,7 +19,8 @@ describe('Video Analytics & Retarget landing section', () => {
   it('has a tab for the full walkthrough and each of the five steps, with the first one selected', () => {
     const s = VideoAnalyticsRetargetSection();
     const tabs = Array.from(s.querySelectorAll('[data-va-tab]'));
-    expect(tabs.map((t) => t.getAttribute('data-va-tab'))).toEqual(FEATURE_VIDEOS.pages['video-analytics-retarget']);
+    const retargetIds = FEATURE_VIDEOS.pages['video-analytics-retarget'].filter((id) => FEATURE_VIDEOS.videos[id].group !== 'before');
+    expect(tabs.map((t) => t.getAttribute('data-va-tab'))).toEqual(retargetIds);
     expect(tabs[0].getAttribute('aria-pressed')).toBe('true');
     expect(tabs.slice(1).every((t) => t.getAttribute('aria-pressed') === 'false')).toBe(true);
   });
@@ -45,6 +46,22 @@ describe('Video Analytics & Retarget landing section', () => {
     s.querySelector('[data-va-step="retarget-stats"]').click();
     expect(s.querySelector('[data-va-name]').textContent).toMatch(/Read the analytics/);
     expect(s.querySelector('[data-va-tab="retarget-stats"]').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('has a Start here row with the three ways to get a video to publish, each playing its own clip', () => {
+    const s = VideoAnalyticsRetargetSection();
+    document.body.appendChild(s);
+    expect(s.textContent).toMatch(/Start here: get a video to publish/);
+    const ids = ['before-editor-scenes', 'before-library-retarget', 'before-video-page'];
+    const cards = Array.from(s.querySelectorAll('[data-va-before] [data-va-step]')).map((a) => a.getAttribute('data-va-step'));
+    expect(cards).toEqual(ids);
+    for (const id of ids) {
+      s.querySelector(`[data-va-before] [data-va-step="${id}"]`).click();
+      expect(s.querySelector('[data-va-name]').textContent).toContain(FEATURE_VIDEOS.videos[id].title);
+      expect(s.querySelector('[data-demo-player] img').getAttribute('src')).toBe(FEATURE_VIDEOS.videos[id].poster);
+    }
+    const hrefs = Array.from(s.querySelectorAll('[data-va-before] a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(expect.arrayContaining(['/studios/timeline-editor/', '/studios/library/', '/studios/video-pages/']));
   });
 
   it('links to the guide page and the Academy lesson, and stops playback on cleanup', () => {

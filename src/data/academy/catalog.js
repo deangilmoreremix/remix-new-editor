@@ -440,6 +440,9 @@ export const ACADEMY_TRACKS = [
     ],
     "templateIds": [],
     "assetIds": [
+      "studio-guides::before-editor-scenes",
+      "studio-guides::before-library-retarget",
+      "studio-guides::before-video-page",
       "studio-guides::retarget-full",
       "studio-guides::retarget-attach",
       "studio-guides::retarget-alert-level",
@@ -1445,11 +1448,14 @@ export const ACADEMY_LESSONS = [
     "order": 1,
     "title": "Video Analytics & Retarget: See Who Watched and What to Follow Up On",
     "summary": "Publish a video, map its sections to interests, and let real viewing tell you what to make next.",
-    "time": "~25 minutes",
-    "prerequisites": "None",
+    "time": "~30 minutes",
+    "prerequisites": "Assembling a Short Film",
     "rawPath": "/academy/studio-guides/raw/lessons/01-video-analytics-and-retarget.md",
     "relatedTemplateIds": [],
     "relatedAssetIds": [
+      "studio-guides::before-editor-scenes",
+      "studio-guides::before-library-retarget",
+      "studio-guides::before-video-page",
       "studio-guides::retarget-full",
       "studio-guides::retarget-attach",
       "studio-guides::retarget-alert-level",
@@ -3791,6 +3797,54 @@ export const ACADEMY_ASSETS = [
     "walkthrough": true,
     "videoSrc": "/landing-videos/retarget-05-alert-audience.mp4",
     "gifSrc": "/landing-videos/retarget-05-alert-audience.poster.webp"
+  },
+  {
+    "id": "studio-guides::before-editor-scenes",
+    "title": "Get a video to publish: the Timeline Editor",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/before-1-editor-scenes.poster.webp",
+    "thumbnail": "/landing-videos/before-1-editor-scenes.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Start a project, add a video, drop it on the video track and split it into scenes with the Blade tool. Retarget needs at least two scenes, and the Publish tab says so until you have them. Then publish and map each scene.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/before-1-editor-scenes.mp4",
+    "gifSrc": "/landing-videos/before-1-editor-scenes.poster.webp"
+  },
+  {
+    "id": "studio-guides::before-library-retarget",
+    "title": "Get a video to publish: from the Library or a studio",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/before-2-library-retarget.poster.webp",
+    "thumbnail": "/landing-videos/before-2-library-retarget.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Open a finished video in your Library and press Retarget. A sample video stands in for a studio result in this recording. A single clip has no scenes, so you type its sections by time.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/before-2-library-retarget.mp4",
+    "gifSrc": "/landing-videos/before-2-library-retarget.poster.webp"
+  },
+  {
+    "id": "studio-guides::before-video-page",
+    "title": "Get a video to publish: from a Video Page",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/before-3-video-page.poster.webp",
+    "thumbnail": "/landing-videos/before-3-video-page.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Upload a video to a new Video Page, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/before-3-video-page.mp4",
+    "gifSrc": "/landing-videos/before-3-video-page.poster.webp"
   }
 ];
 

@@ -4,6 +4,9 @@
 // src/data/featureVideos.json (shared with the landing section and the studio guides).
 
 const VIDEO_ASSET_IDS = [
+  'studio-guides::before-editor-scenes',
+  'studio-guides::before-library-retarget',
+  'studio-guides::before-video-page',
   'studio-guides::retarget-full',
   'studio-guides::retarget-attach',
   'studio-guides::retarget-alert-level',
@@ -19,8 +22,8 @@ export const LESSONS_16 = [
     order: 1,
     title: 'Video Analytics & Retarget: See Who Watched and What to Follow Up On',
     summary: 'Publish a video, map its sections to interests, and let real viewing tell you what to make next.',
-    time: '~25 minutes',
-    prerequisites: [],
+    time: '~30 minutes',
+    prerequisites: ['Assembling a Short Film'],
     problem:
       'You publish a video, send the link and wait. You do not know whether anyone watched, how far they got or which part they cared about, so the follow-up is a guess. Plain view counts do not help much either: ten plays could be ten people who stopped after five seconds.',
     concept: [
@@ -32,6 +35,7 @@ export const LESSONS_16 = [
       'Retarget turns what was watched into Recommended follow-ups, with the evidence beside each one. Nothing is sent to anyone automatically.',
     ],
     doIt: [
+      'Before you start: get a video to publish. In Timeline Editor press New Project, add a video in the Edit tab, drag it onto the video track and press B (Blade) to cut it into at least two scenes. Or press Retarget on a finished video in your Library or a studio and type its sections by time. Or upload a video to a Video Page and press Turn on Retarget.',
       'Open Timeline Editor, go to Published & analytics, press Add a video from elsewhere, add a title, a file or link and its sections, then press Publish with Retarget.',
       'Open the video, go to the Retarget tab, choose a type and name for each section and press Save mapping. Map the price section as pricing.',
       'Open Notifications, set the High-interest threshold and press Save preferences.',

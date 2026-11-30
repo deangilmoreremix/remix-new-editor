@@ -258,8 +258,21 @@ export function renderGuideHtml(g, allCount) {
   // Walkthrough videos for the feature (src/data/featureVideos.json). Same player as the tour; the wiring handles every .sg-tour.
   const vids = arr(g.videos);
   const mmss = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-  add('walkthroughs', `Video walkthroughs (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.',
-    `<div class="sg-grid sg-vids">${vids.map((v) => `<div class="sg-card"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(v.title)}"></video><button type="button" class="sg-play" aria-label="Play: ${esc(v.title)}, ${mmss(v.seconds)}"></button><span class="sg-tour-len">VIDEO · ${mmss(v.seconds)}</span></div><h3>${esc(v.title)}</h3><p>${esc(v.description)}</p></div>`).join('')}</div>`));
+  // Videos that carry a `group` (featureVideos.json) get a sub-heading per group, in the order they first appear; the rest show as one grid.
+  const GROUP_LABELS = { before: 'Get a video to publish', retarget: 'Retarget' };
+  const vidCard = (v) => `<div class="sg-card"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(v.title)}"></video><button type="button" class="sg-play" aria-label="Play: ${esc(v.title)}, ${mmss(v.seconds)}"></button><span class="sg-tour-len">VIDEO · ${mmss(v.seconds)}</span></div><h3>${esc(v.title)}</h3><p>${esc(v.description)}</p></div>`;
+  const vidGroups = [];
+  for (const v of vids) {
+    const key = v.group || '';
+    let grp = vidGroups.find((x) => x.key === key);
+    if (!grp) { grp = { key, items: [] }; vidGroups.push(grp); }
+    grp.items.push(v);
+  }
+  const GROUP_ORDER = Object.keys(GROUP_LABELS);
+  const groupRank = (key) => (GROUP_ORDER.includes(key) ? GROUP_ORDER.indexOf(key) : GROUP_ORDER.length);
+  vidGroups.sort((a, b) => groupRank(a.key) - groupRank(b.key)); // stable: groups outside the list keep their order
+  const vidsHtml = vidGroups.map((grp) => `${grp.key && vidGroups.length > 1 ? `<h3 class="sg-vidgroup" style="margin:${grp === vidGroups[0] ? '0' : '28px'} 0 12px">${esc(GROUP_LABELS[grp.key] || grp.key)}</h3>` : ''}<div class="sg-grid sg-vids">${grp.items.map(vidCard).join('')}</div>`).join('');
+  add('walkthroughs', `Video walkthroughs (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.', vidsHtml));
 
   add('overview', 'Overview', section('overview', `What is ${g.name}?`, '', `<div class="sg-overview">
     <p>${esc(g.fullDescription || g.description)}</p>

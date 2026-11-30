@@ -3,8 +3,8 @@
 > Publish a video, map its sections to interests, and let real viewing tell you what to make next.
 
 **Track:** Studio Guides  
-**Time:** ~25 minutes  
-**Prerequisites:** None  
+**Time:** ~30 minutes  
+**Prerequisites:** Assembling a Short Film  
 
 ## The Problem
 
@@ -21,6 +21,15 @@ Video Analytics & Retarget lives in the Timeline Editor, in the Project Manager'
 * **Scores drive alerts and suggestions.** When a session's top score reaches your **High-interest threshold** (60 by default) you get an alert. The **Audience** tab groups sessions into segments, and Retarget turns what was watched into **Recommended follow-ups**. Nothing is sent to anyone automatically.
 
 ## Do It
+
+### Before you start: get a video to publish
+Retarget follows a published video, and it follows the video's scenes or sections. There are three ways to get one, and the first three videos in this lesson show each.
+
+* **Timeline Editor.** Press **New Project**, add a video in the **Edit** tab and drag it onto the video track. One clip is one scene and Retarget needs at least two, so press **B** for the Blade tool and click the clip twice to cut it into three scenes (**V** returns to Select). On the **Publish** tab press **Publish video**. Each scene becomes a row in **Map sections to interests**, named after its clip, so use the Label to say what each part is about.
+* **Library or a studio.** Open a finished video in the **Library**, or a studio's result, and press **Retarget**. A single clip has no scenes, so type its sections by time and press **Save sections**.
+* **Video Page.** In **My Video Pages** choose **+ New page**, upload a video, pick a design, press **Save as my page** and then **Publish and copy link**. In the page's editor, press **Turn on Retarget** if it is not already on.
+
+The steps below start from a video that is ready to publish.
 
 ### Step 1: Publish with Retarget on
 Open Timeline Editor, go to **Published & analytics** and press **Add a video from elsewhere**. Enter a title, upload a video file (up to 200 MB) or paste a link, and list its sections one per line, for example `0:00 Intro`, `0:45 Pricing`, `1:30 Book a call`. Press **Publish with Retarget**.

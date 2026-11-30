@@ -46,6 +46,18 @@ describe('feature videos on guide pages', () => {
     }
   });
 
+  it('groups the videos under "Get a video to publish" then "Retarget" when they carry a group', () => {
+    const g = getGuide(FEATURE_SLUG);
+    const html = renderGuideHtml(g, GUIDES.length);
+    const before = html.indexOf('Get a video to publish</h3>');
+    const retarget = html.indexOf('>Retarget</h3>');
+    expect(before).toBeGreaterThan(-1);
+    expect(retarget).toBeGreaterThan(before);
+    for (const v of g.videos) expect(html).toContain(`src="${v.src}"`);
+    const grouped = g.videos.filter((v) => v.group === 'before').map((v) => v.id);
+    expect(grouped).toEqual(['before-editor-scenes', 'before-library-retarget', 'before-video-page']);
+  });
+
   it('the feature guide opens the Timeline Editor, where the feature lives, not a page of its own', () => {
     const g = getGuide(FEATURE_SLUG);
     expect(g.openRoute).toBe('timeline');
