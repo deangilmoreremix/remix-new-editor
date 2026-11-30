@@ -15,20 +15,20 @@ export const PERSONALIZATION_TOUR_BASE = '/personalization-tour';
 
 /** Seconds per file, as measured by the build script (it prints them). A test keeps this in step with the files. */
 const SECONDS = {
-  full: 262,
+  full: 356,
   'entry': 7,
-  'find-by-location': 13,
+  'find-by-location': 15,
   'scrape-website': 11,
   'review-assets': 36,
-  'advanced': 28,
-  'choose-video': 20,
-  'personalize': 29,
-  'preview-edit': 44,
-  'editor': 29,
+  'advanced': 27,
+  'choose-video': 22,
+  'personalize': 38,
+  'preview-edit': 36,
+  'editor': 41,
   'format': 9,
-  'approve-render': 28,
+  'approve-render': 85,
   'paid-options': 9,
-  'result': 5,
+  'result': 25,
 };
 
 const CHAPTERS = [
@@ -41,7 +41,7 @@ const CHAPTERS = [
   {
     key: 'find-by-location',
     title: 'Search by name and location',
-    summary: 'Pick a business type and a location, choose how far to look, and search. Results come back scored, and one click on Use this business sets who the video is for.',
+    summary: 'Pick a business type and a location, choose how far to look, and search. Results come back with each business, and one click on Use this business sets who the video is for.',
     guideSlugs: ['lead-finder'],
   },
   {
@@ -53,7 +53,7 @@ const CHAPTERS = [
   {
     key: 'review-assets',
     title: 'Review what was found',
-    summary: 'See the business name, phone and logo, then choose which images to bring in. Automatic background removal gives clean cut-outs, and you can save the business to come back to it.',
+    summary: 'See the business name, phone and logo, then choose which images to bring in. You can also turn on automatic background removal and save the business to come back to it.',
     guideSlugs: ['find-my-brand', 'lead-finder'],
   },
   {
@@ -83,7 +83,7 @@ const CHAPTERS = [
   {
     key: 'editor',
     title: 'The layer editor',
-    summary: 'Move, resize and rotate any layer, with undo, redo and snapping, and preview at any speed. Apply your brand kit, save a look to reuse, and fine-tune color, audio and captions.',
+    summary: 'Select a layer and drag it to reorder, with undo, redo and snapping, and preview at any speed. The editor also has your brand kit, saved looks, color, audio and Caption Studio.',
     guideSlugs: ['personalizer', 'brand-dna-editor'],
   },
   {
