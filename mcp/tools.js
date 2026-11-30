@@ -268,6 +268,12 @@ customTools.push({
   run: async (a, client) => ({ balance: await client.balance() }),
 });
 
+// ── Generation history (the app's history, scoped to the key's owner) ─────────────────────────────────
+customTools.push(
+  { name: 'history_list', description: 'Your recent generations (newest first): link, prompt, model, studio, time. Optionally filter by studio.', input: { studio: z.string().max(40).optional(), limit: z.number().int().min(1).max(200).optional() }, run: (a, client) => client.studio('history', { action: 'list', studio: a.studio, limit: a.limit }) },
+  { name: 'history_delete', risk: 'destructive', description: 'Remove one item from your generation history, by its link. This deletes the history record (confirm required).', input: { url: z.string().url().max(2000) }, run: (a, client) => client.studio('history', { action: 'delete', url: a.url }) },
+);
+
 // ── Social publishing (upstream publish routes, run as the key's owner) ─────────────────────────────
 const PLATFORM = z.enum(['youtube', 'tiktok', 'instagram']);
 customTools.push(

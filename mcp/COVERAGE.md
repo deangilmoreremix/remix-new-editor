@@ -198,7 +198,7 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 
 | Feature | Tools | Reason / Live |
 |---|---|---|
-| generation_history | not exposed | Kept in the browser's own storage only; there is no server copy to read or delete. |
+| List and remove history | `history_list`, `history_delete` | not run |
 
 ### Website Builder
 

@@ -746,8 +746,11 @@
     "generation-history": {
       "title": "Generation history",
       "items": {
-        "generation_history": {
-          "notExposed": "Kept in the browser's own storage only; there is no server copy to read or delete."
+        "List and remove history": {
+          "tools": [
+            "history_list",
+            "history_delete"
+          ]
         }
       }
     },

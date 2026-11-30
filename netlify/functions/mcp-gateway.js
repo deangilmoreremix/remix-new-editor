@@ -22,6 +22,7 @@ import { handle as cinegenHandle } from './cinegen.js';
 import { createPagesStudio, PAGE_ACTIONS } from './_shared/mcpPages.js';
 import { createDirectorStudio, DIRECTOR_ACTIONS } from './_shared/mcpDirector.js';
 import { createSocialStudio, SOCIAL_ACTIONS } from './_shared/mcpSocial.js';
+import { createHistoryStudio, HISTORY_ACTIONS } from './_shared/mcpHistory.js';
 
 const UPSTREAM = 'https://api.muapi.ai/api/v1';
 
@@ -37,6 +38,8 @@ export const STUDIOS = {
   director: createDirectorStudio(),
   // Social publishing: list connected accounts, publish, check a publish. Connecting or removing accounts stays in the app.
   social: createSocialStudio(),
+  // Generation history (list, remove one item), scoped to the key's owner.
+  history: createHistoryStudio(),
   // Lead Finder and website discovery: the app's own personalization route handlers, run as the key's owner.
   // The user id is injected by the gateway from the verified MCP key, never taken from the request.
   personalization: async (body, who) => {
@@ -130,6 +133,10 @@ export function classifyRequest(route, method, input = {}) {
   if (studio === 'social') {
     const a = String(input?.action || '');
     return { risk: Object.hasOwn(SOCIAL_ACTIONS, a) ? SOCIAL_ACTIONS[a] : 'write', label: `social ${a.slice(0, 20)}` };
+  }
+  if (studio === 'history') {
+    const a = String(input?.action || '');
+    return { risk: Object.hasOwn(HISTORY_ACTIONS, a) ? HISTORY_ACTIONS[a] : 'write', label: `history ${a.slice(0, 20)}` };
   }
   if (studio === 'director') {
     const a = String(input?.action || '');
