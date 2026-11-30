@@ -66,3 +66,6 @@ real video sites, Docker.
 Upstream's layout and components are unchanged; only its design tokens are re-coloured with this app's palette (neon yellow-green #d9ff00 on dark, a deeper olive #6b7d00 on light), in **both** a light and a dark mode, and its buttons are outlined like the rest of this app's studios
 (`host-theme.css`, the button patches and the title-bar toggle `host-theme-toggle.tsx`, all listed in `apps/vidbee/UPSTREAM.md`). Modes follow upstream's own *Settings → Theme* (Light / Dark / System), and VidBee's own title bar has a button that cycles Light → Dark → System (top right, next to the page's actions; it saves the same `theme` setting, which is shared by everyone using the same library). Default: dark. The host pages (Media Hub tab) carry no theme controls of their own.
 Screenshots: `docs/media-hub-screenshots/theme-{dark,light}-{home,transcript,settings}.png`. Regenerate the vendored copy with: `HOST_THEME=1 python3 vendor.py apps/vidbee`
+
+## Deploying
+Step-by-step VPS guide (systemd, nginx, TLS, env vars, verification): [DEPLOY_VPS.md](./DEPLOY_VPS.md). Not yet run on a real server.
