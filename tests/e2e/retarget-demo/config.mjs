@@ -45,6 +45,12 @@ export const SECTIONS = process.env.RETARGET_DEMO_SECTIONS
     { at: '0:40', title: 'Shop the look', type: 'pricing', label: 'Shop the look' },
   ];
 
+/**
+ * High-interest alert threshold the demo sets before the viewing (the account default is 60). One fully watched mapped section
+ * scores 20, so 20 lets a single real viewing raise a real alert. It is an account-wide setting: cleanup.mjs restores it.
+ */
+export const ALERT_THRESHOLD = Number(process.env.RETARGET_DEMO_ALERT_THRESHOLD || 20);
+
 /** Text for the "Sections" box: one "m:ss Title" per line. */
 export const sectionsText = () => SECTIONS.map((s) => `${s.at} ${s.title}`).join('\n');
 

@@ -1,7 +1,16 @@
 # Retarget demo recording
 
-Records one continuous 1080p walkthrough on **production** (smartvid.app): publish a real video with Retarget
-on, a signed-out viewer watches it to the end, then Analytics and the Retarget tab show the view.
+Records the Retarget feature on **production** (smartvid.app) as five scenes, one clip per scene plus one full cut:
+
+| Clip | What it shows |
+|---|---|
+| `01-attach` | Publish a real video with Retarget on, then map its sections to interests. |
+| `02-alert-level` | Notifications > Preferences: set the High-interest threshold (60 -> 20). |
+| `03-viewer` | A signed-out viewer opens the public link and watches the whole video. |
+| `04-stats` | Analytics Overview and Engagement, then the Retarget tab ("Pricing explained"). |
+| `05-alert-audience` | The "High-interest viewers" alert, then the Audience tab (segments and interests). |
+
+Output: `<workdir>/out/clips/<scene>.mp4` and `<workdir>/out/retarget-demo-full.mp4` (1080p H.264).
 
 These are standalone Node scripts, not Playwright specs (they are not picked up by `playwright.config.ts`).
 They need the `playwright` package with its Chromium build, plus `ffmpeg` and `ffprobe` on the PATH.
@@ -15,9 +24,15 @@ account. The session file holds a live login: the scripts keep it in a work dire
    Read the code from the QA address's inbox (search `to:<QA_TEST_EMAIL> newer_than:1h`, subject
    "NNNNNN is your verification code"; check the message is addressed to the QA address and was sent when you
    requested it) and write it to `<workdir>/code.txt`. The script saves `<workdir>/state.json`.
-2. `node tests/e2e/retarget-demo/record.mjs` records the three scenes and writes `<workdir>/out/retarget-demo.mp4`.
-3. `node tests/e2e/retarget-demo/cleanup.mjs` deletes the test project (this also unpublishes it, so the public
-   link stops working). Then delete `<workdir>/state.json`.
+2. `node tests/e2e/retarget-demo/record.mjs` records the scenes and encodes the clips (takes about 6 minutes).
+3. `node tests/e2e/retarget-demo/cleanup.mjs` **restores the alert threshold**, then deletes the test project (this
+   also unpublishes it, so the public link stops working). Then delete `<workdir>/state.json`.
+
+If a run stops early, always run `cleanup.mjs`: the alert threshold is an **account-wide** setting and stays at the
+demo value until it is restored. `cleanup.mjs` exits with code 3 and deletes nothing if it cannot confirm the
+threshold is back.
+
+`encode.mjs` re-encodes the raw recordings (`<workdir>/out/raw`) without touching production.
 
 ## Settings (environment variables)
 
@@ -26,6 +41,7 @@ account. The session file holds a live login: the scripts keep it in a work dire
 | `RETARGET_DEMO_VIDEO` | `public/media/promptfeed/videos/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.mp4` | Video to publish. Use your own real footage here. |
 | `RETARGET_DEMO_TITLE` | `Fashion Commercial Demo` | Title it is published under (`cleanup.mjs` finds it by this). |
 | `RETARGET_DEMO_SECTIONS` | 4 sections on the default video's cuts | JSON list of `{at, title, type, label}`; `type` is `product`, `service`, `offer`, `topic`, `pricing` or `cta`. |
+| `RETARGET_DEMO_ALERT_THRESHOLD` | `20` | High-interest threshold set before the viewing (the account default is 60). |
 | `RETARGET_DEMO_DIR` | `$TMPDIR/retarget-demo` | Work directory (outside the repo). |
 | `PLAYWRIGHT_MODULE` | the repo's `playwright` | Path to another Playwright install, for machines where the repo's version needs browser builds that are not installed (e.g. `$(npm root -g)/playwright`). |
 
@@ -34,13 +50,19 @@ licence note for it. For truly real footage, point `RETARGET_DEMO_VIDEO` at your
 `RETARGET_DEMO_SECTIONS` to match its cuts.
 
 ## Notes
-- Nothing paid is generated and no email is sent. Do not click "Create follow-up": it can spend credits.
+- Nothing paid is generated and no email is sent. The scripts refuse to run if "Email alerts" is on, and never
+  click "Create follow-up" (it can spend credits).
 - The viewer plays the whole clip and then stays on the page: the tracker only sends the last watch time and the
   `complete` event on its ~15s flush, so leaving sooner shows 0% completion.
 - Sections are mapped to interests before the viewing, otherwise the Retarget tab has nothing to show. With a
   single viewing session only a `pricing` section produces a recommended follow-up ("Pricing explained"); other
   types need 2+ sessions or a score of 60+ (`src/lib/editor/projectLibrary/retarget/recommendations.js`).
-- Deleting the project does not purge its viewing-session rows (the "Delete all analytics" button is not
-  reachable in this panel).
-- The stitch step trims fixed page-load lead-ins (5.2s / 3.0s / 5.7s). Adjust them in `record.mjs` if load
-  times change. The brief black stretch near the end of the viewing scene is part of the default video.
+- One fully watched mapped section scores 20, so a threshold of 20 lets a single real viewing raise a real
+  "High-interest viewers" alert (the default 60 would need rewatches, returns or clicks). With ties the alert names
+  the first interest alphabetically, not necessarily the pricing section.
+- Once a video has alerts, the card's main button changes from "Analytics" to "Retarget", so the scripts match it
+  by class (`button.prj-primary`) and only visible elements.
+- Deleting the project does not purge its viewing-session rows or its notifications (the "Delete all analytics"
+  button is not reachable in this panel), so the QA account keeps some unread alerts after each run.
+- Each clip starts at the first lit frame (`encode.mjs` skips the blank and dark page-load seconds). The brief
+  black stretch near the end of `03-viewer` is part of the default video.
