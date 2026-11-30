@@ -11,7 +11,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { encodeAll } from './encode.mjs';
 import { launch, sleep, caption, glide, point, wheel, openPanel, createRecorder } from './lib.mjs';
-import { workDir, VIDEO, BEFORE, sectionsText } from './config.mjs';
+import { workDir, VIDEO, BEFORE } from './config.mjs';
 
 const dir = workDir(process.argv[2]);
 const out = `${dir}/before-out`;
@@ -92,14 +92,14 @@ const ok2 = await runScene('02-library-retarget', true, async (page, shot) => {
   await caption(page, 'A single clip has no scenes, so type its sections by time');
   const box = page.locator('textarea[data-sections-text]');
   await glide(page, box);
-  await box.pressSequentially(sectionsText(), { delay: 22 });
+  await box.pressSequentially(BEFORE.librarySections, { delay: 22 });
   await sleep(1200);
   await glide(page, page.locator('[data-save-sections]'));
   await sleep(3000);
   await shot('sections');
 }, {
-  init: (u) => { try { localStorage.setItem('video_history', JSON.stringify([{ id: 'sample-1', url: u, prompt: 'Fashion commercial: red satin dress in a studio', model: 'sample video', type: 'video', timestamp: new Date().toISOString() }])); } catch { /* ignore */ } },
-  initArg: BEFORE.libraryUrl,
+  init: ({ url, prompt }) => { try { localStorage.setItem('video_history', JSON.stringify([{ id: 'sample-1', url, prompt, model: 'sample video', type: 'video', timestamp: new Date().toISOString() }])); } catch { /* ignore */ } },
+  initArg: { url: BEFORE.libraryUrl, prompt: BEFORE.libraryPrompt },
 });
 if (!ok2) await abort('scene 02 failed');
 

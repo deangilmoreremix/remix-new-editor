@@ -61,13 +61,15 @@ export const durationSeconds = (file) => Number(execFileSync('ffprobe', [
 
 /**
  * The "before Retarget" recordings (record-before.mjs). Production names the test items after these, and cleanup-before.mjs finds them by the same names.
- * `libraryUrl` is a finished https video the Library item points at: the default is the same commercial, hosted on the site itself.
+ * `libraryUrl` is a finished https video the Library item points at, hosted on the site itself. Use a video no earlier run retargeted: retargeting the same one twice fails.
  */
 export const BEFORE = {
   projectTitle: process.env.RETARGET_BEFORE_PROJECT || 'Fashion shoot scenes',
   publishedCard: process.env.RETARGET_BEFORE_CARD || 'Fashion shoot scenes \u2014 Timeline 1',
-  libraryPrompt: process.env.RETARGET_BEFORE_LIBRARY_PROMPT || 'Fashion commercial: red satin dress in a studio',
+  libraryPrompt: process.env.RETARGET_BEFORE_LIBRARY_PROMPT || 'Campfire trout cooking sequence',
+  // Sections typed for that 30-second video (a Library video is one clip, so it has no scenes to map).
+  librarySections: process.env.RETARGET_BEFORE_LIBRARY_SECTIONS || '0:00 By the river\n0:10 Building the fire\n0:20 Cooking the trout',
   pageVideo: process.env.RETARGET_BEFORE_PAGE_VIDEO || 'Studio look',
   libraryUrl: process.env.RETARGET_BEFORE_LIBRARY_URL
-    || 'https://smartvid.app/media/promptfeed/videos/2783_premium-photorealistic-fashion-commercial-and-behind-the-sce.mp4',
+    || 'https://smartvid.app/media/promptfeed/videos/2777_pov-river-to-campfire-trout-cooking-sequence-30s-video.mp4',
 };
