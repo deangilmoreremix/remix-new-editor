@@ -162,12 +162,6 @@ export const STUDIO_ACADEMY = {
       { track: T06, lesson: '02-dubbing-translation', why: 'Dub and translate videos in other languages.' },
     ],
   },
-  'advanced-dubbing': {
-    tracks: [T06],
-    lessons: [
-      { track: T06, lesson: '02-dubbing-translation', why: 'Dub and translate a video into other languages.' },
-    ],
-  },
   videotools: {
     tracks: [T06],
     lessons: [

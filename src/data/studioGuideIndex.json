@@ -124,14 +124,6 @@
         "thumbnail": "/guides/cinema-templates/overview.webp"
       },
       {
-        "slug": "dubbing-studio",
-        "name": "Dubbing Studio",
-        "route": "advanced-dubbing",
-        "shortDescription": "Dub a video into 178 languages with voice cloning and lip sync.",
-        "features": 5,
-        "thumbnail": "/guides/dubbing-studio/overview.webp"
-      },
-      {
         "slug": "effects-studio",
         "name": "Effects Studio",
         "route": "effects",

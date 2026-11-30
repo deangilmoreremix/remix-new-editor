@@ -58,7 +58,6 @@ const FALLBACK_IMAGES = {
   'ai-vfx': '/thumbnails/heroes/effects.webp',
   animate: '/thumbnails/heroes/v2v.webp.png',
   lipsync: '/thumbnails/studios/lipsync.webp',
-  'advanced-dubbing': '/thumbnails/videoagent/dubbing.webp',
   videotools: '/thumbnails/studios/videotools.webp',
   avatar: '/thumbnails/studios/avatar.webp',
   audio: '/thumbnails/studios/audio.webp',
