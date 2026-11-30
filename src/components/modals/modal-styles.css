@@ -4365,3 +4365,30 @@
 .pm-bm-input { flex: 1 1 auto; min-width: 0; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--primary); background: var(--bg); color: var(--text); }
 .pm-frame-readout { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pm-chip:disabled, .pm-root .modal-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Captions (viewer-side overlay above the picture, so picture filters never touch it) */
+.pm-caption {
+  position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); max-width: 90%; padding: .2em .6em;
+  border-radius: 6px; text-align: center; white-space: pre-line; pointer-events: none; z-index: 3;
+  font-size: var(--pm-cap-size, 1.1em); line-height: 1.35; font-weight: 600;
+  color: var(--pm-cap-color, #fff); background: var(--pm-cap-bg, rgba(0,0,0,.75)); text-shadow: var(--pm-cap-shadow, none);
+}
+.viewport-wrapper[data-cap-pos="top"] .pm-caption { bottom: auto; top: 6%; }
+.pm-caption[hidden], .pm-ripple[hidden] { display: none; }
+.pm-swatch { width: 28px; padding: 0; background: var(--sw); }
+.pm-swatch[aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pm-file { cursor: pointer; }
+.pm-root select { min-height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+
+/* Touch: double-tap feedback and auto-hiding controls */
+.pm-ripple { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; padding: 14px 18px; border-radius: 999px; background: rgba(0,0,0,.6); color: #fff; font-size: 16px; font-weight: 700; pointer-events: none; animation: pm-pop .6s ease-out; }
+.pm-ripple[data-side="left"] { left: 8%; }
+.pm-ripple[data-side="right"] { right: 8%; }
+@keyframes pm-pop { 0% { opacity: 0; transform: translateY(-50%) scale(.85); } 20% { opacity: 1; transform: translateY(-50%) scale(1); } 100% { opacity: 0; } }
+.pm-root .viewport-wrapper { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pm-root .previewmedia-controls, .pm-root .previewmedia-header { transition: opacity .25s ease; }
+.pm-root.pm-idle .previewmedia-controls, .pm-root.pm-idle .previewmedia-header { opacity: 0; pointer-events: none; }
+.pm-root.pm-idle { cursor: none; }
+:fullscreen .pm-root, :-webkit-full-screen .pm-root { background: #000; padding: 12px; justify-content: center; }
+:fullscreen .pm-root .viewport-wrapper { max-height: 80vh; }
+@media (prefers-reduced-motion: reduce) { .pm-ripple { animation: none; } .pm-root .previewmedia-controls, .pm-root .previewmedia-header { transition: none; } }

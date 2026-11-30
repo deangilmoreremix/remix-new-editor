@@ -14,6 +14,11 @@ import {
 } from '../../lib/playback/capture.js';
 import { timestampUrl } from '../../lib/playback/playbackCore.js';
 import {
+  parseSubtitles, cueAt, captionCss, normalizeCaptionStyle, CAPTION_COLORS, MAX_SUBTITLE_BYTES, trackLabel,
+  loadCaptionPrefs, saveCaptionPrefs, clearCaptionPrefs,
+} from '../../lib/playback/captions.js';
+import { createTapDetector } from '../../lib/playback/gestures.js';
+import {
   PICTURE_PRESETS, PICTURE_CONTROLS, ZOOM_STEPS, normalizePicture, normalizeView, buildFilter, buildTransform,
   isPictureDefault, activePictureCount, matchingPreset, nextZoomStep, actualSizeZoom, pinchZoom, clampPan,
   loadPicture, savePicture, clearPicture,
@@ -60,6 +65,15 @@ export class PreviewMediaModal extends BaseModal {
     this.onUseFrame = typeof options.onUseFrame === 'function' ? options.onUseFrame : null;
     this.frameRate = null;
     this._lastResumeSave = 0;
+    // Playback-only captions (optional SRT/VTT chosen by the viewer). Never touches the project or exports.
+    const capPrefs = loadCaptionPrefs(this.userId);
+    this.captionStyle = capPrefs.style;
+    this.captionsOn = capPrefs.enabled;
+    this.captionLang = capPrefs.lang;
+    this.tracks = [];
+    this.activeTrack = null;
+    this._lastCue = undefined;
+    this.taps = createTapDetector();
     this.rememberPicture = !!savedPicture;
     this.picture = normalizePicture(savedPicture);
     this.view = normalizeView({});
@@ -93,6 +107,7 @@ export class PreviewMediaModal extends BaseModal {
           <div class="header-controls">
             <button type="button" class="control-btn" data-action="loop" aria-label="Loop whole video" aria-pressed="false" title="Loop whole video">🔁</button>
             ${isVideo ? `<button type="button" class="control-btn pm-tool" data-panel="picture" aria-expanded="false" aria-controls="pm-panel-picture" title="Improve Picture">🎨 <span class="pm-tool-label">Improve Picture</span><span class="pm-badge" hidden></span></button>
+            <button type="button" class="control-btn pm-tool" data-panel="captions" aria-expanded="false" aria-controls="pm-panel-captions" title="Captions">💬 <span class="pm-tool-label">Captions</span></button>
             <button type="button" class="control-btn pm-tool" data-panel="navigate" aria-expanded="false" aria-controls="pm-panel-navigate" title="Navigate Video">🔖 <span class="pm-tool-label">Navigate</span></button>
             <button type="button" class="control-btn pm-tool" data-panel="capture" aria-expanded="false" aria-controls="pm-panel-capture" title="Capture &amp; Share">📸 <span class="pm-tool-label">Capture &amp; Share</span></button>
             <button type="button" class="control-btn pm-tool" data-panel="view" aria-expanded="false" aria-controls="pm-panel-view" title="Zoom &amp; View">🔍 <span class="pm-tool-label">Zoom &amp; View</span></button>` : ''}
@@ -112,7 +127,9 @@ export class PreviewMediaModal extends BaseModal {
         <div class="previewmedia-viewport">
           <div class="viewport-wrapper" style="aspect-ratio: ${aspectCss(this.aspectRatio)};">
             ${!this.mediaUrl ? '<div class="media-placeholder"><span>No media loaded</span></div>'
-              : isVideo ? `<video class="media-video media-el" src="${url}" playsinline preload="metadata" tabindex="-1">Your browser does not support video playback.</video>`
+              : isVideo ? `<video class="media-video media-el" src="${url}" playsinline preload="metadata" tabindex="-1">Your browser does not support video playback.</video>
+                <div class="pm-caption" aria-live="off" hidden></div>
+                <div class="pm-ripple" aria-hidden="true" hidden></div>`
               : isAudio ? `<div class="audio-visualizer"><div class="audio-icon">🎵</div><audio class="media-el" src="${url}" preload="metadata"></audio></div>`
               : `<img class="media-image" src="${url}" alt="Preview" />`}
           </div>
@@ -158,6 +175,7 @@ export class PreviewMediaModal extends BaseModal {
                 <button type="button" class="aspect-btn" data-menu="aspect" aria-haspopup="menu" aria-expanded="false" title="Change frame shape">${this.aspectRatio}</button>
                 <div class="pm-menu" data-menu-for="aspect" role="menu" hidden>${aspects}</div>
               </div>
+              ${isVideo ? '<button type="button" class="control-btn" data-action="toggle-captions" aria-pressed="false" aria-label="Captions" title="Captions (C)" hidden>CC</button>' : ''}
               <button type="button" class="control-btn" data-action="toggle-waveform" aria-label="Show waveform" aria-pressed="false" title="Show waveform">∿</button>
             </div>
           </div>
@@ -209,6 +227,32 @@ export class PreviewMediaModal extends BaseModal {
           <button type="button" class="modal-btn modal-btn-secondary" data-picture-compare aria-pressed="false">Compare with original</button>
           <button type="button" class="modal-btn modal-btn-secondary" data-picture-reset-all>Reset all</button>
           <label class="pm-check"><input type="checkbox" data-picture-remember ${this.rememberPicture ? 'checked' : ''} /> Remember my picture settings</label>
+        </div>
+      </div>
+      <div class="pm-panel" id="pm-panel-captions" data-panel-body="captions" hidden>
+        <p class="pm-note">Optional. Add an SRT or VTT subtitle file from your device to show captions while you watch. Captions already burned into a video can't be turned off here.</p>
+        <div class="pm-row">
+          <label class="modal-btn modal-btn-secondary pm-file">Add subtitle file<input type="file" accept=".srt,.vtt,text/vtt,application/x-subrip" data-cap-file hidden /></label>
+          <select data-cap-track aria-label="Caption language" hidden></select>
+          <button type="button" class="pm-chip" data-cap-remove disabled>Remove subtitles</button>
+        </div>
+        <div class="pm-row" data-cap-options>
+          <label class="pm-check"><input type="checkbox" data-cap-enabled checked /> Show captions</label>
+          <label class="pm-check"><input type="checkbox" data-cap-hc /> High contrast</label>
+          <span class="pm-note">Position</span>
+          <button type="button" class="pm-chip" data-cap-pos="bottom" aria-pressed="true">Bottom</button>
+          <button type="button" class="pm-chip" data-cap-pos="top" aria-pressed="false">Top</button>
+        </div>
+        <div class="pm-sliders">
+          <label class="pm-slider"><span class="pm-slider-name">Text size</span><input type="range" min="60" max="220" step="10" data-cap-size aria-label="Caption text size" /><output data-cap-size-out></output><span></span></label>
+          <label class="pm-slider"><span class="pm-slider-name">Background</span><input type="range" min="0" max="100" step="5" data-cap-opacity aria-label="Caption background opacity" /><output data-cap-opacity-out></output><span></span></label>
+        </div>
+        <div class="pm-row" role="group" aria-label="Caption text color">
+          ${Object.keys(CAPTION_COLORS).map((c) => `<button type="button" class="pm-chip pm-swatch" data-cap-color="${c}" aria-pressed="false" aria-label="${c} text" style="--sw:${CAPTION_COLORS[c]}"></button>`).join('')}
+          <button type="button" class="pm-chip" data-cap-bg="none" aria-pressed="false">No background</button>
+          <button type="button" class="pm-chip" data-cap-bg="dark" aria-pressed="true">Dark</button>
+          <button type="button" class="pm-chip" data-cap-bg="light" aria-pressed="false">Light</button>
+          <button type="button" class="pm-chip" data-cap-reset>Reset appearance</button>
         </div>
       </div>
       <div class="pm-panel" id="pm-panel-navigate" data-panel-body="navigate" hidden>
@@ -292,9 +336,18 @@ export class PreviewMediaModal extends BaseModal {
     root.addEventListener('click', (e) => this.onClick(e));
     root.addEventListener('input', (e) => {
       if (e.target.classList.contains('volume-input')) this.setVolume(parseInt(e.target.value, 10));
+      else if (e.target.matches?.('[data-cap-size]')) this.setCaptionStyle({ size: parseInt(e.target.value, 10) });
+      else if (e.target.matches?.('[data-cap-opacity]')) this.setCaptionStyle({ bgOpacity: parseInt(e.target.value, 10) });
       else if (e.target.dataset?.pictureKey) this.setPicture({ [e.target.dataset.pictureKey]: parseFloat(e.target.value) });
     });
-    root.addEventListener('change', (e) => { if (e.target.matches?.('[data-picture-remember]')) this.setRemember(e.target.checked); });
+    root.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.matches?.('[data-picture-remember]')) this.setRemember(el.checked);
+      else if (el.matches?.('[data-cap-file]')) this.importSubtitles(el.files?.[0]).finally(() => { el.value = ''; });
+      else if (el.matches?.('[data-cap-track]')) this.selectTrack(el.value);
+      else if (el.matches?.('[data-cap-enabled]')) this.setCaptionsOn(el.checked);
+      else if (el.matches?.('[data-cap-hc]')) this.setCaptionStyle({ highContrast: el.checked });
+    });
     root.addEventListener('keydown', (e) => {
       if (!e.target.matches?.('[data-bm-input]')) return;
       if (e.key === 'Enter') { renameBookmark(this.userId, this.mediaKey, e.target.dataset.bmInput, e.target.value); this.editingBm = null; this.renderBookmarks(); }
@@ -304,6 +357,7 @@ export class PreviewMediaModal extends BaseModal {
       if (e.target.matches?.('[data-bm-input]') && this.editingBm) { renameBookmark(this.userId, this.mediaKey, e.target.dataset.bmInput, e.target.value); this.editingBm = null; this.renderBookmarks(); }
     });
     this.bindViewport();
+    ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach((ev) => root.addEventListener(ev, () => this.touchActivity(), { passive: true }));
     this.overlay.addEventListener('keydown', (e) => this.onKeyDown(e));
     this.bindScrubber();
     this.bindMedia();
@@ -315,6 +369,139 @@ export class PreviewMediaModal extends BaseModal {
     document.addEventListener('pointerdown', this._onDocClick);
 
     this.applyInitialState();
+  }
+
+  /* ---------------- Captions ---------------- */
+
+  async importSubtitles(file) {
+    if (!file) return;
+    if (file.size > MAX_SUBTITLE_BYTES) { this.showStatus('That subtitle file is too large (2 MB limit).', 'warn'); return; }
+    if (!/\.(srt|vtt)$/i.test(file.name || '')) { this.showStatus('Choose an .srt or .vtt subtitle file.', 'warn'); return; }
+    let text;
+    try {
+      text = typeof file.text === 'function' ? await file.text() : await new Promise((resolve, reject) => { // older Safari
+        const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = reject; r.readAsText(file);
+      });
+    } catch { this.showStatus("That file couldn't be read.", 'warn'); return; }
+    const { cues, skipped } = parseSubtitles(text);
+    if (!cues.length) { this.showStatus('No captions were found in that file.', 'warn'); return; }
+    const label = trackLabel(file.name);
+    const track = { id: `t${this.tracks.length + 1}`, label, cues };
+    this.tracks.push(track);
+    this.activeTrack = track;
+    this.captionsOn = true;
+    this.captionLang = label;
+    this.syncCaptionUi();
+    this.syncCaption();
+    this.showStatus(`Loaded ${cues.length} captions${skipped ? ` (${skipped} entries skipped)` : ''}.`, 'info');
+    this.persistCaptions();
+  }
+
+  selectTrack(id) {
+    this.activeTrack = this.tracks.find((t) => t.id === id) || this.activeTrack;
+    this.captionLang = this.activeTrack?.label || '';
+    this.syncCaptionUi();
+    this.syncCaption();
+    this.persistCaptions();
+  }
+
+  setCaptionsOn(on) {
+    if (!this.tracks.length) { this.showStatus('No captions have been added. Open Captions to add a subtitle file.', 'info'); return; }
+    this.captionsOn = on;
+    this.syncCaptionUi();
+    this.syncCaption();
+    this.persistCaptions();
+  }
+
+  setCaptionStyle(patch) {
+    this.captionStyle = normalizeCaptionStyle({ ...this.captionStyle, ...patch });
+    this.syncCaptionUi();
+    this.persistCaptions();
+  }
+
+  onCaptionClick(el) {
+    const d = el.dataset;
+    if (d.capPos) this.setCaptionStyle({ position: d.capPos });
+    else if (d.capColor) this.setCaptionStyle({ color: d.capColor });
+    else if (d.capBg) this.setCaptionStyle({ background: d.capBg });
+    else if ('capReset' in d) { this.captionStyle = normalizeCaptionStyle({}); this.syncCaptionUi(); clearCaptionPrefs(this.userId); }
+    else if ('capRemove' in d) {
+      this.tracks = []; this.activeTrack = null; this._lastCue = undefined;
+      this.syncCaptionUi(); this.syncCaption();
+    }
+  }
+
+  persistCaptions() { saveCaptionPrefs(this.userId, { style: this.captionStyle, enabled: this.captionsOn, lang: this.captionLang }); }
+
+  /** Shows the cue for the media's own clock; text goes in via textContent, never as HTML. */
+  syncCaption() {
+    const el = this.q('.pm-caption');
+    if (!el) return;
+    const cue = this.captionsOn && this.activeTrack && this.media ? cueAt(this.activeTrack.cues, this.media.currentTime) : null;
+    if (cue === this._lastCue) return;
+    this._lastCue = cue;
+    el.textContent = cue ? cue.text : '';
+    el.hidden = !cue;
+  }
+
+  syncCaptionUi() {
+    const wrap = this.q('.viewport-wrapper');
+    const st = this.captionStyle;
+    if (wrap) {
+      Object.entries(captionCss(st)).forEach(([k, v]) => wrap.style.setProperty(k, v));
+      wrap.dataset.capPos = st.position;
+    }
+    const btn = this.q('[data-action="toggle-captions"]');
+    if (btn) { btn.hidden = !this.tracks.length; this.setPressed('[data-action="toggle-captions"]', this.captionsOn); }
+    const select = this.q('[data-cap-track]');
+    if (select) {
+      select.hidden = this.tracks.length < 2;
+      select.innerHTML = this.tracks.map((t) => `<option value="${escapeAttr(t.id)}">${escapeAttr(t.label)}</option>`).join('');
+      if (this.activeTrack) select.value = this.activeTrack.id;
+    }
+    const set = (sel, fn) => { const e = this.q(sel); if (e) fn(e); };
+    set('[data-cap-remove]', (e) => { e.disabled = !this.tracks.length; });
+    set('[data-cap-enabled]', (e) => { e.checked = this.captionsOn; });
+    set('[data-cap-hc]', (e) => { e.checked = st.highContrast; });
+    set('[data-cap-size]', (e) => { e.value = String(st.size); });
+    set('[data-cap-size-out]', (e) => { e.textContent = `${st.size}%`; });
+    set('[data-cap-opacity]', (e) => { e.value = String(st.bgOpacity); e.disabled = st.highContrast || st.background === 'none'; });
+    set('[data-cap-opacity-out]', (e) => { e.textContent = `${st.bgOpacity}%`; });
+    this.overlay.querySelectorAll('[data-cap-pos]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.capPos === st.position)));
+    this.overlay.querySelectorAll('[data-cap-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.capColor === st.color)));
+    this.overlay.querySelectorAll('[data-cap-bg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.capBg === st.background)));
+  }
+
+  /* ---------------- Touch gestures and auto-hiding controls ---------------- */
+
+  onGesture({ type, zone }) {
+    this.touchActivity(true);
+    if (type === 'double') {
+      if (zone === 'left') { this.seekBy(-SKIP_SECONDS); this.ripple('left', `⏪ ${SKIP_SECONDS} s`); }
+      else if (zone === 'right') { this.seekBy(SKIP_SECONDS); this.ripple('right', `${SKIP_SECONDS} s ⏩`); }
+      else { this.togglePlay(); }
+    }
+  }
+
+  ripple(side, text) {
+    const el = this.q('.pm-ripple');
+    if (!el) return;
+    el.textContent = text;
+    el.dataset.side = side;
+    el.hidden = false;
+    clearTimeout(this._rippleTimer);
+    this._rippleTimer = setTimeout(() => { el.hidden = true; }, 600);
+  }
+
+  /** In fullscreen or distraction-free mode, controls fade after 3s of stillness while playing; any touch, key or pointer movement brings them back. */
+  touchActivity(force = false) {
+    const root = this.q('.pm-root');
+    if (!root) return;
+    root.classList.remove('pm-idle');
+    clearTimeout(this._idleTimer);
+    const eligible = (this.isFullscreen || this.mode === 'focus') && this.isPlaying;
+    if (!eligible && !force) return;
+    if (eligible) this._idleTimer = setTimeout(() => { if ((this.isFullscreen || this.mode === 'focus') && this.isPlaying) root.classList.add('pm-idle'); }, 3000);
   }
 
   /* ---------------- Navigate: bookmarks, resume, hover thumbnails ---------------- */
@@ -497,6 +684,8 @@ export class PreviewMediaModal extends BaseModal {
     if (one) { this.setPicture({ [one.dataset.pictureReset]: normalizePicture({})[one.dataset.pictureReset] }); return true; }
     if (t.closest?.('[data-picture-reset-all]')) { this.setPicture(normalizePicture({}), true); return true; }
     if (t.closest?.('[data-picture-compare]')) { this.setCompare(!this.compare); return true; }
+    const capEl = t.closest?.('[data-cap-pos],[data-cap-color],[data-cap-bg],[data-cap-reset],[data-cap-remove]');
+    if (capEl) { this.onCaptionClick(capEl); return true; }
     const nav = t.closest?.('[data-nav]');
     if (nav && !nav.disabled) { this.onNav(nav.dataset.nav); return true; }
     const bmJump = t.closest?.('[data-bm-jump]');
@@ -637,6 +826,7 @@ export class PreviewMediaModal extends BaseModal {
     const dist = () => { const [a, b] = [...this._pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     wrap.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (e.pointerType !== 'mouse') this.taps.pointerDown(e, wrap.getBoundingClientRect());
       this._pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { wrap.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
       if (this._pointers.size === 2) this._pinch = { zoom: this.view.zoom, d: dist() };
@@ -652,7 +842,13 @@ export class PreviewMediaModal extends BaseModal {
         this.setView({ panX: this.view.panX + (e.clientX - prev.x), panY: this.view.panY + (e.clientY - prev.y) });
       }
     });
-    const up = (e) => { this._pointers.delete(e.pointerId); if (this._pointers.size < 2) this._pinch = null; };
+    const up = (e) => {
+      this._pointers.delete(e.pointerId);
+      if (this._pointers.size < 2) this._pinch = null;
+      if (e.pointerType === 'mouse' || e.type === 'pointercancel') { this.taps.cancel(); return; }
+      const gesture = this.taps.pointerUp(e);
+      if (gesture && this.view.zoom === 1) this.onGesture(gesture);
+    };
     wrap.addEventListener('pointerup', up);
     wrap.addEventListener('pointercancel', up);
   }
@@ -664,6 +860,7 @@ export class PreviewMediaModal extends BaseModal {
 
   destroy() {
     cancelAnimationFrame(this._raf);
+    clearTimeout(this._idleTimer); clearTimeout(this._rippleTimer); clearTimeout(this._hoverTimer);
     this._ro?.disconnect();
     this._thumbs?.dispose();
     this._thumbs = null;
@@ -697,6 +894,7 @@ export class PreviewMediaModal extends BaseModal {
     this.applyView();
     this.renderBookmarks();
     this.bindHover();
+    this.syncCaptionUi();
   }
 
   /* ---------------- media events ---------------- */
@@ -711,8 +909,10 @@ export class PreviewMediaModal extends BaseModal {
       if (Date.now() - this._lastResumeSave > 5000 && this.duration > 0) { this._lastResumeSave = Date.now(); saveResume(this.userId, this.mediaKey, m.currentTime, this.duration); }
     });
     m.addEventListener('ended', () => clearResume(this.userId, this.mediaKey));
-    m.addEventListener('play', () => { this.isPlaying = true; this.syncTransport(); this.startSectionWatch(); });
-    m.addEventListener('pause', () => { this.isPlaying = false; this.syncTransport(); });
+    m.addEventListener('seeked', () => this.syncCaption());
+    m.addEventListener('timeupdate', () => this.syncCaption());
+    m.addEventListener('play', () => { this.isPlaying = true; this.syncTransport(); this.startSectionWatch(); this.touchActivity(); });
+    m.addEventListener('pause', () => { this.isPlaying = false; this.syncTransport(); this.touchActivity(); });
     m.addEventListener('ended', () => { this.isPlaying = false; this.syncTransport(); });
     m.addEventListener('error', () => this.showStatus(describeMediaError(m.error), 'error'));
     m.addEventListener('enterpictureinpicture', () => { this._pipActive = true; this.syncPip(); });
@@ -724,6 +924,7 @@ export class PreviewMediaModal extends BaseModal {
     cancelAnimationFrame(this._raf);
     const tick = () => {
       if (!this.isPlaying || !this.media) return;
+      this.syncCaption();
       const range = this.activeRange();
       const target = loopSeekTarget(this.media.currentTime, range);
       if (target !== null) this.media.currentTime = target;
@@ -768,6 +969,7 @@ export class PreviewMediaModal extends BaseModal {
       case 'pip': return this.togglePip();
       case 'fullscreen': return this.toggleFullscreen();
       case 'toggle-waveform': return this.toggleWaveform();
+      case 'toggle-captions': return this.setCaptionsOn(!this.captionsOn);
       case 'section-start': this.section.start = m ? m.currentTime : 0; return this.afterSectionEdit();
       case 'section-end': this.section.end = m ? m.currentTime : 0; return this.afterSectionEdit();
       case 'section-toggle': this.section.enabled = !this.section.enabled; return this.afterSectionEdit(true);
@@ -798,6 +1000,7 @@ export class PreviewMediaModal extends BaseModal {
         case 'ArrowRight': if (onSlider || e.target.type === 'range') return false; this.seekBy(ARROW_SECONDS); return true;
         case 'ArrowUp': if (e.target.classList?.contains('volume-input')) return false; this.setVolume(this.volume + 5); return true;
         case 'ArrowDown': if (e.target.classList?.contains('volume-input')) return false; this.setVolume(this.volume - 5); return true;
+        case 'c': case 'C': if (!this.tracks.length) return false; this.setCaptionsOn(!this.captionsOn); return true;
         case 'b': case 'B': if (this.mediaType === 'image') return false; this.onNav('add-bookmark'); return true;
         case ',': if (!this.frameRate) return false; this.stepFrame(-1); return true;
         case '.': if (!this.frameRate) return false; this.stepFrame(1); return true;
@@ -938,6 +1141,7 @@ export class PreviewMediaModal extends BaseModal {
   syncFullscreen() {
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
     this.isFullscreen = on;
+    this.touchActivity();
     this.setPressed('[data-action="fullscreen"]', on);
   }
 

@@ -344,4 +344,125 @@ describe('PreviewMediaModal playback surface', () => {
       expect(spy).toHaveBeenCalled();
     });
   });
+
+  describe('Captions and touch gestures', () => {
+    const SRT = '1\n00:00:01,000 --> 00:00:03,000\nHello <b>world</b>\n\n2\n00:00:05,000 --> 00:00:07,000\nSecond';
+    const file = (text, name = 'talk.en.srt') => new File([text], name, { type: 'text/plain' });
+    const click = (m, sel) => m.overlay.querySelector(sel).click();
+    const loaded = (m, d = 100) => { const el = media(m); Object.defineProperty(el, 'duration', { value: d, configurable: true }); el.dispatchEvent(new Event('loadedmetadata')); return el; };
+    const caption = (m) => m.overlay.querySelector('.pm-caption');
+
+    test('no captions by default: no CC button, and nothing to turn on', () => {
+      const m = open();
+      expect(m.overlay.querySelector('[data-action="toggle-captions"]').hidden).toBe(true);
+      m.overlay.querySelector('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+      expect(caption(m).hidden).toBe(true);
+    });
+
+    test('an optional subtitle file shows the right cue as the video moves, as plain text', async () => {
+      const m = open();
+      const el = loaded(m);
+      await m.importSubtitles(file(SRT));
+      expect(m.overlay.querySelector('[data-action="toggle-captions"]').hidden).toBe(false);
+      el.currentTime = 2; el.dispatchEvent(new Event('seeked'));
+      expect(caption(m).textContent).toBe('Hello world');
+      expect(caption(m).innerHTML).not.toContain('<b>');
+      el.currentTime = 4; el.dispatchEvent(new Event('seeked'));
+      expect(caption(m).hidden).toBe(true);
+      el.currentTime = 6; el.dispatchEvent(new Event('timeupdate'));
+      expect(caption(m).textContent).toBe('Second');
+    });
+
+    test('C toggles captions; the overlay is outside the filtered video element', async () => {
+      const m = open(); const el = loaded(m);
+      await m.importSubtitles(file(SRT));
+      click(m, '[data-picture-preset="blackWhite"]');
+      el.currentTime = 2; el.dispatchEvent(new Event('seeked'));
+      expect(el.contains(caption(m))).toBe(false);
+      expect(caption(m).style.filter).toBe('');
+      m.overlay.querySelector('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+      expect(caption(m).hidden).toBe(true);
+      m.overlay.querySelector('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'c', bubbles: true }));
+      expect(caption(m).hidden).toBe(false);
+    });
+
+    test('appearance controls change the overlay, persist per user, and reset', async () => {
+      const m = open({ userId: 'cap_user' });
+      await m.importSubtitles(file(SRT));
+      const wrap = m.overlay.querySelector('.viewport-wrapper');
+      const size = m.overlay.querySelector('[data-cap-size]');
+      size.value = '160'; size.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(wrap.style.getPropertyValue('--pm-cap-size')).toBe('1.76em');
+      click(m, '[data-cap-pos="top"]');
+      expect(wrap.dataset.capPos).toBe('top');
+      const hc = m.overlay.querySelector('[data-cap-hc]'); hc.checked = true; hc.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(wrap.style.getPropertyValue('--pm-cap-color')).toBe('#ffe14d');
+      expect(open({ userId: 'cap_user' }).captionStyle).toMatchObject({ size: 160, position: 'top', highContrast: true });
+      expect(open({ userId: 'someone' }).captionStyle.size).toBe(100);
+      click(m, '[data-cap-reset]');
+      expect(m.captionStyle.size).toBe(100);
+    });
+
+    test('rejects empty, oversized and wrong-type files with a message', async () => {
+      const m = open();
+      await m.importSubtitles(file('not subtitles'));
+      expect(m.overlay.querySelector('.pm-status').textContent).toMatch(/No captions/);
+      await m.importSubtitles(file(SRT, 'notes.txt'));
+      expect(m.overlay.querySelector('.pm-status').textContent).toMatch(/\.srt or \.vtt/);
+      await m.importSubtitles({ name: 'big.srt', size: 3 * 1024 * 1024, text: async () => '' });
+      expect(m.overlay.querySelector('.pm-status').textContent).toMatch(/too large/);
+      expect(m.tracks).toHaveLength(0);
+    });
+
+    test('several subtitle files appear as a language picker', async () => {
+      const m = open(); const el = loaded(m);
+      await m.importSubtitles(file(SRT, 'talk.en.srt'));
+      await m.importSubtitles(file(SRT.replace('Hello', 'Hola'), 'talk.es.srt'));
+      const select = m.overlay.querySelector('[data-cap-track]');
+      expect(select.hidden).toBe(false);
+      el.currentTime = 2; el.dispatchEvent(new Event('seeked'));
+      expect(caption(m).textContent).toContain('Hola');
+      select.value = 't1'; select.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(caption(m).textContent).toContain('Hello');
+    });
+
+    describe('touch', () => {
+      const wrapTouch = (m) => {
+        const wrap = m.overlay.querySelector('.viewport-wrapper');
+        wrap.getBoundingClientRect = () => ({ left: 0, width: 300, top: 0, height: 200 });
+        const fire = (type, x, id = 1) => { const e = new Event(type, { bubbles: true }); Object.assign(e, { pointerId: id, clientX: x, clientY: 10, pointerType: 'touch', button: 0 }); wrap.dispatchEvent(e); };
+        return { tap: (x) => { fire('pointerdown', x); fire('pointerup', x); } };
+      };
+      test('double-tap right/left skips 10s with on-screen feedback; one tap does nothing to playback', () => {
+        const m = open(); const el = loaded(m); el.currentTime = 50;
+        const { tap } = wrapTouch(m);
+        tap(280); expect(el.currentTime).toBe(50);
+        tap(280); expect(el.currentTime).toBe(60);
+        expect(m.overlay.querySelector('.pm-ripple').hidden).toBe(false);
+        tap(20); tap(20); expect(el.currentTime).toBe(50);
+      });
+      test('no gesture seeking while zoomed (that drag/tap belongs to panning)', () => {
+        const m = open(); const el = loaded(m); el.currentTime = 50;
+        click(m, '[data-zoom="2"]');
+        const { tap } = wrapTouch(m); tap(280); tap(280);
+        expect(el.currentTime).toBe(50);
+      });
+      test('controls fade after stillness in distraction-free mode while playing and return on touch', () => {
+        vi.useFakeTimers();
+        try {
+          const m = open(); const el = loaded(m);
+          click(m, '[data-mode="focus"]');
+          el.dispatchEvent(new Event('play'));
+          const root = m.overlay.querySelector('.pm-root');
+          vi.advanceTimersByTime(3100);
+          expect(root.classList.contains('pm-idle')).toBe(true);
+          root.dispatchEvent(new Event('pointermove', { bubbles: true }));
+          expect(root.classList.contains('pm-idle')).toBe(false);
+          el.dispatchEvent(new Event('pause'));
+          vi.advanceTimersByTime(5000);
+          expect(root.classList.contains('pm-idle')).toBe(false); // never hide while paused
+        } finally { vi.useRealTimers(); }
+      });
+    });
+  });
 });
