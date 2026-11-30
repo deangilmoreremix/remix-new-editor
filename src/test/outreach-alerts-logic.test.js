@@ -27,7 +27,9 @@ describe('outreach-alerts deliverRow', () => {
     expect(await deliverRow(row(), PREFS, d)).toBe('sent');
     expect(d.sendEmail).toHaveBeenCalledWith('owner@example.com', expect.anything(), 'outreach-alert-7');
     expect(d.sendSlack).toHaveBeenCalledTimes(1);
-    expect(d.updates.at(-1)).toMatchObject({ status: 'sent', email_sent_at: expect.any(String), slack_sent_at: expect.any(String), attempts: 1 });
+    expect(d.updates).toContainEqual({ email_sent_at: expect.any(String) });
+    expect(d.updates).toContainEqual({ slack_sent_at: expect.any(String) });
+    expect(d.updates.at(-1)).toMatchObject({ status: 'sent', attempts: 1 });
   });
 
   it('sends nothing when another run already claimed the row', async () => {
@@ -50,8 +52,9 @@ describe('outreach-alerts deliverRow', () => {
   it('email sent but Slack failed: retry later, keeping email_sent_at so the email is not sent again', async () => {
     const d = deps({ sendSlack: vi.fn(async () => ({ ok: false, status: 500 })) });
     expect(await deliverRow(row(), PREFS, d)).toBe('retry');
-    expect(d.updates.at(-1)).toMatchObject({ status: 'pending', email_sent_at: expect.any(String), attempts: 1 });
-    expect(d.updates.at(-1).slack_sent_at).toBeUndefined();
+    expect(d.updates).toContainEqual({ email_sent_at: expect.any(String) });
+    expect(d.updates.some((u) => 'slack_sent_at' in u)).toBe(false);
+    expect(d.updates.at(-1)).toMatchObject({ status: 'pending', attempts: 1 });
 
     const retry = deps({ claim: vi.fn(async () => ({ attempts: 1, email_sent_at: '2026-11-30T12:00:00.000Z', slack_sent_at: null })) });
     expect(await deliverRow(row({ attempts: 1, email_sent_at: '2026-11-30T12:00:00.000Z' }), PREFS, retry)).toBe('sent');
@@ -77,7 +80,8 @@ describe('outreach-alerts deliverRow', () => {
   it('a thrown network error counts as a failure, not a crash', async () => {
     const d = deps({ sendEmail: vi.fn(async () => { throw new Error('network'); }), sendSlack: vi.fn(async () => ok) });
     expect(await deliverRow(row(), PREFS, d)).toBe('retry');
-    expect(d.updates.at(-1)).toMatchObject({ slack_sent_at: expect.any(String), last_error: 'email: HTTP 0' });
+    expect(d.updates).toContainEqual({ slack_sent_at: expect.any(String) });
+    expect(d.updates.at(-1)).toMatchObject({ status: 'pending', last_error: 'email: HTTP 0' });
   });
 
   it('uses the state at claim time, not the stale listing: a run that claims after a partial delivery does not resend', async () => {
@@ -88,5 +92,24 @@ describe('outreach-alerts deliverRow', () => {
     expect(d.sendSlack).not.toHaveBeenCalled();
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
     expect(d.updates.at(-1)).toMatchObject({ status: 'sent', attempts: 2 });
+  });
+
+  it('records each channel as soon as it is sent: a failed final write never makes a later run resend it', async () => {
+    const writes = [];
+    const d = deps({ update: vi.fn(async (id, patch) => { writes.push(patch); if ('status' in patch) throw new Error('queue write failed'); }) });
+    await expect(deliverRow(row(), PREFS, d)).rejects.toThrow('queue write failed');
+    expect(writes.slice(0, 2)).toEqual([{ email_sent_at: expect.any(String) }, { slack_sent_at: expect.any(String) }]);
+    // The run after the lease sees both channels done and sends nothing again.
+    const again = deps({ claim: vi.fn(async () => ({ attempts: 0, email_sent_at: 'x', slack_sent_at: 'y' })) });
+    expect(await deliverRow(row(), PREFS, again)).toBe('sent');
+    expect(again.sendEmail).not.toHaveBeenCalled();
+    expect(again.sendSlack).not.toHaveBeenCalled();
+  });
+
+  it('email not configured on the server is a permanent failure, not retried; Slack still goes out', async () => {
+    const d = deps({ emailConfigured: false });
+    expect(await deliverRow(row(), PREFS, d)).toBe('failed');
+    expect(d.sendSlack).toHaveBeenCalledTimes(1);
+    expect(d.updates.at(-1)).toMatchObject({ status: 'failed', attempts: 1, last_error: 'email is not configured' });
   });
 });

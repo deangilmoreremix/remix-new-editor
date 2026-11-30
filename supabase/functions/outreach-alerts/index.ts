@@ -44,7 +44,10 @@ Deno.serve(async () => {
       const { data, error: e } = await db.rpc("claim_outreach_alert", { p_id: id });
       return !e && Array.isArray(data) && data.length ? data[0] : null;
     },
-    update: async (id, patch) => { await db.from("outreach_alert_queue").update(patch).eq("id", id); },
+    update: async (id, patch) => {
+      const { error: e } = await db.from("outreach_alert_queue").update(patch).eq("id", id);
+      if (e) throw new Error(`queue write failed: ${e.message}`);
+    },
     emailConfigured: !!(RESEND_API_KEY && EMAIL_FROM),
     sendEmail: (to, r, idempotencyKey) => post("https://api.resend.com/emails", {
       method: "POST",
@@ -64,7 +67,10 @@ Deno.serve(async () => {
   let sent = 0;
   for (const r of rows ?? []) {
     const { data: prefs } = await db.from("outreach_alert_settings").select("enabled, email, slack_webhook").eq("clerk_user_id", r.clerk_user_id).maybeSingle();
-    if ((await deliverRow(r, prefs, deps)) === "sent") sent += 1;
+    // A failed queue write stops this row only; it stays claimed and is retried after the 15-minute lease, and the
+    // channels already recorded as sent are not sent again.
+    try { if ((await deliverRow(r, prefs, deps)) === "sent") sent += 1; }
+    catch (e) { console.error("[outreach-alerts] row", r.id, String(e)); }
   }
   return new Response(JSON.stringify({ processed: rows?.length ?? 0, sent }), { headers: { "Content-Type": "application/json" } });
 });

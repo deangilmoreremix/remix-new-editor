@@ -25,6 +25,7 @@ export type Prefs = { enabled: boolean; email: string | null; slack_webhook: str
 export type Deps = {
   /** Atomically claims the row; returns its delivery state as of the claim, or null when another run has it. */
   claim: (id: number) => Promise<Pick<QueueRow, 'attempts' | 'email_sent_at' | 'slack_sent_at'> | null>;
+  /** Must throw when the write fails (supabase-js returns { error } instead of throwing). */
   update: (id: number, patch: Record<string, unknown>) => Promise<void>;
   sendEmail: (to: string, row: QueueRow, idempotencyKey: string) => Promise<{ ok: boolean; status: number }>;
   sendSlack: (webhook: string, row: QueueRow) => Promise<{ ok: boolean; status: number }>;
@@ -48,27 +49,29 @@ export async function deliverRow(listed: QueueRow, prefs: Prefs, deps: Deps): Pr
     return 'skipped';
   }
 
-  const patch: Record<string, unknown> = {};
   const errors: string[] = [];
+  let permanent = false; // a problem a retry cannot fix (email not configured on the server)
 
+  // Each channel's sent time is saved right after it succeeds (deps.update throws if the write fails), so a later
+  // failure, crash or lost write never makes a reclaimed row send that channel again.
   if (wantsEmail && !row.email_sent_at) {
-    if (!deps.emailConfigured) errors.push('email is not configured');
+    if (!deps.emailConfigured) { errors.push('email is not configured'); permanent = true; }
     else {
       const res = await deps.sendEmail(prefs!.email!, row, `outreach-alert-${row.id}`).catch(() => ({ ok: false, status: 0 }));
-      if (res.ok) patch.email_sent_at = deps.now(); else errors.push(`email: HTTP ${res.status}`);
+      if (res.ok) await deps.update(row.id, { email_sent_at: deps.now() }); else errors.push(`email: HTTP ${res.status}`);
     }
   }
   if (wantsSlack && !row.slack_sent_at) {
     const res = await deps.sendSlack(prefs!.slack_webhook!, row).catch(() => ({ ok: false, status: 0 }));
-    if (res.ok) patch.slack_sent_at = deps.now(); else errors.push(`slack: HTTP ${res.status}`);
+    if (res.ok) await deps.update(row.id, { slack_sent_at: deps.now() }); else errors.push(`slack: HTTP ${res.status}`);
   }
 
   const attempts = (row.attempts ?? 0) + 1;
   if (!errors.length) {
-    await deps.update(row.id, { ...patch, status: 'sent', sent_at: deps.now(), attempts });
+    await deps.update(row.id, { status: 'sent', sent_at: deps.now(), attempts });
     return 'sent';
   }
-  const failed = attempts >= MAX_ATTEMPTS;
-  await deps.update(row.id, { ...patch, status: failed ? 'failed' : 'pending', attempts, last_error: errors.join('; ').slice(0, 300) });
+  const failed = permanent || attempts >= MAX_ATTEMPTS;
+  await deps.update(row.id, { status: failed ? 'failed' : 'pending', attempts, last_error: errors.join('; ').slice(0, 300) });
   return failed ? 'failed' : 'retry';
 }
