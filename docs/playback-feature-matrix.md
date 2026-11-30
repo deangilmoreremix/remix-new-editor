@@ -81,3 +81,7 @@ Taken in Chromium from the real viewer playing real footage (`public/media/promp
 
 - `docs/playback-screenshots/simple-view.png`: default Simple view.
 - `docs/playback-screenshots/improve-picture-cinema.png`: Improve Picture with the Cinema preset (picture only; controls unchanged).
+
+## Button design
+
+The viewer's buttons follow the studios' outline-only rule (`src/styles/outline-buttons.css`, `.btn-primary-modern`, `.modal-btn`): transparent, thin neutral border, 11px / 700 / 8px radius; hover brightens the border; selected is a neon border and neon text; primary has the neon left edge; focus is the 2px + 4px neon ring. Colour swatches use the app's documented inline-background exception. `viewerButtonsOutlineOnly.test.js` fails if any viewer button rule adds a fill. Verified with the app's real stylesheets loaded: 311 buttons across every panel, 0 filled, 0 with dark text. New screenshots: `docs/playback-screenshots/*-studio-styled.png`.

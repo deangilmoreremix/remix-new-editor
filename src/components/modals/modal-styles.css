@@ -4281,15 +4281,9 @@
 .pm-root .control-bar { justify-content: space-between; }
 .pm-root .viewport-wrapper { position: relative; width: 100%; max-height: 60vh; margin: 0 auto; background: #000; border-radius: var(--radius-md, 10px); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .pm-root .media-video { width: 100%; height: 100%; max-height: 60vh; object-fit: contain; }
-.pm-root .control-btn, .pm-root .speed-btn, .pm-root .aspect-btn {
   min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; line-height: 1;
 }
-.pm-root .control-btn:hover, .pm-root .speed-btn:hover, .pm-root .aspect-btn:hover { border-color: var(--primary); }
-.pm-root .control-btn.active, .pm-root .control-btn[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
-.pm-root .control-btn.is-unsupported { opacity: .45; }
-.pm-root .play-btn { min-width: 44px; background: var(--primary); color: var(--on-primary, #000); border-color: var(--primary); }
-.pm-root :is(button, .scrubber-track, input):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .pm-root .timeline-scrubber { display: flex; flex-direction: column; gap: 6px; }
 .pm-root .scrubber-track { position: relative; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); cursor: pointer; touch-action: none; margin: 12px 0 4px; }
 .pm-root .scrubber-track.scrubbing { cursor: grabbing; }
@@ -4304,11 +4298,7 @@
 .pm-menu-wrap { position: relative; }
 .pm-menu { position: absolute; bottom: calc(100% + 6px); right: 0; z-index: 5; min-width: 88px; display: flex; flex-direction: column; padding: 4px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg, #0b0b0b); box-shadow: var(--shadow); }
 .pm-menu[hidden] { display: none; }
-.pm-menu-item { padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--text); text-align: left; cursor: pointer; font-size: 13px; }
-.pm-menu-item:hover { background: var(--panel); }
-.pm-menu-item[aria-checked="true"] { color: var(--primary); font-weight: 700; }
 .pm-section-bar { font-size: 12px; color: var(--muted); }
-.pm-section-bar .modal-btn.active { background: var(--primary-soft); color: var(--primary); }
 .pm-waveform { margin-top: 8px; min-height: 56px; border-radius: 8px; background: var(--panel); color: var(--muted); font-size: 12px; display: flex; align-items: center; justify-content: center; }
 .pm-waveform[hidden], .pm-status[hidden] { display: none; }
 .pm-status { padding: 8px 12px; border-radius: 8px; font-size: 13px; background: var(--panel); border: 1px solid var(--border); }
@@ -4325,15 +4315,10 @@
 @media (prefers-reduced-motion: reduce) { .pm-root * { transition: none !important; } }
 
 /* Improve Picture / Zoom & View */
-.pm-root .pm-tool { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
-.pm-badge { min-width: 16px; padding: 1px 5px; border-radius: 999px; background: var(--primary); color: var(--on-primary, #000); font-size: 10px; }
 .pm-badge[hidden], .pm-panel[hidden] { display: none; }
 .pm-panel { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); }
 .pm-note { margin: 0; font-size: 12px; color: var(--muted); }
 .pm-chips, .pm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.pm-chip { min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--text); font-size: 12px; cursor: pointer; }
-.pm-chip:hover { border-color: var(--primary); }
-.pm-chip[aria-pressed="true"] { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .pm-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 16px; }
 .pm-slider { display: grid; grid-template-columns: 82px 1fr 48px 24px; align-items: center; gap: 8px; font-size: 12px; }
 .pm-slider input { accent-color: var(--primary); min-width: 0; }
@@ -4364,7 +4349,6 @@
 .pm-bm-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pm-bm-input { flex: 1 1 auto; min-width: 0; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--primary); background: var(--bg); color: var(--text); }
 .pm-frame-readout { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.pm-chip:disabled, .pm-root .modal-btn:disabled { opacity: .45; cursor: not-allowed; }
 
 /* Captions (viewer-side overlay above the picture, so picture filters never touch it) */
 .pm-caption {
@@ -4375,8 +4359,6 @@
 }
 .viewport-wrapper[data-cap-pos="top"] .pm-caption { bottom: auto; top: 6%; }
 .pm-caption[hidden], .pm-ripple[hidden] { display: none; }
-.pm-swatch { width: 28px; padding: 0; background: var(--sw); }
-.pm-swatch[aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: 2px; }
 .pm-file { cursor: pointer; }
 .pm-root select { min-height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
 
@@ -4408,9 +4390,6 @@
 .pm-shortcuts, .pm-chapters, .pm-transcript { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; font-size: 13px; }
 .pm-keys kbd { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); font-size: 11px; }
 .pm-time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
-.pm-line { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-.pm-line:hover { background: var(--panel); }
-.pm-transcript li.active .pm-line, .pm-chapters li.active .pm-chip { background: var(--primary-soft); color: var(--primary); }
 .pm-transcript mark { background: rgba(217,255,0,.35); color: inherit; border-radius: 2px; }
 
 /* Mini player */
@@ -4440,3 +4419,57 @@
 .pm-ambient[hidden] { display: none; }
 .pm-root .media-video { position: relative; z-index: 1; }
 @media (pointer: coarse) { .pm-handle { width: 18px; margin: 0 -9px; } }
+
+
+/* ===== Studio button system for the viewer =====
+   Matches the studios (.btn-primary-modern / .modal-btn) and outline-buttons.css: never filled. Transparent surface,
+   thin neutral border; hover brightens the border; selected = neon border + neon text; primary = neon left edge. */
+.pm-root :is(.control-btn, .speed-btn, .aspect-btn, .pm-chip, .pm-menu-item, .pm-line),
+.pm-mini .control-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 32px; padding: 7px 10px; font-family: var(--font, inherit); font-size: 11px; font-weight: 700; line-height: 1.2;
+  color: rgba(255,255,255,0.75); background: transparent; border: 1px solid rgba(255,255,255,0.10); border-radius: 8px;
+  cursor: pointer; white-space: nowrap; transition: all 200ms ease;
+}
+.pm-root .control-btn, .pm-root .speed-btn, .pm-root .aspect-btn { min-width: 36px; min-height: 36px; }
+.pm-root :is(.control-btn, .speed-btn, .aspect-btn, .pm-chip, .pm-menu-item, .pm-line):hover,
+.pm-mini .control-btn:hover { color: #fff; border-color: rgba(255,255,255,0.25); box-shadow: 0 0 10px rgba(255,255,255,0.04); }
+.pm-root :is(.control-btn, .speed-btn, .aspect-btn, .pm-chip):active, .pm-mini .control-btn:active { transform: scale(0.98); }
+
+/* selected / on */
+.pm-root :is(.control-btn, .speed-btn, .aspect-btn, .pm-chip, .pm-menu-item)[aria-pressed="true"],
+.pm-root :is(.control-btn, .pm-chip).active, .pm-root .pm-menu-item[aria-checked="true"],
+.pm-root .pm-chapters li.active .pm-chip, .pm-root .pm-section-bar .modal-btn.active {
+  color: #d9ff00; border-color: rgba(217,255,0,0.55); background: transparent;
+}
+.pm-root :is(.control-btn, .pm-chip)[aria-pressed="true"]:hover, .pm-root .pm-menu-item[aria-checked="true"]:hover { border-color: #d9ff00; }
+
+/* primary: the studios' neon left edge */
+.pm-root .play-btn { min-width: 44px; color: rgba(255,255,255,0.9); border-left: 2px solid #d9ff00; }
+.pm-root .play-btn:hover { border-color: rgba(217,255,0,0.50); border-left: 2px solid #d9ff00; box-shadow: 0 0 16px rgba(217,255,0,0.08); transform: translateY(-1px); }
+.pm-root .play-btn.playing { color: #d9ff00; }
+
+/* count badge inside a tool button: outlined, not filled */
+.pm-badge { min-width: 16px; padding: 1px 5px; border-radius: 999px; background: transparent; border: 1px solid rgba(217,255,0,0.55); color: #d9ff00; font-size: 10px; line-height: 1.2; }
+
+/* colour swatches (the app's documented fill exception: an empty button with an inline background) */
+.pm-swatch { width: 28px; min-width: 28px; padding: 0; border-radius: 999px; }
+.pm-swatch[aria-pressed="true"] { border-color: #d9ff00; box-shadow: 0 0 0 2px #050505, 0 0 0 4px rgba(217,255,0,0.55); }
+
+/* list rows that are buttons (transcript lines, menu items) */
+.pm-root .pm-line { width: 100%; justify-content: flex-start; text-align: left; border-color: transparent; font-weight: 600; font-size: 13px; }
+.pm-root .pm-transcript li.active .pm-line { color: #d9ff00; border-left: 2px solid #d9ff00; border-top-color: transparent; border-right-color: transparent; border-bottom-color: transparent; }
+.pm-root .pm-menu-item { justify-content: flex-start; border-color: transparent; }
+.pm-root .control-btn.is-unsupported { opacity: .45; }
+
+/* disabled + focus, as in the studios */
+.pm-root :is(button, .modal-btn):disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.pm-root a.modal-btn { text-decoration: none; }
+.pm-root :is(button, a.modal-btn, .pm-file):focus-visible, .pm-mini button:focus-visible { outline: none; box-shadow: 0 0 0 2px #050505, 0 0 0 4px rgba(217,255,0,0.4); }
+.pm-root :is(.scrubber-track, input, select, .pm-handle):focus-visible { outline: 2px solid #d9ff00; outline-offset: 2px; }
+@media (pointer: coarse), (max-width: 640px) {
+  .pm-root :is(.control-btn, .speed-btn, .aspect-btn) { min-width: 44px; min-height: 44px; }
+  .pm-root .pm-chip { min-height: 40px; }
+}
+.pm-mini .control-btn { min-width: 28px; min-height: 28px; padding: 0 6px; font-size: 12px; }
+@media (pointer: coarse) { .pm-mini .control-btn { min-width: 44px; min-height: 44px; } }

@@ -320,7 +320,7 @@ export class PreviewMediaModal extends BaseModal {
           <label class="pm-slider"><span class="pm-slider-name">Background</span><input type="range" min="0" max="100" step="5" data-cap-opacity aria-label="Caption background opacity" /><output data-cap-opacity-out></output><span></span></label>
         </div>
         <div class="pm-row" role="group" aria-label="Caption text color">
-          ${Object.keys(CAPTION_COLORS).map((c) => `<button type="button" class="pm-chip pm-swatch" data-cap-color="${c}" aria-pressed="false" aria-label="${c} text" style="--sw:${CAPTION_COLORS[c]}"></button>`).join('')}
+          ${Object.keys(CAPTION_COLORS).map((c) => `<button type="button" class="pm-chip pm-swatch" data-cap-color="${c}" aria-pressed="false" aria-label="${c} text" style="background:${CAPTION_COLORS[c]}"></button>`).join('')}
           <button type="button" class="pm-chip" data-cap-bg="none" aria-pressed="false">No background</button>
           <button type="button" class="pm-chip" data-cap-bg="dark" aria-pressed="true">Dark</button>
           <button type="button" class="pm-chip" data-cap-bg="light" aria-pressed="false">Light</button>
