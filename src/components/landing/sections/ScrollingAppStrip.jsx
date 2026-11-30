@@ -122,9 +122,7 @@ export function ScrollingAppStrip() {
   section.setAttribute('aria-label', `${APP_COUNT} AI Creative Apps + 60+ features`);
   section.setAttribute('data-testid', 'scrolling-app-strip');
 
-  // Built when the section is created, from the shared app list. Keep this inside the function: building it at
-  // module scope (const APPS = ALL_APPS.map(...)) made the Netlify build fail (cause not found; lint, tests and a
-  // local build all passed), and moving it here fixed that.
+  // Built when the section is created (not at module load), from the shared app list.
   const APPS = ALL_APPS.map((app, i) => ({ name: app.title, icon: app.icon, color: COLORS[i % COLORS.length] }));
   const appStrip = APPS;
   const appStripClone = APPS;
