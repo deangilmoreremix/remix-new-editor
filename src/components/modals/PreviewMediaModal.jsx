@@ -1,4 +1,5 @@
 import { BaseModal } from './BaseModal.jsx';
+import { addVideoErrorRecovery } from '../../lib/videoPlayer.js';
 import {
   PLAYBACK_SPEEDS, ASPECT_OPTIONS, clamp, formatTime, progressPercent, timeFromPointer,
   validateRange, loopSeekTarget, describeMetadata, aspectCss, describeMediaError,
@@ -49,6 +50,8 @@ export class PreviewMediaModal extends BaseModal {
     this.mediaUrl = options.mediaUrl || '';
     this.mediaType = options.mediaType || 'video';
     this.userId = options.userId ?? clerkUserId();
+    this.showActions = options.showActions !== false; // hosts that only play (no Add/Use) hide the footer buttons
+    this.autoplay = !!options.autoplay;
 
     const prefs = loadPrefs(this.userId);
     this.volume = options.volume ?? prefs.volume ?? 100;
@@ -219,11 +222,11 @@ export class PreviewMediaModal extends BaseModal {
 
       <div class="modal-footer previewmedia-footer">
         <div class="footer-left">
-          <button type="button" class="modal-btn modal-btn-secondary" data-action="add-to-timeline">Add to Timeline</button>
+          ${this.showActions ? '<button type="button" class="modal-btn modal-btn-secondary" data-action="add-to-timeline">Add to Timeline</button>' : ''}
         </div>
         <div class="footer-right">
           <button type="button" class="modal-btn modal-btn-secondary modal-cancel">Close</button>
-          <button type="button" class="modal-btn modal-btn-primary" data-action="use-media">Use Media</button>
+          ${this.showActions ? '<button type="button" class="modal-btn modal-btn-primary" data-action="use-media">Use Media</button>' : ''}
         </div>
       </div>
     `;
@@ -1310,6 +1313,7 @@ export class PreviewMediaModal extends BaseModal {
     this.bindHover();
     this.syncCaptionUi();
     this.renderShortcuts('');
+    if (this.autoplay && m) { m.muted = true; this.isMuted = true; this.syncVolumeUi(); this.togglePlay(); } // browsers only allow muted autoplay
   }
 
   /* ---------------- media events ---------------- */
@@ -1330,6 +1334,8 @@ export class PreviewMediaModal extends BaseModal {
     m.addEventListener('pause', () => { this.isPlaying = false; this.syncTransport(); this.touchActivity(); });
     m.addEventListener('ended', () => { this.isPlaying = false; this.syncTransport(); });
     m.addEventListener('error', () => this.showStatus(describeMediaError(m.error), 'error'));
+    // Existing recovery helper: retries a source that failed to attach and resumes after a stall.
+    addVideoErrorRecovery(m, { onError: () => {} });
     m.addEventListener('enterpictureinpicture', () => { this._pipActive = true; this.syncPip(); });
     m.addEventListener('leavepictureinpicture', () => { this._pipActive = false; this.syncPip(); });
   }

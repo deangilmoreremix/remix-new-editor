@@ -1,0 +1,58 @@
+# Playback viewer feature matrix
+
+Branch `claude/lucid-cray-ftjzp9`. "Verified" means exercised in real Chromium (Playwright) as well as unit tests.
+
+## Which viewers are live
+
+| Viewer | File | Status | Notes |
+|---|---|---|---|
+| Media Preview modal | `src/components/modals/PreviewMediaModal.jsx` | **Active, enhanced** | Reached from the editor's feature-index chip "Media Preview". Was rebuilt (see below). |
+| Video Player modal | `src/components/modals/VideoPlayerModal.jsx` | **Active, enhanced** | Opened for the selected clip. Now the same viewer as Media Preview (one implementation), without Add/Use actions. |
+| Personalization player | `.../personalization/preview/PersonalizationPlayer.tsx` | **Active, partly enhanced** | Remotion Player. Frame stepping, Loop Section, media keys, Simple/Advanced view added. |
+| Published watch page | `src/pages/WatchPage.jsx` + `lib/editor/publish/interactivePlayer.js` | **Active, minimal change** | Already had chapters, transcript, hotspots, analytics. Only added validated `?t=` cueing. |
+| Remotion preview engine | `src/lib/editor/remotion/previewEngine.jsx` | Active, unchanged | Imperative engine used by the editor, watch page and analytics preview. Not a user-facing viewer. |
+| Before/After preview | `.../preview/BeforeAfterPreview.tsx` | Active, unchanged | Uses PersonalizationPlayer followers. |
+| Other `<video>` / Player users | CinemaStudio, DirectorPage, AvatarStudio, LipSyncStudio, VideoAgentPage, OutreachStudio, TemplateStudio, SmartVideoStudio panels, RecorderModal, landing sections (~35 files) | **Not audited in depth** | They embed native video or a Player directly. They were not changed. Adopting the shared viewer there is a separate, per-studio decision. |
+
+## Feature matrix (Media Preview / Video Player modal, native video)
+
+| Feature | Before | Now | Source of logic | Verified |
+|---|---|---|---|---|
+| Play, pause, seek, skip ±10s | worked, but re-created the video on every change | persistent element, patched controls | `PreviewMediaModal.jsx` | yes |
+| Scrubbing | click only | pointer/touch drag + keyboard slider | `playbackCore.js` | yes |
+| Loop | toggle did not loop | native `loop`; plus **Loop Section** | `playbackCore.js` | yes |
+| Metadata | hardcoded 1920×1080, 30 fps | real values or "Not Available"; fps read from file on demand | `thumbnails.js` (Mediabunny) | yes |
+| Aspect ratio | no handler | working menu | `playbackCore.js` | unit |
+| Waveform | no drawing code | WaveSurfer on demand, shares the media element | wavesurfer.js | not run (needs audio decode) |
+| Fullscreen / PiP / autoplay / errors | silent failures | plain-language messages | `playbackCore.js` | fullscreen yes |
+| Keyboard shortcuts | none in modal | Space/K J/L arrows M F C B , . Esc; ignored while typing; searchable reference | `shortcuts.js` | partly |
+| Improve Picture (12 presets, 8 sliders, compare, resets) | missing | viewing-only CSS filters on the video | `viewAdjust.js` | yes |
+| Zoom & View (fit/fill/actual, 100–300%, pan, pinch, rotate, flip, cinema, focus) | missing | CSS transforms + pointer events | `viewAdjust.js` | yes (pinch: unit only) |
+| Hover thumbnails | missing | Mediabunny, on demand, LRU 40, cancels stale | `thumbnails.js` | yes |
+| Bookmarks, resume | missing | per-user localStorage, no URL stored | `bookmarks.js` | yes |
+| Captions (SRT/VTT import, appearance, language) | missing | viewer-side overlay | `captions.js` | yes |
+| Capture frame (copy/PNG/JPEG) | missing | canvas, explains CORS failures | `capture.js` | download yes; copy unit |
+| Timestamp link | missing | only when host supplies a supporting `shareUrl` | `playbackCore.js` | unit |
+| Chapters + transcript | only in WatchPage | in the modal when the host passes data (reuses outreach utils) | `chapters.js` | yes |
+| Sound presets, balance, loudness, meter | missing | Web Audio; same-origin/CORS media only | `audioPresets.js` | yes |
+| Touch: double-tap seek, auto-hiding controls | missing | gesture detector | `gestures.js` | double-tap yes |
+| Mini player | missing | same element moves; drag, snap, resize, restore | `miniPlayer.js` | yes |
+| Preferences | none | volume, mute, speed, captions, mini corner; reset + clear buttons | `playbackCore.js` | yes |
+
+## Personalization player (Remotion)
+
+| Feature | Status |
+|---|---|
+| Frame stepping, first/last frame, frame number | done (Advanced view) |
+| Loop Section | done, uses Remotion `inFrame`/`outFrame` |
+| Media Session keys | done |
+| Shortcuts `, . K J L M` | done |
+| Improve Picture, Zoom & View | **not done**: a filter on the whole player would also tint captions and overlays; needs filtering only the video layer inside the composition |
+| Viewer-side caption controls | **not done**: captions are part of the composition/export; hiding burned-in captions is not possible |
+| Mini player / Document Picture-in-Picture | **not done** |
+| Full-composition frame capture (`@remotion/web-renderer`) | **not done**: needs its own investigation of media access and bundle cost |
+| GIF previews | **not done**: no existing browser GIF encoder found; FFmpeg.wasm is ruled out by the brief |
+
+## Rules checked
+
+No new dependencies, backend calls, API keys, database tables or AI credits. Exports are untouched: every adjustment is a CSS filter/transform or an overlay on the viewer. Preferences are local, per signed-in user, whitelisted, and clearable.

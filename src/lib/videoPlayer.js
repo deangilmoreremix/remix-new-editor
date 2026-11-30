@@ -191,16 +191,16 @@ export function addVideoErrorRecovery(video, options = {}) {
     let errorMessage = 'Video playback failed';
 
     switch (error?.code) {
-      case MediaError.MEDIA_ERR_ABORTED:
+      case 1 /* MEDIA_ERR_ABORTED */:
         errorMessage = 'Video loading was aborted';
         break;
-      case MediaError.MEDIA_ERR_NETWORK:
+      case 2 /* MEDIA_ERR_NETWORK */:
         errorMessage = 'Network error while loading video';
         break;
-      case MediaError.MEDIA_ERR_DECODE:
+      case 3 /* MEDIA_ERR_DECODE */:
         errorMessage = 'Video format not supported or corrupted';
         break;
-      case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+      case 4 /* MEDIA_ERR_SRC_NOT_SUPPORTED */:
         errorMessage = 'Video source not supported';
         break;
     }
