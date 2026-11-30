@@ -148,4 +148,12 @@ describe('outreach-alerts deliverRow', () => {
     await expect(deliverRow(row(), { ...PREFS, email: null }, d)).rejects.toThrow('queue write failed');
     expect(d.sendSlack).not.toHaveBeenCalled();
   });
+
+  it('Slack timeout or network error: the outcome is unknown, so the marker stays and it is not posted again', async () => {
+    const d = deps({ sendSlack: vi.fn(async () => { throw new Error('timeout'); }) });
+    expect(await deliverRow(row(), PREFS, d)).toBe('sent');
+    expect(d.updates).toContainEqual({ slack_attempted_at: expect.any(String) });
+    expect(d.updates.some((u) => 'slack_attempted_at' in u && u.slack_attempted_at === null)).toBe(false);
+    expect(d.updates.at(-1)).toMatchObject({ status: 'sent', last_error: expect.stringContaining('no response') });
+  });
 });

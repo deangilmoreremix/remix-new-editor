@@ -10,7 +10,8 @@
 // - Resend gets an Idempotency-Key per row, so even a lost "sent" write cannot send the same email twice.
 // - Slack has no idempotency key, so slack_attempted_at is saved just before each post. A row reclaimed with it set
 //   but no slack_sent_at (the post may have gone through, but its result was never saved) is not posted again:
-//   a possibly missed Slack alert is preferred over a duplicate one. A confirmed failure clears it, so it is retried.
+//   a possibly missed Slack alert is preferred over a duplicate one. The same goes for a post with no response (timeout or
+//   network error). An error response from Slack means it was not posted: that clears the marker, so it is retried.
 
 export const MAX_ATTEMPTS = 5;
 
@@ -71,10 +72,14 @@ export async function deliverRow(listed: QueueRow, prefs: Prefs, deps: Deps): Pr
     if (row.slack_attempted_at) notes.push('slack: an earlier post had no saved result, not posted again');
     else {
       await deps.update(row.id, { slack_attempted_at: deps.now() });
-      const res = await deps.sendSlack(prefs!.slack_webhook!, row).catch(() => ({ ok: false, status: 0 }));
-      if (res.ok) await deps.update(row.id, { slack_sent_at: deps.now() });
+      const res = await deps.sendSlack(prefs!.slack_webhook!, row).catch(() => null);
+      if (!res) {
+        // No response (timeout or network error): Slack may still have posted it, so the marker stays and it is not
+        // posted again.
+        notes.push('slack: no response (timeout or network error), not posted again');
+      } else if (res.ok) await deps.update(row.id, { slack_sent_at: deps.now() });
       else {
-        // Confirmed not delivered: clear the marker so a retry posts it.
+        // Slack answered with an error, so it was not posted: clear the marker so a retry posts it.
         await deps.update(row.id, { slack_attempted_at: null });
         errors.push(`slack: HTTP ${res.status}`); transient = true;
       }
