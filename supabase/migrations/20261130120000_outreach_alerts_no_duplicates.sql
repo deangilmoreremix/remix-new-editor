@@ -82,3 +82,14 @@ $function$;
 
 revoke all on function public.claim_outreach_alert(bigint, interval) from public, anon, authenticated;
 grant execute on function public.claim_outreach_alert(bigint, interval) to service_role;
+
+-- Retries: the 10-minute job also wakes the sender for rows a crashed run left in 'sending' past the 15-minute lease,
+-- so they are retried even when no new alert arrives.
+do $$
+begin
+  if exists (select 1 from cron.job where jobname = 'outreach-alerts-retry') then
+    perform cron.unschedule('outreach-alerts-retry');
+  end if;
+  perform cron.schedule('outreach-alerts-retry', '*/10 * * * *',
+    $cron$select net.http_post(url := 'https://bzxohkrxcwodllketcpz.supabase.co/functions/v1/outreach-alerts', body := '{}'::jsonb, headers := '{"Content-Type": "application/json"}'::jsonb) where exists (select 1 from public.outreach_alert_queue where status = 'pending' or (status = 'sending' and claimed_at < now() - interval '15 minutes'))$cron$);
+end $$;

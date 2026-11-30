@@ -30,4 +30,8 @@ describe('outreach alerts: no duplicates migration', () => {
     expect(sql).toMatch(/revoke all on function public\.claim_outreach_alert\(bigint, interval\) from public, anon, authenticated/);
     expect(sql).toMatch(/grant execute on function public\.claim_outreach_alert\(bigint, interval\) to service_role/);
   });
+  it('the retry job also wakes the sender for stale sending rows (crash recovery when the queue is otherwise idle)', () => {
+    expect(sql).toMatch(/cron\.schedule\('outreach-alerts-retry'/);
+    expect(sql).toMatch(/where status = 'pending' or \(status = 'sending' and claimed_at < now\(\) - interval '15 minutes'\)/);
+  });
 });
