@@ -26,7 +26,7 @@ export function readingSeconds(text: string, wordsPerSecond = 3): number {
 export interface FitResult { ok: boolean; warnings: string[]; lines: number; neededSeconds: number }
 
 /** Approximate fit of text into a box at a font size for a display time. Estimates; the preview is the final word. */
-export function checkTextFit(text: string, opts: { boxWidthPx: number; boxHeightPx: number; fontPx: number; seconds: number; maxLines?: number }): FitResult {
+export function checkTextFit(text: string, opts: { boxWidthPx: number; boxHeightPx: number; fontPx: number; seconds: number; maxLines?: number; /** Reading speed to judge by (default 3 words a second). */ wordsPerSecond?: number }): FitResult {
   const warnings: string[] = []
   const charsPerLine = Math.max(4, Math.floor(opts.boxWidthPx / (opts.fontPx * 0.55)))
   let lines = 0
@@ -37,7 +37,7 @@ export function checkTextFit(text: string, opts: { boxWidthPx: number; boxHeight
     else if (cur + 1 + len <= charsPerLine) cur += 1 + len
     else { lines++; cur = len }
   }
-  const neededSeconds = readingSeconds(text)
+  const neededSeconds = readingSeconds(text, opts.wordsPerSecond ?? 3)
   const maxLines = opts.maxLines ?? Math.max(1, Math.floor(opts.boxHeightPx / (opts.fontPx * 1.25)))
   if (lines > maxLines) warnings.push(`Needs ${lines} lines but the box fits ${maxLines}. Shorten the text or enlarge the box.`)
   if (opts.seconds < neededSeconds) warnings.push(`Shown for ${opts.seconds.toFixed(1)}s but needs about ${neededSeconds.toFixed(1)}s to read.`)

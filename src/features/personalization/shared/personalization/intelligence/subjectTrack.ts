@@ -5,7 +5,7 @@
  */
 import type { LayerKeyframe } from '../preview/keyframes'
 import { MAX_KEYFRAMES } from '../preview/keyframes'
-import type { FocusPoint } from '../preview/focusTrack'
+import { anchorForCenter, type FocusPoint } from '../preview/focusTrack'
 
 export interface Rect { x: number; y: number; w: number; h: number }
 /** Candidates for ONE sampled frame, in fractions of the SOURCE frame, best first. */
@@ -133,12 +133,7 @@ export function sourceRectToComposition(r: Rect, src: { w: number; h: number }, 
 
 /** The anchor that puts the subject's centre at the centre of the crop when possible; 0.5 on an axis with nothing to crop. */
 export function focusForSubject(r: Rect, src: { w: number; h: number }, comp: { w: number; h: number }): { x: number; y: number } {
-  const s = Math.max(comp.w / src.w, comp.h / src.h)
-  const ovX = src.w * s - comp.w, ovY = src.h * s - comp.h
-  return {
-    x: ovX > 0.5 ? clamp01((cx(r) * src.w * s - comp.w / 2) / ovX) : 0.5,
-    y: ovY > 0.5 ? clamp01((cy(r) * src.h * s - comp.h / 2) / ovY) : 0.5,
-  }
+  return anchorForCenter(cx(r), cy(r), src, comp)
 }
 
 /** Removes the points that a straight line between their neighbours already describes, until at most `max` remain. */
@@ -165,14 +160,14 @@ export function planFocusTrack(track: SubjectTrack, comp: { w: number; h: number
   const times: number[] = []
   for (let t = 0; t < track.duration; t += step) times.push(t)
   times.push(Math.max(0, track.duration - 1 / fps))
-  let held = focusForSubject(track.points[0]!.rect, track.src, comp)
-  const raw = times.map((t) => { const r = rectAt(track, t); if (r) held = focusForSubject(r, track.src, comp); return { t, x: held.x, y: held.y } })
+  let heldRect = track.points[0]!.rect
+  const raw = times.map((t) => { const r = rectAt(track, t); if (r) heldRect = r; const f = focusForSubject(heldRect, track.src, comp); return { t, x: f.x, y: f.y, sx: cx(heldRect), sy: cy(heldRect) } })
   // Exponential smoothing: a lower pull toward the new target means a calmer crop.
   const a = 1 - clamp01(smoothing) * 0.8
   const sm: typeof raw = []
-  for (const p of raw) { const q = sm[sm.length - 1]; sm.push(q ? { t: p.t, x: lerp(q.x, p.x, a), y: lerp(q.y, p.y, a) } : p) }
+  for (const p of raw) { const q = sm[sm.length - 1]; sm.push(q ? { t: p.t, x: lerp(q.x, p.x, a), y: lerp(q.y, p.y, a), sx: p.sx, sy: p.sy } : p) }
   const kept = simplify(sm, 24, (p) => [p.x, p.y], 0.004)
-  return kept.map((p) => ({ frame: Math.min(durationInFrames - 1, Math.round(p.t * fps)), x: Math.round(p.x * 1000) / 1000, y: Math.round(p.y * 1000) / 1000 }))
+  return kept.map((p) => ({ frame: Math.min(durationInFrames - 1, Math.round(p.t * fps)), x: Math.round(p.x * 1000) / 1000, y: Math.round(p.y * 1000) / 1000, sx: Math.round(p.sx * 1000) / 1000, sy: Math.round(p.sy * 1000) / 1000 }))
 }
 
 // ─────────────── overlays that keep clear of the subject ───────────────

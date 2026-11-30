@@ -29,6 +29,9 @@ import { checkAccessibility, fixForIssue, withAccessibility } from '../preview/p
 import { useSubjectFinder, type SubjectFinder } from './useSubjectFinder'
 import { AUTO_SUBJECT_ZONE_ID } from '../preview/placement/subjectDetect'
 import { useTracking } from '../intelligence/trackStore'
+import { useOcrStore } from '../intelligence/ocrStore'
+import { clearTextShift, textCollisionIssues } from '../intelligence/textCollision'
+import { layerBoxMetrics } from './overlayGeometry'
 import { avoidPlanForLayer, mayAutoMove, trackFromStored, trackOverlapIssues } from '../intelligence/trackQuality'
 import { splitSideFor } from '../preview/imagePresets'
 import {
@@ -174,18 +177,21 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
 
   // Free readability checks (worst-case contrast, reading speed) join the placement report; review-only, never blocking.
   const geo = useMemo(() => ({ width: settings.width, height: settings.height, fps: settings.fps, durationInFrames: settings.durationInFrames, videoFocus: settings.videoFocus, videoFocusTrack: settings.videoFocusTrack }), [settings.width, settings.height, settings.fps, settings.durationInFrames, settings.videoFocus, settings.videoFocusTrack])
+  const ocrEntries = useOcrStore()
+  const textIssues = useMemo(() => textCollisionIssues(settings.layers, { entries: ocrEntries }, { width: settings.width, height: settings.height, durationInFrames: settings.durationInFrames }), [settings.layers, settings.width, settings.height, settings.durationInFrames, ocrEntries, ocrEntries.size])
   const trackIssues = useMemo(() => (track ? trackOverlapIssues(track, settings.layers, geo) : []), [track, settings.layers, geo])
   const report = useMemo(() => {
     const base = withAccessibility(evaluateLayoutQuality(input), checkAccessibility(settings, brand))
-    if (!track) return base
+    const withText = textIssues.length ? { ...base, issues: [...base.issues, ...textIssues], status: base.status === 'ready' ? ('needs-adjustment' as const) : base.status } : base
+    if (!track) return withText
     return {
-      ...base,
-      issues: [...base.issues, ...trackIssues],
-      status: base.status === 'ready' && trackIssues.length ? ('needs-adjustment' as const) : base.status,
-      notes: [...base.notes, `Overlays were checked against the subject followed through ${Math.round(track.coverage * 100)}% of the sampled frames${track.lostSpans.length ? ', apart from the moments it could not be found' : ''}.`],
-      analysis: { ...base.analysis, subjectVerified: true },
+      ...withText,
+      issues: [...withText.issues, ...trackIssues],
+      status: withText.status === 'ready' && trackIssues.length ? ('needs-adjustment' as const) : withText.status,
+      notes: [...withText.notes, `Overlays were checked against the subject followed through ${Math.round(track.coverage * 100)}% of the sampled frames${track.lostSpans.length ? ', apart from the moments it could not be found' : ''}.`],
+      analysis: { ...withText.analysis, subjectVerified: true },
     }
-  }, [input, settings, brand, track, trackIssues])
+  }, [input, settings, brand, track, trackIssues, textIssues])
 
   // With a VERIFIED subject area (a reviewed clip or one the customer marked), the
   // recommended placement is applied automatically so the default layout does not
@@ -237,9 +243,20 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
 
   const canFixIssue = useCallback((issue: QualityIssue) => {
     if (issue.source === 'track') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(track && l && mayAutoMove(l)) }
+    if (issue.source === 'ocr') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(l && !l.locked && l.placementSource !== 'manual') }
     return fixForIssue(issue, settings, brand) !== null
   }, [settings, brand, track])
   const applyIssueFix = useCallback((issue: QualityIssue) => {
+    if (issue.source === 'ocr') {
+      const l = settings.layers.find((x) => x.id === issue.layerId)
+      const regions = (issue as unknown as { regions?: { x: number; y: number; w: number; h: number }[] }).regions
+      if (!l || l.locked || l.placementSource === 'manual' || !regions?.length) return false
+      const m = layerBoxMetrics(l, settings.width, settings.height, l.text)
+      const shift = clearTextShift({ x: m.leftPx / settings.width, y: m.topPx / settings.height, w: m.widthPx / settings.width, h: m.heightPx / settings.height }, regions)
+      if (!shift) return false
+      updatePreviewLayer(l.id, { x: l.x + shift.dx, y: l.y + shift.dy, placementSource: 'recommended' })
+      return true
+    }
     if (issue.source === 'track') {
       const l = settings.layers.find((x) => x.id === issue.layerId)
       if (!track || !l || !mayAutoMove(l)) return false

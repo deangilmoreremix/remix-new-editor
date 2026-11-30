@@ -1352,6 +1352,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   }
   const focusTrack = normalizeFocusTrack(raw.videoFocusTrack)
   if (focusTrack) out.videoFocusTrack = focusTrack
+  const fsrc = raw.videoFocusSrc as { w?: unknown; h?: unknown } | undefined
+  if (focusTrack && fsrc && typeof fsrc.w === 'number' && typeof fsrc.h === 'number' && fsrc.w > 0 && fsrc.h > 0 && Number.isFinite(fsrc.w) && Number.isFinite(fsrc.h)) out.videoFocusSrc = { w: fsrc.w, h: fsrc.h }
   const focus = raw.videoFocus as { x?: unknown; y?: unknown } | undefined
   if (focus && typeof focus.x === 'number' && typeof focus.y === 'number' && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
     out.videoFocus = { x: Math.min(1, Math.max(0, focus.x)), y: Math.min(1, Math.max(0, focus.y)) }

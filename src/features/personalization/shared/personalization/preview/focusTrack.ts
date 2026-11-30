@@ -2,7 +2,14 @@
  * A moving crop anchor: where the footage is anchored (0..1) at chosen frames, so a narrow crop (9:16, 1:1, 4:5)
  * follows the subject. Pure function of (settings, frame): the live Player, the editor and the export agree.
  */
-export interface FocusPoint { frame: number; x: number; y: number }
+export interface FocusPoint {
+  frame: number
+  x: number
+  y: number
+  /** The subject's centre in the SOURCE footage (0..1), so the anchor can be recomputed for another video shape. */
+  sx?: number
+  sy?: number
+}
 export const MAX_FOCUS_POINTS = 48
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
@@ -15,7 +22,8 @@ export function normalizeFocusTrack(raw: unknown): FocusPoint[] | undefined {
     if (!p || typeof p.frame !== 'number' || typeof p.x !== 'number' || typeof p.y !== 'number') continue
     if (![p.frame, p.x, p.y].every(Number.isFinite)) continue
     const frame = Math.max(0, Math.round(p.frame))
-    byFrame.set(frame, { frame, x: clamp01(p.x), y: clamp01(p.y) })
+    const q = p as Partial<FocusPoint>
+    byFrame.set(frame, { frame, x: clamp01(p.x), y: clamp01(p.y), ...(typeof q.sx === 'number' && typeof q.sy === 'number' && Number.isFinite(q.sx) && Number.isFinite(q.sy) ? { sx: clamp01(q.sx), sy: clamp01(q.sy) } : {}) })
   }
   const list = [...byFrame.values()].sort((a, b) => a.frame - b.frame).slice(0, MAX_FOCUS_POINTS)
   return list.length ? list : undefined
@@ -54,3 +62,23 @@ export function focusCoverRect(srcW: number, srcH: number, w: number, h: number,
 }
 
 export const hasFocus = (s: { videoFocus?: unknown; videoFocusTrack?: readonly unknown[] }): boolean => Boolean(s.videoFocus) || Boolean(s.videoFocusTrack?.length)
+
+/** The anchor that puts a subject centred at (cx, cy) of the source in the middle of a crop; 0.5 on an axis with nothing to crop. */
+export function anchorForCenter(cx: number, cy: number, src: { w: number; h: number }, comp: { w: number; h: number }): { x: number; y: number } {
+  const s = Math.max(comp.w / src.w, comp.h / src.h)
+  const ovX = src.w * s - comp.w, ovY = src.h * s - comp.h
+  return { x: ovX > 0.5 ? clamp01((cx * src.w * s - comp.w / 2) / ovX) : 0.5, y: ovY > 0.5 ? clamp01((cy * src.h * s - comp.h / 2) / ovY) : 0.5 }
+}
+
+/**
+ * The follow-the-subject track for another video shape. The anchors only mean something for the shape they were planned for, so a
+ * 9:16 track reused on a 1:1 export would frame the wrong part. Points that remember the subject's centre are recomputed; a track
+ * that cannot be recomputed (older projects) is dropped, which gives a centred crop rather than a wrong one.
+ */
+export function retargetFocusTrack<T extends { videoFocusTrack?: FocusPoint[]; videoFocusSrc?: { w: number; h: number } }>(s: T, comp: { w: number; h: number }): T {
+  const t = s.videoFocusTrack
+  if (!t?.length) return s
+  const src = s.videoFocusSrc
+  if (!src || !t.every((p) => typeof p.sx === 'number' && typeof p.sy === 'number')) { const { videoFocusTrack: _drop, ...rest } = s; return rest as T }
+  return { ...s, videoFocusTrack: t.map((p) => ({ ...p, ...anchorForCenter(p.sx!, p.sy!, src, comp) })) }
+}

@@ -128,7 +128,7 @@ export interface QualityIssue {
   /** True when an automatic recommendation could fix it. */
   fixable: boolean
   /** `track` = found by following the subject through the video (can be fixed with keyframes). */
-  source?: 'track'
+  source?: 'track' | 'ocr'
 }
 
 export interface QualityReport {

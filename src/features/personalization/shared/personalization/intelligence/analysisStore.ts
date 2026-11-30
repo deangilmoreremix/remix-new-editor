@@ -14,6 +14,8 @@ export interface VideoAnalysis {
   brightness: number
   audio: AudioReport | null
   framesSampled: number
+  /** The loudness envelope (so pauses can be re-detected with other settings) and the pauses the customer is reviewing. */
+  silence?: { envelope: Float32Array; windowMs: number; regions: import('./silenceIntel').SilenceRegion[]; speechProtected: boolean }
 }
 
 let current: VideoAnalysis | null = null

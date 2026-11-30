@@ -195,6 +195,8 @@ export interface PersonalizationPreviewSettings {
   videoFocus?: { x: number; y: number }
   /** A moving anchor that overrides `videoFocus`: the crop follows the subject over time (see focusTrack.ts). */
   videoFocusTrack?: import('./focusTrack').FocusPoint[]
+  /** Size of the footage the focus track was planned from, so the track can be re-planned for another video shape. */
+  videoFocusSrc?: { w: number; h: number }
   /** Fade of the footage's own sound in/out, seconds (0 or absent = none). */
   videoFadeIn?: number
   videoFadeOut?: number

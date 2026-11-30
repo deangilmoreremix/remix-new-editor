@@ -31,6 +31,6 @@ export function zonesForAspect(aspect: string): PlatformZone[] { return PLATFORM
 export interface Box { x: number; y: number; w: number; h: number }
 
 /** Which platforms' UI the box overlaps (fractions of the frame). */
-export function platformsOverlapping(box: Box, aspect: string): PlatformZone[] {
-  return zonesForAspect(aspect).filter((z) => box.y < z.top || box.y + box.h > 1 - z.bottom || box.x < z.left || box.x + box.w > 1 - z.right)
+export function platformsOverlapping(box: Box, aspect: string, zones: PlatformZone[] = zonesForAspect(aspect)): PlatformZone[] {
+  return zones.filter((z) => box.y < z.top || box.y + box.h > 1 - z.bottom || box.x < z.left || box.x + box.w > 1 - z.right)
 }

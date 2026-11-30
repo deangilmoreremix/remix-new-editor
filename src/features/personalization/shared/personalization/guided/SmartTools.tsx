@@ -8,20 +8,30 @@ import { suggestCopy } from '../copy/copyVariants'
 import { analyzePixels, buildAssetReport, type AssetReport } from '../intelligence/imageIntel'
 import { loadPixels } from '../intelligence/pixelLoader'
 import { analyzeAudioSamples, decodeMediaAudio, recommendGain } from '../intelligence/audioIntel'
+import { addRegion, cutListCsv, cutListText, detectRegions, protectSpeech, removeRegion, savedSeconds, updateRegion } from '../intelligence/silenceIntel'
+import { rmsEnvelope } from '../../../../../openchatcut/audio/silence'
 import { deleteBoundary, detectSceneCuts, moveBoundary, recommendOverlayWindow, recommendTiming, scenesFromCuts } from '../intelligence/sceneDetect'
 import { probeVideo, sampleVideo } from '../intelligence/videoIntel'
 import { setVideoAnalysis, useLastAnalysis, useVideoAnalysis, type VideoAnalysis } from '../intelligence/analysisStore'
 import { ASPECTS, planCrops, zoneCenter, type CropAspect } from '../intelligence/smartCrop'
 import { checkTextFit, findUnresolvedTokens, isPromotionalClaim, tightenOffer } from '../intelligence/textIntel'
+import { collectTokens, replaceToken, suggestFallback, tokenUses } from '../intelligence/tokenGate'
+import { hasWordTiming, suggestTranscriptCuts } from '../intelligence/transcriptCuts'
+import { keywordIdeas } from '../intelligence/keywordIdeas'
+import { fixForIssue } from '../preview/placement/a11y'
 import { extractKeywords } from '../intelligence/transcriptIntel'
 import { buildScript, ctaIdeas, describeVideo, type Facts, type Tone } from '../intelligence/scriptIntel'
 import { checkLocalAvailability, translateOnDevice } from '../intelligence/localAvailability'
 import { buildPreflight, type CheckStatus } from '../intelligence/preflight'
-import { PLATFORM_ZONES, platformsOverlapping } from '../intelligence/safeZones'
+import { platformsOverlapping, zonesForAspect } from '../intelligence/safeZones'
+import { layerBoxMetrics } from './overlayGeometry'
+import { effectiveZone, resetMargins, selectPlatform, setMargins, useSafeZoneState } from '../intelligence/safeZoneStore'
 import { shareOrCopy } from '../intelligence/share'
 import { productCropFromDetections, type PixelRect } from '../intelligence/productCrop'
 import { improveLook, canApplyImprove } from '../intelligence/grade'
-import { classifyOcrLines, ocrImage, type OcrLine } from '../intelligence/ocrIntel'
+import { ocrImage, type OcrLine } from '../intelligence/ocrIntel'
+import { setOcr as setOcrText } from '../intelligence/ocrStore'
+import { setAssetReport } from '../intelligence/assetReportStore'
 import { suggestThumbnails, composeThumbnail } from '../intelligence/thumbnailCompose'
 import type { ThumbPick } from '../intelligence/thumbnailIntel'
 import { searchTranscript, suggestChapters, suggestHighlights, extractKeywords as kw, type Cue } from '../intelligence/transcriptIntel'
@@ -144,8 +154,13 @@ export function AssetIntelligencePanel({ advanced = false }: { advanced?: boolea
     setOcrAsk(null); setOcr(null)
     void job.run(async (signal, progress) => {
       progress(0, 1, 'Reading the text (first use downloads the reader)…')
-      const r = await ocrImage(url, { signal, onProgress: (p) => progress(p, 1, 'Reading the text…') })
-      if (!signal.aborted) setOcr({ id, lines: r.lines, none: r.lines.length === 0 })
+      const item = report?.items.find((i) => i.id === id)
+      const size = item ? { w: item.width, h: item.height } : undefined
+      const r = await ocrImage(url, { signal, size, onProgress: (p) => progress(p, 1, 'Reading the text…') })
+      if (signal.aborted) return
+      setOcr({ id, lines: r.lines, none: r.lines.length === 0 })
+      // Remember where the text is, so the layout check can warn when an overlay would cover it (kept in memory only).
+      if (size) setOcrText(url, { lines: r.lines, size })
     })
   }
   const copyLine = async (l: OcrLine) => {
@@ -167,7 +182,9 @@ export function AssetIntelligencePanel({ advanced = false }: { advanced?: boolea
       progress(i + 1, list.length, `Checking picture ${i + 1} of ${list.length}…`)
     }
     if (signal.aborted) return
-    setUnreadable(bad); setReport(buildAssetReport(inputs))
+    setUnreadable(bad)
+    const built = buildAssetReport(inputs)
+    setReport(built); setAssetReport(built)
   })
 
   const hideDuplicates = () => {
@@ -252,7 +269,7 @@ export function AssetIntelligencePanel({ advanced = false }: { advanced?: boolea
           <LocalAINotice ai={detr} doing="finds the product in a picture so it can be cropped" />
           {ocrAsk && (
             <div data-testid="ocr-consent" style={{ ...hintStyle, color: C.text }}>
-              Reading text uses a free on-device reader (Tesseract, Apache-2.0). The first use downloads roughly 15 MB (the reader and English language data) from a public CDN, then your browser keeps it. The picture itself is not uploaded.{' '}
+              Reading text uses a free on-device reader (Tesseract, Apache-2.0). The first use downloads roughly 15 MB (the reader and English language data) from cdn.jsdelivr.net, then your browser keeps it. The picture itself is not uploaded, and the words it finds stay in this browser tab.{' '}
               <button type="button" data-testid="ocr-go" onClick={() => readText(ocrAsk, report.items.find((i) => i.id === ocrAsk)!.url)} style={{ ...small, minHeight: 26 }}>Download and read</button>{' '}
               <button type="button" onClick={() => setOcrAsk(null)} style={{ ...small, minHeight: 26 }}>Not now</button>
             </div>
@@ -328,6 +345,7 @@ export function VideoCheckPanel({ advanced = false }: { advanced?: boolean }): R
       url, width: probe.width, height: probe.height, duration: probe.duration,
       scenes: scenesFromCuts(cuts, probe.duration), sharpness: median(sample.sharpness), brightness: sample.meanBrightness,
       audio: dec ? analyzeAudioSamples(dec.samples, dec.sampleRate) : null, framesSampled: sample.lumaFrames.length,
+      ...(dec ? (() => { const envelope = rmsEnvelope(dec.samples, dec.sampleRate, 50); return { silence: { envelope, windowMs: 50, regions: detectRegions(envelope, 50), speechProtected: false } } })() : {}),
     }
     setVideoAnalysis(result)
   })
@@ -407,6 +425,7 @@ export function VideoCheckPanel({ advanced = false }: { advanced?: boolean }): R
           )}
           <BackgroundPresets url={url} />
           <SceneTimingControls analysis={a} advanced={advanced} />
+          <SilenceControls analysis={a} advanced={advanced} url={url} />
           <VoiceClarityControls url={url} advanced={advanced} />
           <FaceZoneControl url={url} />
           {note && <p data-testid="video-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
@@ -424,8 +443,10 @@ type Layer = 'headline' | 'tagline' | 'cta' | 'offer'
 /** C2–C11 (template-based): wording from the customer’s own facts. No model is downloaded and no paid service is called. */
 export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: string, layer: Layer) => void }): React.JSX.Element {
   const ctx = useDemoPersonalize()
-  const { clientForm = {}, previewSettings } = ctx
+  const { clientForm = {}, previewSettings, setPreviewLayout, updatePreviewLayer } = ctx
   const [open, setOpen] = useState(false)
+  const [wps, setWps] = useState(3)
+  const [fitNote, setFitNote] = useState<string | null>(null)
   const [tone, setTone] = useState<Tone>('friendly')
   const [seconds, setSeconds] = useState(15)
   const [lang, setLang] = useState('es')
@@ -449,9 +470,24 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
   const visibleText = (previewSettings?.layers ?? []).filter((l) => l.visible && l.text)
   const fitWarnings = visibleText.flatMap((l) => {
     const sec = ((l.endFrame ?? previewSettings.durationInFrames) - l.startFrame) / previewSettings.fps
-    const r = checkTextFit(l.text!, { boxWidthPx: previewSettings.width * 0.8, boxHeightPx: previewSettings.height * 0.2, fontPx: previewSettings.height * 0.04 * (l.scale ?? 1), seconds: sec })
-    return r.warnings.map((w) => `${l.kind}: ${w}`)
+    // The composition's own measurement of this layer (font size, wrapped lines), not a guess.
+    const m = layerBoxMetrics(l, previewSettings.width, previewSettings.height, l.text)
+    const fontPx = m.fontSizePx || previewSettings.height * 0.04
+    const r = checkTextFit(l.text!, { boxWidthPx: m.widthPx || previewSettings.width * 0.8, boxHeightPx: fontPx * 1.15 * 3, fontPx, seconds: sec, wordsPerSecond: wps, maxLines: 3 })
+    const lines = Math.round(m.heightPx / Math.max(1, fontPx * 1.15))
+    // Lines come from the composition's own wrap estimate; the text-box estimate in checkTextFit only supplies the reading-time and size warnings.
+    return [...r.warnings.filter((w) => !/lines but the box fits/.test(w)), ...(lines > 3 ? [`Wraps onto ${lines} lines (3 is the most that reads comfortably). Shorten the text or make it smaller.`] : [])].map((w) => `${l.kind}: ${w}`)
   })
+  const captionText = (previewSettings?.captions?.enabled ? previewSettings.captions.cues ?? [] : []).map((c) => c.text).join(' ')
+  const ideas = useMemo(() => keywordIdeas({ details: [clientForm.brandDescription, clientForm.industry, clientForm.offer].filter(Boolean).join('. '), transcript: captionText }), [clientForm.brandDescription, clientForm.industry, clientForm.offer, captionText])
+  const fitNow = () => {
+    let n = 0
+    for (const l of visibleText) for (const code of ['text-overflow', 'reading-speed'] as const) {
+      const fx = fixForIssue({ code, severity: 'adjust', layerId: l.id, fixable: false, message: '' }, previewSettings)
+      if (fx) { updatePreviewLayer(fx.layerId, fx.patch); n++ }
+    }
+    setFitNote(n ? `Adjusted ${n} thing${n === 1 ? '' : 's'} (text size or how long it stays on screen). The words themselves were not changed.` : 'Nothing could be adjusted without changing your words: shorten the text, or give it more time.')
+  }
   const tokens = [...new Set(visibleText.flatMap((l) => findUnresolvedTokens(l.text)))]
 
   const pick = (field: Field, value: string, layer: Layer) => {
@@ -528,6 +564,25 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
           </div>
           <OnDeviceAI facts={facts} onPick={pick} />
           {keywords.length > 0 && <div data-testid="fc-keywords" style={hintStyle}>Keywords from your details: {keywords.join(', ')}</div>}
+          {ideas.keywords.length > 0 && (
+            <div data-testid="keyword-ideas" style={{ display: 'grid', gap: 4 }}>
+              <div style={hintStyle}>From your own words ({ideas.keywords.slice(0, 5).join(', ')}):</div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {ideas.tagline && <button type="button" data-testid="idea-tagline" onClick={() => pick('brandDescription', ideas.tagline!, 'tagline')} style={small}>Tagline: {ideas.tagline}</button>}
+                {ideas.layouts.map((l) => <button key={l.layout} type="button" data-testid="idea-layout" title={`Because ${l.because}`} onClick={() => setPreviewLayout?.(l.layout)} style={small}>Try “{l.label}” ({l.because})</button>)}
+              </div>
+              {captionText && <div data-testid="idea-emphasize" style={hintStyle}>Words worth emphasising in captions: {ideas.emphasize.join(', ')}.</div>}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button type="button" data-testid="fit-text" disabled={!fitWarnings.length} onClick={fitNow} style={{ ...small, opacity: fitWarnings.length ? 1 : 0.5 }}>Fit text to its box and time</button>
+            <label style={{ ...hintStyle, margin: 0, display: 'inline-flex', gap: 6, alignItems: 'center' }}>Reading speed
+              <select aria-label="Reading speed" data-testid="reading-speed" value={wps} onChange={(e) => setWps(Number(e.target.value))} style={{ ...inputStyle, width: 'auto', minHeight: 26, fontSize: 11 }}>
+                <option value={2.5}>Relaxed (2.5 words/s)</option><option value={3}>Comfortable (3 words/s)</option><option value={4}>Quick (4 words/s)</option>
+              </select>
+            </label>
+            {fitNote && <span data-testid="fit-note" style={hintStyle}>{fitNote}</span>}
+          </div>
           {(fitWarnings.length > 0 || tokens.length > 0) && (
             <ul data-testid="fc-warnings" style={{ margin: 0, paddingLeft: 16, ...hintStyle, color: '#fcd34d' }}>
               {tokens.length > 0 && <li>Unfilled placeholder in the video: {tokens.join(', ')}</li>}
@@ -568,8 +623,13 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
     formats: { prepared: [], total: 4 },
   })
   const aspect = previewSettings?.aspectRatio ?? '9:16'
-  const overlaps = layers.filter((l) => l.kind !== 'design').flatMap((l) => platformsOverlapping({ x: l.x, y: l.y, w: 0.3, h: 0.08 }, aspect).map((z) => `${l.kind} → ${z.label}`))
-  const zones = PLATFORM_ZONES.filter((z) => z.aspect === aspect)
+  const zoneState = useSafeZoneState()
+  const zones = zonesForAspect(aspect).map((z) => effectiveZone(z, zoneState))
+  // The real box each layer occupies (the same geometry the composition uses), not a guess.
+  const overlaps = layers.filter((l) => l.kind !== 'design' && previewSettings).flatMap((l) => {
+    const m = layerBoxMetrics(l, previewSettings.width, previewSettings.height, l.text)
+    return platformsOverlapping({ x: m.leftPx / previewSettings.width, y: m.topPx / previewSettings.height, w: m.widthPx / previewSettings.width, h: m.heightPx / previewSettings.height }, aspect, zones).map((z) => `${l.kind} → ${z.label}`)
+  })
   const share = async () => {
     const r = await shareOrCopy({ title: brand.businessName, text: [brand.headline, brand.cta].filter(Boolean).join(' — '), url: brand.website || undefined })
     setShareNote(r === 'shared' ? 'Shared.' : r === 'copied' ? 'Copied to the clipboard.' : r === 'cancelled' ? null : 'Sharing is not available here. Copy the link from your browser.')
@@ -590,8 +650,9 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
       </p>
       <div data-testid="safe-zones" style={{ ...hintStyle, margin: '8px 0 0' }}>
         Social safe zones for {aspect} (estimates; platforms change them): {zones.length ? zones.map((z) => z.label).join(', ') : 'none apply to this shape'}.
-        {overlaps.length > 0 ? ` Text near the edge may be covered: ${[...new Set(overlaps)].slice(0, 4).join('; ')}.` : zones.length ? ' Your text sits clear of them.' : ''}
+        {overlaps.length > 0 ? ` Overlays that may sit under the app’s own buttons or captions: ${[...new Set(overlaps)].slice(0, 4).join('; ')}.` : zones.length ? ' Your overlays sit clear of them.' : ''}
       </div>
+      <SafeZoneControls />
       <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
         <button type="button" data-testid="final-share" onClick={() => void share()} style={{ ...small, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Share2 size={12} /> Share or copy link</button>
         {shareNote && <span data-testid="final-share-note" style={hintStyle}>{shareNote}</span>}
@@ -600,6 +661,7 @@ export function FinalChecksPanel({ inputProps, quality, advanced = false, mediaU
           onClick={() => publish?.openPublish({ mediaUrl: mediaUrl!, mediaType: 'video', title: brand.businessName || undefined, caption: description || [brand.headline, brand.cta].filter(Boolean).join(' — ') || undefined })}
           style={{ ...small, opacity: !mediaUrl || !publish || !result.ready ? 0.5 : 1 }}>Send to social publishing</button>
       </div>
+      <TokenFixer />
       <ThumbnailPanel inputProps={inputProps} />
     </div>
   )
@@ -681,6 +743,9 @@ export function TranscriptToolsPanel(): React.JSX.Element | null {
   const chapters = useMemo(() => suggestChapters(cues), [cues])
   const highlights = useMemo(() => suggestHighlights(cues, { keywords: kw(cues.map((c) => c.text).join('. '), 5), cutTimesSec: analysis?.scenes.slice(1).map((s) => s.start) }), [cues, analysis])
   const hits = searchTranscript(cues, q)
+  const rawCues = caps?.enabled ? caps.cues ?? [] : []
+  const cuts = useMemo(() => suggestTranscriptCuts(rawCues), [rawCues])
+  const timed = hasWordTiming(rawCues)
   if (!cues.length) return null
   const go = (ms: number) => seekPreviewTo(Math.round((ms / 1000) * fps))
   const copyChapters = async () => {
@@ -706,6 +771,23 @@ export function TranscriptToolsPanel(): React.JSX.Element | null {
         {!confirm ? <button type="button" data-testid="copy-chapters" onClick={() => setConfirm(true)} style={small}>Copy chapters</button>
           : <span style={{ ...hintStyle, color: C.text }}>These titles are automatic. Copy them anyway? <button type="button" data-testid="copy-chapters-yes" onClick={() => void copyChapters()} style={{ ...small, minHeight: 26 }}>Yes, copy</button></span>}
       </div>}
+      <div data-testid="transcript-cuts" style={{ marginTop: 8 }}>
+        {!timed ? <div data-testid="cuts-untimed" style={hintStyle}>Cut suggestions need captions timed word by word (made in the Caption Studio). These captions have no word timing, so no cuts are suggested rather than guessing.</div> : (
+          <>
+            <div style={hintStyle}>{cuts.length ? `${cuts.length} possible cut${cuts.length === 1 ? '' : 's'} (filler words, repeats and long gaps). Nothing is cut here; use the list in your editor.` : 'No filler words, repeats or long gaps found.'}</div>
+            <div style={{ display: 'grid', gap: 3, marginTop: 4 }}>
+              {cuts.slice(0, 12).map((c) => (
+                <div key={`${c.startMs}-${c.reason}`} data-testid="transcript-cut" data-reason={c.reason} style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, color: C.text }}>
+                  <span style={badgeStyle(c.reason === 'gap' ? 'muted' : 'cyan')}>{c.reason}</span>
+                  <span>{mmss(c.startMs / 1000)}</span><span style={{ color: C.muted, flex: 1 }}>{c.text}</span>
+                  <button type="button" onClick={() => go(c.startMs)} style={{ ...small, minHeight: 24, fontSize: 10 }}>Show</button>
+                </div>
+              ))}
+            </div>
+            {cuts.length > 0 && <button type="button" data-testid="copy-cuts" onClick={() => { void navigator.clipboard?.writeText(cuts.map((c, i) => `${i + 1}. ${mmss(c.startMs / 1000)}–${mmss(c.endMs / 1000)}  ${c.reason}: ${c.text}`).join('\n')).then(() => setNote('Copied the list of cuts.')).catch(() => setNote('Copying is not available here.')) }} style={{ ...small, marginTop: 6 }}>Copy cut list</button>}
+          </>
+        )}
+      </div>
       {note && <p style={{ ...hintStyle, margin: '6px 0 0', color: C.text }}>{note}</p>}
     </div>
   )
@@ -889,7 +971,7 @@ export function OnDeviceAI({ facts, onPick }: { facts: Facts; onPick: (field: Fi
 const PRIORITIES: { id: Priority; label: string }[] = [{ id: 'main', label: 'Main subject' }, { id: 'left', label: 'Left-most' }, { id: 'right', label: 'Right-most' }, { id: 'center', label: 'Closest to centre' }, { id: 'largest', label: 'Largest' }]
 const AVOID_KINDS: ReadonlySet<string> = new Set(['businessName', 'headline', 'tagline', 'offer', 'cta', 'logo', 'productImage', 'serviceImage'])
 
-type Undo = { layers: { id: string; keyframes: LayerKeyframe[] | undefined }[]; focus?: { videoFocus: { x: number; y: number } | undefined; videoFocusTrack: import('../preview/focusTrack').FocusPoint[] | undefined } }
+type Undo = { layers: { id: string; keyframes: LayerKeyframe[] | undefined }[]; focus?: { videoFocus: { x: number; y: number } | undefined; videoFocusTrack: import('../preview/focusTrack').FocusPoint[] | undefined; videoFocusSrc: { w: number; h: number } | undefined } }
 
 /**
  * Follows the subject through the clip (on-device detector, asked first) and uses the track two ways: the crop follows it,
@@ -945,8 +1027,8 @@ export function SubjectTrackingPanel({ advanced = false }: { advanced?: boolean 
     const scale = Math.max(c.width / track.src.w, c.height / track.src.h)
     if (track.src.w * scale - c.width < 1 && track.src.h * scale - c.height < 1) { setNote('This video shape shows the whole picture, so there is no crop to follow the subject with. Try a vertical or square shape.'); return }
     const plan = planFocusTrack(track, { w: c.width, h: c.height }, c.fps, c.durationInFrames, smoothing)
-    setUndo((u) => ({ layers: u?.layers ?? [], focus: { videoFocus: c.videoFocus, videoFocusTrack: c.videoFocusTrack } }))
-    updatePreviewComposition({ videoFocusTrack: plan })
+    setUndo((u) => ({ layers: u?.layers ?? [], focus: { videoFocus: c.videoFocus, videoFocusTrack: c.videoFocusTrack, videoFocusSrc: c.videoFocusSrc } }))
+    updatePreviewComposition({ videoFocusTrack: plan, videoFocusSrc: { w: track.src.w, h: track.src.h } })
     setNote(`The crop now follows the ${stored?.label} (${plan.length} anchor points). Same in the preview and export. ${level === 'Low' ? 'Tracking confidence is low, so check the preview.' : ''}`)
   }
 
@@ -978,7 +1060,7 @@ export function SubjectTrackingPanel({ advanced = false }: { advanced?: boolean 
   const undoAll = () => {
     if (!undo) return
     for (const l of undo.layers) updatePreviewLayer(l.id, { keyframes: l.keyframes })
-    if (undo.focus) updatePreviewComposition({ videoFocus: undo.focus.videoFocus, videoFocusTrack: undo.focus.videoFocusTrack })
+    if (undo.focus) updatePreviewComposition({ videoFocus: undo.focus.videoFocus, videoFocusTrack: undo.focus.videoFocusTrack, videoFocusSrc: undo.focus.videoFocusSrc })
     setUndo(null); setNote('Restored what you had before.')
   }
 
@@ -1131,6 +1213,147 @@ export function BackgroundPresets({ url }: { url: string }): React.JSX.Element {
       {busy && <span data-testid="bg-progress" style={hintStyle}>Removing background… {Math.round(status.progress * 100)}%</span>}
       {status.state === 'error' && cutout.enabled && <span data-testid="bg-error" style={{ ...hintStyle, color: C.danger }}>{status.error}</span>}
       {note && <p data-testid="bg-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
+    </div>
+  )
+}
+
+
+// ───────────────────────── Silence suggestions (D3) ─────────────────────────
+
+/** Long pauses as editable suggestions. Nothing is cut here: the list (and its saved time) is for trimming in an editor. */
+export function SilenceControls({ analysis, advanced, url }: { analysis: VideoAnalysis; advanced: boolean; url: string }): React.JSX.Element | null {
+  const job = useJob()
+  const fps = useDemoPersonalize().previewSettings?.fps ?? 30
+  const [ask, setAsk] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const [minMs, setMinMs] = useState(600)
+  const [thr, setThr] = useState(-26)
+  const sil = analysis.silence
+  if (!sil) return <div data-testid="silence" style={hintStyle}>Pauses were not checked: the sound could not be read.</div>
+  const dur = Math.round(analysis.duration * 1000)
+  const set = (regions: typeof sil.regions, speechProtected = sil.speechProtected) => setVideoAnalysis({ ...analysis, silence: { ...sil, regions, speechProtected } })
+  const redetect = (min: number, t: number) => { setMinMs(min); setThr(t); set(detectRegions(sil.envelope, sil.windowMs, { minSilenceMs: min, thresholdDb: t }), false) }
+  const copy = async () => { try { await navigator.clipboard.writeText(cutListText(sil.regions, dur)); setNote('Copied the list of pauses.') } catch { setNote('Copying is not available here. Use Download instead.') } }
+  const download = () => {
+    const a = document.createElement('a'); const href = URL.createObjectURL(new Blob([cutListCsv(sil.regions)], { type: 'text/csv' }))
+    a.href = href; a.download = 'pauses.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+  const refine = () => { setAsk(false); void job.run(async (signal, progress) => {
+    progress(0, 2, 'Listening for speech…')
+    const [{ installSileroVad, runSileroVad }, dec] = await Promise.all([import('../../../../../openchatcut/audio/silero-vad'), decodeMediaAudio(url, { signal, maxSeconds: 300 })])
+    if (!dec) throw new Error('The sound could not be read, so speech could not be checked.')
+    installSileroVad(); progress(1, 2, 'Checking each pause for speech…')
+    const r = await runSileroVad(dec.samples, dec.sampleRate, 0.3, signal)
+    if (signal.aborted) return
+    const before = sil.regions.length
+    const kept = protectSpeech(sil.regions, r.speechSpans)
+    set(kept, true)
+    setNote(`Speech check done: ${before - kept.length} pause${before - kept.length === 1 ? '' : 's'} removed because speech was heard there. It can miss quiet or noisy speech, so listen before you trim.`)
+  }) }
+  const total = savedSeconds(sil.regions)
+  return (
+    <div data-testid="silence" style={{ display: 'grid', gap: 6 }}>
+      <div style={{ ...hintStyle, margin: 0, color: C.text }} data-testid="silence-summary">
+        {sil.regions.length === 0 ? 'No long pauses found.' : `${sil.regions.length} pause${sil.regions.length === 1 ? '' : 's'} you could trim (${total} s). Nothing is cut here: your whole video is kept.`}
+      </div>
+      {sil.regions.slice(0, advanced ? 50 : 4).map((r) => (
+        <div key={r.id} data-testid="silence-region" style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap', fontSize: 11, color: C.text }}>
+          {advanced ? (
+            <>
+              <input type="number" step={0.1} min={0} aria-label="Pause start (seconds)" data-testid="silence-start" value={Math.round(r.startMs / 100) / 10} onChange={(e) => set(updateRegion(sil.regions, r.id, { startMs: Number(e.target.value) * 1000 }, dur))} style={{ width: 64, background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, padding: '2px 6px', fontSize: 11 }} />
+              <span>to</span>
+              <input type="number" step={0.1} min={0} aria-label="Pause end (seconds)" data-testid="silence-end" value={Math.round(r.endMs / 100) / 10} onChange={(e) => set(updateRegion(sil.regions, r.id, { endMs: Number(e.target.value) * 1000 }, dur))} style={{ width: 64, background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, padding: '2px 6px', fontSize: 11 }} />
+            </>
+          ) : <span>{clock(r.startMs / 1000)}–{clock(r.endMs / 1000)}</span>}
+          <span style={{ color: C.muted }}>{((r.endMs - r.startMs) / 1000).toFixed(1)} s{r.source === 'manual' ? ' · yours' : ''}</span>
+          <button type="button" data-testid="silence-show" onClick={() => seekPreviewTo(Math.round((r.startMs / 1000) * fps))} style={{ ...small, minHeight: 24, fontSize: 10 }}>Show</button>
+          <button type="button" data-testid="silence-remove" onClick={() => set(removeRegion(sil.regions, r.id))} style={{ ...small, minHeight: 24, fontSize: 10 }}>Not a pause</button>
+        </div>
+      ))}
+      {!advanced && sil.regions.length > 4 && <span style={hintStyle}>and {sil.regions.length - 4} more (open Advanced Editing to review them all).</span>}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <button type="button" data-testid="silence-copy" disabled={!sil.regions.length} onClick={() => void copy()} style={small}>Copy list</button>
+        <button type="button" data-testid="silence-download" disabled={!sil.regions.length} onClick={download} style={small}>Download .csv</button>
+        {advanced && <button type="button" data-testid="silence-add" onClick={() => set(addRegion(sil.regions, 0, 1000, dur))} style={small}>Add a pause</button>}
+        {advanced && !sil.speechProtected && <button type="button" data-testid="silence-vad" disabled={job.busy} onClick={() => setAsk(true)} style={small}>Check pauses for speech</button>}
+      </div>
+      {advanced && (
+        <div style={{ display: 'grid', gap: 4 }}>
+          {sliderRow('Shortest pause', 'silence-min', minMs, 300, 3000, 100, (v) => redetect(v, thr), ' ms')}
+          {sliderRow('Quiet level', 'silence-thr', thr, -40, -12, 1, (v) => redetect(minMs, v), ' dB')}
+        </div>
+      )}
+      {ask && <div data-testid="silence-consent" style={{ ...hintStyle, color: C.text }}>This runs a small speech-detection model (Silero, MIT, about 2 MB) on this device so pauses with speech in them are removed from the list. If it is not already in the app, it is downloaded once from huggingface.co. Your audio is not uploaded.{' '}
+        <button type="button" data-testid="silence-consent-yes" onClick={refine} style={{ ...small, minHeight: 26 }}>Check pauses</button>{' '}<button type="button" onClick={() => setAsk(false)} style={{ ...small, minHeight: 26 }}>Not now</button></div>}
+      <JobStatus job={job} />
+      {note && <p data-testid="silence-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
+    </div>
+  )
+}
+
+
+// ───────────────────────── Unfilled placeholders (F4) ─────────────────────────
+
+/** Lists raw placeholders like {{firstname}} and replaces each with text the customer confirms. Nothing is filled in on its own. */
+export function TokenFixer(): React.JSX.Element | null {
+  const { previewSettings, clientForm = {}, updateClientForm, updatePreviewLayer } = useDemoPersonalize()
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [note, setNote] = useState<string | null>(null)
+  const src = { layers: previewSettings?.layers ?? [], clientForm: clientForm as Record<string, unknown> }
+  const tokens = collectTokens(src)
+  if (tokens.length === 0) return note ? <p data-testid="token-note" style={{ ...hintStyle, margin: '8px 0 0', color: C.text }}>{note}</p> : null
+  const facts = { businessName: (clientForm as { businessName?: string }).businessName, phone: (clientForm as { phone?: string }).phone, website: (clientForm as { website?: string }).website, email: (clientForm as { email?: string }).email, location: (clientForm as { location?: string }).location }
+  const valueFor = (t: string) => values[t] ?? suggestFallback(t, facts)
+  const apply = (t: string) => {
+    const v = valueFor(t).trim()
+    if (!v) return
+    for (const l of previewSettings.layers) if (typeof l.text === 'string' && findUnresolvedTokens(l.text).includes(t)) updatePreviewLayer(l.id, { text: replaceToken(l.text, t, v) })
+    const next: Record<string, unknown> = { ...clientForm }
+    let changed = false
+    for (const [k, val] of Object.entries(clientForm)) if (typeof val === 'string' && findUnresolvedTokens(val).includes(t)) { next[k] = replaceToken(val, t, v); changed = true }
+    if (changed) updateClientForm(next as never)
+    setNote(`Replaced ${t} with “${v}”.`)
+  }
+  return (
+    <div data-testid="token-fixer" role="alert" style={{ marginTop: 10, display: 'grid', gap: 6, border: `1px solid ${C.danger}`, borderRadius: 8, padding: 8 }}>
+      <div style={{ fontSize: 12, color: C.text }}><strong>Unfilled placeholders.</strong> These would show as raw text in your video. Choose what they should say; nothing is filled in until you press Use.</div>
+      {tokens.map((t) => (
+        <div key={t} data-testid="token-row" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 11, color: C.text }}>
+          <code>{t}</code><span style={{ color: C.muted }}>used {tokenUses(src, t)}×, show</span>
+          <input aria-label={`Text to show instead of ${t}`} data-testid="token-input" value={valueFor(t)} onChange={(e) => setValues((v) => ({ ...v, [t]: e.target.value }))} placeholder="Type the text to show" style={{ ...inputStyle, maxWidth: 200, minHeight: 28, fontSize: 11 }} />
+          <button type="button" data-testid="token-apply" disabled={!valueFor(t).trim()} onClick={() => apply(t)} style={{ ...small, minHeight: 26, fontSize: 10 }}>Use</button>
+        </div>
+      ))}
+      {note && <span data-testid="token-note" style={hintStyle}>{note}</span>}
+    </div>
+  )
+}
+
+
+// ───────────────────────── Safe-zone guides (G2) ─────────────────────────
+
+/** Pick a platform to see its app-covered area drawn on the preview. Advanced can change the margins. These are estimates. */
+export function SafeZoneControls({ advanced = false }: { advanced?: boolean }): React.JSX.Element | null {
+  const { previewSettings } = useDemoPersonalize()
+  const st = useSafeZoneState()
+  const aspect = previewSettings?.aspectRatio ?? '9:16'
+  const zones = zonesForAspect(aspect)
+  if (!zones.length) return null
+  const active = zones.find((z) => z.id === st.platformId)
+  const eff = active ? effectiveZone(active, st) : null
+  return (
+    <div data-testid="safe-zone-controls" style={{ display: 'grid', gap: 6, marginTop: 8 }}>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span style={{ ...hintStyle, margin: 0 }}>Show guides for</span>
+        {zones.map((z) => <button key={z.id} type="button" data-testid="zone-chip" aria-pressed={st.platformId === z.id} onClick={() => selectPlatform(st.platformId === z.id ? null : z.id)} style={{ ...small, minHeight: 26, fontSize: 10, borderColor: st.platformId === z.id ? C.cyan : undefined }}>{z.label}</button>)}
+      </div>
+      {eff && <div data-testid="zone-note" style={hintStyle}>{eff.note} {eff.adjusted ? 'You adjusted these margins.' : 'Estimate: the platform does not publish exact sizes and changes its layout.'}</div>}
+      {advanced && active && eff && (
+        <div data-testid="zone-margins" style={{ display: 'grid', gap: 4 }}>
+          {(['top', 'bottom', 'left', 'right'] as const).map((k) => sliderRow(`${k[0]!.toUpperCase()}${k.slice(1)} margin`, `zone-margin-${k}`, Math.round(eff[k] * 100), 0, 45, 1, (v) => setMargins(active.id, { [k]: v / 100 }), '%'))}
+          {eff.adjusted && <button type="button" data-testid="zone-reset" onClick={() => resetMargins(active.id)} style={{ ...small, justifySelf: 'start' }}>Back to the estimate</button>}
+        </div>
+      )}
     </div>
   )
 }
