@@ -1,6 +1,6 @@
 // accountHistory.js: the row shape sent to public.smartvideo_generations and the browser-ownership rule.
 import { describe, it, expect } from 'vitest';
-import { toRow, fromRow, ensureBrowserOwner, saveToAccount, syncBrowserHistory, setAsideUnsynced, HISTORY_OWNER_KEY } from '../lib/accountHistory.js';
+import { toRow, fromRow, ensureBrowserOwner, saveToAccount, sendPending, keepOwedHistory, httpsUrl, HISTORY_OWNER_KEY } from '../lib/accountHistory.js';
 
 const store = (init = {}) => {
   const m = new Map(Object.entries(init));
@@ -55,62 +55,45 @@ describe('ensureBrowserOwner', () => {
     expect(s.getItem('muapi_history')).toBeNull();
     expect(s.getItem(HISTORY_OWNER_KEY)).toBe('B');
   });
-  it('no owner yet: the browser becomes this account\'s right away, keeping its list for upload', () => {
+  it('no owner yet: the browser becomes this account\'s right away, its list marked for a one-time upload', () => {
     const s = store({ video_history: '[1]' });
     expect(ensureBrowserOwner(s, 'A')).toBe('claimed');
     expect(s.getItem(HISTORY_OWNER_KEY)).toBe('A');
     expect(s.getItem('video_history')).toBe('[1]');
-  });
-  it('another account: the previous account\'s results not uploaded yet are set aside for it', () => {
-    const s = store({ [HISTORY_OWNER_KEY]: 'A', video_history: JSON.stringify([{ url: 'https://x/up.mp4', synced: true }, { url: 'https://x/not-yet.mp4' }]) });
-    ensureBrowserOwner(s, 'B');
-    expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/not-yet.mp4', type: 'video' }]);
+    expect(s.getItem('sv_history_claim:A')).toBe('1');
   });
 });
 
-it('saveToAccount sends the caller as owner on every row, once per URL', async () => {
+it('saveToAccount sends the caller as owner on every row, once per URL, with created_at always set', async () => {
   let sent;
   const client = { from: () => ({ upsert: async (rows, opts) => { sent = { rows, opts }; return { error: null }; } }) };
   expect(await saveToAccount(client, [{ url: 'https://x/a.mp4' }, { url: 'https://x/a.mp4' }, { url: 'blob:x' }], 'user_A')).toBe(true);
   expect(sent.rows.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://x/a.mp4']]);
+  expect(typeof sent.rows[0].created_at).toBe('string');
   expect(sent.opts).toEqual({ onConflict: 'clerk_user_id,url', ignoreDuplicates: true });
 });
 
-it('setAsideUnsynced keeps the owner\'s not-yet-uploaded results in its set-aside list before storage is wiped', () => {
-  const s = store({ [HISTORY_OWNER_KEY]: 'A', muapi_history: JSON.stringify([{ url: 'https://x/a.png' }, { url: 'https://x/b.png', synced: true }]) });
-  expect(setAsideUnsynced(s)).toBe(1);
-  expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/a.png', type: 'image' }]);
-  expect(setAsideUnsynced(store({ muapi_history: '[{"url":"https://x/c.png"}]' }))).toBe(0); // unowned: nothing to set aside
+it('an https link written in capitals is stored in the form the table accepts', () => {
+  expect(httpsUrl('HTTPS://cdn.test/a.mp4')).toBe('https://cdn.test/a.mp4');
+  expect(toRow({ url: 'Https://cdn.test/a.mp4' }).url).toBe('https://cdn.test/a.mp4');
 });
 
-it('syncBrowserHistory sends the new entry even when browser storage is unusable', async () => {
+it('entries without a type are uploaded as what their list holds (Video Studio rewrites video_history without types)', async () => {
   let sent;
   const client = { from: () => ({ upsert: async (rows) => { sent = rows; return { error: null }; } }) };
-  expect(await syncBrowserHistory(client, null, 'user_A', [{ url: 'https://x/new.mp4', type: 'video' }])).toBe(1);
-  expect(sent.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://x/new.mp4']]);
-});
-
-it('switching accounts with storage nearly full still keeps the previous account\'s unsynced results', () => {
-  // A fake with a byte quota: the set-aside copy only fits once the original lists are removed.
-  const m = new Map();
-  const size = () => [...m.entries()].reduce((n, [k, v]) => n + k.length + v.length, 0);
-  const s = { getItem: (k) => (m.has(k) ? m.get(k) : null), removeItem: (k) => m.delete(k),
-    setItem: (k, v) => { const prev = m.get(k); m.set(k, String(v)); if (size() > 400) { if (prev === undefined) m.delete(k); else m.set(k, prev); throw new Error('QuotaExceededError'); } } };
-  s.setItem(HISTORY_OWNER_KEY, 'A');
-  s.setItem('video_history', JSON.stringify([{ url: 'https://x/a-unsynced-result-with-a-long-name-1.mp4' }, { url: 'https://x/a-unsynced-result-with-a-long-name-2.mp4' }]));
-  s.setItem('muapi_history', JSON.stringify([{ url: 'https://x/a-unsynced-image-with-a-long-name.png' }]));
-  ensureBrowserOwner(s, 'B');
-  expect(JSON.parse(s.getItem('sv_history_pending:A')).map((e) => e.url)).toHaveLength(3);
-  expect(s.getItem('video_history')).toBeNull();
-  expect(s.getItem(HISTORY_OWNER_KEY)).toBe('B');
-});
-
-it('entries without a type are uploaded as what their list holds (VideoStudio rewrites video_history without types)', async () => {
-  let sent;
-  const client = { from: () => ({ upsert: async (rows) => { sent = rows; return { error: null }; } }) };
-  const s = store({ [HISTORY_OWNER_KEY]: 'A',
+  const s = store({ [HISTORY_OWNER_KEY]: 'A', 'sv_history_claim:A': '1',
     video_history: JSON.stringify([{ url: 'https://x/v.mp4' }, { url: 'https://x/a.mp3', type: 'audio' }]),
     muapi_history: JSON.stringify([{ url: 'https://x/i.png' }]) });
-  await syncBrowserHistory(client, s, 'A');
+  expect(await sendPending(client, s, 'A')).toBe(true);
   expect(Object.fromEntries(sent.map((r) => [r.url, r.type]))).toEqual({ 'https://x/v.mp4': 'video', 'https://x/a.mp3': 'audio', 'https://x/i.png': 'image' });
+  expect(s.getItem('sv_history_claim:A')).toBeNull();
+});
+
+it('keepOwedHistory: before a session reset, a browser copy not uploaded yet moves to its account\'s retry queue', () => {
+  const s = store({ [HISTORY_OWNER_KEY]: 'A', 'sv_history_claim:A': '1', muapi_history: JSON.stringify([{ url: 'https://x/i.png' }]) });
+  keepOwedHistory(s);
+  expect(JSON.parse(s.getItem('sv_history_unsent:A'))).toEqual([{ url: 'https://x/i.png', type: 'image' }]);
+  const done = store({ [HISTORY_OWNER_KEY]: 'A', muapi_history: JSON.stringify([{ url: 'https://x/i.png' }]) });
+  keepOwedHistory(done);
+  expect(done.getItem('sv_history_unsent:A')).toBeNull();
 });

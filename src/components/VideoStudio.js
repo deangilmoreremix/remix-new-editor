@@ -1821,13 +1821,9 @@ generateBtn.type = 'button';
         // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
         const saved = readStudioHistory('video_history');
         if (saved.length > 0) showSavedHistory(saved);
-        // Then bring it up to date with the signed-in account's history (other devices, deletions elsewhere).
-        refillStudioHistory('video_history').then((list) => {
-            if (!list || (!list.length && !generationHistory.length)) return;
-            generationHistory.length = 0;
-            showSavedHistory(list);
-            if (!list.length) renderHistory();
-        }).catch(() => {});
+        // Empty in this browser (another browser, or another account used it): show the signed-in account's results.
+        else refillStudioHistory('video_history')
+            .then((list) => { if (list && !generationHistory.length) showSavedHistory(list); }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---
