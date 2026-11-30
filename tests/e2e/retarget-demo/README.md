@@ -66,3 +66,34 @@ licence note for it. For truly real footage, point `RETARGET_DEMO_VIDEO` at your
   button is not reachable in this panel), so the QA account keeps some unread alerts after each run.
 - Each clip starts at the first lit frame (`encode.mjs` skips the blank and dark page-load seconds). The brief
   black stretch near the end of `03-viewer` is part of the default video.
+
+## The "before Retarget" recordings (`record-before.mjs`)
+
+Three more clips show how a video gets to the point where Retarget applies. They end where Retarget turns on, so no
+viewing sessions are created and the alert threshold is never touched.
+
+| Clip | What it shows |
+|---|---|
+| `01-editor-scenes` | Timeline Editor: new project, add a video, drop it on V1, the "needs at least two scenes" note, Blade (B) twice, publish, map the three scenes. |
+| `02-library-retarget` | Library: open a finished video and press Retarget, then type its sections by time. |
+| `03-video-page` | Video Pages: upload, pick "Editable landing page", save, publish, then "Turn on Retarget" for the page's video. |
+
+Run order: `signin.mjs`, then `record-before.mjs`, then `cleanup-before.mjs`, then delete `<workdir>/state.json`.
+Output goes to `<workdir>/before-out/clips` and `before-out/before-full.mp4`.
+
+- `cleanup-before.mjs` deletes the Video Page(s), then every test project (`cleanup.mjs` is run once per title in
+  `BEFORE` in `config.mjs`). Uploaded files stay in storage; the app cannot delete them.
+- `RETARGET_BEFORE_ONLY=03` records just that scene and keeps the other scenes' recordings (a retake). Delete
+  `before-out/raw/<scene>` first.
+- **Retarget a Library video only once.** Pressing Retarget again on the same video failed in testing (the project
+  card never appears), and the earlier attempt leaves a published-video row behind. Each take therefore needs a
+  different `RETARGET_BEFORE_LIBRARY_URL` / `RETARGET_BEFORE_LIBRARY_PROMPT` / `RETARGET_BEFORE_LIBRARY_SECTIONS`.
+- The Library scene adds one item to the browser's `video_history`, pointing at a video hosted on the site. The QA
+  account has no generation key, so it is a **stand-in for a studio result**; the clip's caption says so.
+- The scenes run in the order Library, editor, page, because the Library step has to run while nothing else is
+  published; its test project is removed before the next scene starts.
+- `glide` (in `lib.mjs`) refuses controls that can spend credits or send something: "Create follow-up", "Make a video
+  for me", "Pick a template video", "Generate", "Fill gap", "Write the page with AI", and anything labelled send or
+  submit. The lead form is never touched.
+- Before publishing a clip, black out the account header (the QA email shows top right), for example
+  `drawbox=x=1560:y=0:w=360:h=60:color=black:t=fill` at 1920x1080, then check frames for private text.
