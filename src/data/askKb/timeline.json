@@ -85,10 +85,10 @@
     },
     {
       "feature": "Snap and Markers",
-      "explanation": "The bar above the tracks has a Snap button (tooltip Snap ON or Snap OFF with shortcut S) and a Marker button (Add Marker, shortcut M). Snap pulls clips to neighbouring edges and the playhead.",
+      "explanation": "The bar above the tracks has a Snap button and a Marker button (Add Marker, shortcut M). With Snap on, clips you drag click into place against neighbouring clip edges and the playhead; turn it off to place a clip freely. Marker adds a flag on the ruler at the playhead (or press M); drag a marker to move it, and remove it with its x.",
       "whyToUse": "Keeps clips aligned with no accidental gaps; markers flag beats or notes.",
       "inputRequired": "None.",
-      "restrictions": "None confirmed."
+      "restrictions": "Click the Snap button to toggle it (the S in its tooltip is not a working shortcut). Markers have no names."
     },
     {
       "feature": "Multiple timelines",
@@ -127,10 +127,10 @@
     },
     {
       "feature": "Frame Chat",
-      "explanation": "Pressing Ctrl or Cmd + Shift + Space opens Frame Chat on the video or image clip under the playhead. If nothing editable is under the playhead it falls back to chat-only. A separate shortcut on the same keys is also registered by the workspace for Voice Director.",
+      "explanation": "Frame Chat has no button: put the playhead on a video or image clip and press Ctrl or Cmd + Shift + Space. A window opens with that frame on the left, drawing tools to point at something, and a chat box on the right ('Ask anything, or describe a change…'). Ask a question about the frame or describe a change you want. With nothing editable under the playhead it opens as a chat only.",
       "whyToUse": "Ask questions about, or edit, a single frame.",
       "inputRequired": "A playhead over a video or image clip (optional).",
-      "restrictions": "Two handlers listen to the same key combination in the code; which one you see first is not confirmed."
+      "restrictions": "Needs your own OpenAI key to answer. The same key combination also opens Voice Director; close that with its X (or Esc) to keep Frame Chat on screen."
     },
     {
       "feature": "Import media files",
@@ -161,11 +161,11 @@
       "restrictions": "Detailed Leads steps were not reviewed in depth."
     },
     {
-      "feature": "Classic editor AI Assistant chat",
-      "explanation": "The classic editor at #/timeline-classic has an AI Assistant panel with four modes: Ask (questions about the project), Search (find quotes and moments; answers include clickable timestamp buttons that move the playhead), Cut (rough cut or selects shown as a table with an Apply as new timeline tab button) and Timeline (pacing and edit suggestions, each with a Do it with AI Agent button). You can @mention a clip, use skill chips (Shot List, Rough Cut, Remove Dead Space, Selects & Highlights, B-Roll Planner, Prompt Writer, Editorial Brief, Delivery Prep), press Enter to send and Shift+Enter for a new line. A token counter is shown.",
-      "whyToUse": "Get editing ideas and rough cuts from the footage's own transcript and tags.",
+      "feature": "AI Assistant chat",
+      "explanation": "The Assistant is a chat drawer inside the Timeline Editor. Click the chat-bubble button in the top bar (Open AI assistant) to open it, then type in the box that says 'Ask about anything on your canvas…' and press Cmd or Ctrl + Enter or the send button. It can look at your project and propose edits such as trimming, reordering and adding titles, and you approve or undo each change.",
+      "whyToUse": "Get editing help in plain words without hunting through panels.",
       "inputRequired": "A message; an OpenAI key.",
-      "restrictions": "Uses your own OpenAI key. Without it you see: 'This uses your own OpenAI key. Add it in Settings -> API keys (OpenAI API Key).' If you are signed out you may see 'Sign in to use the AI assistant.'"
+      "restrictions": "Uses your own OpenAI key. Until you add it in Settings the send button stays disabled and the drawer tells you to add your OpenAI key."
     },
     {
       "feature": "Lower thirds",
