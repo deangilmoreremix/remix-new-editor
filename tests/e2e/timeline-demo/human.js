@@ -99,6 +99,19 @@ export async function hover(page, loc, { timeout = 8000 } = {}) {
   await glideTo(page, box.x + box.width / 2, box.y + box.height / 2);
 }
 
+/** Press on a point, drag to another with the cursor gliding, release. Points are {x,y} in page pixels. */
+export async function drag(page, from, to, { hold = 300, steps = 30 } = {}) {
+  await glideTo(page, from.x, from.y);
+  await sleep(hold);
+  await page.mouse.down();
+  await sleep(150);
+  await page.mouse.move(to.x, to.y, { steps });
+  LAST = { x: to.x, y: to.y };
+  await sleep(hold);
+  await page.mouse.up();
+  await sleep(rand(400, 700));
+}
+
 /** Click into a field, clear it, and type `text` one key at a time with human timing. */
 export async function type(page, loc, text, { clear = true, delay = [55, 120] } = {}) {
   await click(page, loc, { pause: 200 });
