@@ -553,3 +553,18 @@ h2.generator-offer__text { font-size: 30px; }
 .tg-capstyle--plain .tg-capstyle__demo { min-height: 0; padding: 8px 10px; font-size: 12px; background: transparent; }
 .tg-capline { display: block; max-width: 100%; }
 .tg-capstyle--plain .tg-capstyle__name { padding: 0 10px 0 0; }
+
+/* ------------------------------------------------------------ 9-step additions */
+.tg-rail { overflow-x: auto; }
+.tg-rail__step { flex: none; }
+.tg-rail__step:not(:last-child)::after { flex: 1 1 14px; min-width: 10px; max-width: 64px; margin: 0 8px; content: ''; }
+.tg-niche, .tg-simple { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tg-niche .list-items { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.tg-niche .niche-script { align-items: center; justify-content: center; text-align: center; min-height: 110px; }
+.tg-niche .niche-script__title { padding-right: 0; justify-content: center; }
+.tg-script-wide { max-width: 820px; margin: 0 auto; width: 100%; }
+.tg-simple__body { display: flex; flex-direction: column; gap: 12px; max-width: 720px; overflow-y: auto; }
+.tg-summarylist { display: grid; grid-template-columns: 170px 1fr; gap: 10px 18px; margin: 0; max-width: 760px; padding: 18px 20px; border-radius: 16px; background: var(--tg-surface); border: 1px solid var(--tg-line-soft); overflow-y: auto; }
+.tg-summarylist dt { color: var(--tg-muted); }
+.tg-summarylist dd { margin: 0; overflow-wrap: anywhere; color: var(--tg-strong); }
+.tg-voice-preview { max-width: 560px; }
