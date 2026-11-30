@@ -1,0 +1,252 @@
+{
+  "base": "/timeline-demo",
+  "clips": [
+    {
+      "id": "lower-thirds",
+      "title": "Lower thirds",
+      "summary": "Add a name and title bar over your video, type the speaker's name and role, set when it appears and pick a style and animation.",
+      "keywords": [
+        "lower third",
+        "lower thirds",
+        "name bar",
+        "name title",
+        "speaker name",
+        "title bar",
+        "caption bar",
+        "nameplate"
+      ],
+      "guideFeatureId": "lower-thirds",
+      "helpKeys": [],
+      "file": "lower-thirds.mp4",
+      "poster": "lower-thirds.poster.webp",
+      "seconds": 63
+    },
+    {
+      "id": "lead-generator",
+      "title": "Lead generator",
+      "summary": "Put an opt-in form in the video. Pick a design, write the headline and button, choose when it shows, and see what a viewer fills in.",
+      "keywords": [
+        "lead generator",
+        "lead form",
+        "lead capture",
+        "opt-in",
+        "optin",
+        "collect emails",
+        "email capture",
+        "form in video"
+      ],
+      "guideFeatureId": "lead-generator",
+      "helpKeys": [],
+      "file": "lead-generator.mp4",
+      "poster": "lead-generator.poster.webp",
+      "seconds": 87
+    },
+    {
+      "id": "list-builder",
+      "title": "List builder",
+      "summary": "Gate the video behind an email form at the start, so every viewer joins your list before they watch.",
+      "keywords": [
+        "list builder",
+        "email gate",
+        "gate",
+        "email list",
+        "subscribers",
+        "personalized form",
+        "require email"
+      ],
+      "guideFeatureId": "list-builder",
+      "helpKeys": [],
+      "file": "list-builder.mp4",
+      "poster": "list-builder.poster.webp",
+      "seconds": 52
+    },
+    {
+      "id": "overlays-and-addons",
+      "title": "Overlays and interactive add-ons",
+      "summary": "Call-to-action buttons, smart text, stickers, hotspots, pauses, loops and choose-your-path questions.",
+      "keywords": [
+        "overlay",
+        "overlays",
+        "call to action",
+        "cta",
+        "button",
+        "smart text",
+        "sticker",
+        "hotspot",
+        "pause",
+        "loop",
+        "choose your path",
+        "interactive",
+        "add-on",
+        "addon",
+        "skip button"
+      ],
+      "guideFeatureId": null,
+      "helpKeys": [],
+      "file": "overlays-and-addons.mp4",
+      "poster": "overlays-and-addons.poster.webp",
+      "seconds": 273
+    },
+    {
+      "id": "library",
+      "title": "Library: animations, effects, transitions and sounds",
+      "summary": "Browse animated titles, effects, transitions, colour looks and sound effects, and add them to the timeline.",
+      "keywords": [
+        "library",
+        "animation",
+        "animations",
+        "effects",
+        "transition",
+        "transitions",
+        "lut",
+        "colour look",
+        "color look",
+        "sound effects",
+        "stock media",
+        "template video"
+      ],
+      "guideFeatureId": null,
+      "helpKeys": [],
+      "file": "library.mp4",
+      "poster": "library.poster.webp",
+      "seconds": 107
+    },
+    {
+      "id": "clip-properties",
+      "title": "Clip properties: captions, effects and keyframes",
+      "summary": "Captions from an SRT file, effects, colour looks, blend modes, zoom, position and keyframe animation for a selected clip.",
+      "keywords": [
+        "captions",
+        "caption",
+        "subtitles",
+        "srt",
+        "vtt",
+        "inspector",
+        "clip properties",
+        "keyframe",
+        "keyframes",
+        "blend mode",
+        "zoom",
+        "transform",
+        "scale",
+        "opacity"
+      ],
+      "guideFeatureId": "clip-properties-panel",
+      "helpKeys": [],
+      "file": "clip-properties.mp4",
+      "poster": "clip-properties.poster.webp",
+      "seconds": 79
+    },
+    {
+      "id": "timeline-basics",
+      "title": "Timeline tools",
+      "summary": "Play, split with the blade, trim, slip and slide clips, fit the timeline and add tracks.",
+      "keywords": [
+        "timeline tools",
+        "blade",
+        "split",
+        "cut",
+        "trim",
+        "ripple",
+        "roll",
+        "slip",
+        "slide",
+        "tracks",
+        "add track",
+        "playhead",
+        "shortcuts"
+      ],
+      "guideFeatureId": "tool-sidebar-and-shortcuts",
+      "helpKeys": [],
+      "file": "timeline-basics.mp4",
+      "poster": "timeline-basics.poster.webp",
+      "seconds": 36
+    },
+    {
+      "id": "project-and-media",
+      "title": "New project and base video",
+      "summary": "Create a project, name it, upload your video and place it on the timeline.",
+      "keywords": [
+        "new project",
+        "create project",
+        "upload",
+        "import",
+        "add video",
+        "media pool",
+        "get started",
+        "start a project",
+        "project manager"
+      ],
+      "guideFeatureId": "import-media-files",
+      "helpKeys": [],
+      "file": "project-and-media.mp4",
+      "poster": "project-and-media.poster.webp",
+      "seconds": 25
+    },
+    {
+      "id": "export-and-publish",
+      "title": "Export, publish and analytics",
+      "summary": "Choose the format, aspect ratio and bitrate, then share, collect leads, email contacts and read the analytics.",
+      "keywords": [
+        "export",
+        "render",
+        "format",
+        "aspect ratio",
+        "bitrate",
+        "publish",
+        "share",
+        "analytics",
+        "contacts",
+        "email",
+        "mp4"
+      ],
+      "guideFeatureId": "export-tab",
+      "helpKeys": [],
+      "file": "export-and-publish.mp4",
+      "poster": "export-and-publish.poster.webp",
+      "seconds": 62
+    },
+    {
+      "id": "editing-tools-and-ai",
+      "title": "Editing tools and AI panels",
+      "summary": "Mask, music, sound effects, stock media, Smart Speech, the personalization hub, extend and Fill Gap.",
+      "keywords": [
+        "fill gap",
+        "extend",
+        "mask",
+        "music",
+        "sound library",
+        "stock media",
+        "smart speech",
+        "voice over",
+        "voiceover",
+        "ai fill",
+        "personalization",
+        "template generator"
+      ],
+      "guideFeatureId": "fill-gap",
+      "helpKeys": [],
+      "file": "editing-tools-and-ai.mp4",
+      "poster": "editing-tools-and-ai.poster.webp",
+      "seconds": 126
+    },
+    {
+      "id": "workspace-tabs",
+      "title": "The other workspace tabs",
+      "summary": "A quick look at Elements, Spaces, Director and LLM.",
+      "keywords": [
+        "elements",
+        "spaces",
+        "director",
+        "llm",
+        "workspace",
+        "tabs"
+      ],
+      "guideFeatureId": null,
+      "helpKeys": [],
+      "file": "workspace-tabs.mp4",
+      "poster": "workspace-tabs.poster.webp",
+      "seconds": 28
+    }
+  ]
+}
