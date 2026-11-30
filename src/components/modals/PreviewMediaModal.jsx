@@ -2,11 +2,11 @@ import { BaseModal } from './BaseModal.jsx';
 import {
   PLAYBACK_SPEEDS, ASPECT_OPTIONS, clamp, formatTime, progressPercent, timeFromPointer,
   validateRange, loopSeekTarget, describeMetadata, aspectCss, describeMediaError,
-  escapeAttr, isEditableTarget, loadPrefs, savePrefs,
+  escapeAttr, isEditableTarget, loadPrefs, savePrefs, clearPrefs,
 } from '../../lib/playback/playbackCore.js';
 import {
   mediaKeyFromUrl, loadMarks, addBookmark, renameBookmark, deleteBookmark, saveResume, clearResume,
-  shouldOfferResume, markerPercents,
+  shouldOfferResume, markerPercents, clearAllHistory,
 } from '../../lib/playback/bookmarks.js';
 import { createThumbnailProvider } from '../../lib/playback/thumbnails.js';
 import {
@@ -18,6 +18,12 @@ import {
   loadCaptionPrefs, saveCaptionPrefs, clearCaptionPrefs,
 } from '../../lib/playback/captions.js';
 import { createTapDetector } from '../../lib/playback/gestures.js';
+import { SHORTCUTS, filterShortcuts } from '../../lib/playback/shortcuts.js';
+import { AUDIO_PRESETS, VOLUME_PRESETS, resolveAudio, canProcessAudio, levelFromSamples } from '../../lib/playback/audioPresets.js';
+import { nearestCorner, cornerPosition, clampPosition, clampMiniWidth } from '../../lib/playback/miniPlayer.js';
+import { normalizeChapters, activeChapterIndex, previousChapterIndex, nextChapterIndex, searchChapters } from '../../lib/playback/chapters.js';
+import { cleanTranscript, clock } from '../../lib/outreach/transcript.js';
+import { searchLines, highlightPieces } from '../../lib/outreach/transcriptSearch.js';
 import {
   PICTURE_PRESETS, PICTURE_CONTROLS, ZOOM_STEPS, normalizePicture, normalizeView, buildFilter, buildTransform,
   isPictureDefault, activePictureCount, matchingPreset, nextZoomStep, actualSizeZoom, pinchZoom, clampPan,
@@ -63,6 +69,16 @@ export class PreviewMediaModal extends BaseModal {
     this.mediaKey = options.mediaKey || mediaKeyFromUrl(this.mediaUrl);
     this.shareUrl = options.shareUrl || null; // only set by callers whose destination supports ?t=
     this.onUseFrame = typeof options.onUseFrame === 'function' ? options.onUseFrame : null;
+    // Optional project data handed in by the host app (chapters and transcript are reused, never generated here).
+    this.chapters = normalizeChapters(options.chapters);
+    this.transcript = cleanTranscript(options.transcript);
+    this.transcriptLang = this.transcript?.lang || '';
+    this.audioPreset = 'off';
+    this.balance = 0;
+    this.loudness = 1;
+    this.minimized = false;
+    this.miniCorner = prefs.miniCorner || 'br';
+    this.miniWidth = prefs.miniWidth || 320;
     this.frameRate = null;
     this._lastResumeSave = 0;
     // Playback-only captions (optional SRT/VTT chosen by the viewer). Never touches the project or exports.
@@ -107,6 +123,10 @@ export class PreviewMediaModal extends BaseModal {
           <div class="header-controls">
             <button type="button" class="control-btn" data-action="loop" aria-label="Loop whole video" aria-pressed="false" title="Loop whole video">🔁</button>
             ${isVideo ? `<button type="button" class="control-btn pm-tool" data-panel="picture" aria-expanded="false" aria-controls="pm-panel-picture" title="Improve Picture">🎨 <span class="pm-tool-label">Improve Picture</span><span class="pm-badge" hidden></span></button>
+            <button type="button" class="control-btn pm-tool" data-panel="audio" aria-expanded="false" aria-controls="pm-panel-audio" title="Sound">🎧 <span class="pm-tool-label">Sound</span></button>
+            ${this.chapters.length || this.transcript ? '<button type="button" class="control-btn pm-tool" data-panel="contents" aria-expanded="false" aria-controls="pm-panel-contents" title="Chapters and transcript">📑 <span class="pm-tool-label">Chapters</span></button>' : ''}
+            <button type="button" class="control-btn pm-tool" data-panel="info" aria-expanded="false" aria-controls="pm-panel-info" title="Playback information and shortcuts">ℹ️ <span class="pm-tool-label">Info</span></button>
+            <button type="button" class="control-btn" data-action="mini" aria-label="Mini player" title="Keep watching in a small floating player">🗗</button>
             <button type="button" class="control-btn pm-tool" data-panel="captions" aria-expanded="false" aria-controls="pm-panel-captions" title="Captions">💬 <span class="pm-tool-label">Captions</span></button>
             <button type="button" class="control-btn pm-tool" data-panel="navigate" aria-expanded="false" aria-controls="pm-panel-navigate" title="Navigate Video">🔖 <span class="pm-tool-label">Navigate</span></button>
             <button type="button" class="control-btn pm-tool" data-panel="capture" aria-expanded="false" aria-controls="pm-panel-capture" title="Capture &amp; Share">📸 <span class="pm-tool-label">Capture &amp; Share</span></button>
@@ -229,6 +249,47 @@ export class PreviewMediaModal extends BaseModal {
           <label class="pm-check"><input type="checkbox" data-picture-remember ${this.rememberPicture ? 'checked' : ''} /> Remember my picture settings</label>
         </div>
       </div>
+      <div class="pm-panel" id="pm-panel-audio" data-panel-body="audio" hidden>
+        <p class="pm-note">Listening adjustments for you only. The video's audio file is never changed. Not available for videos hosted on another site that doesn't allow it.</p>
+        <div class="pm-chips" role="group" aria-label="Sound presets">
+          ${Object.entries(AUDIO_PRESETS).map(([id, p]) => `<button type="button" class="pm-chip" data-audio-preset="${id}" aria-pressed="${id === 'off'}">${escapeAttr(p.label)}</button>`).join('')}
+        </div>
+        <div class="pm-sliders">
+          <label class="pm-slider"><span class="pm-slider-name">Balance</span><input type="range" min="-100" max="100" step="5" value="0" data-audio-balance aria-label="Stereo balance" /><output data-audio-balance-out>Center</output><span></span></label>
+          <label class="pm-slider"><span class="pm-slider-name">Loudness</span><input type="range" min="50" max="150" step="5" value="100" data-audio-loudness aria-label="Loudness" /><output data-audio-loudness-out>100%</output><span></span></label>
+        </div>
+        <div class="pm-row" role="group" aria-label="Volume presets">
+          <span class="pm-note">Volume</span>
+          ${VOLUME_PRESETS.map((v) => `<button type="button" class="pm-chip" data-volume-preset="${v}">${v === 0 ? 'Mute' : `${v}%`}</button>`).join('')}
+          <label class="pm-check"><input type="checkbox" data-audio-meter /> Level meter</label>
+          <span class="pm-meter" hidden><span class="pm-meter-fill"></span></span>
+        </div>
+      </div>
+      <div class="pm-panel" id="pm-panel-info" data-panel-body="info" hidden>
+        <div class="pm-row"><input type="search" class="pm-search" data-shortcut-q placeholder="Search keyboard shortcuts" aria-label="Search keyboard shortcuts" /></div>
+        <ul class="pm-shortcuts" aria-label="Keyboard shortcuts"></ul>
+        <div class="pm-row">
+          <button type="button" class="pm-chip" data-reset="playback">Reset playback preferences</button>
+          <button type="button" class="pm-chip" data-reset="picture">Reset picture preferences</button>
+          <button type="button" class="pm-chip" data-reset="history">Clear saved viewing history</button>
+        </div>
+        <p class="pm-note">Preferences, bookmarks and resume points are stored in this browser only, for your account.</p>
+      </div>
+      <div class="pm-panel" id="pm-panel-contents" data-panel-body="contents" hidden>
+        <div class="pm-row">
+          <button type="button" class="pm-chip" data-chapter-step="-1">⏮ Previous chapter</button>
+          <button type="button" class="pm-chip" data-chapter-step="1">Next chapter ⏭</button>
+          <input type="search" class="pm-search" data-chapter-q placeholder="Search chapters" aria-label="Search chapters" />
+        </div>
+        <ol class="pm-chapters" aria-label="Chapters"></ol>
+        <div class="pm-row">
+          <input type="search" class="pm-search" data-transcript-q placeholder="Search the transcript" aria-label="Search the transcript" />
+          <select data-transcript-lang aria-label="Transcript language" hidden></select>
+          <button type="button" class="pm-chip" data-transcript-copy>Copy transcript</button>
+          <span class="pm-note" data-transcript-count role="status" aria-live="polite"></span>
+        </div>
+        <ol class="pm-transcript" aria-label="Transcript"></ol>
+      </div>
       <div class="pm-panel" id="pm-panel-captions" data-panel-body="captions" hidden>
         <p class="pm-note">Optional. Add an SRT or VTT subtitle file from your device to show captions while you watch. Captions already burned into a video can't be turned off here.</p>
         <div class="pm-row">
@@ -336,6 +397,11 @@ export class PreviewMediaModal extends BaseModal {
     root.addEventListener('click', (e) => this.onClick(e));
     root.addEventListener('input', (e) => {
       if (e.target.classList.contains('volume-input')) this.setVolume(parseInt(e.target.value, 10));
+      else if (e.target.matches?.('[data-audio-balance]')) this.setAudio({ balance: parseInt(e.target.value, 10) / 100 });
+      else if (e.target.matches?.('[data-audio-loudness]')) this.setAudio({ loudness: parseInt(e.target.value, 10) / 100 });
+      else if (e.target.matches?.('[data-shortcut-q]')) this.renderShortcuts(e.target.value);
+      else if (e.target.matches?.('[data-chapter-q]')) this.renderChapters(e.target.value);
+      else if (e.target.matches?.('[data-transcript-q]')) this.renderTranscript(e.target.value);
       else if (e.target.matches?.('[data-cap-size]')) this.setCaptionStyle({ size: parseInt(e.target.value, 10) });
       else if (e.target.matches?.('[data-cap-opacity]')) this.setCaptionStyle({ bgOpacity: parseInt(e.target.value, 10) });
       else if (e.target.dataset?.pictureKey) this.setPicture({ [e.target.dataset.pictureKey]: parseFloat(e.target.value) });
@@ -343,6 +409,8 @@ export class PreviewMediaModal extends BaseModal {
     root.addEventListener('change', (e) => {
       const el = e.target;
       if (el.matches?.('[data-picture-remember]')) this.setRemember(el.checked);
+      else if (el.matches?.('[data-audio-meter]')) this.setMeter(el.checked);
+      else if (el.matches?.('[data-transcript-lang]')) { this.transcriptLang = el.value; this.renderTranscript(this.q('[data-transcript-q]')?.value || ''); }
       else if (el.matches?.('[data-cap-file]')) this.importSubtitles(el.files?.[0]).finally(() => { el.value = ''; });
       else if (el.matches?.('[data-cap-track]')) this.selectTrack(el.value);
       else if (el.matches?.('[data-cap-enabled]')) this.setCaptionsOn(el.checked);
@@ -370,6 +438,327 @@ export class PreviewMediaModal extends BaseModal {
 
     this.applyInitialState();
   }
+
+  /* ---------------- Playback information, shortcuts, resets ---------------- */
+
+  renderShortcuts(query) {
+    const list = this.q('.pm-shortcuts');
+    if (!list) return;
+    const rows = filterShortcuts(query, SHORTCUTS);
+    list.innerHTML = rows.length
+      ? rows.map((s) => `<li><span class="pm-keys">${s.keys.map((k) => `<kbd>${escapeAttr(k)}</kbd>`).join(' ')}</span> ${escapeAttr(s.action)}</li>`).join('')
+      : '<li class="pm-note">No shortcuts match.</li>';
+  }
+
+  onReset(kind) {
+    if (kind === 'playback') {
+      clearPrefs(this.userId);
+      this.setVolume(100); this.setMuted(false); this.setSpeed(1);
+      clearPrefs(this.userId); // the setters above re-saved the defaults; leave nothing stored
+      this.showStatus('Playback preferences reset.', 'info');
+    } else if (kind === 'picture') {
+      clearPicture(this.userId); this.rememberPicture = false;
+      const box = this.q('[data-picture-remember]'); if (box) box.checked = false;
+      this.setPicture(normalizePicture({}));
+      this.showStatus('Picture preferences reset.', 'info');
+    } else if (kind === 'history') {
+      clearAllHistory(this.userId);
+      this.renderBookmarks();
+      this.showStatus('Saved bookmarks and resume points cleared for all videos.', 'info');
+    }
+  }
+
+  /* ---------------- Chapters and transcript (existing project data) ---------------- */
+
+  syncContents() {
+    if (!this.chapters.length && !this.transcript) return;
+    const ms = (this.media?.currentTime || 0) * 1000;
+    const idx = activeChapterIndex(this.chapters, ms);
+    if (idx !== this._chapterIdx) {
+      this._chapterIdx = idx;
+      this.overlay?.querySelectorAll('[data-chapter-jump]').forEach((b) => b.closest('li')?.classList.toggle('active', Number(b.dataset.chapterIndex) === idx));
+    }
+    const lines = this.currentTranscriptLines();
+    const active = lines.findIndex((l, i) => ms >= l.startMs && (i === lines.length - 1 || ms < lines[i + 1].startMs) && ms <= l.endMs + 1500);
+    if (active !== this._lineIdx) {
+      this._lineIdx = active;
+      this.overlay?.querySelectorAll('.pm-transcript li').forEach((li) => li.classList.toggle('active', Number(li.dataset.line) === active));
+    }
+  }
+
+  stepChapter(dir) {
+    const ms = (this.media?.currentTime || 0) * 1000;
+    const i = dir > 0 ? nextChapterIndex(this.chapters, ms) : previousChapterIndex(this.chapters, ms);
+    if (i >= 0) this.seekTo(this.chapters[i].startMs / 1000);
+  }
+
+  renderChapters(query) {
+    const list = this.q('.pm-chapters');
+    if (!list) return;
+    const shown = searchChapters(this.chapters, query);
+    list.innerHTML = shown.length
+      ? shown.map((c) => `<li><button type="button" class="pm-chip" data-chapter-jump="${c.startMs}" data-chapter-index="${this.chapters.indexOf(c)}"><span class="pm-time">${clock(c.startMs)}</span> ${escapeAttr(c.title)}</button></li>`).join('')
+      : `<li class="pm-note">${this.chapters.length ? 'No chapters match.' : 'No chapters have been added to this video.'}</li>`;
+    this._chapterIdx = undefined;
+    this.syncContents();
+  }
+
+  currentTranscriptLines() {
+    const t = this.transcript;
+    if (!t) return [];
+    return this.transcriptLang && this.transcriptLang !== t.lang ? (t.translations[this.transcriptLang] || t.lines) : t.lines;
+  }
+
+  renderTranscript(query) {
+    const list = this.q('.pm-transcript');
+    if (!list) return;
+    const select = this.q('[data-transcript-lang]');
+    if (select && this.transcript) {
+      const langs = [this.transcript.lang, ...Object.keys(this.transcript.translations)];
+      select.hidden = langs.length < 2;
+      select.innerHTML = langs.map((c) => `<option value="${escapeAttr(c)}">${escapeAttr(c)}</option>`).join('');
+      select.value = this.transcriptLang;
+    }
+    const lines = this.currentTranscriptLines();
+    if (!lines.length) { list.innerHTML = '<li class="pm-note">No transcript has been added to this video.</li>'; return; }
+    const hits = query.trim() ? searchLines(lines, query, { limit: 200 }) : lines.map((l, index) => ({ index, startMs: l.startMs, text: l.text, ranges: [] }));
+    const count = this.q('[data-transcript-count]');
+    if (count) count.textContent = query.trim() ? `${hits.length} match${hits.length === 1 ? '' : 'es'}` : '';
+    list.innerHTML = hits.map((h) => `<li data-line="${h.index}"><button type="button" class="pm-line" data-transcript-jump="${h.startMs}"><span class="pm-time">${clock(h.startMs)}</span> ${highlightPieces(h.text, h.ranges).map((p) => (p.hit ? `<mark>${escapeAttr(p.text)}</mark>` : escapeAttr(p.text))).join('')}</button></li>`).join('');
+    this._lineIdx = undefined;
+    this.syncContents();
+  }
+
+  async copyTranscript() {
+    const lines = this.currentTranscriptLines();
+    if (!lines.length) { this.showStatus('No transcript has been added to this video.', 'info'); return; }
+    try { await navigator.clipboard.writeText(lines.map((l) => `[${clock(l.startMs)}] ${l.text}`).join('\n')); this.showStatus('Transcript copied.', 'info'); }
+    catch { this.showStatus("Couldn't copy. Your browser blocked clipboard access.", 'warn'); }
+  }
+
+  /* ---------------- Sound (Web Audio; same-origin or CORS-enabled media only) ---------------- */
+
+  /** Builds the audio chain on first use. Returns false (with a message) if the media can't be processed safely. */
+  ensureAudioGraph() {
+    if (this._audio) return true;
+    const m = this.media;
+    if (!m) return false;
+    if (!canProcessAudio(m.currentSrc || m.src, m.crossOrigin)) {
+      this.showStatus("Sound adjustments aren't available: this video is hosted on another site that doesn't allow them.", 'warn');
+      return false;
+    }
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) { this.showStatus("Sound adjustments aren't supported in this browser.", 'warn'); return false; }
+    try {
+      const ctx = new AC();
+      const src = ctx.createMediaElementSource(m);
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 10;
+      const low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 120;
+      const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 3000; mid.Q.value = 1;
+      const high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 6000;
+      const comp = ctx.createDynamicsCompressor();
+      const gain = ctx.createGain();
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      const analyser = ctx.createAnalyser(); analyser.fftSize = 512;
+      const chain = [src, hp, low, mid, high, comp, gain, ...(pan ? [pan] : []), analyser, ctx.destination];
+      chain.reduce((a, b) => { a.connect(b); return b; });
+      this._audio = { ctx, src, hp, low, mid, high, comp, gain, pan, analyser, samples: new Uint8Array(analyser.fftSize) };
+      return true;
+    } catch {
+      this.showStatus("Sound adjustments couldn't start in this browser.", 'warn');
+      return false;
+    }
+  }
+
+  applyAudio() {
+    const a = this._audio;
+    if (!a) return;
+    const r = resolveAudio(this.audioPreset, { balance: this.balance, loudness: this.loudness });
+    a.hp.frequency.value = r.highpass ? 100 : 10;
+    a.low.gain.value = r.lowShelf; a.mid.gain.value = r.mid; a.high.gain.value = r.highShelf;
+    // A "bypassed" compressor is a ratio of 1 (no change), so the chain is never rewired mid-playback.
+    a.comp.threshold.value = r.compressor ? -30 : 0;
+    a.comp.ratio.value = r.compressor ? 6 : 1;
+    a.gain.gain.value = r.gain;
+    if (a.pan) a.pan.pan.value = r.pan;
+    a.ctx.resume?.();
+  }
+
+  setAudioPreset(id) {
+    if (!AUDIO_PRESETS[id]) return;
+    if (id !== 'off' && !this.ensureAudioGraph()) return;
+    this.audioPreset = id;
+    this.applyAudio();
+    this.syncAudioUi();
+  }
+
+  setAudio(patch) {
+    if (!this.ensureAudioGraph()) { this.syncAudioUi(); return; }
+    Object.assign(this, patch);
+    this.applyAudio();
+    this.syncAudioUi();
+  }
+
+  setMeter(on) {
+    const meter = this.q('.pm-meter');
+    if (on && !this.ensureAudioGraph()) { const box = this.q('[data-audio-meter]'); if (box) box.checked = false; return; }
+    if (meter) meter.hidden = !on;
+    cancelAnimationFrame(this._meterRaf);
+    if (!on) return;
+    this.applyAudio();
+    const fill = this.q('.pm-meter-fill');
+    const loop = () => {
+      const a = this._audio;
+      if (!a || !fill) return;
+      a.analyser.getByteTimeDomainData(a.samples);
+      fill.style.width = `${Math.round(levelFromSamples(a.samples) * 100)}%`;
+      this._meterRaf = requestAnimationFrame(loop);
+    };
+    this._meterRaf = requestAnimationFrame(loop);
+  }
+
+  syncAudioUi() {
+    this.overlay?.querySelectorAll('[data-audio-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.audioPreset === this.audioPreset)));
+    const bal = this.q('[data-audio-balance]'); if (bal) bal.value = String(Math.round(this.balance * 100));
+    const balOut = this.q('[data-audio-balance-out]'); if (balOut) balOut.textContent = this.balance === 0 ? 'Center' : `${this.balance < 0 ? 'L' : 'R'} ${Math.abs(Math.round(this.balance * 100))}`;
+    const loud = this.q('[data-audio-loudness]'); if (loud) loud.value = String(Math.round(this.loudness * 100));
+    const loudOut = this.q('[data-audio-loudness-out]'); if (loudOut) loudOut.textContent = `${Math.round(this.loudness * 100)}%`;
+  }
+
+  teardownAudio() {
+    cancelAnimationFrame(this._meterRaf);
+    try { this._audio?.ctx.close(); } catch { /* ignore */ }
+    this._audio = null;
+  }
+
+  /* ---------------- Mini player (the same picture element moves, so position, speed, captions and filters carry over) ---------------- */
+
+  enterMini() {
+    const wrap = this.overlay?.querySelector('.viewport-wrapper');
+    if (!wrap || !this.media || this.minimized) return;
+    const wasPlaying = !this.media.paused;
+    this.closePanels(); this.closeMenus();
+    const mini = document.createElement('div');
+    mini.className = 'pm-mini pm-root';
+    mini.setAttribute('role', 'region');
+    mini.setAttribute('aria-label', 'Mini player');
+    mini.innerHTML = `
+      <div class="pm-mini-bar" data-mini-drag>
+        <span class="pm-mini-title">${escapeAttr(this.getFileName())}</span>
+        <button type="button" class="control-btn" data-mini="smaller" aria-label="Smaller" title="Smaller">−</button>
+        <button type="button" class="control-btn" data-mini="larger" aria-label="Larger" title="Larger">+</button>
+        <button type="button" class="control-btn" data-mini="restore" aria-label="Return to full viewer" title="Return to full viewer">⤢</button>
+        <button type="button" class="control-btn" data-mini="close" aria-label="Close" title="Close">✕</button>
+      </div>
+      <div class="pm-mini-body"></div>
+      <div class="pm-mini-controls">
+        <button type="button" class="control-btn" data-mini="play" aria-label="${wasPlaying ? 'Pause' : 'Play'}">${wasPlaying ? '⏸' : '▶'}</button>
+        <button type="button" class="control-btn" data-mini="mute" aria-label="${this.isMuted ? 'Unmute' : 'Mute'}">${this.isMuted ? '🔇' : '🔊'}</button>
+      </div>`;
+    mini.querySelector('.pm-mini-body').appendChild(wrap);
+    document.body.appendChild(mini);
+    this._mini = mini;
+    this.minimized = true;
+    this.overlay.style.display = 'none';
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = '';
+    this.placeMini(this.miniCorner);
+    this.bindMini(mini);
+    // Moving a media element in the DOM pauses it; carry on exactly where it was.
+    if (wasPlaying) Promise.resolve(this.media.play()).catch(() => this.showStatus('Press play to continue.', 'info'));
+    mini.querySelector('[data-mini="play"]').focus();
+  }
+
+  placeMini(corner) {
+    const m = this._mini;
+    if (!m) return;
+    const vw = globalThis.innerWidth; const vh = globalThis.innerHeight;
+    this.miniWidth = clampMiniWidth(this.miniWidth, vw);
+    m.style.width = `${this.miniWidth}px`;
+    const rect = m.getBoundingClientRect();
+    const pos = cornerPosition(corner, rect.width, rect.height, vw, vh);
+    m.style.left = `${pos.left}px`; m.style.top = `${pos.top}px`;
+    this.miniCorner = corner;
+    this.measure();
+  }
+
+  bindMini(mini) {
+    const drag = mini.querySelector('[data-mini-drag]');
+    let start = null;
+    drag.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button')) return;
+      const r = mini.getBoundingClientRect();
+      start = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+      mini.classList.add('dragging');
+      try { drag.setPointerCapture(e.pointerId); } catch { /* synthetic */ }
+    });
+    drag.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const r = mini.getBoundingClientRect();
+      const p = clampPosition(e.clientX - start.dx, e.clientY - start.dy, r.width, r.height, globalThis.innerWidth, globalThis.innerHeight);
+      mini.style.left = `${p.left}px`; mini.style.top = `${p.top}px`;
+    });
+    const end = () => {
+      if (!start) return;
+      start = null;
+      mini.classList.remove('dragging');
+      const r = mini.getBoundingClientRect();
+      this.placeMini(nearestCorner(r.left, r.top, r.width, r.height, globalThis.innerWidth, globalThis.innerHeight));
+      savePrefs(this.userId, { miniCorner: this.miniCorner, miniWidth: this.miniWidth });
+    };
+    drag.addEventListener('pointerup', end);
+    drag.addEventListener('pointercancel', end);
+    mini.addEventListener('click', (e) => { const b = e.target.closest('[data-mini]'); if (b) this.onMiniAction(b.dataset.mini); });
+    mini.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation(); // the same key press must not also reach the modal's own Escape handler and close it
+      this.exitMini();
+    });
+    this._onResizeMini = () => this.placeMini(this.miniCorner);
+    globalThis.addEventListener('resize', this._onResizeMini);
+  }
+
+  onMiniAction(action) {
+    switch (action) {
+      case 'play': return this.togglePlay();
+      case 'mute': {
+        this.setMuted(!this.isMuted);
+        const b = this.q('[data-mini="mute"]');
+        if (b) { b.textContent = this.isMuted ? '🔇' : '🔊'; b.setAttribute('aria-label', this.isMuted ? 'Unmute' : 'Mute'); }
+        return undefined;
+      }
+      case 'smaller': case 'larger':
+        this.miniWidth = clampMiniWidth(this.miniWidth * (action === 'larger' ? 1.25 : 0.8), globalThis.innerWidth);
+        this.placeMini(this.miniCorner);
+        savePrefs(this.userId, { miniCorner: this.miniCorner, miniWidth: this.miniWidth });
+        return undefined;
+      case 'restore': return this.exitMini();
+      case 'close': this.exitMini(); this.media?.pause(); this.close(); return undefined;
+      default: return undefined;
+    }
+  }
+
+  exitMini() {
+    if (!this.minimized || !this._mini) return;
+    const wasPlaying = !this.media.paused;
+    const wrap = this._mini.querySelector('.viewport-wrapper');
+    const viewport = this.overlay.querySelector('.previewmedia-viewport');
+    viewport.insertBefore(wrap, viewport.firstChild);
+    globalThis.removeEventListener('resize', this._onResizeMini);
+    this._mini.remove();
+    this._mini = null;
+    this.minimized = false;
+    this.overlay.style.display = '';
+    document.body.classList.add('modal-open');
+    document.body.style.overflow = 'hidden';
+    this.measure();
+    if (wasPlaying) Promise.resolve(this.media.play()).catch(() => {});
+    this.overlay.querySelector('[data-action="mini"]')?.focus();
+  }
+
+  // The full viewer is hidden while minimized: Escape and Tab belong to the page, not to it.
+  handleKeyDown(e) { if (this.minimized) return; super.handleKeyDown(e); }
 
   /* ---------------- Captions ---------------- */
 
@@ -684,6 +1073,21 @@ export class PreviewMediaModal extends BaseModal {
     if (one) { this.setPicture({ [one.dataset.pictureReset]: normalizePicture({})[one.dataset.pictureReset] }); return true; }
     if (t.closest?.('[data-picture-reset-all]')) { this.setPicture(normalizePicture({}), true); return true; }
     if (t.closest?.('[data-picture-compare]')) { this.setCompare(!this.compare); return true; }
+    const ap = t.closest?.('[data-audio-preset]');
+    if (ap) { this.setAudioPreset(ap.dataset.audioPreset); return true; }
+    const vp = t.closest?.('[data-volume-preset]');
+    if (vp) { this.setVolume(parseInt(vp.dataset.volumePreset, 10)); return true; }
+    const rs = t.closest?.('[data-reset]');
+    if (rs) { this.onReset(rs.dataset.reset); return true; }
+    const chStep = t.closest?.('[data-chapter-step]');
+    if (chStep) { this.stepChapter(parseInt(chStep.dataset.chapterStep, 10)); return true; }
+    const chJump = t.closest?.('[data-chapter-jump]');
+    if (chJump) { this.seekTo(parseFloat(chJump.dataset.chapterJump) / 1000); return true; }
+    const trJump = t.closest?.('[data-transcript-jump]');
+    if (trJump) { this.seekTo(parseFloat(trJump.dataset.transcriptJump) / 1000); return true; }
+    if (t.closest?.('[data-transcript-copy]')) { this.copyTranscript(); return true; }
+    const mini = t.closest?.('[data-mini]');
+    if (mini) { this.onMiniAction(mini.dataset.mini); return true; }
     const capEl = t.closest?.('[data-cap-pos],[data-cap-color],[data-cap-bg],[data-cap-reset],[data-cap-remove]');
     if (capEl) { this.onCaptionClick(capEl); return true; }
     const nav = t.closest?.('[data-nav]');
@@ -737,6 +1141,9 @@ export class PreviewMediaModal extends BaseModal {
     this.q(`[data-panel="${name}"]`)?.setAttribute('aria-expanded', 'true');
     this.q('.pm-root')?.classList.add('pm-panel-open');
     if (name === 'navigate') this.learnFrameRate();
+    if (name === 'info') this.renderShortcuts(this.q('[data-shortcut-q]')?.value || '');
+    if (name === 'contents') { this.renderChapters(''); this.renderTranscript(''); }
+    if (name === 'audio') this.syncAudioUi();
   }
 
   /** @returns {boolean} true if a panel was open */
@@ -862,6 +1269,11 @@ export class PreviewMediaModal extends BaseModal {
 
   destroy() {
     cancelAnimationFrame(this._raf);
+    this.teardownAudio();
+    globalThis.removeEventListener('resize', this._onResizeMini);
+    this._mini?.remove();
+    this._mini = null;
+    this.minimized = false;
     clearTimeout(this._idleTimer); clearTimeout(this._rippleTimer); clearTimeout(this._hoverTimer);
     this._ro?.disconnect();
     this._thumbs?.dispose();
@@ -897,6 +1309,7 @@ export class PreviewMediaModal extends BaseModal {
     this.renderBookmarks();
     this.bindHover();
     this.syncCaptionUi();
+    this.renderShortcuts('');
   }
 
   /* ---------------- media events ---------------- */
@@ -907,11 +1320,11 @@ export class PreviewMediaModal extends BaseModal {
     m.addEventListener('loadedmetadata', () => { this.duration = m.duration; this.syncMetadata(); this.syncProgress(); this.syncAspect(); this.offerResume(); this.renderMarkers(); });
     m.addEventListener('durationchange', () => { this.duration = m.duration; this.syncMetadata(); });
     m.addEventListener('timeupdate', () => {
-      this.currentTime = m.currentTime; this.syncProgress();
+      this.currentTime = m.currentTime; this.syncProgress(); this.syncContents();
       if (Date.now() - this._lastResumeSave > 5000 && this.duration > 0) { this._lastResumeSave = Date.now(); saveResume(this.userId, this.mediaKey, m.currentTime, this.duration); }
     });
     m.addEventListener('ended', () => clearResume(this.userId, this.mediaKey));
-    m.addEventListener('seeked', () => this.syncCaption());
+    m.addEventListener('seeked', () => { this.syncCaption(); this.syncContents(); });
     m.addEventListener('timeupdate', () => this.syncCaption());
     m.addEventListener('play', () => { this.isPlaying = true; this.syncTransport(); this.startSectionWatch(); this.touchActivity(); });
     m.addEventListener('pause', () => { this.isPlaying = false; this.syncTransport(); this.touchActivity(); });
@@ -972,6 +1385,7 @@ export class PreviewMediaModal extends BaseModal {
       case 'fullscreen': return this.toggleFullscreen();
       case 'toggle-waveform': return this.toggleWaveform();
       case 'toggle-captions': return this.setCaptionsOn(!this.captionsOn);
+      case 'mini': return this.enterMini();
       case 'section-start': this.section.start = m ? m.currentTime : 0; return this.afterSectionEdit();
       case 'section-end': this.section.end = m ? m.currentTime : 0; return this.afterSectionEdit();
       case 'section-toggle': this.section.enabled = !this.section.enabled; return this.afterSectionEdit(true);
@@ -1232,7 +1646,7 @@ export class PreviewMediaModal extends BaseModal {
 
   /* ---------------- DOM patches (never re-render) ---------------- */
 
-  q(sel) { return this.overlay?.querySelector(sel); }
+  q(sel) { return this.overlay?.querySelector(sel) || this._mini?.querySelector(sel) || null; }
 
   setPressed(sel, on) {
     const el = this.q(sel);
@@ -1242,6 +1656,8 @@ export class PreviewMediaModal extends BaseModal {
   }
 
   syncTransport() {
+    const mini = this.q('[data-mini="play"]');
+    if (mini) { mini.textContent = this.isPlaying ? '⏸' : '▶'; mini.setAttribute('aria-label', this.isPlaying ? 'Pause' : 'Play'); }
     const btn = this.q('.play-btn');
     if (!btn) return;
     btn.textContent = this.isPlaying ? '⏸' : '▶';

@@ -4399,3 +4399,28 @@
 /* With a panel open, keep video, controls and panel on screen together instead of scrolling the picture away. */
 .pm-root.pm-panel-open .viewport-wrapper, .pm-root.pm-panel-open .media-video { max-height: 38vh; }
 .pm-root.pm-panel-open .viewport-wrapper { margin-inline: auto; }
+
+/* Sound, info, chapters/transcript */
+.pm-meter { display: inline-block; width: 120px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; vertical-align: middle; }
+.pm-meter[hidden] { display: none; }
+.pm-meter-fill { display: block; height: 100%; width: 0; background: var(--primary); transition: width .06s linear; }
+.pm-search { flex: 1 1 200px; min-height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.pm-shortcuts, .pm-chapters, .pm-transcript { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; font-size: 13px; }
+.pm-keys kbd { padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); background: var(--bg); font-size: 11px; }
+.pm-time { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.pm-line { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+.pm-line:hover { background: var(--panel); }
+.pm-transcript li.active .pm-line, .pm-chapters li.active .pm-chip { background: var(--primary-soft); color: var(--primary); }
+.pm-transcript mark { background: rgba(217,255,0,.35); color: inherit; border-radius: 2px; }
+
+/* Mini player */
+.pm-mini { position: fixed; z-index: 10000; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: #000; box-shadow: 0 12px 40px rgba(0,0,0,.6); transition: left .2s ease, top .2s ease, width .15s ease; }
+.pm-mini.dragging { transition: none; }
+.pm-mini-bar { display: flex; align-items: center; gap: 4px; padding: 4px 6px; background: rgba(20,20,20,.95); cursor: grab; touch-action: none; }
+.pm-mini.dragging .pm-mini-bar { cursor: grabbing; }
+.pm-mini-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--muted); }
+.pm-mini .control-btn { min-width: 28px; min-height: 28px; padding: 0 6px; font-size: 12px; }
+.pm-mini-body .viewport-wrapper { width: 100%; max-height: none; border-radius: 0; margin: 0; }
+.pm-mini-body .media-video { width: 100%; max-height: none; }
+.pm-mini-controls { display: flex; gap: 6px; padding: 4px 6px; background: rgba(20,20,20,.95); }
+@media (pointer: coarse) { .pm-mini .control-btn { min-width: 44px; min-height: 44px; } }

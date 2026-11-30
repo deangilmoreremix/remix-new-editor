@@ -116,6 +116,8 @@ export function sanitizePrefs(raw) {
   if (typeof raw.muted === 'boolean') out.muted = raw.muted;
   if (isFiniteNumber(raw.speed) && PLAYBACK_SPEEDS.includes(raw.speed)) out.speed = raw.speed;
   if (raw.view === 'simple' || raw.view === 'advanced') out.view = raw.view;
+  if (['tl', 'tr', 'bl', 'br'].includes(raw.miniCorner)) out.miniCorner = raw.miniCorner;
+  if (isFiniteNumber(raw.miniWidth)) out.miniWidth = clamp(Math.round(raw.miniWidth), 200, 560);
   return out;
 }
 

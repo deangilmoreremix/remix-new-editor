@@ -465,4 +465,131 @@ describe('PreviewMediaModal playback surface', () => {
       });
     });
   });
+
+  describe('Info, chapters/transcript, sound and mini-player', () => {
+    const click = (m, sel) => m.overlay.querySelector(sel).click();
+    const TRANSCRIPT = { lang: 'en', lines: [{ startMs: 0, endMs: 4000, text: 'Welcome to the demo' }, { startMs: 5000, endMs: 9000, text: 'Pricing is simple' }], translations: { es: [{ startMs: 0, endMs: 4000, text: 'Bienvenido a la demostración' }] } };
+    const CHAPTERS = [{ startMs: 0, title: 'Intro' }, { startMs: 30000, title: 'Pricing' }];
+    const loaded = (m, d = 100) => { const el = media(m); Object.defineProperty(el, 'duration', { value: d, configurable: true }); el.dispatchEvent(new Event('loadedmetadata')); return el; };
+
+    test('shortcut reference is searchable', () => {
+      const m = open();
+      click(m, '[data-panel="info"]');
+      expect(m.overlay.querySelectorAll('.pm-shortcuts li').length).toBeGreaterThan(10);
+      const q = m.overlay.querySelector('[data-shortcut-q]'); q.value = 'fullscreen'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(m.overlay.querySelectorAll('.pm-shortcuts li')).toHaveLength(1);
+    });
+
+    test('reset buttons clear saved preferences', () => {
+      const a = open({ userId: 'reset_user', mediaKey: 'rv' });
+      a.setVolume(20); a.setSpeed(2); a.setPicture({ brightness: 120 }); a.setRemember(true);
+      media(a).currentTime = 10; a.onNav('add-bookmark');
+      click(a, '[data-reset="playback"]');
+      expect(a.volume).toBe(100); expect(a.playbackSpeed).toBe(1);
+      expect(open({ userId: 'reset_user' }).volume).toBe(100);
+      click(a, '[data-reset="picture"]');
+      expect(open({ userId: 'reset_user' }).picture.brightness).toBe(100);
+      click(a, '[data-reset="history"]');
+      expect(open({ userId: 'reset_user', mediaKey: 'rv' }).overlay.querySelectorAll('.pm-marker')).toHaveLength(0);
+    });
+
+    test('chapters and transcript only appear when the host provides them', () => {
+      expect(open().overlay.querySelector('[data-panel="contents"]')).toBeNull();
+      const m = open({ chapters: CHAPTERS, transcript: TRANSCRIPT });
+      expect(m.overlay.querySelector('[data-panel="contents"]')).toBeTruthy();
+    });
+
+    test('chapter list, jump, previous/next, and active highlight', () => {
+      const m = open({ chapters: CHAPTERS, transcript: TRANSCRIPT }); const el = loaded(m);
+      click(m, '[data-panel="contents"]');
+      expect(m.overlay.querySelectorAll('[data-chapter-jump]')).toHaveLength(2);
+      click(m, '[data-chapter-jump="30000"]');
+      expect(el.currentTime).toBe(30);
+      el.dispatchEvent(new Event('seeked'));
+      expect(m.overlay.querySelector('.pm-chapters li.active').textContent).toContain('Pricing');
+      click(m, '[data-chapter-step="-1"]'); // within 3s of the start of Pricing -> previous chapter (Intro)
+      el.currentTime = 31; click(m, '[data-chapter-step="-1"]');
+      expect(el.currentTime).toBe(0);
+      click(m, '[data-chapter-step="1"]');
+      expect(el.currentTime).toBe(30);
+    });
+
+    test('transcript search highlights, click seeks, language switches, copy works', async () => {
+      const m = open({ chapters: CHAPTERS, transcript: TRANSCRIPT }); const el = loaded(m);
+      click(m, '[data-panel="contents"]');
+      const q = m.overlay.querySelector('[data-transcript-q]'); q.value = 'pricing'; q.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(m.overlay.querySelectorAll('.pm-transcript li')).toHaveLength(1);
+      expect(m.overlay.querySelector('.pm-transcript mark').textContent.toLowerCase()).toBe('pricing');
+      click(m, '[data-transcript-jump]');
+      expect(el.currentTime).toBe(5);
+      q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true }));
+      el.currentTime = 6; el.dispatchEvent(new Event('timeupdate'));
+      expect(m.overlay.querySelector('.pm-transcript li.active').textContent).toContain('Pricing is simple');
+      const sel = m.overlay.querySelector('[data-transcript-lang]'); expect(sel.hidden).toBe(false);
+      sel.value = 'es'; sel.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(m.overlay.querySelector('.pm-transcript').textContent).toContain('Bienvenido');
+      const writeText = vi.fn().mockResolvedValue(); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+      await m.copyTranscript();
+      expect(writeText.mock.calls[0][0]).toContain('[0:00] Bienvenido');
+    });
+
+    test('missing transcript explains itself; transcript text is escaped', () => {
+      const m = open({ chapters: CHAPTERS });
+      click(m, '[data-panel="contents"]');
+      expect(m.overlay.querySelector('.pm-transcript').textContent).toMatch(/No transcript has been added/);
+      const x = open({ transcript: { lang: 'en', lines: [{ startMs: 0, endMs: 1000, text: '<img src=x onerror=alert(1)>' }], translations: {} } });
+      click(x, '[data-panel="contents"]');
+      expect(x.overlay.querySelector('.pm-transcript img')).toBeNull();
+    });
+
+    test('sound adjustments refuse cross-origin media instead of silencing it', () => {
+      const m = open({ mediaUrl: 'https://cdn.other.example/v.mp4' });
+      click(m, '[data-panel="audio"]');
+      click(m, '[data-audio-preset="bass"]');
+      expect(m._audio).toBeFalsy();
+      expect(m.audioPreset).toBe('off');
+      expect(m.overlay.querySelector('.pm-status').textContent).toMatch(/another site/);
+    });
+
+    test('volume presets set the volume', () => {
+      const m = open();
+      click(m, '[data-panel="audio"]'); click(m, '[data-volume-preset="25"]');
+      expect(m.volume).toBe(25);
+      expect(media(m).volume).toBeCloseTo(0.25);
+    });
+
+    test('mini player moves the same element, restores it, and Escape no longer closes the hidden viewer', () => {
+      const m = open();
+      const el = media(m);
+      click(m, '[data-action="mini"]');
+      expect(m.minimized).toBe(true);
+      const mini = document.querySelector('.pm-mini');
+      expect(mini.contains(el)).toBe(true);
+      expect(m.overlay.style.display).toBe('none');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(m.state).toBe('open');
+      mini.querySelector('[data-mini="larger"]').click();
+      expect(m.miniWidth).toBeGreaterThan(320);
+      mini.querySelector('[data-mini="restore"]').click();
+      expect(document.querySelector('.pm-mini')).toBeNull();
+      expect(m.overlay.querySelector('.previewmedia-viewport').contains(el)).toBe(true);
+      expect(media(m)).toBe(el);
+    });
+
+    test('Escape inside the mini player returns to the viewer and does not also close it', () => {
+      const m = open();
+      m.overlay.querySelector('[data-action="mini"]').click();
+      document.querySelector('.pm-mini [data-mini="play"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(m.minimized).toBe(false);
+      expect(m.state).toBe('open');
+      expect(m.overlay.style.display).toBe('');
+    });
+
+    test('closing the modal removes a floating mini player', () => {
+      const m = open();
+      click(m, '[data-action="mini"]');
+      m.destroy();
+      expect(document.querySelector('.pm-mini')).toBeNull();
+    });
+  });
 });
