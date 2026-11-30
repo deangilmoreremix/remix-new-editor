@@ -150,6 +150,45 @@ describe('Retarget tab', () => {
     expect(upd.mock.calls[0][0].settings.interestMap).toEqual([{ id: 'a', title: 'Roof repair', start: 0, end: 50, interest: { type: 'service', label: 'Roof repair' }, clipIds: ['cta1'] }]);
     expect(panel.querySelector('[data-map-msg]').textContent).toContain('Publish again');
   });
+  it('Improve with AI shows labelled suggestions, plans and carries the plan in the follow-up brief; failures show a message and keep the rule-based cards', async () => {
+    const c = client({ rpcs });
+    const runLlm = vi.fn(async (task) => ({ data: task === 'retarget-suggest'
+      ? { suggestions: [{ interest: 'Roof repair', interestType: 'service', title: 'AI roof idea', why: 'Most sessions were on roofing.', suggestedMessage: 'Show the inspection', ctaPurpose: 'book_assessment', ctaText: 'Book' }] }
+      : { script: 'Hello', keep: ['a'], cut: [], reorder: [], cta: 'Book' } }));
+    const { panel, deps } = mount(retargetTab, c, { runLlm });
+    await tick(10);
+    panel.querySelector('[data-ai-suggest]').click();
+    await tick(10);
+    expect(runLlm).toHaveBeenCalledWith('retarget-suggest', expect.objectContaining({ data: expect.not.objectContaining({ contact_id: expect.anything() }) }));
+    expect(panel.querySelector('[data-ai-recs]').textContent).toContain('AI suggestion');
+    expect(panel.querySelector('[data-rec="0"]')).toBeTruthy(); // rule-based card stays
+    panel.querySelector('[data-ai-plan="0"]').click();
+    await tick(10);
+    expect(panel.querySelector('[data-plan-out="0"]').textContent).toContain('Script: Hello');
+    panel.querySelector('[data-ai-rec="0"]').click();
+    await tick(10);
+    expect(c.state.inserted[0].followup_context.aiPlan).toContain('Script: Hello');
+    expect(deps.navigate).toHaveBeenCalled();
+    const failing = mount(retargetTab, client({ rpcs }), { runLlm: async () => { throw new Error('This uses your own OpenAI key. Add it in Settings → API keys (OpenAI API Key).'); } });
+    await tick(10);
+    failing.panel.querySelector('[data-ai-suggest]').click();
+    await tick(10);
+    expect(failing.panel.textContent).toContain('your own OpenAI key');
+    expect(failing.panel.querySelector('[data-rec="0"]')).toBeTruthy();
+  });
+  it('Suggest labels with AI fills empty sections for review and does not save by itself', async () => {
+    const c = client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } });
+    const upd = vi.fn(() => ({ eq: vi.fn(async () => ({ error: null })) }));
+    const base = c.from; c.from = (t) => (t === 'timeline_projects' ? { ...base(t), update: upd } : base(t));
+    const runLlm = vi.fn(async () => ({ data: { sections: [{ id: 'a', interestType: 'service', label: 'Roof repair' }] } }));
+    const { panel } = mount(retargetTab, c, { runLlm });
+    await tick(10);
+    panel.querySelector('[data-ai-labels]').click();
+    await tick(10);
+    expect(panel.querySelector('[data-label="0"]').value).toBe('Roof repair');
+    expect(panel.querySelector('[data-map-msg]').textContent).toContain('Review them');
+    expect(upd).not.toHaveBeenCalled();
+  });
   it('without evidence it recommends nothing', async () => {
     const { panel } = mount(retargetTab, client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } }));
     await tick(10);

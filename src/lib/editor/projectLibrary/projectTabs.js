@@ -12,6 +12,8 @@ import { quietToForm, quietFromForm, timeZoneOptions, browserTimeZone, QUIET_NOT
 import { recommend, SEGMENT_LABELS, SCORE_EXPLANATION } from './retarget/recommendations.js';
 import { listFollowups, loadProject } from './projectStore.js';
 import { launchFollowup } from './retarget/followup.js';
+import { sectionContext, suggestInput, aiRecommendations, aiLabels, aiPlan, planText } from './retarget/aiRetarget.js';
+import { runLlm } from '../ai/timelineLlm.js';
 import { canonicalUrl, setPublished } from '../publish/publishClient.js';
 import { mountPushCard } from '../../push/pushCard.js';
 
@@ -80,13 +82,16 @@ export function retargetTab(deps) {
         <div class="sv-card"><div class="sv-panel-head"><h3>Recommended follow-ups</h3><span class="sv-pill">${recs.length}</span></div>
           <p class="sv-subtitle">Recommendations are suggestions based on observed engagement. Nothing is sent to anyone automatically.</p>
           ${recs.length ? recs.map((r, i) => `<div class="sv-opportunity" style="cursor:default"><span class="sv-op-content"><strong>${esc(r.title)}</strong><span><b>Observed:</b> ${esc(r.observed)}</span><b>Recommendation: ${esc(r.suggestion)}</b></span><button type="button" class="sv-primary-btn" data-rec="${i}">Create follow-up</button></div>`).join('') : '<p class="sv-subtitle sv-empty">No recommendations yet. They appear once viewers show interest in a mapped section, pricing or a call to action.</p>'}
+          ${aud.interests.length ? `<div style="margin-top:12px"><button type="button" class="sv-primary-btn" data-ai-suggest>Improve with AI</button> <span class="sv-hint">Optional. Sends anonymous session counts and your section names to OpenAI, only when you press it, using your own OpenAI key. Nothing is sent to viewers.</span>
+            <div data-ai-msg role="status" class="sv-hint"></div><div data-ai-recs></div></div>` : ''}
         </div>
         <div class="sv-card"><h3>Map sections to interests</h3>
           <p class="sv-subtitle">Tell SmartVideo what each part of your video is about. Sections come from your timeline scenes. Changes apply to viewers after you publish the video again.</p>
           ${map.length ? `<div data-map>${map.map((m, i) => `<div class="sv-section-bar" data-row="${i}"><div><span>${esc(m.title)} <small class="sv-subtitle">${fmtTime(m.start)}–${fmtTime(m.end)}${m.clipIds.length ? ` · ${m.clipIds.length} call${m.clipIds.length === 1 ? '' : 's'} to action` : ''}</small></span></div>
               <div class="sv-custom-range"><label>Type<select data-type="${i}">${INTEREST_TYPES.map((t) => `<option value="${t}" ${(m.interest?.type || 'service') === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
               <label>Product, service or topic<input type="text" maxlength="80" data-label="${i}" value="${esc(m.interest?.label || '')}" placeholder="e.g. Roof repair" /></label></div></div>`).join('')}
-            <button type="button" class="sv-primary-btn" data-save-map>Save mapping</button> <span class="sv-hint" data-map-msg role="status"></span></div>`
+            <button type="button" class="sv-primary-btn" data-save-map>Save mapping</button> <button type="button" class="sv-secondary-btn" data-ai-labels>Suggest labels with AI</button> <span class="sv-hint" data-map-msg role="status"></span>
+            <p class="sv-hint">Suggest labels uses your own OpenAI key and sends section names and on-screen text. Review before saving.</p></div>`
             : '<p class="sv-subtitle">This project has fewer than two scenes. Add scenes to the timeline to map sections to interests.</p>'}
         </div>
         ${compare.length > 1 ? `<div class="sv-card"><h3>Original vs follow-ups</h3><div style="overflow:auto"><table class="pz-table"><thead><tr><th></th><th>Plays</th><th>Completed</th><th>CTA</th><th>Leads</th></tr></thead><tbody>${compare.map((r) => `<tr><td>${esc(r.kind)}: ${esc(r.name)}</td>${r.published ? `<td>${r.plays}</td><td>${r.completion == null ? '—' : r.completion + '%'}</td><td>${r.cta}</td><td>${r.leads}</td>` : '<td colspan="4"><span class="sv-hint">Not published yet</span></td>'}</tr>`).join('')}</tbody></table></div><p class="sv-hint">Last 90 days. Counts are viewing sessions, so compare similar audiences with care.</p></div>` : ''}`);
@@ -95,9 +100,48 @@ export function retargetTab(deps) {
         const entries = map.map((m, i) => ({ ...m, interest: root.querySelector(`[data-label="${i}"]`).value.trim() ? { type: root.querySelector(`[data-type="${i}"]`).value, label: root.querySelector(`[data-label="${i}"]`).value } : null }));
         try { const saved = await saveInterestMap(client, original.id, original.settings, entries); original.settings = { ...(original.settings || {}), interestMap: saved }; deps.onInterestMapSaved?.(saved); flash(`Saved ${saved.length} mapping${saved.length === 1 ? '' : 's'}. Publish again to apply it to viewers.`); } catch (e) { flash(e.message); }
       });
-      root.querySelectorAll('[data-rec]').forEach((b) => b.addEventListener('click', async () => {
+      const launch = async (b, followup) => {
         b.disabled = true;
-        try { await launchFollowup({ client, original, followup: recs[Number(b.dataset.rec)].followup, navigate: deps.navigate, videoUrl: url, openFollowup: deps.openFollowup }); } catch (e) { b.disabled = false; deps.onToast?.(e.message, 'error'); }
+        try { await launchFollowup({ client, original, followup, navigate: deps.navigate, videoUrl: url, openFollowup: deps.openFollowup }); } catch (e) { b.disabled = false; deps.onToast?.(e.message, 'error'); }
+      };
+      root.querySelectorAll('[data-rec]').forEach((b) => b.addEventListener('click', () => launch(b, recs[Number(b.dataset.rec)].followup)));
+
+      // Optional AI (OpenAI Responses API, the owner's own key). Suggestions only: nothing is applied or sent automatically.
+      const ask = deps.runLlm || runLlm;
+      const sections = sectionContext(original.data, map);
+      const busy = async (btn, msgEl, working, job) => {
+        btn.disabled = true; msgEl.textContent = working;
+        try { await job(); } catch (e) { msgEl.textContent = e.message; } finally { if (alive) btn.disabled = false; }
+      };
+      const aiBtn = root.querySelector('[data-ai-suggest]');
+      aiBtn?.addEventListener('click', () => {
+        const msg = root.querySelector('[data-ai-msg]'); const box = root.querySelector('[data-ai-recs]');
+        busy(aiBtn, msg, 'Asking OpenAI…', async () => {
+          const { data } = await ask('retarget-suggest', { data: suggestInput({ interests: aud.interests, segments: aud.segments, sections, projectName: original.name }) });
+          if (!alive) return;
+          const cards = aiRecommendations(data, { project: { projectId: original.id, projectName: original.name, videoUrl: url }, interests: aud.interests });
+          msg.textContent = cards.length ? 'AI suggestions. Check them before using them.' : 'The AI had no suggestions for these topics.';
+          box.innerHTML = cards.map((r, i) => `<div class="sv-opportunity" style="cursor:default"><span class="sv-op-content"><strong>${esc(r.title)} <span class="sv-pill">AI suggestion</span></strong><span><b>Observed:</b> ${esc(r.observed)}</span><span>${esc(r.why)}</span><b>Recommendation: ${esc(r.suggestion)}</b><span class="sv-hint" data-plan-out="${i}"></span></span><span><button type="button" class="sv-secondary-btn" data-ai-plan="${i}">Plan with AI</button> <button type="button" class="sv-primary-btn" data-ai-rec="${i}">Create follow-up</button></span></div>`).join('');
+          box.querySelectorAll('[data-ai-rec]').forEach((b) => b.addEventListener('click', () => launch(b, cards[Number(b.dataset.aiRec)].followup)));
+          box.querySelectorAll('[data-ai-plan]').forEach((b) => b.addEventListener('click', () => {
+            const card = cards[Number(b.dataset.aiPlan)]; const out = box.querySelector(`[data-plan-out="${b.dataset.aiPlan}"]`);
+            busy(b, out, 'Planning…', async () => {
+              const res = await ask('followup-plan', { data: { topic: card.interest, interestType: card.interestType, suggestedMessage: card.followup.suggestedMessage, sections } });
+              if (!alive) return;
+              const plan = aiPlan(res.data, map); const body = planText(plan);
+              card.followup.aiPlan = body; // carried in the follow-up brief; the timeline itself is never edited
+              out.innerHTML = body ? `<br><b>AI plan (suggestion):</b><br>${esc(body).replace(/\n/g, '<br>')}<br>It is saved with the follow-up when you create it.` : 'The AI returned no plan.';
+            });
+          }));
+        });
+      });
+      const labelBtn = root.querySelector('[data-ai-labels]');
+      labelBtn?.addEventListener('click', () => busy(labelBtn, root.querySelector('[data-map-msg]'), 'Asking OpenAI…', async () => {
+        const { data } = await ask('label-sections', { data: { sections } });
+        if (!alive) return;
+        const labels = aiLabels(data, map);
+        labels.forEach((l) => { const i = map.findIndex((m) => m.id === l.id); root.querySelector(`[data-type="${i}"]`).value = l.type; root.querySelector(`[data-label="${i}"]`).value = l.label; });
+        flash(labels.length ? `AI filled ${labels.length} label${labels.length === 1 ? '' : 's'}. Review them, then press Save mapping.` : 'No empty sections to label.');
       }));
     });
     return () => { alive = false; };

@@ -1,6 +1,6 @@
 /**
  * Deterministic follow-up recommendations from OBSERVED engagement.
- * No AI call: rules map each interest type to a follow-up brief. Each
+ * No AI call here (optional AI suggestions live in aiRetarget.js, on the owner's own key): rules map each interest type to a follow-up brief. Each
  * recommendation separates what was observed (evidence) from what is suggested
  * (the recommendation), and carries the context the existing personalization
  * workflow needs (see followupContext()).

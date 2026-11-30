@@ -63,3 +63,24 @@ describe('timeline-llm frame task (Frame Chat)', () => {
     expect(buildRequest('frame', { text: ' ', image: 'https://x/y.png' }).error).toMatch(/text/);
   });
 });
+
+describe('timeline-llm Retarget tasks (anonymous data only, suggestions)', () => {
+  it.each(['retarget-suggest', 'label-sections', 'followup-plan'])('%s: strict schema, store:false, data is required, no key means no call', async (task) => {
+    const none = vi.fn();
+    expect((await handle({ task, input: { data: {} } }, { fetchImpl: none })).statusCode).toBe(401);
+    expect(none).not.toHaveBeenCalled();
+    expect(buildRequest(task, {}).error).toMatch(/data/);
+    const req = buildRequest(task, { data: { sections: [{ id: 'a' }] } });
+    expect(req.body.store).toBe(false);
+    expect(req.body.text.format).toMatchObject({ type: 'json_schema', strict: true });
+    expect(req.body.input[0].content).toContain('"id":"a"');
+  });
+
+  it('retarget-suggest returns the parsed suggestions through the Responses API', async () => {
+    const out = { suggestions: [{ interest: 'Roof repair', interestType: 'service', title: 't', why: 'w', suggestedMessage: 'm', ctaPurpose: 'book_assessment', ctaText: 'Book' }] };
+    const fetchImpl = vi.fn(async () => okResponse(out));
+    const r = await handle({ task: 'retarget-suggest', input: { data: { topics: [] } } }, { key: KEY, fetchImpl });
+    expect(fetchImpl.mock.calls[0][0]).toBe('https://api.openai.com/v1/responses');
+    expect(JSON.parse(r.body).data).toEqual(out);
+  });
+});

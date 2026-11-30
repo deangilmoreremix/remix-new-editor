@@ -139,6 +139,7 @@ export async function createFollowupProject(client, originalId, context = {}, ov
     service: context.service || null,
     ctaPurpose: context.ctaPurpose || null,
     suggestedMessage: context.suggestedMessage || null,
+    ...(context.aiPlan ? { aiPlan: String(context.aiPlan).slice(0, 2000) } : {}), // owner-reviewed AI follow-up plan (suggestion text only)
     originalProjectName: src.name,
     createdFrom: 'retarget',
   };
