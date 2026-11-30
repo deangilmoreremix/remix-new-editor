@@ -34,7 +34,9 @@
     "Analytics, Reports, Deliverability and Placement tests",
     "Settings for account, workspace, developers and advanced options",
     "Ask Remie AI assistant",
-    "Help site with guides"
+    "Help site with guides",
+    "API Keys: create scoped keys with rate limit, expiry and IP allowlist; see traffic; revoke or delete.",
+    "Audit log: 90 days of workspace changes with filters, details and paging (owners and admins)."
   ],
   "featureExplanations": [
     {
@@ -141,6 +143,20 @@
       "whyToUse": "Detailed explanations of every dashboard feature.",
       "inputRequired": "None.",
       "restrictions": "The Help pages come from the original open-source project, renamed. Pages about hosted plans, billing, pricing, partnership, community or support describe that project's service, not SmartWarmupAI."
+    },
+    {
+      "feature": "API Keys",
+      "explanation": "Under Resources in the dashboard's side menu, API Keys (only for people allowed to manage API keys) shows a summary strip (Active keys, Requests · 24h, Avg latency · 24h, Last call), a \"Traffic · last 24h\" chart split into 2xx, 4xx and 5xx, a \"Quick start\" curl snippet (copy it; the secret goes in a Bearer header, and responses carry X-RateLimit-Limit and X-RateLimit-Remaining headers) and the list of keys with a Search box and a refresh button. \"Create key\" opens \"Create API key\" with Name (required), optional Description, Permissions (Read-only, Full access or Custom scopes), Rate limit in requests per minute (stepper), Expires (Never, 30 days, 90 days, 365 days) and Advanced (IP allowlist) for allowed IPs or CIDR ranges. The new secret is shown once with a copy button and a warning that closing the dialog discards it. Click a key to open its drawer with created, last used and last IP, requests and errors for 24 hours, endpoint traffic and granted scopes; you can edit and Save it, Revoke it (requests using it fail at once) and, after revoking, Delete it for good.",
+      "whyToUse": "Let your own scripts, servers or CI call the app's API with limited, trackable access.",
+      "inputRequired": "A key name and at least one permission",
+      "restrictions": "Errors shown are \"Name is required\" and \"Pick at least one permission\". A key must be revoked before it can be deleted, and delete cannot be undone. The secret cannot be seen again after you close the dialog. In demo mode keys are sample data only."
+    },
+    {
+      "feature": "Audit log",
+      "explanation": "Audit log (Resources, in the side menu) lists the changes made in the workspace over the last 90 days. A strip counts Total events, Creates, Updates and Deletes for the page you see. Filters: a Search box, an Action pick-list, an Entity pick-list and a date picker (\"Any date\"); \"Clear (n)\" resets them. The table has When, Action, Entity and a details arrow; opening a row shows its Changes, Metadata and the user agent. Use \"← Prev\" and \"Next →\" to move between pages, and the refresh button to reload.",
+      "whyToUse": "See who changed what, for example before you undo a setting.",
+      "inputRequired": "None",
+      "restrictions": "Only owners and admins can open it; others see \"Only owners and admins can view the audit log\". The counts only cover the page being shown. In demo mode the entries are sample data."
     }
   ],
   "howToUse": "1. Open SmartWarmupAI at #/smartwarmupai; it starts on Accounts. 2. Click Add account to connect a mailbox (Google, Microsoft or Other (SMTP / IMAP)) - this needs a real backend; in demo mode explore the sample mailboxes instead. 3. Open a mailbox, go to its Warmup tab and click Start warmup. 4. Add prospects in Contacts with New contact or Import. 5. In Campaigns click New campaign, fill Campaign name, Who should get it?, What will they receive? and When, and from which mailboxes?, then Review and launch. 6. Answer replies in Inbox. 7. Check Analytics and Deliverability. 8. Use the Help tab for detailed guides.",
@@ -229,7 +245,9 @@
     "Demo changes are kept only in the browser and are lost on reload.",
     "Some views have no demo data and say so.",
     "Billing, plans and 'SmartWarmupAI Cloud' describe the original project's hosted service, not SmartWarmupAI.",
-    "Warmup does not guarantee inbox placement."
+    "Warmup does not guarantee inbox placement.",
+    "After a quiet period the studio can show \"Starting SmartWarmupAI… this can take up to a minute\" while the backend wakes up; Help works meanwhile.",
+    "If the dashboard has not been built in this deployment, the studio shows \"The SmartWarmupAI dashboard has not been built yet.\" instead of the dashboard."
   ],
   "limitationDetails": [
     {
