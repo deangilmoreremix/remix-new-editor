@@ -7,6 +7,7 @@ import { toFileUrl } from '@cinegen/lib/utils/file-url';
 import type { PlaybackProxyMode } from '@cinegen/lib/editor/playback-engine';
 import type { OverlayClip } from '@cinegen/types/workspace';
 import { OverlayLayer } from './overlay-layer';
+import { PreviewAsSelect } from './preview-as-select';
 import { resolveFit, aspectRatio, frameFor } from '@cinegen/lib/occ/frame-geometry';
 import { GlClipLayer } from './gl-clip-layer';
 import { CaptionsPreviewLayer } from './captions-preview-layer';
@@ -180,6 +181,7 @@ export function TimelineViewer({
     >
       <div className="timeline-viewer__header">
         <span className="timeline-viewer__title">Timeline Viewer</span>
+        <PreviewAsSelect />
         <button
           className={`timeline-viewer__source-toggle ${sourceViewerVisible ? 'timeline-viewer__source-toggle--active' : ''}`}
           onClick={onToggleSourceViewer}

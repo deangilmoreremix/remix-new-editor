@@ -23,6 +23,7 @@ import { hyperframesOverlayLayer, hyperframesItem, defaultFit } from '@cinegen/l
 // @ts-expect-error plain JS placement helpers (same math the renderer and the export use)
 import { hfPlacement, isReactItem } from '../../../lib/hyperframes/placement.js';
 import { useSelectedOverlay, selectOverlay } from '@cinegen/lib/overlays/selection';
+import { usePersonalization } from '@cinegen/hooks/use-personalization';
 import '../../../../styles/timeline-addons.css';
 import '../../../../styles/watch.css';
 
@@ -145,7 +146,9 @@ export function OverlayLayer({ overlays, currentTime, isPlaying, previewPlaying,
 
   // Add-on overlays (text, images, stickers, wrapper, lower thirds): the old renderer builds the elements; positioned ones get
   // drag / resize handles when selected, and the geometry is saved back (kept in % of the frame).
-  const addonSignature = active.filter((o) => isRegistryOverlay(o.type)).map((o) => `${o.id}:${JSON.stringify(o.addon)}:${selected === o.id}`).join('|');
+  // [remix] tokens resolve against the contact picked in "Preview as"
+  const { profile, activeId: previewContactId } = usePersonalization();
+  const addonSignature = active.filter((o) => isRegistryOverlay(o.type)).map((o) => `${o.id}:${JSON.stringify(o.addon)}:${selected === o.id}`).join('|') + `#${previewContactId ?? ''}:${profile ? JSON.stringify((profile as { updatedAt?: unknown }).updatedAt ?? '') : ''}`;
   useEffect(() => {
     const layer = addonRef.current;
     if (!layer) return;
@@ -154,7 +157,7 @@ export function OverlayLayer({ overlays, currentTime, isPlaying, previewPlaying,
     [...layer.children].forEach((c) => destroyOverlayElement(c));
     const cleanups: Array<() => void> = [];
     for (const o of active.filter((x) => isRegistryOverlay(x.type))) {
-      const el = buildOverlayElement(o, { editor: true }) as HTMLElement | null;
+      const el = buildOverlayElement(o, { editor: true, profile }) as HTMLElement | null;
       if (!el) continue;
       layer.appendChild(el);
       void finishOverlayElement(el, { playing: addonPlaying });
