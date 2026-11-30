@@ -12,14 +12,16 @@ Director has no authentication and spends the server's OpenAI and VideoDB keys. 
 | `x-nf-sign` (HS256 JWT, issuer `netlify`, signed with the secret) | Netlify, on a *signed proxy redirect* |
 | `X-Director-Gate: <secret>` | The Express backend (`backend/services/directorProxy.js`, `agentActionsService.js`) when `DIRECTOR_GATE_SECRET` is set there |
 
-Checked locally: no header, wrong secret, wrong-key JWT, expired JWT, JWT from another issuer, and Socket.IO polling without the header all get `401`; the right secret, a valid Netlify-style JWT, `/health` and `OPTIONS` get `200`.
+`DIRECTOR_GATE_SECRET` must be at least 32 characters (the gate refuses to start otherwise), which is why it has no rate limit: a 256-bit secret cannot be guessed by trial.
+
+Checked locally: no header, wrong secret, wrong-key JWT, expired JWT, JWT from another issuer, Socket.IO polling and a Socket.IO WebSocket upgrade without the header all get refused (`401`); the same WebSocket connects with the secret; the right secret, a valid Netlify-style JWT, `/health` and `OPTIONS` get `200`.
 
 **Consequence:** a browser cannot hold the secret, so it cannot open the Director chat socket straight to Beam. Chat and agent calls must go through a server that adds the header (Netlify's signed proxy, or the Express backend). Netlify's proxy and WebSockets were not tested here; if the interactive Render-studio chat needs a live socket, expect to route it through the Express backend instead.
 
 ## Deploy
 1. Create the secrets (values come from you; never paste them into a chat):
    ```bash
-   beam secret create DIRECTOR_GATE_SECRET "$(openssl rand -hex 32)"
+   beam secret create DIRECTOR_GATE_SECRET "$(openssl rand -hex 32)"   # at least 32 characters
    beam secret create VIDEO_DB_API_KEY <your VideoDB key>
    beam secret create OPENAI_API_KEY <your OpenAI key>
    beam secret create SERVER_SECRET_KEY "$(openssl rand -hex 32)"

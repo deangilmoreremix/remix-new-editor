@@ -22,7 +22,8 @@ OPEN_PATHS = {"/health"}
 
 
 def _allowed(environ) -> bool:
-    if environ.get("REQUEST_METHOD") == "OPTIONS" or environ.get("PATH_INFO") in OPEN_PATHS:
+    path = (environ.get("PATH_INFO") or "/").rstrip("/") or "/"
+    if environ.get("REQUEST_METHOD") == "OPTIONS" or path in OPEN_PATHS:
         return True
     plain = environ.get("HTTP_X_DIRECTOR_GATE", "")
     if plain and hmac.compare_digest(plain.encode(), SECRET.encode()):
@@ -49,8 +50,9 @@ class Gate:
         return [body]
 
 
-if not SECRET:
-    raise SystemExit("DIRECTOR_GATE_SECRET is required; refusing to start an open Director backend.")
+if len(SECRET) < 32:
+    # A long random secret (for example `openssl rand -hex 32`) cannot be guessed by trial, which is why the gate has no rate limit.
+    raise SystemExit("DIRECTOR_GATE_SECRET must be at least 32 characters; refusing to start an open or weakly protected Director backend.")
 
 app.wsgi_app = Gate(app.wsgi_app)
 

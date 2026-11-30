@@ -104,6 +104,14 @@ router.post('/agent/:id', async (req, res) => {
         }
 
         if (!upstream.ok) {
+            // The Beam gate answers 401 with this message; that is a gate-secret problem, not a VideoDB key problem.
+            if (upstream.status === 401 && /only reachable through the host app/i.test(String(payload && payload.error))) {
+                return res.status(502).json({
+                    ok: false,
+                    error: 'The Director backend refused this server. Set DIRECTOR_GATE_SECRET to the same value as the Director deployment.',
+                    status: upstream.status,
+                });
+            }
             if (isAuthError(upstream.status, payload)) {
                 return res.status(502).json({
                     ok: false,
