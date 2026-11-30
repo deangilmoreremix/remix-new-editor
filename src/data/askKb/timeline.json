@@ -23,7 +23,7 @@
   ],
   "keyFeatures": [
     "Project Manager home screen with New project and Project name... field",
-    "Top tabs: Elements, Spaces, Director, Edit, LLM, Export, Leads (plus Settings)",
+    "Top tabs: Elements, Spaces, Director, Edit, LLM, Export, Publish (was Leads) and Analytics (plus Settings)",
     "Multi-track timeline with Add Track, track Mute / Solo / Lock buttons",
     "Tool sidebar: Selection (V), Blade (B), Ripple Trim (R), Roll Trim (N), Slip (Y), Slide (U), Music, Fill Gap, Extend (E), Mask (X)",
     "Source viewer and Timeline viewer with playback and frame stepping",
@@ -38,7 +38,20 @@
     "Undo and redo (Ctrl or Cmd + Z, add Shift to redo)",
     "Export tab with preset, frame rate, aspect ratio, fit, bitrate, master quality and optional post-export check",
     "FCPXML export for Final Cut Pro, Premiere and DaVinci Resolve",
-    "Leads tab to publish an interactive version and collect leads"
+    "Leads tab to publish an interactive version and collect leads",
+    "Elements tab: characters, locations, props and vehicles with folders, continuity looks and character voices.",
+    "Spaces sidebar and Canvas: node graph with node palette, Workflows, Models and History panels.",
+    "Spaces Studio composer and feed: Video or Image output, Frames / References / Edit video, Versions, Liked filter.",
+    "Spaces Sets: import splat scans, save camera angles, stand-ins, Send this angle and Shape Shot.",
+    "Director tab: Script, Breakdown, Shotlist, Storyboard and Generate with Look Bible and Auto-sync.",
+    "LLM tab Copilot: chat that proposes cuts with Paper Edit, Visual Preview and Create Timeline.",
+    "Skill Builder: built-in and custom Copilot skills, Import SKILL.md.",
+    "Assistant drawer and Voice Director available on every tab.",
+    "Publish tab sections Social, Contacts and Email beside Share & Leads.",
+    "Analytics tab with Analytics, Audience, Retarget and Alerts views.",
+    "Settings page: API keys, ElevenLabs, preferences and new-timeline defaults.",
+    "Library with Animations, Effects, Looks, Overlays & forms, Sounds, Stock & AI media, Template videos and Transitions.",
+    "Advanced clip tools: Sync Audio, Follow subject, Speed curve, color scopes and personalisation."
   ],
   "featureExplanations": [
     {
@@ -155,10 +168,10 @@
     },
     {
       "feature": "Leads tab",
-      "explanation": "The Leads tab (Publish & collect leads) lets you publish an interactive version of the video with forms and buttons and collect leads from it. The Export tab links to it.",
+      "explanation": "The tab that was called Leads is now labelled Publish. Its first section, 'Share & Leads', lets you publish the video and get a link; you can add a campaign name to make a tracked link (each lead then shows where it came from in the Source column), enter your business name and video name for the link, or set your own domain (such as videos.yourbusiness.com) and press Save domain. 'Preview as viewer' shows the published page, and 'Open Retarget' jumps to Analytics. A video with no form is 'Plain video'; add a List Builder or Lead Generator from the Elements tab to collect leads. The leads table can be searched and filtered by status and date range, sorted by lead score, downloaded with 'Download CSV', and each lead has a status, tags and a private note. A 'Personal links' card is also there. Until you publish, the page shows sample data.",
       "whyToUse": "Turn a video into a lead capture page.",
       "inputRequired": "A finished timeline.",
-      "restrictions": "Detailed Leads steps were not reviewed in depth."
+      "restrictions": "Needs the video to be published first ('Publish this video to start collecting leads.'). After changes you must republish ('Republish to preview and share the link.'). The other Publish sections are Social, Contacts and Email."
     },
     {
       "feature": "Classic editor AI Assistant chat",
@@ -166,6 +179,97 @@
       "whyToUse": "Get editing ideas and rough cuts from the footage's own transcript and tags.",
       "inputRequired": "A message; an OpenAI key.",
       "restrictions": "Uses your own OpenAI key. Without it you see: 'This uses your own OpenAI key. Add it in Settings -> API keys (OpenAI API Key).' If you are signed out you may see 'Sign in to use the AI assistant.'"
+    },
+    {
+      "feature": "Elements tab (production library)",
+      "explanation": "The Elements tab ('Your creative library') holds the characters, locations, props and vehicles of your film. Filter buttons are All, Characters, Locations, Props and Vehicles, plus List Builder and Lead Generator (web forms you can place in the video; '+ New' on them adds the form at the start of the timeline and opens it in Edit). A folder bar creates, renames and deletes folders, and the right-click menu has 'Move to folder'. Drag over the grid to select several cards; Delete or Backspace removes them after a confirmation and Escape clears the selection. 'New Element' opens a four-step window: 01 Creative brief (production name, department, casting or design brief), 02 Build reference (Generate from the brief, Guide with images, or Use my images, with a provider and image model choice and 'Regenerate with notes'), 03 Continuity looks ('Add scripted look' for Wardrobe, Condition, Time / Scene or Custom states, with 'Make default' and 'Remove') and 04 Approve element. Characters also get a 'Character voice' box ('How does this character sound?') with sample dialogue, a voice design language and an ElevenLabs voice you can create or choose.",
+      "whyToUse": "Keep one recognisable identity per character, place or object so Spaces and Director reuse it consistently.",
+      "inputRequired": "A name and a description; images are optional for the 'Use my images' route.",
+      "restrictions": "The default look is the one Director uses; Spaces can pick any look. The empty state reads 'Add your first element to get started'. Which generation providers are available depends on the keys set in Settings."
+    },
+    {
+      "feature": "Spaces tab: sidebar and Canvas",
+      "explanation": "The Spaces tab ('Explore & generate') holds your generation workspaces. The left sidebar lists your spaces (with 'New space', and Open, Rename and Delete in a right-click menu) and has three tool panels: Workflows (saved workflows, with Load into New Space, Rename and Delete), Models (search models) and History. A space has a switch Canvas / Studio / Sets. Canvas is a node graph: open the node palette, search it, filter by All, OpenAI or MuAPI, and pick from groups UTILITY, TEXT / LLM, IMAGE, IMAGE EDIT, VIDEO, 3D and AUDIO (arrow keys, Enter and Esc work in the palette). Nodes include models, prompts, music prompts, elements, file picker, groups, storyboarder, shot board, trim and asset outputs, and you connect them by dragging between the dots. A Settings button opens API Keys (fal.ai, OpenAI, kie.ai, RunPod), RunPod endpoints, CineGen Pod and Preferences. There is a Search panel ('Find nodes...') and a timeline strip with a preview at the bottom.",
+      "whyToUse": "Build repeatable chains such as prompt, image, video, then send results to the timeline.",
+      "inputRequired": "Provider keys for the models you use.",
+      "restrictions": "Generation costs credits on your provider. A touch guide appears on touch screens (tap, drag, pinch, press and hold)."
+    },
+    {
+      "feature": "Spaces: Studio composer and feed",
+      "explanation": "In Studio view the 'Generate in Studio' composer has an output type of Video or Image, a Preset, a model picker ('Search models...'), model-specific controls and a Versions counter (fewer / more versions). For video, 'Video guidance' offers Frames, References and, on models that support it, Edit video; each model only enables the modes it can use. Attach an image, video or audio reference with the paperclip, or type an @name to pull in an Element; references come from Elements or from your device. Below, the 'Space feed' lists your generations with filters All, Video, Image and Liked, card sizes S, M and L, and a List or Grid layout; each result can be liked, downloaded, opened in a viewer, trimmed, and its prompt and settings loaded back into the composer. Failed ones say 'This generation never started.'",
+      "whyToUse": "A simple prompt box and gallery for making and reviewing clips and images without building a node graph.",
+      "inputRequired": "A prompt and a provider key.",
+      "restrictions": "Which modes and controls appear depends on the chosen model. 'Send to Studio' from the Canvas moves selected media or prompts here."
+    },
+    {
+      "feature": "Spaces: Sets (3D location scans)",
+      "explanation": "The Sets view is for locations captured as splat scans. 'Import scan' adds one ('Start with a location: Import a splat scan, frame an angle, and send the shot to Studio.'). Opening a set shows a 3D viewer where you move through the scan with a navigation mode switch and rotation rings, set the lens (focal length and sensor size), and save camera angles. Further panels are Stand-ins (place and move people-sized placeholders, with Smaller and Larger), Floor (auto-detect floor, pick floor, calibrate room scale with a known camera height), Scan (go to start, save starting view, up axis, metres per scan unit) and Detail (scan filtering), plus an Overhead map of cameras, marks and stand-ins. 'Send this angle' turns the framed view into a new image, either 'Current view' only or 'Scene references' (background, composition, depth and stand-ins), with a destination, a model and an optional prompt to improve image quality. A 'Shape Shot' dialog (with a Set picker) is also available.",
+      "whyToUse": "Keep the same room or location across many shots.",
+      "inputRequired": "A splat scan file.",
+      "restrictions": "Large scans load slowly and need a capable browser; a scan that looks too small may need scale calibration."
+    },
+    {
+      "feature": "Director tab: Script to Generate",
+      "explanation": "The Director tab ('Plan your film') walks a project through five sub-tabs: Script, Breakdown, Shotlist, Storyboard and Generate, with an 'Auto-sync' switch that re-runs the breakdown and shotlist after edits. A new project starts with 'Start your script': New Screenplay, New Beat Sheet (no dialogue), Upload (.fdx, .fountain, .txt or .md), or tell the assistant your idea, with chips such as 'Short film about...' and 'Help me brainstorm...'; the Script Assistant can 'Draft it' (changes appear as a diff you accept or decline) or 'Brainstorm first'. Breakdown lists scenes and their assets; Shotlist is a board per scene with Scene event, Physical action, Style prefix, per-shot actions and 'Queue for Generate'; a shotlist can be brought in with 'Import from Claude' or a .json file. Storyboard turns each numbered multishot into a frame ('Start storyboard', 'Reference lock', Shot prompt, 'Needs retry', 'Outdated'). Generate lists clips in a rail where you edit Prompt, Subject, Action, Location and Camera, set Seconds, and generate takes. A Look Bible (genre, film references, look notes) and a spend card (requests, tokens, spend) support the film.",
+      "whyToUse": "Plan a short film or video from words to generated shots in one place.",
+      "inputRequired": "A script, beat sheet or idea; Elements for characters and locations help.",
+      "restrictions": "Uses the AI models and providers set up in Settings. 'Importing replaces existing clips, takes, and storyboard frames only in the scenes listed above.'"
+    },
+    {
+      "feature": "LLM tab (Copilot)",
+      "explanation": "The LLM tab ('Your AI workspace') is a chat Copilot that knows your project (clips, transcripts, visual summaries and timelines are counted on its start page). You pick a model, type in 'Ask anything', or start from suggested prompts; a cloud model needs your OpenAI key ('Add your OpenAI key in Settings to use chat.'). Other backends the tab can offer are a local Ollama model ('Local Runtime') and the Claude, Codex or Gemini command-line tools, depending on the deployment. It can propose cuts: each plan shows its timeline name and summary with three views, Paper Edit, Visual Preview and Raw Plan, and buttons such as 'Create Timeline' (or create a combined timeline from several parts), 'Open in Edit' and 'Open Combined'. An editorial brief with Piece Type, Audience, Tone and Pacing, personas (Documentary Editor, Brand Storyteller, Interview Producer, Promo / Trailer Editor, Social Shortform Editor) and a Reference Timeline can steer the result. The sidebar keeps chat history ('Delete chat'), and a tab indicator shows when Copilot is thinking or a response is ready. The Skills button opens the Skill Builder.",
+      "whyToUse": "Ask questions about your footage and get rough cuts, selects and shot lists as timelines.",
+      "inputRequired": "A model key (or a local model) and project media.",
+      "restrictions": "Quality depends on the project being analysed (transcripts and visual summaries). The older Classic assistant is a separate page."
+    },
+    {
+      "feature": "Skill Builder",
+      "explanation": "On the LLM tab, the 'Skills' button opens the Skill Builder: a list of built-in skills (shot-list, storyboard, shot-list-video, editorial-brief, rough-cut, remove-dead-space, prompt-writer, selects-highlights, b-roll-planner, delivery-prep and character-look-bible) and your own. 'New skill' lets you describe what it should do ('What should this skill do?') and have a draft written; you can edit its Description and Instructions, 'Import SKILL.md', mark it Active, 'Use in chat' or Delete it. A saved skill appears in your skills list as 'Skill saved to your skills list.'",
+      "whyToUse": "Reuse a step-by-step way of working with Copilot, such as shot lists or delivery prep.",
+      "inputRequired": "A description or a SKILL.md file.",
+      "restrictions": "Built-in skills are marked Built-in."
+    },
+    {
+      "feature": "Assistant and Voice Director",
+      "explanation": "Two buttons at the top right work on any tab. 'Assistant' (chat icon) opens a drawer titled 'Ask or assign a task' for questions about this project, shot notes, coverage or what to do next, with a model picker, 'New chat' and the placeholder 'Ask about anything on your canvas...'; it uses the same LLM list as Director. 'Voice Director' (microphone, shortcut Cmd/Ctrl+Shift+Space) opens a spoken conversation ('Talk through the scene'): you brainstorm out loud and nothing changes until you say 'execute it' or 'apply that'; changing the voice starts a new conversation and 'End conversation' stops it.",
+      "whyToUse": "Get help or talk through a scene without leaving the page you are on.",
+      "inputRequired": "An OpenAI key and, for Voice Director, microphone permission.",
+      "restrictions": "Without a key Voice Director says 'Add an OpenAI API key in Settings, then try Voice Director again.' The same shortcut also opens Frame Chat; see that feature."
+    },
+    {
+      "feature": "Publish tab: Social, Contacts and Email",
+      "explanation": "Besides Share & Leads, the Publish tab has three more sections, remembered between visits. Social ('Publish to social networks') lists your videos with a search box and an aspect-ratio filter and an Export button. Contacts keeps a list of people you collect or add, with a search box, 'Came from' and Company columns, 'Import CSV' and 'Download CSV', and a remove button. Email ('Email your contacts') connects MailerLite with an API token, lets you choose a group, so you can email your contacts a link to the video.",
+      "whyToUse": "Get the video out and keep the people who respond.",
+      "inputRequired": "A published video link; a MailerLite token for Email.",
+      "restrictions": "Email says 'Your video is not published yet. Publish it in Share & Leads and its link fills in here, or paste any https link.' Which social networks are supported was not confirmed."
+    },
+    {
+      "feature": "Analytics tab and Retarget",
+      "explanation": "The Analytics tab ('Plays, audience & alerts') shows what happened after you published, in four views: Analytics (plays, watch time, retention, buttons and forms), Audience, Retarget (retarget suggestions) and Alerts (choose which alerts you get, browser push and quiet hours for your whole account). A Retarget button in the header opens the Retarget view from any tab. Before a video is published or measured, a labelled sample is shown, and 'Open Publish & Leads' takes you to publishing.",
+      "whyToUse": "See who watched and decide what to send next.",
+      "inputRequired": "A published video; an account for Audience, Retarget and Alerts.",
+      "restrictions": "Without an account you only see Analytics ('Audience, Retarget and Alerts need an account'). If the data cannot load it says 'Analytics is not available for this project yet'."
+    },
+    {
+      "feature": "Settings page",
+      "explanation": "The gear button at the top right opens app Settings (press it again to return). Sections include API Keys (fal.ai, OpenAI, kie.ai, RunPod and others), ElevenLabs, and Preferences: default transcription engine ('On your device (Whisper)' or a cloud option), Auto visual indexing and 'Analyze new imports automatically', Background Vision Model, Cut Vision Model, Max Concurrent Vision Jobs, and 'Reduce animations'. Defaults for new timelines can be set for Resolution (HD, Full HD, 2K, 4K), Frame Rate and Aspect Ratio. A RunPod area can create a GPU pod and shows its steps (validate accounts, create GPU pod, download models, load models, ready).",
+      "whyToUse": "Add the keys the AI features need and set defaults once.",
+      "inputRequired": "Your own provider keys.",
+      "restrictions": "GPU pod setup is only for people with a RunPod account."
+    },
+    {
+      "feature": "Library and Add to timeline browsers",
+      "explanation": "In the Edit tab's left panel, a 'Library' tab sits beside 'Media'. Its categories are Animations, Effects, Looks, Overlays & forms, Sounds, Stock & AI media, Template videos and Transitions, with one search box ('Search animations, templates, videos, sounds...'); a button opens the full 'Add to timeline' window with previews. Clicking an item puts it at the playhead. Overlays & forms includes Lead Generator and List Builder designs and end screens. Stock & AI media lets you search free Pexels and Pixabay photos and videos or make an AI clip or image (describe it, then pick aspect ratio, length, resolution or quality and press Generate); the Sound library has a 'Search sounds...' box. Template videos can be filtered by aspect ratio, type, clip length and logo. A new empty timeline shows 'Start your video': Add your video, Pick a template video, or Make a video for me.",
+      "whyToUse": "Add ready-made animations, stock footage, sounds and AI clips without leaving the timeline.",
+      "inputRequired": "None for stock; a provider key for AI generation.",
+      "restrictions": "Stock footage comes from Pexels and Pixabay. Anything you make in Spaces, Studio or Director also appears in Stock & AI media."
+    },
+    {
+      "feature": "Advanced clip tools",
+      "explanation": "Several tools open as dialogs from the Edit tab. The clip right-click menu has 'Sync Audio' (choose Video (source) and Audio (target), optional scratch audio) and the media pool has a batch version that matches videos to audio files ('Keep (muted)', Replace). In the clip properties, the Zoom section has 'Follow subject' (drag a box around a subject, set Minimum confidence and Zoom amount, then 'Apply follow zoom'; it can also pin the subject to the centre). Speed ramps open a 'Speed curve' editor with presets, points and 'Apply curve'. The Effects section has a color scopes toggle and a plugin pack library ('Install from URL'). Keyframe easing opens a curve editor. For personalised videos, 'Preview as' picks a contact, and the Personalization panel offers 'Add at playhead', 'Check contacts' and 'Make all Video Ready'.",
+      "whyToUse": "Fine control for syncing sound, following subjects, retiming and personalising.",
+      "inputRequired": "Clips on the timeline.",
+      "restrictions": "Follow subject only works on video clips. 'Make all Video Ready' uses your OpenAI key. Exact menu placement of each tool was not verified."
     }
   ],
   "howToUse": "1. Open Timeline Editor from the side menu or go to #/timeline. 2. In the Project Manager, click New project, type a name in the Project name... box and open it. 3. Open the Edit tab. 4. Import or generate media into the media pool and drag clips onto tracks in the timeline. 5. Press Space to play and pause; use Left and Right arrows to step one frame. 6. Pick a tool from the sidebar (for example Blade Tool, B) to split clips, or use trim tools to adjust them. 7. Click a clip to change its properties, or right-click it for the clip menu. 8. Optionally use Fill Gap, Extend, Music Tool or Mask Tool for AI help. 9. Open the Export tab, choose a Preset, Frame Rate and Aspect ratio. 10. Click Render and wait for the progress to finish, then download the MP4. 11. Optionally click Export FCPXML to continue in another editor.",
