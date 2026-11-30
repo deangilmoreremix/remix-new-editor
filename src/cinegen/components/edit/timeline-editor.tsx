@@ -36,6 +36,7 @@ import {
   getLinkedIds,
 } from '@cinegen/lib/editor/timeline-operations';
 import { SyncAudioDialog } from './sync-audio-dialog';
+import { PersonalizationPanel } from './personalization-panel';
 import { extractWaveformPeaks } from '@cinegen/lib/editor/waveform';
 import { generateId } from '@cinegen/lib/utils/ids';
 import { toFileUrl } from '@cinegen/lib/utils/file-url';
@@ -978,7 +979,8 @@ export function TimelineEditor({
   // [remix] The real Personalize window, on this video and sharing its overlays (one overlay model with the window's guided editor)
   const personalizeStateRef = useRef({ assets: state.assets, overlays: state.overlays, timeline });
   personalizeStateRef.current = { assets: state.assets, overlays: state.overlays, timeline };
-  const handleOpenPersonalization = useCallback(async (openTo?: string) => {
+  const [personalizationOpen, setPersonalizationOpen] = useState(false);
+  const handleOpenPersonalizeWindow = useCallback(async (openTo?: string) => {
     try {
       const { openPersonalizeWindow } = await import('@cinegen/lib/personalization/open-window');
       await openPersonalizeWindow({ getState: () => personalizeStateRef.current, dispatch, projectId, openTo });
@@ -3347,7 +3349,7 @@ export function TimelineEditor({
         onRemove={(id) => { dispatch({ type: 'REMOVE_OVERLAY', overlayId: id }); if (getSelectedOverlay() === id) selectOverlay(null); }}
         onOpenSpeech={handleOpenSpeech}
         onOpenGenerator={() => { void handleOpenGenerator(); }}
-        onOpenPersonalization={() => { void handleOpenPersonalization(); }}
+        onOpenPersonalization={() => setPersonalizationOpen(true)}
         onUpdate={(id, updates) => dispatch({ type: 'UPDATE_OVERLAY', overlayId: id, updates })}
       />
 
@@ -3726,6 +3728,7 @@ export function TimelineEditor({
           projectId={projectId}
         />
       )}
+      {personalizationOpen && <PersonalizationPanel project={personalizeStateRef.current} onClose={() => setPersonalizationOpen(false)} onOpenWindow={(openTo) => { setPersonalizationOpen(false); void handleOpenPersonalizeWindow(openTo); }} />}
     </div>
   );
 }
