@@ -7840,7 +7840,7 @@ export function TimelineEditorPage() {
         mediaType: mediaUrl ? 'video' : undefined,
         onComplete: (completion) => {
           // After personalization, offer the landing page builder
-          if (completion && (completion.overlay || completion.generations?.length)) {
+          if (completion && (completion.overlay || completion.outputs?.videos?.length || completion.outputs?.images?.length)) {
             setTimeout(() => openLandingPageBuilderModal(state, showToast), 2500);
           }
         },
