@@ -40,7 +40,7 @@ describe('Preview step — Call button panel', () => {
     const onConfirm = vi.fn();
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), extraSources: [endscreens], onConfirm, ...extra });
     m.open(); m.s.started = true; m.s.selectedVideos = [1, 2].map((n) => ({ id: `v${n}`, kind: 'video', source: 'x', title: `C${n}`, url: `https://x.test/${n}.mp4`, poster: '', duration: 6 }));
-    m.s.script.text = 'One.\nTwo.'; m.s.step = STEPS.PREVIEW;
+    m.s.script.text = 'One.\nTwo.'; m.s.step = STEPS.PERSONALIZE;
     toggleAnimation(m.s, card); m.paint();
     return { m, resolve, onConfirm };
   };
@@ -67,6 +67,7 @@ describe('Preview step — Call button panel', () => {
     await m.addToTimeline();
     expect(onConfirm).not.toHaveBeenCalled();
     expect(document.querySelector('.tg-toast, #tg-toast')?.textContent || m.ui.toast).toContain('phone number');
+    m.s.step = STEPS.ADD; m.paint();
     document.querySelector('#tg-export').click();
     await vi.waitFor(() => expect(document.querySelector('#tg-exportstatus .tg-status--error').textContent).toContain('phone number'));
     expect(exportVideo).not.toHaveBeenCalled();
