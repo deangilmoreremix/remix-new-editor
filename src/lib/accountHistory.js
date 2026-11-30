@@ -91,8 +91,21 @@ export async function deleteFromAccount(client, ownerId, url) {
 export const HISTORY_PENDING_PREFIX = 'sv_history_pending:';
 const PENDING_PREFIX = HISTORY_PENDING_PREFIX;
 const readList = (storage, key) => { try { const v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const writeList = (storage, key, list) => { try { if (list.length) storage.setItem(key, JSON.stringify(list)); else storage.removeItem(key); } catch { /* storage unavailable */ } };
+const writeList = (storage, key, list) => { try { if (list.length) storage.setItem(key, JSON.stringify(list)); else storage.removeItem(key); return true; } catch { return false; } };
 const unsynced = (list) => list.filter((e) => e && !e.synced && toRow(e));
+
+/**
+ * Adds `entries` to `owner`'s set-aside list. If the full list doesn't fit, the older set-aside entries are dropped
+ * before these. Returns whether it was saved.
+ */
+function setAside(storage, owner, entries) {
+  const key = PENDING_PREFIX + owner;
+  const merged = [...readList(storage, key), ...entries];
+  for (const n of [200, entries.length, Math.ceil(entries.length / 2), 1]) {
+    if (writeList(storage, key, merged.slice(-Math.min(n, merged.length)))) return true;
+  }
+  return false;
+}
 
 /**
  * Synchronous part of the ownership rule, safe to call before any local write. Returns 'mine' | 'claimed' | 'switched'.
@@ -106,9 +119,11 @@ export function ensureBrowserOwner(storage, ownerId) {
   try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return 'mine'; }
   if (owner === ownerId) return 'mine';
   if (owner) {
+    // The lists are removed before the set-aside copy is written: that copy is a subset of them, so removing them
+    // first frees the space it needs even when storage is nearly full.
     const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k)));
-    if (keep.length) writeList(storage, PENDING_PREFIX + owner, [...readList(storage, PENDING_PREFIX + owner), ...keep].slice(-200));
     LOCAL_HISTORY_KEYS.forEach((k) => { try { storage.removeItem(k); } catch { /* ignore */ } });
+    if (keep.length) setAside(storage, owner, keep);
   }
   try { storage.setItem(HISTORY_OWNER_KEY, ownerId); } catch { /* storage unavailable */ }
   return owner ? 'switched' : 'claimed';
@@ -151,6 +166,8 @@ export function setAsideUnsynced(storage) {
   try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return 0; }
   if (!owner) return 0;
   const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k)));
-  if (keep.length) writeList(storage, PENDING_PREFIX + owner, [...readList(storage, PENDING_PREFIX + owner), ...keep].slice(-200));
-  return keep.length;
+  if (!keep.length) return 0;
+  // The account's lists are wiped by the reset anyway; removing them first frees the space the copy needs.
+  LOCAL_HISTORY_KEYS.forEach((k) => { try { storage.removeItem(k); } catch { /* ignore */ } });
+  return setAside(storage, owner, keep) ? keep.length : 0;
 }

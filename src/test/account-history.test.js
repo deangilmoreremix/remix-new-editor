@@ -80,3 +80,18 @@ it('syncBrowserHistory sends the new entry even when browser storage is unusable
   expect(await syncBrowserHistory(client, null, 'user_A', [{ url: 'https://x/new.mp4', type: 'video' }])).toBe(1);
   expect(sent.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://x/new.mp4']]);
 });
+
+it('switching accounts with storage nearly full still keeps the previous account\'s unsynced results', () => {
+  // A fake with a byte quota: the set-aside copy only fits once the original lists are removed.
+  const m = new Map();
+  const size = () => [...m.entries()].reduce((n, [k, v]) => n + k.length + v.length, 0);
+  const s = { getItem: (k) => (m.has(k) ? m.get(k) : null), removeItem: (k) => m.delete(k),
+    setItem: (k, v) => { const prev = m.get(k); m.set(k, String(v)); if (size() > 400) { if (prev === undefined) m.delete(k); else m.set(k, prev); throw new Error('QuotaExceededError'); } } };
+  s.setItem(HISTORY_OWNER_KEY, 'A');
+  s.setItem('video_history', JSON.stringify([{ url: 'https://x/a-unsynced-result-with-a-long-name-1.mp4' }, { url: 'https://x/a-unsynced-result-with-a-long-name-2.mp4' }]));
+  s.setItem('muapi_history', JSON.stringify([{ url: 'https://x/a-unsynced-image-with-a-long-name.png' }]));
+  ensureBrowserOwner(s, 'B');
+  expect(JSON.parse(s.getItem('sv_history_pending:A')).map((e) => e.url)).toHaveLength(3);
+  expect(s.getItem('video_history')).toBeNull();
+  expect(s.getItem(HISTORY_OWNER_KEY)).toBe('B');
+});
