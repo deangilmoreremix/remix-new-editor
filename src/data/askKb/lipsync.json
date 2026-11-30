@@ -29,7 +29,14 @@
     "Result canvas with Download, Regenerate, New, Publish to Social, and Add AI Captions buttons.",
     "History panel of recent generations (stored in your browser, up to 30 entries).",
     "Resumes generations that were still running if you refresh the page (banner: 'Resuming N pending generation(s)...').",
-    "Extra tools menu with GTM Boost, Recipes, Prompts; a Thumbnail button; and a Personalize trigger."
+    "Extra tools menu with GTM Boost, Recipes, Prompts; a Thumbnail button; and a Personalize trigger.",
+    "Upload slots with percentage progress, READY state, drag and drop, and click-to-clear.",
+    "Play/pause preview of the uploaded audio.",
+    "Advanced Options panel with the selected model's extra settings.",
+    "Native Audio toggle for models that support it.",
+    "Create landing page and Retarget buttons on the result.",
+    "History strip: click to reopen, hover to download or delete.",
+    "Generate button checks and error messages, plus Pexels attribution chip."
   ],
   "featureExplanations": [
     {
@@ -80,6 +87,55 @@
       "whyToUse": "To save, repeat, share or caption the result.",
       "inputRequired": "A finished generation.",
       "restrictions": "Regenerate reuses the current inputs and clicks Generate again."
+    },
+    {
+      "feature": "Upload slots (IMAGE, VIDEO, AUDIO)",
+      "explanation": "Each source is a small square button: 'IMAGE' (title 'Upload portrait image'), 'VIDEO' (title 'Upload source video', shown only in Video mode) and 'AUDIO' (title 'Upload audio file'). While uploading, the slot shows a percentage; when done it shows READY and the status line shows a check mark with the file name. You can also drop a file on a slot ('Drop an image file here.', 'Drop a video file here.', 'Drop an audio file here.' if the file type is wrong). Clicking a slot that is READY clears it so you can pick another file. Switching between Portrait Image and Video mode clears the file of the other mode.",
+      "whyToUse": "Add or swap the face, the video or the voice quickly.",
+      "inputRequired": "An image (Portrait Image mode) or a video (Video mode), plus an audio file.",
+      "restrictions": "You must be signed in to upload; failed uploads show 'Image upload failed', 'Video upload failed' or 'Audio upload failed' with the reason."
+    },
+    {
+      "feature": "Audio preview",
+      "explanation": "Once an audio file is READY a small round play button appears next to the 'No audio' / file-name status. Press it to listen to the uploaded audio and press it again to pause.",
+      "whyToUse": "Check that you picked the right voice track before spending credits.",
+      "inputRequired": "An uploaded audio file.",
+      "restrictions": "Plays the uploaded file only, not the generated video."
+    },
+    {
+      "feature": "Advanced options",
+      "explanation": "The 'Advanced' button opens an 'Advanced Options' panel (the button then reads 'Less'; an X inside the panel also closes it). It lists the extra settings of the selected model, such as a seed on models that have one, and changes when you switch model. Resolution is not repeated there because it has its own button.",
+      "whyToUse": "Fine-tune a model beyond resolution and prompt.",
+      "inputRequired": "None.",
+      "restrictions": "Which settings appear depends on the model; a model with no extra settings shows an empty panel."
+    },
+    {
+      "feature": "Native Audio toggle",
+      "explanation": "A 'Native Audio' on/off switch appears only for models that support native audio, and is hidden (and reset to off) for the others. Switching input mode resets it according to the first model of that mode.",
+      "whyToUse": "Use it with models that can produce their own sound along with the picture.",
+      "inputRequired": "None.",
+      "restrictions": "Hidden for most models."
+    },
+    {
+      "feature": "Create landing page and Retarget",
+      "explanation": "The result canvas also has 'Create landing page', which opens the landing page picker with the finished video loaded, and 'Retarget', which turns the video into a tracked video with a shareable link, switches Retarget on and opens its Retarget view in Analytics.",
+      "whyToUse": "Publish the clip on a page or follow up with people who watched it.",
+      "inputRequired": "A finished video with an https link.",
+      "restrictions": "Retarget needs you to be signed in ('Sign in to use Retarget...') and a finished video; otherwise it says 'Retarget needs a finished video with a link.'"
+    },
+    {
+      "feature": "History thumbnails: reopen, download, delete",
+      "explanation": "The History strip on the right shows one square video per result (the newest has a highlight). Click one to load it into the result canvas. Hover it for a download button (saved as lipsync-<id>.mp4) and a delete button, which asks 'Delete this generation? This cannot be undone.' before removing it.",
+      "whyToUse": "Reuse or clean up earlier results.",
+      "inputRequired": "At least one result.",
+      "restrictions": "The strip keeps up to 30 entries in this browser. Every finished result is also saved to your generation library."
+    },
+    {
+      "feature": "Generate button and checks",
+      "explanation": "'Generate ✨' checks your plan, then that an audio file is uploaded ('Please upload an audio file first.') and that a portrait image ('Please upload a portrait image first.') or source video ('Please upload a source video first.') is there, and that you are signed in. While running the button reads 'Generating...' and on failure it briefly shows 'Error: ...' with the reason. If you picked a stock photo or video with the compass buttons, a Pexels attribution chip is shown under the upload row.",
+      "whyToUse": "Tells you exactly what is missing before credits are used.",
+      "inputRequired": "Audio plus an image (Portrait Image mode) or a video (Video mode).",
+      "restrictions": "If you made a thumbnail with the Thumbnail button, it is sent along with the request."
     }
   ],
   "howToUse": "1. Open Lip Sync Studio from the side menu (#/lipsync). 2. Next to 'Input:' choose '🖼 Portrait Image' (photo + audio) or '🎬 Video' (existing video + audio). 3. Upload your media: click the portrait image button (Upload portrait image) or the video button (Upload source video), or browse Pexels stock media. 4. Upload an audio file with the audio button (Upload audio file). The status labels change from 'No image'/'No video'/'No audio' to a check mark with the file name. 5. Click the model button and pick a model from the 'Portrait Image' or 'Video' group. 6. If a resolution button is shown, choose a resolution. 7. Optionally type a prompt in 'Optional: describe the talking style or motion...' (only if the model shows the box). 8. Click 'Generate ✨' and wait while the button shows 'Generating...'. 9. When the video appears, press '↓ Download', '↻ Regenerate', 'Publish to Social' or '💬 Add AI Captions'. Use '+ New' to start again.",
@@ -99,9 +155,26 @@
     "Use a short audio clip (the built-in tips suggest keeping audio under 60 seconds).",
     "Leave the resolution on its default, click Generate, and judge the result before trying other models."
   ],
-  "inputs": ["Portrait image", "Source video", "Audio file", "Model", "Resolution", "Prompt (optional)", "Thumbnail (optional)"],
-  "requiredInputs": ["Audio file", "Portrait image (Portrait Image mode) or Source video (Video mode)", "Model (a default is preselected)"],
-  "optionalInputs": ["Resolution", "Prompt", "Custom thumbnail", "Seed (advanced, only on models that expose it)"],
+  "inputs": [
+    "Portrait image",
+    "Source video",
+    "Audio file",
+    "Model",
+    "Resolution",
+    "Prompt (optional)",
+    "Thumbnail (optional)"
+  ],
+  "requiredInputs": [
+    "Audio file",
+    "Portrait image (Portrait Image mode) or Source video (Video mode)",
+    "Model (a default is preselected)"
+  ],
+  "optionalInputs": [
+    "Resolution",
+    "Prompt",
+    "Custom thumbnail",
+    "Seed (advanced, only on models that expose it)"
+  ],
   "inputDetails": [
     {
       "name": "Portrait image",
@@ -146,7 +219,10 @@
       "restrictions": "Not sent for models that do not accept prompts."
     }
   ],
-  "generationModes": ["Portrait Image (image + audio -> video)", "Video (video + audio -> video)"],
+  "generationModes": [
+    "Portrait Image (image + audio -> video)",
+    "Video (video + audio -> video)"
+  ],
   "modeExplanations": [
     {
       "mode": "Portrait Image",
@@ -160,7 +236,12 @@
     }
   ],
   "modelCapabilities": "Models are read from the studio's model list in src/lib/models.js. Portrait Image group (first is the default, Infinite Talk): Infinite Talk, Wan 2.2 Speech to Video, LTX 2.3 Lipsync, LTX 2 19B Lipsync (these four take a prompt; Infinite Talk and Wan offer 480p/720p, the two LTX models offer 480p/720p/1080p with 720p default), Kling v1 Avatar Standard, Kling v1 Avatar Pro, Kling v2 Avatar Standard, Kling v2 Avatar Pro, and Omnihuman 1 5 (a separate output resolution of 720 or 1080 is defined in its inputs, but the studio resolution button only reads a field named 'resolution', so it may not appear). Video group (first is the default, Sync Lipsync): Sync Lipsync, LatentSync, Creatify Lipsync, Veed Lipsync, Infinite Talk V2V (prompt and 480p/720p), and Volcengine Video to Video Lip Sync (its own mode option lite/basic). Catalog descriptions: Infinite Talk animates a portrait into a talking video driven by audio; Wan 2.2 generates a talking portrait from an image and audio; LTX 2.3 is described as high-quality lipsync from portrait and audio; Sync Lipsync produces realistic lipsync from audio; LatentSync is video-to-video lipsync for high-quality audio-driven lip animation; Creatify is optimized for speed, quality and consistency; Veed generates realistic lipsync from any audio; Kling Avatar Standard vs Pro are the standard and premium tiers for talking avatars from a single image plus audio; Omnihuman 1.5 generates realistic talking head video from a portrait and audio. The comparison data file (price/speed/quality scores) contains no entries for lip sync models, so no price, speed or quality ranking is stated here. The public model catalog also lists FLUX 3 Lip Sync, but it has no mode category in the studio and does not appear in either group.",
-  "outputs": ["A lip-synced video (MP4) shown in the result canvas", "Downloadable file named like lipsync-<id>.mp4", "A History entry stored in your browser", "Optional AI-captioned preview"],
+  "outputs": [
+    "A lip-synced video (MP4) shown in the result canvas",
+    "Downloadable file named like lipsync-<id>.mp4",
+    "A History entry stored in your browser",
+    "Optional AI-captioned preview"
+  ],
   "limitations": [
     "Audio is required in both modes; a portrait or video is required depending on mode.",
     "Upload size limits come from the shared MuAPI limits: images 10MB, video 50MB, audio 10MB.",
@@ -285,13 +366,23 @@
     {
       "title": "Personalized greeting video",
       "description": "Make a person in a photo say a custom message.",
-      "steps": ["Record or generate the message audio.", "Upload a portrait.", "Upload the audio.", "Generate."],
+      "steps": [
+        "Record or generate the message audio.",
+        "Upload a portrait.",
+        "Upload the audio.",
+        "Generate."
+      ],
       "expectedOutput": "A short talking-head MP4."
     },
     {
       "title": "Dubbing a social clip into another language",
       "description": "Replace the original speech with translated speech and match the lips.",
-      "steps": ["Switch to Video mode.", "Upload the clip and the translated audio.", "Pick a Video-group model.", "Generate."],
+      "steps": [
+        "Switch to Video mode.",
+        "Upload the clip and the translated audio.",
+        "Pick a Video-group model.",
+        "Generate."
+      ],
       "expectedOutput": "The same clip with lip movement matched to the new audio."
     }
   ],
@@ -342,12 +433,38 @@
     "Download finished videos right away.",
     "Use Audio Studio to produce consistent voice tracks."
   ],
-  "relatedStudios": ["avatar", "audio", "video", "videotools", "character"],
+  "relatedStudios": [
+    "avatar",
+    "audio",
+    "video",
+    "videotools",
+    "character"
+  ],
   "relatedStudioGuidance": [
-    {"studio": "audio", "relationship": "Creates the voice or music you upload here.", "whenToMove": "When you need speech from text or a cloned voice.", "why": "Lip Sync Studio needs an audio file as input."},
-    {"studio": "avatar", "relationship": "Offers talking-avatar and lip sync models in a single-form layout.", "whenToMove": "When you prefer the Avatar Studio form or want its Native Audio toggle on supporting models.", "why": "Uses an overlapping set of models with a different interface."},
-    {"studio": "character", "relationship": "Creates consistent character images.", "whenToMove": "When you need a portrait of a character before animating it.", "why": "A good portrait improves lip sync results."},
-    {"studio": "video", "relationship": "Generates new videos from prompts.", "whenToMove": "When you want a new scene instead of animating a face.", "why": "Lip Sync Studio does not create scenes."}
+    {
+      "studio": "audio",
+      "relationship": "Creates the voice or music you upload here.",
+      "whenToMove": "When you need speech from text or a cloned voice.",
+      "why": "Lip Sync Studio needs an audio file as input."
+    },
+    {
+      "studio": "avatar",
+      "relationship": "Offers talking-avatar and lip sync models in a single-form layout.",
+      "whenToMove": "When you prefer the Avatar Studio form or want its Native Audio toggle on supporting models.",
+      "why": "Uses an overlapping set of models with a different interface."
+    },
+    {
+      "studio": "character",
+      "relationship": "Creates consistent character images.",
+      "whenToMove": "When you need a portrait of a character before animating it.",
+      "why": "A good portrait improves lip sync results."
+    },
+    {
+      "studio": "video",
+      "relationship": "Generates new videos from prompts.",
+      "whenToMove": "When you want a new scene instead of animating a face.",
+      "why": "Lip Sync Studio does not create scenes."
+    }
   ],
   "notConfirmed": [
     "Exact maximum audio/video duration per model is not stated in code.",
