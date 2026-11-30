@@ -238,3 +238,14 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | Quick starters and enhancer tags | `prompt_starters` | not run |
 | Animate default prompts | `animate_prompts` | not run |
 | Effects parameter rules | `effects_params`, `effects_validate` | not run |
+
+### Campaign and brand DNA (Brand Studio)
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| Options | `campaign_options` | not run |
+| Concepts | `campaign_concepts` | not run |
+| Per-platform asset copy and image call | `campaign_asset` | not run |
+| Brand DNA from a website | `brand_analyze` | not run |
+| asset_canvas_layout | not exposed | The canvas editor places the headline and logo on the picture in the browser; there is no call behind it. |
+| brand_vision_pass | not exposed | The app also uploads a screenshot and runs a vision model for colours and vibe; the MCP version uses the page colours and the text analysis only. |

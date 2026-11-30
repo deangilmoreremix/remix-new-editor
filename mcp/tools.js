@@ -312,6 +312,55 @@ customTools.push(
   { name: 'effects_validate', description: 'Check effect parameters against the Effects studio\'s own rules before generating; returns errors and the cleaned values. Free.', input: { params: z.record(z.string(), z.unknown()) }, run: builder('effect_validate') },
 );
 
+// ── Campaign and brand DNA (the app's prompts; the text step runs on your own generation credit) ──────
+const TEXT_MODEL = 'gpt-5-nano';
+async function llm(client, prompt) {
+  const submitted = await client.submit(TEXT_MODEL, { prompt });
+  const id = submitted.request_id || submitted.id;
+  const r = id ? await client.wait(id, { timeoutMs: 90_000 }) : submitted;
+  if (r.status === 'failed') throw new Error(r.error || 'The text step failed.');
+  if (r.status === 'processing') throw new Error(`The text step is still running (request ${id}). Try again shortly.`);
+  const out = r.text ?? (typeof r.output === 'string' ? r.output : undefined) ?? (Array.isArray(r.outputs) ? r.outputs.find((x) => typeof x === 'string') : undefined);
+  if (typeof out !== 'string' || !out) throw new Error('The text step returned nothing.');
+  return out;
+}
+const brandObj = z.record(z.string(), z.unknown()).describe('A brand: { brandName, toneOfVoice[], brandPersonality[], primaryColors[], secondaryColors[], imageryStyle, layoutStyle, logoUrl, ... } (brand_analyze makes one)');
+customTools.push(
+  { name: 'campaign_options', description: 'Campaign goals and the platforms (with aspect ratios) that campaign_concepts and campaign_asset accept.', input: {}, run: (a, client) => client.studio('campaign', { action: 'options' }) },
+  {
+    name: 'campaign_concepts', timeoutMs: 120_000,
+    description: 'Brand Studio\'s campaign step: turns a brand and a goal into 4 on-brand campaign concepts (title, theme, hook, key message, CTA, visual direction). One small text generation on your own credit.',
+    input: { brand: brandObj, goal: z.string().max(40).describe('One of the goals from campaign_options'), direction: z.string().max(1000).optional() },
+    run: async (a, client) => {
+      const { prompt } = await client.studio('campaign', { action: 'concepts_prompt', brand: a.brand, goal: a.goal, direction: a.direction });
+      return client.studio('campaign', { action: 'concepts_parse', text: await llm(client, prompt) });
+    },
+  },
+  {
+    name: 'campaign_asset', timeoutMs: 120_000,
+    description: 'Brand Studio\'s asset step for one concept and platform: writes the headline, body and CTA within the platform\'s word caps (one small text generation) and returns the text-free background prompt plus the exact image_generate call to make for the picture. The picture is not generated here, so you can estimate it first.',
+    input: { brand: brandObj, concept: z.record(z.string(), z.unknown()).describe('One concept from campaign_concepts'), platform: z.string().max(30).describe('A platform id from campaign_options') },
+    run: async (a, client) => {
+      const { prompt } = await client.studio('campaign', { action: 'copy_prompt', brand: a.brand, concept: a.concept, platform: a.platform });
+      const copy = await client.studio('campaign', { action: 'copy_parse', text: await llm(client, prompt), platform: a.platform });
+      const img = await client.studio('campaign', { action: 'image_prompt', brand: a.brand, concept: a.concept, platform: a.platform, headline: copy.headline });
+      return { ...copy, image: { tool: 'image_generate', model: 'nano-banana', inputs: { prompt: img.prompt, aspect_ratio: img.aspect } } };
+    },
+  },
+  {
+    name: 'brand_analyze', timeoutMs: 150_000,
+    description: 'Brand DNA from a website: scrapes the site (brand_scrape), then runs the Brand Studio\'s text analysis (one small text generation on your own credit) and returns the brand record. The screenshot-based colour/vibe pass of the app is not run here; colours come from the page itself.',
+    input: { url: z.string().url().max(2000) },
+    run: async (a, client) => {
+      const scraped = await client.studio('brand-scrape', { url: a.url });
+      const { screenshot, ...site } = scraped?.data || scraped || {};
+      if (!site.title && !site.bodyText) throw new Error('That page could not be read. Check the address and try again.');
+      const { prompt } = await client.studio('campaign', { action: 'brand_prompt', site });
+      return client.studio('campaign', { action: 'brand_assemble', url: a.url, site, text: await llm(client, prompt) });
+    },
+  },
+);
+
 // ── Social publishing (upstream publish routes, run as the key's owner) ─────────────────────────────
 const PLATFORM = z.enum(['youtube', 'tiktok', 'instagram']);
 customTools.push(

@@ -858,6 +858,37 @@
           ]
         }
       }
+    },
+    "campaign": {
+      "title": "Campaign and brand DNA (Brand Studio)",
+      "items": {
+        "Options": {
+          "tools": [
+            "campaign_options"
+          ]
+        },
+        "Concepts": {
+          "tools": [
+            "campaign_concepts"
+          ]
+        },
+        "Per-platform asset copy and image call": {
+          "tools": [
+            "campaign_asset"
+          ]
+        },
+        "Brand DNA from a website": {
+          "tools": [
+            "brand_analyze"
+          ]
+        },
+        "asset_canvas_layout": {
+          "notExposed": "The canvas editor places the headline and logo on the picture in the browser; there is no call behind it."
+        },
+        "brand_vision_pass": {
+          "notExposed": "The app also uploads a screenshot and runs a vision model for colours and vibe; the MCP version uses the page colours and the text analysis only."
+        }
+      }
     }
   },
   "controlled": {
