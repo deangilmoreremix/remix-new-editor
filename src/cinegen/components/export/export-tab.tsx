@@ -1,5 +1,6 @@
 
 
+import { PersonalizedExport } from './personalized-export';
 import { resolveFit, DEFAULT_ASPECT } from '@cinegen/lib/occ/frame-geometry';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useWorkspace, getActiveTimeline } from '@cinegen/components/workspace/workspace-shell';
@@ -50,29 +51,32 @@ export function ExportTab() {
   );
   const latestJob = state.exports[state.exports.length - 1];
 
+  // [remix] the render request, shared by the normal export and the one-video-per-contact export
+  const exportArgs = useCallback((preset: ExportPreset, fps: 24 | 30 | 60, extras?: ExportExtras) => ({
+    preset,
+    fps,
+    clips: exportClips,
+    totalDuration,
+    // [remix] OpenChatCut export bitrate + render check
+    videoBitrate: extras?.videoBitrate, qa: extras?.qa, aspect: extras?.aspect,
+    // [remix] OpenChatCut motion-graphics templates on the overlay lane are rendered into the export
+    // [remix] visual overlays (text, stickers, call buttons, End Screens, Connect Forms…) are drawn into the render; interactive forms stay player-only
+    overlays: (state.overlays ?? []).filter((o) => o.type !== 'mg-template' && o.type !== 'hyperframes'),
+    mgOverlays: (state.overlays ?? []).filter((o) => o.type === 'mg-template').map((o) => ({ id: o.id, name: o.name, start: o.start, end: o.end, code: o.code, props: o.props })),
+    // [hyperframes] verified HyperFrames animations on the overlay lane (rendered by the sandboxed export runner)
+    hfOverlays: (state.overlays ?? []).filter((o) => o.type === 'hyperframes').map((o) => ({ id: o.id, name: o.name, start: o.start, end: o.end, blockId: o.blockId, props: o.props, blockWidth: o.blockWidth, blockHeight: o.blockHeight })),
+    // [remix] OpenChatCut GL transitions on dissolve cuts
+    transitions: (activeTimeline.transitions ?? []).filter((t) => t.glType && t.type === 'dissolve' && t.clipBId).map((t) => ({ glType: t.glType, glDef: t.glDef, clipAId: t.clipAId, clipBId: t.clipBId })),
+  }), [exportClips, totalDuration, activeTimeline.transitions, state.overlays]);
+
   const handleRender = useCallback(async (preset: ExportPreset, fps: 24 | 30 | 60, extras?: ExportExtras) => {
     try {
-      const job = await window.electronAPI.export.start({
-        preset,
-        fps,
-        clips: exportClips,
-        totalDuration,
-        // [remix] OpenChatCut export bitrate + render check
-        videoBitrate: extras?.videoBitrate, qa: extras?.qa, aspect: extras?.aspect,
-        // [remix] OpenChatCut motion-graphics templates on the overlay lane are rendered into the export
-        // [remix] visual overlays (text, stickers, call buttons, End Screens, Connect Forms…) are drawn into the render; interactive forms stay player-only
-        overlays: (state.overlays ?? []).filter((o) => o.type !== 'mg-template' && o.type !== 'hyperframes'),
-        mgOverlays: (state.overlays ?? []).filter((o) => o.type === 'mg-template').map((o) => ({ id: o.id, name: o.name, start: o.start, end: o.end, code: o.code, props: o.props })),
-        // [hyperframes] verified HyperFrames animations on the overlay lane (rendered by the sandboxed export runner)
-        hfOverlays: (state.overlays ?? []).filter((o) => o.type === 'hyperframes').map((o) => ({ id: o.id, name: o.name, start: o.start, end: o.end, blockId: o.blockId, props: o.props, blockWidth: o.blockWidth, blockHeight: o.blockHeight })),
-        // [remix] OpenChatCut GL transitions on dissolve cuts
-        transitions: (activeTimeline.transitions ?? []).filter((t) => t.glType && t.type === 'dissolve' && t.clipBId).map((t) => ({ glType: t.glType, glDef: t.glDef, clipAId: t.clipAId, clipBId: t.clipBId })),
-      });
+      const job = await window.electronAPI.export.start(exportArgs(preset, fps, extras));
       dispatch({ type: 'ADD_EXPORT', exportJob: job });
     } catch (error) {
       console.error('Failed to start render:', error);
     }
-  }, [dispatch, exportClips, totalDuration, activeTimeline.transitions, state.overlays]);
+  }, [dispatch, exportArgs]);
 
   useEffect(() => {
     if (!activeJob) {
@@ -116,6 +120,7 @@ export function ExportTab() {
         </p>
 
         <ExportSettings hasClips={hasClips} blockedReason={blockedReason} onRender={handleRender} aspect={activeTimeline.aspect ?? DEFAULT_ASPECT} fit={resolveFit(undefined, activeTimeline)} onFit={(fit) => dispatch({ type: 'SET_TIMELINE', timelineId: activeTimeline.id, timeline: { ...activeTimeline, fit } })} onAspect={(aspect) => dispatch({ type: 'SET_TIMELINE', timelineId: activeTimeline.id, timeline: { ...activeTimeline, aspect } })} />
+        <PersonalizedExport hasClips={hasClips && !activeJob} exportArgs={exportArgs} />
         {/* [remix] OpenChatCut FCPXML export (Final Cut Pro / Premiere / DaVinci Resolve) */}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
           <button type="button" disabled={!hasClips} data-testid="export-fcpxml" onClick={() => {
