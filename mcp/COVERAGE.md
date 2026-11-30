@@ -257,3 +257,21 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 |---|---|---|
 | Storyboard, breakdown, shot list, beat sheet, rewrite, look bible, music plan | `script_tool` | not run |
 | script_chat_frame_raw | not exposed | The editor chat, Frame Chat and the free-form call work on the open timeline or a frame; they are available through the open tab (timeline tools), not as stand-alone writing tasks. |
+
+### Cinema Template
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| template_library_and_scene_planning | not exposed | The ~500 showcase templates and their prompts are a browser-side library (src/data/*Demos.js, prompts loaded lazily from the site); the studio's scene planner works on those objects. The generation itself is available as video_generate / video_from_image with the template's prompt, and cinema_prompt builds camera prompts. |
+
+### Saved assets library
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| assets_list | not exposed | The studio lists assets through an upstream /functions/v1/assets route that is not part of this app and is not scoped to the signed-in owner here, so it is not exposed. generation history (history_list) covers what you have generated. |
+
+### Image batch count
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| batch_count | not exposed | A studio control that repeats one request in the browser; call image_generate more than once to get several images. |
