@@ -63,8 +63,9 @@ export function removeSavedContent(idOrUrl) {
 export async function listContentLibrary() {
   const saved = readSaved();
   // Only the signed-in account's own rows: the table's read policy lets anyone read every row.
+  if (!isSupabaseConfigured()) return saved;
   const ownerId = getClerkUserId();
-  if (!isSupabaseConfigured() || !ownerId) return saved;
+  if (!ownerId) return saved;
   const { data, error } = await supabase
     .from('content_library')
     .select('*')

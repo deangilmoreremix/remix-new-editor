@@ -28,7 +28,8 @@ export function toRow(entry) {
   if (!url) return null;
   let parameters = entry.parameters && typeof entry.parameters === 'object' ? entry.parameters : {};
   if (entry.request_id) parameters = { ...parameters, muapi_request_id: entry.request_id };
-  if (JSON.stringify(parameters).length > 60000) parameters = {};
+  // The table allows < 64 KB (pg_column_size, bytes); measure bytes, not UTF-16 units, with a margin.
+  try { if (new TextEncoder().encode(JSON.stringify(parameters)).length > 48000) parameters = {}; } catch { parameters = {}; }
   return {
     studio: cut(entry.studio || 'image', 40),
     type: TYPES.has(entry.type) ? entry.type : 'image',
@@ -57,9 +58,13 @@ export function fromRow(row) {
   };
 }
 
-/** Saves entries to the signed-in account. Already-saved URLs are left as they are. Returns true on success. */
-export async function saveToAccount(client, entries) {
-  const rows = (Array.isArray(entries) ? entries : [entries]).map(toRow).filter(Boolean);
+/**
+ * Saves entries to the signed-in account. Already-saved URLs are left as they are. Returns true on success.
+ * The owner is set explicitly as well; RLS still refuses any owner but the caller's verified `sub`.
+ */
+export async function saveToAccount(client, entries, ownerId) {
+  const rows = (Array.isArray(entries) ? entries : [entries]).map(toRow).filter(Boolean)
+    .map((r) => (ownerId ? { ...r, clerk_user_id: ownerId } : r));
   if (!rows.length) return true;
   // Unique (clerk_user_id, url): a URL the account already has is skipped, not duplicated.
   const seen = new Set();
@@ -83,7 +88,8 @@ export async function deleteFromAccount(client, ownerId, url) {
   return !error;
 }
 
-const PENDING_PREFIX = 'sv_history_pending:';
+export const HISTORY_PENDING_PREFIX = 'sv_history_pending:';
+const PENDING_PREFIX = HISTORY_PENDING_PREFIX;
 const readList = (storage, key) => { try { const v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeList = (storage, key, list) => { try { if (list.length) storage.setItem(key, JSON.stringify(list)); else storage.removeItem(key); } catch { /* storage unavailable */ } };
 const unsynced = (list) => list.filter((e) => e && !e.synced && toRow(e));
@@ -119,7 +125,7 @@ export async function syncBrowserHistory(client, storage, ownerId) {
   const pendingKey = PENDING_PREFIX + ownerId;
   const todo = [...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k))), ...unsynced(readList(storage, pendingKey))];
   if (!todo.length) return 0;
-  const ok = await saveToAccount(client, todo).catch(() => false);
+  const ok = await saveToAccount(client, todo, ownerId).catch(() => false);
   if (!ok) return -1;
   // Re-read: the list may have changed during the upload. Only the uploaded URLs are marked.
   const done = new Set(todo.map((e) => e.url));

@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { navigate } from '../../lib/router.js';
+import { HISTORY_OWNER_KEY, HISTORY_PENDING_PREFIX } from '../../lib/accountHistory.js';
 
 // In-app nav handler used by every <a> in the auth header. We keep the
 // hrefs as `href="/<route>"` so the links remain valid and bookmarkable,
@@ -208,7 +209,7 @@ export async function clearClerkSession({ reload = true } = {}) {
     try {
       // A history list that belongs to an account (sv_history_owner, src/lib/accountHistory.js) is already in that
       // account's cloud history: drop it, so the next person to sign in on this browser never gets it.
-      const historyOwned = !!localStorage.getItem('sv_history_owner');
+      const historyOwned = !!localStorage.getItem(HISTORY_OWNER_KEY);
       for (const key of preservedLocalKeys) {
         if (key === 'muapi_history' && historyOwned) continue;
         const value = localStorage.getItem(key);
@@ -217,7 +218,7 @@ export async function clearClerkSession({ reload = true } = {}) {
       // Results an account made here that have not reached its history yet: kept for it, uploaded when it signs in.
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('sv_history_pending:')) preserved[key] = localStorage.getItem(key);
+        if (key && key.startsWith(HISTORY_PENDING_PREFIX)) preserved[key] = localStorage.getItem(key);
       }
     } catch {}
     try {

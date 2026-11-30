@@ -1,6 +1,6 @@
 // accountHistory.js: the row shape sent to public.smartvideo_generations and the browser-ownership rule.
 import { describe, it, expect } from 'vitest';
-import { toRow, fromRow, ensureBrowserOwner, HISTORY_OWNER_KEY } from '../lib/accountHistory.js';
+import { toRow, fromRow, ensureBrowserOwner, saveToAccount, HISTORY_OWNER_KEY } from '../lib/accountHistory.js';
 
 const store = (init = {}) => {
   const m = new Map(Object.entries(init));
@@ -21,6 +21,10 @@ describe('toRow', () => {
     const row = toRow({ url: 'https://x/a', type: 'text', parameters: { big: 'x'.repeat(70000) } });
     expect(row.type).toBe('image');
     expect(row.parameters).toEqual({});
+  });
+  it('parameter size is measured in bytes: multi-byte text under the character count but over the byte limit is dropped', () => {
+    expect(toRow({ url: 'https://x/a', parameters: { t: '\u{1F600}'.repeat(15000) } }).parameters).toEqual({});
+    expect(toRow({ url: 'https://x/a', parameters: { t: 'ok' } }).parameters).toEqual({ t: 'ok' });
   });
 });
 
@@ -53,4 +57,12 @@ describe('ensureBrowserOwner', () => {
     ensureBrowserOwner(s, 'B');
     expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/not-yet.mp4' }]);
   });
+});
+
+it('saveToAccount sends the caller as owner on every row, once per URL', async () => {
+  let sent;
+  const client = { from: () => ({ upsert: async (rows, opts) => { sent = { rows, opts }; return { error: null }; } }) };
+  expect(await saveToAccount(client, [{ url: 'https://x/a.mp4' }, { url: 'https://x/a.mp4' }, { url: 'blob:x' }], 'user_A')).toBe(true);
+  expect(sent.rows.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://x/a.mp4']]);
+  expect(sent.opts).toEqual({ onConflict: 'clerk_user_id,url', ignoreDuplicates: true });
 });
