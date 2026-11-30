@@ -1676,6 +1676,76 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     fetchSpy.mockRestore()
   })
 
+  // A signed-in session whose signed-in download route refused it: the public route serves the image, nothing can
+  // store it, so it stays an in-memory blob and must not be written to any client's saved library.
+  const importViaPublicFallback = async (selectClientId?: string) => {
+    imageProbe.loads.mockResolvedValue(false)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (String(url).includes('/api/demo/download-image')) {
+        const urls: string[] = JSON.parse(String(init?.body)).urls
+        return { ok: true, status: 200, json: async () => ({ ok: true, results: okResults(urls) }) } as Response
+      }
+      return { ok: false, status: 401, json: async () => ({ error: 'Unauthorized' }) } as Response
+    })
+    await renderProvider()
+    await openSource()
+    if (selectClientId) {
+      await act(async () => { ;(window as any).__personalizationCtx.useSavedClient(selectClientId) })
+      await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    }
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([discovered('w1', 'https://nocors.example/logo.png', 'logo', 'logo')])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+    return fetchSpy
+  }
+
+  it('public-route fallback in a signed-in session: the in-memory image is not written to the selected client\'s library', async () => {
+    localStorage.clear()
+    const { loadClientAssets } = await import('../clientAssets')
+    const { setCurrentClientId, createClient } = await import('../clientProfile')
+    const clientId = createClient({ businessName: 'Acme Roofing' }).id
+    setCurrentClientId(clientId)
+
+    const fetchSpy = await importViaPublicFallback(clientId)
+
+    const ctx = (window as any).__personalizationCtx
+    expect(ctx.selectedClientId).toBe(clientId)
+    expect(ctx.assets.primaryLogo?.url).toBeTruthy() // still usable in this session
+    expect(loadClientAssets(clientId).logos).toEqual([])
+    expect(loadClientAssets(clientId).primaryLogo).toBeNull()
+
+    setCurrentClientId(null)
+    fetchSpy.mockRestore()
+  })
+
+  it('public-route fallback in a signed-in session: a new client saved from the job does not take the in-memory image', async () => {
+    localStorage.clear()
+    const { loadClientAssets } = await import('../clientAssets')
+    const { setCurrentClientId } = await import('../clientProfile')
+    setCurrentClientId(null)
+
+    const fetchSpy = await importViaPublicFallback()
+
+    let saved: any = null
+    await act(async () => {
+      saved = await (window as any).__personalizationCtx.saveClient()
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(saved?.id).toBeTruthy()
+    expect(ctx.assets.primaryLogo?.url).toBeTruthy()
+    expect(loadClientAssets(saved.id).logos).toEqual([])
+    expect(loadClientAssets(saved.id).primaryLogo).toBeNull()
+
+    setCurrentClientId(null)
+    fetchSpy.mockRestore()
+  })
+
   it('reports and keeps blocked images whose download fails, alongside linked ones', async () => {
     imageProbe.loads.mockImplementation(async (url: string) => !url.includes('blocked'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {

@@ -2263,9 +2263,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const seen = new Set(before)
       return now.filter((asset) => !seen.has(asset))
     }
-    // A signed-out visitor's downloaded image is a blob URL that only exists in this tab (nothing uploads it): it
-    // stays in the job and is never written to the saved library, where it would come back as a dead link.
-    const savable = (asset: PersonalizationAsset) => !(access === 'anonymous' && isBlobUrl(asset.url) && !asset.uploadedUrl)
+    // An in-memory copy (a signed-out visitor's image, or one a public route served) stays in the job and is never
+    // written to the saved library, where it would come back as a dead link.
+    const savable = (asset: PersonalizationAsset) => !asset.memoryOnly
     const savablePrimary = (asset: PersonalizationAsset | null) => (asset && savable(asset) ? asset : null)
     const delta: ClientAssetLibrary = {
       identities: changed(current.identities, last.assets.identities).filter(savable),
@@ -2290,7 +2290,6 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     assets.products,
     assets.brandReferences,
     selectedClientId,
-    access,
   ])
 
   // Orphan reap: once the saved library has committed (its ref is fresh),
@@ -2945,13 +2944,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         saved = createClient(partial)
         // A brand-new client takes the assets already in the job; switching to
         // an existing client never copies anything (see the persist effect).
+        // In-memory copies stay in the job (see `memoryOnly` in types.ts).
+        const keep = (list: PersonalizationAsset[]) => list.filter((asset) => !asset.memoryOnly)
+        const keepPrimary = (asset: PersonalizationAsset | null) => (asset && !asset.memoryOnly ? asset : null)
         const library = mergeIntoClientLibrary(loadClientAssets(saved.id), {
-          identities: assets.identities,
-          primaryIdentity: assets.primaryIdentity,
-          logos: assets.logos,
-          primaryLogo: assets.primaryLogo,
-          products: assets.products,
-          brandReferences: assets.brandReferences,
+          identities: keep(assets.identities),
+          primaryIdentity: keepPrimary(assets.primaryIdentity),
+          logos: keep(assets.logos),
+          primaryLogo: keepPrimary(assets.primaryLogo),
+          products: keep(assets.products),
+          brandReferences: keep(assets.brandReferences),
         })
         saveClientAssets(saved.id, library)
         setSavedClientAssets(library)
@@ -4260,6 +4262,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
     }
 
+    // Items whose image the public download route served: nothing can store them (it needs no sign-in).
+    const publicServedIds = new Set(toImport.filter((item) => publicServed.has(item.previewUrl)).map((item) => item.id))
+
     // 2. Build assets: linked website images carry no file; edited and
     // downloaded images carry the bytes to store.
     const assetsToCreate: { item: DiscoveredAsset; blob: Blob | null; role: PersonalizationAsset['role']; isPrimary: boolean }[] = []
@@ -4309,6 +4314,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         sourceCategory: item.category,
         sourceType: item.sourceType,
         sourceDiscoveredAssetId: item.id,
+        // A downloaded copy nothing will store stays in this tab (see `memoryOnly` in types.ts).
+        ...(blob && (access === 'anonymous' || publicServedIds.has(item.id)) ? { memoryOnly: true } : {}),
       }
       // A linked image's permanent address is its address on the site.
       const asset = blob ? createOwnedAsset(blob, role, shared) : createAssetFromUrl(websiteUrl, role, shared)
@@ -4332,7 +4339,6 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // URL, which the video renderer can read), so there is nothing to upload and no sign-in to ask for.
     // The same goes for an image the public route served, even when a signed-in session started the import (the
     // signed-in route refused it): storing needs a verified identity, so it stays an in-memory copy too.
-    const publicServedIds = new Set(toImport.filter((item) => publicServed.has(item.previewUrl)).map((item) => item.id))
     const storedAssets = access === 'anonymous'
       ? []
       : createdAssets.filter((asset) => asset.file && !(asset.sourceDiscoveredAssetId && publicServedIds.has(asset.sourceDiscoveredAssetId)))

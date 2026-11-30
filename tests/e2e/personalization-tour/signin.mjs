@@ -25,7 +25,10 @@ if (!STATE_DIR || !EMAIL) {
 const REPO_ROOT = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'));
 const insideRepo = (dir) => {
   const rel = path.relative(REPO_ROOT, dir);
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  // ".." only means "outside" as a whole path segment: a folder literally named "..qa-state" inside the repo
+  // also gives a relative path that starts with two dots.
+  const outside = path.isAbsolute(rel) || rel === '..' || rel.startsWith(`..${path.sep}`);
+  return !outside;
 };
 if (insideRepo(path.resolve(STATE_DIR))) {
   console.error('TOUR_STATE_DIR must be outside the repository.');
