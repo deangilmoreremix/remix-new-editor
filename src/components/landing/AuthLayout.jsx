@@ -4,7 +4,7 @@
 
 import React, { useState } from 'react';
 import { navigate } from '../../lib/router.js';
-import { HISTORY_OWNER_KEY, HISTORY_PENDING_PREFIX } from '../../lib/accountHistory.js';
+import { HISTORY_OWNER_KEY, HISTORY_PENDING_PREFIX, setAsideUnsynced } from '../../lib/accountHistory.js';
 
 // In-app nav handler used by every <a> in the auth header. We keep the
 // hrefs as `href="/<route>"` so the links remain valid and bookmarkable,
@@ -209,6 +209,8 @@ export async function clearClerkSession({ reload = true } = {}) {
     try {
       // A history list that belongs to an account (sv_history_owner, src/lib/accountHistory.js) is already in that
       // account's cloud history: drop it, so the next person to sign in on this browser never gets it.
+      // Its results not uploaded yet are set aside for it first (kept below), so its next sign-in still uploads them.
+      setAsideUnsynced(localStorage);
       const historyOwned = !!localStorage.getItem(HISTORY_OWNER_KEY);
       for (const key of preservedLocalKeys) {
         if (key === 'muapi_history' && historyOwned) continue;

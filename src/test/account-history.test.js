@@ -1,6 +1,6 @@
 // accountHistory.js: the row shape sent to public.smartvideo_generations and the browser-ownership rule.
 import { describe, it, expect } from 'vitest';
-import { toRow, fromRow, ensureBrowserOwner, saveToAccount, HISTORY_OWNER_KEY } from '../lib/accountHistory.js';
+import { toRow, fromRow, ensureBrowserOwner, saveToAccount, syncBrowserHistory, setAsideUnsynced, HISTORY_OWNER_KEY } from '../lib/accountHistory.js';
 
 const store = (init = {}) => {
   const m = new Map(Object.entries(init));
@@ -65,4 +65,18 @@ it('saveToAccount sends the caller as owner on every row, once per URL', async (
   expect(await saveToAccount(client, [{ url: 'https://x/a.mp4' }, { url: 'https://x/a.mp4' }, { url: 'blob:x' }], 'user_A')).toBe(true);
   expect(sent.rows.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://x/a.mp4']]);
   expect(sent.opts).toEqual({ onConflict: 'clerk_user_id,url', ignoreDuplicates: true });
+});
+
+it('setAsideUnsynced keeps the owner\'s not-yet-uploaded results in its set-aside list before storage is wiped', () => {
+  const s = store({ [HISTORY_OWNER_KEY]: 'A', muapi_history: JSON.stringify([{ url: 'https://x/a.png' }, { url: 'https://x/b.png', synced: true }]) });
+  expect(setAsideUnsynced(s)).toBe(1);
+  expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/a.png' }]);
+  expect(setAsideUnsynced(store({ muapi_history: '[{"url":"https://x/c.png"}]' }))).toBe(0); // unowned: nothing to set aside
+});
+
+it('syncBrowserHistory sends the new entry even when browser storage is unusable', async () => {
+  let sent;
+  const client = { from: () => ({ upsert: async (rows) => { sent = rows; return { error: null }; } }) };
+  expect(await syncBrowserHistory(client, null, 'user_A', [{ url: 'https://x/new.mp4', type: 'video' }])).toBe(1);
+  expect(sent.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://x/new.mp4']]);
 });

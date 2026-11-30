@@ -115,15 +115,18 @@ export function ensureBrowserOwner(storage, ownerId) {
 }
 
 /**
- * Uploads everything of `ownerId`'s that is not in the account yet: browser entries without `synced`, plus anything set
- * aside for this account while another one used the browser. Entries are marked `synced` only after the upload
+ * Uploads everything of `ownerId`'s that is not in the account yet: `extra` (a result just made, sent even when the
+ * browser could not store it), browser entries without `synced`, and anything set aside for this account while another
+ * one used the browser. Entries are marked `synced` only after the upload
  * succeeds, so a failed or offline save is retried on the next save or load. Returns the number uploaded, or -1.
  */
-export async function syncBrowserHistory(client, storage, ownerId) {
+export async function syncBrowserHistory(client, storage, ownerId, extra = []) {
   if (!ownerId) return 0;
+  // No usable browser storage (blocked or full): still send what was just made.
+  if (!storage) return (await saveToAccount(client, extra, ownerId).catch(() => false)) ? extra.length : -1;
   ensureBrowserOwner(storage, ownerId);
   const pendingKey = PENDING_PREFIX + ownerId;
-  const todo = [...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k))), ...unsynced(readList(storage, pendingKey))];
+  const todo = [...extra, ...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k))), ...unsynced(readList(storage, pendingKey))];
   if (!todo.length) return 0;
   const ok = await saveToAccount(client, todo, ownerId).catch(() => false);
   if (!ok) return -1;
@@ -137,4 +140,17 @@ export async function syncBrowserHistory(client, storage, ownerId) {
   }
   writeList(storage, pendingKey, readList(storage, pendingKey).filter((e) => !done.has(e?.url)));
   return todo.length;
+}
+
+/**
+ * Before browser storage is wiped (the Clerk session reset in AuthLayout.jsx): the owning account's results not
+ * uploaded yet are moved to its set-aside list, which the reset keeps, so its next sign-in still uploads them.
+ */
+export function setAsideUnsynced(storage) {
+  let owner = null;
+  try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return 0; }
+  if (!owner) return 0;
+  const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k)));
+  if (keep.length) writeList(storage, PENDING_PREFIX + owner, [...readList(storage, PENDING_PREFIX + owner), ...keep].slice(-200));
+  return keep.length;
 }

@@ -129,7 +129,8 @@ export function saveGeneration(data) {
   }
 
   // 2. The signed-in account's history — fire-and-forget. Uploads this entry and anything an earlier save could not.
-  if (ownerId && store) withAccount((client) => syncBrowserHistory(client, store, ownerId)).catch(() => {});
+  //    The entry itself is sent too, so a browser that could not store it (storage full or blocked) still saves it.
+  if (ownerId) withAccount((client) => syncBrowserHistory(client, store, ownerId, [entry])).catch(() => {});
 
   // 3. Let the app offer "Edit in Workbench" (see src/lib/workbench.js). The raw
   //    studio name is kept because normalizeStudioType() folds unknown studios.
