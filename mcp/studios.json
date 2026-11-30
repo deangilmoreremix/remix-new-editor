@@ -418,21 +418,13 @@
     "templates": "Non-generative UI (browsing, learning or navigation).",
     "academy": "Non-generative UI (browsing, learning or navigation).",
     "timeline-iframe-warning": "Non-generative UI (browsing, learning or navigation).",
-    "smart-video-scheduler": "A calendar UI with state kept in the browser; there is no scheduling backend to call.",
-    "brightbean": "A calendar UI with state kept in the browser; there is no scheduling backend to call.",
+    "smart-video-scheduler": "The page is a placeholder: its Calendar, Schedule and Analytics tabs hold no data and call no backend, so there is nothing to run. Publishing and checking a post is available as social_publish and social_publish_status.",
+    "brightbean": "The page is a placeholder: its Calendar, Schedule and Analytics tabs hold no data and call no backend, so there is nothing to run. Publishing and checking a post is available as social_publish and social_publish_status.",
     "personalizer": "Its contacts and personalization tokens are kept in the browser. The server parts it uses (brand discovery, business research, lead search) are available as tools; the personalization itself is done by the image and video tools.",
-    "brand-dna": "Edits brand data held in the browser; brand_scrape plus text_generate cover the analysis.",
-    "motion-director": "Interactive editor or client-side renderer; not a single request, so permanently unsupported.",
-    "motion-director/workbench": "Interactive editor or client-side renderer; not a single request, so permanently unsupported.",
-    "video-pages": "Interactive editor or client-side renderer; not a single request, so permanently unsupported.",
-    "website-builder": "Interactive editor or client-side renderer; not a single request, so permanently unsupported.",
-    "render": "Interactive editor or client-side renderer; not a single request, so permanently unsupported.",
+    "website-builder": "Runs on its own sign-in identity and keeps provider keys in its own tables; neither belongs behind an MCP key. Not exposed on purpose.",
     "video-agent": "Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open.",
     "video-agent-studio": "Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open.",
-    "workbench": "Interactive editor or client-side renderer (Remotion/CineGen/Director); not a single request. Its AI actions (fill gap, extend, watermark removal, layers, music) are available as tools.",
     "cinegen": "Editor (replaced by the Workbench). Its fill-gap/extend actions are the Timeline AI tools. Its own function calls generic /image-to-video and /generate-image routes, which frameModels.js notes do not exist upstream (not checked live).",
-    "timeline": "Interactive editor or client-side renderer (Remotion/CineGen/Director); not a single request. Its AI actions (fill gap, extend, watermark removal, layers, music) are available as tools.",
-    "timeline-classic": "Interactive editor or client-side renderer (Remotion/CineGen/Director); not a single request. Its AI actions (fill gap, extend, watermark removal, layers, music) are available as tools.",
     "viral": "A static gallery of example videos; nothing to generate."
   },
   "features": {
@@ -814,6 +806,158 @@
           "notExposed": "The gateway only accepts a public https link (director_upload); binary file bodies are not sent through it."
         }
       }
+    }
+  },
+  "controlled": {
+    "video-pages": {
+      "via": "server",
+      "tools": [
+        "video_pages_templates",
+        "video_pages_list",
+        "video_pages_get",
+        "video_pages_create",
+        "video_pages_update",
+        "video_pages_publish",
+        "video_pages_unpublish",
+        "video_pages_delete",
+        "video_pages_stats",
+        "video_pages_contacts",
+        "video_pages_add_contacts",
+        "video_pages_remove_contact"
+      ],
+      "note": "Runs as the key owner against the same tables the studio uses; no tab needed."
+    },
+    "timeline": {
+      "via": "tab",
+      "tools": [
+        "timeline_get_timeline",
+        "timeline_search_stock",
+        "timeline_add_media_clip",
+        "timeline_add_overlay",
+        "timeline_add_video_transition",
+        "timeline_add_interactive",
+        "timeline_list_effects",
+        "timeline_add_effect",
+        "timeline_set_keyframes",
+        "timeline_add_captions",
+        "timeline_add_voiceover",
+        "timeline_add_music",
+        "timeline_remove_background",
+        "timeline_create_animation",
+        "timeline_update_clip",
+        "timeline_remove_clip",
+        "timeline_set_duration",
+        "timeline_preview_frame",
+        "timeline_export_video",
+        "timeline_mask_object",
+        "timeline_search_footage",
+        "timeline_describe_frame",
+        "timeline_tag_clip",
+        "timeline_blur_background",
+        "timeline_remove_silences",
+        "timeline_label_speakers",
+        "timeline_translate_captions",
+        "timeline_add_free_voiceover",
+        "timeline_generate_image",
+        "timeline_storyboard",
+        "timeline_fill_gap",
+        "timeline_extend_clip"
+      ],
+      "note": "Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on. The paid AI actions also run without a tab."
+    },
+    "timeline-classic": {
+      "via": "tab",
+      "tools": [
+        "timeline_get_timeline",
+        "timeline_search_stock",
+        "timeline_add_media_clip",
+        "timeline_add_overlay",
+        "timeline_add_video_transition",
+        "timeline_add_interactive",
+        "timeline_list_effects",
+        "timeline_add_effect",
+        "timeline_set_keyframes",
+        "timeline_add_captions",
+        "timeline_add_voiceover",
+        "timeline_add_music",
+        "timeline_remove_background",
+        "timeline_create_animation",
+        "timeline_update_clip",
+        "timeline_remove_clip",
+        "timeline_set_duration",
+        "timeline_preview_frame",
+        "timeline_export_video",
+        "timeline_mask_object",
+        "timeline_search_footage",
+        "timeline_describe_frame",
+        "timeline_tag_clip",
+        "timeline_blur_background",
+        "timeline_remove_silences",
+        "timeline_label_speakers",
+        "timeline_translate_captions",
+        "timeline_add_free_voiceover",
+        "timeline_generate_image",
+        "timeline_storyboard",
+        "timeline_fill_gap",
+        "timeline_extend_clip"
+      ],
+      "note": "Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on."
+    },
+    "workbench": {
+      "via": "tab",
+      "tools": [
+        "workbench_get_project",
+        "workbench_run_ops",
+        "workbench_undo",
+        "workbench_redo",
+        "workbench_import_assets"
+      ],
+      "note": "Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on."
+    },
+    "motion-director": {
+      "via": "tab",
+      "tools": [
+        "motion_director_get_project",
+        "motion_director_command",
+        "motion_director_set_clip_props",
+        "motion_director_add_clip",
+        "motion_director_remove_clip",
+        "motion_director_set_background",
+        "motion_director_undo",
+        "motion_director_redo",
+        "motion_director_render"
+      ],
+      "note": "Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on."
+    },
+    "motion-director/workbench": {
+      "via": "tab",
+      "tools": [
+        "workbench_get_project",
+        "workbench_run_ops",
+        "workbench_undo",
+        "workbench_redo",
+        "workbench_import_assets"
+      ],
+      "note": "Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on."
+    },
+    "render": {
+      "via": "tab",
+      "tools": [
+        "render_queue_list",
+        "render_queue_enqueue",
+        "render_queue_process",
+        "render_queue_remove"
+      ],
+      "note": "Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on."
+    },
+    "brand-dna": {
+      "via": "tab",
+      "tools": [
+        "brand_list",
+        "brand_get",
+        "brand_save"
+      ],
+      "note": "The editor reads and writes the same brand store these tools use (brandStore.js). Works only while this studio is open in a signed-in tab with \"Let MCP control this tab\" switched on."
     }
   }
 }

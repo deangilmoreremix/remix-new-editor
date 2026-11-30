@@ -19,15 +19,18 @@ const kindsInCatalog = new Set(catalog.map((e) => e.kind));
 
 describe('every studio in the app is classified', () => {
   it('has a manifest entry (supported or unsupported-with-reason) for each studio', () => {
-    const classified = new Set([...Object.keys(manifest.supported), ...Object.keys(manifest.unsupported)]);
+    const classified = new Set([...Object.keys(manifest.supported), ...Object.keys(manifest.controlled || {}), ...Object.keys(manifest.unsupported)]);
     expect(appStudios.length).toBeGreaterThan(40);
     expect(appStudios.filter((s) => !classified.has(s)), 'new studios need a manifest entry in mcp/studios.json').toEqual([]);
     expect([...classified].filter((s) => !appStudios.includes(s)), 'manifest lists studios that no longer exist').toEqual([]);
   });
 
   it('never lists a studio as both supported and unsupported, and every unsupported has a reason', () => {
-    for (const s of Object.keys(manifest.supported)) expect(manifest.unsupported[s]).toBeUndefined();
+    for (const s of [...Object.keys(manifest.supported), ...Object.keys(manifest.controlled || {})]) expect(manifest.unsupported[s], s).toBeUndefined();
+    for (const s of Object.keys(manifest.controlled || {})) expect(manifest.supported[s], s).toBeUndefined();
     for (const [s, why] of Object.entries(manifest.unsupported)) expect(why.length, s).toBeGreaterThan(10);
+    // "Interactive editor" is not a reason: an editor with a tool is controlled, one without says what is missing.
+    for (const [s, why] of Object.entries(manifest.unsupported)) expect(why, s).not.toMatch(/permanently unsupported|Interactive editor or client-side renderer/);
   });
 
   it('does not expose retired studios', () => {
@@ -37,6 +40,19 @@ describe('every studio in the app is classified', () => {
     // text models stay: Brand and Campaign call them. Only the retired Chat studio's tag must be gone.
     for (const e of catalog) for (const r of retired) expect(e.studios, `${e.key} tagged with retired studio ${r}`).not.toContain(r);
   });
+});
+
+describe('every controlled studio has tools that exist', () => {
+  const bridge = JSON.parse(read('../../mcp/bridge-tools.json'));
+  const tabNames = new Set(Object.values(bridge.studios).flat().map((x) => x.name));
+  for (const [studio, { via, tools, note }] of Object.entries(manifest.controlled || {})) {
+    it(studio, () => {
+      expect(['tab', 'server']).toContain(via);
+      expect(tools.length).toBeGreaterThan(0);
+      expect(note.length).toBeGreaterThan(15);
+      for (const t of tools) expect(toolNames.has(t) || (via === 'tab' && tabNames.has(t)), `tool ${t}`).toBe(true);
+    });
+  }
 });
 
 describe('every supported studio is actually reachable', () => {

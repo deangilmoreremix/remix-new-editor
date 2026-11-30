@@ -5,7 +5,7 @@ The Live column comes from the smoke run against a deployed gateway with a real 
 
 No live run recorded yet.
 
-42 supported, 23 not exposed.
+42 supported, 15 not exposed.
 
 | Studio | Status | Tools / reason | Live |
 |---|---|---|---|
@@ -58,22 +58,29 @@ No live run recorded yet.
 | `templates` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `academy` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
 | `timeline-iframe-warning` | not exposed | Non-generative UI (browsing, learning or navigation). | n/a |
-| `smart-video-scheduler` | not exposed | A calendar UI with state kept in the browser; there is no scheduling backend to call. | n/a |
-| `brightbean` | not exposed | A calendar UI with state kept in the browser; there is no scheduling backend to call. | n/a |
+| `smart-video-scheduler` | not exposed | The page is a placeholder: its Calendar, Schedule and Analytics tabs hold no data and call no backend, so there is nothing to run. Publishing and checking a post is available as social_publish and social_publish_status. | n/a |
+| `brightbean` | not exposed | The page is a placeholder: its Calendar, Schedule and Analytics tabs hold no data and call no backend, so there is nothing to run. Publishing and checking a post is available as social_publish and social_publish_status. | n/a |
 | `personalizer` | not exposed | Its contacts and personalization tokens are kept in the browser. The server parts it uses (brand discovery, business research, lead search) are available as tools; the personalization itself is done by the image and video tools. | n/a |
-| `brand-dna` | not exposed | Edits brand data held in the browser; brand_scrape plus text_generate cover the analysis. | n/a |
-| `motion-director` | not exposed | Interactive editor or client-side renderer; not a single request, so permanently unsupported. | n/a |
-| `motion-director/workbench` | not exposed | Interactive editor or client-side renderer; not a single request, so permanently unsupported. | n/a |
-| `video-pages` | not exposed | Interactive editor or client-side renderer; not a single request, so permanently unsupported. | n/a |
-| `website-builder` | not exposed | Interactive editor or client-side renderer; not a single request, so permanently unsupported. | n/a |
-| `render` | not exposed | Interactive editor or client-side renderer; not a single request, so permanently unsupported. | n/a |
+| `website-builder` | not exposed | Runs on its own sign-in identity and keeps provider keys in its own tables; neither belongs behind an MCP key. Not exposed on purpose. | n/a |
 | `video-agent` | not exposed | Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open. | n/a |
 | `video-agent-studio` | not exposed | Each step runs a tool loop inside the browser against the user's own timeline; there is nothing to do without that editor open. | n/a |
-| `workbench` | not exposed | Interactive editor or client-side renderer (Remotion/CineGen/Director); not a single request. Its AI actions (fill gap, extend, watermark removal, layers, music) are available as tools. | n/a |
 | `cinegen` | not exposed | Editor (replaced by the Workbench). Its fill-gap/extend actions are the Timeline AI tools. Its own function calls generic /image-to-video and /generate-image routes, which frameModels.js notes do not exist upstream (not checked live). | n/a |
-| `timeline` | not exposed | Interactive editor or client-side renderer (Remotion/CineGen/Director); not a single request. Its AI actions (fill gap, extend, watermark removal, layers, music) are available as tools. | n/a |
-| `timeline-classic` | not exposed | Interactive editor or client-side renderer (Remotion/CineGen/Director); not a single request. Its AI actions (fill gap, extend, watermark removal, layers, music) are available as tools. | n/a |
 | `viral` | not exposed | A static gallery of example videos; nothing to generate. | n/a |
+
+## Studios controlled through tools
+
+These are editors or tab-held studios. "open tab" ones need the studio open in a signed-in tab with "Let MCP control this tab" on; "server" ones run as the key owner with no tab.
+
+| Studio | How | Tools | Note | Live |
+|---|---|---|---|---|
+| `video-pages` | server | `video_pages_templates`, `video_pages_list`, `video_pages_get`, `video_pages_create`, `video_pages_update`, `video_pages_publish`, `video_pages_unpublish`, `video_pages_delete`, `video_pages_stats`, `video_pages_contacts`, `video_pages_add_contacts`, `video_pages_remove_contact` | Runs as the key owner against the same tables the studio uses; no tab needed. | not run |
+| `timeline` | open tab | `timeline_get_timeline`, `timeline_search_stock`, `timeline_add_media_clip`, `timeline_add_overlay`, `timeline_add_video_transition`, `timeline_add_interactive`, `timeline_list_effects`, `timeline_add_effect`, `timeline_set_keyframes`, `timeline_add_captions`, `timeline_add_voiceover`, `timeline_add_music`, `timeline_remove_background`, `timeline_create_animation`, `timeline_update_clip`, `timeline_remove_clip`, `timeline_set_duration`, `timeline_preview_frame`, `timeline_export_video`, `timeline_mask_object`, `timeline_search_footage`, `timeline_describe_frame`, `timeline_tag_clip`, `timeline_blur_background`, `timeline_remove_silences`, `timeline_label_speakers`, `timeline_translate_captions`, `timeline_add_free_voiceover`, `timeline_generate_image`, `timeline_storyboard`, `timeline_fill_gap`, `timeline_extend_clip` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. The paid AI actions also run without a tab. | not run |
+| `timeline-classic` | open tab | `timeline_get_timeline`, `timeline_search_stock`, `timeline_add_media_clip`, `timeline_add_overlay`, `timeline_add_video_transition`, `timeline_add_interactive`, `timeline_list_effects`, `timeline_add_effect`, `timeline_set_keyframes`, `timeline_add_captions`, `timeline_add_voiceover`, `timeline_add_music`, `timeline_remove_background`, `timeline_create_animation`, `timeline_update_clip`, `timeline_remove_clip`, `timeline_set_duration`, `timeline_preview_frame`, `timeline_export_video`, `timeline_mask_object`, `timeline_search_footage`, `timeline_describe_frame`, `timeline_tag_clip`, `timeline_blur_background`, `timeline_remove_silences`, `timeline_label_speakers`, `timeline_translate_captions`, `timeline_add_free_voiceover`, `timeline_generate_image`, `timeline_storyboard`, `timeline_fill_gap`, `timeline_extend_clip` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
+| `workbench` | open tab | `workbench_get_project`, `workbench_run_ops`, `workbench_undo`, `workbench_redo`, `workbench_import_assets` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
+| `motion-director` | open tab | `motion_director_get_project`, `motion_director_command`, `motion_director_set_clip_props`, `motion_director_add_clip`, `motion_director_remove_clip`, `motion_director_set_background`, `motion_director_undo`, `motion_director_redo`, `motion_director_render` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
+| `motion-director/workbench` | open tab | `workbench_get_project`, `workbench_run_ops`, `workbench_undo`, `workbench_redo`, `workbench_import_assets` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
+| `render` | open tab | `render_queue_list`, `render_queue_enqueue`, `render_queue_process`, `render_queue_remove` | Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
+| `brand-dna` | open tab | `brand_list`, `brand_get`, `brand_save` | The editor reads and writes the same brand store these tools use (brandStore.js). Works only while this studio is open in a signed-in tab with "Let MCP control this tab" switched on. | not run |
 
 ## Features
 
