@@ -1676,6 +1676,37 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     fetchSpy.mockRestore()
   })
 
+  it('still imports an edited image when the download of another selected image fails', async () => {
+    imageProbe.loads.mockResolvedValue(false)
+    const { uploadPersonalizationAsset } = await import('../assetUploadService')
+    vi.mocked(uploadPersonalizationAsset).mockResolvedValue({ url: 'https://example.com/uploaded-edit.png' } as any)
+    // Every download route fails, so only the edited image (which needs no download) can be imported.
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      ({ ok: false, status: 503, json: async () => ({ error: 'Service unavailable' }) }) as Response)
+
+    await renderProvider()
+    await openSource()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([
+        { ...discovered('e1', 'https://biz.example/edited.png', 'product', 'products'), edited: true, editedDataUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+        discovered('p1', 'https://nocors.example/p1.png', 'product', 'products'),
+      ])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+
+    const ctx = (window as any).__personalizationCtx
+    // The edited image is imported rather than the whole import stopping, and the one that failed stays to retry.
+    expect(ctx.assets.products).toHaveLength(1)
+    expect(ctx.assets.products[0].originalUrl).toBe('https://biz.example/edited.png')
+    expect(ctx.discoveryError).toMatch(/1 of 1 assets failed to download/)
+    expect(ctx.discoveredAssets.map((a: any) => a.id)).toEqual(['p1'])
+
+    fetchSpy.mockRestore()
+  })
+
   // A signed-in session whose signed-in download route refused it: the public route serves the image, nothing can
   // store it, so it stays an in-memory blob and must not be written to any client's saved library.
   const importViaPublicFallback = async (selectClientId?: string) => {

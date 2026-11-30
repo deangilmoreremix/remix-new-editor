@@ -4240,10 +4240,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           failedDownloads.push(result.url)
         }
       }
+      // An edited image imports from its in-memory edit and needs no download, so it counts as importable.
+      const editedCount = toImport.length - untouched.length
       if (!outcome.ok) {
         // A later batch failed. Keep every image that already arrived and count the rest as not downloaded, so
         // they stay in the review to retry. Only when nothing at all can be imported is the whole import stopped.
-        if (downloadedByUrl.size + linkedItems.length === 0) {
+        if (downloadedByUrl.size + linkedItems.length + editedCount === 0) {
           setDiscoveryError(outcome.error)
           setDiscoveryStatus('reviewing')
           return []
@@ -4252,7 +4254,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           if (!downloadedByUrl.has(item.previewUrl) && !failedDownloads.includes(item.previewUrl)) failedDownloads.push(item.previewUrl)
         }
       }
-      const importedCount = downloadedByUrl.size + linkedItems.length
+      const importedCount = downloadedByUrl.size + linkedItems.length + editedCount
       if (failedDownloads.length > 0 && importedCount > 0) {
         partialDownloadError = `${failedDownloads.length} of ${untouched.length} assets failed to download. ${importedCount} assets were imported.`
       } else if (failedDownloads.length > 0) {
