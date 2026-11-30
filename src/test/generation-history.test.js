@@ -433,6 +433,23 @@ describe('videos you already made follow the account', () => {
     expect(ls.getItem('sv_history_deleted:user_A')).toBeNull();
   });
 
+  test('an upload that lands after the delete (in flight) is deleted again, never shown, never re-uploaded', async () => {
+    account.owner = 'user_A';
+    ls.setItem('sv_history_owner', 'user_A');
+    ls.setItem('video_history', JSON.stringify([{ url: 'https://a.com/race.mp4', type: 'video' }]));
+    deleteGeneration('https://a.com/race.mp4', 'video');
+    await flush(); await flush();
+    // The earlier upload commits after the delete:
+    account.rows.push({ id: 'late', clerk_user_id: 'user_A', url: 'https://a.com/race.mp4', studio: 'video', type: 'video', created_at: new Date().toISOString(), parameters: {} });
+    expect(ls.getItem('sv_history_deleted:user_A')).toContain('race.mp4'); // still pending: not confirmed by a list yet
+
+    const results = await loadGenerationHistory();
+    expect(results.map((r) => r.url)).not.toContain('https://a.com/race.mp4');
+    expect(account.rows).toEqual([]);
+    expect(ls.getItem('sv_history_deleted:user_A')).toBeNull(); // the next list no longer had it: confirmed
+    expect(account.upserts.flat().some((r) => r.url === 'https://a.com/race.mp4')).toBe(false);
+  });
+
   test('delete removes the account copy too', async () => {
     account.owner = 'user_A';
     ls.setItem('sv_history_owner', 'user_A');

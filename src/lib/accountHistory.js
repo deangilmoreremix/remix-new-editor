@@ -152,7 +152,10 @@ export async function syncBrowserHistory(client, storage, ownerId, extra = []) {
   if (!storage) return (await saveToAccount(client, extra, ownerId).catch(() => false)) ? extra.length : -1;
   ensureBrowserOwner(storage, ownerId);
   const pendingKey = PENDING_PREFIX + ownerId;
-  const todo = [...extra, ...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readTyped(storage, k))), ...unsynced(readList(storage, pendingKey))];
+  // Never (re)upload something deleted here whose deletion the account has not confirmed yet.
+  const deleted = readDeleted(storage, ownerId);
+  const todo = [...extra, ...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readTyped(storage, k))), ...unsynced(readList(storage, pendingKey))]
+    .filter((e) => !deleted.has(e?.url));
   if (!todo.length) return 0;
   const ok = await saveToAccount(client, todo, ownerId).catch(() => false);
   if (!ok) return -1;
@@ -211,8 +214,9 @@ export function backfillBrowserHistory(storage, ownerId, accountEntries, max = 1
   return added;
 }
 
-// Deletions the account has not confirmed yet (offline, token or database failure), per account: kept until the
-// account delete succeeds, retried on every sync, and hidden from the lists meanwhile so a load cannot bring them back.
+// Deletions the account has not confirmed yet, per account: kept until a later account list no longer has the URL
+// (so a failed delete, or an upload still in flight that recreates the row, cannot bring it back), sent again on
+// every load, never re-uploaded, and hidden from the lists meanwhile.
 export const HISTORY_DELETED_PREFIX = 'sv_history_deleted:';
 
 export function readDeleted(storage, ownerId) {
@@ -233,12 +237,16 @@ export function unmarkDeleted(storage, ownerId, url) {
   if (set.delete(url)) writeList(storage, HISTORY_DELETED_PREFIX + ownerId, [...set]);
 }
 
-/** Retries the account deletions not confirmed yet; each confirmed one is forgotten. Returns how many are left. */
+/**
+ * Sends the pending deletions again. They are not forgotten here: an upload still in flight could recreate a row
+ * after its delete, so a deletion is only forgotten by confirmDeletes(), once a later account list no longer has it.
+ */
 export async function retryDeletes(client, storage, ownerId) {
-  const pending = [...readDeleted(storage, ownerId)];
-  for (const url of pending) {
-    const ok = await deleteFromAccount(client, ownerId, url).catch(() => false);
-    if (ok) unmarkDeleted(storage, ownerId, url);
-  }
-  return readDeleted(storage, ownerId).size;
+  for (const url of readDeleted(storage, ownerId)) await deleteFromAccount(client, ownerId, url).catch(() => false);
+}
+
+/** Forgets the pending deletions that the account's list (just loaded, after retryDeletes) no longer has. */
+export function confirmDeletes(storage, ownerId, accountUrls) {
+  const left = [...readDeleted(storage, ownerId)].filter((u) => accountUrls.has(u));
+  writeList(storage, HISTORY_DELETED_PREFIX + ownerId, left);
 }

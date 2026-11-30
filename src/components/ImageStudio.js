@@ -1401,9 +1401,13 @@ generateBtn.type = 'button';
         // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
         const saved = readStudioHistory('muapi_history');
         if (saved.length > 0) showSavedHistory(saved);
-        // Empty in this browser (e.g. another account used it): fill it from the signed-in account's history.
-        else refillStudioHistory('muapi_history')
-            .then((list) => { if (!generationHistory.length) showSavedHistory(list); }).catch(() => {});
+        // Then bring it up to date with the signed-in account's history (other devices, deletions elsewhere).
+        refillStudioHistory('muapi_history').then((list) => {
+            if (!list || (!list.length && !generationHistory.length)) return;
+            generationHistory.length = 0;
+            showSavedHistory(list);
+            if (!list.length) renderHistory();
+        }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---

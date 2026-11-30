@@ -10,7 +10,7 @@
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
 import { syncBrowserHistory, listAccount, deleteFromAccount, ensureBrowserOwner, backfillBrowserHistory, HISTORY_OWNER_KEY,
-  markDeleted, unmarkDeleted, readDeleted, retryDeletes } from './accountHistory.js';
+  markDeleted, readDeleted, retryDeletes, confirmDeletes } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -193,14 +193,14 @@ export function deleteGeneration(url, type) {
   } catch (e) {
     // ignore
   }
-  // Fire-and-forget: also drop the account copy so it doesn't reappear in Library. The deletion is remembered until
-  // the account confirms it (retried on later loads), so a failed delete can't bring the entry back.
+  // Fire-and-forget: also drop the account copy so it doesn't reappear in Library. The deletion is remembered until a
+  // later account list no longer has it (accountHistory.js), so a failed delete or an upload still in flight can't
+  // bring the entry back.
   const ownerId = accountId();
   if (ownerId) {
     const store = localStore();
     markDeleted(store, ownerId, url);
-    withAccount((client) => deleteFromAccount(client, ownerId, url))
-      .then((ok) => { if (ok) unmarkDeleted(store, ownerId, url); }).catch(() => {});
+    withAccount((client) => deleteFromAccount(client, ownerId, url)).catch(() => {});
   }
 }
 
@@ -254,7 +254,9 @@ export async function loadGenerationHistory() {
     try {
       // Deletions the account has not confirmed yet stay hidden.
       const deleted = readDeleted(store, ownerId);
-      cloudResults = (await withAccount((client) => listAccount(client, ownerId))).filter((i) => !deleted.has(i.url));
+      const listed = await withAccount((client) => listAccount(client, ownerId));
+      if (store) confirmDeletes(store, ownerId, new Set(listed.map((i) => i.url)));
+      cloudResults = listed.filter((i) => !deleted.has(i.url));
       cloudOk = true;
       // The studios' history sidebars read only the browser lists: put back the account's entries they lack.
       if (store) backfillBrowserHistory(store, ownerId, cloudResults);
@@ -314,15 +316,16 @@ export function readStudioHistory(key) {
 }
 
 /**
- * For a studio's history sidebar, which reads its browser list directly: when that list is empty and someone is
- * signed in, load the account's history (which fills the browser lists) and return the list's entries.
+ * For a studio's history sidebar, which shows its browser list right away: when someone is signed in, load the
+ * account's history (which brings the browser lists up to date: results from other devices added, ones deleted
+ * elsewhere removed) and return the list as it is now. Returns null when signed out or on failure (keep what's shown).
  * @param {'muapi_history'|'video_history'} key
- * @returns {Promise<Array>} the list's entries after loading, or [] when there is nothing to add
+ * @returns {Promise<Array|null>}
  */
 export async function refillStudioHistory(key) {
-  if (!accountId()) return [];
+  if (!accountId()) return null;
   try {
     await loadGenerationHistory();
-    return JSON.parse(localStorage.getItem(key) || '[]');
-  } catch { return []; }
+    return readStudioHistory(key);
+  } catch { return null; }
 }
