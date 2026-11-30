@@ -196,8 +196,11 @@ test('personalization modal: full tour from a real business URL to a finished vi
       await show(btn(/^continue/i), 'Continue to choose the video.', { click: true, hold: 2000 });
       await show(root.getByRole('tab', { name: /ai demos/i }).or(btn(/^ai demos/i)), 'Browse AI demo videos.', { click: true, hold: 2500 });
       await step('pick-ai-demo', async () => {
-        const card = root.locator('[data-testid^="demo-card-"]').first();
-        await show(card, 'Click any demo to use it.', { click: true, hold: 2500 });
+        // Only pick a demo that suits a coffee business. If none matches, leave the selection alone rather than
+        // putting an unrelated clip behind the business's text.
+        const card = root.locator('[data-testid^="demo-card-"]').filter({ hasText: /coffee|cafe|caf[eé]|drink|food|product|bottle|restaurant|brand/i }).first();
+        if (!(await card.count())) throw new Error('no demo card suits a coffee business; selection left unchanged');
+        await show(card, 'Click a demo to use it.', { click: true, hold: 2500 });
       });
       await show(root.getByRole('tab', { name: /motion studio/i }).or(btn(/^motion studio/i)), 'Or browse Motion Studio templates.', { click: true, hold: 2500 });
       await step('pick-motion-template', async () => {
