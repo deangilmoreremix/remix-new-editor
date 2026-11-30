@@ -24,6 +24,7 @@ import { createDirectorStudio, DIRECTOR_ACTIONS } from './_shared/mcpDirector.js
 import { createSocialStudio, SOCIAL_ACTIONS } from './_shared/mcpSocial.js';
 import { createHistoryStudio, HISTORY_ACTIONS } from './_shared/mcpHistory.js';
 import { createPromptsStudio, PROMPT_ACTIONS } from './_shared/mcpPrompts.js';
+import { createPhotoStudio, PHOTO_ACTIONS } from './_shared/mcpPhoto.js';
 
 const UPSTREAM = 'https://api.muapi.ai/api/v1';
 
@@ -43,6 +44,8 @@ export const STUDIOS = {
   history: createHistoryStudio(),
   // Prompt helpers (the app's GTM Boost builder) using the owner's own OpenAI key.
   prompts: createPromptsStudio(),
+  // Photo Studio presets and prompt builder (free; the generation is an explicit image_edit call).
+  photo: createPhotoStudio(),
   // Lead Finder and website discovery: the app's own personalization route handlers, run as the key's owner.
   // The user id is injected by the gateway from the verified MCP key, never taken from the request.
   personalization: async (body, who) => {
@@ -136,6 +139,10 @@ export function classifyRequest(route, method, input = {}) {
   if (studio === 'social') {
     const a = String(input?.action || '');
     return { risk: Object.hasOwn(SOCIAL_ACTIONS, a) ? SOCIAL_ACTIONS[a] : 'write', label: `social ${a.slice(0, 20)}` };
+  }
+  if (studio === 'photo') {
+    const a = String(input?.action || '');
+    return { risk: Object.hasOwn(PHOTO_ACTIONS, a) ? PHOTO_ACTIONS[a] : 'write', label: `photo ${a.slice(0, 20)}` };
   }
   if (studio === 'prompts') {
     const a = String(input?.action || '');

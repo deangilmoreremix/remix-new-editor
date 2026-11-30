@@ -223,3 +223,9 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | Feature | Tools | Reason / Live |
 |---|---|---|
 | Variants and refine | `prompt_variants`, `prompt_refine` | not run |
+
+### Photo Studio
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| Presets and shoot prompt | `photo_presets`, `photo_prompt` | not run |

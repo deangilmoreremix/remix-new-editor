@@ -290,6 +290,17 @@ customTools.push(
   },
 );
 
+// ── Photo Studio (30 product-photo presets) ────────────────────────────────────────────────────────
+customTools.push(
+  { name: 'photo_presets', description: 'Photo Studio\'s product-photo looks: 6 categories x 5 styles, each with its default aspect ratio.', input: {}, run: (a, client) => client.studio('photo', { action: 'presets' }) },
+  {
+    name: 'photo_prompt',
+    description: 'Build a Photo Studio shoot for a product photo: returns the studio\'s prompt and the exact image_edit call to make (model nano-banana-2-edit, product and logo as references). Free; run image_edit with the returned inputs to generate (estimate_cost first).',
+    input: { category: z.string().max(30), style: z.string().max(40), product_image_url: z.string().url().max(2000), logo_url: z.string().url().max(2000).optional(), brand_colors: z.array(z.string().max(40)).max(8).optional(), imagery_style: z.string().max(200).optional(), direction: z.string().max(500).optional(), resolution: z.enum(['1k', '2k', '4k']).optional(), aspect: z.string().max(8).optional() },
+    run: (a, client) => client.studio('photo', { action: 'prompt', ...a }),
+  },
+);
+
 // ── Social publishing (upstream publish routes, run as the key's owner) ─────────────────────────────
 const PLATFORM = z.enum(['youtube', 'tiktok', 'instagram']);
 customTools.push(
