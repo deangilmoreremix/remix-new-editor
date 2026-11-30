@@ -191,8 +191,8 @@ export function VideoStudio() {
     bar.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
 
     const topRow = document.createElement('div');
-    // Phones: let the attachment buttons wrap and give the prompt its own full-width line; md and up stay one row.
-    topRow.className = 'flex flex-wrap md:flex-nowrap items-start gap-3 md:gap-5 px-2';
+    // Phones and tablets: let the attachment buttons wrap and give the prompt its own full-width line; xl (1280px) and up stay one row; at 1024px the row is too wide for one line.
+    topRow.className = 'flex flex-wrap xl:flex-nowrap items-start gap-3 xl:gap-5 px-2';
 
     // --- Image Upload Picker (Image-to-Video) ---
     // Video-to-video models that also take a character image (Motion transfer).
@@ -558,7 +558,7 @@ export function VideoStudio() {
     textarea.setAttribute('data-studio-prompt', '');
     textarea.id = 'v-v-prompt-textarea';
     textarea.placeholder = 'Describe the video you want to create';
-    textarea.className = 'flex-1 min-w-0 basis-full md:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full xl:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Video prompt');
     textarea.oninput = () => {

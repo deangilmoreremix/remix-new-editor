@@ -186,7 +186,8 @@ export function ImageStudio() {
 
     // Top Row: Input
     const topRow = document.createElement('div');
-    topRow.className = 'flex items-start gap-5 px-2';
+    // Phones: let the attachment buttons wrap and give the prompt its own full-width line; md and up stay one row.
+    topRow.className = 'flex flex-wrap md:flex-nowrap items-start gap-3 md:gap-5 px-2';
 
     // --- Image Upload Picker (Image-to-Image) ---
     const picker = createUploadPicker({
@@ -324,7 +325,7 @@ export function ImageStudio() {
 
 
     textarea.placeholder = 'Describe the image you want to create';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full md:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Image prompt');
     textarea.oninput = () => {
@@ -1237,7 +1238,7 @@ generateBtn.type = 'button';
 
     // Canvas Controls
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-6 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-6 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const regenerateBtn = document.createElement('button');
     regenerateBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
