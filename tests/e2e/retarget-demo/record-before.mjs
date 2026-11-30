@@ -259,13 +259,14 @@ await runScene('03-video-page', true, async (page, shot) => {
   await page.getByText('Live', { exact: true }).first().waitFor({ timeout: 30000 });
   await sleep(1500);
   await glide(page, page.getByRole('button', { name: 'Edit', exact: true }));
-  const retarget = page.getByText(/Retarget is on for this page|Turn on Retarget/).first();
-  await retarget.waitFor({ timeout: 30000 });
-  await caption(page, 'Turn on Retarget for the page’s video');
+  const turnOn = page.getByRole('button', { name: /Turn on Retarget/ });
+  const isOn = page.getByText(/Retarget is on for this page/);
+  await turnOn.or(isOn).first().waitFor({ timeout: 30000 });
+  await caption(page, 'Turn on Retarget for the page\u2019s video');
   await sleep(1500);
-  if (/Turn on/.test(await retarget.innerText())) {
-    await glide(page, page.getByText('Turn on Retarget'));
-    await page.getByText(/Retarget is on for this page/).first().waitFor({ timeout: 60000 });
+  if (await turnOn.count()) {
+    await glide(page, turnOn);
+    await isOn.first().waitFor({ timeout: 60000 });
   }
   await caption(page, 'Retarget is on. Plays on the page are recorded');
   await sleep(3000);
