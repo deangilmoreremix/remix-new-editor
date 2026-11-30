@@ -592,4 +592,49 @@ describe('PreviewMediaModal playback surface', () => {
       expect(document.querySelector('.pm-mini')).toBeNull();
     });
   });
+
+  describe('nothing from the original viewer was lost', () => {
+    test('every original control is still present', () => {
+      const m = open();
+      ['play-pause', 'skip-back', 'skip-forward', 'toggle-mute', 'loop', 'pip', 'fullscreen', 'toggle-waveform', 'add-to-timeline', 'use-media'].forEach((a) =>
+        expect(m.overlay.querySelector(`[data-action="${a}"]`), a).toBeTruthy());
+      expect(m.overlay.querySelector('.volume-input')).toBeTruthy();
+      expect(m.overlay.querySelector('.speed-btn')).toBeTruthy();
+      expect(m.overlay.querySelector('.aspect-btn')).toBeTruthy();
+      expect(m.overlay.querySelectorAll('[data-speed]')).toHaveLength(7);
+      ['duration', 'resolution', 'frameRate'].forEach((k) => expect(m.overlay.querySelector(`[data-info="${k}"]`)).toBeTruthy());
+      expect(m.overlay.querySelector('.modal-cancel')).toBeTruthy();
+    });
+
+    test('image and audio media still preview', () => {
+      expect(open({ mediaType: 'image' }).overlay.querySelector('img.media-image')).toBeTruthy();
+      expect(open({ mediaType: 'audio' }).overlay.querySelector('audio.media-el')).toBeTruthy();
+      expect(open({ mediaUrl: '' }).overlay.textContent).toMatch(/No media loaded/);
+    });
+
+    test('Add to Timeline and Use Media still report the same payload', () => {
+      const calls = [];
+      const m = open({ onConfirm: (r) => calls.push(r) });
+      m.overlay.querySelector('[data-action="add-to-timeline"]').click();
+      m.overlay.querySelector('[data-action="use-media"]').click();
+      expect(calls).toEqual([
+        { action: 'addToTimeline', mediaUrl: 'https://example.com/clip.mp4', mediaType: 'video' },
+        { action: 'useMedia', mediaUrl: 'https://example.com/clip.mp4', mediaType: 'video' },
+      ]);
+    });
+
+    test('hover tips use the app\'s data-tooltip convention, with no duplicate native titles', () => {
+      const m = open();
+      const controls = [...m.overlay.querySelectorAll('button[aria-label], .pm-tool, [data-action]')];
+      expect(controls.length).toBeGreaterThan(10);
+      controls.forEach((el) => expect(el.getAttribute('title'), el.outerHTML.slice(0, 60)).toBeNull());
+      expect(m.overlay.querySelector('[data-action="fullscreen"]').dataset.tooltip).toMatch(/Fullscreen/);
+      expect(m.overlay.querySelector('[data-panel="picture"]').dataset.tooltip).toBe('Improve Picture');
+    });
+
+    test('download link keeps the native control\'s Download option', () => {
+      const m = open();
+      expect(m.overlay.querySelector('a[data-download]').getAttribute('href')).toBe('https://example.com/clip.mp4');
+    });
+  });
 });

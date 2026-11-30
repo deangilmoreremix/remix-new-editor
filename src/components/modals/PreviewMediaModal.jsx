@@ -341,6 +341,7 @@ export class PreviewMediaModal extends BaseModal {
           ${this.onUseFrame ? '<button type="button" class="modal-btn modal-btn-primary" data-capture="use">Use this frame</button>' : ''}
         </div>
         <div class="pm-row">
+          ${this.mediaUrl ? `<a class="modal-btn modal-btn-secondary" data-download href="${escapeAttr(this.mediaUrl)}" download rel="noopener" title="Save the original video file (your browser may open it instead if it is hosted elsewhere)">Download video</a>` : ''}
           <button type="button" class="modal-btn modal-btn-secondary" data-share="time">Copy timestamp</button>
           <button type="button" class="modal-btn modal-btn-secondary" data-share="link" ${this.shareUrl ? '' : 'disabled title="This video\'s page doesn\'t support links to a moment"'}>Copy link at this time</button>
           ${typeof navigator !== 'undefined' && navigator.share && this.shareUrl ? '<button type="button" class="modal-btn modal-btn-secondary" data-share="native">Share…</button>' : ''}
@@ -398,6 +399,8 @@ export class PreviewMediaModal extends BaseModal {
     if (!root) return;
 
     root.addEventListener('click', (e) => this.onClick(e));
+    // The Add / Use footer sits outside .pm-root, so it needs its own delegation (it used to be bound per button).
+    this.overlay.querySelector('.previewmedia-footer')?.addEventListener('click', (e) => this.onClick(e));
     root.addEventListener('input', (e) => {
       if (e.target.classList.contains('volume-input')) this.setVolume(parseInt(e.target.value, 10));
       else if (e.target.matches?.('[data-audio-balance]')) this.setAudio({ balance: parseInt(e.target.value, 10) / 100 });
@@ -440,6 +443,14 @@ export class PreviewMediaModal extends BaseModal {
     document.addEventListener('pointerdown', this._onDocClick);
 
     this.applyInitialState();
+  }
+
+  /** The app shows hover tips from data-tooltip (see global.css); move any title there so there is one tooltip system, not two. */
+  convertTitles(root) {
+    root?.querySelectorAll('[title]').forEach((el) => {
+      if (!el.dataset.tooltip) el.dataset.tooltip = el.getAttribute('title');
+      el.removeAttribute('title');
+    });
   }
 
   /* ---------------- Playback information, shortcuts, resets ---------------- */
@@ -658,6 +669,7 @@ export class PreviewMediaModal extends BaseModal {
         <button type="button" class="control-btn" data-mini="play" aria-label="${wasPlaying ? 'Pause' : 'Play'}">${wasPlaying ? '⏸' : '▶'}</button>
         <button type="button" class="control-btn" data-mini="mute" aria-label="${this.isMuted ? 'Unmute' : 'Mute'}">${this.isMuted ? '🔇' : '🔊'}</button>
       </div>`;
+    this.convertTitles(mini);
     mini.querySelector('.pm-mini-body').appendChild(wrap);
     document.body.appendChild(mini);
     this._mini = mini;
@@ -1313,6 +1325,7 @@ export class PreviewMediaModal extends BaseModal {
     this.bindHover();
     this.syncCaptionUi();
     this.renderShortcuts('');
+    this.convertTitles(this.overlay);
     if (this.autoplay && m) { m.muted = true; this.isMuted = true; this.syncVolumeUi(); this.togglePlay(); } // browsers only allow muted autoplay
   }
 
@@ -1586,7 +1599,7 @@ export class PreviewMediaModal extends BaseModal {
     if (!btn) return;
     const supported = !!document.pictureInPictureEnabled && !this.media?.disablePictureInPicture;
     btn.classList.toggle('is-unsupported', !supported);
-    btn.title = supported ? 'Picture in picture' : "Picture-in-picture isn't supported here";
+    btn.dataset.tooltip = supported ? 'Picture in picture' : "Picture-in-picture isn't supported here";
     btn.setAttribute('aria-pressed', String(!!this._pipActive));
   }
 
