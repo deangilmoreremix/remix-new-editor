@@ -6,6 +6,7 @@
 
 'use client'
 
+import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
@@ -4345,6 +4346,15 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }
       return next
     })
+
+    // 3b. Importing is only half of "Use N assets": put the best new product picture on the product layer when that slot is
+    // empty, so it is in the video and not just in the library. A picture the customer chose, or a locked or hand-placed
+    // layer, is never replaced.
+    {
+      const quality: Record<string, number> = {}
+      for (const { item } of assetsToCreate) quality[item.id] = (item.qualityScore ?? 0) + (item.relevanceScore ?? 0)
+      setPreviewSettings((prev) => assignImportedAssets(prev, createdAssets, quality).settings)
+    }
 
     // 4. Store the assets that carry bytes; linked website images are ready.
     const uploadErrors: string[] = []

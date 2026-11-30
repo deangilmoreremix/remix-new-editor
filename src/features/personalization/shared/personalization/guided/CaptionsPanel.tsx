@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Captions, Copy, Download, Trash2 } from 'lucide-react'
 import { downloadBlob } from '../preview/capite/subtitleExport'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -7,7 +7,9 @@ import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, cuesToVtt, t
 import { captionsToStudioInput, studioToCaptionSettings } from '../preview/captionsFromStudio'
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
 import { transcriptText } from '../captions/textTools'
-import { captionAvoid, clearOf, coveredNow } from './captionAvoid'
+import { captionAvoid, clearOf, coveredNow, coversSubject } from './captionAvoid'
+import { useTracking } from '../intelligence/trackStore'
+import { captionSubjectRect, trackFromStored } from '../intelligence/trackQuality'
 import { captionsToAss } from '../preview/captionAss'
 import type { PreviewInputProps } from '../preview/types'
 
@@ -28,9 +30,19 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
 
   // What the captions cover: other layers that are on screen while a caption is.
-  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps }, inputProps.brand) : null
+  const stored = useTracking(videoUrl)
+  const track = useMemo(() => trackFromStored(stored), [stored])
+  // The subject, while captions are on screen (only when it has been followed through the video).
+  const subject = useMemo(() => {
+    const studio = caps?.enabled ? caps.studio : undefined
+    if (!track || !studio || studio.pages.length === 0) return null
+    return captionSubjectRect(track, previewSettings, studio.pages.map((p) => ({ startMs: p.startMs, endMs: p.startMs + p.durationMs })))
+  }, [track, caps, previewSettings])
+  // What the captions cover: other layers that are on screen while a caption is, and the followed subject.
+  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps }, inputProps.brand, subject) : null
   const covered = avoid ? coveredNow(avoid) : 0
-  const clear = avoid && covered > 0 ? clearOf(avoid) : null
+  const onSubject = avoid ? coversSubject(avoid) : false
+  const clear = avoid && (covered > 0 || onSubject) ? clearOf(avoid) : null
 
   /** Opens the Caption Studio on this video; what it makes becomes the captions (its pages and style, plus lines with exact word times). */
   const openStudio = async () => {
@@ -88,9 +100,9 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
           <p data-testid="captions-summary" style={{ ...hintStyle, margin: 0 }}>
             {caps.cues.length} lines{caps.studio ? ' · drawn as designed in the Caption Studio (look, font, motion and height included)' : ' · open the Caption Studio to restyle or fix these'}.
           </p>
-          {covered > 0 && (
+          {(covered > 0 || onSubject) && (
             <p data-testid="captions-overlap" role="status" style={{ ...hintStyle, margin: 0, color: C.text }}>
-              The captions cover {covered === 1 ? 'a text layer' : `${covered} text layers`} while they are on screen.
+              The captions cover {[covered > 0 ? (covered === 1 ? 'a text layer' : `${covered} text layers`) : '', onSubject ? 'the subject' : ''].filter(Boolean).join(' and ')} while they are on screen.
               {clear && !clear.cleared ? ' There is no clear spot on this frame: shorten the lines or move the other text.' : ' '}
               {clear?.cleared && caps.studio && <button type="button" data-testid="captions-clear-now" onClick={() => set({ ...caps, studio: withPositionY(caps.studio!, clear.positionY) })} style={smallButton}>Move them clear</button>}
             </p>

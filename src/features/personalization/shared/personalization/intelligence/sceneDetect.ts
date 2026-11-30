@@ -50,3 +50,38 @@ export function recommendOverlayWindow(scenes: Scene[], minSec = 2): Scene | nul
   if (!usable.length) return null
   return [...usable].sort((a, b) => (b.end - b.start) - (a.end - a.start))[0]!
 }
+
+// ─────────────── editing scene boundaries and timing overlays to them ───────────────
+
+/** Removes the cut between scene i and i+1 (they become one scene). */
+export function deleteBoundary(scenes: Scene[], i: number): Scene[] {
+  if (i < 0 || i >= scenes.length - 1) return scenes
+  return [...scenes.slice(0, i), { start: scenes[i]!.start, end: scenes[i + 1]!.end }, ...scenes.slice(i + 2)]
+}
+
+/** Moves the cut between scene i and i+1 to time t, keeping every scene at least `minLen` long. */
+export function moveBoundary(scenes: Scene[], i: number, t: number, minLen = 0.3): Scene[] {
+  if (i < 0 || i >= scenes.length - 1) return scenes
+  const lo = scenes[i]!.start + minLen, hi = scenes[i + 1]!.end - minLen
+  if (hi < lo) return scenes
+  const c = Math.min(hi, Math.max(lo, t))
+  return scenes.map((s, k) => (k === i ? { ...s, end: c } : k === i + 1 ? { ...s, start: c } : s))
+}
+
+export interface TimingWindow { startFrame: number; endFrame: number }
+
+/**
+ * Where overlays read best relative to the shots: identity (logo, name, headline) settles into the longest steady scene, and
+ * the call to action / offer take the last scene, so nothing starts or ends in the middle of a hard cut. With a single scene
+ * the opening seconds are used for identity and the closing seconds for the call to action.
+ */
+export function recommendTiming(scenes: Scene[], duration: number, fps: number): Record<'identity' | 'closing', TimingWindow> | null {
+  if (!(duration > 0) || !scenes.length) return null
+  const f = (s: number) => Math.max(0, Math.round(s * fps))
+  const longest = recommendOverlayWindow(scenes, 2) ?? scenes[0]!
+  const idStart = longest.start + (longest.start > 0 ? 0.25 : 0.4)
+  const idEnd = Math.min(longest.end - 0.1, idStart + 6)
+  const last = scenes[scenes.length - 1]!
+  const clStart = scenes.length > 1 && last.end - last.start >= 1.5 ? last.start + 0.2 : Math.max(0, duration - Math.min(4, duration * 0.4))
+  return { identity: { startFrame: f(idStart), endFrame: Math.max(f(idStart) + 1, f(idEnd)) }, closing: { startFrame: f(clStart), endFrame: f(duration) } }
+}

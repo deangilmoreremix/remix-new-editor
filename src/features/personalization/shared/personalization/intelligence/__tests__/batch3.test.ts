@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyGainWithCeiling, clampVoiceParams, encodeWav, VOICE_CLARITY } from '../audioProcess'
-import { buildCopyPrompt, builtInAIStatus, generateCopyOnDevice, groundedOnly } from '../builtInAI'
+import { buildCopyPrompt, builtInAIStatus, generateCopyOnDevice, groundedOnly, ungroundedWords } from '../builtInAI'
 import { coverMapBox, nativeFaceDetectorAvailable, unionFaceZone } from '../faceZones'
 import { normalizeCutout } from '../../preview/cutout/cutoutSettings'
 
@@ -59,6 +59,23 @@ describe('built-in browser AI', () => {
   })
   it('fails plainly with no built-in AI instead of calling anything else', async () => {
     await expect(generateCopyOnDevice('cta', facts)).rejects.toThrow(/no built-in/)
+  })
+})
+
+describe('grounding against real small-model output', () => {
+  // Captured from running Qwen2.5-1.5B-Instruct on this task with these facts.
+  const facts = { businessName: 'Sunny Dental', industry: 'Dentist', location: 'Austin, TX' }
+  it('rejects invented services, claims and hobbies, keeps lines made only of the facts', () => {
+    const real = ['Sunny Dental, Austin', 'Your Austin dentist', 'Services include:', '- Teeth cleaning', '- Root canals', '- Crowns', '- Teeth whitening', "Austin's top dentist", 'Plays golf in his spare time.', 'Find him on Yelp!', 'Sunny Dental Spa']
+    const { kept } = groundedOnly(real, facts)
+    expect(kept).toEqual(['Sunny Dental, Austin', 'Your Austin dentist'])
+  })
+  it('rejects the 0.5B model’s prompt echo and made-up calls to action', () => {
+    const real = ['Dentist, kind of business, Dentist', 'Place: Austin, TX', 'Write 4 headlines.', 'Donate to the organization that supports dental', 'Share your story on social media platforms.']
+    expect(groundedOnly(real, facts).kept).toEqual(['Place: Austin, TX'].filter(() => false))
+  })
+  it('lists the words it could not ground', () => {
+    expect(ungroundedWords('Root canals and crowns in Austin', 'Sunny Dental Dentist Austin, TX')).toEqual(['root', 'canals', 'crowns'])
   })
 })
 

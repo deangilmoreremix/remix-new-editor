@@ -8,7 +8,7 @@ import { suggestCopy } from '../copy/copyVariants'
 import { analyzePixels, buildAssetReport, type AssetReport } from '../intelligence/imageIntel'
 import { loadPixels } from '../intelligence/pixelLoader'
 import { analyzeAudioSamples, decodeMediaAudio, recommendGain } from '../intelligence/audioIntel'
-import { detectSceneCuts, recommendOverlayWindow, scenesFromCuts } from '../intelligence/sceneDetect'
+import { deleteBoundary, detectSceneCuts, moveBoundary, recommendOverlayWindow, recommendTiming, scenesFromCuts } from '../intelligence/sceneDetect'
 import { probeVideo, sampleVideo } from '../intelligence/videoIntel'
 import { setVideoAnalysis, useLastAnalysis, useVideoAnalysis, type VideoAnalysis } from '../intelligence/analysisStore'
 import { ASPECTS, planCrops, zoneCenter, type CropAspect } from '../intelligence/smartCrop'
@@ -25,7 +25,7 @@ import { classifyOcrLines, ocrImage, type OcrLine } from '../intelligence/ocrInt
 import { suggestThumbnails, composeThumbnail } from '../intelligence/thumbnailCompose'
 import type { ThumbPick } from '../intelligence/thumbnailIntel'
 import { searchTranscript, suggestChapters, suggestHighlights, extractKeywords as kw, type Cue } from '../intelligence/transcriptIntel'
-import { detectObjects, grabFramePixels } from '../localAI/engine'
+import { detectObjects, grabFramePixels, translateTexts } from '../localAI/engine'
 import { useLocalAI } from '../localAI/useLocalAI'
 import { LocalAINotice } from './LocalAINotice'
 import { loadImageBlob } from '../backgroundRemoval/loadImageBlob'
@@ -37,12 +37,15 @@ import { VOICE_CLARITY, clampVoiceParams, encodeWav, renderVoiceClarity, MAX_PRO
 import { builtInAIStatus, generateCopyOnDevice, type BuiltInStatus, type CopyKind } from '../intelligence/builtInAI'
 import { coverMapBox, detectFaceBoxes, nativeFaceDetectorAvailable, unionFaceZone, type Box } from '../intelligence/faceZones'
 import { MAX_AUDIO_TRACKS, newAudioTrack } from '../preview/audioMix'
-import { buildTrack, chooseSamples, planAvoidKeyframes, planFocusTrack, rectAt, sourceRectToComposition, type Priority, type Rect } from '../intelligence/subjectTrack'
+import { planFocusTrack, rectAt, type Priority, type Rect } from '../intelligence/subjectTrack'
 import { detectTrackFrames, trackSampleTimes } from '../intelligence/trackDetect'
-import { setTracking, useTracking } from '../intelligence/trackStore'
+import { setTracking, setTrackingOptions, useTracking } from '../intelligence/trackStore'
+import { avoidPlanForLayer, trackFromStored } from '../intelligence/trackQuality'
 import { focusAt } from '../preview/focusTrack'
 import type { LayerKeyframe } from '../preview/keyframes'
-import { layerBoxMetrics } from './overlayGeometry'
+import { DEFAULT_CUTOUT, type CutoutBackground, type CutoutSettings } from '../preview/cutout/cutoutSettings'
+import { cancelMasks, ensureMasks, getCutoutStatus, masksVersion, subscribeMasks } from '../preview/cutout/maskStore'
+import { useSyncExternalStore } from 'react'
 import { AUTO_SUBJECT_ZONE_ID } from '../preview/placement/subjectDetect'
 import type { PreviewInputProps } from '../preview/types'
 import type { LayoutQualityState } from './useLayoutQuality'
@@ -222,9 +225,30 @@ export function AssetIntelligencePanel({ advanced = false }: { advanced?: boolea
               {it.role !== 'logo' && <button type="button" data-testid="detect-product" disabled={detr.phase !== 'idle'} onClick={() => void detectProduct(it.id, it.url)} style={{ ...small, minHeight: 24, fontSize: 10 }}>Detect product</button>}
               {crops[it.id] && <><button type="button" data-testid="crop-product" onClick={() => void cropToProduct(it.id, it.url)} style={{ ...small, minHeight: 24, fontSize: 10 }}>Crop to product</button>
                 <button type="button" data-testid="reset-product-crop" onClick={() => setCrops((x) => ({ ...x, [it.id]: null }))} style={{ ...small, minHeight: 24, fontSize: 10 }}>Reset crop</button></>}
+              {advanced && !crops[it.id] && it.role !== 'logo' && <button type="button" data-testid="crop-manual" onClick={() => { const W = 640, H = Math.max(1, Math.round((W * it.height) / Math.max(1, it.width))); setCrops((c) => ({ ...c, [it.id]: { rect: { x: Math.round(W * 0.15), y: Math.round(H * 0.15), w: Math.round(W * 0.7), h: Math.round(H * 0.7) }, w: W, h: H } })) }} style={{ ...small, minHeight: 24, fontSize: 10 }}>Crop by hand</button>}
               <button type="button" data-testid="read-text" disabled={job.busy} onClick={() => setOcrAsk(it.id)} style={{ ...small, minHeight: 24, fontSize: 10 }}>Read text</button>
             </div>
           ))}
+          {advanced && report.items.filter((it) => crops[it.id]).map((it) => {
+            const c = crops[it.id]!
+            const set = (patch: Partial<PixelRect>) => setCrops((x) => {
+              const r = { ...c.rect, ...patch }
+              r.w = Math.max(32, Math.min(r.w, c.w)); r.h = Math.max(32, Math.min(r.h, c.h)); r.x = Math.max(0, Math.min(r.x, c.w - r.w)); r.y = Math.max(0, Math.min(r.y, c.h - r.h))
+              return { ...x, [it.id]: { ...c, rect: r } }
+            })
+            return (
+              <div key={it.id} data-testid="crop-editor" style={{ display: 'grid', gap: 4 }}>
+                <div style={{ position: 'relative', width: 200, aspectRatio: `${c.w} / ${c.h}`, background: '#000', borderRadius: 6, overflow: 'hidden' }}>
+                  <img src={it.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'fill' }} />
+                  <div data-testid="crop-box" style={{ position: 'absolute', left: `${(c.rect.x / c.w) * 100}%`, top: `${(c.rect.y / c.h) * 100}%`, width: `${(c.rect.w / c.w) * 100}%`, height: `${(c.rect.h / c.h) * 100}%`, border: `2px solid ${C.cyan}`, boxShadow: '0 0 0 999px rgba(0,0,0,.55)' }} />
+                </div>
+                {sliderRow('Left', 'crop-x', Math.round((c.rect.x / c.w) * 100), 0, 100, 1, (v) => set({ x: Math.round((v / 100) * c.w) }), '%')}
+                {sliderRow('Top', 'crop-y', Math.round((c.rect.y / c.h) * 100), 0, 100, 1, (v) => set({ y: Math.round((v / 100) * c.h) }), '%')}
+                {sliderRow('Width', 'crop-w', Math.round((c.rect.w / c.w) * 100), 5, 100, 1, (v) => set({ w: Math.round((v / 100) * c.w) }), '%')}
+                {sliderRow('Height', 'crop-h', Math.round((c.rect.h / c.h) * 100), 5, 100, 1, (v) => set({ h: Math.round((v / 100) * c.h) }), '%')}
+              </div>
+            )
+          })}
           <LocalAINotice ai={detr} doing="finds the product in a picture so it can be cropped" />
           {ocrAsk && (
             <div data-testid="ocr-consent" style={{ ...hintStyle, color: C.text }}>
@@ -381,6 +405,8 @@ export function VideoCheckPanel({ advanced = false }: { advanced?: boolean }): R
               <div style={{ ...hintStyle, margin: 0 }}>Scene starts: {a.scenes.map((s) => clock(s.start)).join(', ')}{a.audio?.silences.length ? ` · Pauses: ${a.audio.silences.map((s) => `${clock(s.startMs / 1000)}–${clock(s.endMs / 1000)}`).join(', ')}` : ''}</div>
             </div>
           )}
+          <BackgroundPresets url={url} />
+          <SceneTimingControls analysis={a} advanced={advanced} />
           <VoiceClarityControls url={url} advanced={advanced} />
           <FaceZoneControl url={url} />
           {note && <p data-testid="video-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
@@ -408,6 +434,7 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
   const [shareNote, setShareNote] = useState<string | null>(null)
   const [confirmClaim, setConfirmClaim] = useState<string | null>(null)
   const avail = useMemo(() => checkLocalAvailability(), [])
+  const trAi = useLocalAI('translate')
   const facts = useMemo(() => ({
     businessName: clientForm.businessName || clientForm.name, industry: clientForm.industry, location: clientForm.location,
     phone: clientForm.phone, website: clientForm.website, offer: clientForm.offer, cta: clientForm.callToAction,
@@ -433,8 +460,11 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
   }
   const translate = async () => {
     setTranslateNote(null)
-    const out = await translateOnDevice(description.text, 'en', lang)
-    if (out) setTranslated(out); else setTranslateNote('This browser could not translate on-device. Nothing was sent anywhere.')
+    const native = avail.translator ? await translateOnDevice(description.text, 'en', lang) : null
+    if (native) { setTranslated(native); return }
+    // No built-in translator (or it refused this language): use the free on-device model, after the customer agrees to the download.
+    const out = await trAi.request(({ signal, onProgress }) => translateTexts([description.text], 'en', lang, { signal, onProgress }))
+    if (out?.[0]) setTranslated(out[0]); else if (trAi.phase !== 'confirm') setTranslateNote('This could not be translated on this device. Nothing was sent anywhere.')
   }
   const share = async () => {
     const r = await shareOrCopy({ title: facts.businessName, text: translated ?? description.text, url: facts.website })
@@ -487,10 +517,11 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
               <select aria-label="Translate to" value={lang} onChange={(e) => setLang(e.target.value)} style={{ ...inputStyle, width: 'auto', minHeight: 28, fontSize: 11 }}>
                 {[['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['pt', 'Portuguese'], ['it', 'Italian']].map(([c, n]) => <option key={c} value={c}>{n}</option>)}
               </select>
-              <button type="button" data-testid="fc-translate" disabled={!avail.translator} title={avail.translator ? '' : 'This browser has no built-in translator'} onClick={() => void translate()} style={{ ...small, opacity: avail.translator ? 1 : 0.5 }}>Translate on this device</button>
+              <button type="button" data-testid="fc-translate" disabled={trAi.phase === 'running'} onClick={() => void translate()} style={small}>Translate on this device</button>
               <button type="button" data-testid="fc-share" onClick={() => void share()} style={{ ...small, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Share2 size={12} /> Share or copy</button>
             </div>
-            {!avail.translator && <div style={hintStyle}>Translation needs a browser with a built-in translator (recent Chrome). Not available here; nothing is sent to a translation service.</div>}
+            <LocalAINotice ai={trAi} doing="translates your text into other languages" />
+            {!avail.translator && trAi.phase === 'idle' && <div style={hintStyle}>This browser has no built-in translator, so a free on-device model is used (one-time download after you agree). Nothing is sent to a translation service. Check the translation before using it.</div>}
             {translated && <textarea data-testid="fc-translated" aria-label="Translation (review before use)" defaultValue={translated} rows={2} style={{ ...inputStyle, width: '100%', marginTop: 6 }} />}
             {translateNote && <div style={{ ...hintStyle, color: C.danger }}>{translateNote}</div>}
             {shareNote && <div data-testid="fc-share-note" style={hintStyle}>{shareNote}</div>}
@@ -873,15 +904,17 @@ export function SubjectTrackingPanel({ advanced = false }: { advanced?: boolean 
   try { input = buildPreviewInput(ctx) } catch { input = null }
   const url = input?.videoUrl && !input.isImageSource ? input.videoUrl : null
   const stored = useTracking(url)
-  const [priority, setPriority] = useState<Priority>('main')
-  const [smoothing, setSmoothing] = useState(0.5)
+  const priority: Priority = stored?.priority ?? 'main'
+  const smoothing = stored?.smoothing ?? 0.5
+  const setPriority = (p: Priority) => setTrackingOptions({ priority: p })
+  const setSmoothing = (v: number) => setTrackingOptions({ smoothing: v })
   const [margin, setMargin] = useState(0.025)
   const [approve, setApprove] = useState<Record<string, boolean>>({})
   const [undo, setUndo] = useState<Undo | null>(null)
   const [note, setNote] = useState<string | null>(null)
   const [scrub, setScrub] = useState(0)
   const settingsRef = useRef(previewSettings); settingsRef.current = previewSettings
-  const track = useMemo(() => (stored ? buildTrack(chooseSamples(stored.frames, priority), stored.duration, stored.src, { smoothing }) : null), [stored, priority, smoothing])
+  const track = useMemo(() => trackFromStored(stored), [stored])
   if (!url) return null
   const s = previewSettings
   const comp = { w: s.width, h: s.height }
@@ -899,7 +932,7 @@ export function SubjectTrackingPanel({ advanced = false }: { advanced?: boolean 
     }))
     if (!out) return
     if (!out.ok) { setNote(out.reason === 'no-frames' ? 'This footage could not be read in your browser, so the subject could not be tracked.' : 'No clear person, animal, vehicle or product was found to follow. You can still mark the subject by hand in the layout check.'); return }
-    setTracking({ url, frames: out.frames, duration: probe.duration, src: out.src, label: out.label })
+    setTracking({ url, frames: out.frames, duration: probe.duration, src: out.src, label: out.label, priority, smoothing })
     setUndo(null)
   }
 
@@ -934,13 +967,7 @@ export function SubjectTrackingPanel({ advanced = false }: { advanced?: boolean 
       const e = eligibility(l)
       if (!e) continue
       if (e !== 'ok' && !approve[l.id]) { messages.push(`${l.kind}: left alone (${e === 'locked' ? 'locked' : e === 'manual' ? 'you placed it by hand' : 'it already has keyframes'}) — approve it below to include it`); continue }
-      const m = layerBoxMetrics(l, c.width, c.height, l.text)
-      const box: Rect = { x: m.leftPx / c.width, y: m.topPx / c.height, w: m.widthPx / c.width, h: m.heightPx / c.height }
-      const subjectAt = (t: number): Rect | null => {
-        const r = rectAt(track, t)
-        return r ? sourceRectToComposition(r, track.src, comp, focusAt(c, Math.round(t * c.fps)) ?? { x: 0.5, y: 0.5 }) : null
-      }
-      const plan = planAvoidKeyframes(box, subjectAt, { fps: c.fps, duration: c.durationInFrames / c.fps, startFrame: l.startFrame, endFrame: l.endFrame, margin, smoothing })
+      const plan = avoidPlanForLayer(l, track, c, { margin, smoothing })
       if (plan.moved) { changes.push({ id: l.id, keyframes: l.keyframes }); updatePreviewLayer(l.id, { keyframes: plan.keyframes }); messages.push(`${l.kind}: moves clear of the subject${plan.unresolved.length ? ` (no room around it at ${plan.unresolved.length} moment${plan.unresolved.length === 1 ? '' : 's'}; check the preview)` : ''}`) }
       else messages.push(`${l.kind}: ${plan.unresolved.length ? 'could not be cleared (no room), left where it is' : 'never needs to move'}`)
     }
@@ -1011,6 +1038,99 @@ export function SubjectTrackingPanel({ advanced = false }: { advanced?: boolean 
         </div>
       )}
       {note && <p data-testid="track-note" style={{ ...hintStyle, margin: '8px 0 0', color: C.text }}>{note}</p>}
+    </div>
+  )
+}
+
+
+// ───────────────────────── Scene timing (A4) ─────────────────────────
+
+const IDENTITY_KINDS: ReadonlySet<string> = new Set(['logo', 'businessName', 'headline', 'tagline'])
+const CLOSING_KINDS: ReadonlySet<string> = new Set(['cta', 'offer'])
+
+/** Times overlays to the shots: identity in the steadiest scene, call to action in the last. Only layers still on default timing are touched. */
+export function SceneTimingControls({ analysis, advanced }: { analysis: VideoAnalysis; advanced: boolean }): React.JSX.Element {
+  const { previewSettings, updatePreviewLayer } = useDemoPersonalize()
+  const [undo, setUndo] = useState<{ id: string; startFrame: number; endFrame: number | undefined }[] | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const fps = previewSettings?.fps ?? 30
+  const rec = recommendTiming(analysis.scenes, analysis.duration, fps)
+  const edit = (scenes: typeof analysis.scenes) => setVideoAnalysis({ ...analysis, scenes })
+  const apply = () => {
+    if (!rec) return
+    const changed: { id: string; startFrame: number; endFrame: number | undefined }[] = []
+    const kept: string[] = []
+    for (const l of previewSettings.layers) {
+      const group = IDENTITY_KINDS.has(l.kind) ? 'identity' : CLOSING_KINDS.has(l.kind) ? 'closing' : null
+      if (!group || !l.visible) continue
+      const custom = l.startFrame !== 0 || l.endFrame != null
+      if (l.locked || l.placementSource === 'manual' || custom) { kept.push(l.kind); continue }
+      changed.push({ id: l.id, startFrame: l.startFrame, endFrame: l.endFrame })
+      updatePreviewLayer(l.id, rec[group])
+    }
+    setUndo(changed.length ? changed : null)
+    setNote(`${changed.length ? `Timed ${changed.length} overlay${changed.length === 1 ? '' : 's'} to the shots.` : 'Nothing was changed.'}${kept.length ? ` Left alone because you set them yourself: ${kept.join(', ')}.` : ''}`)
+  }
+  return (
+    <div data-testid="scene-timing" style={{ display: 'grid', gap: 6 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <button type="button" data-testid="apply-scene-timing" disabled={!rec} onClick={apply} style={small}>Time overlays to scenes</button>
+        {undo && <button type="button" data-testid="undo-scene-timing" onClick={() => { for (const u of undo) updatePreviewLayer(u.id, { startFrame: u.startFrame, endFrame: u.endFrame }); setUndo(null); setNote('Timing restored.') }} style={small}>Undo</button>}
+        {rec && <span style={{ ...hintStyle, margin: 0 }}>Logo and name settle in at {clock(rec.identity.startFrame / fps)}; the call to action arrives at {clock(rec.closing.startFrame / fps)}.</span>}
+      </div>
+      {advanced && (
+        <div data-testid="scene-editor" style={{ display: 'grid', gap: 4 }}>
+          {analysis.scenes.length < 2 && <span style={hintStyle}>No scene changes were found.</span>}
+          {analysis.scenes.slice(0, -1).map((s, i) => (
+            <div key={`${s.end}-${i}`} data-testid="scene-boundary" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span style={{ ...hintStyle, margin: 0, minWidth: 74 }}>Cut {i + 1}</span>
+              <input type="number" aria-label={`Cut ${i + 1} time in seconds`} data-testid="scene-boundary-time" step={0.1} min={0} value={Math.round(s.end * 10) / 10} onChange={(e) => edit(moveBoundary(analysis.scenes, i, Number(e.target.value)))} style={{ width: 70, background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, padding: '2px 6px', fontSize: 11 }} />
+              <button type="button" data-testid="scene-boundary-delete" onClick={() => edit(deleteBoundary(analysis.scenes, i))} style={{ ...small, minHeight: 24, fontSize: 10 }}>Remove cut</button>
+            </div>
+          ))}
+        </div>
+      )}
+      {note && <p data-testid="scene-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
+    </div>
+  )
+}
+
+
+// ───────────────────────── Background presets (D8) ─────────────────────────
+
+/** One-click background looks for the presenter, using the existing in-browser background removal (no second engine). */
+export function BackgroundPresets({ url }: { url: string }): React.JSX.Element {
+  const { previewSettings, updatePreviewComposition } = useDemoPersonalize()
+  useSyncExternalStore(subscribeMasks, masksVersion, masksVersion)
+  const [prev, setPrev] = useState<{ cutout: CutoutSettings | undefined } | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const status = getCutoutStatus(url)
+  const brand = previewSettings?.brandColors
+  const cutout: CutoutSettings = previewSettings?.cutout ?? DEFAULT_CUTOUT
+  const apply = (label: string, background: CutoutBackground, shadow?: number) => {
+    setPrev((p) => p ?? { cutout: previewSettings.cutout })
+    updatePreviewComposition({ cutout: { ...cutout, enabled: true, background, edge: { ...cutout.edge, shadow } } })
+    void ensureMasks(url).catch(() => undefined)
+    setNote(`${label}: the presenter is cut out on this device (free). It can take a moment; the preview updates when done. Fine-tune it in “Presenter background”.`)
+  }
+  const undo = () => {
+    cancelMasks(url)
+    updatePreviewComposition({ cutout: prev?.cutout })
+    setPrev(null); setNote('Background restored.')
+  }
+  const busy = status.state === 'processing'
+  return (
+    <div data-testid="background-presets" style={{ display: 'grid', gap: 6 }}>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span style={{ ...hintStyle, margin: 0 }}>Presenter background:</span>
+        <button type="button" data-testid="bg-blur" disabled={busy} onClick={() => apply('Blurred background', { kind: 'blur', amount: 24 })} style={small}>Blur</button>
+        <button type="button" data-testid="bg-brand" disabled={busy || !brand} onClick={() => brand && apply('Brand-colour background', { kind: 'color', color: brand.primary }, 0.4)} style={small}>Brand colour</button>
+        <button type="button" data-testid="bg-gradient" disabled={busy || !brand} onClick={() => brand && apply('Brand gradient background', { kind: 'gradient', from: brand.primary, to: brand.accent, angle: 135 }, 0.4)} style={small}>Brand gradient</button>
+        {(prev || cutout.enabled) && <button type="button" data-testid="bg-undo" onClick={undo} style={small}>{prev ? 'Undo' : 'Turn off'}</button>}
+      </div>
+      {busy && <span data-testid="bg-progress" style={hintStyle}>Removing background… {Math.round(status.progress * 100)}%</span>}
+      {status.state === 'error' && cutout.enabled && <span data-testid="bg-error" style={{ ...hintStyle, color: C.danger }}>{status.error}</span>}
+      {note && <p data-testid="bg-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
     </div>
   )
 }

@@ -27,6 +27,9 @@ import {
 } from '../preview/placement'
 import { checkAccessibility, fixForIssue, withAccessibility } from '../preview/placement/a11y'
 import { useSubjectFinder, type SubjectFinder } from './useSubjectFinder'
+import { AUTO_SUBJECT_ZONE_ID } from '../preview/placement/subjectDetect'
+import { useTracking } from '../intelligence/trackStore'
+import { avoidPlanForLayer, mayAutoMove, trackFromStored, trackOverlapIssues } from '../intelligence/trackQuality'
 import { splitSideFor } from '../preview/imagePresets'
 import {
   compositionZones,
@@ -81,6 +84,8 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   const videoUrl = inputProps?.videoUrl ?? null
   const isImageSource = Boolean(inputProps?.isImageSource)
 
+  const stored = useTracking(videoUrl && !isImageSource ? videoUrl : null)
+  const track = useMemo(() => trackFromStored(stored), [stored])
   const [samples, setSamples] = useState<LumaSample[]>([])
   const [sampling, setSampling] = useState<SamplingState>('idle')
   const [aspects, setAspects] = useState<Record<string, number>>({})
@@ -144,8 +149,10 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   const zones = useMemo(
     // 'cover': PersonalizationComposition fills the frame with the footage (objectFit: 'cover'), so the
     // subject zones must be mapped with the same crop, not the letterboxed 'contain' default.
-    () => [...compositionZones(profile, settings.width, settings.height, 'cover'), ...(settings.protectedZones ?? []), ...presenterZones],
-    [profile, settings.width, settings.height, settings.protectedZones, presenterZones],
+    // With the subject followed through the whole video, the one zone merged from a few sampled frames is replaced by the real,
+    // time-aware check below (a merged zone flags overlays that the subject is never actually near).
+    () => [...compositionZones(profile, settings.width, settings.height, 'cover'), ...(settings.protectedZones ?? []).filter((z) => !(track && z.id === AUTO_SUBJECT_ZONE_ID)), ...presenterZones],
+    [profile, settings.width, settings.height, settings.protectedZones, presenterZones, track],
   )
 
   const input: PlacementInput = useMemo(
@@ -166,7 +173,19 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
   )
 
   // Free readability checks (worst-case contrast, reading speed) join the placement report; review-only, never blocking.
-  const report = useMemo(() => withAccessibility(evaluateLayoutQuality(input), checkAccessibility(settings, brand)), [input, settings, brand])
+  const geo = useMemo(() => ({ width: settings.width, height: settings.height, fps: settings.fps, durationInFrames: settings.durationInFrames, videoFocus: settings.videoFocus, videoFocusTrack: settings.videoFocusTrack }), [settings.width, settings.height, settings.fps, settings.durationInFrames, settings.videoFocus, settings.videoFocusTrack])
+  const trackIssues = useMemo(() => (track ? trackOverlapIssues(track, settings.layers, geo) : []), [track, settings.layers, geo])
+  const report = useMemo(() => {
+    const base = withAccessibility(evaluateLayoutQuality(input), checkAccessibility(settings, brand))
+    if (!track) return base
+    return {
+      ...base,
+      issues: [...base.issues, ...trackIssues],
+      status: base.status === 'ready' && trackIssues.length ? ('needs-adjustment' as const) : base.status,
+      notes: [...base.notes, `Overlays were checked against the subject followed through ${Math.round(track.coverage * 100)}% of the sampled frames${track.lostSpans.length ? ', apart from the moments it could not be found' : ''}.`],
+      analysis: { ...base.analysis, subjectVerified: true },
+    }
+  }, [input, settings, brand, track, trackIssues])
 
   // With a VERIFIED subject area (a reviewed clip or one the customer marked), the
   // recommended placement is applied automatically so the default layout does not
@@ -216,13 +235,24 @@ export function useLayoutQuality(inputProps: PreviewInputProps): LayoutQualitySt
     return result.proposals.length
   }, [input, applyPreviewPlacements])
 
-  const canFixIssue = useCallback((issue: QualityIssue) => fixForIssue(issue, settings, brand) !== null, [settings, brand])
+  const canFixIssue = useCallback((issue: QualityIssue) => {
+    if (issue.source === 'track') { const l = settings.layers.find((x) => x.id === issue.layerId); return Boolean(track && l && mayAutoMove(l)) }
+    return fixForIssue(issue, settings, brand) !== null
+  }, [settings, brand, track])
   const applyIssueFix = useCallback((issue: QualityIssue) => {
+    if (issue.source === 'track') {
+      const l = settings.layers.find((x) => x.id === issue.layerId)
+      if (!track || !l || !mayAutoMove(l)) return false
+      const plan = avoidPlanForLayer(l, track, geo)
+      if (!plan.moved) return false
+      updatePreviewLayer(l.id, { keyframes: plan.keyframes })
+      return true
+    }
     const fix = fixForIssue(issue, settings, brand)
     if (!fix) return false
     updatePreviewLayer(fix.layerId, fix.patch)
     return true
-  }, [settings, brand, updatePreviewLayer])
+  }, [settings, brand, updatePreviewLayer, track, geo])
 
   const subjectFinder = useSubjectFinder({ settings, videoUrl, isImageSource, setZones: setPreviewProtectedZones })
 

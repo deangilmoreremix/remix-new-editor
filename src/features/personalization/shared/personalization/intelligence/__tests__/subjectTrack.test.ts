@@ -93,13 +93,20 @@ describe('keeping overlays clear of the subject', () => {
     expect(clearanceShift({ x: 0.1, y: 0.1, w: 0.1, h: 0.1 }, { x: 0, y: 0, w: 1, h: 1 }, 0.02, 0.02)).toBeNull()
     expect(clearanceShift(logo, { x: 0.8, y: 0.8, w: 0.1, h: 0.1 }, 0.02, 0.02)).toEqual({ dx: 0, dy: 0 })
   })
+  it('can still move a layer that rests a hair outside the safe margin, along the other axis', () => {
+    const box = { x: 0.0198, y: 0.653, w: 0.135, h: 0.063 }
+    const s = clearanceShift(box, { x: 0.16, y: 0.3, w: 0.2, h: 0.45 }, 0.025, 0.02)!
+    expect(s.dx).toBe(0); expect(s.dy).toBeGreaterThan(0.05)
+    // ...but never lets it move further out
+    expect(clearanceShift({ x: 0.0198, y: 0.1, w: 0.135, h: 0.063 }, { x: 0.0, y: 0.0, w: 0.1, h: 0.3 }, 0.01, 0.02)!.dx).toBeGreaterThanOrEqual(0)
+  })
   const logo = { x: 0.7, y: 0.1, w: 0.15, h: 0.1 }
   it('moves a layer away only while the subject is near it, and stays within the keyframe limit', () => {
     // the subject walks from the left, passes under the logo's spot, and leaves on the right
     const subjectAt = (t: number): Rect => ({ x: -0.1 + (t / 10) * 1.2, y: 0.05, w: 0.18, h: 0.4 })
     const plan = planAvoidKeyframes(logo, subjectAt, { fps: 30, duration: 10 })
     expect(plan.moved).toBe(true); expect(plan.keyframes.length).toBeLessThanOrEqual(MAX_KEYFRAMES)
-    expect(plan.keyframes.every((k) => k.easing === 'ease-in-out')).toBe(true)
+    expect(plan.keyframes.every((k) => k.easing === 'linear')).toBe(true) // linear: the layer follows the sampled path, an eased curve would lag behind a moving subject
     // at the moment of overlap the layer is displaced; far from it, it sits at rest
     const mid = keyframeStateFor(plan.keyframes, 30 * 6.3)
     expect(Math.hypot(mid.dx, mid.dy)).toBeGreaterThan(0.04)
@@ -117,5 +124,47 @@ describe('keeping overlays clear of the subject', () => {
   it('limits keyframes to the layer’s visible window', () => {
     const plan = planAvoidKeyframes(logo, (t) => ({ x: 0.6 + t * 0.01, y: 0.05, w: 0.3, h: 0.3 }), { fps: 30, duration: 10, startFrame: 90, endFrame: 150 })
     expect(plan.keyframes.every((k) => k.frame >= 90 && k.frame <= 150)).toBe(true)
+  })
+})
+
+import { deleteBoundary, moveBoundary, recommendTiming } from '../sceneDetect'
+describe('scene boundary editing and timing', () => {
+  const scenes = [{ start: 0, end: 3 }, { start: 3, end: 8 }, { start: 8, end: 10 }]
+  it('deletes a cut by merging the two scenes, and ignores a bad index', () => {
+    expect(deleteBoundary(scenes, 0)).toEqual([{ start: 0, end: 8 }, { start: 8, end: 10 }])
+    expect(deleteBoundary(scenes, 2)).toEqual(scenes); expect(deleteBoundary(scenes, -1)).toEqual(scenes)
+  })
+  it('moves a cut but keeps every scene a minimum length', () => {
+    expect(moveBoundary(scenes, 0, 4)).toEqual([{ start: 0, end: 4 }, { start: 4, end: 8 }, { start: 8, end: 10 }])
+    expect(moveBoundary(scenes, 0, 99)[0]!.end).toBeCloseTo(7.7); expect(moveBoundary(scenes, 0, -5)[0]!.end).toBeCloseTo(0.3)
+  })
+  it('puts identity in the longest steady scene and the call to action in the last one', () => {
+    const t = recommendTiming(scenes, 10, 30)!
+    expect(t.identity.startFrame).toBeGreaterThanOrEqual(3 * 30); expect(t.identity.endFrame).toBeLessThanOrEqual(8 * 30)
+    expect(t.closing.startFrame).toBeGreaterThanOrEqual(8 * 30); expect(t.closing.endFrame).toBe(300)
+  })
+  it('handles a single scene and no data', () => {
+    const one = recommendTiming([{ start: 0, end: 10 }], 10, 30)!
+    expect(one.identity.startFrame).toBeLessThan(one.closing.startFrame)
+    expect(recommendTiming([], 10, 30)).toBeNull(); expect(recommendTiming(scenes, 0, 30)).toBeNull()
+  })
+})
+
+import { focusCoverRect, hasFocus } from '../../preview/focusTrack'
+describe('drawing the focus crop ourselves (the exporter ignores object-position)', () => {
+  it('matches CSS cover geometry for the left, centre and right anchors', () => {
+    expect(focusCoverRect(1920, 1080, 270, 480, { x: 0, y: 0.5 })).toMatchObject({ x: 0, y: 0, h: 480 })
+    const c = focusCoverRect(1920, 1080, 270, 480, { x: 0.5, y: 0.5 })
+    expect(c.w).toBeCloseTo(853.33, 1); expect(c.x).toBeCloseTo(-(853.33 - 270) / 2, 1)
+    expect(focusCoverRect(1920, 1080, 270, 480, { x: 1, y: 0.5 }).x).toBeCloseTo(-(853.33 - 270), 1)
+  })
+  it('always covers the frame and clamps an out-of-range anchor', () => {
+    for (const fx of [-3, 0.2, 0.9, 7]) { const r = focusCoverRect(1920, 1080, 270, 480, { x: fx, y: 0.5 }); expect(r.x).toBeLessThanOrEqual(0); expect(r.x + r.w).toBeGreaterThanOrEqual(270 - 1e-6) }
+    const wide = focusCoverRect(1080, 1920, 1920, 1080, { x: 0.5, y: 0 })   // tall footage into a landscape frame: vertical anchor
+    expect(wide.y).toBe(0); expect(wide.y + wide.h).toBeGreaterThanOrEqual(1080)
+  })
+  it('survives bad sizes, and knows when a focus exists', () => {
+    expect(focusCoverRect(0, 0, 100, 100, { x: 0.5, y: 0.5 })).toEqual({ x: 0, y: 0, w: 100, h: 100 })
+    expect(hasFocus({})).toBe(false); expect(hasFocus({ videoFocus: { x: 0.5, y: 0.5 } })).toBe(true); expect(hasFocus({ videoFocusTrack: [] })).toBe(false); expect(hasFocus({ videoFocusTrack: [{}] })).toBe(true)
   })
 })

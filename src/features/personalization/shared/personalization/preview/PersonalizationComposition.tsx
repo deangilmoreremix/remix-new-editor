@@ -24,7 +24,8 @@ import { rotateCss, rotatedExtent } from './rotation'
 import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from './keyframes'
 import { layerEffectsFilter, lookFilter } from './effects'
 import { LookLayers } from './LookLayers'
-import { focusPositionAt } from './focusTrack'
+import { hasFocus } from './focusTrack'
+import { FocusBackdrop } from './FocusBackdrop'
 import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
@@ -363,7 +364,6 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   }
   // The footage's look: a filter on the picture itself, plus color overlays and a vignette drawn over it (LookLayers).
   const lookCss = lookFilter(settings.look)
-  const focusPosition = focusPositionAt(settings, frame)
   const cutoutActive = Boolean(settings.cutout?.enabled && videoUrl && !isImageSource && !mediaFailed)
 
   // The audio mix: the video's own sound and any number of tracks, each with its own gain per frame (volume, fades, start,
@@ -386,8 +386,17 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <Img
           src={posterUrl}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: focusPosition, filter: lookCss }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
+      )
+    }
+    if (videoUrl && !mediaFailed && hasFocus(settings)) {
+      // The crop follows the subject: the footage is drawn by FocusBackdrop (same code in preview and export); sound plays alongside.
+      return (
+        <>
+          <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+        </>
       )
     }
     if (videoUrl && !mediaFailed) {
@@ -405,7 +414,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           muted={false}
           volume={(f: number) => videoGainAt(settings, f)}
           onError={handleMediaError}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: focusPosition, filter: lookCss }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
       )
     }
@@ -413,7 +422,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <Img
           src={posterUrl}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: focusPosition, filter: lookCss }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
       )
     }

@@ -183,15 +183,23 @@ export interface AvoidPlan { keyframes: LayerKeyframe[]; unresolved: number[]; m
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
 
 /** Smallest shift (dx, dy) that clears `box` of `subject` while keeping `box` inside the safe area; null if there is none. */
-export function clearanceShift(box: Rect, subject: Rect, margin: number, safe: number): { dx: number; dy: number } | null {
+export function clearanceShift(box: Rect, subject: Rect, margin: number, safe: number, prefer?: { dx: number; dy: number }): { dx: number; dy: number } | null {
   const s = { x: subject.x - margin, y: subject.y - margin, w: subject.w + 2 * margin, h: subject.h + 2 * margin }
   if (!overlaps(box, s)) return { dx: 0, dy: 0 }
   const options = [
     { dx: s.x - (box.x + box.w), dy: 0 }, { dx: s.x + s.w - box.x, dy: 0 },
     { dx: 0, dy: s.y - (box.y + box.h) }, { dx: 0, dy: s.y + s.h - box.y },
-  ].filter((o) => box.x + o.dx >= safe - 1e-6 && box.x + box.w + o.dx <= 1 - safe + 1e-6 && box.y + o.dy >= safe - 1e-6 && box.y + box.h + o.dy <= 1 - safe + 1e-6)
+  // A move is allowed when the box ends inside the safe area, or at least no further outside it than it already was
+  // (a layer resting a hair past the margin must still be able to move along the other axis).
+  ].filter((o) => box.x + o.dx >= Math.min(safe, box.x) - 1e-6 && box.x + box.w + o.dx <= Math.max(1 - safe, box.x + box.w) + 1e-6 && box.y + o.dy >= Math.min(safe, box.y) - 1e-6 && box.y + box.h + o.dy <= Math.max(1 - safe, box.y + box.h) + 1e-6)
   if (!options.length) return null
-  return options.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0]!
+  const sorted = options.sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))
+  // Keep to the side the layer already went to: hopping across the subject to the other side would drag it through the subject.
+  if (prefer && (prefer.dx !== 0 || prefer.dy !== 0)) {
+    const same = sorted.find((o) => (o.dx !== 0 && Math.sign(o.dx) === Math.sign(prefer.dx)) || (o.dy !== 0 && Math.sign(o.dy) === Math.sign(prefer.dy)))
+    if (same && Math.hypot(same.dx, same.dy) <= Math.hypot(sorted[0]!.dx, sorted[0]!.dy) * 1.8 + 0.02) return same
+  }
+  return sorted[0]!
 }
 
 /**
@@ -199,7 +207,7 @@ export function clearanceShift(box: Rect, subject: Rect, margin: number, safe: n
  * `boxAt(t)` is the layer's resting box; `subjectAt(t)` the subject in COMPOSITION space (null = unknown, layer stays put).
  */
 export function planAvoidKeyframes(boxAt: Rect, subjectAt: (t: number) => Rect | null, opts: AvoidOptions & { duration: number }): AvoidPlan {
-  const { margin = 0.025, safe = 0.02, stepSec = 0.4, fps, duration, smoothing = 0.5 } = opts
+  const { margin = 0.025, safe = 0.02, stepSec = 0.2, fps, duration, smoothing = 0.5 } = opts
   const t0 = Math.max(0, (opts.startFrame ?? 0) / fps)
   const t1 = Math.min(duration, opts.endFrame != null ? opts.endFrame / fps : duration)
   const times: number[] = []
@@ -210,7 +218,7 @@ export function planAvoidKeyframes(boxAt: Rect, subjectAt: (t: number) => Rect |
   const raw = times.map((t) => {
     const s = subjectAt(t)
     if (!s) return { t, ...prev } // unknown: hold the last shift rather than snapping back
-    const shift = clearanceShift(boxAt, s, margin, safe)
+    const shift = clearanceShift(boxAt, s, margin, safe, prev)
     if (!shift) { unresolved.push(t); return { t, ...prev } }
     prev = shift
     return { t, ...shift }
@@ -221,6 +229,6 @@ export function planAvoidKeyframes(boxAt: Rect, subjectAt: (t: number) => Rect |
   // A shift that never rises above a hair means the layer never needed to move.
   if (sm.every((p) => Math.abs(p.dx) < 0.004 && Math.abs(p.dy) < 0.004)) return { keyframes: [], unresolved, moved: false }
   const kept = simplify(sm, MAX_KEYFRAMES, (p) => [p.dx, p.dy], 0.004)
-  const keyframes: LayerKeyframe[] = kept.map((p) => ({ frame: Math.max(0, Math.round(p.t * fps)), dx: Math.round(p.dx * 1000) / 1000, dy: Math.round(p.dy * 1000) / 1000, easing: 'ease-in-out' as const }))
+  const keyframes: LayerKeyframe[] = kept.map((p) => ({ frame: Math.max(0, Math.round(p.t * fps)), dx: Math.round(p.dx * 1000) / 1000, dy: Math.round(p.dy * 1000) / 1000, easing: 'linear' as const }))
   return { keyframes, unresolved, moved: true }
 }

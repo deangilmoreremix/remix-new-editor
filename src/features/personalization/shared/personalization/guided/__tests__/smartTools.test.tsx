@@ -8,6 +8,8 @@ const ctx: Record<string, unknown> = {}
 vi.mock('../../DemoPersonalizeProvider', () => ({ useDemoPersonalize: () => ctx }))
 const px = vi.hoisted(() => ({ loadPixels: vi.fn() }))
 vi.mock('../../intelligence/pixelLoader', () => px)
+const engine = vi.hoisted(() => ({ isModelCached: vi.fn(async () => true), modelInfo: vi.fn(async () => ({ key: 'translate', label: 'Translator', feature: '', sizeMB: 480, license: 'MIT' })), cancelLocalAI: vi.fn(), grabFramePixels: vi.fn(), detectObjects: vi.fn(), translateTexts: vi.fn(async () => ['hola']) }))
+vi.mock('../../localAI/engine', () => engine)
 import { AssetIntelligencePanel, FinalChecksPanel, FreeContentPanel } from '../SmartTools'
 
 beforeAll(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true })
@@ -116,10 +118,19 @@ describe('FreeContentPanel', () => {
     act(() => { (el.querySelector('[data-testid="fc-claim-yes"]') as HTMLButtonElement).click() })
     expect(onPick).toHaveBeenCalledWith('offer', expect.stringContaining('20%'), 'offer')
   })
-  it('disables translation (no paid fallback) when the browser has no translator', () => {
+  it('without a browser translator, offers the free on-device model only after consent (no paid fallback)', async () => {
     Object.assign(ctx, { clientForm: { businessName: 'Acme' }, previewSettings: createDefaultPreviewSettings() })
+    engine.isModelCached.mockResolvedValue(false)
     const el = mount(<FreeContentPanel onPick={vi.fn()} />)
     act(() => { (el.querySelector('[data-testid="free-content-toggle"]') as HTMLButtonElement).click() })
-    expect((el.querySelector('[data-testid="fc-translate"]') as HTMLButtonElement).disabled).toBe(true)
+    act(() => { (el.querySelector('[data-testid="fc-translate"]') as HTMLButtonElement).click() })
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    expect(engine.translateTexts).not.toHaveBeenCalled()
+    expect(el.querySelector('[data-testid="local-ai-notice"]')!.getAttribute('data-phase')).toBe('confirm')
+    engine.isModelCached.mockResolvedValue(true)
+    act(() => { (el.querySelector('[data-testid="local-ai-confirm"]') as HTMLButtonElement).click() })
+    await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    expect(engine.translateTexts).toHaveBeenCalledWith([expect.stringContaining('Acme')], 'en', 'es', expect.anything())
+    expect((el.querySelector('[data-testid="fc-translated"]') as HTMLTextAreaElement).value).toBe('hola')
   })
 })

@@ -40,3 +40,17 @@ export function focusPositionAt(settings: Parameters<typeof focusAt>[0], frame: 
   const f = focusAt(settings, frame)
   return f ? `${(f.x * 100).toFixed(2)}% ${(f.y * 100).toFixed(2)}%` : undefined
 }
+
+/**
+ * Where the footage is drawn (px) so the crop is anchored at `focus`, like CSS `object-fit: cover; object-position: fx fy`.
+ * The browser's own object-position cannot be used: the browser export draws `cover` footage centred and ignores it, so the
+ * focus crop is drawn by our own canvas code (FocusBackdrop), which preview and export both run.
+ */
+export function focusCoverRect(srcW: number, srcH: number, w: number, h: number, focus: { x: number; y: number }): { x: number; y: number; w: number; h: number } {
+  if (!(srcW > 0 && srcH > 0 && w > 0 && h > 0)) return { x: 0, y: 0, w, h }
+  const s = Math.max(w / srcW, h / srcH)
+  const dw = srcW * s, dh = srcH * s
+  return { x: -(dw - w) * Math.min(1, Math.max(0, focus.x)) || 0, y: -(dh - h) * Math.min(1, Math.max(0, focus.y)) || 0, w: dw, h: dh }
+}
+
+export const hasFocus = (s: { videoFocus?: unknown; videoFocusTrack?: readonly unknown[] }): boolean => Boolean(s.videoFocus) || Boolean(s.videoFocusTrack?.length)
