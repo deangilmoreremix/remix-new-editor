@@ -210,3 +210,35 @@ export function backfillBrowserHistory(storage, ownerId, accountEntries, max = 1
   }
   return added;
 }
+
+// Deletions the account has not confirmed yet (offline, token or database failure), per account: kept until the
+// account delete succeeds, retried on every sync, and hidden from the lists meanwhile so a load cannot bring them back.
+export const HISTORY_DELETED_PREFIX = 'sv_history_deleted:';
+
+export function readDeleted(storage, ownerId) {
+  if (!storage || !ownerId) return new Set();
+  return new Set(readList(storage, HISTORY_DELETED_PREFIX + ownerId).filter((u) => typeof u === 'string'));
+}
+
+export function markDeleted(storage, ownerId, url) {
+  if (!storage || !ownerId || !url) return;
+  const set = readDeleted(storage, ownerId);
+  set.add(url);
+  writeList(storage, HISTORY_DELETED_PREFIX + ownerId, [...set].slice(-500));
+}
+
+export function unmarkDeleted(storage, ownerId, url) {
+  if (!storage || !ownerId) return;
+  const set = readDeleted(storage, ownerId);
+  if (set.delete(url)) writeList(storage, HISTORY_DELETED_PREFIX + ownerId, [...set]);
+}
+
+/** Retries the account deletions not confirmed yet; each confirmed one is forgotten. Returns how many are left. */
+export async function retryDeletes(client, storage, ownerId) {
+  const pending = [...readDeleted(storage, ownerId)];
+  for (const url of pending) {
+    const ok = await deleteFromAccount(client, ownerId, url).catch(() => false);
+    if (ok) unmarkDeleted(storage, ownerId, url);
+  }
+  return readDeleted(storage, ownerId).size;
+}

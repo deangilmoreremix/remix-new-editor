@@ -9,7 +9,8 @@
  */
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
-import { syncBrowserHistory, listAccount, deleteFromAccount, ensureBrowserOwner, backfillBrowserHistory, HISTORY_OWNER_KEY } from './accountHistory.js';
+import { syncBrowserHistory, listAccount, deleteFromAccount, ensureBrowserOwner, backfillBrowserHistory, HISTORY_OWNER_KEY,
+  markDeleted, unmarkDeleted, readDeleted, retryDeletes } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -192,9 +193,15 @@ export function deleteGeneration(url, type) {
   } catch (e) {
     // ignore
   }
-  // Fire-and-forget: also drop the account copy so it doesn't reappear in Library.
+  // Fire-and-forget: also drop the account copy so it doesn't reappear in Library. The deletion is remembered until
+  // the account confirms it (retried on later loads), so a failed delete can't bring the entry back.
   const ownerId = accountId();
-  if (ownerId) withAccount((client) => deleteFromAccount(client, ownerId, url)).catch(() => {});
+  if (ownerId) {
+    const store = localStore();
+    markDeleted(store, ownerId, url);
+    withAccount((client) => deleteFromAccount(client, ownerId, url))
+      .then((ok) => { if (ok) unmarkDeleted(store, ownerId, url); }).catch(() => {});
+  }
 }
 
 /**
@@ -221,6 +228,7 @@ export async function loadGenerationHistory() {
   const store = localStore();
   if (ownerId && store) {
     try { await withAccount((client) => syncBrowserHistory(client, store, ownerId)); } catch { /* retried next time */ }
+    try { await withAccount((client) => retryDeletes(client, store, ownerId)); } catch { /* retried next time */ }
   }
 
   // 1. Load from localStorage (immediate, offline-capable). Signed out, a list that belongs to an account is not shown.
@@ -244,7 +252,9 @@ export async function loadGenerationHistory() {
   let cloudOk = false;
   if (ownerId) {
     try {
-      cloudResults = await withAccount((client) => listAccount(client, ownerId));
+      // Deletions the account has not confirmed yet stay hidden.
+      const deleted = readDeleted(store, ownerId);
+      cloudResults = (await withAccount((client) => listAccount(client, ownerId))).filter((i) => !deleted.has(i.url));
       cloudOk = true;
       // The studios' history sidebars read only the browser lists: put back the account's entries they lack.
       if (store) backfillBrowserHistory(store, ownerId, cloudResults);

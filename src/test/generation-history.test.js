@@ -50,7 +50,7 @@ vi.mock('../lib/supabase.js', () => {
     q.upsert = async (rows) => { account.upserts.push(rows); if (account.fail) return { error: { message: 'down' } };
       rows.forEach((r) => { if (!account.rows.some((x) => x.clerk_user_id === account.owner && x.url === r.url)) account.rows.push({ id: `row-${account.rows.length}`, clerk_user_id: account.owner, created_at: r.created_at || new Date().toISOString(), ...r }); });
       return { error: null }; };
-    q.delete = () => { const d = { filters: {} }; d.eq = (c, v) => { d.filters[c] = v; if (c === 'url') { account.deletes.push(d.filters); account.rows = account.rows.filter((r) => !(r.clerk_user_id === d.filters.clerk_user_id && r.url === v)); return Promise.resolve({ error: null }); } return d; }; return d; };
+    q.delete = () => { const d = { filters: {} }; d.eq = (c, v) => { d.filters[c] = v; if (c === 'url') { if (account.fail) return Promise.resolve({ error: { message: 'down' } }); account.deletes.push(d.filters); account.rows = account.rows.filter((r) => !(r.clerk_user_id === d.filters.clerk_user_id && r.url === v)); return Promise.resolve({ error: null }); } return d; }; return d; };
     return q;
   };
   return {
@@ -414,6 +414,23 @@ describe('videos you already made follow the account', () => {
     expect(urls).toContain('https://a.com/kept.mp4');
     expect(urls).toContain('https://a.com/offline.mp4');
     expect(JSON.parse(ls.getItem('video_history')).map((e) => e.url)).not.toContain('https://a.com/deleted-elsewhere.mp4');
+  });
+
+  test('a delete that fails is retried, and the entry does not come back meanwhile', async () => {
+    account.owner = 'user_A';
+    ls.setItem('sv_history_owner', 'user_A');
+    account.rows.push({ id: 'r1', clerk_user_id: 'user_A', url: 'https://a.com/del.mp4', studio: 'video', type: 'video', created_at: new Date().toISOString(), parameters: {} });
+    ls.setItem('video_history', JSON.stringify([{ url: 'https://a.com/del.mp4', type: 'video', synced: true }]));
+    account.fail = true;
+    deleteGeneration('https://a.com/del.mp4', 'video');
+    await flush(); await flush();
+    expect(account.rows).toHaveLength(1); // the account delete failed
+
+    account.fail = false;
+    const results = await loadGenerationHistory();
+    expect(results.map((r) => r.url)).not.toContain('https://a.com/del.mp4');
+    expect(account.rows).toEqual([]); // retried and confirmed
+    expect(ls.getItem('sv_history_deleted:user_A')).toBeNull();
   });
 
   test('delete removes the account copy too', async () => {

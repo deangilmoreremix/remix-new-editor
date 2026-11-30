@@ -4,7 +4,7 @@
 
 import React, { useState } from 'react';
 import { navigate } from '../../lib/router.js';
-import { HISTORY_OWNER_KEY, HISTORY_PENDING_PREFIX, setAsideUnsynced } from '../../lib/accountHistory.js';
+import { HISTORY_OWNER_KEY, HISTORY_PENDING_PREFIX, HISTORY_DELETED_PREFIX, setAsideUnsynced } from '../../lib/accountHistory.js';
 
 // In-app nav handler used by every <a> in the auth header. We keep the
 // hrefs as `href="/<route>"` so the links remain valid and bookmarkable,
@@ -217,10 +217,11 @@ export async function clearClerkSession({ reload = true } = {}) {
         const value = localStorage.getItem(key);
         if (value !== null) preserved[key] = value;
       }
-      // Results an account made here that have not reached its history yet: kept for it, uploaded when it signs in.
+      // Results an account made here that have not reached its history yet, and its deletions not confirmed yet: kept
+      // for it, sent when it signs in.
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith(HISTORY_PENDING_PREFIX)) preserved[key] = localStorage.getItem(key);
+        if (key && (key.startsWith(HISTORY_PENDING_PREFIX) || key.startsWith(HISTORY_DELETED_PREFIX))) preserved[key] = localStorage.getItem(key);
       }
     } catch {}
     try {
