@@ -71,11 +71,21 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
   const openAddModal = () => click(page, T('overlay-lane').locator('button[aria-label="Add to timeline"]'));
   const modalTab = (name) => click(page, page.locator('[role=dialog] [role=tab], [role=tablist][aria-label="Categories"] [role=tab]').filter({ hasText: name }));
   const addOverlay = async (testId, tabName = 'Overlays & forms') => {
-    await openAddModal();
-    await sleep(900);
-    await modalTab(tabName);
-    await sleep(900);
-    await click(page, T(testId));
+    // One retry: the window can open a moment late behind a help card.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        await openAddModal();
+        await sleep(900);
+        await modalTab(tabName);
+        await sleep(900);
+        await click(page, T(testId));
+        break;
+      } catch (e) {
+        if (attempt) throw e;
+        await page.keyboard.press('Escape').catch(() => {});
+        await sleep(800);
+      }
+    }
     await sleep(1500);
   };
   // Sets the Start and End seconds, then reads them back: the panel clamps them (start stays below end), so a value that did not
@@ -172,6 +182,339 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     });
     await step('zoom-fit', 'Fit the timeline to the view', () => click(page, page.locator('button[title="Fit timeline to view"]')));
     await step('add-track', 'Add a track', () => click(page, page.locator('button[title="Add Track"], button:has-text("Add Track")')));
+  });
+
+  // ---- shared moves for the tool and menu chapters ----
+  // A new, empty timeline holding the sample video again, so each of these chapters starts from the same place whatever ran before it.
+  const freshTimeline = async () => {
+    await click(page, page.locator('button.timeline-tabs__add[title="New Timeline"]'));
+    await sleep(1200);
+    await page.locator('text=sample-video.mp4').first().dblclick();
+    await sleep(1200);
+    await click(page, page.getByRole('button', { name: 'Overwrite' }));
+    await sleep(1500);
+    await page.locator('.clip-card--video').first().waitFor({ timeout: 10000 });
+  };
+  const tool = (t) => click(page, page.locator(`.tool-sidebar button[title^="${t}"]`));
+  const vClips = page.locator('.clip-card--video');
+  const aClips = page.locator('.clip-card--audio');
+  const centre = async (loc) => { const b = await loc.first().boundingBox(); if (!b) throw new Error('not on screen'); return { x: b.x + b.width / 2, y: b.y + b.height / 2, box: b }; };
+  const bladeAt = async (fraction) => {
+    await tool('Blade');
+    const hit = await page.evaluate((f) => {
+      const cards = [...document.querySelectorAll('.clip-card--video')].map((c) => c.getBoundingClientRect());
+      const last = cards[cards.length - 1];
+      return { x: last.x + last.width * f, y: last.y + last.height / 2 };
+    }, fraction);
+    await page.mouse.move(hit.x, hit.y, { steps: 20 });
+    await sleep(500);
+    await page.mouse.click(hit.x, hit.y);
+    await sleep(1200);
+  };
+  // Clicking empty track space is what clears the selection (Escape does not).
+  const deselect = async () => { await page.mouse.click(1300, 960); await sleep(400); };
+  const selectVideoAndAudio = async () => {
+    await deselect();
+    await click(page, vClips.first());
+    await page.keyboard.down('Shift');
+    await click(page, aClips.first());
+    await page.keyboard.up('Shift');
+    await sleep(500);
+  };
+  const rightClick = async (loc) => {
+    const c = await centre(loc);
+    await page.mouse.move(c.x, c.y, { steps: 25 });
+    await sleep(400);
+    await page.mouse.click(c.x, c.y, { button: 'right' });
+    await sleep(900);
+  };
+
+  // Drops every scratch timeline these chapters made and returns to the first one (the project's main timeline), so later chapters
+  // start where they expect to and the media pool shows no leftover "Timeline N" cards.
+  const backToMain = async () => {
+    const tabs = page.locator('.timeline-tabs__tab');
+    for (let i = 0; i < 8 && await tabs.count() > 1; i += 1) {
+      const t = tabs.last();
+      await hover(page, t);
+      await sleep(400);
+      await click(page, t.locator('.timeline-tabs__close'));
+      await sleep(900);
+      const dlg = page.locator('[role=dialog], [role=alertdialog]').filter({ hasText: /delete|close/i }).first();
+      if (await dlg.count()) await click(page, dlg.locator('button', { hasText: /delete|close|yes|confirm/i }).last());
+      await sleep(900);
+    }
+    await click(page, tabs.first());
+    await sleep(1200);
+  };
+
+  // ================= 3. Trim, slip, slide, extend and music tools =================
+  await chapter('trim-and-slip-tools', 'Trim, slip, slide, extend and music tools', async () => {
+    await step('fresh', 'A clean timeline with the video', freshTimeline);
+    await step('split-three', 'Blade: cut the clip into three', async () => {
+      const b = await vClips.first().boundingBox();
+      await tool('Blade');
+      for (const f of [0.34, 0.67]) {
+        const x = b.x + b.width * f, y = b.y + b.height / 2;
+        await page.mouse.move(x, y, { steps: 20 });
+        await sleep(450);
+        await page.mouse.click(x, y);
+        await sleep(1100);
+      }
+      expect(await vClips.count()).toBe(3);
+      await tool('Selection');
+    });
+    await step('ripple', 'Ripple Trim: shorten a clip and everything after it moves up', async () => {
+      await tool('Ripple Trim');
+      const b = await vClips.nth(0).boundingBox();
+      const h = vClips.nth(0).locator('.clip-card__trim-handle--right');
+      await h.waitFor({ state: 'attached' });
+      const hb = (await h.boundingBox()) || { x: b.x + b.width - 4, y: b.y + b.height / 2, width: 8, height: 8 };
+      await drag(page, { x: hb.x + hb.width / 2, y: hb.y + hb.height / 2 }, { x: hb.x - 70, y: hb.y + hb.height / 2 });
+      await sleep(1200);
+    });
+    await step('roll', 'Roll Trim: move the cut between two clips, the total length stays the same', async () => {
+      await tool('Roll Trim');
+      const b = await vClips.nth(0).boundingBox();
+      const x = b.x + b.width, y = b.y + b.height / 2;
+      await drag(page, { x: x - 1, y }, { x: x + 45, y });
+      await sleep(1200);
+    });
+    await step('slip', 'Slip: slide the footage inside a clip without moving the clip', async () => {
+      await tool('Slip');
+      const c = await centre(vClips.nth(1));
+      await drag(page, { x: c.x, y: c.y }, { x: c.x + 40, y: c.y });
+      await sleep(1200);
+    });
+    await step('slide', 'Slide: move a clip between its neighbours, which adjust to fit', async () => {
+      await tool('Slide');
+      const c = await centre(vClips.nth(1));
+      await drag(page, { x: c.x, y: c.y }, { x: c.x + 40, y: c.y });
+      await sleep(1200);
+      await tool('Selection');
+    });
+    await step('extend', 'Extend: drag the end of the last clip into empty space (nothing is generated)', async () => {
+      await tool('Extend');
+      const n = await vClips.count();
+      const h = vClips.nth(n - 1).locator('.clip-card__trim-handle--right');
+      const hb = await h.boundingBox();
+      if (!hb) throw new Error('no right trim handle on the last clip');
+      await drag(page, { x: hb.x + hb.width / 2, y: hb.y + hb.height / 2 }, { x: hb.x + 160, y: hb.y + hb.height / 2 });
+      await page.locator('.clip-card--pending-music').first().waitFor({ timeout: 8000 });
+      await hover(page, page.locator('.clip-card--pending-music').first());
+      await sleep(1800);
+      await tool('Selection');
+    });
+    await step('music', 'Music tool: drag on an empty stretch of the audio track to ask for a track (nothing is generated)', async () => {
+      await tool('Music');
+      const row = page.locator('[data-track-kind="audio"] .track-row__clips').first();
+      const rb = await row.boundingBox();
+      const lastAudio = await aClips.last().boundingBox();
+      const x0 = Math.min(rb.x + rb.width - 260, (lastAudio ? lastAudio.x + lastAudio.width : rb.x) + 40);
+      const y = rb.y + rb.height / 2;
+      await drag(page, { x: x0, y }, { x: x0 + 180, y });
+      const pending = page.locator('.clip-card--pending-music', { hasText: /music/i }).last();
+      await pending.waitFor({ timeout: 8000 });
+      await click(page, pending.locator('.clip-card__pending-music-btn'));
+      await sleep(2200);
+      await page.keyboard.press('Escape');
+      await sleep(600);
+      await tool('Selection');
+    });
+    await step('nest', 'Nest: group clips into one, then expand them again', async () => {
+      await click(page, vClips.nth(0));
+      await page.keyboard.down('Shift');
+      await click(page, vClips.nth(1));
+      await page.keyboard.up('Shift');
+      await click(page, T('nest-btn'));
+      await sleep(1800);
+      await click(page, T('expand-btn'));
+      await sleep(1500);
+    });
+    await step('back-to-main', 'Back to the main timeline', backToMain);
+  });
+
+  // ================= 12. Right-click menu and linked audio =================
+  await chapter('clip-menu-and-linking', 'Right-click menu and linked audio', async () => {
+    await step('fresh', 'A clean timeline with the video', freshTimeline);
+    await step('menu', 'Right-click a clip: cut, copy, paste, link and more', async () => {
+      await click(page, vClips.first());
+      await rightClick(vClips.first());
+      await page.locator('.clip-ctx').first().waitFor({ timeout: 5000 });
+      await hover(page, page.locator('button.clip-ctx__item').first());
+      await sleep(2200);
+      await page.keyboard.press('Escape');
+      await sleep(500);
+    });
+    await step('unlink', 'Select the video and its audio, right-click, Unlink Audio', async () => {
+      await selectVideoAndAudio();
+      await rightClick(vClips.first());
+      await click(page, page.locator('button.clip-ctx__item', { hasText: /unlink audio/i }));
+      await sleep(900);
+    });
+    await step('move-video', 'Now they move on their own: drag the video, the audio stays', async () => {
+      await deselect();
+      await click(page, vClips.first());
+      const c = await centre(vClips.first());
+      await drag(page, { x: c.x, y: c.y }, { x: c.x + 150, y: c.y });
+      await sleep(2000);
+    });
+    await step('relink', 'Select both again and Link Audio: they move together', async () => {
+      await selectVideoAndAudio();
+      await rightClick(vClips.first());
+      await click(page, page.locator('button.clip-ctx__item', { hasText: /^link audio/i }));
+      await sleep(900);
+      await deselect();
+      await click(page, vClips.first());
+      const c = await centre(vClips.first());
+      await drag(page, { x: c.x, y: c.y }, { x: c.x - 100, y: c.y });
+      await sleep(2000);
+    });
+    await step('back-to-main', 'Back to the main timeline', backToMain);
+  });
+
+  // ================= 13. Snap and markers =================
+  await chapter('snap-and-markers', 'Snap and markers', async () => {
+    await step('fresh', 'A clean timeline with the video', freshTimeline);
+    await step('two-clips', 'Cut the clip in two', async () => {
+      const b = await vClips.first().boundingBox();
+      await tool('Blade');
+      await page.mouse.move(b.x + b.width * 0.5, b.y + b.height / 2, { steps: 20 });
+      await sleep(400);
+      await page.mouse.click(b.x + b.width * 0.5, b.y + b.height / 2);
+      await sleep(1000);
+      await tool('Selection');
+    });
+    const snap = page.locator('button.timeline-tabs__snap');
+    await step('snap-on', 'Snap is on: clips click into place against their neighbours', async () => {
+      await hover(page, snap);
+      await sleep(1200);
+      const c = await centre(vClips.nth(1));
+      await drag(page, { x: c.x, y: c.y }, { x: c.x + 140, y: c.y });
+      await sleep(900);
+      const c2 = await centre(vClips.nth(1));
+      await drag(page, { x: c2.x, y: c2.y }, { x: c2.x - 134, y: c2.y }, { hold: 700 });
+      await sleep(1000);
+    });
+    await step('snap-off', 'Turn Snap off to place a clip freely', async () => {
+      await click(page, snap);
+      await sleep(900);
+      const c = await centre(vClips.nth(1));
+      await drag(page, { x: c.x, y: c.y }, { x: c.x + 60, y: c.y });
+      await sleep(1000);
+      await page.keyboard.press('Control+Z');
+      await sleep(700);
+      await click(page, snap);
+      await sleep(700);
+    });
+    await step('markers', 'Add markers at the playhead: the Marker button, or press M', async () => {
+      const rb = await page.locator('.timeline-editor__ruler').first().boundingBox();
+      const y = rb.y + rb.height / 2;
+      await page.mouse.move(rb.x + 120, y, { steps: 25 });
+      await sleep(400);
+      await page.mouse.click(rb.x + 120, y);
+      await sleep(700);
+      await click(page, page.locator('button[title="Add Marker (M)"]'));
+      await sleep(900);
+      await page.mouse.move(rb.x + 900, y, { steps: 25 });
+      await page.mouse.click(rb.x + 900, y);
+      await sleep(600);
+      await page.keyboard.press('m');
+      await sleep(1200);
+      console.log('markers on timeline:', await page.locator('.timeline-editor__marker').count(), 'focus:', await page.evaluate(() => document.activeElement && document.activeElement.tagName));
+      expect(await page.locator('.timeline-editor__marker').count()).toBeGreaterThan(1);
+    });
+    await step('move-marker', 'Drag a marker to move it', async () => {
+      const m = page.locator('.timeline-editor__marker').first();
+      const c = await centre(m);
+      await drag(page, { x: c.x, y: c.y }, { x: c.x + 90, y: c.y });
+      await sleep(900);
+    });
+    await step('remove-marker', 'Remove a marker with its x', async () => {
+      const m = page.locator('.timeline-editor__marker').last();
+      await hover(page, m);
+      await sleep(600);
+      await click(page, m.locator('button.timeline-editor__marker-remove'));
+      await sleep(1000);
+    });
+    await step('back-to-main', 'Back to the main timeline', backToMain);
+  });
+
+  // ================= 14. Multiple timelines =================
+  await chapter('multiple-timelines', 'Multiple timelines', async () => {
+    const tabs = page.locator('.timeline-tabs__tab');
+    await step('add', 'Add a second timeline with +', async () => {
+      await click(page, page.locator('button.timeline-tabs__add[title="New Timeline"]'));
+      await sleep(1200);
+    });
+    await step('rename', 'Double-click a tab to rename it', async () => {
+      await tabs.last().dblclick();
+      await sleep(600);
+      await type(page, page.locator('input.timeline-tabs__input'), 'Social cut');
+      await page.keyboard.press('Enter');
+      await sleep(1000);
+    });
+    await step('switch', 'Switch between timelines', async () => {
+      await click(page, tabs.first());
+      await sleep(1500);
+      await click(page, tabs.last());
+      await sleep(1500);
+    });
+    await step('duplicate', 'Right-click a tab to duplicate it', async () => {
+      await tabs.last().click({ button: 'right' });
+      await sleep(900);
+      await click(page, page.locator('.timeline-tabs__ctx button, .timeline-tabs__ctx [role=menuitem]').filter({ hasText: /duplicate/i }));
+      await sleep(1500);
+    });
+    await step('close', 'Close a timeline you no longer need', async () => {
+      const before = await tabs.count();
+      const t = tabs.last();
+      await hover(page, t);
+      await sleep(500);
+      await click(page, t.locator('.timeline-tabs__close'));
+      await sleep(1200);
+      const dlg = page.locator('[role=dialog], [role=alertdialog]').filter({ hasText: /delete|close/i }).first();
+      if (await dlg.count()) await click(page, dlg.locator('button', { hasText: /delete|close|yes|confirm/i }).last());
+      await sleep(1200);
+      expect(await tabs.count()).toBeLessThan(before);
+    });
+    await step('back-to-main', 'Back to the main timeline', backToMain);
+  });
+
+  // ================= 15. Frame Chat and the AI Assistant =================
+  await chapter('frame-chat-and-assistant', 'Frame Chat and the AI Assistant', async () => {
+    await step('fresh', 'A clean timeline with the video', freshTimeline);
+    await step('open-frame-chat', 'Frame Chat: park the playhead on a frame and press Ctrl+Shift+Space', async () => {
+      const ruler = page.locator('.timeline-editor__ruler').first();
+      const rb = await ruler.boundingBox();
+      await click(page, vClips.first());
+      await page.mouse.click(rb.x + rb.width * 0.08, rb.y + rb.height / 2);
+      await sleep(900);
+      await page.mouse.move(rb.x + 300, rb.y + 300, { steps: 10 });
+      await page.keyboard.press('Control+Shift+Space');
+      await page.locator('div.fcm[role="dialog"]').waitFor({ timeout: 6000 });
+      await sleep(1200);
+    });
+    await step('frame-chat-type', 'Describe a change to this frame (needs your own OpenAI key; nothing is generated here)', async () => {
+      await type(page, page.locator('textarea.fcm__input'), 'Make the sky a warm sunset orange');
+      await page.keyboard.press('Enter');
+      await sleep(3000);
+      await page.keyboard.press('Escape');
+      await sleep(700);
+      if (await page.locator('div.fcm[role="dialog"]').count()) await page.keyboard.press('Escape');
+    });
+    await step('assistant', 'The AI Assistant: ask about anything on your canvas', async () => {
+      const asstBtn = page.locator('button[aria-label="Open AI assistant"]');
+      await click(page, asstBtn);
+      if (!(await page.locator('div.asst[role="dialog"]').count())) { await sleep(800); await asstBtn.click(); }
+      await page.locator('div.asst[role="dialog"]').waitFor({ timeout: 6000 });
+      await sleep(1200);
+      await type(page, page.locator('textarea[placeholder="Ask about anything on your canvas…"]'), 'Which clips on my timeline are longer than ten seconds?');
+      await sleep(2800);
+      await page.keyboard.press('Escape');
+      await sleep(600);
+      if (await page.locator('div.asst[role="dialog"]').count()) await click(page, page.locator('div.asst button[aria-label*="lose"]'));
+    });
+    await step('back-to-main', 'Back to the main timeline', backToMain);
   });
 
   // ================= 3. Lower thirds =================
@@ -533,316 +876,6 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     });
   });
 
-
-  // ---- shared moves for the tool and menu chapters ----
-  // A new, empty timeline holding the sample video again, so each of these chapters starts from the same place whatever ran before it.
-  const freshTimeline = async () => {
-    await click(page, page.locator('button.timeline-tabs__add[title="New Timeline"]'));
-    await sleep(1200);
-    await page.locator('text=sample-video.mp4').first().dblclick();
-    await sleep(1200);
-    await click(page, page.getByRole('button', { name: 'Overwrite' }));
-    await sleep(1500);
-    await page.locator('.clip-card--video').first().waitFor({ timeout: 10000 });
-  };
-  const tool = (t) => click(page, page.locator(`.tool-sidebar button[title^="${t}"]`));
-  const vClips = page.locator('.clip-card--video');
-  const aClips = page.locator('.clip-card--audio');
-  const centre = async (loc) => { const b = await loc.first().boundingBox(); if (!b) throw new Error('not on screen'); return { x: b.x + b.width / 2, y: b.y + b.height / 2, box: b }; };
-  const bladeAt = async (fraction) => {
-    await tool('Blade');
-    const hit = await page.evaluate((f) => {
-      const cards = [...document.querySelectorAll('.clip-card--video')].map((c) => c.getBoundingClientRect());
-      const last = cards[cards.length - 1];
-      return { x: last.x + last.width * f, y: last.y + last.height / 2 };
-    }, fraction);
-    await page.mouse.move(hit.x, hit.y, { steps: 20 });
-    await sleep(500);
-    await page.mouse.click(hit.x, hit.y);
-    await sleep(1200);
-  };
-  // Clicking empty track space is what clears the selection (Escape does not).
-  const deselect = async () => { await page.mouse.click(1300, 960); await sleep(400); };
-  const selectVideoAndAudio = async () => {
-    await deselect();
-    await click(page, vClips.first());
-    await page.keyboard.down('Shift');
-    await click(page, aClips.first());
-    await page.keyboard.up('Shift');
-    await sleep(500);
-  };
-  const rightClick = async (loc) => {
-    const c = await centre(loc);
-    await page.mouse.move(c.x, c.y, { steps: 25 });
-    await sleep(400);
-    await page.mouse.click(c.x, c.y, { button: 'right' });
-    await sleep(900);
-  };
-
-  // ================= 11. Trim, slip, slide, extend and music tools =================
-  await chapter('trim-and-slip-tools', 'Trim, slip, slide, extend and music tools', async () => {
-    await step('fresh', 'A clean timeline with the video', freshTimeline);
-    await step('split-three', 'Blade: cut the clip into three', async () => {
-      const b = await vClips.first().boundingBox();
-      await tool('Blade');
-      for (const f of [0.34, 0.67]) {
-        const x = b.x + b.width * f, y = b.y + b.height / 2;
-        await page.mouse.move(x, y, { steps: 20 });
-        await sleep(450);
-        await page.mouse.click(x, y);
-        await sleep(1100);
-      }
-      expect(await vClips.count()).toBe(3);
-      await tool('Selection');
-    });
-    await step('ripple', 'Ripple Trim: shorten a clip and everything after it moves up', async () => {
-      await tool('Ripple Trim');
-      const b = await vClips.nth(0).boundingBox();
-      const h = vClips.nth(0).locator('.clip-card__trim-handle--right');
-      await h.waitFor({ state: 'attached' });
-      const hb = (await h.boundingBox()) || { x: b.x + b.width - 4, y: b.y + b.height / 2, width: 8, height: 8 };
-      await drag(page, { x: hb.x + hb.width / 2, y: hb.y + hb.height / 2 }, { x: hb.x - 70, y: hb.y + hb.height / 2 });
-      await sleep(1200);
-    });
-    await step('roll', 'Roll Trim: move the cut between two clips, the total length stays the same', async () => {
-      await tool('Roll Trim');
-      const b = await vClips.nth(0).boundingBox();
-      const x = b.x + b.width, y = b.y + b.height / 2;
-      await drag(page, { x: x - 1, y }, { x: x + 45, y });
-      await sleep(1200);
-    });
-    await step('slip', 'Slip: slide the footage inside a clip without moving the clip', async () => {
-      await tool('Slip');
-      const c = await centre(vClips.nth(1));
-      await drag(page, { x: c.x, y: c.y }, { x: c.x + 40, y: c.y });
-      await sleep(1200);
-    });
-    await step('slide', 'Slide: move a clip between its neighbours, which adjust to fit', async () => {
-      await tool('Slide');
-      const c = await centre(vClips.nth(1));
-      await drag(page, { x: c.x, y: c.y }, { x: c.x + 40, y: c.y });
-      await sleep(1200);
-      await tool('Selection');
-    });
-    await step('extend', 'Extend: drag the end of the last clip into empty space (nothing is generated)', async () => {
-      await tool('Extend');
-      const n = await vClips.count();
-      const h = vClips.nth(n - 1).locator('.clip-card__trim-handle--right');
-      const hb = await h.boundingBox();
-      if (!hb) throw new Error('no right trim handle on the last clip');
-      await drag(page, { x: hb.x + hb.width / 2, y: hb.y + hb.height / 2 }, { x: hb.x + 160, y: hb.y + hb.height / 2 });
-      await page.locator('.clip-card--pending-music').first().waitFor({ timeout: 8000 });
-      await hover(page, page.locator('.clip-card--pending-music').first());
-      await sleep(1800);
-      await tool('Selection');
-    });
-    await step('music', 'Music tool: drag on an empty stretch of the audio track to ask for a track (nothing is generated)', async () => {
-      await tool('Music');
-      const row = page.locator('[data-track-kind="audio"] .track-row__clips').first();
-      const rb = await row.boundingBox();
-      const lastAudio = await aClips.last().boundingBox();
-      const x0 = Math.min(rb.x + rb.width - 260, (lastAudio ? lastAudio.x + lastAudio.width : rb.x) + 40);
-      const y = rb.y + rb.height / 2;
-      await drag(page, { x: x0, y }, { x: x0 + 180, y });
-      const pending = page.locator('.clip-card--pending-music', { hasText: /music/i }).last();
-      await pending.waitFor({ timeout: 8000 });
-      await click(page, pending.locator('.clip-card__pending-music-btn'));
-      await sleep(2200);
-      await page.keyboard.press('Escape');
-      await sleep(600);
-      await tool('Selection');
-    });
-    await step('nest', 'Nest: group clips into one, then expand them again', async () => {
-      await click(page, vClips.nth(0));
-      await page.keyboard.down('Shift');
-      await click(page, vClips.nth(1));
-      await page.keyboard.up('Shift');
-      await click(page, T('nest-btn'));
-      await sleep(1800);
-      await click(page, T('expand-btn'));
-      await sleep(1500);
-    });
-  });
-
-  // ================= 12. Right-click menu and linked audio =================
-  await chapter('clip-menu-and-linking', 'Right-click menu and linked audio', async () => {
-    await step('fresh', 'A clean timeline with the video', freshTimeline);
-    await step('menu', 'Right-click a clip: cut, copy, paste, link and more', async () => {
-      await click(page, vClips.first());
-      await rightClick(vClips.first());
-      await page.locator('.clip-ctx').first().waitFor({ timeout: 5000 });
-      await hover(page, page.locator('button.clip-ctx__item').first());
-      await sleep(2200);
-      await page.keyboard.press('Escape');
-      await sleep(500);
-    });
-    await step('unlink', 'Select the video and its audio, right-click, Unlink Audio', async () => {
-      await selectVideoAndAudio();
-      await rightClick(vClips.first());
-      await click(page, page.locator('button.clip-ctx__item', { hasText: /unlink audio/i }));
-      await sleep(900);
-    });
-    await step('move-video', 'Now they move on their own: drag the video, the audio stays', async () => {
-      await deselect();
-      await click(page, vClips.first());
-      const c = await centre(vClips.first());
-      await drag(page, { x: c.x, y: c.y }, { x: c.x + 150, y: c.y });
-      await sleep(2000);
-    });
-    await step('relink', 'Select both again and Link Audio: they move together', async () => {
-      await selectVideoAndAudio();
-      await rightClick(vClips.first());
-      await click(page, page.locator('button.clip-ctx__item', { hasText: /^link audio/i }));
-      await sleep(900);
-      await deselect();
-      await click(page, vClips.first());
-      const c = await centre(vClips.first());
-      await drag(page, { x: c.x, y: c.y }, { x: c.x - 100, y: c.y });
-      await sleep(2000);
-    });
-  });
-
-  // ================= 13. Snap and markers =================
-  await chapter('snap-and-markers', 'Snap and markers', async () => {
-    await step('fresh', 'A clean timeline with the video', freshTimeline);
-    await step('two-clips', 'Cut the clip in two', async () => {
-      const b = await vClips.first().boundingBox();
-      await tool('Blade');
-      await page.mouse.move(b.x + b.width * 0.5, b.y + b.height / 2, { steps: 20 });
-      await sleep(400);
-      await page.mouse.click(b.x + b.width * 0.5, b.y + b.height / 2);
-      await sleep(1000);
-      await tool('Selection');
-    });
-    const snap = page.locator('button.timeline-tabs__snap');
-    await step('snap-on', 'Snap is on: clips click into place against their neighbours', async () => {
-      await hover(page, snap);
-      await sleep(1200);
-      const c = await centre(vClips.nth(1));
-      await drag(page, { x: c.x, y: c.y }, { x: c.x + 140, y: c.y });
-      await sleep(900);
-      const c2 = await centre(vClips.nth(1));
-      await drag(page, { x: c2.x, y: c2.y }, { x: c2.x - 134, y: c2.y }, { hold: 700 });
-      await sleep(1000);
-    });
-    await step('snap-off', 'Turn Snap off to place a clip freely', async () => {
-      await click(page, snap);
-      await sleep(900);
-      const c = await centre(vClips.nth(1));
-      await drag(page, { x: c.x, y: c.y }, { x: c.x + 60, y: c.y });
-      await sleep(1000);
-      await page.keyboard.press('Control+Z');
-      await sleep(700);
-      await click(page, snap);
-      await sleep(700);
-    });
-    await step('markers', 'Add markers at the playhead: the Marker button, or press M', async () => {
-      const rb = await page.locator('.timeline-editor__ruler').first().boundingBox();
-      const y = rb.y + rb.height / 2;
-      await page.mouse.move(rb.x + 120, y, { steps: 25 });
-      await sleep(400);
-      await page.mouse.click(rb.x + 120, y);
-      await sleep(700);
-      await click(page, page.locator('button[title="Add Marker (M)"]'));
-      await sleep(900);
-      await page.mouse.move(rb.x + 900, y, { steps: 25 });
-      await page.mouse.click(rb.x + 900, y);
-      await sleep(600);
-      await page.keyboard.press('m');
-      await sleep(1200);
-      console.log('markers on timeline:', await page.locator('.timeline-editor__marker').count(), 'focus:', await page.evaluate(() => document.activeElement && document.activeElement.tagName));
-      expect(await page.locator('.timeline-editor__marker').count()).toBeGreaterThan(1);
-    });
-    await step('move-marker', 'Drag a marker to move it', async () => {
-      const m = page.locator('.timeline-editor__marker').first();
-      const c = await centre(m);
-      await drag(page, { x: c.x, y: c.y }, { x: c.x + 90, y: c.y });
-      await sleep(900);
-    });
-    await step('remove-marker', 'Remove a marker with its x', async () => {
-      const m = page.locator('.timeline-editor__marker').last();
-      await hover(page, m);
-      await sleep(600);
-      await click(page, m.locator('button.timeline-editor__marker-remove'));
-      await sleep(1000);
-    });
-  });
-
-  // ================= 14. Multiple timelines =================
-  await chapter('multiple-timelines', 'Multiple timelines', async () => {
-    const tabs = page.locator('.timeline-tabs__tab');
-    await step('add', 'Add a second timeline with +', async () => {
-      await click(page, page.locator('button.timeline-tabs__add[title="New Timeline"]'));
-      await sleep(1200);
-    });
-    await step('rename', 'Double-click a tab to rename it', async () => {
-      await tabs.last().dblclick();
-      await sleep(600);
-      await type(page, page.locator('input.timeline-tabs__input'), 'Social cut');
-      await page.keyboard.press('Enter');
-      await sleep(1000);
-    });
-    await step('switch', 'Switch between timelines', async () => {
-      await click(page, tabs.first());
-      await sleep(1500);
-      await click(page, tabs.last());
-      await sleep(1500);
-    });
-    await step('duplicate', 'Right-click a tab to duplicate it', async () => {
-      await tabs.last().click({ button: 'right' });
-      await sleep(900);
-      await click(page, page.locator('.timeline-tabs__ctx button, .timeline-tabs__ctx [role=menuitem]').filter({ hasText: /duplicate/i }));
-      await sleep(1500);
-    });
-    await step('close', 'Close a timeline you no longer need', async () => {
-      const before = await tabs.count();
-      const t = tabs.last();
-      await hover(page, t);
-      await sleep(500);
-      await click(page, t.locator('.timeline-tabs__close'));
-      await sleep(1200);
-      const dlg = page.locator('[role=dialog], [role=alertdialog]').filter({ hasText: /delete|close/i }).first();
-      if (await dlg.count()) await click(page, dlg.locator('button', { hasText: /delete|close|yes|confirm/i }).last());
-      await sleep(1200);
-      expect(await tabs.count()).toBeLessThan(before);
-    });
-  });
-
-  // ================= 15. Frame Chat and the AI Assistant =================
-  await chapter('frame-chat-and-assistant', 'Frame Chat and the AI Assistant', async () => {
-    await step('fresh', 'A clean timeline with the video', freshTimeline);
-    await step('open-frame-chat', 'Frame Chat: park the playhead on a frame and press Ctrl+Shift+Space', async () => {
-      const ruler = page.locator('.timeline-editor__ruler').first();
-      const rb = await ruler.boundingBox();
-      await click(page, vClips.first());
-      await page.mouse.click(rb.x + rb.width * 0.08, rb.y + rb.height / 2);
-      await sleep(900);
-      await page.mouse.move(rb.x + 300, rb.y + 300, { steps: 10 });
-      await page.keyboard.press('Control+Shift+Space');
-      await page.locator('div.fcm[role="dialog"]').waitFor({ timeout: 6000 });
-      await sleep(1200);
-    });
-    await step('frame-chat-type', 'Describe a change to this frame (needs your own OpenAI key; nothing is generated here)', async () => {
-      await type(page, page.locator('textarea.fcm__input'), 'Make the sky a warm sunset orange');
-      await page.keyboard.press('Enter');
-      await sleep(3000);
-      await page.keyboard.press('Escape');
-      await sleep(700);
-      if (await page.locator('div.fcm[role="dialog"]').count()) await page.keyboard.press('Escape');
-    });
-    await step('assistant', 'The AI Assistant: ask about anything on your canvas', async () => {
-      const asstBtn = page.locator('button[aria-label="Open AI assistant"]');
-      await click(page, asstBtn);
-      if (!(await page.locator('div.asst[role="dialog"]').count())) { await sleep(800); await asstBtn.click(); }
-      await page.locator('div.asst[role="dialog"]').waitFor({ timeout: 6000 });
-      await sleep(1200);
-      await type(page, page.locator('textarea[placeholder="Ask about anything on your canvas…"]'), 'Which clips on my timeline are longer than ten seconds?');
-      await sleep(2800);
-      await page.keyboard.press('Escape');
-      await sleep(600);
-      if (await page.locator('div.asst[role="dialog"]').count()) await click(page, page.locator('div.asst button[aria-label*="lose"]'));
-    });
-  });
 
   // ================= 16. The other workspace tabs =================
   await chapter('workspace-tabs', 'Other workspace tabs', async () => {
