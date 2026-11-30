@@ -10,6 +10,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const SITE = process.env.TOUR_SITE || 'https://smartvid.app';
@@ -19,11 +20,22 @@ if (!STATE_DIR || !EMAIL) {
   console.error('Set TOUR_STATE_DIR (outside the repo) and QA_TEST_EMAIL.');
   process.exit(2);
 }
-if (path.resolve(STATE_DIR).startsWith(path.resolve(process.cwd()))) {
+// The repository root comes from this file's own location, not the current directory: running the script from
+// inside the repo (or from its own folder) must not let a state dir inside the working tree pass the check.
+const REPO_ROOT = fs.realpathSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'));
+const insideRepo = (dir) => {
+  const rel = path.relative(REPO_ROOT, dir);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+};
+if (insideRepo(path.resolve(STATE_DIR))) {
   console.error('TOUR_STATE_DIR must be outside the repository.');
   process.exit(2);
 }
 fs.mkdirSync(STATE_DIR, { recursive: true });
+if (insideRepo(fs.realpathSync(STATE_DIR))) {
+  console.error('TOUR_STATE_DIR resolves to a folder inside the repository.');
+  process.exit(2);
+}
 const CODE_FILE = path.join(STATE_DIR, 'code.txt');
 const STATE_FILE = path.join(STATE_DIR, 'qa-state.json');
 fs.rmSync(CODE_FILE, { force: true });

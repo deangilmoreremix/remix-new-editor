@@ -105,7 +105,7 @@ import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 import { normalizeUrl, TRACKING_PARAMS } from './urlNormalizer'
 import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestoredAssetUrl, type LoadProjectResult, type PersonalizationProjectState } from './supabaseProjectPersistence'
 import { imageLoadsInBrowser } from './imageLoadProbe'
-import { downloadImagesForImport } from './importDownload'
+import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
@@ -2263,13 +2263,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const seen = new Set(before)
       return now.filter((asset) => !seen.has(asset))
     }
+    // A signed-out visitor's downloaded image is a blob URL that only exists in this tab (nothing uploads it): it
+    // stays in the job and is never written to the saved library, where it would come back as a dead link.
+    const savable = (asset: PersonalizationAsset) => !(access === 'anonymous' && isBlobUrl(asset.url) && !asset.uploadedUrl)
+    const savablePrimary = (asset: PersonalizationAsset | null) => (asset && savable(asset) ? asset : null)
     const delta: ClientAssetLibrary = {
-      identities: changed(current.identities, last.assets.identities),
-      primaryIdentity: current.primaryIdentity !== last.assets.primaryIdentity ? current.primaryIdentity : null,
-      logos: changed(current.logos, last.assets.logos),
-      primaryLogo: current.primaryLogo !== last.assets.primaryLogo ? current.primaryLogo : null,
-      products: changed(current.products, last.assets.products),
-      brandReferences: changed(current.brandReferences, last.assets.brandReferences),
+      identities: changed(current.identities, last.assets.identities).filter(savable),
+      primaryIdentity: current.primaryIdentity !== last.assets.primaryIdentity ? savablePrimary(current.primaryIdentity) : null,
+      logos: changed(current.logos, last.assets.logos).filter(savable),
+      primaryLogo: current.primaryLogo !== last.assets.primaryLogo ? savablePrimary(current.primaryLogo) : null,
+      products: changed(current.products, last.assets.products).filter(savable),
+      brandReferences: changed(current.brandReferences, last.assets.brandReferences).filter(savable),
     }
     const nothing =
       !delta.identities.length && !delta.logos.length && !delta.products.length && !delta.brandReferences.length &&
@@ -2286,6 +2290,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     assets.products,
     assets.brandReferences,
     selectedClientId,
+    access,
   ])
 
   // Orphan reap: once the saved library has committed (its ref is fresh),
@@ -4218,21 +4223,31 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const downloadedByUrl = new Map<string, string>()
     let partialDownloadError: string | null = null
 
+    // Images the public route served: it needs no sign-in, so they are never stored (see the upload step).
+    const publicServed = new Set<string>()
     if (remoteItems.length > 0) {
       // Signed-in users download through the personalization route, visitors through the public one
       // (see importDownload.ts, which also batches to each route's limit).
       const outcome = await downloadImagesForImport(remoteItems.map((a) => a.previewUrl), { anonymous: access === 'anonymous' })
-      if (!outcome.ok) {
-        setDiscoveryError(outcome.error)
-        setDiscoveryStatus('reviewing')
-        return []
-      }
       const failedDownloads: string[] = []
       for (const result of outcome.results) {
         if (result?.ok && result?.url && result?.dataUrl) {
           downloadedByUrl.set(result.url, result.dataUrl)
+          if (result.route === PUBLIC_DOWNLOAD_ROUTE) publicServed.add(result.url)
         } else if (result?.url) {
           failedDownloads.push(result.url)
+        }
+      }
+      if (!outcome.ok) {
+        // A later batch failed. Keep every image that already arrived and count the rest as not downloaded, so
+        // they stay in the review to retry. Only when nothing at all can be imported is the whole import stopped.
+        if (downloadedByUrl.size + linkedItems.length === 0) {
+          setDiscoveryError(outcome.error)
+          setDiscoveryStatus('reviewing')
+          return []
+        }
+        for (const item of remoteItems) {
+          if (!downloadedByUrl.has(item.previewUrl) && !failedDownloads.includes(item.previewUrl)) failedDownloads.push(item.previewUrl)
         }
       }
       const importedCount = downloadedByUrl.size + linkedItems.length
@@ -4315,7 +4330,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const uploadErrors: string[] = []
     // Free (signed-out) visitors cannot store files: a downloaded image stays their in-memory copy (a blob
     // URL, which the video renderer can read), so there is nothing to upload and no sign-in to ask for.
-    const storedAssets = access === 'anonymous' ? [] : createdAssets.filter((asset) => asset.file)
+    // The same goes for an image the public route served, even when a signed-in session started the import (the
+    // signed-in route refused it): storing needs a verified identity, so it stays an in-memory copy too.
+    const publicServedIds = new Set(toImport.filter((item) => publicServed.has(item.previewUrl)).map((item) => item.id))
+    const storedAssets = access === 'anonymous'
+      ? []
+      : createdAssets.filter((asset) => asset.file && !(asset.sourceDiscoveredAssetId && publicServedIds.has(asset.sourceDiscoveredAssetId)))
     for (const asset of storedAssets) {
       try {
         await uploadAsset(asset)

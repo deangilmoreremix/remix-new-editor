@@ -70,14 +70,47 @@ describe('downloadImagesForImport', () => {
 
   it('reports the server error text, and the same wording as before for other statuses', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(429, { error: 'Rate limit exceeded. Please try again later.' })))
-    expect(await downloadImagesForImport(urlsOf(1), { anonymous: true })).toEqual({ ok: false, error: 'Rate limit exceeded. Please try again later.' })
+    expect(await downloadImagesForImport(urlsOf(1), { anonymous: true })).toEqual({ ok: false, error: 'Rate limit exceeded. Please try again later.', results: [] })
 
     vi.stubGlobal('fetch', vi.fn(async () => json(500, {})))
-    expect(await downloadImagesForImport(urlsOf(1), { anonymous: true })).toEqual({ ok: false, error: 'Download failed (HTTP 500)' })
+    expect(await downloadImagesForImport(urlsOf(1), { anonymous: true })).toEqual({ ok: false, error: 'Download failed (HTTP 500)', results: [] })
   })
 
   it('reports a network failure', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline') }))
-    expect(await downloadImagesForImport(urlsOf(1))).toEqual({ ok: false, error: 'offline' })
+    expect(await downloadImagesForImport(urlsOf(1))).toEqual({ ok: false, error: 'offline', results: [] })
+  })
+
+  it('tags each result with the route that served it', async () => {
+    const fetchMock = vi.fn(async (route: string, init: RequestInit) =>
+      route === SIGNED_IN_DOWNLOAD_ROUTE ? json(401, {}) : echoOk()(route, init))
+    vi.stubGlobal('fetch', fetchMock)
+    const out = await downloadImagesForImport(urlsOf(2))
+    expect(out.ok && out.results.every((r) => r.route === PUBLIC_DOWNLOAD_ROUTE)).toBe(true)
+
+    vi.stubGlobal('fetch', vi.fn(echoOk()))
+    const signedIn = await downloadImagesForImport(urlsOf(2))
+    expect(signedIn.ok && signedIn.results.every((r) => r.route === SIGNED_IN_DOWNLOAD_ROUTE)).toBe(true)
+  })
+
+  it('keeps the results of finished batches when a later batch fails', async () => {
+    let calls = 0
+    vi.stubGlobal('fetch', vi.fn(async (route: string, init: RequestInit) => {
+      calls += 1
+      return calls === 1 ? echoOk()(route, init) : json(503, { error: 'Service unavailable' })
+    }))
+    const out = await downloadImagesForImport(urlsOf(6), { anonymous: true })
+    expect(out.ok).toBe(false)
+    expect(!out.ok && out.error).toBe('Service unavailable')
+    expect(!out.ok && out.results).toHaveLength(PUBLIC_BATCH_SIZE)
+  })
+
+  it('returns an error, not a rejection, when a 200 body is not JSON', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <') } }) as unknown as Response))
+    expect(await downloadImagesForImport(urlsOf(1), { anonymous: true })).toEqual({
+      ok: false,
+      error: 'Download service returned an unreadable response',
+      results: [],
+    })
   })
 })

@@ -20,7 +20,7 @@ vi.mock('node:dns', async (importOriginal) => {
 })
 
 import axios from 'axios'
-import { decodeHtmlText, researchBusiness } from '../researchProvider'
+import { decodeHtmlAttribute, decodeHtmlText, researchBusiness } from '../researchProvider'
 
 describe('decodeHtmlText', () => {
   it('decodes named, decimal and hex entities', () => {
@@ -41,6 +41,23 @@ describe('decodeHtmlText', () => {
 
   it('keeps only text: markup in the value is dropped, never kept', () => {
     expect(decodeHtmlText('Hi &amp; <b>there</b><script>alert(1)</script>')).not.toMatch(/<|>/)
+  })
+})
+
+describe('decodeHtmlAttribute', () => {
+  it('decodes &amp; and the other entities that end in a semicolon', () => {
+    expect(decodeHtmlAttribute('https://cdn.example.com/logo.png?v=1&amp;w=600')).toBe('https://cdn.example.com/logo.png?v=1&w=600')
+    expect(decodeHtmlAttribute('Fresh &quot;local&quot; beans &#39;n&#39; more')).toBe('Fresh "local" beans \'n\' more')
+  })
+
+  it('keeps a legacy entity name without its semicolon, as a browser does inside an attribute', () => {
+    // In text "&copy=1" would become "©=1"; in an attribute it stays as written.
+    expect(decodeHtmlAttribute('https://cdn.example.com/logo.png?v=1&copy=1')).toBe('https://cdn.example.com/logo.png?v=1&copy=1')
+  })
+
+  it('leaves a value without an ampersand unchanged', () => {
+    expect(decodeHtmlAttribute('https://cdn.example.com/logo.png')).toBe('https://cdn.example.com/logo.png')
+    expect(decodeHtmlAttribute('')).toBe('')
   })
 })
 
@@ -81,6 +98,16 @@ describe('researchBusiness entity handling', () => {
     )
     const result = await researchBusiness('https://example.com')
     expect(result.logoUrl).toBe('https://cdn.example.com/logo.png?v=1&w=600')
+  })
+
+  it('does not mis-decode a legacy entity name inside an og:image query string', async () => {
+    serve(
+      '<html><head><title>t</title>' +
+        '<meta property="og:image" content="https://cdn.example.com/logo.png?v=1&copy=1&amp;w=2">' +
+        '</head><body></body></html>',
+    )
+    const result = await researchBusiness('https://example.com')
+    expect(result.logoUrl).toBe('https://cdn.example.com/logo.png?v=1&copy=1&w=2')
   })
 
   it('leaves a plain title alone', async () => {

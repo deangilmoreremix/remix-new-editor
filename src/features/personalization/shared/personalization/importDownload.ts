@@ -8,11 +8,13 @@
  * its own module.
  */
 
-export type DownloadedImage = { ok?: boolean; url?: string; dataUrl?: string }
+/** `route` is the download route that served the image: only the signed-in route's images may be stored. */
+export type DownloadedImage = { ok?: boolean; url?: string; dataUrl?: string; route?: string }
 
+/** A failed outcome still carries the results of the batches that finished before the failure. */
 export type ImportDownloadOutcome =
   | { ok: true; results: DownloadedImage[] }
-  | { ok: false; error: string }
+  | { ok: false; error: string; results: DownloadedImage[] }
 
 export const SIGNED_IN_DOWNLOAD_ROUTE = '/api/personalization/download-image'
 export const PUBLIC_DOWNLOAD_ROUTE = '/api/demo/download-image'
@@ -40,7 +42,7 @@ export async function downloadImagesForImport(
         credentials: 'same-origin',
       })
     } catch (err) {
-      return { ok: false, error: err instanceof Error ? err.message : 'Failed to reach download service' }
+      return { ok: false, error: err instanceof Error ? err.message : 'Failed to reach download service', results }
     }
 
     // A visitor with no session is refused by the signed-in route: use the public one from here on, and
@@ -52,13 +54,15 @@ export async function downloadImagesForImport(
 
     if (!res.ok) {
       const data: Record<string, unknown> = await res.json().catch(() => ({}))
-      if (res.status === 401) return { ok: false, error: 'Authentication required. Please sign in to continue.' }
-      if (res.status === 403) return { ok: false, error: 'You do not have access to this feature. Contact your administrator.' }
-      return { ok: false, error: typeof data?.error === 'string' ? data.error : `Download failed (HTTP ${res.status})` }
+      if (res.status === 401) return { ok: false, error: 'Authentication required. Please sign in to continue.', results }
+      if (res.status === 403) return { ok: false, error: 'You do not have access to this feature. Contact your administrator.', results }
+      return { ok: false, error: typeof data?.error === 'string' ? data.error : `Download failed (HTTP ${res.status})`, results }
     }
 
-    const data = await res.json()
-    if (Array.isArray(data?.results)) results.push(...data.results)
+    // A 200 whose body is not JSON must come back as an error, not as a rejection that leaves the import stuck.
+    const data = await res.json().catch(() => null)
+    if (!data) return { ok: false, error: 'Download service returned an unreadable response', results }
+    if (Array.isArray(data.results)) results.push(...data.results.map((r: DownloadedImage) => ({ ...r, route })))
     start += batch.length
   }
 
