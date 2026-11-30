@@ -111,4 +111,10 @@ describe('in-app help clips', () => {
       expect(HELP[label].video).toBe(clipId);
     }
   });
+
+  it('reaches every demo clip from some help card, so all of them are shown in the editor', () => {
+    const used = new Set(Object.values(HELP_CLIPS));
+    for (const c of manifest.clips) expect(used.has(c.id), `no help card shows "${c.id}"`).toBe(true);
+  });
+
 });

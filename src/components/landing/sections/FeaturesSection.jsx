@@ -110,6 +110,24 @@ export function FeaturesSection({ categories }) {
     </style>
   `;
 
+  // Reveal the cards as they scroll into view. Their CSS starts them at opacity 0 and ends at `.animate-in`, but nothing ever added
+  // that class, so on a normal browser the whole grid stayed invisible. Same pattern as HeroSection: the section is not in the
+  // document yet when this factory returns, so wait a tick; and show everything at once for reduced motion or no observer.
+  setTimeout(() => {
+    if (!section.isConnected) return;
+    const cards = section.querySelectorAll('.feature-category');
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || typeof IntersectionObserver === 'undefined') { cards.forEach((c) => c.classList.add('animate-in')); return; }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('animate-in');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    cards.forEach((c) => observer.observe(c));
+  }, 100);
+
   // The "Timeline Editor" bullet scrolls to the Timeline Editor feature demos (a lazy section, see scrollToSection.js).
   const goDemos = onAnchorClick('timeline-editor-demos');
   section.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-te-link]'); if (a) goDemos(e); });

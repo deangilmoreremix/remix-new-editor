@@ -140,7 +140,7 @@ export class Recorder {
     this.outDir = outDir;
     this.file = path.join(outDir, 'master.mp4');
     this.chapters = [];
-    this.t0 = 0;
+    this.t0 = null; // set by the first recorded frame (see start())
   }
 
   async start() {
@@ -154,28 +154,41 @@ export class Recorder {
     this.done = new Promise((resolve) => ff.on('close', (code) => resolve({ code, err })));
     this.ff = ff;
     this.last = null;
-    this.t0 = Date.now();
+    this.draining = false;
+    // ffmpeg stamps each frame with the time it arrives (-use_wallclock_as_timestamps), so time zero for the chapters is the moment
+    // the first frame arrives, not the moment screencast.start() was called (that returns earlier, which made every cut early).
+    let firstFrame;
+    const gotFirstFrame = new Promise((resolve) => { firstFrame = resolve; });
     await this.page.screencast.start({
       size: VIEW,
       quality: 92,
-      onFrame: ({ data }) => { this.last = data; if (ff.stdin.writable) ff.stdin.write(data); },
+      onFrame: ({ data }) => {
+        if (this.t0 == null) { this.t0 = Date.now(); firstFrame(); }
+        this.last = data;
+        if (this.draining || !ff.stdin.writable) return; // ffmpeg is behind: drop this frame (the next one re-times, nothing queues in memory)
+        if (!ff.stdin.write(data)) { this.draining = true; ff.stdin.once('drain', () => { this.draining = false; }); }
+      },
     });
+    await Promise.race([gotFirstFrame, sleep(5000)]);
+    if (this.t0 == null) this.t0 = Date.now(); // a page that never repainted: fall back to now
   }
 
-  now() { return (Date.now() - this.t0) / 1000; }
+  now() { return this.t0 == null ? 0 : (Date.now() - this.t0) / 1000; }
 
   chapter(id, title) {
+    if (this.chapters.some((c) => c.id === id)) throw new Error(`duplicate chapter id: ${id}`);
+    const t = this.now();
     const prev = this.chapters[this.chapters.length - 1];
-    if (prev && prev.end == null) prev.end = this.now();
-    this.chapters.push({ id, title, start: this.now(), end: null });
-    console.log(`\n== chapter: ${id} (${title}) @ ${this.now().toFixed(1)}s`);
+    if (prev && prev.end == null) prev.end = t;
+    this.chapters.push({ id, title, start: t, end: null });
+    console.log(`\n== chapter: ${id} (${title}) @ ${t.toFixed(1)}s`);
   }
 
   async stop() {
     const prev = this.chapters[this.chapters.length - 1];
     if (prev && prev.end == null) prev.end = this.now();
     await this.page.screencast.stop();
-    if (this.last && this.ff.stdin.writable) this.ff.stdin.write(this.last);
+    if (this.last && this.ff.stdin.writable && !this.draining) this.ff.stdin.write(this.last); // closes the final hold at the stop time
     this.ff.stdin.end();
     const r = await this.done;
     if (r.code !== 0) throw new Error(`ffmpeg failed: ${r.err.split('\n')[0]}`);

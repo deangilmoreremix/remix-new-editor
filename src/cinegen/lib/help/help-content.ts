@@ -28,6 +28,7 @@ export const SELECTOR_HELP: Array<[string, string | ((el: Element) => string)]> 
   ['.track-row__label-text', 'track name'],
   ['.mp__asset-item', 'media pool item'],
   ['.library-panel .cc-resource-card', 'library item'],
+  ['.pm-titlebar__title', 'project manager'],
 ];
 
 export const HELP: Record<string, HelpEntry> = {
@@ -428,6 +429,18 @@ export const HELP: Record<string, HelpEntry> = {
   'add a keyframe for all eight corner values at the playhead': e('Key corners', 'Save all four corners at this moment.', 'Adds a keyframe for every corner position at the playhead, so you can move the corners at another time and the picture animates between the two.', ['Move the playhead and press Key corners.', 'Move the playhead to another time and drag the corners.']),
   'pen: click on the preview to add points, drag to pull bezier handles': e('Pen tool', 'Draw the mask outline on the preview.', 'With the pen on, each click on the preview adds a point to the mask outline; dragging while you click pulls out smooth bezier handles. Fewer than three points means no mask.', ['Turn the pen on.', 'Click on the preview to add points.', 'Turn the pen off to move or delete points.']),
   'add a keyframe for every point at the playhead; then move the points at other times': e('Key points', 'Save every mask point at this moment.', 'Adds a keyframe for each point of the mask at the playhead. Move the points at another time and the mask outline animates between the two shapes.', ['Move the playhead and press Key points.', 'Move the playhead and drag points on the preview.']),
+  // [remix] Demo-clip help: the Add to timeline cards, the overlay settings header, the Project Manager and the top tabs.
+  'lower thirds': e('Lower Thirds', 'A name and title bar over your video.', 'Adds an animated name and title bar. Pick a template and style, type the name and the title, and set when it appears.', ['Click the card to place it at the playhead.', 'Type the name and the title in the settings panel.', 'Set its start and end seconds, then pick a style and an in and out animation.']),
+  'lead generator': e('Lead Generator', 'An opt-in form inside the video.', 'Puts a sign-up form over the video that asks for names and emails. Pick a design, write the headline and button, and choose when it shows.', ['Click a design to place it at the playhead.', 'Write the headline, button text and success message on the Text tab.', 'Choose the form boxes on Fields, and when it shows (at its place, at the end, or on pause).']),
+  'list builder': e('List Builder', 'An email gate at the start of the video.', 'Viewers fill in a short form before the video plays, so every viewer joins your list. A video has one list builder.', ['Click the card to add it at the start of the video.', 'Write the caption, the play button text and the success message.', 'Choose the form boxes, and turn on the skip button or an A/B test if you want them.']),
+  'lower thirds settings': e('Lower Thirds settings', 'Edit this name and title bar.', 'Set the start and end seconds, pick a template, and type the name and the title. The Style tab changes the font and colours.', ['Type the name and the title.', 'Set the start and end seconds.', 'Open Style to change the font and colours.']),
+  'lead generator settings': e('Lead Generator settings', 'Edit this opt-in form.', 'Text, Design, Styles, Fields, Pointer and Integrations tabs control what the form says, how it looks, what it asks for and the tracking pixels.', ['Write the headline and button on Text.', 'Choose the boxes on Fields.', 'Pick when it shows, then publish the video to collect real leads.']),
+  'list builder settings': e('List Builder settings', 'Edit this email gate.', 'Text, Design, Styles, Fields, Pointer and Integrations tabs control the caption and button, the look, the required boxes and the tracking pixels.', ['Write the caption and the play button text on Text.', 'Choose the required boxes on Fields.', 'Publish the video so viewers fill it in before it plays.']),
+  'project manager': e('Project Manager', 'All your Timeline Editor projects.', 'The list of your projects. Create one with New Project, give it a name, and open it to start editing.', ['Choose New Project.', 'Type a name and choose Create.', 'Open the project, then use the Edit tab to add your video.']),
+  'watch demos': e('Watch demos', 'Short screen recordings of every feature.', 'Opens a window with one short demo clip per Timeline Editor feature: lower thirds, lead forms, list builders, captions, export and more.', ['Choose Demos in the top bar.', 'Pick a clip on the left to watch it.', 'Use the links at the bottom for the full guide and the lesson.']),
+  'watch feature demos': e('Watch demos', 'Short screen recordings of every feature.', 'Opens a window with one short demo clip per Timeline Editor feature: lower thirds, lead forms, list builders, captions, export and more.', ['Choose Demos in the top bar.', 'Pick a clip on the left to watch it.', 'Use the links at the bottom for the full guide and the lesson.']),
+  'publish': e('Publish', 'Share the video and collect leads.', 'Publish the video and share its link, see the leads from your forms, post to social networks, and email your contacts.', ['Open the tab.', 'Choose Publish video.', 'Use Share & Leads, Social, Contacts or Email.']),
+  'analytics': e('Analytics', 'See how the published video performs.', 'Plays, watch time, clicks, audience and alerts for the published video.', ['Publish the video first.', 'Open the tab to see the numbers.']),
   // [remix] Fix G: pixel sort effect
   'pixel sort': e('Pixel Sort', 'Glitch-art streaks: sorts pixels along rows or columns.', 'Pixels whose brightness, hue or saturation falls between Threshold low and high are sorted along each row (or column). Length is how many passes run, i.e. how far a pixel can travel (up to 64); long lengths are slower to preview and export. Strength mixes the sorted picture with the original; Invert mask sorts the pixels outside the window instead.', ['Add the Pixel Sort effect to a clip.', 'Set Threshold low and high to choose which pixels are sorted.', 'Raise Length to lengthen the streaks.', 'Use Axis, Sort key and Ascending to change the look; keyframe Length to animate it.']),
 };
@@ -443,6 +456,8 @@ const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => HelpEntry]> = [
   [/^find silences/i, () => HELP['find silences (speech-aware)']],
   [/^normalize to/i, () => HELP['normalize to -14 lufs']],
   [/^snap (on|off)$/i, () => HELP.snap],
+  [/^lead generator: /i, () => HELP['lead generator']], // the design cards in the Add to timeline window
+  [/^list builder: /i, () => HELP['list builder']],
   [/^playback mode:/i, () => HELP['playback mode: auto (original first, switch to proxy if needed)']],
   [/^gain\b/i, () => e('Clip gain', 'Volume level of the clip.', 'Shows the clip’s volume in decibels. Drag the line on the clip’s waveform up or down to change it.', ['Drag the gain line or knob on the clip.'])],
   [/^volume:/i, () => e('Track volume', 'Loudness of the whole track.', 'Sets the volume for every clip on this track.', ['Drag the volume control on the track header.'])],
@@ -500,6 +515,20 @@ export const HELP_CLIPS: Record<string, string> = {
   'translate captions': 'clip-properties',
   'captions: drag to move, drag edges to trim, shift-click to select several, delete, ctrl/cmd+c / v': 'clip-properties',
   'export': 'export-and-publish',
+  'lower thirds': 'lower-thirds',
+  'lower thirds settings': 'lower-thirds',
+  'lead generator': 'lead-generator',
+  'lead generator settings': 'lead-generator',
+  'list builder': 'list-builder',
+  'list builder settings': 'list-builder',
+  'new project': 'project-and-media',
+  'project manager': 'project-and-media',
+  'elements': 'workspace-tabs',
+  'spaces': 'workspace-tabs',
+  'director': 'workspace-tabs',
+  'llm': 'workspace-tabs',
+  'publish': 'export-and-publish',
+  'analytics': 'export-and-publish',
 };
 for (const [label, clip] of Object.entries(HELP_CLIPS)) {
   if (HELP[label]) HELP[label].video = clip;

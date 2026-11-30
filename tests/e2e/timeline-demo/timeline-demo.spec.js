@@ -78,12 +78,17 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     await click(page, T(testId));
     await sleep(1500);
   };
+  // Sets the Start and End seconds, then reads them back: the panel clamps them (start stays below end), so a value that did not
+  // take must fail the step instead of recording a video that says "start 1s, end 5s" while the panel shows something else.
   const setTimes = async (start, end) => {
     const inputs = panel.locator('input[type=number]');
-    if (await inputs.count() < 2) return;
+    if (await inputs.count() < 2) throw new Error('the settings panel has no start and end fields');
     await type(page, inputs.nth(0), String(start), { delay: [90, 150] });
     await type(page, inputs.nth(1), String(end), { delay: [90, 150] });
     await page.keyboard.press('Tab');
+    await sleep(300);
+    const got = [Number(await inputs.nth(0).inputValue()), Number(await inputs.nth(1).inputValue())];
+    if (Math.abs(got[0] - start) > 0.01 || Math.abs(got[1] - end) > 0.01) throw new Error(`start/end are ${got[0]}/${got[1]}, expected ${start}/${end}`);
   };
   const panelTab = (name) => click(page, panel.locator('button[data-addon-tab], button').filter({ hasText: new RegExp(`^${name}$`, 'i') }));
   // Types into the n-th visible text field of the settings panel (labels differ per add-on).
