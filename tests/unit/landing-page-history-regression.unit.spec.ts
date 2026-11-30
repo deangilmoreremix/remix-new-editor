@@ -49,9 +49,10 @@ describe('landing historical composition regression', () => {
     }
   });
 
-  it('keeps marketing app cards thumbnail-free', () => {
+  it('shows app card thumbnails from the guide screenshots, not the historical thumbnail layer', () => {
     const apps = read('src/components/landing/sections/AppsGridSection.jsx');
-    expect(apps).not.toContain('<img');
+    // Card images come from the shared app data (each studio guide's overview screenshot).
+    expect(apps).toContain('app.thumbnail');
     expect(apps).not.toContain('getStudioThumbnail');
     expect(apps).not.toContain('getToolThumbnail');
     expect(apps).not.toContain('Historical studio thumbnail');

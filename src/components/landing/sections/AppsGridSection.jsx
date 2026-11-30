@@ -1,6 +1,5 @@
-import { guideHrefFor } from '../guideLinks.js';
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
-// Apps Grid Section - 33 AI Creative Apps Showcase
+// Apps Grid Section - one card per studio on the product's Apps page
 
 const APP_CLIPS = {
   video: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
@@ -24,17 +23,10 @@ export function AppsGridSection({ apps }) {
   section.setAttribute('aria-labelledby', 'apps-heading');
   section.setAttribute('data-testid', 'apps-grid-section');
 
-  // Get unique categories from apps
-  const categories = ['All', 'Create', 'Enhance', 'Produce', 'Localize', 'Automate', 'Scale'];
-  const categoryMap = {
-    'All': ['image', 'video', 'cinema', 'character', 'ai-vfx', 'influencer', 'storyboard', 'effects', 'vfx', 'edit', 'upscale', 'audio', 'avatar', 'videotools', 'render', 'director', 'timeline', 'runway-motion', 'commercial', 'templates', 'explore', 'library', 'lip-sync', 'video-agent'],
-    'Create': ['image', 'video', 'cinema', 'character', 'influencer', 'commercial'],
-    'Enhance': ['effects', 'vfx', 'ai-vfx', 'runway-motion', 'upscale', 'edit'],
-    'Produce': ['storyboard', 'director', 'timeline', 'render', 'videotools', 'audio'],
-    'Localize': ['lip-sync', 'avatar'],
-    'Automate': ['video-agent'],
-    'Scale': ['templates', 'explore', 'library']
-  };
+  // Filter tabs follow the side menu's groups (Image, Video, Audio & Avatars, ...).
+  const groups = [...new Set(apps.map((app) => app.group))];
+  const categories = ['All', ...groups];
+  const categoryMap = Object.fromEntries(groups.map((g) => [g, apps.filter((app) => app.group === g).map((app) => app.id)]));
 
   section.innerHTML = `
     <div class="container mx-auto max-w-7xl">
@@ -80,11 +72,13 @@ export function AppsGridSection({ apps }) {
       <!-- Apps Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12" id="apps-grid">
         ${apps.map((app, index) => `
-          <a href="${guideHrefFor(app.id) || guideHrefFor(app.title) || app.link}" class="app-card group block p-6 bg-gradient-to-br from-white/5 to-white/2 border border-white/10 rounded-xl hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-400/20 opacity-0 translate-y-4" data-app-id="${app.id}" data-index="${index}" data-testid="app-card">
-            ${APP_CLIPS[app.id] ? videoSlot(APP_CLIPS[app.id][0], APP_CLIPS[app.id][1], { className: 'aspect-video rounded-lg border border-white/10 mb-4' }) : ''}
+          <a href="${app.href}" class="app-card group block p-6 bg-gradient-to-br from-white/5 to-white/2 border border-white/10 rounded-xl hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-400/20 opacity-0 translate-y-4" data-app-id="${app.id}" data-index="${index}" data-testid="app-card">
+            ${APP_CLIPS[app.id]
+              ? videoSlot(APP_CLIPS[app.id][0], APP_CLIPS[app.id][1], { className: 'aspect-video rounded-lg border border-white/10 mb-4' })
+              : (app.thumbnail ? `<img src="${app.thumbnail}" alt="${app.title} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="app-thumb aspect-video w-full rounded-lg border border-white/10 mb-4 object-cover object-top bg-black/40">` : '')}
             <div class="flex items-start gap-4">
               <div class="w-12 h-12 bg-cyan-400/20 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-cyan-400/30 transition-colors">
-                <span class="text-2xl">${getAppIcon(app.id)}</span>
+                <span class="text-2xl">${app.icon}</span>
               </div>
               <div class="flex-1">
                 <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">${app.title}</h3>
@@ -210,36 +204,4 @@ export function AppsGridSection({ apps }) {
 
   mountLandingVideos(section);
   return section;
-}
-
-// Helper function to get appropriate icons for apps
-function getAppIcon(appId) {
-  const icons = {
-    'image': '🖼️',
-    'video': '🎬',
-    'cinema': '🎥',
-    'character': '🧑',
-    'ai-vfx': '✨',
-    'influencer': '🌟',
-    'storyboard': '📋',
-    'effects': '🎭',
-    'vfx': '💥',
-    'edit': '✂️',
-    'upscale': '🔍',
-    'audio': '🎵',
-    'avatar': '👤',
-    'videotools': '🔧',
-    'render': '🚀',
-    'video-agent': '🤖',
-    'director': '🎬',
-    'timeline': '⏱️',
-    'runway-motion': '🎪',
-    'commercial': '💼',
-    'templates': '📁',
-    'explore': '🔍',
-    'library': '📚',
-    'lip-sync': '🎭',
-      };
-  
-  return icons[appId] || '🔧';
 }
