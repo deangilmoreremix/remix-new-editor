@@ -89,6 +89,32 @@ test('personalization modal: full tour from a real business URL to a finished vi
     if (await skip.isVisible().catch(() => false)) { await skip.click().catch(() => {}); await page.waitForTimeout(600); }
   };
 
+  // Real typing: ring the field, click it, clear it and type the value so the viewer sees it being edited.
+  async function typeInto(locator, caption, value, { hold = 900 } = {}) {
+    await show(locator, caption, { click: true, hold: 400 });
+    try {
+      const f = locator.first();
+      await f.fill('');
+      await f.pressSequentially(value, { delay: 35 });
+      await page.waitForTimeout(hold);
+    } catch (e) { skipped.push(`type ${caption.slice(0, 30)}: ${String(e.message).split('\n')[0]}`); }
+  }
+  // A real slider/select change (not only a highlight).
+  async function setRange(locator, caption, value) {
+    await show(locator, caption, { hold: 600 });
+    await step(`range ${caption.slice(0, 24)}`, async () => {
+      await locator.first().evaluate((el, v) => {
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+        set.call(el, String(v)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      }, value);
+      await page.waitForTimeout(1500);
+    });
+  }
+  async function choose(locator, caption, option) {
+    await show(locator, caption, { hold: 600 });
+    await step(`select ${caption.slice(0, 24)}`, async () => { await locator.first().selectOption(option); await page.waitForTimeout(1800); });
+  }
+
   let downloaded = null;
   let setupEnd = 0;
   try {
@@ -113,7 +139,12 @@ test('personalization modal: full tour from a real business URL to a finished vi
       await step('niche', async () => { await root.locator('#guided-business-niche').selectOption({ index: 1 }); });
       await step('location', async () => { await root.locator('#guided-business-location').fill('Portland, OR'); });
       await show(btn(/^15 mi/i), 'Pick how far to look.', { click: true, hold: 1500 });
-      await show(btn(/^search$/i), 'Search, and results come back with each business.', { click: true, hold: 5000 });
+      await show(btn(/^search$/i), 'Search looks up local businesses of that type.', { click: true, hold: 800 });
+      // Only claim results when they really appeared.
+      const useThis = root.getByRole('button', { name: /use this/i }).first();
+      const gotResults = await useThis.waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
+      if (gotResults) { await say(page, 'Results come back with each business. One click uses it.'); await page.waitForTimeout(3500); }
+      else { skipped.push('find-by-location: search returned no result cards in time'); await say(page, 'Search runs against live local business data.'); await page.waitForTimeout(2500); }
     });
 
     // Reopen in anonymous mode (see header note). Not part of the tour footage story: kept short.
@@ -163,8 +194,16 @@ test('personalization modal: full tour from a real business URL to a finished vi
     // ---- 4. Step 2: video ----
     await chapter('choose-video', 'Step 2: choose a video', async () => {
       await show(btn(/^continue/i), 'Continue to choose the video.', { click: true, hold: 2000 });
-      await show(root.getByRole('tab', { name: /ai demos/i }).or(btn(/^ai demos/i)), 'Pick from hundreds of AI demo videos.', { click: true, hold: 3500 });
-      await show(root.getByRole('tab', { name: /motion studio/i }).or(btn(/^motion studio/i)), 'Or start from a Motion Studio template.', { click: true, hold: 3500 });
+      await show(root.getByRole('tab', { name: /ai demos/i }).or(btn(/^ai demos/i)), 'Browse AI demo videos.', { click: true, hold: 2500 });
+      await step('pick-ai-demo', async () => {
+        const card = root.locator('[data-testid^="demo-card-"]').first();
+        await show(card, 'Click any demo to use it.', { click: true, hold: 2500 });
+      });
+      await show(root.getByRole('tab', { name: /motion studio/i }).or(btn(/^motion studio/i)), 'Or browse Motion Studio templates.', { click: true, hold: 2500 });
+      await step('pick-motion-template', async () => {
+        const card = root.locator('[data-testid="motion-template-card"]').first();
+        await show(card, 'Click a template to use it.', { click: true, hold: 2500 });
+      });
       await show(root.getByRole('tab', { name: /^upload/i }).or(btn(/^upload/i)), 'Or upload your own video.', { click: true, hold: 3000 });
       await show(root.getByRole('tab', { name: /your video/i }).or(btn(/^your video/i)), 'Back to the selected video.', { click: true, hold: 2000 });
     });
@@ -178,16 +217,14 @@ test('personalization modal: full tour from a real business URL to a finished vi
       // headers (the scan's default pick here) cannot be drawn and the render stalls. Choosing the logo that is
       // served from the business's own site is also a real feature to show.
       if (PICK_LOGO) await show(root.getByRole('button', { name: /apple-touch-icon.* as the main logo/i }), 'Choose which logo the video uses.', { click: true, hold: 2500 });
-      await show(root.locator('#guided-headline'), 'Edit the headline…', { hold: 1200 });
-      await step('headline', async () => { await root.locator('#guided-headline').fill(`${BUSINESS_NAME}: fresh roasted, fresh made`); });
-      await show(root.locator('#guided-tagline'), '…the tagline…', { hold: 1200 });
-      await show(root.locator('#guided-offer'), '…an offer you really have…', { hold: 1200 });
-      await step('offer', async () => { await root.locator('#guided-offer').fill('Free shipping on your first bag'); });
-      await show(root.locator('#guided-cta'), '…and the call to action.', { hold: 1200 });
+      await typeInto(root.locator('#guided-headline'), 'Edit the headline…', `${BUSINESS_NAME}: fresh roasted, fresh made`);
+      await typeInto(root.locator('#guided-tagline'), '…the tagline…', 'Small-batch coffee, roasted this week');
+      await typeInto(root.locator('#guided-offer'), '…an offer you really have…', 'Free shipping on your first bag');
+      await typeInto(root.locator('#guided-cta'), '…and the call to action.', 'Order your first bag today');
       await show(btn(/^call \d/i), 'One tap fills in a call to action from the real contact details.', { click: true, hold: 2000 });
-      await show(btn(/suggest wording/i), 'Or let it suggest wording.', { hold: 2000 });
-      await show(root.locator('#guided-phone'), 'Phone number for the branded ending card.', { hold: 1500 });
-      await show(root.locator('#guided-dim'), 'Shade the video behind your text.', { hold: 2000 });
+      await show(btn(/suggest wording/i), 'Suggest wording rewrites the text for you.', { click: true, hold: 3500 });
+      await typeInto(root.locator('#guided-phone'), 'Phone number for the branded ending card.', '503-555-0142');
+      await setRange(root.locator('#guided-dim'), 'Shade the video behind your text.', 55);
       await show(btn(/branded ending/i), 'Choose a layout.', { click: true, hold: 2000 });
     });
 
@@ -198,12 +235,28 @@ test('personalization modal: full tour from a real business URL to a finished vi
       await show(btn(/^switch/i), 'Switch back to your personalized version.', { click: true, hold: 2500 });
       await show(btn(/product showcase/i), 'Try a different video layout.', { click: true, hold: 3500 });
       await show(btn(/browse all \d+ designs/i), 'Add animated designs on top, or replace the whole layout.', { hold: 3000 });
-      await show(btn(/opening scene/i), 'Add an opening scene…', { hold: 2500 });
-      await show(btn(/closing scene/i), '…and a closing scene.', { hold: 2500 });
+      await show(btn(/opening scene/i), 'Add an opening scene…', { click: true, hold: 3000 });
+      await show(btn(/closing scene/i), '…and a closing scene.', { click: true, hold: 3000 });
     });
 
     await chapter('editor', 'Step 4: the layer editor', async () => {
-      await show(btn(/^undo$/i), 'Every layer can be moved, resized and rotated, with undo and redo.', { hold: 2500 });
+      // A real layer interaction: select a layer, then drag it one row down to reorder it. Skipped (and logged) if
+      // the preview has fewer than two layers.
+      await step('layer-drag', async () => {
+        const rows = root.locator('[data-testid="layer-row"]');
+        if ((await rows.count()) < 2) throw new Error('fewer than two layers to reorder');
+        await show(rows.first(), 'Select a layer to edit it.', { click: true, hold: 1500 });
+        const handle = rows.first().locator('[data-testid="layer-drag-handle"]');
+        const a = await handle.boundingBox(); const b = await rows.nth(1).boundingBox();
+        if (!a || !b) throw new Error('no drag geometry');
+        await say(page, 'Drag a layer by its handle to change the order.');
+        await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(a.x + a.width / 2, b.y + b.height / 2 + 6, { steps: 12 });
+        await page.mouse.up();
+        await page.waitForTimeout(2000);
+      });
+      await show(btn(/^undo$/i), 'Undo puts the order back.', { click: true, hold: 2000 });
       await show(btn(/^snap/i), 'Snap keeps layers aligned.', { click: true, hold: 1500 });
       await show(btn(/^1\.25×/i), 'Preview at any speed.', { click: true, hold: 2000 });
       await show(btn(/^1×/i), 'Back to normal speed.', { click: true, hold: 1500 });
@@ -215,9 +268,9 @@ test('personalization modal: full tour from a real business URL to a finished vi
     });
 
     await chapter('format', 'Step 4: video format', async () => {
-      await show(root.locator('#guided-aspect'), 'Pick the shape: vertical, square or wide.', { hold: 2500 });
-      await show(root.locator('#guided-fps'), 'Frame rate…', { hold: 1500 });
-      await show(root.locator('#guided-duration'), '…and length.', { hold: 2000 });
+      await choose(root.locator('#guided-aspect'), 'Pick the shape: vertical, square or wide.', { index: 1 });
+      await choose(root.locator('#guided-fps'), 'Choose the frame rate…', { index: 1 });
+      await choose(root.locator('#guided-duration'), '…and the length.', { index: 1 });
     });
 
     // ---- 7. Approve and render: free, in the browser ----
