@@ -1,6 +1,7 @@
 import { normalizeElementVoice } from '@cinegen/lib/elements/voice';
 import { createEditHandlers } from './edit-handlers';
 import { createDisplayHandlers } from './display-handlers';
+import { createPersonalizationHandlers } from './personalization-handlers';
 import { placeStudioNodeOnCanvas } from '@cinegen/lib/studio/canvas-placement';
 import type { Node } from '@xyflow/react';
 import { getModelDefinition } from '@cinegen/lib/fal/models';
@@ -256,6 +257,7 @@ export function createMcpHandlers(host: McpHost): Record<string, McpToolHandler>
   const handlers: Record<string, McpToolHandler> = {
     ...createEditHandlers(host),
     ...createDisplayHandlers(host),
+    ...createPersonalizationHandlers(host),
     async cinegen_get_context() {
       const s = state();
       const director = s.director;

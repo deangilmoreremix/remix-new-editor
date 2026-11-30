@@ -1,5 +1,6 @@
 import { EDIT_TOOL_CATALOG, elementVoice } from './edit-schemas.mjs';
 import { DISPLAY_TOOLS, DISPLAY_ACTION_TOOLS } from './display-tools.mjs';
+import { PERSONALIZATION_TOOLS } from './personalization-tools.mjs';
 /**
  * The CineGen MCP tool catalogue.
  *
@@ -23,6 +24,7 @@ export const TOOL_CATALOG = [
   ...DISPLAY_TOOLS,
   ...DISPLAY_ACTION_TOOLS,
   ...EDIT_TOOL_CATALOG,
+  ...PERSONALIZATION_TOOLS,
   {
     name: 'cinegen_get_context',
     description:
