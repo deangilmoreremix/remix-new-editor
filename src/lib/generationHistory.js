@@ -9,7 +9,7 @@
  */
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
-import { syncBrowserHistory, listAccount, deleteFromAccount, ensureBrowserOwner, HISTORY_OWNER_KEY } from './accountHistory.js';
+import { syncBrowserHistory, listAccount, deleteFromAccount, ensureBrowserOwner, backfillBrowserHistory, HISTORY_OWNER_KEY } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -244,6 +244,8 @@ export async function loadGenerationHistory() {
   if (ownerId) {
     try {
       cloudResults = await withAccount((client) => listAccount(client, ownerId));
+      // The studios' history sidebars read only the browser lists: put back the account's entries they lack.
+      if (store) backfillBrowserHistory(store, ownerId, cloudResults);
     } catch (e) {
       // Silently fall back to localStorage only
     }
@@ -275,4 +277,18 @@ export async function loadGenerationHistory() {
   });
 
   return merged;
+}
+
+/**
+ * For a studio's history sidebar, which reads its browser list directly: when that list is empty and someone is
+ * signed in, load the account's history (which fills the browser lists) and return the list's entries.
+ * @param {'muapi_history'|'video_history'} key
+ * @returns {Promise<Array>} the list's entries after loading, or [] when there is nothing to add
+ */
+export async function refillStudioHistory(key) {
+  if (!accountId()) return [];
+  try {
+    await loadGenerationHistory();
+    return JSON.parse(localStorage.getItem(key) || '[]');
+  } catch { return []; }
 }

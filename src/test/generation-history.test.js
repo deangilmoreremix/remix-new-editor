@@ -368,6 +368,22 @@ describe('videos you already made follow the account', () => {
     expect(account.upserts.length).toBe(before);
   });
 
+  test('switching back: the account\'s history is put back in the browser lists the studio sidebars read', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/a-video.mp4', prompt: 'A video' });
+    saveGeneration({ studio: 'image', type: 'image', url: 'https://a.com/a-image.png', prompt: 'A image' });
+    await flush(); await flush();
+
+    account.owner = 'user_B';
+    await loadGenerationHistory();
+    expect(ls.getItem('video_history')).toBeNull();
+
+    account.owner = 'user_A';
+    await loadGenerationHistory();
+    expect(JSON.parse(ls.getItem('video_history')).map((e) => [e.url, e.synced])).toEqual([['https://a.com/a-video.mp4', true]]);
+    expect(JSON.parse(ls.getItem('muapi_history')).map((e) => e.url)).toEqual(['https://a.com/a-image.png']);
+  });
+
   test('delete removes the account copy too', async () => {
     account.owner = 'user_A';
     ls.setItem('sv_history_owner', 'user_A');

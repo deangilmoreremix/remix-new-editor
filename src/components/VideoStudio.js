@@ -1,5 +1,5 @@
 import { muapi } from '../lib/muapi.js';
-import { saveGeneration, confirmDeleteGeneration } from '../lib/generationHistory.js';
+import { saveGeneration, confirmDeleteGeneration, refillStudioHistory } from '../lib/generationHistory.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
@@ -1810,14 +1810,19 @@ generateBtn.type = 'button';
     };
 
     // --- Load history from localStorage ---
+    const showSavedHistory = (saved) => {
+        if (!saved.length) return;
+        saved.forEach(e => generationHistory.push(e));
+        historySidebar.classList.remove('translate-x-full', 'opacity-0');
+        historySidebar.classList.add('translate-x-0', 'opacity-100');
+        renderHistory();
+    };
     try {
         const saved = JSON.parse(localStorage.getItem('video_history') || '[]');
-        if (saved.length > 0) {
-            saved.forEach(e => generationHistory.push(e));
-            historySidebar.classList.remove('translate-x-full', 'opacity-0');
-            historySidebar.classList.add('translate-x-0', 'opacity-100');
-            renderHistory();
-        }
+        if (saved.length > 0) showSavedHistory(saved);
+        // Empty in this browser (e.g. another account used it): fill it from the signed-in account's history.
+        else refillStudioHistory('video_history')
+            .then((list) => { if (!generationHistory.length) showSavedHistory(list); }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---
