@@ -32,7 +32,13 @@
     "Model selector listing the app's image-to-image models.",
     "History strip of up to 50 generated characters with download and delete.",
     "Thumbnail, Personalize, GTM Boost, Recipes and Prompts helpers.",
-    "Example Gallery at the bottom."
+    "Example Gallery at the bottom.",
+    "Model pill: choose any of the app's image-to-image models.",
+    "Reference picker: Upload new, From URL, drop/paste and earlier uploads.",
+    "Generate Content button with photo and sign-in checks.",
+    "Thumbnail button for a custom cover image.",
+    "More tools menu (GTM Boost, Recipes, Prompts) and Personalize.",
+    "Example gallery and pre-filled start from 'Create This Style'."
   ],
   "featureExplanations": [
     {
@@ -97,6 +103,48 @@
       "whyToUse": "See and keep results.",
       "inputRequired": "None.",
       "restrictions": "The preview shows a placeholder until the first result."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The pill at the top left of the form (it shows the current model name, default 'Influencer Image'; tooltip 'Model') opens a small list of the app's image-to-image models. Pick one to use it for the next generation.",
+      "whyToUse": "Try a different image model for a different look or quality.",
+      "inputRequired": "None.",
+      "restrictions": "The list is the same image-to-image model list used elsewhere in the app; a model may ignore Style Intensity or Seed lock."
+    },
+    {
+      "feature": "Reference picker (Upload new, From URL, paste)",
+      "explanation": "The upload button under 'Your Photo' opens a panel with 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load'), and drag-and-drop or paste (Ctrl+V / Cmd+V). Earlier uploads are listed so you can pick one again and each can be removed with 'Remove from history'.",
+      "whyToUse": "Reuse a face you already uploaded without sending it again.",
+      "inputRequired": "One photo or video.",
+      "restrictions": "Only one reference is used at a time; choosing another replaces it."
+    },
+    {
+      "feature": "Generate Content button",
+      "explanation": "'Generate Content' (and the 'Generate' button above the preview) builds the prompt from your chosen attributes, style preset and additional instructions, then makes one image. It checks your plan, then that a photo is set ('Upload a photo first') and that you are signed in. While running the button shows 'Generating...'; on success the toast says 'Influencer content generated!' and the image appears in the preview, the History strip and your generation history.",
+      "whyToUse": "Runs the whole character recipe in one click.",
+      "inputRequired": "A reference photo.",
+      "restrictions": "Needs sign-in and credits. One image per click. The text box note under the preview reads 'Add details in the prompt field above, then generate.'"
+    },
+    {
+      "feature": "Thumbnail",
+      "explanation": "The '🖼 Thumbnail' button opens the thumbnail maker in the aspect ratio of the output format you selected (1:1 if none). Applying an image stores it in your browser and it is sent with the next generation as the thumbnail; Clear removes it.",
+      "whyToUse": "Give the result a cover picture of your choice.",
+      "inputRequired": "None.",
+      "restrictions": "Stored in this browser only."
+    },
+    {
+      "feature": "More tools menu and Personalize",
+      "explanation": "The three-dot 'More tools' menu under the instructions box has 'GTM Boost' (a prompt helper that fills the 'Additional instructions' box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery; choosing one fills the box). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in your instructions are replaced when you generate.",
+      "whyToUse": "Write or personalise the extra instructions faster.",
+      "inputRequired": "None.",
+      "restrictions": "Placeholders are only replaced at generation time."
+    },
+    {
+      "feature": "Example gallery and Create This Style",
+      "explanation": "At the bottom of the page a gallery of sample influencer images is shown (up to 28 cards). If you arrive from an example's 'Create This Style' button, the studio opens with that example's model and prompt already filled in.",
+      "whyToUse": "Start from an example instead of a blank form.",
+      "inputRequired": "None.",
+      "restrictions": "Only shown when sample assets exist for this studio."
     }
   ],
   "howToUse": "1. Go to #/influencer (it is not in the side menu). 2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button). 3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want; click Shuffle for random choices or Reset to clear them. 4. Under Style Preset pick a look such as Realistic or Quiet luxury. 5. Under Output Format pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3). 6. Optionally open Advanced to set Style Intensity or turn on the seed lock. 7. Optionally type extra instructions in 'Additional instructions (optional)'. 8. Click Generate Content (or the Generate button above the preview). 9. Click Save to download, or use the History strip to review past results.",

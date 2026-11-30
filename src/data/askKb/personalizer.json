@@ -31,7 +31,10 @@
     "Upload image... / Replace asset... stored in your Asset Library",
     "Personalization hub: client profiles, asset library, AI Assist, Discover from website",
     "Source panel with Return to <studio> and Dismiss Source for content sent from other studios",
-    "Delete or Backspace removes the selected element"
+    "Delete or Backspace removes the selected element",
+    "Drag tiles onto the canvas, move and resize elements, double-click text to edit, × button to delete.",
+    "Clear Canvas button with a confirmation prompt.",
+    "Social profile tokens such as {{social.linkedin.url}} from the active profile."
   ],
   "featureExplanations": [
     {
@@ -110,6 +113,27 @@
       "whyToUse": "Turn a demo or creative into a version for a specific business.",
       "inputRequired": "Business or client details and assets.",
       "restrictions": "Results show Original and Personalized side by side; failures say 'We Could Not Complete This Personalization' while keeping your inputs."
+    },
+    {
+      "feature": "Place, move, resize and delete elements",
+      "explanation": "Besides clicking an element in the sidebar, you can drag its tile from the sidebar onto the canvas (a dashed outline shows the drop area) and it lands where you let go. Click an element to select it (it gets a highlighted outline and its Properties panel opens). Heading and Text elements are edited right on the canvas: double-click and type. Selected or hovered elements show a small red × button at the top-right corner to delete them, and pressing Delete or Backspace removes the selected element (toast \"Element deleted\") unless you are typing in a field. Where the drag library loads, elements can be dragged to move them and pulled by their right or bottom edge to resize them (never smaller than 40 px).",
+      "whyToUse": "Lay out the page by hand instead of typing numbers.",
+      "inputRequired": "None",
+      "restrictions": "Dragging and edge-resizing depend on a helper script loading; if it is missing you can still place elements and set X, Y, Width and Height in the Properties panel. Dragged positions are limited to 0-95 percent of the canvas."
+    },
+    {
+      "feature": "Clear Canvas",
+      "explanation": "The \"Clear Canvas\" button in the Actions group removes every element after you confirm \"Clear all elements from the canvas?\".",
+      "whyToUse": "Start a fresh layout quickly.",
+      "inputRequired": "Confirm the prompt",
+      "restrictions": "It clears the canvas on screen. A canvas you saved earlier with Save Canvas stays in your browser until you save over it."
+    },
+    {
+      "feature": "Social profile tokens",
+      "explanation": "When the active profile has social profiles (for example LinkedIn or GitHub), extra token chips appear below a divider in the Tokens list, one for each platform and field: {{social.<platform>.username}} and {{social.<platform>.url}}. The chip tooltip reads for example \"Linkedin url\". Click one with an element selected to add it, like any other token.",
+      "whyToUse": "Insert a contact's own social handle or link into a page or button.",
+      "inputRequired": "A profile with social profiles saved",
+      "restrictions": "The chips only appear for profiles that have social profiles. If no element is selected the toast says \"Select an element first\"; elements without text, link or image fields say \"This element type does not support tokens\"."
     }
   ],
   "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself. 6. Under Personalization choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",

@@ -27,7 +27,7 @@
     "Result card with video player, 'Download Video', 'Publish to Social' and '💬 Add AI Captions'.",
     "More-tools menu: GTM Boost, Recipes, Prompts; Personalize trigger.",
     "Example gallery of sample avatar assets at the bottom of the page.",
-    "Source picker: Upload new, From URL, Library, drop, paste, and past uploads.",
+    "Source picker: Upload new, From URL, drop, paste, and past uploads.",
     "Generate Avatar Video button with source and prompt checks.",
     "Thumbnail button for a custom video thumbnail.",
     "More tools menu (GTM Boost, Recipes, Prompts) and Personalize.",
@@ -84,8 +84,8 @@
       "restrictions": "Success toast: 'Avatar generated successfully!'."
     },
     {
-      "feature": "Source picker (upload, URL, library, paste)",
-      "explanation": "The 'Source Video/Image' button opens a panel with four ways to add the source: 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load'), 'Library' (reuse an asset you already saved) and drag-and-drop or paste (Ctrl+V / Cmd+V) into the panel. Earlier uploads are listed in the panel so you can pick one again, and each can be removed with its 'Remove from history' button. The Pexels compass button beside it browses stock videos and images.",
+      "feature": "Source picker (upload, URL, paste)",
+      "explanation": "The 'Source Video/Image' button opens a panel with three ways to add the source: 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load') and drag-and-drop or paste (Ctrl+V / Cmd+V) into the panel. Earlier uploads are listed in the panel so you can pick one again, and each can be removed with its 'Remove from history' button. The Pexels compass button beside it browses stock videos and images.",
       "whyToUse": "Reuse a face or clip without uploading it again.",
       "inputRequired": "An image or a video.",
       "restrictions": "The studio remembers whether the source is an image or a video: models that need a portrait photo reject a video with 'This model needs a still portrait image, not a video.', and models that need a video reject a photo with 'This model needs a source video, not an image.'"
