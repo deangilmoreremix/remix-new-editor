@@ -1,5 +1,8 @@
 const PRODUCT_SHOT = { app_id: 'product-shot-studio', app_name: 'Product Shot Studio', pageId: 'commercial' };
 const PHOTO_STUDIO = { app_id: 'photo-studio', app_name: 'Photo Studio', pageId: 'photo-studio' };
+const LEAD_FINDER = { app_id: 'lead-finder', app_name: 'Lead Finder', pageId: 'leadfinder' };
+const FIND_MY_BRAND = { app_id: 'find-my-brand', app_name: 'Find My Brand', pageId: 'find-my-brand' };
+const PERSONALIZER = { app_id: 'personalizer', app_name: 'Personalizer', pageId: 'personalizer' };
 const CHANGE_DRESS = { app_id: 'edit-change-dress', app_name: 'Edit Studio (Change Dress)', pageId: 'edit', params: { tool: 'change-dress' } };
 
 const APPS_DATA = {
@@ -66,6 +69,18 @@ const APPS_DATA = {
       '08-ai-fashion-and-virtual-tryon::02-studio-lookbooks': CHANGE_DRESS,
       '08-ai-fashion-and-virtual-tryon::03-sizing-layout-consistency': CHANGE_DRESS,
       '08-ai-fashion-and-virtual-tryon::04-conversion-cases': CHANGE_DRESS,
+    },
+  },
+  // Studio Tours (hand-written track, src/data/academy/studioTours.js): each lesson opens the studio it explains.
+  '16-studio-tours': {
+    track_id: '16-studio-tours',
+    track_name: 'Personalization Studios',
+    app_mapping: {
+      '16-studio-tours::01-find-your-business': LEAD_FINDER,
+      '16-studio-tours::02-review-what-was-found': FIND_MY_BRAND,
+      '16-studio-tours::03-choose-a-video-and-personalize': PERSONALIZER,
+      '16-studio-tours::04-preview-edit-and-format': PERSONALIZER,
+      '16-studio-tours::05-approve-and-render': PERSONALIZER,
     },
   },
 };

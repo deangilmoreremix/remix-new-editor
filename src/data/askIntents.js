@@ -75,6 +75,7 @@ export const TRACK_INTENTS = {
   '13-ai-tools-mastery': ['choose the right image model', 'choose the right video model', 'choose a voice or audio model', 'decide between API and local models'],
   '14-ai-freelancing-and-agency-business': ['price my AI services', 'write a client contract', 'find and close clients', 'grow from freelancer to agency', 'build a portfolio that sells'],
   '15-ai-agents-and-vibe-coding': ['understand what coding agents do', 'build a small tool I can sell', 'build apps by describing them', 'price and sell my tools'],
+  '16-studio-tours': ['see how the personalization modal works', 'watch a walkthrough of making a personalized video', 'turn a business website into a personalized video', 'learn the personalization steps in order'],
 };
 
 // Words people use interchangeably. Lowercase; multi-word entries are phrases.

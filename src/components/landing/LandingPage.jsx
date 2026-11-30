@@ -220,6 +220,7 @@ export default async function LandingPage() {
     // NEW: product demo + studio demos (click-to-play, additive).
     const productDemo = createLazySection(() => import('./sections/ProductDemoSection.jsx'), 'product-demo', {}, 1);
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
+    const personalizationTour = createLazySection(() => import('./sections/PersonalizationTourSection.jsx'), 'personalization-tour', {}, 4);
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
     container.appendChild(productDemo);     // NEW
@@ -227,6 +228,7 @@ export default async function LandingPage() {
     container.appendChild(sixEngines);
     container.appendChild(appsGrid);
     container.appendChild(studioDemos);     // NEW
+    container.appendChild(personalizationTour); // NEW
     container.appendChild(madeWith);        // NEW
     container.appendChild(ugcShowcase);     // NEW
     container.appendChild(features);

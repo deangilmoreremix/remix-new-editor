@@ -59,8 +59,8 @@ describe('knowledge base coverage', () => {
     for (const [id, a] of Object.entries(STUDIO_ACADEMY)) {
       for (const l of a.lessons) expect(fs.existsSync(path.join(ROOT, 'src/content/academy', l.track, 'lessons', `${l.lesson}.md`)), `${id}: ${l.track}/${l.lesson}`).toBe(true);
     }
-    expect(Object.keys(TRACK_TITLES)).toHaveLength(15);
-    expect(Object.keys(TRACK_INTENTS)).toHaveLength(15);
+    expect(Object.keys(TRACK_TITLES)).toHaveLength(16);
+    expect(Object.keys(TRACK_INTENTS)).toHaveLength(16);
     expect(SYNONYM_GROUPS.length).toBeGreaterThan(15);
   });
   it('index holds studio, academy, model and app content', () => {
