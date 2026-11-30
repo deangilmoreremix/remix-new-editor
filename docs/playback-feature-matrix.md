@@ -6,9 +6,9 @@ Branch `claude/lucid-cray-ftjzp9`. "Verified" means exercised in real Chromium (
 
 | Viewer | File | Status | Notes |
 |---|---|---|---|
-| Media Preview modal | `src/components/modals/PreviewMediaModal.jsx` | **Active, enhanced** | Reached from the editor's feature-index chip "Media Preview". Was rebuilt (see below). |
-| Video Player modal | `src/components/modals/VideoPlayerModal.jsx` | **Active, enhanced** | Opened for the selected clip. Now the same viewer as Media Preview (one implementation), without Add/Use actions. |
-| Personalization player | `.../personalization/preview/PersonalizationPlayer.tsx` | **Active, partly enhanced** | Remotion Player. Frame stepping, Loop Section, media keys, Simple/Advanced view added. |
+| Media Preview modal | `src/components/modals/PreviewMediaModal.jsx` | **NOT REACHABLE in the app today** (rebuilt, see below) | Only opened from `TimelineEditorPage.jsx`, which no route loads: `router.js` maps `timeline` to the CineGen editor and says the classic page "is no longer reachable". The production build contains none of this modal. |
+| Video Player modal | `src/components/modals/VideoPlayerModal.jsx` | **NOT REACHABLE in the app today** | Same as above: now the same viewer as Media Preview, but only `TimelineEditorPage.jsx` opens it. |
+| Personalization player | `.../personalization/preview/PersonalizationPlayer.tsx` | **Reachable (in the production build), partly enhanced** | Remotion Player. Frame stepping, Loop Section, media keys, Simple/Advanced view added. |
 | Published watch page | `src/pages/WatchPage.jsx` + `lib/editor/publish/interactivePlayer.js` | **Active, minimal change** | Already had chapters, transcript, hotspots, analytics. Only added validated `?t=` cueing. |
 | Remotion preview engine | `src/lib/editor/remotion/previewEngine.jsx` | Active, unchanged | Imperative engine used by the editor, watch page and analytics preview. Not a user-facing viewer. |
 | Before/After preview | `.../preview/BeforeAfterPreview.tsx` | Active, unchanged | Uses PersonalizationPlayer followers. |
@@ -85,3 +85,16 @@ Taken in Chromium from the real viewer playing real footage (`public/media/promp
 ## Button design
 
 The viewer's buttons follow the studios' outline-only rule (`src/styles/outline-buttons.css`, `.btn-primary-modern`, `.modal-btn`): transparent, thin neutral border, 11px / 700 / 8px radius; hover brightens the border; selected is a neon border and neon text; primary has the neon left edge; focus is the 2px + 4px neon ring. Colour swatches use the app's documented inline-background exception. `viewerButtonsOutlineOnly.test.js` fails if any viewer button rule adds a fill. Verified with the app's real stylesheets loaded: 311 buttons across every panel, 0 filled, 0 with dark text. New screenshots: `docs/playback-screenshots/*-studio-styled.png`.
+
+
+## Reachability audit (important)
+
+Checked against the router and the production bundle (`dist/`):
+
+| Change | In the production bundle? |
+|---|---|
+| Personalization player: frame stepping, Loop Section, media keys, hover preview | yes (`mount-*.js`) |
+| Watch page: `?t=` cueing, hover time, chapter ticks | yes (`WatchPage-*.js`) |
+| Media Preview / Video Player modals and all their panels | **no** (dead code: no route imports `TimelineEditorPage.jsx`) |
+
+The live Timeline Editor is the vendored CineGen editor (`src/cinegen`), whose viewers are `components/edit/source-viewer.tsx` and `preview-player.tsx` (plain `<video>` elements). None of the viewer enhancements reach it yet.
