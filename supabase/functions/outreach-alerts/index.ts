@@ -42,7 +42,7 @@ Deno.serve(async () => {
   const deps: Deps = {
     claim: async (id) => {
       const { data, error: e } = await db.rpc("claim_outreach_alert", { p_id: id });
-      return !e && data === true;
+      return !e && Array.isArray(data) && data.length ? data[0] : null;
     },
     update: async (id, patch) => { await db.from("outreach_alert_queue").update(patch).eq("id", id); },
     emailConfigured: !!(RESEND_API_KEY && EMAIL_FROM),

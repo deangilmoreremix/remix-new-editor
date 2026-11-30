@@ -11,7 +11,7 @@ function deps(over = {}) {
   const updates = [];
   return {
     updates,
-    claim: vi.fn(async () => true),
+    claim: vi.fn(async () => ({ attempts: 0, email_sent_at: null, slack_sent_at: null })),
     update: vi.fn(async (id, patch) => { updates.push(patch); }),
     sendEmail: vi.fn(async () => ok),
     sendSlack: vi.fn(async () => ok),
@@ -31,7 +31,7 @@ describe('outreach-alerts deliverRow', () => {
   });
 
   it('sends nothing when another run already claimed the row', async () => {
-    const d = deps({ claim: vi.fn(async () => false) });
+    const d = deps({ claim: vi.fn(async () => null) });
     expect(await deliverRow(row(), PREFS, d)).toBe('not-claimed');
     expect(d.sendEmail).not.toHaveBeenCalled();
     expect(d.sendSlack).not.toHaveBeenCalled();
@@ -40,7 +40,7 @@ describe('outreach-alerts deliverRow', () => {
 
   it('two overlapping runs: only the one that wins the claim sends', async () => {
     let claimed = false;
-    const claim = vi.fn(async () => { if (claimed) return false; claimed = true; return true; });
+    const claim = vi.fn(async () => { if (claimed) return null; claimed = true; return { attempts: 0, email_sent_at: null, slack_sent_at: null }; });
     const a = deps({ claim }); const b = deps({ claim });
     const results = await Promise.all([deliverRow(row(), PREFS, a), deliverRow(row(), PREFS, b)]);
     expect(results.sort()).toEqual(['not-claimed', 'sent']);
@@ -53,14 +53,14 @@ describe('outreach-alerts deliverRow', () => {
     expect(d.updates.at(-1)).toMatchObject({ status: 'pending', email_sent_at: expect.any(String), attempts: 1 });
     expect(d.updates.at(-1).slack_sent_at).toBeUndefined();
 
-    const retry = deps();
+    const retry = deps({ claim: vi.fn(async () => ({ attempts: 1, email_sent_at: '2026-11-30T12:00:00.000Z', slack_sent_at: null })) });
     expect(await deliverRow(row({ attempts: 1, email_sent_at: '2026-11-30T12:00:00.000Z' }), PREFS, retry)).toBe('sent');
     expect(retry.sendEmail).not.toHaveBeenCalled();
     expect(retry.sendSlack).toHaveBeenCalledTimes(1);
   });
 
   it('gives up after the last attempt', async () => {
-    const d = deps({ sendEmail: vi.fn(async () => ({ ok: false, status: 502 })) });
+    const d = deps({ sendEmail: vi.fn(async () => ({ ok: false, status: 502 })), claim: vi.fn(async () => ({ attempts: MAX_ATTEMPTS - 1, email_sent_at: null, slack_sent_at: null })) });
     expect(await deliverRow(row({ attempts: MAX_ATTEMPTS - 1 }), { ...PREFS, slack_webhook: null }, d)).toBe('failed');
     expect(d.updates.at(-1)).toMatchObject({ status: 'failed', last_error: 'email: HTTP 502' });
   });
@@ -78,5 +78,15 @@ describe('outreach-alerts deliverRow', () => {
     const d = deps({ sendEmail: vi.fn(async () => { throw new Error('network'); }), sendSlack: vi.fn(async () => ok) });
     expect(await deliverRow(row(), PREFS, d)).toBe('retry');
     expect(d.updates.at(-1)).toMatchObject({ slack_sent_at: expect.any(String), last_error: 'email: HTTP 0' });
+  });
+
+  it('uses the state at claim time, not the stale listing: a run that claims after a partial delivery does not resend', async () => {
+    // Both runs listed the row before anything was sent; the first then sent Slack (email failed) and put it back.
+    const listed = row();
+    const d = deps({ claim: vi.fn(async () => ({ attempts: 1, email_sent_at: null, slack_sent_at: '2026-11-30T12:00:00.000Z' })) });
+    expect(await deliverRow(listed, PREFS, d)).toBe('sent');
+    expect(d.sendSlack).not.toHaveBeenCalled();
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(d.updates.at(-1)).toMatchObject({ status: 'sent', attempts: 2 });
   });
 });

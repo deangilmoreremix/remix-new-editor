@@ -2,7 +2,8 @@
 //
 // Delivery of one outreach_alert_queue row, without duplicates (tested by src/test/outreach-alerts-logic.test.js).
 //
-// - The row is claimed first (claim(id) -> pending|stale 'sending' becomes 'sending'). Overlapping runs (the trigger's
+// - The row is claimed first (claim(id) -> pending|stale 'sending' becomes 'sending', and the claim returns the row's
+//   current delivery state, which is what decides what still needs sending). Overlapping runs (the trigger's
 //   call plus the 10-minute cron) cannot both send it: only the run whose claim succeeds goes on.
 // - Email and Slack are recorded separately (email_sent_at / slack_sent_at). A retry after a Slack failure sends
 //   only Slack, never the email again, and vice versa.
@@ -22,7 +23,8 @@ export type QueueRow = {
 export type Prefs = { enabled: boolean; email: string | null; slack_webhook: string | null } | null;
 
 export type Deps = {
-  claim: (id: number) => Promise<boolean>;
+  /** Atomically claims the row; returns its delivery state as of the claim, or null when another run has it. */
+  claim: (id: number) => Promise<Pick<QueueRow, 'attempts' | 'email_sent_at' | 'slack_sent_at'> | null>;
   update: (id: number, patch: Record<string, unknown>) => Promise<void>;
   sendEmail: (to: string, row: QueueRow, idempotencyKey: string) => Promise<{ ok: boolean; status: number }>;
   sendSlack: (webhook: string, row: QueueRow) => Promise<{ ok: boolean; status: number }>;
@@ -33,8 +35,11 @@ export type Deps = {
 export const SLACK_HOOK = /^https:\/\/hooks\.slack\.com\/services\//;
 
 /** Returns what happened to the row: 'not-claimed' | 'skipped' | 'sent' | 'retry' | 'failed'. */
-export async function deliverRow(row: QueueRow, prefs: Prefs, deps: Deps): Promise<string> {
-  if (!(await deps.claim(row.id))) return 'not-claimed';
+export async function deliverRow(listed: QueueRow, prefs: Prefs, deps: Deps): Promise<string> {
+  const fresh = await deps.claim(listed.id);
+  if (!fresh) return 'not-claimed';
+  // Decide from the state at claim time, not the listing: another run may have delivered part of it since.
+  const row: QueueRow = { ...listed, ...fresh };
 
   const wantsEmail = !!prefs?.email;
   const wantsSlack = !!prefs?.slack_webhook && SLACK_HOOK.test(prefs.slack_webhook);

@@ -64,20 +64,19 @@ alter table public.outreach_alert_queue add constraint outreach_alert_queue_stat
   check (status = any (array['pending', 'sending', 'sent', 'failed', 'skipped']));
 
 -- The sender claims a row atomically (pending -> sending), and takes back rows a crashed run left in 'sending'.
+-- It returns the row's delivery state as of the claim (not as the sender first read it), so a run that claims a row
+-- another run already partly delivered sees what was sent and does not send it again. No row = not claimed.
 create or replace function public.claim_outreach_alert(p_id bigint, p_stale_after interval default interval '15 minutes')
- returns boolean
+ returns table (attempts integer, email_sent_at timestamptz, slack_sent_at timestamptz)
  language sql
  security definer
  set search_path to ''
 as $function$
-  with c as (
-    update public.outreach_alert_queue
-       set status = 'sending', claimed_at = now()
-     where id = p_id
-       and (status = 'pending' or (status = 'sending' and claimed_at < now() - p_stale_after))
-    returning id
-  )
-  select exists (select 1 from c);
+  update public.outreach_alert_queue q
+     set status = 'sending', claimed_at = now()
+   where q.id = p_id
+     and (q.status = 'pending' or (q.status = 'sending' and q.claimed_at < now() - p_stale_after))
+  returning q.attempts, q.email_sent_at, q.slack_sent_at;
 $function$;
 
 revoke all on function public.claim_outreach_alert(bigint, interval) from public, anon, authenticated;

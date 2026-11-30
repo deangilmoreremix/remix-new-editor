@@ -26,7 +26,8 @@ describe('outreach alerts: no duplicates migration', () => {
     expect(sql).toMatch(/add column if not exists email_sent_at timestamptz/);
     expect(sql).toMatch(/add column if not exists slack_sent_at timestamptz/);
     expect(sql).toMatch(/'pending', 'sending', 'sent', 'failed', 'skipped'/);
-    expect(sql).toMatch(/where id = p_id\s+and \(status = 'pending' or \(status = 'sending' and claimed_at < now\(\) - p_stale_after\)\)/);
+    expect(sql).toMatch(/where q\.id = p_id\s+and \(q\.status = 'pending' or \(q\.status = 'sending' and q\.claimed_at < now\(\) - p_stale_after\)\)/);
+    expect(sql).toMatch(/returning q\.attempts, q\.email_sent_at, q\.slack_sent_at/);
     expect(sql).toMatch(/revoke all on function public\.claim_outreach_alert\(bigint, interval\) from public, anon, authenticated/);
     expect(sql).toMatch(/grant execute on function public\.claim_outreach_alert\(bigint, interval\) to service_role/);
   });
