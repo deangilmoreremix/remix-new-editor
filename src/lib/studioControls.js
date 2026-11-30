@@ -58,44 +58,72 @@ export function pickV2VSettings(payload = {}, inputs = {}) {
 export function createAdvancedControls({ model, state, container, extraInputs = {}, onChange, exclude = new Set() }) {
   if (!model) return;
   const generator = new ControlGenerator();
-
-  // Seed defaults from model inputs
   const panelState = new ValidatedState(model.id);
-  for (const [key, schema] of Object.entries(model.inputs || {})) {
-    if (schema.default !== undefined) {
-      panelState.setValue(key, schema.default);
-    }
-  }
 
-  // Patched model with extra studio-specific inputs
-  const patchedModel = {
-    ...model,
-    inputs: { ...model.inputs, ...extraInputs },
+  // `exclude` names model inputs the studio owns (drawn by its own UI or set from its own state): don't render them
+  // here either, only strip them from the payload. Inputs the studio passes in `extraInputs` are its own on purpose,
+  // so they still render even when excluded from the payload.
+  let patchedModel = null;
+  let rendered = null;
+
+  const seedDefaults = (inputs) => {
+    for (const [key, schema] of Object.entries(inputs || {})) {
+      if (schema.default !== undefined && !(key in panelState.values)) panelState.setValue(key, schema.default);
+    }
   };
 
-  // `exclude` names model inputs the studio owns (drawn by its own UI or set
-  // from its own state): don't render them here either, only strip them from
-  // the payload. Inputs the studio passes in `extraInputs` are its own on
-  // purpose, so they still render even when excluded from the payload.
-  const renderInputs = {};
-  for (const [key, schema] of Object.entries(model.inputs || {})) {
-    if (!exclude.has(key)) renderInputs[key] = schema;
-  }
-  const renderModel = { ...model, inputs: { ...renderInputs, ...extraInputs } };
+  /** Is a value carried over from the previous model still one this model's setting allows? */
+  const stillValid = (schema, value) => {
+    if (value === undefined || value === null) return false;
+    if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum.some((o) => String(o) === String(value));
+    if (typeof value === 'number') {
+      if (schema.minValue != null && value < schema.minValue) return false;
+      if (schema.maxValue != null && value > schema.maxValue) return false;
+    }
+    return true;
+  };
 
-  const rendered = generator.renderInto(renderModel, panelState, container, {
-    onChange: (key, value) => {
-      onChange?.(key, value);
-    },
-  });
+  const draw = (m) => {
+    // Patched model with extra studio-specific inputs
+    patchedModel = { ...m, inputs: { ...m.inputs, ...extraInputs } };
+    const renderInputs = {};
+    for (const [key, schema] of Object.entries(m.inputs || {})) {
+      if (!exclude.has(key)) renderInputs[key] = schema;
+    }
+    const renderModel = { ...m, inputs: { ...renderInputs, ...extraInputs } };
+    rendered = generator.renderInto(renderModel, panelState, container, {
+      onChange: (key, value) => {
+        onChange?.(key, value);
+      },
+    });
+  };
+
+  seedDefaults(model.inputs);
+  draw(model);
 
   return {
     state: panelState,
+    /**
+     * Switch to another model: draw its settings, send its settings, keep the values that still apply (a seed, a
+     * negative prompt) and drop the rest. (The engine's own update only hid or showed controls already drawn for the
+     * first model, so a studio that built the panel once never showed the next model's settings.)
+     */
     update(newModel) {
-      rendered.update(newModel);
+      if (!newModel) return;
+      const nextInputs = { ...newModel.inputs, ...extraInputs };
+      for (const key of Object.keys(panelState.values)) {
+        const schema = nextInputs[key];
+        if (!schema || !stillValid(schema, panelState.values[key])) {
+          delete panelState.values[key];
+          panelState.dirty.delete(key);
+        }
+      }
+      seedDefaults(nextInputs);
+      rendered?.destroy?.();
+      draw(newModel);
     },
     destroy() {
-      rendered.destroy();
+      rendered?.destroy?.();
     },
     getPayload(extra = {}) {
       const payload = buildApiPayload(panelState, patchedModel, exclude);

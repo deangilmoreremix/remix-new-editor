@@ -1284,6 +1284,16 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
+        // The model's own settings (resolution, seed, ...). The studio draws every input of the model and sends its values
+        // here; only keys the model lists are forwarded, and never over a field set above.
+        const modelInputKeys = new Set(Object.keys(modelInfo?.inputs || {}).map((k) => k.trim()));
+        for (const [key, value] of Object.entries(params)) {
+            if (key in finalPayload || key === 'signal' || key === 'extraParams' || !modelInputKeys.has(key)) continue;
+            if (value === undefined || value === null || value === '') continue;
+            finalPayload[key] = value;
+        }
+        mergeExtraParams(finalPayload, params.extraParams);
+
         try {
              const response = await fetch(this.proxyUrl, {
                  method: 'POST',
@@ -2156,8 +2166,6 @@ export class MuapiClient {
             'audio_url', 'image_url', 'video_url', 'prompt', 'resolution', 'seed',
             'webhook_url', 'native_audio', 'reference_images', 'reference_videos',
             'reference_audios', 'last_image_url', 'sheet_url', 'signal',
-            'mode', 'separate_vocal', 'open_scenedet', 'align_audio',
-            'align_audio_reverse', 'templ_start_seconds',
             'name', 'negative_prompt', 'guidance_scale', 'steps',
             'denoise_strength', 'effect_strength', 'cfg_scale', 'prompt_extend',
             'first_frame_url', 'last_frame_url', 'character_consistency',

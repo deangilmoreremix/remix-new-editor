@@ -120,10 +120,36 @@ Left out on purpose: lists of ids (`character_ids`, `audio_ids` on Gemini Omni v
 image on Add Video Watermark needs an upload picker, not a control).
 Guarded by `src/test/models-live-v2v.test.js`, `src/test/controls-choices.test.js` and `src/test/muapi-extra-params.test.js`.
 
+## Lip Sync, Avatar and Training: done (2026-11-30)
+
+* **A bug in the shared Advanced-panel helper, bigger than the missing settings.** `createAdvancedControls(...).update(newModel)`
+  only hid or showed controls already drawn for the first model; it never drew the new model's controls, and the payload was
+  still built from the first model. The Lip Sync Studio and the Video Studio's Advanced panel create the panel once and call
+  `update` on a model change, so after switching models a user saw stale controls and never sent the new model's settings
+  (Lip Sync's Advanced panel stayed empty even for Volcengine, which has real settings). `update` now redraws, builds the payload
+  from the new model, keeps values that still apply (a seed, a negative prompt) and drops the rest. The Image Studio calls it
+  too. My earlier browser checks of the Video Studio missed this because I chose the model before opening the panel; with the
+  panel open, switching Seedance Lite to 1.5 Pro to Wan 2.6 to PixVerse now shows each model's own settings.
+* **`generateAvatar` forwarded a fixed list of fields**, so every setting the Avatar Studio drew was dropped. It now forwards the
+  model's own settings (and `extraParams`), like Lip Sync and Video Tools.
+* **`processLipSync` listed `mode`, `separate_vocal`, `align_audio`, `align_audio_reverse`, `open_scenedet` and
+  `templ_start_seconds` as "already forwarded" but nothing sent them**, so Volcengine's existing `mode` control was dropped too.
+  They are forwarded now.
+* **Settings added:** Resolution for five avatar models (InfiniteTalk image and video, LTX 19B, LTX 2.3, Wan 2.2 speech-to-video;
+  priced by the estimate endpoint, for example InfiniteTalk $0.20 at 480p vs $0.40 at 720p), Seed for LTX 2.3, OmniHuman Fast
+  mode, and the Volcengine lip-sync switches (Align audio, Align audio in reverse, Detect scene changes, Separate vocal, Start
+  from). Fast mode and the Volcengine switches do not change the price, so the live list is the evidence.
+* **Training:** nothing to do. No studio draws the training models (the `training` route redirects to Apps and `trainingModels` is
+  read by nothing but `models.js`), so adding settings would be dead data.
+* Checked in the real app: Avatar Studio shows Resolution (and Seed for LTX 2.3) per model; Lip Sync Studio shows Volcengine's Mode
+  and five switches, OmniHuman's Output Resolution and Fast mode, LTX 2.3's Seed. I could not complete a mocked upload, so the
+  final request from these studios is covered by unit tests rather than the browser.
+
+Guarded by `src/test/models-live-avatar.test.js`, `src/test/studio-controls-update.test.js` and `src/test/muapi-extra-params.test.js`.
+
 ## Not done
 * MiniMax Pitch (above).
 * `draft` / `draft_request_id` (12 Seedance 2.5 models): a two-step preview-then-final workflow, not a single setting.
-* Lip sync, Avatar and Training: each is a different studio with its own panel, so each needs its own wiring and a check against the real endpoint.
 * Change Angle's own settings, and `aigc_watermark` on one MiniMax H3 model.
 * The Cinema Studio reads the same model definitions, so it should show the same settings, but I only exercised the Video Studio.
 

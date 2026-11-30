@@ -35408,3 +35408,156 @@ for (const model of audioModels) {
     description: 'Which version of the engine to use. Newer versions are usually better; older ones can sound different.',
   };
 }
+
+// ── Live-catalog patch: Avatar and Lip Sync settings (2026-11-30) ──────────────────────────────────────────────
+// Settings the live model list declares for these models but the definitions above left out: Resolution on the five avatar
+// models that lacked it (the estimate-cost endpoint prices it: InfiniteTalk 480p $0.20 vs 720p $0.40, LTX 2.3 $0.13 vs
+// $0.195, Wan 2.2 speech-to-video $0.20 vs $0.40), seeds, OmniHuman fast mode and the Volcengine lip-sync switches. The
+// Volcengine switches and OmniHuman fast mode do not change the price, so the live list is the evidence. Training models are
+// left alone: no studio draws them. src/test/models-live-avatar.test.js keeps this in step with the live catalog.
+const LIVE_AVATAR_SETTINGS = {
+  "avatar": {
+    "ltx-2.3-lipsync": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      },
+      "seed": {
+        "type": "integer",
+        "title": "Seed",
+        "name": "seed",
+        "description": "Use the same number again to repeat a result. -1 picks one at random.",
+        "default": -1
+      }
+    },
+    "ltx-2-19b-lipsync": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p",
+          "1080p"
+        ],
+        "default": "720p"
+      }
+    },
+    "wan2.2-speech-to-video": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "480p"
+      }
+    },
+    "infinitetalk-image-to-video": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "480p"
+      }
+    },
+    "infinitetalk-video-to-video": {
+      "resolution": {
+        "type": "string",
+        "title": "Resolution",
+        "name": "resolution",
+        "description": "Output resolution. Higher values cost more.",
+        "enum": [
+          "480p",
+          "720p"
+        ],
+        "default": "480p"
+      }
+    }
+  },
+  "lipsync": {
+    "ltx-2.3-lipsync": {
+      "seed": {
+        "type": "integer",
+        "title": "Seed",
+        "name": "seed",
+        "description": "Use the same number again to repeat a result. -1 picks one at random.",
+        "default": -1
+      }
+    },
+    "volcengine-video-to-video-lip-sync": {
+      "align_audio": {
+        "type": "boolean",
+        "title": "Align audio",
+        "name": "align_audio",
+        "description": "Line the audio up with the video.",
+        "default": true
+      },
+      "open_scenedet": {
+        "type": "boolean",
+        "title": "Detect scene changes",
+        "name": "open_scenedet",
+        "description": "Detect scene changes in the video.",
+        "default": false
+      },
+      "separate_vocal": {
+        "type": "boolean",
+        "title": "Separate vocal",
+        "name": "separate_vocal",
+        "description": "Separate the voice from background sound first.",
+        "default": false
+      },
+      "align_audio_reverse": {
+        "type": "boolean",
+        "title": "Align audio in reverse",
+        "name": "align_audio_reverse",
+        "description": "Line the video up with the audio instead.",
+        "default": false
+      },
+      "templ_start_seconds": {
+        "type": "number",
+        "title": "Start from (seconds)",
+        "name": "templ_start_seconds",
+        "description": "Second of the video to start from.",
+        "default": 0
+      }
+    },
+    "omnihuman-1-5": {
+      "pe_fast_mode": {
+        "type": "boolean",
+        "title": "Fast mode",
+        "name": "pe_fast_mode",
+        "description": "Faster, slightly less detailed.",
+        "default": false
+      }
+    }
+  }
+};
+for (const [list, byId] of [[avatarModels, LIVE_AVATAR_SETTINGS.avatar], [lipsyncModels, LIVE_AVATAR_SETTINGS.lipsync]]) {
+  for (const model of list) {
+    const extra = byId[model.id];
+    if (!extra) continue;
+    model.inputs = model.inputs || {};
+    for (const [key, spec] of Object.entries(extra)) {
+      if (model.inputs[key]) continue;
+      model.inputs[key] = { ...spec, ...(spec.enum ? { enum: [...spec.enum] } : {}) };
+    }
+  }
+}

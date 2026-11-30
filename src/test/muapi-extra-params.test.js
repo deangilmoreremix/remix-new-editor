@@ -114,4 +114,28 @@ describe('extraParams passthrough', () => {
     await client.generateAudio({ model: 'elevenlabs-tts-turbo-2-5', prompt: 'hi' });
     expect(sentBody().params.model).toBe('elevenlabs-tts-turbo-2-5');
   });
+
+  test('avatar requests carry the model\'s own settings (they were dropped before)', async () => {
+    await client.generateAvatar({ model: 'infinitetalk-image-to-video', image_url: 'https://x/a.png', audio_url: 'https://x/a.mp3', prompt: 'hi', resolution: '720p', not_a_setting: 'x' });
+    expect(sentBody().params).toMatchObject({ image_url: 'https://x/a.png', audio_url: 'https://x/a.mp3', resolution: '720p' });
+    expect(sentBody().params.not_a_setting).toBeUndefined();
+
+    global.fetch.mockClear();
+    await client.generateAvatar({ model: 'ltx-2.3-lipsync', image_url: 'https://x/a.png', audio_url: 'https://x/a.mp3', resolution: '1080p', seed: 42 });
+    expect(sentBody().params).toMatchObject({ resolution: '1080p', seed: 42 });
+
+    // A setting never replaces a field the client already set.
+    global.fetch.mockClear();
+    await client.generateAvatar({ model: 'ltx-2.3-lipsync', image_url: 'https://x/a.png', audio_url: 'https://x/a.mp3', extraParams: { audio_url: 'https://evil/x.mp3' } });
+    expect(sentBody().params.audio_url).toBe('https://x/a.mp3');
+  });
+
+  test('lip sync requests carry Volcengine\'s own mode and switches, which were dropped before', async () => {
+    await client.processLipSync({ model: 'volcengine-video-to-video-lip-sync', video_url: 'https://x/a.mp4', audio_url: 'https://x/a.mp3', mode: 'basic', separate_vocal: true, align_audio: false, templ_start_seconds: 2.5 });
+    expect(sentBody().params).toMatchObject({ mode: 'basic', separate_vocal: true, align_audio: false, templ_start_seconds: 2.5 });
+
+    global.fetch.mockClear();
+    await client.processLipSync({ model: 'omnihuman-1-5', image_url: 'https://x/a.png', audio_url: 'https://x/a.mp3', pe_fast_mode: true });
+    expect(sentBody().params.pe_fast_mode).toBe(true);
+  });
 });
