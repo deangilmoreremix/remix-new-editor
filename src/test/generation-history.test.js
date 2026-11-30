@@ -64,7 +64,7 @@ vi.mock('../lib/supabase.js', () => {
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 // --- Import after mocks are set up ---
-let { saveGeneration, deleteGeneration, loadGenerationHistory } = await import('../lib/generationHistory.js');
+let { saveGeneration, deleteGeneration, loadGenerationHistory, readStudioHistory } = await import('../lib/generationHistory.js');
 
 beforeEach(async () => {
   ls = createStorage();
@@ -75,6 +75,7 @@ beforeEach(async () => {
   saveGeneration = mod.saveGeneration;
   deleteGeneration = mod.deleteGeneration;
   loadGenerationHistory = mod.loadGenerationHistory;
+  readStudioHistory = mod.readStudioHistory;
 });
 
 describe('saveGeneration', () => {
@@ -382,6 +383,17 @@ describe('videos you already made follow the account', () => {
     await loadGenerationHistory();
     expect(JSON.parse(ls.getItem('video_history')).map((e) => [e.url, e.synced])).toEqual([['https://a.com/a-video.mp4', true]]);
     expect(JSON.parse(ls.getItem('muapi_history')).map((e) => e.url)).toEqual(['https://a.com/a-image.png']);
+  });
+
+  test('studio sidebars only read this person\'s list (signed out: an account\'s list is hidden; another account: cleared)', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/a.mp4', prompt: 'A' });
+    expect(readStudioHistory('video_history').map((e) => e.url)).toEqual(['https://a.com/a.mp4']);
+    account.owner = null;
+    expect(readStudioHistory('video_history')).toEqual([]);
+    account.owner = 'user_B';
+    expect(readStudioHistory('video_history')).toEqual([]);
+    expect(ls.getItem('sv_history_owner')).toBe('user_B');
   });
 
   test('delete removes the account copy too', async () => {

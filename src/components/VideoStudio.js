@@ -1,5 +1,5 @@
 import { muapi } from '../lib/muapi.js';
-import { saveGeneration, confirmDeleteGeneration, refillStudioHistory } from '../lib/generationHistory.js';
+import { saveGeneration, confirmDeleteGeneration, readStudioHistory, refillStudioHistory } from '../lib/generationHistory.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
@@ -1818,7 +1818,8 @@ generateBtn.type = 'button';
         renderHistory();
     };
     try {
-        const saved = JSON.parse(localStorage.getItem('video_history') || '[]');
+        // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
+        const saved = readStudioHistory('video_history');
         if (saved.length > 0) showSavedHistory(saved);
         // Empty in this browser (e.g. another account used it): fill it from the signed-in account's history.
         else refillStudioHistory('video_history')

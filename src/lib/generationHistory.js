@@ -280,6 +280,24 @@ export async function loadGenerationHistory() {
 }
 
 /**
+ * A studio's history sidebar list, read from the browser only when it belongs to whoever is using it: signed in,
+ * another account's list is cleared first (ensureBrowserOwner); signed out, a list that belongs to an account is not
+ * shown. Studios use this instead of reading localStorage directly.
+ * @param {'muapi_history'|'video_history'} key
+ */
+export function readStudioHistory(key) {
+  const store = localStore();
+  if (!store) return [];
+  const ownerId = accountId();
+  try {
+    if (ownerId) ensureBrowserOwner(store, ownerId);
+    else if (store.getItem(HISTORY_OWNER_KEY)) return [];
+    const list = JSON.parse(store.getItem(key) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
+
+/**
  * For a studio's history sidebar, which reads its browser list directly: when that list is empty and someone is
  * signed in, load the account's history (which fills the browser lists) and return the list's entries.
  * @param {'muapi_history'|'video_history'} key

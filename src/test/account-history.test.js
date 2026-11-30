@@ -10,7 +10,7 @@ const store = (init = {}) => {
 describe('toRow', () => {
   it('keeps only what the table takes, never an owner (the database sets it from the token)', () => {
     const row = toRow({ id: '1', url: 'https://cdn.test/v.mp4', type: 'video', studio: 'video', prompt: 'p', model: 'm', request_id: 'req_1', timestamp: '2026-01-02T03:04:05.000Z', clerk_user_id: 'someone_else' });
-    expect(row).toEqual({ studio: 'video', type: 'video', url: 'https://cdn.test/v.mp4', thumbnail_url: null, prompt: 'p', model: 'm', parameters: { muapi_request_id: 'req_1' }, created_at: '2026-01-02T03:04:05.000Z' });
+    expect(row).toEqual({ studio: 'video', type: 'video', url: 'https://cdn.test/v.mp4', thumbnail_url: null, prompt: 'p', model: 'm', parameters: { muapi_request_id: 'req_1', local_id: '1' }, created_at: '2026-01-02T03:04:05.000Z' });
   });
   it('drops entries the table would refuse: no https URL (blob:, data:, http:)', () => {
     expect(toRow({ url: 'blob:https://x/1' })).toBeNull();
@@ -30,7 +30,16 @@ describe('toRow', () => {
 
 it('fromRow gives the entry shape the picker and Library read', () => {
   expect(fromRow({ id: 'r', url: 'https://x/v.mp4', type: 'video', studio: 'video', created_at: 't', parameters: null, prompt: null, model: null, thumbnail_url: null }))
-    .toEqual({ id: 'r', url: 'https://x/v.mp4', prompt: '', model: '', studio: 'video', type: 'video', timestamp: 't', parameters: {}, thumbnail_url: 'https://x/v.mp4', source: 'cloud' });
+    .toEqual({ id: 'r', account_row_id: 'r', url: 'https://x/v.mp4', prompt: '', model: '', studio: 'video', type: 'video', timestamp: 't', parameters: {}, thumbnail_url: 'https://x/v.mp4', source: 'cloud' });
+});
+
+it('a restored entry keeps the studio\'s own id (the provider request id Video Studio sends for Extend / 4K)', () => {
+  const row = { id: 'uuid-row', url: 'https://x/v.mp4', type: 'video', ...toRow({ id: 'req_123', request_id: 'req_123', url: 'https://x/v.mp4', type: 'video' }) };
+  const back = fromRow(row);
+  expect(back.id).toBe('req_123');
+  expect(back.request_id).toBe('req_123');
+  const img = fromRow({ id: 'uuid-2', url: 'https://x/i.png', type: 'image', ...toRow({ id: '1712345', url: 'https://x/i.png' }) });
+  expect(img.id).toBe('1712345');
 });
 
 describe('ensureBrowserOwner', () => {

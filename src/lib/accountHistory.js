@@ -28,6 +28,8 @@ export function toRow(entry) {
   if (!url) return null;
   let parameters = entry.parameters && typeof entry.parameters === 'object' ? entry.parameters : {};
   if (entry.request_id) parameters = { ...parameters, muapi_request_id: entry.request_id };
+  // The entry's own id is what the studios use (Video Studio sends it as request_id for Extend / 4K): keep it.
+  if (entry.id != null && String(entry.id) !== String(entry.request_id ?? '')) parameters = { ...parameters, local_id: String(entry.id) };
   // The table allows < 64 KB (pg_column_size, bytes); measure bytes, not UTF-16 units, with a margin.
   try { if (new TextEncoder().encode(JSON.stringify(parameters)).length > 48000) parameters = {}; } catch { parameters = {}; }
   return {
@@ -44,8 +46,13 @@ export function toRow(entry) {
 
 /** Table row -> the entry shape loadGenerationHistory() returns. */
 export function fromRow(row) {
+  const p = row.parameters || {};
+  const requestId = p.muapi_request_id || null;
   return {
-    id: row.id,
+    // The studios' own id (the provider request id for Video Studio), not the table row's id.
+    id: p.local_id || requestId || row.id,
+    ...(requestId ? { request_id: requestId } : {}),
+    account_row_id: row.id,
     url: row.url,
     prompt: row.prompt || '',
     model: row.model || '',
