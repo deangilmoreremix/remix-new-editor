@@ -136,8 +136,6 @@ export class PreviewMediaModal extends BaseModal {
           ${!isImage && this.mediaUrl ? '<div class="pm-waveform" hidden aria-label="Audio waveform"></div>' : ''}
         </div>
 
-        ${isVideo && this.mediaUrl ? this.renderPanels() : ''}
-
         ${isImage ? '' : `
         <div class="previewmedia-controls">
           <div class="timeline-scrubber">
@@ -189,6 +187,8 @@ export class PreviewMediaModal extends BaseModal {
             <span class="pm-section-readout" aria-live="polite"></span>
           </div>
         </div>`}
+
+        ${isVideo && this.mediaUrl ? this.renderPanels() : ''}
 
         <div class="previewmedia-info">
           <div class="info-section"><span class="info-label">Duration</span><span class="info-value" data-info="duration">Not Available</span></div>
@@ -735,6 +735,7 @@ export class PreviewMediaModal extends BaseModal {
     const body = this.q(`[data-panel-body="${name}"]`);
     if (body) body.hidden = false;
     this.q(`[data-panel="${name}"]`)?.setAttribute('aria-expanded', 'true');
+    this.q('.pm-root')?.classList.add('pm-panel-open');
     if (name === 'navigate') this.learnFrameRate();
   }
 
@@ -743,6 +744,7 @@ export class PreviewMediaModal extends BaseModal {
     let was = false;
     this.overlay?.querySelectorAll('.pm-panel').forEach((p) => { if (!p.hidden) was = true; p.hidden = true; });
     this.overlay?.querySelectorAll('[data-panel]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+    this.q('.pm-root')?.classList.remove('pm-panel-open');
     return was;
   }
 

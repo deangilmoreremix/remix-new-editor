@@ -4392,3 +4392,10 @@
 :fullscreen .pm-root, :-webkit-full-screen .pm-root { background: #000; padding: 12px; justify-content: center; }
 :fullscreen .pm-root .viewport-wrapper { max-height: 80vh; }
 @media (prefers-reduced-motion: reduce) { .pm-ripple { animation: none; } .pm-root .previewmedia-controls, .pm-root .previewmedia-header { transition: none; } }
+
+.pm-root .previewmedia-header { flex-wrap: wrap; }
+.pm-root .media-info { flex: 1 1 140px; }
+
+/* With a panel open, keep video, controls and panel on screen together instead of scrolling the picture away. */
+.pm-root.pm-panel-open .viewport-wrapper, .pm-root.pm-panel-open .media-video { max-height: 38vh; }
+.pm-root.pm-panel-open .viewport-wrapper { margin-inline: auto; }
