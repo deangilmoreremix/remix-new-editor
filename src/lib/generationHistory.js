@@ -244,11 +244,13 @@ export async function loadGenerationHistory() {
   try { allSent = await withAccount((client) => sendPending(client, store, ownerId)); } catch { allSent = false; }
   try {
     const listed = await withAccount((client) => listAccount(client, ownerId));
+    // The account changed while this load waited: its result is not the current person's.
+    if (accountId() !== ownerId) return [];
     const waiting = readUnsent(store, ownerId).map((h) => ({ ...h, source: 'local' }));
     // If the first-sign-in upload of this browser's copy hasn't gone through yet, show that copy too.
     return newestFirst([...listed, ...waiting, ...(allSent ? [] : browserCopy())]);
   } catch {
-    return newestFirst(browserCopy());
+    return accountId() === ownerId ? newestFirst(browserCopy()) : [];
   }
 }
 

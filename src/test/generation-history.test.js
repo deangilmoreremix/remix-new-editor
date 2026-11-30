@@ -327,6 +327,14 @@ describe('videos you already made follow the account', () => {
     expect(account.rows.map((r) => r.url)).toEqual(['https://a.com/a-private.mp4']);
   });
 
+  test('a load that finishes after the account changed returns nothing (never a mix of two accounts)', async () => {
+    account.owner = 'user_A';
+    account.rows.push({ id: 'a', clerk_user_id: 'user_A', url: 'https://a.com/a.mp4', studio: 'video', type: 'video', created_at: new Date().toISOString(), parameters: {} });
+    const pending = loadGenerationHistory();
+    account.owner = 'user_B';
+    expect(await pending).toEqual([]);
+  });
+
   test('delete removes the account copy and any queued upload of it', async () => {
     account.owner = 'user_A';
     ls.setItem('sv_history_owner', 'user_A');
