@@ -226,6 +226,7 @@ import { LESSONS_12 } from './lessons/12-ai-stock-content-and-licensing';
 import { LESSONS_13 } from './lessons/13-ai-tools-mastery';
 import { LESSONS_14 } from './lessons/14-ai-freelancing-and-agency-business';
 import { LESSONS_15 } from './lessons/15-ai-agents-and-vibe-coding';
+import { LESSONS_16 } from './lessons/16-timeline-editor';
 
 export const ACADEMY_LESSONS = [
   ...ACADEMY_LESSONS_TRACK01,
@@ -243,6 +244,7 @@ export const ACADEMY_LESSONS = [
   ...LESSONS_13,
   ...LESSONS_14,
   ...LESSONS_15,
+  ...LESSONS_16,
 ];
 
 export function getLessonById(id) {

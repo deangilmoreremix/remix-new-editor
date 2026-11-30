@@ -12,7 +12,7 @@ import {
   ACADEMY_TEMPLATE_META,
   getLessonById,
   getTemplateMeta,
-} from '../../data/academy/catalog.js';
+} from '../../data/academy/catalogMerged.js';
 import { ACADEMY_LESSONS as RICH_LESSONS } from '../../data/academy/lessons.js';
 import { getAssetsForLesson } from '../../data/academyAssets.js';
 import { getAppForLesson, getTrackAppName } from '../../data/academyApps.js';
@@ -22,6 +22,8 @@ import { TemplateEditor, AssetGallery } from './InteractiveTemplates.jsx';
 import { Markdown } from './Markdown.jsx';
 import { Icon } from './icons.jsx';
 import { StudioVideosHub, StudioVideoView } from './StudioVideos.jsx';
+import { LessonClips } from './LessonClips.jsx';
+import { TIMELINE_LESSON_ID } from '../../data/academy/extraCatalog.js';
 
 const cardCls = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4';
 const BOOKMARKS_KEY = 'academy_bookmarks';
@@ -217,6 +219,7 @@ function Bullets({ title, items, accent }) {
 
 function FullLesson({ rawPath }) {
   const [open, setOpen] = useState(false);
+  if (!rawPath) return null; // a hand-written lesson (extraCatalog.js) has no markdown file
   return (
     <div className="mt-3">
       <GhostBtn onClick={() => setOpen((v) => !v)}>
@@ -372,8 +375,12 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
 
   {tab === 'see' ? (
     <div>
-      <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
-      <AssetGallery assetIds={lesson.relatedAssetIds} />
+      {lesson.id === TIMELINE_LESSON_ID ? <LessonClips /> : (
+        <>
+          <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
+          <AssetGallery assetIds={lesson.relatedAssetIds} />
+        </>
+      )}
       {(() => {
         const appInfo = lesson.trackSlug ? getAppForLesson(lesson.trackSlug, lesson.id) : null;
         if (!appInfo) return null;

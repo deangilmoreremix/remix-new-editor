@@ -192,6 +192,7 @@ export const STUDIO_ACADEMY = {
   timeline: {
     tracks: [T02],
     lessons: [
+      { track: T02, lesson: 'timeline-editor-feature-tour', why: 'A feature-by-feature tour of the Timeline Editor with a short screen recording of each feature.' },
       { track: T02, lesson: '04-assembling-short-film', why: 'Assemble clips, sound and music into a finished video.' },
       { track: T03, lesson: '02-narration-and-pacing', why: 'Match narration length to your cuts.' },
     ],

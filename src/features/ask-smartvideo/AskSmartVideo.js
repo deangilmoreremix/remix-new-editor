@@ -128,6 +128,34 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     });
     return wrap;
   };
+  /** A strip of a studio's feature demos: poster thumbnails with title and length; choosing one loads it into one player. */
+  const clipStrip = (clips) => {
+    const wrap = el('div', 'pt-3');
+    wrap.dataset.askClipStrip = '';
+    wrap.appendChild(el('div', 'pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted', `Feature demos · ${clips.length}`));
+    const player = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+    player.controls = true; player.preload = 'none'; player.playsInline = true;
+    player.poster = clips[0].poster; player.src = clips[0].video;
+    player.setAttribute('aria-label', 'Feature demo video');
+    const caption = el('div', 'pt-1 text-[11px] text-secondary', `${clips[0].title} · ${formatClipDuration(clips[0].seconds)}`);
+    const row = el('div', 'flex gap-2 overflow-x-auto pt-2 pb-1');
+    const pick = (c, btn) => {
+      player.poster = c.poster; player.src = c.video; player.play().catch(() => {});
+      caption.textContent = `${c.title} · ${formatClipDuration(c.seconds)}`;
+      row.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    };
+    clips.forEach((c, i) => {
+      const b = el('button', 'shrink-0 w-24 text-left rounded-lg border border-white/10 bg-white/5 overflow-hidden hover:border-primary/50');
+      b.type = 'button'; b.dataset.askClip = c.id; b.setAttribute('aria-pressed', String(i === 0)); b.title = c.title;
+      const img = el('img', 'w-full aspect-video object-cover'); img.src = c.poster; img.alt = ''; img.loading = 'lazy';
+      b.appendChild(img);
+      b.appendChild(el('span', 'block px-1.5 py-1 text-[10px] leading-tight text-white line-clamp-2', c.title));
+      b.addEventListener('click', () => pick(c, b));
+      row.appendChild(b);
+    });
+    wrap.appendChild(player); wrap.appendChild(caption); wrap.appendChild(row);
+    return wrap;
+  };
   /** One feature: name, definition, why / needs / limits, screenshot, links to its guide section and the studio. */
   const featureCard = (g, f, { open = false, showStudio = false } = {}) => {
     const d = el('details', 'rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2');
@@ -181,6 +209,8 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       wrap.appendChild(v);
       box.appendChild(wrap);
     }
+    // Studios with per-feature demo clips (so far the Timeline Editor): a strip of them under the tour. Pick one and it plays above.
+    if (g.clips && g.clips.length && into.isConnected && studioId() === id) box.appendChild(clipStrip(g.clips));
     const list = el('div', 'flex flex-col gap-1.5 pt-2');
     g.features.forEach((f) => list.appendChild(featureCard(g, f)));
     box.appendChild(list);

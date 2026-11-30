@@ -221,15 +221,15 @@ export default async function LandingPage() {
     const productDemo = createLazySection(() => import('./sections/ProductDemoSection.jsx'), 'product-demo', {}, 1);
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
     // Timeline Editor feature demos: one clip per feature with the guide's explanation (same look as the studio demos).
-    const timelineDemos = createLazySection(() => import('./sections/TimelineEditorShowcase.jsx'), 'timeline-editor-demos', {}, 3);
+    const timelineDemos = createLazySection(() => import('./sections/TimelineEditorShowcase.jsx'), 'timeline-editor-demos', {}, 2);
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
     container.appendChild(productDemo);     // NEW
+    container.appendChild(timelineDemos);   // NEW: Timeline Editor feature demos, right after the product demo
     container.appendChild(aiWorkflow);      // NEW
     container.appendChild(sixEngines);
     container.appendChild(appsGrid);
     container.appendChild(studioDemos);     // NEW
-    container.appendChild(timelineDemos);   // NEW
     container.appendChild(madeWith);        // NEW
     container.appendChild(ugcShowcase);     // NEW
     container.appendChild(features);

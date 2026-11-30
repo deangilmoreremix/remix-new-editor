@@ -2,9 +2,9 @@
   "id": "academy",
   "name": "Academy",
   "route": "#/academy",
-  "description": "Academy (page title \"AI Creator Academy\", breadcrumb \"Smart Video Academy\") is SmartVideo's learning area. It has 15 tracks, 66 lessons and 77 templates. Each lesson has Learn, See and Create tabs, and you can mark lessons complete, bookmark them and copy a share link.",
-  "shortDescription": "Learn AI creator skills in 15 tracks, 66 lessons and 77 templates, then jump into SmartVideo studios to make things.",
-  "fullDescription": "The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading \"AI Creator Academy\", a summary line (\"15 tracks, 66 lessons and 77 templates imported from the creator academy. Learn the concept, see the real examples, then create with SmartVideo's studios.\"), an overall Progress bar, a \"Reset progress\" button, a Bookmarks list (once you bookmark something) and a grid of Tracks. Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs: Learn (the concept, plus a \"Read full lesson\" button), See (example media and, for some lessons, a link to an app or studio) and Create (linked templates). Click a template to open an editor with tabs Create, See and Learn. Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the \"Copy link\" button, which copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>. Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors; the other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio; it points you to the studios that do.",
+  "description": "Academy (page title \"AI Creator Academy\", breadcrumb \"Smart Video Academy\") is SmartVideo's learning area. It has 15 tracks, 67 lessons and 77 templates. Each lesson has Learn, See and Create tabs, and you can mark lessons complete, bookmark them and copy a share link.",
+  "shortDescription": "Learn AI creator skills in 15 tracks, 67 lessons and 77 templates, then jump into SmartVideo studios to make things.",
+  "fullDescription": "The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading \"AI Creator Academy\", a summary line (\"15 tracks, 67 lessons and 77 templates imported from the creator academy. Learn the concept, see the real examples, then create with SmartVideo's studios.\"), an overall Progress bar, a \"Reset progress\" button, a Bookmarks list (once you bookmark something) and a grid of Tracks. Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs: Learn (the concept, plus a \"Read full lesson\" button), See (example media and, for some lessons, a link to an app or studio) and Create (linked templates). Click a template to open an editor with tabs Create, See and Learn. Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the \"Copy link\" button, which copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>. Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors; the other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio; it points you to the studios that do.",
   "bestFor": "Beginners and creators who want a structured path (ads and UGC, filmmaking, faceless channels, avatars, audio, product photos, fashion, real estate, headshots, merch, stock, tool choice, freelancing, agents) and ready-to-fill templates before using a studio.",
   "whenToUse": [
     "You are new to AI video/image creation and want step-by-step lessons.",
@@ -24,7 +24,7 @@
     "Use Audio Studio (#/audio) when you want to generate voice, music or sound."
   ],
   "keyFeatures": [
-    "15 tracks, 66 lessons and 77 templates (counts come from the catalog).",
+    "15 tracks, 67 lessons and 77 templates (counts come from the catalog).",
     "Overall Progress bar on the hub and a per-track \"completed/total\" counter.",
     "\"Mark as completed\" / \"Mark as incomplete\" round check button on each lesson row and on the lesson page.",
     "Bookmarks: \"Bookmark for later\" (star), \"Bookmarked\", \"Remove bookmark\"; bookmarked lessons are listed on the hub under \"Bookmarks (N)\".",
@@ -37,7 +37,7 @@
   "featureExplanations": [
     {
       "feature": "Hub (all tracks)",
-      "explanation": "Opening #/academy shows the \"AI Creator Academy\" header, the counts line, an overall Progress bar (shown as completed/total lessons, e.g. 3/66), your Bookmarks list (only if you have bookmarks) and the Tracks grid. Each track card shows \"Track N\", the title, a short summary and a progress bar with completed/total once the track has lessons. Click a card to open the track. A \"Smart Video Academy\" button in the top bar returns to the hub and \"Exit\" goes to the Apps page.",
+      "explanation": "Opening #/academy shows the \"AI Creator Academy\" header, the counts line, an overall Progress bar (shown as completed/total lessons, e.g. 3/67), your Bookmarks list (only if you have bookmarks) and the Tracks grid. Each track card shows \"Track N\", the title, a short summary and a progress bar with completed/total once the track has lessons. Click a card to open the track. A \"Smart Video Academy\" button in the top bar returns to the hub and \"Exit\" goes to the Apps page.",
       "whyToUse": "Starting point to pick a track and see how far you have got.",
       "inputRequired": "None.",
       "restrictions": "Progress and bookmarks shown are only those stored in this browser."
@@ -455,7 +455,7 @@
     },
     {
       "question": "How many tracks, lessons and templates are there?",
-      "answer": "15 tracks, 66 lessons and 77 templates, according to the catalog."
+      "answer": "15 tracks, 67 lessons and 77 templates, according to the catalog."
     },
     {
       "question": "How do I mark a lesson complete?",
