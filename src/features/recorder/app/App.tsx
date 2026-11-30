@@ -70,7 +70,7 @@ const App: React.FC<RecorderAppProps> = ({ onOpenProject, initialFolder }) => {
     <EnsureBrowserSupport>
       <WaitingForDevices>
         <MediaSourcesProvider>
-          <div style={outer}>
+          <div style={outer} className="recorder-outer">
             <TopBar
               setRecordingStatus={setRecordingStatus}
               recordingStatus={recordingStatus}
@@ -78,7 +78,7 @@ const App: React.FC<RecorderAppProps> = ({ onOpenProject, initialFolder }) => {
               onOpenProject={onOpenProject}
               initialFolder={initialFolder}
             />
-            <div style={dynamicGridContainer}>
+            <div style={dynamicGridContainer} className="recorder-grid">
               <RecordingView
                 showAllViews={showAllViews}
                 recordingStatus={recordingStatus}

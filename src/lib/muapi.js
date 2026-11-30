@@ -5,6 +5,7 @@ import { uploadFileToStorage } from './supabase.js';
 import { validateMuAPIUpload, uploadImageToMuAPI, uploadVideoToMuAPI, uploadFileToMuapi } from './muapiUpload.js';
 import { analytics } from './analytics.js';
 import { rateLimiter } from './services/RateLimiter.js';
+import { getVideoToolOptionDefinitions } from './videoToolCapabilities.js';
 import {
   validateEffectParams,
   validateEffectName,
@@ -2043,6 +2044,9 @@ export class MuapiClient {
         const modelInputKeys = new Set(
             Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
         );
+        // Options the video-tool capability table declares (e.g. translate's target `language`)
+        // are not always listed in the model's own `inputs`, so allow them too.
+        for (const def of getVideoToolOptionDefinitions(modelInfo)) modelInputKeys.add(def.key);
         const alreadyForwarded = new Set([
             'model', 'video_url', 'image_url', 'prompt', 'thumbnail_url', 'webhook_url',
             'native_audio', 'reference_images', 'reference_videos', 'reference_audios',

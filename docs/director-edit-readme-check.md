@@ -32,3 +32,19 @@ Legend: **DONE** CineGen's own code, exercised in the browser · **SWAPPED** Cin
 | Fill Gap, Extend | KEY (MuAPI) |
 | Audio sync / batch sync | DONE (on-device) |
 | Multiple timeline tabs | DONE (New Timeline → Timeline 2) |
+
+## Follow-up run (test account, no API keys)
+Checked in the real app on a local copy. A throwaway Clerk test user was created in the Smart Video development instance (`user_3MnUq82OjDrsGnoJw3bwP7Po446`, timeline-test+clerk_test@example.com); delete it in the Clerk dashboard when no longer needed.
+| Item | Result |
+|---|---|
+| Dual viewer on by default | Done: Clip Viewer + Timeline Viewer show on first open; toggle switches to single; choice persists after reload |
+| Signed-in session (test user) | Works: signed in as the test user, session token issued, user menu shown |
+| Element upload while signed in | Works (stored inside the project as data: no Supabase settings in the sandbox, so cloud storage was not exercised) |
+| Add video while signed in | Works |
+| SAM3 text prompt | Works (on-device) |
+| SAM3 box selection | Works (on-device) |
+| SAM3 Accept All Layers | Works (layer set created) |
+| SAM3 Auto | Needs an OpenAI key: it asks a vision model to propose objects (`vision.detectObjects`) before segmenting |
+| Storyboarder "Import to Timeline" | Works (seeded shots became three clips on the first video track) |
+| Live MuAPI / OpenAI generation (Fill Gap, Extend, Music, Director video, language-model steps, GPT Image) | Not run: no keys supplied |
+| Cloud storage uploads (Supabase) | Not run: no Supabase settings |
