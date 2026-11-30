@@ -1,5 +1,6 @@
 // Features Section - 60+ AI Features Showcase
 
+import { onAnchorClick } from '../common/scrollToSection.js';
 export function FeaturesSection({ categories }) {
   const section = document.createElement('section');
   section.className = 'py-20 px-4 bg-[#020205]';
@@ -74,7 +75,7 @@ export function FeaturesSection({ categories }) {
                     <svg class="w-4 h-4 text-cyan-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    <span class="text-sm leading-relaxed">${feature}</span>
+                    <span class="text-sm leading-relaxed">${feature === 'Timeline Editor' ? '<a href="#timeline-editor-demos" data-te-link class="underline decoration-cyan-400/40 underline-offset-2 hover:text-white" title="Watch the Timeline Editor feature demos">Timeline Editor</a>' : feature}</span>
                   </li>
                 `).join('')}
               </ul>
@@ -108,6 +109,10 @@ export function FeaturesSection({ categories }) {
       }
     </style>
   `;
+
+  // The "Timeline Editor" bullet scrolls to the Timeline Editor feature demos (a lazy section, see scrollToSection.js).
+  const goDemos = onAnchorClick('timeline-editor-demos');
+  section.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-te-link]'); if (a) goDemos(e); });
 
   return section;
 }

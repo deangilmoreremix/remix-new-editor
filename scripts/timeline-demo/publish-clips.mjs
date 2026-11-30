@@ -43,5 +43,17 @@ chapters.forEach((c, i) => {
   console.log(`${c.id.padEnd(22)} ${String(seconds).padStart(4)}s  ${(size / 1048576).toFixed(1)} MB`);
 });
 
+// Hover preview for the landing page's Studio Demos tile: a few seconds from three headline clips, silent and small.
+// [clip id, start second, length]. Starts are chosen where the clip is showing the feature being used.
+const PREVIEW = [['lower-thirds', 22, 2.4], ['lead-generator', 52, 2.4], ['list-builder', 30, 2.4]];
+if (PREVIEW.every(([id]) => fs.existsSync(path.join(OUT, `${id}.mp4`)))) {
+  const inputs = PREVIEW.flatMap(([id, ss, t]) => ['-ss', String(ss), '-t', String(t), '-i', path.join(OUT, `${id}.mp4`)]);
+  const chain = PREVIEW.map((_, i) => `[${i}:v]scale=480:-2,fps=24,setsar=1[v${i}]`).join(';');
+  const preview = path.join(OUT, 'timeline-editor-preview.mp4');
+  run('ffmpeg', ['-loglevel', 'error', '-y', ...inputs, '-filter_complex', `${chain};${PREVIEW.map((_, i) => `[v${i}]`).join('')}concat=n=${PREVIEW.length}:v=1:a=0[v]`,
+    '-map', '[v]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '31', '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart', preview]);
+  console.log(`${'preview loop'.padEnd(22)}       ${(fs.statSync(preview).size / 1024).toFixed(0)} KB`);
+}
+
 fs.writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(`\nTotal ${(totalBytes / 1048576).toFixed(1)} MB in ${path.relative(ROOT, OUT)}; manifest updated.`);

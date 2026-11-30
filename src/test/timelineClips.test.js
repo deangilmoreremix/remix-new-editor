@@ -30,6 +30,10 @@ describe('timeline clip manifest', () => {
     }
   });
 
+  it('ships the landing page hover-preview loop', () => {
+    expect(fs.existsSync(path.join(PUBLIC, manifest.base, 'timeline-editor-preview.mp4'))).toBe(true);
+  });
+
   it('only lists feature ids that exist in the Timeline Editor guide', () => {
     const guide = buildGuides({ timeline: timelineKb }, {}, {}, null, null, manifest).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
     expect(guide).toBeTruthy();
