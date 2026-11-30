@@ -95,4 +95,23 @@ describe('extraParams passthrough', () => {
     await client.processV2V({ model: 'heygen-video-translate', video_url: 'https://x/clip.mp4', extraParams: { language: 'French' } });
     expect(sentBody().params).toMatchObject({ language: 'French' });
   });
+
+  test('the engine version goes out as `model`; the studio\'s own model id never does for those endpoints', async () => {
+    // Suno Add Vocals declares a `model` setting (V4 ... V5), so the studio id (suno-add-vocals) must not be sent in its place.
+    await client.generateAudio({ model: 'suno-add-vocals', prompt: 'x', extraParams: { model: 'V4' } });
+    expect(sentBody().params.model).toBe('V4');
+
+    global.fetch.mockClear();
+    await client.generateAudio({ model: 'suno-add-vocals', prompt: 'x' });
+    expect(sentBody().params.model).toBeUndefined();
+
+    global.fetch.mockClear();
+    await client.generateMusic({ model: 'suno-create-music', prompt: 'x', style: 'pop', extraParams: { model: 'V6_MINI', title: 'T' } });
+    expect(sentBody().params).toMatchObject({ model: 'V6_MINI', title: 'T' });
+
+    // An endpoint with no model setting keeps receiving the model id, as before.
+    global.fetch.mockClear();
+    await client.generateAudio({ model: 'elevenlabs-tts-turbo-2-5', prompt: 'hi' });
+    expect(sentBody().params.model).toBe('elevenlabs-tts-turbo-2-5');
+  });
 });

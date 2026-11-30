@@ -10,7 +10,7 @@ const byId = (id) => audioModels.find((m) => m.id === id);
 
 // Declared by the live model list but left out on purpose (see the patch block at the end of src/lib/models.js).
 const LEFT_OUT = new Set([
-  'prompt', 'style', 'duration', 'speed', 'pitch', 'model', // the studio draws these itself, or they clash with its own keys
+  'prompt', 'style', 'duration', 'speed', 'pitch', // the studio draws these itself, or they clash with its own scale
   'audio_url', 'audios_list', 'videos_list', 'audio_urls', 'video_urls', // the studio has its own uploaders
 ]);
 
@@ -58,3 +58,22 @@ describe('stub audio models list their live settings', () => {
     expect(byId('minimax-voice-clone').hasPrompt).toBe(true);
   });
 });
+
+describe('Model version (Suno V3_5 ... V6_WILD, MiniMax speech-02-hd ...)', () => {
+  const WITH_VERSION = ['suno-create-music', 'suno-extend-music', 'suno-remix-music', 'suno-add-vocals', 'suno-generate-mashup', 'suno-add-instrumental', 'suno-generate-sounds', 'minimax-voice-clone'];
+
+  test.each(WITH_VERSION)('%s lists exactly the versions the live request schema allows', (id) => {
+    const m = byId(id);
+    const f = liveByName.get(m.endpoint || id).fields.find((x) => x.name === 'model');
+    expect(m.inputs.model.enum).toEqual(f.enum);
+    expect(m.inputs.model.default).toBe(f.default);
+    expect(m.inputs.model.title).toBe('Model version');
+  });
+
+  test('the old stale lists are replaced: Create has V6, Mashup has V4_5ALL, Sounds has V5_5', () => {
+    expect(byId('suno-create-music').inputs.model.enum).toEqual(expect.arrayContaining(['V5', 'V6', 'V6_MINI', 'V6_WILD']));
+    expect(byId('suno-generate-mashup').inputs.model.enum).toContain('V4_5ALL');
+    expect(byId('suno-generate-sounds').inputs.model.enum).toContain('V5_5');
+  });
+});
+

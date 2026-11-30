@@ -35301,3 +35301,110 @@ for (const [list, byId] of [[v2vModels, LIVE_V2V_SETTINGS.v2v], [videoToolsModel
     }
   }
 }
+
+// ── Live-catalog patch: Suno / MiniMax model version (2026-11-30) ─────────────────────────────────────────────
+// The `model` setting of these audio endpoints is the engine version (Suno V3_5 ... V6_WILD, MiniMax speech-02-hd ...), not the
+// studio's model id. The studio draws it as "Model version"; the older lists here were stale subsets (no V6 for Create /
+// Extend / Remix, no V4_5ALL for Mashup, no V5_5 for Sounds), so they are replaced by the live request schema's.
+const LIVE_AUDIO_VERSIONS = {
+  "suno-create-music": {
+    "enum": [
+      "V3_5",
+      "V4",
+      "V4_5",
+      "V4_5PLUS",
+      "V4_5ALL",
+      "V5",
+      "V5_5",
+      "V6",
+      "V6_MINI",
+      "V6_WILD"
+    ],
+    "default": "V6"
+  },
+  "suno-extend-music": {
+    "enum": [
+      "V3_5",
+      "V4",
+      "V4_5",
+      "V4_5PLUS",
+      "V4_5ALL",
+      "V5",
+      "V5_5",
+      "V6",
+      "V6_MINI",
+      "V6_WILD"
+    ],
+    "default": "V6"
+  },
+  "suno-remix-music": {
+    "enum": [
+      "V3_5",
+      "V4",
+      "V4_5",
+      "V4_5PLUS",
+      "V4_5ALL",
+      "V5",
+      "V5_5",
+      "V6",
+      "V6_MINI",
+      "V6_WILD"
+    ],
+    "default": "V6"
+  },
+  "suno-add-vocals": {
+    "enum": [
+      "V4",
+      "V4_5",
+      "V4_5PLUS",
+      "V5"
+    ],
+    "default": "V5"
+  },
+  "suno-generate-mashup": {
+    "enum": [
+      "V4",
+      "V4_5",
+      "V4_5PLUS",
+      "V4_5ALL",
+      "V5"
+    ],
+    "default": "V5"
+  },
+  "suno-add-instrumental": {
+    "enum": [
+      "V4",
+      "V4_5",
+      "V4_5PLUS",
+      "V5"
+    ],
+    "default": "V5"
+  },
+  "suno-generate-sounds": {
+    "enum": [
+      "V5",
+      "V5_5"
+    ],
+    "default": "V5"
+  },
+  "minimax-voice-clone": {
+    "enum": [
+      "speech-02-hd",
+      "speech-02-turbo",
+      "speech-2.5-hd-preview",
+      "speech-2.5-turbo-preview",
+      "speech-2.6-hd",
+      "speech-2.6-turbo"
+    ],
+    "default": "speech-02-hd"
+  }
+};
+for (const model of audioModels) {
+  const v = LIVE_AUDIO_VERSIONS[model.id];
+  if (!v) continue;
+  model.inputs = model.inputs || {};
+  model.inputs.model = {
+    type: 'string', title: 'Model version', name: 'model', enum: [...v.enum], default: v.default,
+    description: 'Which version of the engine to use. Newer versions are usually better; older ones can sound different.',
+  };
+}

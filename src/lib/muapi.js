@@ -1333,7 +1333,9 @@ export class MuapiClient {
 
         const finalPayload = {};
 
-        if (params.model) finalPayload.model = params.model;
+        // For an endpoint with its own `model` setting (Suno / MiniMax version) the payload's `model` is that version, sent
+        // through extraParams; the studio's model id is only used above to find the endpoint.
+        if (params.model && !modelInfo?.inputs?.model) finalPayload.model = params.model;
         // Speech callers pass the text as `text`; it was never forwarded. Send it as `prompt`.
         const spokenText = params.prompt || params.text;
         if (spokenText) finalPayload.prompt = spokenText;

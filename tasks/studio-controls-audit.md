@@ -80,7 +80,20 @@ Guarded by `src/test/models-live-resolution.test.js` and `src/test/muapi-extra-p
 * The other 18 audio models already match the live catalog exactly.
 
 Left out on purpose: **Pitch** for MiniMax (an integer -12..12; the studio's Pitch control is a 0.5-2.0 multiplier, so
-wiring it would send a wrong value) and the Suno **model version** (V3_5 to V6; the studio's own `model` key clashes with it).
+wiring it would send a wrong value).
+
+### Model version selector (2026-11-30)
+* The studio now shows **Model version** for the 7 Suno models and MiniMax Voice Clone. Versions are the live request schema's:
+  Create / Extend / Remix V3_5 ... V6_WILD (default V6), Add Vocals / Add Instrumental V4 to V5, Mashup adds V4_5ALL, Generate
+  Sounds adds V5_5, MiniMax Voice Clone speech-02-hd ... speech-2.6-turbo. The older bundled lists were stale subsets (no V6).
+* Until a version is chosen the API's default applies, so the control shows it and nothing extra is sent.
+* A bug fixed on the way: for the Suno models that go through `generateAudio` (Add Vocals, Mashup, Add Instrumental, Sounds) the
+  payload's `model` was the studio's own id (for example `suno-add-vocals`), where the API takes a version. It is now the picked
+  version, or absent. The estimate endpoint does not validate this value, so I could not prove the old value was rejected; it was
+  simply wrong. The control also now shows an enum's default instead of "Select option" until a choice is made.
+* Checked in the real Audio Studio: Suno Create with V5 sends `model: "V5"` to `suno-create-music`; Add Vocals with V4 sends
+  `model: "V4"`; the default sends no `model`; Generate Sounds with V5_5 sends `model: "V5_5"`.
+
 Guarded by `src/test/audio-live-settings.test.js` and `src/test/muapi-extra-params.test.js`.
 
 ## Video-to-video and Video Tools: done (2026-11-30)
@@ -108,7 +121,7 @@ image on Add Video Watermark needs an upload picker, not a control).
 Guarded by `src/test/models-live-v2v.test.js`, `src/test/controls-choices.test.js` and `src/test/muapi-extra-params.test.js`.
 
 ## Not done
-* Suno model version selector and MiniMax Pitch (above).
+* MiniMax Pitch (above).
 * `draft` / `draft_request_id` (12 Seedance 2.5 models): a two-step preview-then-final workflow, not a single setting.
 * Lip sync, Avatar and Training: each is a different studio with its own panel, so each needs its own wiring and a check against the real endpoint.
 * Change Angle's own settings, and `aigc_watermark` on one MiniMax H3 model.
