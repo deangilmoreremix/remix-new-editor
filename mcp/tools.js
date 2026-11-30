@@ -361,6 +361,15 @@ customTools.push(
   },
 );
 
+// ── Writing tasks from the Timeline editor's text AI (your own OpenAI key) ──────────────────────────────
+const SCRIPT_TASKS = ['storyboard', 'breakdown', 'shotlist', 'beatsheet', 'rewrite', 'lookbible', 'composition'];
+customTools.push({
+  name: 'script_tool', timeoutMs: 120_000,
+  description: 'The Timeline editor\'s writing assistant, without opening the editor. Tasks: storyboard (idea/script to 3-12 shots; optional style, shots), breakdown (script to scenes with characters, locations, props), shotlist (one scene to shots), beatsheet (script to story beats), rewrite (a shot plus a director\'s note to a revised prompt and camera), lookbible (genre, references, notes to a look bible), composition (video description to a music plan). Uses your own OpenAI key. Put the source text in `text`.',
+  input: { task: z.enum(SCRIPT_TASKS), text: z.string().min(1).max(60_000), style: z.string().max(300).optional(), shots: z.number().int().min(3).max(12).optional() },
+  run: (a, client) => client.studio('script', { task: a.task, input: { text: a.text, ...(a.style ? { style: a.style } : {}), ...(a.shots ? { shots: a.shots } : {}) } }),
+});
+
 // ── Social publishing (upstream publish routes, run as the key's owner) ─────────────────────────────
 const PLATFORM = z.enum(['youtube', 'tiktok', 'instagram']);
 customTools.push(

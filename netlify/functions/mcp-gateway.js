@@ -27,6 +27,7 @@ import { createPromptsStudio, PROMPT_ACTIONS } from './_shared/mcpPrompts.js';
 import { createPhotoStudio, PHOTO_ACTIONS } from './_shared/mcpPhoto.js';
 import { createBuildersStudio, BUILDER_ACTIONS } from './_shared/mcpBuilders.js';
 import { createCampaignStudio, CAMPAIGN_ACTIONS } from './_shared/mcpCampaign.js';
+import { handle as timelineLlmHandle } from './timeline-llm.js';
 
 const UPSTREAM = 'https://api.muapi.ai/api/v1';
 
@@ -52,6 +53,15 @@ export const STUDIOS = {
   builders: createBuildersStudio(),
   // Campaign concepts, per-platform copy and brand-DNA prompts and parsers (pure; the text model runs through the normal generate path).
   campaign: createCampaignStudio(),
+  // Writing tasks from the Timeline editor's text AI (storyboard, breakdown, shot list, beat sheet, rewrite, look bible, composition plan),
+  // run with the owner's own OpenAI key. The free-form 'raw', 'chat' and 'frame' tasks are not offered.
+  script: async (body, who) => {
+    if (!who?.userId || who.userId === 'byok') return { statusCode: 401, body: JSON.stringify({ error: { message: 'This needs a signed-in SmartVid MCP key.' } }) };
+    const task = String(body?.task || '');
+    if (!['storyboard', 'breakdown', 'shotlist', 'beatsheet', 'rewrite', 'lookbible', 'composition'].includes(task)) return { statusCode: 400, body: JSON.stringify({ error: { message: 'Unknown writing task.' } }) };
+    const input = body?.input && typeof body.input === 'object' && !Array.isArray(body.input) ? body.input : {};
+    return timelineLlmHandle({ task, input }, { key: who.keys?.openai });
+  },
   // Lead Finder and website discovery: the app's own personalization route handlers, run as the key's owner.
   // The user id is injected by the gateway from the verified MCP key, never taken from the request.
   personalization: async (body, who) => {

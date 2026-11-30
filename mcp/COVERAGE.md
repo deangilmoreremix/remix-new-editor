@@ -181,6 +181,7 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | cinegen_web_host | not exposed | The CineGen timeline's host handlers bind to the desktop app; the web app has none. Server-side CineGen actions run through the gateway's cinegen studio. |
 | cinegen_export | not exposed | Desktop only: export runs through the Electron app, the web editor has no export host. |
 | cinegen_extract_media | not exposed | Desktop only: needs the Electron app's file access. |
+| cinegen_element_create_shot_board | not exposed | These two actions call generic /generate-image routes that the app's own notes (frameModels.js) say do not exist upstream; exposing them would only fail. Use image_generate for stills. |
 
 ### Video Agent
 
@@ -249,3 +250,10 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | Brand DNA from a website | `brand_analyze` | not run |
 | asset_canvas_layout | not exposed | The canvas editor places the headline and logo on the picture in the browser; there is no call behind it. |
 | brand_vision_pass | not exposed | The app also uploads a screenshot and runs a vision model for colours and vibe; the MCP version uses the page colours and the text analysis only. |
+
+### Writing assistant (Timeline text AI)
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| Storyboard, breakdown, shot list, beat sheet, rewrite, look bible, music plan | `script_tool` | not run |
+| script_chat_frame_raw | not exposed | The editor chat, Frame Chat and the free-form call work on the open timeline or a frame; they are available through the open tab (timeline tools), not as stand-alone writing tasks. |

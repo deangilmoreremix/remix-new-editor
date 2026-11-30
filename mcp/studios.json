@@ -724,6 +724,9 @@
         },
         "cinegen_extract_media": {
           "notExposed": "Desktop only: needs the Electron app's file access."
+        },
+        "cinegen_element_create_shot_board": {
+          "notExposed": "These two actions call generic /generate-image routes that the app's own notes (frameModels.js) say do not exist upstream; exposing them would only fail. Use image_generate for stills."
         }
       }
     },
@@ -887,6 +890,19 @@
         },
         "brand_vision_pass": {
           "notExposed": "The app also uploads a screenshot and runs a vision model for colours and vibe; the MCP version uses the page colours and the text analysis only."
+        }
+      }
+    },
+    "script": {
+      "title": "Writing assistant (Timeline text AI)",
+      "items": {
+        "Storyboard, breakdown, shot list, beat sheet, rewrite, look bible, music plan": {
+          "tools": [
+            "script_tool"
+          ]
+        },
+        "script_chat_frame_raw": {
+          "notExposed": "The editor chat, Frame Chat and the free-form call work on the open timeline or a frame; they are available through the open tab (timeline tools), not as stand-alone writing tasks."
         }
       }
     }
