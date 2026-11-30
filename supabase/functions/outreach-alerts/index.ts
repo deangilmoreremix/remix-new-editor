@@ -34,7 +34,7 @@ Deno.serve(async () => {
   // Pending rows, plus rows a crashed run left in 'sending' (claim_outreach_alert takes those back after 15 minutes).
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const { data: rows, error } = await db.from("outreach_alert_queue")
-    .select("id, clerk_user_id, title, summary, attempts, email_sent_at, slack_sent_at")
+    .select("id, clerk_user_id, title, summary, attempts, email_sent_at, slack_sent_at, slack_attempted_at")
     .or(`status.eq.pending,and(status.eq.sending,claimed_at.lt.${staleBefore})`)
     .order("created_at").limit(BATCH);
   if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500 });

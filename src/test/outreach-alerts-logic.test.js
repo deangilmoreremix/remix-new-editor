@@ -98,7 +98,7 @@ describe('outreach-alerts deliverRow', () => {
     const writes = [];
     const d = deps({ update: vi.fn(async (id, patch) => { writes.push(patch); if ('status' in patch) throw new Error('queue write failed'); }) });
     await expect(deliverRow(row(), PREFS, d)).rejects.toThrow('queue write failed');
-    expect(writes.slice(0, 2)).toEqual([{ email_sent_at: expect.any(String) }, { slack_sent_at: expect.any(String) }]);
+    expect(writes.slice(0, 3)).toEqual([{ email_sent_at: expect.any(String) }, { slack_attempted_at: expect.any(String) }, { slack_sent_at: expect.any(String) }]);
     // The run after the lease sees both channels done and sends nothing again.
     const again = deps({ claim: vi.fn(async () => ({ attempts: 0, email_sent_at: 'x', slack_sent_at: 'y' })) });
     expect(await deliverRow(row(), PREFS, again)).toBe('sent');
@@ -117,5 +117,35 @@ describe('outreach-alerts deliverRow', () => {
     const d = deps({ emailConfigured: false, sendSlack: vi.fn(async () => ({ ok: false, status: 503 })) });
     expect(await deliverRow(row(), PREFS, d)).toBe('retry');
     expect(d.updates.at(-1)).toMatchObject({ status: 'pending', attempts: 1 });
+  });
+
+  it('Slack accepted but its result was never saved: a reclaimed row does not post it again', async () => {
+    // Slack returned 200, then saving slack_sent_at failed, so the row is left claimed with only slack_attempted_at.
+    const writes = [];
+    const first = deps({ update: vi.fn(async (id, patch) => { writes.push(patch); if ('slack_sent_at' in patch) throw new Error('queue write failed'); }) });
+    await expect(deliverRow(row(), PREFS, first)).rejects.toThrow('queue write failed');
+    expect(first.sendSlack).toHaveBeenCalledTimes(1);
+    expect(writes).toContainEqual({ slack_attempted_at: expect.any(String) });
+
+    const again = deps({ claim: vi.fn(async () => ({ attempts: 0, email_sent_at: 'x', slack_sent_at: null, slack_attempted_at: 'y' })) });
+    expect(await deliverRow(row(), PREFS, again)).toBe('sent');
+    expect(again.sendSlack).not.toHaveBeenCalled();
+    expect(again.updates.at(-1)).toMatchObject({ status: 'sent', last_error: expect.stringContaining('not posted again') });
+  });
+
+  it('a confirmed Slack failure clears the attempt marker, so the retry posts it', async () => {
+    const d = deps({ sendSlack: vi.fn(async () => ({ ok: false, status: 503 })) });
+    expect(await deliverRow(row(), PREFS, d)).toBe('retry');
+    const i = d.updates.findIndex((u) => u.slack_attempted_at);
+    expect(d.updates.slice(i, i + 2)).toEqual([{ slack_attempted_at: expect.any(String) }, { slack_attempted_at: null }]);
+    const retry = deps({ claim: vi.fn(async () => ({ attempts: 1, email_sent_at: 'x', slack_sent_at: null, slack_attempted_at: null })) });
+    expect(await deliverRow(row(), PREFS, retry)).toBe('sent');
+    expect(retry.sendSlack).toHaveBeenCalledTimes(1);
+  });
+
+  it('if saving the attempt marker fails, nothing is posted', async () => {
+    const d = deps({ update: vi.fn(async (id, patch) => { if ('slack_attempted_at' in patch) throw new Error('queue write failed'); }) });
+    await expect(deliverRow(row(), { ...PREFS, email: null }, d)).rejects.toThrow('queue write failed');
+    expect(d.sendSlack).not.toHaveBeenCalled();
   });
 });

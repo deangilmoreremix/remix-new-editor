@@ -8,6 +8,9 @@
 // - Email and Slack are recorded separately (email_sent_at / slack_sent_at). A retry after a Slack failure sends
 //   only Slack, never the email again, and vice versa.
 // - Resend gets an Idempotency-Key per row, so even a lost "sent" write cannot send the same email twice.
+// - Slack has no idempotency key, so slack_attempted_at is saved just before each post. A row reclaimed with it set
+//   but no slack_sent_at (the post may have gone through, but its result was never saved) is not posted again:
+//   a possibly missed Slack alert is preferred over a duplicate one. A confirmed failure clears it, so it is retried.
 
 export const MAX_ATTEMPTS = 5;
 
@@ -18,13 +21,14 @@ export type QueueRow = {
   attempts: number | null;
   email_sent_at: string | null;
   slack_sent_at: string | null;
+  slack_attempted_at?: string | null;
 };
 
 export type Prefs = { enabled: boolean; email: string | null; slack_webhook: string | null } | null;
 
 export type Deps = {
   /** Atomically claims the row; returns its delivery state as of the claim, or null when another run has it. */
-  claim: (id: number) => Promise<Pick<QueueRow, 'attempts' | 'email_sent_at' | 'slack_sent_at'> | null>;
+  claim: (id: number) => Promise<Pick<QueueRow, 'attempts' | 'email_sent_at' | 'slack_sent_at' | 'slack_attempted_at'> | null>;
   /** Must throw when the write fails (supabase-js returns { error } instead of throwing). */
   update: (id: number, patch: Record<string, unknown>) => Promise<void>;
   sendEmail: (to: string, row: QueueRow, idempotencyKey: string) => Promise<{ ok: boolean; status: number }>;
@@ -62,18 +66,28 @@ export async function deliverRow(listed: QueueRow, prefs: Prefs, deps: Deps): Pr
       if (res.ok) await deps.update(row.id, { email_sent_at: deps.now() }); else { errors.push(`email: HTTP ${res.status}`); transient = true; }
     }
   }
+  const notes: string[] = [];
   if (wantsSlack && !row.slack_sent_at) {
-    const res = await deps.sendSlack(prefs!.slack_webhook!, row).catch(() => ({ ok: false, status: 0 }));
-    if (res.ok) await deps.update(row.id, { slack_sent_at: deps.now() }); else { errors.push(`slack: HTTP ${res.status}`); transient = true; }
+    if (row.slack_attempted_at) notes.push('slack: an earlier post had no saved result, not posted again');
+    else {
+      await deps.update(row.id, { slack_attempted_at: deps.now() });
+      const res = await deps.sendSlack(prefs!.slack_webhook!, row).catch(() => ({ ok: false, status: 0 }));
+      if (res.ok) await deps.update(row.id, { slack_sent_at: deps.now() });
+      else {
+        // Confirmed not delivered: clear the marker so a retry posts it.
+        await deps.update(row.id, { slack_attempted_at: null });
+        errors.push(`slack: HTTP ${res.status}`); transient = true;
+      }
+    }
   }
 
   const attempts = (row.attempts ?? 0) + 1;
   if (!errors.length) {
-    await deps.update(row.id, { status: 'sent', sent_at: deps.now(), attempts });
+    await deps.update(row.id, { status: 'sent', sent_at: deps.now(), attempts, ...(notes.length ? { last_error: notes.join('; ') } : {}) });
     return 'sent';
   }
   // Give up early only when nothing left could succeed on a retry; a channel with a temporary failure keeps the row retryable.
   const failed = attempts >= MAX_ATTEMPTS || (permanent && !transient);
-  await deps.update(row.id, { status: failed ? 'failed' : 'pending', attempts, last_error: errors.join('; ').slice(0, 300) });
+  await deps.update(row.id, { status: failed ? 'failed' : 'pending', attempts, last_error: [...errors, ...notes].join('; ').slice(0, 300) });
   return failed ? 'failed' : 'retry';
 }

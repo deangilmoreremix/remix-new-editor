@@ -26,13 +26,23 @@ describe('outreach alerts: no duplicates migration', () => {
     expect(sql).toMatch(/add column if not exists email_sent_at timestamptz/);
     expect(sql).toMatch(/add column if not exists slack_sent_at timestamptz/);
     expect(sql).toMatch(/'pending', 'sending', 'sent', 'failed', 'skipped'/);
+    expect(sql).toMatch(/create function public\.claim_outreach_alert\(/);
     expect(sql).toMatch(/where q\.id = p_id\s+and \(q\.status = 'pending' or \(q\.status = 'sending' and q\.claimed_at < now\(\) - p_stale_after\)\)/);
-    expect(sql).toMatch(/returning q\.attempts, q\.email_sent_at, q\.slack_sent_at/);
+    expect(sql).toMatch(/add column if not exists slack_attempted_at timestamptz/);
+    expect(sql).toMatch(/returning q\.attempts, q\.email_sent_at, q\.slack_sent_at, q\.slack_attempted_at;/);
     expect(sql).toMatch(/revoke all on function public\.claim_outreach_alert\(bigint, interval\) from public, anon, authenticated/);
     expect(sql).toMatch(/grant execute on function public\.claim_outreach_alert\(bigint, interval\) to service_role/);
   });
   it('the retry job also wakes the sender for stale sending rows (crash recovery when the queue is otherwise idle)', () => {
     expect(sql).toMatch(/cron\.schedule\('outreach-alerts-retry'/);
     expect(sql).toMatch(/where status = 'pending' or \(status = 'sending' and claimed_at < now\(\) - interval '15 minutes'\)/);
+  });
+  it('a failure while queuing email/Slack delivery keeps the outreach notification (own exception block)', () => {
+    const fn = sql.slice(sql.indexOf('create or replace function public._on_outreach_event()'));
+    const insertAt = fn.indexOf('insert into public.owner_notifications');
+    const innerBegin = fn.indexOf('  begin\n    select * into prefs');
+    expect(insertAt).toBeGreaterThan(0);
+    expect(innerBegin).toBeGreaterThan(insertAt);
+    expect(fn.slice(innerBegin)).toMatch(/insert into public\.outreach_alert_queue[\s\S]*net\.http_post[\s\S]*exception when others then\s+null;\s+end;\s+return new;/);
   });
 });
