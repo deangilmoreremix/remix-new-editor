@@ -112,4 +112,10 @@ describe('outreach-alerts deliverRow', () => {
     expect(d.sendSlack).toHaveBeenCalledTimes(1);
     expect(d.updates.at(-1)).toMatchObject({ status: 'failed', attempts: 1, last_error: 'email is not configured' });
   });
+
+  it('email not configured but Slack failed temporarily: stays retryable so Slack is not lost', async () => {
+    const d = deps({ emailConfigured: false, sendSlack: vi.fn(async () => ({ ok: false, status: 503 })) });
+    expect(await deliverRow(row(), PREFS, d)).toBe('retry');
+    expect(d.updates.at(-1)).toMatchObject({ status: 'pending', attempts: 1 });
+  });
 });

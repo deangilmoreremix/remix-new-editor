@@ -51,6 +51,7 @@ export async function deliverRow(listed: QueueRow, prefs: Prefs, deps: Deps): Pr
 
   const errors: string[] = [];
   let permanent = false; // a problem a retry cannot fix (email not configured on the server)
+  let transient = false; // a failure a retry could fix (HTTP error, timeout)
 
   // Each channel's sent time is saved right after it succeeds (deps.update throws if the write fails), so a later
   // failure, crash or lost write never makes a reclaimed row send that channel again.
@@ -58,12 +59,12 @@ export async function deliverRow(listed: QueueRow, prefs: Prefs, deps: Deps): Pr
     if (!deps.emailConfigured) { errors.push('email is not configured'); permanent = true; }
     else {
       const res = await deps.sendEmail(prefs!.email!, row, `outreach-alert-${row.id}`).catch(() => ({ ok: false, status: 0 }));
-      if (res.ok) await deps.update(row.id, { email_sent_at: deps.now() }); else errors.push(`email: HTTP ${res.status}`);
+      if (res.ok) await deps.update(row.id, { email_sent_at: deps.now() }); else { errors.push(`email: HTTP ${res.status}`); transient = true; }
     }
   }
   if (wantsSlack && !row.slack_sent_at) {
     const res = await deps.sendSlack(prefs!.slack_webhook!, row).catch(() => ({ ok: false, status: 0 }));
-    if (res.ok) await deps.update(row.id, { slack_sent_at: deps.now() }); else errors.push(`slack: HTTP ${res.status}`);
+    if (res.ok) await deps.update(row.id, { slack_sent_at: deps.now() }); else { errors.push(`slack: HTTP ${res.status}`); transient = true; }
   }
 
   const attempts = (row.attempts ?? 0) + 1;
@@ -71,7 +72,8 @@ export async function deliverRow(listed: QueueRow, prefs: Prefs, deps: Deps): Pr
     await deps.update(row.id, { status: 'sent', sent_at: deps.now(), attempts });
     return 'sent';
   }
-  const failed = permanent || attempts >= MAX_ATTEMPTS;
+  // Give up early only when nothing left could succeed on a retry; a channel with a temporary failure keeps the row retryable.
+  const failed = attempts >= MAX_ATTEMPTS || (permanent && !transient);
   await deps.update(row.id, { status: failed ? 'failed' : 'pending', attempts, last_error: errors.join('; ').slice(0, 300) });
   return failed ? 'failed' : 'retry';
 }
