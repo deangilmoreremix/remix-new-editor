@@ -975,11 +975,15 @@ export function TimelineEditor({
     modal.open();
   }, [dispatch, setTimeline, state.assets]);
 
-  // [remix] Personalization hub (contacts, tokens, per-contact generation) — the classic editor's own window
-  const handleOpenPersonalization = useCallback(async () => {
-    const { VideoPersonalizationHub } = await import('../../../components/modals/VideoPersonalizationHub.jsx');
-    new VideoPersonalizationHub({ onComplete: () => {}, onError: (e: unknown) => console.warn('Personalization error', e) }).open();
-  }, []);
+  // [remix] The real Personalize window, on this video and sharing its overlays (one overlay model with the window's guided editor)
+  const personalizeStateRef = useRef({ assets: state.assets, overlays: state.overlays, timeline });
+  personalizeStateRef.current = { assets: state.assets, overlays: state.overlays, timeline };
+  const handleOpenPersonalization = useCallback(async (openTo?: string) => {
+    try {
+      const { openPersonalizeWindow } = await import('@cinegen/lib/personalization/open-window');
+      await openPersonalizeWindow({ getState: () => personalizeStateRef.current, dispatch, projectId, openTo });
+    } catch (e) { console.warn('Personalization error', e); }
+  }, [dispatch, projectId]);
 
   // Throttled trim
   const trimRafRef = useRef<number | null>(null);
