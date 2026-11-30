@@ -1,4 +1,5 @@
 {
+  "studio": "timeline-editor",
   "base": "/timeline-demo",
   "clips": [
     {
@@ -15,11 +16,13 @@
         "caption bar",
         "nameplate"
       ],
-      "guideFeatureId": "lower-thirds",
       "helpKeys": [],
       "file": "lower-thirds.mp4",
       "poster": "lower-thirds.poster.webp",
-      "seconds": 63
+      "seconds": 63,
+      "featureIds": [
+        "lower-thirds"
+      ]
     },
     {
       "id": "lead-generator",
@@ -35,11 +38,14 @@
         "email capture",
         "form in video"
       ],
-      "guideFeatureId": "lead-generator",
       "helpKeys": [],
       "file": "lead-generator.mp4",
       "poster": "lead-generator.poster.webp",
-      "seconds": 87
+      "seconds": 87,
+      "featureIds": [
+        "lead-generator",
+        "leads-tab"
+      ]
     },
     {
       "id": "list-builder",
@@ -54,11 +60,13 @@
         "personalized form",
         "require email"
       ],
-      "guideFeatureId": "list-builder",
       "helpKeys": [],
       "file": "list-builder.mp4",
       "poster": "list-builder.poster.webp",
-      "seconds": 52
+      "seconds": 52,
+      "featureIds": [
+        "list-builder"
+      ]
     },
     {
       "id": "overlays-and-addons",
@@ -81,11 +89,13 @@
         "addon",
         "skip button"
       ],
-      "guideFeatureId": null,
       "helpKeys": [],
       "file": "overlays-and-addons.mp4",
       "poster": "overlays-and-addons.poster.webp",
-      "seconds": 273
+      "seconds": 273,
+      "featureIds": [
+        "overlays-and-interactive-add-ons"
+      ]
     },
     {
       "id": "library",
@@ -105,11 +115,13 @@
         "stock media",
         "template video"
       ],
-      "guideFeatureId": null,
       "helpKeys": [],
       "file": "library.mp4",
       "poster": "library.poster.webp",
-      "seconds": 107
+      "seconds": 107,
+      "featureIds": [
+        "library"
+      ]
     },
     {
       "id": "clip-properties",
@@ -131,11 +143,14 @@
         "scale",
         "opacity"
       ],
-      "guideFeatureId": "clip-properties-panel",
       "helpKeys": [],
       "file": "clip-properties.mp4",
       "poster": "clip-properties.poster.webp",
-      "seconds": 79
+      "seconds": 79,
+      "featureIds": [
+        "clip-properties-panel",
+        "captions"
+      ]
     },
     {
       "id": "timeline-basics",
@@ -156,11 +171,14 @@
         "playhead",
         "shortcuts"
       ],
-      "guideFeatureId": "tool-sidebar-and-shortcuts",
       "helpKeys": [],
       "file": "timeline-basics.mp4",
       "poster": "timeline-basics.poster.webp",
-      "seconds": 36
+      "seconds": 36,
+      "featureIds": [
+        "tool-sidebar-and-shortcuts",
+        "tracks"
+      ]
     },
     {
       "id": "project-and-media",
@@ -177,11 +195,15 @@
         "start a project",
         "project manager"
       ],
-      "guideFeatureId": "import-media-files",
       "helpKeys": [],
       "file": "project-and-media.mp4",
       "poster": "project-and-media.poster.webp",
-      "seconds": 25
+      "seconds": 25,
+      "featureIds": [
+        "project-manager",
+        "import-media-files",
+        "edit-tab-media-pool-and-viewers"
+      ]
     },
     {
       "id": "export-and-publish",
@@ -200,11 +222,15 @@
         "email",
         "mp4"
       ],
-      "guideFeatureId": "export-tab",
       "helpKeys": [],
       "file": "export-and-publish.mp4",
       "poster": "export-and-publish.poster.webp",
-      "seconds": 62
+      "seconds": 62,
+      "featureIds": [
+        "export-tab",
+        "export-fcpxml",
+        "leads-tab"
+      ]
     },
     {
       "id": "editing-tools-and-ai",
@@ -224,11 +250,16 @@
         "personalization",
         "template generator"
       ],
-      "guideFeatureId": "fill-gap",
       "helpKeys": [],
       "file": "editing-tools-and-ai.mp4",
       "poster": "editing-tools-and-ai.poster.webp",
-      "seconds": 126
+      "seconds": 126,
+      "featureIds": [
+        "fill-gap",
+        "extend",
+        "music-tool-and-sound-effects",
+        "mask-tool"
+      ]
     },
     {
       "id": "workspace-tabs",
@@ -242,11 +273,11 @@
         "workspace",
         "tabs"
       ],
-      "guideFeatureId": null,
       "helpKeys": [],
       "file": "workspace-tabs.mp4",
       "poster": "workspace-tabs.poster.webp",
-      "seconds": 28
+      "seconds": 28,
+      "featureIds": []
     }
   ]
 }

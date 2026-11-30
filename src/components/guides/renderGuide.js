@@ -60,6 +60,15 @@ export const GUIDE_CSS = `
 .sg-play[hidden]{display:none}
 .sg-tour-len{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(217,255,0,.45);color:#f4ffcc;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:none}
 .sg-play[hidden]~.sg-tour-len{display:none}
+.sg-clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin:0}
+.sg-clip{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden}
+.sg-clip video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.sg-clip figcaption{padding:14px 16px 16px}
+.sg-clip strong{display:block;font-size:16px}
+.sg-clip-len{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.sg-clip p{margin:6px 0 0;color:#c7cbd3;font-size:14px}
+.sg-fclips{display:grid;gap:14px;margin-top:18px}
+.sg-fclips .sg-clip{border-radius:12px}
 .sg-overview p{color:#c7cbd3;max-width:860px}
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
@@ -186,6 +195,14 @@ function section(id, title, sub, body) {
   return `<section class="sg-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${sub ? `<p class="sg-sub">${esc(sub)}</p>` : ''}${body}</section>`;
 }
 
+const clipTime = (sec) => `${Math.floor((sec || 0) / 60)}:${String((sec || 0) % 60).padStart(2, '0')}`;
+
+/** One demo clip: a plain captioned <video> (no script needed, so it also works in the prerendered page). */
+function clipCard(c) {
+  return `<figure class="sg-clip"><video controls preload="none" playsinline poster="${esc(c.poster)}" src="${esc(c.video)}" aria-label="${esc(c.title)} demo video"></video>
+  <figcaption><strong>${esc(c.title)}<span class="sg-clip-len">${clipTime(c.seconds)}</span></strong>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}</figcaption></figure>`;
+}
+
 function featureCard(g, f, i) {
   const rows = [
     f.whyToUse && `<div class="why"><dt>Why use it</dt><dd>${esc(f.whyToUse)}</dd></div>`,
@@ -195,7 +212,7 @@ function featureCard(g, f, i) {
   return `<article class="sg-feature" id="feature-${esc(f.id)}">
   <figure class="sg-shot" style="margin:0"><a href="${esc(f.screenshot)}" target="_blank" rel="noopener" title="Open full-size screenshot">${img(f.screenshot, `${f.name} in ${g.name}`)}</a><figcaption class="sg-cap">${esc(f.name)}${f.hasOwnScreenshot ? '' : ` · ${esc(g.name)}`}</figcaption></figure>
   <div><div class="sg-num">FEATURE ${String(i + 1).padStart(2, '0')}</div><h3>${esc(f.name)}</h3>
-  <p class="sg-def"><strong>What it is:</strong> ${esc(f.definition)}</p><dl class="sg-dl">${rows}</dl></div></article>`;
+  <p class="sg-def"><strong>What it is:</strong> ${esc(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
 }
 
 /** The Edit Studio's apps: filterable cards (plain HTML so it prerenders) plus the preview dialog the page script opens. */
@@ -248,6 +265,10 @@ export function renderGuideHtml(g, allCount) {
     // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
     // thumbnail elsewhere, so use the tour's own frame instead.
     `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
+
+  add('demos', `Feature demos (${(g.clips || []).length})`, g.clips && g.clips.length && section('demos', `${g.name} feature demos`,
+    `${g.clips.length} short silent screen recordings, one per feature, made in the real editor with real typing. Each one also appears next to its feature below.`,
+    `<div class="sg-clips">${g.clips.map(clipCard).join('')}</div>`));
 
   add('overview', 'Overview', section('overview', `What is ${g.name}?`, '', `<div class="sg-overview">
     <p>${esc(g.fullDescription || g.description)}</p>
