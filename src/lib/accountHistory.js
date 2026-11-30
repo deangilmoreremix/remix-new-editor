@@ -93,6 +93,10 @@ const PENDING_PREFIX = HISTORY_PENDING_PREFIX;
 const readList = (storage, key) => { try { const v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 const writeList = (storage, key, list) => { try { if (list.length) storage.setItem(key, JSON.stringify(list)); else storage.removeItem(key); return true; } catch { return false; } };
 const unsynced = (list) => list.filter((e) => e && !e.synced && toRow(e));
+// Some studios rewrite their list without `type` (VideoStudio's video_history). The list an entry is in says what it is:
+// video_history holds videos (and audio, which keeps its type), muapi_history holds images. Same rule as the loader.
+const typed = (key, e) => (key === 'video_history' ? { ...e, type: e.type === 'audio' ? 'audio' : 'video' } : { ...e, type: e.type || 'image' });
+const readTyped = (storage, key) => readList(storage, key).filter(Boolean).map((e) => typed(key, e));
 
 /**
  * Adds `entries` to `owner`'s set-aside list. If the full list doesn't fit, the older set-aside entries are dropped
@@ -121,7 +125,7 @@ export function ensureBrowserOwner(storage, ownerId) {
   if (owner) {
     // The lists are removed before the set-aside copy is written: that copy is a subset of them, so removing them
     // first frees the space it needs even when storage is nearly full.
-    const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k)));
+    const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readTyped(storage, k)));
     LOCAL_HISTORY_KEYS.forEach((k) => { try { storage.removeItem(k); } catch { /* ignore */ } });
     if (keep.length) setAside(storage, owner, keep);
   }
@@ -141,7 +145,7 @@ export async function syncBrowserHistory(client, storage, ownerId, extra = []) {
   if (!storage) return (await saveToAccount(client, extra, ownerId).catch(() => false)) ? extra.length : -1;
   ensureBrowserOwner(storage, ownerId);
   const pendingKey = PENDING_PREFIX + ownerId;
-  const todo = [...extra, ...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k))), ...unsynced(readList(storage, pendingKey))];
+  const todo = [...extra, ...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readTyped(storage, k))), ...unsynced(readList(storage, pendingKey))];
   if (!todo.length) return 0;
   const ok = await saveToAccount(client, todo, ownerId).catch(() => false);
   if (!ok) return -1;
@@ -165,7 +169,7 @@ export function setAsideUnsynced(storage) {
   let owner = null;
   try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return 0; }
   if (!owner) return 0;
-  const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k)));
+  const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readTyped(storage, k)));
   if (!keep.length) return 0;
   // The account's lists are wiped by the reset anyway; removing them first frees the space the copy needs.
   LOCAL_HISTORY_KEYS.forEach((k) => { try { storage.removeItem(k); } catch { /* ignore */ } });

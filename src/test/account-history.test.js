@@ -55,7 +55,7 @@ describe('ensureBrowserOwner', () => {
   it('another account: the previous account\'s results not uploaded yet are set aside for it', () => {
     const s = store({ [HISTORY_OWNER_KEY]: 'A', video_history: JSON.stringify([{ url: 'https://x/up.mp4', synced: true }, { url: 'https://x/not-yet.mp4' }]) });
     ensureBrowserOwner(s, 'B');
-    expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/not-yet.mp4' }]);
+    expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/not-yet.mp4', type: 'video' }]);
   });
 });
 
@@ -70,7 +70,7 @@ it('saveToAccount sends the caller as owner on every row, once per URL', async (
 it('setAsideUnsynced keeps the owner\'s not-yet-uploaded results in its set-aside list before storage is wiped', () => {
   const s = store({ [HISTORY_OWNER_KEY]: 'A', muapi_history: JSON.stringify([{ url: 'https://x/a.png' }, { url: 'https://x/b.png', synced: true }]) });
   expect(setAsideUnsynced(s)).toBe(1);
-  expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/a.png' }]);
+  expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/a.png', type: 'image' }]);
   expect(setAsideUnsynced(store({ muapi_history: '[{"url":"https://x/c.png"}]' }))).toBe(0); // unowned: nothing to set aside
 });
 
@@ -94,4 +94,14 @@ it('switching accounts with storage nearly full still keeps the previous account
   expect(JSON.parse(s.getItem('sv_history_pending:A')).map((e) => e.url)).toHaveLength(3);
   expect(s.getItem('video_history')).toBeNull();
   expect(s.getItem(HISTORY_OWNER_KEY)).toBe('B');
+});
+
+it('entries without a type are uploaded as what their list holds (VideoStudio rewrites video_history without types)', async () => {
+  let sent;
+  const client = { from: () => ({ upsert: async (rows) => { sent = rows; return { error: null }; } }) };
+  const s = store({ [HISTORY_OWNER_KEY]: 'A',
+    video_history: JSON.stringify([{ url: 'https://x/v.mp4' }, { url: 'https://x/a.mp3', type: 'audio' }]),
+    muapi_history: JSON.stringify([{ url: 'https://x/i.png' }]) });
+  await syncBrowserHistory(client, s, 'A');
+  expect(Object.fromEntries(sent.map((r) => [r.url, r.type]))).toEqual({ 'https://x/v.mp4': 'video', 'https://x/a.mp3': 'audio', 'https://x/i.png': 'image' });
 });
