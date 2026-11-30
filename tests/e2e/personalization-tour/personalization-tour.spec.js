@@ -235,8 +235,12 @@ test('personalization modal: full tour from a real business URL to a finished vi
       await show(btn(/^switch/i), 'Switch back to your personalized version.', { click: true, hold: 2500 });
       await show(btn(/product showcase/i), 'Try a different video layout.', { click: true, hold: 3500 });
       await show(btn(/browse all \d+ designs/i), 'Add animated designs on top, or replace the whole layout.', { hold: 3000 });
-      await show(btn(/opening scene/i), 'Add an opening scene…', { click: true, hold: 3000 });
-      await show(btn(/closing scene/i), '…and a closing scene.', { click: true, hold: 3000 });
+      const scenes = root.locator('[data-testid="scene-designs"]');
+      const sceneCard = scenes.locator('button[aria-label]:not([aria-label="None"])');
+      await show(root.getByRole('tab', { name: /opening scene/i }), 'Add an opening scene…', { click: true, hold: 1500 });
+      await step('opening-card', async () => { await show(sceneCard.first(), 'Click a design to add it before your video.', { click: true, hold: 3500 }); });
+      await show(root.getByRole('tab', { name: /closing scene/i }), '…and a closing scene.', { click: true, hold: 1500 });
+      await step('closing-card', async () => { await show(sceneCard.first(), 'Click a design to add it after your video.', { click: true, hold: 3500 }); });
     });
 
     await chapter('editor', 'Step 4: the layer editor', async () => {
@@ -270,7 +274,7 @@ test('personalization modal: full tour from a real business URL to a finished vi
     await chapter('format', 'Step 4: video format', async () => {
       await choose(root.locator('#guided-aspect'), 'Pick the shape: vertical, square or wide.', { index: 1 });
       await choose(root.locator('#guided-fps'), 'Choose the frame rate…', { index: 1 });
-      await choose(root.locator('#guided-duration'), '…and the length.', { index: 1 });
+      await typeInto(root.locator('#guided-duration'), '…and the length in seconds.', '8');
     });
 
     // ---- 7. Approve and render: free, in the browser ----
