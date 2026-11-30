@@ -9,6 +9,12 @@
  */
 
 const POSITION_Y = { top: 0.08, middle: 0.5, bottom: 0.82 };
+/**
+ * Weight motion: [weight of a word that is not being spoken, weight of the word being spoken]. Same names as the ASS export option.
+ * Callers measure the words at HEAVY so a line never reflows when the active word changes weight; lighter words are centred in their slot.
+ */
+export const WEIGHT_MOTION = { 'light-to-bold': [300, 800], 'bold-to-light': [800, 300] };
+export const HEAVY_WEIGHT = 800;
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const easeOutBack = (t) => { const c = 1.70158; const x = t - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
 
@@ -98,6 +104,8 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
         else if (anim === 'pop') scale = 0.85 + 0.3 * easeOutBack(progress);
         else if (anim === 'bounce') dy = -Math.sin(progress * Math.PI) * fontPx * 0.18;
       }
+      const motion = WEIGHT_MOTION[style.weightTransition];
+      const weight = motion ? Math.round(motion[0] + (motion[1] - motion[0]) * (active ? progress : 0)) : undefined;
       const glow = anim === 'glow' && active;
       let wipe = null;
       if (anim === 'karaoke') {
@@ -105,7 +113,7 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
         if (f > 0) wipe = { fraction: f, color: hi };
       }
       words.push({
-        text: w.text, width: w.width, cx: x + w.width / 2, cy: cy + dy, scale, rtl,
+        text: w.text, width: w.width, cx: x + w.width / 2, cy: cy + dy, scale, rtl, weight,
         // boxed words get a pill behind them, drawn relative to the word's centre
         box: boxed ? { x: -w.width / 2 - fontPx * 0.15, y: -lineH / 2 + fontPx * 0.1, w: w.width + fontPx * 0.3, h: lineH - fontPx * 0.2, r: fontPx * 0.15, color: active ? hi : (style.backgroundColor || 'rgba(0,0,0,0.6)') } : null,
         color: boxed ? '#FFFFFF' : anim === 'karaoke' ? base : ((active || spoken) ? hi : base),

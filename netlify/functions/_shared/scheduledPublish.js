@@ -26,6 +26,22 @@ const FAIL = new Set(['failed', 'error']);
 const CANCELLED = new Set(['cancelled', 'canceled']);
 const clip = (s, n = 300) => String(s ?? '').slice(0, n);
 const resultUrl = (o) => (o && typeof o === 'object' ? o.url || o.link || o.permalink || null : null);
+/** The YouTube video id from a publish result (explicit id, or a watch / youtu.be / shorts link). */
+export function youtubeVideoId(o) {
+  if (!o || typeof o !== 'object') return null;
+  if (typeof o.video_id === 'string' && o.video_id) return o.video_id;
+  try {
+    const u = new URL(resultUrl(o));
+    const v = u.searchParams.get('v');
+    if (v) return v;
+    const m = u.pathname.match(/^\/(?:shorts\/|embed\/)?([A-Za-z0-9_-]{6,})$/);
+    if (m && /(^|\.)youtu\.?be(\.com)?$/.test(u.hostname)) return m[1];
+  } catch { /* not a URL */ }
+  return null;
+}
+const isHttpsLink = (v) => { try { return new URL(v).protocol === 'https:'; } catch { return false; } };
+/** Does this destination still owe a custom YouTube thumbnail? (Never affects whether the post counts as published.) */
+export const thumbPending = (j, r) => j.platform === 'youtube' && !!j.thumbnail_url && r?.status === 'published' && !['set', 'failed'].includes(r.thumb);
 
 /** Backoff before the next automatic attempt: 2, 4, 8 minutes. */
 export const backoffMs = (attempt) => Math.min(30, 2 ** Math.max(1, attempt)) * 60_000;
@@ -112,7 +128,7 @@ export async function processJob(row, { key, fetchImpl, now = () => Date.now(), 
       // A reply that carries a request id (even with an error status) means MuAPI took the post: follow it, never re-send it.
       if (!reqId) {
         const out = resp.data?.output ?? resp.data?.data?.output;
-        if (String(resp.data?.status || '').toLowerCase() === 'completed' && out) { Object.assign(r, { status: 'published', url: resultUrl(out), published_at: new Date(now()).toISOString() }); }
+        if (String(resp.data?.status || '').toLowerCase() === 'completed' && out) { Object.assign(r, { status: 'published', url: resultUrl(out), video_id: youtubeVideoId(out) || undefined, published_at: new Date(now()).toISOString() }); }
         else Object.assign(r, { status: 'failed', permanent: true, ambiguous: true, error: 'MuAPI sent an unexpected reply. Check the platform before posting it again.' });
         await persist(); continue;
       }
@@ -143,9 +159,41 @@ export async function processJob(row, { key, fetchImpl, now = () => Date.now(), 
         continue;
       }
       const st = String(p.data?.status || '').toLowerCase();
-      if (DONE.has(st)) Object.assign(r, { status: 'published', url: resultUrl(p.data?.output ?? p.data), published_at: new Date(now()).toISOString() });
+      if (DONE.has(st)) { const o = p.data?.output ?? p.data; Object.assign(r, { status: 'published', url: resultUrl(o), video_id: youtubeVideoId(o) || undefined, published_at: new Date(now()).toISOString() }); }
       else if (CANCELLED.has(st)) Object.assign(r, { status: 'failed', permanent: true, error: 'The platform cancelled this post, so it was not published.' });
       else if (FAIL.has(st)) Object.assign(r, { status: 'failed', permanent: true, error: clip(typeof p.data?.error === 'string' ? p.data.error : p.data?.error?.message || 'The platform rejected the post.') });
+    }
+    await persist();
+  }
+
+  // Phase 3: custom YouTube thumbnails. The video is already live, so nothing here can fail the job; it is recorded on the destination
+  // (thumb: 'set' | 'failed'). Marked 'submitting' BEFORE the call, so an interrupted tick is never repeated blindly.
+  for (const j of jobs) {
+    const r = find(j);
+    if (!thumbPending(j, r)) continue;
+    if (r.thumb === 'submitting') { Object.assign(r, { thumb: 'failed', thumb_error: 'The thumbnail step was interrupted, so it is unknown whether it was set. Check YouTube Studio.' }); await persist(); continue; }
+    if (now() >= deadline) break;
+    if (!r.video_id || !isHttpsLink(j.thumbnail_url)) { Object.assign(r, { thumb: 'failed', thumb_error: !r.video_id ? 'YouTube did not return the video ID, so the thumbnail was not set. Set it in YouTube Studio.' : 'The thumbnail is not a public https link, so it was not set.' }); await persist(); continue; }
+    Object.assign(r, { thumb: 'submitting' }); await persist();
+    try {
+      const t = await muapi(fetchImpl, key, 'youtube-set-thumbnail', { method: 'POST', body: { account_id: Number(j.account_id), video_id: r.video_id, thumbnail_url: j.thumbnail_url } });
+      const id = String(t.data?.request_id || t.data?.id || '');
+      if (!t.ok && !id) { Object.assign(r, { thumb: 'failed', thumb_error: `The thumbnail could not be set (${describeHttp(t.status)}). JPEG or PNG under 2 MB; custom thumbnails need a verified YouTube channel.` }); }
+      else if (!id) { Object.assign(r, { thumb: 'set' }); }
+      else {
+        let done = false;
+        for (let i = 0; i < 4 && now() < deadline && !done; i++) {
+          await sleep(2000);
+          let p; try { p = await muapi(fetchImpl, key, `predictions/${encodeURIComponent(id)}/result`); } catch { continue; }
+          const st = String(p.data?.status || '').toLowerCase();
+          if (p.ok && DONE.has(st)) { Object.assign(r, { thumb: 'set' }); done = true; }
+          else if (p.ok && (FAIL.has(st) || CANCELLED.has(st))) { Object.assign(r, { thumb: 'failed', thumb_error: 'YouTube did not accept the thumbnail (JPEG or PNG under 2 MB; custom thumbnails need a verified YouTube channel).' }); done = true; }
+        }
+        // Not finished within this slice: the request was accepted, so it is never sent again; the outcome is simply not confirmed.
+        if (!done) Object.assign(r, { thumb: 'failed', thumb_error: 'The thumbnail was sent but YouTube has not confirmed it yet. Check YouTube Studio.' });
+      }
+    } catch {
+      Object.assign(r, { thumb: 'failed', thumb_error: 'The thumbnail request did not finish, so it is unknown whether it was set. Check YouTube Studio.' });
     }
     await persist();
   }
@@ -155,7 +203,7 @@ export async function processJob(row, { key, fetchImpl, now = () => Date.now(), 
 /** Decide the job's next state from its per-destination results. */
 export function summarize(row, jobs, results, nowMs) {
   const state = jobs.map((j) => results.find((r) => r.platform === j.platform && String(r.account_id) === String(j.account_id)));
-  const unfinished = state.some((r) => !r || r.status === 'pending' || r.status === 'processing' || r.status === 'submitting');
+  const unfinished = state.some((r) => !r || r.status === 'pending' || r.status === 'processing' || r.status === 'submitting') || jobs.some((j, i) => thumbPending(j, state[i]));
   const published = state.filter((r) => r?.status === 'published');
   const failed = state.filter((r) => r?.status === 'failed');
   if (unfinished) return { final: false, patch: { status: 'publishing', locked_until: new Date(nowMs).toISOString() } };

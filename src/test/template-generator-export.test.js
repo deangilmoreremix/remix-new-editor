@@ -12,7 +12,7 @@ describe('Preview step — Export video', () => {
   const open = ({ encoder = true, script = 'Come in today.\nBook your table.', ...extra } = {}) => {
     if (encoder) vi.stubGlobal('VideoEncoder', function VideoEncoder() {});
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), ...extra });
-    m.open(); const s = createWizardState(); s.selectedVideos = [vid(1), vid(2)]; s.script.text = script; s.elements.title = 'Summer Sale'; Object.assign(m.s, s); m.s.started = true; m.s.step = STEPS.PREVIEW; m.paint();
+    m.open(); const s = createWizardState(); s.selectedVideos = [vid(1), vid(2)]; s.script.text = script; s.elements.title = 'Summer Sale'; Object.assign(m.s, s); m.s.started = true; m.s.step = STEPS.ADD; m.paint();
     return m;
   };
 
@@ -74,7 +74,7 @@ describe('Preview step — Add to Video Pages', () => {
   const open = (extra = {}) => {
     vi.stubGlobal('VideoEncoder', function VideoEncoder() {});
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), ...extra });
-    m.open(); const s = createWizardState(); s.selectedVideos = [vid(1), vid(2)]; s.script.text = 'Come in today.\nBook your table.'; s.selectedScript = { id: 'x', name: 'Harbor Dental' }; Object.assign(m.s, s); m.s.started = true; m.s.step = STEPS.PREVIEW; m.paint();
+    m.open(); const s = createWizardState(); s.selectedVideos = [vid(1), vid(2)]; s.script.text = 'Come in today.\nBook your table.'; s.selectedScript = { id: 'x', name: 'Harbor Dental' }; Object.assign(m.s, s); m.s.started = true; m.s.step = STEPS.ADD; m.paint();
     return m;
   };
   const rendered = (url = 'blob:http://x/export1') => vi.fn(async ({ onProgress }) => { onProgress(1); return { filename: 'cinegen-export.mp4', fileSize: 8 * 1048576, url }; });
@@ -156,7 +156,7 @@ describe('Preview step — Add to Video Pages', () => {
     m.destroy();
     vi.unstubAllGlobals();
     const m2 = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), exportVideo: rendered(), addToVideoPages: vi.fn() });
-    m2.open(); const s = createWizardState(); s.selectedVideos = [vid(1)]; s.script.text = 'Hi there.'; Object.assign(m2.s, s); m2.s.started = true; m2.s.step = STEPS.PREVIEW; m2.paint();
+    m2.open(); const s = createWizardState(); s.selectedVideos = [vid(1)]; s.script.text = 'Hi there.'; Object.assign(m2.s, s); m2.s.started = true; m2.s.step = STEPS.ADD; m2.paint();
     expect(document.querySelector('#tg-videopages').disabled).toBe(true);
     m2.destroy();
   });

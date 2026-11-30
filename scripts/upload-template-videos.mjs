@@ -86,7 +86,11 @@ console.log(`${Object.keys(sources).length} clips -> ${jobs.length} objects in b
 let up = 0, skipped = 0, failed = 0, bytes = 0;
 const readme = join(cache, 'README.txt'); writeFileSync(readme, README);
 const catalogFile = join(root, 'scripts/template-video-catalog.json');
-if (!DRY) { upload('README.txt', readme, 'max-age=300'); upload('catalog.json', catalogFile, 'max-age=300'); }
+if (!DRY) {
+  for (const [key, file] of [['README.txt', readme], ['catalog.json', catalogFile]]) {
+    try { upload(key, file, 'max-age=300'); } catch (e) { failed++; console.error(`  FAILED ${key}: ${String(e.message).slice(0, 200)}`); }
+  }
+}
 for (const [i, j] of jobs.entries()) {
   try {
     const file = DRY ? null : sourceFile(j.url);
