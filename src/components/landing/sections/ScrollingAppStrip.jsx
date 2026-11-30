@@ -1,11 +1,12 @@
 import { guideHrefFor } from '../guideLinks.js';
+import { APP_COUNT } from '../appsData.js';
 // Scrolling App Strip - 34 apps + 60+ features
 // Re-adds the original larger two-row app-strip plus a third row
 // of smaller feature chips sourced from landing page feature data.
 
 const FEATURE_CATEGORIES = {
   'Core Platform': [
-    '34 AI Creative Apps Access',
+    `${APP_COUNT} AI Creative Apps Access`,
     '60+ AI Features & Tools',
     '200+ AI Models Library',
     'Professional Timeline Editor',
@@ -153,7 +154,7 @@ const ALL_FEATURES = Object.entries(FEATURE_CATEGORIES).flatMap(([category, feat
 export function ScrollingAppStrip() {
   const section = document.createElement('section');
   section.className = 'py-12 md:py-16 bg-gradient-to-b from-[#020205] via-[#050810] to-[#020205] border-y border-cyan-400/20 overflow-hidden relative';
-  section.setAttribute('aria-label', '34 AI Creative Apps + 60+ features');
+  section.setAttribute('aria-label', `${APP_COUNT} AI Creative Apps + 60+ features`);
   section.setAttribute('data-testid', 'scrolling-app-strip');
 
   const appStrip = APPS;
@@ -202,7 +203,7 @@ export function ScrollingAppStrip() {
           <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse shadow-lg shadow-cyan-400/50"></span>
         </div>
         <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
-           <span class="text-cyan-400 italic">34</span> AI Creative Apps
+           <span class="text-cyan-400 italic">${APP_COUNT}</span> AI Creative Apps
         </h2>
         <p class="text-base text-gray-400 max-w-2xl mx-auto">
           One platform. Every creative tool. Build anything from cinematic videos to AI agents.
