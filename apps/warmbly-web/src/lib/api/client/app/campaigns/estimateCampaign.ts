@@ -120,10 +120,33 @@ export interface CampaignEstimateResult {
 }
 
 export default async function estimateCampaign(input: CampaignEstimateInput): Promise<CampaignEstimateResult> {
-    return await Request<CampaignEstimateResult>({
+    const r = await Request<CampaignEstimateResult>({
         method: "POST",
         url: `/campaigns-estimate`,
         data: input,
         authorization: true,
     });
+    return withEstimateDefaults(r);
+}
+
+// A backend that omits a count must not crash the dialog: the UI formats these
+// with toLocaleString(), so a missing number becomes 0 and a missing list [].
+export function withEstimateDefaults(r: CampaignEstimateResult): CampaignEstimateResult {
+    return {
+        ...r,
+        recipients: r.recipients ?? 0,
+        mailboxes: r.mailboxes ?? 0,
+        daily_capacity: r.daily_capacity ?? 0,
+        remaining_today: r.remaining_today ?? 0,
+        steps: r.steps ?? 0,
+        total_sends: r.total_sends ?? 0,
+        steady_capacity: r.steady_capacity ?? 0,
+        ramping: r.ramping ?? 0,
+        held: r.held ?? 0,
+        other_campaigns_per_day: r.other_campaigns_per_day ?? 0,
+        bottleneck: r.bottleneck ?? "",
+        warmup: { mailboxes: 0, per_day: 0, ...(r.warmup ?? {}) },
+        timeline: r.timeline ?? [],
+        senders: r.senders ?? [],
+    };
 }
