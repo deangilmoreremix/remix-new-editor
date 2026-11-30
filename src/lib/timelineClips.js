@@ -49,6 +49,19 @@ export function clipsForText(text, manifest = MANIFEST, limit = 2) {
   return scored.sort((a, b) => b.score - a.score).slice(0, limit).map((x) => x.c);
 }
 
+/**
+ * The clips the assistant may show under an answer. These clips are about the Timeline Editor only, so they appear only
+ * when the user is in the Timeline Editor, or the question or a cited source is about it; a question about export or
+ * email in another studio never gets them.
+ */
+export function clipsForQuestion(question, sources, studioId, manifest = MANIFEST) {
+  const cited = Array.isArray(sources) ? sources : [];
+  const about = studioId === 'timeline' || /\btimeline\b/i.test(String(question || '')) || cited.some((s) => s && (s.studioId === 'timeline' || /timeline editor/i.test(String(s.title || ''))));
+  if (!about) return [];
+  const titles = cited.map((s) => s && s.title).filter(Boolean).join(' ');
+  return clipsForText(`${question || ''} ${titles}`, manifest);
+}
+
 export function formatClipDuration(seconds) {
   const s = Math.max(0, Math.round(Number(seconds) || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

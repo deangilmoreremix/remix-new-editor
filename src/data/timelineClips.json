@@ -16,7 +16,6 @@
         "caption bar",
         "nameplate"
       ],
-      "helpKeys": [],
       "file": "lower-thirds.mp4",
       "poster": "lower-thirds.poster.webp",
       "seconds": 63,
@@ -38,7 +37,6 @@
         "email capture",
         "form in video"
       ],
-      "helpKeys": [],
       "file": "lead-generator.mp4",
       "poster": "lead-generator.poster.webp",
       "seconds": 87,
@@ -60,7 +58,6 @@
         "personalized form",
         "require email"
       ],
-      "helpKeys": [],
       "file": "list-builder.mp4",
       "poster": "list-builder.poster.webp",
       "seconds": 52,
@@ -89,7 +86,6 @@
         "addon",
         "skip button"
       ],
-      "helpKeys": [],
       "file": "overlays-and-addons.mp4",
       "poster": "overlays-and-addons.poster.webp",
       "seconds": 273,
@@ -115,7 +111,6 @@
         "stock media",
         "template video"
       ],
-      "helpKeys": [],
       "file": "library.mp4",
       "poster": "library.poster.webp",
       "seconds": 107,
@@ -143,7 +138,6 @@
         "scale",
         "opacity"
       ],
-      "helpKeys": [],
       "file": "clip-properties.mp4",
       "poster": "clip-properties.poster.webp",
       "seconds": 79,
@@ -171,7 +165,6 @@
         "playhead",
         "shortcuts"
       ],
-      "helpKeys": [],
       "file": "timeline-basics.mp4",
       "poster": "timeline-basics.poster.webp",
       "seconds": 36,
@@ -195,7 +188,6 @@
         "start a project",
         "project manager"
       ],
-      "helpKeys": [],
       "file": "project-and-media.mp4",
       "poster": "project-and-media.poster.webp",
       "seconds": 25,
@@ -222,7 +214,6 @@
         "email",
         "mp4"
       ],
-      "helpKeys": [],
       "file": "export-and-publish.mp4",
       "poster": "export-and-publish.poster.webp",
       "seconds": 62,
@@ -250,7 +241,6 @@
         "personalization",
         "template generator"
       ],
-      "helpKeys": [],
       "file": "editing-tools-and-ai.mp4",
       "poster": "editing-tools-and-ai.poster.webp",
       "seconds": 126,
@@ -273,7 +263,6 @@
         "workspace",
         "tabs"
       ],
-      "helpKeys": [],
       "file": "workspace-tabs.mp4",
       "poster": "workspace-tabs.poster.webp",
       "seconds": 28,

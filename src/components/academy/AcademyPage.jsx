@@ -21,6 +21,7 @@ import { getTemplateRecipeId } from '../../data/academy/template-recipes/index.j
 import { TemplateEditor, AssetGallery } from './InteractiveTemplates.jsx';
 import { Markdown } from './Markdown.jsx';
 import { Icon } from './icons.jsx';
+import { StudioVideosHub, StudioVideoView } from './StudioVideos.jsx';
 
 const cardCls = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4';
 const BOOKMARKS_KEY = 'academy_bookmarks';
@@ -542,7 +543,7 @@ function TrackView({ track, onOpenLesson, onOpenTemplate, onBackToHub, bookmarks
   );
 }
 
-function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressApi }) {
+function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, onOpenStudio, progressApi }) {
   const bookmarkedLessons = ACADEMY_LESSONS.filter((l) => bookmarks.includes(l.id));
   const { overallProgress, resetProgress, getTrackProgress } = progressApi;
 
@@ -639,6 +640,7 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
           );
         })}
       </div>
+      <StudioVideosHub onOpenStudio={onOpenStudio} />
     </div>
   );
 }
@@ -646,6 +648,8 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
 function parseAcademyHash() {
   if (typeof window === 'undefined') return null;
   const hash = routeHash();
+  const studio = hash.match(/^#\/academy\/studio\/([^/]+)$/);
+  if (studio) return { type: 'studio', slug: decodeURIComponent(studio[1]) };
   const match = hash.match(/^#\/academy(?:\/track\/([^/]+))(?:\/(lesson|template)\/([^/]+))?$/);
   if (!match) return null;
   const [, trackSlug, kind, itemId] = match;
@@ -658,6 +662,7 @@ function parseAcademyHash() {
 function buildAcademyPath(selection) {
   if (selection.type === 'hub') return '/academy';
   if (selection.type === 'track') return `/academy/track/${selection.slug}`;
+  if (selection.type === 'studio') return `/academy/studio/${selection.slug}`;
   if (selection.type === 'lesson') {
     const trackSlug = selection.trackSlug || getLessonById(selection.id)?.trackSlug;
     return trackSlug ? `/academy/track/${trackSlug}/lesson/${selection.id}` : '/academy';
@@ -670,7 +675,7 @@ function buildAcademyPath(selection) {
 }
 
 function validateSelection(selection) {
-  if (selection.type === 'hub') return selection;
+  if (selection.type === 'hub' || selection.type === 'studio') return selection;
   if (selection.type === 'track') {
     const track = ACADEMY_TRACKS.find((t) => t.slug === selection.slug);
     return track ? selection : { type: 'hub' };
@@ -718,6 +723,7 @@ function AcademyApp() {
   }, []);
 
   const openTrack = useCallback((slug) => pushAcademyHash({ type: 'track', slug }), [pushAcademyHash]);
+  const openStudio = useCallback((slug) => pushAcademyHash({ type: 'studio', slug }), [pushAcademyHash]);
   const openLesson = useCallback((id) => {
     progressApi.markInProgress(id);
     const lesson = getLessonById(id);
@@ -737,9 +743,13 @@ function AcademyApp() {
         bookmarks={bookmarksApi.bookmarks}
         onToggleBookmark={bookmarksApi.toggleBookmark}
         onOpenLesson={openLesson}
+        onOpenStudio={openStudio}
         progressApi={progressApi}
       />
     );
+  } else if (selection.type === 'studio') {
+    crumb = `${selection.slug.replace(/-/g, ' ')} video guide`;
+    body = <StudioVideoView slug={selection.slug} onBack={() => pushAcademyHash({ type: 'hub' })} />;
   } else if (selection.type === 'track') {
     const track = ACADEMY_TRACKS.find((t) => t.slug === selection.slug);
     crumb = track ? track.title : crumb;
@@ -754,7 +764,7 @@ function AcademyApp() {
         progressApi={progressApi}
       />
     ) : (
-      <Hub onOpenTrack={openTrack} bookmarks={bookmarksApi.bookmarks} onToggleBookmark={bookmarksApi.toggleBookmark} onOpenLesson={openLesson} progressApi={progressApi} />
+      <Hub onOpenTrack={openTrack} bookmarks={bookmarksApi.bookmarks} onToggleBookmark={bookmarksApi.toggleBookmark} onOpenLesson={openLesson} onOpenStudio={openStudio} progressApi={progressApi} />
     );
   } else if (selection.type === 'lesson') {
     const lesson = getLessonById(selection.id);

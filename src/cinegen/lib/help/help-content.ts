@@ -12,6 +12,8 @@ export interface HelpEntry {
   how: string[];
   /** Keyboard shortcut, if there is one. */
   shortcut?: string;
+  /** Id of a Timeline Editor demo clip (src/data/timelineClips.json, served from /timeline-demo/<id>.mp4) shown in the expanded card. */
+  video?: string;
 }
 
 const e = (name: string, summary: string, what: string, how: string[], shortcut?: string): HelpEntry => ({ name, summary, what, how, shortcut });
@@ -464,6 +466,45 @@ export function helpKey(label: string): { key: string; shortcut?: string } {
 }
 
 /** Help for a control label, or null if there is none. */
+/**
+ * Which demo clip each help card shows (control label -> clip id from src/data/timelineClips.json).
+ * Applied below, so the entries themselves stay plain text; src/test/timelineClips.test.js checks every id exists.
+ */
+export const HELP_CLIPS: Record<string, string> = {
+  'add to timeline': 'overlays-and-addons',
+  'add to timeline: animations, motion graphics, overlays, forms and end screens': 'overlays-and-addons',
+  'add an overlay at the playhead': 'overlays-and-addons',
+  'library overlays': 'overlays-and-addons',
+  'library animations': 'library',
+  'animations': 'library',
+  'motion graphics templates': 'library',
+  'library sounds': 'library',
+  'library stock': 'library',
+  'blade tool': 'timeline-basics',
+  'fill gap tool': 'editing-tools-and-ai',
+  'fill gap': 'editing-tools-and-ai',
+  'extend tool': 'editing-tools-and-ai',
+  'extend clip': 'editing-tools-and-ai',
+  'mask tool': 'editing-tools-and-ai',
+  'music tool': 'editing-tools-and-ai',
+  'sound effects library': 'editing-tools-and-ai',
+  'ai & stock media (pexels, pixabay)': 'editing-tools-and-ai',
+  'ai and stock media': 'editing-tools-and-ai',
+  'show inspector': 'clip-properties',
+  'caption style': 'clip-properties',
+  'caption preset': 'clip-properties',
+  'caption font': 'clip-properties',
+  'caption motion': 'clip-properties',
+  'caption language': 'clip-properties',
+  'generate captions': 'clip-properties',
+  'translate captions': 'clip-properties',
+  'captions: drag to move, drag edges to trim, shift-click to select several, delete, ctrl/cmd+c / v': 'clip-properties',
+  'export': 'export-and-publish',
+};
+for (const [label, clip] of Object.entries(HELP_CLIPS)) {
+  if (HELP[label]) HELP[label].video = clip;
+}
+
 export function resolveHelp(label: string | null | undefined): HelpEntry | null {
   if (!label) return null;
   const { key, shortcut } = helpKey(label);

@@ -357,7 +357,7 @@
         "name": "Timeline Editor",
         "route": "timeline",
         "shortDescription": "Multi-track timeline for editing and rendering your videos, with built-in AI tools.",
-        "features": 18,
+        "features": 24,
         "thumbnail": "/guides/timeline-editor/overview.webp"
       },
       {

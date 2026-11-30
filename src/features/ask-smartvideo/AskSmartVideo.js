@@ -9,6 +9,7 @@ import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { openaiKeyHeader } from '../../lib/openaiKeyHeader.js';
 import { ENDPOINT, studioLabel, studioForRoute, renderAnswer, parseSSE, starterPrompts, pickChips, pageOf, isAcademyUrl, journeyPrompts } from './askCore.js';
 import { guideForStudio, searchGuides, guideUrl, tourVideoFor } from './askGuides.js';
+import { clipsForQuestion, formatClipDuration } from '../../lib/timelineClips.js';
 
 const STORE = 'askSmartVideo:v1';
 const MAX_LEN = 1500;
@@ -112,6 +113,21 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
 
   // ── Studio feature guides (no OpenAI key needed) ─────────────────────────────
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  /** Short demo clips as small players (poster only until play). Built from the manifest, never from model text. */
+  const clipsBlock = (clips, heading) => {
+    const wrap = el('div', 'pt-2 space-y-2');
+    if (heading) wrap.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wide text-muted', heading));
+    clips.forEach((c) => {
+      const box = el('div', 'space-y-1');
+      const v = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+      v.controls = true; v.preload = 'none'; v.playsInline = true; v.poster = c.poster; v.src = c.video;
+      v.setAttribute('aria-label', `${c.title} demo video`);
+      box.appendChild(v);
+      box.appendChild(el('div', 'text-[11px] text-secondary', `${c.title} · ${formatClipDuration(c.seconds)}`));
+      wrap.appendChild(box);
+    });
+    return wrap;
+  };
   /** One feature: name, definition, why / needs / limits, screenshot, links to its guide section and the studio. */
   const featureCard = (g, f, { open = false, showStudio = false } = {}) => {
     const d = el('details', 'rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2');
@@ -131,6 +147,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       const img = el('img', 'w-full'); img.src = f.screenshot; img.alt = `${f.name} in ${g.name}`; img.loading = 'lazy';
       a.appendChild(img); body.appendChild(a);
     }
+    if (f.clips && f.clips.length) body.appendChild(clipsBlock(f.clips, f.clips.length > 1 ? 'Watch it' : 'Watch it in action'));
     const links = el('div', 'flex flex-wrap gap-1.5 pt-1');
     const link = (label, url, guide) => { const b = el('button', guide ? 'rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] text-primary hover:border-primary' : 'rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white hover:border-primary/50', label); b.type = 'button'; b.dataset.askUrl = url; links.appendChild(b); };
     if (!g.unlisted) link('Feature guide', guideUrl(g, f), true);
@@ -215,11 +232,18 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       }
       return;
     }
-    messages.forEach((m) => {
+    messages.forEach((m, i) => {
       if (m.role === 'user') return bubble('user', m.content);
       const b = bubble('assistant', renderAnswer(m.content, m.sources));
       const c = chipsFor(m.content, m.sources); if (c) b.appendChild(c);
+      const w = demoClipsFor(messages[i - 1]?.content, m.sources); if (w) b.appendChild(w);
     });
+  }
+
+  /** Timeline Editor demo clips for an answer, matched on the question and the cited sources (a model can never inject a video address), and only in a Timeline Editor context. */
+  function demoClipsFor(question, sources) {
+    const clips = clipsForQuestion(question, sources, studioId());
+    return clips.length ? clipsBlock(clips, clips.length > 1 ? 'Watch the demos' : 'Watch the demo') : null;
   }
 
   async function ask(text) {
@@ -265,6 +289,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       }
       out.innerHTML = renderAnswer(turn.content, turn.sources);
       const c = chipsFor(turn.content, turn.sources); if (c) out.appendChild(c);
+      const w = demoClipsFor(text, turn.sources); if (w) out.appendChild(w);
     } catch (err) {
       if (err.name === 'AbortError') { /* cleared or closed */ } else {
         turn.content = turn.content || err.message || 'Something went wrong.';
