@@ -1,5 +1,6 @@
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 // Apps Grid Section - one card per studio on the product's Apps page
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const APP_CLIPS = {
   video: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
@@ -72,21 +73,21 @@ export function AppsGridSection({ apps }) {
       <!-- Apps Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12" id="apps-grid">
         ${apps.map((app, index) => `
-          <a href="${app.href}" class="app-card group block p-6 bg-gradient-to-br from-white/5 to-white/2 border border-white/10 rounded-xl hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-400/20 opacity-0 translate-y-4" data-app-id="${app.id}" data-index="${index}" data-testid="app-card">
+          <a href="${esc(app.href)}" class="app-card group block p-6 bg-gradient-to-br from-white/5 to-white/2 border border-white/10 rounded-xl hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-400/20 opacity-0 translate-y-4" data-app-id="${esc(app.id)}" data-index="${index}" data-testid="app-card">
             ${APP_CLIPS[app.id]
               ? videoSlot(APP_CLIPS[app.id][0], APP_CLIPS[app.id][1], { className: 'aspect-video rounded-lg border border-white/10 mb-4' })
-              : (app.thumbnail ? `<img src="${app.thumbnail}" alt="${app.title} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="app-thumb aspect-video w-full rounded-lg border border-white/10 mb-4 object-cover object-top bg-black/40">` : '')}
+              : (app.thumbnail ? `<img src="${esc(app.thumbnail)}" alt="${esc(app.title)} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="app-thumb aspect-video w-full rounded-lg border border-white/10 mb-4 object-cover object-top bg-black/40">` : '')}
             <div class="flex items-start gap-4">
               <div class="w-12 h-12 bg-cyan-400/20 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-cyan-400/30 transition-colors">
-                <span class="text-2xl">${app.icon}</span>
+                <span class="text-2xl">${esc(app.icon)}</span>
               </div>
               <div class="flex-1">
-                <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">${app.title}</h3>
-                <p class="text-sm text-gray-400 leading-relaxed">${app.description}</p>
+                <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors">${esc(app.title)}</h3>
+                <p class="text-sm text-gray-400 leading-relaxed">${esc(app.description)}</p>
               </div>
             </div>
             <div class="mt-4 flex items-center text-xs text-cyan-400 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-              <span>Open ${app.title}</span>
+              <span>Open ${esc(app.title)}</span>
               <svg class="w-3 h-3 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
               </svg>

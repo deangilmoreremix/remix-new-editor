@@ -44,7 +44,7 @@ const GUIDE_ROUTE = { 'smart-video-studio': 'muapi-studio' };
 // Menu entries that are navigation, not apps.
 const NAV_ONLY = new Set(['explore', 'apps']);
 
-const GUIDES = new Map(GUIDE_INDEX.flatMap((c) => c.guides).map((g) => [g.slug, g]));
+const GUIDES = new Map(GUIDE_INDEX.flatMap((c) => c.guides ?? []).map((g) => [g.slug, g]));
 
 export const ALL_APPS = NAV_GROUPS.flatMap((group) => group.items
   .filter((item) => !NAV_ONLY.has(item.id))
@@ -54,7 +54,6 @@ export const ALL_APPS = NAV_GROUPS.flatMap((group) => group.items
       id: item.id,
       title: guide?.name || item.label,
       description: BLURBS[item.id] || guide?.shortDescription || '',
-      link: `/${item.id}?public=1`,
       // The public guide (with its tour), when there is one; otherwise the studio itself.
       href: guide ? `/studios/${guide.slug}/` : `/${item.id}?public=1`,
       icon: ICONS[item.id] || '🔧',

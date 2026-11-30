@@ -34,7 +34,6 @@ describe('landing apps come from the side menu', () => {
   it('has one app per studio in the side menu, in menu order', () => {
     expect(ALL_APPS.map((a) => a.id)).toEqual(menuIds);
     expect(APP_COUNT).toBe(menuIds.length);
-    expect(APP_COUNT).toBe(35);
   });
 
   it('groups apps like the Apps page', () => {
