@@ -38,7 +38,11 @@
     "Built-in AI powered by OpenAI, with no API key or setup",
     "Chat with an agent that can download, convert, clip and transcribe, with your approval",
     "Settings for theme, language, downloads, metadata, transcription models, proxy and MCP",
-    "Supported Sites list"
+    "Supported Sites list",
+    "Transcript sidebar tabs: Transcript, skill tabs, All skills menu, New chat and a History panel with Rename and Delete.",
+    "Speakers and Info tabs show who spoke and the details of the video, file and transcript.",
+    "Built-in player playlist with drag to reorder, Move up, Move down and Remove.",
+    "Troubleshoot button on a download row starts an AI diagnosis of that task."
   ],
   "featureExplanations": [
     {
@@ -166,6 +170,34 @@
       "whyToUse": "Check whether a site is likely to work before you paste a link.",
       "inputRequired": "None.",
       "restrictions": "Sites change often; a listed site can still fail for a given video, and some need cookies."
+    },
+    {
+      "feature": "Transcript sidebar tabs and chat history",
+      "explanation": "Beside the video, the transcript sidebar has a tab strip: 'Transcript' first, then one tab for each AI skill you have set to show there, and any chat tabs you opened. 'All skills' lists every skill; picking one opens or runs it. The 'History' button opens a panel titled History ('Agent conversations from every video') grouped by Today and Yesterday; each conversation has Rename ('Choose a short title for this chat tab.') and Delete ('Delete this conversation?', the video and transcript stay), and 'New chat' starts a fresh one. Tabs show if they are running, completed or failed, and 'Close tab' hides a chat tab without deleting it.",
+      "whyToUse": "Keep your summaries and questions about a video organised and come back to them later.",
+      "inputRequired": "A transcript.",
+      "restrictions": "Skill results need the built-in AI. Deleting a conversation removes only the chat, not the video or transcript."
+    },
+    {
+      "feature": "Speakers and Info tabs",
+      "explanation": "Under the transcript there are two tabs: 'Speakers (N)' (talking-time shares and a clickable timeline of who speaks when) and 'Info'. Info groups details into Media (platform, channel, duration, views, tags, source URL with 'Open source URL', description), File (quality, format, codecs, size, frame rate, file name, size and folder) and Transcript (source, model, language, speakers, segments and when it was 'Transcribed'). It also shows the cookie source used for the download when known.",
+      "whyToUse": "Check where a video came from and how its transcript was made.",
+      "inputRequired": "A transcript or a download with details.",
+      "restrictions": "Only the details that exist for that item are listed; 'No details available yet.' appears when there are none. The Speakers tab is hidden when no speakers were found."
+    },
+    {
+      "feature": "Built-in player playlist",
+      "explanation": "The video player at the bottom of the transcript page has a playlist button ('Open playlist') that shows 'Playlist' with the item count. Items are added from a download's right-click menu ('Add to playlist') or by playing a download. Drag items to reorder, or use the item menu ('Playlist item actions') for 'Move up', 'Move down' and 'Remove from playlist'. An empty list says 'Your playlist is empty'.",
+      "whyToUse": "Play several downloads or videos one after another.",
+      "inputRequired": "Downloads to add.",
+      "restrictions": "Playlist items must be downloads in the library; the playlist is for playback only."
+    },
+    {
+      "feature": "Troubleshoot a download",
+      "explanation": "A download's row has a 'Troubleshoot' button. It opens a chat where the agent inspects that task's status, error details and logs, explains the likely cause and recommends next steps before taking any action. A completed download that ended on a lower quality than the one you picked also shows a notice titled 'Selected format unavailable' explaining that the best available format was used.",
+      "whyToUse": "Get a plain-language explanation when a download fails or is not what you expected.",
+      "inputRequired": "A download in the list.",
+      "restrictions": "Uses the built-in AI. If it cannot start you see 'Could not start troubleshooting. Please try again.'"
     }
   ],
   "howToUse": "1. Sign in and click SmartVidDownloader in the side menu (Video group); wait for the app to appear. 2. On Home click 'Add URL' and paste a link. 3. Click 'Fetch', choose 'Download Video' or 'Download Audio' and a format, then 'Start Download'. 4. Watch it in the queue; when it finishes click 'Open File' or open its transcript. 5. Click 'Transcribe' to get the text with speaker labels, then 'Export' for .txt, .md, .srt or a captioned video. 6. Optional: run AI skills or ask in Chat (AI is built in). Note: the embedded app still calls itself VidBee, and files are stored on the server.",
