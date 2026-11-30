@@ -565,6 +565,12 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
     await step('pick-design', 'Pick a design and place it', async () => {
       await click(page, T('design-lead-form-glass-split'));
       await sleep(1800);
+      // If the window is still open the click only focused the card (a help card was in the way): use its + button.
+      if (await page.locator('[role=dialog]').filter({ hasText: 'Add to timeline' }).count()) {
+        await click(page, T('design-lead-form-glass-split').locator('button[aria-label*="Add"], button').first());
+        await sleep(1800);
+      }
+      await page.locator('aside.addon-panel').waitFor({ timeout: 8000 });
     });
     await step('lead-timing', 'Show the form near the end of the video', () => setTimes(4, 8));
     await step('lead-viewer', 'What the viewer sees: they fill the form in', async () => {
