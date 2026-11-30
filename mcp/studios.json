@@ -809,6 +809,17 @@
           "notExposed": "The gateway only accepts a public https link (director_upload); binary file bodies are not sent through it."
         }
       }
+    },
+    "prompts": {
+      "title": "Prompt helpers (GTM Boost)",
+      "items": {
+        "Variants and refine": {
+          "tools": [
+            "prompt_variants",
+            "prompt_refine"
+          ]
+        }
+      }
     }
   },
   "controlled": {

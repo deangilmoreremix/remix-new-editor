@@ -217,3 +217,9 @@ Every tool is listed under a feature, or the feature says why it is not exposed.
 | Agents that run only inside the app (videoagent process/jobs, media proxy) | not exposed | The app's Director page calls /videoagent/process and /api/videodb/proxy, which are not routes of the Director backend in this repo (routes.py). Only the backend's own allow-listed routes are exposed; render agents beyond the six the backend whitelists are reachable only by name through director_chat. |
 | Live chat stream (Socket.IO) | not exposed | Replaced by the plain session routes (director_chat, director_session_get); a live socket cannot be driven through a request/response tool. |
 | Direct file upload to a collection | not exposed | The gateway only accepts a public https link (director_upload); binary file bodies are not sent through it. |
+
+### Prompt helpers (GTM Boost)
+
+| Feature | Tools | Reason / Live |
+|---|---|---|
+| Variants and refine | `prompt_variants`, `prompt_refine` | not run |

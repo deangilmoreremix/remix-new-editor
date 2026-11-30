@@ -274,6 +274,22 @@ customTools.push(
   { name: 'history_delete', risk: 'destructive', description: 'Remove one item from your generation history, by its link. This deletes the history record (confirm required).', input: { url: z.string().url().max(2000) }, run: (a, client) => client.studio('history', { action: 'delete', url: a.url }) },
 );
 
+// ── Prompt helpers (GTM Boost): uses your own OpenAI key ───────────────────────────────────────────
+customTools.push(
+  {
+    name: 'prompt_variants', timeoutMs: 90_000,
+    description: 'Rewrite a rough prompt into up to 4 studio-ready variants (the app\'s GTM Boost). Uses your own OpenAI key. Pick the studio theme (e.g. image-studio, video-studio, cinema-studio, character-studio) and optional audience details. Returns variants with a response_id for prompt_refine.',
+    input: { prompt: z.string().min(1).max(4000), studio: z.string().max(40).optional(), role: z.string().max(80).optional(), industry: z.string().max(80).optional(), methodology: z.string().max(80).optional(), tonality: z.string().max(80).optional(), angle: z.string().max(80).optional(), focus: z.array(z.string().max(60)).max(6).optional(), count: z.number().int().min(1).max(4).optional(), model: z.string().max(60).optional() },
+    run: (a, client) => client.studio('prompts', { action: 'variants', ...a }),
+  },
+  {
+    name: 'prompt_refine', timeoutMs: 90_000,
+    description: 'Refine a prompt_variants result with a plain instruction (e.g. "make it moodier"). Pass the response_id of the variant you want to change. Uses your own OpenAI key.',
+    input: { response_id: z.string().min(1).max(120), instruction: z.string().min(1).max(1000), studio: z.string().max(40).optional(), model: z.string().max(60).optional() },
+    run: (a, client) => client.studio('prompts', { action: 'refine', ...a }),
+  },
+);
+
 // ── Social publishing (upstream publish routes, run as the key's owner) ─────────────────────────────
 const PLATFORM = z.enum(['youtube', 'tiktok', 'instagram']);
 customTools.push(
