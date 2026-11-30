@@ -117,6 +117,17 @@
       "retarget-viewer",
       "retarget-stats",
       "retarget-alert-audience"
+    ],
+    "library": [
+      "retarget-full",
+      "before-editor-scenes",
+      "before-library-retarget",
+      "before-video-page",
+      "retarget-attach",
+      "retarget-alert-level",
+      "retarget-viewer",
+      "retarget-stats",
+      "retarget-alert-audience"
     ]
   }
 }
