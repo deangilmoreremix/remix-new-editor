@@ -51,6 +51,12 @@ export class PreviewMediaModal extends BaseModal {
     this.mediaUrl = options.mediaUrl || '';
     this.mediaType = options.mediaType || 'video';
     this.userId = options.userId ?? clerkUserId();
+    this.embedded = !!options.embedded; // mounted inside another component instead of opening as a modal
+    this.compact = !!options.compact;   // smaller chrome for narrow spaces (no file name or info row)
+    this.poster = options.poster || '';
+    this.mediaClass = String(options.mediaClass || '').replace(/[^\w\s-]/g, ''); // lets a host keep finding the element by its own class
+    // A throwaway blob: URL (a fresh recording) has no 'same video next time', so nothing is remembered for it.
+    this.remember = options.remember !== false && !/^blob:/i.test(this.mediaUrl);
     this.showActions = options.showActions !== false; // hosts that only play (no Add/Use) hide the footer buttons
     this.autoplay = !!options.autoplay;
 
@@ -62,7 +68,7 @@ export class PreviewMediaModal extends BaseModal {
     this.isPlaying = false;
     this.currentTime = 0;
     this.duration = 0;
-    this.loopEnabled = false;
+    this.loopEnabled = !!options.loop;
     this.showWaveform = false;
     this.aspectRatio = 'Auto';
     this.section = { start: null, end: null, enabled: false };
@@ -120,7 +126,7 @@ export class PreviewMediaModal extends BaseModal {
     const aspects = ASPECT_OPTIONS.map((a) => `<button type="button" class="pm-menu-item" role="menuitemradio" data-aspect="${a}" aria-checked="${a === this.aspectRatio}">${a}</button>`).join('');
 
     return `
-      <div class="previewmedia-container pm-root ${this.uiMode === 'advanced' ? '' : 'pm-simple'}">
+      <div class="previewmedia-container pm-root ${this.uiMode === 'advanced' ? '' : 'pm-simple'} ${this.compact ? 'pm-compact' : ''}">
         <div class="previewmedia-header">
           <div class="media-info">
             <span class="media-type-badge">${escapeAttr(this.mediaType.toUpperCase())}</span>
@@ -155,7 +161,7 @@ export class PreviewMediaModal extends BaseModal {
           <div class="viewport-wrapper" style="aspect-ratio: ${aspectCss(this.aspectRatio)};">
             ${isVideo && this.mediaUrl ? '<canvas class="pm-ambient" width="64" height="36" aria-hidden="true" hidden></canvas>' : ''}
             ${!this.mediaUrl ? '<div class="media-placeholder"><span>No media loaded</span></div>'
-              : isVideo ? `<video class="media-video media-el" src="${url}" playsinline preload="metadata" tabindex="-1">Your browser does not support video playback.</video>
+              : isVideo ? `<video class="media-video media-el ${this.mediaClass}" src="${url}" ${this.poster ? `poster="${escapeAttr(this.poster)}"` : ''} playsinline preload="metadata" tabindex="-1">Your browser does not support video playback.</video>
                 <div class="pm-caption" aria-live="off" hidden></div>
                 <div class="pm-ripple" aria-hidden="true" hidden></div>`
               : isAudio ? `<div class="audio-visualizer"><div class="audio-icon">🎵</div><audio class="media-el" src="${url}" preload="metadata"></audio></div>`
@@ -228,7 +234,7 @@ export class PreviewMediaModal extends BaseModal {
         </div>
       </div>
 
-      <div class="modal-footer previewmedia-footer">
+      ${this.embedded ? '' : `<div class="modal-footer previewmedia-footer">
         <div class="footer-left">
           ${this.showActions ? '<button type="button" class="modal-btn modal-btn-secondary" data-action="add-to-timeline">Add to Timeline</button>' : ''}
         </div>
@@ -236,7 +242,7 @@ export class PreviewMediaModal extends BaseModal {
           <button type="button" class="modal-btn modal-btn-secondary modal-cancel">Close</button>
           ${this.showActions ? '<button type="button" class="modal-btn modal-btn-primary" data-action="use-media">Use Media</button>' : ''}
         </div>
-      </div>
+      </div>`}
     `;
   }
 
@@ -813,9 +819,13 @@ export class PreviewMediaModal extends BaseModal {
     document.body.appendChild(mini);
     this._mini = mini;
     this.minimized = true;
-    this.overlay.style.display = 'none';
-    document.body.classList.remove('modal-open');
-    document.body.style.overflow = '';
+    if (this.embedded) {
+      this.overlay.style.visibility = 'hidden'; // keep the host's size so the page doesn't jump
+    } else {
+      this.overlay.style.display = 'none';
+      document.body.classList.remove('modal-open');
+      document.body.style.overflow = '';
+    }
     this.placeMini(this.miniCorner);
     this.bindMini(mini);
     // Moving a media element in the DOM pauses it; carry on exactly where it was.
@@ -903,9 +913,13 @@ export class PreviewMediaModal extends BaseModal {
     this._mini.remove();
     this._mini = null;
     this.minimized = false;
-    this.overlay.style.display = '';
-    document.body.classList.add('modal-open');
-    document.body.style.overflow = 'hidden';
+    if (this.embedded) {
+      this.overlay.style.visibility = '';
+    } else {
+      this.overlay.style.display = '';
+      document.body.classList.add('modal-open');
+      document.body.style.overflow = 'hidden';
+    }
     this.measure();
     if (wasPlaying) Promise.resolve(this.media.play()).catch(() => {});
     this.overlay.querySelector('[data-action="mini"]')?.focus();
@@ -1053,6 +1067,7 @@ export class PreviewMediaModal extends BaseModal {
     switch (action) {
       case 'add-bookmark':
         if (!this.media) return;
+        if (!this.remember) { this.showStatus("Bookmarks are saved for videos with a permanent link, not for a new recording.", 'info'); return; }
         addBookmark(this.userId, this.mediaKey, this.media.currentTime, '');
         this.renderBookmarks();
         this.showStatus(`Bookmarked ${formatTime(this.media.currentTime)}. Open Navigate to rename it.`, 'info');
@@ -1102,7 +1117,7 @@ export class PreviewMediaModal extends BaseModal {
   offerResume() {
     if (this._resumeOffered) return;
     this._resumeOffered = true;
-    const { resume } = loadMarks(this.userId, this.mediaKey);
+    const { resume } = this.remember ? loadMarks(this.userId, this.mediaKey) : { resume: null };
     if (!resume || !shouldOfferResume(resume.t, this.duration)) return;
     this._resumeAt = resume.t;
     const box = this.q('.pm-resume');
@@ -1434,6 +1449,12 @@ export class PreviewMediaModal extends BaseModal {
   }
 
   destroy() {
+    this.teardown();
+    super.destroy();
+  }
+
+  /** Releases everything the viewer owns (timers, audio, mini-player, media keys) without touching the DOM it was given. */
+  teardown() {
     this.stopWatch();
     this._detachSession?.();
     this._detachSession = null;
@@ -1448,7 +1469,7 @@ export class PreviewMediaModal extends BaseModal {
     this._ro?.disconnect();
     this._thumbs?.dispose();
     this._thumbs = null;
-    if (this.media && this.duration > 0) saveResume(this.userId, this.mediaKey, this.media.currentTime, this.duration);
+    if (this.remember && this.media && this.duration > 0) saveResume(this.userId, this.mediaKey, this.media.currentTime, this.duration);
     try { this._wavesurfer?.destroy(); } catch { /* already gone */ }
     this._wavesurfer = null;
     try { this.media?.pause(); } catch { /* ignore */ }
@@ -1457,7 +1478,6 @@ export class PreviewMediaModal extends BaseModal {
     document.removeEventListener('pointerdown', this._onDocClick);
     if (this._pipActive) { try { document.exitPictureInPicture?.(); } catch { /* ignore */ } }
     this._boundOverlay = null;
-    super.destroy();
   }
 
   applyInitialState() {
@@ -1466,6 +1486,8 @@ export class PreviewMediaModal extends BaseModal {
       m.volume = this.volume / 100;
       m.muted = this.isMuted;
       m.playbackRate = this.playbackSpeed;
+      m.loop = this.loopEnabled;
+      this.setPressed('[data-action="loop"]', this.loopEnabled);
       // Keep pitch natural when speed changes (default in modern browsers; explicit for older ones).
       if ('preservesPitch' in m) m.preservesPitch = true;
     }
@@ -1493,7 +1515,7 @@ export class PreviewMediaModal extends BaseModal {
     m.addEventListener('durationchange', () => { this.duration = m.duration; this.syncMetadata(); });
     m.addEventListener('timeupdate', () => {
       this.currentTime = m.currentTime; this.syncProgress(); this.syncContents();
-      if (Date.now() - this._lastResumeSave > 5000 && this.duration > 0) { this._lastResumeSave = Date.now(); saveResume(this.userId, this.mediaKey, m.currentTime, this.duration); }
+      if (this.remember && Date.now() - this._lastResumeSave > 5000 && this.duration > 0) { this._lastResumeSave = Date.now(); saveResume(this.userId, this.mediaKey, m.currentTime, this.duration); }
     });
     m.addEventListener('ended', () => clearResume(this.userId, this.mediaKey));
     m.addEventListener('seeked', () => { this.syncCaption(); this.syncContents(); });

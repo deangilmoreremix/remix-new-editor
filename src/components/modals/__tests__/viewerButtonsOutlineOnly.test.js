@@ -39,3 +39,14 @@ describe('viewer buttons follow the studio outline-only design', () => {
     expect(dark).toEqual([]);
   });
 });
+
+describe('modal-styles.css is valid', () => {
+  test('braces balance (an orphaned rule body breaks the production build, which the dev server tolerates)', () => {
+    let depth = 0;
+    for (const ch of css) {
+      depth += ch === '{' ? 1 : ch === '}' ? -1 : 0;
+      expect(depth, 'a closing brace with no opening one').toBeGreaterThanOrEqual(0);
+    }
+    expect(depth).toBe(0);
+  });
+});

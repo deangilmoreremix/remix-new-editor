@@ -1,5 +1,6 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
 import { BaseModal } from './BaseModal.jsx';
+import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
@@ -97,7 +98,7 @@ const RECORDER_STYLES = `
   .quality-btn.active { border-color: var(--primary); color: var(--primary); }
   .quality-res { color: var(--muted); font-size: 11px; }
   .recorder-notice { font-size: 13px; color: var(--muted); text-align: center; max-width: 720px; }
-  .rec-review-video { width: min(100%, calc((100vh - 330px) * 16 / 9)); max-height: calc(100vh - 330px); border-radius: 14px; background: #000; border: 1px solid var(--border); }
+  .rec-review-host { width: min(100%, 900px); --pm-max-h: max(200px, calc(100vh - 480px)); }
   .rec-busy { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
   .rec-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--primary); animation: rec-spin .8s linear infinite; }
   @keyframes rec-spin { to { transform: rotate(360deg); } }
@@ -333,7 +334,7 @@ export class RecorderModal extends BaseModal {
     return `
       ${audioOnly
         ? `<div class="audio-preview" style="padding:40px 0;">${icon('audio', 44)}<audio class="recorded-playback" src="${this.getPreviewUrl()}" controls style="width:min(520px,100%);"></audio></div>`
-        : `<video class="recorded-playback rec-review-video" src="${this.getPreviewUrl()}" controls playsinline></video>`}
+        : `<div class="rec-review-host" data-review-host data-src="${this.getPreviewUrl()}"></div>`}
       ${len > 1 ? `
         <div class="rec-trim" data-trim>
           <span>Trim</span>
@@ -680,6 +681,24 @@ export class RecorderModal extends BaseModal {
     await this.refreshPreviewEffects();
   }
 
+  /**
+   * The review player is the shared media viewer. It renders into a host and keeps the old element's class, so the trim
+   * controls (seek, play inside the kept part) keep working on the very same <video>. The recorder redraws often, so
+   * the previous viewer is always released before a new one is made.
+   */
+  mountReviewViewer() {
+    this.unmountReviewViewer();
+    const host = this.overlay?.querySelector('[data-review-host]');
+    if (!host) return;
+    this.reviewViewer = new EmbeddedMediaViewer({ mediaUrl: host.dataset.src, mediaType: 'video', mediaClass: 'recorded-playback', compact: true });
+    this.reviewViewer.mount(host);
+  }
+
+  unmountReviewViewer() {
+    try { this.reviewViewer?.unmount(); } catch { /* host already gone with the redraw */ }
+    this.reviewViewer = null;
+  }
+
   setupEventListeners() {
     super.setupEventListeners();
     const on = (sel, ev, fn) => this.overlay.querySelector(sel)?.addEventListener(ev, fn);
@@ -789,6 +808,7 @@ export class RecorderModal extends BaseModal {
     on('[data-action="save"]', 'click', () => this.saveRecording());
     on('[data-action="use-recording"]', 'click', () => this.useRecording());
 
+    this.mountReviewViewer(); // creates the .recorded-playback <video> the trim controls below look for
     const trimStart = this.overlay.querySelector('[data-trim-start]');
     const trimEnd = this.overlay.querySelector('[data-trim-end]');
     const seek = (t) => { const v = this.overlay.querySelector('.recorded-playback'); if (v && Number.isFinite(t)) { try { v.currentTime = t; } catch { /* not ready */ } } };
@@ -1388,6 +1408,7 @@ export class RecorderModal extends BaseModal {
   // screen capture, otherwise the browser's recording indicators stay on.
   destroy() {
     this.destroyed = true;
+    this.unmountReviewViewer();
     this.closeMonitorWindow();
     this.counting?.cancel();
     clearInterval(this.recordingInterval);

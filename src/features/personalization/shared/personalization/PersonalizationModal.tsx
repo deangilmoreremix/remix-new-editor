@@ -90,6 +90,7 @@ import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredA
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { OverlayEditor } from './guided/OverlayEditor'
+import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
@@ -1995,11 +1996,11 @@ export function ResultView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-white/10 overflow-hidden">
               <div className="p-2 border-b border-white/10"><span className="text-xs font-semibold text-white/40">ORIGINAL</span></div>
-              {source.sourceMedia && <video src={source.sourceMedia} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />}
+              {source.sourceMedia && <MediaViewerEmbed src={source.sourceMedia} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Original video" />}
             </div>
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: C.cyanBorder }}>
               <div className="p-2 border-b" style={{ borderColor: C.cyanBorder }}><span className="text-xs font-semibold" style={{ color: C.cyan }}>PERSONALIZED</span></div>
-              <video src={result.url} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />
+              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -5286,30 +5287,33 @@ function ConfigurationView(props: any) {
           <div
             className="relative"
             style={{
-              aspectRatio: '16 / 10',
+              aspectRatio: source.mediaType === 'video' && source.sourceMedia ? undefined : '16 / 10',
               borderRadius: 13,
               overflow: 'hidden',
               background: 'linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.38)), linear-gradient(135deg, #3a3a3a, #101010 70%)',
               border: `1px solid ${C.border}`,
             }}
           >
-            {source.aspectRatio && (
+            {source.aspectRatio && !(source.mediaType === 'video' && source.sourceMedia) && (
               <div className="absolute" style={{ right: 10, top: 10, fontSize: 10, padding: '4px 6px', borderRadius: 6, background: 'rgba(0,0,0,.55)' }}>
                 {source.aspectRatio}
               </div>
             )}
             {source.mediaType === 'video' && source.sourceMedia ? (
-              <video
-                src={source.sourceMedia}
-                poster={source.poster || undefined}
-                controls
-                autoPlay
-                muted
-                playsInline
-                loop
-                className="w-full h-full"
-                style={{ maxHeight: '50vh', objectFit: 'contain' }}
-              />
+              <>
+                {source.aspectRatio && (
+                  <div data-testid="source-aspect-ratio" style={{ textAlign: 'right', fontSize: 10, padding: '4px 8px', color: C.muted }}>{source.aspectRatio}</div>
+                )}
+                <MediaViewerEmbed
+                  src={source.sourceMedia}
+                  poster={source.poster || undefined}
+                  autoplay
+                  loop
+                  maxHeight="50vh"
+                  className="w-full"
+                  ariaLabel="Source video"
+                />
+              </>
             ) : source.mediaType === 'image' && source.sourceMedia ? (
               <img
                 src={source.sourceMedia}

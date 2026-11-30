@@ -1,4 +1,5 @@
 import { BaseModal } from './BaseModal.jsx';
+import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { ALL_NICHE_TEMPLATES } from '../../lib/nicheTemplatesIndex.js';
 import { generateScript, rewriteScript, shortenScript, expandScript, normalizeSceneLines } from '../../lib/editor/scriptAiService.js';
 import { generateImage } from '../../lib/editor/aiImageService.js';
@@ -233,6 +234,7 @@ export class TemplateGeneratorModal extends BaseModal {
 
   destroy() {
     this._destroyPlayer();
+    this._destroyPopupViewer();
     clearTimeout(this._searchTimer);
     clearTimeout(this._toastTimer);
     this._unsub?.();
@@ -253,11 +255,13 @@ export class TemplateGeneratorModal extends BaseModal {
   paint() {
     this._hoverStop();
     this._destroyPlayer();
+    this._destroyPopupViewer();
     this.setBodyContent(this.renderBody());
     this._afterPaint();
   }
 
   _afterPaint() {
+    this._mountPopupViewer();
     if (this.s.started && this.s.step === STEPS.PREVIEW) this._mountPlayer();
     if (this.ui.toast) this._showToast(this.ui.toast, true);
     this._loadTransitionThumbs();
@@ -1347,7 +1351,7 @@ export class TemplateGeneratorModal extends BaseModal {
           <div class="tg-popup__card">
             <button type="button" class="tg-popup__close" data-act="popup-close" aria-label="Close">✕</button>
             <h4>${esc(it.title)}</h4>
-            ${it.kind === 'video' ? `<video class="tg-popup__media" src="${esc(it.preview || it.url)}" controls autoplay muted playsinline></video>` : `<img class="tg-popup__media" src="${esc(it.preview || it.url)}" alt="${esc(it.title)}">`}
+            ${it.kind === 'video' ? `<div class="tg-popup__viewer" data-popup-viewer data-src="${esc(it.preview || it.url)}"></div>` : `<img class="tg-popup__media" src="${esc(it.preview || it.url)}" alt="${esc(it.title)}">`}
             ${credit ? `<p class="tg-credit">${credit}</p>` : ''}
             <div class="tg-popup__actions">
               <button type="button" class="tg-chip" data-act="popup-close">Close</button>
@@ -1384,10 +1388,29 @@ export class TemplateGeneratorModal extends BaseModal {
 
   setPopup(popup) {
     this._destroyLive();
+    this._destroyPopupViewer();
     this.ui.popup = popup;
     const host = this.overlay?.querySelector('#tg-popup');
     if (host) host.innerHTML = this.renderPopup();
+    this._mountPopupViewer();
     if (popup?.kind === 'animation') this._mountLive(popup.id);
+  }
+
+  /**
+   * A stock clip previews in the shared media viewer. Nothing is remembered for it (it is a quick look, not something
+   * to resume), and it is always released before the popup or the wizard is redrawn.
+   */
+  _mountPopupViewer() {
+    this._destroyPopupViewer();
+    const host = this.overlay?.querySelector('[data-popup-viewer]');
+    if (!host) return;
+    this._popupViewer = new EmbeddedMediaViewer({ mediaUrl: host.dataset.src, mediaType: 'video', autoplay: true, compact: true, remember: false });
+    this._popupViewer.mount(host);
+  }
+
+  _destroyPopupViewer() {
+    try { this._popupViewer?.unmount(); } catch { /* its host went with the redraw */ }
+    this._popupViewer = null;
   }
 
   /** Live motion preview inside the popup, drawn by the host editor's own renderer (sandboxed there). */

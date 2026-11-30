@@ -215,6 +215,50 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
       m.destroy();
     });
 
+    it('previews a stock clip in the shared media viewer (autoplay muted), and Use this clip still works', async () => {
+      const { m } = open();
+      m.setProvider('pexels'); await vi.waitFor(() => expect(m.ui.results.length).toBe(1));
+      const id = m.ui.results[0].id;
+      m.setPopup({ kind: 'video', id });
+      const video = document.querySelector('.tg-popup .tg-popup__viewer video.media-el');
+      expect(video).not.toBeNull();
+      expect(video.getAttribute('src')).toBeTruthy();
+      expect(video.muted).toBe(true);
+      expect(document.querySelector('.tg-popup__viewer [data-panel="picture"]')).not.toBeNull();
+      expect(document.querySelectorAll('.tg-popup video:not(.media-el)')).toHaveLength(0);
+      document.querySelector('[data-act="popup-use"]').click();
+      expect(m.s.selectedVideos.some((v) => v.id === id)).toBe(true);
+      m.destroy();
+    });
+
+    it('the popup viewer survives a full repaint and is released with the popup and the modal', async () => {
+      const { m } = open();
+      m.setProvider('pexels'); await vi.waitFor(() => expect(m.ui.results.length).toBe(1));
+      m.setPopup({ kind: 'video', id: m.ui.results[0].id });
+      m.paint(); m.paint();
+      expect(document.querySelectorAll('.tg-popup__viewer video.media-el')).toHaveLength(1); // rebuilt once, not stacked or empty
+      const viewer = m._popupViewer;
+      m.setPopup(null);
+      expect(m._popupViewer).toBeNull();
+      expect(viewer.overlay).toBeNull();
+      expect(document.querySelector('video.media-el')).toBeNull();
+      m.setPopup({ kind: 'video', id: m.ui.results[0].id });
+      const again = m._popupViewer;
+      m.destroy();
+      expect(again.overlay).toBeNull();
+      expect(document.querySelector('.pm-mini')).toBeNull();
+    });
+
+    it('previewing a stock clip stores nothing about it', async () => {
+      localStorage.clear();
+      const { m } = open();
+      m.setProvider('pexels'); await vi.waitFor(() => expect(m.ui.results.length).toBe(1));
+      m.setPopup({ kind: 'video', id: m.ui.results[0].id });
+      expect(m._popupViewer.remember).toBe(false);
+      m.destroy();
+        expect(localStorage.getItem('sv.playback.marks.v1:anon')).toBeNull();
+    });
+
     it('adds picked clips AND animations / end screens to the timeline composition', async () => {
       const { m, onConfirm } = open();
       m.setProvider('pexels'); await vi.waitFor(() => expect(m.ui.results.length).toBe(1));

@@ -4281,9 +4281,6 @@
 .pm-root .control-bar { justify-content: space-between; }
 .pm-root .viewport-wrapper { position: relative; width: 100%; max-height: 60vh; margin: 0 auto; background: #000; border-radius: var(--radius-md, 10px); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .pm-root .media-video { width: 100%; height: 100%; max-height: 60vh; object-fit: contain; }
-  min-width: 36px; min-height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
-  background: var(--panel); color: var(--text); cursor: pointer; font-size: 14px; line-height: 1;
-}
 .pm-root .timeline-scrubber { display: flex; flex-direction: column; gap: 6px; }
 .pm-root .scrubber-track { position: relative; height: 10px; border-radius: 6px; background: rgba(255,255,255,.14); cursor: pointer; touch-action: none; margin: 12px 0 4px; }
 .pm-root .scrubber-track.scrubbing { cursor: grabbing; }
@@ -4473,3 +4470,8 @@
 }
 .pm-mini .control-btn { min-width: 28px; min-height: 28px; padding: 0 6px; font-size: 12px; }
 @media (pointer: coarse) { .pm-mini .control-btn { min-width: 44px; min-height: 44px; } }
+
+/* Embedded / compact viewer */
+.pm-root .viewport-wrapper, .pm-root .media-video { max-height: var(--pm-max-h, 60vh); }
+.pm-compact .media-info, .pm-compact .previewmedia-info { display: none; }
+.pm-compact .previewmedia-header { justify-content: flex-end; }

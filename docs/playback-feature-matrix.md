@@ -98,3 +98,21 @@ Checked against the router and the production bundle (`dist/`):
 | Media Preview / Video Player modals and all their panels | **no** (dead code: no route imports `TimelineEditorPage.jsx`) |
 
 The live Timeline Editor is the vendored CineGen editor (`src/cinegen`), whose viewers are `components/edit/source-viewer.tsx` and `preview-player.tsx` (plain `<video>` elements). None of the viewer enhancements reach it yet.
+
+
+## Where the shared viewer is used now
+
+One viewer implementation (`PreviewMediaModal`), mounted three ways:
+
+| Place | How | Reachable in the app? |
+|---|---|---|
+| Personalization modal: Original and Personalized result videos, and the Source Demo fallback | `MediaViewerEmbed` (React wrapper) replacing three bare `<video controls>` | yes (verified in the production bundle) |
+| Recorder: review of a recorded take | `EmbeddedMediaViewer`, keeps the `.recorded-playback` class so the trim controls drive the same `<video>` | yes |
+| Template generator: stock clip preview popup | `EmbeddedMediaViewer` | yes |
+| Media Preview / Video Player modals | modal classes | no (only the unreachable `TimelineEditorPage.jsx` opens them) |
+
+Left as they were on purpose, because they are not viewers: live webcam/screen feeds (Recorder), the generated landing-page HTML snippet, frame-extraction helpers (PageShot, cutout, stock), the tile poster thumbnail, and the template playlist engine (`template-generator/preview.js`, which has its own timeline).
+
+Embeds remember nothing (no resume point, no bookmarks) unless the host passes `remember: true`; recorded takes (`blob:` URLs) never do.
+
+`TimelineEditorPage.jsx` is on the app's protected-files list (`protected-upload-baseline.test.ts`), so it is identical to `develop`.
