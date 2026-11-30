@@ -186,19 +186,15 @@ export function renderSelect(config, state) {
     el.appendChild(option);
   });
 
-  // A <select> hands back text; keep the option's own type so a numeric choice (2, 4) is sent as a number.
-  const typed = (text) => { const hit = options.find((o) => String(o) === text); return hit === undefined ? text : hit; };
-
   el.onchange = () => {
-    const value = typed(el.value);
-    state.setValue(config.key, value);
-    config.onChange?.(value);
+    state.setValue(config.key, el.value);
+    config.onChange?.(el.value);
   };
 
   return {
     element: el,
     value: () => state.getValue(config.key, config.metadata.default ?? options[0]),
-    onChange: (v) => { el.value = v; state.setValue(config.key, typed(String(v))); },
+    onChange: (v) => { el.value = v; state.setValue(config.key, v); },
     destroy: () => { el.onchange = null; },
   };
 }

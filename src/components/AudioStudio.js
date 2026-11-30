@@ -229,6 +229,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
   controlsContainer.className = 'space-y-5';
 
   Object.entries(selectedModel.inputs).forEach(([key, schema]) => {
+    if (key === 'model') return;
     if (hardcodedAudioKeys(selectedModel).includes(key)) return;
 
     if (schema.type === 'string' && schema.field === 'audio') {
@@ -289,9 +290,8 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
       dropdownBtn.type = 'button';
       dropdownBtn.className = 'w-full bg-zinc-900 border border-zinc-700 hover:border-zinc-600 rounded px-4 py-3.5 text-xs text-left font-bold text-white flex items-center justify-between transition-all cursor-pointer';
       const selectedLabel = (() => {
-        // Until a choice is made the API uses the setting's default, so show it.
-        const val = schemaParams[key] !== undefined ? schemaParams[key] : schema.default;
-        if (val === undefined || val === null || val === '') return 'Select option';
+        const val = schemaParams[key];
+        if (!val) return 'Select option';
         const opt = schema.enum.find(o => (typeof o === 'object' ? o.value : o) === val);
         return opt ? (typeof opt === 'object' ? (opt.label || opt.value) : opt) : val;
       })();
@@ -305,7 +305,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
         const optionLabel = typeof opt === 'object' ? (opt.label || opt.value) : opt;
         const optionBtn = document.createElement('button');
         optionBtn.type = 'button';
-        optionBtn.className = `w-full text-left px-4 py-2.5 rounded text-xs font-bold transition-all border ${(schemaParams[key] !== undefined ? schemaParams[key] : schema.default) === optionValue ? 'text-primary bg-primary/10 border-primary/20' : 'text-zinc-200 border-transparent hover:bg-zinc-900 hover:text-white'}`;
+        optionBtn.className = `w-full text-left px-4 py-2.5 rounded text-xs font-bold transition-all border ${schemaParams[key] === optionValue ? 'text-primary bg-primary/10 border-primary/20' : 'text-zinc-200 border-transparent hover:bg-zinc-900 hover:text-white'}`;
         optionBtn.textContent = optionLabel;
         optionBtn.dataset.help = 'option';
         optionBtn.addEventListener('click', () => {
@@ -1459,39 +1459,29 @@ export function AudioStudio() {
       // Tone / Emotion / Pitch go out only for models whose schema has those fields.
       Object.assign(mergedSchemaParams, deliveryParams(selectedModel, { tone: toneValue, emotion: emotionValue, pitch }));
 
-      // The model's own settings (stability, vocal gender, title, format, ...). The API client sends only a fixed list of
-      // fields by itself, so these go through extraParams or they never reach the request. `model` is the studio's own key.
-      // `model` here is the engine version the user picked (Suno V6, ...); it goes out as the payload's `model`, while the
-      // studio's own model id (selectedModel.id) stays the one that picks the endpoint.
-      const { signal: _signal, onRequestId: _onRequestId, model: modelVersion, ...pickedSettings } = mergedSchemaParams;
-      const schemaExtras = typeof modelVersion === 'string' && modelVersion ? { ...pickedSettings, model: modelVersion } : pickedSettings;
-
       if (modelType === 'music') {
         result = await muapi.generateMusic({
+          model: selectedModel.id,
           prompt: processedPrompt,
           style: style || undefined,
           duration: parseInt(duration),
           ...mergedSchemaParams,
-          model: selectedModel.id,
-          extraParams: schemaExtras,
         });
       } else if (modelType === 'tts') {
         result = await muapi.generateAudio({
+          model: selectedModel.id,
           prompt: processedPrompt, // generateAudio sends `prompt`; `text` was silently dropped
           text: processedPrompt,
           speed: speed,
           voice: selectedVoice,
           ...mergedSchemaParams,
-          model: selectedModel.id,
-          extraParams: schemaExtras,
         });
       } else {
         const params = {
+          model: selectedModel.id,
           prompt: processedPrompt,
           duration: parseInt(duration),
           ...mergedSchemaParams,
-          model: selectedModel.id,
-          extraParams: schemaExtras,
         };
         if (style) params.style = style;
         result = await muapi.generateAudio(params);

@@ -6,7 +6,7 @@ import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { uploadMediaFile } from '../lib/editor/upload.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { createSafeVideo } from '../lib/security.js';
-import { createAdvancedControls, ADVANCED_EXTRA_KEYS, pickAdvancedExtras, isV2VSetting, pickV2VSettings } from '../lib/studioControls.js';
+import { createAdvancedControls } from '../lib/studioControls.js';
 import { arrangeActionRow, ADVANCED_ICON } from './studio/actionRow.js';
 import { openComposerPopover } from './studio/promptComposer.js';
 import { createCostLine } from './studio/costEstimate.js';
@@ -1065,21 +1065,12 @@ generateBtn.type = 'button';
 
     let dynamicControls = null;
 
-    // Settings the studio draws itself in text / image mode (and hides in video-to-video mode), so the Advanced panel
-    // leaves them out there. Shared with the panel so its request payload follows the mode.
-    const STUDIO_OWNED_KEYS = ['aspect_ratio', 'duration', 'resolution', 'quality'];
-    const advancedExclude = new Set(STUDIO_OWNED_KEYS);
-
     const getAdvancedModel = () => {
       const base = getExtendedModel(getCurrentModel());
       if (!base) return null;
-      // Video-to-video hides every studio control, so the panel shows all of the model's own settings
-      // (upscale factor, language, resolution, ...) minus the media and prompt fields the studio fills itself.
-      advancedExclude.clear();
-      if (!v2vMode) STUDIO_OWNED_KEYS.forEach((k) => advancedExclude.add(k));
       const advancedInputs = {};
       for (const [key, schema] of Object.entries(base.inputs || {})) {
-        if (v2vMode ? isV2VSetting(key, schema) : (key === 'negative_prompt' || key === 'seed' || ADVANCED_EXTRA_KEYS.includes(key))) {
+        if (key === 'negative_prompt' || key === 'seed') {
           advancedInputs[key] = schema;
         }
       }
@@ -1095,7 +1086,7 @@ generateBtn.type = 'button';
         model: advModel,
         state: { imageMode, v2vMode },
         container: controlsContainer,
-        exclude: advancedExclude,
+        exclude: new Set(['aspect_ratio', 'duration', 'resolution', 'quality']),
       });
     };
 
@@ -1238,10 +1229,6 @@ generateBtn.type = 'button';
             qualityBtn.style.display = 'none';
             extendBanner.classList.add('hidden');
             extendBanner.classList.remove('flex');
-            if (dynamicControls) {
-              const advModel = getAdvancedModel();
-              if (advModel) dynamicControls.update(advModel);
-            }
             return;
         }
 
@@ -2152,9 +2139,6 @@ generateBtn.type = 'button';
                 if (nativeAudio) v2vParams.native_audio = true;
                 if (prompt) v2vParams.prompt = prompt;
                 if (v2vNeedsImage() && uploadedImageUrl) v2vParams.image_url = uploadedImageUrl;
-                // The model's own settings from the Advanced panel (only when it was opened), limited to this model's inputs.
-                const v2vSettings = pickV2VSettings(dynamicControls ? dynamicControls.getPayload() : {}, v2vModels.find((m) => m.id === selectedModel)?.inputs);
-                if (Object.keys(v2vSettings).length) v2vParams.extraParams = v2vSettings;
                 const res = await muapi.processV2V(v2vParams);
                 if (res && res.url) {
                     const genId = res.id || res.request_id || Date.now().toString();
@@ -2182,8 +2166,6 @@ generateBtn.type = 'button';
                 const advancedPayload = dynamicControls ? dynamicControls.getPayload() : {};
                 if (!isWanI2V && advancedPayload.negative_prompt) i2vParams.negative_prompt = advancedPayload.negative_prompt;
                 if (!isWanI2V && advancedPayload.seed) i2vParams.seed = advancedPayload.seed;
-                const advancedExtras = pickAdvancedExtras(advancedPayload);
-                if (Object.keys(advancedExtras).length) i2vParams.extraParams = advancedExtras;
                 const durations = getCurrentDurations(selectedModel);
                 if (durations.length > 0) i2vParams.duration = selectedDuration;
                 const resolutions = getCurrentResolutions(selectedModel);
@@ -2229,8 +2211,6 @@ generateBtn.type = 'button';
             const advancedPayload = dynamicControls ? dynamicControls.getPayload() : {};
             if (advancedPayload.negative_prompt) params.negative_prompt = advancedPayload.negative_prompt;
             if (advancedPayload.seed) params.seed = advancedPayload.seed;
-            const advancedExtras = pickAdvancedExtras(advancedPayload);
-            if (Object.keys(advancedExtras).length) params.extraParams = advancedExtras;
 
             // Extend mode: pass stored request_id, skip aspect_ratio
             if (isExtendMode) {

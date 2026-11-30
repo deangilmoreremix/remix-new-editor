@@ -119,8 +119,8 @@ function checkOutputIntegrity(result) {
 /**
  * Settings an app passes explicitly (`params.extraParams`) for a model whose bundled schema does not
  * list them (e.g. Video Background Remover's background colour). They only fill keys the client has not
- * already set, and only plain string / number / boolean values (or flat lists of them) under simple names, so they
- * can never replace a validated field or smuggle in nested data.
+ * already set, and only plain string / number / boolean values under simple names, so they can never
+ * replace a validated field or smuggle in nested data.
  */
 function mergeExtraParams(finalPayload, extra) {
     if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return finalPayload;
@@ -128,8 +128,6 @@ function mergeExtraParams(finalPayload, extra) {
         if (key in finalPayload || value === undefined || value === null || value === '') continue;
         if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(key)) continue;
         if (['string', 'number', 'boolean'].includes(typeof value)) finalPayload[key] = value;
-        // A flat, non-empty list of strings or numbers (media URLs such as audios_list) is not nested data.
-        else if (Array.isArray(value) && value.length > 0 && value.every((x) => ['string', 'number'].includes(typeof x))) finalPayload[key] = [...value];
     }
     return finalPayload;
 }
@@ -724,9 +722,6 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
-        // Video settings the studio passes explicitly (generate_audio, camera_fixed, ...); never replace a field set above.
-        mergeExtraParams(finalPayload, params.extraParams);
-
         try {
             const response = await fetch(this.proxyUrl, {
                 method: 'POST',
@@ -1284,16 +1279,6 @@ export class MuapiClient {
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
 
-        // The model's own settings (resolution, seed, ...). The studio draws every input of the model and sends its values
-        // here; only keys the model lists are forwarded, and never over a field set above.
-        const modelInputKeys = new Set(Object.keys(modelInfo?.inputs || {}).map((k) => k.trim()));
-        for (const [key, value] of Object.entries(params)) {
-            if (key in finalPayload || key === 'signal' || key === 'extraParams' || !modelInputKeys.has(key)) continue;
-            if (value === undefined || value === null || value === '') continue;
-            finalPayload[key] = value;
-        }
-        mergeExtraParams(finalPayload, params.extraParams);
-
         try {
              const response = await fetch(this.proxyUrl, {
                  method: 'POST',
@@ -1343,9 +1328,7 @@ export class MuapiClient {
 
         const finalPayload = {};
 
-        // For an endpoint with its own `model` setting (Suno / MiniMax version) the payload's `model` is that version, sent
-        // through extraParams; the studio's model id is only used above to find the endpoint.
-        if (params.model && !modelInfo?.inputs?.model) finalPayload.model = params.model;
+        if (params.model) finalPayload.model = params.model;
         // Speech callers pass the text as `text`; it was never forwarded. Send it as `prompt`.
         const spokenText = params.prompt || params.text;
         if (spokenText) finalPayload.prompt = spokenText;
@@ -1367,13 +1350,6 @@ export class MuapiClient {
 
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
-
-        // The model's own settings from the studio (stability, volume, format, ...). Never replaces a field set above.
-        mergeExtraParams(finalPayload, params.extraParams);
-        // MiniMax speech endpoints name the voice `voice_id`; the studio's Voice picker holds MiniMax voice ids.
-        if (!finalPayload.voice_id && params.voice && modelInfo?.provider === 'minimax' && modelInfo?.inputs?.voice_id) {
-            finalPayload.voice_id = params.voice;
-        }
 
         try {
              const response = await fetch(this.proxyUrl, {
@@ -1434,9 +1410,6 @@ export class MuapiClient {
         if (params.reference_audios?.length) finalPayload.reference_audios = params.reference_audios;
         if (params.last_image_url) finalPayload.last_image_url = params.last_image_url;
         if (params.sheet_url) finalPayload.sheet_url = params.sheet_url;
-
-        // The model's own settings from the studio (vocal gender, style weight, title, ...). Never replaces a field set above.
-        mergeExtraParams(finalPayload, params.extraParams);
 
         try {
              const response = await fetch(this.proxyUrl, {
@@ -2166,6 +2139,8 @@ export class MuapiClient {
             'audio_url', 'image_url', 'video_url', 'prompt', 'resolution', 'seed',
             'webhook_url', 'native_audio', 'reference_images', 'reference_videos',
             'reference_audios', 'last_image_url', 'sheet_url', 'signal',
+            'mode', 'separate_vocal', 'open_scenedet', 'align_audio',
+            'align_audio_reverse', 'templ_start_seconds',
             'name', 'negative_prompt', 'guidance_scale', 'steps',
             'denoise_strength', 'effect_strength', 'cfg_scale', 'prompt_extend',
             'first_frame_url', 'last_frame_url', 'character_consistency',
