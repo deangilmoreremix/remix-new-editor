@@ -1,4 +1,4 @@
-/* global process, console, localStorage */
+/* global process, console, localStorage, URL */
 // Records the three "before Retarget" scenes, one clip each plus one joined cut. They end where Retarget turns on,
 // so no viewing sessions are created:
 //   01-editor-scenes    Timeline Editor: new project, add a video, split it into scenes, publish, map the scenes
@@ -7,7 +7,8 @@
 // Usage: node tests/e2e/retarget-demo/record-before.mjs [workdir]   (run signin.mjs first, cleanup-before.mjs after)
 // Safe by construction: nothing is generated, "Write the page with AI" and the lead form are never touched, no email is sent.
 import fs from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { encodeAll } from './encode.mjs';
 import { launch, sleep, caption, glide, point, wheel, openPanel, createRecorder } from './lib.mjs';
 import { workDir, VIDEO, BEFORE, sectionsText } from './config.mjs';
@@ -39,6 +40,70 @@ const abort = async (why) => {
   process.exit(2);
 };
 const tab = (page, name) => page.locator('button.top-nav__tab').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
+
+// Run order matters on the live account: the Library's Retarget button only opens the video's Retarget tab while no other video is
+// published, so the Library scene goes first and its test project is removed before the next scene publishes anything.
+const removeLibraryProject = () => {
+  for (let i = 0; i < 3; i += 1) {
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL('./cleanup.mjs', import.meta.url)), dir], { encoding: 'utf8', env: { ...process.env, RETARGET_DEMO_TITLE: BEFORE.libraryPrompt }, timeout: 180000 });
+    if (/FOUND_CARDS 0/.test(`${r.stdout}`)) return;
+  }
+};
+// ---------------- 02 library: a finished video -> Retarget ----------------
+// The Library lists what studios generate. The QA account has no generation key, so one Library item is added to this browser
+// (same shape a studio writes) pointing at a real hosted video. It is a stand-in for a finished studio result, and the video says so.
+const ok2 = await runScene('02-library-retarget', true, async (page, shot) => {
+  await page.goto('https://smartvid.app/library', { waitUntil: 'domcontentloaded' });
+  await sleep(5000);
+  const skip = page.getByRole('button', { name: /skip for now/i });
+  if (await skip.isVisible().catch(() => false)) await skip.click();
+  await caption(page, 'Before Retarget · Or start from a finished video in your Library');
+  await sleep(2200);
+  await glide(page, page.locator('[data-library-filter="videos"]'));
+  await sleep(1800);
+  await caption(page, 'A sample video stands in for a studio result here');
+  await sleep(2200);
+  await glide(page, page.locator('div.aspect-square.group.cursor-pointer'));
+  await page.locator('button[data-action="retarget"]').first().waitFor({ timeout: 15000 });
+  await sleep(1500);
+  await caption(page, 'Open the video and choose Retarget');
+  await point(page, page.locator('button[data-action="retarget"]'), { pause: 1200 });
+  await shot('preview');
+  await glide(page, page.locator('button[data-action="retarget"]'));
+  // The app opens the video's Retarget tab by itself; if it only lands on the project list, open the video's card by hand.
+  const followUps = page.getByText('Recommended follow-ups', { exact: true }).first();
+  if (!(await followUps.waitFor({ timeout: 30000 }).then(() => true, () => false))) {
+    await caption(page, 'Retarget is set up. Open the video from Published & analytics');
+    await sleep(2000);
+    const title = page.getByText(BEFORE.libraryPrompt, { exact: true }).first();
+    await title.waitFor({ timeout: 30000 });
+    await title.scrollIntoViewIfNeeded();
+    await glide(page, title.locator('xpath=ancestor::*[.//button[contains(@class,"prj-primary")]][1]').locator('button.prj-primary'));
+    await sleep(2500);
+    await glide(page, page.getByText('Retarget', { exact: true }));
+    await followUps.waitFor({ timeout: 30000 });
+  }
+  await sleep(2500);
+  await caption(page, 'Retarget is set up for this video. It opens in Analytics');
+  await sleep(2500);
+  await shot('opened');
+  await wheel(page, 900);
+  await sleep(1500);
+  await caption(page, 'A single clip has no scenes, so type its sections by time');
+  const box = page.locator('textarea[data-sections-text]');
+  await glide(page, box);
+  await box.pressSequentially(sectionsText(), { delay: 22 });
+  await sleep(1200);
+  await glide(page, page.locator('[data-save-sections]'));
+  await sleep(3000);
+  await shot('sections');
+}, {
+  init: (u) => { try { localStorage.setItem('video_history', JSON.stringify([{ id: 'sample-1', url: u, prompt: 'Fashion commercial: red satin dress in a studio', model: 'sample video', type: 'video', timestamp: new Date().toISOString() }])); } catch { /* ignore */ } },
+  initArg: BEFORE.libraryUrl,
+});
+if (!ok2) await abort('scene 02 failed');
+
+removeLibraryProject();
 
 // ---------------- 01 editor: scenes, publish, map ----------------
 const ok1 = await runScene('01-editor-scenes', true, async (page, shot) => {
@@ -145,60 +210,6 @@ const ok1 = await runScene('01-editor-scenes', true, async (page, shot) => {
   await shot('mapped');
 });
 if (!ok1) await abort('scene 01 failed');
-
-// ---------------- 02 library: a finished video -> Retarget ----------------
-// The Library lists what studios generate. The QA account has no generation key, so one Library item is added to this browser
-// (same shape a studio writes) pointing at a real hosted video. It is a stand-in for a finished studio result, and the video says so.
-const ok2 = await runScene('02-library-retarget', true, async (page, shot) => {
-  await page.goto('https://smartvid.app/library', { waitUntil: 'domcontentloaded' });
-  await sleep(5000);
-  const skip = page.getByRole('button', { name: /skip for now/i });
-  if (await skip.isVisible().catch(() => false)) await skip.click();
-  await caption(page, 'Before Retarget · Or start from a finished video in your Library');
-  await sleep(2200);
-  await glide(page, page.locator('[data-library-filter="videos"]'));
-  await sleep(1800);
-  await caption(page, 'A sample video stands in for a studio result here');
-  await sleep(2200);
-  await glide(page, page.locator('div.aspect-square.group.cursor-pointer'));
-  await page.locator('button[data-action="retarget"]').first().waitFor({ timeout: 15000 });
-  await sleep(1500);
-  await caption(page, 'Open the video and choose Retarget');
-  await point(page, page.locator('button[data-action="retarget"]'), { pause: 1200 });
-  await shot('preview');
-  await glide(page, page.locator('button[data-action="retarget"]'));
-  // The app opens the video's Retarget tab by itself; if it only lands on the project list, open the video's card by hand.
-  const followUps = page.getByText('Recommended follow-ups', { exact: true }).first();
-  if (!(await followUps.waitFor({ timeout: 30000 }).then(() => true, () => false))) {
-    await caption(page, 'Retarget is set up. Open the video from Published & analytics');
-    await sleep(2000);
-    const title = page.getByText(BEFORE.libraryPrompt, { exact: true }).first();
-    await title.waitFor({ timeout: 30000 });
-    await title.scrollIntoViewIfNeeded();
-    await glide(page, title.locator('xpath=ancestor::*[.//button[contains(@class,"prj-primary")]][1]').locator('button.prj-primary'));
-    await sleep(2500);
-    await glide(page, page.getByText('Retarget', { exact: true }));
-    await followUps.waitFor({ timeout: 30000 });
-  }
-  await sleep(2500);
-  await caption(page, 'Retarget is set up for this video. It opens in Analytics');
-  await sleep(2500);
-  await shot('opened');
-  await wheel(page, 900);
-  await sleep(1500);
-  await caption(page, 'A single clip has no scenes, so type its sections by time');
-  const box = page.locator('textarea[data-sections-text]');
-  await glide(page, box);
-  await box.pressSequentially(sectionsText(), { delay: 22 });
-  await sleep(1200);
-  await glide(page, page.locator('[data-save-sections]'));
-  await sleep(3000);
-  await shot('sections');
-}, {
-  init: (u) => { try { localStorage.setItem('video_history', JSON.stringify([{ id: 'sample-1', url: u, prompt: 'Fashion commercial: red satin dress in a studio', model: 'sample video', type: 'video', timestamp: new Date().toISOString() }])); } catch { /* ignore */ } },
-  initArg: BEFORE.libraryUrl,
-});
-if (!ok2) await abort('scene 02 failed');
 
 // ---------------- 03 video page: upload, design, publish, Retarget on ----------------
 await runScene('03-video-page', true, async (page, shot) => {
