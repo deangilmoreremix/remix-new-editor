@@ -74,3 +74,10 @@ No new dependencies, backend calls, API keys, database tables or AI credits. Exp
 | Hover time on the seek bar | watch page | done, unit-tested only |
 
 Deliberately not built: IndexedDB (nothing needs more than `localStorage`), a single shared control bar component (the viewers are different technologies: vanilla DOM, React/Remotion, and the interactive watch page), and the Remotion items listed above.
+
+## Screenshots
+
+Taken in Chromium from the real viewer playing real footage (`public/media/promptfeed/videos/3310_*`, converted to WebM only because the test browser cannot decode H.264). Earlier test runs used a synthetic colour-bar clip; the browser checks now run against this footage.
+
+- `docs/playback-screenshots/simple-view.png`: default Simple view.
+- `docs/playback-screenshots/improve-picture-cinema.png`: Improve Picture with the Cinema preset (picture only; controls unchanged).
