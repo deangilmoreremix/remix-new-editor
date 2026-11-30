@@ -557,7 +557,10 @@ h2.generator-offer__text { font-size: 30px; }
 /* ------------------------------------------------------------ 9-step additions */
 .tg-rail { overflow-x: auto; }
 .tg-rail__step { flex: none; }
-.tg-rail__step:not(:last-child)::after { flex: 1 1 14px; min-width: 10px; max-width: 64px; margin: 0 8px; content: ''; }
+.tg-rail__step:not(:last-child)::after { flex: 1 1 8px; min-width: 6px; max-width: 28px; margin: 0 6px; content: ''; }
+.tg-rail { padding-left: 18px; padding-right: 18px; }
+.tg-rail__step { gap: 6px; padding-left: 4px; padding-right: 4px; }
+.tg-rail__label { font-size: 11px; letter-spacing: 0.06em; }
 .tg-niche, .tg-simple { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .tg-niche .list-items { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .tg-niche .niche-script { align-items: center; justify-content: center; text-align: center; min-height: 110px; }
@@ -568,3 +571,5 @@ h2.generator-offer__text { font-size: 30px; }
 .tg-summarylist dt { color: var(--tg-muted); }
 .tg-summarylist dd { margin: 0; overflow-wrap: anywhere; color: var(--tg-strong); }
 .tg-voice-preview { max-width: 560px; }
+.tg-simple__body { flex: 1 1 auto; min-height: 0; padding-right: 6px; }
+.tg-voice-preview { max-width: 440px; flex: none; }
