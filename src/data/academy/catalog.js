@@ -440,6 +440,7 @@ export const ACADEMY_TRACKS = [
     ],
     "templateIds": [],
     "assetIds": [
+      "studio-guides::retarget-journey",
       "studio-guides::before-editor-scenes",
       "studio-guides::before-library-retarget",
       "studio-guides::before-video-page",
@@ -1453,6 +1454,7 @@ export const ACADEMY_LESSONS = [
     "rawPath": "/academy/studio-guides/raw/lessons/01-video-analytics-and-retarget.md",
     "relatedTemplateIds": [],
     "relatedAssetIds": [
+      "studio-guides::retarget-journey",
       "studio-guides::before-editor-scenes",
       "studio-guides::before-library-retarget",
       "studio-guides::before-video-page",
@@ -3701,6 +3703,22 @@ export const ACADEMY_ASSETS = [
     "tags": [
       "15-ai-agents-and-vibe-coding"
     ]
+  },
+  {
+    "id": "studio-guides::retarget-journey",
+    "title": "Video Analytics and Retarget: the complete journey",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-journey.poster.webp",
+    "thumbnail": "/landing-videos/retarget-journey.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "From a video file to what viewers did: split a video into scenes or start from your Library or a Video Page, publish with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. Eight steps in one video.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-journey.mp4",
+    "gifSrc": "/landing-videos/retarget-journey.poster.webp"
   },
   {
     "id": "studio-guides::retarget-full",

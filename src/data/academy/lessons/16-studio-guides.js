@@ -4,6 +4,7 @@
 // src/data/featureVideos.json (shared with the landing section and the studio guides).
 
 const VIDEO_ASSET_IDS = [
+  'studio-guides::retarget-journey',
   'studio-guides::before-editor-scenes',
   'studio-guides::before-library-retarget',
   'studio-guides::before-video-page',

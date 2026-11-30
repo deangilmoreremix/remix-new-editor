@@ -23,7 +23,7 @@ Video Analytics & Retarget lives in the Timeline Editor, in the Project Manager'
 ## Do It
 
 ### Before you start: get a video to publish
-Retarget follows a published video, and it follows the video's scenes or sections. There are three ways to get one, and the first three videos in this lesson show each.
+Retarget follows a published video, and it follows the video's scenes or sections. There are three ways to get one, and the three videos titled Get a video to publish show each.
 
 * **Timeline Editor.** Press **New Project**, add a video in the **Edit** tab and drag it onto the video track. One clip is one scene and Retarget needs at least two, so press **B** for the Blade tool and click the clip twice to cut it into three scenes (**V** returns to Select). On the **Publish** tab press **Publish video**. Each scene becomes a row in **Map sections to interests**, named after its clip, so use the Label to say what each part is about.
 * **Library or a studio.** Open a finished video in the **Library**, or a studio's result, and press **Retarget**. A single clip has no scenes, so type its sections by time and press **Save sections**.

@@ -29,7 +29,7 @@ describe('Video Analytics & Retarget landing section', () => {
     const s = VideoAnalyticsRetargetSection();
     document.body.appendChild(s);
     const name = () => s.querySelector('[data-va-name]').textContent;
-    expect(name()).toMatch(/full walkthrough/i);
+    expect(name()).toMatch(/complete journey/i);
     const tab = s.querySelector('[data-va-tab="retarget-alert-level"]');
     tab.click();
     expect(tab.getAttribute('aria-pressed')).toBe('true');

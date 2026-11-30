@@ -11,9 +11,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const GUIDE_URL = '/studios/video-analytics-retarget/';
 const LESSON_URL = '/academy/track/studio-guides/lesson/studio-guides::01-video-analytics-and-retarget';
 
-// The full walkthrough first, then the five steps in order. Text on the cards is the landing page's own short copy.
+// The complete journey first, then the Retarget-only walkthrough, then the five steps in order. Text on the cards is the landing page's own short copy.
 const TABS = [
-  { id: 'retarget-full', tab: 'Full walkthrough' },
+  { id: 'retarget-journey', tab: 'Complete journey' },
+  { id: 'retarget-full', tab: 'Retarget only' },
   { id: 'retarget-attach', tab: '1 · Publish' },
   { id: 'retarget-alert-level', tab: '2 · Alert level' },
   { id: 'retarget-viewer', tab: '3 · A viewer watches' },
@@ -50,7 +51,7 @@ export function VideoAnalyticsRetargetSection() {
 
   if (!tabs.length) return section;
 
-  const fullSeconds = videos['retarget-full']?.seconds;
+  const fullSeconds = (videos['retarget-journey'] || videos['retarget-full'])?.seconds;
 
   section.innerHTML = `
     <div class="container mx-auto max-w-6xl">

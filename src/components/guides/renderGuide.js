@@ -269,7 +269,7 @@ export function renderGuideHtml(g, allCount) {
     grp.items.push(v);
   }
   const GROUP_ORDER = Object.keys(GROUP_LABELS);
-  const groupRank = (key) => (GROUP_ORDER.includes(key) ? GROUP_ORDER.indexOf(key) : GROUP_ORDER.length);
+  const groupRank = (key) => (!key ? -1 : GROUP_ORDER.includes(key) ? GROUP_ORDER.indexOf(key) : GROUP_ORDER.length); // videos without a group lead, with no heading
   vidGroups.sort((a, b) => groupRank(a.key) - groupRank(b.key)); // stable: groups outside the list keep their order
   const vidsHtml = vidGroups.map((grp) => `${grp.key && vidGroups.length > 1 ? `<h3 class="sg-vidgroup" style="margin:${grp === vidGroups[0] ? '0' : '28px'} 0 12px">${esc(GROUP_LABELS[grp.key] || grp.key)}</h3>` : ''}<div class="sg-grid sg-vids">${grp.items.map(vidCard).join('')}</div>`).join('');
   add('walkthroughs', `Video walkthroughs (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.', vidsHtml));
