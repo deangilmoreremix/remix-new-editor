@@ -429,6 +429,24 @@ export const ACADEMY_TRACKS = [
       "15-ai-agents-and-vibe-coding::vibe-coding-workspace-motion",
       "15-ai-agents-and-vibe-coding::vibe-coding-workspace"
     ]
+  },
+  {
+    "slug": "studio-guides",
+    "title": "Studio Guides",
+    "summary": "Short lessons on the features of the app itself, each with screen recordings of the real thing.",
+    "order": 16,
+    "lessonIds": [
+      "studio-guides::01-video-analytics-and-retarget"
+    ],
+    "templateIds": [],
+    "assetIds": [
+      "studio-guides::retarget-full",
+      "studio-guides::retarget-attach",
+      "studio-guides::retarget-alert-level",
+      "studio-guides::retarget-viewer",
+      "studio-guides::retarget-stats",
+      "studio-guides::retarget-alert-audience"
+    ]
   }
 ];
 
@@ -1419,6 +1437,25 @@ export const ACADEMY_LESSONS = [
     "relatedTemplateIds": [],
     "relatedAssetIds": [
       "15-ai-agents-and-vibe-coding::micro-tool-app-interface"
+    ]
+  },
+  {
+    "id": "studio-guides::01-video-analytics-and-retarget",
+    "trackSlug": "studio-guides",
+    "order": 1,
+    "title": "Video Analytics & Retarget: See Who Watched and What to Follow Up On",
+    "summary": "Publish a video, map its sections to interests, and let real viewing tell you what to make next.",
+    "time": "~25 minutes",
+    "prerequisites": "None",
+    "rawPath": "/academy/studio-guides/raw/lessons/01-video-analytics-and-retarget.md",
+    "relatedTemplateIds": [],
+    "relatedAssetIds": [
+      "studio-guides::retarget-full",
+      "studio-guides::retarget-attach",
+      "studio-guides::retarget-alert-level",
+      "studio-guides::retarget-viewer",
+      "studio-guides::retarget-stats",
+      "studio-guides::retarget-alert-audience"
     ]
   }
 ];
@@ -3658,6 +3695,102 @@ export const ACADEMY_ASSETS = [
     "tags": [
       "15-ai-agents-and-vibe-coding"
     ]
+  },
+  {
+    "id": "studio-guides::retarget-full",
+    "title": "Video analytics and Retarget: the full walkthrough",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-full.poster.webp",
+    "thumbnail": "/landing-videos/retarget-full.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Publish a video with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. All five steps in one video.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-full.mp4",
+    "gifSrc": "/landing-videos/retarget-full.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-attach",
+    "title": "1. Publish with Retarget on",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-01-attach.poster.webp",
+    "thumbnail": "/landing-videos/retarget-01-attach.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Publish a video from the Published & analytics panel, then map its sections to products, services, pricing or a call to action so Retarget knows what each part is about.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-01-attach.mp4",
+    "gifSrc": "/landing-videos/retarget-01-attach.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-alert-level",
+    "title": "2. Choose when you are alerted",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-02-alert-level.poster.webp",
+    "thumbnail": "/landing-videos/retarget-02-alert-level.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Set the High-interest threshold in Notifications. An alert fires when a viewing session's interest score reaches it. The default is 60.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-02-alert-level.mp4",
+    "gifSrc": "/landing-videos/retarget-02-alert-level.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-viewer",
+    "title": "3. A viewer watches",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-03-viewer.poster.webp",
+    "thumbnail": "/landing-videos/retarget-03-viewer.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Anyone with the public link can watch, with no account. Plays, watch time and completion are recorded for the video's owner.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-03-viewer.mp4",
+    "gifSrc": "/landing-videos/retarget-03-viewer.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-stats",
+    "title": "4. Read the analytics",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-04-stats.poster.webp",
+    "thumbnail": "/landing-videos/retarget-04-stats.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Overview shows plays, unique viewers, completion rate and average watch time. The Retarget tab turns the sections viewers watched into recommended follow-ups.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-04-stats.mp4",
+    "gifSrc": "/landing-videos/retarget-04-stats.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-alert-audience",
+    "title": "5. Alerts and audience",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-05-alert-audience.poster.webp",
+    "thumbnail": "/landing-videos/retarget-05-alert-audience.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "A high-interest alert names the viewer's strongest interest and its score. The Audience tab groups anonymous viewing sessions into segments and interests.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-05-alert-audience.mp4",
+    "gifSrc": "/landing-videos/retarget-05-alert-audience.poster.webp"
   }
 ];
 
