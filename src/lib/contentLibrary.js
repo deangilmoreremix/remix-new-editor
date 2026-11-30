@@ -1,6 +1,7 @@
-import { supabase, isSupabaseConfigured } from './supabase.js';
+// getUserKey here is the shared-database identity: the verified Clerk id when signed in, else 'anonymous'
+// (not the offline per-MuAPI-key hash from userKey.js), so rows are owned by the account.
+import { supabase, isSupabaseConfigured, getUserKey, getClerkUserId } from './supabase.js';
 import { uploadFileToStorage } from '../lib/uploadService.js';
-import { getUserKey } from './userKey.js';
 import { formatErrorMessage } from './errorMessages.js';
 
 // ── Saved content (local store) ──────────────────────────────────────────
@@ -61,10 +62,13 @@ export function removeSavedContent(idOrUrl) {
 
 export async function listContentLibrary() {
   const saved = readSaved();
-  if (!isSupabaseConfigured()) return saved;
+  // Only the signed-in account's own rows: the table's read policy lets anyone read every row.
+  const ownerId = getClerkUserId();
+  if (!isSupabaseConfigured() || !ownerId) return saved;
   const { data, error } = await supabase
     .from('content_library')
     .select('*')
+    .eq('uploaded_by', ownerId)
     .order('created_at', { ascending: false });
 
   if (error) {

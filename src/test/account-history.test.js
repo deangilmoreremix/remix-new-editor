@@ -1,0 +1,50 @@
+// accountHistory.js: the row shape sent to public.smartvideo_generations and the browser-ownership rule.
+import { describe, it, expect } from 'vitest';
+import { toRow, fromRow, ensureBrowserOwner, HISTORY_OWNER_KEY } from '../lib/accountHistory.js';
+
+const store = (init = {}) => {
+  const m = new Map(Object.entries(init));
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+};
+
+describe('toRow', () => {
+  it('keeps only what the table takes, never an owner (the database sets it from the token)', () => {
+    const row = toRow({ id: '1', url: 'https://cdn.test/v.mp4', type: 'video', studio: 'video', prompt: 'p', model: 'm', request_id: 'req_1', timestamp: '2026-01-02T03:04:05.000Z', clerk_user_id: 'someone_else' });
+    expect(row).toEqual({ studio: 'video', type: 'video', url: 'https://cdn.test/v.mp4', thumbnail_url: null, prompt: 'p', model: 'm', parameters: { muapi_request_id: 'req_1' }, created_at: '2026-01-02T03:04:05.000Z' });
+  });
+  it('drops entries the table would refuse: no https URL (blob:, data:, http:)', () => {
+    expect(toRow({ url: 'blob:https://x/1' })).toBeNull();
+    expect(toRow({ url: 'data:image/png;base64,AAA' })).toBeNull();
+    expect(toRow({ url: 'http://x/a.png' })).toBeNull();
+  });
+  it('unknown type becomes image; oversized parameters are dropped', () => {
+    const row = toRow({ url: 'https://x/a', type: 'text', parameters: { big: 'x'.repeat(70000) } });
+    expect(row.type).toBe('image');
+    expect(row.parameters).toEqual({});
+  });
+});
+
+it('fromRow gives the entry shape the picker and Library read', () => {
+  expect(fromRow({ id: 'r', url: 'https://x/v.mp4', type: 'video', studio: 'video', created_at: 't', parameters: null, prompt: null, model: null, thumbnail_url: null }))
+    .toEqual({ id: 'r', url: 'https://x/v.mp4', prompt: '', model: '', studio: 'video', type: 'video', timestamp: 't', parameters: {}, thumbnail_url: 'https://x/v.mp4', source: 'cloud' });
+});
+
+describe('ensureBrowserOwner', () => {
+  it('same account: nothing changes', () => {
+    const s = store({ [HISTORY_OWNER_KEY]: 'A', video_history: '[1]' });
+    expect(ensureBrowserOwner(s, 'A')).toBe('mine');
+    expect(s.getItem('video_history')).toBe('[1]');
+  });
+  it('another account: the previous list is cleared and the browser is handed over', () => {
+    const s = store({ [HISTORY_OWNER_KEY]: 'A', video_history: '[1]', muapi_history: '[2]' });
+    expect(ensureBrowserOwner(s, 'B')).toBe('switched');
+    expect(s.getItem('video_history')).toBeNull();
+    expect(s.getItem('muapi_history')).toBeNull();
+    expect(s.getItem(HISTORY_OWNER_KEY)).toBe('B');
+  });
+  it('no owner yet: left for the claim (upload) step', () => {
+    const s = store({ video_history: '[1]' });
+    expect(ensureBrowserOwner(s, 'A')).toBe('unclaimed');
+    expect(s.getItem('video_history')).toBe('[1]');
+  });
+});

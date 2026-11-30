@@ -6,9 +6,9 @@
  * - saveGeneration normalizes studio types correctly
  * - saveGeneration stores request_id in the entry for webhook correlation
  * - deleteGeneration removes entries by URL from the correct localStorage key
- * - loadGenerationHistory merges localStorage entries with a fallback shape
- * - loadGenerationHistory gracefully falls back to localStorage-only when
- *   Supabase is not configured
+ * - loadGenerationHistory merges the signed-in account's history with localStorage
+ * - "videos you already made" follow the account (src/lib/accountHistory.js): a browser's list moves to the first
+ *   account that signs in there, another account never sees it, and signed out it is hidden
  */
 
 import { describe, test, expect, beforeEach, vi } from 'vitest';
@@ -36,18 +36,32 @@ function createStorage() {
 let ls;
 
 // --- Module mocks ---
-vi.mock('../lib/supabase.js', () => ({
-  isSupabaseConfigured: vi.fn(() => true),
-  getSupabaseUrl: vi.fn(() => 'https://test.supabase.co'),
-}));
+// A fake account table behind the supabase client: rows per owner, filtered like the owner-only RLS.
+const account = vi.hoisted(() => ({ owner: null, rows: [], fail: false, upserts: [], deletes: [] }));
+vi.mock('../lib/supabase.js', () => {
+  const query = () => {
+    const q = { filters: {} };
+    q.select = () => q;
+    q.eq = (col, val) => { q.filters[col] = val; return q; };
+    q.order = () => q;
+    q.limit = async () => (account.fail
+      ? { data: null, error: { message: 'down' } }
+      : { data: account.rows.filter((r) => r.clerk_user_id === q.filters.clerk_user_id), error: null });
+    q.upsert = async (rows) => { account.upserts.push(rows); if (account.fail) return { error: { message: 'down' } };
+      rows.forEach((r) => { if (!account.rows.some((x) => x.clerk_user_id === account.owner && x.url === r.url)) account.rows.push({ id: `row-${account.rows.length}`, clerk_user_id: account.owner, created_at: r.created_at || new Date().toISOString(), ...r }); });
+      return { error: null }; };
+    q.delete = () => { const d = { filters: {} }; d.eq = (c, v) => { d.filters[c] = v; if (c === 'url') { account.deletes.push(d.filters); account.rows = account.rows.filter((r) => !(r.clerk_user_id === d.filters.clerk_user_id && r.url === v)); return Promise.resolve({ error: null }); } return d; }; return d; };
+    return q;
+  };
+  return {
+    isSupabaseConfigured: vi.fn(() => true),
+    getClerkUserId: vi.fn(() => account.owner),
+    primeSupabaseIdentity: vi.fn(async () => null),
+    supabase: { from: () => query() },
+  };
+});
 
-vi.mock('../lib/userKey.js', () => ({
-  getUserKey: vi.fn(() => 'test_user_key'),
-}));
-
-// --- Global fetch mock (for Supabase Edge Function calls) ---
-const fetchMock = vi.fn();
-globalThis.fetch = fetchMock;
+const flush = () => new Promise((r) => setTimeout(r, 0));
 
 // --- Import after mocks are set up ---
 let { saveGeneration, deleteGeneration, loadGenerationHistory } = await import('../lib/generationHistory.js');
@@ -55,14 +69,8 @@ let { saveGeneration, deleteGeneration, loadGenerationHistory } = await import('
 beforeEach(async () => {
   ls = createStorage();
   Object.defineProperty(window, 'localStorage', { value: ls, configurable: true });
+  Object.assign(account, { owner: null, rows: [], fail: false, upserts: [], deletes: [] });
 
-  fetchMock.mockReset();
-  fetchMock.mockResolvedValue({
-    ok: true,
-    json: () => Promise.resolve({ data: [] }),
-  });
-
-  // Re-import to get fresh module state with mocked deps
   const mod = await import('../lib/generationHistory.js');
   saveGeneration = mod.saveGeneration;
   deleteGeneration = mod.deleteGeneration;
@@ -207,24 +215,20 @@ describe('deleteGeneration', () => {
 });
 
 describe('loadGenerationHistory', () => {
-  test('returns merged entries from localStorage', async () => {
+  test('signed out: returns entries from localStorage', async () => {
     saveGeneration({ studio: 'image', type: 'image', url: 'https://a.com/1.png', prompt: 'Image 1' });
     saveGeneration({ studio: 'video', type: 'video', url: 'https://b.com/1.mp4', prompt: 'Video 1' });
 
     const results = await loadGenerationHistory();
 
     expect(results).toHaveLength(2);
-    const types = results.map(r => r.type);
-    expect(types).toContain('image');
-    expect(types).toContain('video');
+    expect(results.map((r) => r.type).sort()).toEqual(['image', 'video']);
+    expect(account.upserts).toHaveLength(0);
   });
 
-  test('falls back to localStorage when Supabase returns errors', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: false,
-      json: () => Promise.resolve({ error: 'auth failed' }),
-    });
-
+  test('signed in: falls back to localStorage when the account history fails', async () => {
+    account.owner = 'user_A';
+    account.fail = true;
     saveGeneration({ studio: 'image', type: 'image', url: 'https://a.com/fallback.png', prompt: 'Fallback test' });
 
     const results = await loadGenerationHistory();
@@ -232,59 +236,31 @@ describe('loadGenerationHistory', () => {
     expect(results).toHaveLength(1);
     expect(results[0].url).toBe('https://a.com/fallback.png');
     expect(results[0].source).toBe('local');
+    expect(ls.getItem('sv_history_owner')).toBeNull(); // not claimed yet: retried next time
   });
 
-  test('merges cloud and local, deduplicating by URL', async () => {
-    // Local entry
-    saveGeneration({ studio: 'image', type: 'image', url: 'https://a.com/shared.png', prompt: 'Shared' });
-    saveGeneration({ studio: 'image', type: 'image', url: 'https://b.com/local.png', prompt: 'Local' });
-
-    // Cloud mock returns the shared URL + a cloud-only URL
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({
-        data: [
-          {
-            id: 'cloud-1',
-            output_url: 'https://a.com/shared.png',
-            prompt: 'Shared (cloud enriched)',
-            model_name: 'flux-dev',
-            studio_type: 'image',
-            generation_type: 'image',
-            created_at: new Date().toISOString(),
-            parameters: { muapi_request_id: 'req_abc' },
-            thumbnail_url: 'https://a.com/shared.png',
-          },
-          {
-            id: 'cloud-2',
-            output_url: 'https://c.com/cloud.png',
-            prompt: 'Cloud only',
-            model_name: 'sdxl',
-            studio_type: 'image',
-            generation_type: 'image',
-            created_at: new Date().toISOString(),
-            parameters: {},
-            thumbnail_url: 'https://c.com/cloud.png',
-          },
-        ],
-      }),
-    });
+  test('signed in: merges account and local, account first, deduplicating by URL', async () => {
+    account.owner = 'user_A';
+    ls.setItem('sv_history_owner', 'user_A');
+    account.rows.push(
+      { id: 'cloud-1', clerk_user_id: 'user_A', url: 'https://a.com/shared.png', prompt: 'Shared (cloud)', studio: 'image', type: 'image', created_at: new Date().toISOString(), parameters: {} },
+      { id: 'cloud-2', clerk_user_id: 'user_A', url: 'https://c.com/cloud.png', prompt: 'Cloud only', studio: 'image', type: 'image', created_at: new Date().toISOString(), parameters: {} },
+      { id: 'other', clerk_user_id: 'user_B', url: 'https://z.com/not-mine.png', prompt: 'Not mine', studio: 'image', type: 'image', created_at: new Date().toISOString(), parameters: {} },
+    );
+    ls.setItem('muapi_history', JSON.stringify([
+      { url: 'https://a.com/shared.png', prompt: 'Shared', type: 'image' },
+      { url: 'https://b.com/local.png', prompt: 'Local', type: 'image' },
+    ]));
 
     const results = await loadGenerationHistory();
 
-    expect(results).toHaveLength(3);
-    // Cloud should take priority for shared URL
-    const shared = results.find(r => r.url === 'https://a.com/shared.png');
+    expect(results.map((r) => r.url).sort()).toEqual(['https://a.com/shared.png', 'https://b.com/local.png', 'https://c.com/cloud.png']);
+    const shared = results.find((r) => r.url === 'https://a.com/shared.png');
     expect(shared.source).toBe('cloud');
-    expect(shared.prompt).toBe('Shared (cloud enriched)');
+    expect(shared.prompt).toBe('Shared (cloud)');
   });
 
   test('sorts results by timestamp descending', async () => {
-    fetchMock.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({ data: [] }),
-    });
-
     saveGeneration({ studio: 'image', type: 'image', url: 'https://a.com/old.png', prompt: 'Old', timestamp: '2025-01-01T00:00:00.000Z' });
     saveGeneration({ studio: 'image', type: 'image', url: 'https://a.com/new.png', prompt: 'New', timestamp: '2025-06-01T00:00:00.000Z' });
 
@@ -292,5 +268,68 @@ describe('loadGenerationHistory', () => {
 
     expect(results[0].prompt).toBe('New');
     expect(results[1].prompt).toBe('Old');
+  });
+});
+
+describe('videos you already made follow the account', () => {
+  test('first sign-in on a browser moves its existing list into that account, once', async () => {
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/made-before.mp4', prompt: 'Before sign-in' });
+    account.owner = 'user_A';
+
+    const results = await loadGenerationHistory();
+
+    expect(account.rows.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://a.com/made-before.mp4']]);
+    expect(ls.getItem('sv_history_owner')).toBe('user_A');
+    expect(results.map((r) => r.url)).toEqual(['https://a.com/made-before.mp4']);
+    await loadGenerationHistory();
+    expect(account.upserts).toHaveLength(1); // not uploaded again
+  });
+
+  test('a new result is saved to the signed-in account', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/new.mp4', prompt: 'New' });
+    await flush(); await flush();
+    expect(account.rows.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://a.com/new.mp4']]);
+  });
+
+  test('the same account on another browser sees its videos', async () => {
+    account.owner = 'user_A';
+    account.rows.push({ id: 'r1', clerk_user_id: 'user_A', url: 'https://a.com/elsewhere.mp4', prompt: 'Made on the laptop', studio: 'video', type: 'video', created_at: new Date().toISOString(), parameters: {} });
+
+    const results = await loadGenerationHistory();
+
+    expect(results.map((r) => r.url)).toEqual(['https://a.com/elsewhere.mp4']);
+  });
+
+  test('another account signing in on the same browser never sees the first account\'s videos', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/a-private.mp4', prompt: 'A only' });
+    await loadGenerationHistory();
+
+    account.owner = 'user_B';
+    const results = await loadGenerationHistory();
+
+    expect(results).toEqual([]);
+    expect(ls.getItem('video_history')).toBeNull();
+    expect(ls.getItem('sv_history_owner')).toBe('user_B');
+    expect(account.rows.every((r) => r.clerk_user_id === 'user_A')).toBe(true);
+  });
+
+  test('signed out after using an account: that account\'s list is not shown', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/a-private.mp4', prompt: 'A only' });
+    await loadGenerationHistory();
+
+    account.owner = null;
+    expect(await loadGenerationHistory()).toEqual([]);
+  });
+
+  test('delete removes the account copy too', async () => {
+    account.owner = 'user_A';
+    ls.setItem('sv_history_owner', 'user_A');
+    account.rows.push({ id: 'r1', clerk_user_id: 'user_A', url: 'https://a.com/gone.mp4', studio: 'video', type: 'video', created_at: new Date().toISOString(), parameters: {} });
+    deleteGeneration('https://a.com/gone.mp4', 'video');
+    await flush(); await flush();
+    expect(account.rows).toEqual([]);
   });
 });

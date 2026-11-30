@@ -206,7 +206,11 @@ export async function clearClerkSession({ reload = true } = {}) {
     const preserved = {};
     const preservedSession = {};
     try {
+      // A history list that belongs to an account (sv_history_owner, src/lib/accountHistory.js) is already in that
+      // account's cloud history: drop it, so the next person to sign in on this browser never gets it.
+      const historyOwned = !!localStorage.getItem('sv_history_owner');
       for (const key of preservedLocalKeys) {
+        if (key === 'muapi_history' && historyOwned) continue;
         const value = localStorage.getItem(key);
         if (value !== null) preserved[key] = value;
       }
