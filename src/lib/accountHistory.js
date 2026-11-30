@@ -4,11 +4,12 @@
  *
  * generationHistory.js still keeps a browser copy in localStorage (muapi_history / video_history), which the studios
  * read directly. This module ties that copy to one account:
- *   - HISTORY_OWNER_KEY records which account the browser copy belongs to.
- *   - The first time an account signs in on a browser whose copy has no owner, that copy is uploaded to the account
- *     and the browser copy becomes that account's.
- *   - When a different account signs in, the previous account's browser copy is cleared (it is in that account's
- *     cloud history), so the next person on a shared browser never sees it.
+ *   - HISTORY_OWNER_KEY records which account the browser copy belongs to. A browser copy with no owner becomes the
+ *     account's as soon as it is signed in (on any save or load), and is uploaded to it.
+ *   - Entries are uploaded until they succeed (an entry is marked `synced` only after its upload), so a result saved
+ *     offline or during an outage still reaches the account later.
+ *   - When a different account signs in, the previous account's browser copy is cleared, so the next person on a
+ *     shared browser never sees it; its entries not uploaded yet are kept aside for it until it signs in again.
  *
  * Every function takes its client/storage so it can be tested without a browser or a database.
  */
@@ -82,40 +83,52 @@ export async function deleteFromAccount(client, ownerId, url) {
   return !error;
 }
 
-function readLocal(storage) {
-  const out = [];
-  for (const key of LOCAL_HISTORY_KEYS) {
-    try { out.push(...JSON.parse(storage.getItem(key) || '[]')); } catch { /* ignore a broken list */ }
-  }
-  return out;
-}
+const PENDING_PREFIX = 'sv_history_pending:';
+const readList = (storage, key) => { try { const v = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+const writeList = (storage, key, list) => { try { if (list.length) storage.setItem(key, JSON.stringify(list)); else storage.removeItem(key); } catch { /* storage unavailable */ } };
+const unsynced = (list) => list.filter((e) => e && !e.synced && toRow(e));
 
 /**
- * Synchronous part of the ownership rule, safe to call before any local write: when the browser copy belongs to a
- * different account, clear it and hand the browser to `ownerId`. Returns the state: 'mine' | 'unclaimed' | 'switched'.
+ * Synchronous part of the ownership rule, safe to call before any local write. Returns 'mine' | 'claimed' | 'switched'.
+ *   - no owner yet: the browser's list becomes `ownerId`'s now (it is uploaded by syncBrowserHistory);
+ *   - another owner: that account's entries not yet uploaded are set aside for it (sv_history_pending:<id>, uploaded
+ *     when it signs in again), its list is cleared, and the browser is handed to `ownerId`.
  */
 export function ensureBrowserOwner(storage, ownerId) {
-  if (!ownerId) return 'unclaimed';
+  if (!ownerId) return 'claimed';
   let owner = null;
-  try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return 'unclaimed'; }
+  try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return 'mine'; }
   if (owner === ownerId) return 'mine';
-  if (!owner) return 'unclaimed';
-  try {
-    LOCAL_HISTORY_KEYS.forEach((k) => storage.removeItem(k));
-    storage.setItem(HISTORY_OWNER_KEY, ownerId);
-  } catch { /* storage unavailable */ }
-  return 'switched';
+  if (owner) {
+    const keep = LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k)));
+    if (keep.length) writeList(storage, PENDING_PREFIX + owner, [...readList(storage, PENDING_PREFIX + owner), ...keep].slice(-200));
+    LOCAL_HISTORY_KEYS.forEach((k) => { try { storage.removeItem(k); } catch { /* ignore */ } });
+  }
+  try { storage.setItem(HISTORY_OWNER_KEY, ownerId); } catch { /* storage unavailable */ }
+  return owner ? 'switched' : 'claimed';
 }
 
 /**
- * Ties the browser copy to the signed-in account: an unowned copy is uploaded to the account (once), another
- * account's copy is cleared. Returns 'mine' | 'claimed' | 'switched' | 'failed' (upload failed; retried next time).
+ * Uploads everything of `ownerId`'s that is not in the account yet: browser entries without `synced`, plus anything set
+ * aside for this account while another one used the browser. Entries are marked `synced` only after the upload
+ * succeeds, so a failed or offline save is retried on the next save or load. Returns the number uploaded, or -1.
  */
-export async function claimBrowserHistory(client, storage, ownerId) {
-  const state = ensureBrowserOwner(storage, ownerId);
-  if (state !== 'unclaimed' || !ownerId) return state;
-  const ok = await saveToAccount(client, readLocal(storage)).catch(() => false);
-  if (!ok) return 'failed';
-  try { storage.setItem(HISTORY_OWNER_KEY, ownerId); } catch { /* storage unavailable */ }
-  return 'claimed';
+export async function syncBrowserHistory(client, storage, ownerId) {
+  if (!ownerId) return 0;
+  ensureBrowserOwner(storage, ownerId);
+  const pendingKey = PENDING_PREFIX + ownerId;
+  const todo = [...LOCAL_HISTORY_KEYS.flatMap((k) => unsynced(readList(storage, k))), ...unsynced(readList(storage, pendingKey))];
+  if (!todo.length) return 0;
+  const ok = await saveToAccount(client, todo).catch(() => false);
+  if (!ok) return -1;
+  // Re-read: the list may have changed during the upload. Only the uploaded URLs are marked.
+  const done = new Set(todo.map((e) => e.url));
+  if (storage.getItem(HISTORY_OWNER_KEY) === ownerId) {
+    LOCAL_HISTORY_KEYS.forEach((k) => {
+      const list = readList(storage, k);
+      if (list.some((e) => e && done.has(e.url) && !e.synced)) writeList(storage, k, list.map((e) => (e && done.has(e.url) ? { ...e, synced: true } : e)));
+    });
+  }
+  writeList(storage, pendingKey, readList(storage, pendingKey).filter((e) => !done.has(e?.url)));
+  return todo.length;
 }

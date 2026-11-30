@@ -214,6 +214,11 @@ export async function clearClerkSession({ reload = true } = {}) {
         const value = localStorage.getItem(key);
         if (value !== null) preserved[key] = value;
       }
+      // Results an account made here that have not reached its history yet: kept for it, uploaded when it signs in.
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('sv_history_pending:')) preserved[key] = localStorage.getItem(key);
+      }
     } catch {}
     try {
       for (const key of preservedSessionKeys) {

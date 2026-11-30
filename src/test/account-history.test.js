@@ -42,9 +42,15 @@ describe('ensureBrowserOwner', () => {
     expect(s.getItem('muapi_history')).toBeNull();
     expect(s.getItem(HISTORY_OWNER_KEY)).toBe('B');
   });
-  it('no owner yet: left for the claim (upload) step', () => {
+  it('no owner yet: the browser becomes this account\'s right away, keeping its list for upload', () => {
     const s = store({ video_history: '[1]' });
-    expect(ensureBrowserOwner(s, 'A')).toBe('unclaimed');
+    expect(ensureBrowserOwner(s, 'A')).toBe('claimed');
+    expect(s.getItem(HISTORY_OWNER_KEY)).toBe('A');
     expect(s.getItem('video_history')).toBe('[1]');
+  });
+  it('another account: the previous account\'s results not uploaded yet are set aside for it', () => {
+    const s = store({ [HISTORY_OWNER_KEY]: 'A', video_history: JSON.stringify([{ url: 'https://x/up.mp4', synced: true }, { url: 'https://x/not-yet.mp4' }]) });
+    ensureBrowserOwner(s, 'B');
+    expect(JSON.parse(s.getItem('sv_history_pending:A'))).toEqual([{ url: 'https://x/not-yet.mp4' }]);
   });
 });

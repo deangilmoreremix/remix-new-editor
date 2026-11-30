@@ -236,7 +236,10 @@ describe('loadGenerationHistory', () => {
     expect(results).toHaveLength(1);
     expect(results[0].url).toBe('https://a.com/fallback.png');
     expect(results[0].source).toBe('local');
-    expect(ls.getItem('sv_history_owner')).toBeNull(); // not claimed yet: retried next time
+    expect(ls.getItem('sv_history_owner')).toBe('user_A'); // the browser is A's; the upload is retried
+    account.fail = false;
+    await loadGenerationHistory();
+    expect(account.rows.map((r) => r.url)).toEqual(['https://a.com/fallback.png']);
   });
 
   test('signed in: merges account and local, account first, deduplicating by URL', async () => {
@@ -322,6 +325,47 @@ describe('videos you already made follow the account', () => {
 
     account.owner = null;
     expect(await loadGenerationHistory()).toEqual([]);
+  });
+
+  test('signed in, the browser is claimed at the first save, even if the Library is never opened', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/a1.mp4', prompt: 'A' });
+    expect(ls.getItem('sv_history_owner')).toBe('user_A');
+    await flush(); await flush();
+
+    account.owner = null; // A signs out without opening a list
+    expect(await loadGenerationHistory()).toEqual([]);
+    account.owner = 'user_B';
+    expect(await loadGenerationHistory()).toEqual([]);
+    expect(account.rows.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://a.com/a1.mp4']]);
+  });
+
+  test('a save that failed to upload is retried later, and kept for its account if another one signs in first', async () => {
+    account.owner = 'user_A';
+    account.fail = true;
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/offline.mp4', prompt: 'offline' });
+    await flush(); await flush();
+    expect(account.rows).toEqual([]);
+
+    account.fail = false;
+    account.owner = 'user_B'; // B signs in on the same browser before A's upload succeeded
+    expect(await loadGenerationHistory()).toEqual([]);
+    expect(account.rows).toEqual([]);
+
+    account.owner = 'user_A'; // A comes back: the set-aside result reaches A's history
+    const results = await loadGenerationHistory();
+    expect(account.rows.map((r) => [r.clerk_user_id, r.url])).toEqual([['user_A', 'https://a.com/offline.mp4']]);
+    expect(results.map((r) => r.url)).toEqual(['https://a.com/offline.mp4']);
+  });
+
+  test('already-uploaded entries are not sent again', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://a.com/once.mp4', prompt: 'once' });
+    await flush(); await flush();
+    const before = account.upserts.length;
+    await loadGenerationHistory();
+    await loadGenerationHistory();
+    expect(account.upserts.length).toBe(before);
   });
 
   test('delete removes the account copy too', async () => {

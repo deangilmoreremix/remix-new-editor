@@ -9,7 +9,7 @@
  */
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
-import { saveToAccount, listAccount, deleteFromAccount, claimBrowserHistory, ensureBrowserOwner, HISTORY_OWNER_KEY } from './accountHistory.js';
+import { syncBrowserHistory, listAccount, deleteFromAccount, ensureBrowserOwner, HISTORY_OWNER_KEY } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -128,8 +128,8 @@ export function saveGeneration(data) {
     // Ignore storage errors (private mode, quota exceeded, etc.)
   }
 
-  // 2. The signed-in account's history — fire-and-forget.
-  if (ownerId) withAccount((client) => saveToAccount(client, entry)).catch(() => {});
+  // 2. The signed-in account's history — fire-and-forget. Uploads this entry and anything an earlier save could not.
+  if (ownerId && store) withAccount((client) => syncBrowserHistory(client, store, ownerId)).catch(() => {});
 
   // 3. Let the app offer "Edit in Workbench" (see src/lib/workbench.js). The raw
   //    studio name is kept because normalizeStudioType() folds unknown studios.
@@ -214,12 +214,12 @@ export function confirmDeleteGeneration(url, type, confirmFn = (msg) => window.c
  * @returns {Promise<Array>}  Merged entries sorted by timestamp desc
  */
 export async function loadGenerationHistory() {
-  // 0. Signed in: tie this browser's copy to the account first (an unowned copy is uploaded once, another
-  //    account's copy is cleared), so the local list read below is this account's.
+  // 0. Signed in: tie this browser's copy to the account (another account's copy is cleared) and upload whatever
+  //    is not in the account yet, so the local list read below is this account's.
   const ownerId = accountId();
   const store = localStore();
   if (ownerId && store) {
-    try { await withAccount((client) => claimBrowserHistory(client, store, ownerId)); } catch { /* retried next load */ }
+    try { await withAccount((client) => syncBrowserHistory(client, store, ownerId)); } catch { /* retried next time */ }
   }
 
   // 1. Load from localStorage (immediate, offline-capable). Signed out, a list that belongs to an account is not shown.
