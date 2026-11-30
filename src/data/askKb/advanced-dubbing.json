@@ -4,7 +4,7 @@
   "route": "#/advanced-dubbing",
   "description": "Dubbing Studio translates and dubs a video into another language. You upload a video, pick a target language from 178 choices, and press Dub video. The voice is translated and cloned and the lips are synced to the new language. The original language is detected automatically.",
   "shortDescription": "Dub a video into 178 languages with voice cloning and lip sync.",
-  "fullDescription": "Dubbing Studio (route #/advanced-dubbing, side menu: Audio & Avatars > Dubbing) has two steps and one button. Step 1 is Source video: press \"Upload a video to dub\" and choose a video file (MP4 or MOV, up to 50 MB). The studio uploads it with a percentage readout and shows a preview player once it is ready. Step 2 is Target language: a search box narrows the list and a dropdown holds all 178 languages, including regional variants such as French (Canada) or Arabic (Egypt). Spanish is selected by default. Press \"Dub video\" to start. The studio sends the video and the language to the HeyGen Video Translate tool, which detects the original language, translates the speech, clones the speaker's voice and lip-syncs the new audio. A Cancel button appears while it works. Dubbing can take a few minutes for longer videos. When it finishes, the dubbed video appears under the buttons with a player and a \"Download dubbed video\" link, and it is also saved to your history (Library). Dubbing Studio needs full access and a saved MuAPI key. It does not offer separate audio-only or subtitle output.",
+  "fullDescription": "Dubbing Studio (route #/advanced-dubbing, side menu: Audio & Avatars > Dubbing) has two steps and one button. Step 1 is Source video: press \"Upload a video to dub\" and choose a video file (MP4 or MOV, up to 50 MB). The studio uploads it with a percentage readout and shows a preview player once it is ready. Step 2 is Target language: a search box narrows the list and a dropdown holds all 178 languages, including regional variants such as French (Canada) or Arabic (Egypt). Spanish is selected by default. Press \"Dub video\" to start. The studio sends the video and the language to the HeyGen Video Translate tool, which detects the original language, translates the speech, clones the speaker's voice and lip-syncs the new audio. A Cancel button appears while it works. Dubbing can take a few minutes for longer videos. If you reload the page or leave while a dub is running, the studio picks it up again when you reopen Dubbing (for up to one hour) and shows the result, as long as your MuAPI key is saved. When it finishes, the dubbed video appears under the buttons with a player and a \"Download dubbed video\" link, and it is also saved to your history (Library). Dubbing Studio needs full access and a saved MuAPI key. It does not offer separate audio-only or subtitle output.",
   "bestFor": "Translating talking-head videos, ads, tutorials and social clips into other languages while keeping the speaker's voice and matching the lips.",
   "whenToUse": [
     "You have a finished video and want a version in another language.",
@@ -48,7 +48,7 @@
     },
     {
       "feature": "Dub video",
-      "explanation": "The main button. It sends your video and the chosen language for dubbing. While it works the button reads Dubbing and a Cancel button appears. Longer videos can take a few minutes.",
+      "explanation": "The main button. It sends your video and the chosen language for dubbing. While it works the button reads Dubbing and a Cancel button appears. Longer videos can take a few minutes. Cancel only stops the studio from waiting: the dub may still finish, and if it does it is recovered the next time you open Dubbing.",
       "whyToUse": "This is what starts the translation, voice cloning and lip sync.",
       "inputRequired": "An uploaded video and a target language.",
       "restrictions": "Needs full access and a saved MuAPI key. Shows a message if you have not uploaded a video yet. Each run uses your MuAPI credit."
@@ -113,7 +113,7 @@
     "One target language per run.",
     "The original language cannot be set; it is detected automatically.",
     "No audio-only or subtitle output.",
-    "No automatic resume: if you reload the page while a dub is running, start it again."
+    "A dub is recovered after a reload or Cancel for up to one hour; after that, dub the video again."
   ],
   "limitationDetails": [
     {
@@ -127,14 +127,14 @@
       "workaround": "Run Dub video once for each language. Each result is saved to history."
     },
     {
-      "limitation": "Reloading cancels the wait",
-      "impact": "A dub running when you reload or leave the page is not picked up again by the studio.",
-      "workaround": "Keep the page open until the result appears, then start again if it was lost."
-    },
-    {
       "limitation": "Source language is automatic",
       "impact": "If the video mixes languages, the detected language may not be the one you expect.",
       "workaround": "Use a clip with one spoken language."
+    },
+    {
+      "limitation": "One hour recovery window",
+      "impact": "A dub that was still running when you reloaded, left the page or pressed Cancel is recovered when you reopen Dubbing, but only within an hour of starting it and only if your MuAPI key is saved.",
+      "workaround": "If more than an hour has passed, check Library in case it finished, otherwise upload the video and dub it again."
     }
   ],
   "troubleshooting": [
@@ -167,9 +167,9 @@
       "howToFix": "Clear the search box to see all 178 languages."
     },
     {
-      "problem": "My dub is gone after I reloaded",
-      "whyItHappens": "The studio does not resume a dub after a reload.",
-      "howToFix": "Check Library in case it finished, otherwise upload the video and dub it again."
+      "problem": "I reloaded the page and my dub is not showing",
+      "whyItHappens": "The studio recovers a running dub when you reopen Dubbing, for up to an hour and only if a MuAPI key is saved. It may still be processing, or the hour has passed.",
+      "howToFix": "Open Dubbing and wait for the Resuming message and the result. If an hour has passed, check Library, then upload the video and dub it again."
     }
   ],
   "exampleWorkflows": [
@@ -239,6 +239,10 @@
     {
       "question": "Can I dub into several languages at once?",
       "answer": "No. Run it once per language."
+    },
+    {
+      "question": "What happens if I reload the page or press Cancel while a dub is running?",
+      "answer": "Cancel only stops the studio from waiting. The dub may still finish and is still billed. When you reopen Dubbing, the studio picks it up again for up to an hour and shows the result, which is also saved to your history."
     }
   ],
   "glossary": {
@@ -284,11 +288,12 @@
     "src/components/DubbingStudio.js",
     "src/lib/muapi.js",
     "src/lib/videoToolCapabilities.js",
-    "src/lib/editor/uploadLimits.js"
+    "src/lib/editor/uploadLimits.js",
+    "src/lib/pendingJobs.js"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read: src/components/DubbingStudio.js (labels, defaults, messages), src/lib/videoToolCapabilities.js (language list), src/lib/editor/uploadLimits.js (50 MB video limit), src/lib/muapi.js (processVideoTool, polling).",
+    "evidence": "Read: src/components/DubbingStudio.js (labels, defaults, messages), src/lib/videoToolCapabilities.js (language list), src/lib/editor/uploadLimits.js (50 MB video limit), src/lib/muapi.js (processVideoTool, polling). Pending-job recovery: src/lib/pendingJobs.js.",
     "verifiedAt": "2026-11-29",
     "verifiedBy": "Code review (LLM-assisted)"
   }

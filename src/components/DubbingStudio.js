@@ -13,9 +13,13 @@ import { getVideoToolById } from '../lib/models.js';
 import { getVideoToolOptionDefinitions } from '../lib/videoToolCapabilities.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
+import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { AuthModal } from './AuthModal.js';
 
 const MODEL_ID = 'heygen-video-translate';
+const STUDIO_TYPE = 'advanced-dubbing';
+// Matches the 120 polling attempts processVideoTool makes before it gives up.
+const MAX_POLL_ATTEMPTS = 120;
 const DEFAULT_LANGUAGE = 'Spanish';
 const FALLBACK_LANGUAGES = ['Spanish', 'French', 'German', 'Portuguese', 'Hindi', 'Japanese', 'Chinese', 'Arabic'];
 
@@ -129,6 +133,14 @@ export function DubbingStudio() {
   body.appendChild(resultCard);
 
   // --- Behaviour ---
+  const showResult = (url, language) => {
+    resultTitle.textContent = `Dubbed into ${language}`;
+    resultVideo.src = url;
+    downloadLink.href = url;
+    resultCard.hidden = false;
+    resultCard.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+  };
+
   const setSourceStatus = (text, tone = 'muted') => {
     sourceStatus.textContent = text;
     sourceStatus.className = `text-xs ${tone === 'ok' ? 'text-primary' : tone === 'error' ? 'text-red-400' : 'text-muted'}`;
@@ -182,40 +194,68 @@ export function DubbingStudio() {
 
     const language = selectedLanguage;
     abortController = new AbortController();
+    // Saves the job once the API returns a request id, so a reload mid-dub can pick it up again.
+    const pendingJob = createPendingJobTracker(STUDIO_TYPE, { language }, { maxAttempts: MAX_POLL_ATTEMPTS, interval: 2000 });
     generateBtn.disabled = true;
     generateBtn.textContent = 'Dubbing...';
     cancelBtn.hidden = false;
     resultCard.hidden = true;
+    let keepPending = false;
     try {
       const res = await muapi.processVideoTool({
         model: MODEL_ID,
         video_url: uploadedVideoUrl,
         language,
         signal: abortController.signal,
+        onRequestId: pendingJob.onRequestId,
       });
       if (!res?.url) throw new Error('No video URL returned by the API');
       saveGeneration({
-        studio: 'advanced-dubbing',
+        studio: STUDIO_TYPE,
         type: 'video',
         url: res.url,
         prompt: `Dub into ${language}`,
         model: MODEL_ID,
         parameters: { language },
       });
-      resultTitle.textContent = `Dubbed into ${language}`;
-      resultVideo.src = res.url;
-      downloadLink.href = res.url;
-      resultCard.hidden = false;
-      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showResult(res.url, language);
     } catch (err) {
-      showToast(formatErrorMessage(err), 'error');
+      if (abortController?.signal.aborted) {
+        // The browser stopped waiting, but the dub may still finish (and is still billed): keep it recoverable.
+        keepPending = true;
+        showToast('Stopped waiting. If the dub still finishes, it will be recovered the next time you open Dubbing.', 'info');
+      } else {
+        showToast(formatErrorMessage(err), 'error');
+      }
     } finally {
+      pendingJob.finish({ keep: keepPending });
       abortController = null;
       generateBtn.disabled = false;
       generateBtn.textContent = 'Dub video';
       cancelBtn.hidden = true;
     }
   });
+
+  // Pick up dubs that were still running when the page was reloaded. Needs the saved key: without it the
+  // poll would fail and the helper would discard the job.
+  if (apiKeyManager.getKey()) {
+    resumePendingJobs(STUDIO_TYPE, {
+      poll: (id, attempts, interval) => muapi.pollForResult(id, attempts, interval),
+      onResult: (url, job) => {
+        const language = job.historyMeta?.language || 'another language';
+        saveGeneration({
+          studio: STUDIO_TYPE,
+          type: 'video',
+          url,
+          prompt: `Dub into ${language}`,
+          model: MODEL_ID,
+          parameters: { language },
+        });
+        showResult(url, language);
+        showToast('Recovered a dub that finished while you were away', 'success');
+      },
+    });
+  }
 
   return container;
 }
