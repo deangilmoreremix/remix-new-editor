@@ -262,9 +262,13 @@ test('personalization modal: full tour from a real business URL to a finished vi
     // never opened), so the footage recorded so far is a playable file. The context closes in its own finally so
     // a recorder error cannot skip it.
     try {
-      const total = sec();
-      fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify({ site: SITE, setupEnd, total, marks, skipped, blocked }, null, 2));
-      await recorder.stop();
+      try {
+        const total = sec();
+        fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify({ site: SITE, setupEnd, total, marks, skipped, blocked }, null, 2));
+      } finally {
+        // Its own block: a failed metadata write must not stop ffmpeg from finalizing the MP4.
+        await recorder.stop();
+      }
     } finally {
       await context.close();
     }
