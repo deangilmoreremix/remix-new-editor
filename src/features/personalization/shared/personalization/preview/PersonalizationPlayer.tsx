@@ -494,7 +494,7 @@ export function PersonalizationPlayer(
       <button type="button" style={{ ...pillStyle, ...textPill }} onClick={() => setSectionEdge('end')}>Set end</button>
       <button
         type="button"
-        style={{ ...pillStyle, ...textPill, ...(sectionOn ? { borderColor: '#d9ff00', color: '#d9ff00' } : null) }}
+        style={{ ...pillStyle, ...textPill, ...(sectionOn ? { border: '1px solid #d9ff00', color: '#d9ff00' } : null) /* full shorthand: mixing it with borderColor makes React warn and restyle unreliably */ }}
         disabled={!sectionRange.ok}
         aria-pressed={sectionOn}
         onClick={() => setSection((prev) => ({ ...prev, on: !prev.on }))}

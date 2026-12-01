@@ -116,3 +116,26 @@ Left as they were on purpose, because they are not viewers: live webcam/screen f
 Embeds remember nothing (no resume point, no bookmarks) unless the host passes `remember: true`; recorded takes (`blob:` URLs) never do.
 
 `TimelineEditorPage.jsx` is on the app's protected-files list (`protected-upload-baseline.test.ts`), so it is identical to `develop`.
+
+
+## Browser tests (committed, re-runnable)
+
+```bash
+npx playwright test -c playwright.viewer.config.ts          # all viewer specs
+npx playwright test -c playwright.viewer.config.ts modal-viewer
+```
+
+A separate config (`playwright.viewer.config.ts`): the repo's `playwright.config.ts` certification gate is untouched. It starts `npm run dev` itself (or reuses one on :3100) with placeholder Supabase values, runs real Chromium with a fake camera/microphone, and needs `ffmpeg` (a 20 s WebM is built from `public/media/promptfeed/videos/3310_*` into the OS temp dir; the test Chromium cannot decode H.264). `PW_CHROMIUM_PATH` overrides the browser.
+
+| Spec | What it drives (real components, real stylesheets, real footage) |
+|---|---|
+| `modal-viewer.spec.js` | The modal viewer: playback, scrubber, Loop Section (typed/handles/replay), picture, zoom, ambient, captions, bookmarks, resume, hover thumbnails and frame rate, PNG capture, chapters, transcript, sound meter, mini-player, Simple/Advanced, touch double-tap, phone layout, button design audit |
+| `embeds.spec.js` | Two React embeds side by side, the recorder's take review (fake camera, trim, play, nothing stored), the template popup (repaint, release) |
+| `result-view.spec.js` | The real `ResultView` (Original vs Personalized) in the shared viewer |
+| `personalization-player.spec.js` | The real Remotion player: frame stepping, Loop Section, shortcuts, hover frame preview (Remotion `Thumbnail`), media keys |
+| `watch-page.spec.js` | The real `/watch/<id>` page: `?t=` cueing (and bad values), hover time and chapter ticks, chapters, transcript, seek, play |
+| `app-smoke.spec.js`, `harness-load.spec.js` | The real app loads under the dev bypass; the test page loads the real components |
+
+The test page (`tests/e2e/viewer/harness/`) mounts the real components inside the repo, so there is no copy of the code under test. Only the Supabase request for the published video is stubbed.
+
+Still untested: real phones, Safari and Firefox; a signed-in end-to-end run of the app; the paid MuAPI generation (the result screen is tested by mounting the real `ResultView` with a finished result).

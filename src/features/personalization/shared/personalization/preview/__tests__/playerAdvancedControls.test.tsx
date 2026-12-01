@@ -121,4 +121,17 @@ describe('PersonalizationPlayer advanced controls', () => {
       expect(screen.queryByTestId('preview-hover-tip')).toBeNull()
     } finally { vi.useRealTimers() }
   })
+
+  it('turning Loop Section on restyles its button without React style-shorthand warnings', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      render(createElement(PersonalizationPlayer, { inputProps: inputProps() }))
+      fireEvent.click(screen.getByLabelText('Switch to advanced view'))
+      frame = 10; fireEvent.click(screen.getByText('Set start'))
+      frame = 40; fireEvent.click(screen.getByText('Set end'))
+      expect((screen.getByText('Loop section', { exact: true }) as HTMLButtonElement).getAttribute('aria-pressed')).toBe('true')
+      const styleWarnings = spy.mock.calls.filter((c) => /style property/i.test(String(c[0])))
+      expect(styleWarnings).toEqual([])
+    } finally { spy.mockRestore() }
+  })
 })
