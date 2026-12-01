@@ -42,3 +42,20 @@ The legacy root `components/` tree (`PersonalizeButton`, `PersonalizerActivation
 `VideoUploader`, `PERSONALIZATION_MODAL`) is not part of the live editor; other legacy files import it, so it
 was not removed. `TimelineEditorPage.jsx` is a protected file: change it only together with
 `src/test/protected-upload-baseline.test.ts` (checksum and section-5 assertions).
+
+## The new editor (CineGen, `#/timeline`)
+
+The classic editor (`#/timeline-classic`, `TimelineEditorPage.jsx`) and the new one (`src/cinegen`) share the same core (`src/lib/personalization/*`,
+`clientSync`, the contact store, `layerOverlayBridge`). The new editor adds a thin React layer:
+
+| Piece | File |
+| --- | --- |
+| Contacts, "Preview as", active profile | `src/cinegen/hooks/use-personalization.ts`, `components/edit/preview-as-select.tsx` |
+| Project -> shared checks adapter, background removal, Prepare all, readiness, layout check | `src/cinegen/lib/personalization/service.ts` |
+| The Personalize window on the project's video, overlays shared both ways, recommended placement | `src/cinegen/lib/personalization/open-window.ts` |
+| Panel (👤 in the overlay lane) | `src/cinegen/components/edit/personalization-panel.tsx` |
+| Designs drawn in the preview | `src/cinegen/components/edit/design-preview-layer.tsx` (the export uses the same Remotion component) |
+| One video per contact | `src/cinegen/components/export/personalized-export.tsx` (profile + file name pass through `adapters/web-api.ts`) |
+| Assistant tools | `src/cinegen/vendor-mcp/personalization-tools.mjs`, `lib/mcp/personalization-handlers.ts` |
+
+Known limits: the window's overlays are added one by one, so undo steps back one overlay at a time; the assistant adds a contact image only from a URL the user supplies.
