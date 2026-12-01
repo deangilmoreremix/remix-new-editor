@@ -4,6 +4,7 @@ import { ICONS } from './icons.js';
 import { CROP_ASPECTS } from './geometry.js';
 import { TEXT_FONTS } from './textLayout.js';
 import { selectedLayer } from './model.js';
+import { RETOUCH_TOOLS } from './retouchStroke.js';
 import { removeObject, cancelJob, rasterToLayerMask, alphaPlane, hasGeometryEffects } from './retouch.js';
 
 export const TOOLS = [
@@ -20,6 +21,9 @@ export const TOOLS = [
   { id: 'arrow', label: 'Arrow (A)', icon: 'arrow' },
   { id: 'highlighter', label: 'Highlighter (H)', icon: 'highlighter' },
   { id: 'remove', label: 'Remove object (X)', icon: 'remove' },
+  { id: 'retouch', label: 'Retouch: clone, heal, dodge, burn, smudge… (J)', icon: 'retouch' },
+  { id: 'select', label: 'Select: rectangle, ellipse, lasso, polygon (S)', icon: 'select' },
+  { id: 'wand', label: 'Magic wand (W)', icon: 'wand' },
   { id: 'hand', label: 'Pan (Space)', icon: 'hand' },
 ];
 
@@ -38,6 +42,7 @@ export function createToolRail(ui) {
 }
 
 const pct = (v) => Math.round(v * 100);
+const SELECT_MODES = [{ value: 'replace', label: 'New' }, { value: 'add', label: 'Add' }, { value: 'subtract', label: 'Subtract' }, { value: 'intersect', label: 'Intersect' }];
 
 export function createOptionsBar(editor, ui, stage) {
   const el = h('div', { class: 'pe-opts' });
@@ -120,6 +125,46 @@ export function createOptionsBar(editor, ui, stage) {
       );
       sync();
       el.updateJob = sync;
+    } else if (t === 'retouch') {
+      const r = ui.retouch;
+      const m = r.mode;
+      const strengthTools = ['dodge', 'burn', 'smudge', 'blur', 'sharpen'];
+      el.append(selectField({ label: 'Tool', value: m, options: RETOUCH_TOOLS.map((x) => ({ value: x.id, label: x.label })), onChange: (v) => { r.mode = v; r.sourceHover = null; build(); ui.emit('redraw'); } }));
+      if (m === 'clone' || m === 'heal') {
+        el.append(
+          button(r.source ? 'Reset source' : 'Set source', () => { r.settingSource = true; editor.toast('Tap/click the picture where the copy should come from.'); }, { cls: 'pe-sm pe-primary', title: 'Alt/Option-click also sets the source' }),
+          toggleField({ label: 'Aligned', value: r.aligned, onChange: (v) => { r.aligned = v; r.offset = null; } }),
+        );
+      }
+      el.append(sliderField({ label: 'Size', value: r.size, min: 2, max: 400, onInput: (v) => { r.size = v; frame(); } }));
+      el.append(sliderField({ label: 'Hardness', value: pct(r.hardness), min: 0, max: 100, unit: '%', onInput: (v) => { r.hardness = v / 100; } }));
+      if (strengthTools.includes(m)) el.append(sliderField({ label: m === 'dodge' || m === 'burn' ? 'Exposure' : 'Strength', value: pct(r.strength), min: 1, max: 100, unit: '%', onInput: (v) => { r.strength = v / 100; } }));
+      else el.append(sliderField({ label: 'Opacity', value: pct(r.opacity), min: 1, max: 100, unit: '%', onInput: (v) => { r.opacity = v / 100; } }));
+      if (m === 'dodge' || m === 'burn') el.append(selectField({ label: 'Range', value: r.range, options: [{ value: 'shadows', label: 'Shadows' }, { value: 'midtones', label: 'Midtones' }, { value: 'highlights', label: 'Highlights' }], onChange: (v) => { r.range = v; } }));
+      if (m === 'recolor') el.append(colorField({ label: 'New colour', value: r.color, onInput: (v) => { r.color = v; } }), sliderField({ label: 'Tolerance', value: r.tolerance, min: 1, max: 100, unit: '%', onInput: (v) => { r.tolerance = v; } }));
+      const hints = {
+        clone: 'Alt/Option-click to set the source, then paint to copy it (Aligned keeps the offset between strokes).',
+        heal: 'Like clone, but the copy takes on the colour and brightness of where you paint. Alt/Option-click sets the source.',
+        spot: 'Click or drag over a blemish: it is filled from the pixels around it.',
+        recolor: 'Colour under the first click is replaced by the new colour, keeping lightness.',
+      };
+      el.append(h('span', { class: 'pe-hint' }, `${hints[m] || 'Paint on the selected photo or paint layer.'}${editor.selection ? ' Limited to the active selection.' : ''}`));
+    } else if (t === 'select') {
+      el.append(
+        selectField({ label: 'Shape', value: ui.select.shape, options: [{ value: 'rect', label: 'Rectangle' }, { value: 'ellipse', label: 'Ellipse' }, { value: 'lasso', label: 'Lasso (freehand)' }, { value: 'poly', label: 'Polygon (click points)' }], onChange: (v) => { ui.select.shape = v; ui.poly = null; ui.emit('redraw'); } }),
+        selectField({ label: 'Mode', value: ui.select.mode, options: SELECT_MODES, onChange: (v) => { ui.select.mode = v; } }),
+        button('All', () => editor.selectAll(), { cls: 'pe-sm' }), button('None', () => editor.selectNone(), { cls: 'pe-sm' }), button('Invert', () => editor.invertSelection(), { cls: 'pe-sm' }),
+        h('span', { class: 'pe-hint' }, 'Shift = add, Alt = subtract, Shift+Alt = intersect. Polygon: click points, click the first point / double-click / Enter to close, Esc cancels. More in the Select tab.'),
+      );
+    } else if (t === 'wand') {
+      const w = ui.wand;
+      el.append(
+        sliderField({ label: 'Tolerance', value: w.tolerance, min: 0, max: 128, onInput: (v) => { w.tolerance = v; } }),
+        toggleField({ label: 'Contiguous', value: w.contiguous, onChange: (v) => { w.contiguous = v; } }),
+        toggleField({ label: 'Sample all layers', value: w.sampleAll, onChange: (v) => { w.sampleAll = v; } }),
+        selectField({ label: 'Mode', value: w.mode, options: SELECT_MODES, onChange: (v) => { w.mode = v; } }),
+        h('span', { class: 'pe-hint' }, 'Click a colour to select it. Shift = add, Alt = subtract.'),
+      );
     } else if (t === 'hand') {
       el.append(h('span', { class: 'pe-hint' }, 'Drag to pan · wheel or pinch to zoom.'));
     }

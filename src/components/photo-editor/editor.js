@@ -16,6 +16,11 @@ import { RasterStroke } from './brush.js';
 import { encodeCanvas } from '../../lib/freeImageEdit/exportImage.js';
 import { loadBlob } from '../../lib/freeImageEdit/canvasOps.js';
 import { saveAutosave } from './persist.js';
+import { RetouchStroke } from './retouchStroke.js';
+import { lerpPixel } from './retouchBrushes.js';
+import { makeRasterMapper } from './rasterMap.js';
+import { maskSizeFor, rectMask, combineMasks, invertMask, featherMask, growMask, shrinkMask, maskIsEmpty, floodSelect, sampleMask, maskBox } from './selection.js';
+import { hexToRgb } from './blend.js';
 
 const TEXT_KEYS = ['text', 'font', 'fontSize', 'bold', 'italic', 'align', 'outlineWidth', 'curve', 'lineHeight'];
 
@@ -111,6 +116,29 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
     }, 2500);
   }
 
+  function makePaintLayer(s) {
+    const { width: W, height: H } = s.canvas;
+    const r = rasterSizeFor(W, H, PAINT_CAP);
+    const assetId = assets.put({ kind: 'raster', source: newCanvas(r.width, r.height), width: r.width, height: r.height });
+    const layer = M.createImageLayer({ name: M.nextName(s, 'Paint'), kind: 'paint', assetId, nat: { w: r.width, h: r.height }, x: W / 2, y: H / 2, w: W, h: H });
+    return { state: M.addLayer(s, layer), layer };
+  }
+
+  /** Copy a layer's raster, let `fn(imageData, mapper)` edit it, and store the result as a new asset (or null). */
+  function rewriteRaster(layer, fn) {
+    const a = assets.get(layer.assetId);
+    if (!a) return null;
+    const c = newCanvas(a.width, a.height);
+    const g = c.getContext('2d');
+    g.drawImage(a.source, 0, 0);
+    const img = g.getImageData(0, 0, c.width, c.height);
+    if (fn(img, makeRasterMapper(layer, c.width, c.height)) === false) return null;
+    g.putImageData(img, 0, 0);
+    return assets.put({ kind: a.kind === 'image' ? 'image' : 'raster', source: c, width: c.width, height: c.height, mime: 'image/png' });
+  }
+
+  const selWeight = (sel, cw, x, y) => (sel ? sampleMask(sel, x * (sel.width / cw), y * (sel.width / cw)) : 1);
+
   const api = {
     assets, runner, env,
     get state() { return history.present; },
@@ -205,12 +233,8 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
 
     /** Empty transparent layer for the brush. */
     addPaintLayer() {
-      const s = history.present;
-      const { width: W, height: H } = s.canvas;
-      const r = rasterSizeFor(W, H, PAINT_CAP);
-      const assetId = assets.put({ kind: 'raster', source: newCanvas(r.width, r.height), width: r.width, height: r.height });
-      const layer = M.createImageLayer({ name: M.nextName(s, 'Paint'), kind: 'paint', assetId, nat: { w: r.width, h: r.height }, x: W / 2, y: H / 2, w: W, h: H });
-      commit(M.addLayer(s, layer));
+      const { state, layer } = makePaintLayer(history.present);
+      commit(state);
       return layer.id;
     },
 
@@ -301,6 +325,221 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       };
     },
 
+
+    // ── selection ────────────────────────────────────────────────────────
+    get selection() { return history.present.selection; },
+    /** Size/scale of selection masks for the current canvas. */
+    selectionSpace() { return maskSizeFor(history.present.canvas.width, history.present.canvas.height); },
+    /** Selection weight 0..1 at a canvas point (1 everywhere when nothing is selected). */
+    selectionWeight(x, y) { return selWeight(history.present.selection, history.present.canvas.width, x, y); },
+    setSelection(mask) { commit(M.setSelection(history.present, mask && !maskIsEmpty(mask) ? mask : null)); },
+    /** Combine a new shape (selection space) with the current selection. mode: replace | add | subtract | intersect */
+    combineSelection(shape, mode = 'replace') { api.setSelection(combineMasks(history.present.selection, shape, mode)); },
+    selectAll() { const sp = api.selectionSpace(); api.setSelection(rectMask(sp.width, sp.height, 0, 0, sp.width, sp.height)); },
+    selectNone() { if (history.present.selection) commit(M.setSelection(history.present, null)); },
+    invertSelection() {
+      const cur = history.present.selection;
+      if (!cur) { api.selectAll(); return; }
+      api.setSelection(invertMask(cur));
+    },
+    /** kind: feather | grow | shrink; `amount` in canvas px. */
+    modifySelection(kind, amount) {
+      const cur = history.present.selection;
+      if (!cur) { api.toast('Make a selection first.'); return; }
+      const r = amount * api.selectionSpace().scale;
+      api.setSelection(kind === 'feather' ? featherMask(cur, r) : kind === 'grow' ? growMask(cur, r) : shrinkMask(cur, r));
+    },
+    /** Pixels the magic wand reads: the whole composite, or just the selected layer, at selection resolution. */
+    wandPicture(layerOnly = false) {
+      const st = history.present; const sp = api.selectionSpace();
+      const c = newCanvas(sp.width, sp.height);
+      let state = st;
+      if (layerOnly) {
+        const l = M.selectedLayer(st);
+        if (!l || l.type === 'group') return null;
+        state = { ...st, canvas: { ...st.canvas, transparent: true }, layers: [{ ...l, parentId: null, visible: true, clip: false, opacity: 1, blend: 'normal', shadow: { ...l.shadow, enabled: false } }] };
+      }
+      renderScene(c, state, env, { scale: sp.scale });
+      return c.getContext('2d').getImageData(0, 0, c.width, c.height);
+    },
+    magicWand(pt, { tolerance = 32, contiguous = true, layerOnly = false, mode = 'replace' } = {}) {
+      const pic = api.wandPicture(layerOnly);
+      if (!pic) { api.toast('Select a layer to sample, or sample all layers.'); return false; }
+      const sc = api.selectionSpace().scale;
+      const m = floodSelect(pic, pt.x * sc, pt.y * sc, tolerance, { contiguous });
+      if (maskIsEmpty(m)) return false;
+      api.combineSelection(m, mode);
+      return true;
+    },
+    /** Bounding box of the selection in canvas px, or null. */
+    selectionBounds() {
+      const sel = history.present.selection; const b = sel && maskBox(sel);
+      if (!b) return null;
+      const f = history.present.canvas.width / sel.width;
+      return { x: b.x0 * f, y: b.y0 * f, w: (b.x1 - b.x0) * f, h: (b.y1 - b.y0) * f };
+    },
+
+    /**
+     * Fill the selection on the selected photo/paint layer (a new paint layer when the selected one has no
+     * pixels to paint on). spec: { color, color2?, angle?, opacity? }; with color2 the fill is a linear gradient
+     * across the selection's bounding box. One undo step.
+     */
+    fillSelection(spec = {}) {
+      let s = history.present;
+      const sel = s.selection; const box = api.selectionBounds();
+      if (!sel || !box) { api.toast('Make a selection first.'); return false; }
+      let l = M.selectedLayer(s);
+      if (l && l.locked) { api.toast('This layer is locked.'); return false; }
+      if (!l || l.type !== 'image') { const made = makePaintLayer(s); s = made.state; l = made.layer; }
+      const c1 = hexToRgb(spec.color || '#000000'); const c2 = spec.color2 ? hexToRgb(spec.color2) : null;
+      const ang = ((spec.angle ?? 90) * Math.PI) / 180; const dx = Math.cos(ang); const dy = Math.sin(ang);
+      const cx0 = box.x + box.w / 2; const cy0 = box.y + box.h / 2;
+      const half = (Math.abs(dx) * box.w + Math.abs(dy) * box.h) / 2 || 1;
+      const opacity = spec.opacity ?? 1; const cw = s.canvas.width;
+      const assetId = rewriteRaster(l, (img, map) => {
+        for (let y = 0; y < img.height; y += 1) {
+          for (let x = 0; x < img.width; x += 1) {
+            const p = map.toCanvas(x + 0.5, y + 0.5);
+            if (p.x < box.x - 1 || p.y < box.y - 1 || p.x > box.x + box.w + 1 || p.y > box.y + box.h + 1) continue;
+            const w = selWeight(sel, cw, p.x, p.y) * opacity;
+            if (w <= 0) continue;
+            let col = c1;
+            if (c2) { const t = Math.min(1, Math.max(0, ((p.x - cx0) * dx + (p.y - cy0) * dy) / (2 * half) + 0.5)); col = [0, 1, 2].map((k) => c1[k] + (c2[k] - c1[k]) * t); }
+            lerpPixel(img.data, (y * img.width + x) * 4, col[0], col[1], col[2], 255, w);
+          }
+        }
+      });
+      if (!assetId) return false;
+      commit(M.updateLayer(s, l.id, { assetId }));
+      return true;
+    },
+
+    /** Erase the selected pixels of the selected layer (photo/paint: pixels; others: hidden by their mask). */
+    deleteSelection() {
+      const s = history.present;
+      const sel = s.selection; const l = M.selectedLayer(s);
+      if (!sel) { api.toast('Make a selection first.'); return false; }
+      if (!l || l.type === 'group') { api.toast('Select a layer first.'); return false; }
+      if (l.locked) { api.toast('This layer is locked.'); return false; }
+      if (l.type !== 'image') return api.selectionToMask(l.id, { mode: 'subtract' });
+      const cw = s.canvas.width;
+      const assetId = rewriteRaster(l, (img, map) => {
+        for (let y = 0; y < img.height; y += 1) {
+          for (let x = 0; x < img.width; x += 1) {
+            const p = map.toCanvas(x + 0.5, y + 0.5);
+            const w = selWeight(sel, cw, p.x, p.y);
+            if (w > 0) img.data[(y * img.width + x) * 4 + 3] *= 1 - w;
+          }
+        }
+      });
+      if (!assetId) return false;
+      commit(M.updateLayer(s, l.id, { assetId }));
+      return true;
+    },
+
+    /**
+     * Use the selection as the layer's alpha mask. mode: replace | intersect (multiply with the current mask)
+     * | subtract (hide the selected area). This is also how adjustments/effects get limited to a region.
+     */
+    selectionToMask(layerId, { mode = 'replace' } = {}) {
+      const s = history.present; const sel = s.selection; const l = M.findLayer(s, layerId);
+      if (!sel) { api.toast('Make a selection first.'); return false; }
+      if (!l || l.type === 'group') return false;
+      const r = rasterSizeFor(l.w, l.h, MASK_CAP);
+      const c = newCanvas(r.width, r.height); const g = c.getContext('2d');
+      const old = l.mask && assets.get(l.mask.assetId);
+      let oldData = null;
+      if (old) { const oc = newCanvas(r.width, r.height); oc.getContext('2d').drawImage(old.source, 0, 0, r.width, r.height); oldData = oc.getContext('2d').getImageData(0, 0, r.width, r.height).data; }
+      const img = g.createImageData(r.width, r.height);
+      const map = makeRasterMapper(l, r.width, r.height, false); const cw = s.canvas.width;
+      for (let y = 0; y < r.height; y += 1) {
+        for (let x = 0; x < r.width; x += 1) {
+          const p = map.toCanvas(x + 0.5, y + 0.5);
+          const w = selWeight(sel, cw, p.x, p.y);
+          const prev = oldData ? oldData[(y * r.width + x) * 4 + 3] / 255 : 1;
+          const a = mode === 'subtract' ? prev * (1 - w) : mode === 'intersect' ? prev * w : w;
+          const i = (y * r.width + x) * 4;
+          img.data[i] = 255; img.data[i + 1] = 255; img.data[i + 2] = 255; img.data[i + 3] = Math.round(a * 255);
+        }
+      }
+      g.putImageData(img, 0, 0);
+      const assetId = assets.put({ kind: 'raster', source: c, width: c.width, height: c.height });
+      commit(M.updateLayer(s, layerId, { mask: { assetId, invert: false, enabled: true } }));
+      return true;
+    },
+
+    // ── retouch brushes ──────────────────────────────────────────────────
+    /** Can the selected layer be retouched? Returns the layer or null (with a toast). */
+    retouchTarget() {
+      const l = M.selectedLayer(history.present);
+      if (!l || l.type !== 'image') { api.toast('Select a photo or paint layer to retouch.'); return null; }
+      if (M.effectivelyLocked(history.present.layers, l)) { api.toast('This layer is locked.'); return null; }
+      if (!M.effectivelyVisible(history.present.layers, l)) { api.toast('This layer is hidden.'); return null; }
+      const a = assets.get(l.assetId);
+      if (!a) return null;
+      if (a.width * a.height > 36e6) { api.toast('This picture is too large to retouch on this device.'); return null; }
+      return l;
+    },
+    /**
+     * Start a retouch stroke on a photo/paint layer's own pixels (selection-aware).
+     * opts: { tool, size (canvas px), hardness, opacity, strength, range, color:'#hex', tolerance,
+     *         source:{x,y} (canvas, clone/heal), offset:{x,y}|null (canvas delta kept for aligned mode),
+     *         onOffset(delta) }
+     */
+    beginRetouch(layerId, opts) {
+      const l = M.findLayer(history.present, layerId);
+      const a = l && assets.get(l.assetId);
+      if (!a || l.type !== 'image') return null;
+      const work = newCanvas(a.width, a.height);
+      const g = work.getContext('2d');
+      g.drawImage(a.source, 0, 0);
+      const img = g.getImageData(0, 0, work.width, work.height);
+      const map = makeRasterMapper(l, work.width, work.height);
+      const sel = history.present.selection; const cw = history.present.canvas.width;
+      const weight = sel ? (x, y) => { const p = map.toCanvas(x + 0.5, y + 0.5); return selWeight(sel, cw, p.x, p.y); } : null;
+      live = { layerId, kind: 'paint', canvas: work };
+      let stroke = null; let changed = false;
+      const flush = () => {
+        const d = stroke?.takeDirty();
+        if (d) { g.putImageData(img, 0, 0, d.x0, d.y0, d.x1 - d.x0, d.y1 - d.y0); changed = true; emit('render'); }
+      };
+      return {
+        layerId, mapper: map,
+        down(pt) {
+          let offsetX = 0; let offsetY = 0;
+          if (opts.source) {
+            const src = opts.offset ? { x: pt.x + opts.offset.x, y: pt.y + opts.offset.y } : opts.source;
+            const rp = map.toRaster(pt.x, pt.y); const rs = map.toRaster(src.x, src.y);
+            offsetX = rs.x - rp.x; offsetY = rs.y - rp.y;
+            opts.onOffset?.({ x: src.x - pt.x, y: src.y - pt.y });
+          }
+          stroke = new RetouchStroke(img, { ...opts, color: hexToRgb(opts.color || '#ff0000'), size: Math.max(1, opts.size * map.scale), offsetX, offsetY, weight });
+          const q = map.toRaster(pt.x, pt.y); stroke.begin(q); flush();
+        },
+        move(pt) { if (!stroke) return; const q = map.toRaster(pt.x, pt.y); stroke.move(q); flush(); },
+        up() {
+          live = null;
+          if (!changed) { emit('render'); return; }
+          const assetId = assets.put({ kind: a.kind === 'image' ? 'image' : 'raster', source: work, width: work.width, height: work.height, mime: 'image/png' });
+          commit(M.updateLayer(history.present, layerId, { assetId }));
+        },
+        cancel() { live = null; emit('render'); },
+      };
+    },
+
+    // ── groups ───────────────────────────────────────────────────────────
+    groupLayers(ids) {
+      const list = ids && ids.length ? ids : [history.present.selectedId].filter(Boolean);
+      if (!list.length) { api.toast('Select one or more layers to group.'); return null; }
+      const next = M.groupLayers(history.present, list);
+      if (next === history.present) return null;
+      commit(next);
+      return next.selectedId;
+    },
+    ungroup(id) { commit(M.ungroupLayer(history.present, id)); },
+    placeLayer(id, targetId, where) { commit(M.placeLayer(history.present, id, targetId, where)); },
+    moveGroup(id, dx, dy, opts = {}) { commit(M.moveGroup(history.present, id, dx, dy), opts); },
+
     // ── canvas ───────────────────────────────────────────────────────────
     setCanvas(patch, opts) { commit(M.setCanvas(history.present, patch), opts); },
     resizeCanvas(w, h, mode) { commit(M.resizeCanvas(history.present, w, h, mode)); },
@@ -326,8 +565,10 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
     async mergeDown(id) {
       const s = history.present;
       const i = M.indexOfLayer(s, id);
-      if (i < 1) return false;
-      const top = s.layers[i]; const below = s.layers[i - 1];
+      const bi = i < 0 ? -1 : M.siblingBelowIndex(s.layers, i);
+      if (bi < 0) return false;
+      const top = s.layers[i]; const below = s.layers[bi];
+      if (top.type === 'group' || below.type === 'group') { api.toast('Groups cannot be merged; ungroup first.'); return false; }
       const bt = layerBounds(top); const bb = layerBounds(below);
       const x0 = Math.max(0, Math.min(bt.x, bb.x)); const y0 = Math.max(0, Math.min(bt.y, bb.y));
       const x1 = Math.min(s.canvas.width, Math.max(bt.x + bt.w, bb.x + bb.w)); const y1 = Math.min(s.canvas.height, Math.max(bt.y + bt.h, bb.y + bb.h));

@@ -8,11 +8,14 @@
  * index.js.
  *
  * Control types match Edit Studio's panel: range, select, number, toggle,
- * text, color. `showWhen: { key, in: [...] }` shows a control only while
+ * text, color, file (a chosen file's text is the value). `showWhen: { key, in: [...] }` shows a control only while
  * another control has one of those values.
  */
 import * as P from './pixels.js';
 import * as T from './transforms.js';
+import { parseCube, applyLut } from './lut.js';
+import { LOOK_NAMES, getBuiltinLut } from './looks.js';
+import { AI_TOOLS } from './ai/aiTools.js';
 
 const n = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d; };
 const on = (v, d = false) => (v === undefined || v === null ? d : v === true || v === 'true');
@@ -33,6 +36,15 @@ const EFFECTS = ['Vignette', 'Film grain', 'Glow', 'Bloom', 'Halftone', 'Pixelat
 const DISTORTIONS = ['Swirl', 'Bulge', 'Pinch', 'Wave', 'Lens barrel', 'Lens correction', 'Heat haze', 'Mirror left', 'Mirror right', 'Mirror top', 'Mirror bottom', 'Mirror four ways', 'Reflection'];
 const RESIZE_MODES = ['Percent of original', 'Longest side in pixels', 'Exact size'];
 const FORMATS = ['JPEG', 'PNG', 'WebP', 'AVIF'];
+
+
+export const CUSTOM_LUT = 'My own LUT (.cube file)';
+let lastCube = { text: null, lut: null };
+/** Parse a .cube file once and reuse it while the same text comes in (a batch runs it for every picture). */
+function cachedCube(text) {
+  if (lastCube.text !== text) lastCube = { text, lut: parseCube(text) };
+  return lastCube.lut;
+}
 
 const ico = (body) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 
@@ -140,6 +152,25 @@ export const FREE_ENGINE_TOOLS = [
     run(img, v) {
       const vec = (hex) => P.parseColor(hex, [128, 128, 128]).map((c) => ((c - 128) / 128) * 100 * (n(v.amount, 60) / 100) * 1.6);
       return P.colorBalance(img, { shadows: vec(v.shadows || '#3a4a8a'), midtones: vec(v.midtones || '#808080'), highlights: vec(v.highlights || '#ffb36b') });
+    },
+  },
+  {
+    slug: 'apply-lut', name: 'Apply LUT / Look', group: 'Color', kind: 'pixels',
+    description: 'Film looks, or load your own .cube colour LUT',
+    howTo: 'Upload a photo, pick a built-in look or load a .cube LUT file (1D or 3D), and set how strongly to apply it. Free: runs on your device.',
+    icon: ico('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>'),
+    controls: [
+      select('look', 'Look', [...LOOK_NAMES, CUSTOM_LUT], LOOK_NAMES[0]),
+      { type: 'file', key: 'lutText', label: 'LUT file (.cube)', accept: '.cube,text/plain', ...when('look', CUSTOM_LUT) },
+      range('amount', 'Strength', 0, 100, 100, { unit: '%' }),
+    ],
+    run(img, v) {
+      let lut;
+      if (v.look === CUSTOM_LUT) {
+        if (!v.lutText) throw new Error('Choose a .cube LUT file first.');
+        lut = cachedCube(String(v.lutText));
+      } else lut = getBuiltinLut(LOOK_NAMES.includes(v.look) ? v.look : LOOK_NAMES[0]);
+      return applyLut(img, lut, n(v.amount, 100));
     },
   },
   {
@@ -334,7 +365,19 @@ export const FREE_ENGINE_TOOLS = [
       { type: 'number', key: 'maxEdge', label: 'Work at most this big (px)', min: 64, max: 2048, step: 16, default: 640 },
     ],
   },
+  {
+    slug: 'remove-metadata', name: 'Remove Metadata', group: 'Export', kind: 'export',
+    description: 'Strip GPS location, camera and date info from a photo',
+    howTo: 'Upload a photo and download a clean copy with no EXIF: no GPS location, camera model, date or software. The picture itself is not resized. Free: runs on your device.',
+    icon: ico('<path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/>'),
+    controls: [
+      select('format', 'Save as', ['Same as original', 'JPEG', 'PNG', 'WebP']),
+      range('quality', 'Quality', 1, 100, 92, { unit: '%', ...when('format', 'Same as original', 'JPEG', 'WebP') }),
+    ],
+  },
 ];
+// On-device AI tools (portrait retouch, cut out object, background studio) and old-photo restore: see ./ai/aiTools.js
+FREE_ENGINE_TOOLS.push(...AI_TOOLS);
 
 export const FREE_ENGINE_SLUGS = Object.freeze(FREE_ENGINE_TOOLS.map((t) => t.slug));
 export const getFreeEngineTool = (slug) => FREE_ENGINE_TOOLS.find((t) => t.slug === slug) || null;

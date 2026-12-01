@@ -353,7 +353,10 @@ describe('Edit Studio models inside the studios', () => {
     expect(section.querySelectorAll('[data-free-chip]').length).toBe(FREE_STUDIO_TOOLS.length);
     expect(el.querySelectorAll('[data-edit-tool]').length).toBe(16); // the paid-tool grid is unchanged
     expect(section.querySelector('[data-open-photo-editor="card"]')).toBeTruthy();
-    expect([...section.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Basics', 'Color', 'Looks & effects', 'Finishing', 'Export']);
+    // The Batch card has its own attribute, so it is not counted among the tool cards above.
+    expect(section.querySelector('[data-edit-batch="card"]')).toBeTruthy();
+    expect(FREE_STUDIO_TOOLS.map((t) => t.slug)).toEqual(expect.arrayContaining(['apply-lut', 'remove-metadata']));
+    expect([...section.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(expect.arrayContaining(['Basics', 'Color', 'Looks & effects', 'Finishing', 'Export']));
   });
 
   test('every free tool opens, hides the paid model picker, and runs on the device with its default settings', async () => {

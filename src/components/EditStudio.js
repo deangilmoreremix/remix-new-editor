@@ -16,6 +16,7 @@ import {
 import { showToast } from '../lib/loading.js';
 import { createMediaRemoveButton } from '../lib/studioHelpers.js';
 import { createMaskPainter } from './edit/maskPainter.js';
+import { createBatchView } from './edit/batchView.js';
 import { createCameraAngleControl } from './edit/cameraAngleControl.js';
 import {
   EDIT_APPS, getEditAppBySlug, getEditAppGroups, buildAppPrompt, splitAppControlValues, validateAppInputs, formatAppCost,
@@ -303,6 +304,14 @@ function readToolFromUrl() {
   }
 }
 
+const BATCH_SLUG = 'batch';
+function isBatchInUrl() {
+  try { return new URLSearchParams(window.location.search).get('tool') === BATCH_SLUG; } catch { return false; }
+}
+function setBatchInUrl(on) {
+  setToolInUrl(on ? { slug: BATCH_SLUG } : null);
+}
+
 function setToolInUrl(tool) {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -416,6 +425,14 @@ export function EditStudio({ embed = false } = {}) {
   editorCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">Photo Editor</span><span class="block text-[11px] text-muted mt-0.5">Layers, masks, blend modes, brushes, text, shapes, collage, effects, undo/redo, save projects and export, all on your device.</span></span><span class="text-xs font-black text-primary">Open →</span>';
   editorCard.onclick = () => openLayeredEditor(null);
   freeSection.appendChild(editorCard);
+  const batchCard = document.createElement('button');
+  batchCard.type = 'button';
+  batchCard.dataset.editBatch = 'card';
+  batchCard.setAttribute('aria-label', 'Open Batch: run one free tool over many pictures');
+  batchCard.className = 'mt-3 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
+  batchCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">Batch</span><span class="block text-[11px] text-muted mt-0.5">Resize, convert, colour-grade or clean the metadata of many pictures at once (JPG, PNG, WebP, TIFF, PSD), then download them all as a ZIP.</span></span><span class="text-xs font-black text-primary">Open →</span>';
+  batchCard.onclick = () => openBatch();
+  freeSection.appendChild(batchCard);
   [...new Set(FREE_STUDIO_TOOLS.map(t => t.group))].forEach(groupName => {
     const head = document.createElement('h3');
     head.className = 'mt-5 mb-2 text-[11px] font-black uppercase tracking-wider text-secondary';
@@ -674,6 +691,89 @@ export function EditStudio({ embed = false } = {}) {
   sourceClear.textContent = 'Remove';
   sourceClear.onclick = () => { picker.reset(); setSource(null); };
   sourceRow.append(pexelsBtn, sourceHint, sourceClear);
+
+  // PSD / TIFF / HEIC: the shared upload picker only takes browser-native formats, so these open here:
+  // decoded on this device and used as the source as a PNG.
+  const specialInput = document.createElement('input');
+  specialInput.type = 'file';
+  specialInput.accept = '.psd,.psb,.tif,.tiff,.heic,.heif';
+  specialInput.className = 'hidden';
+  specialInput.dataset.specialFormatInput = 'true';
+  const specialBtn = document.createElement('button');
+  specialBtn.type = 'button';
+  specialBtn.dataset.openSpecialFormat = 'true';
+  specialBtn.className = 'hidden w-fit text-[11px] font-bold text-primary hover:underline';
+  specialBtn.textContent = 'Open a PSD, TIFF or HEIC file…';
+  specialBtn.onclick = () => specialInput.click();
+  specialInput.onchange = async () => {
+    const file = specialInput.files && specialInput.files[0];
+    specialInput.value = '';
+    if (!file) return;
+    try {
+      sourceHint.textContent = `Opening ${file.name}…`;
+      const { decodeAnyImage } = await import('../lib/freeImageEdit/importFormats.js');
+      const { canvasToBlob } = await import('../lib/freeImageEdit/canvasOps.js');
+      const decoded = await decodeAnyImage(file);
+      const png = await canvasToBlob(decoded, 'image/png');
+      decoded.close?.();
+      picker.reset();
+      setSource({ url: URL.createObjectURL(png), assetId: null });
+      sourceHint.textContent = `${file.name} opened`;
+    } catch (err) {
+      sourceHint.textContent = sourcePrompt();
+      showError(err?.message || 'This file could not be opened.');
+    }
+  };
+  // Photo info (EXIF) for the Remove Metadata tool: what is in the picture before it is cleaned.
+  const metaInfo = document.createElement('div');
+  metaInfo.dataset.metaInfo = 'true';
+  metaInfo.className = 'hidden rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-white/80';
+  let metaToken = 0;
+  function renderMetaInfo(summary, removedText) {
+    metaInfo.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'font-bold text-white mb-1';
+    head.textContent = removedText ? 'Found in the original photo' : 'Hidden info in this photo';
+    metaInfo.appendChild(head);
+    if (!summary.fields.length) {
+      const none = document.createElement('div');
+      none.textContent = 'No location, camera or date information found.';
+      metaInfo.appendChild(none);
+    }
+    summary.fields.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'flex justify-between gap-3';
+      const k = document.createElement('span');
+      k.className = 'text-muted';
+      k.textContent = f.label;
+      const v = document.createElement('span');
+      v.className = `text-right ${f.label === 'GPS location' ? 'text-amber-300 font-bold' : ''}`;
+      v.textContent = f.value;
+      row.append(k, v);
+      metaInfo.appendChild(row);
+    });
+    if (removedText) {
+      const done = document.createElement('div');
+      done.className = 'mt-2 font-bold text-emerald-400';
+      done.dataset.metaRemoved = 'true';
+      done.textContent = removedText;
+      metaInfo.appendChild(done);
+    }
+    metaInfo.classList.remove('hidden');
+  }
+  async function refreshMetaInfo() {
+    const token = ++metaToken;
+    if (activeTool?.slug !== 'remove-metadata' || !source?.url) { metaInfo.classList.add('hidden'); return; }
+    try {
+      const { readExif, summarizeMetadata } = await import('../lib/freeImageEdit/metadata.js');
+      const res = await fetch(source.url);
+      const tags = await readExif(await res.blob());
+      if (token === metaToken) renderMetaInfo(summarizeMetadata(tags));
+    } catch {
+      if (token === metaToken) metaInfo.classList.add('hidden');
+    }
+  }
+  sourcePanel.append(specialBtn, specialInput, metaInfo);
 
   // More reference images, for models that accept several (Nano Banana 2 takes 14).
   const extrasPanel = document.createElement('div');
@@ -1086,6 +1186,7 @@ export function EditStudio({ embed = false } = {}) {
       sourceClear.classList.add('hidden');
       showEmpty();
     }
+    refreshMetaInfo();
     if (activeTool?.id === 'ai-object-eraser') {
       maskPainter.setImage(next?.url || null);
       maskPainter.element.classList.toggle('hidden', !next?.url);
@@ -1230,10 +1331,10 @@ export function EditStudio({ embed = false } = {}) {
   }
 
   // A control with `showWhen: { key, in: [...] }` (or `notIn`) is visible only while another control has such a value.
-  function refreshShowWhen() {
-    const wraps = [...controlsContainer.querySelectorAll('[data-control-wrap]')].filter(w => w._showWhen);
+  function refreshShowWhenIn(root) {
+    const wraps = [...root.querySelectorAll('[data-control-wrap]')].filter(w => w._showWhen);
     if (!wraps.length) return;
-    const values = readControlValues();
+    const values = readValuesFrom(root);
     const matches = (list, v) => list.some(x => x === v || String(x) === String(v));
     wraps.forEach(w => {
       const { key, in: inList, notIn } = w._showWhen;
@@ -1242,6 +1343,7 @@ export function EditStudio({ embed = false } = {}) {
       w.classList.toggle('hidden', !visible);
     });
   }
+  function refreshShowWhen() { refreshShowWhenIn(controlsContainer); }
   ['input', 'change'].forEach(evt => controlsContainer.addEventListener(evt, refreshShowWhen));
   controlsContainer.addEventListener('click', () => setTimeout(refreshShowWhen, 0));
 
@@ -1387,6 +1489,7 @@ export function EditStudio({ embed = false } = {}) {
   }
 
   function showTool(tool) {
+    batchView?.close();
     activeTool = tool;
     toolSwitch.value = tool.slug;
     toolTitle.textContent = tool.name;
@@ -1461,6 +1564,8 @@ export function EditStudio({ embed = false } = {}) {
       }
     }
     freeBadge.classList.toggle('hidden', !tool.local);
+    specialBtn.classList.toggle('hidden', !tool.local);
+    refreshMetaInfo();
     formError.classList.add('hidden');
     updateProgress(null);
     if (source?.url) showBefore(source.url); else showEmpty();
@@ -1471,7 +1576,29 @@ export function EditStudio({ embed = false } = {}) {
     container.scrollTop = 0;
   }
 
+  // ── Batch view (one free tool over many pictures) ───────────────────────
+  let batchView = null;
+  function openBatch(push = true) {
+    if (!batchView) {
+      batchView = createBatchView({ mountControls: mountToolControls, onBack: closeBatch, toast: (message, type) => showToast(message, type) });
+      container.appendChild(batchView.element);
+    }
+    activeTool = null;
+    galleryView.classList.add('hidden');
+    studioView.classList.add('hidden');
+    studioView.classList.remove('flex');
+    batchView.open();
+    container.scrollTop = 0;
+    if (push) setBatchInUrl(true);
+  }
+  function closeBatch() {
+    batchView?.close();
+    showGallery();
+    setBatchInUrl(false);
+  }
+
   function showGallery() {
+    batchView?.close();
     activeTool = null;
     studioView.classList.add('hidden');
     studioView.classList.remove('flex');
@@ -1492,11 +1619,12 @@ export function EditStudio({ embed = false } = {}) {
 
   const onPopState = () => {
     if (!container.isConnected) return;
+    if (isBatchInUrl()) { openBatch(false); return; }
     const tool = readToolFromUrl();
     if (tool) showTool(tool); else showGallery();
   };
   window.addEventListener('popstate', onPopState);
-  container.cleanup = () => window.removeEventListener('popstate', onPopState);
+  container.cleanup = () => { window.removeEventListener('popstate', onPopState); batchView?.destroy(); };
 
   // ── Apply ──────────────────────────────────────────────────────────────
   let progressPoll = null;
@@ -1645,6 +1773,7 @@ export function EditStudio({ embed = false } = {}) {
         downloadBtn.setAttribute('download', `${tool.slug}-${Date.now()}.${extForType(out.type)}`);
       }
       if (out.note) showToast(out.note, 'success');
+      if (out.removed && activeTool === tool) renderMetaInfo(out.removed.before, out.removed.text);
     } catch (err) {
       if (cancelled()) return;
       updateProgress(null);
@@ -1738,9 +1867,9 @@ export function EditStudio({ embed = false } = {}) {
     }
   }
 
-  function readControlValues() {
+  function readValuesFrom(root) {
     const values = {};
-    controlsContainer.querySelectorAll('[data-control-key]').forEach(el => {
+    root.querySelectorAll('[data-control-key]').forEach(el => {
       const key = el.dataset.controlKey;
       if (el.tagName === 'BUTTON') {
         values[key] = el.getAttribute('aria-pressed') === 'true';
@@ -1753,6 +1882,24 @@ export function EditStudio({ embed = false } = {}) {
       }
     });
     return values;
+  }
+  function readControlValues() { return readValuesFrom(controlsContainer); }
+
+  // Render a tool's own controls into any container (the Batch view uses this) and read them back.
+  function mountToolControls(target, tool) {
+    (tool.controls || []).forEach(ctrl => {
+      const factory = CONTROL_FACTORIES[ctrl.type];
+      if (!factory || ctrl.type === 'camera3d') return;
+      const node = factory(ctrl);
+      node.dataset.controlWrap = ctrl.key;
+      if (ctrl.showWhen) node._showWhen = ctrl.showWhen;
+      target.appendChild(node);
+    });
+    const refresh = () => refreshShowWhenIn(target);
+    ['input', 'change'].forEach(evt => target.addEventListener(evt, refresh));
+    target.addEventListener('click', () => setTimeout(refresh, 0));
+    refresh();
+    return { read: () => readValuesFrom(target) };
   }
 
   // ── Control factories ──────────────────────────────────────────────────
@@ -1919,6 +2066,42 @@ export function EditStudio({ embed = false } = {}) {
     return wrapper;
   }
 
+  // A file picker whose chosen file is read as TEXT and becomes the control's value (e.g. a .cube LUT).
+  function createFileControl(control) {
+    const { wrapper } = fieldWrapper(control);
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.dataset.controlKey = control.key;
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = control.accept || '';
+    picker.dataset.fileControl = control.key;
+    picker.setAttribute('aria-label', control.label);
+    picker.className = 'w-full text-xs text-white/80 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white';
+    const status = document.createElement('p');
+    status.className = 'text-[11px] text-muted';
+    status.textContent = 'No file chosen';
+    picker.addEventListener('change', async () => {
+      const file = picker.files && picker.files[0];
+      if (!file) { hidden.value = ''; status.textContent = 'No file chosen'; hidden.dispatchEvent(new Event('change', { bubbles: true })); return; }
+      try {
+        hidden.value = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(file);
+        });
+        status.textContent = `${file.name} loaded`;
+      } catch {
+        hidden.value = '';
+        status.textContent = `Could not read ${file.name}`;
+      }
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    wrapper.append(hidden, picker, status);
+    return wrapper;
+  }
+
   // The 3D camera control (Angles / Zooms). It is bound to the sliders after they are rendered.
   function createCameraControl(control) {
     cameraWidget = createCameraAngleControl({ label: control.label });
@@ -1934,11 +2117,13 @@ export function EditStudio({ embed = false } = {}) {
     toggle: createToggleControl,
     text: createTextControl,
     color: createColorControl,
+    file: createFileControl,
   };
 
   // Deep link: /?tool=<slug>#/edit opens that tool straight away.
   const initialTool = readToolFromUrl();
-  if (initialTool) showTool(initialTool);
+  if (!embed && isBatchInUrl()) openBatch(false);
+  else if (initialTool) showTool(initialTool);
   if (embed) flashEmbedNote(); // sets the 'Open in Edit Studio' link for the tool in the URL
 
   return container;

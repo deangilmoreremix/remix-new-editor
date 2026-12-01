@@ -44,6 +44,14 @@ export async function blobToBitmap(blob) {
   try {
     return await createImageBitmap(blob);
   } catch {
+    // PSD / TIFF / HEIC: not something the browser decodes by itself. Only tried after the normal path failed.
+    try {
+      const { decodeAnyImage } = await import('./importFormats.js');
+      const decoded = await decodeAnyImage(blob);
+      return typeof decoded.close === 'function' ? decoded : await createImageBitmap(decoded);
+    } catch (err) {
+      if (err instanceof FreeEditError && err.code !== 'unsupported-format') throw err;
+    }
     throw new FreeEditError('This file is not an image the browser can open. Try a JPG, PNG or WebP.', 'decode');
   }
 }

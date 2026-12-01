@@ -3,6 +3,7 @@ import { h } from './dom.js';
 import { createLayersPanel } from './layersPanel.js';
 import { createAdjustPanel } from './adjustPanel.js';
 import { createEffectsPanel } from './effectsPanel.js';
+import { createSelectPanel } from './selectPanel.js';
 import { createCollagePanel } from './collagePanel.js';
 import { createCanvasPanel } from './canvasPanel.js';
 import { createExportPanel } from './exportPanel.js';
@@ -17,6 +18,7 @@ export function createPanels(editor, ui, ctx) {
     ['layers', 'Layers', createLayersPanel(editor, ui, pctx)],
     ['adjust', 'Adjust', createAdjustPanel(editor, ui, pctx)],
     ['effects', 'Effects', createEffectsPanel(editor, ui, pctx)],
+    ['select', 'Select', createSelectPanel(editor, ui, pctx)],
     ['collage', 'Collage', createCollagePanel(editor, ui, pctx)],
     ['canvas', 'Canvas', createCanvasPanel(editor, ui, pctx)],
     ['export', 'Export', createExportPanel(editor, ui, pctx)],

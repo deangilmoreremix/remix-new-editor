@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { FREE_ENGINE_TOOLS, FREE_ENGINE_SLUGS, getFreeEngineTool, defaultValues, runPixelTool } from '../tools.js';
+import { FREE_ENGINE_TOOLS, FREE_ENGINE_SLUGS, getFreeEngineTool, defaultValues, runPixelTool, CUSTOM_LUT } from '../tools.js';
 import { FREE_EDIT_TOOLS, isFreeEditTool } from '../index.js';
 import { createImage } from '../pixels.js';
 
-const TYPES = ['range', 'select', 'number', 'toggle', 'text', 'color'];
+const TYPES = ['range', 'select', 'number', 'toggle', 'text', 'color', 'file'];
 /** A small picture with detail, a gradient and some colour. */
 function photo(w = 48, h = 32) {
   const img = createImage(w, h, [0, 0, 0, 255]);
@@ -17,7 +17,7 @@ describe('registry shape', () => {
     expect(new Set(FREE_ENGINE_SLUGS).size).toBe(FREE_ENGINE_TOOLS.length);
     for (const t of FREE_ENGINE_TOOLS) {
       expect(t.name, t.slug).toBeTruthy(); expect(t.description, t.slug).toBeTruthy(); expect(t.howTo, t.slug).toMatch(/Free/); expect(t.icon, t.slug).toContain('<svg');
-      expect(['pixels', 'canvas', 'export'], t.slug).toContain(t.kind); expect(t.group, t.slug).toBeTruthy();
+      expect(['pixels', 'canvas', 'export', 'ai'], t.slug).toContain(t.kind); expect(t.group, t.slug).toBeTruthy();
       expect(isFreeEditTool(t.slug), t.slug).toBe(true);
     }
     expect(FREE_EDIT_TOOLS).toEqual(expect.arrayContaining(['remove-background', 'upscale', 'reframe', 'add-watermark', ...FREE_ENGINE_SLUGS]));
@@ -51,7 +51,7 @@ describe('every pixel tool runs with its defaults and with every option', () => 
     });
     for (const c of t.controls.filter((x) => x.type === 'select')) {
       it(`${t.slug}: every "${c.label}" option works`, () => {
-        for (const option of c.options) {
+        for (const option of c.options.filter((o) => o !== CUSTOM_LUT)) { // the custom-LUT option needs a file: covered in lut.test.js
           const out = runPixelTool(t.slug, src, { [c.key]: option });
           expect(out.data.length, `${t.slug} ${option}`).toBe(out.width * out.height * 4);
           expect(out.data.every((v) => Number.isFinite(v)), `${t.slug} ${option}`).toBe(true);
@@ -117,5 +117,23 @@ describe('what the tools actually do', () => {
     expect(() => runPixelTool('add-text', src, {})).toThrow(/not an on-device pixel tool/);
     expect(() => runPixelTool('nope', src, {})).toThrow();
     expect(defaultValues(getFreeEngineTool('resize')).percent).toBe(50);
+  });
+});
+
+describe('on-device AI tools in the registry', () => {
+  const AI = ['portrait-retouch', 'select-object', 'background-studio', 'restore-old-photo'];
+  it('are registered, free, and runFreeEdit knows them (plus the replace-background alias)', () => {
+    for (const slug of AI) { expect(getFreeEngineTool(slug), slug).toBeTruthy(); expect(isFreeEditTool(slug), slug).toBe(true); }
+    expect(isFreeEditTool('replace-background')).toBe(true);
+    for (const slug of ['portrait-retouch', 'select-object', 'background-studio']) expect(getFreeEngineTool(slug).kind).toBe('ai');
+    expect(getFreeEngineTool('restore-old-photo').kind).toBe('pixels');
+  });
+  it('select-object takes the click as two number controls in percent', () => {
+    const t = getFreeEngineTool('select-object');
+    expect(t.controls.filter((c) => c.type === 'number').map((c) => c.key)).toEqual(['x', 'y']);
+    expect(defaultValues(t)).toMatchObject({ x: 50, y: 50 });
+  });
+  it('restore-old-photo changes a picture with its defaults', () => {
+    const noisy = photo(); expect(differs(runPixelTool('restore-old-photo', noisy, {}), noisy)).toBe(true);
   });
 });

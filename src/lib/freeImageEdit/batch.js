@@ -72,7 +72,7 @@ export async function runBatch({ sources, slug, values = {}, onProgress, signal 
       const base = String(s.name || `image-${i + 1}`).replace(/\.[^.]+$/, '');
       const name = uniqueName(`${base}.${extForType(out.type)}`, taken);
       entries.push({ name, bytes: new Uint8Array(await out.blob.arrayBuffer()) });
-      results.push({ name, ok: true, blob: out.blob, type: out.type, width: out.width, height: out.height });
+      results.push({ name, ok: true, blob: out.blob, type: out.type, width: out.width, height: out.height, note: out.note || '' });
       URL.revokeObjectURL(out.url);
     } catch (err) {
       if (err?.code === 'cancelled') throw err;

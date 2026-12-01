@@ -22,7 +22,7 @@ import { loadAutosave } from './persist.js';
 import { saveProjectFile, openProjectFile, pickFiles, downloadBlob, exportFilename } from './actions.js';
 
 const isTyping = (t) => t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['range', 'checkbox', 'color', 'button'].includes(t.type)) || t.tagName === 'SELECT' || t.isContentEditable);
-const KEY_TOOLS = { v: 'move', c: 'crop', b: 'brush', e: 'eraser', m: 'mask', t: 'text', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', h: 'highlighter', x: 'remove' };
+const KEY_TOOLS = { v: 'move', c: 'crop', b: 'brush', e: 'eraser', m: 'mask', t: 'text', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', h: 'highlighter', x: 'remove', j: 'retouch', s: 'select', w: 'wand' };
 
 export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel } = {}) {
   injectStyles();
@@ -161,7 +161,12 @@ export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel }
   document.addEventListener('paste', onPaste, true);
 
   // keyboard
-  const nudge = (dx, dy) => { const l = selectedLayer(editor.state); if (l && !l.locked) editor.updateLayer(l.id, { x: l.x + dx, y: l.y + dy }, { key: `nudge:${l.id}` }); };
+  const nudge = (dx, dy) => {
+    const l = selectedLayer(editor.state);
+    if (!l || l.locked) return;
+    if (l.type === 'group') editor.moveGroup(l.id, dx, dy, { key: `nudge:${l.id}` });
+    else editor.updateLayer(l.id, { x: l.x + dx, y: l.y + dy }, { key: `nudge:${l.id}` });
+  };
   const onKey = (e) => {
     if (closed) return;
     if (!root.contains(e.target) && e.target !== document.body) { /* focus outside the editor (should not happen) */ }
@@ -175,6 +180,8 @@ export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel }
     if (typing) { if (k === 'Escape') e.target.blur(); return; }
     const l = selectedLayer(editor.state);
     if (mod && kl === 's') { e.preventDefault(); saveProjectFile(editor).then(() => editor.toast('Project saved.')).catch((er) => editor.toast(er.message, 'error')); return; }
+    if (mod && kl === 'a') { e.preventDefault(); if (e.shiftKey) editor.selectNone(); else editor.selectAll(); return; }
+    if (mod && e.shiftKey && kl === 'i') { e.preventDefault(); editor.invertSelection(); return; }
     if (mod && kl === 'd') { e.preventDefault(); if (l) editor.duplicateLayer(l.id); return; }
     if (mod && kl === 'e') { e.preventDefault(); if (l) editor.mergeDown(l.id).catch((er) => editor.toast(er.message, 'error')); return; }
     if (mod && (kl === '=' || kl === '+')) { e.preventDefault(); stage.zoomBy(1.25); return; }
@@ -182,8 +189,10 @@ export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel }
     if (mod && kl === '0') { e.preventDefault(); stage.fit(); return; }
     if (mod) return;
     if (k === ' ') { e.preventDefault(); stage.setSpace(true); return; }
-    if (k === 'Escape') { if (ui.tool === 'crop') ui.setTool('move'); else editor.selectLayer(null); return; }
+    if (k === 'Escape') { if (stage.cancelPolygon()) return; if (ui.tool === 'crop') ui.setTool('move'); else if (['select', 'wand'].includes(ui.tool) && editor.selection) editor.selectNone(); else editor.selectLayer(null); return; }
     if (k === 'Enter' && ui.tool === 'crop') { stage.applyCrop(); return; }
+    if (k === 'Enter' && ui.tool === 'select' && ui.poly) { e.preventDefault(); stage.finishPolygon(); return; }
+    if ((k === 'Delete' || k === 'Backspace') && ['select', 'wand'].includes(ui.tool) && editor.selection) { e.preventDefault(); editor.deleteSelection(); return; }
     if (k === 'Delete' || k === 'Backspace') { if (l) { e.preventDefault(); editor.removeLayer(l.id); } return; }
     if (k === '[' && l) { editor.moveLayer(l.id, -1); return; }
     if (k === ']' && l) { editor.moveLayer(l.id, 1); return; }

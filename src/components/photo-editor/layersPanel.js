@@ -1,7 +1,7 @@
 /** Layers tab: list (drag to reorder), add buttons and layer operations. */
 import { h, clear, button } from './dom.js';
 import { ICONS } from './icons.js';
-import { indexOfLayer, selectedLayer } from './model.js';
+import { indexOfLayer, selectedLayer, layerRows, canNest, isGroup, effectivelyVisible } from './model.js';
 import { effectsKey } from './effectsRunner.js';
 import { pickFiles } from './actions.js';
 
@@ -62,8 +62,16 @@ export function createLayersPanel(editor, ui, ctx) {
     button('↓', withSel((l) => editor.moveLayer(l.id, -1)), { cls: 'pe-sm', title: 'Send backward' }),
     button('Delete', withSel((l) => editor.removeLayer(l.id)), { cls: 'pe-sm pe-danger' }),
   );
-  el.append(adders, h('div', { class: 'pe-grid2', style: { gridTemplateColumns: '1fr auto', marginBottom: '8px' } }, urlInput, urlBtn), list, ops,
-    h('p', { class: 'pe-note' }, 'Tip: drag rows to reorder. Paste or drop pictures anywhere in the editor to add them.'));
+  const groupOps = h('div', { class: 'pe-actions' },
+    button('Group', () => {
+      const ids = new Set(ui.multi); if (editor.state.selectedId) ids.add(editor.state.selectedId);
+      const id = editor.groupLayers([...ids]); ui.multi.clear();
+      if (id) lastSig = '';
+    }, { cls: 'pe-sm pe-primary', title: 'Put the selected layers (Ctrl/Shift-click to pick several) in a group' }),
+    button('Ungroup', withSel((l) => { if (isGroup(l)) editor.ungroup(l.id); else editor.toast('Select a group to ungroup.'); }), { cls: 'pe-sm' }),
+  );
+  el.append(adders, h('div', { class: 'pe-grid2', style: { gridTemplateColumns: '1fr auto', marginBottom: '8px' } }, urlInput, urlBtn), list, ops, groupOps,
+    h('p', { class: 'pe-note' }, 'Tip: drag rows to reorder (drop on a group to move into it); Ctrl/Shift-click picks several layers to Group. Paste or drop pictures anywhere in the editor to add them.'));
 
   function startRename(row, l, nameEl) {
     const input = h('input', { class: 'pe-input', value: l.name });
@@ -76,29 +84,50 @@ export function createLayersPanel(editor, ui, ctx) {
 
   function refresh() {
     const st = editor.state;
-    const sig = `${st.selectedId}|${st.layers.map((l) => `${l.id}:${l.name}:${l.visible}:${l.locked}:${l.clip}:${l.type}:${l.assetId || ''}:${l.mask?.assetId || ''}:${effectsKey(l)}:${editor.runner.getStrict(l) ? 1 : 0}:${l.type === 'text' ? l.text + l.color : ''}:${l.type === 'shape' ? l.fill + l.stroke : ''}`).join(',')}`;
+    const rows = layerRows(st);
+    const sig = `${st.selectedId}|${[...ui.multi].join('+')}|${st.layers.map((l) => `${l.id}:${l.name}:${l.visible}:${l.locked}:${l.clip}:${l.type}:${l.parentId || ''}:${l.collapsed ? 1 : 0}:${l.assetId || ''}:${l.mask?.assetId || ''}:${effectsKey(l)}:${editor.runner.getStrict(l) ? 1 : 0}:${l.type === 'text' ? l.text + l.color : ''}:${l.type === 'shape' ? l.fill + l.stroke : ''}`).join(',')}`;
     if (sig === lastSig) return;
     lastSig = sig;
     clear(list);
     if (!st.layers.length) { list.append(h('p', { class: 'pe-note' }, 'No layers yet. Add a photo to start.')); return; }
-    [...st.layers].reverse().forEach((l, di) => {
+    rows.forEach(({ layer: l, depth }) => {
+      const group = isGroup(l);
+      const hiddenByParent = !effectivelyVisible(st.layers, l);
       const nameEl = h('span', { class: 'pe-name', title: 'Double-click to rename' }, l.name);
-      const row = h('div', { class: `pe-layer${l.id === st.selectedId ? ' pe-sel' : ''}${l.visible ? '' : ' pe-dim'}`, role: 'listitem', draggable: 'true', 'data-id': l.id },
-        thumb(editor, l), nameEl,
+      const caret = group ? miniBtn(l.collapsed ? 'right' : 'down', l.collapsed ? 'Expand group' : 'Collapse group', false, () => editor.updateLayer(l.id, { collapsed: !l.collapsed })) : null;
+      const row = h('div', { class: `pe-layer${l.id === st.selectedId ? ' pe-sel' : ''}${ui.multi.has(l.id) ? ' pe-multi' : ''}${hiddenByParent ? ' pe-dim' : ''}${group ? ' pe-group' : ''}`, role: 'listitem', draggable: 'true', 'data-id': l.id, style: { marginLeft: `${depth * 14}px` } },
+        caret, thumb(editor, l), nameEl,
+        group ? h('span', { class: 'pe-tag', title: 'Layer group' }, 'group') : null,
         l.clip ? h('span', { class: 'pe-tag', title: 'Clipped to the layer below' }, 'clip') : null,
         l.mask ? h('span', { class: 'pe-tag', title: 'Has a mask' }, 'mask') : null,
         (l.effects || []).length ? h('span', { class: 'pe-tag', title: 'Has effects' }, `fx${l.effects.length}`) : null,
         miniBtn(l.locked ? 'lock' : 'unlock', l.locked ? 'Unlock' : 'Lock', l.locked, () => editor.updateLayer(l.id, { locked: !l.locked })),
         miniBtn(l.visible ? 'eye' : 'eyeOff', l.visible ? 'Hide' : 'Show', false, () => editor.updateLayer(l.id, { visible: !l.visible })),
       );
-      row.addEventListener('click', () => editor.selectLayer(l.id));
+      row.addEventListener('click', (e) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) {
+          if (ui.multi.has(l.id)) ui.multi.delete(l.id); else ui.multi.add(l.id);
+          if (st.selectedId) ui.multi.add(st.selectedId);
+          lastSig = ''; refresh(); return;
+        }
+        ui.multi.clear();
+        editor.selectLayer(l.id);
+      });
       nameEl.addEventListener('dblclick', (e) => { e.stopPropagation(); startRename(row, l, nameEl); });
+      const zone = (e) => { const r = row.getBoundingClientRect(); const t = (e.clientY - r.top) / r.height; return group && t > 0.25 && t < 0.75 ? 'into' : t < 0.5 ? 'above' : 'below'; };
+      const clearOver = () => row.classList.remove('pe-over', 'pe-over-top', 'pe-over-bottom');
       row.addEventListener('dragstart', (e) => { dragId = l.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', l.id); });
-      row.addEventListener('dragover', (e) => { if (dragId && dragId !== l.id) { e.preventDefault(); row.classList.add('pe-over'); } });
-      row.addEventListener('dragleave', () => row.classList.remove('pe-over'));
+      row.addEventListener('dragover', (e) => {
+        if (!dragId || dragId === l.id) return;
+        const where = zone(e);
+        if (!canNest(editor.state, dragId, where === 'into' ? l.id : l.parentId || null)) return;
+        e.preventDefault(); clearOver();
+        row.classList.add(where === 'into' ? 'pe-over' : where === 'above' ? 'pe-over-top' : 'pe-over-bottom');
+      });
+      row.addEventListener('dragleave', clearOver);
       row.addEventListener('drop', (e) => {
-        e.preventDefault(); row.classList.remove('pe-over');
-        if (dragId && dragId !== l.id) editor.reorderLayer(dragId, st.layers.length - 1 - di);
+        e.preventDefault(); const where = zone(e); clearOver();
+        if (dragId && dragId !== l.id) editor.placeLayer(dragId, l.id, where);
         dragId = null;
       });
       row.addEventListener('dragend', () => { dragId = null; });

@@ -1,8 +1,10 @@
 /** The stage: zoom/pan viewport, scene preview, selection handles and all pointer tools. */
 import { h } from './dom.js';
-import { pickLayer, hitHandle, handlePoints, fromLocal, resizeLayer, resizeBox, rotationFromPoint, snapToCanvasCenter, HANDLES, HANDLE_CURSORS, aspectValue, fitRectToAspect, layerCorners } from './geometry.js';
-import { selectedLayer } from './model.js';
-import { BRUSH_TOOLS, SHAPE_TOOLS } from './uiState.js';
+import { hitHandle, handlePoints, fromLocal, resizeLayer, resizeBox, rotationFromPoint, snapToCanvasCenter, HANDLES, HANDLE_CURSORS, aspectValue, fitRectToAspect, layerCorners } from './geometry.js';
+import { selectedLayer, pickLeaf, isGroup, groupBounds, effectivelyLocked, subtreeIds } from './model.js';
+import { BRUSH_TOOLS, SHAPE_TOOLS, brushOptions, RETOUCH_TOOL } from './uiState.js';
+import { layerBounds } from './geometry.js';
+import { rectMask, ellipseMask, polygonMask, edgeMap } from './selection.js';
 import { newCanvas } from './assets.js';
 import { rasterSizeFor } from './masks.js';
 import { RasterStroke } from './brush.js';
@@ -104,7 +106,7 @@ export function createStage(editor, ui) {
 
   function drawOverlay(st) {
     const sel = selectedLayer(st);
-    if (ui.tool === 'move' && sel && sel.visible && ui.compare.mode !== 'hold') {
+    if (ui.tool === 'move' && sel && !isGroup(sel) && sel.visible && ui.compare.mode !== 'hold') {
       const c = layerCorners(sel).map(sp);
       ctx.strokeStyle = sel.locked ? '#a1a1aa' : '#d9ff00'; ctx.lineWidth = 1.5; ctx.setLineDash(sel.locked ? [4, 3] : []);
       ctx.beginPath(); c.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]);
@@ -131,13 +133,105 @@ export function createStage(editor, ui) {
     }
     if (ui.tool === 'crop' && ui.crop.rect) drawCrop(st);
     if (ui.tool === 'remove') drawRemoveMask(st);
-    if (ui.hover && (BRUSH_TOOLS.includes(ui.tool) || ui.tool === 'remove') && !drag) {
-      const o = ui.tool === 'brush' ? ui.brush : ui.tool === 'eraser' ? ui.eraser : ui.tool === 'remove' ? ui.remove : ui.mask;
-      const q = sp(ui.hover);
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.5, (o.size / 2) * V().zoom), 0, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.5, (o.size / 2) * V().zoom) + 1, 0, Math.PI * 2); ctx.stroke();
+    if (ui.tool === 'move' && sel && isGroup(sel) && ui.compare.mode !== 'hold') {
+      const gb = groupBounds(st, sel.id, layerBounds);
+      if (gb) {
+        const a = sp({ x: gb.x, y: gb.y }); const b = sp({ x: gb.x + gb.w, y: gb.y + gb.h });
+        ctx.strokeStyle = '#d9ff00'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]); ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); ctx.setLineDash([]);
+      }
     }
+    drawSelection(st);
+    const bo = brushOptions(ui);
+    if (ui.hover && bo && !drag) {
+      const q = sp(ui.hover); const rr = Math.max(1.5, (bo.size / 2) * V().zoom);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(q.x, q.y, rr + 1, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (ui.tool === RETOUCH_TOOL) drawCloneSource();
     if (ui.shapePreview) drawShapePreview(ui.shapePreview);
+  }
+
+
+  // ── selection overlay (marching ants) ──────────────────────────────────
+  const ants = { sel: null, cv: null };
+  const antsA = document.createElement('canvas'); const antsB = document.createElement('canvas');
+  const antsPattern = (() => {
+    const c = document.createElement('canvas'); c.width = 8; c.height = 8; const g = c.getContext('2d');
+    for (let y = 0; y < 8; y += 1) for (let x = 0; x < 8; x += 1) { g.fillStyle = (x + y) % 8 < 4 ? '#000' : '#fff'; g.fillRect(x, y, 1, 1); }
+    return c;
+  })();
+  let antsTimer = 0; let antsPhase = 0;
+  function selectionCanvas(sel) {
+    if (ants.sel === sel) return ants.cv;
+    const c = document.createElement('canvas'); c.width = sel.width; c.height = sel.height;
+    const g = c.getContext('2d'); const img = g.createImageData(sel.width, sel.height);
+    for (let i = 0; i < sel.data.length; i += 1) img.data[i * 4 + 3] = sel.data[i] >= 128 ? 255 : 0;
+    g.putImageData(img, 0, 0);
+    ants.sel = sel; ants.cv = c;
+    return c;
+  }
+  function drawAnts(st) {
+    const sel = st.selection; if (!sel) return;
+    const W = view.width; const H = view.height;
+    [antsA, antsB].forEach((c) => { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } });
+    const a = antsA.getContext('2d'); const b = antsB.getContext('2d');
+    const dw = st.canvas.width * V().zoom * dpr; const dh = st.canvas.height * V().zoom * dpr;
+    const x0 = V().ox * dpr; const y0 = V().oy * dpr;
+    [a, b].forEach((g) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = dw / sel.width < 1; });
+    const cvSel = selectionCanvas(sel);
+    a.drawImage(cvSel, x0, y0, dw, dh);
+    b.drawImage(cvSel, x0, y0, dw, dh);
+    const k = Math.max(1, Math.round(dpr));
+    b.globalCompositeOperation = 'destination-in';
+    [[k, 0], [-k, 0], [0, k], [0, -k]].forEach(([dx, dy]) => b.drawImage(antsA, dx, dy));
+    a.globalCompositeOperation = 'destination-out'; a.drawImage(antsB, 0, 0);
+    a.globalCompositeOperation = 'source-in';
+    const pat = a.createPattern(antsPattern, 'repeat');
+    pat.setTransform(new window.DOMMatrix().translate(antsPhase, antsPhase));
+    a.fillStyle = pat; a.fillRect(0, 0, W, H);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(antsA, 0, 0); ctx.restore();
+  }
+  function drawSelection(st) {
+    drawAnts(st);
+    const pv = ui.selPreview; const poly = ui.poly;
+    ctx.save(); ctx.lineWidth = 1;
+    const stroke = () => { ctx.strokeStyle = '#000'; ctx.setLineDash([]); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.setLineDash([5, 5]); ctx.stroke(); };
+    if (pv) {
+      const A = sp(pv.p0); const B = sp(pv.p1);
+      ctx.beginPath();
+      if (pv.shape === 'rect') ctx.rect(Math.min(A.x, B.x), Math.min(A.y, B.y), Math.abs(B.x - A.x), Math.abs(B.y - A.y));
+      else if (pv.shape === 'ellipse') ctx.ellipse((A.x + B.x) / 2, (A.y + B.y) / 2, Math.abs(B.x - A.x) / 2, Math.abs(B.y - A.y) / 2, 0, 0, Math.PI * 2);
+      else { (pv.points || []).forEach((q, i) => { const c = sp(q); if (i) ctx.lineTo(c.x, c.y); else ctx.moveTo(c.x, c.y); }); }
+      stroke();
+    }
+    if (poly && poly.points.length) {
+      ctx.beginPath();
+      poly.points.forEach((q, i) => { const c = sp(q); if (i) ctx.lineTo(c.x, c.y); else ctx.moveTo(c.x, c.y); });
+      if (ui.hover) { const c = sp(ui.hover); ctx.lineTo(c.x, c.y); }
+      stroke();
+      const f = sp(poly.points[0]);
+      ctx.setLineDash([]); ctx.fillStyle = '#d9ff00'; ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(f.x, f.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function startAnts() {
+    if (antsTimer) return;
+    antsTimer = setInterval(() => { antsPhase = (antsPhase + 1) % 8; schedule(); }, 110);
+  }
+  function syncAnts() {
+    if (editor.state.selection) startAnts(); else if (antsTimer) { clearInterval(antsTimer); antsTimer = 0; }
+  }
+  function drawCloneSource() {
+    const r = ui.retouch;
+    if (!['clone', 'heal'].includes(r.mode)) return;
+    const mark = (pt, live) => {
+      const q = sp(pt); const rr = Math.max(3, (r.size / 2) * V().zoom);
+      ctx.save(); ctx.lineWidth = 1.5; ctx.strokeStyle = live ? 'rgba(217,255,0,.95)' : '#d9ff00'; ctx.setLineDash(live ? [4, 3] : []);
+      ctx.beginPath(); ctx.arc(q.x, q.y, rr, 0, Math.PI * 2); ctx.moveTo(q.x - 7, q.y); ctx.lineTo(q.x + 7, q.y); ctx.moveTo(q.x, q.y - 7); ctx.lineTo(q.x, q.y + 7); ctx.stroke();
+      ctx.restore();
+    };
+    if (r.sourceHover) mark(r.sourceHover, true);
+    else if (r.source) mark(r.source, false);
   }
 
   function drawRemoveMask(st) {
@@ -236,15 +330,102 @@ export function createStage(editor, ui) {
 
   function startMoveTool(p) {
     const st = editor.state; const sel = selectedLayer(st);
-    if (sel && sel.visible && !sel.locked) {
+    if (sel && !isGroup(sel) && sel.visible && !sel.locked) {
       const hs = hitHandle(sel, p.x, p.y, hitR(), 34 / V().zoom);
       if (hs === 'rot') return rotateDrag(sel);
       if (hs) return resizeDrag(sel, hs);
     }
-    const hit = pickLayer(st.layers, p.x, p.y);
+    const hit = pickLeaf(st.layers, p.x, p.y);
+    if (sel && isGroup(sel) && !effectivelyLocked(st.layers, sel) && hit && subtreeIds(st.layers, sel.id).has(hit.id)) return moveGroupDrag(sel, p);
     if (!hit) { editor.selectLayer(null); return null; }
     editor.selectLayer(hit.id);
     return moveDrag(hit, p);
+  }
+
+  function moveGroupDrag(group, p0) {
+    let last = p0; let moved = false;
+    return {
+      move(p) {
+        if (!moved && Math.hypot(p.x - p0.x, p.y - p0.y) * V().zoom < 3) return;
+        moved = true;
+        editor.moveGroup(group.id, p.x - last.x, p.y - last.y, { key: `gmove:${group.id}` });
+        last = p;
+      },
+    };
+  }
+
+  // ── retouch brushes ──
+  function startRetouch(p, e) {
+    const r = ui.retouch;
+    const needsSource = r.mode === 'clone' || r.mode === 'heal';
+    if (needsSource && (e.altKey || r.settingSource)) {
+      r.source = { x: p.x, y: p.y }; r.offset = null; r.settingSource = false; r.sourceHover = null;
+      ui.emit('retouch'); editor.toast('Source set. Now paint where you want the copy.'); return null;
+    }
+    if (needsSource && !r.source) { editor.toast('Alt/Option-click to set the source point first (or press "Set source" and click).'); return null; }
+    const layer = editor.retouchTarget(); if (!layer) return null;
+    const stroke = editor.beginRetouch(layer.id, {
+      tool: r.mode, size: r.size, hardness: r.hardness, opacity: r.opacity, strength: r.strength, range: r.range, color: r.color, tolerance: r.tolerance,
+      source: needsSource ? r.source : null, offset: needsSource && r.aligned ? r.offset : null,
+      onOffset: (d) => { if (r.aligned) r.offset = d; },
+    });
+    if (!stroke) return null;
+    stroke.down(p);
+    return {
+      move(q) { stroke.move(q); if (needsSource) { const o = r.aligned ? r.offset : { x: r.source.x - p.x, y: r.source.y - p.y }; if (o) r.sourceHover = { x: q.x + o.x, y: q.y + o.y }; } },
+      up() { stroke.up(); r.sourceHover = null; ui.emit('retouch'); },
+      cancel() { stroke.cancel(); r.sourceHover = null; },
+    };
+  }
+
+  // ── selections ──
+  function selMode(e, base) { return e.shiftKey && e.altKey ? 'intersect' : e.shiftKey ? 'add' : e.altKey ? 'subtract' : base; }
+  function toMask(shape, p0, p1, points) {
+    const sp0 = editor.selectionSpace(); const k = sp0.scale;
+    if (shape === 'rect') return rectMask(sp0.width, sp0.height, p0.x * k, p0.y * k, p1.x * k, p1.y * k);
+    if (shape === 'ellipse') return ellipseMask(sp0.width, sp0.height, p0.x * k, p0.y * k, p1.x * k, p1.y * k);
+    return polygonMask(sp0.width, sp0.height, points.map((q) => ({ x: q.x * k, y: q.y * k })));
+  }
+  function startSelect(p, e) {
+    const shape = ui.select.shape; const mode = selMode(e, ui.select.mode);
+    if (shape === 'poly') {
+      if (!ui.poly) ui.poly = { points: [p], mode };
+      else {
+        const f = ui.poly.points[0];
+        if (ui.poly.points.length >= 3 && Math.hypot(p.x - f.x, p.y - f.y) <= hitR() * 1.3) { finishPolygon(); return null; }
+        ui.poly.points.push(p);
+      }
+      return null;
+    }
+    ui.selPreview = { shape, p0: p, p1: p, points: [p] };
+    return {
+      move(q) {
+        if (shape === 'lasso') { ui.selPreview.points.push(q); ui.selPreview.p1 = q; return; }
+        ui.selPreview.p1 = q;
+      },
+      up() {
+        const pv = ui.selPreview; ui.selPreview = null;
+        if (!pv) return;
+        const tiny = shape === 'lasso' ? pv.points.length < 4 : Math.hypot(pv.p1.x - pv.p0.x, pv.p1.y - pv.p0.y) * V().zoom < 3;
+        if (tiny) { if (mode === 'replace') editor.selectNone(); return; }
+        if (shape === 'lasso' && pv.points.length < 3) return;
+        editor.combineSelection(toMask(shape, pv.p0, pv.p1, pv.points), mode);
+      },
+      cancel() { ui.selPreview = null; },
+    };
+  }
+  function finishPolygon() {
+    const pl = ui.poly; ui.poly = null;
+    if (!pl || pl.points.length < 3) { schedule(); return false; }
+    editor.combineSelection(toMask('poly', null, null, pl.points), pl.mode);
+    schedule(); return true;
+  }
+  function cancelPolygon() { if (ui.poly) { ui.poly = null; schedule(); return true; } return false; }
+  function startWand(p, e) {
+    const w = ui.wand;
+    const ok = editor.magicWand(p, { tolerance: w.tolerance, contiguous: w.contiguous, layerOnly: !w.sampleAll, mode: selMode(e, w.mode) });
+    if (!ok && selMode(e, w.mode) === 'replace') editor.selectNone();
+    return null;
   }
 
   function startBrush(p) {
@@ -295,7 +476,7 @@ export function createStage(editor, ui) {
 
   function startText(p) {
     const st = editor.state;
-    const hit = pickLayer(st.layers, p.x, p.y);
+    const hit = pickLeaf(st.layers, p.x, p.y);
     if (hit && hit.type === 'text') { editor.selectLayer(hit.id); ui.setTool('move'); ui.emit('edit-text'); return null; }
     editor.addText({ x: p.x, y: p.y, font: ui.text.font, color: ui.text.color, bold: ui.text.bold });
     ui.setTool('move');
@@ -381,6 +562,9 @@ export function createStage(editor, ui) {
     else if (BRUSH_TOOLS.includes(ui.tool)) drag = startBrush(p);
     else if (SHAPE_TOOLS.includes(ui.tool)) drag = startShape(ui.tool, p);
     else if (ui.tool === 'remove') { drag = startRemove(); drag?.down(p); }
+    else if (ui.tool === RETOUCH_TOOL) drag = startRetouch(p, e);
+    else if (ui.tool === 'select') drag = startSelect(p, e);
+    else if (ui.tool === 'wand') drag = startWand(p, e);
     else if (ui.tool === 'text') drag = startText(p);
     else if (ui.tool === 'crop') drag = startCrop(p);
     schedule();
@@ -402,7 +586,11 @@ export function createStage(editor, ui) {
     if (drag) { drag.move(p, e); schedule(); return; }
     ui.hover = p;
     updateCursor(p);
-    if (BRUSH_TOOLS.includes(ui.tool) || ui.tool === 'remove') schedule();
+    if (ui.tool === RETOUCH_TOOL) {
+      const r = ui.retouch;
+      r.sourceHover = r.aligned && r.offset && r.source ? { x: p.x + r.offset.x, y: p.y + r.offset.y } : null;
+    }
+    if (brushOptions(ui) || ui.poly) schedule();
   }
 
   function onUp(e) {
@@ -416,11 +604,11 @@ export function createStage(editor, ui) {
     if (spaceDown || ui.tool === 'hand') c = 'grab';
     else if (ui.tool === 'move') {
       const sel = selectedLayer(editor.state);
-      const hs = sel && !sel.locked && sel.visible ? hitHandle(sel, p.x, p.y, hitR(), 34 / V().zoom) : null;
-      if (hs === 'rot') c = 'crosshair'; else if (hs) c = HANDLE_CURSORS[hs]; else c = pickLayer(editor.state.layers, p.x, p.y) ? 'move' : 'default';
+      const hs = sel && !isGroup(sel) && !sel.locked && sel.visible ? hitHandle(sel, p.x, p.y, hitR(), 34 / V().zoom) : null;
+      if (hs === 'rot') c = 'crosshair'; else if (hs) c = HANDLE_CURSORS[hs]; else c = pickLeaf(editor.state.layers, p.x, p.y) ? 'move' : 'default';
     } else if (ui.tool === 'text') c = 'text';
     else if (ui.tool === 'crop') c = 'crosshair';
-    else if (BRUSH_TOOLS.includes(ui.tool) || ui.tool === 'remove') c = 'none';
+    else if (brushOptions(ui)) c = 'none';
     else c = 'crosshair';
     view.style.cursor = c;
   }
@@ -432,8 +620,9 @@ export function createStage(editor, ui) {
   view.addEventListener('pointerleave', () => { ui.hover = null; if (!drag) schedule(); });
   view.addEventListener('contextmenu', (e) => e.preventDefault());
   view.addEventListener('dblclick', (e) => {
+    if (ui.tool === 'select' && ui.select.shape === 'poly') { if (ui.poly && ui.poly.points.length > 3) ui.poly.points.pop(); finishPolygon(); return; }
     if (ui.tool !== 'move') return;
-    const hit = pickLayer(editor.state.layers, ...Object.values(evCanvas(e)));
+    const hit = pickLeaf(editor.state.layers, ...Object.values(evCanvas(e)));
     if (hit?.type === 'text') ui.emit('edit-text');
   });
   view.addEventListener('wheel', (e) => {
@@ -447,13 +636,13 @@ export function createStage(editor, ui) {
     editor.on('state', () => {
       const c = editor.state.canvas;
       if (c.width !== lastDims.w || c.height !== lastDims.h) { const first = lastDims.w === 0; lastDims = { w: c.width, h: c.height }; if (!first) fit(); }
-      schedule();
+      syncAnts(); schedule();
     }),
     ui.on((t) => { if (t === 'tool' && ui.tool === 'crop') initCrop(); if (t === 'tool' || t === 'compare' || t === 'redraw') { beforeDirty = true; schedule(); } }),
   ];
 
   return {
-    el, fit, zoomAt, schedule, markScene,
+    el, fit, zoomAt, schedule, markScene, finishPolygon, cancelPolygon,
     setSpace(v) { spaceDown = v; updateCursor(ui.hover || { x: 0, y: 0 }); },
     zoomBy: (f) => zoomAt(f),
     zoom100: () => zoomAt(1, cssW / 2, cssH / 2, true),
@@ -462,6 +651,6 @@ export function createStage(editor, ui) {
       const r = ui.crop.rect; if (!r) return;
       editor.cropCanvas(r); ui.crop.rect = null; ui.setTool('move'); fit();
     },
-    destroy() { ro.disconnect(); offs.forEach((f) => f()); cancelAnimationFrame(raf); },
+    destroy() { ro.disconnect(); offs.forEach((f) => f()); cancelAnimationFrame(raf); clearInterval(antsTimer); },
   };
 }

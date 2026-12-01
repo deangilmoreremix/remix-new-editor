@@ -134,24 +134,31 @@ function renderLayer(l, env, s, pw, ph) {
 }
 
 /**
- * Draw the whole document into `canvas` at `scale` (canvas px -> output px).
- * `skipId` hides a layer (used while it is being edited elsewhere).
+ * Draw the layers whose parent is `parentId` into `g` (a context of pw x ph pixels). Groups are
+ * drawn recursively: a "pass through" group at full opacity draws its children straight onto `g`;
+ * any other group is composited as one flattened unit with its own opacity and blend mode.
  */
-export function renderScene(canvas, state, env, { scale = 1, skipId = null } = {}) {
-  const W = state.canvas.width; const H = state.canvas.height;
-  const pw = Math.max(1, Math.round(W * scale)); const ph = Math.max(1, Math.round(H * scale));
-  if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
-  const g = canvas.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  g.clearRect(0, 0, pw, ph);
-  if (!state.canvas.transparent) { g.fillStyle = state.canvas.background || '#ffffff'; g.fillRect(0, 0, pw, ph); }
-  const sx = pw / W;
+function drawLevel(g, state, parentId, env, sx, pw, ph, skipId) {
   let base = null; // the last non-clipped layer's content, for clipping masks
   const freeBase = () => { if (base) { release(base.content); if (base.final !== base.content) release(base.final); base = null; } };
   state.layers.forEach((l) => {
+    if ((l.parentId || null) !== (parentId || null)) return;
     const hidden = !l.visible || l.id === skipId;
     if (!l.clip) { freeBase(); if (hidden) return; } else if (hidden || !base) return;
+    if (l.type === 'group') {
+      if (l.opacity >= 0.999 && (l.blend === 'pass' || !l.blend)) {
+        drawLevel(g, state, l.id, env, sx, pw, ph, skipId);
+        return;
+      }
+      const tmp = scratch(pw, ph);
+      drawLevel(tmp.getContext('2d'), state, l.id, env, sx, pw, ph, skipId);
+      g.globalAlpha = l.opacity;
+      g.globalCompositeOperation = blendToOp(l.blend === 'pass' ? 'normal' : l.blend);
+      g.drawImage(tmp, 0, 0);
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      base = { content: tmp, final: tmp };
+      return;
+    }
     const out = renderLayer(l, env, sx, pw, ph);
     if (l.clip) {
       const og = out.content.getContext('2d');
@@ -174,6 +181,22 @@ export function renderScene(canvas, state, env, { scale = 1, skipId = null } = {
     if (l.clip) { release(out.content); if (out.final !== out.content) release(out.final); } else base = out;
   });
   freeBase();
+}
+
+/**
+ * Draw the whole document into `canvas` at `scale` (canvas px -> output px).
+ * `skipId` hides a layer (used while it is being edited elsewhere).
+ */
+export function renderScene(canvas, state, env, { scale = 1, skipId = null } = {}) {
+  const W = state.canvas.width; const H = state.canvas.height;
+  const pw = Math.max(1, Math.round(W * scale)); const ph = Math.max(1, Math.round(H * scale));
+  if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+  const g = canvas.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, pw, ph);
+  if (!state.canvas.transparent) { g.fillStyle = state.canvas.background || '#ffffff'; g.fillRect(0, 0, pw, ph); }
+  drawLevel(g, state, null, env, pw / W, pw, ph, skipId);
   return canvas;
 }
 

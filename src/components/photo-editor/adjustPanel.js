@@ -27,9 +27,24 @@ export function createAdjustPanel(editor, ui, ctx) {
     return [l.id, l.type, l.shape || '', l.gradient?.kind || '', l.gradient?.stops.length || 0, !!l.mask, indexOfLayer(st, l.id) > 0, !!l.crop, l.clip, l.locked].join('|');
   }
 
+  function buildGroup(l) {
+    el.append(
+      section(`${l.name} · group`,
+        bind(sliderField({ label: 'Group opacity', value: Math.round(l.opacity * 100), min: 0, max: 100, unit: '%', onInput: (v) => upd({ opacity: v / 100 }, 'op') }), (x) => Math.round(x.opacity * 100)),
+        bind(selectField({ label: 'Group blend mode', value: l.blend, options: [{ value: 'pass', label: 'Pass through (layers blend with what is below)' }, ...BLEND_MODES.map((b) => ({ value: b.id, label: b.label }))], onChange: (v) => upd({ blend: v }) }), (x) => x.blend),
+        h('div', { class: 'pe-actions' },
+          button(l.visible ? 'Hide group' : 'Show group', () => upd({ visible: !l.visible }), { cls: 'pe-sm' }),
+          button(l.locked ? 'Unlock group' : 'Lock group', () => upd({ locked: !l.locked }), { cls: 'pe-sm' }),
+          button('Ungroup', () => editor.ungroup(l.id), { cls: 'pe-sm' }),
+          button('Duplicate group', () => editor.duplicateLayer(l.id), { cls: 'pe-sm' })),
+        h('p', { class: 'pe-note' }, 'Move the group with the Move tool (drag any layer inside it) or the arrow keys. Opacity and blend apply to the group as one picture; Pass through at 100% keeps the layers blending with what is below.')),
+    );
+  }
+
   function build(l, st) {
     clear(el); binds = []; textRow = null; curId = l.id;
     const isImg = l.type === 'image';
+    if (l.type === 'group') { buildGroup(l); return; }
 
     el.append(section(l.name === l.type ? l.name : `${l.name} · ${l.type}`,
       bind(sliderField({ label: 'Opacity', value: Math.round(l.opacity * 100), min: 0, max: 100, unit: '%', onInput: (v) => upd({ opacity: v / 100 }, 'op') }), (x) => Math.round(x.opacity * 100)),

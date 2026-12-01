@@ -9,6 +9,8 @@
  *   upscale             Fast (canvas sharp resize) or AI detail (Swin2SR x2; 4x = two passes)
  *   reframe             canvas (blurred background, black bars, or crop)
  *   add-watermark       canvas
+ *   apply-lut           pixels (built-in looks or a .cube file)
+ *   remove-metadata     canvas re-save without EXIF/GPS
  */
 import { overlayImage } from './pixels.js';
 import { loadBlob, blobToBitmap, canvasToBlob, hasTransparency, pickOutputType, reframeBitmap, watermarkBitmap, quickUpscaleBitmap, bitmapToPixels, pixelsToCanvas, pixelsHaveAlpha, maskFromBlob, FreeEditError } from './canvasOps.js';
@@ -20,7 +22,7 @@ const n = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d
 export { FreeEditError, FILL_MODES, UPSCALE_METHODS, FREE_ENGINE_TOOLS, getFreeEngineTool };
 
 /** Tools that have a free on-device version (Edit Studio tool slugs). */
-export const FREE_EDIT_TOOLS = Object.freeze(['remove-background', 'blur-background', 'remove-object', 'upscale', 'reframe', 'add-watermark', ...FREE_ENGINE_SLUGS]);
+export const FREE_EDIT_TOOLS = Object.freeze(['remove-background', 'blur-background', 'remove-object', 'upscale', 'reframe', 'add-watermark', 'replace-background', ...FREE_ENGINE_SLUGS]);
 export const isFreeEditTool = (slug) => FREE_EDIT_TOOLS.includes(slug);
 
 // ── pixel tools: run in a Worker, fall back to the main thread ────────────
@@ -66,6 +68,13 @@ export async function runPixelsAsync(slug, pixels, values, signal) {
 
 async function runEngineTool(tool, { source, values, onProgress, signal }) {
   const say = (progress, message) => onProgress?.({ stage: 'processing', progress, message });
+  if (tool.slug === 'remove-metadata') {
+    const { removeMetadataBlob } = await import('./metadata.js');
+    const v0 = { ...defaultValues(tool), ...values };
+    say(0.1, 'Cleaning…');
+    const res = await removeMetadataBlob(source, { format: v0.format, quality: n(v0.quality, 92) });
+    return { ...res, url: URL.createObjectURL(res.blob) };
+  }
   const bitmap = await blobToBitmap(source);
   const pixels = bitmapToPixels(bitmap);
   bitmap.close?.();
@@ -114,7 +123,8 @@ export async function runFreeEdit(slug, { sourceUrl, secondaryUrl, maskBlob, val
   if (!isFreeEditTool(slug)) throw new FreeEditError(`"${slug}" has no free version.`, 'unsupported');
   const source = await loadBlob(sourceUrl);
   if (signal?.aborted) throw new FreeEditError('Cancelled.', 'cancelled');
-  const engineTool = getFreeEngineTool(slug);
+  const engineTool = getFreeEngineTool(slug === 'replace-background' ? 'background-studio' : slug);
+  if (engineTool?.kind === 'ai') { const { runAiTool } = await import('./ai/runAiTool.js'); return runAiTool(engineTool, { source, secondaryUrl, values, onProgress, signal }); }
   if (engineTool) return runEngineTool(engineTool, { source, values, onProgress, signal });
 
   if (slug === 'blur-background') {

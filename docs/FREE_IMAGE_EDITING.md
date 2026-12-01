@@ -12,10 +12,14 @@ Last verified against the code in this repository; items marked **not built** ar
 | `src/lib/freeImageEdit/tools.js` | Registry of every tool: name, help text, controls, how it runs (Edit Studio and the Photo Editor both read it) |
 | `src/lib/freeImageEdit/index.js` | `runFreeEdit(slug, …)` dispatcher; runs pixel tools in `engine.worker.js` |
 | `src/lib/freeImageEdit/exportImage.js`, `batch.js` | Format conversion, compress to a quality or KB target, SVG vectorizing, batch run + ZIP writer |
+| `src/lib/freeImageEdit/lut.js`, `looks.js` | `.cube` LUT parser (1D/3D), trilinear LUT apply, 8 built-in looks generated in code |
+| `src/lib/freeImageEdit/metadata.js` | EXIF reading (exifr), readable summary, Remove Metadata (canvas re-save) |
+| `src/lib/freeImageEdit/importFormats.js` | PSD / TIFF / HEIC detection by magic bytes and decoding (lazy-loaded) |
+| `src/components/edit/batchView.js` | Edit Studio Batch view |
 | `src/lib/freeImageEdit/inpaint*.js` | Object removal (LaMa) |
 | `src/lib/freeImageEdit/upscale*.js`, `removeBackground.js` | AI upscaling, background removal |
 | `src/components/photo-editor/` | Layered Photo Editor (layers, masks, blend modes, brush, text, shapes, collage, per-layer effect stack, Remove Object, Upscale, Blur Background, project save, export) |
-| `src/components/EditStudio.js` | "Free tools" section + free Remove Object / Remove Background / Upscale / Reframe / Add Watermark |
+| `src/components/EditStudio.js` | "Free tools" section (tool cards + Batch card) + free Remove Object / Remove Background / Upscale / Reframe / Add Watermark |
 
 ## Dependencies and models
 
@@ -25,6 +29,9 @@ Last verified against the code in this repository; items marked **not built** ar
 | `@huggingface/transformers` | 4.3.1 | Apache-2.0 | Runs Swin2SR upscaler | bundled |
 | `@bg0/browser` | 0.1.1 | Apache-2.0 | Background removal runtime | bundled |
 | `imagetracerjs` | 1.2.6 | Unlicense | Raster to SVG | bundled, lazy |
+| `exifr` | 7.1.3 | MIT | Read EXIF/GPS/XMP/IPTC (Remove Metadata, photo info panel) | already a dependency; lazy |
+| `ag-psd` | 34.2.3 | MIT (Agamnentzar) | Open PSD: flattened composite + layer list. Pulls in `base64-js` (MIT) and `pako` 2.1.0 (MIT AND Zlib) | lazy chunk, 371 kB minified (separate file, loaded only when a PSD is opened) |
+| `utif` | 3.1.0 | MIT (Photopea, UTIF.js) | Open TIFF (LZW, PackBits, JPEG, Deflate, uncompressed, palette). Pulls in `pako` 1.0.11 (MIT AND Zlib) | lazy chunk, 85 kB minified incl. pako (loaded only when a TIFF is opened) |
 | `@mediapipe/tasks-vision` | 1.2.0 | Apache-2.0 | Existing presenter segmenter (not used by the new tools) | bundled |
 | LaMa inpainting model (`Carve/LaMa-ONNX`, pinned revision) | n/a | Apache-2.0 (HF card) | Remove Object | ~208 MB once, then Cache Storage |
 | BiRefNet (via BG0) | n/a | MIT (HF cards for the upstream and ONNX ports) | Remove Background | ~190 MB once, then cached |
@@ -33,6 +40,8 @@ Last verified against the code in this repository; items marked **not built** ar
 **Needs a human decision before commercial release:** the Xenova Swin2SR port's missing licence field (upstream is Apache-2.0, so it is very likely fine, but it is not stated on the port).
 
 No GPL, AGPL or non-commercial dependency was added. `@imgly/background-removal` (AGPL) is **not** used.
+
+**HEIC: deliberately no decoder.** `heic2any` is MIT but bundles libheif, and `heic-decode` (ISC) depends on `libheif-js`, which is **LGPL-3.0** (verified on npm). The project does not ship LGPL code, so neither was added. HEIC is detected by its `ftyp` brand and opened with the browser's own decoder when it has one (Safari: `createImageBitmap` accepts HEIC). In Chromium and Firefox the user sees: "This browser cannot open HEIC photos (only Safari can). Convert it to JPG first…".
 
 ## Inside the personalization image editor
 
@@ -50,8 +59,16 @@ The existing AI operations are **not** rerouted to free versions. Inside the Fre
 
 Basics: Crop & Rotate, Resize, Skew & Perspective. Color: Adjust Colors, Levels/Curves/Channels, Color Grading, Replace Color, Restore & Enhance.
 Looks & effects: Photo Filters, Blur & Sharpen, Creative Effects, Distort & Warp. Finishing: Frames/Corners/Shadow, Add Text.
-Export: Compress & Convert (JPEG/PNG/WebP/AVIF where the browser can encode), Vectorize to SVG.
+Color also has **Apply LUT / Look** (8 built-in looks, or your own `.cube` file with a Strength mix).
+Export: Compress & Convert (JPEG/PNG/WebP/AVIF where the browser can encode), Remove Metadata (clean copy without EXIF/GPS/XMP/IPTC; says what was removed), Vectorize to SVG.
 Also free: Remove Background, Remove Object, Blur Background, Upscale (Fast or AI detail), Reframe, Add Watermark.
+
+## LUTs, metadata, file formats and batch
+
+- **Apply LUT / Look** (`apply-lut`, a pure pixel tool, so it runs in the worker): `parseCube` reads `TITLE`, `DOMAIN_MIN/MAX`, `LUT_1D_SIZE`, `LUT_3D_SIZE` (up to 129 points a side), `LUT_1D/3D_INPUT_RANGE`, comments, CRLF and a BOM. 3D LUTs are applied with trilinear interpolation, 1D with linear; alpha is kept; `Strength` mixes with the original. Refused with a clear message: `LUT_2D_SIZE`, a file with both 1D and 3D tables, wrong entry count, non-numeric lines, no size line, an inverted domain. The 8 looks (Teal & orange, Bleach bypass, Warm film, Cool matte, Faded black, High-contrast B&W, Cross-process, Sepia) are formulas sampled into 17-point 3D LUTs in `looks.js`; no third-party LUT files. Edit Studio got a new `file` control type: the chosen file is read as text and that text is the value.
+- **Remove Metadata** (`remove-metadata`): decodes the picture and saves the pixels again through a canvas, which writes no EXIF/GPS/XMP/IPTC. exifr runs on the source and on the result, so the message lists only what was really found and really gone ("Removed GPS location, camera model, date"). The picture is not resized, and the browser applies the EXIF rotation to the pixels first. Edit Studio shows a "Hidden info in this photo" panel for this tool. The report only covers what exifr can read (a colour profile, for example, is dropped by the canvas but not listed).
+- **PSD / TIFF / HEIC** (`importFormats.js`): `decodeAnyImage(blob)` sniffs magic bytes (`8BPS`; `II*\0` / `MM\0*`; `ftyp` + a HEIC brand), never the file name. `blobToBitmap` calls it only after `createImageBitmap` has failed, so ordinary images behave exactly as before; every tool, the Batch view and the studio therefore open PSD/TIFF. A PSD opens as its flattened composite (needs "Maximize Compatibility" in Photoshop); `readPsdLayers(blob)` lists layer names, visibility, opacity and boxes (no UI for it yet). TIFF: first real page, 8-bit RGBA via utif. BigTIFF is refused. Both libraries are `import()`ed on demand, so the main bundle does not grow. In a free tool use "Open a PSD, TIFF or HEIC file…" under the source image (the shared upload picker only takes browser-native types).
+- **Batch** (Free tools section, `data-edit-batch="card"`, also `?tool=batch`): multi-file picker and drag-and-drop (images, PSD, TIFF), ONE tool from the list (every pixel tool + Compress & Convert + Remove Metadata), the same controls renderer as the studio, "Apply to all" presets (Resize to 1080 px / 50 %, Convert to WebP / JPEG), per-file status (Waiting / Working / Done / Failed with the error), progress bar, Cancel, result thumbnails, per-file download and "Download all (ZIP)" (stored ZIP from `buildZip`). Files go through `runBatch` one at a time, so a failing picture never stops the others; pixel work runs in the engine worker. Up to 100 pictures per batch.
 
 ## Honest limits
 
@@ -60,9 +77,13 @@ Also free: Remove Background, Remove Object, Blur Background, Upscale (Fast or A
 - **Reframe** fills new space with a blurred copy, black bars or a crop. It does not invent scenery.
 - Generative edits (AI Edit, Extend Image, Face Swap, Change Dress, Product Shot, ...) cannot run free in a browser and stay on the paid models.
 - AVIF export needs a browser that can encode it; otherwise the result is WebP and the UI says so.
+- **HEIC** opens only where the browser decodes it (Safari). No HEIC decoder is bundled because every web one is built on LGPL libheif.
+- **PSD** is opened as a flat picture; layers, masks, adjustment layers and text are not kept. A PSD saved without a flattened preview cannot be opened.
+- **TIFF**: first page only, 8-bit output (16-bit and float TIFFs are reduced to 8-bit), no CMYK colour management.
+- **LUTs** are applied to sRGB values as they are (no colour-space conversion); video-range or log LUTs will look as they would in any plain `.cube` viewer.
 - Tested in headless Chromium on Linux only. Not tested on Safari, Firefox or real phones.
 
 ## Not built yet (from the product brief)
 
-Dedicated studios (Portrait, Product, Thumbnail, Brand, Restoration, Batch UI, Converter), Simple/Advanced mode switch, an AI command interface, clone/heal/dodge/burn/smudge brushes, magic-wand/lasso/polygon selections, click-to-select objects (interactive segmenter / SAM), portrait retouching (skin smoothing, eye/teeth), background replace/blur studio, LUT import, PSD/TIFF/HEIC import, EXIF reading/removal, layer groups, OpenCV.js, WebGL/WebGPU filter acceleration.
-`runBatch` + a ZIP writer exist in `batch.js` (tested), but there is no batch screen yet.
+Dedicated studios (Portrait, Product, Thumbnail, Brand, Restoration, Converter), Simple/Advanced mode switch, an AI command interface, clone/heal/dodge/burn/smudge brushes, magic-wand/lasso/polygon selections, click-to-select objects (interactive segmenter / SAM), portrait retouching (skin smoothing, eye/teeth), background replace/blur studio, a PSD layer panel, HEIC decoding on non-Safari browsers, layer groups, OpenCV.js, WebGL/WebGPU filter acceleration.
+

@@ -35,7 +35,9 @@
     "Cancel button while an edit is running.",
     "72 apps in 7 categories, each with its own presets, sliders and price on the Generate button; 27 make images and 45 make short videos.",
     "4 free on-device tools (Remove Background, Upscale, Reframe, Add Watermark): no credits and no API key.",
-    "16 more free on-device tools (crop, resize, colour, filters, effects, text, compress/convert, vectorize) and a layered Photo Editor."
+    "18 more free on-device tools (crop, resize, colour, Apply LUT / Look, filters, effects, text, compress/convert, Remove Metadata, vectorize) and a layered Photo Editor.",
+    "Batch (Free tools section): run one free tool over many pictures, watch each one's status, and download them one by one or all together as a ZIP.",
+    "Open PSD, TIFF and (in browsers that can) HEIC files on your own device, using the 'Open a PSD, TIFF or HEIC file…' link under the source."
   ],
   "featureExplanations": [
     {
@@ -283,7 +285,8 @@
     "Each upload is limited to 10MB.",
     "Edits are applied one at a time; the progress bar is an estimate that moves up to about 90% until the result arrives.",
     "The 'This session' history is not saved if you refresh the page (the results themselves are registered in your generation history).",
-    "An API key must be present; otherwise a sign-in dialog opens."
+    "An API key must be present; otherwise a sign-in dialog opens.",
+    "PSD files open as their flattened picture only; layers are not kept. HEIC opens only in browsers that can decode it (Safari); no HEIC decoder is bundled."
   ],
   "limitationDetails": [
     {
@@ -483,7 +486,7 @@
     },
     {
       "question": "What free tools are in Edit Studio's Free tools section?",
-      "answer": "Crop & Rotate, Resize, Skew & Perspective, Adjust Colors, Levels/Curves/Channels, Color Grading, Replace Color, Restore & Enhance, Photo Filters, Blur & Sharpen, Creative Effects, Distort & Warp, Frames/Corners/Shadow, Add Text, Compress & Convert and Vectorize to SVG, plus a layered Photo Editor. All run on your own device: no credits, no API key, nothing uploaded."
+      "answer": "Crop & Rotate, Resize, Skew & Perspective, Adjust Colors, Levels/Curves/Channels, Color Grading, Apply LUT / Look, Replace Color, Restore & Enhance, Photo Filters, Blur & Sharpen, Creative Effects, Distort & Warp, Frames/Corners/Shadow, Add Text, Compress & Convert, Remove Metadata and Vectorize to SVG, plus a Batch card and a layered Photo Editor. All run on your own device: no credits, no API key, nothing uploaded."
     },
     {
       "question": "How does the free Remove Object work?",
@@ -492,6 +495,26 @@
     {
       "question": "What is the Photo Editor?",
       "answer": "A full-screen layered editor opened from the Free tools section or from a result with 'Open in Photo Editor'. It has layers, blend modes, masks, a brush and eraser, text, shapes, collage templates, a non-destructive effects stack per layer, undo/redo, before/after, project saving and export (PNG, JPEG, WebP). Everything runs on your device."
+    },
+    {
+      "question": "What does Apply LUT / Look do?",
+      "answer": "It gives a photo a colour look. Pick one of 8 built-in looks (Teal & orange, Bleach bypass, Warm film, Cool matte, Faded black, High-contrast B&W, Cross-process, Sepia) or choose 'My own LUT (.cube file)' and pick a .cube file from your computer, then set Strength (0-100%) to mix the look with the original. 1D and 3D .cube LUTs work (including DOMAIN_MIN/DOMAIN_MAX). Other kinds of LUT are refused with a message saying what is not supported. It runs on your device."
+    },
+    {
+      "question": "Which LUT files can I load?",
+      "answer": "Text .cube files with a LUT_1D_SIZE or a LUT_3D_SIZE line (up to 129 points per side for 3D). A file with both a 1D and a 3D table, a LUT_2D_SIZE file, a file whose number of entries does not match its size, or a non-.cube file shows an error that says what is wrong."
+    },
+    {
+      "question": "How do I remove GPS location and camera info from a photo?",
+      "answer": "Open Remove Metadata in the Free tools section and add the photo. A panel lists what is hidden in it (camera, date taken, GPS position, lens, exposure, software, author). Click Apply Edit and download the clean copy: it is saved again through the browser, so EXIF, GPS, XMP and IPTC are not carried over. The result tells you what was removed, for example 'Removed GPS location, camera model, date'. You can save as the same type, JPEG, PNG or WebP. The picture is not resized."
+    },
+    {
+      "question": "Can I open PSD, TIFF or HEIC files?",
+      "answer": "PSD (Photoshop) and TIFF open on your device: in a free tool use 'Open a PSD, TIFF or HEIC file…' under the source image, or add them in Batch. A PSD is opened as its flattened picture (layers are not kept); save it in Photoshop with Maximize Compatibility on if it opens blank. HEIC only works in browsers that can decode it themselves (Safari). Elsewhere you will see a message that this browser cannot open HEIC; convert the photo to JPG first (on an iPhone: Settings > Camera > Formats > Most Compatible)."
+    },
+    {
+      "question": "What is Batch in Edit Studio?",
+      "answer": "A card in the Free tools section that runs ONE free tool over many pictures. Add files with the picker or by dragging them in (JPG, PNG, WebP, GIF, AVIF, BMP, TIFF, PSD), choose a tool (any free pixel tool such as Resize, Adjust Colors or Apply LUT, plus Compress & Convert and Remove Metadata), set its options once, and press Process all. Pictures are done one after another; each row shows Waiting, Working, Done or Failed with the reason. A picture that fails does not stop the others. Cancel stops after the current picture. Download each result, or 'Download all (ZIP)' for everything that worked. Up to 100 pictures per batch. 'Apply to all' buttons set Resize or Convert (WebP/JPEG) in one click. Nothing is uploaded."
     }
   ],
   "glossary": {
@@ -501,7 +524,9 @@
     "Source image": "The photo you are editing.",
     "Reference image": "A photo the AI should keep a person, product or style from.",
     "Before / After": "The original photo and the edited result shown for comparison.",
-    "Model": "The AI engine that performs the edit."
+    "Model": "The AI engine that performs the edit.",
+    "LUT": "A look-up table that maps every colour to a new colour; a .cube file is the common text format for it.",
+    "EXIF": "Hidden information stored inside a photo file: camera model, date taken, GPS position and more."
   },
   "tips": [
     "Use a larger brush for Remove Object so the AI sees surrounding context.",
@@ -571,7 +596,13 @@
     "docs/EDIT_STUDIO_CURRENT_SPEC.md",
     "public/api/model-catalog.json",
     "src/lib/modelDescriptions.js",
-    "src/lib/modelComparisonData.js"
+    "src/lib/modelComparisonData.js",
+    "src/components/edit/batchView.js",
+    "src/lib/freeImageEdit/lut.js",
+    "src/lib/freeImageEdit/looks.js",
+    "src/lib/freeImageEdit/metadata.js",
+    "src/lib/freeImageEdit/importFormats.js",
+    "src/lib/freeImageEdit/batch.js"
   ],
   "verification": {
     "status": "code-review",
