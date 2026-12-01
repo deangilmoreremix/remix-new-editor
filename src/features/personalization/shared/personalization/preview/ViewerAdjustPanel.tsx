@@ -4,7 +4,10 @@ import React, { useState } from 'react'
 import {
   PICTURE_CONTROLS, PICTURE_PRESETS, activePictureCount, buildFilter, matchingPreset, normalizePicture,
 } from '../../../../../lib/playback/viewAdjust.js'
+import { ZOOM_STEPS, VIEW_DEFAULTS, isViewDefault, nextZoomStep, normalizeView } from '../../../../../lib/playback/viewAdjust.js'
 import type { ViewerCaptionOverride } from './viewerOverride'
+
+export type ViewState = { zoom: number; panX: number; panY: number; rotate: number; flipH: boolean; flipV: boolean; fit: string }
 
 type Picture = Record<string, number>
 const NEON = '#d9ff00'
@@ -21,6 +24,9 @@ export interface ViewerAdjustProps {
   studioCaptions: boolean
   /** Hold-to-compare state, owned by the player. */
   onCompare: (on: boolean) => void
+  /** Zoom & View (optional: absent = no Zoom & View button). */
+  view?: ViewState
+  onView?: (next: ViewState) => void
 }
 
 export function pictureOverrideCss(picture: Picture): string | undefined {
@@ -29,7 +35,7 @@ export function pictureOverrideCss(picture: Picture): string | undefined {
 }
 
 export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
-  const [tab, setTab] = useState<'picture' | 'captions' | null>(null)
+  const [tab, setTab] = useState<'picture' | 'captions' | 'view' | null>(null)
   const count = activePictureCount(p.picture)
   const current = matchingPreset(p.picture)
   const cap = p.captions
@@ -41,6 +47,11 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
         <button type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
           Improve picture{count ? ` (${count})` : ''}
         </button>
+        {p.view && p.onView ? (
+          <button type="button" data-viewer-panel="view" aria-pressed={tab === 'view'} style={pill(tab === 'view')} onClick={() => setTab(tab === 'view' ? null : 'view')}>
+            Zoom &amp; view{!isViewDefault(p.view) ? ' •' : ''}
+          </button>
+        ) : null}
         {p.hasCaptions ? (
           <button type="button" data-viewer-panel="captions" aria-pressed={tab === 'captions'} style={pill(tab === 'captions')} onClick={() => setTab(tab === 'captions' ? null : 'captions')}>
             Caption controls
@@ -71,6 +82,20 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
             Hold to compare
           </button>
           <button type="button" data-picture-reset style={pill()} disabled={count === 0} onClick={() => p.onPicture(normalizePicture({}))}>Reset picture</button>
+        </div>
+      ) : null}
+      {tab === 'view' && p.view && p.onView ? (
+        <div style={box} data-testid="viewer-view-panel">
+          <button type="button" data-zoom-out style={pill()} aria-label="Zoom out" disabled={p.view.zoom <= 1} onClick={() => p.onView!(normalizeView({ ...p.view, zoom: nextZoomStep(p.view!.zoom, -1) }))}>−</button>
+          <span data-zoom-readout style={{ minWidth: 44, textAlign: 'center' }}>{Math.round(p.view.zoom * 100)}%</span>
+          <button type="button" data-zoom-in style={pill()} aria-label="Zoom in" onClick={() => p.onView!(normalizeView({ ...p.view, zoom: nextZoomStep(p.view!.zoom, 1) }))}>+</button>
+          {ZOOM_STEPS.filter((z: number) => z > 1).map((z: number) => (
+            <button key={z} type="button" data-zoom={z} aria-pressed={p.view!.zoom === z} style={pill(p.view!.zoom === z)} onClick={() => p.onView!(normalizeView({ ...p.view, zoom: z }))}>{Math.round(z * 100)}%</button>
+          ))}
+          <button type="button" data-view="rotate-cw" style={pill()} onClick={() => p.onView!(normalizeView({ ...p.view, rotate: p.view!.rotate + 90 }))}>Rotate</button>
+          <button type="button" data-view="flip-h" aria-pressed={p.view.flipH} style={pill(p.view.flipH)} onClick={() => p.onView!(normalizeView({ ...p.view, flipH: !p.view!.flipH }))}>Flip</button>
+          <button type="button" data-view="reset" style={pill()} disabled={isViewDefault(p.view)} onClick={() => p.onView!({ ...VIEW_DEFAULTS })}>Reset view</button>
+          <span style={{ flexBasis: '100%', opacity: 0.7 }}>Drag the picture to move it while zoomed. This changes only how you see it, not the video or the download.</span>
         </div>
       ) : null}
       {tab === 'captions' ? (

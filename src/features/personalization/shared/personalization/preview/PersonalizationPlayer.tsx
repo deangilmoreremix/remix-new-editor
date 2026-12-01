@@ -20,7 +20,8 @@ import type { PreviewMediaFailure } from './previewMediaEvents'
 import type { PreviewInputProps } from './types'
 import { ViewerAdjustPanel, pictureOverrideCss } from './ViewerAdjustPanel'
 import type { ViewerCaptionOverride, ViewerOverride } from './viewerOverride'
-import { normalizePicture } from '../../../../../lib/playback/viewAdjust.js'
+import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../../../lib/playback/viewAdjust.js'
+import type { ViewState } from './ViewerAdjustPanel'
 
 import { clampPlaybackRate } from './playbackRate'
 
@@ -107,6 +108,34 @@ export function PersonalizationPlayer(
   const [picture, setPicture] = useState<Record<string, number>>(() => normalizePicture({}))
   const [viewerCaptions, setViewerCaptions] = useState<ViewerCaptionOverride>({})
   const [comparing, setComparing] = useState(false)
+  // Zoom & View: a transform on a wrapper around the Player (the Player itself is untouched). Never offered on followers/editors.
+  const [view, setView] = useState<ViewState>({ ...VIEW_DEFAULTS })
+  const stageRef = useRef<HTMLDivElement | null>(null)
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const gesture = useRef<{ startZoom: number; startDist: number; panX: number; panY: number; x: number; y: number } | null>(null)
+  const zoomed = !hideTransport && view.zoom > 1
+  const viewBox = () => { const r = stageRef.current?.getBoundingClientRect(); return { width: r?.width || 0, height: r?.height || 0 } }
+  const viewTransform = !hideTransport && !isViewDefault(view) ? buildTransform(view, viewBox()) : undefined
+  const dist = () => { const [a, b] = [...pointers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
+  const onStageDown = (e: React.PointerEvent) => {
+    if (!zoomed) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    gesture.current = { startZoom: view.zoom, startDist: pointers.current.size === 2 ? dist() : 0, panX: view.panX, panY: view.panY, x: e.clientX, y: e.clientY }
+    try { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId) } catch { /* not capturable in this environment */ }
+  }
+  const onStageMove = (e: React.PointerEvent) => {
+    const g = gesture.current
+    if (!g || !pointers.current.has(e.pointerId)) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (pointers.current.size === 2 && g.startDist > 0) {
+      const zoom = pinchZoom(g.startZoom, g.startDist, dist())
+      setView((v) => normalizeView({ ...v, zoom, ...clampPan(v.panX, v.panY, zoom, viewBox()) }))
+      return
+    }
+    const next = clampPan(g.panX + (e.clientX - g.x), g.panY + (e.clientY - g.y), view.zoom, viewBox())
+    setView((v) => ({ ...v, ...next }))
+  }
+  const onStageUp = (e: React.PointerEvent) => { pointers.current.delete(e.pointerId); if (pointers.current.size === 0) gesture.current = null }
 
   // Latest callbacks without re-subscribing the emitter listeners on every
   // render: inline arrow props from the parent (e.g. the Before/After sync
@@ -534,6 +563,8 @@ export function PersonalizationPlayer(
         hasCaptions={!!settings.captions?.enabled}
         studioCaptions={!!settings.captions?.studio}
         onCompare={setComparing}
+        view={view}
+        onView={setView}
       />
     </div>
   ) : null
@@ -553,7 +584,16 @@ export function PersonalizationPlayer(
         minHeight: 0,
       }}
     >
-      <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 0 }}>
+      <div
+        ref={stageRef}
+        style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, ...(viewTransform ? { overflow: 'hidden', ...(zoomed ? { cursor: 'grab', touchAction: 'none' } : null) } : null) }}
+        onPointerDown={onStageDown}
+        onPointerMove={onStageMove}
+        onPointerUp={onStageUp}
+        onPointerCancel={onStageUp}
+        data-view-zoom={zoomed ? String(view.zoom) : undefined}
+      >
+        <div style={{ width: '100%', height: '100%', ...(viewTransform ? { transform: viewTransform, transformOrigin: 'center center' } : null) }} data-testid="player-view-wrapper">
         <Player
           ref={ref}
           component={PreviewComposition}
@@ -566,7 +606,7 @@ export function PersonalizationPlayer(
           inFrame={sectionOn && sectionRange.ok ? sectionRange.inFrame : undefined}
           outFrame={sectionOn && sectionRange.ok ? sectionRange.outFrame : undefined}
           controls={false}
-          clickToPlay
+          clickToPlay={!zoomed}
           numberOfSharedAudioTags={8}
           acknowledgeRemotionLicense
           autoPlay={autoPlay}
@@ -574,6 +614,7 @@ export function PersonalizationPlayer(
           initiallyMuted={muted ?? true}
           playbackRate={clampPlaybackRate(playbackRate)}
         />
+        </div>
         {/* Follower players have no transport bar; keep the error visible as an
             overlay pinned to the bottom of the stage instead. */}
         {hideTransport && mediaFailure ? (

@@ -111,3 +111,37 @@ describe('viewing-only caption controls', () => {
     expect(document.querySelector('[data-cap-position]')).toBeNull()
   })
 })
+
+describe('viewing-only Zoom & View', () => {
+  const panel = () => fireEvent.click(document.querySelector('[data-viewer-panel="view"]')!)
+  const wrapper = () => screen.getByTestId('player-view-wrapper')
+  it('leaves the picture and the click-to-play behaviour alone until the viewer zooms', () => {
+    open()
+    expect(wrapper().style.transform).toBe('')
+    expect(playerProps.clickToPlay).toBe(true)
+  })
+  it('zooming transforms a wrapper (not the Player) and turns off click-to-play so dragging cannot pause', () => {
+    open()
+    panel()
+    fireEvent.click(document.querySelector('[data-zoom="2"]')!)
+    expect(wrapper().style.transform).toMatch(/scale\(2\)/)
+    expect(playerProps.clickToPlay).toBe(false)
+    expect(playerProps.inputProps).not.toHaveProperty('viewerOverride')
+  })
+  it('rotate and flip are applied, and Reset view restores everything', () => {
+    open()
+    panel()
+    fireEvent.click(document.querySelector('[data-view="rotate-cw"]')!)
+    expect(wrapper().style.transform).toMatch(/rotate\(90deg\)/)
+    fireEvent.click(document.querySelector('[data-view="flip-h"]')!)
+    expect(wrapper().style.transform).toMatch(/scaleX\(-1\)/)
+    fireEvent.click(document.querySelector('[data-view="reset"]')!)
+    expect(wrapper().style.transform).toBe('')
+    expect(playerProps.clickToPlay).toBe(true)
+  })
+  it('is never offered on a player without a transport (editor and before/after follower)', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps(), hideTransport: true }))
+    expect(document.querySelector('[data-viewer-panel="view"]')).toBeNull()
+    expect(screen.getByTestId('player-view-wrapper').style.transform).toBe('')
+  })
+})
