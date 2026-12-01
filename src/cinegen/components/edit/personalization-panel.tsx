@@ -5,14 +5,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { usePersonalization } from '@cinegen/hooks/use-personalization';
 import * as svc from '@cinegen/lib/personalization/service';
 
-interface Props { project: svc.ProjectLike; onClose: () => void; onOpenWindow: (openTo?: string) => void }
+interface Props { project: svc.ProjectLike; onClose: () => void; onOpenWindow: (openTo?: string) => void; /** Move the Personalize window's overlays to the recommended placement; resolves with a message */ onRecommend?: (profile: Record<string, unknown> | null) => Promise<string> }
 
 const card = { border: '1px solid var(--border-subtle)', borderRadius: 12, padding: 14, background: 'var(--bg-elevated)' } as const;
 const btn = { background: 'var(--bg-input, transparent)', color: 'inherit', border: '1px solid var(--border-medium, rgba(255,255,255,.18))', borderRadius: 8, fontSize: 12, padding: '6px 10px', cursor: 'pointer' } as const;
 const h = { fontSize: 12, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', margin: '0 0 8px' } as const;
 const SEVERITY: Record<string, string> = { error: '⛔', warning: '⚠️', info: 'ℹ️' };
 
-export function PersonalizationPanel({ project, onClose, onOpenWindow }: Props) {
+export function PersonalizationPanel({ project, onClose, onOpenWindow, onRecommend }: Props) {
   const { contacts, activeId, selectContact, profile } = usePersonalization();
   const [, setRev] = useState(0);
   const refresh = useCallback(() => setRev((n) => n + 1), []);
@@ -20,6 +20,7 @@ export function PersonalizationPanel({ project, onClose, onOpenWindow }: Props) 
   const [workingOn, setWorkingOn] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [measuring, setMeasuring] = useState(false);
+  const [recommendNote, setRecommendNote] = useState('');
   useEffect(() => { window.addEventListener('remix:contact-changed', refresh); return () => window.removeEventListener('remix:contact-changed', refresh); }, [refresh]);
   useEffect(() => { const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [onClose]);
 
@@ -115,7 +116,9 @@ export function PersonalizationPanel({ project, onClose, onOpenWindow }: Props) 
               <div data-layout style={{ fontSize: 12, marginBottom: 6 }}>{layout.report.status === 'ready' ? '✅ Nothing to fix.' : layout.report.status === 'review-required' ? '⚠️ Worth a look.' : '⚠️ Needs adjustment.'}</div>
               {layout.report.issues.map((i: { code: string; layerId?: string; message: string }, n: number) => <div key={`${i.code}${i.layerId ?? n}`} style={{ fontSize: 12 }}>• {i.message}</div>)}
               {layout.report.notes?.map((t: string) => <div key={t} style={{ fontSize: 11, opacity: 0.6 }}>{t}</div>)}
-              <div style={{ marginTop: 8 }}>
+              <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                {onRecommend && <button type="button" data-recommend style={btn} onClick={async () => { setRecommendNote(await onRecommend(profile)); refresh(); }}>Apply recommended placement</button>}
+                {recommendNote && <span style={{ fontSize: 11, opacity: 0.7 }}>{recommendNote}</span>}
                 <button type="button" data-measure style={btn} disabled={measuring} onClick={async () => { setMeasuring(true); try { await svc.measureReadability(project); } finally { setMeasuring(false); refresh(); } }}>{measuring ? 'Measuring…' : layout.measured ? 'Measure again' : 'Measure readability'}</button>
               </div>
             </>

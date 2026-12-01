@@ -25,6 +25,11 @@ export const PERSONALIZATION_TOOLS = [
     inputSchema: { type: 'object', properties: { contactId: string('The contact id.'), imageId: string('The image id from cinegen_list_contact_images.') }, required: ['contactId', 'imageId'], additionalProperties: false },
   },
   {
+    name: 'cinegen_set_contact_image',
+    description: 'Give a contact an image (for example a missing logo) from an https:// address or a data:image URL the user supplied. Never invent a URL: ask the user for it. The image becomes the contact\'s primary one of that kind.',
+    inputSchema: { type: 'object', properties: { contactId: string('The contact id.'), kind: { type: 'string', enum: ['logo', 'product', 'presenter'], description: 'Which image this is.' }, url: string('https:// address or data:image URL.'), name: string('Optional label.') }, required: ['contactId', 'kind', 'url'], additionalProperties: false },
+  },
+  {
     name: 'cinegen_prepare_contact_images',
     description: 'Remove the background from every image the video\'s Personalized Images use, for every contact that has one and is not transparent yet. Free, on the user\'s device, one after another.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },

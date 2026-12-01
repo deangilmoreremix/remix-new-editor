@@ -43,3 +43,24 @@ describe('firstVideoUrl', () => {
     expect(firstVideoUrl(undefined, [])).toBe('');
   });
 });
+
+import { applyLayers, applyRecommended, loadSaved } from '@cinegen/lib/personalization/open-window';
+
+describe('applyLayers / applyRecommended', () => {
+  it('replaces the bridged overlays only, and remembers the layers', () => {
+    localStorage.clear();
+    const made = overlaysFromLayers(layers, settings, 42);
+    const other = { id: 'mine', type: 'overlay-text', name: 'Mine', start: 0, end: 3 };
+    const calls: Array<{ type: string; overlayId?: string }> = [];
+    applyLayers({ getState: () => ({ assets: [], overlays: [...made, other as never] }), dispatch: (a) => calls.push({ type: a.type, overlayId: (a as { overlayId?: string }).overlayId }), projectId: 'p1' }, layers, settings);
+    expect(calls.filter((c) => c.type === 'REMOVE_OVERLAY').map((c) => c.overlayId)).toEqual(made.map((o) => o.id));
+    expect(calls.filter((c) => c.type === 'ADD_OVERLAY')).toHaveLength(3);
+    expect(loadSaved('p1')?.layers).toHaveLength(4);
+  });
+  it('explains itself when there is nothing to move', async () => {
+    localStorage.clear();
+    const ctx = { getState: () => ({ assets: [], overlays: [] }), dispatch: () => {}, projectId: 'p2' };
+    expect(await applyRecommended(ctx, null)).toMatch(/contact/);
+    expect(await applyRecommended(ctx, { id: 'a' })).toMatch(/Personalize window/);
+  });
+});

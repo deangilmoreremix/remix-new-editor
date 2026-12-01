@@ -25,7 +25,7 @@ describe('personalization tools', () => {
   });
   it('is in the catalog and has a handler for every tool', () => {
     const h = createMcpHandlers(host());
-    ['cinegen_personalization_status', 'cinegen_list_contact_images', 'cinegen_set_preview_contact', 'cinegen_remove_contact_image_background', 'cinegen_prepare_contact_images'].forEach((n) => {
+    ['cinegen_personalization_status', 'cinegen_list_contact_images', 'cinegen_set_preview_contact', 'cinegen_remove_contact_image_background', 'cinegen_set_contact_image', 'cinegen_prepare_contact_images'].forEach((n) => {
       expect(TOOL_NAMES.has(n)).toBe(true);
       expect(typeof h[n]).toBe('function');
     });
@@ -45,5 +45,13 @@ describe('personalization tools', () => {
     expect(store.getSelectedContactId()).toBe('b');
     await expect(h.cinegen_list_contact_images({ contactId: 'nope' })).rejects.toThrow(/No contact/);
     await expect(h.cinegen_remove_contact_image_background({ contactId: 'a', imageId: 'missing' })).rejects.toThrow(/No such saved image/);
+  });
+  it('fixes a missing logo from a URL the user gave, and refuses unsafe ones', async () => {
+    const h = createMcpHandlers(host());
+    await expect(h.cinegen_set_contact_image({ contactId: 'b', kind: 'logo', url: '/Users/me/logo.png' })).rejects.toThrow(/https/);
+    await expect(h.cinegen_set_contact_image({ contactId: 'b', kind: 'banner', url: 'https://x.test/a.png' })).rejects.toThrow(/kind/);
+    expect(await h.cinegen_set_contact_image({ contactId: 'b', kind: 'logo', url: 'https://x.test/raj.png' })).toMatchObject({ ok: true });
+    const out = (await h.cinegen_personalization_status({})) as { readiness: { items: Array<{ message: string }> } };
+    expect(out.readiness.items.some((i) => /Raj Rao/.test(i.message) && /logo/i.test(i.message))).toBe(false);
   });
 });

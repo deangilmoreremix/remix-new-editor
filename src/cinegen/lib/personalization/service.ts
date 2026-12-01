@@ -9,7 +9,7 @@ import * as contactStore from '../../../lib/contactStore.js';
 // @ts-expect-error plain JS
 import { listContactProfiles, contactName } from '../../../lib/editor/personalize/perContact.js';
 // @ts-expect-error plain JS
-import { updatePersonalizationAsset } from '../../../lib/personalization/personalizationProfile.js';
+import { updatePersonalizationAsset, addPersonalizationAsset, createPersonalizationAsset } from '../../../lib/personalization/personalizationProfile.js';
 // @ts-expect-error plain JS
 import { listTimelineImageAssets, imageTokenOf } from '../../../lib/personalization/timelineAssets.js';
 // @ts-expect-error plain JS
@@ -98,6 +98,20 @@ export async function removeImageBackground(profileId: string, assetId: string):
 export function useOriginalImage(profileId: string, assetId: string) {
   const profile = contactStore.getProfile(profileId) as Profile | null;
   if (profile) saveContactAsset(profile, assetId, (a) => buildRevertPatch(a));
+}
+
+const ROLES: Record<string, string> = { logo: 'logo', product: 'product_reference', presenter: 'presenter_identity' };
+/** Add an image to a contact from a web address or data URL (never a local file path). */
+export function setContactImage(profileId: string, kind: string, url: string, name?: string) {
+  const role = ROLES[kind];
+  if (!role) throw new Error(`kind must be one of: ${Object.keys(ROLES).join(', ')}`);
+  if (!/^(https:\/\/|data:image\/)/i.test(url)) throw new Error('The image must be an https:// address or a data:image URL');
+  const profile = contactStore.getProfile(profileId) as Profile | null;
+  if (!profile) throw new Error('No such contact');
+  const asset = createPersonalizationAsset({ role, name: name || `${kind[0].toUpperCase()}${kind.slice(1)}`, url, sourceType: 'MANUAL_UPLOAD', isPrimary: true });
+  contactStore.saveProfile(addPersonalizationAsset(profile, asset));
+  window.dispatchEvent(new CustomEvent('remix:contact-changed', { detail: { contactId: profileId } }));
+  return asset.id as string;
 }
 
 // ── Prepare all contacts' images ──────────────────────────────────────────

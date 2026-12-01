@@ -3728,7 +3728,7 @@ export function TimelineEditor({
           projectId={projectId}
         />
       )}
-      {personalizationOpen && <PersonalizationPanel project={personalizeStateRef.current} onClose={() => setPersonalizationOpen(false)} onOpenWindow={(openTo) => { setPersonalizationOpen(false); void handleOpenPersonalizeWindow(openTo); }} />}
+      {personalizationOpen && <PersonalizationPanel project={personalizeStateRef.current} onRecommend={async (profile) => { const m = await import('@cinegen/lib/personalization/open-window'); return m.applyRecommended({ getState: () => personalizeStateRef.current, dispatch, projectId }, profile); }} onClose={() => setPersonalizationOpen(false)} onOpenWindow={(openTo) => { setPersonalizationOpen(false); void handleOpenPersonalizeWindow(openTo); }} />}
     </div>
   );
 }

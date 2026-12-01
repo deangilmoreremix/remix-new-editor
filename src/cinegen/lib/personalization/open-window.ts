@@ -65,6 +65,34 @@ interface OpenArgs {
 /** The editor's own toast (the same window event the cloud-sync notices use). */
 const notify = (message: string) => notifyHyperframes({ id: 'personalize-overlays', title: 'Personalize', message });
 
+type Ctx = Pick<OpenArgs, 'getState' | 'dispatch' | 'projectId'>;
+
+/** Replace the overlays made from the window's layers with the ones for `layers` (the window's own edits, or a recommended placement). */
+export function applyLayers({ getState, dispatch, projectId }: Ctx, layers: unknown[], settings: Record<string, unknown>) {
+  const s = getState();
+  const seconds = Math.max(1, s.timeline?.duration || 10);
+  const made = overlaysFromLayers(layers, settings, seconds);
+  (s.overlays ?? []).filter(isBridged).forEach((o) => dispatch({ type: 'REMOVE_OVERLAY', overlayId: o.id }));
+  made.forEach((overlay) => dispatch({ type: 'ADD_OVERLAY', overlay }));
+  saveSaved(projectId, { layers, settings });
+  const kept = keptInWindow(layers);
+  notify(`Updated ${made.length} overlay${made.length === 1 ? '' : 's'} from Personalize${kept ? `. ${kept} end-card layer${kept === 1 ? ' stays' : 's stay'} in the Personalize window and ${kept === 1 ? 'is' : 'are'} not in this timeline's export` : ''}`);
+}
+
+/** Move the overlays made in the Personalize window to the layout engine's recommended placement for the previewed contact. */
+export async function applyRecommended(ctx: Ctx, profile: Record<string, unknown> | null): Promise<string> {
+  const saved = loadSaved(ctx.projectId);
+  const layers = initialLayers(ctx.getState().overlays ?? [], saved);
+  if (!profile) return 'Pick a contact first';
+  if (!layers?.length || !saved) return 'Only overlays made in the Personalize window can be moved automatically';
+  // @ts-expect-error plain JS
+  const { applyRecommendedPlacement } = await import('../../../lib/personalization/layoutCheck.js');
+  const { layers: next, moved } = applyRecommendedPlacement({ layers, settings: saved.settings, profile });
+  if (!moved) return 'Nothing to move: the engine has no better placement';
+  applyLayers(ctx, next, saved.settings);
+  return `Moved ${moved} overlay${moved === 1 ? '' : 's'} to the recommended placement`;
+}
+
 export async function openPersonalizeWindow({ getState, dispatch, projectId, title, openTo }: OpenArgs) {
   const { openPersonalization } = await import('../../../features/personalization/mount.jsx');
   const s0 = getState();
@@ -74,16 +102,7 @@ export async function openPersonalizeWindow({ getState, dispatch, projectId, tit
     ...(mediaUrl ? { mediaUrl, mediaType: 'video', title: title || 'Timeline Editor project' } : {}),
     ...(openTo ? { openTo } : {}),
     initialLayers: initialLayers(s0.overlays ?? [], loadSaved(projectId)),
-    onLayersChange: ({ layers, settings }: { layers: unknown[]; settings: Record<string, unknown> }) => {
-      const s = getState();
-      const seconds = Math.max(1, s.timeline?.duration || 10);
-      const made = overlaysFromLayers(layers, settings, seconds);
-      (s.overlays ?? []).filter(isBridged).forEach((o) => dispatch({ type: 'REMOVE_OVERLAY', overlayId: o.id }));
-      made.forEach((overlay) => dispatch({ type: 'ADD_OVERLAY', overlay }));
-      saveSaved(projectId, { layers, settings });
-      const kept = keptInWindow(layers);
-      notify(`Updated ${made.length} overlay${made.length === 1 ? '' : 's'} from Personalize${kept ? `. ${kept} end-card layer${kept === 1 ? ' stays' : 's stay'} in the Personalize window and ${kept === 1 ? 'is' : 'are'} not in this timeline's export` : ''}`);
-    },
+    onLayersChange: ({ layers, settings }: { layers: unknown[]; settings: Record<string, unknown> }) => applyLayers({ getState, dispatch, projectId }, layers, settings),
     onComplete: () => {},
   });
 }

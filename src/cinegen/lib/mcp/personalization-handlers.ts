@@ -46,6 +46,13 @@ export function createPersonalizationHandlers(host: McpHost): Record<string, Mcp
       if (!result.ok) throw new McpToolError(result.error || 'Background removal failed');
       return { ok: true, uploaded: Boolean(result.uploaded), note: result.uploaded ? undefined : 'Kept on this device only: the upload failed.' };
     },
+    async cinegen_set_contact_image(args) {
+      const c = contact(args.contactId);
+      try {
+        const imageId = svc.setContactImage(c.id, String(args.kind ?? ''), String(args.url ?? ''), typeof args.name === 'string' ? args.name : undefined);
+        return { ok: true, imageId };
+      } catch (err) { throw new McpToolError((err as Error).message); }
+    },
     async cinegen_prepare_contact_images() {
       const outcome = await svc.prepareAll(project(), () => {});
       if (!outcome) return { prepared: 0, note: 'Nothing to prepare, or a run is already going.' };
