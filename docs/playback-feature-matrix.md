@@ -47,11 +47,12 @@ Branch `claude/lucid-cray-ftjzp9`. "Verified" means exercised in real Chromium (
 | Loop Section | done, uses Remotion `inFrame`/`outFrame` |
 | Media Session keys | done |
 | Shortcuts `, . K J L M` | done |
-| Improve Picture, Zoom & View | **not done**: a filter on the whole player would also tint captions and overlays; needs filtering only the video layer inside the composition |
-| Viewer-side caption controls | **not done**: captions are part of the composition/export; hiding burned-in captions is not possible |
-| Mini player / Document Picture-in-Picture | **not done** |
-| Full-composition frame capture (`@remotion/web-renderer`) | **not done**: needs its own investigation of media access and bundle cost |
-| GIF previews | **not done**: no existing browser GIF encoder found; FFmpeg.wasm is ruled out by the brief |
+| Improve Picture | **done, viewing only**: a filter on the video layer inside the composition (overlays, logo and captions are never filtered). Local to the player; never saved, never exported (`stripViewerOverride` at the export entry). View-only screens only (not on `hideTransport` players) |
+| Zoom & View (zoom, drag/pinch pan, rotate, flip, reset) | **done, viewing only**: a transform on a wrapper around the Player; click-to-play is off only while zoomed. Not offered in the overlay editor or the before/after follower |
+| Viewer-side caption controls | **done for captions the composition draws**: show/hide, opacity, size, colour, background, high contrast, position, reset. Designed (studio) captions only get show/hide and opacity. Captions burned into the source video's own pixels cannot be changed, and the panel says so |
+| Mini player | **done**: the same stage floats (`position: fixed`, no remount), drag with corner snap, resize, Restore, Esc. Not Document Picture-in-Picture (one window per tab, and React/Remotion do not follow into it) |
+| Full-composition frame capture (`@remotion/web-renderer`) | **done**: "Capture frame" renders one finished frame (video + overlays + logo + captions) as PNG, download or copy, through `preview/webStill.ts`. Shares the export's one-render-at-a-time slot. Distinct from the modal's "Capture source frame". Viewing adjustments are not included |
+| GIF previews | **done**: `gifPreview.js` + the existing `gifenc` encoder (no new dependency). Plain videos (viewer modal, Capture & Share): a hidden copy of the video is seeked, up to 3 s, 10 fps, 480 px wide, 5 MB cap. Personalization player: 2 s at 8 fps from rendered frames (about a second each). Cancellable, download only. A cross-origin video that blocks pixel reads reports why |
 
 ## Rules checked
 
@@ -73,7 +74,7 @@ No new dependencies, backend calls, API keys, database tables or AI credits. Exp
 | Hover time + frame preview on the seek bar (Remotion `Thumbnail`) | personalization player | done, unit-tested only |
 | Hover time on the seek bar | watch page | done, unit-tested only |
 
-Deliberately not built: IndexedDB (nothing needs more than `localStorage`), a single shared control bar component (the viewers are different technologies: vanilla DOM, React/Remotion, and the interactive watch page), and the Remotion items listed above.
+Deliberately not built: IndexedDB (nothing needs more than `localStorage`), a single shared control bar component (the viewers are different technologies: vanilla DOM, React/Remotion, and the interactive watch page), and Document Picture-in-Picture.
 
 ## Screenshots
 
@@ -132,6 +133,8 @@ A separate config (`playwright.viewer.config.ts`): the repo's `playwright.config
 | `modal-viewer.spec.js` | The modal viewer: playback, scrubber, Loop Section (typed/handles/replay), picture, zoom, ambient, captions, bookmarks, resume, hover thumbnails and frame rate, PNG capture, chapters, transcript, sound meter, mini-player, Simple/Advanced, touch double-tap, phone layout, button design audit |
 | `embeds.spec.js` | Two React embeds side by side, the recorder's take review (fake camera, trim, play, nothing stored), the template popup (repaint, release) |
 | `result-view.spec.js` | The real `ResultView` (Original vs Personalized) in the shared viewer |
+| `personalization-player-viewer.spec.js` | The player's viewing tools in real Chromium: picture (video canvas only), caption controls, zoom (and absent without a transport), mini-player (same canvas keeps playing, drag-snap, Esc), complete-frame PNG download, animated GIF download |
+| `modal-gif.spec.js` | Make GIF in the viewer modal: a real `GIF89a` file within the size cap, the watched video is not seeked, Cancel stops it |
 | `personalization-player.spec.js` | The real Remotion player: frame stepping, Loop Section, shortcuts, hover frame preview (Remotion `Thumbnail`), media keys |
 | `watch-page.spec.js` | The real `/watch/<id>` page: `?t=` cueing (and bad values), hover time and chapter ticks, chapters, transcript, seek, play |
 | `app-smoke.spec.js`, `harness-load.spec.js` | The real app loads under the dev bypass; the test page loads the real components |
@@ -139,3 +142,11 @@ A separate config (`playwright.viewer.config.ts`): the repo's `playwright.config
 The test page (`tests/e2e/viewer/harness/`) mounts the real components inside the repo, so there is no copy of the code under test. Only the Supabase request for the published video is stubbed.
 
 Still untested: real phones, Safari and Firefox; a signed-in end-to-end run of the app; the paid MuAPI generation (the result screen is tested by mounting the real `ResultView` with a finished result).
+
+## Host wiring (what each screen now passes to the viewer)
+
+| Host | Transcript | "Use this frame" | Chapters / share link |
+|---|---|---|---|
+| Personalization result (`ResultView`) | from the project's captions (`captionsToTranscript`), only when captions are on | saves the frame to the user's Asset Library (signed-in only; says "Sign in to save this frame" otherwise) | not set: no honest source, so the controls stay hidden/disabled with their explanation |
+| Recorder review | on-device Transcribe button (consent first, cancellable, nothing uploaded or saved) | not offered | not set |
+| Other hosts | unchanged | unchanged | unchanged |
