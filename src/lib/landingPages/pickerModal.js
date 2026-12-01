@@ -54,7 +54,7 @@ export function filterTemplates(list, { q = '', chip = 'all' } = {}) {
 }
 
 /** Pure: accept a loose {url, title|name, posterUrl|thumbnail_url, studio, file} or a normalized source; null when unusable. */
-const isPicture = (input) => input.type === 'image' || input.kind === 'image' || /\.(png|jpe?g|webp|gif|avif)$/i.test(String(input.url || '').split(/[?#]/)[0]);
+const isPicture = (input) => input.isPicture === true || input.type === 'image' || input.kind === 'image' || /\.(png|jpe?g|webp|gif|avif)$/i.test(String(input.url || '').split(/[?#]/)[0]);
 
 export function toPickerVideo(input) {
   if (!input || typeof input !== 'object') return null;
@@ -354,13 +354,13 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     });
     row.append(link, use);
 
-    const libHead = el('h3', 'text-xs font-black uppercase tracking-widest', 'Or pick a video you already made');
+    const libHead = el('h3', 'text-xs font-black uppercase tracking-widest', 'Or pick a video or picture you already made');
     const lib = el('div', 'grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4');
     lib.style.cssText = 'display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))';
     lib.dataset.videoLibrary = '';
     const note = (t) => { const n = el('p', 'text-sm text-secondary', t); n.style.gridColumn = '1 / -1'; n.style.opacity = '.7'; return n; };
     lib.appendChild(note('Loading your videos…'));
-    (sources ? Promise.resolve(sources) : Promise.resolve().then(() => (deps.loadVideoSources || loadVideoSources)())).then((list) => {
+    (sources ? Promise.resolve(sources) : Promise.resolve().then(() => (deps.loadVideoSources || (() => loadVideoSources({ pictures: true })))())).then((list) => {
       sources = Array.isArray(list) ? list : [];
       if (view !== 'video') return;
       lib.replaceChildren();
@@ -372,7 +372,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         t.dataset.videoSource = v.key;
         const media = el('div', 'aspect-video bg-black');
         media.style.cssText = 'aspect-ratio:16/9;background:#000';
-        if (v.posterUrl) { const i = el('img'); i.src = v.posterUrl; i.alt = ''; i.loading = 'lazy'; i.style.cssText = 'width:100%;height:100%;object-fit:cover'; media.appendChild(i); }
+        if (v.posterUrl || v.isPicture) { const i = el('img'); i.src = v.posterUrl || v.url; i.alt = ''; i.loading = 'lazy'; i.style.cssText = 'width:100%;height:100%;object-fit:cover'; media.appendChild(i); }
         else { const m = el('video'); m.muted = true; m.preload = 'metadata'; m.src = `${v.url}#t=0.5`; m.style.cssText = 'width:100%;height:100%;object-fit:cover'; media.appendChild(m); }
         const cap = el('div', 'p-2');
         cap.style.padding = '8px';

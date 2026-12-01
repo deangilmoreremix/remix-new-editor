@@ -184,6 +184,17 @@ describe('openLandingPagePicker', () => {
     expect(toPickerVideo({ url: 'blob:pic-1', type: 'image', title: 'Sunset' }).isPicture).toBe(true);
   });
 
+  it('your studio pictures are listed too and stay pictures (a signed link has no file extension)', async () => {
+    const pic = { key: 'gen:2', url: 'https://cdn.test/signed?token=abc', posterUrl: null, title: 'Made in Image', source: { kind: 'generation', studio: 'image' }, permanent: false, isPicture: true };
+    expect(toPickerVideo(pic).isPicture).toBe(true);
+    openLandingPagePicker({ deps: { loadVideoSources: async () => [pic], mountPageEditor: vi.fn(() => ({ destroy() {} })) } });
+    grid().querySelector('button').click();
+    await tick();
+    btn('Choose a video').click();
+    await vi.waitFor(() => expect(document.querySelector('[data-video-source="gen:2"]')).not.toBeNull());
+    expect(document.querySelector('[data-video-source="gen:2"] img')?.getAttribute('src')).toBe('https://cdn.test/signed?token=abc');
+  });
+
   it('Change video in the editor keeps the edits and shows the new video', async () => {
     const mountPageEditor = vi.fn(() => ({ destroy() {} }));
     openLandingPagePicker({ video: VIDEO, deps: { loadVideoSources: async () => LIB, mountPageEditor } });
