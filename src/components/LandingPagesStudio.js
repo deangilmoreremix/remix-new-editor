@@ -58,7 +58,7 @@ async function copy(text, label) {
 }
 
 /** My saved pages (list, edit, publish, share, analytics). It lives in a modal (components/modals/MyVideoPagesModal.js), not on a page of its own. */
-export function LandingPagesStudio({ embedded = false, video = null, items = [] } = {}) {
+export function LandingPagesStudio({ embedded = false } = {}) {
   const container = el('div', `w-full h-full flex flex-col overflow-hidden text-white ${embedded ? 'bg-panel-bg' : 'bg-app-bg'}`);
   if (!embedded) mountStudioChrome(container, { title: 'My Video Pages', currentRoute: 'library' });
   const scroll = el('div', 'flex-1 overflow-y-auto');
@@ -117,7 +117,7 @@ export function LandingPagesStudio({ embedded = false, video = null, items = [] 
     // Pages are made from a video: the shared picker lets you upload one, pick one you made, or paste a link.
     newBtn.addEventListener('click', async () => {
       const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
-      openLandingPagePicker({ video, items, zIndex: 2200 });   // above this window; the video the studio sent (if any) is loaded
+      openLandingPagePicker({ zIndex: 2200 });   // above this window
     });
     head.append(titleWrap, newBtn);
 

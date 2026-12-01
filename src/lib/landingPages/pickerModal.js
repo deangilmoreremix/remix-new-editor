@@ -390,7 +390,6 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   async function showEdit(templateId, { keep = false, plain = false } = {}) {
     destroyEditor();
     clearPreviews();
-    if (!src && !onEdit) { back = () => showEdit(templateId); showVideos(); return; }
     const same = (keep && chosen?.id === templateId && data) || (!chosen && data);
     chosen = getTemplate(templateId);
     const sel = selected();
@@ -412,11 +411,11 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     const saveBtn = el('button', BTN_PRIMARY, onEdit ? saveLabel : 'Save as my page');
     saveBtn.type = 'button';
     saveBtn.disabled = !src && !onEdit;
-    const change = el('button', BTN, 'Change video');
+    const change = el('button', BTN, src ? 'Change video' : 'Choose a video');
     change.type = 'button';
     change.addEventListener('click', () => { if (busy) return; back = () => showEdit(chosen.id, { keep: true }); showVideos(); });
     setHead(chosen.name, onEdit ? [saveBtn] : [change, saveBtn]);
-    const hint = el('p', 'px-4 md:px-6 pt-2 text-xs text-secondary', 'Click any text to edit it. Use the left panel to add, remove or reorder sections.');
+    const hint = el('p', 'px-4 md:px-6 pt-2 text-xs text-secondary', src || onEdit ? 'Click any text to edit it. Use the left panel to add, remove or reorder sections.' : 'Edit the page freely. Choose a video (top right) when you are ready to save it.');
     let noteEl = null;
     if (sel.length) {
       const note = el('div', 'px-4 md:px-6 pt-1 text-xs');
@@ -630,10 +629,8 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     Promise.race([loaded, limit]).then(() => { clearTimeout(timer); if (overlay.isConnected) showEdit(template); });
   } else {
     if (!onEdit) void cp.load();
-    // With a video: designs first. With none yet: straight to "upload / pick / paste a link"; choosing one then shows the
-    // designs (every design needs a video, so starting on the designs only bounced people back to this chooser).
-    if (src || onEdit) showGrid();
-    else { back = () => showGrid(); showVideos(); }
+    // The designs always load first, with or without a video; a video is only needed to save (see "Choose a video").
+    showGrid();
   }
   dialog.focus();
   return { close, element: overlay };
