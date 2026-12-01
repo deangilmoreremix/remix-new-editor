@@ -85,10 +85,10 @@ describe('landing demo sections', () => {
     expect(s.querySelector('[data-demo-guide]').getAttribute('href')).toBe(`/studios/${last.getAttribute('data-demo-slug')}/`);
   });
 
-  it('Studio Guides keeps every link and adds tour lengths', () => {
+  it('Studio Guides is a footer that keeps every link', () => {
     const s = StudioGuidesSection();
+    expect(s.tagName).toBe('FOOTER');
     expect(s.querySelectorAll('a[href^="/studios/"]').length).toBeGreaterThan(40);
-    expect(s.textContent).toMatch(/▶ \d+:\d\d tour/);
     expect(s.textContent).toMatch(/Browse all studio guides/);
   });
 });

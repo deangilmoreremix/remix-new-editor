@@ -207,10 +207,10 @@ export default async function LandingPage() {
     container.appendChild(valueStack);
     container.appendChild(agency);
     container.appendChild(offer);
-    // Not lazy: the guide links should be in the page from the start, for crawlers.
+    container.appendChild(finalCTA);
+    // Footer links, not a landing section. Not lazy: the links should be in the page from the start, for crawlers.
     const { StudioGuidesSection } = await import('./sections/StudioGuidesSection.jsx');
     container.appendChild(StudioGuidesSection());
-    container.appendChild(finalCTA);
   } catch (error) {
     console.error('Error rendering landing page:', error);
     container.innerHTML = `
