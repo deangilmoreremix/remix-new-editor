@@ -1,5 +1,5 @@
-// Opens "My Video Pages" (src/components/modals/MyVideoPagesModal.js): all your saved pages with their editor. Its "+ New page"
-// opens the landing page picker (src/lib/landingPages/pickerModal.js) with personalization (pick customers, personal links, brand). The most recent finished video or picture
+// Opens the landing page picker + editor (src/lib/landingPages/pickerModal.js), which has the
+// personalization (pick customers, personal links, brand). The most recent finished video or picture
 // (this session, else your newest in the generation history) is loaded into it automatically.
 // Only someone who has never made anything sees the picker's upload chooser.
 // Each studio has its own inline Video Pages button (personalizePopover.js); the app header has none.
@@ -33,15 +33,13 @@ export async function openVideoPages(latest = null) {
   try {
     // Your latest creation (this session, else your newest in the history) fills the viewer; nothing has to be uploaded.
     const video = latest || pickLatest(history);
-    const { toPickerVideo } = await import('../lib/landingPages/pickerModal.js');
+    const { openLandingPagePicker, toPickerVideo } = await import('../lib/landingPages/pickerModal.js');
     const { recentItems } = await import('./studio/landingPageAction.js');
-    const { openMyVideoPages } = await import('./modals/MyVideoPagesModal.js');
     const main = video && toPickerVideo(video) ? video : null;
-    // The window that opens is "My Video Pages": every saved page with its editor. "+ New page" there starts from this video;
-    // the next five wait in the editor's content tray.
-    openMyVideoPages({ video: main, items: await recentItems({ exclude: [main?.url], load: async () => history }) });
+    // the next five wait in the editor's content tray
+    openLandingPagePicker({ video: main, items: await recentItems({ exclude: [main?.url], load: async () => history }) });
   } catch {
-    const { openMyVideoPages } = await import('./modals/MyVideoPagesModal.js');
-    openMyVideoPages({});
+    const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
+    openLandingPagePicker({});
   }
 }
