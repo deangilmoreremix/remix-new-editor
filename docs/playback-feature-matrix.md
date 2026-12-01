@@ -49,8 +49,12 @@ Branch `claude/lucid-cray-ftjzp9`. "Verified" means exercised in real Chromium (
 | Shortcuts `, . K J L M` | done |
 | Improve Picture | **done, viewing only**: a filter on the video layer inside the composition (overlays, logo and captions are never filtered). Local to the player; never saved, never exported (`stripViewerOverride` at the export entry). View-only screens only (not on `hideTransport` players) |
 | Zoom & View (zoom, drag/pinch pan, rotate, flip, reset) | **done, viewing only**: a transform on a wrapper around the Player; click-to-play is off only while zoomed. Not offered in the overlay editor or the before/after follower |
-| Viewer-side caption controls | **done for captions the composition draws**: show/hide, opacity, size, colour, background, high contrast, position, reset. Designed (studio) captions only get show/hide and opacity. Captions burned into the source video's own pixels cannot be changed, and the panel says so |
-| Mini player | **done**: the same stage floats (`position: fixed`, no remount), drag with corner snap, resize, Restore, Esc. Not Document Picture-in-Picture (one window per tab, and React/Remotion do not follow into it) |
+| Viewer-side caption controls | **done**: show/hide, opacity, size, colour, background, high contrast, position, reset, for both the simple captions and Caption Studio captions (the change is applied to a copy of the Studio style, which the Studio then lays out as usual; very large sizes can wrap to more lines and leave the safe area) |
+| Cover old captions (burned into the video) | **done, viewing only**: a blur or solid strip over the lower part of the VIDEO layer (adjustable height and position, below every overlay and our own captions). It hides them; it cannot erase them (no free way to remove text from pixels). Works even when the project has no captions of its own |
+| Mini player | **done**: the same stage floats (`position: fixed`, no remount), drag with corner snap, resize, Restore, Esc |
+| Pop out (Document Picture-in-Picture) | **done where the browser has it (Chrome, Edge)**: the SAME stage element moves into an always-on-top window (no second player; captions, overlays and adjustments come along), Bring back or closing the window restores it. Offered only where `documentPictureInPicture` exists; elsewhere the mini player stays. Verified in real Chromium (same element returns); other browsers are untested |
+| Remember my choices | **done, off by default**: picture, caption and cover choices kept in this browser (clamped whitelist in `playbackCore.sanitizeViewerPrefs`); switching it off forgets them. Zoom and mini-player state are never remembered |
+| Include in download | **done, off by default**: when switched on, the person's picture, caption and cover changes are included in the final video, the per-shape exports, the frame capture and the GIF. Only known, clamped values reach the renderer (no arbitrary CSS); a blurred cover is saved as a solid bar. Switched off, a download is exactly the project's design. Proven with a pixel comparison of the rendered frame |
 | Full-composition frame capture (`@remotion/web-renderer`) | **done**: "Capture frame" renders one finished frame (video + overlays + logo + captions) as PNG, download or copy, through `preview/webStill.ts`. Shares the export's one-render-at-a-time slot. Distinct from the modal's "Capture source frame". Viewing adjustments are not included |
 | GIF previews | **done**: `gifPreview.js` + the existing `gifenc` encoder (no new dependency). Plain videos (viewer modal, Capture & Share): a hidden copy of the video is seeked, up to 3 s, 10 fps, 480 px wide, 5 MB cap. Personalization player: 2 s at 8 fps from rendered frames (about a second each). Cancellable, download only. A cross-origin video that blocks pixel reads reports why |
 
@@ -134,6 +138,7 @@ A separate config (`playwright.viewer.config.ts`): the repo's `playwright.config
 | `embeds.spec.js` | Two React embeds side by side, the recorder's take review (fake camera, trim, play, nothing stored), the template popup (repaint, release) |
 | `result-view.spec.js` | The real `ResultView` (Original vs Personalized) in the shared viewer |
 | `personalization-player-viewer.spec.js` | The player's viewing tools in real Chromium: picture (video canvas only), caption controls, zoom (and absent without a transport), mini-player (same canvas keeps playing, drag-snap, Esc), complete-frame PNG download, animated GIF download |
+| `result-view.spec.js` (added) | Chapters for a rendered result and none for a plain clip; Get share link does nothing until clicked and explains a video that only lives in this browser |
 | `modal-gif.spec.js` | Make GIF in the viewer modal: a real `GIF89a` file within the size cap, the watched video is not seeked, Cancel stops it |
 | `personalization-player.spec.js` | The real Remotion player: frame stepping, Loop Section, shortcuts, hover frame preview (Remotion `Thumbnail`), media keys |
 | `watch-page.spec.js` | The real `/watch/<id>` page: `?t=` cueing (and bad values), hover time and chapter ticks, chapters, transcript, seek, play |
@@ -147,6 +152,13 @@ Still untested: real phones, Safari and Firefox; a signed-in end-to-end run of t
 
 | Host | Transcript | "Use this frame" | Chapters / share link |
 |---|---|---|---|
-| Personalization result (`ResultView`) | from the project's captions (`captionsToTranscript`), only when captions are on | saves the frame to the user's Asset Library (signed-in only; says "Sign in to save this frame" otherwise) | not set: no honest source, so the controls stay hidden/disabled with their explanation |
+| Personalization result (`ResultView`) | from the project's captions (`captionsToTranscript`), only when captions are on | saves the frame to the user's Asset Library (signed-in only; says "Sign in to save this frame" otherwise) | chapters from the composition's own parts (Intro, Video, End card, Closing scene), only when the result is the rendered composition. A "Get share link" button (never automatic) publishes a one-clip public watch page through `getLink`, carrying those chapters; the viewer's "Copy link at this time" turns on once it exists |
 | Recorder review | on-device Transcribe button (consent first, cancellable, nothing uploaded or saved) | not offered | not set |
 | Other hosts | unchanged | unchanged | unchanged |
+
+## Honest limits
+
+- Captions burned into a video can be covered, never removed.
+- Document Picture-in-Picture exists only in Chromium browsers; it is feature-detected and the in-page mini player is the fallback everywhere.
+- A share link creates a public page and is only made on request; a result that exists only in this browser (a local address) has nothing to share until a copy is saved.
+- A watch page that was already made for the same video is reused (so a later change to its chapters does not rewrite it).
