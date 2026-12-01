@@ -103,5 +103,6 @@ describe('landing demo sections', () => {
     expect(s.querySelectorAll('h3').length).toBe(STUDIO_GOALS.length);
     expect(s.querySelectorAll('a[href^="/studios/"]').length).toBe(STUDIO_GOALS.reduce((n, g) => n + g.slugs.length, 0) + 1);
     expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/consistent AI influencer/i);
+    expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/Watch tour · \d+:\d\d/);
   });
 });

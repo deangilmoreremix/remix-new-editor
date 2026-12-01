@@ -5,7 +5,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 export const STUDIO_GOALS_ATTRS = 'id="studio-goals" class="py-20 px-4 bg-gradient-to-b from-[#05070b] to-[#020205]" aria-labelledby="studio-goals-heading" data-testid="studio-goals-section"';
 
-export function studioGoalsInner(index, goals) {
+export function studioGoalsInner(index, goals, tours = {}) {
   const bySlug = new Map(index.flatMap((c) => c.guides).map((g) => [g.slug, g]));
   const total = bySlug.size;
   const features = [...bySlug.values()].reduce((n, g) => n + g.features, 0);
@@ -26,7 +26,10 @@ export function studioGoalsInner(index, goals) {
             <ul class="grid gap-3 sm:grid-cols-2">
               ${goal.slugs.map((slug) => bySlug.get(slug)).filter(Boolean).map((g) => `
                 <li><a href="/studios/${esc(g.slug)}/" class="group block h-full rounded-xl border border-white/10 bg-white/5 overflow-hidden hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-colors">
-                  <img src="${esc(g.thumbnail)}" alt="${esc(g.name)} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover object-top bg-black/40">
+                  <span class="relative block">
+                    <img src="${esc(g.thumbnail)}" alt="${esc(g.name)} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover object-top bg-black/40">
+                    ${tours[g.slug] ? `<span class="absolute left-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/80 border border-cyan-400/40 px-2.5 py-1 text-xs font-semibold text-cyan-200"><span aria-hidden="true">▶</span> Watch tour · ${Math.floor(tours[g.slug].seconds / 60)}:${String(tours[g.slug].seconds % 60).padStart(2, '0')}</span>` : ''}
+                  </span>
                   <span class="block p-3">
                     <span class="flex items-baseline justify-between gap-2"><span class="font-semibold text-white group-hover:text-cyan-300">${esc(g.name)}</span><span class="text-xs text-gray-500 whitespace-nowrap">${g.features} features</span></span>
                     <span class="block text-xs text-gray-400 mt-1 leading-snug">${esc(g.shortDescription)}</span>

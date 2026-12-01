@@ -79,7 +79,7 @@ for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, gro
 // skip JavaScript would see none of the footer guide links. Add them as <noscript>
 // (no flash for users; the SPA renders the same footer itself).
 if (!template.includes('data-studio-guides-static')) {
-  const goals = `<section ${STUDIO_GOALS_ATTRS}>${studioGoalsInner(index, STUDIO_GOALS)}</section>`;
+  const goals = `<section ${STUDIO_GOALS_ATTRS}>${studioGoalsInner(index, STUDIO_GOALS, videos.studios)}</section>`;
   const footer = `<noscript data-studio-guides-static>${goals}<footer ${STUDIO_GUIDES_FOOTER_ATTRS}>${studioGuidesFooterInner(index)}</footer></noscript>`;
   fs.writeFileSync(templateFile, template.replace('<div id="app"></div>', `<div id="app"></div>\n    ${footer}`));
 }
