@@ -112,11 +112,13 @@ describe('openLandingPagePicker', () => {
   const btn = (text) => [...document.querySelectorAll('button')].find((b) => b.textContent === text);
   const LIB = [{ key: 'gen:1', url: 'https://cdn.test/made.mp4', posterUrl: null, title: 'Made in Video', duration: 8, source: { kind: 'generation', studio: 'video' }, permanent: false }];
 
-  it('without a usable video it opens straight on the chooser (every design needs a video); a link must be https', async () => {
+  it('without a usable video the designs still load; picking one asks for a video; a link must be https', async () => {
     openLandingPagePicker({ video: { url: 'http://x/a.mp4' }, deps: { loadVideoSources: async () => [] } });
-    expect(grid()).toBeNull();
+    expect(grid(), 'designs show even with no video').not.toBeNull();
+    expect(document.querySelector('[data-video-chooser]')).toBeNull();
+    expect(document.querySelector('[data-my-pages]'), 'My pages stays reachable').not.toBeNull();
+    document.querySelector('[data-template]').click();
     expect(document.querySelector('[data-video-chooser]')).not.toBeNull();
-    expect(document.querySelector('[data-my-pages]'), 'My pages stays reachable before any video is chosen').not.toBeNull();
     expect(document.body.textContent).toContain('Choose a video first');
     const input = document.querySelector('input[aria-label="Video link"]');
     input.value = 'http://nope/a.mp4';
@@ -124,19 +126,19 @@ describe('openLandingPagePicker', () => {
     expect(document.body.textContent).toContain('full https://');
     input.value = 'https://cdn.test/ok.mp4';
     btn('Use link').click();
+    // the design that was picked opens in the editor with the chosen video
     expect(document.querySelector('[data-video-chooser]')).toBeNull();
-    expect(grid()).not.toBeNull();
-    expect(document.querySelector('[data-picker-video]').textContent).toContain('ok');
+    expect(document.querySelector('[data-editor-host]')).not.toBeNull();
   });
 
   it('pick a video you already made, then save: that video goes on the page', async () => {
     const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template }, video_url: v.url }));
     const mountPageEditor = vi.fn(() => ({ destroy() {} }));
     openLandingPagePicker({ deps: { loadVideoSources: async () => LIB, mountPageEditor, createPageFromVideo, updatePage: async (_c, id) => ({ id, published: false }) } });
+    grid().querySelector('button').click();
     await vi.waitFor(() => expect(document.querySelector('[data-video-source="gen:1"]')).not.toBeNull());
     expect(document.body.textContent).toContain('will be copied');
     document.querySelector('[data-video-source="gen:1"]').click();
-    grid().querySelector('button').click();
     await tick();
     expect(mountPageEditor.mock.calls[0][1].page.video_url).toBe('https://cdn.test/made.mp4');
     btn('Save as my page').click();
@@ -150,11 +152,10 @@ describe('openLandingPagePicker', () => {
     const mountPageEditor = vi.fn(() => ({ destroy() {} }));
     openLandingPagePicker({ deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage: async (_c, id) => ({ id }) } });
     const f = new File(['x'], 'My pitch.mp4', { type: 'video/mp4' });
+    grid().querySelector('button').click();
     const input = document.querySelector('input[type="file"]');
     Object.defineProperty(input, 'files', { value: [f] });
     input.dispatchEvent(new Event('change'));
-    expect(document.querySelector('[data-picker-video]').textContent).toContain('My pitch');
-    grid().querySelector('button').click();
     await tick();
     expect(mountPageEditor.mock.calls[0][1].page.video_url).toBe('blob:local-1');
     btn('Save as my page').click();
@@ -165,11 +166,13 @@ describe('openLandingPagePicker', () => {
   it('a picture file is accepted from the computer and shows as a picture; an oversize one is refused', async () => {
     globalThis.URL.createObjectURL = vi.fn(() => 'blob:pic-1');
     openLandingPagePicker({ deps: { loadVideoSources: async () => [], mountPageEditor: vi.fn(() => ({ destroy() {} })) } });
+    grid().querySelector('button').click();
     const input = document.querySelector('input[type="file"]');
     expect(input.accept).toContain('image/*');
     Object.defineProperty(input, 'files', { value: [new File(['x'], 'Sunset.png', { type: 'image/png' })], configurable: true });
     input.dispatchEvent(new Event('change'));
-    expect(document.querySelector('[data-picker-video]').textContent).toContain('Sunset');
+    await tick();
+    expect(document.querySelector('[data-editor-host]')).not.toBeNull();
     expect(toPickerVideo({ url: 'blob:pic-1', type: 'image', title: 'Sunset' }).isPicture).toBe(true);
   });
 

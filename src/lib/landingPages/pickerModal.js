@@ -630,10 +630,10 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     Promise.race([loaded, limit]).then(() => { clearTimeout(timer); if (overlay.isConnected) showEdit(template); });
   } else {
     if (!onEdit) void cp.load();
-    // With a video: designs first. With none yet: straight to "upload / pick / paste a link"; choosing one then shows the
-    // designs (every design needs a video, so starting on the designs only bounced people back to this chooser).
-    if (src || onEdit) showGrid();
-    else { back = () => showGrid(); showVideos(); }
+    // Designs always load first, with or without a video, so the pages are visible right away. With no video yet the
+    // "Choose a video" bar sits on top, and picking a design asks for the video (upload / pick / paste a link) and then
+    // continues into that design's editor (showEdit).
+    showGrid();
   }
   dialog.focus();
   return { close, element: overlay };
