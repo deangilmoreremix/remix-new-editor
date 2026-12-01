@@ -148,9 +148,10 @@ describe('upscale limits', () => {
 });
 
 describe('free tool registry', () => {
-  it('lists exactly the four free tools', () => {
-    expect([...FREE_EDIT_TOOLS].sort()).toEqual(['add-watermark', 'reframe', 'remove-background', 'upscale']);
+  it('still includes the original four, plus the engine tools', () => {
+    expect(FREE_EDIT_TOOLS).toEqual(expect.arrayContaining(['add-watermark', 'reframe', 'remove-background', 'remove-object', 'upscale']));
     expect(isFreeEditTool('upscale')).toBe(true);
+    expect(isFreeEditTool('crop-rotate')).toBe(true);
     expect(isFreeEditTool('face-swap')).toBe(false);
   });
 });

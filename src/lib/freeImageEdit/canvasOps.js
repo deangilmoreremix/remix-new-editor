@@ -153,3 +153,47 @@ export async function quickUpscaleBitmap(bitmap, factor = 2) {
   g.putImageData(sharpenImageData(g.getImageData(0, 0, w, h)), 0, 0);
   return { canvas: current, width: w, height: h };
 }
+
+// ── bridge between canvas/bitmaps and the pure pixel engine ───────────────
+
+/** Read a bitmap into a `{ data, width, height }` picture the pixel engine understands. */
+export function bitmapToPixels(bitmap) {
+  const c = makeCanvas(bitmap.width, bitmap.height);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bitmap, 0, 0);
+  const img = g.getImageData(0, 0, bitmap.width, bitmap.height);
+  return { data: img.data, width: img.width, height: img.height };
+}
+
+/** Draw a pixel-engine picture onto a new canvas. */
+export function pixelsToCanvas(pixels) {
+  const c = makeCanvas(pixels.width, pixels.height);
+  const g = c.getContext('2d');
+  const img = g.createImageData(pixels.width, pixels.height);
+  img.data.set(pixels.data);
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+/** Does the pixel picture have any see-through pixels? */
+export function pixelsHaveAlpha(pixels) {
+  for (let i = 3; i < pixels.data.length; i += 4) if (pixels.data[i] < 255) return true;
+  return false;
+}
+
+/**
+ * Read a black/white mask picture (white = selected) into a 0/1 array of
+ * width*height, resizing it to the photo if the sizes differ.
+ */
+export async function maskFromBlob(maskBlob, width, height) {
+  const bmp = await blobToBitmap(maskBlob);
+  const c = makeCanvas(width, height);
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingEnabled = false;
+  g.drawImage(bmp, 0, 0, width, height);
+  bmp.close?.();
+  const { data } = g.getImageData(0, 0, width, height);
+  const mask = new Uint8Array(width * height);
+  for (let i = 0; i < mask.length; i += 1) mask[i] = data[i * 4 + 3] > 8 && (data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2]) / 3 > 127 ? 1 : 0;
+  return mask;
+}

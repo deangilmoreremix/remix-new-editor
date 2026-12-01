@@ -34,12 +34,13 @@
     "Pexels stock photo browser as a source (button titled 'Browse stock photos from Pexels').",
     "Cancel button while an edit is running.",
     "72 apps in 7 categories, each with its own presets, sliders and price on the Generate button; 27 make images and 45 make short videos.",
-    "4 free on-device tools (Remove Background, Upscale, Reframe, Add Watermark): no credits and no API key."
+    "4 free on-device tools (Remove Background, Upscale, Reframe, Add Watermark): no credits and no API key.",
+    "16 more free on-device tools (crop, resize, colour, filters, effects, text, compress/convert, vectorize) and a layered Photo Editor."
   ],
   "featureExplanations": [
     {
       "feature": "Remove Object",
-      "explanation": "Upload a photo, then paint over what you want gone using the mask painter (hint: 'Paint over everything you want removed.'). Tools: Brush, Erase, Clear and a Brush size slider (default 48). You can instead upload a ready-made mask under 'Mask image (optional)': white means remove, black means keep.",
+      "explanation": "Upload a photo, then paint over what you want gone using the mask painter (hint: 'Paint over everything you want removed.'). Tools: Brush, Erase, Clear and a Brush size slider (default 48). You can instead upload a ready-made mask under 'Mask image (optional)': white means remove, black means keep. Free: an on-device AI model fills the gap (first use downloads about 200 MB); no credits.",
       "whyToUse": "Clean up photobombers, wires, text or clutter.",
       "inputRequired": "Source image plus either a painted mask or an uploaded mask.",
       "restrictions": "Without a mask you see 'Paint over the object you want removed (or upload a mask).' Paint a bit beyond the object so the AI has context."
@@ -479,6 +480,18 @@
     {
       "question": "Which Edit Studio tools are free?",
       "answer": "Remove Background, Upscale, Reframe and Add Watermark run on your own device, so they cost no credits and need no API key (a badge says 'Free · runs on your device'). The other tools (for example AI Edit, Colorize, Face Swap) use AI models in the cloud and spend credits."
+    },
+    {
+      "question": "What free tools are in Edit Studio's Free tools section?",
+      "answer": "Crop & Rotate, Resize, Skew & Perspective, Adjust Colors, Levels/Curves/Channels, Color Grading, Replace Color, Restore & Enhance, Photo Filters, Blur & Sharpen, Creative Effects, Distort & Warp, Frames/Corners/Shadow, Add Text, Compress & Convert and Vectorize to SVG, plus a layered Photo Editor. All run on your own device: no credits, no API key, nothing uploaded."
+    },
+    {
+      "question": "How does the free Remove Object work?",
+      "answer": "Paint over what you want gone, then Apply Edit. An on-device AI model fills the gap. The first use downloads a model of about 200 MB (kept for later), and one pass takes roughly 25 to 40 seconds. Paint slightly beyond the object's edge for the best result; quality varies with the scene."
+    },
+    {
+      "question": "What is the Photo Editor?",
+      "answer": "A full-screen layered editor opened from the Free tools section or from a result with 'Open in Photo Editor'. It has layers, blend modes, masks, a brush and eraser, text, shapes, collage templates, a non-destructive effects stack per layer, undo/redo, before/after, project saving and export (PNG, JPEG, WebP). Everything runs on your device."
     }
   ],
   "glossary": {
