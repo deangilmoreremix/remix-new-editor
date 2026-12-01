@@ -1,0 +1,15 @@
+{
+  "name": "Image Studio",
+  "route": "image",
+  "ready": "textarea#i-prompt-textarea",
+  "result": "/media/minimax-h3/previews/kintsugi-sword-seamless-loop.jpg",
+  "processingPolls": 3,
+  "steps": [
+    { "caption": "Image Studio: describe the picture you want", "wait": 1800 },
+    { "type": { "selector": "textarea#i-prompt-textarea", "text": "Cinematic poster: a dancer in a red robe sweeping a stroke of black ink through the clouds, bold title text Every crack remembers the sky" }, "caption": "Type a prompt", "wait": 1200 },
+    { "move": "button#model-btn", "caption": "Pick a model", "wait": 1500 },
+    { "move": "button#ar-btn", "caption": "Choose the aspect ratio", "wait": 1500 },
+    { "click": "button[aria-label='Generate image']", "caption": "Press Generate", "wait": 2500 },
+    { "waitFor": "img[src*='kintsugi-sword']", "timeout": 40000, "caption": "The result appears in the canvas", "wait": 4000 }
+  ]
+}

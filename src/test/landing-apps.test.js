@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { NAV_GROUPS } from '../lib/studioRoutes.js';
 import { ALL_APPS, APP_COUNT, APP_GROUPS } from '../components/landing/appsData.js';
 import { guideHrefFor } from '../components/landing/guideLinks.js';
+import { clipUrl } from '../components/landing/common/clipPreview.js';
 
 // Studios that were advertised on the landing page but do not exist in the product.
 const DEAD_NAMES = /\b(Training|Chat|Assist|Community|TikTok|Dubbing|Agents|Social Content)\b/;
@@ -70,6 +71,36 @@ describe('landing sections', () => {
       expect(hasMedia, id).toBeTruthy();
     }
     for (const app of ALL_APPS) expect(app.thumbnail, app.id).toMatch(/^\/(guides|thumbnails)\/.+\.webp$/);
+  });
+
+  it('hooks every card without a landing loop into the hover clip preview', () => {
+    for (const card of sections.grid.querySelectorAll('.app-card')) {
+      const id = card.getAttribute('data-app-id');
+      if (card.querySelector('[data-landing-video]')) {
+        expect(card.hasAttribute('data-demo-slug'), id).toBe(false);
+      } else {
+        expect(card.getAttribute('data-demo-slug'), id).toBeTruthy();
+        expect(card.querySelector('[data-clip-frame]'), id).toBeTruthy();
+      }
+    }
+  });
+
+  it('plays the studio clip on hover when there is one, and keeps the still when there is not', () => {
+    const cards = [...sections.grid.querySelectorAll('.app-card[data-demo-slug]')];
+    const withClip = cards.find((c) => clipUrl(c.getAttribute('data-demo-slug')));
+    const withoutClip = cards.find((c) => !clipUrl(c.getAttribute('data-demo-slug')));
+    expect(withClip, 'a card with a clip').toBeTruthy();
+    expect(withoutClip, 'a card without a clip').toBeTruthy();
+
+    withClip.dispatchEvent(new Event('pointerenter'));
+    const video = withClip.querySelector('[data-clip-frame] video');
+    expect(video).toBeTruthy();
+    expect(video.getAttribute('src')).toBe(clipUrl(withClip.getAttribute('data-demo-slug')));
+    expect(video.muted).toBe(true);
+
+    withoutClip.dispatchEvent(new Event('pointerenter'));
+    expect(withoutClip.querySelector('[data-clip-frame] video')).toBeNull();
+    expect(withoutClip.querySelector('img.app-thumb')).toBeTruthy();
   });
 
   it('shows every app once in the scrolling strip, with no retired names', () => {
