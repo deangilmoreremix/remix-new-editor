@@ -97,3 +97,52 @@ it('keepOwedHistory: before a session reset, a browser copy not uploaded yet mov
   keepOwedHistory(done);
   expect(done.getItem('sv_history_unsent:A')).toBeNull();
 });
+
+describe('review follow-ups: nothing owed is lost on a switch, one bad row never blocks the rest', () => {
+  it('switching accounts while A\'s first-sign-in upload is pending moves A\'s copy to A\'s retry queue; B never sees it', () => {
+    const s = store({ [HISTORY_OWNER_KEY]: 'A', 'sv_history_claim:A': '1', video_history: JSON.stringify([{ url: 'https://x/a.mp4' }]) });
+    expect(ensureBrowserOwner(s, 'B')).toBe('switched');
+    expect(s.getItem('video_history')).toBeNull();
+    expect(s.getItem('sv_history_claim:A')).toBeNull();
+    expect(JSON.parse(s.getItem('sv_history_unsent:A')).map((e) => e.url)).toEqual(['https://x/a.mp4']);
+    expect(s.getItem('sv_history_unsent:B')).toBeNull();
+  });
+  it('if that queue write fails (storage full), A\'s copy is still cleared for B, and A\'s claim stays pending', () => {
+    const s = store({ [HISTORY_OWNER_KEY]: 'A', 'sv_history_claim:A': '1', video_history: JSON.stringify([{ url: 'https://x/a.mp4' }]) });
+    const set = s.setItem;
+    s.setItem = (k, v) => { if (k.startsWith('sv_history_unsent:')) throw new Error('quota'); return set(k, v); };
+    ensureBrowserOwner(s, 'B');
+    expect(s.getItem('video_history')).toBeNull();
+    expect(s.getItem('sv_history_claim:A')).toBe('1');
+    expect(keepOwedHistory(s)).toBe(false);
+  });
+  it('NUL characters (refused by Postgres) are removed from text and parameters', () => {
+    const row = toRow({ url: 'https://x/a', prompt: 'a\u0000b', model: 'm\u0000', parameters: { t: 'c\u0000d' } });
+    expect(row.prompt).toBe('ab');
+    expect(row.model).toBe('m');
+    expect(row.parameters).toEqual({ t: 'cd' });
+  });
+  const client = (reject) => {
+    const saved = [];
+    let calls = 0;
+    return { saved, calls: () => calls, from: () => ({ upsert: async (rows) => {
+      calls += 1;
+      const bad = rows.find(reject);
+      if (bad) return { error: { code: '23514', message: 'check violation' } };
+      saved.push(...rows.map((r) => r.url));
+      return { error: null };
+    } }) };
+  };
+  it('a row the database refuses is isolated: the others still save, and nothing is left to retry', async () => {
+    const c = client((r) => r.url === 'https://x/bad');
+    const ok = await saveToAccount(c, [{ url: 'https://x/1' }, { url: 'https://x/bad' }, { url: 'https://x/2' }], 'A');
+    expect(ok).toBe(true);
+    expect(c.saved).toEqual(['https://x/1', 'https://x/2']);
+  });
+  it('a connection or server error is not split into single rows: it is retried later as a whole', async () => {
+    let calls = 0;
+    const c = { from: () => ({ upsert: async () => { calls += 1; return { error: { code: '', message: 'Failed to fetch' } }; } }) };
+    expect(await saveToAccount(c, [{ url: 'https://x/1' }, { url: 'https://x/2' }], 'A')).toBe(false);
+    expect(calls).toBe(1);
+  });
+});

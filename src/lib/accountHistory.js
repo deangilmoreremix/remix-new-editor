@@ -24,7 +24,8 @@ export const LOCAL_HISTORY_KEYS = ['muapi_history', 'video_history'];
 
 const TYPES = new Set(['image', 'video', 'audio']);
 const MAX_UNSENT = 200;
-const cut = (v, n) => String(v ?? '').slice(0, n);
+// Postgres text and jsonb refuse the NUL character, so it is removed rather than failing the row.
+const cut = (v, n) => String(v ?? '').replace(/\u0000/g, '').slice(0, n);
 
 /** An https URL the table accepts (its check is case-sensitive, so the scheme is written in lower case). */
 export function httpsUrl(u) {
@@ -42,7 +43,11 @@ export function toRow(entry) {
   // The entry's own id is what the studios use (Video Studio sends it as request_id for Extend / 4K): keep it.
   if (entry.id != null && String(entry.id) !== String(entry.request_id ?? '')) parameters = { ...parameters, local_id: String(entry.id) };
   // The table allows < 64 KB (pg_column_size, bytes); measure bytes, not UTF-16 units, with a margin.
-  try { if (new TextEncoder().encode(JSON.stringify(parameters)).length > 48000) parameters = {}; } catch { parameters = {}; }
+  try {
+    const json = JSON.stringify(parameters);
+    if (json.includes('\\u0000')) parameters = JSON.parse(json.replace(/(?<!\\)\\u0000/g, ''));
+    if (new TextEncoder().encode(JSON.stringify(parameters)).length > 48000) parameters = {};
+  } catch { parameters = {}; }
   const when = entry.timestamp && !Number.isNaN(Date.parse(entry.timestamp)) ? new Date(entry.timestamp) : new Date();
   return {
     studio: cut(entry.studio || 'image', 40),
@@ -81,9 +86,15 @@ export function fromRow(row) {
   };
 }
 
+// A data error (SQLSTATE class 22 or 23) is about a row, not the connection: retrying it cannot help.
+const rowProblem = (error) => /^2[23]/.test(String(error?.code || ''));
+const upsertRows = (client, rows) => client.from(TABLE).upsert(rows, { onConflict: 'clerk_user_id,url', ignoreDuplicates: true });
+
 /**
  * Saves entries to `ownerId`'s history. Already-saved URLs are left as they are; entries the table would refuse
- * (blob:, data:, http: URLs) are skipped. Returns true on success (also when nothing needed saving).
+ * (blob:, data:, http: URLs) are skipped. If the database refuses the batch because of a row, the rows are sent one by
+ * one so the others still save, and a refused row is dropped (it could never be saved). Returns true when nothing is
+ * left to retry, false when something failed for another reason (offline, server error) and should be sent again.
  */
 export async function saveToAccount(client, entries, ownerId) {
   const seen = new Set();
@@ -91,8 +102,16 @@ export async function saveToAccount(client, entries, ownerId) {
     .filter((r) => r && !seen.has(r.url) && seen.add(r.url))
     .map((r) => ({ ...r, clerk_user_id: ownerId }));
   if (!rows.length) return true;
-  const { error } = await client.from(TABLE).upsert(rows, { onConflict: 'clerk_user_id,url', ignoreDuplicates: true });
-  return !error;
+  const { error } = await upsertRows(client, rows);
+  if (!error) return true;
+  if (!rowProblem(error)) return false;
+  let ok = true;
+  for (const row of rows) {
+    const { error: e } = await upsertRows(client, [row]);
+    if (e && rowProblem(e)) console.warn('[accountHistory] a result the database refused was not saved:', e.message);
+    else if (e) ok = false;
+  }
+  return ok;
 }
 
 /** The account's history, newest first (RLS returns only the caller's rows; the filter is a second guard). */
@@ -126,6 +145,11 @@ export function ensureBrowserOwner(storage, ownerId) {
   let owner = null;
   try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return 'mine'; }
   if (owner === ownerId) return 'mine';
+  // The previous account's first-sign-in upload hasn't gone through: its copy moves to that account's retry queue
+  // before it is cleared. It is cleared even if that write fails (storage full): the next person must never see it.
+  if (owner && moveOwedToQueue(storage, owner)) {
+    try { storage.removeItem(HISTORY_CLAIM_PREFIX + owner); } catch { /* ignore */ }
+  }
   try {
     if (owner) LOCAL_HISTORY_KEYS.forEach((k) => storage.removeItem(k));
     else storage.setItem(HISTORY_CLAIM_PREFIX + ownerId, '1');
@@ -148,13 +172,13 @@ export function releaseBrowser(storage) {
   } catch { return false; }
 }
 
-/** Remembers results whose upload failed, for `ownerId`, to retry on the next load. */
+/** Remembers results whose upload failed, for `ownerId`, to retry on the next load. Returns false if it can't be saved. */
 export function queueUnsent(storage, ownerId, entries) {
-  if (!storage || !ownerId) return;
+  if (!storage || !ownerId) return false;
   const key = HISTORY_UNSENT_PREFIX + ownerId;
   const seen = new Set();
   const merged = [...entries.filter((e) => toRow(e)), ...readList(storage, key)].filter((e) => !seen.has(e.url) && seen.add(e.url));
-  writeList(storage, key, merged.slice(0, MAX_UNSENT));
+  return writeList(storage, key, merged.slice(0, MAX_UNSENT));
 }
 
 export const readUnsent = (storage, ownerId) => (storage && ownerId ? readList(storage, HISTORY_UNSENT_PREFIX + ownerId) : []);
@@ -191,15 +215,21 @@ export async function sendPending(client, storage, ownerId) {
   return ok;
 }
 
+/** If `owner`'s first-sign-in upload is still pending, moves the browser copy to its retry queue. true if moved. */
+function moveOwedToQueue(storage, owner) {
+  let claimPending = false;
+  try { claimPending = !!storage.getItem(HISTORY_CLAIM_PREFIX + owner); } catch { return false; }
+  return claimPending && queueUnsent(storage, owner, readBrowserHistory(storage));
+}
+
 /**
  * Before browser storage is wiped (the Clerk session reset in AuthLayout.jsx): if the owning account's first-sign-in
  * upload of this browser's copy hasn't gone through yet, that copy moves to its retry queue, which the reset keeps.
+ * If that write fails (storage full), the copy is still dropped: kept without an owner, the next account to sign in
+ * would take it.
  */
 export function keepOwedHistory(storage) {
   let owner = null;
-  try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return; }
-  if (!owner) return;
-  let claimPending = false;
-  try { claimPending = !!storage.getItem(HISTORY_CLAIM_PREFIX + owner); } catch { /* ignore */ }
-  if (claimPending) queueUnsent(storage, owner, readBrowserHistory(storage));
+  try { owner = storage.getItem(HISTORY_OWNER_KEY); } catch { return false; }
+  return owner ? moveOwedToQueue(storage, owner) : false;
 }
