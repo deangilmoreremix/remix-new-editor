@@ -198,7 +198,7 @@ export function MadeWithSmartVideo() {
     reel.appendChild(fragment);
 
     const hasMore = demos.length > visibleCount;
-    showMoreButton.parentElement.classList.toggle('hidden', !hasMore);
+    showMoreButton.parentElement.classList.toggle('hidden', demos.length <= CHUNK_SIZE);
 
     if (hasMore) {
       const remaining = demos.length - visibleCount;
