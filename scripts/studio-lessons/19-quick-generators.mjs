@@ -1,0 +1,193 @@
+export default {
+  'text-to-image': {
+    title: 'Go from a rough idea to a generated image in minutes',
+    summary: 'Use the Text to Image launcher to pick a model or a proven example prompt, then open Image Studio with everything pre-filled and generate your first image.',
+    time: '~15 minutes',
+    problem: 'You run a small coffee shop and need a hero image for tomorrow\'s promo post. You have a vague idea ("cozy cafe, morning light") but you do not know which of dozens of image models to pick, and a blank prompt box makes you freeze. You need a fast way to start from something that already works, instead of guessing at model names.',
+    concept: [
+      'Text to Image is a menu, not a generator. It has no prompt box, no ratio and no Generate button. Every card and button opens Image Studio, where the real generation happens. Knowing this saves you from hunting for controls that are not there.',
+      'The Available Models grid shows 27 featured models out of the 84 text-to-image models in Image Studio. Cards carry a family badge (Flux, Nano, Seedream, Midjourney, OpenAI, Ideogram, Google and others), so you can compare families by name before committing.',
+      'Example Prompts are templates, not finished work. Clicking Try this puts the prompt text and the badge model into Image Studio. Treat the wording as a pattern and swap the subject for your own.',
+      'Model pre-selection only works when Image Studio has a text-to-image model with the exact same name. Some cards (for example SDXL, GPT-4o, Ideogram v3, Sora, Veo 3) have no match, so Image Studio opens on your last-used or default model. Always glance at the model button before you generate.',
+      'GTM Boost is the marketing shortcut: you describe an idea, pick an angle, audience and goal, click Boost, and Apply sends a conversion-focused prompt to Image Studio. Without an OpenAI key it uses a built-in template instead of AI-written text.',
+    ],
+    doIt: [
+      'Open #/text-to-image and scan the Available Models grid. Note two or three families that sound right for your job, for example one Flux model and one Ideogram model if you need text on the image.',
+      'Click Try this on an Example Prompts card that is closest to your idea (a cityscape example is fine for a cafe street scene). Image Studio opens with the prompt in the box and the model selected when the name matches.',
+      'Rewrite the prompt for your subject. Example: "Cozy neighborhood cafe interior, warm morning light through the window, steaming latte on a wooden table, shallow depth of field, photographic". Keep it one scene, not five.',
+      'Check the model button in Image Studio. If it shows a different model than the card you clicked, re-pick the model there. Then set the aspect ratio for where the image will live (square for a feed post, tall for a story).',
+      'Click Generate in Image Studio. Check the result for the subject, the light and any garbled details. If it is close but not right, change one thing in the prompt and generate again rather than rewriting everything.',
+      'For a marketing angle, go back and try GTM Boost: type "Spring latte promo for local commuters", pick an angle and goal, click Boost, then Apply. Compare that prompt\'s result against your hand-written one.',
+    ],
+    launchIt: [
+      'Use the winning image as the visual for a promo post, a menu banner or a thumbnail. Always generate at the ratio of the final placement so you do not crop later.',
+      'Package it as a small service: for each local business, deliver three on-brand image options from three different models so the client can pick. Showing a comparison is easier to sell than showing one image.',
+      'Keep a note of the prompts that worked. A personal library of reusable prompt patterns lets you turn around the next client request in minutes.',
+    ],
+    exercises: [
+      'Easy: Open #/text-to-image, click Try this on any example, and confirm Image Studio opens with the prompt filled in. Success: you generate one image there and can name the model that made it.',
+      'Medium: Click three different model cards and check Image Studio\'s model button each time. Success: you list which cards pre-selected correctly and which opened on a different model, and you generate the same prompt on two models to compare them.',
+      'Hard: Use GTM Boost to write a prompt for a real product or business you know, Apply it, then generate three variations at the aspect ratio of a real placement. Success: you pick one final image, and can explain in one line why it beat the other two.',
+    ],
+  },
+
+  'image-to-image': {
+    title: 'Pick the right way to edit or restyle a photo you already have',
+    summary: 'Learn which route to take for a photo edit: Edit Studio for focused tools, or Image Studio with a reference image for free-form restyling.',
+    time: '~20 minutes',
+    problem: 'A client sends you a plain product photo and asks for three things: remove the messy background, make a watercolor version for a poster, and a cleaner look for the website. You could try one tool for everything and fight it, or you could know which of the two editing routes fits each request before you start.',
+    concept: [
+      'Image to Image is a launcher, not an editor. It has no upload, prompt box or Generate button. Its job is to show you what edits exist and send you to the studio where they run.',
+      'There are two destinations. Get Started Free and Start Editing open Edit Studio, which holds focused photo tools. Model cards, Example Transformations and GTM Boost open Image Studio, where you restyle a photo with a free-form prompt.',
+      'The Available Models grid mixes editing models (Nano Banana Edit, Flux Kontext, GPT Image Edit, Seededit, Qwen Image Edit and more) with ready-made AI tools: AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot. The tools map to Edit Studio\'s Remove Background, Face Swap, Change Dress, Enhance Skin and Product Shot.',
+      'Image Studio opens in text-to-image mode. It switches to image-to-image models only when you add a reference image. An example prompt arrives with no photo attached, so you must add your photo before generating or you will just make a brand-new image.',
+      'Clicked models are usually not pre-selected. Of the editing cards, only Flux Redux and Flux Pulid match Image Studio\'s starting list. For the rest, add your reference image first, then choose the editing model with the model button.',
+    ],
+    doIt: [
+      'Sort your request into one of two buckets. A defined job like "remove the background" or "swap the dress" belongs in Edit Studio. A style change like "make this a watercolor painting" belongs in Image Studio with a reference image.',
+      'For the defined job, open #/image-to-image and click Start Editing. In Edit Studio choose the matching tool, for example Remove Background, upload the product photo and run it. Check the edges around the product at full size.',
+      'For the style change, click the example "Convert to watercolor painting style with soft colors". Image Studio opens with that text in the prompt box.',
+      'Add your photo as a reference image in Image Studio. Confirm the model list has switched to image-to-image models, then choose an editing model with the model button, for example Nano Banana Edit or a Flux Kontext model.',
+      'Edit the prompt to name what must stay. Example: "Watercolor painting style with soft colors, keep the product shape and the label text readable". Click Generate and check that the product is still recognizable.',
+      'Remember the example prompt is read once and then cleared, so copy any wording you like into your own notes before you leave the page.',
+    ],
+    launchIt: [
+      'Offer a "photo refresh" package: clean cutout from Edit Studio plus one stylized version from Image Studio, delivered as a matched set the client can use on a website and a poster.',
+      'Use restyled versions as content for your own channel: a before and after of the same photo in two styles is an easy, honest post.',
+      'Always keep the original photo and show clients the result next to it. If the edit is small, offer an Upscale Suite pass so the final file is big enough for print.',
+    ],
+    exercises: [
+      'Easy: Open #/image-to-image and click Start Editing. Success: you reach Edit Studio, upload one photo and run Remove Background on it.',
+      'Medium: Click the watercolor example, add your own photo as a reference image in Image Studio, and choose an editing model. Success: the generated image keeps your subject but changes the style, and you can say which model you used.',
+      'Hard: Take one photo and produce two deliverables, a clean cutout in Edit Studio and a restyled poster version in Image Studio. Success: both come from the same source photo, the subject is intact in each, and you write one line explaining why each job went to a different studio.',
+    ],
+  },
+
+  'text-to-video': {
+    title: 'Start a video clip from words with a model and prompt ready to go',
+    summary: 'Use the Text to Video launcher to choose a video model or example prompt, then generate a clip in Video Studio with duration and ratio set properly.',
+    time: '~20 minutes',
+    problem: 'You need a five-second background clip for a promo video, but you have no footage and no budget for a shoot. There are over a hundred text-to-video models, each with different names and strengths, and you do not know where to begin or how to describe a moving shot so it comes out usable.',
+    concept: [
+      'Text to Video is a starting page, not a generator. It has no prompt box, duration, ratio or Generate button. Every control opens Video Studio, where the clip is actually made.',
+      'The page shows 28 featured models out of the 115 text-to-video models in Video Studio, tagged by family (Kling, Sora, Veo, Seedance, Wan, Hailuo, Runway, Pixverse and others). Durations and resolutions depend on the model, so you decide those in Video Studio, not here.',
+      'Five Example Prompts show how to write for video. A good one describes a camera move and a scene, such as a drone shot flying over a futuristic city at sunset, not just a still picture.',
+      'Pre-selection is partial. A card opens Video Studio with that model only if the name matches. Several cards (Kling v2.1 to v3.0, Seedance v1.5 and v2.0, Hailuo 02 and 2.3) have no match, so Video Studio falls back to its default, Seedance Lite. Check the model button every time.',
+      'Pick this launcher when you start from words. If you already have a picture, use Image to Video. If you already have footage, use Video to Video. Choosing the right entry point avoids wasted generations.',
+    ],
+    doIt: [
+      'Open #/text-to-video and read the five Example Prompts. Pick the one whose camera movement is closest to what you need, then click Try this.',
+      'In Video Studio, confirm the model button. If it opened on Seedance Lite when you wanted another model, search for and pick the model you want.',
+      'Rewrite the prompt for your clip. Example: "Slow push-in on a steaming espresso cup on a wooden counter, morning window light, soft background blur". Describe subject, camera move and light in one or two sentences.',
+      'Set the aspect ratio and duration in Video Studio for the final placement, for example vertical for a Reel or Short, widescreen for a website header.',
+      'Click Generate and watch the first result. Check for the camera move you asked for, any warping on the subject and whether the ending frame is usable.',
+      'If it misses, change one thing only: the camera move, or the subject, or the model. Generating with several changes at once makes it impossible to learn what helped.',
+    ],
+    launchIt: [
+      'Use the clip as a B-roll layer, a looping background or a short ad opener. Download it and bring it into your editor with your voiceover and text.',
+      'Offer "motion options" to clients: three short clips from different models for the same brief, so they choose a look before you build the full video.',
+      'Collect your best camera-move phrases (push-in, drone flyover, slow pan) in a personal list. That vocabulary is the real skill that makes each future prompt faster.',
+    ],
+    exercises: [
+      'Easy: Click Try this on any example prompt and generate it in Video Studio. Success: you get a finished clip and can name the model that produced it.',
+      'Medium: Click a model card with no exact match (for example a Kling v2.5 card) and check what Video Studio selected. Success: you correct the model with the model button and generate a clip on the model you intended.',
+      'Hard: Write a prompt for a real product or place, generate it at the ratio of a real placement, then regenerate once with only the camera move changed. Success: you have two clips that differ mainly in camera movement and you can say which works better and why.',
+    ],
+  },
+
+  'image-to-video': {
+    title: 'Bring a still image to life with the right motion prompt',
+    summary: 'Use the Image to Video launcher to find motion wording, then attach your own image in Video Studio and animate it with an image-to-video model.',
+    time: '~20 minutes',
+    problem: 'You have a strong product photo or illustration, but social feeds reward movement and a still image gets scrolled past. You want a short animated version without reshooting anything. The trap is that generating straight away makes a brand-new clip from text instead of animating your picture.',
+    concept: [
+      'Image to Video is a launcher. It has no upload and no Generate button. Every control opens Video Studio, and the example you click only supplies a motion prompt.',
+      'The page does not pass a model or an image. Video Studio opens on its text-to-video list (default Seedance Lite). Your image and your model choice both happen inside Video Studio, so the order of your steps matters.',
+      'Attaching a start image in Video Studio is what switches it to image-to-video. Only after that should you pick a model from the image-to-video families, such as Kling I2V, Veo3 I2V, Runway I2V, Seedance I2V, Hailuo I2V or Sora 2 I2V.',
+      'Write motion, not content. The image already shows what is in the scene, so your prompt should describe the movement: a smooth camera pan left, a gentle breathing animation, a dynamic zoom out. Repeating the picture description adds nothing.',
+      'The page lists 19 featured models out of 188 image-to-video models in Video Studio. Use the grid as a map of families, then do the actual picking in Video Studio after the image is attached.',
+    ],
+    doIt: [
+      'Open #/image-to-video and click Try this on an example that matches the move you want, for example "Create a dynamic zoom out effect" for a product reveal. Video Studio opens with that text in the prompt box.',
+      'Before anything else, click the image (start frame) button in Video Studio and attach your picture. Confirm the studio has switched to image-to-video models.',
+      'Open the model picker and choose an image-to-video model. Search by name, for example Kling I2V or Seedance I2V. Do not rely on the card you clicked on the launcher, since it was not carried over.',
+      'Rewrite the prompt as motion only. Example: "Slow zoom out revealing the full product on the table, soft light shimmer, background stays still". Mention anything that must not move.',
+      'Click Generate. Check that the first frame matches your image, that the subject does not warp, and that the movement is subtle enough to look natural.',
+      'If the motion is too wild, shorten and soften the wording ("gentle", "slow", "subtle"). If it barely moves, name the camera move more directly.',
+    ],
+    launchIt: [
+      'Turn product photos into short animated ads for a shop, with the animated clip leading and the original still kept as the poster frame.',
+      'Create looping social content: animate one illustration or portrait into a few seconds of motion and post it as a Reel or Short. The same image can give several clips with different moves.',
+      'If you do not have an image yet, make one first in Image Studio, then animate it. Selling "still plus motion" as a bundle gives clients two assets from one idea.',
+    ],
+    exercises: [
+      'Easy: Click an example, attach any photo in Video Studio and generate. Success: the clip starts from your photo, not from a new generated scene.',
+      'Medium: Animate the same image with two different motion prompts (a camera pan and a zoom out). Success: you have two clips and can say which suited the image better.',
+      'Hard: Make a product photo in Image Studio, animate it in Video Studio with a model you picked after attaching the image, and describe only motion in the prompt. Success: the final clip keeps the product shape and label intact, ready to post.',
+    ],
+  },
+
+  'video-to-video': {
+    title: 'Transform footage you already have instead of shooting new clips',
+    summary: 'Understand how video-to-video works: open Video Studio, attach your clip, and choose a workflow like watermark removal, editing, extending or motion transfer.',
+    time: '~20 minutes',
+    problem: 'You have a clip that is almost right: it has an unwanted watermark, it ends too early, or you want a different look without reshooting. Searching around for tools wastes time. You need to know where video-to-video jobs actually start and what a clip must satisfy before you upload it.',
+    concept: [
+      'Video to Video is a starting page, not an editor. It has just two buttons: Get Started Free, which opens Video Studio, and GTM Boost, which writes a marketing-style prompt and opens Video Studio with it. No upload, prompt box or Generate button lives here.',
+      'The mode switch happens in Video Studio. It opens in text-to-video, and attaching a video with the video button (tooltip Upload video to remove watermark) switches it to its video-to-video model list.',
+      'That list has 77 entries and the first is AI Video Watermark Remover. Other workflows include Edit video, Extend uploaded video and Motion transfer. Pick the workflow by the result you want, not by model name alone.',
+      'Some workflows need a prompt or a character image. Watermark removal needs neither. Read what the studio asks for after you choose the model, so you do not generate with missing inputs.',
+      'Video uploads are limited to 50MB. Trim or compress long clips before attaching, and keep the original file safe until you are happy with the result.',
+    ],
+    doIt: [
+      'Decide the job in one sentence before you click anything. Examples: "remove the logo", "restyle this clip as cinematic", "extend the last scene". That sentence tells you which workflow to pick.',
+      'Check the file. Keep the clip under 50MB, short, and one you have the right to edit. Test on a short segment first if the full clip is large.',
+      'Open #/video-to-video and click Get Started Free. If you want help wording an edit prompt, use GTM Boost first: describe the video, click Boost, then Apply.',
+      'In Video Studio, click the video button and attach your clip. Confirm the studio switched to video-to-video models and choose the workflow that matches your sentence.',
+      'Add a prompt only if the workflow asks for one. Example for an edit: "Same scene with a warm cinematic color grade, keep the action unchanged". Then click Generate.',
+      'Compare the result against the original. Check the motion, any faces, and the edges where the change was applied. Keep both versions until you have reviewed it.',
+    ],
+    launchIt: [
+      'Offer clip cleanup and restyling as a service: clients send existing footage and you return a refreshed version, which is often cheaper for them than a reshoot.',
+      'Use extending and restyling to stretch limited footage into a longer content piece for your channel, such as turning one clip into several variations.',
+      'Be clear with clients about what you changed and about rights. Only work on footage you own or are licensed to edit.',
+    ],
+    exercises: [
+      'Easy: Open #/video-to-video, click Get Started Free, and attach a short clip in Video Studio. Success: the model list switches and AI Video Watermark Remover appears first.',
+      'Medium: Use GTM Boost to write an edit prompt, Apply it, attach a clip and run an edit workflow. Success: you can describe in one sentence what changed between the original and the result.',
+      'Hard: Take one clip and try two different workflows from the list (for example an edit and an extend). Success: you keep the better version, and note which inputs each workflow needed.',
+    ],
+  },
+
+  'video-watermark': {
+    title: 'Clean watermarks and logos off your own videos',
+    summary: 'Learn how to use the Video Studio watermark remover step by step, and which of the four tool cards fits your clip, for footage you own or are licensed to edit.',
+    time: '~15 minutes',
+    problem: 'You edit short videos for clients and your own channel, and a recording has a leftover logo, a channel watermark or some overlaid caption text. You need a clean version fast. The page looks like a tool, but nothing is uploaded there, which is easy to miss and leaves people clicking around with no result.',
+    concept: [
+      'The Video Watermark Remover page is an information page. Its buttons and cards all open Video Studio. The removal itself happens in Video Studio, not on this page.',
+      'There are four cards in Available Tools: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover and Video Background Remover. Each opens Video Studio in video-to-video mode with a model picked for you.',
+      'The Logo Remover card uses the same AI Video Watermark Remover model, which is described as removing watermarks, logos, captions and unwanted text. There is no separate object-remover for video; for objects in still photos use Image Studio\'s AI Object Eraser.',
+      'No prompt is needed. After you upload a video with the video button, the prompt is greyed out and reads Video ready, click Generate to remove watermark. Your only inputs are the video and a working API key with credits.',
+      'Rights come first. Only remove watermarks from footage you own or are licensed to edit. The buttons say Free, but the removal runs on your API key and upload needs credits, so the exact cost is not stated on the page.',
+    ],
+    doIt: [
+      'Choose the card by problem. Standard watermark, caption or logo: AI Video Watermark Remover. Seedance 2.0 watermark: Seedance 2 Watermark Remover. Cut out the subject: Video Background Remover.',
+      'Open #/video-watermark and click Remove Watermarks Free (or your chosen card). Video Studio opens. Sign in and make sure you have credits, otherwise you will see Please sign in and add api credits.',
+      'Test on a short clip first. Keep the original untouched in another folder, and keep the file under the 50MB upload limit.',
+      'Click the video button left of the prompt (tooltip Upload video to remove watermark) and choose the clip. The model switches to AI Video Watermark Remover and the button turns green with a tick.',
+      'Do not type a prompt. Click Generate, wait for the result, then play the output all the way through.',
+      'Check the area where the watermark was: look for blur, ghosting or smearing, especially when the background moves. If the result is good, download it and run the full-length clip.',
+    ],
+    launchIt: [
+      'Offer a footage clean-up service for clients with their own branded or captioned clips that they want reused without the old overlay, with their permission documented.',
+      'Use it on your own older videos to refresh them for a new channel or platform where a previous logo no longer applies.',
+      'Pair it with Upscale Suite when the cleaned video also needs more resolution, and deliver the clean file alongside the untouched original.',
+    ],
+    exercises: [
+      'Easy: Open #/video-watermark, click Remove Watermarks Free, and attach a clip with the video button. Success: the prompt greys out with the Video ready message.',
+      'Medium: Run the remover on a short clip you own that has a logo. Success: you download the result and describe in one line whether any ghosting or blur remains.',
+      'Hard: Process a clip with moving background behind the watermark, compare original and output side by side, and write a short client-ready note listing what was removed and what you kept. Success: the original is preserved and the note states the footage rights.',
+    ],
+  },
+};
