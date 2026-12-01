@@ -429,6 +429,28 @@ export const ACADEMY_TRACKS = [
       "15-ai-agents-and-vibe-coding::vibe-coding-workspace-motion",
       "15-ai-agents-and-vibe-coding::vibe-coding-workspace"
     ]
+  },
+  {
+    "slug": "studio-guides",
+    "title": "Studio Guides",
+    "summary": "Short lessons on the features of the app itself, each with screen recordings of the real thing.",
+    "order": 16,
+    "lessonIds": [
+      "studio-guides::01-video-analytics-and-retarget"
+    ],
+    "templateIds": [],
+    "assetIds": [
+      "studio-guides::retarget-journey",
+      "studio-guides::before-editor-scenes",
+      "studio-guides::before-library-retarget",
+      "studio-guides::before-video-page",
+      "studio-guides::retarget-full",
+      "studio-guides::retarget-attach",
+      "studio-guides::retarget-alert-level",
+      "studio-guides::retarget-viewer",
+      "studio-guides::retarget-stats",
+      "studio-guides::retarget-alert-audience"
+    ]
   }
 ];
 
@@ -1419,6 +1441,29 @@ export const ACADEMY_LESSONS = [
     "relatedTemplateIds": [],
     "relatedAssetIds": [
       "15-ai-agents-and-vibe-coding::micro-tool-app-interface"
+    ]
+  },
+  {
+    "id": "studio-guides::01-video-analytics-and-retarget",
+    "trackSlug": "studio-guides",
+    "order": 1,
+    "title": "Video Analytics & Retarget: See Who Watched and What to Follow Up On",
+    "summary": "Publish a video, map its sections to interests, and let real viewing tell you what to make next.",
+    "time": "~30 minutes",
+    "prerequisites": "Assembling a Short Film",
+    "rawPath": "/academy/studio-guides/raw/lessons/01-video-analytics-and-retarget.md",
+    "relatedTemplateIds": [],
+    "relatedAssetIds": [
+      "studio-guides::retarget-journey",
+      "studio-guides::before-editor-scenes",
+      "studio-guides::before-library-retarget",
+      "studio-guides::before-video-page",
+      "studio-guides::retarget-full",
+      "studio-guides::retarget-attach",
+      "studio-guides::retarget-alert-level",
+      "studio-guides::retarget-viewer",
+      "studio-guides::retarget-stats",
+      "studio-guides::retarget-alert-audience"
     ]
   }
 ];
@@ -3658,6 +3703,166 @@ export const ACADEMY_ASSETS = [
     "tags": [
       "15-ai-agents-and-vibe-coding"
     ]
+  },
+  {
+    "id": "studio-guides::retarget-journey",
+    "title": "Video Analytics and Retarget: the complete journey",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-journey.poster.webp",
+    "thumbnail": "/landing-videos/retarget-journey.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "From a video file to what viewers did: split a video into scenes or start from your Library or a Video Page, publish with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. Eight steps in one video.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-journey.mp4",
+    "gifSrc": "/landing-videos/retarget-journey.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-full",
+    "title": "Video analytics and Retarget: the full walkthrough",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-full.poster.webp",
+    "thumbnail": "/landing-videos/retarget-full.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Publish a video with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. All five steps in one video.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-full.mp4",
+    "gifSrc": "/landing-videos/retarget-full.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-attach",
+    "title": "1. Publish with Retarget on",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-01-attach.poster.webp",
+    "thumbnail": "/landing-videos/retarget-01-attach.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Publish a video from the Published & analytics panel, then map its sections to products, services, pricing or a call to action so Retarget knows what each part is about.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-01-attach.mp4",
+    "gifSrc": "/landing-videos/retarget-01-attach.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-alert-level",
+    "title": "2. Choose when you are alerted",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-02-alert-level.poster.webp",
+    "thumbnail": "/landing-videos/retarget-02-alert-level.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Set the High-interest threshold in Notifications. An alert fires when a viewing session's interest score reaches it. The default is 60.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-02-alert-level.mp4",
+    "gifSrc": "/landing-videos/retarget-02-alert-level.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-viewer",
+    "title": "3. A viewer watches",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-03-viewer.poster.webp",
+    "thumbnail": "/landing-videos/retarget-03-viewer.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Anyone with the public link can watch, with no account. Plays, watch time and completion are recorded for the video's owner.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-03-viewer.mp4",
+    "gifSrc": "/landing-videos/retarget-03-viewer.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-stats",
+    "title": "4. Read the analytics",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-04-stats.poster.webp",
+    "thumbnail": "/landing-videos/retarget-04-stats.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Overview shows plays, unique viewers, completion rate and average watch time. The Retarget tab turns the sections viewers watched into recommended follow-ups.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-04-stats.mp4",
+    "gifSrc": "/landing-videos/retarget-04-stats.poster.webp"
+  },
+  {
+    "id": "studio-guides::retarget-alert-audience",
+    "title": "5. Alerts and audience",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/retarget-05-alert-audience.poster.webp",
+    "thumbnail": "/landing-videos/retarget-05-alert-audience.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "A high-interest alert names the viewer's strongest interest and its score. The Audience tab groups anonymous viewing sessions into segments and interests.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/retarget-05-alert-audience.mp4",
+    "gifSrc": "/landing-videos/retarget-05-alert-audience.poster.webp"
+  },
+  {
+    "id": "studio-guides::before-editor-scenes",
+    "title": "Get a video to publish: the Timeline Editor",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/before-1-editor-scenes.poster.webp",
+    "thumbnail": "/landing-videos/before-1-editor-scenes.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Start a project, add a video, drop it on the video track and split it into scenes with the Blade tool. Retarget needs at least two scenes, and the Publish tab says so until you have them. Then publish and map each scene.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/before-1-editor-scenes.mp4",
+    "gifSrc": "/landing-videos/before-1-editor-scenes.poster.webp"
+  },
+  {
+    "id": "studio-guides::before-library-retarget",
+    "title": "Get a video to publish: from the Library or a studio",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/before-2-library-retarget.poster.webp",
+    "thumbnail": "/landing-videos/before-2-library-retarget.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Open a finished video in your Library and press Retarget. A sample video stands in for a studio result in this recording. A single clip has no scenes, so you type its sections by time.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/before-2-library-retarget.mp4",
+    "gifSrc": "/landing-videos/before-2-library-retarget.poster.webp"
+  },
+  {
+    "id": "studio-guides::before-video-page",
+    "title": "Get a video to publish: from a Video Page",
+    "type": "video",
+    "category": "studio-guides",
+    "src": "/landing-videos/before-3-video-page.poster.webp",
+    "thumbnail": "/landing-videos/before-3-video-page.poster.webp",
+    "lesson": "studio-guides::01-video-analytics-and-retarget",
+    "description": "Upload a video to a new Video Page, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
+    "tags": [
+      "studio-guides"
+    ],
+    "walkthrough": true,
+    "videoSrc": "/landing-videos/before-3-video-page.mp4",
+    "gifSrc": "/landing-videos/before-3-video-page.poster.webp"
   }
 ];
 

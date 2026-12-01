@@ -1,0 +1,16 @@
+{
+  "slug": "video-analytics-retarget",
+  "name": "Video Analytics and Retarget",
+  "intro": "Video Analytics and Retarget shows who watched the videos you publish, which parts they watched, and what to follow up on. Here is how it works from publishing to alerts.",
+  "features": {
+    "get-a-video-to-publish-the-timeline-editor": "Start a project in the Timeline Editor, add a video and split it into scenes with the Blade tool. Retarget needs at least two scenes, and the Publish tab tells you when you are short.",
+    "get-a-video-to-publish-from-the-library-or-a-studio": "Open a finished video from your Library or a studio and press Retarget. SmartVideo publishes it, turns Retarget on and opens its Retarget tab, where you can type its sections by time.",
+    "get-a-video-to-publish-from-a-video-page": "Upload a video to a new Video Page, pick a design, then save and publish it. Turn Retarget on for the page's video, so plays on the page are recorded and measured.",
+    "publish-with-retarget-on": "Publish a video with Retarget turned on, then map each section to a product, a service or pricing so Retarget knows what every part of the video is about.",
+    "choose-when-you-are-alerted": "In Notifications you choose the high interest threshold. A lower number alerts you sooner, and a higher number waits for stronger signals before it tells you.",
+    "what-a-viewer-sees-and-what-is-recorded": "Anyone with the link can watch without an account. The page says plainly what it records, and it records nothing when the browser asks not to be tracked.",
+    "analytics-and-retarget-recommendations": "Analytics shows plays, unique viewers, completion and watch time. Retarget turns the sections viewers watched into recommended follow ups, with the evidence shown beside each suggestion.",
+    "alerts-and-audience-insights": "A high interest alert names the viewer's strongest interest and its score. The audience view groups anonymous sessions into segments and shows which of your topics got attention."
+  },
+  "outro": "Publish a video, map its sections, and let real viewing tell you what to make next."
+}
