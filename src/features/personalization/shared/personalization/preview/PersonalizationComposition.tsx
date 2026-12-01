@@ -31,6 +31,7 @@ import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
 import { CaptionsLayer } from './CaptionsLayer'
+import { composePictureFilter } from './viewerOverride'
 import {
   clearPreviewMediaFailure,
   emitPreviewMediaFailure,
@@ -286,6 +287,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   settings,
   brand,
   lumaSamples,
+  viewerOverride,
 }) => {
   const compFrame = useCurrentFrame()
   // Timeline: opening scene, then the video, then the closing scene. `frame` is the VIDEO's own clock (0 when the video
@@ -361,7 +363,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
     )
   }
   // The footage's look: a filter on the picture itself, plus color overlays and a vignette drawn over it (LookLayers).
-  const lookCss = lookFilter(settings.look)
+  // A viewer's own picture adjustment (viewing only) is added after the project's look; with none, this is just the look.
+  const lookCss = composePictureFilter(lookFilter(settings.look), viewerOverride?.pictureCss)
   const cutoutActive = Boolean(settings.cutout?.enabled && videoUrl && !isImageSource && !mediaFailed)
 
   // The audio mix: the video's own sound and any number of tracks, each with its own gain per frame (volume, fades, start,
@@ -808,7 +811,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             </React.Fragment>
           )
         })()))}
-        <CaptionsLayer captions={settings.captions} compH={compH} />
+        <CaptionsLayer captions={settings.captions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so
           // the end card needs a higher level to stay on top of layers that run to the end.

@@ -29,6 +29,7 @@ import type {
 import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
+import { stripViewerOverride } from './preview/viewerOverride'
 import { totalDurationInFrames } from './preview/presets'
 import {
   PERSONALIZATION_COMPOSITION_ID,
@@ -337,7 +338,8 @@ export async function exportPersonalizedVideo(
 
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
-  const inputProps = await rasterizeSvgImages(rawInputProps)
+  // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
+  const inputProps = await rasterizeSvgImages(stripViewerOverride(rawInputProps))
   const settings = inputProps.settings
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
