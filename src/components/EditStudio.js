@@ -1,4 +1,5 @@
 import { muapi } from '../lib/muapi.js';
+import { runFreeEdit, isFreeEditTool, FILL_MODES, UPSCALE_METHODS } from '../lib/freeImageEdit/index.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { registerGeneration } from '../lib/generationHistory.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
@@ -7,7 +8,7 @@ import { createUploadPicker } from './UploadPicker.js';
 import { getToolThumbnail, createThumbnailImg, createStudioHeader } from '../lib/thumbnails.js';
 import { replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import {
-  AI_EDIT_MODEL_IDS, UPSCALE_MODEL_IDS, PRODUCT_MODEL_IDS,
+  AI_EDIT_MODEL_IDS, PRODUCT_MODEL_IDS,
   EFFECT_MODEL_IDS, ANGLE_MODEL_IDS, CHARACTER_MODEL_IDS,
   getModelSpec, getModelInfo,
 } from './edit/editModels.js';
@@ -40,7 +41,8 @@ export const EDIT_TOOLS = [
   {
     id: 'ai-background-remover',
     slug: 'remove-background',
-    howTo: 'Upload a photo and get a clean cut-out with a transparent background.',
+    local: true,
+    howTo: 'Upload a photo and get a clean cut-out with a transparent background. Free: runs on your device.',
     name: 'Remove Background',
     description: 'Clean background removal',
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18"/></svg>',
@@ -74,16 +76,15 @@ export const EDIT_TOOLS = [
   {
     id: 'ideogram-v3-reframe',
     slug: 'reframe',
-    howTo: 'Upload a photo and pick a new aspect ratio; AI fills the new space.',
+    local: true,
+    howTo: 'Upload a photo and pick a new aspect ratio. Free: runs on your device, fills the new space with a blurred copy, black bars, or crops.',
     name: 'Reframe',
-    description: 'Change aspect ratio intelligently',
+    description: 'Change the aspect ratio, free on your device',
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><rect x="6" y="6" width="12" height="12" rx="1"/></svg>',
     hasPrompt: false,
     controls: [
-      { type: 'select', key: 'aspect_ratio', label: 'Aspect Ratio', options: ['16:9', '9:16', '1:1', '4:3', '3:4'], default: '1:1' },
-      { type: 'select', key: 'render_speed', label: 'Render Speed', options: ['Turbo', 'Balanced', 'Quality'], default: 'Balanced' },
-      { type: 'select', key: 'style', label: 'Style', options: ['Auto', 'General', 'Realistic', 'Design'], default: 'Auto' },
-      { type: 'number', key: 'num_images', label: 'Variations', min: 1, max: 4, step: 1, default: 1 },
+      { type: 'select', key: 'aspect_ratio', label: 'Aspect Ratio', options: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'], default: '1:1' },
+      { type: 'select', key: 'fill', label: 'New space', options: FILL_MODES.map(f => f.label), default: FILL_MODES[0].label },
     ],
   },
   {
@@ -117,7 +118,8 @@ export const EDIT_TOOLS = [
   {
     id: 'add-image-watermark',
     slug: 'add-watermark',
-    howTo: 'Upload a photo and your logo, then choose where it sits.',
+    local: true,
+    howTo: 'Upload a photo and your logo, then choose where it sits. Free: runs on your device.',
     secondary: { key: 'watermark_image_url', label: 'Watermark / logo image', hint: 'A PNG with a transparent background works best.' },
     name: 'Add Watermark',
     description: 'Overlay watermark on images',
@@ -132,8 +134,12 @@ export const EDIT_TOOLS = [
   {
     id: 'ai-image-upscaler',
     slug: 'upscale',
-    models: UPSCALE_MODEL_IDS,
-    howTo: 'Upload a photo to sharpen it and increase its resolution.',
+    local: true,
+    controls: [
+      { type: 'select', key: 'scale', label: 'Scale', options: ['2x', '4x'], default: '2x' },
+      { type: 'select', key: 'method', label: 'Method', options: UPSCALE_METHODS.map(m => m.label), default: UPSCALE_METHODS[0].label },
+    ],
+    howTo: 'Upload a photo to sharpen it and increase its resolution. Free: runs on your device. Fast is instant; AI detail is slower and for small photos.',
     name: 'Upscale',
     description: 'AI image upscaling to higher resolution',
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
@@ -229,6 +235,7 @@ const SIZE_KEYS = new Set(['width', 'height']);
  * schema alone.
  */
 export function getSchemaControls(tool, modelId = tool.id) {
+  if (tool.local) return []; // free on-device tools list their own controls only
   const properties = getModelSpec(modelId)?.inputs || {};
   const covered = modelId === tool.id ? new Set((tool.controls || []).map(c => c.key)) : new Set();
   const controls = [];
@@ -487,7 +494,10 @@ export function EditStudio({ embed = false } = {}) {
   toolTitle.className = 'text-xl font-black text-white';
   const toolHowTo = document.createElement('p');
   toolHowTo.className = 'text-xs text-muted';
-  titleText.append(toolTitle, toolHowTo);
+  const freeBadge = document.createElement('span');
+  freeBadge.className = 'hidden mt-1 w-fit rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary';
+  freeBadge.textContent = 'Free · runs on your device · no credits';
+  titleText.append(toolTitle, toolHowTo, freeBadge);
   titleWrap.append(titleThumb, titleText);
   const switchLabel = document.createElement('label');
   switchLabel.className = 'flex items-center gap-2 text-xs text-muted';
@@ -1051,6 +1061,7 @@ export function EditStudio({ embed = false } = {}) {
       return;
     }
     hideVideoBox();
+    downloadBtn.setAttribute('download', '');
     beforeImg.src = beforeUrl || url;
     afterImg.src = url;
     emptyState.classList.add('hidden');
@@ -1326,7 +1337,14 @@ export function EditStudio({ embed = false } = {}) {
       editBtn.textContent = 'Apply Edit';
       buildModelSelect(tool);
       applyModel(tool.id);
+      if (tool.local) {
+        // On-device tool: no paid model to pick, no prompt, no extra reference images.
+        modelPanel.classList.add('hidden');
+        promptPanel.classList.add('hidden');
+        extrasPanel.classList.add('hidden');
+      }
     }
+    freeBadge.classList.toggle('hidden', !tool.local);
     formError.classList.add('hidden');
     updateProgress(null);
     if (source?.url) showBefore(source.url); else showEmpty();
@@ -1366,8 +1384,10 @@ export function EditStudio({ embed = false } = {}) {
 
   // ── Apply ──────────────────────────────────────────────────────────────
   let progressPoll = null;
+  let localAbort = null;
   cancelBtn.onclick = () => {
     runId++;
+    localAbort?.abort();
     if (progressPoll) { clearInterval(progressPoll); progressPoll = null; }
     updateProgress(null);
     editBtn.disabled = false;
@@ -1389,6 +1409,9 @@ export function EditStudio({ embed = false } = {}) {
       modelId: activeModelId,
     });
     if (problem) { showError(problem); return; }
+
+    // Free tools run on this device: no API key, no sign-in prompt, no credits.
+    if (tool.local && isFreeEditTool(tool.slug)) return runLocal(tool);
 
     const apiKey = localStorage.getItem('muapi_key');
     if (!apiKey) { AuthModal(() => editBtn.click()); return; }
@@ -1471,6 +1494,53 @@ export function EditStudio({ embed = false } = {}) {
       }
     }
   };
+
+  // Run a free on-device tool (see src/lib/freeImageEdit): same progress / preview / history flow.
+  async function runLocal(tool) {
+    inFlight = true;
+    const myRun = ++runId;
+    const cancelled = () => myRun !== runId;
+    const abort = new AbortController();
+    localAbort = abort;
+    formError.classList.add('hidden');
+    errorState.classList.add('hidden');
+    editBtn.disabled = true;
+    editBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Processing...';
+    runningState.classList.remove('hidden');
+    updateProgress(0, 'Starting...');
+    cancelBtn.classList.remove('hidden');
+    const beforeUrl = source.url;
+    try {
+      const out = await runFreeEdit(tool.slug, {
+        sourceUrl: source.url,
+        secondaryUrl: secondary?.url,
+        values: readControlValues(),
+        signal: abort.signal,
+        onProgress: ({ progress, message }) => { if (!cancelled()) updateProgress(Math.round(progress * 100), message); },
+      });
+      if (cancelled()) { URL.revokeObjectURL(out.url); return; }
+      updateProgress(null);
+      addToHistory(out.url, beforeUrl);
+      if (activeTool === tool) {
+        showResult(out.url, beforeUrl);
+        const ext = out.type === 'image/jpeg' ? 'jpg' : 'png';
+        downloadBtn.setAttribute('download', `${tool.slug}-${Date.now()}.${ext}`);
+      }
+    } catch (err) {
+      if (cancelled()) return;
+      updateProgress(null);
+      errorState.textContent = err?.message || 'Something went wrong. Please try again.';
+      errorState.classList.remove('hidden');
+    } finally {
+      if (!cancelled()) {
+        inFlight = false;
+        editBtn.disabled = false;
+        editBtn.textContent = idleLabel();
+        cancelBtn.classList.add('hidden');
+        runningState.classList.add('hidden');
+      }
+    }
+  }
 
   // Run a muapi app: the same upload / progress / preview flow as the tools, but the prompt is built
   // from the app's base text + chosen style + adjustments, and the call depends on the app's route.
