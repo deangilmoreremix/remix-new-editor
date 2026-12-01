@@ -1812,7 +1812,8 @@ generateBtn.type = 'button';
     // --- Load history from localStorage ---
     const showSavedHistory = (saved) => {
         if (!saved.length) return;
-        saved.forEach(e => generationHistory.push(e));
+        // Saved entries keep aspect_ratio / duration under parameters; Open in Render reads them at the top level.
+        saved.forEach(e => generationHistory.push({ ...e, aspect_ratio: e.aspect_ratio ?? e.parameters?.aspect_ratio, duration: e.duration ?? e.parameters?.duration }));
         historySidebar.classList.remove('translate-x-full', 'opacity-0');
         historySidebar.classList.add('translate-x-0', 'opacity-100');
         renderHistory();

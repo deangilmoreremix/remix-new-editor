@@ -10,7 +10,7 @@
 
 import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
 import { saveToAccount, listAccount, deleteFromAccount, ensureBrowserOwner, releaseBrowser, queueUnsent, readUnsent, dropUnsent,
-  sendPending, readBrowserHistory, HISTORY_OWNER_KEY } from './accountHistory.js';
+  sendPending, readBrowserHistory, toRow, HISTORY_OWNER_KEY } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -247,8 +247,11 @@ export async function loadGenerationHistory() {
     // The account changed while this load waited: its result is not the current person's.
     if (accountId() !== ownerId) return [];
     const waiting = readUnsent(store, ownerId).map((h) => ({ ...h, source: 'local' }));
-    // If the first-sign-in upload of this browser's copy hasn't gone through yet, show that copy too.
-    return newestFirst([...listed, ...waiting, ...(allSent ? [] : browserCopy())]);
+    // Results the account can't store (blob:/data: links) stay in this browser only: show them too. If the
+    // first-sign-in upload of this browser's copy hasn't gone through yet, show that whole copy.
+    const browser = browserCopy();
+    const extra = allSent ? browser.filter((h) => !toRow(h)) : browser;
+    return newestFirst([...listed, ...waiting, ...extra]);
   } catch {
     return accountId() === ownerId ? newestFirst(browserCopy()) : [];
   }
