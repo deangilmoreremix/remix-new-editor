@@ -5,7 +5,7 @@
 // and the shared governor in mediaFrame.js caps concurrent playback at two.
 
 import { minimaxH3Demos, formatDuration, getCreateTarget as getMinimaxCreateTarget, loadDemoPrompt as loadDemoPromptMinimax } from '../../../data/minimaxH3Demos.js';
-import { seedance25Demos as seedanceDemos, getCreateTarget as getCreateTargetSeedance, loadDemoPrompt as loadDemoPromptSeedance } from '../../../data/beatapiSeedance25Demos.js';
+import { seedance25Demos as seedanceDemos, getCreateTarget as getCreateTargetSeedance, loadDemoPrompt as loadDemoPromptSeedance, SEEDANCE_MODEL } from '../../../data/beatapiSeedance25Demos.js';
 import { createMediaFrame, cleanupFrames, revealOnScroll } from './minimax/mediaFrame.js';
 import {
   injectMinimaxStyles,
@@ -86,7 +86,11 @@ function createReelCard(demo) {
     ? loadDemoPromptSeedance
     : loadDemoPromptMinimax;
 
-  primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt));
+  primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, {
+    label: 'View Prompt',
+    loadPrompt,
+    ...(demo._source === 'seedance25' ? { model: SEEDANCE_MODEL } : {}),
+  }));
   primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt }));
   primaryActions.appendChild(createStyleLink(demo, {
     label: 'Create This Type of Video',
