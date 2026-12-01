@@ -80,16 +80,17 @@ window.h = {
   },
 
   /** The real Remotion personalization player playing the fixture clip. */
-  async mountPlayer() {
+  async mountPlayer(opts = {}) {
     const { PersonalizationPlayer } = await import('/src/features/personalization/shared/personalization/preview/PersonalizationPlayer.tsx');
     const { createDefaultPreviewSettings } = await import('/src/features/personalization/shared/personalization/preview/presets.ts');
     const settings = createDefaultPreviewSettings();
     // The composition requires a complete brand; a real session always has one.
     const brand = { businessName: 'Acme Roofing', headline: 'Roofs that last', offer: '10% off this month', cta: 'Book now', phone: '555-0100', website: 'acme.test', logoUrl: null, productUrl: null, serviceUrl: null };
+    if (opts.captions) settings.captions = { enabled: true, cues: [{ id: 'c1', start: 0, end: 20, text: 'Hello viewer captions' }], style: (await import('/src/features/personalization/shared/personalization/preview/captions.ts')).DEFAULT_CAPTION_STYLE };
     const inputProps = { videoUrl: FIXTURE, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand };
     window.__frames = [];
     mountReact(React.createElement('div', { style: { width: 720 } },
-      React.createElement(PersonalizationPlayer, { inputProps, autoPlay: false, loop: true, onFrameChange: (f) => { window.__frames.push(f); } })));
+      React.createElement(PersonalizationPlayer, { inputProps, autoPlay: false, loop: true, hideTransport: !!opts.hideTransport, onFrameChange: (f) => { window.__frames.push(f); } })));
     return { fps: settings.fps, durationInFrames: null };
   },
 };
