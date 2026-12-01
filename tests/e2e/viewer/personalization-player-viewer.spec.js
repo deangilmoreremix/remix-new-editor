@@ -154,3 +154,21 @@ test('Studio captions can be made bigger, recoloured and moved by the viewer', a
   await page.locator('[data-cap-reset]').click();
   await expect.poll(async () => (await metrics()).fontSize).toBeCloseTo(before.fontSize, 0);
 });
+
+test('Pop out moves the same stage into a floating window and brings it back, or says why it could not', async ({ page }) => {
+  await mount(page);
+  const supported = await page.evaluate(() => 'documentPictureInPicture' in window);
+  const button = page.locator('[data-viewer-pip]');
+  if (!supported) { await expect(button).toHaveCount(0); return; } // other browsers keep the in-page mini player
+  await page.evaluate(() => { document.querySelector('[data-testid="player-view-wrapper"] canvas, [data-testid="player-view-wrapper"]').__id = 'same'; });
+  await button.click();
+  const popped = page.getByTestId('pip-placeholder');
+  const note = page.locator('[data-pip-note]');
+  await expect(popped.or(note)).toBeVisible({ timeout: 15_000 });
+  test.info().annotations.push({ type: 'pip', description: (await note.isVisible()) ? 'headless refused the window' : 'window opened' });
+  if (await note.isVisible()) { expect(await note.textContent()).toMatch(/mini player/i); return; } // headless refused the window
+  expect(await page.evaluate(() => document.querySelector('[data-testid="player-view-wrapper"]')?.__id ?? 'gone')).toBe('gone'); // it left this page
+  await page.locator('[data-pip-restore]').click();
+  await expect(popped).toHaveCount(0);
+  expect(await page.evaluate(() => document.querySelector('[data-testid="player-view-wrapper"]').__id)).toBe('same');
+});

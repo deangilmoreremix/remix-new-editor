@@ -214,6 +214,48 @@ export function PersonalizationPlayer(
       gifAbort.current = null
     }
   }
+  // Document Picture-in-Picture (Chrome, Edge): the SAME stage element is moved into a small always-on-top window, so the
+  // captions, overlays, picture adjustments and playback are exactly what the page shows. Elsewhere the button is not offered.
+  type PipApi = { requestWindow: (o?: { width?: number; height?: number }) => Promise<Window> }
+  const pipApi = (): PipApi | null => (typeof window !== 'undefined' ? (window as unknown as { documentPictureInPicture?: PipApi }).documentPictureInPicture ?? null : null)
+  const [pipOn, setPipOn] = useState(false)
+  const [pipNote, setPipNote] = useState('')
+  const pipWin = useRef<Window | null>(null)
+  const pipHome = useRef<HTMLElement | null>(null)
+  const bringBack = () => {
+    const stage = stageRef.current
+    const home = pipHome.current
+    if (stage && home && stage.parentElement !== home) home.insertBefore(stage, home.firstChild)
+    const w = pipWin.current
+    pipWin.current = null
+    pipHome.current = null
+    setPipOn(false)
+    try { if (w && !w.closed) w.close() } catch { /* already closed */ }
+  }
+  const popOut = async () => {
+    const api = pipApi()
+    const stage = stageRef.current
+    if (!api || !stage || pipWin.current) return
+    try {
+      const aspect = (compositionHeight || 9) / (compositionWidth || 16)
+      const w = await api.requestWindow({ width: 480, height: Math.round(480 * aspect) + 4 })
+      w.document.title = ariaLabel
+      for (const node of Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))) w.document.head.appendChild(node.cloneNode(true))
+      w.document.body.style.cssText = 'margin:0;background:#000;overflow:hidden;'
+      pipHome.current = stage.parentElement
+      pipWin.current = w
+      setMini((m) => ({ ...m, on: false, drag: null }))
+      w.document.body.appendChild(stage)
+      w.addEventListener('pagehide', () => { if (pipWin.current === w) bringBack() })
+      setPipNote('')
+      setPipOn(true)
+    } catch {
+      pipWin.current = null
+      pipHome.current = null
+      setPipNote("The browser didn't open the floating window. Try the mini player instead.")
+    }
+  }
+  useEffect(() => () => { if (pipWin.current) bringBack() }, [])
   // Mini-player: the same stage turns position:fixed (no remount, so playback and audio carry on). View-only screens only.
   const [mini, setMini] = useState<{ on: boolean; corner: string; width: number; drag: { left: number; top: number } | null }>({ on: false, corner: 'br', width: 320, drag: null })
   const miniOn = !hideTransport && mini.on
@@ -682,8 +724,9 @@ export function PersonalizationPlayer(
         view={view}
         onView={setView}
         capture={{ ...capture, gif: { ...gif, onMake: () => { void makeGif() }, onCancel: () => gifAbort.current?.abort() }, canCopy: typeof navigator !== 'undefined' && !!navigator.clipboard?.write && typeof (globalThis as { ClipboardItem?: unknown }).ClipboardItem !== 'undefined', onDownload: () => { void captureFrame('download') }, onCopy: () => { void captureFrame('copy') } }}
+        pip={pipApi() ? { on: pipOn, note: pipNote, onToggle: () => { if (pipOn) bringBack(); else void popOut() } } : undefined}
         miniOn={mini.on}
-        onMini={(on) => setMini((m) => ({ ...m, on, drag: null }))}
+        onMini={(on) => { if (pipOn) return; setMini((m) => ({ ...m, on, drag: null })) }}
       />
     </div>
   ) : null
@@ -707,10 +750,12 @@ export function PersonalizationPlayer(
         ref={stageRef}
         style={{
           position: 'relative', flex: '1 1 auto', minHeight: 0,
+          ...(pipOn ? { position: 'fixed', left: 0, top: 0, width: '100%', height: '100%', flex: 'none', background: '#000' } : null),
           ...(miniOn ? { position: 'fixed', left: miniPos.left, top: miniPos.top, width: miniW, height: miniH, flex: 'none', zIndex: 2147483000, overflow: 'hidden', borderRadius: 10, border: '1px solid rgba(161,161,170,0.5)', boxShadow: '0 8px 30px rgba(0,0,0,0.6)', background: '#000' } : null),
           ...(viewTransform ? { overflow: 'hidden', ...(zoomed ? { cursor: 'grab', touchAction: 'none' } : null) } : null),
         }}
         data-mini={miniOn ? mini.corner : undefined}
+        data-pip={pipOn ? '1' : undefined}
         onPointerDown={onStageDown}
         onPointerMove={onStageMove}
         onPointerUp={onStageUp}
@@ -753,6 +798,12 @@ export function PersonalizationPlayer(
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>{errorBanner}</div>
         ) : null}
       </div>
+      {pipOn ? (
+        <div data-testid="pip-placeholder" role="status" style={{ flex: '1 1 auto', minHeight: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 16, color: '#d4d4d8', fontSize: 12, border: '1px dashed rgba(161,161,170,0.35)', borderRadius: 10 }}>
+          Playing in a floating window.
+          <button type="button" data-pip-restore style={{ ...pillStyle, width: 'auto', padding: '0 10px', fontSize: 11 }} onClick={bringBack}>Bring back</button>
+        </div>
+      ) : null}
       {miniOn ? <div data-testid="mini-placeholder" aria-hidden style={{ flex: '1 1 auto', minHeight: 0 }} /> : null}
       {hideTransport ? null : (
         <>

@@ -29,6 +29,8 @@ export interface ViewerAdjustProps {
   /** Zoom & View (optional: absent = no Zoom & View button). */
   /** Capture complete composition (optional: absent = no Capture button). */
   capture?: { busy: boolean; message: string; onDownload: () => void; onCopy: () => void; canCopy: boolean; gif?: { busy: boolean; message: string; onMake: () => void; onCancel: () => void } }
+  /** Document Picture-in-Picture (absent where the browser has none). */
+  pip?: { on: boolean; note: string; onToggle: () => void }
   miniOn?: boolean
   onMini?: (on: boolean) => void
   view?: ViewState
@@ -58,6 +60,12 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
             Capture frame
           </button>
         ) : null}
+        {p.pip ? (
+          <button type="button" data-viewer-pip aria-pressed={p.pip.on} title="Float the player in its own always-on-top window" style={pill(p.pip.on)} onClick={p.pip.onToggle}>
+            {p.pip.on ? 'Bring back' : 'Pop out'}
+          </button>
+        ) : null}
+        {p.pip?.note ? <span data-pip-note role="status" style={{ opacity: 0.8 }}>{p.pip.note}</span> : null}
         {p.onMini ? (
           <button type="button" data-viewer-mini aria-pressed={!!p.miniOn} style={pill(!!p.miniOn)} onClick={() => p.onMini!(!p.miniOn)}>Mini player</button>
         ) : null}
