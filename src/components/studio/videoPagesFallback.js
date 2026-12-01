@@ -1,11 +1,9 @@
-// The Video Pages button for studios that do not show their own.
+// The Video Pages button for a studio whose action row is rendered by React.
 //
-// Most studios put the inline Video Pages button (studioVideoPagesButton.js) in their action row. Some studios have
-// none, and some only show theirs once there is a result. So that every studio has one, the router calls
-// mountVideoPagesFallback() after each page loads. It adds the same button in the top-right corner of the studio's
-// banner (createStudioHeader in lib/thumbnails.js), inline in a page's own [data-video-pages-slot] (for a studio whose
-// top bar would cover the corner), or in the page's corner otherwise. It hides while the studio's own button is
-// visible, so there are never two.
+// Most studios put the inline Video Pages button (studioVideoPagesButton.js) in their action row. A studio that cannot
+// (SmartVideo Studio's React header) leaves an empty [data-video-pages-slot] and the router calls mountVideoPagesFallback()
+// after the page loads, which puts the same button inline in that slot. There is no banner or page-corner button: a
+// studio without a slot shows none. It hides while the studio's own button is visible, so there are never two.
 
 import { createStudioVideoPagesButton } from './studioVideoPagesButton.js';
 
@@ -28,8 +26,6 @@ export function mountVideoPagesFallback(area, studioId) {
   if (!area || typeof document === 'undefined') return { stop() {}, sync() {} };
   const wrap = document.createElement('div');
   wrap.dataset.videoPagesFallback = '';
-  // The button is outline-only (btn-personalize); a dark backing keeps it readable over the banner picture.
-  const CORNER = 'position:absolute;top:12px;right:12px;z-index:20;border-radius:10px;background:rgba(10,10,10,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)';
   const INLINE = 'display:inline-flex;flex-shrink:0';
   wrap.appendChild(createStudioVideoPagesButton({ studioId }));
 
@@ -40,12 +36,10 @@ export function mountVideoPagesFallback(area, studioId) {
     if (stopped) return;
     if (hasOwnVideoPagesButton(area)) { wrap.remove(); return; }
     const slot = area.querySelector('[data-video-pages-slot]');
-    const banner = area.querySelector('[data-studio-header]');
-    // A studio's own slot first, then its banner (it is `relative`), else the page's top-right corner.
-    const host = slot && isShown(slot) ? slot : (banner && isShown(banner) ? banner : area);
-    if (wrap.parentElement === host) return;
-    wrap.style.cssText = host === slot ? INLINE : CORNER;
-    if (host === slot) host.prepend(wrap); else host.appendChild(wrap);
+    if (!slot || !isShown(slot)) { wrap.remove(); return; }
+    if (wrap.parentElement === slot) return;
+    wrap.style.cssText = INLINE;
+    slot.prepend(wrap);
   };
   // At most one check per 200ms: editors such as Timeline change styles every frame.
   const queue = () => { if (!queued) { queued = true; setTimeout(sync, 200); } };

@@ -11,8 +11,8 @@ import { mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// Every studio has a Video Pages button: its own in its action row, or the shared one in its banner
-// (components/studio/videoPagesFallback.js).
+// Every studio listed has a Video Pages button: its own in its action row, or the shared one in a studio's own slot
+// (components/studio/videoPagesFallback.js). There is no banner or page-corner button.
 const STUDIOS = [
   'explore', 'apps', 'smart-video-studio', 'academy', 'image', 'edit', 'upscale', 'commercial', 'brand', 'video', 'cinema',
   'templates', 'cinema-template', 'storyboard', 'animate', 'effects', 'ai-vfx', 'videotools', 'audio', 'lipsync', 'avatar',
