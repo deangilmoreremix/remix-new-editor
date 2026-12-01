@@ -14,6 +14,7 @@ import {
   captureVideoFrame, captureFileName, copyImageToClipboard, canCopyImage, downloadBlob, CaptureError,
 } from '../../lib/playback/capture.js';
 import { timestampUrl } from '../../lib/playback/playbackCore.js';
+import { gifFromVideo, gifFileName, GifError } from '../../lib/playback/gifPreview.js';
 import {
   parseSubtitles, cueAt, captionCss, normalizeCaptionStyle, CAPTION_COLORS, MAX_SUBTITLE_BYTES, trackLabel,
   loadCaptionPrefs, saveCaptionPrefs, clearCaptionPrefs,
@@ -354,6 +355,11 @@ export class PreviewMediaModal extends BaseModal {
           <button type="button" class="modal-btn modal-btn-secondary" data-capture="jpeg">Download JPEG</button>
           ${this.onUseFrame ? '<button type="button" class="modal-btn modal-btn-primary" data-capture="use">Use this frame</button>' : ''}
         </div>
+        ${this.mediaType === 'video' ? `<div class="pm-row" data-gif-row>
+          <button type="button" class="modal-btn modal-btn-secondary" data-capture="gif" title="Make a short animated GIF (up to 3 seconds) from here. It is made in your browser and saved only if you download it.">Make GIF (3 s from here)</button>
+          <button type="button" class="modal-btn modal-btn-secondary" data-capture="gif-cancel" hidden>Cancel GIF</button>
+          <span class="pm-note" data-gif-status role="status" aria-live="polite"></span>
+        </div>` : ''}
         <div class="pm-row">
           ${this.mediaUrl ? `<a class="modal-btn modal-btn-secondary" data-download href="${escapeAttr(this.mediaUrl)}" download rel="noopener" title="Save the original video file (your browser may open it instead if it is hosted elsewhere)">Download video</a>` : ''}
           <button type="button" class="modal-btn modal-btn-secondary" data-share="time">Copy timestamp</button>
@@ -1197,7 +1203,34 @@ export class PreviewMediaModal extends BaseModal {
 
   /* ---------------- Capture & Share ---------------- */
 
+  async makeGif() {
+    if (this._gifAbort) return;
+    const status = this.q('[data-gif-status]');
+    const go = this.q('[data-capture="gif"]');
+    const cancel = this.q('[data-capture="gif-cancel"]');
+    const setStatus = (text) => { if (status) status.textContent = text; };
+    const controller = new AbortController();
+    this._gifAbort = controller;
+    if (go) go.disabled = true;
+    if (cancel) cancel.hidden = false;
+    setStatus('Making the GIF…');
+    try {
+      const start = this.media.currentTime;
+      const { blob, seconds } = await gifFromVideo(this.media, { start, signal: controller.signal, onProgress: (p) => setStatus(`Making the GIF… ${Math.round(p * 100)}%`) });
+      downloadBlob(blob, gifFileName(this.getFileName(), start));
+      setStatus(`GIF saved (${seconds.toFixed(1)} s, ${(blob.size / 1024).toFixed(0)} KB).`);
+    } catch (err) {
+      setStatus(err instanceof GifError ? (err.reason === 'cancelled' ? 'GIF cancelled.' : err.message) : "The GIF couldn't be made.");
+    } finally {
+      this._gifAbort = null;
+      if (go) go.disabled = false;
+      if (cancel) cancel.hidden = true;
+    }
+  }
+
   async onCapture(kind) {
+    if (kind === 'gif') { await this.makeGif(); return; }
+    if (kind === 'gif-cancel') { this._gifAbort?.abort(); return; }
     const type = kind === 'jpeg' ? 'image/jpeg' : 'image/png';
     try {
       const blob = await captureVideoFrame(this.media, type);
@@ -1457,6 +1490,7 @@ export class PreviewMediaModal extends BaseModal {
 
   /** Releases everything the viewer owns (timers, audio, mini-player, media keys) without touching the DOM it was given. */
   teardown() {
+    this._gifAbort?.abort();
     this.stopWatch();
     this._detachSession?.();
     this._detachSession = null;

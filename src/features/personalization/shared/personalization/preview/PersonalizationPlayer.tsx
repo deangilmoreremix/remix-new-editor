@@ -24,6 +24,7 @@ import { CORNERS, clampMiniWidth, clampPosition, cornerPosition, nearestCorner }
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../../../lib/playback/viewAdjust.js'
 import type { ViewState } from './ViewerAdjustPanel'
 import { captureCompositionFrame } from './webStill'
+import { GifError, blobToRgba, encodeFrames, gifFileName, planGifFrames } from '../../../../../lib/playback/gifPreview.js'
 
 import { clampPlaybackRate } from './playbackRate'
 
@@ -168,6 +169,48 @@ export function PersonalizationPlayer(
       }
     } catch {
       setCapture({ busy: false, message: mode === 'copy' ? 'This browser could not copy an image. Use the PNG download instead.' : 'The frame could not be saved.' })
+    }
+  }
+  // Animated GIF of the finished composition: a few frames rendered like the capture above, then encoded in the browser.
+  const [gif, setGif] = useState<{ busy: boolean; message: string }>({ busy: false, message: '' })
+  const gifAbort = useRef<AbortController | null>(null)
+  useEffect(() => () => gifAbort.current?.abort(), [])
+  const makeGif = async () => {
+    if (gif.busy || capture.busy) return
+    const controller = new AbortController()
+    gifAbort.current = controller
+    const startFrame = ref.current?.getCurrentFrame?.() ?? frame
+    // Each frame is a real render (about a second), so the player's GIF is short and light: 2 s at 8 frames a second.
+    const plan = planGifFrames(durationInFrames / (fps || 30), startFrame / (fps || 30), { seconds: 2, fps: 8 })
+    setGif({ busy: true, message: 'Making the GIF… 0%' })
+    try {
+      const frames: Uint8ClampedArray[] = []
+      let size = { width: 0, height: 0 }
+      for (let i = 0; i < plan.times.length; i += 1) {
+        if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
+        const shot = await captureCompositionFrame({ inputProps, frame: Math.round(plan.times[i] * (fps || 30)), signal: controller.signal, scale: Math.min(1, 480 / (compositionWidth || 480)) })
+        if (!shot.ok) throw new GifError(shot.reason, shot.error)
+        const px = await blobToRgba(shot.blob)
+        if (i === 0) size = { width: px.width, height: px.height }
+        if (px.width !== size.width || px.height !== size.height) throw new GifError('render-failed', 'The frames came out at different sizes.')
+        frames.push(px.rgba)
+        setGif({ busy: true, message: `Making the GIF… ${Math.round(((i + 1) / plan.times.length) * 90)}%` })
+      }
+      const blob = await encodeFrames(frames, size.width, size.height, plan.fps)
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = gifFileName('personalized-preview', startFrame / (fps || 30))
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      setGif({ busy: false, message: `GIF saved (${plan.seconds.toFixed(1)} s, ${(blob.size / 1024).toFixed(0)} KB).` })
+    } catch (error) {
+      const reason = error instanceof GifError ? error.reason : ''
+      setGif({ busy: false, message: reason === 'cancelled' ? 'GIF cancelled.' : error instanceof Error ? error.message : "The GIF couldn't be made." })
+    } finally {
+      gifAbort.current = null
     }
   }
   // Mini-player: the same stage turns position:fixed (no remount, so playback and audio carry on). View-only screens only.
@@ -634,7 +677,7 @@ export function PersonalizationPlayer(
         onCompare={setComparing}
         view={view}
         onView={setView}
-        capture={{ ...capture, canCopy: typeof navigator !== 'undefined' && !!navigator.clipboard?.write && typeof (globalThis as { ClipboardItem?: unknown }).ClipboardItem !== 'undefined', onDownload: () => { void captureFrame('download') }, onCopy: () => { void captureFrame('copy') } }}
+        capture={{ ...capture, gif: { ...gif, onMake: () => { void makeGif() }, onCancel: () => gifAbort.current?.abort() }, canCopy: typeof navigator !== 'undefined' && !!navigator.clipboard?.write && typeof (globalThis as { ClipboardItem?: unknown }).ClipboardItem !== 'undefined', onDownload: () => { void captureFrame('download') }, onCopy: () => { void captureFrame('copy') } }}
         miniOn={mini.on}
         onMini={(on) => setMini((m) => ({ ...m, on, drag: null }))}
       />

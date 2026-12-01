@@ -26,7 +26,7 @@ export interface ViewerAdjustProps {
   onCompare: (on: boolean) => void
   /** Zoom & View (optional: absent = no Zoom & View button). */
   /** Capture complete composition (optional: absent = no Capture button). */
-  capture?: { busy: boolean; message: string; onDownload: () => void; onCopy: () => void; canCopy: boolean }
+  capture?: { busy: boolean; message: string; onDownload: () => void; onCopy: () => void; canCopy: boolean; gif?: { busy: boolean; message: string; onMake: () => void; onCancel: () => void } }
   miniOn?: boolean
   onMini?: (on: boolean) => void
   view?: ViewState
@@ -117,6 +117,13 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
           </button>
           <button type="button" data-capture-composition="copy" style={pill()} disabled={p.capture.busy || !p.capture.canCopy} onClick={p.capture.onCopy}>Copy complete frame</button>
           <span data-capture-status role="status" aria-live="polite" style={{ flexBasis: '100%' }}>{p.capture.message}</span>
+          {p.capture.gif ? (
+            <>
+              <button type="button" data-gif-make style={pill()} disabled={p.capture.busy || p.capture.gif.busy} onClick={p.capture.gif.onMake}>{p.capture.gif.busy ? 'Making GIF…' : 'Make GIF (2 s from here)'}</button>
+              {p.capture.gif.busy ? <button type="button" data-gif-cancel style={pill()} onClick={p.capture.gif.onCancel}>Cancel GIF</button> : null}
+              <span data-gif-status role="status" aria-live="polite" style={{ flexBasis: '100%' }}>{p.capture.gif.message}</span>
+            </>
+          ) : null}
           <span style={{ flexBasis: '100%', opacity: 0.7 }}>This is the finished frame as it will be downloaded: your video with the text, logo and captions on it. Viewing adjustments are not included.</span>
         </div>
       ) : null}
