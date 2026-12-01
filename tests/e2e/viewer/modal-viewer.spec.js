@@ -78,6 +78,21 @@ test.describe('playback core', () => {
     await page.waitForFunction(() => navigator.mediaSession?.metadata?.title === 'fixture.webm');
   });
 
+  test('Add to Timeline and Use Media report the clip, and Close closes', async ({ page }) => {
+    await openHarness(page);
+    await page.evaluate(() => window.h.openModal({ userId: 'e2e', onConfirm: (r) => { (window.__confirms = window.__confirms || []).push(r); } }));
+    await waitPlayable(page);
+    await page.getByRole('button', { name: 'Add to Timeline' }).click();
+    await page.getByRole('button', { name: 'Use Media' }).click();
+    const calls = await page.evaluate(() => window.__confirms);
+    expect(calls).toEqual([
+      { action: 'addToTimeline', mediaUrl: '/fixture.webm', mediaType: 'video' },
+      { action: 'useMedia', mediaUrl: '/fixture.webm', mediaType: 'video' },
+    ]);
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.locator('.modal-overlay')).toHaveCount(0);
+  });
+
   test('fullscreen enters, or says why it cannot', async ({ page }) => {
     await open(page);
     await page.click('[data-action="fullscreen"]');
