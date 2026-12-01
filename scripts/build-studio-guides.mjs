@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildGuides, groupByCategory } from '../src/data/studioGuides.core.js';
+import { studioGuidesFooterInner, STUDIO_GUIDES_FOOTER_ATTRS } from '../src/components/landing/studioGuidesFooterHtml.js';
 import { GUIDE_CSS, renderGuideHtml, renderHubHtml, guideHead, headTagsHtml } from '../src/components/guides/renderGuide.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -71,6 +72,14 @@ function write(rel, html) {
 
 write('studios', page(guideHead(null, origin, groups), renderHubHtml(groups, guides.length)));
 for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, groups), renderGuideHtml(g, guides.length)));
+
+// Landing page: dist/index.html has an empty #app that the SPA fills, so crawlers that
+// skip JavaScript would see none of the footer guide links. Add them as <noscript>
+// (no flash for users; the SPA renders the same footer itself).
+if (!template.includes('data-studio-guides-static')) {
+  const footer = `<noscript data-studio-guides-static><footer ${STUDIO_GUIDES_FOOTER_ATTRS}>${studioGuidesFooterInner(index)}</footer></noscript>`;
+  fs.writeFileSync(templateFile, template.replace('<div id="app"></div>', `<div id="app"></div>\n    ${footer}`));
+}
 
 const today = new Date().toISOString().slice(0, 10);
 // Trailing slashes: each guide is a folder with index.html, which the host serves at /studios/<slug>/.
