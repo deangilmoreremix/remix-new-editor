@@ -162,13 +162,33 @@ const triggerBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Upscale Suite',
-      onSelect: (asset) => {
-        uploadedUrl = asset.src?.large || asset.url || asset.original;
+      onSelect: async (asset) => {
+        const sourceUrl = asset.url || asset.src?.large || asset.original;
+        if (!sourceUrl) { showToast('Could not use that item — no image URL', 'error'); return; }
+        if (asset.type && asset.type !== 'image') { showToast('Pick a photo, not a video', 'error'); return; }
+        // Show it in the studio right away (also sets uploadedUrl via the picker's onSelect).
+        picker.setImage(sourceUrl, asset.thumbnail);
+        uploadedUrl = sourceUrl;
         uploadedAssetId = null;
         const attrContainer = document.getElementById('pexels-upscale-attribution');
         if (attrContainer) {
           attrContainer.innerHTML = '';
           import('../lib/attributionChip.js').then(mod => mod.renderAttributionChip(asset, attrContainer));
+        }
+        // Save a permanent copy to the Asset Library, like an upload. If the copy
+        // fails the stock URL above still works for upscaling.
+        try {
+          const res = await fetch(sourceUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+          const file = new File([blob], `${asset.provider || 'stock'}-${String(asset.id).replace(/[^\w-]/g, '')}.${ext}`, { type: blob.type || 'image/jpeg' });
+          const { ingestStudioUpload } = await import('../lib/muapiStudioMedia.js');
+          const stored = await ingestStudioUpload(file, { studioId: 'upscale-studio', uploadToMuapi: false });
+          if (uploadedUrl === sourceUrl) { uploadedUrl = stored.url; uploadedAssetId = stored.assetId || null; }
+          showToast('Saved to your Asset Library', 'success');
+        } catch (err) {
+          console.warn('[UpscaleStudio] Could not save stock photo to library:', err);
         }
       }
     });

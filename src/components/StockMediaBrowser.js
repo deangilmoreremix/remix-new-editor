@@ -106,7 +106,7 @@ export function openStockMediaBrowser({
       <div class="section-tabs flex gap-1 bg-white/5 p-1 rounded-xl"></div>
       <input type="text" placeholder="Search stock media..." class="ml-auto bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white text-xs placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors w-48 md:w-64 search-input" />
       <select class="type-filter-select bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-[10px] focus:outline-none cursor-pointer">
-        <option value="all">All Types</option>
+        ${['image', 'video', 'gif', 'sticker'].filter(k => accept.includes(k)).length > 1 ? '<option value="all">All Types</option>' : ''}
         ${accept.includes('image') ? '<option value="image">Photos</option>' : ''}
         ${accept.includes('video') ? '<option value="video">Videos</option>' : ''}
         ${accept.includes('gif') ? '<option value="gif">GIFs</option>' : ''}
@@ -133,7 +133,9 @@ export function openStockMediaBrowser({
   let activeProvider = availableProviders[0] || PROVIDERS.PEXELS;
   let activeTab = 'search';
   let searchQuery = '';
-  let filterType = 'all';
+  // Start on the only kind the caller accepts, so an image-only picker never lists videos.
+  const kinds = ['image', 'video', 'gif', 'sticker'].filter(k => accept.includes(k));
+  let filterType = kinds.length === 1 ? kinds[0] : 'all';
   let currentItems = [];
   let currentPage = 1;
   let hasMore = true;
@@ -450,6 +452,13 @@ export function openStockMediaBrowser({
     });
   }
 
+  // Hand the pick to the studio, then close the modal (once).
+  function selectItem(item) {
+    if (!overlay.isConnected) return;
+    overlay.remove();
+    if (onSelect) onSelect(item);
+  }
+
   function createMediaItem(item) {
     const el = document.createElement('div');
     el.className = 'stock-media-item group relative rounded-xl overflow-hidden bg-white/5 border border-white/5 hover:border-primary/30 cursor-pointer transition-all';
@@ -483,7 +492,7 @@ export function openStockMediaBrowser({
 
     el.querySelector('.select-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (onSelect) onSelect(item);
+      selectItem(item);
     });
 
     el.querySelector('.download-btn')?.addEventListener('click', (e) => {
@@ -491,9 +500,7 @@ export function openStockMediaBrowser({
       if (onDownload) onDownload(item, item.url);
     });
 
-    el.addEventListener('click', () => {
-      if (onSelect) onSelect(item);
-    });
+    el.addEventListener('click', () => selectItem(item));
 
     return el;
   }
