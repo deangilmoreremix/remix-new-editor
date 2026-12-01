@@ -334,48 +334,6 @@ export function openStockMediaBrowser({
     }
   }
 
-  function normalizePexelsPhoto(photo) {
-    return {
-      id: `pexels-img-${photo.id}`,
-      type: 'image',
-      source: 'pexels',
-      provider: 'pexels',
-      name: photo.alt || `Pexels photo ${photo.id}`,
-      url: photo.src?.original || photo.src?.large || photo.src?.medium || '',
-      thumbnail: photo.src?.medium || photo.src?.small || photo.src?.tiny || '',
-      width: photo.width,
-      height: photo.height,
-      metadata: {
-        pexelsId: photo.id,
-        photographer: photo.photographer,
-        photographerUrl: photo.photographer_url,
-        avgColor: photo.avg_color,
-      },
-    };
-  }
-
-  function normalizePexelsVideo(video) {
-    const best = video.video_files?.sort((a, b) => (b.width || 0) - (a.width || 0))?.[0];
-    return {
-      id: `pexels-vid-${video.id}`,
-      type: 'video',
-      source: 'pexels',
-      provider: 'pexels',
-      name: video.user?.name || `Pexels video ${video.id}`,
-      url: best?.link || '',
-      thumbnail: video.image || '',
-      width: best?.width || video.width,
-      height: best?.height || video.height,
-      duration: video.duration,
-      metadata: {
-        pexelsId: video.id,
-        userId: video.user?.id,
-        userName: video.user?.name,
-        userUrl: video.user?.url,
-      },
-    };
-  }
-
   function normalizePixabayImage(hit) {
     return {
       id: `pixabay-img-${hit.id}`,
@@ -387,6 +345,17 @@ export function openStockMediaBrowser({
       thumbnail: hit.previewURL || hit.webformatURL,
       width: hit.imageWidth,
       height: hit.imageHeight,
+      // Legacy fields the studios read (same names as Pexels raw objects).
+      asset_type: 'image',
+      src: {
+        original: hit.largeImageURL || hit.webformatURL || hit.previewURL,
+        large: hit.largeImageURL || hit.webformatURL || hit.previewURL,
+        medium: hit.webformatURL || hit.previewURL,
+        small: hit.previewURL || hit.webformatURL,
+      },
+      photographer: hit.user || '',
+      photographer_url: pixabayUserUrl(hit),
+      pexelsUrl: hit.pageURL || '',
       metadata: {
         tags: hit.tags,
         user: hit.user,
@@ -412,6 +381,12 @@ export function openStockMediaBrowser({
       duration: hit.duration,
       width: hit.videos?.medium?.width,
       height: hit.videos?.medium?.height,
+      asset_type: 'video',
+      video_files: url ? [{ link: url, quality: 'hd', width: hit.videos?.medium?.width || hit.videos?.small?.width, file_type: 'video/mp4' }] : [],
+      user: { name: hit.user || '', url: pixabayUserUrl(hit) },
+      photographer: hit.user || '',
+      photographer_url: pixabayUserUrl(hit),
+      pexelsUrl: hit.pageURL || '',
       metadata: {
         tags: hit.tags,
         user: hit.user,
@@ -582,13 +557,35 @@ export function openStockMediaBrowser({
   document.body.appendChild(overlay);
 }
 
+/** Link to a Pixabay contributor's profile. */
+function pixabayUserUrl(hit) {
+  return hit?.user && hit?.user_id ? `https://pixabay.com/users/${encodeURIComponent(hit.user)}-${hit.user_id}/` : 'https://pixabay.com';
+}
+
 /**
- * Normalize a Pexels photo to the standard SmartVideo asset shape.
+ * Choose the Pexels video file a studio should use as a source: the widest
+ * mp4 up to 1920px (HD), otherwise the smallest one above it. The studios
+ * read `video_files[0]`, so this file is also put first.
+ */
+function orderPexelsVideoFiles(files) {
+  const usable = (files || []).filter(f => f && f.link);
+  const mp4 = usable.filter(f => !f.file_type || f.file_type === 'video/mp4');
+  const list = mp4.length ? mp4 : usable;
+  const hd = list.filter(f => (f.width || 0) <= 1920).sort((a, b) => (b.width || 0) - (a.width || 0));
+  const above = list.filter(f => (f.width || 0) > 1920).sort((a, b) => (a.width || 0) - (b.width || 0));
+  return [...hd, ...above];
+}
+
+/**
+ * Normalize a Pexels photo to the standard SmartVideo asset shape. It also
+ * keeps the raw Pexels fields (`src`, `photographer`, ...) that the studios'
+ * pick handlers read, so every studio gets a right-sized image.
  */
 export function normalizePexelsPhoto(photo) {
   return {
     id: `pexels-img-${photo.id}`,
     type: 'image',
+    asset_type: 'image',
     source: 'pexels',
     provider: 'pexels',
     name: photo.alt || `Pexels photo ${photo.id}`,
@@ -596,6 +593,10 @@ export function normalizePexelsPhoto(photo) {
     thumbnail: photo.src?.medium || photo.src?.small || photo.src?.tiny || '',
     width: photo.width,
     height: photo.height,
+    src: photo.src || {},
+    photographer: photo.photographer || '',
+    photographer_url: photo.photographer_url || 'https://www.pexels.com',
+    pexelsUrl: photo.url || '',
     metadata: {
       pexelsId: photo.id,
       photographer: photo.photographer,
@@ -605,14 +606,14 @@ export function normalizePexelsPhoto(photo) {
   };
 }
 
-/**
- * Normalize a Pexels video to the standard SmartVideo asset shape.
- */
+/** Normalize a Pexels video (see normalizePexelsPhoto for the legacy fields). */
 export function normalizePexelsVideo(video) {
-  const best = video.video_files?.sort((a, b) => (b.width || 0) - (a.width || 0))?.[0];
+  const files = orderPexelsVideoFiles(video.video_files);
+  const best = files[0];
   return {
     id: `pexels-vid-${video.id}`,
     type: 'video',
+    asset_type: 'video',
     source: 'pexels',
     provider: 'pexels',
     name: video.user?.name || `Pexels video ${video.id}`,
@@ -621,6 +622,11 @@ export function normalizePexelsVideo(video) {
     width: best?.width || video.width,
     height: best?.height || video.height,
     duration: video.duration,
+    video_files: files,
+    user: video.user || {},
+    photographer: video.user?.name || '',
+    photographer_url: video.user?.url || 'https://www.pexels.com',
+    pexelsUrl: video.url || '',
     metadata: {
       pexelsId: video.id,
       userId: video.user?.id,

@@ -163,7 +163,7 @@ const triggerBtn = document.createElement('button');
       title: 'Select Reference Photo',
       studioName: 'Upscale Suite',
       onSelect: async (asset) => {
-        const sourceUrl = asset.url || asset.src?.large || asset.original;
+        const sourceUrl = asset.src?.large || asset.url || asset.original;
         if (!sourceUrl) { showToast('Could not use that item — no image URL', 'error'); return; }
         if (asset.type && asset.type !== 'image') { showToast('Pick a photo, not a video', 'error'); return; }
         // Show it in the studio right away (also sets uploadedUrl via the picker's onSelect).
