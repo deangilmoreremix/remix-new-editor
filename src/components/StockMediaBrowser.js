@@ -199,8 +199,13 @@ export function openStockMediaBrowser({
       let items = [];
       let total = 0;
 
+      // The video search APIs reject empty queries, so an empty Search tab
+      // (the default when the modal opens) shows the curated/trending feed.
+      const emptySearch = activeTab === 'search' && !searchQuery.trim();
+      const tab = emptySearch ? (activeProvider === PROVIDERS.GIPHY ? 'trending' : 'curated') : activeTab;
+
       if (activeProvider === PROVIDERS.PEXELS) {
-        if (activeTab === 'search') {
+        if (tab === 'search') {
           const type = filterType === 'video' ? 'videos' : 'photos';
           if (filterType === 'all') {
             const [v, p] = await Promise.all([
@@ -218,7 +223,7 @@ export function openStockMediaBrowser({
             items = (data.photos || []).map(p => normalizePexelsPhoto(p));
             total = data.total_results || 0;
           }
-        } else if (activeTab === 'curated') {
+        } else if (tab === 'curated') {
           if (filterType === 'all') {
             const [v, p] = await Promise.all([
               getPopularVideos({ page: currentPage, per_page: 20 }),
@@ -226,16 +231,20 @@ export function openStockMediaBrowser({
             ]);
             items = interleave((v.videos || []).map(x => normalizePexelsVideo(x)), (p.photos || []).map(x => normalizePexelsPhoto(x)));
             total = (v.total_results || 0) + (p.total_results || 0);
+          } else if (filterType === 'video') {
+            const data = await getPopularVideos({ page: currentPage, per_page: 20 });
+            items = (data.videos || []).map(v => normalizePexelsVideo(v));
+            total = data.total_results || 0;
           } else {
             const data = await getCuratedPhotos({ page: currentPage, per_page: 20 });
             items = (data.photos || []).map(p => normalizePexelsPhoto(p));
             total = data.total_results || 0;
           }
-        } else if (activeTab === 'popular') {
+        } else if (tab === 'popular') {
           const data = await getPopularVideos({ page: currentPage, per_page: 20 });
           items = (data.videos || []).map(v => normalizePexelsVideo(v));
           total = data.total_results || 0;
-        } else if (activeTab === 'collections' || activeTab === 'my-collections') {
+        } else if (tab === 'collections' || tab === 'my-collections') {
           // For now, show featured collections
           const data = await getFeaturedCollections({ page: currentPage, per_page: 20 });
           items = (data.collections || []).map(c => ({
@@ -252,7 +261,7 @@ export function openStockMediaBrowser({
           total = data.total_results || 0;
         }
       } else if (activeProvider === PROVIDERS.PIXABAY) {
-        if (activeTab === 'search') {
+        if (tab === 'search') {
           if (filterType === 'all') {
             const [v, p] = await Promise.all([
               searchPixabayVideos({ query: searchQuery, page: currentPage, per_page: 20 }),
@@ -269,7 +278,7 @@ export function openStockMediaBrowser({
             items = (data.hits || []).map(h => normalizePixabayImage(h));
             total = data.totalHits || 0;
           }
-        } else if (activeTab === 'curated') {
+        } else if (tab === 'curated') {
           if (filterType === 'all') {
             const [v, p] = await Promise.all([
               getPopularPixabayVideos({ page: currentPage, per_page: 20 }),
@@ -288,12 +297,12 @@ export function openStockMediaBrowser({
           }
         }
       } else if (activeProvider === PROVIDERS.GIPHY) {
-        if (activeTab === 'search') {
+        if (tab === 'search') {
           const giphyType = filterType === 'sticker' ? 'stickers' : 'gifs';
           const data = await searchGiphy({ q: searchQuery, type: giphyType, limit: 20, offset: (currentPage - 1) * 20 });
           items = (data.data || []).map(item => normalizeGiphyItem(item, giphyType));
           total = data.pagination?.total_count || 0;
-        } else if (activeTab === 'trending') {
+        } else if (tab === 'trending') {
           const giphyType = filterType === 'sticker' ? 'stickers' : 'gifs';
           const data = await getTrendingGiphy({ type: giphyType, limit: 20, offset: (currentPage - 1) * 20 });
           items = (data.data || []).map(item => normalizeGiphyItem(item, giphyType));
