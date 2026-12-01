@@ -59,3 +59,42 @@ test('a viewing adjustment on the result changes only that viewer, not the file 
   expect(filters.personalized).not.toBe('none');
   expect(filters.original).toBe('none');
 });
+
+// --- host inputs: the video's captions as a transcript, and "Use this frame" saving to the library ---
+const CAPTIONS = {
+  enabled: true, style: {},
+  cues: [{ id: '1', start: 0, end: 3, text: 'Welcome to Acme' }, { id: '2', start: 6, end: 9, text: 'Book now' }],
+};
+
+test('a video with captions gets a searchable transcript on the Personalized viewer only', async ({ page }) => {
+  await mount(page, { captions: CAPTIONS });
+  await page.waitForSelector('[aria-label="Personalized video"] .pm-root');
+  await expect(page.locator('[aria-label="Original video"] [data-panel="contents"]')).toHaveCount(0);
+  await page.locator('[aria-label="Personalized video"] [data-panel="contents"]').click();
+  await expect(page.locator('[aria-label="Personalized video"] .pm-transcript li')).toHaveCount(2);
+  await page.locator('[aria-label="Personalized video"] [data-transcript-q]').fill('book');
+  await expect(page.locator('[aria-label="Personalized video"] .pm-transcript mark')).toHaveCount(1);
+  await page.locator('[aria-label="Personalized video"] [data-transcript-jump]').click();
+  await expect.poll(() => page.evaluate(() => document.querySelector('[aria-label="Personalized video"] video').currentTime)).toBeGreaterThan(5.5);
+});
+
+test('without captions there is no transcript tool (nothing is invented)', async ({ page }) => {
+  await mount(page);
+  await page.waitForSelector('[aria-label="Personalized video"] .pm-root');
+  await expect(page.locator('[data-panel="contents"]')).toHaveCount(0);
+  await mount(page, { captions: { ...CAPTIONS, enabled: false } });
+  await page.waitForSelector('[aria-label="Personalized video"] .pm-root');
+  await expect(page.locator('[data-panel="contents"]')).toHaveCount(0);
+});
+
+test('"Use this frame" is offered on both viewers; signed out, the real library save asks the user to sign in', async ({ page }) => {
+  await mount(page);
+  await page.waitForSelector('[aria-label="Personalized video"] .pm-root');
+  await expect(page.locator('[data-capture="use"]')).toHaveCount(2);
+  const viewer = page.locator('[aria-label="Personalized video"]');
+  await viewer.locator('[data-action="ui-mode"]').click(); // Capture & Share lives in Advanced view
+  await viewer.locator('[data-panel="capture"]').click();
+  await page.waitForFunction(() => document.querySelector('[aria-label="Personalized video"] video').readyState >= 2);
+  await viewer.locator('[data-capture="use"]').click();
+  await expect(viewer.locator('.pm-status')).toHaveText('Sign in to save this frame to your library.');
+});

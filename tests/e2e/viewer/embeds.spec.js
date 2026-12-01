@@ -90,6 +90,34 @@ test.describe('recorder: reviewing a take', () => {
   });
 });
 
+test.describe('recorder: on-device Transcribe', () => {
+  test('asks before downloading the speech model; declining changes nothing and uses no network', async ({ page }) => {
+    const requests = [];
+    page.on('request', (r) => { if (/huggingface|hf\.co|whisper/i.test(r.url())) requests.push(r.url()); });
+    const dialogs = [];
+    page.on('dialog', async (d) => { dialogs.push(d.message()); await d.dismiss(); });
+    await page.evaluate(() => window.h.openRecorder());
+    await page.waitForSelector('[data-action="start"]');
+    await page.click('[data-action="start"]');
+    await page.waitForSelector('[data-action="stop"]', { timeout: 20_000 });
+    await page.waitForTimeout(3000);
+    await page.click('[data-action="stop"]');
+    await page.waitForSelector('[data-review-host] video.media-el', { timeout: 30_000 });
+    await expect(page.locator('[data-action="transcribe"]')).toHaveText('Transcribe on this device');
+    await page.click('[data-action="transcribe"]');
+    await expect(page.locator('[data-transcribe-status]')).toContainText('speech model was not downloaded', { timeout: 30_000 });
+    expect(dialogs.length).toBe(1);
+    expect(dialogs[0]).toMatch(/download a speech model/i);
+    expect(requests).toEqual([]); // nothing was fetched
+    await expect(page.locator('[data-action="transcribe"]')).toBeEnabled();
+    await expect(page.locator('.rec-review-host [data-panel="contents"]')).toHaveCount(0);
+    // the review still works: Retake / Download / Use this take, and the trim handles
+    for (const a of ['discard', 'save', 'use-recording']) await expect(page.locator(`[data-action="${a}"]`)).toBeVisible();
+    await expect(page.locator('[data-trim-start]')).toBeVisible();
+    expect(await stored(page)).toBeNull();
+  });
+});
+
 test.describe('template generator: stock-clip preview popup', () => {
   test('the popup previews in the shared viewer, survives repaints, and is released on close', async ({ page }) => {
     await page.evaluate(() => window.h.openTemplatePopup());

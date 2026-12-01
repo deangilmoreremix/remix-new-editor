@@ -1207,13 +1207,15 @@ export class PreviewMediaModal extends BaseModal {
         await copyImageToClipboard(blob);
         this.showStatus('Frame copied to the clipboard.', 'info');
       } else if (kind === 'use') {
-        await this.onUseFrame?.({ blob, time, type });
-        this.showStatus('Frame sent.', 'info');
+        const note = await this.onUseFrame?.({ blob, time, type });
+        this.showStatus(typeof note === 'string' && note ? note : 'Frame sent.', 'info');
       } else {
         downloadBlob(blob, captureFileName(this.getFileName(), time, type));
       }
     } catch (err) {
-      this.showStatus(err instanceof CaptureError ? err.message : "The frame couldn't be captured.", 'warn');
+      // A host's own message (e.g. "Sign in to save this frame") is shown for "Use this frame"; otherwise the generic text stays.
+      const hostMessage = kind === 'use' && !(err instanceof CaptureError) && typeof err?.message === 'string' && err.message ? err.message : '';
+      this.showStatus(err instanceof CaptureError ? err.message : hostMessage || "The frame couldn't be captured.", 'warn');
     }
   }
 

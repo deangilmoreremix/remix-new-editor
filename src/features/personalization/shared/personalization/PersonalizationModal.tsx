@@ -91,6 +91,8 @@ import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
+import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
+import { captionsToTranscript } from '../../lib/captionsToTranscript'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
@@ -1630,6 +1632,7 @@ export default function PersonalizationModal() {
               canPublish={ctx.canPublish}
               publishNote={ctx.publishNote}
               canEditInVideoStudio={ctx.canEditInVideoStudio}
+              captions={ctx.previewSettings?.captions}
               result={result}
               resultTab={resultTab}
               setResultTab={setResultTab}
@@ -1895,8 +1898,21 @@ export function ResultView(props: any) {
     generateAgain, returnToEditing, retryBranding, outputType, setOutputType, download,
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
-    canPublish = true, canEditInVideoStudio = true, publishNote = '',
+    canPublish = true, canEditInVideoStudio = true, publishNote = '', captions,
   } = props
+  // The captions the video was made with become the viewer's transcript (none if it has no captions).
+  const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
+  // "Use this frame" saves the frame as an image in the user's own Asset Library (free storage, signed-in only).
+  const saveFrameToLibrary = useCallback(async ({ blob, time }: { blob: Blob; time: number }) => {
+    const file = new File([blob], `frame-${Math.round(time * 1000)}ms.png`, { type: blob.type || 'image/png' })
+    try {
+      await saveToRemixAssetLibrary(file, { source: 'personalization' })
+    } catch (error) {
+      const signedOut = (error as { code?: string } | null)?.code === 'ASSET_SIGN_IN_REQUIRED'
+      throw new Error(signedOut ? 'Sign in to save this frame to your library.' : 'The frame could not be saved to your library. Please try again.')
+    }
+    return 'Saved to your library.'
+  }, [])
   const emailText = promptState?.edited || promptState?.personalized || promptState?.original || ''
   const emailTokens = useMemo(() => tokensInText(emailText), [emailText])
   const emailNoDefaults = useMemo(() => tokensWithoutDefault(emailText), [emailText])
@@ -1996,11 +2012,11 @@ export function ResultView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-white/10 overflow-hidden">
               <div className="p-2 border-b border-white/10"><span className="text-xs font-semibold text-white/40">ORIGINAL</span></div>
-              {source.sourceMedia && <MediaViewerEmbed src={source.sourceMedia} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Original video" />}
+              {source.sourceMedia && <MediaViewerEmbed src={source.sourceMedia} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Original video" onUseFrame={saveFrameToLibrary} />}
             </div>
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: C.cyanBorder }}>
               <div className="p-2 border-b" style={{ borderColor: C.cyanBorder }}><span className="text-xs font-semibold" style={{ color: C.cyan }}>PERSONALIZED</span></div>
-              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" />
+              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" transcript={viewerTranscript} onUseFrame={saveFrameToLibrary} />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
