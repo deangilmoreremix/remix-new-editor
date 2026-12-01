@@ -1,3 +1,4 @@
+import { APP_COUNT } from '../appsData.js';
 // Final CTA Section - Start Building Your AI Video Agency Today
 
 import CheckoutCTA from '../common/CheckoutCTA.jsx';
@@ -125,7 +126,7 @@ export function FinalCTASection() {
       offer: {
         id: 'all-access',
         headline: 'AI Video Agency',
-        description: 'Full access to all 34 AI apps, 200+ models, and commercial rights.',
+        description: `Full access to all ${APP_COUNT} AI apps, 200+ models, and commercial rights.`,
         cta: 'Start My AI Video Agency — {price}',
         price: '$199',
       },

@@ -95,7 +95,8 @@ export function LipSyncStudio() {
 
     // --- Uploads Row ---
     const uploadsRow = document.createElement('div');
-    uploadsRow.className = 'flex items-start gap-3 px-2';
+    // Phones and tablets: wrap, with the prompt on its own full-width line; lg and up stay one row.
+    uploadsRow.className = 'flex flex-wrap lg:flex-nowrap items-start gap-3 px-2';
 
     // ── Image Upload ──
     const imageFileInput = document.createElement('input');
@@ -169,7 +170,7 @@ export function LipSyncStudio() {
     // ── Prompt Textarea ──
     const textarea = document.createElement('textarea');
     textarea.placeholder = 'Optional: describe the talking style or motion...';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full lg:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 2;
     textarea.setAttribute('aria-label', 'Lip sync prompt');
 
@@ -949,7 +950,7 @@ export function LipSyncStudio() {
     videoContainer.appendChild(resultVideo);
 
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-6 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-6 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const regenerateBtn = document.createElement('button');
     regenerateBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';

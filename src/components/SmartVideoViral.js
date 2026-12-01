@@ -447,7 +447,7 @@ export function SmartVideoViral() {
   controlsBar.id = 'viral-controls';
   controlsBar.className = 'viral-controls-sticky w-full max-w-6xl mx-auto mb-4 px-4 md:px-0';
   controlsBar.innerHTML = `
-    <div class="flex flex-col sm:flex-row gap-3 items-stretch py-3">
+    <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-stretch py-3">
       <div class="relative flex-1">
         <input id="viral-search" type="text" placeholder="Search prompts, tags, or authors… (press /)"
           class="w-full bg-card-bg/90 border border-zinc-700/80 rounded-xl px-4 py-2.5 pl-10 text-sm text-zinc-200 placeholder-zinc-400 focus:border-primary focus:outline-none transition-all" />
