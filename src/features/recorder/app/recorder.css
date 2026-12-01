@@ -50,9 +50,9 @@
   }
 }
 
-/* Phones: two 180px-wide tiles side by side cut off their device lists and toolbars. Stack one tile per row and let the
+/* Phones and tablets: two narrow tiles side by side cut off their device lists and toolbars. Stack one tile per row and let the
    recorder scroll. The inline grid styles in App.tsx are the desktop layout, hence !important. */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .recorder-outer {
     overflow-y: auto;
   }
