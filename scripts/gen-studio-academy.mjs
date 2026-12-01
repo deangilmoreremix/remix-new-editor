@@ -43,6 +43,14 @@ const SKIPPED = new Set(['video-analytics-retarget', 'smart-video-studio']);
 for (const g of guides) if (!placed.has(g.route) && !SKIPPED.has(g.route)) throw new Error(`Studio "${g.route}" is not placed in any Academy track; add it to TRACKS in gen-studio-academy.mjs`);
 for (const t of TRACKS) for (const r of t.routes) if (!byRoute[r]) throw new Error(`Unknown studio route "${r}" in ${t.slug}`);
 
+// ---- authored lesson text ------------------------------------------------
+// scripts/studio-lessons/<track>.mjs default-exports { <studio route | journey id>: { title, summary, time, problem, concept[], doIt[], launchIt[], exercises[] } }.
+// When a studio or journey has authored text it replaces the mechanical mapping below; the rest is still generated.
+const authored = {};
+for (const f of fs.existsSync(path.join(root, 'scripts/studio-lessons')) ? fs.readdirSync(path.join(root, 'scripts/studio-lessons')).filter((x) => x.endsWith('.mjs')).sort() : []) {
+  authored[f.slice(0, -4)] = (await import(`./studio-lessons/${f}`)).default || {};
+}
+
 // ---- helpers --------------------------------------------------------------
 const s = (v) => (typeof v === 'string' ? v.trim() : '');
 const arr = (v) => (Array.isArray(v) ? v : []);
@@ -189,8 +197,9 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
     const demos = getAssetsForStudio(g.route).filter((d) => d.videoSrc && d.thumbnail).slice(0, MAX_DEMOS);
     demos.forEach((d, k) => addAsset({ id: `${t.slug}::${g.slug}-demo-${k + 1}`, title: d.title || `${g.name} example`, type: 'video', category: t.slug, src: d.thumbnail, thumbnail: d.thumbnail, lesson: lessonId, description: trunc(d.prompt || `An example made in ${g.name}.`, 180), tags: [t.slug, 'demo'], videoSrc: d.videoSrc }));
 
-    const summary = sentence(g.shortDescription || g.description);
-    lessons.push({ id: lessonId, trackSlug: t.slug, order: n, title: `${g.name}: ${trunc(g.shortDescription || 'a complete walkthrough', 80).replace(/\.$/, '')}`, summary, time: minutes(g.features.length), prerequisites: 'None', rawPath: `/academy/${t.slug}/raw/lessons/${fileSlug}.md`, relatedTemplateIds: [templateId], relatedAssetIds: lessonAssets, openRoute: g.openRoute });
+    const au = authored[t.slug]?.[route];
+    const summary = au?.summary || sentence(g.shortDescription || g.description);
+    lessons.push({ id: lessonId, trackSlug: t.slug, order: n, title: au?.title || `${g.name}: ${trunc(g.shortDescription || 'a complete walkthrough', 80).replace(/\.$/, '')}`, summary, time: au?.time || minutes(g.features.length), prerequisites: 'None', rawPath: `/academy/${t.slug}/raw/lessons/${fileSlug}.md`, relatedTemplateIds: [templateId], relatedAssetIds: lessonAssets, openRoute: g.openRoute });
     templates.push({ id: templateId, trackSlug: t.slug, kind: 'studio-first-run', title: `${g.name}: First Run Checklist`, description: `A fill-in checklist for your first result in ${g.name}.`, lessonId, assetIds: lessonAssets, ctaLabel: 'Use Template', rawPath: `/academy/${t.slug}/raw/templates/${g.slug}-first-run.md` });
     track.lessonIds.push(lessonId);
     track.templateIds.push(templateId);
@@ -211,6 +220,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       relatedTemplateIds: [templateId],
       relatedAssetIds: lessonAssets,
     });
+    if (au) { const r = rich[rich.length - 1]; for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k]; delete r.launchTitle; if (au.prerequisites) r.prerequisites = au.prerequisites; }
     refs[route] = { track: t.slug, lesson: fileSlug, why: `Full lesson with the tour video and screenshots: ${trunc(g.shortDescription, 110)}` };
     apps[t.slug].app_mapping[lessonId] = { app_id: `studio-${route}`, app_name: g.name, pageId: g.openRoute };
 
@@ -234,8 +244,9 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
     const assetIds = studios.map((r) => tourAssetByRoute[r]).filter(Boolean).slice(0, 6);
     const stepLines = arr(j.steps).map((st) => `Step ${st.n} in ${nameOf(st.studio)}: ${s(st.action)} ${s(st.details)}${st.result ? ` You should see: ${s(st.result)}` : ''}`.trim());
     const firstStudio = studios[0];
-    const summary = sentence(j.goal);
-    lessons.push({ id: lessonId, trackSlug: t.slug, order: n, title: j.title, summary, time: minutes(arr(j.steps).length * 2), prerequisites: 'None', rawPath: `/academy/${t.slug}/raw/lessons/${fileSlug}.md`, relatedTemplateIds: [templateId], relatedAssetIds: assetIds, openRoute: byRoute[firstStudio]?.openRoute || firstStudio });
+    const au = authored[t.slug]?.[j.id];
+    const summary = au?.summary || sentence(j.goal);
+    lessons.push({ id: lessonId, trackSlug: t.slug, order: n, title: au?.title || j.title, summary, time: au?.time || minutes(arr(j.steps).length * 2), prerequisites: 'None', rawPath: `/academy/${t.slug}/raw/lessons/${fileSlug}.md`, relatedTemplateIds: [templateId], relatedAssetIds: assetIds, openRoute: byRoute[firstStudio]?.openRoute || firstStudio });
     templates.push({ id: templateId, trackSlug: t.slug, kind: 'studio-first-run', title: `${j.title}: Checklist`, description: `Tick off each step of "${j.title}" and the checkpoints between them.`, lessonId, assetIds, ctaLabel: 'Use Template', rawPath: `/academy/${t.slug}/raw/templates/${j.id}-checklist.md` });
     track.lessonIds.push(lessonId);
     track.templateIds.push(templateId);
@@ -251,6 +262,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       relatedTemplateIds: [templateId],
       relatedAssetIds: assetIds,
     });
+    if (au) { const r = rich[rich.length - 1]; r.title = lessons[lessons.length - 1].title; for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k]; delete r.launchTitle; }
     apps[t.slug].app_mapping[lessonId] = { app_id: `journey-${j.id}`, app_name: nameOf(firstStudio), pageId: byRoute[firstStudio]?.openRoute || firstStudio };
     refs[`journey:${j.id}`] = { track: t.slug, lesson: fileSlug, why: `Step-by-step: ${j.title}.` };
     writeCourseFile(t.slug, 'lessons', fileSlug, journeyMarkdown(j), stubMarkdown(j.title, summary, [`Studios used: ${studios.map(nameOf).join(', ')}.`, `${arr(j.steps).length} steps with checkpoints.`]));
