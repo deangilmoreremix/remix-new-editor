@@ -14,7 +14,7 @@
  *   });
  */
 
-import { searchPhotos, searchVideos, getCuratedPhotos, getPopularVideos, getFeaturedCollections, getCollectionMedia, clearPexelsCache } from '../lib/pexelsApi.js';
+import { searchPhotos, searchVideos, getCuratedPhotos, getPopularVideos, getFeaturedCollections, getMyCollections, getCollectionMedia, clearPexelsCache } from '../lib/pexelsApi.js';
 import { searchPixabayImages, searchPixabayVideos, getCuratedPixabayImages, getPopularPixabayVideos, clearPixabayCache } from '../lib/pixabayApi.js';
 import { searchGiphy, getTrendingGiphy, clearGiphyCache, normalizeGiphyItem } from '../lib/giphyApi.js';
 import { createSafeImage, safeSetText } from '../lib/security.js';
@@ -131,6 +131,10 @@ export function openStockMediaBrowser({
 
   // State
   let activeProvider = availableProviders[0] || PROVIDERS.PEXELS;
+  let requestSeq = 0;      // latest request wins; older responses are dropped
+  let searchTimer = null;
+  let collectionView = null; // { id, title } while browsing inside a Pexels collection
+  let moreOverride = null;
   let activeTab = 'search';
   let searchQuery = '';
   // Start on the only kind the caller accepts, so an image-only picker never lists videos.
@@ -167,10 +171,15 @@ export function openStockMediaBrowser({
     ).join('');
   }
 
-  function setLoading(loading) {
+  function setLoading(loading, showSkeleton = true) {
     isLoading = loading;
-    if (loading) {
+    content.querySelector('.stock-load-more')?.remove();
+    if (!loading) return;
+    if (showSkeleton) {
       content.innerHTML = '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">' + Array(10).fill('<div class="shimmer-bg rounded-xl aspect-video"></div>').join('') + '</div>';
+    } else {
+      // Loading the next page: keep the grid, add a small footer.
+      content.insertAdjacentHTML('beforeend', '<div class="stock-load-more py-6 text-center text-muted text-xs">Loading more…</div>');
     }
   }
 
@@ -179,10 +188,11 @@ export function openStockMediaBrowser({
       <div class="flex flex-col items-center justify-center py-20 text-center">
         <div class="text-red-400 text-4xl mb-4">⚠️</div>
         <p class="text-white text-sm mb-2">Failed to load media</p>
-        <p class="text-muted text-xs mb-4">${message}</p>
+        <p class="text-muted text-xs mb-4 stock-error-msg"></p>
         <button class="retry-btn px-4 py-2 bg-white/5 border border-white/10 rounded-lg text-white text-xs hover:bg-white/10 transition-colors">Retry</button>
       </div>
     `;
+    safeSetText(content.querySelector('.stock-error-msg'), message);
     content.querySelector('.retry-btn')?.addEventListener('click', () => loadItems(true));
   }
 
@@ -194,7 +204,7 @@ export function openStockMediaBrowser({
   }
 
   async function loadItems(reset = false) {
-    if (isLoading) return;
+    if (!reset && isLoading) return; // a reset (new search / filter / tab) always supersedes
     if (reset) {
       currentPage = 1;
       hasMore = true;
@@ -202,7 +212,9 @@ export function openStockMediaBrowser({
     }
     if (!hasMore) return;
 
-    setLoading(true);
+    const seq = ++requestSeq;
+    moreOverride = null;
+    setLoading(true, reset);
     try {
       let items = [];
       let total = 0;
@@ -253,20 +265,31 @@ export function openStockMediaBrowser({
           items = (data.videos || []).map(v => normalizePexelsVideo(v));
           total = data.total_results || 0;
         } else if (tab === 'collections' || tab === 'my-collections') {
-          // For now, show featured collections
-          const data = await getFeaturedCollections({ page: currentPage, per_page: 20 });
-          items = (data.collections || []).map(c => ({
-            id: `pexels-collection-${c.id}`,
-            type: 'collection',
-            source: 'pexels',
-            name: c.title || 'Collection',
-            url: c.cover_photo?.src?.original || '',
-            thumbnail: c.cover_photo?.src?.medium || c.cover_photo?.src?.small || '',
-            width: c.cover_photo?.width,
-            height: c.cover_photo?.height,
-            metadata: { collectionId: c.id, description: c.description },
-          }));
-          total = data.total_results || 0;
+          if (collectionView) {
+            // Inside a collection: show its photos/videos (only the kinds the caller accepts).
+            const data = await getCollectionMedia(collectionView.id, { page: currentPage, per_page: 20 });
+            const media = data.media || [];
+            items = media
+              .map(m => (String(m.type).toLowerCase() === 'video' ? normalizePexelsVideo(m) : normalizePexelsPhoto(m)))
+              .filter(i => accept.includes(i.type) && (filterType === 'all' || filterType === i.type));
+            total = data.total_results || 0;
+            moreOverride = media.length > 0 && currentPage * 20 < total;
+          } else {
+            const data = tab === 'my-collections'
+              ? await getMyCollections({ page: currentPage, per_page: 20 })
+              : await getFeaturedCollections({ page: currentPage, per_page: 20 });
+            items = (data.collections || []).map(c => ({
+              id: `pexels-collection-${c.id}`,
+              type: 'collection',
+              source: 'pexels',
+              provider: 'pexels',
+              name: c.title || 'Collection',
+              url: '',
+              thumbnail: '',
+              metadata: { collectionId: c.id, description: c.description, mediaCount: c.media_count },
+            }));
+            total = data.total_results || 0;
+          }
         }
       } else if (activeProvider === PROVIDERS.PIXABAY) {
         if (tab === 'search') {
@@ -318,19 +341,28 @@ export function openStockMediaBrowser({
         }
       }
 
+      if (seq !== requestSeq) return; // a newer search/tab/filter started while this was loading
+
       if (reset) {
         currentItems = items;
       } else {
         currentItems = [...currentItems, ...items];
       }
-      hasMore = currentItems.length < total;
+      hasMore = moreOverride !== null ? moreOverride : (items.length > 0 && currentItems.length < total);
       currentPage++;
 
+      setLoading(false);
       renderItems(items, reset);
     } catch (e) {
-      showError(e.message);
-    } finally {
+      if (seq !== requestSeq) return;
       setLoading(false);
+      if (reset || !content.querySelector('.stock-media-grid')) {
+        showError(e.message);
+      } else {
+        showToast(`Could not load more: ${e.message}`, 'error'); // keep what is already on screen
+      }
+    } finally {
+      if (seq === requestSeq) isLoading = false;
     }
   }
 
@@ -408,6 +440,12 @@ export function openStockMediaBrowser({
     }
 
     // Reset mode
+    if (items.length === 0 && collectionView) {
+      collectionView = null; // nothing usable inside this collection — go back to the list
+      showToast('That collection has nothing you can use here', 'info');
+      loadItems(true);
+      return;
+    }
     if (items.length === 0) {
       content.innerHTML = `
         <div class="flex flex-col items-center justify-center py-20 text-center">
@@ -419,7 +457,11 @@ export function openStockMediaBrowser({
       return;
     }
 
-    content.innerHTML = `<div class="stock-media-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>`;
+    content.innerHTML = `${collectionView ? '<div class="mb-3 flex items-center gap-3"><button type="button" class="collection-back px-3 py-1.5 rounded-lg bg-white/5 border border-white/10 text-white text-[10px] font-bold hover:bg-white/10">← Collections</button><span class="collection-title text-white text-xs font-medium"></span></div>' : ''}<div class="stock-media-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"></div>`;
+    if (collectionView) {
+      safeSetText(content.querySelector('.collection-title'), collectionView.title || '');
+      content.querySelector('.collection-back')?.addEventListener('click', () => { collectionView = null; loadItems(true); });
+    }
     const grid = content.querySelector('.stock-media-grid');
     items.forEach(item => {
       const el = createMediaItem(item);
@@ -430,6 +472,7 @@ export function openStockMediaBrowser({
   // Hand the pick to the studio, then close the modal (once).
   function selectItem(item) {
     if (!overlay.isConnected) return;
+    clearTimeout(searchTimer);
     overlay.remove();
     if (onSelect) onSelect(item);
   }
@@ -440,6 +483,24 @@ export function openStockMediaBrowser({
     el.setAttribute('data-media-id', item.id);
     el.setAttribute('data-provider', item.provider || item.source);
     el.setAttribute('data-type', item.type);
+
+    if (item.type === 'collection') {
+      // A collection is a folder, not a pick: clicking it opens its contents.
+      el.innerHTML = `
+        <div class="aspect-video flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-white/10 to-transparent p-3 text-center">
+          <span class="text-2xl">🗂️</span>
+          <span class="coll-count text-muted text-[10px]"></span>
+        </div>
+        <div class="p-2"><p class="item-name text-white text-[10px] font-medium truncate"></p></div>`;
+      safeSetText(el.querySelector('.item-name'), item.name || '');
+      const n = item.metadata?.mediaCount;
+      safeSetText(el.querySelector('.coll-count'), n ? `${n} items` : 'Collection');
+      el.addEventListener('click', () => {
+        collectionView = { id: item.metadata.collectionId, title: item.name };
+        loadItems(true);
+      });
+      return el;
+    }
 
     const isVideo = item.type === 'video';
     const isGif = item.type === 'gif' || item.type === 'sticker';
@@ -482,27 +543,30 @@ export function openStockMediaBrowser({
 
   // Event listeners
   header.querySelector('.close-btn').addEventListener('click', () => {
+    clearTimeout(searchTimer);
     overlay.remove();
     if (onCancel) onCancel();
   });
 
+  // Run the current search box text: back to the feed when empty, otherwise search.
+  function applySearch() {
+    clearTimeout(searchTimer);
+    collectionView = null;
+    if (searchQuery.trim()) activeTab = 'search';
+    else if (activeTab !== 'search') return; // typing nothing on another tab leaves it alone
+    updateTabButtons();
+    loadItems(true);
+  }
+
+  // Debounced so fast typing sends one request, for what was actually typed.
   controls.querySelector('.search-input').addEventListener('input', (e) => {
     searchQuery = e.target.value;
-    if (searchQuery.trim()) {
-      activeTab = 'search';
-      updateTabButtons();
-      loadItems(true);
-    }
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(applySearch, 300);
   });
-
   controls.querySelector('.search-input').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && searchQuery.trim()) {
-      activeTab = 'search';
-      updateTabButtons();
-      loadItems(true);
-    }
+    if (e.key === 'Enter') applySearch();
   });
-
   controls.querySelector('.type-filter-select')?.addEventListener('change', (e) => {
     filterType = e.target.value;
     loadItems(true);
@@ -512,6 +576,8 @@ export function openStockMediaBrowser({
     const providerBtn = e.target.closest('[data-provider]');
     if (providerBtn) {
       activeProvider = providerBtn.getAttribute('data-provider');
+      collectionView = null;
+      clearTimeout(searchTimer);
       activeTab = getAvailableTabs()[0] || 'search';
       searchQuery = '';
       controls.querySelector('.search-input').value = '';
@@ -523,6 +589,7 @@ export function openStockMediaBrowser({
     const tabBtn = e.target.closest('[data-tab]');
     if (tabBtn) {
       activeTab = tabBtn.getAttribute('data-tab');
+      collectionView = null;
       updateTabButtons();
       loadItems(true);
     }
@@ -540,6 +607,7 @@ export function openStockMediaBrowser({
   // Keyboard navigation
   overlay.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      clearTimeout(searchTimer);
       overlay.remove();
       if (onCancel) onCancel();
     }
