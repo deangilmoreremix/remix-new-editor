@@ -83,13 +83,16 @@ export function openDemoReelModal(trigger, options = {}) {
   /* ------------------------------------------------------------ player + chapters */
 
   video.addEventListener('playing', () => { playedOnce = true; });
-  const fail = () => {
-    if (playedOnce) return;
+  // Only the video itself or its <source> failing means the reel is unavailable. A failed
+  // captions <track> must not close the modal, so other children's errors are ignored.
+  const onMediaError = (event) => {
+    const { target } = event;
+    if (target !== video && target.tagName !== 'SOURCE') return;
+    if (playedOnce || closed) return;
     close(true);
     if (options.onUnavailable) options.onUnavailable();
   };
-  video.addEventListener('error', fail, true);
-  video.querySelector('source').addEventListener('error', fail);
+  video.addEventListener('error', onMediaError, true);
 
   fetch(DEMO_REEL.chapters)
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
