@@ -9,7 +9,7 @@
 //
 // If the mp4 is refused as too large, raise the bucket's file size limit (Supabase dashboard →
 // Storage → tour-videos → Edit bucket), or the project-wide limit under Storage settings.
-/* global fetch */
+/* global URL, fetch */
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEMO_REEL_BASE } from '../../src/data/demoReel.js';
@@ -27,14 +27,19 @@ const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!key) { console.error('Set SUPABASE_SERVICE_ROLE_KEY.'); process.exit(2); }
 const { origin, pathname } = new URL(DEMO_REEL_BASE);
 const objectPath = pathname.split('/public/')[1]; // tour-videos/reel
-let failed = 0;
+// The mp4 goes first and the run stops at the first failure: the captions, chapters and poster
+// describe the mp4, so they must never be replaced when the new mp4 did not upload.
 for (const { name, file } of files) {
   const res = await fetch(`${origin}/storage/v1/object/${objectPath}/${name}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, apikey: key, 'Content-Type': TYPES[name], 'x-upsert': 'true', 'Cache-Control': 'max-age=3600' },
     body: fs.readFileSync(file),
   });
-  if (!res.ok) { failed += 1; console.error(`FAIL ${name}: ${res.status} ${(await res.text()).slice(0, 160)}`); } else console.log(`ok   ${name}`);
+  if (!res.ok) {
+    console.error(`FAIL ${name}: ${res.status} ${(await res.text()).slice(0, 160)}`);
+    console.error('Stopped: the files not yet uploaded keep their previous version. Fix the error and run again.');
+    process.exit(1);
+  }
+  console.log(`ok   ${name}`);
 }
-console.log(failed ? `${failed} failed.` : 'All uploaded.');
-process.exit(failed ? 1 : 0);
+console.log('All uploaded.');

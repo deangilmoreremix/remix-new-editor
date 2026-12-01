@@ -4,13 +4,14 @@
 //   node scripts/demo-reel/build-reel.mjs                 full reel
 //   node scripts/demo-reel/build-reel.mjs --limit 3       first 3 studios only (quick test)
 //   node scripts/demo-reel/build-reel.mjs --max-seconds 45  keep only the first 45 s of each tour
+//   node scripts/demo-reel/build-reel.mjs --refresh       re-download every tour (after re-recording)
 //
 // Tours are downloaded from the public `tour-videos` bucket into a cache (re-runs reuse it).
 // Output (DEMO_REEL_DIR, default node_modules/.cache/demo-reel/_reel):
 //   demo-reel.mp4, demo-reel.vtt (merged captions), poster.webp, reel.json (chapters)
 // Everything is encoded like the tours (1440x900, 30 fps, H.264, no audio) so the final join is a
 // fast stream copy. Upload with scripts/demo-reel/upload-reel.mjs.
-/* global fetch */
+/* global URL, fetch */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -19,6 +20,8 @@ const args = process.argv.slice(2);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const LIMIT = Number(opt('--limit')) || Infinity;
 const MAX_SECONDS = Number(opt('--max-seconds')) || 0;
+// Downloaded tours are cached between runs; pass --refresh after re-recording a tour to fetch them again.
+const REFRESH = args.includes('--refresh');
 
 const here = (p) => new URL(p, import.meta.url);
 const CACHE = process.env.DEMO_REEL_CACHE || 'node_modules/.cache/demo-reel';
@@ -53,7 +56,7 @@ const slugs = [...new Set(ordered)].slice(0, LIMIT);
 const nameOf = (slug) => names.get(slug) || slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
 async function download(url, file) {
-  if (fs.existsSync(file) && fs.statSync(file).size > 0) return true;
+  if (!REFRESH && fs.existsSync(file) && fs.statSync(file).size > 0) return true;
   const res = await fetch(url);
   if (!res.ok) return false;
   fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));

@@ -157,10 +157,16 @@ export function openDemoReelModal(trigger, options = {}) {
     if (event.target === backdrop) close();
   }
 
+  // The modal lives on document.body, outside the router's page, so browser Back/Forward would
+  // otherwise leave it (and its scroll lock and playing video) over the next page.
+  const onNavigate = () => close(true);
+
   function close(immediate = false) {
     if (closed) return;
     closed = true;
 
+    window.removeEventListener('popstate', onNavigate);
+    window.removeEventListener('hashchange', onNavigate);
     document.removeEventListener('keydown', onKeyDown, true);
     backdrop.removeEventListener('pointerdown', onBackdropPointerDown);
     backdrop.classList.remove('mmx-open');
@@ -190,6 +196,8 @@ export function openDemoReelModal(trigger, options = {}) {
   closeButton.addEventListener('click', () => close());
   backdrop.addEventListener('pointerdown', onBackdropPointerDown);
   document.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('popstate', onNavigate);
+  window.addEventListener('hashchange', onNavigate);
 
   const { body } = document;
   const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
