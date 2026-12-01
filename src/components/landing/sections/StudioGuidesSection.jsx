@@ -1,4 +1,4 @@
-// Studio Guides footer: crawlable links to every /studios/<slug> feature guide.
+// Site footer (studio guide directory + legal links): crawlable links to every /studios/<slug> feature guide.
 // Data is the small generated index (scripts/build-studio-guides.mjs --index-only),
 // not the full guide content, so this stays light on the landing page.
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';

@@ -24,6 +24,17 @@ export function studioGuidesFooterInner(index) {
       <div class="mt-8">
         <a href="/studios/" class="text-sm text-gray-300 hover:text-primary hover:underline transition-colors">Browse all studio guides →</a>
       </div>
+      <div class="border-t border-white/10 mt-10 pt-8">
+        <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
+          <a href="/apps" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Explore All Apps</a>
+          <a href="/studios/" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Studio Feature Guides</a>
+          <a href="/docs" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Documentation</a>
+          <a href="/community" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Community</a>
+          <a href="/privacy" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Privacy Policy</a>
+          <a href="/terms" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Terms of Service</a>
+        </div>
+        <div class="text-xs text-gray-500 mt-4 text-center">© 2026 Smart Video AI Studio.</div>
+      </div>
     </div>`;
 }
 
