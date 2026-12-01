@@ -136,10 +136,7 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
             <span>Opacity {Math.round((cap.opacity ?? 1) * 100)}%</span>
             <input type="range" data-cap-control="opacity" min={20} max={100} value={Math.round((cap.opacity ?? 1) * 100)} onChange={(e) => setCap({ opacity: Number(e.target.value) / 100 })} />
           </label>
-          {p.studioCaptions ? (
-            <span style={{ flexBasis: '100%', opacity: 0.75 }}>These captions use a designed style, so only show/hide and opacity can be changed here.</span>
-          ) : (
-            <>
+          <>
               <label style={{ display: 'grid', gap: 2 }}>
                 <span>Size {Math.round((cap.sizeScale ?? 1) * 100)}%</span>
                 <input type="range" data-cap-control="size" min={50} max={300} value={Math.round((cap.sizeScale ?? 1) * 100)} onChange={(e) => setCap({ sizeScale: Number(e.target.value) / 100 })} />
@@ -150,8 +147,7 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
               {(['top', 'middle', 'bottom'] as const).map((pos) => (
                 <button key={pos} type="button" data-cap-position={pos} aria-pressed={cap.position === pos} style={pill(cap.position === pos)} onClick={() => setCap({ position: pos })}>{pos[0].toUpperCase() + pos.slice(1)}</button>
               ))}
-            </>
-          )}
+          </>
           <button type="button" data-cap-reset style={pill()} onClick={() => p.onCaptions({})}>Reset captions</button>
           <span style={{ flexBasis: '100%', opacity: 0.7 }}>Captions that are part of the video picture itself cannot be changed.</span>
         </div>

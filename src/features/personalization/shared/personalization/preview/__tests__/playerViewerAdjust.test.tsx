@@ -102,14 +102,16 @@ describe('viewing-only caption controls', () => {
     fireEvent.click(document.querySelector('[data-cap-reset]')!)
     expect(override()).toBeUndefined()
   })
-  it('designed (studio) captions only offer show/hide and opacity', () => {
+  it('designed (studio) captions get the same size, colour, box and position controls', () => {
     open({}, inputProps(true, true))
     fireEvent.click(document.querySelector('[data-viewer-panel="captions"]')!)
-    expect(document.querySelector('[data-cap-toggle]')).toBeTruthy()
-    expect(document.querySelector('[data-cap-control="opacity"]')).toBeTruthy()
-    expect(document.querySelector('[data-cap-control="size"]')).toBeNull()
-    expect(document.querySelector('[data-cap-position]')).toBeNull()
+    for (const sel of ['[data-cap-toggle]', '[data-cap-control="opacity"]', '[data-cap-control="size"]', '[data-cap-control="color"]', '[data-cap-box]', '[data-cap-position="top"]']) {
+      expect(document.querySelector(sel), sel).toBeTruthy()
+    }
+    fireEvent.click(document.querySelector('[data-cap-position="top"]')!)
+    expect(override()?.captions?.position).toBe('top')
   })
+
 })
 
 describe('viewing-only Zoom & View', () => {

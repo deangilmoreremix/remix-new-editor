@@ -10,7 +10,7 @@ import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
-import { patchCaptionStyle, type ViewerCaptionOverride } from './viewerOverride'
+import { patchCaptionStyle, patchStudioStyle, type ViewerCaptionOverride } from './viewerOverride'
 
 /**
  * The caption line on screen at this frame, with the spoken word highlighted. Plain text, a rounded box and a text shadow, which
@@ -37,8 +37,9 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, 
   if (viewerCaptions?.hidden) return null
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
   if (captions?.enabled && captions.studio) {
-    const studioLine = <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
-    // Studio captions are laid out in pixels by the Caption Studio: a viewer can hide or dim them, nothing more.
+    const viewerStudio = viewerCaptions ? { ...captions.studio, style: patchStudioStyle(captions.studio.style, viewerCaptions) } : captions.studio
+    const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+    // A viewer's size, colour, box and position go onto a copy of the Studio style, which the Studio then lays out as usual.
     return typeof viewerCaptions?.opacity === 'number' && viewerCaptions.opacity < 1
       ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{studioLine}</AbsoluteFill>
       : studioLine

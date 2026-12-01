@@ -6,6 +6,7 @@
  * into the inputProps that PersonalizationPlayer hands to its own <Player>.
  */
 import type { CaptionStyle } from './captions'
+import type { StudioCaptionStyle } from '../captions/studioCaptions'
 
 export interface ViewerCaptionOverride {
   /** Hide the captions the composition draws (captions burned into the source video's own pixels are not ours to hide). */
@@ -65,6 +66,42 @@ export function patchCaptionStyle(style: CaptionStyle, ov: ViewerCaptionOverride
     // A dragged height and a nudge belong to the project's own placement; choosing a position replaces them for this view.
     next.positionY = undefined
     next.offsetY = undefined
+  }
+  return next
+}
+
+const hexToRgba = (hex: string | undefined, alpha: number): string => {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || '') ?? /^#?([0-9a-f]{3})$/i.exec(hex || '')
+  let h = m ? m[1] : '000000'
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('')
+  const n = parseInt(h, 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${Math.round(clamp(alpha, 0, 1) * 100) / 100})`
+}
+
+/**
+ * The same viewer choices applied to a COPY of a Caption Studio style. The Studio lays captions out in pixels from this
+ * style, so size, colours, box and position all re-flow correctly; the original object is never changed.
+ */
+export function patchStudioStyle(style: StudioCaptionStyle, ov: ViewerCaptionOverride | undefined): StudioCaptionStyle {
+  if (!ov) return style
+  const next: StudioCaptionStyle = { ...style }
+  if (typeof ov.sizeScale === 'number' && Number.isFinite(ov.sizeScale)) next.fontSize = clamp(style.fontSize * clamp(ov.sizeScale, 0.5, 3), 1, 20)
+  if (ov.color) next.color = ov.color
+  if (ov.highlightColor) next.highlightColor = ov.highlightColor
+  if (ov.box !== undefined) {
+    if (ov.box) {
+      next.background = true
+      next.backgroundColor = hexToRgba(ov.boxColor ?? '#000000', typeof ov.boxOpacity === 'number' ? ov.boxOpacity : 0.7)
+    } else {
+      next.background = false
+      // The Studio draws no outline/shadow while a "box" animation is active, so the copy falls back to a plain highlight.
+      if (style.animation === 'box') next.animation = 'highlight'
+      if (!style.stroke) next.stroke = true
+    }
+  }
+  if (ov.position) {
+    next.position = ov.position
+    next.positionY = undefined
   }
   return next
 }
