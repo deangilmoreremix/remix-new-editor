@@ -1,6 +1,6 @@
 // UGC ad showcase — creator-style social proof.
 //
-// Twelve labelled verticals. The first four are the MiniMax H3 originals (full
+// Twelve visible demos plus a Show more row. The first four are the MiniMax H3 originals (full
 // prompt + studio shortcuts); the rest are extra UGC-style demos drawn from the
 // PromptFeed and Template Video libraries (prompt + Create CTA).
 // The upstream clips are not natively 9:16, so each frame uses the clip's own
@@ -18,6 +18,7 @@ import {
   metaPill,
   escapeHtml,
 } from './minimax/ui.js';
+import { UGC_EXTRA_CLIPS, UGC_CLIP_BASE } from '../../../data/ugcShowcaseClips.js';
 import { createViewPromptButton, createPersonalizeButton } from './minimax/ui.js';
 import { handleViewPrompt } from './minimax/DemoPromptModal.js';
 
@@ -172,6 +173,29 @@ const EXTRA_UGC_CARDS = [
   },
 ];
 
+/** Creator-style clips without a stored prompt: Create CTA only. */
+const CLIP_BLURBS = [
+  'Handheld, phone-shot footage that feels native to the feed.',
+  'Creator-style framing with natural light and a candid voice.',
+  'Believable on-camera presence with no crew, no studio.',
+];
+const BULK_UGC_CARDS = UGC_EXTRA_CLIPS.map((clip, i) => ({
+  label: 'UGC Style',
+  description: CLIP_BLURBS[i % CLIP_BLURBS.length],
+  noPrompt: true,
+  demo: {
+    slug: clip.slug,
+    title: clip.title,
+    duration: clip.duration,
+    aspectRatio: clip.aspectRatio,
+    videoSrc: `${UGC_CLIP_BASE}${clip.videoSrc}`,
+    posterSrc: `${UGC_CLIP_BASE}${clip.posterSrc}`,
+    prompt: `UGC-style handheld smartphone video: ${clip.title}. Natural light, candid creator energy, realistic hands and skin, no logos or watermarks.`,
+  },
+}));
+
+const INITIAL_VISIBLE = 12;
+
 const FIXED_EXTRA_FIELDS = { category: 'UGC', useCase: 'UGC-style social ads' };
 
 function getExtraTarget() {
@@ -241,8 +265,8 @@ function createUGCCard(config) {
   const primaryActions = card.querySelector('[data-mmx-primary-actions]');
   const studioIconsHost = card.querySelector('[data-mmx-studio-icons]');
 
-  primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, { label: 'View Prompt', loadPrompt: promptLoader }));
-  primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt: promptLoader }));
+  if (!config.noPrompt) primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, { label: 'View Prompt', loadPrompt: promptLoader }));
+  if (!config.noPrompt) primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt: promptLoader }));
   primaryActions.appendChild(createStyleLink(demo, {
     label: 'Create This Type of Video',
     loadPrompt: promptLoader,
@@ -299,14 +323,42 @@ export function UGCDemoShowcase() {
       })}
 
       <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6" data-mmx-ugc-grid></div>
+
+      <div class="mt-10 flex justify-center" data-mmx-ugc-more hidden>
+        <button type="button" class="rounded-lg border border-white/12 bg-transparent px-6 py-2.5 text-sm font-semibold text-white/85 transition-all hover:border-cyan-400/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70" data-mmx-ugc-more-btn aria-expanded="false"></button>
+      </div>
     </div>
   `;
 
   const grid = section.querySelector('[data-mmx-ugc-grid]');
-  [...UGC_CARDS, ...EXTRA_UGC_CARDS].forEach((config) => {
+  const hiddenCards = [];
+  [...UGC_CARDS, ...EXTRA_UGC_CARDS, ...BULK_UGC_CARDS].forEach((config) => {
     const card = createUGCCard(config);
-    if (card) grid.appendChild(card);
+    if (!card) return;
+    if (grid.children.length >= INITIAL_VISIBLE) {
+      card.style.display = 'none';
+      hiddenCards.push(card);
+    }
+    grid.appendChild(card);
   });
+
+  const moreWrap = section.querySelector('[data-mmx-ugc-more]');
+  const moreBtn = section.querySelector('[data-mmx-ugc-more-btn]');
+  if (hiddenCards.length) {
+    let expanded = false;
+    const sync = () => {
+      moreBtn.textContent = expanded ? 'Show fewer demos' : `Show ${hiddenCards.length} more demos`;
+      moreBtn.setAttribute('aria-expanded', String(expanded));
+    };
+    moreWrap.hidden = false;
+    sync();
+    moreBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      hiddenCards.forEach((card) => { card.style.display = expanded ? '' : 'none'; });
+      sync();
+      if (!expanded) section.scrollIntoView({ block: 'start' });
+    });
+  }
 
   const disposeReveal = revealOnScroll(section.querySelectorAll('.mmx-reveal'));
 
