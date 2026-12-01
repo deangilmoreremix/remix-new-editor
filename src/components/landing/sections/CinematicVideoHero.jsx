@@ -12,6 +12,7 @@ import { requireDemo } from '../../../data/minimaxH3Demos.js';
 import { APP_COUNT } from '../appsData.js';
 import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
+import { createLandingVideo } from '../common/landingVideo.js';
 
 const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
 
@@ -104,6 +105,9 @@ export function CinematicVideoHero() {
       </div>
     </div>
 
+    <!-- framed product video on the right of the first screen (desktop and up). Mobile keeps the MiniMax backdrop + headline only. -->
+    <div class="absolute right-6 top-1/2 z-10 hidden w-[46%] max-w-[680px] -translate-y-1/2 md:block lg:right-12" data-testid="hero-product-video"></div>
+
     <!-- scroll cue -->
     <div class="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center" aria-hidden="true">
       <svg class="h-5 w-5 animate-bounce text-white/25" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,6 +146,18 @@ export function CinematicVideoHero() {
     }
   });
   positionObserver.observe(frame, { childList: true });
+
+  // Product walkthrough in a frame on the right: muted, looping, playsInline, poster, eager (it is in the first screen).
+  // Reduced motion: createLandingVideo renders the poster image only.
+  const panel = section.querySelector('[data-testid="hero-product-video"]');
+  if (panel) {
+    panel.appendChild(createLandingVideo({
+      name: 'p-hero-v1',
+      label: 'SmartVideo in use: a prompt typed in Video Studio, then the studios wall (a walkthrough of the app, not a live generation)',
+      eager: true,
+      className: 'aspect-video rounded-2xl border border-cyan-400/20 shadow-2xl shadow-cyan-400/10',
+    }));
+  }
 
   /* ------------------------------------------------------------------ primary + secondary CTAs */
 
