@@ -37,7 +37,7 @@ export function openDemoReelModal(trigger, options = {}) {
 
   backdrop.innerHTML = `
     <div
-      class="flex max-h-full w-full max-w-6xl flex-col overflow-hidden border border-white/10 bg-[#080a10] shadow-2xl shadow-black/60 sm:rounded-2xl lg:flex-row"
+      class="flex max-h-full w-full max-w-6xl flex-col overflow-y-auto overscroll-contain border border-white/10 bg-[#080a10] shadow-2xl shadow-black/60 sm:rounded-2xl lg:flex-row"
       role="dialog"
       aria-modal="true"
       aria-labelledby="demo-reel-title"
@@ -54,7 +54,7 @@ export function openDemoReelModal(trigger, options = {}) {
             </svg>
           </button>
         </header>
-        <div class="relative aspect-[8/5] w-full bg-black">
+        <div class="relative aspect-[8/5] max-h-[55vh] w-full lg:max-h-[80vh] shrink-0 bg-black">
           <video data-reel-video class="absolute inset-0 h-full w-full" controls playsinline preload="none"
             poster="${escapeHtml(DEMO_REEL.poster)}" crossorigin="anonymous">
             <source src="${escapeHtml(DEMO_REEL.src)}" type="video/mp4">
@@ -62,7 +62,7 @@ export function openDemoReelModal(trigger, options = {}) {
           </video>
         </div>
       </div>
-      <nav class="relative hidden max-h-[40vh] shrink-0 overflow-y-auto border-t border-white/10 lg:max-h-none lg:w-72 lg:overflow-visible lg:border-l lg:border-t-0"
+      <nav class="relative hidden max-h-[28vh] min-h-[5rem] shrink-0 overflow-y-auto border-t border-white/10 lg:max-h-none lg:w-72 lg:overflow-visible lg:border-l lg:border-t-0"
            aria-label="Chapters" data-reel-chapters hidden>
         <div class="lg:absolute lg:inset-0 lg:overflow-y-auto">
           <p class="px-4 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/40">Chapters</p>
@@ -97,8 +97,12 @@ export function openDemoReelModal(trigger, options = {}) {
   fetch(DEMO_REEL.chapters)
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
     .then((reel) => {
-      if (closed || !reel.chapters?.length) return;
-      list.innerHTML = reel.chapters
+      // Chapters with a non-numeric start time are dropped rather than rendered broken.
+      const chapters = (reel.chapters || [])
+        .map((c) => ({ title: c.title, start: Number(c.start) }))
+        .filter((c) => Number.isFinite(c.start) && c.start >= 0);
+      if (closed || !chapters.length) return;
+      list.innerHTML = chapters
         .map(
           (c) => `<li><button type="button" data-start="${c.start}"
             class="flex w-full items-baseline border-0 bg-transparent justify-between gap-3 px-4 py-2 text-left text-sm text-white/75 transition hover:bg-white/5 hover:text-white focus:outline-none focus-visible:bg-white/10">
