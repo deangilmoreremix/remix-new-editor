@@ -255,7 +255,9 @@ export async function loadGenerationHistory() {
     const extra = allSent ? browser.filter((h) => !toRow(h)) : browser;
     return newestFirst([...listed, ...waiting, ...extra]);
   } catch {
-    return accountId() === ownerId ? newestFirst(browserCopy()) : [];
+    // Offline: this browser's copy plus results still waiting to upload (they may be all that's left after a switch).
+    return accountId() === ownerId
+      ? newestFirst([...browserCopy(), ...readUnsent(store, ownerId).map((h) => ({ ...h, source: 'local' }))]) : [];
   }
 }
 

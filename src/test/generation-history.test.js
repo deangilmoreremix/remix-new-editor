@@ -395,3 +395,12 @@ describe('nothing owed to the account is lost when the page closes or the person
     expect(JSON.parse(ls.getItem('video_history')).map((e) => e.url)).toEqual(['https://cdn.test/anon.mp4']);
   });
 });
+
+test('offline, results still waiting to upload are shown even when the browser lists were cleared', async () => {
+  account.owner = 'user_A';
+  ls.setItem('sv_history_owner', 'user_A');
+  ls.setItem('sv_history_unsent:user_A', JSON.stringify([{ url: 'https://cdn.test/q.mp4', type: 'video' }]));
+  account.fail = true;
+  const list = await loadGenerationHistory();
+  expect(list.map((e) => e.url)).toEqual(['https://cdn.test/q.mp4']);
+});
