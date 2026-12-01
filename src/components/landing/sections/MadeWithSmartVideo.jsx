@@ -89,6 +89,7 @@ function createReelCard(demo) {
   primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, {
     label: 'View Prompt',
     loadPrompt,
+    getTarget,
     ...(demo._source === 'seedance25' ? { model: SEEDANCE_MODEL } : {}),
   }));
   primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt }));
