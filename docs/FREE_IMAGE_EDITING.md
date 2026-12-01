@@ -60,7 +60,7 @@ The existing AI operations are **not** rerouted to free versions. Inside the Fre
 
 The MediaPipe wasm is bundled from the installed package (`?url`), not from `/mediapipe/wasm` (those files differ from the installed version). Models are cached in Cache Storage (`free-image-edit-models-v1`); `storage.googleapis.com` is contacted once per browser.
 
-Limits seen on real photos: face detection misses rotated (e.g. upside-down) faces and very small faces; skin smoothing at 100 % with texture-keep 0 looks plastic (defaults are mild); click-to-select misses thin structures and may grab nearby background, and its "remove" click is a crude colour flood fill; low-light results can stay dim and grainy at strong settings. The click-to-select tool takes the click as x/y percentages: there is no on-image click UI yet, and none of these AI tools is wired into the layered Photo Editor yet.
+Limits seen on real photos: face detection misses rotated (e.g. upside-down) faces and very small faces; skin smoothing at 100 % with texture-keep 0 looks plastic (defaults are mild); click-to-select misses thin structures and may grab nearby background, and its "remove" click is a crude colour flood fill; low-light results can stay dim and grainy at strong settings. In Edit Studio the click-to-select tool takes the click as x/y percentages; in the layered Photo Editor you click the object on the picture (tool K).
 
 ## Layered Photo Editor additions
 
@@ -104,3 +104,12 @@ Also free: Remove Background, Remove Object, Blur Background, Upscale (Fast or A
 
 Dedicated studios (Portrait, Product, Thumbnail, Brand, Restoration, Converter), Simple/Advanced mode switch, an AI command interface, clone/heal/dodge/burn/smudge brushes, magic-wand/lasso/polygon selections, click-to-select objects (interactive segmenter / SAM), portrait retouching (skin smoothing, eye/teeth), background replace/blur studio, a PSD layer panel, HEIC decoding on non-Safari browsers, layer groups, OpenCV.js, WebGL/WebGPU filter acceleration.
 
+
+## Photo Editor: AI Studio tools, LUT file and PSD/TIFF (also reachable from the AI editor's Free Editor)
+
+- **Portrait Retouch**, **Background Studio** (transparent, colour, gradient, blur; for your own picture put it on a layer below) and **Cut Out Object** are layer effects (Effects tab, "AI (on-device)"). They are non-destructive and keep their settings with the project. Cut Out Object keeps the photo's size (no "cropped" output).
+- **Cut Out Object by click:** tool K (toolbar "Cut out object"); click the object on the selected photo layer and an effect is added at that spot.
+- **Custom .cube LUT:** the Apply LUT effect now has a file picker (the file's text is stored in the effect, so it is saved with the project).
+- **PSD / TIFF (and HEIC where the browser can):** accepted by every picker, drop and paste in the Photo Editor; PSD opens as its flattened composite.
+- **Metadata:** exports are rebuilt from pixels, so EXIF/GPS of the original is never written. A separate Remove Metadata step is therefore unnecessary in the Photo Editor (Edit Studio keeps its report tool).
+- Still not in the Photo Editor: Batch (Edit Studio only).

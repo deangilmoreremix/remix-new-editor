@@ -1,7 +1,7 @@
 /** Collage tab: layout templates that place photos into editable cells. */
 import { h, clear, button, sliderField, colorField, selectField, section } from './dom.js';
 import { COLLAGE_TEMPLATES, CANVAS_PRESETS } from './collage.js';
-import { pickFiles } from './actions.js';
+import { pickFiles, IMAGE_ACCEPT } from './actions.js';
 
 export function createCollagePanel(editor, ui, ctx) {
   const el = h('div');
@@ -36,7 +36,7 @@ export function createCollagePanel(editor, ui, ctx) {
     section('Collage layout',
       h('p', { class: 'pe-note' }, '2-up, 3-up, 2×2, 1+2, 1+3, 3×3 grid and a Polaroid strip. Photos are cropped to fit each cell, never stretched.'),
       grid,
-      button('+ Add photos for the collage', async () => { const files = await pickFiles('image/*', true); await ctx.addFiles(files, { keepCanvas: true }); if (opts.templateId) apply(); }, { cls: 'pe-sm pe-primary' }),
+      button('+ Add photos for the collage', async () => { const files = await pickFiles(IMAGE_ACCEPT, true); await ctx.addFiles(files, { keepCanvas: true }); if (opts.templateId) apply(); }, { cls: 'pe-sm pe-primary' }),
       info),
     section('Spacing & style',
       selectField({ label: 'Canvas size', value: 0, options: CANVAS_PRESETS.map((p, i) => ({ value: i, label: p.label })), onChange: (v) => { opts.sizeIdx = Number(v); apply(); } }),

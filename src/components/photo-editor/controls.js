@@ -47,6 +47,19 @@ export function renderControls(controls, values, onChange) {
       case 'text':
         row = textField({ label: c.label, value: val, onInput: (v) => fire(v, false), onChange: (v) => fire(v, true) });
         break;
+      case 'file': {
+        // The chosen file's text becomes the value (e.g. a .cube LUT), so it is kept with the project.
+        const note = h('span', { class: 'pe-note' }, val ? `Loaded (${String(val).length.toLocaleString()} characters).` : 'No file chosen.');
+        const input = h('input', { type: 'file', class: 'pe-input', accept: c.accept || '', 'aria-label': c.label });
+        input.addEventListener('change', async () => {
+          const f = input.files && input.files[0];
+          if (!f) return;
+          try { const text = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || '')); r.onerror = () => rej(r.error); r.readAsText(f); }); note.textContent = `${f.name} loaded.`; fire(text, true); } catch { note.textContent = 'Could not read that file.'; }
+        });
+        row = h('label', { class: 'pe-field' }, h('span', { class: 'pe-lbl' }, c.label), input, note);
+        row.set = (v) => { note.textContent = v ? 'Loaded.' : 'No file chosen.'; };
+        break;
+      }
       default:
         row = null;
     }

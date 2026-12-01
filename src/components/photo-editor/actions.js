@@ -42,6 +42,9 @@ export async function copyBlobToClipboard(blob) {
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
 }
 
+/** Photos the Photo Editor can open: everything the browser decodes, plus PSD and TIFF (HEIC only where the browser supports it). */
+export const IMAGE_ACCEPT = 'image/*,.psd,.tif,.tiff,.heic,.heif';
+
 export const pickFiles = (accept, multiple = false) => new Promise((resolve) => {
   const input = document.createElement('input');
   input.type = 'file'; input.accept = accept; input.multiple = multiple;

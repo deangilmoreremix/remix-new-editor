@@ -24,6 +24,7 @@ export const TOOLS = [
   { id: 'retouch', label: 'Retouch: clone, heal, dodge, burn, smudge… (J)', icon: 'retouch' },
   { id: 'select', label: 'Select: rectangle, ellipse, lasso, polygon (S)', icon: 'select' },
   { id: 'wand', label: 'Magic wand (W)', icon: 'wand' },
+  { id: 'pickobject', label: 'Cut out object: click it (K)', icon: 'pickobject' },
   { id: 'hand', label: 'Pan (Space)', icon: 'hand' },
 ];
 
@@ -165,6 +166,8 @@ export function createOptionsBar(editor, ui, stage) {
         selectField({ label: 'Mode', value: w.mode, options: SELECT_MODES, onChange: (v) => { w.mode = v; } }),
         h('span', { class: 'pe-hint' }, 'Click a colour to select it. Shift = add, Alt = subtract.'),
       );
+    } else if (t === 'pickobject') {
+      el.append(h('span', { class: 'pe-hint' }, 'Select a photo layer, then click the object you want. An on-device model finds it and the rest becomes transparent. Fine-tune it (edge, preview) in the Effects tab; remove the effect to undo. Free: runs on your device.'));
     } else if (t === 'hand') {
       el.append(h('span', { class: 'pe-hint' }, 'Drag to pan · wheel or pinch to zoom.'));
     }

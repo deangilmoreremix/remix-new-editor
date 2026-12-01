@@ -17,6 +17,7 @@ export const ICONS = {
   retouch: svg('<path d="M8 21h8M12 21v-6"/><path d="M7 15h10l-1-5a4 4 0 10-8 0z"/><path d="M12 6V3"/>'),
   select: svg('<rect x="4" y="5" width="16" height="14" rx="1" stroke-dasharray="3 3"/>'),
   wand: svg('<path d="M4 20L15 9"/><path d="M15 3v4M13 5h4M19 9v3M17.5 10.5h3M20 3l-1 1M9 3l1 1"/>'),
+  pickobject: svg('<path d="M5 3l6 16 2.2-6.8L20 10z"/><rect x="13" y="13" width="8" height="8" rx="1" stroke-dasharray="2 2"/>'),
   folder: svg('<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>'),
   hand: svg('<path d="M8 13V5a1.5 1.5 0 013 0v6M11 11V3.5a1.5 1.5 0 013 0V11M14 11V5.5a1.5 1.5 0 013 0V14a7 7 0 01-7 7c-3 0-4-1-6-4l-2-3a1.5 1.5 0 012-2l3 3"/>'),
   eye: svg('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'),

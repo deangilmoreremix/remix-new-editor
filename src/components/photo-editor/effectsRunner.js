@@ -7,10 +7,29 @@ import { FREE_ENGINE_TOOLS, defaultValues } from '../../lib/freeImageEdit/tools.
 import { runPixelsAsync, runFreeEdit } from '../../lib/freeImageEdit/index.js';
 import { bitmapToPixels, pixelsToCanvas, canvasToBlob } from '../../lib/freeImageEdit/canvasOps.js';
 
-export const AI_TOOLS = [{
-  slug: 'remove-background', name: 'Remove background (AI)', group: 'AI (on-device)', kind: 'ai', controls: [],
-  description: 'Cut the subject out of its background. Runs on your device; the model downloads once.',
-}];
+/** The engine's on-device AI tool with some controls/options removed (what a layer effect cannot carry). */
+const engineAi = (slug, tweak) => {
+  const t = FREE_ENGINE_TOOLS.find((x) => x.slug === slug);
+  return t ? tweak({ ...t, group: 'AI (on-device)', controls: t.controls.map((c) => ({ ...c })) }) : null;
+};
+export const AI_TOOLS = [
+  {
+    slug: 'remove-background', name: 'Remove background (AI)', group: 'AI (on-device)', kind: 'ai', controls: [],
+    description: 'Cut the subject out of its background. Runs on your device; the model downloads once.',
+  },
+  engineAi('portrait-retouch', (t) => t),
+  // "Your image" needs a second picture, which a layer effect cannot hold: put that picture on a layer under this one instead.
+  engineAi('background-studio', (t) => ({
+    ...t, secondary: undefined,
+    description: 'Replace the background: transparent, colour, gradient or blur. For your own picture, put it on a layer under this one.',
+    controls: t.controls.map((c) => (c.key === 'mode' ? { ...c, options: c.options.filter((o) => o !== 'Your image') } : c)),
+  })),
+  // The effect keeps the photo's size, so the "cropped to the object" output is left out.
+  engineAi('select-object', (t) => ({
+    ...t,
+    controls: t.controls.map((c) => (c.key === 'output' ? { ...c, options: c.options.filter((o) => !/cropped/i.test(o)) } : c)),
+  })),
+].filter(Boolean);
 
 /** Everything that can sit in a layer's effect stack. */
 export const EFFECT_TOOLS = [...FREE_ENGINE_TOOLS.filter((t) => t.kind === 'pixels'), ...AI_TOOLS];
@@ -19,7 +38,7 @@ export const getEffectTool = (slug) => EFFECT_TOOLS.find((t) => t.slug === slug)
 export function effectDefaults(slug) {
   const t = getEffectTool(slug);
   if (!t) return {};
-  return t.kind === 'pixels' ? defaultValues(t) : {};
+  return defaultValues(t);
 }
 
 const mergedValues = (e) => ({ ...effectDefaults(e.slug), ...(e.values || {}) });

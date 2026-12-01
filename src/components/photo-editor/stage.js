@@ -428,6 +428,21 @@ export function createStage(editor, ui) {
     return null;
   }
 
+  /** Cut Out Object: a click on the photo adds an on-device "select object" effect at that spot. */
+  function startPickObject(p) {
+    const l = selectedLayer(editor.state);
+    if (!l || l.type !== 'image') { editor.toast('Select a photo layer first, then click the object.'); return null; }
+    if (l.locked) { editor.toast('This layer is locked.'); return null; }
+    const sz = editor.sourceSize(l.id);
+    if (!sz) return null;
+    const r = canvasToRasterPx(l, p.x, p.y, sz.width, sz.height);
+    if (r.x < 0 || r.y < 0 || r.x >= sz.width || r.y >= sz.height) { editor.toast('Click on the photo itself.'); return null; }
+    const round1 = (v) => Math.round(v * 10) / 10;
+    editor.addEffect(l.id, 'select-object', { x: round1((r.x / sz.width) * 100), y: round1((r.y / sz.height) * 100) });
+    editor.toast('Finding the object… the first time this downloads a small model (about 6 MB).');
+    return null;
+  }
+
   function startBrush(p) {
     const st = editor.state; let sel = selectedLayer(st);
     const tool = ui.tool;
@@ -565,6 +580,7 @@ export function createStage(editor, ui) {
     else if (ui.tool === RETOUCH_TOOL) drag = startRetouch(p, e);
     else if (ui.tool === 'select') drag = startSelect(p, e);
     else if (ui.tool === 'wand') drag = startWand(p, e);
+    else if (ui.tool === 'pickobject') drag = startPickObject(p);
     else if (ui.tool === 'text') drag = startText(p);
     else if (ui.tool === 'crop') drag = startCrop(p);
     schedule();

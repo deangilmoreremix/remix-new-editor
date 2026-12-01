@@ -19,10 +19,10 @@ import { createPanels } from './panels.js';
 import { selectedLayer } from './model.js';
 import { CANVAS_PRESETS } from './collage.js';
 import { loadAutosave } from './persist.js';
-import { saveProjectFile, openProjectFile, pickFiles, downloadBlob, exportFilename } from './actions.js';
+import { saveProjectFile, openProjectFile, pickFiles, IMAGE_ACCEPT, downloadBlob, exportFilename } from './actions.js';
 
 const isTyping = (t) => t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['range', 'checkbox', 'color', 'button'].includes(t.type)) || t.tagName === 'SELECT' || t.isContentEditable);
-const KEY_TOOLS = { v: 'move', c: 'crop', b: 'brush', e: 'eraser', m: 'mask', t: 'text', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', h: 'highlighter', x: 'remove', j: 'retouch', s: 'select', w: 'wand' };
+const KEY_TOOLS = { v: 'move', c: 'crop', b: 'brush', e: 'eraser', m: 'mask', t: 'text', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', h: 'highlighter', x: 'remove', j: 'retouch', s: 'select', w: 'wand', k: 'pickobject' };
 
 export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel } = {}) {
   injectStyles();
@@ -45,7 +45,7 @@ export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel }
     for (const f of list) {
       try {
         if (/\.json$/i.test(f.name) || f.type === 'application/json') { await openProjectFile(editor, f); stage.fit(); continue; }
-        if (!/^image\//.test(f.type) && !/\.(png|jpe?g|webp|avif|gif|bmp)$/i.test(f.name)) { editor.toast(`"${f.name}" is not a picture.`, 'error'); continue; }
+        if (!/^image\//.test(f.type) && !/\.(png|jpe?g|webp|avif|gif|bmp|psd|tiff?|heic|heif)$/i.test(f.name)) { editor.toast(`"${f.name}" is not a picture.`, 'error'); continue; }
         const wasEmpty = editor.isEmpty();
         setBusy(true, 'Loading picture…');
         try { await editor.addImageFile(f, opts); } finally { setBusy(false); }
@@ -115,7 +115,7 @@ export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel }
   empty.append(h('div', { class: 'pe-card' },
     h('h2', null, 'Free Photo Editor'),
     h('p', { class: 'pe-hint' }, 'Drop photos here, paste from the clipboard, or choose files. Everything runs on your device: no uploads, no credits.'),
-    h('div', { class: 'pe-row' }, button('Choose photos', async () => addFiles(await pickFiles('image/*', true)), { cls: 'pe-primary' }), button('Open project…', async () => { const [f] = await pickFiles('.json,application/json'); if (f) await addFiles([f]); })),
+    h('div', { class: 'pe-row' }, button('Choose photos', async () => addFiles(await pickFiles(IMAGE_ACCEPT, true)), { cls: 'pe-primary' }), button('Open project…', async () => { const [f] = await pickFiles('.json,application/json'); if (f) await addFiles([f]); })),
     h('div', { style: { display: 'grid', gridTemplateColumns: '1fr auto', gap: '6px' } }, urlIn, button('Load', loadUrl)),
     h('div', { class: 'pe-row' }, h('span', { class: 'pe-hint' }, 'Or start blank:'), blankSel, button('Blank canvas', () => { const [w, hh] = blankSel.value.split('x').map(Number); editor.setCanvas({ width: w, height: hh }); ui.blank = true; syncEmpty(); stage.fit(); })),
     restoreBtn,

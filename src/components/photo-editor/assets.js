@@ -43,7 +43,17 @@ export function createAssetStore() {
 /** Decode a blob into an asset descriptor (applies EXIF orientation, caps absurd sizes). */
 export async function decodeImageBlob(blob) {
   let bmp;
-  try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch { bmp = await createImageBitmap(blob); }
+  try { bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch {
+    try { bmp = await createImageBitmap(blob); } catch (err) {
+      // PSD / TIFF (and HEIC where the browser can) are decoded here; the converter code loads only when needed.
+      const { decodeAnyImage } = await import('../../lib/freeImageEdit/importFormats.js');
+      const decoded = await decodeAnyImage(blob).catch((e) => { throw new Error(e?.message || 'This file is not an image the browser can open.'); });
+      bmp = await createImageBitmap(decoded);
+      const type = 'image/png';
+      const c0 = newCanvas(bmp.width, bmp.height); c0.getContext('2d').drawImage(bmp, 0, 0); bmp.close?.();
+      return { kind: 'image', source: c0, width: c0.width, height: c0.height, mime: type };
+    }
+  }
   const edge = Math.max(bmp.width, bmp.height);
   if (edge > MAX_IMPORT_EDGE) {
     const f = MAX_IMPORT_EDGE / edge;

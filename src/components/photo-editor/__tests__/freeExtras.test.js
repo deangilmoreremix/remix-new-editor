@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi } from 'vitest';
+import { renderControls } from '../controls.js';
+import { EFFECT_TOOLS, getEffectTool, effectDefaults, effectsKey } from '../effectsRunner.js';
+import { TOOLS } from '../toolbar.js';
+import { IMAGE_ACCEPT } from '../actions.js';
+
+describe('Photo Editor extras', () => {
+  it('registers the on-device AI tools as layer effects', () => {
+    ['remove-background', 'portrait-retouch', 'background-studio', 'select-object', 'restore-old-photo', 'apply-lut'].forEach((s) => expect(getEffectTool(s), s).toBeTruthy());
+    expect(new Set(EFFECT_TOOLS.map((t) => t.slug)).size).toBe(EFFECT_TOOLS.length);
+  });
+
+  it('background studio drops "Your image" (an effect cannot carry a second picture)', () => {
+    const mode = getEffectTool('background-studio').controls.find((c) => c.key === 'mode');
+    expect(mode.options).not.toContain('Your image');
+    expect(mode.options.length).toBeGreaterThan(2);
+    expect(getEffectTool('background-studio').secondary).toBeUndefined();
+  });
+
+  it('cut-out effect keeps the photo size (no cropped output) and has click coordinates', () => {
+    const t = getEffectTool('select-object');
+    expect(t.controls.find((c) => c.key === 'output').options.some((o) => /cropped/i.test(o))).toBe(false);
+    expect(effectDefaults('select-object')).toMatchObject({ x: 50, y: 50 });
+  });
+
+  it('AI effects get default values and a stable cache key per value', () => {
+    expect(effectDefaults('portrait-retouch').smoothing).toBeGreaterThan(0);
+    const a = { assetId: 'a1', effects: [{ id: 'e', slug: 'select-object', values: { x: 10, y: 20 } }] };
+    const b = { assetId: 'a1', effects: [{ id: 'e', slug: 'select-object', values: { x: 11, y: 20 } }] };
+    expect(effectsKey(a)).not.toBe(effectsKey(b));
+  });
+
+  it('file control reads the chosen file text into the value (custom .cube LUT)', async () => {
+    const lut = getEffectTool('apply-lut');
+    const onChange = vi.fn();
+    const root = renderControls(lut.controls, { look: 'Custom .cube file…' }, onChange);
+    const input = root.querySelector('input[type=file]');
+    expect(input).toBeTruthy();
+    expect(input.accept).toContain('.cube');
+    const file = new File(['LUT_3D_SIZE 2\n'], 'x.cube', { type: 'text/plain' });
+    Object.defineProperty(input, 'files', { value: [file] });
+    input.dispatchEvent(new Event('change'));
+    await new Promise((r) => setTimeout(r, 10));
+    expect(onChange).toHaveBeenCalledWith('lutText', 'LUT_3D_SIZE 2\n', true);
+  });
+
+  it('file control is only visible for the custom option', () => {
+    const lut = getEffectTool('apply-lut');
+    const root = renderControls(lut.controls, {}, () => {});
+    expect(root.querySelector('[data-key=lutText]').hidden).toBe(true);
+    root.update({ look: lut.controls[0].options.at(-1) });
+    expect(root.querySelector('[data-key=lutText]').hidden).toBe(false);
+  });
+
+  it('has a click-to-cut-out tool and accepts PSD/TIFF files', () => {
+    expect(TOOLS.some((t) => t.id === 'pickobject')).toBe(true);
+    expect(IMAGE_ACCEPT).toMatch(/\.psd/);
+    expect(IMAGE_ACCEPT).toMatch(/\.tiff?/);
+  });
+});

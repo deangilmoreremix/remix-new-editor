@@ -3,7 +3,7 @@ import { h, clear, button } from './dom.js';
 import { ICONS } from './icons.js';
 import { indexOfLayer, selectedLayer, layerRows, canNest, isGroup, effectivelyVisible } from './model.js';
 import { effectsKey } from './effectsRunner.js';
-import { pickFiles } from './actions.js';
+import { pickFiles, IMAGE_ACCEPT } from './actions.js';
 
 const miniBtn = (iconName, title, on, onClick) => {
   const b = h('button', { type: 'button', class: `pe-mini${on ? ' pe-on' : ''}`, title, 'aria-label': title, html: ICONS[iconName] });
@@ -49,7 +49,7 @@ export function createLayersPanel(editor, ui, ctx) {
   const withSel = (fn) => () => { const l = sel(); if (l) fn(l); else editor.toast('Select a layer first.'); };
 
   const adders = h('div', { class: 'pe-actions' },
-    button('+ Photo', () => addFiles('image/*', {}), { cls: 'pe-primary pe-sm', title: 'Add photos from your device' }),
+    button('+ Photo', () => addFiles(IMAGE_ACCEPT, {}), { cls: 'pe-primary pe-sm', title: 'Add photos from your device' }),
     button('+ Logo / watermark', () => addFiles('image/*', { logo: true }), { cls: 'pe-sm', title: 'Place a logo bottom-right at 22% width' }),
     button('+ Text', () => editor.addText({ font: ui.text.font, color: ui.text.color, bold: ui.text.bold }), { cls: 'pe-sm' }),
     button('+ Gradient', () => editor.addGradient(), { cls: 'pe-sm' }),
