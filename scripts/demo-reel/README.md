@@ -17,5 +17,9 @@ If the mp4 is refused as too large, raise the bucket's file size limit in Supaba
 The upload sends the mp4 first and stops at the first failure, so the captions and chapters are never
 replaced when the new video did not upload.
 
+Known limitation: if the mp4 uploads but a later file (captions, poster, `reel.json`) fails, the published
+reel is briefly mismatched, with the new video and old captions or chapters, which only matters if tour
+lengths changed. Re-run `upload-reel.mjs` until it prints `All uploaded.`; the upload is safe to repeat.
+
 Rebuild and re-upload whenever tours are added or re-recorded (use `--refresh` for re-recorded ones). Until the files are uploaded the
 button falls back to scrolling to the showcase section.
