@@ -80,7 +80,10 @@ await pool(slugs, 6, async (slug) => {
   fs.mkdirSync(tourDir(slug), { recursive: true });
   const ok = await download(`${BASE}/${slug}/tour.mp4`, path.join(tourDir(slug), 'tour.mp4'));
   if (!ok) { console.warn(`skip ${slug}: no tour.mp4`); return; }
-  await download(`${BASE}/${slug}/captions.vtt`, path.join(tourDir(slug), 'captions.vtt')).catch(() => {});
+  const vttPath = path.join(tourDir(slug), 'captions.vtt');
+  const gotCaptions = await download(`${BASE}/${slug}/captions.vtt`, vttPath).catch(() => false);
+  // After --refresh a cached captions file belongs to the old recording: drop it rather than reuse it.
+  if (REFRESH && !gotCaptions) fs.rmSync(vttPath, { force: true });
   have.push(slug);
 });
 const studios = slugs.filter((s) => have.includes(s));
