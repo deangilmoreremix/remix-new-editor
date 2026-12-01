@@ -24,6 +24,7 @@ import { hyperframesOverlayLayer, hyperframesItem, defaultFit } from '@cinegen/l
 import { hfPlacement, isReactItem } from '../../../lib/hyperframes/placement.js';
 import { useSelectedOverlay, selectOverlay } from '@cinegen/lib/overlays/selection';
 import { usePersonalization } from '@cinegen/hooks/use-personalization';
+import { DesignPreviewLayer } from './design-preview-layer';
 import '../../../../styles/timeline-addons.css';
 import '../../../../styles/watch.css';
 
@@ -159,6 +160,8 @@ export function OverlayLayer({ overlays, currentTime, isPlaying, previewPlaying,
     for (const o of active.filter((x) => isRegistryOverlay(x.type))) {
       const el = buildOverlayElement(o, { editor: true, profile }) as HTMLElement | null;
       if (!el) continue;
+      // [remix] a design is drawn by DesignPreviewLayer; its box here only carries the selection and drag / resize handles
+      if (o.type === 'overlay-design') { el.textContent = ''; el.style.border = 'none'; }
       layer.appendChild(el);
       void finishOverlayElement(el, { playing: addonPlaying });
       el.addEventListener('pointerdown', () => selectOverlay(o.id));
@@ -217,6 +220,7 @@ export function OverlayLayer({ overlays, currentTime, isPlaying, previewPlaying,
   void GATES;
   return (
     <>
+      <DesignPreviewLayer overlays={active} currentTime={currentTime} frame={frame} profile={profile} />
       <div ref={addonRef} className="addon-overlay-layer" style={{ zIndex: 5 }} />
       <div ref={mgRef} style={{ position: 'absolute', inset: 0, zIndex: 4, pointerEvents: 'none' }} />
       <div ref={hostRef} className="addon-overlay-layer wf-layer" style={{ zIndex: 6 }} />
