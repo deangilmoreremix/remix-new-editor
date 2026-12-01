@@ -130,11 +130,13 @@ export function saveGeneration(data) {
     // Ignore storage errors (private mode, quota exceeded, etc.)
   }
 
-  // 2. The signed-in account's history — fire-and-forget. If the upload fails, the entry waits in the retry queue.
+  // 2. The signed-in account's history — fire-and-forget. The entry goes in the retry queue before the upload starts
+  //    (the page may be closed before it finishes) and leaves it only once the upload succeeded.
   if (ownerId) {
+    queueUnsent(store, ownerId, [entry]);
     withAccount((client) => saveToAccount(client, entry, ownerId))
-      .then((ok) => { if (!ok) queueUnsent(store, ownerId, [entry]); })
-      .catch(() => queueUnsent(store, ownerId, [entry]));
+      .then((ok) => { if (ok) dropUnsent(store, ownerId, entry.url); })
+      .catch(() => {});
   }
 
   // 3. Let the app offer "Edit in Workbench" (see src/lib/workbench.js). The raw

@@ -165,7 +165,10 @@ export function ensureBrowserOwner(storage, ownerId) {
  */
 export function releaseBrowser(storage) {
   try {
-    if (!storage?.getItem(HISTORY_OWNER_KEY)) return false;
+    const owner = storage?.getItem(HISTORY_OWNER_KEY);
+    if (!owner) return false;
+    // What that account still owes its history (a pending first-sign-in upload) moves to its retry queue first.
+    if (moveOwedToQueue(storage, owner)) storage.removeItem(HISTORY_CLAIM_PREFIX + owner);
     LOCAL_HISTORY_KEYS.forEach((k) => storage.removeItem(k));
     storage.removeItem(HISTORY_OWNER_KEY);
     return true;

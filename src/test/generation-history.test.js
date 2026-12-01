@@ -368,3 +368,30 @@ describe('videos you already made follow the account', () => {
     expect(await refillStudioHistory('video_history')).toBeNull();
   });
 });
+
+describe('nothing owed to the account is lost when the page closes or the person signs out', () => {
+  test('a new result is in the retry queue before its upload starts, and leaves it once the upload succeeded', async () => {
+    account.owner = 'user_A';
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://cdn.test/new.mp4' });
+    expect(JSON.parse(ls.getItem('sv_history_unsent:user_A')).map((e) => e.url)).toEqual(['https://cdn.test/new.mp4']);
+    await flush(); await flush();
+    expect(ls.getItem('sv_history_unsent:user_A')).toBeNull();
+  });
+  test('a failed upload stays queued', async () => {
+    account.owner = 'user_A';
+    account.fail = true;
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://cdn.test/new.mp4' });
+    await flush(); await flush();
+    expect(JSON.parse(ls.getItem('sv_history_unsent:user_A')).map((e) => e.url)).toEqual(['https://cdn.test/new.mp4']);
+  });
+  test('signing out with a first-sign-in upload still pending: the copy moves to that account\'s queue before it is released', () => {
+    ls.setItem('sv_history_owner', 'user_A');
+    ls.setItem('sv_history_claim:user_A', '1');
+    ls.setItem('video_history', JSON.stringify([{ url: 'https://cdn.test/old.mp4' }]));
+    account.owner = null;
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://cdn.test/anon.mp4' });
+    expect(JSON.parse(ls.getItem('sv_history_unsent:user_A')).map((e) => e.url)).toEqual(['https://cdn.test/old.mp4']);
+    expect(ls.getItem('sv_history_claim:user_A')).toBeNull();
+    expect(JSON.parse(ls.getItem('video_history')).map((e) => e.url)).toEqual(['https://cdn.test/anon.mp4']);
+  });
+});
