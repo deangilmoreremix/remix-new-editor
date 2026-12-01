@@ -18,6 +18,9 @@ import {
 } from './previewMediaEvents'
 import type { PreviewMediaFailure } from './previewMediaEvents'
 import type { PreviewInputProps } from './types'
+import { ViewerAdjustPanel, pictureOverrideCss } from './ViewerAdjustPanel'
+import type { ViewerCaptionOverride, ViewerOverride } from './viewerOverride'
+import { normalizePicture } from '../../../../../lib/playback/viewAdjust.js'
 
 import { clampPlaybackRate } from './playbackRate'
 
@@ -100,6 +103,10 @@ export function PersonalizationPlayer(
   const [hover, setHover] = useState<{ pct: number; frame: number } | null>(null)
   const [thumbFrame, setThumbFrame] = useState<number | null>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Viewing-only adjustments: local to this player, never saved and never exported (see viewerOverride.ts).
+  const [picture, setPicture] = useState<Record<string, number>>(() => normalizePicture({}))
+  const [viewerCaptions, setViewerCaptions] = useState<ViewerCaptionOverride>({})
+  const [comparing, setComparing] = useState(false)
 
   // Latest callbacks without re-subscribing the emitter listeners on every
   // render: inline arrow props from the parent (e.g. the Before/After sync
@@ -289,7 +296,12 @@ export function PersonalizationPlayer(
   const PreviewComposition = PersonalizationComposition as unknown as React.ComponentType<
     Record<string, unknown>
   >
-  const playerInputProps = inputProps as unknown as Record<string, unknown>
+  const pictureCss = comparing ? undefined : pictureOverrideCss(picture)
+  const hasViewerCaptions = Object.keys(viewerCaptions).length > 0
+  const viewerOverride: ViewerOverride | undefined = !hideTransport && (pictureCss || hasViewerCaptions)
+    ? { ...(pictureCss ? { pictureCss } : null), ...(hasViewerCaptions ? { captions: viewerCaptions } : null) }
+    : undefined
+  const playerInputProps = (viewerOverride ? { ...inputProps, viewerOverride } : inputProps) as unknown as Record<string, unknown>
 
   const errorBanner = mediaFailure ? (
     <div
@@ -514,6 +526,15 @@ export function PersonalizationPlayer(
           ? `Frames ${sectionRange.inFrame + 1}–${sectionRange.outFrame + 1} (${((sectionRange.outFrame - sectionRange.inFrame) / (fps || 30)).toFixed(1)}s)`
           : section.start !== null && section.end !== null ? 'The end must be after the start.' : ''}
       </span>
+      <ViewerAdjustPanel
+        picture={picture}
+        onPicture={setPicture}
+        captions={viewerCaptions}
+        onCaptions={setViewerCaptions}
+        hasCaptions={!!settings.captions?.enabled}
+        studioCaptions={!!settings.captions?.studio}
+        onCompare={setComparing}
+      />
     </div>
   ) : null
 
