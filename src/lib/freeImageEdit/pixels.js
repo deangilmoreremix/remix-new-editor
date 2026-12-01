@@ -747,3 +747,20 @@ export function reflection(img, { height: hp = 40, opacity = 55, gap = 0 } = {})
   }
   return out;
 }
+
+/**
+ * Lay `top` over `base` (normal alpha compositing). Both must be the same size.
+ * Used for "blur the background, keep the subject": base = blurred photo, top = transparent cut-out.
+ */
+export function overlayImage(base, top) {
+  if (base.width !== top.width || base.height !== top.height) throw new Error('The two pictures must be the same size.');
+  const out = cloneImage(base); const o = out.data; const t = top.data;
+  for (let i = 0; i < o.length; i += 4) {
+    const ta = t[i + 3] / 255;
+    if (ta <= 0) continue;
+    const ba = o[i + 3] / 255; const oa = ta + ba * (1 - ta);
+    for (let c = 0; c < 3; c += 1) o[i + c] = oa ? (t[i + c] * ta + o[i + c] * ba * (1 - ta)) / oa : 0;
+    o[i + 3] = oa * 255;
+  }
+  return out;
+}

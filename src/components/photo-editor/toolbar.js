@@ -4,6 +4,7 @@ import { ICONS } from './icons.js';
 import { CROP_ASPECTS } from './geometry.js';
 import { TEXT_FONTS } from './textLayout.js';
 import { selectedLayer } from './model.js';
+import { removeObject, cancelJob, rasterToLayerMask, alphaPlane, hasGeometryEffects } from './retouch.js';
 
 export const TOOLS = [
   { id: 'move', label: 'Move / transform (V)', icon: 'move' },
@@ -18,6 +19,7 @@ export const TOOLS = [
   { id: 'line', label: 'Line (L)', icon: 'line' },
   { id: 'arrow', label: 'Arrow (A)', icon: 'arrow' },
   { id: 'highlighter', label: 'Highlighter (H)', icon: 'highlighter' },
+  { id: 'remove', label: 'Remove object (X)', icon: 'remove' },
   { id: 'hand', label: 'Pan (Space)', icon: 'hand' },
 ];
 
@@ -88,11 +90,41 @@ export function createOptionsBar(editor, ui, stage) {
       );
       upd();
       el.updateCrop = upd;
+    } else if (t === 'remove') {
+      const status = h('span', { class: 'pe-hint', style: { flex: '1 1 260px' } });
+      const runBtn = button('Remove', () => runRemove(), { cls: 'pe-primary pe-sm' });
+      const cancelBtn = button('Cancel', () => cancelJob(ui), { cls: 'pe-sm' });
+      const sync = () => {
+        const j = ui.job;
+        runBtn.disabled = !!j; cancelBtn.hidden = !j || j.name !== 'Remove object';
+        status.textContent = j && j.name === 'Remove object' ? `${j.text}` : ui.jobError || 'Paint over the object on the selected photo, then press Remove. First use downloads a ~200 MB model (kept for next time); one run takes up to a minute.';
+        status.style.color = !j && ui.jobError && ui.jobError !== 'Cancelled.' ? '#fecaca' : '';
+      };
+      async function runRemove() {
+        const l = selectedLayer(editor.state);
+        const m = ui.remove.mask;
+        if (!l || l.type !== 'image') { editor.toast('Select a photo layer first.'); return; }
+        if (!m || m.layerId !== l.id) { editor.toast('Paint over the object you want removed first.'); return; }
+        const src = editor.sourceSize(l.id);
+        const g = m.canvas.getContext('2d').getImageData(0, 0, m.canvas.width, m.canvas.height).data;
+        const mask = rasterToLayerMask(alphaPlane(g), m.canvas.width, m.canvas.height, src.width, src.height);
+        if (hasGeometryEffects(l)) editor.toast('This layer has effects that change its shape; the painted area is matched to the original photo.');
+        const ok = await removeObject(editor, ui, l.id, mask);
+        if (ok) { ui.remove.mask = null; ui.emit('redraw'); editor.requestRender(); }
+      }
+      el.append(
+        sliderField({ label: 'Brush size', value: ui.remove.size, min: 5, max: 400, onInput: (v) => { ui.remove.size = v; frame(); } }),
+        selectField({ label: 'Mode', value: ui.remove.mode, options: [{ value: 'paint', label: 'Paint object' }, { value: 'erase', label: 'Erase (correct)' }], onChange: (v) => { ui.remove.mode = v; } }),
+        button('Clear', () => { ui.remove.mask = null; ui.emit('redraw'); }, { cls: 'pe-sm' }),
+        runBtn, cancelBtn, status,
+      );
+      sync();
+      el.updateJob = sync;
     } else if (t === 'hand') {
       el.append(h('span', { class: 'pe-hint' }, 'Drag to pan · wheel or pinch to zoom.'));
     }
   }
-  ui.on((type) => { if (type === 'tool') build(); if (type === 'crop') el.updateCrop?.(); });
+  ui.on((type) => { if (type === 'tool') build(); if (type === 'crop') el.updateCrop?.(); if (type === 'job') el.updateJob?.(); });
   build();
   return el;
 }

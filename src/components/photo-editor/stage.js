@@ -3,6 +3,11 @@ import { h } from './dom.js';
 import { pickLayer, hitHandle, handlePoints, fromLocal, resizeLayer, resizeBox, rotationFromPoint, snapToCanvasCenter, HANDLES, HANDLE_CURSORS, aspectValue, fitRectToAspect, layerCorners } from './geometry.js';
 import { selectedLayer } from './model.js';
 import { BRUSH_TOOLS, SHAPE_TOOLS } from './uiState.js';
+import { newCanvas } from './assets.js';
+import { rasterSizeFor } from './masks.js';
+import { RasterStroke } from './brush.js';
+import { canvasToRasterPx } from './geometry.js';
+import { boxToSourceFraction } from './retouch.js';
 
 const MIN_ZOOM = 0.02; const MAX_ZOOM = 32;
 
@@ -125,13 +130,44 @@ export function createStage(editor, ui) {
       ctx.setLineDash([]);
     }
     if (ui.tool === 'crop' && ui.crop.rect) drawCrop(st);
-    if (ui.hover && BRUSH_TOOLS.includes(ui.tool) && !drag) {
-      const o = ui.tool === 'brush' ? ui.brush : ui.tool === 'eraser' ? ui.eraser : ui.mask;
+    if (ui.tool === 'remove') drawRemoveMask(st);
+    if (ui.hover && (BRUSH_TOOLS.includes(ui.tool) || ui.tool === 'remove') && !drag) {
+      const o = ui.tool === 'brush' ? ui.brush : ui.tool === 'eraser' ? ui.eraser : ui.tool === 'remove' ? ui.remove : ui.mask;
       const q = sp(ui.hover);
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.5, (o.size / 2) * V().zoom), 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#000'; ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.5, (o.size / 2) * V().zoom) + 1, 0, Math.PI * 2); ctx.stroke();
     }
     if (ui.shapePreview) drawShapePreview(ui.shapePreview);
+  }
+
+  function drawRemoveMask(st) {
+    const m = ui.remove.mask; const sel = selectedLayer(st);
+    if (!m || !sel || m.layerId !== sel.id) return;
+    const cv = m.live || m.canvas; const c = sp({ x: sel.x, y: sel.y }); const z = V().zoom;
+    const cr = sel.crop || { x: 0, y: 0, w: 1, h: 1 };
+    const dw = sel.w / cr.w; const dh = sel.h / cr.h;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(((sel.rotation || 0) * Math.PI) / 180); ctx.scale(z * (sel.flipX ? -1 : 1), z * (sel.flipY ? -1 : 1));
+    ctx.beginPath(); ctx.rect(-sel.w / 2, -sel.h / 2, sel.w, sel.h); ctx.clip();
+    ctx.globalAlpha = 0.6; ctx.drawImage(cv, -sel.w / 2 - cr.x * dw, -sel.h / 2 - cr.y * dh, dw, dh);
+    ctx.restore();
+  }
+
+  function startRemove() {
+    const sel = selectedLayer(editor.state);
+    if (!sel || sel.type !== 'image') { editor.toast('Select a photo layer, then paint over the object to remove.'); return null; }
+    if (sel.locked) { editor.toast('This layer is locked.'); return null; }
+    if (ui.job) { editor.toast('A job is running; cancel it first.'); return null; }
+    const src = editor.sourceSize(sel.id); if (!src) return null;
+    let m = ui.remove.mask;
+    if (!m || m.layerId !== sel.id) { const r = rasterSizeFor(src.width, src.height, 1280); m = { layerId: sel.id, canvas: newCanvas(r.width, r.height) }; ui.remove.mask = m; }
+    const mw = m.canvas.width; const mh = m.canvas.height; const cr = sel.crop || { w: 1 };
+    const toRaster = (pt) => { const q = canvasToRasterPx(sel, pt.x, pt.y, 1, 1); const f = boxToSourceFraction(q.x, q.y, sel.crop); return { x: f.x * mw, y: f.y * mh }; };
+    const stroke = new RasterStroke(m.canvas, { size: Math.max(1, (ui.remove.size * mw * cr.w) / sel.w), hardness: 0.9, opacity: 1, color: '#ff2d55', erase: ui.remove.mode === 'erase' });
+    m.live = stroke.work;
+    return { first: true, stroke, toRaster,
+      down(p) { stroke.begin(toRaster(p)); },
+      move(p) { stroke.move(toRaster(p)); },
+      up() { m.canvas = stroke.work; m.live = null; ui.emit('remove'); } };
   }
 
   function drawShapePreview({ kind, p0, p1 }) {
@@ -344,6 +380,7 @@ export function createStage(editor, ui) {
     if (ui.tool === 'move') drag = startMoveTool(p);
     else if (BRUSH_TOOLS.includes(ui.tool)) drag = startBrush(p);
     else if (SHAPE_TOOLS.includes(ui.tool)) drag = startShape(ui.tool, p);
+    else if (ui.tool === 'remove') { drag = startRemove(); drag?.down(p); }
     else if (ui.tool === 'text') drag = startText(p);
     else if (ui.tool === 'crop') drag = startCrop(p);
     schedule();
@@ -365,7 +402,7 @@ export function createStage(editor, ui) {
     if (drag) { drag.move(p, e); schedule(); return; }
     ui.hover = p;
     updateCursor(p);
-    if (BRUSH_TOOLS.includes(ui.tool)) schedule();
+    if (BRUSH_TOOLS.includes(ui.tool) || ui.tool === 'remove') schedule();
   }
 
   function onUp(e) {
@@ -383,7 +420,7 @@ export function createStage(editor, ui) {
       if (hs === 'rot') c = 'crosshair'; else if (hs) c = HANDLE_CURSORS[hs]; else c = pickLayer(editor.state.layers, p.x, p.y) ? 'move' : 'default';
     } else if (ui.tool === 'text') c = 'text';
     else if (ui.tool === 'crop') c = 'crosshair';
-    else if (BRUSH_TOOLS.includes(ui.tool)) c = 'none';
+    else if (BRUSH_TOOLS.includes(ui.tool) || ui.tool === 'remove') c = 'none';
     else c = 'crosshair';
     view.style.cursor = c;
   }

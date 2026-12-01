@@ -149,7 +149,7 @@ describe('upscale limits', () => {
 
 describe('free tool registry', () => {
   it('still includes the original four, plus the engine tools', () => {
-    expect(FREE_EDIT_TOOLS).toEqual(expect.arrayContaining(['add-watermark', 'reframe', 'remove-background', 'remove-object', 'upscale']));
+    expect(FREE_EDIT_TOOLS).toEqual(expect.arrayContaining(['add-watermark', 'reframe', 'remove-background', 'remove-object', 'blur-background', 'upscale']));
     expect(isFreeEditTool('upscale')).toBe(true);
     expect(isFreeEditTool('crop-rotate')).toBe(true);
     expect(isFreeEditTool('face-swap')).toBe(false);

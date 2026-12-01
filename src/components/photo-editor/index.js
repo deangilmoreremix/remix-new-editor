@@ -22,7 +22,7 @@ import { loadAutosave } from './persist.js';
 import { saveProjectFile, openProjectFile, pickFiles, downloadBlob, exportFilename } from './actions.js';
 
 const isTyping = (t) => t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['range', 'checkbox', 'color', 'button'].includes(t.type)) || t.tagName === 'SELECT' || t.isContentEditable);
-const KEY_TOOLS = { v: 'move', c: 'crop', b: 'brush', e: 'eraser', m: 'mask', t: 'text', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', h: 'highlighter' };
+const KEY_TOOLS = { v: 'move', c: 'crop', b: 'brush', e: 'eraser', m: 'mask', t: 'text', r: 'rect', o: 'ellipse', l: 'line', a: 'arrow', h: 'highlighter', x: 'remove' };
 
 export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel } = {}) {
   injectStyles();
@@ -145,6 +145,9 @@ export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel }
   ];
   syncTop(); syncEmpty();
 
+  // keep pointer/click events inside the overlay so a host modal's document-level handlers never see them
+  ['click', 'dblclick', 'mousedown', 'mouseup', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'contextmenu'].forEach((t) => root.addEventListener(t, (e) => e.stopPropagation()));
+
   // drag & drop / paste
   const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
   root.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); empty.classList.add('pe-drag'); } });
@@ -162,7 +165,7 @@ export function openPhotoEditor({ imageUrl, imageBlob, title, onDone, onCancel }
   const onKey = (e) => {
     if (closed) return;
     if (!root.contains(e.target) && e.target !== document.body) { /* focus outside the editor (should not happen) */ }
-    e.stopPropagation();
+    e.stopPropagation(); e.stopImmediatePropagation();
     const mod = e.ctrlKey || e.metaKey; const k = e.key;
     const kl = k.length === 1 ? k.toLowerCase() : k;
     if (e.type === 'keyup') { if (k === ' ') stage.setSpace(false); return; }

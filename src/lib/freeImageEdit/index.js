@@ -4,11 +4,13 @@
  * instead of the paid MuAPI models.
  *
  *   remove-background   on-device AI (BG0 / BiRefNet)
+ *   blur-background     on-device AI cut-out over a blurred copy of the photo
  *   remove-object       on-device AI inpainting (LaMa, paint over what to remove)
  *   upscale             Fast (canvas sharp resize) or AI detail (Swin2SR x2; 4x = two passes)
  *   reframe             canvas (blurred background, black bars, or crop)
  *   add-watermark       canvas
  */
+import { overlayImage } from './pixels.js';
 import { loadBlob, blobToBitmap, canvasToBlob, hasTransparency, pickOutputType, reframeBitmap, watermarkBitmap, quickUpscaleBitmap, bitmapToPixels, pixelsToCanvas, pixelsHaveAlpha, maskFromBlob, FreeEditError } from './canvasOps.js';
 import { FREE_ENGINE_TOOLS, FREE_ENGINE_SLUGS, getFreeEngineTool, defaultValues, runPixelTool } from './tools.js';
 import { parseFactor, parseMethod, checkUpscaleSize, FILL_MODES, UPSCALE_METHODS } from './geometry.js';
@@ -18,7 +20,7 @@ const n = (v, d = 0) => { const x = Number(v); return Number.isFinite(x) ? x : d
 export { FreeEditError, FILL_MODES, UPSCALE_METHODS, FREE_ENGINE_TOOLS, getFreeEngineTool };
 
 /** Tools that have a free on-device version (Edit Studio tool slugs). */
-export const FREE_EDIT_TOOLS = Object.freeze(['remove-background', 'remove-object', 'upscale', 'reframe', 'add-watermark', ...FREE_ENGINE_SLUGS]);
+export const FREE_EDIT_TOOLS = Object.freeze(['remove-background', 'blur-background', 'remove-object', 'upscale', 'reframe', 'add-watermark', ...FREE_ENGINE_SLUGS]);
 export const isFreeEditTool = (slug) => FREE_EDIT_TOOLS.includes(slug);
 
 // ── pixel tools: run in a Worker, fall back to the main thread ────────────
@@ -114,6 +116,20 @@ export async function runFreeEdit(slug, { sourceUrl, secondaryUrl, maskBlob, val
   if (signal?.aborted) throw new FreeEditError('Cancelled.', 'cancelled');
   const engineTool = getFreeEngineTool(slug);
   if (engineTool) return runEngineTool(engineTool, { source, values, onProgress, signal });
+
+  if (slug === 'blur-background') {
+    // Keep the subject sharp, blur everything else: cut the subject out (on-device AI), blur the original, lay the cut-out back on top.
+    const { removeBackgroundBlob } = await import('./removeBackground.js');
+    const cut = await removeBackgroundBlob(source, { onProgress, signal });
+    const [origBmp, cutBmp] = await Promise.all([blobToBitmap(source), blobToBitmap(cut.blob)]);
+    const base = bitmapToPixels(origBmp); const top = bitmapToPixels(cutBmp);
+    origBmp.close?.(); cutBmp.close?.();
+    const blurred = await runPixelsAsync('blur-sharpen', base, { type: 'Gaussian blur', amount: n(values.amount, 40) }, signal);
+    const merged = overlayImage(blurred, top);
+    const type = pickOutputType(source.type, false);
+    const blob = await canvasToBlob(pixelsToCanvas(merged), type, 0.95);
+    return { blob, width: merged.width, height: merged.height, type, note: '', url: URL.createObjectURL(blob) };
+  }
 
   if (slug === 'remove-object') {
     // `maskBlob`: the painted mask (white = remove); or an uploaded mask picture in `secondaryUrl`.

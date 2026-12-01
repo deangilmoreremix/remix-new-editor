@@ -215,7 +215,27 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
     },
 
     // ── effects ──────────────────────────────────────────────────────────
-    addEffect(layerId, slug) { commit(M.addEffect(history.present, layerId, slug, effectDefaults(slug))); },
+    addEffect(layerId, slug, values = {}) { commit(M.addEffect(history.present, layerId, slug, { ...effectDefaults(slug), ...values })); },
+
+    /** The layer's original photo (before effects, masks and transform) as a Blob. */
+    async getSourceBlob(layerId) {
+      const l = M.findLayer(history.present, layerId);
+      const a = l && l.type === 'image' ? assets.get(l.assetId) : null;
+      if (!a) return null;
+      if (a.blob) return a.blob;
+      const c = newCanvas(a.width, a.height); c.getContext('2d').drawImage(a.source, 0, 0);
+      return new Promise((res) => c.toBlob(res, 'image/png'));
+    },
+    sourceSize(layerId) { const l = M.findLayer(history.present, layerId); const a = l && assets.get(l.assetId); return a ? { width: a.width, height: a.height } : null; },
+    /** Swap a layer's pixels for a new picture (one undo step; the old asset stays in history). */
+    async replaceLayerPixels(layerId, blob) {
+      const a = await decodeImageBlob(blob);
+      const l = M.findLayer(history.present, layerId);
+      const old = l && assets.get(l.assetId);
+      if (!old) throw new Error('The layer is gone.');
+      const assetId = assets.put(a);
+      commit(M.updateLayer(history.present, layerId, M.replacePixelsPatch(l, { w: old.width, h: old.height }, { w: a.width, h: a.height }, assetId)));
+    },
     updateEffect(layerId, effectId, values, final = true) {
       commit(M.updateEffect(history.present, layerId, effectId, { values }), { key: `fx:${effectId}` });
       if (final) runner.request(M.findLayer(history.present, layerId), { immediate: true });

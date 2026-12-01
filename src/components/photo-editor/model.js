@@ -295,3 +295,14 @@ export function referencedAssets(state) {
   });
   return ids;
 }
+
+/**
+ * Patch for swapping a photo layer's pixels (object removal, upscale, background blur). The on-canvas
+ * size (w, h, x, y) is left alone, so a picture that got N times more pixels does not get N times bigger;
+ * only `nat` (the layer's natural pixel size) grows by the same ratio.
+ */
+export function replacePixelsPatch(layer, oldDims, newDims, assetId) {
+  const fx = newDims.w / oldDims.w; const fy = newDims.h / oldDims.h;
+  const nat = layer.nat || { w: oldDims.w, h: oldDims.h };
+  return { assetId, nat: { w: Math.round(nat.w * fx), h: Math.round(nat.h * fy) } };
+}

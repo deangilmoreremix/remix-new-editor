@@ -3,6 +3,7 @@ import { h, clear, button, selectField, section } from './dom.js';
 import { renderControls } from './controls.js';
 import { EFFECT_TOOLS, getEffectTool, effectDefaults } from './effectsRunner.js';
 import { selectedLayer } from './model.js';
+import { createChipsSection, createRetouchSection } from './retouchPanel.js';
 
 const groups = () => {
   const m = new Map();
@@ -10,8 +11,10 @@ const groups = () => {
   return [...m.entries()];
 };
 
-export function createEffectsPanel(editor) {
+export function createEffectsPanel(editor, ui) {
   const el = h('div');
+  const chips = createChipsSection(editor);
+  const retouch = createRetouchSection(editor, ui);
   let sig = '';
   let status = null;
   const open = new Set();
@@ -19,6 +22,7 @@ export function createEffectsPanel(editor) {
 
   function build(l) {
     clear(el);
+    el.append(chips);
     const sel = h('select', { class: 'pe-input', 'aria-label': 'Choose an effect' }, groups().map(([g, tools]) => h('optgroup', { label: g }, tools.map((t) => h('option', { value: t.slug, selected: t.slug === pick }, t.name)))));
     sel.addEventListener('change', () => { pick = sel.value; });
     status = h('p', { class: 'pe-note' });
@@ -29,6 +33,7 @@ export function createEffectsPanel(editor) {
         button('Remove background (AI, on device)', () => { editor.addEffect(l.id, 'remove-background'); }, { cls: 'pe-sm' }),
         status),
     );
+    el.append(retouch.el);
     const fxs = l.effects || [];
     if (!fxs.length) el.append(h('p', { class: 'pe-note' }, 'No effects on this layer yet.'));
     fxs.forEach((e, i) => {

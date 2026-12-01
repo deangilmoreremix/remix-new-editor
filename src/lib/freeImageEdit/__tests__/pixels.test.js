@@ -243,3 +243,21 @@ describe('distortions', () => {
     expect(px(o, 3, 26)[3]).toBeGreaterThan(px(o, 3, 36)[3]); expect(px(o, 3, 24)[3]).toBe(0);
   });
 });
+
+describe('overlayImage', () => {
+  it('opaque top replaces the base, transparent top leaves it, half-transparent blends', () => {
+    const base = P.createImage(3, 1, [10, 20, 30, 255]);
+    const top = P.createImage(3, 1, [0, 0, 0, 0]);
+    top.data.set([200, 100, 50, 255], 0); top.data.set([200, 100, 50, 128], 8);
+    const out = P.overlayImage(base, top);
+    expect(px(out, 0, 0)).toEqual([200, 100, 50, 255]);
+    expect(px(out, 1, 0)).toEqual([10, 20, 30, 255]);
+    const mid = px(out, 2, 0); expect(mid[0]).toBeGreaterThan(10); expect(mid[0]).toBeLessThan(200);
+    expect(mid[3]).toBe(255);
+  });
+  it('never changes its inputs and rejects different sizes', () => {
+    const base = P.createImage(2, 2, [1, 2, 3, 255]); const top = P.createImage(2, 2, [9, 9, 9, 255]); const before = Array.from(base.data);
+    P.overlayImage(base, top); expect(Array.from(base.data)).toEqual(before);
+    expect(() => P.overlayImage(base, P.createImage(3, 2))).toThrow(/same size/);
+  });
+});

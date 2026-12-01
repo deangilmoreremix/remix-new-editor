@@ -16,6 +16,7 @@ import {
   RefreshCw,
   RotateCw,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Type,
   Undo2,
@@ -32,6 +33,7 @@ import type {
   PersonalizationVisionValidation,
 } from '../types'
 import MaskEditor from './MaskEditor'
+import { browserEncodeDeps, encodeFreeEditorResult } from './freeEditorResult'
 import { ensureModelSupportedImage } from './normalizeImage'
 import {
   getAssetRecipe,
@@ -231,6 +233,8 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
   const modalRef = useRef<HTMLDivElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const mountedRef = useRef(true)
+  // The free (on-device) Photo Editor overlay, while it is open.
+  const freeEditorRef = useRef<{ close(): void } | null>(null)
 
   const [editorMode, setEditorMode] = useState<EditorMode>('simple')
   const [modelMode, setModelMode] = useState<ModelMode>('auto')
@@ -343,6 +347,8 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
     first?.focus()
 
     const handleKey = (event: KeyboardEvent) => {
+      // While the Free Editor is open above this dialog, keys belong to it.
+      if (freeEditorRef.current) return
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
@@ -1045,6 +1051,60 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
     }
   }, [appendVersion, onDropAsset])
 
+  // Keep the latest appendVersion for callbacks that run later (the version index changes between renders).
+  const appendVersionRef = useRef(appendVersion)
+  appendVersionRef.current = appendVersion
+
+  // Opens the free, on-device Photo Editor on the current image. Its result comes back as a new version
+  // recorded the same way as a Local Edit (model 'local'), so undo, compare and Apply work as usual.
+  const openFreeEditor = useCallback(async () => {
+    if (!asset || !currentVersion || freeEditorRef.current) return
+    setError(null)
+    try {
+      const sourceDataUrl = await prepareDataUrl(currentVersion.dataUrl)
+      const { openPhotoEditor } = await import('../../../../../components/photo-editor/index.js')
+      if (!mountedRef.current || freeEditorRef.current) return
+      const videoReady = currentVersion.videoReady
+      freeEditorRef.current = openPhotoEditor({
+        imageBlob: dataUrlToBlob(sourceDataUrl),
+        title: 'Free Editor',
+        onDone: async ({ blob }) => {
+          freeEditorRef.current = null
+          try {
+            const encoded = await encodeFreeEditorResult(blob, browserEncodeDeps())
+            appendVersionRef.current({
+              label: 'Free Editor',
+              dataUrl: encoded.dataUrl,
+              operation: 'local_adjustments',
+              prompt: '',
+              model: 'local',
+              transparent: encoded.transparent,
+              videoReady: videoReady || false,
+            })
+          } catch (err) {
+            if (mountedRef.current) setError(err instanceof Error ? err.message : 'Could not use the Free Editor result')
+          }
+        },
+        onCancel: () => { freeEditorRef.current = null },
+      })
+    } catch (err) {
+      freeEditorRef.current = null
+      setError(err instanceof Error ? err.message : 'Could not open the Free Editor')
+    }
+  }, [asset, currentVersion, prepareDataUrl])
+
+  // Closing this dialog (or leaving the page) closes the Free Editor too.
+  useEffect(() => {
+    if (open) return undefined
+    freeEditorRef.current?.close()
+    freeEditorRef.current = null
+    return undefined
+  }, [open])
+  useEffect(() => () => {
+    freeEditorRef.current?.close()
+    freeEditorRef.current = null
+  }, [])
+
   if (!open || !asset || !currentVersion) return null
 
   // "Local Adjustments" is the canvas edit (free, uses the sliders), not a
@@ -1268,6 +1328,13 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                 )}
               </div>
             )}
+
+            {/* Free, on-device editor: layers, masks, effects, remove objects. Added below the existing controls so nothing above it moves. */}
+            <div>
+              <button type="button" data-testid="image-editor-free-editor-simple" onClick={openFreeEditor} disabled={Boolean(busyLabel) || saving} title="Open the free, on-device editor: layers, masks, effects, remove objects. Runs in your browser." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
+                <SlidersHorizontal size={14} /> Free Editor
+              </button>
+            </div>
           </div>
 
             <div data-testid="image-editor-actions" className="sticky bottom-0 z-10 flex flex-none flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-white/10 p-4 lg:static" style={{ background: 'var(--bg-panel)' }}>
@@ -1315,6 +1382,11 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                   setMaskMode(!maskMode)
                 }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold" style={maskMode ? buttons.activePill : buttons.ghost}>
                   <Paintbrush size={14} /> Select / Mask Area
+                </button>
+              </div>
+              <div className="mt-2">
+                <button type="button" data-testid="image-editor-free-editor-rail" onClick={openFreeEditor} disabled={Boolean(busyLabel) || saving} title="Open the free, on-device editor: layers, masks, effects, remove objects. Runs in your browser." className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
+                  <SlidersHorizontal size={14} /> Free Editor
                 </button>
               </div>
             </aside>

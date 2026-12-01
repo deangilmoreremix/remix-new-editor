@@ -14,7 +14,7 @@ Last verified against the code in this repository; items marked **not built** ar
 | `src/lib/freeImageEdit/exportImage.js`, `batch.js` | Format conversion, compress to a quality or KB target, SVG vectorizing, batch run + ZIP writer |
 | `src/lib/freeImageEdit/inpaint*.js` | Object removal (LaMa) |
 | `src/lib/freeImageEdit/upscale*.js`, `removeBackground.js` | AI upscaling, background removal |
-| `src/components/photo-editor/` | Layered Photo Editor (layers, masks, blend modes, brush, text, shapes, collage, per-layer effect stack, project save, export) |
+| `src/components/photo-editor/` | Layered Photo Editor (layers, masks, blend modes, brush, text, shapes, collage, per-layer effect stack, Remove Object, Upscale, Blur Background, project save, export) |
 | `src/components/EditStudio.js` | "Free tools" section + free Remove Object / Remove Background / Upscale / Reframe / Add Watermark |
 
 ## Dependencies and models
@@ -34,6 +34,12 @@ Last verified against the code in this repository; items marked **not built** ar
 
 No GPL, AGPL or non-commercial dependency was added. `@imgly/background-removal` (AGPL) is **not** used.
 
+## Inside the personalization image editor
+
+The AI image editor in the personalization modal (`src/features/personalization/shared/personalization/image-editor/`) is unchanged except for two additive entry points, both labelled **Free Editor**: one button below the "Ask SmartVideo GO AI" card (simple mode) and one rail item under "Select / Mask Area" (advanced mode). Both open the layered Photo Editor above the modal on the current image. "Use this image" comes back as a new version recorded like a Local Edit (`operation:'local_adjustments'`, `model:'local'`), so history, compare, undo/redo and Apply behave as before and no paid call is made. Results are kept under the host's 10 MB apply limit (`freeEditorResult.ts`). While the Free Editor is open, Escape and clicks belong to it, not to the modal.
+
+The existing AI operations are **not** rerouted to free versions. Inside the Free Editor the user can Remove Object (paint, on-device LaMa), Blur Background, Upscale (Fast or AI detail), and one-click Remove background / Enhance / Denoise / Sharpen / Colour correct, plus layers, masks, text, shapes, collage and the 13 effect tools.
+
 ## Network on first use (documented, not hidden)
 
 - `huggingface.co` and its CDN (`*.hf.co`): model weights, once per browser (cached).
@@ -45,7 +51,7 @@ No GPL, AGPL or non-commercial dependency was added. `@imgly/background-removal`
 Basics: Crop & Rotate, Resize, Skew & Perspective. Color: Adjust Colors, Levels/Curves/Channels, Color Grading, Replace Color, Restore & Enhance.
 Looks & effects: Photo Filters, Blur & Sharpen, Creative Effects, Distort & Warp. Finishing: Frames/Corners/Shadow, Add Text.
 Export: Compress & Convert (JPEG/PNG/WebP/AVIF where the browser can encode), Vectorize to SVG.
-Also free: Remove Background, Remove Object, Upscale (Fast or AI detail), Reframe, Add Watermark.
+Also free: Remove Background, Remove Object, Blur Background, Upscale (Fast or AI detail), Reframe, Add Watermark.
 
 ## Honest limits
 
