@@ -1,54 +1,74 @@
-// Features Section - 60+ AI Features Showcase
+// Features Section: the "60+ AI Features" headline over the studio feature-guide grid.
+//
+// Every studio links to its /studios/<slug>/ guide. Data is the small generated index
+// (scripts/build-studio-guides.mjs --index-only), not the full guide content.
+// Mounted directly by LandingPage (not lazy) so the guide links are in the page from the
+// start, for crawlers.
+import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
+import { tourFor, formatDuration } from '../common/demoPlayer.js';
 
-export function FeaturesSection({ categories }) {
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// One accent per guide category. Full class names so Tailwind can see them.
+const THEMES = {
+  Image: { icon: '🖼️', card: 'from-cyan-500/10 to-cyan-400/[0.03] border-cyan-400/25 hover:border-cyan-400/50', chip: 'from-cyan-500 to-cyan-400', text: 'group-hover:text-cyan-300' },
+  Video: { icon: '🎬', card: 'from-emerald-500/10 to-emerald-400/[0.03] border-emerald-400/25 hover:border-emerald-400/50', chip: 'from-emerald-500 to-emerald-400', text: 'group-hover:text-emerald-300' },
+  Generate: { icon: '⚡', card: 'from-purple-500/10 to-purple-400/[0.03] border-purple-400/25 hover:border-purple-400/50', chip: 'from-purple-500 to-purple-400', text: 'group-hover:text-purple-300' },
+  Brand: { icon: '🏷️', card: 'from-pink-500/10 to-pink-400/[0.03] border-pink-400/25 hover:border-pink-400/50', chip: 'from-pink-500 to-pink-400', text: 'group-hover:text-pink-300' },
+  Agents: { icon: '🤖', card: 'from-yellow-500/10 to-yellow-400/[0.03] border-yellow-400/25 hover:border-yellow-400/50', chip: 'from-yellow-500 to-yellow-400', text: 'group-hover:text-yellow-300' },
+  Home: { icon: '🧭', card: 'from-indigo-500/10 to-indigo-400/[0.03] border-indigo-400/25 hover:border-indigo-400/50', chip: 'from-indigo-500 to-indigo-400', text: 'group-hover:text-indigo-300' },
+  'My Work': { icon: '📁', card: 'from-orange-500/10 to-orange-400/[0.03] border-orange-400/25 hover:border-orange-400/50', chip: 'from-orange-500 to-orange-400', text: 'group-hover:text-orange-300' }
+};
+const FALLBACK_THEME = THEMES.Image;
+
+function studioRow(g, theme) {
+  const tour = tourFor(g.slug);
+  return `
+    <li>
+      <a href="/studios/${esc(g.slug)}/" class="group flex items-center justify-between gap-3 rounded-lg px-3 py-2 -mx-3 text-gray-200 hover:bg-white/[0.06] transition-colors">
+        <span class="font-medium text-sm ${theme.text} transition-colors">${esc(g.name)}</span>
+        <span class="flex items-center gap-2 whitespace-nowrap text-xs text-gray-500">
+          <span>${g.features} features</span>
+          ${tour ? `<span class="inline-flex items-center gap-1 rounded-full bg-cyan-400/10 text-cyan-300 px-2 py-0.5" title="Video tour"><span aria-hidden="true">▶</span>${formatDuration(tour.seconds)}</span>` : ''}
+        </span>
+      </a>
+    </li>`;
+}
+
+function categoryCard(c) {
+  const theme = THEMES[c.id] || FALLBACK_THEME;
+  const featureCount = c.guides.reduce((n, g) => n + g.features, 0);
+  return `
+    <article class="fg-card mb-6 break-inside-avoid rounded-2xl border bg-gradient-to-br ${theme.card} p-6 transition-colors duration-300" data-category="${esc(c.id)}">
+      <header class="flex items-start gap-4 mb-4">
+        <div class="w-11 h-11 shrink-0 bg-gradient-to-br ${theme.chip} rounded-xl flex items-center justify-center shadow-lg text-xl" aria-hidden="true">${theme.icon}</div>
+        <div class="min-w-0">
+          <h3 class="text-lg font-bold text-white leading-tight">${esc(c.title)}</h3>
+          <p class="text-xs text-gray-400 mt-1">${c.guides.length} studios · ${featureCount} features</p>
+        </div>
+      </header>
+      <p class="text-sm text-gray-300 mb-3">${esc(c.blurb)}</p>
+      <ul class="divide-y divide-white/5">
+        ${c.guides.map((g) => studioRow(g, theme)).join('')}
+      </ul>
+    </article>`;
+}
+
+export function FeaturesSection() {
+  const studios = GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0);
+  const features = GUIDE_INDEX.reduce((n, c) => n + c.guides.reduce((m, g) => m + g.features, 0), 0);
+  const tours = GUIDE_INDEX.reduce((n, c) => n + c.guides.filter((g) => tourFor(g.slug)).length, 0);
+
   const section = document.createElement('section');
   section.className = 'py-20 px-4 bg-[#020205]';
+  section.id = 'studio-guides';
   section.setAttribute('aria-labelledby', 'features-heading');
-
-  const defaultCategories = {
-    creation: {
-      title: 'Creation',
-      features: ['Text to Image', 'Image to Image', 'Text to Video', 'Image to Video', 'Style Transfer', 'Inpainting', 'Outpainting', 'Upscaling']
-    },
-    cinema: {
-      title: 'Cinema',
-      features: ['Cinematic Video', 'Video Extension', 'First/Last Frame', 'Camera Control', 'Motion Brush', 'Video Inpainting']
-    },
-    character: {
-      title: 'Character',
-      features: ['Character Consistency', 'Face Swap', 'Voice Clone', 'Lip Sync', 'Pose Transfer']
-    },
-    vfx: {
-      title: 'VFX & Effects',
-      features: ['Particle Effects', 'Motion Graphics', 'Green Screen', 'Style Transfer', 'Color Grading']
-    },
-    editing: {
-      title: 'Editing',
-      features: ['Timeline Editor', 'Multi-track Audio', 'Subtitle Generation', 'Transition Effects', 'Speed Ramping']
-    },
-    commercial: {
-      title: 'Commercial',
-      features: ['Aspect Ratio Conversion', 'Watermark Removal', 'Batch Processing', 'API Access', 'White Label']
-    }
-  };
-
-  const resolvedCategories = categories && Object.keys(categories).length
-    ? categories
-    : defaultCategories;
-
-  const categoryColors = {
-    creation: { bg: 'from-cyan-500/10 to-cyan-400/5 border-cyan-400/30', icon: 'from-cyan-500 to-cyan-400' },
-    cinema: { bg: 'from-emerald-500/10 to-emerald-400/5 border-emerald-400/30', icon: 'from-emerald-500 to-emerald-400' },
-    character: { bg: 'from-purple-500/10 to-purple-400/5 border-purple-400/30', icon: 'from-purple-500 to-purple-400' },
-    vfx: { bg: 'from-pink-500/10 to-pink-400/5 border-pink-400/30', icon: 'from-pink-500 to-pink-400' },
-    editing: { bg: 'from-yellow-500/10 to-yellow-400/5 border-yellow-400/30', icon: 'from-yellow-500 to-yellow-400' },
-    commercial: { bg: 'from-indigo-500/10 to-indigo-400/5 border-indigo-400/30', icon: 'from-indigo-500 to-indigo-400' }
-  };
+  section.setAttribute('data-testid', 'studio-guides-section');
 
   section.innerHTML = `
     <div class="container mx-auto max-w-7xl">
-      <!-- Section Header -->
-      <div class="text-center mb-16">
+      <div class="text-center mb-10">
+        <span class="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-cyan-300 border border-cyan-400/30 bg-cyan-400/[0.08] rounded-full px-4 py-1.5 mb-5">Feature guides</span>
         <h2 id="features-heading" class="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-4">
           <span class="text-cyan-400 italic">60+ AI Features</span> Designed To Help You Create, Edit, Automate, Package & Sell AI Video Services
         </h2>
@@ -57,89 +77,57 @@ export function FeaturesSection({ categories }) {
         </p>
       </div>
 
-      <!-- Features Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="features-grid">
-        ${Object.entries(resolvedCategories).map(([key, category], index) => `
-          <div class="feature-category opacity-0 translate-y-4 transition-all duration-500 ease-out-quart" style="transition-delay: ${index * 100}ms;" data-index="${index}">
-            <div class="bg-gradient-to-br ${(categoryColors[key] || categoryColors.creation).bg} border rounded-2xl p-6 hover:scale-105 transition-transform duration-300">
-              <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br ${(categoryColors[key] || categoryColors.creation).icon} rounded-lg flex items-center justify-center shadow-lg">
-                  <span class="text-lg">${getCategoryIcon(key)}</span>
-                </div>
-                ${category.title}
-              </h3>
-              <ul class="space-y-2">
-                ${category.features.map(feature => `
-                  <li class="flex items-start gap-3 text-gray-300">
-                    <svg class="w-4 h-4 text-cyan-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                    <span class="text-sm leading-relaxed">${feature}</span>
-                  </li>
-                `).join('')}
-              </ul>
-            </div>
-          </div>
-        `).join('')}
+      <dl class="grid grid-cols-3 gap-3 max-w-2xl mx-auto mb-12 text-center">
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] py-4 px-2">
+          <dd class="text-2xl md:text-3xl font-black text-cyan-400">${studios}</dd>
+          <dt class="text-xs md:text-sm text-gray-400">studios</dt>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] py-4 px-2">
+          <dd class="text-2xl md:text-3xl font-black text-cyan-400">${features}</dd>
+          <dt class="text-xs md:text-sm text-gray-400">features, explained</dt>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-white/[0.03] py-4 px-2">
+          <dd class="text-2xl md:text-3xl font-black text-cyan-400">${tours}</dd>
+          <dt class="text-xs md:text-sm text-gray-400">video tours</dt>
+        </div>
+      </dl>
+
+      <div id="features-grid" class="columns-1 md:columns-2 lg:columns-3 gap-6">
+        ${GUIDE_INDEX.map(categoryCard).join('')}
       </div>
 
-      <!-- CTA Button -->
-      <div class="text-center mt-16">
-        <button class="px-8 py-4 bg-gradient-to-r from-cyan-400 to-cyan-300 text-[#020205] font-bold text-lg rounded-lg hover:from-cyan-300 hover:to-cyan-200 transition-all duration-300 shadow-2xl shadow-cyan-400/30 hover:shadow-cyan-300/50 transform hover:scale-105 hover:shadow-cyan-400/40">
-          Unlock The 60+ AI Creative Tools →
-        </button>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6">
+        <a href="/studios/" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-400 to-cyan-300 text-[#020205] font-bold text-lg rounded-lg hover:from-cyan-300 hover:to-cyan-200 transition-all duration-300 shadow-2xl shadow-cyan-400/30 hover:shadow-cyan-300/50">Browse all ${studios} studio guides →</a>
+        <button type="button" class="px-8 py-4 border border-cyan-400/40 text-cyan-300 font-bold text-lg rounded-lg hover:bg-cyan-400/10 transition-colors">Unlock The 60+ AI Creative Tools →</button>
       </div>
     </div>
 
     <style>
-      .feature-category {
-        transition: opacity 0.6s ease-out-quart, transform 0.6s ease-out-quart;
-      }
-      .feature-category.animate-in {
-        opacity: 1;
-        transform: translateY(0);
-      }
-      .feature-category:hover {
-        transform: translateY(-2px);
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .feature-category { transition: none; opacity: 1; transform: none; }
-        .feature-category:hover { transform: none; }
-      }
+      /* Cards are visible by default. Only when the reveal is armed (JS + no reduced-motion)
+         do they start hidden, and every path below removes that class again. */
+      .fg-card.fg-pending { opacity: 0; transform: translateY(16px); }
+      .fg-card { transition: opacity .6s ease-out, transform .6s ease-out, border-color .3s; }
     </style>
   `;
 
-  // The cards start hidden (opacity-0) and only show once `.animate-in` is added.
-  // Nothing else adds it to them, so reveal them as they scroll into view.
-  const cards = section.querySelectorAll('.feature-category');
-  const reveal = (el) => el.classList.add('animate-in', 'visible');
-  if (typeof IntersectionObserver === 'undefined') {
-    cards.forEach(reveal);
-  } else {
+  // Reveal each card as it scrolls into view.
+  const cards = Array.from(section.querySelectorAll('.fg-card'));
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof IntersectionObserver !== 'undefined' && !reduceMotion) {
+    let left = cards.length;
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          reveal(entry.target);
-          observer.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.classList.remove('fg-pending');
+        observer.unobserve(entry.target);
+        if (--left === 0) observer.disconnect();
       });
-    }, { threshold: 0.1 });
-    cards.forEach((card) => observer.observe(card));
+    }, { threshold: 0.05 });
+    cards.forEach((card) => { card.classList.add('fg-pending'); observer.observe(card); });
   }
 
   return section;
 }
 
-// Helper function to get category icons
-function getCategoryIcon(category) {
-  const icons = {
-    creation: '🎨',
-    cinema: '🎬',
-    character: '👤',
-    vfx: '💥',
-    editing: '✂️',
-    commercial: '💼'
-  };
-  
-  return icons[category] || '⚙️';
-}
+export default FeaturesSection;

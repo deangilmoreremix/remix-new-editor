@@ -168,7 +168,9 @@ export default async function LandingPage() {
     const hookSection = createLazySection(() => import('./sections/HookSection.jsx'), 'hook', {}, 1);
     const sixEngines = createLazySection(() => import('./sections/SixEnginesSection.jsx'), 'engines', {}, 2);
     const appsGrid = createLazySection(() => import('./sections/AppsGridSection.jsx'), 'apps', { apps: ALL_APPS }, 3);
-    const features = createLazySection(() => import('./sections/FeaturesSection.jsx'), 'features', {}, 5);
+    // Not lazy: the studio guide links in this section should be in the page from the start, for crawlers.
+    const { FeaturesSection } = await import('./sections/FeaturesSection.jsx');
+    const features = FeaturesSection();
     const problem = createLazySection(() => import('./sections/ProblemSection.jsx'), 'problem', {}, 6);
     const workflow = createLazySection(() => import('./sections/WorkflowSection.jsx'), 'workflow', {}, 7);
     const comparison = createLazySection(() => import('./sections/ComparisonSection.jsx'), 'comparison', {}, 8);
@@ -207,9 +209,6 @@ export default async function LandingPage() {
     container.appendChild(valueStack);
     container.appendChild(agency);
     container.appendChild(offer);
-    // Not lazy: the guide links should be in the page from the start, for crawlers.
-    const { StudioGuidesSection } = await import('./sections/StudioGuidesSection.jsx');
-    container.appendChild(StudioGuidesSection());
     container.appendChild(finalCTA);
   } catch (error) {
     console.error('Error rendering landing page:', error);
