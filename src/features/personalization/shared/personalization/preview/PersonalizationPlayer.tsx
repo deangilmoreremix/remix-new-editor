@@ -20,6 +20,7 @@ import type { PreviewMediaFailure } from './previewMediaEvents'
 import type { PreviewInputProps } from './types'
 import { ViewerAdjustPanel, pictureOverrideCss } from './ViewerAdjustPanel'
 import type { ViewerCaptionOverride, ViewerOverride } from './viewerOverride'
+import { CORNERS, clampMiniWidth, clampPosition, cornerPosition, nearestCorner } from '../../../../../lib/playback/miniPlayer.js'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../../../lib/playback/viewAdjust.js'
 import type { ViewState } from './ViewerAdjustPanel'
 
@@ -134,6 +135,40 @@ export function PersonalizationPlayer(
     }
     const next = clampPan(g.panX + (e.clientX - g.x), g.panY + (e.clientY - g.y), view.zoom, viewBox())
     setView((v) => ({ ...v, ...next }))
+  }
+  // Mini-player: the same stage turns position:fixed (no remount, so playback and audio carry on). View-only screens only.
+  const [mini, setMini] = useState<{ on: boolean; corner: string; width: number; drag: { left: number; top: number } | null }>({ on: false, corner: 'br', width: 320, drag: null })
+  const miniOn = !hideTransport && mini.on
+  const miniDrag = useRef<{ dx: number; dy: number } | null>(null)
+  const miniW = typeof window === 'undefined' ? mini.width : clampMiniWidth(mini.width, window.innerWidth)
+  const miniH = Math.round((miniW * (compositionHeight || 9)) / (compositionWidth || 16))
+  const miniPos = (() => {
+    if (typeof window === 'undefined') return { left: 16, top: 16 }
+    return mini.drag ?? cornerPosition(mini.corner, miniW, miniH, window.innerWidth, window.innerHeight)
+  })()
+  const closeMini = () => setMini((m) => ({ ...m, on: false, drag: null }))
+  useEffect(() => {
+    if (!miniOn) return
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); closeMini() } }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [miniOn])
+  const onMiniDown = (e: React.PointerEvent) => {
+    e.stopPropagation()
+    miniDrag.current = { dx: e.clientX - miniPos.left, dy: e.clientY - miniPos.top }
+    try { (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId) } catch { /* not capturable here */ }
+  }
+  const onMiniMove = (e: React.PointerEvent) => {
+    const d = miniDrag.current
+    if (!d) return
+    e.stopPropagation()
+    setMini((m) => ({ ...m, drag: clampPosition(e.clientX - d.dx, e.clientY - d.dy, miniW, miniH, window.innerWidth, window.innerHeight) }))
+  }
+  const onMiniUp = (e: React.PointerEvent) => {
+    if (!miniDrag.current) return
+    e.stopPropagation()
+    miniDrag.current = null
+    setMini((m) => (m.drag ? { ...m, corner: nearestCorner(m.drag.left, m.drag.top, miniW, miniH, window.innerWidth, window.innerHeight), drag: null } : m))
   }
   const onStageUp = (e: React.PointerEvent) => { pointers.current.delete(e.pointerId); if (pointers.current.size === 0) gesture.current = null }
 
@@ -565,6 +600,8 @@ export function PersonalizationPlayer(
         onCompare={setComparing}
         view={view}
         onView={setView}
+        miniOn={mini.on}
+        onMini={(on) => setMini((m) => ({ ...m, on, drag: null }))}
       />
     </div>
   ) : null
@@ -586,7 +623,12 @@ export function PersonalizationPlayer(
     >
       <div
         ref={stageRef}
-        style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, ...(viewTransform ? { overflow: 'hidden', ...(zoomed ? { cursor: 'grab', touchAction: 'none' } : null) } : null) }}
+        style={{
+          position: 'relative', flex: '1 1 auto', minHeight: 0,
+          ...(miniOn ? { position: 'fixed', left: miniPos.left, top: miniPos.top, width: miniW, height: miniH, flex: 'none', zIndex: 2147483000, overflow: 'hidden', borderRadius: 10, border: '1px solid rgba(161,161,170,0.5)', boxShadow: '0 8px 30px rgba(0,0,0,0.6)', background: '#000' } : null),
+          ...(viewTransform ? { overflow: 'hidden', ...(zoomed ? { cursor: 'grab', touchAction: 'none' } : null) } : null),
+        }}
+        data-mini={miniOn ? mini.corner : undefined}
         onPointerDown={onStageDown}
         onPointerMove={onStageMove}
         onPointerUp={onStageUp}
@@ -615,12 +657,21 @@ export function PersonalizationPlayer(
           playbackRate={clampPlaybackRate(playbackRate)}
         />
         </div>
+        {miniOn ? (
+          <div data-testid="mini-toolbar" style={{ position: 'absolute', top: 0, left: 0, right: 0, display: 'flex', alignItems: 'center', gap: 4, padding: 4, background: 'linear-gradient(rgba(0,0,0,0.7), transparent)' }}>
+            <span data-mini-drag aria-label="Drag the mini player" title="Drag to move" onPointerDown={onMiniDown} onPointerMove={onMiniMove} onPointerUp={onMiniUp} onPointerCancel={onMiniUp} style={{ flex: 1, height: 22, cursor: 'move', touchAction: 'none', color: '#d4d4d8', fontSize: 10 }}>⠿ Drag</span>
+            <button type="button" data-mini-smaller aria-label="Smaller" style={{ ...pillStyle, width: 22, height: 22 }} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMini((m) => ({ ...m, width: clampMiniWidth(m.width - 60, window.innerWidth) }))}>−</button>
+            <button type="button" data-mini-larger aria-label="Larger" style={{ ...pillStyle, width: 22, height: 22 }} onPointerDown={(e) => e.stopPropagation()} onClick={() => setMini((m) => ({ ...m, width: clampMiniWidth(m.width + 60, window.innerWidth) }))}>+</button>
+            <button type="button" data-mini-restore aria-label="Restore the player" style={{ ...pillStyle, width: 'auto', height: 22, padding: '0 8px', fontSize: 10 }} onPointerDown={(e) => e.stopPropagation()} onClick={closeMini}>Restore</button>
+          </div>
+        ) : null}
         {/* Follower players have no transport bar; keep the error visible as an
             overlay pinned to the bottom of the stage instead. */}
         {hideTransport && mediaFailure ? (
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>{errorBanner}</div>
         ) : null}
       </div>
+      {miniOn ? <div data-testid="mini-placeholder" aria-hidden style={{ flex: '1 1 auto', minHeight: 0 }} /> : null}
       {hideTransport ? null : (
         <>
           {errorBanner}

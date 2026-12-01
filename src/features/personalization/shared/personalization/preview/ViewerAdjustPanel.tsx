@@ -25,6 +25,8 @@ export interface ViewerAdjustProps {
   /** Hold-to-compare state, owned by the player. */
   onCompare: (on: boolean) => void
   /** Zoom & View (optional: absent = no Zoom & View button). */
+  miniOn?: boolean
+  onMini?: (on: boolean) => void
   view?: ViewState
   onView?: (next: ViewState) => void
 }
@@ -47,6 +49,9 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
         <button type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
           Improve picture{count ? ` (${count})` : ''}
         </button>
+        {p.onMini ? (
+          <button type="button" data-viewer-mini aria-pressed={!!p.miniOn} style={pill(!!p.miniOn)} onClick={() => p.onMini!(!p.miniOn)}>Mini player</button>
+        ) : null}
         {p.view && p.onView ? (
           <button type="button" data-viewer-panel="view" aria-pressed={tab === 'view'} style={pill(tab === 'view')} onClick={() => setTab(tab === 'view' ? null : 'view')}>
             Zoom &amp; view{!isViewDefault(p.view) ? ' •' : ''}

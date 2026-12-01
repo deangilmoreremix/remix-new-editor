@@ -145,3 +145,49 @@ describe('viewing-only Zoom & View', () => {
     expect(screen.getByTestId('player-view-wrapper').style.transform).toBe('')
   })
 })
+
+describe('viewing-only mini player', () => {
+  const stage = () => screen.getByTestId('player-view-wrapper').parentElement as HTMLElement
+  const toggle = () => fireEvent.click(document.querySelector('[data-viewer-mini]')!)
+  it('does nothing until it is turned on', () => {
+    open()
+    expect(stage().style.position).toBe('relative')
+    expect(screen.queryByTestId('mini-toolbar')).toBeNull()
+  })
+  it('floats the same stage (no new Player) in a corner and leaves a placeholder; Restore puts it back', () => {
+    open()
+    const before = stage()
+    toggle()
+    expect(stage()).toBe(before)
+    expect(stage().style.position).toBe('fixed')
+    expect(stage().getAttribute('data-mini')).toBe('br')
+    expect(screen.getByTestId('mini-placeholder')).toBeTruthy()
+    fireEvent.click(document.querySelector('[data-mini-restore]')!)
+    expect(stage().style.position).toBe('relative')
+    expect(screen.queryByTestId('mini-placeholder')).toBeNull()
+  })
+  it('Escape returns to normal, and resizing stays within limits', () => {
+    open()
+    toggle()
+    const w0 = parseFloat(stage().style.width)
+    fireEvent.click(document.querySelector('[data-mini-larger]')!)
+    expect(parseFloat(stage().style.width)).toBeGreaterThan(w0)
+    for (let i = 0; i < 20; i += 1) fireEvent.click(document.querySelector('[data-mini-smaller]')!)
+    expect(parseFloat(stage().style.width)).toBeGreaterThanOrEqual(200)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(stage().style.position).toBe('relative')
+  })
+  it('dropping near a corner snaps to it', () => {
+    open()
+    toggle()
+    const drag = document.querySelector('[data-mini-drag]')!
+    fireEvent.pointerDown(drag, { clientX: 700, clientY: 500, pointerId: 1 })
+    fireEvent.pointerMove(drag, { clientX: 20, clientY: 20, pointerId: 1 })
+    fireEvent.pointerUp(drag, { pointerId: 1 })
+    expect(stage().getAttribute('data-mini')).toBe('tl')
+  })
+  it('is never offered on a player without a transport', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps(), hideTransport: true }))
+    expect(document.querySelector('[data-viewer-mini]')).toBeNull()
+  })
+})
