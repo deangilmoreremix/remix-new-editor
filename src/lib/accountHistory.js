@@ -25,7 +25,7 @@ export const LOCAL_HISTORY_KEYS = ['muapi_history', 'video_history'];
 const TYPES = new Set(['image', 'video', 'audio']);
 const MAX_UNSENT = 200;
 // Postgres text and jsonb refuse the NUL character, so it is removed rather than failing the row.
-const cut = (v, n) => String(v ?? '').replace(/\u0000/g, '').slice(0, n);
+const cut = (v, n) => String(v ?? '').replaceAll('\u0000', '').slice(0, n);
 
 /** An https URL the table accepts (its check is case-sensitive, so the scheme is written in lower case). */
 export function httpsUrl(u) {
