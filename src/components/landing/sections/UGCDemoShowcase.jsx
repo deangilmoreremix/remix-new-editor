@@ -1,6 +1,8 @@
 // UGC ad showcase — creator-style social proof.
 //
-// Four labelled verticals (Restaurant, Local Business, Beverage, Beauty).
+// Twelve labelled verticals. The first four are the MiniMax H3 originals (full
+// prompt + studio shortcuts); the rest are extra UGC-style demos drawn from the
+// PromptFeed and Template Video libraries (prompt + Create CTA).
 // The upstream clips are not natively 9:16, so each frame uses the clip's own
 // aspect ratio inside a social-styled shell rather than stretching it. When
 // true 9:16 SmartVideo renders replace the files, set FORCE_VERTICAL to true.
@@ -48,9 +50,139 @@ const UGC_CARDS = [
   },
 ];
 
+const SUPABASE_CLIPS = 'https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos';
+const PF_MEDIA = '/media/promptfeed';
+
+/** Looks up a PromptFeed demo's full prompt on demand (keeps the big chunk off first paint). */
+async function loadPromptFeedPrompt(slug) {
+  const { PROMPTFEED_DEMOS } = await import('../../../features/personalization/data/promptFeedDemos.ts');
+  return PROMPTFEED_DEMOS.find((d) => d.slug === slug)?.prompt || '';
+}
+
+/** Extra UGC demos. `demo` is a self-contained record; `prompt` is inline or lazy via `loadPrompt`. */
+const EXTRA_UGC_CARDS = [
+  {
+    label: 'Home & Kitchen',
+    description: 'A creator walks through a premium coffee machine, first sip and all, shot vertical for the feed.',
+    demo: {
+      slug: '2477-30-second-vertical-ai-ugc-product-commercial-for-premium-cof',
+      title: 'Premium Coffee Machine UGC Ad',
+      duration: 30,
+      aspectRatio: '9:16',
+      videoSrc: `${PF_MEDIA}/videos/2477_30-second-vertical-ai-ugc-product-commercial-for-premium-cof.mp4`,
+      posterSrc: `${PF_MEDIA}/previews/2477_30-second-vertical-ai-ugc-product-commercial-for-premium-cof.jpg`,
+    },
+    loadPrompt: loadPromptFeedPrompt,
+  },
+  {
+    label: 'Fashion',
+    description: 'Honest-feeling creator review of a cap and shoes in golden-hour light.',
+    demo: {
+      slug: '3304-ultra-realistic-ugc-luxury-fashion-review-of-cap-and-shoes-i',
+      title: 'Luxury Fashion Review',
+      duration: 29,
+      aspectRatio: '3:4',
+      videoSrc: `${PF_MEDIA}/videos/3304_ultra-realistic-ugc-luxury-fashion-review-of-cap-and-shoes-i.mp4`,
+      posterSrc: `${PF_MEDIA}/previews/3304_ultra-realistic-ugc-luxury-fashion-review-of-cap-and-shoes-i.jpg`,
+    },
+    loadPrompt: loadPromptFeedPrompt,
+  },
+  {
+    label: 'Skincare',
+    description: 'Vertical beauty vlog that shows the product in a real routine, not a studio set.',
+    demo: {
+      slug: '1530-cinematic-vertical-beauty-vlog-for-skincare-product',
+      title: 'Skincare Beauty Vlog',
+      duration: 15,
+      aspectRatio: '9:16',
+      videoSrc: `${PF_MEDIA}/videos/1530_cinematic-vertical-beauty-vlog-for-skincare-product.mp4`,
+      posterSrc: `${PF_MEDIA}/previews/1530_cinematic-vertical-beauty-vlog-for-skincare-product.jpg`,
+    },
+    loadPrompt: loadPromptFeedPrompt,
+  },
+  {
+    label: 'Unboxing',
+    description: 'Sample unboxing and first-impressions clips for subscription boxes and DTC launches.',
+    demo: {
+      slug: 'i-just-figured-out-the-best-way-to-use-487592',
+      title: 'Skincare Sample Unboxing',
+      duration: 30,
+      aspectRatio: '9:16',
+      videoSrc: `${SUPABASE_CLIPS}/clips/sd25/i-just-figured-out-the-best-way-to-use-487592.webm`,
+      posterSrc: `${SUPABASE_CLIPS}/posters/sd25/i-just-figured-out-the-best-way-to-use-487592.jpg`,
+      prompt:
+        'Vertical 9:16 handheld smartphone UGC unboxing of a skincare sample set. A creator opens the package, reads the labels, swatches each product on the back of the hand and gives an honest first reaction to camera. Natural window light, casual voice, no logos or watermarks.',
+    },
+  },
+  {
+    label: 'Luxury Goods',
+    description: 'A creator-style review of luxury sunglasses filmed in a real bedroom, not a set.',
+    demo: {
+      slug: 'ugc-on-is-just-crazy-066501',
+      title: 'Luxury Sunglasses Review',
+      duration: 15,
+      aspectRatio: '16:9',
+      videoSrc: `${SUPABASE_CLIPS}/clips/sd25/ugc-on-is-just-crazy-066501.webm`,
+      posterSrc: `${SUPABASE_CLIPS}/posters/sd25/ugc-on-is-just-crazy-066501.jpg`,
+      prompt:
+        'Ultra-realistic UGC luxury creator review filmed inside a modern luxury bedroom. The creator holds up a pair of designer sunglasses, tries them on in the mirror and talks to camera about fit, finish and why they love them. Handheld phone framing, soft daylight, believable skin and hands.',
+    },
+  },
+  {
+    label: 'Retail',
+    description: 'Boutique try-on hauls that sell the outfit the way shoppers actually share it.',
+    demo: {
+      slug: 'n-exactly-15-second-photorealistic-shopping-vlog-990763',
+      title: 'Boutique Try-On Haul',
+      duration: 15,
+      aspectRatio: '16:9',
+      videoSrc: `${SUPABASE_CLIPS}/clips/sd25/n-exactly-15-second-photorealistic-shopping-vlog-990763.webm`,
+      posterSrc: `${SUPABASE_CLIPS}/posters/sd25/n-exactly-15-second-photorealistic-shopping-vlog-990763.jpg`,
+      prompt:
+        'Exactly 15-second photorealistic shopping vlog. A shopper browses a boutique, grabs a few pieces, tries them on and reacts to camera in a quick try-on haul. Handheld phone footage, natural store lighting, candid energy.',
+    },
+  },
+  {
+    label: 'Bars & Cafés',
+    description: 'Golden-hour drink vlogs for bars, cafés and seasonal menu launches.',
+    demo: {
+      slug: 'every-destination-becomes-magical-when-you-slow-615320',
+      title: 'Tropical Sunset Cocktail Vlog',
+      duration: 30,
+      aspectRatio: '16:9',
+      videoSrc: `${SUPABASE_CLIPS}/clips/sd25/every-destination-becomes-magical-when-you-slow-615320.webm`,
+      posterSrc: `${SUPABASE_CLIPS}/posters/sd25/every-destination-becomes-magical-when-you-slow-615320.jpg`,
+      prompt:
+        'Handheld tropical sunset vlog of a creator sipping a fresh cocktail at a beachside bar. Slow, relaxed pacing, golden-hour light, glass close-ups and a candid reaction to the first sip. Phone-shot look, no logos or watermarks.',
+    },
+  },
+  {
+    label: 'Wellness',
+    description: 'Lifestyle grocery-run vlogs that lead into a green juice or supplement pick.',
+    demo: {
+      slug: 'product-commercial-study-045019',
+      title: 'Green Juice Wellness Spot',
+      duration: 20,
+      aspectRatio: '16:9',
+      videoSrc: `${SUPABASE_CLIPS}/clips/sd25/product-commercial-study-045019.webm`,
+      posterSrc: `${SUPABASE_CLIPS}/posters/sd25/product-commercial-study-045019.jpg`,
+      prompt:
+        'Realistic UGC-style lifestyle grocery shopping vlog. A creator picks up fresh produce, then shows a green juice and drinks it to camera with a genuine reaction. Handheld phone framing, bright natural light, no logos or watermarks.',
+    },
+  },
+];
+
+const FIXED_EXTRA_FIELDS = { category: 'UGC', useCase: 'UGC-style social ads' };
+
+function getExtraTarget() {
+  const params = { ref: 'landing-ugc' };
+  return { route: 'video', params, href: `/?${new URLSearchParams(params)}#/video` };
+}
+
 function createUGCCard(config) {
-  const demo = getDemoBySlug(config.slug);
+  const demo = config.demo ? { ...FIXED_EXTRA_FIELDS, ...config.demo } : getDemoBySlug(config.slug);
   if (!demo) return null;
+  const promptLoader = config.loadPrompt || (config.demo ? async () => config.demo.prompt || '' : loadDemoPrompt);
 
   const card = document.createElement('article');
   card.className =
@@ -109,12 +241,17 @@ function createUGCCard(config) {
   const primaryActions = card.querySelector('[data-mmx-primary-actions]');
   const studioIconsHost = card.querySelector('[data-mmx-studio-icons]');
 
-  primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, { label: 'View Prompt', loadPrompt: loadDemoPrompt }));
-  primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt: loadDemoPrompt }));
-  primaryActions.appendChild(createStyleLink(demo, { label: 'Create This Type of Video', loadPrompt: loadDemoPrompt, autoGenerate: true }));
+  primaryActions.appendChild(createViewPromptButton(demo, handleViewPrompt, { label: 'View Prompt', loadPrompt: promptLoader }));
+  primaryActions.appendChild(createPersonalizeButton(demo, { loadPrompt: promptLoader }));
+  primaryActions.appendChild(createStyleLink(demo, {
+    label: 'Create This Type of Video',
+    loadPrompt: promptLoader,
+    autoGenerate: true,
+    ...(config.demo ? { getTarget: getExtraTarget } : {}),
+  }));
 
-  const target = getCreateTarget(demo);
-  const templateId = target.params.template;
+  // Studio shortcuts need a MiniMax template id; extra demos only get the Create CTA.
+  const templateId = config.demo ? '' : getCreateTarget(demo).params.template;
   if (templateId) {
     const studioIcons = [
       { route: 'template/' + templateId,    label: 'T', title: 'Open in Template Studio' },
@@ -166,7 +303,7 @@ export function UGCDemoShowcase() {
   `;
 
   const grid = section.querySelector('[data-mmx-ugc-grid]');
-  UGC_CARDS.forEach((config) => {
+  [...UGC_CARDS, ...EXTRA_UGC_CARDS].forEach((config) => {
     const card = createUGCCard(config);
     if (card) grid.appendChild(card);
   });
