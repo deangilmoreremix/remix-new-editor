@@ -1,5 +1,5 @@
 import { muapi } from '../lib/muapi.js';
-import { saveGeneration, confirmDeleteGeneration } from '../lib/generationHistory.js';
+import { saveGeneration, confirmDeleteGeneration, readStudioHistory, refillStudioHistory } from '../lib/generationHistory.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
@@ -1810,14 +1810,21 @@ generateBtn.type = 'button';
     };
 
     // --- Load history from localStorage ---
+    const showSavedHistory = (saved) => {
+        if (!saved.length) return;
+        // Saved entries keep aspect_ratio / duration under parameters; Open in Render reads them at the top level.
+        saved.forEach(e => generationHistory.push({ ...e, aspect_ratio: e.aspect_ratio ?? e.parameters?.aspect_ratio, duration: e.duration ?? e.parameters?.duration }));
+        historySidebar.classList.remove('translate-x-full', 'opacity-0');
+        historySidebar.classList.add('translate-x-0', 'opacity-100');
+        renderHistory();
+    };
     try {
-        const saved = JSON.parse(localStorage.getItem('video_history') || '[]');
-        if (saved.length > 0) {
-            saved.forEach(e => generationHistory.push(e));
-            historySidebar.classList.remove('translate-x-full', 'opacity-0');
-            historySidebar.classList.add('translate-x-0', 'opacity-100');
-            renderHistory();
-        }
+        // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
+        const saved = readStudioHistory('video_history');
+        if (saved.length > 0) showSavedHistory(saved);
+        // Empty in this browser (another browser, or another account used it): show the signed-in account's results.
+        else refillStudioHistory('video_history')
+            .then((list) => { if (list && !generationHistory.length) showSavedHistory(list); }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---

@@ -1,15 +1,16 @@
 /**
  * Generation History — Unified save/load for AI-generated content.
  *
- * Saves completed generations to BOTH localStorage (immediate, offline-first)
- * and Supabase `generation_history` table (persistence, cross-device, Library Studio).
- *
- * The Supabase write is fire-and-forget: if it fails or the user is offline,
- * the localStorage copy ensures no content is lost.
+ * Saves completed generations to localStorage (immediate; the studios' sidebars read it directly) and, when signed
+ * in, to the account's history in Supabase (public.smartvideo_generations via accountHistory.js). Signed in, the
+ * account is the source of truth for loadGenerationHistory() (the picker, the Library), so "videos you already made"
+ * follow the account to any browser and are never shown to the next person on a shared one. A failed upload waits in
+ * a small retry queue and is sent on the next load.
  */
 
-import { isSupabaseConfigured, getSupabaseUrl } from './supabase.js';
-import { getUserKey } from './userKey.js';
+import { isSupabaseConfigured, getClerkUserId, supabase, primeSupabaseIdentity } from './supabase.js';
+import { saveToAccount, listAccount, deleteFromAccount, ensureBrowserOwner, releaseBrowser, queueUnsent, readUnsent, dropUnsent,
+  sendPending, readBrowserHistory, toRow, HISTORY_OWNER_KEY } from './accountHistory.js';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -40,106 +41,21 @@ function getStorageKey(type) {
   return (type === 'video' || type === 'audio') ? 'video_history' : 'muapi_history';
 }
 
+const localStore = () => { try { return localStorage; } catch { return null; } };
+
 // ---------------------------------------------------------------------------
-// Internal: Supabase persistence via Edge Function
+// Internal: the signed-in account's history (accountHistory.js)
 // ---------------------------------------------------------------------------
 
-/** Resolve the Edge Function base URL. */
-function getFunctionUrl() {
-  const baseUrl = getSupabaseUrl();
-  if (!baseUrl) return null;
-  return `${baseUrl}/functions/v1/generation-history`;
+/** The signed-in Clerk id, or null when signed out or Supabase is not set up. */
+function accountId() {
+  return isSupabaseConfigured() ? getClerkUserId() : null;
 }
 
-/**
- * Fire-and-forget save to Supabase `generation_history` table.
- * Uses the service-role-backed Edge Function so user_profiles/tenants
- * are auto-created and RLS is bypassed server-side.
- *
- * @param {Object} entry  Normalized generation entry
- * @returns {Promise<boolean>}  true on success
- */
-async function saveToSupabase(entry) {
-  const fnUrl = getFunctionUrl();
-  if (!fnUrl) return false;
-
-  try {
-    const userKey = getUserKey();
-    const response = await fetch(fnUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-user-key': userKey,
-      },
-      body: JSON.stringify({
-        studio: entry.studio,
-        type: entry.type,
-        url: entry.url,
-        prompt: entry.prompt,
-        model: entry.model,
-        parameters: {
-          ...entry.parameters,
-          ...(entry.request_id ? { muapi_request_id: entry.request_id } : {}),
-        },
-        thumbnail_url: entry.thumbnail_url,
-      }),
-    });
-
-    if (!response.ok) {
-      console.debug(
-        `[generationHistory] Supabase save failed (${response.status})`
-      );
-      return false;
-    }
-
-    return true;
-  } catch (e) {
-    console.debug('[generationHistory] Supabase save skipped:', e.message);
-    return false;
-  }
-}
-
-/**
- * Load generations from the Edge Function (cloud).
- *
- * @returns {Promise<Array>}  Array of normalized generation entries
- */
-async function loadFromSupabase() {
-  const fnUrl = getFunctionUrl();
-  if (!fnUrl) return [];
-
-  try {
-    const userKey = encodeURIComponent(getUserKey());
-    const response = await fetch(
-      `${fnUrl}?action=list&user_key=${userKey}`,
-      {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' },
-      }
-    );
-
-    if (!response.ok) return [];
-
-    const json = await response.json();
-    const rows = Array.isArray(json.data) ? json.data : [];
-
-    // Map DB row → client entry shape
-    return rows.map((row) => ({
-      id: row.id,
-      url: row.output_url,
-      prompt: row.prompt,
-      model: row.model_name,
-      studio: row.studio_type,
-      type: row.generation_type === 'video' ? 'video' :
-            row.generation_type === 'audio' ? 'audio' : 'image',
-      timestamp: row.created_at,
-      parameters: row.parameters || {},
-      thumbnail_url: row.thumbnail_url || row.output_url,
-      source: 'cloud',
-    }));
-  } catch (e) {
-    return [];
-  }
+/** Runs `fn(client)` with the caller's verified token on the shared client. */
+async function withAccount(fn) {
+  await primeSupabaseIdentity();
+  return fn(supabase);
 }
 
 // ---------------------------------------------------------------------------
@@ -199,7 +115,12 @@ export function saveGeneration(data) {
     ...extra,
   };
 
-  // 1. localStorage — synchronous, immediate, offline-safe
+  // 1. localStorage — synchronous, immediate. Signed in, a browser copy that belongs to another account is cleared
+  //    first; signed out, one that belongs to an account is cleared (it is in that account's history), so this entry
+  //    never lands in someone else's list.
+  const ownerId = accountId();
+  const store = localStore();
+  if (store) { if (ownerId) ensureBrowserOwner(store, ownerId); else releaseBrowser(store); }
   const storageKey = getStorageKey(type);
   try {
     const history = JSON.parse(localStorage.getItem(storageKey) || '[]');
@@ -209,8 +130,14 @@ export function saveGeneration(data) {
     // Ignore storage errors (private mode, quota exceeded, etc.)
   }
 
-  // 2. Supabase — fire-and-forget (cloud persistence for Library Studio)
-  saveToSupabase(entry).catch(() => {});
+  // 2. The signed-in account's history — fire-and-forget. The entry goes in the retry queue before the upload starts
+  //    (the page may be closed before it finishes) and leaves it only once the upload succeeded.
+  if (ownerId) {
+    queueUnsent(store, ownerId, [entry]);
+    withAccount((client) => saveToAccount(client, entry, ownerId))
+      .then((ok) => { if (ok) dropUnsent(store, ownerId, entry.url); })
+      .catch(() => {});
+  }
 
   // 3. Let the app offer "Edit in Workbench" (see src/lib/workbench.js). The raw
   //    studio name is kept because normalizeStudioType() folds unknown studios.
@@ -257,8 +184,7 @@ export async function registerGeneration(studio, type, url, meta = {}) {
 }
 
 /**
- * Delete a generation from localStorage (Supabase deletion is deferred
- * to a future cleanup pass; the Edge Function doesn't currently expose DELETE).
+ * Delete a generation from the browser copy and, when signed in, from the account's history.
  *
  * @param {string} url  The output_url to delete
  * @param {string} [type]  'image' or 'video' (determines localStorage key)
@@ -272,19 +198,12 @@ export function deleteGeneration(url, type) {
   } catch (e) {
     // ignore
   }
-  // Fire-and-forget: also drop the cloud copy so it doesn't reappear in Library.
-  deleteFromSupabase(url).catch(() => {});
-}
-
-async function deleteFromSupabase(url) {
-  const fnUrl = getFunctionUrl();
-  if (!fnUrl || !url) return false;
-  const response = await fetch(`${fnUrl}?action=delete`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-user-key': getUserKey() },
-    body: JSON.stringify({ url }),
-  });
-  return response.ok;
+  // Fire-and-forget: also drop the account copy (and a queued upload of it) so it doesn't reappear in Library.
+  const ownerId = accountId();
+  if (ownerId) {
+    dropUnsent(localStore(), ownerId, url);
+    withAccount((client) => deleteFromAccount(client, ownerId, url)).catch(() => {});
+  }
 }
 
 /**
@@ -297,62 +216,80 @@ export function confirmDeleteGeneration(url, type, confirmFn = (msg) => window.c
   return true;
 }
 
+const newestFirst = (list) => {
+  const seen = new Set();
+  return list.filter((i) => i?.url && !seen.has(i.url) && seen.add(i.url))
+    .sort((a, b) => new Date(b.timestamp || b.created_at || 0) - new Date(a.timestamp || a.created_at || 0));
+};
+
 /**
- * Load all generation history from Supabase + localStorage, merged and
- * deduplicated. Cloud results take priority (they have richer metadata);
- * localStorage entries that don't exist in the cloud are appended as fallback.
+ * All of this person's generation history, newest first.
+ * - Signed in: the account's history (plus results still waiting to upload). If the account can't be reached, this
+ *   browser's copy (which belongs to the account) is used instead.
+ * - Signed out: this browser's copy, unless it belongs to an account.
  *
- * @returns {Promise<Array>}  Merged entries sorted by timestamp desc
+ * @returns {Promise<Array>}
  */
 export async function loadGenerationHistory() {
-  // 1. Load from localStorage (immediate, offline-capable)
-  let localResults = [];
+  const ownerId = accountId();
+  const store = localStore();
+  const browserCopy = () => (store ? readBrowserHistory(store).map((h) => ({ ...h, source: 'local' })) : []);
+
+  if (!ownerId) {
+    let owned = false;
+    try { owned = !!store?.getItem(HISTORY_OWNER_KEY); } catch { /* storage unavailable */ }
+    return owned ? [] : newestFirst(browserCopy());
+  }
+
+  if (store) ensureBrowserOwner(store, ownerId);
+  let allSent = true;
+  try { allSent = await withAccount((client) => sendPending(client, store, ownerId)); } catch { allSent = false; }
   try {
-    const imageHistory = JSON.parse(localStorage.getItem('muapi_history') || '[]');
-    const videoHistory = JSON.parse(localStorage.getItem('video_history') || '[]');
-    localResults = [
-      ...imageHistory.map((h) => ({ ...h, type: h.type || 'image', source: 'local' })),
-      // video_history also holds audio entries — keep their real type.
-      ...videoHistory.map((h) => ({ ...h, type: h.type === 'audio' ? 'audio' : 'video', source: 'local' })),
-    ];
-  } catch (e) {
-    // Ignore parse errors
+    const listed = await withAccount((client) => listAccount(client, ownerId));
+    // The account changed while this load waited: its result is not the current person's.
+    if (accountId() !== ownerId) return [];
+    const waiting = readUnsent(store, ownerId).map((h) => ({ ...h, source: 'local' }));
+    // Results the account can't store (blob:/data: links) stay in this browser only: show them too. If the
+    // first-sign-in upload of this browser's copy hasn't gone through yet, show that whole copy.
+    const browser = browserCopy();
+    const extra = allSent ? browser.filter((h) => !toRow(h)) : browser;
+    return newestFirst([...listed, ...waiting, ...extra]);
+  } catch {
+    // Offline: this browser's copy plus results still waiting to upload (they may be all that's left after a switch).
+    return accountId() === ownerId
+      ? newestFirst([...browserCopy(), ...readUnsent(store, ownerId).map((h) => ({ ...h, source: 'local' }))]) : [];
   }
+}
 
-  // 2. Load from Supabase (cloud persistence)
-  let cloudResults = [];
-  if (isSupabaseConfigured()) {
-    try {
-      cloudResults = await loadFromSupabase();
-    } catch (e) {
-      // Silently fall back to localStorage only
-    }
-  }
+/**
+ * A studio's history sidebar list, read from the browser only when it belongs to whoever is using it: signed in,
+ * another account's list is cleared first (ensureBrowserOwner); signed out, a list that belongs to an account is not
+ * shown. Studios use this instead of reading localStorage directly.
+ * @param {'muapi_history'|'video_history'} key
+ */
+export function readStudioHistory(key) {
+  const store = localStore();
+  if (!store) return [];
+  const ownerId = accountId();
+  try {
+    if (ownerId) ensureBrowserOwner(store, ownerId);
+    else if (store.getItem(HISTORY_OWNER_KEY)) return [];
+    const list = JSON.parse(store.getItem(key) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch { return []; }
+}
 
-  // 3. Merge: deduplicate by URL, prefer cloud entries
-  const seenUrls = new Set();
-  const merged = [];
-
-  // Cloud first (richer data, authoritative)
-  for (const item of cloudResults) {
-    if (!item.url || seenUrls.has(item.url)) continue;
-    seenUrls.add(item.url);
-    merged.push(item);
-  }
-
-  // Local fallback (entries not yet persisted to cloud)
-  for (const item of localResults) {
-    if (!item.url || seenUrls.has(item.url)) continue;
-    seenUrls.add(item.url);
-    merged.push(item);
-  }
-
-  // 4. Sort by timestamp desc
-  merged.sort((a, b) => {
-    const ta = new Date(a.timestamp || a.created_at || 0);
-    const tb = new Date(b.timestamp || b.created_at || 0);
-    return tb.getTime() - ta.getTime();
-  });
-
-  return merged;
+/**
+ * For a studio's history sidebar when its browser list is empty and someone is signed in (e.g. another browser, or
+ * another account used this one): the account's results of that kind. Returns null when signed out or on failure.
+ * @param {'muapi_history'|'video_history'} key
+ * @returns {Promise<Array|null>}
+ */
+export async function refillStudioHistory(key) {
+  if (!accountId()) return null;
+  try {
+    const all = await loadGenerationHistory();
+    const isVideoList = key === 'video_history';
+    return all.filter((i) => (isVideoList ? i.type === 'video' || i.type === 'audio' : i.type !== 'video' && i.type !== 'audio'));
+  } catch { return null; }
 }
