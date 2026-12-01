@@ -8,7 +8,7 @@ let openOverlay = null;
 
 // Stacking: this window 2000 (the picker's own default); the picker opened from here 2200; this window opened from the picker
 // goes 100 above that picker (its zIndex + 100).
-export function openMyVideoPages({ zIndex = 2000 } = {}) {
+export function openMyVideoPages({ zIndex = 2000, video = null, items = [] } = {}) {
   if (openOverlay?.isConnected) { openOverlay.style.zIndex = String(zIndex); return openOverlay; }   // already open: just bring it to the requested level
   lockScroll();
   const overlay = document.createElement('div');
@@ -34,7 +34,7 @@ export function openMyVideoPages({ zIndex = 2000 } = {}) {
   head.append(title, closeBtn);
   const body = document.createElement('div');
   body.className = 'flex-1 min-h-0';
-  const studio = LandingPagesStudio({ embedded: true });
+  const studio = LandingPagesStudio({ embedded: true, video, items });
   body.appendChild(studio);
   dialog.append(head, body);
   overlay.appendChild(dialog);
