@@ -1,0 +1,247 @@
+# Personalizer
+
+> Build a page on a canvas and personalize it per contact with tokens.
+
+## What it is
+
+Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container) from the left sidebar, position them freely, and type tokens like {{firstName}} or {{company}} into text and link fields. Choose an Active Contact and the canvas shows the page with that person's details filled in; Preview Personalized refreshes it and Export HTML produces a standalone page. A Personalization hub in the sidebar holds client profiles, an asset library, AI Assist and website discovery. Content sent from other studios arrives as a Source panel with a Return button. The same personalization system (a modal with Find My Brand, Find Local Business, client profile, assets, prompt and engine sections) powers the Personalize buttons in other studios.
+
+**Best for:** Marketers, agencies and freelancers who need many personalized variants of one page or creative, each filled with a contact's or client's own name, company, logo and offer.
+
+## When to use it
+
+- You want one landing page or creative that shows a different name, company or offer per contact.
+- You want to preview how a page looks for a specific contact before sending.
+- You received content from another studio and want to personalize it.
+- You need a quick standalone HTML export of a designed page.
+- You want to store client profiles and brand assets once and reuse them.
+
+## Key features
+
+- Canvas with 8 element types: Heading, Text, Image, Button, Form, Video, Spacer, Container
+- Canvas size presets: Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920, Banner 728x90, plus custom W and H with Apply Size
+- Token chips such as {{firstName}} that insert into the selected element
+- Active Contact dropdown (default - None -) to preview with real contact data
+- Preview Personalized and Export HTML actions
+- Save Canvas and Load Canvas (stored in your browser, with an integrity check)
+- Properties panel per element (position in percent, size in pixels, text, source URL, link URL, colors, fonts)
+- Upload image... / Replace asset... stored in your Asset Library
+- Personalization hub: client profiles, asset library, AI Assist, Discover from website
+- Source panel with Return to <studio> and Dismiss Source for content sent from other studios
+- Delete or Backspace removes the selected element
+
+## Modes
+
+- **Canvas editor**: Free-form page building with tokens. Use it for: Personalized landing pages and creatives.
+- **Personalization modal (other studios)**: Prompt and asset personalization for generated images and videos. Use it for: Client-specific versions of demos.
+
+## Every feature, one by one
+
+### Element palette
+
+Click Heading, Text, Image, Button, Form, Video, Spacer or Container in the sidebar to add that element. A toast says 'Added <name>'. New text elements start with the text 'Double-click to edit text. Use {{token}} for personalization.'
+
+**Why use it:** Builds the page layout.
+
+**You need:** None.
+
+**Watch out:** Spacer and similar elements do not support tokens.
+
+### Canvas size
+
+Pick a preset (Blank, Landing Page, Email, Social Post, Story, Banner) or type W and H and click Apply Size. If a field is empty it falls back to 1280 by 720.
+
+**Why use it:** Match the page to where it will be used.
+
+**You need:** Optional width and height in pixels.
+
+**Watch out:** None stated.
+
+### Tokens
+
+Tokens are placeholders in double curly braces. The chips in the sidebar cover names (firstName, lastName, fullName), company (company, companyName), title, email, location, industry, companySummary, painPoint, product, service, interest, buyingSignal, tone, brandColor, logoUrl, avatarUrl, image tokens (productImageUrl, brandImageUrl, ctaImageUrl, firstFrameUrl, lastFrameUrl), social links (github, linkedin, twitter, website) and business fields (businessName, businessPhone, productService, offer, ctaHeadline, callToAction, brandDescription). Select an element and click a chip, or type the token yourself. Older labels like {{First Name}} also still work.
+
+**Why use it:** One design, many personalized results.
+
+**You need:** A selected element and a contact with data.
+
+**Watch out:** If no element is selected you get 'Select an element first'; some element types give 'This element type does not support tokens'. Without a contact you see 'No contact selected - showing base content'.
+
+### Active Contact and preview
+
+The Active Contact dropdown lists your saved profiles. Choosing one fills tokens with that contact's data. Preview Personalized refreshes the view and shows 'Preview updated'.
+
+**Why use it:** Check the result for each recipient.
+
+**You need:** At least one saved contact profile.
+
+**Watch out:** Empty token values may stay blank or show the base text.
+
+### Export HTML
+
+Export HTML opens the personalized page in a new window as a standalone page titled Personalized Page.
+
+**Why use it:** Share or host the page elsewhere.
+
+**You need:** A built canvas.
+
+**Watch out:** If the browser blocks the window you see 'Popup blocked - please allow popups for this site'.
+
+### Save Canvas / Load Canvas
+
+Save Canvas stores your elements and size in this browser and says 'Canvas saved'. Load Canvas restores it ('Canvas loaded'). The saved data has a checksum so damaged data is rejected.
+
+**Why use it:** Continue later on the same browser.
+
+**You need:** None.
+
+**Watch out:** Saved only in this browser (local storage); not shared across devices. Messages: 'Save failed - storage may be full', 'No saved canvas found', 'Saved canvas appears corrupted', 'Saved canvas integrity check failed', 'Failed to load canvas'.
+
+### Properties panel
+
+Selecting an element shows '<type> Properties' with X (%), Y (%), Width (px), Height (px), plus Text, Source URL, Link URL, Background, Color, Font Size, Font Family and Font Weight where they apply, and 'Tokens in this element' listing detected tokens. X and Y are limited to 0-95 percent and width and height to at least 40.
+
+**Why use it:** Fine tune each element.
+
+**You need:** A selected element.
+
+**Watch out:** If nothing is selected: 'Select an element to edit its properties.'
+
+### Image upload
+
+On an Image element, Upload image... stores the file in your Asset Library so it can be reused across studios without re-uploading (hint: 'Stored in your Asset Library - reused across studios without re-uploading.'). The button then reads Replace asset...
+
+**Why use it:** Use your own logos and photos.
+
+**You need:** An image file.
+
+**Watch out:** If the upload fails the button shows an error message or 'Upload failed'.
+
+### Personalization hub
+
+At the bottom of the sidebar. It holds client profiles ('No client profile yet. Create one to personalize every studio render.'), an asset library with categories such as Person, Logo, Product, Brand, First frame and Last frame, an AI Assist box (placeholder: describe the edit, e.g. 'remove the background and brighten the logo') and 'Discover from website', where you paste a website URL to import its images.
+
+**Why use it:** Reuse client data and brand assets everywhere.
+
+**You need:** Optional: client details, website URL.
+
+**Watch out:** Website discovery needs sign-in ('Sign in to run website discovery'). Messages include 'Enter a website URL to discover its images.', 'The discovery service is busy - try again in a moment.', 'Discovery timed out. The site may be too slow - try again.', 'No assets found on that page.'
+
+### Source handoff from other studios
+
+When another studio sends content here, a Source section lists the fields. Return to <studio> goes back, and Dismiss Source clears it ('Source content dismissed').
+
+**Why use it:** Move generated content into personalization and back.
+
+**You need:** Content sent from another studio.
+
+**Watch out:** Handoff lives only in the current tab (session storage). A bad route shows 'Invalid return route'.
+
+### Personalization modal in other studios
+
+Personalize buttons in other studios open a full-screen modal. It has sections Overview, Discovered, Client Assets, Saved Assets, Preview, Business, Prompt, Output, Mode and Engine. You can pick Me, My Business or Client, save a client ('Save Client' or 'Update Client'), write a prompt and click Personalize Prompt, then generate. Output choices include Prompt, Video or Image, and Everything (prompt plus media plus assets plus CTA). Modes include Face Only, Full Presenter, Recreate For Client and Complete Personalization for video, and Keep This Design, Replace Face, Replace Person, Recreate For Client and Complete Personalization for images. The Engine section offers SmartVideo Recommended plus aspect ratio, resolution, quality and duration selectors.
+
+**Why use it:** Turn a demo or creative into a version for a specific business.
+
+**You need:** Business or client details and assets.
+
+**Watch out:** Results show Original and Personalized side by side; failures say 'We Could Not Complete This Personalization' while keeping your inputs.
+
+## How to use it
+
+1. Pick a canvas size.
+2. Add elements from the palette.
+3. Insert tokens into text or link fields.
+4. Choose an Active Contact.
+5. Click Preview Personalized.
+6. Click Save Canvas and then Export HTML.
+
+## Inputs
+
+- **Active Contact** (optional): Which saved profile fills the tokens.
+- **Canvas size** (optional): Width and height in pixels.
+- **Tokens** (optional): Placeholders like {{company}} in text or URL fields.
+- **Image file** (optional): Uploaded to your Asset Library from an Image element.
+- **Website URL** (optional): Used by Discover from website to import images.
+
+## What you get
+
+- Standalone HTML page (Export HTML)
+- Saved canvas in the browser
+- Personalized prompts, images or videos (from the personalization modal in generative studios)
+
+## Example workflows
+
+### Personalized landing page
+
+1. Choose the Landing Page preset.
+2. Add a Heading with 'Hi {{firstName}}'.
+3. Add Text mentioning {{company}}.
+4. Add a Button linking to your offer.
+5. Pick an Active Contact and click Preview Personalized.
+6. Click Export HTML.
+
+### Brand-based personalization
+
+1. Open the Personalization hub.
+2. Use Discover from website with the client's URL.
+3. Import the logo and photos.
+4. Drop the logo into an Image element and export.
+
+## Use cases
+
+### Cold outreach page
+
+A page per prospect with their company and pain point.
+
+1. Create tokens for company and painPoint.
+2. Preview each contact.
+3. Export HTML.
+
+**Result:** One HTML page per contact.
+
+## Limits to know about
+
+- **Local-only save**: Clearing browser data loses the canvas. Workaround: Export HTML when finished.
+- **Popup blocked**: Export HTML window does not open. Workaround: Allow popups for this site and click again.
+
+## Troubleshooting
+
+- **Preview shows no personal details** Why: No contact is selected or the profile lacks that field. Fix: Pick a contact and fill in the missing field.
+- **Element cannot be moved off the edge** Why: X and Y are limited to 0-95 percent. Fix: Use width and height to resize instead.
+
+## FAQ
+
+**What are tokens?**
+
+Placeholders written like {{firstName}} that are replaced with a contact's real details when you preview or export.
+
+**Where is my canvas saved?**
+
+Save Canvas stores it in your browser. It is not synced to other devices.
+
+**How do I delete an element?**
+
+Select it and press Delete or Backspace; you will see 'Element deleted'.
+
+**What canvas sizes are available?**
+
+Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920 and Banner 728x90, or any custom size.
+
+## Tips
+
+- Keep a few sample contacts so you can flip between them while previewing.
+- Use short, clear tokens like {{company}} in headings.
+- Save before you leave the page.
+- Preview with at least two different contacts.
+- Export HTML as your backup copy.
+- Reuse uploaded images through the Asset Library.
+
+## Related studios
+
+- **Lead Finder**: Finds the businesses to personalize for Move there when: You do not yet have prospects.
+- **Find My Brand**: Pulls brand assets from a website Move there when: You only need logos and photos.
+- **Website Builder**: Full site building Move there when: You need multiple pages.
+- **Timeline Editor**: Multi-track timeline for editing and rendering your videos, with built-in AI tools.
+- **Smart Video Viral**: Continuously refreshed feed of trending AI prompts from X - copy any prompt into your studio and create.
+- **Library**: Everything you generated and uploaded, in one place.

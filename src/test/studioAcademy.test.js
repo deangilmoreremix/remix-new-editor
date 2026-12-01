@@ -1,0 +1,96 @@
+// The studio-by-studio Academy course (tracks 17-23) is generated from the studio guides by
+// scripts/gen-studio-academy.mjs. These tests keep the generated data consistent with the guides, the catalog
+// and the files on disk, and make sure the original tracks were not touched.
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it, expect } from 'vitest';
+import { ACADEMY_TRACKS, ACADEMY_LESSONS, ACADEMY_TEMPLATE_META, ACADEMY_ASSETS, getTrack, getLessonById, getTemplateMeta, getAssetById } from '../data/academy/catalog.js';
+import { ACADEMY_LESSONS as RICH_LESSONS } from '../data/academy/lessons.js';
+import { STUDIO_LESSON_REFS } from '../data/academy/studioRefs.generated.js';
+import { getAppForLesson } from '../data/academyApps.js';
+import { getAcademyStudioRoute } from '../data/academy/studioRoutes.ts';
+import { STUDIO_ACADEMY, academyLessonUrl } from '../data/askAcademyMap.js';
+import { ALL_GUIDES } from '../data/studioGuides.js';
+import { isKnownPage } from '../lib/router.js';
+
+const ROOT = path.resolve(__dirname, '../..');
+const STUDIO_TRACK_SLUGS = ACADEMY_TRACKS.filter((t) => t.order >= 17).map((t) => t.slug);
+const SKIPPED = new Set(['video-analytics-retarget', 'smart-video-studio']);
+
+describe('studio Academy tracks', () => {
+  it('adds tracks 17-23 after the original 16 without removing any', () => {
+    expect(ACADEMY_TRACKS).toHaveLength(23);
+    expect(ACADEMY_TRACKS.map((t) => t.order)).toEqual(Array.from({ length: 23 }, (_, i) => i + 1));
+    const original = ACADEMY_LESSONS.filter((l) => !STUDIO_TRACK_SLUGS.includes(l.trackSlug));
+    expect(original).toHaveLength(67);
+    expect(ACADEMY_TEMPLATE_META.filter((m) => !STUDIO_TRACK_SLUGS.includes(m.trackSlug))).toHaveLength(77);
+    expect(ACADEMY_ASSETS.filter((a) => !STUDIO_TRACK_SLUGS.includes(a.category))).toHaveLength(115);
+  });
+
+  it('every studio guide (except the two intentionally skipped) has its own lesson', () => {
+    for (const g of ALL_GUIDES) {
+      if (SKIPPED.has(g.route)) continue;
+      const ref = STUDIO_LESSON_REFS[g.route];
+      expect(ref, `no lesson for ${g.route}`).toBeTruthy();
+      expect(getLessonById(`${ref.track}::${ref.lesson}`), g.route).toBeTruthy();
+    }
+  });
+
+  it('every lesson, template and asset id resolves and ids are unique', () => {
+    expect(new Set(ACADEMY_LESSONS.map((l) => l.id)).size).toBe(ACADEMY_LESSONS.length);
+    expect(new Set(ACADEMY_ASSETS.map((a) => a.id)).size).toBe(ACADEMY_ASSETS.length);
+    for (const slug of STUDIO_TRACK_SLUGS) {
+      const track = getTrack(slug);
+      for (const id of track.lessonIds) {
+        const lesson = getLessonById(id);
+        expect(lesson.trackSlug).toBe(slug);
+        expect(RICH_LESSONS.find((r) => r.id === id), `no rich lesson for ${id}`).toBeTruthy();
+        for (const tid of lesson.relatedTemplateIds) expect(getTemplateMeta(tid), tid).toBeTruthy();
+        for (const aid of lesson.relatedAssetIds) expect(getAssetById(aid), aid).toBeTruthy();
+      }
+    }
+  });
+
+  it('lesson and template text files exist, and public assets exist', () => {
+    for (const slug of STUDIO_TRACK_SLUGS) {
+      for (const l of ACADEMY_LESSONS.filter((x) => x.trackSlug === slug)) {
+        expect(fs.existsSync(path.join(ROOT, 'public', l.rawPath)), l.rawPath).toBe(true);
+        expect(fs.existsSync(path.join(ROOT, 'src/content/academy', slug, 'lessons', `${l.id.split('::')[1]}.md`)), l.id).toBe(true);
+      }
+      for (const m of ACADEMY_TEMPLATE_META.filter((x) => x.trackSlug === slug)) expect(fs.existsSync(path.join(ROOT, 'public', m.rawPath)), m.rawPath).toBe(true);
+      for (const a of ACADEMY_ASSETS.filter((x) => x.category === slug)) {
+        for (const u of [a.src, a.thumbnail, a.videoSrc]) {
+          if (u && u.startsWith('/')) expect(fs.existsSync(path.join(ROOT, 'public', u)), `${a.id}: ${u}`).toBe(true);
+          else if (u) expect(u).toMatch(/^https:\/\//);
+        }
+      }
+    }
+  });
+
+  it('tour videos are walkthroughs and every studio lesson opens a real page', () => {
+    const tours = ACADEMY_ASSETS.filter((a) => a.tags?.includes('tour'));
+    expect(tours.length).toBeGreaterThan(40);
+    for (const t of tours) {
+      expect(t.walkthrough).toBe(true);
+      expect(t.videoSrc).toMatch(/\/tour\.mp4$/);
+    }
+    for (const slug of STUDIO_TRACK_SLUGS) {
+      expect(getAcademyStudioRoute(slug)).toBeTruthy();
+      for (const l of ACADEMY_LESSONS.filter((x) => x.trackSlug === slug)) {
+        expect(isKnownPage(l.openRoute), `${l.id} opens unknown page ${l.openRoute}`).toBe(true);
+        expect(getAppForLesson(slug, l.id)?.pageId, l.id).toBe(l.openRoute);
+      }
+    }
+  });
+
+  it('Ask SmartVideo points every studio at a lesson that exists, and every journey has one', () => {
+    for (const [route, ref] of Object.entries(STUDIO_LESSON_REFS)) {
+      if (route.startsWith('journey:')) continue;
+      const entry = STUDIO_ACADEMY[route];
+      expect(entry.lessons.some((l) => l.track === ref.track && l.lesson === ref.lesson), route).toBe(true);
+    }
+    expect(academyLessonUrl('23-start-to-finish-workflows', '01-explainer-promo')).toBe('#/academy/track/23-start-to-finish-workflows/lesson/23-start-to-finish-workflows::01-explainer-promo');
+    expect(getLessonById('23-start-to-finish-workflows::01-explainer-promo')).toBeTruthy();
+    expect(Object.keys(STUDIO_LESSON_REFS).filter((k) => k.startsWith('journey:'))).toHaveLength(8);
+  });
+});

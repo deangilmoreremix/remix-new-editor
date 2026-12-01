@@ -1,0 +1,327 @@
+# Video Tools
+
+> Upscale, extend, translate, clean up and enhance videos, plus Recast and Motion control.
+
+## What it is
+
+Video Tools opens on the Tools tab. You choose a tool from the model button at the top (13 tools such as AI Video Upscaler, AI Video Upscaler Pro, Topaz Video Upscale, WAN 2.2 Edit Video, WAN 2.2 Animate, Luma Flash Reframe, Luma Modify Video, AI Clipping, Remix Video, HeyGen Video Translate, Seedance Watermark Remover, Wan 3.0 Upscale and AI Captions (Vadoo)), upload a Source Video (or pick a stock clip from Pexels), fill in the prompt or options if that tool offers them, and press Process Video. The result plays in the page with Download Video, Publish to Social and, for video files, Add AI Captions buttons. The Recast tab takes a Motion video and a Character image and makes the character perform that motion. The Motion control tab takes a Motion video and one or more Character images and rebuilds the scene with the new characters, either as Motion transfer or Objects swap. You can jump straight to a tab using ?mode=recast or ?mode=control in the URL.
+
+**Best for:** Creators who already have a video and want to improve, change, translate, reframe, caption or re-cast it, rather than generate a brand new clip from an image or text.
+
+## When to use it
+
+- You want to upscale or enhance a video (AI Video Upscaler, AI Video Upscaler Pro, Topaz Video Upscale).
+- You want to edit or restyle an existing video with a text prompt (WAN 2.2 Edit Video, Luma Modify Video).
+- You want to reframe a video to another shape (Luma Flash Reframe) or cut a long video into short segments (AI Clipping).
+- You want to translate a video into another language (HeyGen Video Translate).
+- You want to remove a Seedance watermark (Seedance Watermark Remover).
+- You want animated captions (AI Captions (Vadoo)).
+- You want a character image to copy the movement from a video (Recast) or want to rebuild a performance video with new characters and assets (Motion control).
+
+## Key features
+
+- Three tabs: Tools, Recast, Motion control (top toggle; ?mode=recast or ?mode=control).
+- 13 tools in the Tools tab chosen with a model selector dropdown.
+- Source Video upload with a stock clip button (Browse stock videos from Pexels).
+- Prompt (optional) box that appears only for tools that take a prompt.
+- Native Audio switch that appears only for tools that support it.
+- Advanced panel, Thumbnail button and Personalize button on the Tools tab.
+- Result actions: Download Video, Publish to Social, Add AI Captions.
+- Recast: three models with orientation control and optional prompt.
+- Motion control: two modes (Motion transfer, Objects swap), four Seedance models, duration, quality, bitrate and audio options.
+- Recast and Motion control keep the last 30 results in this browser.
+- Free AI Captions window: 'Your videos' picker, 32 looks on a real picture, Script & Words editor, History, and video / SRT / VTT / TXT / ASS downloads.
+
+## Modes
+
+- **Tools**: Choose one of 13 tools and process an existing video. Use it for: Upscale, edit, reframe, clip, remix, translate, remove watermark, caption.
+- **Recast**: A character image performs the motion from your video. Use it for: Animate a mascot or portrait with a real performance.
+- **Motion control (Motion transfer)**: Extracts motion from the reference video and rebuilds the scene with your new characters and assets, keeping choreography and camera movement. Use it for: Recreate a dance or action with different characters.
+- **Motion control (Objects swap)**: Keeps the rest of the scene as filmed and swaps characters, products or clothes with your reference images. Use it for: Product or outfit replacement in existing footage.
+
+## Every feature, one by one
+
+### Tool selector (Tools tab)
+
+The button at the top shows the selected tool and its provider. Click it to open the list and choose one. The form below adapts: the Prompt box and the Native Audio switch only appear if the tool supports them. Default tool is AI Video Upscaler.
+
+**Why use it:** Pick the job you want to do to your video.
+
+**You need:** A selected tool and a Source Video.
+
+**Watch out:** Only the 13 listed tools are available on this page.
+
+### AI Video Upscaler, AI Video Upscaler Pro, Topaz Video Upscale, Wan 3.0 Upscale
+
+Upscaling tools. In the code AI Video Upscaler is described as basic AI video upscaling, AI Video Upscaler Pro as professional AI video upscaling and Topaz Video Upscale as Topaz-quality video enhancement. Wan 3.0 Upscale is the one tool with a Native Audio switch.
+
+**Why use it:** Make low resolution or soft footage sharper and larger.
+
+**You need:** A Source Video.
+
+**Watch out:** Output resolution and scale options are not exposed in this page for the first three tools; they run with the tool defaults.
+
+### WAN 2.2 Edit Video and Luma Modify Video
+
+Prompt-based video editing. WAN 2.2 Edit Video is described as text-based video editing; Luma Modify Video as style transformation for videos. Both show the Prompt (optional) box with the placeholder Describe the transformation you want...
+
+**Why use it:** Change style, look or elements of an existing clip with words.
+
+**You need:** A Source Video and a prompt (the page marks it optional, but a prompt gives the tool something to do).
+
+**Watch out:** Results depend on clip length, resolution and prompt clarity.
+
+### WAN 2.2 Animate
+
+Described as character animation from video. No prompt box on this page.
+
+**Why use it:** Animate or replace characters in a clip.
+
+**You need:** A Source Video. A character image is not requested on the Tools tab; use the Recast tab, which lists Wan2.2 Animate with an image slot, when you need to supply a character.
+
+**Watch out:** Use the Recast tab for character replacement.
+
+### Luma Flash Reframe
+
+Intelligent video resizing and reframing.
+
+**Why use it:** Convert a landscape video to a different shape for another platform.
+
+**You need:** A Source Video.
+
+**Watch out:** Target shape controls are not shown on this page.
+
+### AI Clipping
+
+Auto-clips long videos into short segments.
+
+**Why use it:** Pull highlights from a long recording.
+
+**You need:** A Source Video.
+
+**Watch out:** The page shows a single result player; how multiple clips are returned is not documented here.
+
+### Remix Video
+
+Transform and resize video.
+
+**Why use it:** Quick re-versioning of a clip.
+
+**You need:** A Source Video.
+
+**Watch out:** No options are shown on this page.
+
+### HeyGen Video Translate
+
+Translate a video to multiple languages.
+
+**Why use it:** Reach another language audience.
+
+**You need:** A Source Video.
+
+**Watch out:** This page does not show a target language control for this tool in the code read; see notConfirmed.
+
+### Seedance Watermark Remover
+
+Removes watermarks from videos.
+
+**Why use it:** Clean up your own Seedance output.
+
+**You need:** A Source Video.
+
+**Watch out:** Only use on videos you have the right to modify.
+
+### AI Captions (Vadoo)
+
+AI-generated animated captions with viral themes such as the Hormozi style.
+
+**Why use it:** Add burned-in animated subtitles for social video.
+
+**You need:** A Source Video with speech.
+
+**Watch out:** Caption style choices are not shown on this page.
+
+### Recast tab
+
+Drive a character image with the motion from a video. Upload a Motion video and one Character image, choose a model (Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate), optionally an aspect ratio (Runway Act Two only: 16:9, 9:16, 1:1, 4:3, 3:4, 21:9) and Orientation: video (Follow the video) or Orientation: image (Follow the image), then press Generate.
+
+**Why use it:** Make a still character perform a real performance or dance.
+
+**You need:** Motion video and Character image.
+
+**Watch out:** Only one character image. The prompt box works only for models that take a prompt (Kling 3.0 Pro Motion Control and Wan2.2 Animate); for Runway Act Two it is disabled and reads: This model does not take a prompt.
+
+### Motion control tab
+
+Rebuild a performance video with new characters and assets while keeping its motion. Choose Motion transfer (extract motion and rebuild the scene with your characters) or Objects swap (keep the scene as filmed and swap characters, products or clothes with your reference images). Upload a Motion video and one or more Character images, pick a model, aspect ratio, duration and options, and press Generate.
+
+**Why use it:** Replace people or products in a clip, or recreate a dance with new characters.
+
+**You need:** Motion video and at least one Character image.
+
+**Watch out:** Models differ: Seedance 2.5 Motion Control and its Intl and Spicy variants allow 4 to 30 seconds and up to 30 images with audio and bitrate options; Seedance 2.0 Motion Control allows 4 to 15 seconds and up to 9 images with quality (High or Basic) and audio options. Default duration is 5 seconds and default aspect ratio is 16:9.
+
+### Free AI Captions window (the '💬 Add AI Captions' button, also in Avatar, Cinema, Effects, Lip Sync, Video and Template studios)
+
+The window has five tabs: Generate, Script & Words, Motion & Style, Export and History. On Generate, 'Your videos' lists every video you made in the app (newest first, with a picture, search and studio filters; the one you opened it from is already picked), or choose 'Upload a file'. Pick the engine, model and language and press 'Generate captions — free': Whisper listens in your browser, so nothing is uploaded and no credits are used. Script & Words shows each line with its time: click a word to jump there, double-click to fix it, use Find & Replace, change the casing, nudge a line, split or delete lines. Motion & Style has 32 looks (Hormozi, MrBeast, Karaoke and more), each drawn on a real picture, with colour, font, size and position controls. 'Render video — free' burns the captions into the video in your browser; Export gives SRT, VTT, TXT and ASS. History keeps your caption jobs in this browser so you can reopen and edit them.
+
+**Why use it:** Caption any video you made without uploading it, fix wrong words, and download the captioned video or the subtitle files.
+
+## How to use it
+
+1. Open #/videotools and stay on Tools, or pick Recast or Motion control from the top toggle.
+2. Tools tab: choose a tool, upload a Source Video, add a prompt if shown, press Process Video.
+3. Recast tab: add a Motion video and Character image, choose a model, press Generate.
+4. Motion control tab: add a Motion video and Character images, choose mode and model, set options, press Generate.
+5. Download or publish the result.
+
+## Inputs
+
+- **Source Video**: The video to process on the Tools tab. Without it you see an alert: Upload a source video first.
+- **Prompt (optional)** (optional): Text instruction for tools that support it (WAN 2.2 Edit Video, Luma Modify Video).
+- **Native Audio** (optional): Switch shown only for tools that support it (Wan 3.0 Upscale in the current list).
+- **Motion video**: Slot in Recast and Motion control. Without it: Please upload a motion video first.
+- **Character image(s)**: Slot named Character image (Recast, one image) or Character images (Motion control, several).
+- **Model (Recast / Motion control)** (optional): Chosen from the model pill. Recast default: Kling 3.0 Pro Motion Control. Motion control default: Seedance 2.5 Motion Control.
+- **Duration (Motion control)** (optional): Pill showing seconds; choices step by 1 second up to 9 and then by 5 seconds up to the model maximum.
+- **Quality, Bitrate, Audio (Motion control)** (optional): Quality pill (High or Basic) for Seedance 2.0; Bitrate: normal or high for Seedance 2.5 variants; Audio: off or on for all four.
+
+## What you get
+
+- An upgraded, edited, reframed, translated, clipped, captioned or watermark-free video from the Tools tab, shown in a player with Download Video.
+- A recast video where your character performs the motion (Recast tab).
+- A rebuilt performance video with new characters or swapped objects (Motion control tab), up to 30 seconds depending on the model.
+- Recast and Motion control results are kept in a gallery (last 30 in this browser).
+
+## Example workflows
+
+### Upscale a low resolution clip
+
+1. Open Video Tools and choose AI Video Upscaler.
+2. Upload a clip under 50 MB.
+3. Press Process Video.
+4. Press Download Video, or Add AI Captions if you need subtitles.
+
+### Make a mascot dance (Recast)
+
+1. Switch to the Recast tab.
+2. Upload a dance clip as Motion video.
+3. Upload the mascot as Character image.
+4. Keep Kling 3.0 Pro Motion Control, set Orientation to Follow the video, and describe the performance if you like.
+5. Press Generate and review the result.
+
+### Swap a product in existing footage (Motion control)
+
+1. Switch to Motion control and select Objects swap.
+2. Upload the original clip as Motion video.
+3. Add product reference images as Character images.
+4. Choose Seedance 2.5 Motion Control and a duration that fits.
+5. Press Generate.
+
+### Restyle a clip with a prompt
+
+1. Choose WAN 2.2 Edit Video or Luma Modify Video.
+2. Upload the clip.
+3. Write a prompt such as make it look like a watercolor painting.
+4. Press Process Video.
+
+## Use cases
+
+### Clean up a social clip
+
+Upscale and caption a short vertical video.
+
+1. Process with AI Video Upscaler.
+2. Press Add AI Captions on the result.
+3. Download.
+
+**Result:** A sharper video with captions.
+
+### Recreate a performance with a new character
+
+Use a real person's performance to drive a brand character.
+
+1. Use Recast or Motion control.
+2. Upload motion video and character images.
+3. Generate.
+
+**Result:** A video of the character repeating the performance.
+
+### Cut highlights from a long video
+
+Use AI Clipping to get short segments.
+
+1. Select AI Clipping.
+2. Upload the video.
+3. Press Process Video.
+
+**Result:** Short clips from the source (how they are delivered is not documented in the page).
+
+## Limits to know about
+
+- **Large video files**: Files over 50 MB are rejected with: This file is too large for MuAPI (images 10 MB, videos 50 MB, other 10 MB). Workaround: Trim or compress the video before uploading.
+- **Few visible options per tool**: For example, upscalers run with their defaults and translate has no language selector visible in the code read. Workaround: Try the other upscale tool, or use Video Studio, which has its own tool options such as target resolution.
+- **Prompt only on some tools**: The Prompt (optional) box is hidden for most tools. Workaround: Choose WAN 2.2 Edit Video or Luma Modify Video when you need a text instruction.
+
+## Troubleshooting
+
+- **Output looks the same as the input** Why: Some tools (like AI Video Upscaler) change quality, not content, and the page has no strength controls. Fix: Compare at full size, or try Topaz Video Upscale or AI Video Upscaler Pro.
+- **Character does not match the reference image** Why: Low quality or cropped character images make the match weaker. Fix: Use a sharp, well lit, uncropped image; add more images in Motion control.
+- **Result is longer or shorter than expected** Why: Motion control clamps duration to the model range (4 to 15 or 4 to 30 seconds). Fix: Pick the model and duration that fit your clip.
+- **Tab opens on the wrong mode** Why: The URL contains ?mode=recast or ?mode=control. Fix: Use the Tools button in the top toggle.
+
+## FAQ
+
+**What can I do in Video Tools?**
+
+On the Tools tab you can upscale, edit, reframe, clip, remix, translate, remove a Seedance watermark or add AI captions, using one of 13 tools. The Recast and Motion control tabs transfer motion from a video onto characters.
+
+**What is the difference between Recast and Motion control?**
+
+Recast drives one character image with the motion from a video using Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate. Motion control rebuilds the whole scene with one or more new characters and assets using Seedance models, with Motion transfer and Objects swap modes.
+
+**How big can my video be?**
+
+MuAPI allows videos up to 50 MB and images up to 10 MB.
+
+**Can I open Recast or Motion control directly?**
+
+Yes. Add ?mode=recast or ?mode=control to the Video Tools address, or use the top toggle.
+
+**How long can a Motion control video be?**
+
+From 4 seconds up to 15 seconds with Seedance 2.0 Motion Control, or up to 30 seconds with the Seedance 2.5 models. The default is 5 seconds.
+
+**Does Recast need a prompt?**
+
+No. It is optional, and the prompt box is disabled for Runway Act Two, which does not take a prompt.
+
+**Where are my results saved?**
+
+Tools results are registered in your generation history and shown on the page with Download Video. Recast and Motion control keep your last 30 results in a gallery in this browser.
+
+**Can I add captions to the result?**
+
+Yes, press Add AI Captions under the result on the Tools tab (shown for video results), or use the AI Captions (Vadoo) tool.
+
+## Tips
+
+- Use steady footage with one clear subject for Recast and Motion control.
+- Use the shortest clip that does the job to save time.
+- For Recast, try both Orientation options if the character faces the wrong way.
+- In Motion control add several reference images for a better character match (up to the model limit).
+- Keep source videos at 50 MB or less and use common formats like MP4.
+- Run one tool at a time and download each result before the next step.
+- Upscale last, after edits and captions are done, to avoid repeating work.
+
+## Related studios
+
+- **Video Studio**: Video generation plus its own list of video tools such as extend and edit. Move there when: When you need text-to-video, image-to-video or longer continuations.
+- **Animate Studio**: Image to video. Move there when: When you only have a still image.
+- **Effects Studio**: Preset effects for photos. Move there when: For one-click styles.
+- **AI VFX Studio**: Hollywood camera moves, explosive VFX and AI effects from a single image.
+- **Lip Sync Studio**: Syncs lips to new audio. Move there when: When the speech or dubbing is the goal.
+- **Avatar Studio**: Create talking avatars and lip sync videos.
+- **Upscale Suite**: Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).
+- **Timeline Editor**: Manual editor. Move there when: To trim, join or add music after processing.
+- **Audio Studio**: Generate music, speech and sound effects.

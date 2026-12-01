@@ -1,6 +1,6 @@
-// Smart Video Academy — browses ALL imported tracks (15) from the cloned
-// upstream academy. Lessons/Templates are catalog-driven; track 01 keeps its
-// rich interactive editors, the other 14 render as documents via the Markdown
+// Smart Video Academy — browses every track in the catalog: the 15 imported creator-academy tracks, the Studio Guides
+// track (16) and the studio-by-studio course (17-23, generated from the studio guides). Lessons/Templates are
+// catalog-driven; track 01 keeps its rich interactive editors, the others render as documents via the Markdown
 // renderer. Mounted by the router as the `academy` route.
 import { routeHash } from '../../lib/routeUrl.js';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -380,7 +380,7 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
               </div>
               <Bullets title="The concept" items={rich.concept} accent="bg-sky-400" />
               <Bullets title="Do it" items={rich.doIt} accent="bg-emerald-400" />
-              <Bullets title="Launch it (get paid)" items={rich.launchIt} accent="bg-amber-400" />
+              <Bullets title={rich.launchTitle || 'Launch it (get paid)'} items={rich.launchIt} accent="bg-amber-400" />
               <Bullets title="Exercises" items={rich.exercises} />
             </>
           ) : (
@@ -440,6 +440,14 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
           <p className="text-sm text-white/60">
             Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe.
           </p>
+          {lesson.openRoute ? (
+            <button
+              onClick={() => navigate(lesson.openRoute)}
+              className="inline-flex items-center gap-2 rounded-xl bg-white text-neutral-900 font-semibold text-sm px-3 py-2 hover:bg-white/90 transition"
+            >
+              <Icon name="Sparkles" size={14} /> Open this studio and try it <Icon name="ArrowRight" size={14} />
+            </button>
+          ) : null}
           {relatedTemplates.map((t) => (
             <div key={t.id} className={cardCls + ' flex items-center justify-between gap-4'}>
               <div>
@@ -579,7 +587,7 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
             <h1 className="text-3xl font-black text-white tracking-tight mt-1">AI Creator Academy</h1>
             <p className="text-sm text-white/60 mt-2 max-w-2xl">
               {ACADEMY_TRACKS.length} tracks, {ACADEMY_LESSONS.length} lessons and {ACADEMY_TEMPLATE_META.length} templates
-              imported from the creator academy. Learn the concept, see the real examples, then create with SmartVideo's studios.
+              from the creator academy and a lesson, with tour video and screenshots, for every studio. Learn the concept, see the real examples, then create with SmartVideo's studios.
             </p>
           </div>
           {overallProgress.total > 0 ? (

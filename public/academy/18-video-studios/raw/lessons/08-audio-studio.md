@@ -1,0 +1,265 @@
+# Audio Studio
+
+> Generate music, speech and sound effects.
+
+## What it is
+
+Audio Studio is one form for several kinds of audio. You choose a model (for example Suno for songs, MiniMax, ElevenLabs, Gemini or Fish Audio for speech, Lyria or MiniMax Music for music, Suno Generate Sounds or MM Audio for sound effects), type a prompt, set the controls the model offers, and click 'Generate Audio'. The form changes with the model: music models show a Style list, speech models show a Voice list, and many newer models show their own controls (voice, lyrics, tempo, reference audio, and so on) built from the model's options. Generated tracks appear in a waveform player with play, mute, volume, a Download Audio button and an Audio Editor panel, and are kept in a history grid. You can also drag an audio file onto the page to use as a reference input for models that accept audio.
+
+**Best for:** Creators who need background music, a voice-over, a song, or sound effects for videos, and beginners who want to try several audio models from one place.
+
+## When to use it
+
+- You need background music or a full song for a video.
+- You need a narration or voice-over from written text (text-to-speech).
+- You need sound effects or ambience.
+- You want to clone a voice, extend, remix or add vocals/instrumentals to an existing track using the Suno or MiniMax tools.
+- You need an audio file to feed into Lip Sync Studio or Avatar Studio.
+
+## Key features
+
+- Model picker with search and provider filter covering music, speech, voice cloning and sound-effect models.
+- Prompt box: 'Describe the music or speech you want to generate...'.
+- Style list for music models: Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient.
+- Duration buttons: 15s, 30s, 60s, 120s.
+- Voice list for MiniMax speech models: Female 1, Male Qingse.
+- Tone list (Neutral, Cheerful, Serious, Excited, Calm, Empathetic, Warm, Authoritative): shown only for a model whose settings include a tone field. No current model has one.
+- Emotion list (None, Happy, Sad, Angry, Surprised, Fearful, Disgusted, Neutral): shown only for a model whose settings include an emotion field. No current model has one.
+- Speed slider (0.5x to 2.0x) for speech models. A Pitch slider appears only for a model whose settings include a pitch field; for speech models without one, the studio shows a hint to describe the delivery in the prompt.
+- Model-specific controls built from each model's options: toggles, dropdowns, sliders, audio uploaders.
+- Reference attachments: upload an audio track (or drop an audio file on the page).
+- Waveform player with Play, Mute, Volume, time display and 'Download Audio'.
+- Audio Editor with Trim and End sliders, Fade In, Fade Out, Apply Edits and Reset.
+- History grid of your last 30 results and recovery of jobs still running after a page reload.
+- Thumbnail button (square cover art), more-tools menu (GTM Boost, Recipes, Prompts) and Personalize.
+
+## Modes
+
+- **Music**: Generates songs or instrumentals from a description, with optional Style and Duration. Use it for: Background music, jingles, songs.
+- **Speech**: Turns your text into spoken audio with a chosen voice. Use it for: Voice-overs and narration.
+- **Voice cloning**: Models Minimax Voice Clone and Suno Voice Cloning create a voice from an audio sample. Use it for: Reusing a consistent voice.
+- **Sound effects**: Suno Generate Sounds and MM Audio V2 create effects and ambience from a description. Use it for: Foley, impacts, ambience.
+
+## Every feature, one by one
+
+### Model selector
+
+Pick the audio model at the top of the page. The default is the first model in the list, Minimax Speech Turbo. Your last selected model and form values are remembered in this browser.
+
+**Why use it:** Different models are built for songs, speech, sound effects or voice cloning.
+
+**You need:** None.
+
+**Watch out:** Switching model clears model-specific options (they reset).
+
+### Prompt
+
+The text for the model: a description of the music, or the actual words to speak for speech models.
+
+**Why use it:** It is the main instruction for generation.
+
+**You need:** Required for models that use a prompt. If empty: 'Please enter a prompt for this model.'
+
+**Watch out:** Some models limit length: ElevenLabs v4 up to 2,000 characters, Lyria models up to 2,000 characters, Suno Generate Sounds up to 500 characters. The box is hidden for voice-clone models that take no prompt.
+
+### Style (music)
+
+A dropdown with 'Select a style' plus Pop, Rock, Electronic, Classical, Jazz, Hip Hop, Ambient. Shown for music models and models flagged as supporting styles.
+
+**Why use it:** Quickly steer the genre.
+
+**You need:** Optional.
+
+**Watch out:** Only visible for music-type or style-supporting models.
+
+### Duration
+
+Buttons 15s, 30s, 60s and 120s (30s is the default). The value is sent for music and other non-speech models.
+
+**Why use it:** Choose how long the track should be.
+
+**You need:** Optional.
+
+**Watch out:** Some models decide length themselves; for example Lyria 3 is described as producing clips up to 30 seconds. The button row is always visible but is not sent for MiniMax speech models.
+
+### Voice and Speed (speech)
+
+For MiniMax speech models (type tts) you get a Voice list (Female 1, Male Qingse) and a Speed slider from 0.5x to 2.0x. Some speech models, such as ElevenLabs Turbo 2.5, show their own Speed setting in the model options instead.
+
+**Why use it:** Adjust how a narrator sounds.
+
+**You need:** Optional (defaults: Female 1, 1.0x).
+
+**Watch out:** Tone, Emotion and Pitch controls appear only for a model that has those fields, and are then sent. None of the current models do, so speech models show a hint instead: describe the delivery in your prompt (for example 'in a warm, slow, cheerful voice').
+
+### Model-specific controls
+
+Newer models show their own options right under the prompt, for example ElevenLabs 'Voice' (voice_daniel, voice_liam), Suno 'Loop', 'Sound Tempo' and 'Sound Key', Suno vocal gender and style weight, MiniMax Music lyrics and instrumental toggle, and Gemini TTS speakers/scene settings.
+
+**Why use it:** Get the most out of that particular model.
+
+**You need:** Depends on the model.
+
+**Watch out:** Options and limits come from each model; read the small help text under each control.
+
+### Audio upload and drag and drop
+
+Models that need audio (for example Suno Add Vocals, Add Instrumental, Voice Cloning, Mashup) show an 'Upload audio track' area ('MP3, WAV, M4A up to 20MB'). Mashup shows up to 2 tracks. You can also use the attachment toolbar or drop an audio file anywhere on the page ('Drop audio to use as input').
+
+**Why use it:** Remix, extend, clone or add vocals to existing audio.
+
+**You need:** Only for models that need audio.
+
+**Watch out:** Own check: files over 20MB are rejected with 'Audio file exceeds 20MB limit.' The shared upload adapter may apply a stricter limit and show its own message. Dropping a non-audio file shows 'Drop an audio file (mp3, wav, m4a…)'.
+
+### Waveform player and Audio Editor
+
+After generation you see a waveform with Play, Mute, Volume and 'Download Audio'. Below it the Audio Editor offers Trim and End sliders (percent), Fade In, Fade Out, Apply Edits and Reset.
+
+**Why use it:** Preview and make quick edits.
+
+**You need:** A finished track.
+
+**Watch out:** Applying edits shows the toast 'Audio edits applied (trim/fade simulation)', which indicates the editor is a simple preview-style tool; use Timeline Studio or Workbench for real editing.
+
+### History and job recovery
+
+Results are added to a history grid (up to 30). If you reload while a job runs, the studio recovers it and shows 'Recovered a generation that finished while you were away'.
+
+**Why use it:** Do not lose long jobs.
+
+**You need:** None.
+
+**Watch out:** Stored locally in this browser.
+
+## How to use it
+
+1. Pick an audio model.
+2. Write a prompt (description for music or the words to speak for speech).
+3. Set style, duration, voice or other options.
+4. Upload reference audio if the model asks for it.
+5. Click Generate Audio.
+6. Play the result and click Download Audio.
+
+## Inputs
+
+- **Prompt**: Music description or the text to be spoken.
+- **Style** (optional): Genre choice for music models.
+- **Duration** (optional): 15s, 30s, 60s or 120s.
+- **Voice** (optional): Female 1 or Male Qingse for MiniMax speech models. Other speech models offer their own voice list in the model options.
+- **Speed** (optional): Slider 0.5x to 2.0x in 0.1 steps, default 1.0x, for speech models.
+- **Upload audio track** (optional): An audio file for models that edit, clone or extend audio.
+
+## What you get
+
+- An audio file (shown in a waveform player)
+- Downloadable file through 'Download Audio'
+- A history entry in this browser (up to 30)
+- Optional cover thumbnail (square) if you made one
+
+## Example workflows
+
+### Voice-over for a video
+
+1. Choose Minimax Speech HD or Eleven v4.
+2. Paste your script in Prompt.
+3. Pick a Voice.
+4. Click Generate Audio.
+5. Download Audio and add it to a video in Timeline Studio.
+
+### Background music
+
+1. Choose Suno Create Music.
+2. Write 'calm lo-fi beat with soft piano' as the prompt.
+3. Pick Style: Ambient or Electronic.
+4. Choose Duration 60s.
+5. Click Generate Audio and download.
+
+### Sound effect
+
+1. Choose Suno Generate Sounds.
+2. Type 'A car passing by'.
+3. Toggle Loop if you need a loopable sound.
+4. Generate and download.
+
+## Use cases
+
+### Narration for a talking avatar
+
+Create speech, then animate a face to it.
+
+1. Generate speech in Audio Studio and download it.
+2. Open Lip Sync Studio (#/lipsync) or Avatar Studio (#/avatar).
+3. Upload the portrait and the audio file.
+
+**Result:** A talking-head video.
+
+### Short jingle
+
+A 15 to 30 second music clip for intros.
+
+1. Choose a music model.
+2. Describe mood and instruments.
+3. Pick Duration 15s or 30s.
+4. Generate.
+
+**Result:** A short music clip.
+
+## Limits to know about
+
+- **No tone, emotion or pitch controls**: You cannot dial in tone, emotion or pitch with a control; the studio shows a hint instead. Workaround: Put the desired delivery in the prompt text (for example 'in a calm, warm voice'), or choose a model with its own expressive settings (for example Eleven v4 or Gemini TTS).
+- **Fixed duration buttons**: You cannot enter an exact length such as 45 seconds. Workaround: Generate the nearest length and trim in the Audio Editor or Timeline Studio.
+- **Basic editor**: Trim and fade are simple. Workaround: Download and edit in Timeline Studio (#/timeline) or Workbench (#/workbench).
+
+## Troubleshooting
+
+- **My model has different controls than another model** Why: The form is built from each model's options. Fix: Read the control labels and help text for your model.
+- **A model needs an audio upload but I only have text** Why: Edit tools like Add Vocals, Add Instrumental, Voice Cloning and Mashup need an input track. Fix: Generate a track first with Suno Create Music, download it, then upload it.
+- **My settings were remembered from last time** Why: The studio saves your model, prompt and options in this browser. Fix: Change them in the form or clear the prompt.
+
+## FAQ
+
+**Can Audio Studio make songs with lyrics?**
+
+Yes, with models such as Suno Create Music and MiniMax Music 3.0 (which has a lyrics option). Describe the song or enter lyrics where the model provides a lyrics field.
+
+**Which model is the default?**
+
+The first in the list, Minimax Speech Turbo, unless the studio restored a previously used model.
+
+**How long can the audio be?**
+
+The Duration buttons offer 15s, 30s, 60s and 120s, but each model decides what it can really produce; for example Lyria 3 is described as clips up to 30 seconds.
+
+**Can I clone a voice?**
+
+Yes, with Minimax Voice Clone or Suno Voice Cloning by uploading an audio sample. Make sure you have permission to use the voice.
+
+**Is there a Tone, Emotion or Pitch control?**
+
+Only for a model that has those settings, and none of the current models do, so the studio shows a hint instead. Describe the delivery in your prompt, or use a model with expressive settings such as Eleven v4 or Gemini TTS.
+
+**Where do I use the audio I make?**
+
+Download it, then upload it to Lip Sync Studio, Avatar Studio, Timeline Studio or Render Studio.
+
+## Tips
+
+- Be specific with music genres and moods.
+- Use SSML tags for advanced speech control (where the chosen speech model supports them).
+- Combine multiple sound effects for ambience.
+- Write numbers and acronyms the way you want them spoken.
+- Download your favorite results; history is only stored in this browser.
+- Test with a short prompt and duration first.
+- Put genre, mood, tempo and instruments in the prompt for music.
+- Use separate generations for narration and music and mix them in a timeline.
+- Use a stricter, shorter script for clearer speech.
+
+## Related studios
+
+- **Lip Sync Studio**: Uses your audio to animate a face. Move there when: After you have a voice track.
+- **Avatar Studio**: Uses your audio for talking avatars. Move there when: After you have a voice track.
+- **Video Studio**: Generates video, some models with audio. Move there when: When you want visuals as well as sound.
+- **Timeline Editor**: Places audio on a timeline with video. Move there when: When you need to mix voice and music with footage.
+- **Video Render**: Export and finish a generated video with presets and format options.
+- **Animation Agent**: Describe an animation and the agent writes, previews and renders it as an MP4.

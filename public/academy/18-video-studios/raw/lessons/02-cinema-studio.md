@@ -1,0 +1,264 @@
+# Cinema Studio
+
+> Cinematic shots with real camera, lens and movement controls.
+
+## What it is
+
+Cinema Studio is a prompt bar plus a set of cinematography controls. You describe your scene, choose a camera body, lens, focal length and aperture (from the summary card or the camera overlay), then choose a camera movement and film look (in the Quick camera builder). When you press the generate button the studio writes all of those choices into one long cinematic prompt and sends it to the video model you picked. You can start from text only (text-to-video), from a start-frame image (image-to-video), or from a start and end frame (first/last-frame video). A Video / Image switch lets you render a cinematic still instead of a video. Results appear on a result screen with Regenerate, Download, Copy Prompt, Copy Link/Image, + New Shot and Publish to Social, plus a History rail.
+
+**Best for:** Creators who want film-style shots with a specific camera and lens look, and who prefer picking cinematography options from lists rather than writing technical prompt wording by hand.
+
+## When to use it
+
+- You want a single cinematic shot with a chosen camera body and lens look (for example Grand Format 70mm Film with Classic Anamorphic).
+- You want to control focal length (8, 14, 24, 35, 50, 85 mm) and aperture (f/1.4, f/4, f/11) through simple choices.
+- You want a camera movement such as Dolly In, Crane Up, Orbit, FPV Drone or Handheld, and a film look such as Anamorphic, Teal & Orange or Moody Noir.
+- You have a still image (a scene, a location, a character) that should become the first frame of a cinematic shot, optionally with an end frame.
+- You want a cinematic still image rather than a video (switch to Image).
+
+## Key features
+
+- Cinema Prompt Builder: a collapsible card with a 'Base scene description...' box, Camera and Lens lists and a live prompt preview; the 'Use in Prompt' button copies the built prompt into the main prompt box.
+- Camera settings overlay opened from the summary card (tooltip 'Open camera settings') with four columns: Camera, Lens, Focal Length, Aperture.
+- Quick camera builder (tooltip 'Quick camera builder'): Camera, Lens, Focal, Aperture, Movement and Film Look lists with a Preview and a 'Use This Setup' button.
+- Video / Image output switch (your choice is remembered in the browser).
+- Model button with a split-pane catalog picker for 'Text to Video' and 'Image to Video' models and a search box ('Search models...').
+- Aspect ratio choices 16:9, 21:9, 9:16, 1:1, 4:5 and resolution choices 1K, 2K, 4K.
+- Attachment toolbar for Start frame, End frame, Image, Video and Audio references; a stock-photo button ('Select Reference Scene') for a reference scene.
+- Character Lock toggle, GTM Boost in the three-dot menu, Personalize and Thumbnail buttons, and an Advanced panel.
+- Result actions: ↻ Regenerate, ↓ Download, ⧉ Copy Prompt, ⧉ Copy Link / Copy Image, + New Shot, Add AI Captions, Publish to Social, and a History rail.
+- Reload recovery: a generation that finished while you were away is restored with the toast 'Recovered a generation that finished while you were away'.
+
+## Modes
+
+- **Text-to-video**: No images attached, Video selected. Uses the text-to-video model you picked (default is the first in the list, Seedance Lite). Use it for: Create a shot from words.
+- **Image-to-video**: A start frame is attached. Uses the image-to-video model you picked (or the first one). Use it for: Turn a scene or location picture into a moving shot.
+- **First/last-frame video**: Both frames attached. Uses seedance-2.5-first-last-frame. Use it for: Controlled start and end.
+- **Image mode**: Still render with nano-banana-pro or nano-banana-pro-edit (when a start frame is attached). Use it for: Preview a look or make a cinematic still.
+
+## Every feature, one by one
+
+### Camera and lens controls
+
+Click the summary card to open the camera overlay. Choose a Camera (Modular 8K Digital, Full-Frame Cine Digital, Grand Format 70mm Film, Studio Digital S35, Classic 16mm Film, Premium Large Format Digital), a Lens (Creative Tilt Lens, Compact Anamorphic, Extreme Macro, 70s Cinema Prime, Classic Anamorphic, Premium Modern Prime, Warm Cinema Prime, Swirl Bokeh Portrait, Vintage Prime, Halation Diffusion, Clinical Sharp Prime), a Focal Length (8, 14, 24, 35, 50, 85) and an Aperture (f/1.4, f/4, f/11). Defaults are the first camera, the first lens, 35mm and f/1.4.
+
+**Why use it:** Each choice is turned into plain-English camera wording in the prompt (for example 'shot on a grand format 70mm film camera', 'using a classic anamorphic lens at 35mm (natural cinematic perspective)', 'aperture f/1.4, shallow depth of field, creamy bokeh').
+
+**You need:** None. Defaults are filled in.
+
+**Watch out:** These work by adding words to the prompt; they do not change the model's real optics, and results vary by model.
+
+### Camera movement
+
+Set in the Quick camera builder under 'Movement'. Options as shown on screen: Static, Dolly In, Dolly Out, Crane Up, Orbit, FPV Drone, Handheld, Pan, Tilt, Dolly Zoom. Dolly Zoom adds the wording 'Hitchcock dolly zoom (vertigo effect)'. Default is Static.
+
+**Why use it:** Adds a movement phrase such as 'slow dolly in toward the subject' or 'smooth 360 orbit around the subject' to the prompt.
+
+**You need:** Open the Quick camera builder and press 'Use This Setup'.
+
+**Watch out:** Movement is only a prompt hint; the video model may follow it loosely.
+
+### Film look
+
+Set in the Quick camera builder under 'Film Look'. Options: Natural, Anamorphic, Teal & Orange, Moody Noir, Vintage, Neon Nights, Documentary, Golden Hour. Default is Natural.
+
+**Why use it:** One choice sets the colour and mood wording, for example 'teal and orange blockbuster grade' or 'warm golden-hour glow'.
+
+**You need:** Open the Quick camera builder and press 'Use This Setup'.
+
+**Watch out:** Prompt wording only.
+
+### Cinema Prompt Builder
+
+A collapsed card titled 'Cinema Prompt Builder' ('Build cinematic prompts with camera & lens metadata'). Type a base scene, choose a Camera and Lens and read the compiled prompt, then press 'Use in Prompt' to place it into the main prompt box.
+
+**Why use it:** Lets you see and edit the full cinematic wording before generating.
+
+**You need:** A base scene description. Until you type one it shows 'Cinematic prompt will appear here...'.
+
+**Watch out:** This builder uses a fixed 35mm and f/1.4 and does not include Movement or Film Look; those are added on generate from your saved settings.
+
+### Video / Image switch
+
+A two-button switch at the start of the toolbar. 'Video' renders a clip with the model you picked. 'Image' renders a cinematic still using the nano-banana-pro model (or nano-banana-pro-edit when you attached a start frame), at 1K, 2K or 4K.
+
+**Why use it:** Test a look cheaply as a still before spending on video.
+
+**You need:** Optional start frame.
+
+**Watch out:** In Image mode your selected video model is not used.
+
+### Start frame and End frame
+
+Attach a Start frame to make the studio switch to an image-to-video model. Attach both Start frame and End frame and the studio uses the 'seedance-2.5-first-last-frame' model to pin both ends of the clip.
+
+**Why use it:** Control exactly how the shot begins and ends.
+
+**You need:** One or two images.
+
+**Watch out:** If you drop a non-image file on the start-frame area you see 'Drop an image to use as the start frame.'
+
+### Reference attachments (Image, Video, Audio)
+
+The attachment toolbar also lets you add extra reference images, videos and audio, which are sent to the model when the model accepts them.
+
+**Why use it:** Guide the look, motion or sound.
+
+**You need:** Files.
+
+**Watch out:** Whether a given model uses references is model dependent. Upload errors appear as a toast with the reason.
+
+### Character Lock
+
+A toggle labelled 'Character Lock'. When on, the studio reuses a stored character reference and after a successful result saves the new result as the stored reference.
+
+**Why use it:** Keep the same character across shots.
+
+**You need:** A first successful generation to store the reference.
+
+**Watch out:** Effect depends on the model.
+
+### Result screen
+
+↻ Regenerate runs again, ↓ Download saves the file, ⧉ Copy Prompt copies your prompt text, ⧉ Copy Link (videos) or ⧉ Copy Image (stills) copies the media link or image, + New Shot returns to the prompt bar, Add AI Captions captions a video, Publish to Social opens publishing.
+
+**Why use it:** Finish and share your shot.
+
+**You need:** A finished result.
+
+**Watch out:** Copy buttons can fail with 'Could not copy the prompt' or 'Could not copy' if the browser blocks the clipboard.
+
+## How to use it
+
+1. Open Cinema Studio (#/cinema).
+2. Write the scene in the prompt box.
+3. Open camera settings and choose camera, lens, focal length and aperture.
+4. Open the Quick camera builder, choose Movement and Film Look, press 'Use This Setup'.
+5. Pick a model, aspect ratio and resolution.
+6. Press the generate button and wait for 'SHOOTING...' to finish.
+7. Download, copy, regenerate or publish the result.
+
+## Inputs
+
+- **Prompt**: Your scene description. The studio appends the cinematography wording.
+- **Camera** (optional): Six camera bodies, first one is the default.
+- **Lens** (optional): Eleven lens looks, first one (Creative Tilt Lens) is the default.
+- **Focal Length** (optional): 8, 14, 24, 35, 50 or 85 mm. Default 35.
+- **Aperture** (optional): f/1.4 (shallow depth of field), f/4 (balanced), f/11 (deep focus). Default f/1.4.
+- **Aspect ratio** (optional): 16:9, 21:9, 9:16, 1:1 or 4:5. Default 16:9.
+- **Resolution** (optional): 1K, 2K, 4K in the picker; default label 2K. For video, if the model lists its own resolutions the first one is used unless you changed the resolution yourself.
+- **Start / End frame** (optional): Images used as first and last frame.
+
+## What you get
+
+- A cinematic video clip or a cinematic still image
+- Downloadable file
+- History rail entries
+- Copyable prompt and link
+
+## Example workflows
+
+### Moody noir street shot
+
+1. Prompt: 'A detective lights a cigarette under a flickering streetlamp in the rain'.
+2. Camera settings: Studio Digital S35, Vintage Prime, 35mm, f/1.4.
+3. Quick camera builder: Movement Dolly In, Film Look Moody Noir, press 'Use This Setup'.
+4. Aspect ratio 21:9, generate.
+
+### Image first, then video
+
+1. Switch to Image and generate a still with your look.
+2. Switch to Video, attach the still as Start frame.
+3. Generate to animate the same look.
+
+### Controlled start and end
+
+1. Attach a Start frame and an End frame.
+2. Describe the transition in the prompt.
+3. Generate (uses first/last-frame model).
+
+## Use cases
+
+### Film-look b-roll
+
+Quick atmospheric shots for a project.
+
+1. Pick a film look and movement.
+2. Generate several takes with Regenerate.
+
+**Result:** Short cinematic clips.
+
+### Product hero shot
+
+A product with macro lens and shallow depth of field.
+
+1. Attach product photo as Start frame.
+2. Lens Extreme Macro, aperture f/1.4, Movement Orbit.
+
+**Result:** An orbiting close-up clip.
+
+## Limits to know about
+
+- **Prompt-based camera controls**: Two models can render the same camera wording differently. Workaround: Try another model or add detail to your scene description.
+- **Fixed clip length**: You cannot pick a duration on the toolbar. Workaround: Open Advanced to see whether the model offers a duration control, or use Video Studio where Duration is a button.
+- **No extend or edit tools**: You cannot continue or edit a finished clip here. Workaround: Download the clip and use Video Studio.
+
+## Troubleshooting
+
+- **Result does not look like the chosen lens** Why: The lens is a text hint only. Fix: Repeat the look in your scene description and try another model.
+- **Model switched after attaching a frame** Why: Attaching a start frame switches to the first image-to-video model. Fix: Re-pick the model afterwards.
+- **Resolution changed by itself** Why: On model change the resolution takes the model's first listed value unless you set it yourself. Fix: Pick the resolution after choosing the model.
+
+## FAQ
+
+**Does Cinema Studio make video or images?**
+
+Both. The Video / Image switch decides. Video uses the model you pick; Image uses nano-banana-pro.
+
+**What is the Dolly Zoom movement?**
+
+It is the Hitchcock dolly zoom (vertigo effect) option in the movement list: the camera moves while the framing zoom changes the opposite way, so the background seems to stretch.
+
+**Where do I set movement and film look?**
+
+In the Quick camera builder (camera icon button). Choose Movement and Film Look, then press 'Use This Setup'. The summary card then shows your movement and look.
+
+**Can I set the video length?**
+
+There is no duration button on the main toolbar. The studio uses the model's first listed duration; check the Advanced panel for extra controls.
+
+**Can I use my own picture?**
+
+Yes. Attach a Start frame (and optionally an End frame), or use the stock-photo button for a reference scene.
+
+**How do I keep the same character?**
+
+Switch on Character Lock. After a successful result the studio stores it as the character reference.
+
+**What is the difference from Video Studio?**
+
+Cinema Studio adds camera, lens, movement and film-look controls. Video Studio has more video workflows (edit, extend, motion transfer, watermark removal) and a per-model duration button.
+
+**Does it remember my work?**
+
+A History rail lists results from this session, and a job that finished while you were away is recovered on return.
+
+## Tips
+
+- Change one cinematography setting at a time so you can see what it does.
+- Pair a wide focal length (14-24mm) with FPV Drone or Dolly In for immersive shots; use 85mm with f/1.4 for portraits.
+- Anamorphic lenses and the Anamorphic film look give the classic widescreen movie feel (built-in help tip).
+- Use the Image switch to test a look cheaply before making a video.
+- Use @ in the prompt box to refer to characters and props where supported.
+- Describe the subject, action and place first; let the controls handle camera language.
+- Use 21:9 or 16:9 for a cinematic frame and 9:16 for social.
+- Keep the prompt focused on one shot.
+
+## Related studios
+
+- **Video Studio**: Video Studio is the general video generator. Move there when: When you need edit, extend, motion transfer or a duration button.
+- **Cinema Templates**: Guided cinematic formats. Move there when: When you want a ready structure like trailer or brand film.
+- **Storyboard Studio**: Plan shots as frames. Move there when: For multi-shot stories.
+- **Image Studio**: Generate images from text or reference photos with 80+ AI models.
+- **Animate Studio**: Turn any image or product shot into a 3-12s video with AI motion.
+- **Video Render**: Export and finish a generated video with presets and format options.
