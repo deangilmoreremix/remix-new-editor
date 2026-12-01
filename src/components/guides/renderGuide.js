@@ -115,6 +115,9 @@ export const GUIDE_CSS = `
 .sg-foot{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;color:var(--mute)}
 .sg-foot .sg-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between}
 .sg-foot nav{display:flex;flex-wrap:wrap;gap:14px}
+.sg-foot .sg-dir{flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 28px;margin-bottom:12px}
+.sg-foot .sg-dir strong{display:block;color:#fff;font-size:13px;margin-bottom:8px}
+.sg-foot .sg-dir ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .sg-foot a{text-decoration:none;color:var(--mute)}
 .sg-foot a:hover{color:var(--accent)}
 .sg-cat{margin:0 0 48px;scroll-margin-top:80px}
@@ -169,13 +172,15 @@ function topBar() {
   </nav></div></header>`;
 }
 
-function footer(guides) {
+function footer(guides, groups = []) {
   const cats = GUIDE_CATEGORIES.map((c) => `<a href="/studios/#${esc(slugCat(c.id))}">${esc(c.title)}</a>`).join('');
+  // Every guide links to every other guide from here, so link weight flows across all of them.
+  const dir = groups.map((c) => `<div><strong>${esc(c.title)}</strong><ul>${c.guides.map((x) => `<li><a href="${guideHref(x.slug)}" title="${esc(`${x.name}: ${x.shortDescription}`)}">${esc(x.name)}</a></li>`).join('')}</ul></div>`).join('');
   return `<footer class="sg-foot"><div class="sg-wrap">
+  <nav class="sg-dir" aria-label="All studio guides">${dir}</nav>
   <span>© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${guides} studio guides</span>
   <nav aria-label="Guides">${cats}<a href="/">Home</a></nav></div></footer>`;
 }
-
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 function img(src, alt, eager = false) {
@@ -238,7 +243,7 @@ export function wireTourVideo(root = document) {
 }
 
 /** Full HTML (inside #app) for one studio guide. */
-export function renderGuideHtml(g, allCount) {
+export function renderGuideHtml(g, allCount, groups = []) {
   const toc = [];
   const parts = [];
   const add = (id, label, html) => { if (html) { toc.push([id, label]); parts.push(html); } };
@@ -305,7 +310,7 @@ export function renderGuideHtml(g, allCount) {
   ${parts.join('')}
   <div class="sg-band"><h2>Try ${esc(g.name)} now</h2><p>Open the studio and put these features to work, or browse the guides for all ${allCount} studios.</p>
   <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.route)}">Open ${esc(g.name)}</a><a class="sg-btn ghost" href="/studios/">All studio guides</a></div></div>
-  </main>${footer(allCount)}</div>`;
+  </main>${footer(allCount, groups)}</div>`;
 }
 
 const arr = (v) => (Array.isArray(v) ? v : []);
@@ -326,8 +331,13 @@ export function renderHubHtml(groups, total, notFound = '') {
   <nav class="sg-toc" aria-label="Categories"><strong>Categories</strong><ul>${groups.map((c) => `<li><a href="#${slugCat(c.id)}">${esc(c.title)} (${c.guides.length})</a></li>`).join('')}</ul></nav>
   ${groups.map((c) => `<section class="sg-cat" id="${slugCat(c.id)}" aria-labelledby="${slugCat(c.id)}-h"><h2 id="${slugCat(c.id)}-h">${esc(c.title)}</h2><p class="sg-sub">${esc(c.blurb)}</p>
     <div class="sg-rel">${c.guides.map((g) => `<a class="sg-tile" href="${guideHref(g.slug)}">${img(g.thumbnail, g.name)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${g.features.length} features →</span></div></a>`).join('')}</div></section>`).join('')}
-  </main>${footer(total)}</div>`;
+  </main>${footer(total, groups)}</div>`;
 }
+
+/** ISO 8601 duration for schema.org, e.g. 127 -> PT2M7S. */
+export const isoDuration = (sec) => { const t = Math.max(0, Math.round(Number(sec) || 0)); return `PT${Math.floor(t / 60)}M${t % 60}S`; };
+// The tour data has no upload date, so use the build date (stable within one build).
+export const videoUploadDate = () => new Date().toISOString().slice(0, 10);
 
 /** Head metadata for a guide (or the hub when g is null). */
 export function guideHead(g, origin, groups) {
@@ -369,6 +379,14 @@ export function guideHead(g, origin, groups) {
       { '@type': 'ListItem', position: 3, name: g.name, item: url }] 
 },
   ];
+  if (g.tour) {
+    jsonLd.push({
+      '@context': 'https://schema.org', '@type': 'VideoObject', name: `${g.name} tour`,
+      description: `A captioned walkthrough of ${g.name}: ${g.shortDescription || g.description}`,
+      thumbnailUrl: abs(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster), uploadDate: videoUploadDate(),
+      duration: isoDuration(g.tour.seconds), contentUrl: g.tour.video, embedUrl: url, inLanguage: 'en',
+    });
+  }
   if (g.steps.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use ${g.name}`, step: g.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) });
   if (g.faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faqs.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) });
   return { title: g.seo.title, description: g.seo.description, keywords: g.seo.keywords, canonical: url, image: abs(g.overview), jsonLd };

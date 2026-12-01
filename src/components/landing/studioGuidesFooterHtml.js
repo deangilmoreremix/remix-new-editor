@@ -17,7 +17,7 @@ export function studioGuidesFooterInner(index) {
             <h3 class="text-sm font-semibold text-white mb-2">${esc(c.title)}</h3>
             <ul class="space-y-1">
               ${c.guides.map((g) => `
-                <li><a href="/studios/${esc(g.slug)}/" class="text-sm text-gray-400 hover:text-cyan-400 hover:underline transition-colors">${esc(g.name)}</a></li>`).join('')}
+                <li><a href="/studios/${esc(g.slug)}/" title="${esc(`${g.name}: ${g.shortDescription}`)}" class="text-sm text-gray-400 hover:text-cyan-400 hover:underline transition-colors">${esc(g.name)}</a></li>`).join('')}
             </ul>
           </div>`).join('')}
       </nav>

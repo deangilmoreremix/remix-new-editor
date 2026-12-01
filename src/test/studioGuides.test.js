@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { GUIDES, GUIDES_BY_CATEGORY, getGuide } from '../data/studioGuides.js';
-import { renderGuideHtml, renderHubHtml, guideHead } from '../components/guides/renderGuide.js';
+import { renderGuideHtml, renderHubHtml, guideHead, isoDuration } from '../components/guides/renderGuide.js';
 import GUIDE_INDEX from '../data/studioGuideIndex.json';
 import { UNLISTED_GUIDES } from '../data/studioGuides.core.js';
 
@@ -60,5 +60,25 @@ describe('studio feature guides', () => {
   it('escapes content', () => {
     const g = { ...getGuide('image-studio'), name: '<script>x</script>' };
     expect(renderGuideHtml(g, 1)).not.toContain('<script>x</script>');
+  });
+
+  it('every guide with a tour gets VideoObject markup with a valid ISO duration', () => {
+    expect(isoDuration(127)).toBe('PT2M7S');
+    expect(isoDuration(60)).toBe('PT1M0S');
+    const withTour = GUIDES.filter((g) => g.tour);
+    expect(withTour.length).toBe(GUIDES.length);
+    for (const g of withTour) {
+      const v = guideHead(g, 'https://example.com', GUIDES_BY_CATEGORY).jsonLd.find((j) => j['@type'] === 'VideoObject');
+      expect(v, g.slug).toBeTruthy();
+      expect(v.duration, g.slug).toMatch(/^PT\d+M\d+S$/);
+      expect(v.thumbnailUrl, g.slug).toMatch(/^https:\/\//);
+      expect(v.contentUrl, g.slug).toMatch(/^https:\/\//);
+    }
+  });
+
+  it('every guide page footer links all guides, with descriptive titles', () => {
+    const html = renderGuideHtml(GUIDES[0], GUIDES.length, GUIDES_BY_CATEGORY);
+    const dir = html.slice(html.indexOf('<nav class="sg-dir"'));
+    for (const g of GUIDES) expect(dir, g.slug).toContain(`href="/studios/${g.slug}/" title="${g.name}: `);
   });
 });
