@@ -100,9 +100,10 @@ export function openStockMediaBrowser({
   controls.className = 'px-4 md:px-8 py-3 border-b border-white/5 shrink-0';
   controls.innerHTML = `
     <div class="flex items-center gap-2 flex-wrap">
-      <div class="flex gap-1 bg-white/5 p-1 rounded-xl">
-        ${availableProviders.map(p => `<button class="tab-btn px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all btn-secondary-modern" data-provider="${p}">${p.charAt(0).toUpperCase() + p.slice(1)}</button>`).join('')}
+      <div class="provider-tabs flex gap-1 bg-white/5 p-1 rounded-xl${availableProviders.length > 1 ? '' : ' hidden'}">
+        ${availableProviders.map(p => `<button class="tab-btn px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all" data-provider="${p}">${p.charAt(0).toUpperCase() + p.slice(1)}</button>`).join('')}
       </div>
+      <div class="section-tabs flex gap-1 bg-white/5 p-1 rounded-xl"></div>
       <input type="text" placeholder="Search stock media..." class="ml-auto bg-white/5 border border-white/10 rounded-xl px-4 py-2 text-white text-xs placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors w-48 md:w-64 search-input" />
       <select class="type-filter-select bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-[10px] focus:outline-none cursor-pointer">
         <option value="all">All Types</option>
@@ -152,7 +153,12 @@ export function openStockMediaBrowser({
 
   function updateTabButtons() {
     const tabs = getAvailableTabs();
-    const tabContainer = controls.querySelector('.bg-white\\/5');
+    controls.querySelectorAll('.provider-tabs [data-provider]').forEach(btn => {
+      const on = btn.getAttribute('data-provider') === activeProvider;
+      btn.classList.toggle('btn-secondary-modern', on);
+      btn.classList.toggle('text-secondary', !on);
+    });
+    const tabContainer = controls.querySelector('.section-tabs');
     if (!tabContainer) return;
     tabContainer.innerHTML = tabs.map(tab =>
       `<button class="tab-btn px-3 py-1.5 rounded-lg text-[10px] font-bold transition-all ${activeTab === tab ? 'btn-secondary-modern' : 'text-secondary hover:text-white'}" data-tab="${tab}">${tab.charAt(0).toUpperCase() + tab.slice(1).replace('-', ' ')}</button>`
@@ -454,7 +460,6 @@ export function openStockMediaBrowser({
 
     el.innerHTML = `
       <div class="aspect-video relative overflow-hidden bg-black/20">
-        ${createSafeImage(item.thumbnail || item.url, item.name || 'Stock media', 'w-full h-full object-cover')}
         ${isVideo ? '<div class="absolute inset-0 flex items-center justify-center"><div class="w-10 h-10 rounded-full bg-black/60 flex items-center justify-center"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div>' : ''}
         ${isGif ? '<div class="absolute top-2 right-2 px-2 py-0.5 bg-black/60 rounded text-[8px] font-bold text-white">GIF</div>' : ''}
         <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -463,10 +468,16 @@ export function openStockMediaBrowser({
         </div>
       </div>
       <div class="p-2">
-        <p class="text-white text-[10px] font-medium truncate">${safeSetText(item.name || '')}</p>
-        <p class="text-muted text-[8px] mt-0.5 capitalize">${item.provider || item.source} · ${item.type}</p>
+        <p class="item-name text-white text-[10px] font-medium truncate"></p>
+        <p class="item-meta text-muted text-[8px] mt-0.5 capitalize"></p>
       </div>
     `;
+    // Untrusted API text goes in via textContent; the thumbnail is a DOM node, not markup.
+    safeSetText(el.querySelector('.item-name'), item.name || '');
+    safeSetText(el.querySelector('.item-meta'), `${item.provider || item.source} · ${item.type}`);
+    el.querySelector('.aspect-video')?.prepend(
+      createSafeImage(item.thumbnail || item.url, item.name || 'Stock media', 'w-full h-full object-cover')
+    );
 
     el.querySelector('.select-btn')?.addEventListener('click', (e) => {
       e.stopPropagation();
