@@ -92,6 +92,7 @@ import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { OverlayEditor } from './guided/OverlayEditor'
 import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
 import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
+import { chaptersFromSettings } from '../../lib/chaptersFromSettings'
 import { captionsToTranscript } from '../../lib/captionsToTranscript'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
@@ -1633,6 +1634,7 @@ export default function PersonalizationModal() {
               publishNote={ctx.publishNote}
               canEditInVideoStudio={ctx.canEditInVideoStudio}
               captions={ctx.previewSettings?.captions}
+              previewSettings={ctx.previewSettings}
               result={result}
               resultTab={resultTab}
               setResultTab={setResultTab}
@@ -1898,10 +1900,30 @@ export function ResultView(props: any) {
     generateAgain, returnToEditing, retryBranding, outputType, setOutputType, download,
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
-    canPublish = true, canEditInVideoStudio = true, publishNote = '', captions,
+    canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
   } = props
   // The captions the video was made with become the viewer's transcript (none if it has no captions).
   const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
+  // Chapters only when this video IS the rendered composition (its layers were added in this browser): then its opening scene,
+  // the video, the end card and a closing scene are real parts of it. A plain AI clip has none, so it gets none.
+  const rendered = (result?.metadata as { exportStatus?: { render?: string } } | undefined)?.exportStatus?.render === 'ok'
+  const viewerChapters = useMemo(() => chaptersFromSettings(previewSettings, { rendered }), [previewSettings, rendered])
+  // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
+  const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
+  const getShareLink = useCallback(async () => {
+    const meta = (result?.metadata ?? {}) as { publishUrl?: string }
+    const web = [meta.publishUrl, result?.url].find((u) => typeof u === 'string' && /^https:\/\//i.test(u)) as string | undefined
+    if (!web) { setShare({ busy: false, url: '', message: 'This video only exists in this browser right now, so it has no web address to share. Download it, or create the final video again to save a copy.' }); return }
+    setShare({ busy: true, url: '', message: 'Creating your link…' })
+    try {
+      const { getLink } = await import('../../../../lib/resultActions/getLink.js')
+      const out = await getLink({ url: web, kind: 'video', title: source?.title || 'Personalized video', chapters: viewerChapters })
+      if (out.watchUrl) setShare({ busy: false, url: out.canonicalUrl || out.watchUrl, message: 'Your public link is ready.' })
+      else setShare({ busy: false, url: '', message: out.pageError || 'The page link could not be created.' })
+    } catch (error) {
+      setShare({ busy: false, url: '', message: (error as { message?: string } | null)?.message || 'The link could not be created. Please try again.' })
+    }
+  }, [result, source, viewerChapters])
   // "Use this frame" saves the frame as an image in the user's own Asset Library (free storage, signed-in only).
   const saveFrameToLibrary = useCallback(async ({ blob, time }: { blob: Blob; time: number }) => {
     const file = new File([blob], `frame-${Math.round(time * 1000)}ms.png`, { type: blob.type || 'image/png' })
@@ -2016,12 +2038,20 @@ export function ResultView(props: any) {
             </div>
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: C.cyanBorder }}>
               <div className="p-2 border-b" style={{ borderColor: C.cyanBorder }}><span className="text-xs font-semibold" style={{ color: C.cyan }}>PERSONALIZED</span></div>
-              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" transcript={viewerTranscript} onUseFrame={saveFrameToLibrary} />
+              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" transcript={viewerTranscript} chapters={viewerChapters.length ? viewerChapters : undefined} shareUrl={share.url || undefined} onUseFrame={saveFrameToLibrary} />
             </div>
           </div>
+          {share.message && (
+            <p data-testid="share-link-status" role="status" className="text-xs text-white/60">
+              {share.message} {share.url && <a href={share.url} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.cyan }}>{share.url}</a>}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <button onClick={download} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               <Download size={14} /> Download
+            </button>
+            <button data-testid="get-share-link" onClick={getShareLink} disabled={share.busy} title="Creates a public page for this video. Nothing is published until you click." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-60">
+              {share.busy ? 'Creating link…' : share.url ? 'Link ready' : 'Get share link'}
             </button>
             {/* Video Studio needs a stored video and a presenter photo (not a
                 video rendered in this browser). */}

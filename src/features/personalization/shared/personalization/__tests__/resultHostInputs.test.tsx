@@ -8,6 +8,8 @@ import { ResultView } from '../PersonalizationModal'
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }) }))
 
 const saveMock = vi.fn()
+const linkMock = vi.hoisted(() => vi.fn())
+vi.mock('../../../../../lib/resultActions/getLink.js', () => ({ getLink: (...a: unknown[]) => linkMock(...a) }))
 vi.mock('../../../lib/remixAssetLibrary', () => ({ saveToRemixAssetLibrary: (...args: unknown[]) => saveMock(...args) }))
 // Frame capture needs real video decoding, which jsdom does not have.
 vi.mock('../../../../../lib/playback/capture.js', async (importOriginal) => {
@@ -123,5 +125,65 @@ describe('what was already there still works', () => {
       expect(video.loop).toBe(true)
       expect(video.muted).toBe(true)
     }
+  })
+})
+
+describe('chapters and the share link on the result screen', () => {
+  const settings = { fps: 30, durationInFrames: 300, layers: [{ id: 'end', kind: 'endCard', visible: true }], captions: undefined }
+  const renderedResult = (extra: Record<string, unknown> = {}) => ({ type: 'video', url: 'https://cdn.example.com/personalized.mp4', metadata: { exportStatus: { render: 'ok' }, ...extra } })
+  const chapterTitles = (c: HTMLElement) => {
+    ;(personalized(c).querySelector('[data-panel="contents"]') as HTMLElement | null)?.click()
+    return [...personalized(c).querySelectorAll('[data-chapter-jump]')].map((b) => b.textContent)
+  }
+
+  it('lists the real parts of a rendered video as chapters', () => {
+    const { container } = render(createElement(ResultView, props({ result: renderedResult(), previewSettings: settings })))
+    const titles = chapterTitles(container).join(' | ')
+    expect(titles).toContain('Video')
+    expect(titles).toContain('End card')
+  })
+  it('has none for a plain AI clip that was never rendered with layers', () => {
+    const { container } = render(createElement(ResultView, props({ previewSettings: settings })))
+    expect(personalized(container).querySelector('[data-panel="contents"]')).toBeNull()
+  })
+
+  describe('Get share link', () => {
+    beforeEach(() => linkMock.mockReset())
+    const click = (c: HTMLElement) => fireEvent.click(c.querySelector('[data-testid="get-share-link"]') as HTMLElement)
+    const note = (c: HTMLElement) => c.querySelector('[data-testid="share-link-status"]')?.textContent || ''
+
+    it('publishes nothing until it is clicked', () => {
+      render(createElement(ResultView, props()))
+      expect(linkMock).not.toHaveBeenCalled()
+    })
+    it('creates the page with the real chapters, shows the link and turns on Copy link at this time', async () => {
+      linkMock.mockResolvedValue({ fileUrl: 'https://f/x.mp4', watchUrl: 'https://app.test/watch/v123', canonicalUrl: null, pageError: null })
+      const { container } = render(createElement(ResultView, props({ result: renderedResult(), previewSettings: settings })))
+      const btn = () => personalized(container).querySelector('[data-share="link"]') as HTMLButtonElement
+      expect(btn().disabled).toBe(true)
+      click(container)
+      await flush()
+      expect(linkMock).toHaveBeenCalledTimes(1)
+      const arg = linkMock.mock.calls[0][0]
+      expect(arg).toMatchObject({ url: 'https://cdn.example.com/personalized.mp4', kind: 'video' })
+      expect(arg.chapters.map((c: { title: string }) => c.title)).toEqual(['Video', 'End card'])
+      expect(note(container)).toContain('https://app.test/watch/v123')
+      expect(btn().disabled).toBe(false)
+    })
+    it('explains plainly when the video only exists in this browser', async () => {
+      const { container } = render(createElement(ResultView, props({ result: { type: 'video', url: 'blob:http://x/1', metadata: {} } })))
+      click(container)
+      await flush()
+      expect(linkMock).not.toHaveBeenCalled()
+      expect(note(container)).toMatch(/only exists in this browser/i)
+    })
+    it('shows the plain-language reason when the page could not be made', async () => {
+      linkMock.mockResolvedValue({ fileUrl: 'https://f/x.mp4', watchUrl: null, canonicalUrl: null, pageError: 'Sign in to create a page link. Your file link still works.' })
+      const { container } = render(createElement(ResultView, props()))
+      click(container)
+      await flush()
+      expect(note(container)).toMatch(/sign in to create a page link/i)
+      expect((personalized(container).querySelector('[data-share="link"]') as HTMLButtonElement).disabled).toBe(true)
+    })
   })
 })

@@ -98,3 +98,27 @@ test('"Use this frame" is offered on both viewers; signed out, the real library 
   await viewer.locator('[data-capture="use"]').click();
   await expect(viewer.locator('.pm-status')).toHaveText('Sign in to save this frame to your library.');
 });
+
+const RENDERED = { type: 'video', url: '/fixture.webm', metadata: { exportStatus: { render: 'ok' } } };
+const SETTINGS = { fps: 30, durationInFrames: 300, layers: [{ id: 'end', kind: 'endCard', visible: true }] };
+
+test('a rendered result lists its real parts as chapters; a plain clip has none', async ({ page }) => {
+  await mount(page, { result: RENDERED, previewSettings: SETTINGS });
+  const viewer = page.locator('[aria-label="Personalized video"]');
+  await viewer.locator('.pm-root').waitFor();
+  await viewer.locator('[data-panel="contents"]').click();
+  await expect(viewer.locator('[data-chapter-jump]')).toHaveText([/Video/, /End card/]);
+  await mount(page, { previewSettings: SETTINGS });
+  await page.waitForSelector('[aria-label="Personalized video"] .pm-root');
+  await expect(page.locator('[data-panel="contents"]')).toHaveCount(0);
+});
+
+test('Get share link: nothing happens until clicked, and a video that only lives in this browser is explained plainly', async ({ page }) => {
+  await mount(page, { result: { type: 'video', url: '/fixture.webm', metadata: {} } }); // a local address, not a web one
+  const viewer = page.locator('[aria-label="Personalized video"]');
+  await viewer.locator('.pm-root').waitFor();
+  await expect(page.getByTestId('share-link-status')).toHaveCount(0);
+  await page.getByTestId('get-share-link').click();
+  await expect(page.getByTestId('share-link-status')).toContainText(/only exists in this browser/i);
+  await expect(page.getByTestId('get-share-link')).toBeEnabled();
+});

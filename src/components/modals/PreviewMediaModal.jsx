@@ -657,6 +657,17 @@ export class PreviewMediaModal extends BaseModal {
     if (i >= 0) this.seekTo(this.chapters[i].startMs / 1000);
   }
 
+  /** A host can learn its link after the viewer is open (e.g. after "Get share link"): update in place, nothing restarts. */
+  setShareUrl(url) {
+    this.shareUrl = url || null;
+    const btn = this.q('[data-share="link"]');
+    if (btn) {
+      btn.disabled = !this.shareUrl;
+      if (this.shareUrl) btn.removeAttribute('title'); else btn.setAttribute('title', "This video's page doesn't support links to a moment");
+    }
+    if (this.chapters?.length) this.renderChapters(this.q('[data-chapter-q]')?.value || '');
+  }
+
   renderChapters(query) {
     const list = this.q('.pm-chapters');
     if (!list) return;

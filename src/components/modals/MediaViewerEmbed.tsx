@@ -46,6 +46,9 @@ export function MediaViewerEmbed({
   src, type = 'video', poster, autoplay = false, loop = false, compact = true, maxHeight = '50vh', mediaKey, mediaClass, remember = false, chapters, transcript, shareUrl, onUseFrame, className, ariaLabel = 'Video viewer',
 }: MediaViewerEmbedProps): React.JSX.Element {
   const host = useRef<HTMLDivElement>(null)
+  const viewerRef = useRef<EmbeddedMediaViewer | null>(null)
+  const shareRef = useRef(shareUrl)
+  shareRef.current = shareUrl
   // The handler is read through a ref, so a new function identity on every parent render never restarts playback.
   const useFrameRef = useRef(onUseFrame)
   useFrameRef.current = onUseFrame
@@ -60,14 +63,17 @@ export function MediaViewerEmbed({
       mediaUrl: src, mediaType: type, poster, autoplay, loop, compact, mediaKey, mediaClass, remember,
       ...(chaptersKey ? { chapters } : null),
       ...(transcriptKey ? { transcript } : null),
-      ...(shareUrl ? { shareUrl } : null),
+      ...(shareRef.current ? { shareUrl: shareRef.current } : null),
       ...(hasUseFrame ? { onUseFrame: (frame: EmbedFrame) => useFrameRef.current?.(frame) } : null),
     })
     viewer.mount(el)
-    return () => viewer.unmount()
+    viewerRef.current = viewer
+    return () => { viewerRef.current = null; viewer.unmount() }
     // chapters/transcript are tracked through their content keys on purpose
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, type, poster, autoplay, loop, compact, mediaKey, mediaClass, remember, chaptersKey, transcriptKey, shareUrl, hasUseFrame])
+  }, [src, type, poster, autoplay, loop, compact, mediaKey, mediaClass, remember, chaptersKey, transcriptKey, hasUseFrame])
+  // A link that arrives (or changes) after the viewer is open is applied in place, so playback is never restarted.
+  useEffect(() => { viewerRef.current?.setShareUrl?.(shareUrl || null) }, [shareUrl])
   return <div ref={host} className={className} role="region" aria-label={ariaLabel} style={{ ['--pm-max-h' as string]: maxHeight }} />
 }
 
