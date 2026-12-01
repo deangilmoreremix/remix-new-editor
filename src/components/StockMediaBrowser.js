@@ -404,7 +404,9 @@ export function openStockMediaBrowser({
       provider: 'pixabay',
       name: (Array.isArray(hit.tags) ? hit.tags[0] : hit.tags?.split(',')[0]) || `Pixabay video ${hit.id}`,
       url,
-      thumbnail: hit.picture_id ? `https://i.vimeocdn.com/video/${hit.picture_id}_640x360.jpg` : null,
+      // Current Pixabay API returns per-size thumbnails; picture_id is the legacy Vimeo form.
+      thumbnail: videos.medium?.thumbnail || videos.small?.thumbnail || videos.tiny?.thumbnail || videos.large?.thumbnail
+        || (hit.picture_id ? `https://i.vimeocdn.com/video/${hit.picture_id}_640x360.jpg` : null),
       duration: hit.duration,
       width: hit.videos?.medium?.width,
       height: hit.videos?.medium?.height,
