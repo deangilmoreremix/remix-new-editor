@@ -23,6 +23,7 @@ import type { ViewerCaptionOverride, ViewerOverride } from './viewerOverride'
 import { CORNERS, clampMiniWidth, clampPosition, cornerPosition, nearestCorner } from '../../../../../lib/playback/miniPlayer.js'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../../../lib/playback/viewAdjust.js'
 import type { ViewState } from './ViewerAdjustPanel'
+import { captureCompositionFrame } from './webStill'
 
 import { clampPlaybackRate } from './playbackRate'
 
@@ -135,6 +136,39 @@ export function PersonalizationPlayer(
     }
     const next = clampPan(g.panX + (e.clientX - g.x), g.panY + (e.clientY - g.y), view.zoom, viewBox())
     setView((v) => ({ ...v, ...next }))
+  }
+  // Capture complete composition: the finished frame (overlays, logo, captions) rendered like the download, as a PNG.
+  const [capture, setCapture] = useState<{ busy: boolean; message: string }>({ busy: false, message: '' })
+  const captureAbort = useRef<AbortController | null>(null)
+  useEffect(() => () => captureAbort.current?.abort(), [])
+  const captureFrame = async (mode: 'download' | 'copy') => {
+    if (capture.busy) return
+    const controller = new AbortController()
+    captureAbort.current = controller
+    setCapture({ busy: true, message: 'Capturing the finished frame…' })
+    // The project's own inputProps, never the viewing-only adjustments: the capture matches the download.
+    const result = await captureCompositionFrame({ inputProps, frame: ref.current?.getCurrentFrame?.() ?? frame, signal: controller.signal })
+    if (!result.ok) { setCapture({ busy: false, message: result.error }); return }
+    try {
+      if (mode === 'copy') {
+        const ClipItem = (globalThis as { ClipboardItem?: new (items: Record<string, Blob>) => unknown }).ClipboardItem
+        if (!ClipItem || !navigator.clipboard?.write) throw new Error('copy-unsupported')
+        await navigator.clipboard.write([new ClipItem({ 'image/png': result.blob }) as never])
+        setCapture({ busy: false, message: 'Copied the finished frame.' })
+      } else {
+        const url = URL.createObjectURL(result.blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = `personalized-frame-${result.frame + 1}.png`
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 60_000)
+        setCapture({ busy: false, message: `Saved frame ${result.frame + 1} (${result.width} × ${result.height}).` })
+      }
+    } catch {
+      setCapture({ busy: false, message: mode === 'copy' ? 'This browser could not copy an image. Use the PNG download instead.' : 'The frame could not be saved.' })
+    }
   }
   // Mini-player: the same stage turns position:fixed (no remount, so playback and audio carry on). View-only screens only.
   const [mini, setMini] = useState<{ on: boolean; corner: string; width: number; drag: { left: number; top: number } | null }>({ on: false, corner: 'br', width: 320, drag: null })
@@ -600,6 +634,7 @@ export function PersonalizationPlayer(
         onCompare={setComparing}
         view={view}
         onView={setView}
+        capture={{ ...capture, canCopy: typeof navigator !== 'undefined' && !!navigator.clipboard?.write && typeof (globalThis as { ClipboardItem?: unknown }).ClipboardItem !== 'undefined', onDownload: () => { void captureFrame('download') }, onCopy: () => { void captureFrame('copy') } }}
         miniOn={mini.on}
         onMini={(on) => setMini((m) => ({ ...m, on, drag: null }))}
       />

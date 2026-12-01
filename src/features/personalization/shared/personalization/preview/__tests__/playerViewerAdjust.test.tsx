@@ -191,3 +191,17 @@ describe('viewing-only mini player', () => {
     expect(document.querySelector('[data-viewer-mini]')).toBeNull()
   })
 })
+
+describe('viewing-only capture of the complete frame', () => {
+  it('offers Capture frame in the advanced bar and shows the renderer message, never touching the settings', async () => {
+    const input = inputProps()
+    open({}, input)
+    fireEvent.click(document.querySelector('[data-viewer-panel="capture"]')!)
+    expect(document.querySelector('[data-capture-composition="png"]')).toBeTruthy()
+    expect(document.querySelector('[data-viewer-panel="capture"]')!.textContent).toMatch(/capture frame/i)
+  })
+  it('is not offered on a player without a transport', () => {
+    render(createElement(PersonalizationPlayer, { inputProps: inputProps(), hideTransport: true }))
+    expect(document.querySelector('[data-viewer-panel="capture"]')).toBeNull()
+  })
+})

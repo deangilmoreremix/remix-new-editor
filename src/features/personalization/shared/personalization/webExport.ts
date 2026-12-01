@@ -246,6 +246,19 @@ function renderBlocksNewOne(): boolean {
 }
 
 /** True while an export is running. */
+/**
+ * Lets another renderer (a single-frame capture) share the export's "one render at a time" rule without touching
+ * the export itself. Returns null while a render is running or still unwinding; otherwise the caller owns the slot
+ * until it calls `release()`.
+ */
+export function claimRenderSlot(): { controller: AbortController, release: () => void } | null {
+  if (renderBlocksNewOne()) return null
+  const controller = new AbortController()
+  activeController = controller
+  cancelRequestedAt = 0
+  return { controller, release: () => { if (activeController === controller) activeController = null } }
+}
+
 export function isExportActive(): boolean {
   return activeController !== null
 }

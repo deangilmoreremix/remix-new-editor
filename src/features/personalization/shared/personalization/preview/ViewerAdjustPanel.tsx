@@ -25,6 +25,8 @@ export interface ViewerAdjustProps {
   /** Hold-to-compare state, owned by the player. */
   onCompare: (on: boolean) => void
   /** Zoom & View (optional: absent = no Zoom & View button). */
+  /** Capture complete composition (optional: absent = no Capture button). */
+  capture?: { busy: boolean; message: string; onDownload: () => void; onCopy: () => void; canCopy: boolean }
   miniOn?: boolean
   onMini?: (on: boolean) => void
   view?: ViewState
@@ -37,7 +39,7 @@ export function pictureOverrideCss(picture: Picture): string | undefined {
 }
 
 export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
-  const [tab, setTab] = useState<'picture' | 'captions' | 'view' | null>(null)
+  const [tab, setTab] = useState<'picture' | 'captions' | 'view' | 'capture' | null>(null)
   const count = activePictureCount(p.picture)
   const current = matchingPreset(p.picture)
   const cap = p.captions
@@ -49,6 +51,11 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
         <button type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
           Improve picture{count ? ` (${count})` : ''}
         </button>
+        {p.capture ? (
+          <button type="button" data-viewer-panel="capture" aria-pressed={tab === 'capture'} style={pill(tab === 'capture')} onClick={() => setTab(tab === 'capture' ? null : 'capture')}>
+            Capture frame
+          </button>
+        ) : null}
         {p.onMini ? (
           <button type="button" data-viewer-mini aria-pressed={!!p.miniOn} style={pill(!!p.miniOn)} onClick={() => p.onMini!(!p.miniOn)}>Mini player</button>
         ) : null}
@@ -101,6 +108,16 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
           <button type="button" data-view="flip-h" aria-pressed={p.view.flipH} style={pill(p.view.flipH)} onClick={() => p.onView!(normalizeView({ ...p.view, flipH: !p.view!.flipH }))}>Flip</button>
           <button type="button" data-view="reset" style={pill()} disabled={isViewDefault(p.view)} onClick={() => p.onView!({ ...VIEW_DEFAULTS })}>Reset view</button>
           <span style={{ flexBasis: '100%', opacity: 0.7 }}>Drag the picture to move it while zoomed. This changes only how you see it, not the video or the download.</span>
+        </div>
+      ) : null}
+      {tab === 'capture' && p.capture ? (
+        <div style={box} data-testid="viewer-capture-panel">
+          <button type="button" data-capture-composition="png" style={pill()} disabled={p.capture.busy} onClick={p.capture.onDownload}>
+            {p.capture.busy ? 'Capturing…' : 'Capture complete frame (PNG)'}
+          </button>
+          <button type="button" data-capture-composition="copy" style={pill()} disabled={p.capture.busy || !p.capture.canCopy} onClick={p.capture.onCopy}>Copy complete frame</button>
+          <span data-capture-status role="status" aria-live="polite" style={{ flexBasis: '100%' }}>{p.capture.message}</span>
+          <span style={{ flexBasis: '100%', opacity: 0.7 }}>This is the finished frame as it will be downloaded: your video with the text, logo and captions on it. Viewing adjustments are not included.</span>
         </div>
       ) : null}
       {tab === 'captions' ? (
