@@ -179,6 +179,9 @@ const COMMERCIAL_MODELS = [
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Product Shot Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-commercial-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
         uploadedType = 'image';

@@ -162,6 +162,9 @@ const triggerBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Upscale Suite',
+      button: pexelsBtn,
+      attribution: 'pexels-upscale-attribution',
+      onRemove: () => picker.clear(),
       onSelect: async (asset) => {
         const sourceUrl = asset.src?.large || asset.url || asset.original;
         if (!sourceUrl) { showToast('Could not use that item — no image URL', 'error'); return; }

@@ -589,6 +589,8 @@ export function EditStudio({ embed = false } = {}) {
     browsePexelsImages({
       title: 'Select Photo to Edit',
       studioName: 'Edit Studio',
+      button: pexelsBtn,
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         const url = asset.src?.large || asset.src?.original || asset.url;
         if (url) setSource({ url, assetId: null });

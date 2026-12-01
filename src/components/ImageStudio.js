@@ -239,6 +239,9 @@ export function ImageStudio() {
       browsePexelsImages({
         title: 'Select Reference Photo',
         studioName: 'Image Studio',
+        button: pexelsBtn,
+        attribution: 'pexels-image-attribution',
+        onRemove: () => picker.clear(),
         onSelect: (asset) => {
           uploadedImageUrls = [asset.src?.large || asset.url || asset.original];
           if (!imageMode) {
