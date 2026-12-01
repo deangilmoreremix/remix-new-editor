@@ -195,6 +195,9 @@ export default async function LandingPage() {
     container.appendChild(sixEngines);
     container.appendChild(appsGrid);
     container.appendChild(studioDemos);     // NEW
+    // Eager (not lazy) so the guide links are in the page from the start, for crawlers.
+    const { StudioGoalsSection } = await import('./sections/StudioGoalsSection.jsx');
+    container.appendChild(StudioGoalsSection());
     container.appendChild(madeWith);        // NEW
     container.appendChild(ugcShowcase);     // NEW
     container.appendChild(features);

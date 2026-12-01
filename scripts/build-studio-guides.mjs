@@ -14,6 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildGuides, groupByCategory } from '../src/data/studioGuides.core.js';
+import { STUDIO_GOALS } from '../src/components/landing/studioGoals.js';
+import { studioGoalsInner, STUDIO_GOALS_ATTRS } from '../src/components/landing/studioGoalsHtml.js';
 import { studioGuidesFooterInner, STUDIO_GUIDES_FOOTER_ATTRS } from '../src/components/landing/studioGuidesFooterHtml.js';
 import { GUIDE_CSS, renderGuideHtml, renderHubHtml, guideHead, headTagsHtml } from '../src/components/guides/renderGuide.js';
 
@@ -77,7 +79,8 @@ for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, gro
 // skip JavaScript would see none of the footer guide links. Add them as <noscript>
 // (no flash for users; the SPA renders the same footer itself).
 if (!template.includes('data-studio-guides-static')) {
-  const footer = `<noscript data-studio-guides-static><footer ${STUDIO_GUIDES_FOOTER_ATTRS}>${studioGuidesFooterInner(index)}</footer></noscript>`;
+  const goals = `<section ${STUDIO_GOALS_ATTRS}>${studioGoalsInner(index, STUDIO_GOALS)}</section>`;
+  const footer = `<noscript data-studio-guides-static>${goals}<footer ${STUDIO_GUIDES_FOOTER_ATTRS}>${studioGuidesFooterInner(index)}</footer></noscript>`;
   fs.writeFileSync(templateFile, template.replace('<div id="app"></div>', `<div id="app"></div>\n    ${footer}`));
 }
 

@@ -17,12 +17,12 @@ export function studioGuidesFooterInner(index) {
             <h3 class="text-sm font-semibold text-white mb-2">${esc(c.title)}</h3>
             <ul class="space-y-1">
               ${c.guides.map((g) => `
-                <li><a href="/studios/${esc(g.slug)}/" class="text-sm text-gray-400 hover:text-primary hover:underline transition-colors">${esc(g.name)}</a></li>`).join('')}
+                <li><a href="/studios/${esc(g.slug)}/" class="text-sm text-gray-400 hover:text-cyan-400 hover:underline transition-colors">${esc(g.name)}</a></li>`).join('')}
             </ul>
           </div>`).join('')}
       </nav>
       <div class="mt-8">
-        <a href="/studios/" class="text-sm text-gray-300 hover:text-primary hover:underline transition-colors">Browse all studio guides →</a>
+        <a href="/studios/" class="text-sm text-gray-300 hover:text-cyan-400 hover:underline transition-colors">Browse all studio guides →</a>
       </div>
       <div class="border-t border-white/10 mt-10 pt-8">
         <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
@@ -38,4 +38,4 @@ export function studioGuidesFooterInner(index) {
     </div>`;
 }
 
-export const STUDIO_GUIDES_FOOTER_ATTRS = 'id="studio-guides" class="py-12 px-4 bg-app-bg border-t border-white/10" aria-labelledby="studio-guides-heading" data-testid="studio-guides-section"';
+export const STUDIO_GUIDES_FOOTER_ATTRS = 'id="studio-guides" class="py-12 px-4 bg-[#020205] border-t border-white/10" aria-labelledby="studio-guides-heading" data-testid="studio-guides-section"';

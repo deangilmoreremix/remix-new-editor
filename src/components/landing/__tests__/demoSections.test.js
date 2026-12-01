@@ -3,6 +3,9 @@ import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
 import { StudioGuidesSection } from '../sections/StudioGuidesSection.jsx';
+import { StudioGoalsSection } from '../sections/StudioGoalsSection.jsx';
+import { STUDIO_GOALS } from '../studioGoals.js';
+import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
 
 afterEach(() => { document.body.innerHTML = ''; });
@@ -90,5 +93,15 @@ describe('landing demo sections', () => {
     expect(s.tagName).toBe('FOOTER');
     expect(s.querySelectorAll('a[href^="/studios/"]').length).toBeGreaterThan(40);
     expect(s.textContent).toMatch(/Browse all studio guides/);
+  });
+
+  it('Studio goals only point at real guides and keep a clean heading order', () => {
+    const slugs = new Set(GUIDE_INDEX.flatMap((c) => c.guides.map((g) => g.slug)));
+    STUDIO_GOALS.forEach((g) => g.slugs.forEach((slug) => expect(slugs.has(slug), slug).toBe(true)));
+    const s = StudioGoalsSection();
+    expect(s.querySelectorAll('h2').length).toBe(1);
+    expect(s.querySelectorAll('h3').length).toBe(STUDIO_GOALS.length);
+    expect(s.querySelectorAll('a[href^="/studios/"]').length).toBe(STUDIO_GOALS.reduce((n, g) => n + g.slugs.length, 0) + 1);
+    expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/consistent AI influencer/i);
   });
 });

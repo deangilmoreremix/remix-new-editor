@@ -6,7 +6,7 @@ import { studioGuidesFooterInner } from '../studioGuidesFooterHtml.js';
 
 export function StudioGuidesSection() {
   const section = document.createElement('footer');
-  section.className = 'py-12 px-4 bg-app-bg border-t border-white/10';
+  section.className = 'py-12 px-4 bg-[#020205] border-t border-white/10';
   section.id = 'studio-guides';
   section.setAttribute('aria-labelledby', 'studio-guides-heading');
   section.setAttribute('data-testid', 'studio-guides-section');
