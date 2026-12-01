@@ -50,7 +50,7 @@ describe('Free Editor entry points in the personalization image editor', () => {
   it('adds one Free Editor button in simple mode and leaves every existing control in place', () => {
     mount()
     expect(screen.getByTestId('image-editor-free-editor-simple').textContent).toMatch(/Free Editor/)
-    for (const label of ['Advanced Edit', 'Safe Area', 'Use Edited Asset', 'Remove Background', 'Ask SmartVideo GO AI']) expect(screen.getAllByText(label).length, label).toBeGreaterThan(0)
+    for (const label of ['Advanced Edit', 'Safe Area', 'Use Edited Asset', 'Remove Background', 'Ask SmartVid AI']) expect(screen.getAllByText(label).length, label).toBeGreaterThan(0)
   })
 
   it('adds one Free Editor item to the advanced rail, after the Mask button, without changing the groups', () => {
