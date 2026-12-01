@@ -145,7 +145,9 @@ export function withEstimateDefaults(r: CampaignEstimateResult): CampaignEstimat
         held: r.held ?? 0,
         other_campaigns_per_day: r.other_campaigns_per_day ?? 0,
         bottleneck: r.bottleneck ?? "",
-        warmup: { mailboxes: 0, per_day: 0, ...(r.warmup ?? {}) },
+        // per_day_without and reply_rate stay optional: the UI falls back with
+        // `?? per_day` and `!!reply_rate`, so defaulting them to 0 would change it.
+        warmup: { ...r.warmup, mailboxes: r.warmup?.mailboxes ?? 0, per_day: r.warmup?.per_day ?? 0 },
         timeline: r.timeline ?? [],
         senders: r.senders ?? [],
     };
