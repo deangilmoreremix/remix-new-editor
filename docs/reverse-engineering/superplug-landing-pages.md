@@ -1,6 +1,6 @@
 # SuperPlug landing pages: reverse-engineering spec (for the SmartVideo AI rebuild)
 
-Source: nine pages on thesuperplug.com, fetched 2026-12-01 and rendered in Chromium (1440 and 390 px).
+Source: nine pages on thesuperplug.com, fetched 2026-12-01 and rendered in Chromium (1440 and 390 px). Sections 1–8 come from direct rendering and computed styles; **section 9 comes from running REA ([morluto/rea](https://github.com/morluto/rea), `rea-agents` CLI) against the live pages** to recover scripts, behaviour and asset inventory.
 This is a design and structure analysis. Rebuild the *system* (layout, tokens, motion, funnel logic) with SmartVideo branding and your own copy and imagery. Do not copy SuperPlug's logo, product boxes, mascot, testimonials, or verbatim copy.
 
 ## 0. Page inventory
@@ -146,3 +146,36 @@ Single column everywhere; H1 drops to ~36–48 px; feature cards stack with illu
 ## 8. Raw data kept alongside
 
 Screenshots (desktop 1440 and mobile 390, full page) and `extract.json` (computed styles, CSS variables, section map, keyframe names) were generated in the session scratchpad and are not committed. Re-run the Playwright capture if you want them in the repo.
+
+## 9. REA findings (script and behaviour layer)
+
+Method: launched the pre-installed Chromium with a loopback debug port, then ran REA's CLI (`npx rea-agents@latest`) per page: `list-browser-targets`, `inspect-web-page --include-script-sources --include-accessibility-text`, `analyze-web-bundle`, `capture-web-screenshot`. All 7 pages with scripts completed (bundle-split ran as a pilot). The MCP/skill install (`npx rea-agents setup`) needs an agent restart, so it was not used. The CLI exposes the same tools.
+
+**What REA established**
+- **No backend API surface.** `analyze-web-bundle` found zero endpoints, routes, source maps and WebMCP declarations on every page. These are static pages. The only network call in page code is a Vimeo oEmbed `fetch` for video length. Checkout is an outbound link, not an embedded form.
+- **No build step.** Scripts are hand-written inline IIFEs (about 200 KB of script text across all pages; `partners` 82 KB, `bundle` 70 KB, `specialv2` 27 KB, the OTO pages 1–9 KB). No bundler, no minification, no framework runtime. GSAP and ScrollTrigger are the only libraries (partners, bundle, specialv2).
+- **Images dominate weight**: observed image bytes bundle ≈ 4.7 MB, specialv2 ≈ 2.4 MB, bundle-split ≈ 1.9 MB (mostly the hero product art), partners ≈ 0.2 MB, max ≈ 0.5 MB; stylesheet ≈ 15 KB. Assets are WebP, with PNG for logos/cut-outs.
+- **Coverage caveat:** REA attaches after load, so resource and network lists only include what loaded during its observation window; unlimited and agency showed 0 resources. Treat the byte numbers as lower bounds.
+
+**Reusable mechanisms (rebuild these)**
+
+1. **Link/config map + `data-link`.** Every page starts with one `LINKS` object; markup carries `data-link="buy"` and a loop sets `href`, adding `target=_blank rel=noopener` for absolute URLs. One place to change checkout URLs, support and legal links. Also holds the launch timestamp and demo prompts.
+2. **Event tracking via a tiny `track()`**: pushes to `dataLayer` (and Clarity if present). Events: `jv_click` (link name, text, section), `section_view` (IntersectionObserver at 35% per section id), `demo_play`, `workflow_played/completed`, `hero_video_play`, `create_tab`. Use a SmartVideo-owned analytics layer; do not reuse their IDs.
+3. **Reveal on scroll**: `.rv` elements get `.in` via IntersectionObserver (`rootMargin: 0 0 -6/-8% 0`), staggered `transition-delay` of `(i%3 or 4)*70–80 ms`, instant fallback when `prefers-reduced-motion` or no IO. CSS handles the transition; the script only toggles a class.
+4. **Count-up numbers**: `data-count`, `data-prefix`, `data-suffix`; 1.4 s, ease-out cubic `1-(1-t)^3`, `toLocaleString('en-US')`, started once when the block first enters view.
+5. **Live-only-when-visible animations**: each animated "live" tile is started on intersect (threshold 0.25) and stopped on leave (batch queue of 20 jobs ticking at 260 ms, language chips rotating every 1.5 s). Saves CPU; copy the start/stop controller pattern.
+6. **Real-clock countdown and status badges**: fixed target `new Date('…-05:00')`, ticks per second with zero-padded D/H/M/S; schedule cards compute `UPCOMING / LIVE NOW / DONE` from `data-at` and `data-end` ISO dates. Add-to-calendar buttons generate `.ics` files client-side.
+7. **Scripted "chat demo" engine** (the signature widget; `Player` in partners and bundle). A demo is pure data: `{id, prompt, input[], list[] (tool steps), badge, reply, res (result layer), fu: {follow-up prompt/list/reply/res}, music?, thumb}`. The player types the prompt (~47 chars/s), sends, streams a "Working…" checklist, shows a tool badge + reply, swaps in a result layer (image/video/site/audio mock), holds ~4.2 s, types a follow-up, repeats, then shows Replay / Next. Cancellation via an incrementing id so stale timers abort. Pauses when scrolled out of view; sound is opt-in with a mute toggle. For SmartVideo, ship 6–8 demos as JSON and one player component.
+8. **Pointer choreography** (specialv2 `wsShow`): fake cursor moves from the typed prompt to the send button and "presses", then cross-fades between website clips; clips get a simulated camera move (lean/sway/orbit) driven by video `currentTime`.
+9. **Vimeo click-to-play with chapters**: poster button loads the iframe on demand; chapter buttons (`MOMENTS = [{t:'30:00', name:'Live demo'}…]`) use `postMessage` (`setCurrentTime`, `play`, `timeupdate`) and highlight the active chapter. Falls back to reloading the iframe with `#t=<seconds>s`. Length label comes from the oEmbed API.
+10. **Tabbed galleries** ("See what you can create", "Big brand appearance"): one image or clip per tab, tab buttons swap layers, tracked with `create_tab`.
+11. **Hero effects**: rotating word in the hero, binary-digit "data strips", text scramble on headings, animated tab title (document title cycles while the tab is hidden), GSAP timeline intro, and a video card that tilts flat as it scrolls in (ScrollTrigger scrub).
+12. **Ecosystem orb**: SVG curved wires computed at runtime from each node's position into the central orb, redrawn on resize; "cables" and a wireframe orb canvas for the story section.
+13. **Reduced motion everywhere**: every script checks `matchMedia('(prefers-reduced-motion: reduce)')` and either skips animation or applies the final state.
+
+**Practical differences from section 1–8's static read**
+- The original page's long scroll is mostly *interactive demos and reveals driven by data*, not unique markup per section. Build the engine once and feed it content.
+- Analytics hooks and the link map are part of the design contract; include them from day one.
+- The "version choice" modal on partners and the sticky "Grab the JV kit" chip are plain DOM state (no storage keys were found, so no remembered preference): add persistence if you want it.
+
+**Not covered by REA:** server-side checkout and JVZoo behaviour, the member area, and anything behind login. Verified limits are listed in each REA evidence record (policy-filtered origins such as Vimeo and Google Fonts were excluded by REA's same-origin default).
