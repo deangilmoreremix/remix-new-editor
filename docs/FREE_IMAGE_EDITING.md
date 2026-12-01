@@ -49,6 +49,23 @@ The AI image editor in the personalization modal (`src/features/personalization/
 
 The existing AI operations are **not** rerouted to free versions. Inside the Free Editor the user can Remove Object (paint, on-device LaMa), Blur Background, Upscale (Fast or AI detail), and one-click Remove background / Enhance / Denoise / Sharpen / Colour correct, plus layers, masks, text, shapes, collage and the 13 effect tools.
 
+## On-device AI tools added later (src/lib/freeImageEdit/ai/)
+
+| Tool | Method | Model / licence | First-use download |
+|---|---|---|---|
+| Portrait Retouch (skin smoothing, blemishes, eyes, teeth, red-eye, lighting, lips/blush) | MediaPipe Face Landmarker for the face regions; the retouching itself is our own image processing | `face_landmarker.task`, Apache-2.0 (MediaPipe model card) | ~3.8 MB |
+| Cut Out Object (click to select) | MediaPipe Interactive Segmenter (Legacy class, required by this model) | `magic_touch.tflite`, Apache-2.0 (MediaPipe model card; no LICENSE file was fetched) | ~6.2 MB |
+| Background Studio (transparent / colour / gradient / blur / own image) | Existing BG0 cut-out + our compositing | BiRefNet (MIT), as before | as before |
+| Restore Old Photo (low-light, dust/scratches, colour cast, faded contrast) | Classic algorithms, **not AI** (labelled so in the UI) | none | none |
+
+The MediaPipe wasm is bundled from the installed package (`?url`), not from `/mediapipe/wasm` (those files differ from the installed version). Models are cached in Cache Storage (`free-image-edit-models-v1`); `storage.googleapis.com` is contacted once per browser.
+
+Limits seen on real photos: face detection misses rotated (e.g. upside-down) faces and very small faces; skin smoothing at 100 % with texture-keep 0 looks plastic (defaults are mild); click-to-select misses thin structures and may grab nearby background, and its "remove" click is a crude colour flood fill; low-light results can stay dim and grainy at strong settings. The click-to-select tool takes the click as x/y percentages: there is no on-image click UI yet, and none of these AI tools is wired into the layered Photo Editor yet.
+
+## Layered Photo Editor additions
+
+Retouch brushes (clone stamp, healing, spot heal, dodge, burn, smudge, blur, sharpen, colour replacement, soft eraser), selections (rectangle, ellipse, lasso, polygon, magic wand with add/subtract/intersect, feather, grow, shrink, invert, selection to mask, fill, delete) and layer groups (nesting, group opacity and blend, pass-through). Selection limits effects only through "Selection to mask". Each retouch stroke stores a copy of the layer's pixels for undo, so very large photos use a lot of memory (photos over 36 MP are refused).
+
 ## Network on first use (documented, not hidden)
 
 - `huggingface.co` and its CDN (`*.hf.co`): model weights, once per browser (cached).
