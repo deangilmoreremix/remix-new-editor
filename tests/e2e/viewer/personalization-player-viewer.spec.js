@@ -172,3 +172,51 @@ test('Pop out moves the same stage into a floating window and brings it back, or
   await expect(popped).toHaveCount(0);
   expect(await page.evaluate(() => document.querySelector('[data-testid="player-view-wrapper"]').__id)).toBe('same');
 });
+
+test('Remember my choices keeps the picture after a reload only when switched on', async ({ page }) => {
+  await mount(page);
+  const canvasFilters = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="player-view-wrapper"] canvas')].map((c) => getComputedStyle(c).filter));
+  await panel(page, 'picture');
+  await page.locator('[data-picture-preset="blackWhite"]').click();
+  await expect.poll(async () => (await canvasFilters()).some((f) => /grayscale/.test(f))).toBe(true);
+  await page.evaluate(() => window.h.mountPlayer()); // a new visit, nothing remembered
+  await page.waitForSelector('[aria-label="Seek preview"]', { timeout: 60_000 });
+  await expect.poll(async () => (await canvasFilters()).some((f) => /grayscale/.test(f))).toBe(false);
+  await page.locator('[data-viewer-remember]').click();
+  await panel(page, 'picture');
+  await page.locator('[data-picture-preset="blackWhite"]').click();
+  await page.evaluate(() => window.h.mountPlayer());
+  await page.waitForSelector('[aria-label="Seek preview"]', { timeout: 60_000 });
+  await expect.poll(async () => (await canvasFilters()).some((f) => /grayscale/.test(f))).toBe(true);
+  await expect(page.locator('[data-viewer-remember]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('Include in download: the captured frame has the changes only when it is switched on', async ({ page }) => {
+  test.setTimeout(240_000);
+  await mount(page);
+  const capture = async () => {
+    await panel(page, 'capture');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 90_000 }), page.locator('[data-capture-composition="png"]').click()]);
+    const bytes = fs.readFileSync(await dl.path());
+    await panel(page, 'capture'); // close the panel again
+    return bytes;
+  };
+  // Decode the PNG in the page and measure colourfulness of the frame (0 = grey).
+  const colourfulness = (bytes) => page.evaluate(async (b64) => {
+    const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+    const c = document.createElement('canvas'); c.width = 64; c.height = 36;
+    const ctx = c.getContext('2d'); ctx.drawImage(bmp, 0, 0, 64, 36);
+    const d = ctx.getImageData(0, 0, 64, 36).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+    return sum / (d.length / 4);
+  }, bytes.toString('base64'));
+  await panel(page, 'picture');
+  await page.locator('[data-picture-preset="blackWhite"]').click();
+  const plain = await colourfulness(await capture());                       // not included: the design's own colours
+  await page.locator('[data-viewer-include]').click();
+  const included = await colourfulness(await capture());                    // included: black & white
+  expect(plain).toBeGreaterThan(included + 2);
+  await page.locator('[data-viewer-include]').click();
+  const off = await colourfulness(await capture());
+  expect(off).toBeGreaterThan(included + 2);
+});

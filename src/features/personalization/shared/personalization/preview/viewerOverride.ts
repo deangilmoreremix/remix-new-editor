@@ -127,3 +127,40 @@ export function patchStudioStyle(style: StudioCaptionStyle, ov: ViewerCaptionOve
   }
   return next
 }
+
+const SAFE_FILTER = /^(?:\s*(?:brightness|contrast|saturate|sepia|grayscale)\(\d{1,3}(?:\.\d+)?%?\)|\s*hue-rotate\(-?\d{1,3}(?:\.\d+)?deg\)|\s*blur\(\d{1,2}(?:\.\d+)?px\))+\s*$/
+const HEX6 = /^#[0-9a-f]{6}$/i
+
+/**
+ * What may go into a downloaded file when the person ticks "Include my changes in the download": only the known fields,
+ * clamped, a picture filter made of the known filter functions and nothing else, and a cover strip as a solid bar
+ * (the in-browser renderer is not relied on for backdrop blur). Anything else is dropped.
+ */
+export function sanitizeViewerOverrideForExport(ov: ViewerOverride | undefined): ViewerOverride | undefined {
+  if (!ov || typeof ov !== 'object') return undefined
+  const out: ViewerOverride = {}
+  if (typeof ov.pictureCss === 'string' && SAFE_FILTER.test(ov.pictureCss)) out.pictureCss = ov.pictureCss
+  const c = ov.captions
+  if (c && typeof c === 'object') {
+    const caps: ViewerCaptionOverride = {}
+    if (c.hidden === true) caps.hidden = true
+    if (typeof c.opacity === 'number' && Number.isFinite(c.opacity)) caps.opacity = clamp(c.opacity, 0, 1)
+    if (typeof c.sizeScale === 'number' && Number.isFinite(c.sizeScale)) caps.sizeScale = clamp(c.sizeScale, 0.5, 3)
+    if (typeof c.boxOpacity === 'number' && Number.isFinite(c.boxOpacity)) caps.boxOpacity = clamp(c.boxOpacity, 0, 1)
+    for (const k of ['color', 'highlightColor', 'boxColor'] as const) if (typeof c[k] === 'string' && HEX6.test(c[k]!)) caps[k] = c[k]
+    if (typeof c.box === 'boolean') caps.box = c.box
+    if (c.position === 'top' || c.position === 'middle' || c.position === 'bottom') caps.position = c.position
+    if (Object.keys(caps).length) out.captions = caps
+  }
+  const rect = coverRect(ov.cover)
+  if (rect) out.cover = { on: true, mode: 'solid', top: rect.top, height: rect.height }
+  return Object.keys(out).length ? out : undefined
+}
+
+/** For an export the person opted into: the props with ONLY the sanitised viewing changes kept. */
+export function keepViewerAdjustments<T extends { viewerOverride?: ViewerOverride }>(props: T): T {
+  if (!props) return props
+  const safe = sanitizeViewerOverrideForExport(props.viewerOverride)
+  const { viewerOverride: _any, ...rest } = props
+  return (safe ? { ...rest, viewerOverride: safe } : rest) as T
+}

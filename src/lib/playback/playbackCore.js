@@ -108,6 +108,43 @@ const safeStorage = (storage) => {
   try { return storage || globalThis.localStorage || null; } catch { return null; }
 };
 
+const HEX = /^#[0-9a-f]{6}$/i;
+const PICTURE_RANGES = { brightness: [50, 150], contrast: [50, 150], saturation: [0, 200], hue: [-180, 180], warmth: [-100, 100], sepia: [0, 100], grayscale: [0, 100], blur: [0, 10] };
+
+/** The viewer's remembered picture / caption / cover choices: only known keys, clamped, never free text or URLs. */
+export function sanitizeViewerPrefs(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  if (raw.remember === true) out.remember = true;
+  if (raw.picture && typeof raw.picture === 'object') {
+    const picture = {};
+    Object.entries(PICTURE_RANGES).forEach(([k, [lo, hi]]) => { if (isFiniteNumber(raw.picture[k])) picture[k] = clamp(raw.picture[k], lo, hi); });
+    if (Object.keys(picture).length) out.picture = picture;
+  }
+  const c = raw.captions;
+  if (c && typeof c === 'object') {
+    const caps = {};
+    if (typeof c.hidden === 'boolean') caps.hidden = c.hidden;
+    if (isFiniteNumber(c.opacity)) caps.opacity = clamp(c.opacity, 0, 1);
+    if (isFiniteNumber(c.sizeScale)) caps.sizeScale = clamp(c.sizeScale, 0.5, 3);
+    if (isFiniteNumber(c.boxOpacity)) caps.boxOpacity = clamp(c.boxOpacity, 0, 1);
+    ['color', 'highlightColor', 'boxColor'].forEach((k) => { if (HEX.test(c[k] || '')) caps[k] = c[k]; });
+    if (typeof c.box === 'boolean') caps.box = c.box;
+    if (['top', 'middle', 'bottom'].includes(c.position)) caps.position = c.position;
+    if (Object.keys(caps).length) out.captions = caps;
+  }
+  const v = raw.cover;
+  if (v && typeof v === 'object') {
+    const cover = {};
+    if (typeof v.on === 'boolean') cover.on = v.on;
+    if (v.mode === 'blur' || v.mode === 'solid') cover.mode = v.mode;
+    if (isFiniteNumber(v.top)) cover.top = clamp(v.top, 0, 1);
+    if (isFiniteNumber(v.height)) cover.height = clamp(v.height, 0.04, 0.6);
+    if (Object.keys(cover).length) out.cover = cover;
+  }
+  return out;
+}
+
 /** Only whitelisted, primitive playback preferences are stored — never URLs or media. */
 export function sanitizePrefs(raw) {
   const out = {};
@@ -118,6 +155,7 @@ export function sanitizePrefs(raw) {
   if (raw.view === 'simple' || raw.view === 'advanced') out.view = raw.view;
   if (['tl', 'tr', 'bl', 'br'].includes(raw.miniCorner)) out.miniCorner = raw.miniCorner;
   if (isFiniteNumber(raw.miniWidth)) out.miniWidth = clamp(Math.round(raw.miniWidth), 200, 560);
+  if (raw.viewer && typeof raw.viewer === 'object') out.viewer = sanitizeViewerPrefs(raw.viewer);
   return out;
 }
 

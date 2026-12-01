@@ -8,7 +8,7 @@
 import type React from 'react'
 import { PersonalizationComposition } from './PersonalizationComposition'
 import { totalDurationInFrames } from './presets'
-import { stripViewerOverride } from './viewerOverride'
+import { keepViewerAdjustments, stripViewerOverride } from './viewerOverride'
 import type { PreviewInputProps } from './types'
 import { ensureMasks } from './cutout/maskStore'
 import { claimRenderSlot, friendlyRenderError, rasterizeSvgImages } from '../webExport'
@@ -31,6 +31,8 @@ export interface CaptureCompositionOptions {
   signal?: AbortSignal
   /** Output size factor (1 = the project's own size). */
   scale?: number
+  /** Same opt-in as the download: keep the person's sanitised viewing changes in the capture. Default false. */
+  applyViewerAdjustments?: boolean
   /** Test seam: the renderer to use instead of @remotion/web-renderer. */
   renderStill?: RenderStill
 }
@@ -55,7 +57,7 @@ export async function captureCompositionFrame(options: CaptureCompositionOptions
   const forwardAbort = () => slot.controller.abort()
   signal?.addEventListener('abort', forwardAbort, { once: true })
   try {
-    const inputProps = await rasterizeSvgImages(stripViewerOverride(options.inputProps))
+    const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(options.inputProps) : stripViewerOverride(options.inputProps))
     const settings = inputProps.settings
     const width = even((settings?.width ?? 0) * scale)
     const height = even((settings?.height ?? 0) * scale)

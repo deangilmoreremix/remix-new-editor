@@ -66,6 +66,7 @@ import type {
 import { EMPTY_GENERATION_STATE } from './types'
 import type { ProtectedZone } from './preview/types'
 import { measureImageHints, measureLogoTrim } from './preview/imageHintsLoader'
+import { getIncludedViewerOverride, withIncludedViewerAdjustments } from './preview/viewerAdjustStore'
 import { normalizePersonalizationSource, getEligibility } from './sourceNormalizer'
 import {
   loadClients,
@@ -6283,10 +6284,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     try {
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       const stamp = Date.now().toString(36)
+      const included = getIncludedViewerOverride()
       await exportAllAspects({
         inputProps,
         signal: controller.signal,
-        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, onProgress, signal: controller.signal }),
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: included ? { ...props, viewerOverride: included } : props, applyViewerAdjustments: !!included, onProgress, signal: controller.signal }),
         onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
         onResult: ({ aspect, result }) => {
           if (result.ok) {
@@ -6414,8 +6416,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       if (stale()) return
 
+      // Only when the person ticked "Include my changes in the download" in the player; otherwise exactly the design.
+      const included = withIncludedViewerAdjustments(inputProps)
       const exported = await exportPersonalizedVideo({
-        inputProps,
+        inputProps: included.props,
+        applyViewerAdjustments: included.apply,
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the

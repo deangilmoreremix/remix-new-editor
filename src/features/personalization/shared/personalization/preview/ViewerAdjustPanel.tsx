@@ -29,6 +29,8 @@ export interface ViewerAdjustProps {
   /** Zoom & View (optional: absent = no Zoom & View button). */
   /** Capture complete composition (optional: absent = no Capture button). */
   capture?: { busy: boolean; message: string; onDownload: () => void; onCopy: () => void; canCopy: boolean; gif?: { busy: boolean; message: string; onMake: () => void; onCancel: () => void } }
+  /** Remember my choices (off by default) and Include my changes in the download (off by default). */
+  options?: { remember: boolean; onRemember: () => void; include: boolean; onInclude: () => void; anyChange: boolean }
   /** Document Picture-in-Picture (absent where the browser has none). */
   pip?: { on: boolean; note: string; onToggle: () => void }
   miniOn?: boolean
@@ -52,6 +54,12 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
     <div data-testid="viewer-adjust" style={{ display: 'contents' }}>
       <div style={box}>
         <span style={{ opacity: 0.7 }}>Viewing only</span>
+        {p.options ? (
+          <>
+            <button type="button" data-viewer-remember aria-pressed={p.options.remember} title="Keep these choices in this browser for next time" style={pill(p.options.remember)} onClick={p.options.onRemember}>Remember my choices</button>
+            <button type="button" data-viewer-include aria-pressed={p.options.include} title="Off: your download is exactly the project's design. On: your picture, caption and cover changes are included in the file." style={pill(p.options.include)} onClick={p.options.onInclude}>Include in download</button>
+          </>
+        ) : null}
         <button type="button" data-viewer-panel="picture" aria-pressed={tab === 'picture'} style={pill(tab === 'picture')} onClick={() => setTab(tab === 'picture' ? null : 'picture')}>
           Improve picture{count ? ` (${count})` : ''}
         </button>

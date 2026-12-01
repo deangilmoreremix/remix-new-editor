@@ -24,6 +24,7 @@ import { CORNERS, clampMiniWidth, clampPosition, cornerPosition, nearestCorner }
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../../../lib/playback/viewAdjust.js'
 import type { ViewState } from './ViewerAdjustPanel'
 import { captureCompositionFrame } from './webStill'
+import { setIncludedViewerOverride } from './viewerAdjustStore'
 import { GifError, blobToRgba, encodeFrames, gifFileName, planGifFrames } from '../../../../../lib/playback/gifPreview.js'
 
 import { clampPlaybackRate } from './playbackRate'
@@ -108,10 +109,14 @@ export function PersonalizationPlayer(
   const [thumbFrame, setThumbFrame] = useState<number | null>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // Viewing-only adjustments: local to this player, never saved and never exported (see viewerOverride.ts).
-  const [picture, setPicture] = useState<Record<string, number>>(() => normalizePicture({}))
-  const [viewerCaptions, setViewerCaptions] = useState<ViewerCaptionOverride>({})
+  // Remembered only when the person switched "Remember my choices" on (per browser; off by default).
+  const savedViewer = useRef(loadPrefs(null).viewer as { remember?: boolean; picture?: Record<string, number>; captions?: ViewerCaptionOverride; cover?: ViewerCover } | undefined)
+  const [remember, setRemember] = useState<boolean>(() => !hideTransport && savedViewer.current?.remember === true)
+  const [includeInDownload, setIncludeInDownload] = useState(false)
+  const [picture, setPicture] = useState<Record<string, number>>(() => normalizePicture(!hideTransport && savedViewer.current?.remember ? savedViewer.current?.picture : {}))
+  const [viewerCaptions, setViewerCaptions] = useState<ViewerCaptionOverride>(() => (!hideTransport && savedViewer.current?.remember ? savedViewer.current?.captions ?? {} : {}))
   const [comparing, setComparing] = useState(false)
-  const [viewerCover, setViewerCover] = useState<ViewerCover>({})
+  const [viewerCover, setViewerCover] = useState<ViewerCover>(() => (!hideTransport && savedViewer.current?.remember ? savedViewer.current?.cover ?? {} : {}))
   // Zoom & View: a transform on a wrapper around the Player (the Player itself is untouched). Never offered on followers/editors.
   const [view, setView] = useState<ViewState>({ ...VIEW_DEFAULTS })
   const stageRef = useRef<HTMLDivElement | null>(null)
@@ -143,13 +148,16 @@ export function PersonalizationPlayer(
   const [capture, setCapture] = useState<{ busy: boolean; message: string }>({ busy: false, message: '' })
   const captureAbort = useRef<AbortController | null>(null)
   useEffect(() => () => captureAbort.current?.abort(), [])
+  // A capture matches what a download would be: the project's design, plus the person's changes only if they chose to include them.
+  const includedNow = () => includeInDownload && !!viewerOverride
+  const captureProps = (): PreviewInputProps => (includedNow() ? { ...inputProps, viewerOverride } : inputProps)
   const captureFrame = async (mode: 'download' | 'copy') => {
     if (capture.busy) return
     const controller = new AbortController()
     captureAbort.current = controller
     setCapture({ busy: true, message: 'Capturing the finished frame…' })
     // The project's own inputProps, never the viewing-only adjustments: the capture matches the download.
-    const result = await captureCompositionFrame({ inputProps, frame: ref.current?.getCurrentFrame?.() ?? frame, signal: controller.signal })
+    const result = await captureCompositionFrame({ inputProps: captureProps(), applyViewerAdjustments: includedNow(), frame: ref.current?.getCurrentFrame?.() ?? frame, signal: controller.signal })
     if (!result.ok) { setCapture({ busy: false, message: result.error }); return }
     try {
       if (mode === 'copy') {
@@ -189,7 +197,7 @@ export function PersonalizationPlayer(
       let size = { width: 0, height: 0 }
       for (let i = 0; i < plan.times.length; i += 1) {
         if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
-        const shot = await captureCompositionFrame({ inputProps, frame: Math.round(plan.times[i] * (fps || 30)), signal: controller.signal, scale: Math.min(1, 480 / (compositionWidth || 480)) })
+        const shot = await captureCompositionFrame({ inputProps: captureProps(), applyViewerAdjustments: includedNow(), frame: Math.round(plan.times[i] * (fps || 30)), signal: controller.signal, scale: Math.min(1, 480 / (compositionWidth || 480)) })
         if (!shot.ok) throw new GifError(shot.reason, shot.error)
         const px = await blobToRgba(shot.blob)
         if (i === 0) size = { width: px.width, height: px.height }
@@ -486,6 +494,16 @@ export function PersonalizationPlayer(
   const viewerOverride: ViewerOverride | undefined = !hideTransport && (pictureCss || hasViewerCaptions || hasCover)
     ? { ...(pictureCss ? { pictureCss } : null), ...(hasViewerCaptions ? { captions: viewerCaptions } : null), ...(hasCover ? { cover: viewerCover } : null) }
     : undefined
+  // Remember (when switched on) or forget; and publish what the person chose to include in the download (nothing otherwise).
+  useEffect(() => {
+    if (hideTransport) return
+    savePrefs(null, { viewer: remember ? { remember: true, picture, captions: viewerCaptions, cover: viewerCover } : {} })
+  }, [remember, picture, viewerCaptions, viewerCover, hideTransport])
+  useEffect(() => {
+    if (hideTransport) return undefined
+    setIncludedViewerOverride(includeInDownload ? viewerOverride : null)
+    return () => setIncludedViewerOverride(null)
+  }, [includeInDownload, viewerOverride, hideTransport])
   const playerInputProps = (viewerOverride ? { ...inputProps, viewerOverride } : inputProps) as unknown as Record<string, unknown>
 
   const errorBanner = mediaFailure ? (
@@ -723,6 +741,7 @@ export function PersonalizationPlayer(
         onCompare={setComparing}
         view={view}
         onView={setView}
+        options={{ remember, onRemember: () => setRemember((v) => !v), include: includeInDownload, onInclude: () => setIncludeInDownload((v) => !v), anyChange: !!viewerOverride }}
         capture={{ ...capture, gif: { ...gif, onMake: () => { void makeGif() }, onCancel: () => gifAbort.current?.abort() }, canCopy: typeof navigator !== 'undefined' && !!navigator.clipboard?.write && typeof (globalThis as { ClipboardItem?: unknown }).ClipboardItem !== 'undefined', onDownload: () => { void captureFrame('download') }, onCopy: () => { void captureFrame('copy') } }}
         pip={pipApi() ? { on: pipOn, note: pipNote, onToggle: () => { if (pipOn) bringBack(); else void popOut() } } : undefined}
         miniOn={mini.on}
