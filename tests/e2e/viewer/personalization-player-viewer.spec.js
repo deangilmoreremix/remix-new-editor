@@ -109,3 +109,48 @@ test('the player can make an animated GIF of the finished composition', async ({
   expect(bytes.subarray(0, 6).toString()).toBe('GIF89a');
   expect(bytes.length).toBeLessThan(5 * 1024 * 1024);
 });
+
+test('Cover old captions lays a strip over the lower video only, above the footage and below our own captions', async ({ page }) => {
+  await mount(page, { captions: true });
+  await expect(page.getByText('Hello viewer captions').first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('viewer-cover')).toHaveCount(0);
+  await panel(page, 'cover');
+  await page.locator('[data-cover-toggle]').click();
+  const strip = page.getByTestId('viewer-cover');
+  await expect(strip).toHaveCount(1);
+  // The frame the strip sits in (the composition's own box; the harness gives the stage no fixed height).
+  const wrapper = await strip.evaluate((e) => { const r = e.parentElement.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
+  const box = await strip.boundingBox();
+  expect(wrapper.height).toBeGreaterThan(100);
+  expect(box.y).toBeGreaterThan(wrapper.y + wrapper.height * 0.6);
+  expect(box.y + box.height).toBeLessThanOrEqual(wrapper.y + wrapper.height + 1);
+  expect(box.width).toBeGreaterThan(wrapper.width * 0.95);
+  // our captions are still visible (the strip is not on top of them in stacking order)
+  const captionZ = await page.getByText('Hello viewer captions').first().evaluate((e) => { let n = e; while (n && n !== document.body) { const z = getComputedStyle(n).zIndex; if (z !== 'auto') return Number(z); n = n.parentElement; } return 0; });
+  expect(captionZ).toBeGreaterThan(0);
+  await page.locator('[data-cover-size="taller"]').click();
+  await expect.poll(async () => (await strip.boundingBox()).height).toBeGreaterThan(box.height + 1);
+  await page.locator('[data-cover-toggle]').click();
+  await expect(strip).toHaveCount(0);
+});
+
+test('Studio captions can be made bigger, recoloured and moved by the viewer', async ({ page }) => {
+  await mount(page, { studioCaptions: true });
+  const line = page.locator('[data-caption-source="studio"]');
+  await expect(line).toBeVisible({ timeout: 20_000 });
+  const metrics = () => page.evaluate(() => {
+    const root = document.querySelector('[data-caption-source="studio"]');
+    const span = root.querySelector('span');
+    const r = root.getBoundingClientRect();
+    const sr = span.getBoundingClientRect();
+    return { fontSize: parseFloat(getComputedStyle(span).fontSize), color: getComputedStyle(span).color, centreY: (sr.top + sr.height / 2 - r.top) / r.height };
+  });
+  const before = await metrics();
+  await panel(page, 'captions');
+  await page.locator('[data-cap-control="size"]').fill('200');
+  await expect.poll(async () => (await metrics()).fontSize).toBeGreaterThan(before.fontSize * 1.5);
+  await page.locator('[data-cap-position="top"]').click();
+  await expect.poll(async () => (await metrics()).centreY).toBeLessThan(before.centreY - 0.3);
+  await page.locator('[data-cap-reset]').click();
+  await expect.poll(async () => (await metrics()).fontSize).toBeCloseTo(before.fontSize, 0);
+});

@@ -31,7 +31,7 @@ import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
 import { CaptionsLayer } from './CaptionsLayer'
-import { composePictureFilter } from './viewerOverride'
+import { composePictureFilter, coverRect } from './viewerOverride'
 import {
   clearPreviewMediaFailure,
   emitPreviewMediaFailure,
@@ -493,6 +493,20 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       {/* The opening scene plays first; the video and everything on it live on the video's own clock, which starts after it. */}
       <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
       {renderBackground()}
+      {(() => {
+        // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
+        const cover = coverRect(viewerOverride?.cover)
+        if (!cover) return null
+        return (
+          <div
+            data-testid="viewer-cover"
+            style={{
+              position: 'absolute', left: 0, right: 0, top: `${cover.top * 100}%`, height: `${cover.height * 100}%`, pointerEvents: 'none',
+              ...(cover.mode === 'solid' ? { background: '#000' } : { backdropFilter: 'blur(22px)', WebkitBackdropFilter: 'blur(22px)', background: 'rgba(0,0,0,0.25)' }),
+            }}
+          />
+        )
+      })()}
       <LookLayers look={settings.look} />
       {mixTracks.map((track) => {
         // A muted (or not soloed) track mounts nothing, so it costs nothing and cannot leak into the export.

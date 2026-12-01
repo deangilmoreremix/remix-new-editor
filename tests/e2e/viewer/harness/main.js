@@ -87,6 +87,11 @@ window.h = {
     // The composition requires a complete brand; a real session always has one.
     const brand = { businessName: 'Acme Roofing', headline: 'Roofs that last', offer: '10% off this month', cta: 'Book now', phone: '555-0100', website: 'acme.test', logoUrl: null, productUrl: null, serviceUrl: null };
     if (opts.captions) settings.captions = { enabled: true, cues: [{ id: 'c1', start: 0, end: 20, text: 'Hello viewer captions' }], style: (await import('/src/features/personalization/shared/personalization/preview/captions.ts')).DEFAULT_CAPTION_STYLE };
+    if (opts.studioCaptions) {
+      const style = { fontFamily: 'Inter', fontSize: 6, position: 'bottom', color: '#ffffff', highlightColor: '#ffff00', strokeColor: '#000000', backgroundColor: 'rgba(0, 0, 0, 0.5)', bold: true, italic: false, uppercase: false, stroke: true, background: false, highlightActive: true, combineMs: 800, animation: 'highlight' };
+      const tokens = 'Studio captions for the viewer'.split(' ').map((text, i) => ({ text, fromMs: i * 300, toMs: i * 300 + 300 }));
+      settings.captions = { enabled: true, cues: [], style: (await import('/src/features/personalization/shared/personalization/preview/captions.ts')).DEFAULT_CAPTION_STYLE, studio: { pages: [{ startMs: 0, durationMs: 19000, tokens }], style } };
+    }
     const inputProps = { videoUrl: FIXTURE, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand };
     window.__frames = [];
     mountReact(React.createElement('div', { style: { width: 720 } },

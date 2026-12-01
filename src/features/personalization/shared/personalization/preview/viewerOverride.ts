@@ -24,10 +24,32 @@ export interface ViewerCaptionOverride {
   position?: 'top' | 'middle' | 'bottom'
 }
 
+/** A strip laid over the VIDEO picture to hide captions that are part of the footage. Fractions of the frame height. */
+export interface ViewerCover {
+  on?: boolean
+  mode?: 'blur' | 'solid'
+  /** Top edge, 0..1 of the frame height. */
+  top?: number
+  /** Strip height, 0.04..0.6 of the frame height. */
+  height?: number
+}
+
+export const DEFAULT_COVER = Object.freeze({ mode: 'blur' as const, top: 0.78, height: 0.18 })
+
+/** A cover that always fits inside the frame. Returns null when it is off. */
+export function coverRect(cover: ViewerCover | undefined): { top: number; height: number; mode: 'blur' | 'solid' } | null {
+  if (!cover?.on) return null
+  const height = clamp(typeof cover.height === 'number' && Number.isFinite(cover.height) ? cover.height : DEFAULT_COVER.height, 0.04, 0.6)
+  const top = clamp(typeof cover.top === 'number' && Number.isFinite(cover.top) ? cover.top : DEFAULT_COVER.top, 0, 1 - height)
+  return { top, height, mode: cover.mode === 'solid' ? 'solid' : 'blur' }
+}
+
 export interface ViewerOverride {
   /** A CSS `filter` for the VIDEO layer only (never overlays, logo or captions). Added on top of the project's own look. */
   pictureCss?: string
   captions?: ViewerCaptionOverride
+  /** Hides captions burned into the source video: covers them, cannot erase them. */
+  cover?: ViewerCover
 }
 
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n))

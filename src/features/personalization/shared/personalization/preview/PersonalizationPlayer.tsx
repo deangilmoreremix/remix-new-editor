@@ -19,7 +19,7 @@ import {
 import type { PreviewMediaFailure } from './previewMediaEvents'
 import type { PreviewInputProps } from './types'
 import { ViewerAdjustPanel, pictureOverrideCss } from './ViewerAdjustPanel'
-import type { ViewerCaptionOverride, ViewerOverride } from './viewerOverride'
+import type { ViewerCaptionOverride, ViewerCover, ViewerOverride } from './viewerOverride'
 import { CORNERS, clampMiniWidth, clampPosition, cornerPosition, nearestCorner } from '../../../../../lib/playback/miniPlayer.js'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../../../lib/playback/viewAdjust.js'
 import type { ViewState } from './ViewerAdjustPanel'
@@ -111,6 +111,7 @@ export function PersonalizationPlayer(
   const [picture, setPicture] = useState<Record<string, number>>(() => normalizePicture({}))
   const [viewerCaptions, setViewerCaptions] = useState<ViewerCaptionOverride>({})
   const [comparing, setComparing] = useState(false)
+  const [viewerCover, setViewerCover] = useState<ViewerCover>({})
   // Zoom & View: a transform on a wrapper around the Player (the Player itself is untouched). Never offered on followers/editors.
   const [view, setView] = useState<ViewState>({ ...VIEW_DEFAULTS })
   const stageRef = useRef<HTMLDivElement | null>(null)
@@ -439,8 +440,9 @@ export function PersonalizationPlayer(
   >
   const pictureCss = comparing ? undefined : pictureOverrideCss(picture)
   const hasViewerCaptions = Object.keys(viewerCaptions).length > 0
-  const viewerOverride: ViewerOverride | undefined = !hideTransport && (pictureCss || hasViewerCaptions)
-    ? { ...(pictureCss ? { pictureCss } : null), ...(hasViewerCaptions ? { captions: viewerCaptions } : null) }
+  const hasCover = !!viewerCover.on
+  const viewerOverride: ViewerOverride | undefined = !hideTransport && (pictureCss || hasViewerCaptions || hasCover)
+    ? { ...(pictureCss ? { pictureCss } : null), ...(hasViewerCaptions ? { captions: viewerCaptions } : null), ...(hasCover ? { cover: viewerCover } : null) }
     : undefined
   const playerInputProps = (viewerOverride ? { ...inputProps, viewerOverride } : inputProps) as unknown as Record<string, unknown>
 
@@ -672,6 +674,8 @@ export function PersonalizationPlayer(
         onPicture={setPicture}
         captions={viewerCaptions}
         onCaptions={setViewerCaptions}
+        cover={viewerCover}
+        onCover={setViewerCover}
         hasCaptions={!!settings.captions?.enabled}
         studioCaptions={!!settings.captions?.studio}
         onCompare={setComparing}

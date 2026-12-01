@@ -5,7 +5,7 @@ import {
   PICTURE_CONTROLS, PICTURE_PRESETS, activePictureCount, buildFilter, matchingPreset, normalizePicture,
 } from '../../../../../lib/playback/viewAdjust.js'
 import { ZOOM_STEPS, VIEW_DEFAULTS, isViewDefault, nextZoomStep, normalizeView } from '../../../../../lib/playback/viewAdjust.js'
-import type { ViewerCaptionOverride } from './viewerOverride'
+import { DEFAULT_COVER, coverRect, type ViewerCaptionOverride, type ViewerCover } from './viewerOverride'
 
 export type ViewState = { zoom: number; panX: number; panY: number; rotate: number; flipH: boolean; flipV: boolean; fit: string }
 
@@ -17,6 +17,8 @@ const pill = (on = false): React.CSSProperties => ({ height: 28, padding: '0 10p
 export interface ViewerAdjustProps {
   picture: Picture
   onPicture: (next: Picture) => void
+  cover?: ViewerCover
+  onCover?: (next: ViewerCover) => void
   captions: ViewerCaptionOverride
   onCaptions: (next: ViewerCaptionOverride) => void
   /** Whether the project draws captions of its own, and whether they use the pixel-laid-out studio style. */
@@ -39,7 +41,7 @@ export function pictureOverrideCss(picture: Picture): string | undefined {
 }
 
 export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
-  const [tab, setTab] = useState<'picture' | 'captions' | 'view' | 'capture' | null>(null)
+  const [tab, setTab] = useState<'picture' | 'captions' | 'cover' | 'view' | 'capture' | null>(null)
   const count = activePictureCount(p.picture)
   const current = matchingPreset(p.picture)
   const cap = p.captions
@@ -62,6 +64,11 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
         {p.view && p.onView ? (
           <button type="button" data-viewer-panel="view" aria-pressed={tab === 'view'} style={pill(tab === 'view')} onClick={() => setTab(tab === 'view' ? null : 'view')}>
             Zoom &amp; view{!isViewDefault(p.view) ? ' •' : ''}
+          </button>
+        ) : null}
+        {p.onCover ? (
+          <button type="button" data-viewer-panel="cover" aria-pressed={tab === 'cover'} style={pill(tab === 'cover' || !!p.cover?.on)} onClick={() => setTab(tab === 'cover' ? null : 'cover')}>
+            Cover old captions{p.cover?.on ? ' •' : ''}
           </button>
         ) : null}
         {p.hasCaptions ? (
@@ -126,6 +133,26 @@ export function ViewerAdjustPanel(p: ViewerAdjustProps): React.JSX.Element {
           ) : null}
           <span style={{ flexBasis: '100%', opacity: 0.7 }}>This is the finished frame as it will be downloaded: your video with the text, logo and captions on it. Viewing adjustments are not included.</span>
         </div>
+      ) : null}
+      {tab === 'cover' && p.onCover ? (
+            <div data-testid="viewer-cover-panel" style={box}>
+              <button type="button" data-cover-toggle aria-pressed={!!p.cover?.on} style={pill(!!p.cover?.on)} onClick={() => p.onCover!({ ...DEFAULT_COVER, ...p.cover, on: !p.cover?.on })}>Cover old captions</button>
+              {p.cover?.on ? (() => {
+                const r = coverRect(p.cover)!
+                const set = (patch: ViewerCover) => p.onCover!({ ...p.cover, ...patch, on: true })
+                return (
+                  <>
+                    <button type="button" data-cover-mode="blur" aria-pressed={r.mode === 'blur'} style={pill(r.mode === 'blur')} onClick={() => set({ mode: 'blur' })}>Blur</button>
+                    <button type="button" data-cover-mode="solid" aria-pressed={r.mode === 'solid'} style={pill(r.mode === 'solid')} onClick={() => set({ mode: 'solid' })}>Solid</button>
+                    <button type="button" data-cover-move="up" style={pill()} onClick={() => set({ top: r.top - 0.04, height: r.height })}>Up</button>
+                    <button type="button" data-cover-move="down" style={pill()} onClick={() => set({ top: r.top + 0.04, height: r.height })}>Down</button>
+                    <button type="button" data-cover-size="taller" style={pill()} onClick={() => set({ top: r.top, height: r.height + 0.03 })}>Taller</button>
+                    <button type="button" data-cover-size="shorter" style={pill()} onClick={() => set({ top: r.top, height: r.height - 0.03 })}>Shorter</button>
+                  </>
+                )
+              })() : null}
+              <span style={{ flexBasis: '100%', opacity: 0.7 }}>Hides captions that are part of the video picture. It covers them; it cannot erase them.</span>
+            </div>
       ) : null}
       {tab === 'captions' ? (
         <div style={box} data-testid="viewer-captions-panel">
