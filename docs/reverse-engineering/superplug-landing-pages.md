@@ -179,3 +179,98 @@ Method: launched the pre-installed Chromium with a loopback debug port, then ran
 - The "version choice" modal on partners and the sticky "Grab the JV kit" chip are plain DOM state (no storage keys were found, so no remembered preference): add persistence if you want it.
 
 **Not covered by REA:** server-side checkout and JVZoo behaviour, the member area, and anything behind login. Verified limits are listed in each REA evidence record (policy-filtered origins such as Vimeo and Google Fonts were excluded by REA's same-origin default).
+
+## 10. REA deep pass: verified design system
+
+Second, fuller REA run. Tools used and what each contributed:
+
+| REA tool | Used for | Result |
+|---|---|---|
+| `list-browser-targets`, `inspect-web-page`, `analyze-web-bundle` | passive DOM, scripts, resources | section 9 |
+| `capture-browser-scenario` (21 runs: 7 pages × desktop 1440 / tablet 820 / mobile 390, reduced-motion off, response bodies retained) | rendered DOM, accessibility tree, viewport screenshot, **retained stylesheets, WOFF2 fonts, images, HTML** | CSS tokens, breakpoints, keyframes, fonts, asset weights below |
+| `capture-browser-scenario` with `click` actions | accordion, version modal | interaction states (10.7) |
+| `export-web-scripts` → `analyze-javascript-application` | exported page scripts, AST statistics | 10.9 |
+| `inspect-web-event-listeners` | listeners on CTAs | 10.9 |
+| `validate-browser-scenario`, `capture-web-screenshot` | scenario checks, viewport frames | n/a |
+
+What did **not** work, so nothing below depends on it: `specialv2` fails inside REA's scenario runner (its heavy autoplay video page; only the passive section-9 evidence exists for it, plus my own Playwright capture); REA's launch mode cannot navigate here because it strips the proxy environment, so all scenarios used connect mode; `compare-web-captures` needs same-viewport before/after captures, so it cannot diff desktop and mobile; there is no hover or scroll action, and scenario screenshots are viewport-only; the `bundle` "See what you can create" tabs could not be located in the rendered DOM, so their behaviour comes from the script only. The full-page screenshots behind sections 1–8 were rendered **before** Google Fonts and cdnjs were reachable, so they show fallback type and no GSAP motion. The computed type sizes and tokens in sections 2–3 are still right, but use the REA-retained CSS and fonts below as the typographic source of truth.
+
+Machine-readable tokens: [`superplug-design-tokens.json`](superplug-design-tokens.json) (custom properties, media queries, easings, keyframe names, z-index scales, radii, gradient and shadow samples, class prefixes, DOM statistics per page).
+
+### 10.1 Typography (verified from retained CSS and font files)
+
+- **Google Sans Flex**: variable, `font-weight 100–1000`, `font-stretch 25%–151%`, optical-size axis. Latin subset ≈ 360 KB; this is the heaviest font and every page loads it.
+- **The signature look is the width axis.** Headlines use `font-stretch` 62–100% (partners 62/78/92/96, bundle 78/84/88/92, unlimited 78/88/90, teams 88/90/92/95, agency 100) with weights 800–900, giving the tight, condensed heavy headings. `font-variation-settings: "opsz" 36` and `"opsz" 120` appear on unlimited, max and agency for display versus text sizes. A rebuild needs a variable font with a width axis, or it will look noticeably wider and softer. Static weights 400–900 at 100% width are also loaded as a fallback set.
+- **Google Sans Code** 400 and 600 (≈ 34 KB): all uppercase mono labels and eyebrows.
+- **Geist** (variable 100–900, and static 400/700): card titles and UI on the OTO pages.
+- **Handwritten accents:** Comic Neue 400/700 (`--hand`, `--comic`) on bundle, max and agency; Caveat 700 on partners; Allura is requested by specialv2.
+- **Fluid sizing, not breakpoints.** Hero H1: `clamp(46px, 9.2vw, 136px)` (partners), `clamp(46px, 9.2vw, 94px)` (bundle), `clamp(40px, 6.3vw, 96px)` (unlimited), `clamp(38px, 6.2vw, 96px)` (bundle-split), `clamp(36px, 5vw, 74px)` (teams). Body `clamp(14px, 1.05vw, 17px)` to `clamp(17px, 1.55vw, 23px)`. Gutter `clamp(16px, 5–6vw, 64–72px)`. Max page width 1170–1240 px (`--wrap`, `--rw: min(1240px, calc(100% - 2*var(--gut)))`).
+- **Container-query scaling (max):** `--u: calc(100cqw/579)` makes illustration cards scale their inner text proportionally, so mockups never reflow.
+
+### 10.2 Colour systems (two real themes plus per-OTO accents)
+
+- **partners = light theme**: `--bg #FBF9FC`, `--bg2 #F2EFF4`, `--panel #FFFFFF`, `--panel2 #F4F6F7`, `--text/--head #141017`, `--muted #6D6573`, `--line #E6DFE9`, `--line2 #E0E4E7`, `--hot #FF3D6E` (warning/"sassy" accent), `--acc #5E8F00`, `--acc2 #0093A8` (readable lime/cyan on white), dot-matrix colours `--dotL #A9D400`, `--dotC #00C3D6`.
+- **bundle = dark theme with the same variable names**: `--bg #07090B`, `--bg2 #0C1014`, `--panel #11171C`, `--panel2 #161D23`, `--text #EEF3F4`, `--muted #8B979C`, `--line rgba(255,255,255,.08)`, `--line2 .14`, `--acc #CBF036`, `--acc2 #00E9F8`, `--gradT: var(--grad)`. The same component CSS flips light/dark by swapping variables only. This is the correct way to build SmartVideo's theming.
+- **No page has a `prefers-color-scheme` rule.** Light/dark is an authored choice per page, never a user setting.
+- OTO accents confirmed from retained CSS: unlimited green gradients (`#B4E21C → #6EE07A → #00D8EA`), max pink/violet (`#de5dbc`, `#891abb`), agency blue (`#4FC6FF → #4F8BFF → #8A6BFF`) on `--night #020818`, teams gold (`#FFE3A3 → #F5B94F → #D98A2B`) on wine/cream (`--night #260A12`, `--wine #4A1019`, `--cream #FBF5EC`, `--deep #2A0A10`).
+
+### 10.3 Breakpoints (from every `@media` rule)
+
+Primary mobile-first collapse points, ranked by use: **≤ 640/620/600 px** (phone), **≤ 900/860 px** (tablet portrait), **≤ 1100/1000/980 px** (small laptop), plus **≤ 520, 420 and 390 px** micro-adjustments. Large-screen rules exist at **≥ 1101, 1200, 1251, 1280, 1420** px, and several pages cap with `max-width: 1250/1280/1400/1460`. Practical rebuild set: **390 / 640 / 900 / 1100 / 1280 px**. `partners` and `bundle` use the most (`≤ 860` and `≤ 1100` each used 4–6 times); `bundle-split` uses only two (`≤ 1100`, `≤ 640`).
+
+### 10.4 Motion system
+
+- **Easing vocabulary** (use these curves): standard out `cubic-bezier(.2,.8,.2,1)`; settle `cubic-bezier(.6,0,.25,1)` and `(.6,0,.2,1)`; **overshoot/spring** `(.2,.9,.25,1.15–1.4)`, `(0.17,0.88,0.32,1.28)`, `(.3,1.6–1.8,.5,1)`; stepped `steps(1/2/3)` for blinking carets and pixel effects.
+- **Keyframe counts:** bundle 70, partners 39, max 39, teams 28, unlimited 21, agency 5, bundle-split 0. Name prefixes are per-page (`sp*`, `hd*`, `ct*`, `f*`/`fx*`, `dx*`, `lv*`, `mcp*`), with shared ones: `*Bob`/`*Float` (floating chips), `*Pulse`/`*Ping` (live dots), `*Wire`/`*Flow` (connector lines), `*Sweep`/`*Shine` (light sweep), `*Caret`/`*Blink` (typing), `*Marq` (marquee), `*Wiggle`/`*Zap`/`*Ring` (hero badge).
+- Every page has a `prefers-reduced-motion: reduce` block (bundle 14 rules, partners 8, teams 7).
+- Pop-in/overshoot is the dominant micro-interaction; the page rarely relies on opacity-only fades.
+
+### 10.5 Surface effects
+
+- **Gradient inventory:** 89 distinct gradient declarations on teams, 93 on partners and bundle, 40 on unlimited, 26 on max, 11 on agency, 8 on bundle-split. Types: brand button/text gradients, radial "aurora" backgrounds (`radial-gradient(ellipse 80% 60% at 30% 20%, rgba(203,240,54,.28), transparent 70%)` stacked with a cyan one over `#0B1014`), grid lines (`linear-gradient(rgba(255,255,255,.06) 1.5px, transparent 1.5px)` × 2), dot-matrix corners (`radial-gradient(circle, var(--dotL) 1.25px, transparent 1.7px)`), vertical fade masks (`linear-gradient(180deg, #000 58%, transparent 92%)`).
+- **Shadow recipes:** colour-tinted glow under CTAs `0 10px 28px -12px rgba(0,233,248,.7)` (hover: `0 14px 34px -12px …,.9`); large soft cards `0 50px 90px -40px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.2)`; accent halo `0 0 70px -10px rgba(23,154,76,.45)`; OTO CTA `0 12px 76px rgba(97,222,130,.43)`; agency card `0 0 0 1px rgba(255,255,255,.4), 0 30px 80px -20px rgba(16,90,255,.65), 0 0 120px rgba(16,90,255,.35)`; inset hairline `inset 0 1px 0 rgba(255,255,255,.2)`. Negative spread values keep shadows from bleeding sideways, a consistent technique.
+- **Backdrop blur** is used sparingly: `blur(4–8px)`, once with `saturate(160%)`, on sticky bars and overlays.
+- **Radius scale:** 2–4 px (code chips), 8–13 px (buttons, small cards), 16–22 px (cards), 24–46 px and `clamp(24px, 2.6vw, 40px)` (hero cards), `999px` pills, `50%` icons; agency and max use extra-round 44–80 px frames and `74px 74px 0 0` "arch" tops.
+- **z-index scale:** modal/overlays 9989–9990 (bundle), 200 (partners dialog), sticky headers 60/70, content layers 0–10, backgrounds −2…−1.
+
+### 10.6 Component namespaces (DOM class prefixes)
+
+Each page namespaces its own components, with no shared utility framework: bundle-split `bs-*`, `foot-*`; partners `sp-`, `wc-`, `vp-`, `fs-`, `jv-`, `fc-`, `vs-` (version switcher), `lp-`, `eco-` (ecosystem), `wf-`/`wp-` (workflow player), `pl-`; bundle `bo-`, `pt-` (pricing tiles), `scr-`, `bn-`, `hd-` (hero), `st-` (steps), `tl-` (timeline), `tc-`; unlimited `c-`, `v-`, `cmp-`, `lim-`, `cta-`, `mcp-`, `stor-`; max `el-`, `tv-`, `fx-`, `f-`, `btn-`, `feat-`, `time-`; agency `br-`, `spf-`, `ptop-`; teams `dx-`, `im-`, `hp-`, `mg-`, `fam-`. Rebuild with one shared component library and per-page theme variables instead.
+
+DOM statistics (rendered): partners 21 sections / 19 h2 / 35 h3 / 36 buttons / 115 inline SVG / 4 `<video>` / 1 canvas; bundle 11 / 13 / 24 / 7 / 56 / 0 iframes 4; unlimited 11 / 10 / 15 / 7 `<details>` (FAQ); max 10 / 7 / 10; agency 9 / 7 / 17; teams 10 / 9 / 10; bundle-split 4 sections, 3 SVG, no JS beyond a reveal observer.
+
+### 10.7 Interaction states recovered
+
+- **FAQ accordion (unlimited):** native `<details>/<summary>`, white pill-shaped cards with a lime hairline border when open, a round dark "+" that morphs to "×" with a lime glyph; several can be open at once; no JavaScript.
+- **Version-choice modal (partners):** `role="dialog" aria-modal="true"`; two cards ("The classy one" light, "The sassy one" dark with mascot), "OR" medallion between them, scrollable on short viewports. Choosing **sassy** is a true theme variant: a hot-pink `#FF3D6E` WARNING pill ("May cause sudden 'Babe, come look at this!'"), a scramble-text word rotator inside a lime→cyan highlight with `{ }` brace glyphs, drifting binary-digit strips, crosshair `+` ticks on the page margins, dotted gradient corners. Same content, different voice.
+- **Sticky bars (bundle):** top status pill ("BROADCASTING: Webinar Replay In Progress ↓", dark pill with a red record dot, pulses) and a bottom coupon bar with a lime hairline on top: dashed lime "COPY CODE: SUPERPLUG100" chip, countdown slot, green gradient "Grab The Bundle →" button.
+- **Top ticker (partners):** dark strip with a "NOV 4" lime pill, headline, and an inline "Get your link →" action.
+- **Tabs (bundle "See what you can create"):** auto-advance every 6 s with a per-tab progress bar and a sliding indicator element sized to the active tab; user click stops auto-play (script-derived, could not be exercised live).
+- **Delegated CTAs:** `a.btn-grad`, `a.cta`, `a.btn` have no element-level listeners. One document-level capture-phase click handler does tracking. Only the bundle hero video button has its own `click` listener.
+
+### 10.8 Asset catalogue and weights (retained response sizes)
+
+| Page | Total | Fonts | Images | HTML | Notes |
+|---|---|---|---|---|---|
+| bundle-split | 2.3 MB | 394 KB | 1.85 MB (7 PNG) | 10 KB | `bannerbg.png` 1.04 MB, `footbg.png` 439 KB are the problem |
+| partners | 1.65 MB | 949 KB (7 files) | 225 KB (WebP + 3 PNG) | 326 KB (115 inline SVG) | heaviest typography; lazy-loads most imagery |
+| bundle | 5.67 MB | 422 KB | 4.63 MB (27 PNG, 9 WebP) | 343 KB | 66 of 102 images `loading=lazy` |
+| unlimited | 1.54 MB | 394 KB | **inlined** | 1.03 MB | 35 base64 data-URI images inside the HTML |
+| max | 0.92 MB | 180 KB | 501 KB (13 WebP, 14 PNG, 3 JPG) | 91 KB | lightest page; `hero-bg.jpg` 274 KB |
+| agency | 1.73 MB | 407 KB | **inlined** | 1.23 MB | 56 data-URI images in the HTML, 293 KB of inline `<style>` |
+| teams | 1.38 MB | 587 KB | **inlined** | 684 KB | 25 data-URI images |
+
+Image formats are mixed PNG and WebP; **no page uses `srcset`, `<picture>` or AVIF**, so there is no responsive image delivery. Alt text: many decorative images have empty alt (bundle 29 of 102, max 73 of 87), but no page has structured data, Open Graph or Twitter card tags, and only bundle-split, unlimited and max have a meta description. `viewport-fit=cover` is set on partners, bundle and unlimited (safe-area aware).
+
+### 10.9 Script-level facts
+
+Static analysis of the exported scripts: partners 6 files / 82 KB / 16.7k AST nodes / ~1.1k call-flow relations; bundle 7 files / 70 KB / 13.3k AST nodes / ~1k relations; 0 modules, 0 IPC, 0 Electron boundaries, 0 parse failures on every page. External scripts are only analytics (GTM, Clarity, Facebook pixel, Cloudflare beacon), the JVZoo tracking pixel, Turnstile, a countdown iframe, Vimeo and GSAP/ScrollTrigger 3.12.5.
+
+### 10.10 What to do differently in the SmartVideo rebuild
+
+1. **One component library, theme by variables** (light = partners tokens, dark = bundle tokens, OTO accents as four variable sets). No per-page class namespaces.
+2. **Ship a variable font with a width axis** and keep `font-stretch`/`opsz` usage; subset to Latin and preload only the one file (the original loads 3–7 font files per page, up to 949 KB).
+3. **Keep fluid `clamp()` type** and the 390 / 640 / 900 / 1100 / 1280 breakpoint set.
+4. **Reuse the easing vocabulary** and honour reduced motion from day one (the originals do).
+5. **Fix what the originals skip:** responsive images (`srcset`, AVIF/WebP), external image files instead of base64 in HTML (1.2 MB documents), OG/Twitter/description tags and JSON-LD, meaningful alt text, a real `prefers-color-scheme` response, and lazy mounting of Vimeo/GSAP.
+6. Add the **version switcher** idea as a genuine A/B voice toggle with persistence (the original stores no preference).
