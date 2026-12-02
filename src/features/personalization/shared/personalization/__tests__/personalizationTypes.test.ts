@@ -24,7 +24,7 @@ describe('personalization type registry', () => {
   })
 
   it('keeps free local lip sync, cloning, translation and talking photo off', () => {
-    for (const id of ['lipsync-local', 'voice-clone', 'talking-photo', 'avatar', 'dubbing', 'batch-queue']) {
+    for (const id of ['lipsync-local', 'voice-clone', 'talking-photo', 'avatar', 'dubbing']) {
       const feat = all.find((x) => x.id === id)!
       expect(feat, id).toBeTruthy()
       expect(featureAvailability(feat, device).selectable, id).toBe(false)

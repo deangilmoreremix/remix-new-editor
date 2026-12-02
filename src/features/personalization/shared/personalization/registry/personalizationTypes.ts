@@ -151,7 +151,7 @@ export const PERSONALIZATION_CATEGORIES: readonly PersonalizationCategory[] = [
     id: 'batch', label: 'Batch Personalization', icon: 'Layers', summary: 'Many prospects at once.',
     features: [
       f('batch-links', 'Per-contact personalized links', 'Existing per-recipient links and outputs.', 'local', 'ready', { existing: 'lib/editor/personalize/perContact.js' }),
-      f('batch-queue', 'Batch video queue (pause, resume, retry)', 'Planned: memory-limited local queue with recovery.', 'local', 'planned'),
+      f('batch-queue', 'Batch spoken lines (pause, resume, retry, recovery)', 'Speak a personalized line for every saved contact with the free local voice, one at a time. Duplicates are skipped; an interrupted batch can be resumed. Spoken audio only: batch video rendering is not included.', 'local', 'ready', { requires: ['tts'], existing: 'localAI/batch/BatchPersonalizationQueue' }),
     ],
   },
 ] as const
