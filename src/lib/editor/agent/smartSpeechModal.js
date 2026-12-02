@@ -158,26 +158,33 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const errors = validateSpeech(d);
     if (errors.length) { ui.errors = errors; draw(); return; }
     ui.controller = new AbortController();
+    const { signal } = ui.controller;
+    const throwIfStopped = () => {
+      if (signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+    };
     ui.errors = [];
     ui.progress = { done: 0, total: contacts.length + 1, name: 'fallback' };
     draw();
     try {
       const fallback = await services.generate(speechRequest(d, String(d.fallback).trim()));
+      throwIfStopped();
       ui.progress = { done: 1, total: contacts.length + 1 };
       draw();
       const { variants } = await voiceForContacts({
         text: d.text,
         contacts,
-        signal: ui.controller.signal,
+        signal,
         generate: (line) => services.generate(speechRequest(d, line)),
         onProgress: ({ done, name }) => { ui.progress = { done: done + 1, total: contacts.length + 1, name }; draw(); },
       });
+      throwIfStopped();
       const tts = { ...ttsMeta(d), variants };
       const longest = Math.max(Number(fallback.duration) || 0, ...Object.values(variants).map((v) => Number(v.duration) || 0));
       const n = Object.keys(variants).length;
       services.add?.({ url: fallback.url, duration: longest || fallback.duration, tts, name: `Speech: ${String(d.fallback).slice(0, 30)}${n ? ` · ${n} personalized` : ''}` });
       close();
     } catch (err) {
+      if (!backdrop.isConnected) return; // window already closed: nothing to redraw
       ui.progress = null;
       ui.errors = [err?.name === 'AbortError' ? 'Stopped. Nothing was added.' : (err?.message || 'Voice generation failed')];
       draw();
@@ -251,7 +258,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
   }
 
+  let closed = false;
   function close() {
+    closed = true;
     ui.controller?.abort();
     player?.pause();
     backdrop.remove();
@@ -376,7 +385,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     }
     if (act === 'preview' || act === 'add') {
       const audio = await ensureAudio(act === 'add');
-      if (!audio) return;
+      if (!audio || closed) return; // closed mid-generation: don't touch the timeline
       if (act === 'preview') {
         const el = backdrop.querySelector('.speech-modal__audio');
         if (el) { el.hidden = false; el.src = audio.url; el.play?.().catch(() => {}); }

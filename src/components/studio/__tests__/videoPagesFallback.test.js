@@ -1,4 +1,4 @@
-// videoPagesFallback: studios that do not show their own Video Pages button get one (in the banner when there is one),
+// videoPagesFallback: a studio with an empty [data-video-pages-slot] gets the button there (never in the banner or page corner),
 // and it goes away while the studio's own button is visible, so there are never two.
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { mountVideoPagesFallback, hasOwnVideoPagesButton } from '../videoPagesFallback.js';
@@ -18,21 +18,12 @@ function area() {
 }
 
 describe('videoPagesFallback', () => {
-  it('adds the button in the studio banner when the studio has none', () => {
+  it('adds no banner or page-corner button when the studio has no slot', () => {
     const a = area();
     a.innerHTML = '<div><div data-studio-header="brand"></div><p>tool</p></div>';
     const f = mountVideoPagesFallback(a, 'brand');
-    const banner = a.querySelector('[data-studio-header]');
-    expect(banner.querySelector('[data-video-pages-fallback] [data-studio-video-pages]')).not.toBeNull();
-    f.stop();
     expect(a.querySelector('[data-video-pages-fallback]')).toBeNull();
-  });
-
-  it('uses the page corner when there is no banner', () => {
-    const a = area();
-    a.innerHTML = '<div>explore</div>';
-    mountVideoPagesFallback(a, 'explore');
-    expect(a.querySelector(':scope > [data-video-pages-fallback]')).not.toBeNull();
+    f.stop();
   });
 
   it('adds nothing when the studio already shows its own button', () => {
@@ -46,7 +37,7 @@ describe('videoPagesFallback', () => {
   it('a hidden own button does not count, and the fallback leaves once it is shown', () => {
     vi.useFakeTimers();
     const a = area();
-    a.innerHTML = '<div id="row" style="display:none"><button data-studio-video-pages>Video Pages</button></div>';
+    a.innerHTML = '<span data-video-pages-slot></span><div id="row" style="display:none"><button data-studio-video-pages>Video Pages</button></div>';
     const f = mountVideoPagesFallback(a, 'edit');
     expect(a.querySelector('[data-video-pages-fallback]')).not.toBeNull();
     a.querySelector('#row').style.display = '';
@@ -62,7 +53,7 @@ describe('videoPagesFallback', () => {
 });
 
 describe('videoPagesFallback slot', () => {
-  it('goes inline in a studio\'s own slot before its banner', () => {
+  it('goes inline in a studio\'s own slot, never in its banner', () => {
     const a = area();
     a.innerHTML = '<header><div data-video-pages-slot><span>Balance</span></div></header><div data-studio-header="x"></div>';
     mountVideoPagesFallback(a, 'smart-video-studio');
@@ -77,7 +68,7 @@ describe('videoPagesFallback, a page that renders later', () => {
     vi.useFakeTimers();
     const a = area();
     mountVideoPagesFallback(a, 'smart-video-studio');
-    expect(a.querySelector(':scope > [data-video-pages-fallback]')).not.toBeNull();
+    expect(a.querySelector('[data-video-pages-fallback]')).toBeNull();
     a.insertAdjacentHTML('beforeend', '<header><span data-video-pages-slot></span></header>');
     return Promise.resolve().then(() => {
       vi.advanceTimersByTime(250);
@@ -88,7 +79,9 @@ describe('videoPagesFallback, a page that renders later', () => {
 
   it('stop() removes it, as the router does on navigation', () => {
     const a = area();
+    a.innerHTML = '<span data-video-pages-slot></span>';
     const f = mountVideoPagesFallback(a, 'explore');
+    expect(a.querySelector('[data-video-pages-fallback]')).not.toBeNull();
     f.stop();
     expect(a.querySelector('[data-video-pages-fallback]')).toBeNull();
   });

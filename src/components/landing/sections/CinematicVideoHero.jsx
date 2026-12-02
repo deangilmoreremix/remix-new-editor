@@ -12,6 +12,7 @@ import { requireDemo } from '../../../data/minimaxH3Demos.js';
 import { APP_COUNT } from '../appsData.js';
 import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
+import { openDemoReelModal } from './DemoReelModal.js';
 
 const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
 
@@ -155,8 +156,8 @@ export function CinematicVideoHero() {
 
   const secondary = section.querySelector('[data-mmx-hero-secondary]');
 
-  secondary.addEventListener('click', () => {
-    // Stay on the page — jump to the showcase reel.
+  // Fallback if the reel cannot be loaded: jump to the showcase section instead.
+  const scrollToShowcase = () => {
     const target = document.getElementById('made-with-smartvideo');
     if (target) {
       target.scrollIntoView({
@@ -166,6 +167,10 @@ export function CinematicVideoHero() {
     } else {
       goToRoute('explore');
     }
+  };
+
+  secondary.addEventListener('click', () => {
+    openDemoReelModal(secondary, { onUnavailable: scrollToShowcase });
   });
 
   /* ---------------------------------------------------------------- reveal in */

@@ -59,6 +59,8 @@ export const ALL_APPS = NAV_GROUPS.flatMap((group) => group.items
       icon: ICONS[item.id] || '🔧',
       // The guide's overview screenshot (a studio thumbnail when the guide has none).
       thumbnail: guide?.thumbnail || '',
+      // The guide slug; the same key the Studio Demos hover clips are stored under.
+      slug: guide?.slug || '',
       group: group.title || 'Start here',
     };
   }));

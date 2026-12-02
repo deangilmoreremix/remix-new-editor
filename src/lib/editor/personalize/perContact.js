@@ -148,13 +148,17 @@ export const hasVariantFor = (clip, contactId) => !!(contactId != null && clip?.
  * resolved text, cancellable). generate(text) → Promise<{ url, duration }>.
  * Returns { variants, skipped } where skipped lists contacts missing a value.
  */
+const throwIfStopped = (signal) => {
+  if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+};
+
 export async function voiceForContacts({ text, contacts, generate, onProgress, signal }) {
   const variants = {};
   const skipped = [];
   const byText = new Map();
   let done = 0;
   for (const profile of contacts) {
-    if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+    throwIfStopped(signal);
     const line = resolveLineFor(text, profile);
     if (!line) {
       skipped.push({ id: profile.id, name: contactName(profile) });
@@ -162,6 +166,8 @@ export async function voiceForContacts({ text, contacts, generate, onProgress, s
       let audio = byText.get(line);
       if (!audio) {
         audio = await generate(line);
+        // Stop pressed while this request was in flight: discard its result.
+        throwIfStopped(signal);
         byText.set(line, audio);
       }
       variants[String(profile.id)] = { url: audio.url, duration: audio.duration, text: line, name: contactName(profile) };
@@ -169,6 +175,7 @@ export async function voiceForContacts({ text, contacts, generate, onProgress, s
     done += 1;
     onProgress?.({ done, total: contacts.length, name: contactName(profile) });
   }
+  throwIfStopped(signal);
   return { variants, skipped };
 }
 

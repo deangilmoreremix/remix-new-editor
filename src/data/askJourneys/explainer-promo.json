@@ -112,7 +112,7 @@
     "Neither studio creates live-action or photoreal AI footage. For that use Video Studio (see the text-to-video journey)."
   ],
   "relatedJourneys": ["product-ad", "text-to-video", "social-shorts"],
-  "academy": { "track": "", "lesson": "" },
+  "academy": { "track": "23-start-to-finish-workflows", "lesson": "01-explainer-promo" },
   "intents": [
     "make an explainer video",
     "make a promo video from my website",

@@ -93,7 +93,15 @@ window.addEventListener('unhandledrejection', (event) => {
 // Service worker registration for offline support (production)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(err => {
+    navigator.serviceWorker.register('/sw.js').then((reg) => {
+      // A new version of the worker takes over by itself (it skips waiting); tell the person to refresh to get the matching page code.
+      reg.addEventListener('updatefound', () => {
+        const next = reg.installing;
+        next?.addEventListener('statechange', () => {
+          if (next.state === 'installed' && navigator.serviceWorker.controller) showToast('A new version is available. Refresh the page to update.', 'info', 10000);
+        });
+      });
+    }).catch(err => {
       console.log('[SW] Registration failed:', err);
     });
   });
