@@ -1,6 +1,75 @@
-# Make a product ad video
+# Turn One Product Photo Into a Finished Video Ad
 
-> You end up with a finished product ad video (an MP4 exported from the Timeline Editor) built from a product shot, an animated clip and a music or voice track.
+> Go from a single product photo to an exported MP4 ad with motion, music or voice-over, using four studios in the right order.
+
+**Track:** Start-to-Finish Workflows  
+**Time:** ~45 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A seller has one photo of a candle on a messy desk and wants a short moving ad. Filming means lights and a day of work. Here you clean the shot, animate it, add sound, then assemble and export, because a bad product shot is cheapest to fix at the start.
+
+## The Concept
+
+- The order is Product Shot Studio, Animate Studio, Audio Studio, Timeline Editor: picture, motion, sound, assembly.
+- No studio hands off to the next, so download each file and import it in the next one.
+- Fix the shot first: show the whole product on a plain background, and try the 'Studio white background' scene.
+- Test cheap: animate at 5 seconds and 480p, export a Draft, and spend on quality only for the final.
+- Keep music and voice on separate audio tracks so you can fix each one alone.
+
+## Do It
+
+### Step 1: Make a clean product shot
+
+Open Product Shot Studio at #/commercial with the toggle on Product shot, upload your photo under Product Media and keep the scene 'Studio white background'. Click Generate Product Shot, then Download.
+
+* *Example:* One sharp photo with the whole product visible on a plain background
+* *You should see:* The whole product is visible, not cropped or distorted.
+
+### Step 2: Animate the product shot
+
+Choose Upload image, add the shot and describe what moves in Motion Prompt. Use Duration 5 and Resolution 480p for the test, click Animate, then Download; make 2 or 3 clips from different shots for a longer ad.
+
+* *Example:* camera slowly pushes in, soft light sweeps across the product
+* *You should see:* The motion looks right at 5 seconds and 480p before you spend more.
+
+### Step 3: Create music or a voice-over
+
+For music choose Suno Create Music, describe it, pick a Style and Duration and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate, then click Download Audio.
+
+* *Example:* Upbeat acoustic track, 30s
+* *You should see:* You can play the music or voice and it is downloaded.
+
+### Step 4: Build the ad on the timeline
+
+Click New project, name it and open the Edit tab. Import your clips and audio with the import button, drag clips in order onto a video track, and use Add Track so music and voice sit on separate audio tracks.
+
+* *Example:* Press Space to play and B to cut
+* *You should see:* The clips play in order and the audio is on its own track.
+
+### Step 5: Export the ad as an MP4
+
+Open the Export tab and pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16. Render a Draft first, then Standard for the final; Render is greyed out until a clip is on the timeline.
+
+* *Example:* Standard, 30 fps, 9:16
+* *You should see:* Click Open Export on the latest job and the finished MP4 plays with picture and sound.
+
+## Launch It
+
+- Sell a product ad service: the client sends one sharp photo and a motion idea, you deliver an MP4 in their platform's ratio.
+- Offer variants such as another scene or music-only versus voice-over so clients can test.
+- For your own shop, keep a folder per product with the shot, clips and audio so you can re-export later.
+
+## Exercises
+
+- Easy: Make a clean shot in Product Shot Studio. Success: the whole product is visible, not cropped or distorted, and it is downloaded.
+- Medium: Animate the shot for 5 seconds and add a Suno track on its own audio track. Success: the clip plays with music audible.
+- Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays with picture and sound, no black bars.
+
+---
+
+## Reference
 
 **Best for:** Shop owners, sellers and marketers who have one product photo and want a short moving ad without filming anything.
 

@@ -1,6 +1,84 @@
-# Lip Sync Studio
+# Dub Any Clip or Make a Portrait Speak with Lip Sync
 
-> Make a portrait talk or re-sync any video to new audio.
+> Use Portrait Image mode to make a photo talk, or Video mode to re-sync a clip to new audio, and choose a resolution that fits.
+
+**Track:** Video Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client wants their promo in Spanish, or a script changed after the shoot and the voice no longer matches the mouth. Re-filming is costly and subtitles alone feel cheap. Or you only have a headshot that needs to deliver a greeting.
+
+## The Concept
+
+- Portrait Image mode turns one photo plus audio into a talking video; Video mode re-syncs the mouth in a clip to new audio.
+- Switching mode resets the model to the first in that group, so choose mode first, then model.
+- You supply the audio from Audio Studio; the optional prompt only describes talking style and appears on some models.
+- Resolution shows only for models that offer it, such as Infinite Talk (480p, 720p) and LTX (up to 1080p).
+- Clear front-facing faces, clean audio and clips under about 60 seconds give the best results.
+- History keeps 30 entries in this browser only, so download what matters.
+
+## Do It
+
+### Step 1: Make the audio first
+
+Lip Sync Studio is driven by an audio file, not typed text. Create a short greeting in Audio Studio without music and download it.
+
+* *Example:* Thanks for your order, here is how to get started
+* *You should see:* You have a clean audio file of about 20 seconds.
+
+### Step 2: Use Portrait Image mode
+
+Keep '🖼 Portrait Image' selected, upload a front-facing photo under 10 MB and the audio file. Keep the default model and resolution.
+
+* *Example:* A front-facing portrait
+* *You should see:* Both uploads show a READY state.
+
+### Step 3: Generate and check the lips
+
+Click 'Generate ✨', then check the mouth is in time with the words and download.
+
+* *Example:* Download lipsync-<id>.mp4
+* *You should see:* The canvas shows a talking video that follows your audio.
+
+### Step 4: Dub a clip in Video mode
+
+Switch to '🎬 Video', upload a short clip under 50 MB and new audio, and pick a model from the Video group. Switching mode resets the model, so pick it afterwards.
+
+* *Example:* Sync Lipsync
+* *You should see:* The result shows the same clip with lips matched to the new audio.
+
+### Step 5: Raise the resolution
+
+On a model that offers resolution, such as Infinite Talk, rerun at 720p and compare sharpness against waiting time. Use '↻ Regenerate' to reuse inputs.
+
+* *Example:* 480p versus 720p
+* *You should see:* You can state the quality gain and time cost.
+
+### Step 6: Caption and keep the result
+
+Click '💬 Add AI Captions' on the best result and download it, since History keeps only 30 entries in this browser.
+
+* *Example:* Add AI Captions, then Download
+* *You should see:* A captioned preview and a downloaded file.
+
+## Launch It
+
+- Offer language versions of a client's short ads: they send translated audio, you return a lip-synced cut.
+- Make personalised greeting videos from one approved portrait and a recorded message.
+- Fix script changes without a reshoot by replacing the speech and charge it as a revision.
+- Confirm the client owns the footage and has permission for any voice used.
+
+## Exercises
+
+- Easy: make a portrait speak a 10 second clip on defaults. Success: a downloaded MP4 where the lips follow the audio.
+- Medium: re-sync a 15 second clip to new audio in Video mode. Success: matching lips with the background intact.
+- Hard: render one portrait at two resolutions and caption the better one. Success: two downloads, a time note and one captioned final.
+
+---
+
+## Reference
 
 ## What it is
 

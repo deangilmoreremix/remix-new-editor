@@ -1,6 +1,80 @@
-# Product Shot Studio
+# Shoot Catalog Photos and Short Ads from One Product Image
 
-> Studio-quality product photos from a single image
+> Place a plain product photo into nine ready scenes and four formats, or turn it into a short UGC-style ad video with a script.
+
+**Track:** Image Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You sell skincare online. Your phone photos are flat, marketplaces want white backgrounds, ads want vertical lifestyle scenes, and a studio shoot plus presenter is out of budget. You have one photo to work from.
+
+## The Concept
+
+- A toggle switches between Product shot for stills and Ad video for short promo clips.
+- Pick Product Shot for quick catalog images or Product Photography for professional lighting, plus one of nine Scene Presets.
+- The aspect ratio is sent only with Product Photography, so switch to it if your 9:16 or 16:9 is ignored.
+- There is no free-text scene box, so choose the nearest preset or use Image Studio for custom backdrops.
+- Ad video works from a script: @image1 is the product and @image2 an optional avatar, and the product must be an image.
+
+## Do It
+
+### Step 1: Upload a clean product photo
+
+Open #/commercial in Product shot mode and upload a well-lit product image under 10MB. Check the label is readable, because the product is the star of every result.
+
+* *You should see:* The upload shows your product centred and its label legible.
+
+### Step 2: Choose a scene and format
+
+Pick a Scene Preset and an Output Format, then click Generate Product Shot. Check the product has not been altered.
+
+* *Example:* Luxury marble surface and Social Post (1:1)
+* *You should see:* A 1:1 marble scene with the product and its label intact.
+
+### Step 3: Switch to Product Photography for exact shape
+
+Open the Model dropdown and choose Product Photography, since the aspect ratio is only sent with that model. Pick another scene and format and compare it with a Studio white version.
+
+* *Example:* Neon tech showroom and Story (9:16)
+* *You should see:* A 9:16 image that follows your chosen format.
+
+### Step 4: Save marketplace and social versions
+
+Run the Studio white background preset for a marketplace base image and a lifestyle preset for social. Download both and name the files by product and scene.
+
+* *You should see:* Two downloaded files, one clean white and one lifestyle.
+
+### Step 5: Switch to Ad video and write a script
+
+Flip the toggle to Ad video, upload the product image and write a short script using @image1 for the product. Choose a format, ratio, resolution and duration, and test with cheap settings.
+
+* *Example:* @image1 shown in a hand, simple morning routine; Unboxing, 9:16, 720p, 5s
+* *You should see:* A short clip that follows your script and shows the product.
+
+### Step 6: Re-run the winning ad at full quality
+
+Once the test follows your script, raise Resolution to 1080p and set your final duration between 4 and 15 seconds. Click Generate Ad Video again and download it.
+
+* *Example:* 1080p, 15s
+* *You should see:* A final video file at your chosen length and size.
+
+## Launch It
+
+- Sell listing packs: a white-background image plus two lifestyle scenes per product, with files named by SKU.
+- Offer seasonal social posts using scenes like Beach sand and waves in Social Post or Story shapes.
+- Provide UGC-style ad tests in different Video Format Presets, and check labels in every result before delivering.
+
+## Exercises
+
+- Easy: Make one white-background product image from your photo. Success: the product is intact and the label readable.
+- Medium: Make three scenes in two formats using both models. Success: six images and a note on which model respected the format.
+- Hard: Make a 5 to 15 second 9:16 ad with an @image1 script, then a second with another format preset. Success: both follow the script.
+
+---
+
+## Reference
 
 ## What it is
 

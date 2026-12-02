@@ -1,6 +1,75 @@
-# Image to Image
+# Pick the right way to edit or restyle a photo you already have
 
-> Browse image editing models and examples, then edit in Edit Studio or Image Studio.
+> Learn which route fits a photo edit: Edit Studio for focused tools, or Image Studio with a reference image for free-form restyling.
+
+**Track:** Quick Generators  
+**Time:** ~20 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client sends a plain product photo and wants the messy background removed, a watercolor poster version, and a cleaner web look. One tool will not do all of it. You need to know which of the two editing routes fits each request.
+
+## The Concept
+
+- Image to Image is a launcher: it has no upload, prompt box or Generate button, only links to the studios.
+- Get Started Free and Start Editing open Edit Studio; model cards, examples and GTM Boost open Image Studio.
+- The grid mixes editing models (Nano Banana Edit, Flux Kontext, Seededit) with tools like AI Background Remover and AI Face Swap.
+- Image Studio switches to image-to-image models only after you add a reference image; examples arrive with no photo attached.
+- Most clicked models are not pre-selected, so add your image first, then pick the editing model with the model button.
+
+## Do It
+
+### Step 1: Sort the request into the right studio
+
+Decide first whether the job is a defined tool or a style change. Remove Background or Face Swap belong in Edit Studio, while a free-form restyle belongs in Image Studio with a reference image.
+
+* *Example:* Remove the background vs make a watercolor poster
+* *You should see:* Each request is assigned to Edit Studio or Image Studio before you click anything.
+
+### Step 2: Run the defined job in Edit Studio
+
+Open #/image-to-image and click Start Editing, which opens Edit Studio. Choose the matching tool, upload your photo and run it.
+
+* *Example:* Remove Background on the product photo
+* *You should see:* You get a clean cutout and the edges look right at full size.
+
+### Step 3: Pick an example transformation
+
+For the style change, click the example card; it opens Image Studio with the text in the prompt box. No image is attached yet, so do not generate.
+
+* *Example:* Convert to watercolor painting style with soft colors
+* *You should see:* Image Studio is open with the example text in the prompt box.
+
+### Step 4: Add your photo and choose an editing model
+
+In Image Studio add your photo as a reference image, which switches it to image-to-image models. Then pick an editing model with the model button, since the clicked card is rarely pre-selected.
+
+* *Example:* Nano Banana Edit
+* *You should see:* The model list shows image-to-image models and your chosen model is selected.
+
+### Step 5: Say what must stay, then generate
+
+Add what to protect to the prompt, click Generate and check the result against the original. If the product changed shape, tighten the wording.
+
+* *Example:* Keep the product shape and label text readable
+* *You should see:* The style changed but the product is still recognizable.
+
+## Launch It
+
+- Offer a photo refresh package: a clean cutout from Edit Studio plus a stylized version from Image Studio.
+- Post a before and after of one photo in two styles as honest content for your channel.
+- Keep the original, and add an Upscale Suite pass when the final file needs to be bigger for print.
+
+## Exercises
+
+- Easy: Click Start Editing and run Remove Background on one photo in Edit Studio. Success: you get a clean cutout.
+- Medium: Use the watercolor example with your own reference photo in Image Studio. Success: subject kept, style changed, model named.
+- Hard: Make a cutout in Edit Studio and a restyled poster in Image Studio from one photo. Success: both intact, with a line on why each studio.
+
+---
+
+## Reference
 
 ## What it is
 

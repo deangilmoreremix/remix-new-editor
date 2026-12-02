@@ -1,6 +1,82 @@
-# Asset Editor
+# Polish Campaign Creatives With Brand-Perfect Text Layouts
 
-> Place, style and save the text on a campaign creative
+> Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.
+
+**Track:** Brand & Campaigns  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+Campaign Studio gave you a great Instagram Feed picture, but the headline sits over the product and the CTA is hard to read. Pictures come without text on purpose, so the final look depends on how you lay the words over it. That pass makes it client-ready.
+
+## The Concept
+
+- The Asset Editor (#/asset-edit) shows one asset in its platform shape with headline, body and CTA drawn over the picture.
+- Edit each block through the Headline, Body and CTA tabs: Text, Position, Size, Align, Color, Background and Font.
+- Position is a nine-spot grid and Size has four steps, so you work with hierarchy, not free dragging.
+- Your brand colors and Detected Fonts (marked (brand)) appear as choices, so fix Brand DNA first.
+- Nothing is kept until you click Save, and there is no undo or export button.
+
+## Do It
+
+### Step 1: Open an asset with the Edit button
+
+Click Edit on an asset in Campaign Studio or on a campaign page. Opening #/asset-edit directly shows "Asset not found". The canvas appears in the platform shape with headline, body and CTA over the picture.
+
+* *Example:* Edit on an Instagram Feed asset
+* *You should see:* A 1:1 canvas shows the picture with three text blocks at the bottom left.
+
+### Step 2: Shorten the headline and place it
+
+Select the Headline tab, rewrite the text shorter, then set Position to a spot with empty space and Size to large or huge. Position is a nine-button grid, so there is no free dragging.
+
+* *Example:* Text: Gift the glow. Position: top left. Size: huge
+* *You should see:* The headline sits in empty picture space and is the biggest block.
+
+### Step 3: Set text color and a button background
+
+Choose a text Color that contrasts with the picture, using white, black or a brand swatch. Then on the CTA tab set a Background so the CTA looks like a pill-shaped button.
+
+* *Example:* CTA Background: your brand primary color
+* *You should see:* All three text blocks are readable over the busiest part of the picture.
+
+### Step 4: Choose the font
+
+Open the Font dropdown, which lists your brand Detected Fonts marked (brand) and then system fonts. Use the brand font if it displays correctly in your browser, otherwise pick a system font.
+
+* *Example:* Font: Georgia
+* *You should see:* The text shows in the chosen typeface, not a default fallback.
+
+### Step 5: Fix a bad picture with Clean background
+
+If the picture is wrong, use Clean background to make a new picture with no text. Swap image draws the headline into the picture, so the headline can appear twice. You can also use Upload image for your own photo.
+
+* *Example:* Click Clean background
+* *You should see:* The status reads "New image ready — save to keep it" and no headline is baked in.
+
+### Step 6: Save and check the campaign page
+
+Click Save and look for the "Asset saved" toast, since there is no undo or auto-save. Then use Back to campaign to see the card with your new text.
+
+* *Example:* Save, then ← Back to campaign
+* *You should see:* The toast says "Asset saved" and the campaign card shows the new headline.
+
+## Launch It
+
+- Charge for finished creatives, not raw generations: brand fonts, colors and readable copy are what clients post.
+- Screenshot the canvas for approval previews, since there is no export button.
+- Use Animate → to send the picture on when a client wants motion.
+
+## Exercises
+
+- Easy: Change a headline and its Position, click Save, and confirm "Asset saved". Success: the campaign page shows the new headline.
+- Medium: Make the headline huge and white at the top and the CTA a brand-color pill. Success: all three blocks are readable at a glance.
+- Hard: Run the full pass: Clean background, brand font and colors, contrast check, Save, Animate →. Success: no duplicate headline and the picture is in Animate Studio.
+
+---
+
+## Reference
 
 ## What it is
 

@@ -1,6 +1,74 @@
-# Templates
+# Ship Polished Videos and Images From a Template in Minutes
 
-> Ready-made templates: pick one, add your media, generate.
+> Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.
+
+**Track:** Getting Started & Your Library  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A salon owner wants a short promo and you have one photo and no time for a long cinematic prompt. A blank video studio means an hour of guessing words. A template already knows the format and style, so you just add the photo.
+
+## The Concept
+
+- Templates (#/templates) holds 292: 52 standard ones in eight categories and 240 industry templates across 12 industries.
+- Text to Image templates use only your text; Image to Image templates transform your uploaded photo.
+- The "Search templates..." box matches name, description, category, output type and niche; use chips after the divider for industries.
+- AI Enhancer is on by default and expands a short description; Advanced adds Business Type, Audience, Visual Style and CTA.
+- The output tabs (Enhanced Prompt, Scene Beats, Voiceover, Negative Prompt) show what the AI receives, and you need a Muapi API key saved in Settings.
+
+## Do It
+
+### Step 1: Search for a template and open it
+
+Type a look into "Search templates..." and click the matching card. It opens in the Template Studio and asks for your photo and a description.
+
+* *Example:* Search "Anime", open Anime Converter
+* *You should see:* The studio shows "Upload your photo" and a description field.
+
+### Step 2: Add your photo and description, then generate
+
+Upload a clear, well-lit photo and describe it in a sentence or two, then press Generate. Image templates fail with "Please upload an image before generating." if no photo is attached.
+
+* *Example:* a barista smiling behind the counter, warm morning light
+* *You should see:* A result appears in the preview and is saved to Library.
+
+### Step 3: Read the Enhanced Prompt and compare
+
+The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to see what was sent, then press Regenerate and Download the better version.
+
+* *You should see:* You can read the expanded prompt and have one downloaded file.
+
+### Step 4: Switch to an industry template
+
+Use the industry chips after the "|" divider, because earlier chips can show an empty list. Open a film template made for the business you are serving.
+
+* *Example:* Salon & Barbershop chip, then Final Cut Film
+* *You should see:* Industry templates are listed and the chosen one opens in the Template Studio.
+
+### Step 5: Steer it with Advanced controls
+
+Click Advanced and fill the optional fields to set the audience, tone and call to action. Generate again and open the Voiceover tab to borrow the suggested script.
+
+* *Example:* Business Type "neighborhood barbershop", CTA "Book your cut this week"
+* *You should see:* The video and the Voiceover script mention your business and call to action.
+
+## Launch It
+
+- Star three to five templates per client type and work from the Favorites chip.
+- Use one client brief form with the Advanced fields so every promo starts with the same questions.
+- Offer a weekly industry template video with a fresh description and CTA each time.
+
+## Exercises
+
+- Easy: Open a standard template, upload a photo and generate once. Success: a preview result that also appears in Library.
+- Medium: Run one template with AI Enhancer on and off. Success: you can say how the Enhanced Prompt differed and which result you prefer.
+- Hard: Make a mini package: one Social Media image, one industry video and a Voiceover script. Success: all downloaded, with the same CTA.
+
+---
+
+## Reference
 
 ## What it is
 

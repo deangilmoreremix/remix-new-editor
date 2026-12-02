@@ -1,6 +1,77 @@
-# Effects Studio
+# Turn One Photo into a Viral Effect, Figurine or Camera Move
 
-> Pick a preset effect, upload a photo or clip, and generate a styled image or an effect video.
+> Pick a named preset in Effects Studio and get a styled image, a 5 second effect clip or an animated motion graphic without writing a long prompt.
+
+**Track:** Video Studios  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You want scroll-stopping content: a figurine version of a client's portrait, a melting-cake teaser, a Dolly In on a still. But writing a prompt for each style is slow and inconsistent. You need ready effects to try on one photo in minutes.
+
+## The Concept
+
+- Click an effect, upload one image, add an optional prompt and Generate; the first three tabs give images, the last three videos.
+- On video tabs the prompt fills the effect template, so name the subject, not the camera.
+- On Kontext Effects write a specific instruction like 'make the person look 20 years older'.
+- Video tabs always give a 720p, 5 second clip; use AI VFX Studio for 10 seconds.
+- Use clear, well-lit, front-facing photos (images 10 MB, videos 50 MB), then Compare results.
+- Motion graphics mode makes animated titles and charts from text and can Remix saved results.
+
+## Do It
+
+### Step 1: Style a portrait on Nano Banana
+
+Open the Nano Banana tab, search for an effect and click its card, then upload a clear portrait and press Generate. Use Compare to judge how strongly it changed the photo.
+
+* *Example:* 3D Figurine
+* *You should see:* A styled still appears and Compare shows input beside output.
+
+### Step 2: Make a video effect clip
+
+On the Video Effects tab pick a preset, upload a photo and type the subject in 'Optional prompt...'. Allow up to 3 minutes for the 5 second 720p clip.
+
+* *Example:* Cakeify with a photo of a mug
+* *You should see:* The Output panel fills with a short effect video.
+
+### Step 3: Add a camera move to a still
+
+On Motion Controls click a move, upload a product photo and describe the subject, not the camera. Use 'Insert into Timeline' to keep editing.
+
+* *Example:* Dolly In, a ceramic coffee mug
+* *You should see:* A 5 second clip shows the camera move on your product.
+
+### Step 4: Edit a photo with Kontext Effects
+
+On Kontext Effects pick an edit and write a specific instruction, since an empty prompt sends only the effect name.
+
+* *Example:* Background Change: change the background to a sunset beach
+* *You should see:* An edited still with the new background appears.
+
+### Step 5: Create a motion graphic and remix it
+
+Switch the top toggle to Motion graphics, choose 16:9 and 8s, describe the graphic and Generate. Then switch to Edit, pick the result and Remix.
+
+* *Example:* Animated sales dashboard with glowing bar charts; make bars gold
+* *You should see:* A motion graphic plays, then the remix changes the bars.
+
+## Launch It
+
+- Sell social-profile makeovers: figurine, comic and decade looks from one portrait.
+- Make short effect-clip teasers for products and pets, then caption and publish them.
+- Offer animated chart intros and logo reveals as a quick add-on.
+- Use Add to Library for your best effect and photo pairings.
+
+## Exercises
+
+- Easy: apply one still effect to a portrait and Compare. Success: a downloaded image and a note on what changed.
+- Medium: apply three video effects to one photo and choose the best. Success: three clips, one chosen with a reason.
+- Hard: build a 3 part teaser (Motion Controls move, Video Effects preset, Motion graphics title) in Timeline. Success: one exported video.
+
+---
+
+## Reference
 
 ## What it is
 

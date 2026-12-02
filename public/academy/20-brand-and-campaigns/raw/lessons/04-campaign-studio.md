@@ -1,6 +1,84 @@
-# Campaign Studio
+# Launch a Multi-Platform Campaign From a Single Idea
 
-> Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms
+> Pick a goal, choose one of four on-brand concepts and generate copy plus pictures sized for up to eight platforms in one run.
+
+**Track:** Brand & Campaigns  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A founder is launching a product and needs an Instagram post, a story, a LinkedIn post, a banner and an email header, all saying the same thing in the right shape and word count. By hand that takes days. Campaign Studio builds the set from one idea in the brand's voice.
+
+## The Concept
+
+- Campaign Studio (#/campaign) reads your Brand DNA, so an accurate record decides how good the output is.
+- Six goals steer the four concepts (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership, Direct Sales).
+- Select one concept and every platform asset is built from it, so one idea runs across all channels.
+- Eight platform chips carry their own shape and word limits, e.g. YouTube Thumbnail: 5-word headline, no body.
+- Pictures are text-free on purpose; you place the copy later in the Asset Editor.
+- Each goal's run is saved as a campaign in your browser; a different goal starts a new one.
+
+## Do It
+
+### Step 1: Open Campaign Studio for the right brand
+
+Start from the Brand DNA page with New campaign after saving a corrected brand. Campaign Studio uses that record, so confirm the header shows the right brand name and industry.
+
+* *Example:* Brand DNA page, then New campaign
+* *You should see:* The header reads Campaign Studio with your brand name and industry.
+
+### Step 2: Pick a goal and add a direction
+
+Click one of the six goal cards, then type an optional direction. The goal steers the four concepts and the direction narrows them to a season or offer.
+
+* *Example:* Product Launch + "Holiday gifting season"
+* *You should see:* The chosen goal card is highlighted and the direction box holds your text.
+
+### Step 3: Generate Concepts and choose one
+
+Click Generate Concepts and wait for four cards with title, key message, CTA and tone notes. Click Select on the one that sounds most like the brand, before choosing platforms, because selecting clears platform chips.
+
+* *Example:* Select the concept whose tone notes fit the brand
+* *You should see:* One card is marked Selected and the Assets step opens.
+
+### Step 4: Turn on two or three platform chips
+
+Toggle the chips for the platforms you need, each with its own picture shape and word limits. Start with a few to check the style before generating the full set.
+
+* *Example:* Instagram Feed, Instagram Story, Email Header
+* *You should see:* The chosen chips are highlighted, at least one on.
+
+### Step 5: Generate Assets and review the copy
+
+Click Generate Assets and watch the status rows for running, done or error. Read every headline and CTA on the cards, and click Edit to fix copy and layout in the Asset Editor.
+
+* *Example:* Click Generate Assets
+* *You should see:* A toast says "Generated N assets" and each card shows picture, headline, body and CTA.
+
+### Step 6: View the campaign and animate the best asset
+
+Click View campaign to see goal, direction, concepts and all assets together on the campaign page. Use Animate on the strongest asset to send its picture to Animate Studio.
+
+* *Example:* View campaign, then Animate on the best asset
+* *You should see:* The campaign page lists the concepts and each generated asset with Edit and Animate.
+
+## Launch It
+
+- Package a campaign-in-a-box: the chosen concept plus platform-sized creatives and copy.
+- Offer new sets for the same brand by changing the goal, as a monthly retainer.
+- Start with two or three platforms, get concept approval, then generate the rest.
+- Review all copy before it goes out; you are accountable for claims and tone.
+
+## Exercises
+
+- Easy: Pick a goal, generate concepts, and select one. Success: you can say in one sentence why you chose it.
+- Medium: Generate Instagram Feed and Instagram Story assets from one concept. Success: matching copy in 1:1 and 9:16, with one headline edited.
+- Hard: Run a full Product Launch with direction and four platforms, then open View campaign. Success: four edited assets telling one story.
+
+---
+
+## Reference
 
 ## What it is
 

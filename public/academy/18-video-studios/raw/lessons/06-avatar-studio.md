@@ -1,6 +1,84 @@
-# Avatar Studio
+# Build a Talking Spokesperson from One Photo and a Voice Track
 
-> Create talking avatars and lip sync videos.
+> Upload a face image and a voice recording in Avatar Studio, choose a model, and produce a captioned talking-presenter video.
+
+**Track:** Video Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You need a presenter for explainers, product intros or lessons, but you do not want to film yourself every time and each retake costs an afternoon. You have a good portrait and a script and want it delivered without a camera.
+
+## The Concept
+
+- One form: choose a model, upload 'Source Video/Image' and 'Audio (for lip sync)', then 'Generate Avatar Video'.
+- Image models (Kling Avatar, Infinite Talk) animate a photo; video models (VEED, Creatify, LatentSync) re-sync a clip.
+- You bring the audio; text cannot be typed to be spoken, so make the voice in Audio Studio first.
+- The form shows only what the model needs, so a missing prompt or Native Audio control means a different model.
+- Generate is not blocked without audio, so check the upload to avoid a wasted run.
+- To change the look, edit the face in Character Studio or Image Studio first.
+
+## Do It
+
+### Step 1: Prepare the voice track
+
+Avatar Studio needs your own audio, so generate the narration in Audio Studio first and download it. Keep it short and without background music.
+
+* *Example:* Hi, I am Sam, and here are three tips for healthier gums
+* *You should see:* You have a clean audio file of about 20 seconds.
+
+### Step 2: Choose a model
+
+Click the model button at the top and pick a model; the form updates to match. Try Kling Avatar v2 Standard, or keep the default LTX LipSync for a first test.
+
+* *Example:* Kling Avatar v2 Standard
+* *You should see:* The form shows the upload fields that model needs.
+
+### Step 3: Upload the portrait
+
+Under 'Source Video/Image' upload a clear, front-facing, well-lit portrait under 10 MB. You can also browse Pexels stock.
+
+* *Example:* A front-facing headshot
+* *You should see:* The source shows as uploaded.
+
+### Step 4: Upload the audio and generate
+
+Under 'Audio (for lip sync)' upload the narration, confirm it is there, then click 'Generate Avatar Video'. Generate is not blocked without audio.
+
+* *Example:* narration.mp3
+* *You should see:* 'Avatar generated successfully!' appears and the video plays.
+
+### Step 5: Caption and download
+
+Click '💬 Add AI Captions', wait for the preview to update, then Download Video or Publish to Social.
+
+* *Example:* Add AI Captions, then Download Video
+* *You should see:* The preview shows captions and you have the downloaded file.
+
+### Step 6: Compare a second model
+
+Rerun with the same photo and audio in another model and keep the cleaner result.
+
+* *Example:* Same photo and audio, second model
+* *You should see:* You can name the model that matched the lips better.
+
+## Launch It
+
+- Offer a recurring presenter: a client headshot and script become a weekly captioned update.
+- Create course or tutorial intros with one consistent presenter.
+- Re-voice existing clips with a video lip sync model when a script changes.
+- Get permission to use any face or voice, and disclose AI presenters where needed.
+
+## Exercises
+
+- Easy: make a 10 second talking portrait with the default model. Success: the lips follow the audio.
+- Medium: run the same photo and audio in two models and caption the better. Success: you name the better match and captions update.
+- Hard: produce a 30 second voiced, captioned spokesperson clip. Success: a download with clean audio and a stable face.
+
+---
+
+## Reference
 
 ## What it is
 

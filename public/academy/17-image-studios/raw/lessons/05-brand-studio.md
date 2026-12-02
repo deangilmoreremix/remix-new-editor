@@ -1,6 +1,80 @@
-# Brand Studio
+# Go from Website URL to On-Brand Campaigns and Product Photos
 
-> Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos
+> Paste a site address, fix the brand profile it builds, then generate multi-platform campaign creatives and batches of product photos.
+
+**Track:** Image Studios  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You freelance for small businesses, and each client means hours reading their site and guessing tone and colours. Visuals come out off-brand, copy runs long, and revision rounds eat your time.
+
+## The Concept
+
+- Paste a URL and click Analyze to build a saved Brand DNA (tone, audience, colours, fonts, logo) that every other tool reads.
+- Review Brand DNA before generating, since the analysis can be a guess; edit fields and click Save, because edits are not kept otherwise.
+- Campaign Studio runs in two steps: pick a goal and Generate Concepts for four ideas, then select one and Generate Assets for chosen platforms.
+- The Asset Editor places the headline, body and CTA on the picture, but it cannot export, so use it as a layout check.
+- Photo Studio makes product photos from 30 presets at 1k, 2k or 4k; the logo must be PNG, JPG or WebP to be used.
+
+## Do It
+
+### Step 1: Analyze your website
+
+Open #/brand, enter your homepage URL starting with https:// and click Analyze. Wait for the Extracting brand DNA overlay to finish and the Brand DNA page to open.
+
+* *Example:* https://your-website.com
+* *You should see:* The Brand DNA page shows name, tone, colours, fonts and a screenshot.
+
+### Step 2: Correct the Brand DNA and Save
+
+Fix wrong colours, tone or key messages, and paste a PNG or JPG address into Logo URL if the logo is missing. Click Save, because edits are not kept until you do.
+
+* *You should see:* The button briefly reads Saved! and the brand appears under Recent Brands.
+
+### Step 3: Generate campaign concepts
+
+Click New campaign, choose a Campaign Goal, add an optional direction and click Generate Concepts. Read all four concepts and click Select on the best fit.
+
+* *Example:* Product Launch, direction: spring collection
+* *You should see:* Four concepts, each with title, key message, CTA and tone notes.
+
+### Step 4: Generate platform assets
+
+Choose platform chips and click Generate Assets. Each row shows running, done or error, and you should read every headline and body before trusting it.
+
+* *Example:* Instagram Feed and LinkedIn
+* *You should see:* Each platform shows a picture with headline, body and CTA.
+
+### Step 5: Polish an asset in the Asset Editor
+
+Click Edit on an asset and set the headline Position and Size where the picture has space. Add a Background colour if the text is hard to read, then click Save.
+
+* *You should see:* The toast reads Asset saved and the text is readable on the picture.
+
+### Step 6: Make product photos
+
+Open Photo Studio, upload a product image, choose your brand and pick Resolution 1k for testing. Select a few presets and click Generate Product Photos, then re-run finalists at 4k.
+
+* *Example:* Studio white, Lifestyle natural and Golden hour at 1k
+* *You should see:* One image per selected preset, each with Download and Animate buttons.
+
+## Launch It
+
+- Sell a brand starter kit: corrected Brand DNA, one campaign for three platforms and a batch of product photos.
+- Offer monthly campaign refreshes by changing the goal and delivering new concepts for the same brand.
+- Package product photo batches for marketplace sellers, and note each client's edits since brand data is stored only in your browser.
+
+## Exercises
+
+- Easy: Analyze one site, correct three Brand DNA fields and Save. Success: Recent Brands reopens with your corrections.
+- Medium: Generate a campaign for two platforms and polish one asset. Success: the headline is readable and fits the recorded tone.
+- Hard: Generate five Photo Studio presets at 1k, then re-run your best two at 4k. Success: two finals and a reason for each preset.
+
+---
+
+## Reference
 
 ## What it is
 

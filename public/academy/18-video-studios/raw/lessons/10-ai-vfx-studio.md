@@ -1,6 +1,77 @@
-# AI VFX Studio
+# Add Explosions, Camera Moves and Transformations to a Single Image
 
-> Hollywood camera moves, explosive VFX and AI effects from a single image.
+> Use AI VFX Studio to apply a camera move, a VFX element or a viral transformation to one photo, with control of aspect, length and quality.
+
+**Track:** Video Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You make promos and action-style content, and a still of a car, a building or a person is not exciting enough. Real VFX or even a camera move would need software and hours you do not have, in the platform shape you need.
+
+## The Concept
+
+- Three tabs: AI Effects (64), Motion Controls (47) and VFX (9, such as Building Explosion and Tornado).
+- Click a card, add one image by upload or https link, optionally name the subject, and Generate.
+- The prompt fills the effect template, so use a short noun phrase like 'a red sports car'.
+- Match the image to the effect: a car for Car Explosion, a clear person for transformations.
+- Aspect (9:16, 16:9, 1:1), Duration (5s, 10s), Size (480p, 720p) and Quality (Medium, High) default to quick tests.
+- Output is 480p or 720p, so upscale finished clips in Video Tools.
+
+## Do It
+
+### Step 1: Pick a camera move card
+
+Open the Motion Controls tab and click a move card to select it. You cannot type a custom effect.
+
+* *Example:* Dolly In
+* *You should see:* The card is highlighted as the selected effect.
+
+### Step 2: Add one image and name the subject
+
+Upload a sharp, well-lit image or paste an https link, then type a short noun phrase. The prompt fills the effect template.
+
+* *Example:* a black leather watch
+* *You should see:* The image shows in the input box and the prompt is set.
+
+### Step 3: Test on defaults, then upgrade
+
+Set Aspect first, keep 5s, 480p and Medium for a quick test, press Generate and wait for Video ready. Then rerun the keeper at 720p and High and Download.
+
+* *Example:* 16:9 Landscape, then 720p High
+* *You should see:* A result card shows with a Download link.
+
+### Step 4: Try a VFX element
+
+On the VFX tab pick an effect that matches your image and paste an https link to the photo. Test on defaults first.
+
+* *Example:* Car Explosion with a clear car photo
+* *You should see:* A short VFX clip appears in the results grid.
+
+### Step 5: Try a transformation and a longer clip
+
+On AI Effects pick a transformation with a clear half-body photo, keep 9:16 for short-form, and try Duration 10s on the best idea. Download keepers because the grid holds only this visit.
+
+* *Example:* Hulk Transformation, 9:16, 10s
+* *You should see:* A downloaded clip in the right shape.
+
+## Launch It
+
+- Offer a hero teaser: one product photo becomes a 720p High camera-move clip in the client's ratio.
+- Make action-style intros for gaming, car and event channels from photos you have rights to.
+- Test which transformations earn the most attention for your own channel.
+- Upscale or caption in Video Tools and join clips in Timeline.
+
+## Exercises
+
+- Easy: generate a Dolly In clip from a product photo on defaults. Success: a downloaded clip where the product stays recognisable.
+- Medium: render one image and effect on defaults and at 720p High. Success: a short note comparing sharpness and waiting time.
+- Hard: make three clips (camera move, VFX, AI Effect) in one aspect ratio and join them in Timeline. Success: one consistent sequence.
+
+---
+
+## Reference
 
 ## What it is
 

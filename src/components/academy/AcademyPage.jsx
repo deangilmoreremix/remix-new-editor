@@ -20,6 +20,7 @@ import { getAppForLesson, getTrackAppName } from '../../data/academyApps.js';
 import { executeRecipe } from '../../lib/recipes/executor.js';
 import { getTemplateRecipeId } from '../../data/academy/template-recipes/index.js';
 import { TemplateEditor, AssetGallery, StudioSeeTab, isStudioMedia } from './InteractiveTemplates.jsx';
+import { StepList } from './StudioSteps.jsx';
 import { Markdown } from './Markdown.jsx';
 import { Icon } from './icons.jsx';
 
@@ -380,7 +381,11 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
                 <p className="text-sm text-white/70 leading-relaxed">{rich.problem}</p>
               </div>
               <Bullets title="The concept" items={rich.concept} accent="bg-sky-400" />
-              <Bullets title="Do it" items={rich.doIt} accent="bg-emerald-400" />
+              {Array.isArray(rich.steps) && rich.steps.length ? (
+                <StepList lessonId={lesson.id} steps={rich.steps} openRoute={lesson.openRoute} status={status} onToggleCompleted={onToggleCompleted} />
+              ) : (
+                <Bullets title="Do it" items={rich.doIt} accent="bg-emerald-400" />
+              )}
               <Bullets title={rich.launchTitle || 'Launch it (get paid)'} items={rich.launchIt} accent="bg-amber-400" />
               <Bullets title="Exercises" items={rich.exercises} />
             </>

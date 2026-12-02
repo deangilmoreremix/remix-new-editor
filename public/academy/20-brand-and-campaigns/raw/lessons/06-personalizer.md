@@ -1,6 +1,84 @@
-# Personalizer
+# Personalize One Page for Every Contact With Tokens
 
-> Build a page on a canvas and personalize it per contact with tokens.
+> Build a landing page or creative on a canvas, insert tokens like {{firstName}} and {{company}}, preview per contact and export standalone HTML.
+
+**Track:** Brand & Campaigns  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You are doing outreach to 30 local businesses. A generic page gets ignored, but building 30 custom pages by hand is impossible. One page with tokens for name, company and offer can show each prospect their own details.
+
+## The Concept
+
+- Personalizer is a canvas editor with elements: Heading, Text, Image, Button, Form, Video, Spacer and Container.
+- Tokens like {{firstName}}, {{company}} and {{painPoint}} are replaced with a contact's details on preview or export.
+- The Active Contact dropdown picks whose data fills the tokens; with none selected you see the base content.
+- Canvas presets match the destination: Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story and Banner.
+- The Personalization hub stores client profiles and an Asset Library you can reuse across studios.
+- Save Canvas works only in this browser, so Export HTML doubles as your backup.
+
+## Do It
+
+### Step 1: Choose a canvas size and add a heading
+
+Pick a preset such as Landing Page, then click Heading in the element palette to add it. Match the size to where the page will live.
+
+* *Example:* Landing Page preset
+* *You should see:* A 1280x800 canvas appears with a new Heading element.
+
+### Step 2: Write tokens into the heading and text
+
+Type the heading with a token, then add a Text element and use {{company}} and {{painPoint}}. Tokens are placeholders replaced with a contact's details when you preview or export.
+
+* *Example:* Hi {{firstName}}, a quick idea for {{company}}
+* *You should see:* The Properties panel lists the detected tokens in each element.
+
+### Step 3: Add your logo and a button
+
+Add an Image element and use Upload image... for your logo, which is stored in your Asset Library. Add a Button with your offer in Link URL and style it in the Properties panel.
+
+* *Example:* Link URL: your booking page
+* *You should see:* The logo and a styled button are on the canvas, inside the allowed 0-95 percent range.
+
+### Step 4: Create sample contacts in the hub
+
+Open the Personalization hub at the bottom of the sidebar and create two or three client profiles with different names, companies and pain points. You will flip between them while previewing.
+
+* *Example:* Ana at Bright Dental, pain point: no-shows
+* *You should see:* Your profiles appear in the Active Contact dropdown.
+
+### Step 5: Preview with each contact
+
+Pick a contact in Active Contact and click Preview Personalized. Switch contacts and check every token fills in; if something is blank, add the missing field to that profile.
+
+* *Example:* Preview with two different contacts
+* *You should see:* The toast says "Preview updated" and the page shows each person's details.
+
+### Step 6: Save the canvas and export HTML
+
+Click Save Canvas to keep your work in this browser, then Export HTML for a standalone page. If the window is blocked, allow popups for the site and click again.
+
+* *Example:* Save Canvas, then Export HTML
+* *You should see:* A new window opens with a page titled Personalized Page.
+
+## Launch It
+
+- Sell a personalized outreach pack: one branded template plus an exported page per prospect.
+- Use Discover from website to import a client's logo and photos so pages look like their own brand.
+- Offer refreshes with new offers by editing the base text once and re-exporting.
+- Use only contact details people would expect you to have, and keep an HTML backup.
+
+## Exercises
+
+- Easy: Build a Heading and Text with {{firstName}} and {{company}} and preview one contact. Success: the canvas shows their real name and company.
+- Medium: Build a Landing Page and preview it with two contacts, then Export HTML for one. Success: the exported page shows correct details.
+- Hard: Make three contacts with different pain points, a page using four tokens, and export all three. Success: three pages that each read as written for that person.
+
+---
+
+## Reference
 
 ## What it is
 

@@ -1,6 +1,78 @@
-# Make short videos for TikTok, Reels and Shorts
+# Produce Captioned Vertical Shorts for TikTok and Reels
 
-> You end up with a finished vertical short video (an MP4 exported from the Timeline Editor) with captions, ready to post on TikTok, Reels or YouTube Shorts.
+> Go from a trending prompt idea to a captioned, vertical MP4 short you can post, using Viral, Video, Video Tools and Timeline.
+
+**Track:** Start-to-Finish Workflows  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and most viewers watch muted. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.
+
+## The Concept
+
+- The order is Viral Studio, Video Studio, optional AI Clipping, AI Captions, Timeline Editor.
+- Viral Studio only shows prompts; 'Create This Style' opens Video Studio with the prompt filled in.
+- Set 9:16 at generation time; if it is missing, the model does not support it, so choose another model.
+- Video Tools does not generate clips: AI Clipping cuts a long video (50 MB or less) and AI Captions (Vadoo) adds captions.
+- Nothing hands off to Timeline, so download each file and import it there.
+
+## Do It
+
+### Step 1: Pick a trending prompt idea
+
+Click Videos, use search or a category such as Product Ads or Cinematic, and open a card you like. Click Create This Style to fill Video Studio, or Copy Prompt to paste it yourself.
+
+* *Example:* Category: Product Ads
+* *You should see:* The prompt is copied or already filled into Video Studio.
+
+### Step 2: Generate a vertical clip
+
+Keep the prompt to one subject and one action and set Aspect ratio to 9:16. Click Generate, then Download, and repeat to make 2 to 4 clips; attach a start frame for more predictable results.
+
+* *You should see:* The clip is vertical (9:16) and plays.
+
+### Step 3: Cut a long video into clips (optional)
+
+Only if you have a long video of your own, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.
+
+* *You should see:* Short segments cut from your long video are downloaded.
+
+### Step 4: Add animated captions
+
+Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. Captions matter because many feeds autoplay silently.
+
+* *You should see:* Captions are readable on the clip.
+
+### Step 5: Assemble the clips on the timeline
+
+Click New project, open the Edit tab and import your downloaded files. Drag clips onto a video track, press B to cut slow parts, and keep music on its own track with Add Track or the Music Tool.
+
+* *You should see:* The clips play in order with no gaps.
+
+### Step 6: Export the vertical video
+
+In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render and then Open Export on the latest job.
+
+* *Example:* 9:16, Standard, 30 fps
+* *You should see:* The exported MP4 is vertical and plays with sound.
+
+## Launch It
+
+- Sell a weekly short-form package: you bring ideas, clips, captions and export, they approve and post.
+- Run one Viral prompt in two models and post the stronger clip.
+- For your own channel, make 2 to 4 clips per prompt, caption them all and post the best cut.
+
+## Exercises
+
+- Easy: Open a Video prompt from Viral Studio in Video Studio. Success: the prompt is in the box and a 9:16 clip generates.
+- Medium: Generate two 9:16 clips and caption one with AI Captions (Vadoo). Success: the captions are readable with sound off.
+- Hard: Build a 15 second vertical short from three clips with music and captions at 9:16, Standard, 30 fps. Success: it plays in order with sound.
+
+---
+
+## Reference
 
 **Best for:** Creators and small businesses who want regular short vertical videos and need ideas, clips, captions and a quick final cut.
 

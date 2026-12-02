@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STUDIO_LESSON_REFS } from '../src/data/academy/studioRefs.generated.js';
+import { featureTable } from './studio-lessons-features.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(root, 'scripts/studio-lessons');
@@ -38,7 +39,18 @@ for (const track of wanted.length ? wanted : Object.keys(expected)) {
     str('title', 12, 90); str('summary', 40, 220); str('problem', 150, 380);
     if (!/^~\d{2} minutes$/.test(l.time || '')) err(track, k, 'time must look like "~30 minutes"');
     if (/^[^:]+: /.test(l.title || '') && /Studio: /.test(l.title || '')) err(track, k, 'title should be benefit-style, not "Studio: tagline"');
-    list('concept', 4, 6, 40, 150); list('doIt', 4, 7, 25, 150); list('launchIt', 3, 4, 25, 150); list('exercises', 3, 3, 40, 190);
+    list('concept', 4, 6, 40, 150); list('launchIt', 3, 4, 25, 150); list('exercises', 3, 3, 40, 190);
+    // Guided steps (the Learn tab stepper and the "Do It" section of the full lesson). Each can show a slice of the studio tour.
+    if (!Array.isArray(l.steps) || l.steps.length < 4 || l.steps.length > 7) err(track, k, 'steps needs 4-7 items');
+    else l.steps.forEach((st, i) => {
+      const at = `steps[${i}]`;
+      const field = (f, min, max, optional) => { const v = st[f]; if (v == null && optional) return; if (typeof v !== 'string' || v.trim().length < min || v.length > max) err(track, k, `${at}.${f} must be a string of ${min}-${max} characters`); };
+      field('title', 8, 70); field('body', 60, 300); field('example', 8, 160, true); field('expect', 25, 160);
+      const route = track === '23-start-to-finish-workflows' ? st.studio : k;
+      if (track === '23-start-to-finish-workflows' && !featureTable[st.studio]) err(track, k, `${at}.studio "${st.studio}" is not a studio route`);
+      if (st.studio && track !== '23-start-to-finish-workflows') err(track, k, `${at}.studio is only for track 23`);
+      if (st.feature && !(featureTable[route] || []).some((f) => f.id === st.feature)) err(track, k, `${at}.feature "${st.feature}" is not a feature of ${route} (run: node scripts/studio-lessons-features.mjs ${route})`);
+    });
     (l.exercises || []).forEach((x, i) => { if (!x.startsWith(['Easy: ', 'Medium: ', 'Hard: '][i])) err(track, k, `exercises[${i}] must start with "${['Easy: ', 'Medium: ', 'Hard: '][i]}"`); });
   }
 }

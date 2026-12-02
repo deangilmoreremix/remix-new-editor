@@ -1,6 +1,87 @@
-# Make a batch of UGC-style ad videos
+# Build a Batch of UGC Ads With One AI Creator
 
-> You end with a finished UGC-style ad video (an MP4 you can play and download), and a repeatable way to make more variants of it.
+> Create one AI creator, give them a script and a voice, then repeat with new hooks to produce a testable batch of UGC-style ads.
+
+**Track:** Start-to-Finish Workflows  
+**Time:** ~60 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A brand wants five talking-to-camera ads for one product to test different openings. Five random AI faces cannot be compared. A batch works when everything stays constant (face, product, proof, call to action) and you change one thing, usually the hook.
+
+## The Concept
+
+- The order is Character Studio, Video Studio, Audio Studio, Lip Sync Studio, Library, Timeline Editor.
+- Character Studio has one reference and no training or seed lock, so reuse the same Reference Face and describe clothes and place, not the face.
+- Write the script like speech: hook, pitch, proof, call to action. For a batch, change only the hook line.
+- Lip Sync Studio takes a Video clip or a Portrait Image plus your audio; keep each audio file short (under 60 seconds).
+- No studio hands off to the next; Library saves everything you generate, so collect the batch there and name files by ad number.
+- Keep the hook in the first 2 seconds, and test each export with sound off and on.
+
+## Do It
+
+### Step 1: Make your AI creator
+
+Leave the model on Flux PuLID and upload one clear front-facing face under Reference Face. Describe outfit, place and mood in Character Description, click Generate Character, use Generate Again for variations and Download your favorite.
+
+* *Example:* wearing a casual hoodie, sitting in a car, natural daylight
+* *You should see:* A portrait of your creator saved on your computer.
+
+### Step 2: Animate the portrait into a clip
+
+Attach the portrait as the start frame so the workflow becomes 'Animate image'. Describe one action, set the aspect ratio to 9:16 if offered, click Generate and Download.
+
+* *Example:* The creator looks at the camera, smiles and holds up the product
+* *You should see:* A short clip of your creator saved on your computer.
+
+### Step 3: Turn your script into a voice-over
+
+Pick a speech model such as Minimax Speech Turbo, write the exact spoken words in Prompt like a real person talks, Generate Audio and Download Audio. For a batch change only the hook line.
+
+* *Example:* Hook line + same pitch and call to action
+* *You should see:* A speech audio file for one ad that does not sound read-aloud.
+
+### Step 4: Make your creator say the script
+
+Choose Video or Portrait Image, upload the clip or portrait and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.
+
+* *You should see:* A talking video where the mouth matches the audio.
+
+### Step 5: Collect the batch from Library
+
+Click Videos, search with 'Search by prompt or model...' and sort by Newest first. Download every clip and voice file you want, naming them by ad number and hook.
+
+* *You should see:* Your clips and voice files are downloaded and named by ad.
+
+### Step 6: Assemble each ad on the timeline
+
+Click New project, import your files and put the talking clip first. Use Add Track for product shots over the pitch and proof, cut with B, and keep the hook in the first 2 seconds.
+
+* *You should see:* One ad plays from hook to call to action.
+
+### Step 7: Export the ad, then repeat with a new hook
+
+In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, Render and click Open Export. Test with sound off and on, then change only the hook for the next ad.
+
+* *Example:* 9:16 if offered
+* *You should see:* An MP4 that plays with the right aspect ratio, with sound on and off.
+
+## Launch It
+
+- Sell a test batch of three to five variants of one product with the same creator and a different hook each.
+- Label every export by ad number and hook line, and report results against that one variable.
+- Lock the constants, vary one thing and keep the winner; always have permission for any face and voice.
+
+## Exercises
+
+- Easy: Make one creator portrait in Character Studio from a reference face. Success: it is downloaded and clearly looks like the reference.
+- Medium: Make one talking clip with an Audio Studio voice and Lip Sync Studio. Success: the mouth matches the audio and the file is downloaded.
+- Hard: Export three ads sharing face, product and call to action with three hooks. Success: three MP4s named by hook that play with sound off and on.
+
+---
+
+## Reference
 
 **Best for:** Marketers, freelancers and small brands who want several short talking-to-camera style ads of one product with the same AI creator, to test different hooks.
 

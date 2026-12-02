@@ -1,6 +1,77 @@
-# Audio Studio
+# Produce Voice-Overs, Music and Sound Effects for Your Videos
 
-> Generate music, speech and sound effects.
+> Choose the right model in Audio Studio to generate narration, a short jingle or sound effects, then download clean files for your edit.
+
+**Track:** Video Studios  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+Your videos look decent but sound amateur. Royalty-free music never fits, a voice artist for every revision is slow, and effects are scattered across sites. You need narration, a music bed and a few effects in one afternoon.
+
+## The Concept
+
+- The form changes with the model: music models show Style and Duration, speech models show voices, effect models take short descriptions.
+- For speech the prompt is the words spoken, so write numbers and acronyms the way you want them said.
+- For music, put genre, mood, tempo and instruments in the prompt.
+- There are no tone, emotion or pitch controls, so write delivery into the prompt or use Eleven v4 or Gemini TTS.
+- Edit tools like Add Vocals or Voice Cloning need an input track (MP3, WAV, M4A up to 20MB).
+- The built-in Audio Editor is basic; download and mix in Timeline Studio, since history is browser-only.
+
+## Do It
+
+### Step 1: Pick a speech model and write the script
+
+Choose Minimax Speech HD or Eleven v4 in the model selector, paste your script into Prompt, pick a Voice and click 'Generate Audio'.
+
+* *Example:* A 30 second narration script
+* *You should see:* A waveform player shows your narration.
+
+### Step 2: Fix pronunciation in the script
+
+Listen for mispronounced names or numbers, respell them the way they should sound, regenerate and press 'Download Audio'.
+
+* *Example:* Write numbers and acronyms as spoken
+* *You should see:* You have a clean take downloaded.
+
+### Step 3: Generate a music bed
+
+Switch to Suno Create Music and describe genre, mood, tempo and instruments. Pick a Style and Duration, then generate.
+
+* *Example:* calm lo-fi beat with soft piano, 80 bpm; Ambient; 60s
+* *You should see:* A music track plays in the waveform player.
+
+### Step 4: Add a sound effect
+
+Choose Suno Generate Sounds, type a short description and toggle Loop if you need a loopable sound. Then generate and download.
+
+* *Example:* A car passing by
+* *You should see:* A short effect appears in the player.
+
+### Step 5: Name files and mix them
+
+Name each download by purpose and mix them in Timeline Studio, since the built-in Audio Editor is basic.
+
+* *Example:* vo-intro, bed-lofi, sfx-car
+* *You should see:* Three labelled files ready for your editor.
+
+## Launch It
+
+- Sell a bundle: voice-over, music bed and two or three effects as separate files.
+- Create 15 to 30 second intros and jingles for podcasts and channels, with two style options.
+- Produce consistent narration for a talking avatar series.
+- Clone a voice only with the owner's clear permission, on record.
+
+## Exercises
+
+- Easy: generate a 15 second voice-over from a 3 sentence script. Success: a clear file with every word pronounced correctly.
+- Medium: generate a 30 second music bed naming genre, mood, tempo and instruments. Success: a download and one note on how Style changed it.
+- Hard: make a voice-over, music bed and two effects for a 30 second video and mix them in Timeline Studio. Success: the voice stays clear over the music.
+
+---
+
+## Reference
 
 ## What it is
 

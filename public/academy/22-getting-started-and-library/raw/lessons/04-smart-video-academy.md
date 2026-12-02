@@ -1,6 +1,78 @@
-# Academy
+# Learn Faster With the Academy: Pick a Track, Track Progress, Share Lessons
 
-> Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to make things.
+> Use the Academy hub, Learn/See/Create tabs, progress marks, bookmarks and Copy link to turn lessons into finished work instead of passive reading.
+
+**Track:** Getting Started & Your Library  
+**Time:** ~20 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You read half a lesson, got distracted, and a week later cannot remember where you stopped or which lesson had the template. With 23 tracks and 128 lessons, it is easy to skim everything and finish nothing.
+
+## The Concept
+
+- The Academy (#/academy) never generates; "Try this in <Studio>" sends you to a studio where you generate.
+- Each lesson has three tabs: Learn (with "Read full lesson"), See (examples) and Create (linked templates).
+- Progress has three states: not started, in-progress (blue dot) and completed (green check), set by the round button.
+- Progress and bookmarks live in this browser only, and "Reset progress" clears progress with no confirmation.
+- "Copy link" gives a lesson URL, bookmarks cover lessons only, and template text you type is not saved, so copy it out with "Use Template".
+
+## Do It
+
+### Step 1: Open a track and a lesson
+
+From the hub click a track card, then click a lesson under "Lessons (N)". Opening a lesson marks it in-progress, and the Learn tab shows the concept.
+
+* *Example:* AI Video Ads & UGC, then How AI UGC Actually Works
+* *You should see:* The lesson opens with Learn, See and Create tabs and a blue in-progress dot.
+
+### Step 2: Read the full lesson on the Learn tab
+
+Read The problem and The concept, then click "Read full lesson" for the complete text. Reading first means the template in the Create tab will make sense.
+
+* *You should see:* The full text loads, and the button changes to "Hide full lesson".
+
+### Step 3: Preview an example on the See tab
+
+Click an example image or video to enlarge it, then click "Try this in <Studio>". It pre-fills a studio with the example text. Do not generate yet, since generation uses that studio's credits.
+
+* *You should see:* A studio opens with the example title and description as a prompt.
+
+### Step 4: Fill a template on the Create tab
+
+Click "Open template" on a linked template and press "Show example" to see a good answer. Clear it, fill your own fields, then click "Use Template" to copy the text.
+
+* *Example:* Ad Brief Checklist: your product and tone
+* *You should see:* The button shows "Copied!"; paste the text in a note, as template inputs are not saved.
+
+### Step 5: Mark progress and bookmark the next lesson
+
+Click the round button to mark the lesson completed, then click the star ("Bookmark for later") on the next one. Both are stored in this browser only.
+
+* *You should see:* The Progress bar moves and "Bookmarks (N)" appears on the hub.
+
+### Step 6: Share a lesson with Copy link
+
+On the lesson page click "Copy link" and paste it into a new tab to test it. Whoever opens it sees the lesson but not your progress or bookmarks.
+
+* *You should see:* The button shows "Copied!" and the pasted link opens the same lesson.
+
+## Launch It
+
+- Block 30 minutes twice a week and finish one lesson each time: Learn, one example, one template.
+- Work through one track in order and bookmark lessons from other tracks for later.
+- Send lessons to teammates with Copy link and keep your filled templates in your own notes.
+
+## Exercises
+
+- Easy: Bookmark one lesson and open it. Success: it appears under "Bookmarks (N)" and its track counter shows progress.
+- Medium: Take one lesson from Learn to Create and copy a filled template. Success: the text is pasted outside the app and the lesson is completed.
+- Hard: Plan a two-week study schedule across two tracks, naming a template per lesson. Success: every lesson has a deliverable and the Copy link URL works.
+
+---
+
+## Reference
 
 ## What it is
 

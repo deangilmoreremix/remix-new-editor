@@ -1,6 +1,84 @@
-# Animate Studio
+# Bring Any Still Image to Life with Controlled Motion
 
-> Turn any image or product shot into a 3-12s video with AI motion.
+> Write one motion prompt, choose duration and resolution, and turn a product photo, poster or illustration into a 3 to 12 second clip.
+
+**Track:** Video Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You have strong product photos and posters but platforms reward motion and you have no video. Hiring an editor for a slow pan on every image is overkill, and other tools warp the subject or ignore your prompt.
+
+## The Concept
+
+- Animate is image-to-video: one image, a Motion Prompt, Duration (3, 5, 10, 12s) and Resolution (480p, 720p, 1080p), then Animate.
+- The default is Seedance Lite; press the Model button to 'Choose a model', and actually pick one or it falls back silently.
+- Describe one motion; a chip fills the box only when clicked, and an empty prompt in default mode uses the slow pan.
+- Test at 5s and 480p first, since the page does not check what each model supports.
+- Morphing comes from big moves on complex images; use a gentler prompt, shorter length or a Negative Prompt.
+- Reference, First Last Frame and Omni Reference models need extra inputs, so use Video Studio.
+
+## Do It
+
+### Step 1: Upload a clean source image
+
+Choose Upload image and add one high-contrast photo with a clear subject, under 10 MB. Only images are accepted here.
+
+* *Example:* A product photo on a plain background
+* *You should see:* A small preview appears under the picker.
+
+### Step 2: Pick a motion with a chip
+
+Click a suggestion chip to fill the Motion Prompt, since it only fills when clicked. Describe one motion only.
+
+* *Example:* Zoom into the subject with gentle focus pull
+* *You should see:* The Motion Prompt box shows the chip text.
+
+### Step 3: Start cheap, then animate
+
+Keep Duration at 5 seconds and Resolution at 480p for a test, then press Animate. Check the subject stays stable.
+
+* *Example:* 5 seconds, 480p
+* *You should see:* The result card shows the clip with its length and resolution.
+
+### Step 4: Compare another model
+
+Press the Model button until it reads 'Choose a model', pick an entry from MuAPI Model (I2V), and run the same image and prompt. If you pick none it uses Seedance Lite.
+
+* *Example:* Same image and prompt, different model
+* *You should see:* You can compare both clips in your generation history.
+
+### Step 5: Finish with a negative prompt and higher quality
+
+With a model chosen, add a Negative Prompt and raise Resolution to 720p or 1080p for the keeper. Step back if the model rejects a setting, then Download.
+
+* *Example:* distortion, flicker
+* *You should see:* A sharper clip with less warping is downloaded.
+
+### Step 6: Animate a Photo Studio shoot
+
+Switch the source to 'From Photo Studio', select a saved photoshoot and animate it. This needs at least one photoshoot saved in this browser.
+
+* *Example:* Particle dust floating in light beams
+* *You should see:* The result card shows an animation of your shoot.
+
+## Launch It
+
+- Offer photos-to-motion packs: each product photo becomes a 5 second clip for stories and listings.
+- Animate your own poster or cover art for a looping visual on your channel.
+- Turn approved storyboard frames into clips for a pitch reel.
+- Join several clips in Timeline, since each clip is one move.
+
+## Exercises
+
+- Easy: animate one photo with a chip at 5s and 480p. Success: a downloaded clip where the subject does not warp.
+- Medium: run one photo and prompt in two models. Success: you name the truer model and raise its resolution for the final.
+- Hard: animate three product photos with three single motions and join them in Timeline. Success: a 15 second sequence with no distortion.
+
+---
+
+## Reference
 
 ## What it is
 

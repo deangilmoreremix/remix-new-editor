@@ -1,6 +1,79 @@
-# Video to Video
+# Transform footage you already have instead of shooting new clips
 
-> Starting page for video-to-video; the work happens in Video Studio.
+> Understand how video-to-video works: open Video Studio, attach your clip, and choose a workflow like watermark removal, editing, extending or motion transfer.
+
+**Track:** Quick Generators  
+**Time:** ~20 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You have a clip that is almost right: it has an unwanted watermark, ends too early, or needs a different look without a reshoot. You need to know where video-to-video jobs actually start and what the clip must satisfy first.
+
+## The Concept
+
+- Video to Video is a starting page with two buttons: Get Started Free and GTM Boost, both opening Video Studio.
+- Attaching a video with the video button in Video Studio switches it to its video-to-video model list.
+- The list has 77 entries, starting with AI Video Watermark Remover, plus Edit video, Extend uploaded video and Motion transfer.
+- Some workflows need a prompt or a character image; watermark removal needs neither.
+- Video uploads are limited to 50MB, so trim long clips and keep the original safe.
+
+## Do It
+
+### Step 1: State the job in one sentence
+
+Before clicking, decide what you want from the clip, because that picks the workflow. Options in Video Studio include watermark removal, Edit video, Extend uploaded video and Motion transfer.
+
+* *Example:* Remove the logo, or extend the last scene
+* *You should see:* You have one sentence naming the job and the workflow.
+
+### Step 2: Check the file before you upload
+
+Video uploads are limited to 50MB, so trim or compress long clips and keep the original safe. Only use footage you own or are licensed to edit.
+
+* *You should see:* Your clip is under 50MB and a copy of the original is stored.
+
+### Step 3: Open Video Studio from the launcher
+
+Open #/video-to-video and click Get Started Free. For help wording an edit, click GTM Boost, describe the video, click Boost, then Apply.
+
+* *Example:* Describe the clip and the look you want
+* *You should see:* Video Studio opens, in text-to-video until you attach a video.
+
+### Step 4: Attach the clip and pick a workflow
+
+Click the video button in Video Studio and attach your clip. The studio switches to its video-to-video list of 77 entries, starting with AI Video Watermark Remover.
+
+* *You should see:* The model list changes and you can select the workflow you chose.
+
+### Step 5: Add a prompt only if asked, then Generate
+
+Some workflows need a prompt or a character image; watermark removal needs neither. Fill what the workflow asks for, then click Generate.
+
+* *Example:* Warm cinematic color grade, keep the action unchanged
+* *You should see:* A new clip is generated with the inputs the workflow required.
+
+### Step 6: Compare with the original
+
+Play the result next to your original and check motion, faces and edges. Keep both versions until you are sure.
+
+* *You should see:* You can say what changed and whether the result is usable.
+
+## Launch It
+
+- Offer clip cleanup and restyling as a service, which can be cheaper for clients than a reshoot.
+- Stretch limited footage into several variations of one clip for your channel.
+- Tell clients what you changed, and only work on footage you own or are licensed to edit.
+
+## Exercises
+
+- Easy: Click Get Started Free and attach a short clip in Video Studio. Success: AI Video Watermark Remover appears first.
+- Medium: Write a prompt with GTM Boost, Apply it, and run an edit workflow. Success: you describe what changed in one sentence.
+- Hard: Run two workflows (for example edit and extend) on one clip. Success: you keep the better one and note each input needed.
+
+---
+
+## Reference
 
 ## What it is
 

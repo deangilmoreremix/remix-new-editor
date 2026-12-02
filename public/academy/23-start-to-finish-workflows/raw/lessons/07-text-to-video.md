@@ -1,6 +1,78 @@
-# Make a video from a text description
+# Go From Idea to Video Clip With Just a Prompt
 
-> You end up with a finished AI video clip, made from a few words, that you can play and download as a video file.
+> Write one clear prompt, pick a model and shape in Video Studio, generate, review and download your first AI video clip.
+
+**Track:** Start-to-Finish Workflows  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest loop in the app and the base for every video workflow.
+
+## The Concept
+
+- Everything happens in Video Studio; Image Studio is only an optional detour for a first frame.
+- Write one subject and one action, like 'A slow dolly in on a steaming coffee cup on a wooden table, morning light'.
+- Only values the chosen model supports are listed; if 9:16 or 16:9 is missing, choose another model.
+- Attaching an image makes it 'Animate image', where your prompt only describes the motion.
+- Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists.
+
+## Do It
+
+### Step 1: Open Video Studio and pick your idea
+
+Open Video Studio from the side menu and leave the workflow on 'Text to video'. You need no file; decide one subject and one action first.
+
+* *You should see:* Video Studio is open and ready for a prompt.
+
+### Step 2: Type your description
+
+Click 'Describe the video you want to create' and type your idea. One subject and one clear action works best; with no prompt, Generate shows 'Please enter a prompt to generate a video.'
+
+* *Example:* A slow dolly in on a steaming coffee cup on a wooden table, morning light
+* *You should see:* Your description is in the prompt box.
+
+### Step 3: Pick a model and video shape
+
+Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. If 9:16 or 16:9 is missing, the model does not support it.
+
+* *You should see:* A model, aspect ratio and duration are set.
+
+### Step 4: Make a first frame (optional)
+
+Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run then becomes 'Animate image' and your prompt only describes motion.
+
+* *Example:* a steaming coffee cup on a wooden table
+* *You should see:* An image file saved on your device.
+
+### Step 5: Generate and review the clip
+
+Click Generate and wait for the progress overlay. Play the clip, click Regenerate for another take, or shorten the prompt to one subject and one action if it is off.
+
+* *You should see:* A clip appears on the result screen and matches your idea.
+
+### Step 6: Download your finished video
+
+Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first.
+
+* *You should see:* The downloaded file plays on your device.
+
+## Launch It
+
+- Sell short concept clips, teasers and b-roll for presentations, showing two or three takes per prompt.
+- Keep a log of prompts that worked, with the model used, so later jobs start from proven wording.
+- Draft b-roll for your own longer videos and keep only the winners.
+
+## Exercises
+
+- Easy: Generate one clip from a one-sentence prompt with all defaults. Success: it plays and matches your subject and action.
+- Medium: Run the same prompt in two different models. Success: two clips downloaded and a one-line note on which looked better.
+- Hard: Generate from a first-frame image made in Image Studio plus a one-sentence motion prompt. Success: the clip starts from your picture and plays.
+
+---
+
+## Reference
 
 **Best for:** Beginners who have an idea but no pictures or footage yet and want a short clip fast.
 

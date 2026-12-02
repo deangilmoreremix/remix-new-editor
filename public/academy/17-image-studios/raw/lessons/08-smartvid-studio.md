@@ -1,6 +1,78 @@
-# SmartVid Studio
+# Compare Hundreds of AI Models and Control Cost per Run
 
-> One workspace for hundreds of AI models across image, video, audio, avatar and 3D, using your own MuAPI key.
+> Use SmartVid Studio with your own MuAPI key to pick models, preview prices, run batches and compare results across image, video and audio.
+
+**Track:** Image Studios  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A new AI model appears every week and you cannot tell if it is worth using. Testing each on a separate site means different accounts, forms and surprise bills. You want one place to compare and see prices first.
+
+## The Concept
+
+- SmartVid Studio covers Image, Video, Audio, Avatar, 3D, Tools, Text and More, and builds a form for each model you pick.
+- The Generate button shows the price for your exact settings, and a click over $0.25 total asks you to confirm.
+- Batch size is 1, 2, 4, 6 or 8 with a default of 4, so start with 1; duration, resolution and batch drive the price.
+- The catalog is live and models change; optional fields have an Auto choice and a Form / JSON switch copies exact settings.
+- Reuse in My Generations reloads a result's model and settings, which makes fair model comparisons easy.
+
+## Do It
+
+### Step 1: Add your MuAPI key
+
+Open SmartVid Studio from the Image group. If the API keys window opens, paste your MuAPI key and click Save, and the studio loads by itself.
+
+* *You should see:* The studio opens in Image mode with a left rail of modes.
+
+### Step 2: Check the price before generating
+
+Set the batch to 1, pick a model and type a prompt. Read the price on the Generate button before you click it, since a click above $0.25 asks you to confirm.
+
+* *Example:* ceramic mug on a sunlit windowsill, soft shadows, photorealistic
+* *You should see:* The Generate button shows a price for your exact settings and batch.
+
+### Step 3: Compare models with Reuse
+
+Click Reuse on the result, switch to a different model and generate again. Repeat for a third model so one prompt has three results.
+
+* *You should see:* My Generations lists three results for the same prompt from three models.
+
+### Step 4: Approve and reject results
+
+In My Generations click Approve on the best result and Reject on the weakest. Use the filters to see your shortlist.
+
+* *You should see:* The Approved filter shows only your pick.
+
+### Step 5: Animate your approved image
+
+Switch to Video mode and pick an image-to-image video model. Drop your approved image onto the image field, describe the motion, check the price and generate at batch 1.
+
+* *Example:* slow camera push-in, steam rising from the mug
+* *You should see:* A short clip in My Generations and a price you saw beforehand.
+
+### Step 6: Download what you want to keep
+
+Download every result you need. Approve and Reject labels and recent uploads live only in this browser, so files are your backup.
+
+* *You should see:* Your chosen files are saved on your device.
+
+## Launch It
+
+- Sell a model comparison to a client: one prompt across several models with prices and a reasoned recommendation.
+- Build a one-workspace campaign: image, animate it in Video mode, add a voiceover in Audio mode, and deliver with the settings used.
+- Keep a cost log of model, settings and price per winner, and price your service above your generation costs plus time.
+
+## Exercises
+
+- Easy: Add your key and generate one image at batch 1. Success: you saw the price first and the file is downloaded.
+- Medium: Run one prompt on three models with Reuse and label the best and worst. Success: three labelled results and a stated pick.
+- Hard: Animate your approved image in Video mode and compare with an app in Apps mode, noting prices. Success: a short quality and cost comparison.
+
+---
+
+## Reference
 
 ## What it is
 

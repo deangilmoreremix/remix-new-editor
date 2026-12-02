@@ -1,6 +1,84 @@
-# Video Studio
+# Turn a Prompt or One Photo into a Shareable Video Clip
 
-> Create AI videos from text, images or existing videos with a large catalog of models.
+> Pick the right Video Studio mode, generate a short clip from text, a photo or existing footage, then caption and publish it.
+
+**Track:** Video Studios  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You run a small shop or channel and need a fresh 6-second clip every day, but you have no footage, no editor and no shoot budget. You lose an hour comparing models and get clips that do not look like your product.
+
+## The Concept
+
+- Video Studio picks the mode for you: prompt only is text-to-video, a start image is image-to-video, an uploaded video is video-to-video.
+- Attaching or clearing media resets the model to the first in that list, so pick your model again afterwards.
+- Use image-to-video when the subject must look exactly like your picture; the prompt then only describes motion.
+- The workflow menu holds special jobs: 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' and 'Motion transfer'.
+- Style Preset only appends a phrase like 'cinematic style' to your prompt, so set it to None if it fights your wording.
+- Keep one subject and one action per prompt, and name the camera move, such as 'slow dolly in'.
+
+## Do It
+
+### Step 1: Write a one-action text prompt
+
+With nothing attached, Video Studio runs text-to-video. Keep one subject and one action, and name the camera move so the model has a clear job. Choose 9:16 and 5s for a social clip, then press Generate.
+
+* *Example:* A barista pours latte art into a white cup, slow dolly in
+* *You should see:* The progress overlay finishes and the result screen shows your clip.
+
+### Step 2: Regenerate and keep the better take
+
+Click Regenerate to get a second take with the same settings, then compare the two. Download the one you prefer straight away, because the History strip should not be your only copy.
+
+* *Example:* Regenerate once, then Download
+* *You should see:* You have two takes and one saved file you can explain choosing.
+
+### Step 3: Animate a product photo
+
+Attach a product photo as the start frame; the studio switches to image-to-video and the prompt only needs to describe motion. Attaching media resets the model, so pick your model again afterwards.
+
+* *Example:* Slow orbit around the product, soft studio light
+* *You should see:* The prompt placeholder reads 'Describe the motion or effect (optional)' and the clip starts from your photo.
+
+### Step 4: Compare two models on one photo
+
+Run the same photo and prompt in two different models, changing only the model. Keep the one that preserves your product's shape and label best.
+
+* *Example:* Same photo, same prompt, two models
+* *You should see:* You can name the model that kept the product recognisable.
+
+### Step 5: Try Keyframes between two pictures
+
+Open the workflow menu and choose 'Keyframes (start + end)', then attach a start frame and an end frame. Describe the transition in the prompt so the clip moves from one picture to the other.
+
+* *Example:* A plain room, then the same room furnished
+* *You should see:* The clip begins on your start frame and ends on your end frame.
+
+### Step 6: Caption and send it on
+
+On the result screen click 'Add AI Captions' and wait for the preview to update. Then use 'Open in Render' to keep editing or 'Publish to Social' to post.
+
+* *Example:* Add AI Captions, then Publish to Social
+* *You should see:* The preview shows captions, and Render or the publish dialog opens.
+
+## Launch It
+
+- Sell a pack of vertical product clips: three client photos animated, captioned and delivered as downloads.
+- Use text-to-video for b-roll cutaways on your own channel instead of hunting stock footage.
+- Offer clean-up for footage clients own: run watermark removal and deliver the cleaned copy.
+- Log which model works best per product type so repeat jobs go faster.
+
+## Exercises
+
+- Easy: generate one 5 second text-to-video clip at 9:16, then Regenerate. Success: two downloads and a reason you prefer one.
+- Medium: animate one product photo in two models with the same prompt. Success: you name the model that kept the product shape.
+- Hard: make a 3 clip captioned vertical mini-campaign (photo animation, keyframes, b-roll). Success: three captioned downloads in one look and ratio.
+
+---
+
+## Reference
 
 ## What it is
 

@@ -1,6 +1,80 @@
-# AI Influencer
+# Design a Stylised Virtual Influencer Look from Picture Options
 
-> Design a consistent AI influencer and their content
+> Build a recognisable character portrait by choosing attributes, a style preset and an output format, without writing a long prompt.
+
+**Track:** Image Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You want a fashion page fronted by a virtual character, but long prompts give a different face each time and you cannot tell which words changed what. You also get features you never asked for.
+
+## The Concept
+
+- AI Influencer is an image-to-image builder: upload a reference photo, click picture cards on the Face, Body and Style tabs, then Generate Content.
+- Every sub-category starts with its first option selected and is sent to the model, so click Reset before choosing your own.
+- Style Preset sets the overall look, with 20 chips such as Quiet luxury or Y2K Posters; Rendering Style is a separate choice.
+- Output Format matches the platform: Instagram Post 1:1, Story / Reel 9:16, YouTube Thumb 16:9 or Pinterest Pin 2:3.
+- For a consistent series, reuse the same photo, preset and attributes; Seed lock helps but does not guarantee identical results.
+
+## Do It
+
+### Step 1: Upload a reference and Reset
+
+Open the studio at #/influencer and upload a reference photo, which is required. Then click Reset so none of the default first-option attributes are sent to the model.
+
+* *You should see:* The tag bar below the attributes is empty and your photo shows in Your Photo.
+
+### Step 2: Choose your attributes
+
+On the Face, Body and Style tabs click picture cards for only what you want. Keep the choices consistent with each other, for example do not mix an anime rendering with hyper-real skin.
+
+* *Example:* Gender, Eye Color, Body Type, Hair and Rendering Style: Hyper-Realistic
+* *You should see:* The tag bar lists just the options you picked.
+
+### Step 3: Pick a preset and a format, then generate
+
+Choose a Style Preset and an Output Format, add optional instructions, then click Generate Content and Save the result you like.
+
+* *Example:* Quiet luxury, Instagram Post (1:1), seated in a sunlit cafe, cream blazer
+* *You should see:* A portrait appears in the 3:4 preview and your saved file uses the 1:1 ratio.
+
+### Step 4: Compare Style Intensity
+
+Open Advanced and run the same setup with Style Intensity at 40% and then 90%. This shows how strongly the preset shapes the look.
+
+* *Example:* Style Intensity 40% vs 90%
+* *You should see:* Two results in the History strip that differ in how strong the style looks.
+
+### Step 5: Make a vertical story version
+
+Switch the Output Format to Story / Reel (9:16) and add a setting in Additional instructions. Generate and Save, then check the downloaded file keeps your ratio.
+
+* *Example:* standing on a sunset beach
+* *You should see:* A 9:16 file, even if the preview box looks cropped.
+
+### Step 6: Shuffle for ideas, then rebuild
+
+Click Shuffle a few times and generate to find directions you would not have chosen. Then click Reset and rebuild the best one by hand so you control every attribute.
+
+* *You should see:* The History strip shows your experiments and you have a hand-built final character.
+
+## Launch It
+
+- Pitch a virtual brand ambassador: a character sheet in one preset with feed, story and thumbnail versions.
+- Start your own character page with a consistent series, picking the strongest set from the History strip.
+- Sell character concepts to game or comic creators, and use only photos you have the right to use.
+
+## Exercises
+
+- Easy: Reset, choose three attributes and one preset, then generate one portrait. Success: the tag bar shows only your three choices.
+- Medium: Generate one character in two presets and two formats. Success: four saved images and a note on which preset suits which brand.
+- Hard: Make five portraits that read as one character from one photo and preset. Success: a stranger groups them and your attribute list repeats it.
+
+---
+
+## Reference
 
 ## What it is
 

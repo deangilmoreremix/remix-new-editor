@@ -1,6 +1,84 @@
-# Cinema Studio
+# Direct a Film-Look Shot with Real Camera and Lens Choices
 
-> Cinematic shots with real camera, lens and movement controls.
+> Choose a camera body, lens, focal length, movement and film look in Cinema Studio to get a shot that feels shot on location.
+
+**Track:** Video Studios  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+Your AI clips look flat and generic. A client asks for a moody trailer shot with anamorphic lenses and a slow push-in, and you do not know how to write that into a prompt, so you burn credits on vague tries.
+
+## The Concept
+
+- Cinema Studio writes your camera, lens, focal length, aperture, movement and film look into one long prompt for the model you picked.
+- Wide 14 to 24mm feels immersive, 85mm at f/1.4 suits portraits, and f/11 keeps everything in focus.
+- Movement (Dolly In, Orbit, FPV Drone, Dolly Zoom) and Film Look (Moody Noir, Golden Hour) live in the Quick camera builder; press 'Use This Setup'.
+- These are prompt words only, so models can render the same lens differently; repeat the look in your scene text if needed.
+- The Video / Image switch lets you test a look as a cheap still before spending on video.
+- Change one cinematography setting at a time and keep the scene to one shot.
+
+## Do It
+
+### Step 1: Write the scene without camera words
+
+Describe only the subject, action and place, and let the controls handle camera language. Keep it to one shot.
+
+* *Example:* A detective lights a cigarette under a flickering streetlamp in the rain
+* *You should see:* The prompt box holds a short, single-shot scene description.
+
+### Step 2: Choose camera, lens, focal length and aperture
+
+Click the summary card to open the camera settings and pick a Camera, Lens, Focal Length and Aperture. These are turned into plain-English camera wording in the prompt.
+
+* *Example:* Studio Digital S35, Vintage Prime, 35mm, f/1.4
+* *You should see:* The summary card now shows your four choices.
+
+### Step 3: Set movement and film look
+
+Open the Quick camera builder, choose Movement and Film Look, then press 'Use This Setup'. Without that press the choices are not saved.
+
+* *Example:* Movement Dolly In, Film Look Moody Noir
+* *You should see:* The summary card shows your movement and look.
+
+### Step 4: Pick model, ratio and resolution, then generate
+
+Choose 21:9 for a cinematic frame, pick your model, and only then pick the resolution, since it resets on model change. Press generate and wait for 'SHOOTING...' to finish.
+
+* *Example:* 21:9, 2K
+* *You should see:* The clip shows a visible push-in and a dark noir grade, even if loosely followed.
+
+### Step 5: Test the look as a still first
+
+Switch from Video to Image to render a cinematic still of the same scene. Pick one you like, switch back to Video and attach it as the Start frame to animate that exact look.
+
+* *Example:* Image mode, then attach the still as Start frame
+* *You should see:* The video starts from the still you chose.
+
+### Step 6: Save the recipe
+
+Use Copy Prompt on the result and store the text with your settings so you can repeat the look for the client.
+
+* *Example:* noir street, S35, vintage prime, dolly in
+* *You should see:* You have a copied prompt and a note of the settings.
+
+## Launch It
+
+- Package a hero-shot service: one 21:9 cinematic shot plus a 9:16 cut, with the look recipe documented.
+- Sell atmospheric b-roll sets in one film look for YouTubers and filmmakers.
+- Pitch looks as stills first, then animate only the one the client picks.
+- Download clips as generated; this studio has no extend or edit tools.
+
+## Exercises
+
+- Easy: generate one shot with Golden Hour and Orbit. Success: both appear on the summary card and the warm light is visible.
+- Medium: render one scene with Classic Anamorphic and again with Warm Cinema Prime. Success: you describe one difference or note the model ignored it.
+- Hard: make a still, animate it as a Start frame with Dolly Zoom, and save the recipe. Success: a clip, a copied prompt and one improvement note.
+
+---
+
+## Reference
 
 ## What it is
 

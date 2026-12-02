@@ -1,6 +1,83 @@
-# Photo Studio
+# Turn One Product Photo Into a Full On-Brand Photoshoot
 
-> Turn one product photo into styled shots with 30 brand-aware presets.
+> Stage a single product shot in many settings using 30 style presets, with your brand's logo and colors, then download or animate the results.
+
+**Track:** Brand & Campaigns  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A shop owner has one decent photo of a candle on a kitchen table. Her store needs a clean white version, a cozy lifestyle shot and a banner image, and a real photoshoot is out of budget. Stage the same product in many settings from that one photo.
+
+## The Concept
+
+- Photo Studio (#/photo-studio) makes one finished photo per preset you select, from a single product image.
+- There are 30 presets in six categories, such as General, Beauty and Food & Beverage, each with a fixed ratio (1:1, 4:5 or 16:9).
+- Choosing a brand adds its logo, colors and imagery style, and saves results to that brand's photoshoots.
+- Direction is your own text on top of the preset, e.g. "keep the label exactly".
+- Resolution (1k, 2k default, 4k) applies to the whole batch, so start small to save cost.
+
+## Do It
+
+### Step 1: Add a sharp, evenly lit product photo
+
+Click the reference button at the top and choose Upload new, From URL or Library. Everything is staged from this one image, so a sharp, evenly lit photo gives the best results. Images only, up to 10MB.
+
+* *Example:* candle-kitchen-table.jpg
+* *You should see:* The product thumbnail appears next to the brand dropdown.
+
+### Step 2: Pick the brand and write a Direction
+
+Choose a brand in the dropdown so its logo, colors and imagery style are used. Then add a Direction for details the preset does not cover. A PNG, JPG or WebP logo works best, since SVG logos are left out.
+
+* *Example:* Direction: warm autumn mood, keep the label exactly
+* *You should see:* The brand is selected and your Direction text is in the box.
+
+### Step 3: Select three presets at 2k
+
+Leave Resolution at 2k and hover over presets to read what each stages. Click to select; each one becomes one finished photo with its own fixed aspect ratio. Start with a few, since more presets cost more.
+
+* *Example:* Studio white, Lifestyle natural, Gradient modern
+* *You should see:* Three presets are highlighted, each showing its aspect ratio such as 1:1.
+
+### Step 4: Generate and check the results
+
+Click Generate Product Photos. It makes one photo per preset, two at a time, and ends with "Generated N photos". Check for any red "Error generating photo" cards.
+
+* *Example:* Click Generate Product Photos
+* *You should see:* One result card per preset showing style, category, aspect and resolution.
+
+### Step 5: Inspect each photo for product changes
+
+Open each result at full size and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.
+
+* *Example:* Direction: keep the label and wax color exactly
+* *You should see:* Every keeper shows the same product shape, label and colors as your source.
+
+### Step 6: Download keepers or animate a favorite
+
+Click Download on the photos you want, since results on the page are cleared when you leave. Use "Animate →" on a favorite to open Animate Studio with that photo loaded.
+
+* *Example:* Animate → on a Golden hour 16:9 result
+* *You should see:* Files are downloaded, or Animate Studio opens with your photo loaded.
+
+## Launch It
+
+- Sell a product photo pack to small stores: one source photo in, white, lifestyle and banner images out.
+- Use the same brand for every product so the whole catalog looks like one photoshoot.
+- Upsell photo-to-video by taking the best 16:9 result into Animate Studio.
+- Use it for your own store listings, social posts and email headers.
+
+## Exercises
+
+- Easy: Generate one "Studio white" photo at 1k and download it. Success: the product shape matches your original.
+- Medium: Shoot three presets from different categories with a brand and Direction. Success: you can say which best keeps the label and colors.
+- Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus one Animate Studio project.
+
+---
+
+## Reference
 
 ## What it is
 

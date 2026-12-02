@@ -1,6 +1,77 @@
-# Video Tools
+# Upgrade, Translate and Recast Videos You Already Have
 
-> Upscale, extend, translate, clean up and enhance videos, plus Recast and Motion control.
+> Use Video Tools to upscale, restyle, reframe, caption or translate existing footage, and make a character perform a real motion with Recast.
+
+**Track:** Video Studios  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client sends a soft, low-resolution video and wants it sharp, captioned and in a new shape for another platform. Or you want your mascot to perform a dance someone already filmed. Re-shooting is out of the question.
+
+## The Concept
+
+- The Tools tab has 13 tools, from upscalers and WAN 2.2 Edit Video to Luma Flash Reframe, HeyGen Video Translate and AI Captions (Vadoo).
+- Most tools run on defaults, and the Prompt box shows only for WAN 2.2 Edit Video and Luma Modify Video.
+- Upscalers change quality, not content, so try Pro or Topaz if the result looks the same.
+- Recast makes one Character image perform a Motion video using Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate.
+- Motion control has Motion transfer and Objects swap; more reference images match better.
+- Videos are limited to 50 MB; do edits and captions first, then upscale last.
+
+## Do It
+
+### Step 1: Upscale a soft clip
+
+On the Tools tab keep AI Video Upscaler, upload a short clip under 50 MB and press Process Video. Compare the result at full size.
+
+* *Example:* A low-resolution clip
+* *You should see:* The player shows the clip with a Download Video button.
+
+### Step 2: Caption it with the free window
+
+Click 'Add AI Captions' on the result, press 'Generate captions — free', fix wrong words, pick a look and press 'Render video — free'.
+
+* *Example:* Look: Hormozi
+* *You should see:* A video with burned-in captions that rendered in your browser.
+
+### Step 3: Restyle a clip with a prompt
+
+Choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.
+
+* *Example:* make it look like a watercolor painting
+* *You should see:* The processed clip shows the new style.
+
+### Step 4: Recast a mascot
+
+Open the Recast tab, upload a Motion video and a sharp mascot as the Character image, keep Kling 3.0 Pro Motion Control and set Orientation to follow the video. Generate and review.
+
+* *Example:* A dance clip and a mascot image
+* *You should see:* The mascot repeats the performance.
+
+### Step 5: Swap a product with Motion control
+
+Open Motion control, choose Objects swap, upload the clip and product references, pick Seedance 2.5 Motion Control and a fitting duration, then Generate.
+
+* *Example:* Product reference images
+* *You should see:* The same scene shows the swapped product.
+
+## Launch It
+
+- Offer footage rescue: upscale and caption old videos, with SRT or VTT files included.
+- Sell recast videos for brands with a mascot, driven by a real performance.
+- Create product-swap variants of one clip with Objects swap.
+- Only process footage you have the right to modify, and check translations with the client.
+
+## Exercises
+
+- Easy: upscale one short clip and caption it with the free AI Captions window. Success: a captioned download that is visibly sharper.
+- Medium: run Recast with a mascot and a motion clip using both Orientation options. Success: you say which matched better.
+- Hard: run Motion control Objects swap on a 5 to 10 second clip, then upscale and caption it. Success: one video with the swapped product and captions.
+
+---
+
+## Reference
 
 ## What it is
 

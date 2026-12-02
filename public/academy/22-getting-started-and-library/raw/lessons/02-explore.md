@@ -1,6 +1,74 @@
-# Explore
+# Turn Blank-Page Panic Into a Ready Prompt With the Explore Page
 
-> Inspiration: trending templates, 12 sample prompts, category cards.
+> Use Explore to grab a proven prompt, open a popular template, and keep a favorites list so you never start a session from zero.
+
+**Track:** Getting Started & Your Library  
+**Time:** ~20 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You need to post something today but have no idea what to make. You open Image Studio, type "nice picture of a city", get a generic result and burn credits fixing it. Steady creators keep a place that hands them a starting point.
+
+## The Concept
+
+- Explore (#/explore) generates nothing; it opens templates or studios with something pre-filled.
+- The Prompt Library has 12 curated prompts with a category and model label, and "Try this prompt" opens Image Studio pre-filled.
+- The model label is informational, so check the selected model in Image Studio before you press Generate.
+- Good prompts follow a pattern: subject, setting, lighting, style, as in "Product photo of luxury perfume bottle on marble, golden hour light".
+- Trending Templates (such as TikTok Video Creator) open the Template Studio, and the star adds a template to Your favorites.
+
+## Do It
+
+### Step 1: Scan every section of Explore once
+
+Open Explore from the left side menu and scroll through Your favorites, Trending Templates, Prompt Library, Browse by Category and All studios. Just look first and note anything you could use this week.
+
+* *You should see:* You have noted at least one prompt or template to try.
+
+### Step 2: Send a curated prompt to Image Studio
+
+In the Prompt Library choose a prompt and click "Try this prompt". It saves the prompt and opens Image Studio with the text already filled in.
+
+* *Example:* Cyberpunk street market at night, neon signs, rain reflections, detailed
+* *You should see:* Image Studio opens with that prompt in the prompt box.
+
+### Step 3: Check the model, then generate
+
+The model label in the library is only informational, so look at the model selected in Image Studio before you press Generate. Then find the result in Library.
+
+* *Example:* Match the label, for example flux-dev
+* *You should see:* A generated image appears, and the same image is in Library.
+
+### Step 4: Edit the prompt using the pattern
+
+Keep the lighting and style words and swap only the subject, then generate again. This teaches you the subject, setting, lighting, style pattern instead of copying one prompt.
+
+* *Example:* Tokyo ramen street at night, neon signs, rain reflections, detailed
+* *You should see:* Two images share the same mood but show different subjects.
+
+### Step 5: Open a trending template and star two
+
+Go back to Explore and click a Trending Templates card. It opens the Template Studio and asks for its own inputs. Click the star on two cards to add them to Your favorites.
+
+* *Example:* TikTok Video Creator
+* *You should see:* The studio asks for your photo and a description, and two stars show under Your favorites.
+
+## Launch It
+
+- Make Explore a Monday ritual: one prompt and one template, both produced.
+- Keep a file of prompts rewritten as subject, setting, lighting, style with blanks, ready for client work.
+- Star your three most-used templates so Your favorites becomes a personal menu.
+
+## Exercises
+
+- Easy: Run "Try this prompt" and generate once. Success: the result is in Library and you can name its category and model label.
+- Medium: Swap only the subject of one curated prompt three times. Success: three images with the same lighting and style, different subjects.
+- Hard: Produce one Trending Template result and one Prompt Library image, and star two templates. Success: two results in Library, two favorites.
+
+---
+
+## Reference
 
 ## What it is
 

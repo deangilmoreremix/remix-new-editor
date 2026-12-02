@@ -1,6 +1,80 @@
-# Text to Video
+# Start a video clip from words with a model and prompt ready to go
 
-> Pick a video model or example prompt, then create the clip in Video Studio.
+> Use the Text to Video launcher to choose a video model or example prompt, then generate a clip in Video Studio with duration and ratio set.
+
+**Track:** Quick Generators  
+**Time:** ~20 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You need a five-second background clip for a promo video, but you have no footage and no budget for a shoot. With over a hundred models and no idea how to describe motion, you do not know where to begin.
+
+## The Concept
+
+- Text to Video is a starting page: no prompt box, duration, ratio or Generate button, and every control opens Video Studio.
+- It shows 28 featured models out of the 115 text-to-video models in Video Studio; durations and resolutions depend on the model.
+- Example Prompts show how to write for video, like a drone shot flying over a futuristic city at sunset.
+- Some cards (Kling v2.5, Seedance v2.0, Hailuo 2.3) have no match, so Video Studio opens on Seedance Lite; check the model button.
+- Use this launcher when you start from words; pick Image to Video for a picture and Video to Video for footage.
+
+## Do It
+
+### Step 1: Pick the example closest to your shot
+
+Open #/text-to-video and read the Example Prompts. Click Try this on the one whose camera movement matches your need; it opens Video Studio with the prompt filled in.
+
+* *Example:* A drone shot flying over a futuristic city at sunset
+* *You should see:* Video Studio opens with the example text in the prompt box.
+
+### Step 2: Confirm the model in Video Studio
+
+Check the model button, because cards like Kling v2.5 or Hailuo 2.3 have no match and Video Studio falls back to Seedance Lite. Re-pick the model you want.
+
+* *Example:* Search the picker for your model name
+* *You should see:* The model button shows the model you intend to use.
+
+### Step 3: Rewrite the prompt with a camera move
+
+Describe subject, camera move and light in one or two sentences. Video prompts work best when they say how the camera moves.
+
+* *Example:* Slow push-in on a steaming espresso cup, morning window light, soft background blur
+* *You should see:* The prompt names a subject, a camera move and the light.
+
+### Step 4: Set aspect ratio and duration
+
+Set these in Video Studio, not on the launcher, since durations and resolutions depend on the model. Match the final placement.
+
+* *Example:* Vertical for a Reel or Short
+* *You should see:* Ratio and duration match where the clip will be used.
+
+### Step 5: Generate and check the result
+
+Click Generate in Video Studio. Watch for the camera move you asked for, warping on the subject and a usable last frame.
+
+* *You should see:* You have a clip and know whether the move, subject and ending are usable.
+
+### Step 6: Refine by changing one thing
+
+If it misses, change only the camera move, the subject or the model. Changing several at once hides what actually helped.
+
+* *You should see:* The second clip differs from the first in just one respect.
+
+## Launch It
+
+- Use the clip as B-roll, a looping background or an ad opener in your editor.
+- Offer clients three short clips from different models for one brief so they choose a look first.
+- Keep a personal list of camera-move phrases like push-in and drone flyover for faster prompts.
+
+## Exercises
+
+- Easy: Click Try this and generate in Video Studio. Success: you have a finished clip and can name its model.
+- Medium: Click a model card with no exact match and fix the model in Video Studio. Success: the clip uses the model you intended.
+- Hard: Prompt a real product, generate at a real ratio, then regenerate changing only the camera move. Success: you explain which clip is better.
+
+---
+
+## Reference
 
 ## What it is
 

@@ -1,6 +1,73 @@
-# Library
+# Never Lose a Result Again: Find, Reuse and Keep Every Generation
 
-> Everything you generated and uploaded, in one place.
+> Use the Library to search past prompts, download and save keepers, and reuse uploads across studios without re-uploading.
+
+**Track:** Getting Started & Your Library  
+**Time:** ~20 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+Last Tuesday you made a great product image, but you cannot remember the studio, model or prompt. You scroll for ten minutes, give up and regenerate, and the new one is worse. Everything is already saved; you just need to search it well.
+
+## The Concept
+
+- Library (#/library) automatically saves everything you generate or upload in any studio.
+- Filters are All, Images, Videos, Audio and Uploads, with counts such as "Videos · 3", plus Newest first and Oldest first sorting.
+- "Search by prompt or model..." matches prompt, model and template name, not image content.
+- Hover quick actions are Download, Copy prompt, Save (to Content) and Delete, which cannot be undone.
+- Uploads has "Use in studio", which sends a file to one of eight studios without re-uploading; Library itself cannot edit media.
+
+## Do It
+
+### Step 1: Filter by type and read the counts
+
+Open Library from the left side menu and click a filter button. The counts after All, Images, Videos and Audio cover generations only, not Uploads.
+
+* *Example:* Click Images
+* *You should see:* The label shows a count such as "Images · 4" and the grid shows only images.
+
+### Step 2: Search by a word and change the sort
+
+Type a word you remember into "Search by prompt or model...", then clear it and use the sort menu. Search matches text only, not what is inside the image.
+
+* *Example:* perfume, then Oldest first
+* *You should see:* Only matching items show, and the order flips when you change the sort.
+
+### Step 3: Copy a prompt to rebuild a result
+
+Hover a good result and press Copy prompt, which only appears if the item has a prompt. Paste it into Image Studio to recreate a similar image.
+
+* *You should see:* The toast says "Prompt copied" and pasting shows the original text.
+
+### Step 4: Save your best results to Content
+
+Hover your three best results and press Save on each. Library is the full history, so Save is how you mark keepers on a shorter shelf.
+
+* *You should see:* The toast says "Saved to Content" and the items show under Saved in Content.
+
+### Step 5: Reuse an upload with Use in studio
+
+Open the Uploads filter, hover a file and press "Use in studio". Pick a studio from the chooser so you do not have to upload the file again.
+
+* *Example:* Choose Upscale Suite
+* *You should see:* Upscale Suite opens with your file queued.
+
+## Launch It
+
+- Download deliverables at the end of each session and press Save on anything reusable.
+- Start prompts with a client word like "BrightDental" so one search pulls up the whole project.
+- Clean up weekly: delete failed attempts, save keepers, and copy a prompt before deleting.
+
+## Exercises
+
+- Easy: Find a result from this week using search and Copy prompt. Success: pasting shows the original prompt text.
+- Medium: Search a model name you used and compare three results. Success: you can state one pattern in what worked best.
+- Hard: Tag a project with a keyword, find it by search, download finals, Save three and reuse one upload via "Use in studio". Success: all done and checked.
+
+---
+
+## Reference
 
 ## What it is
 

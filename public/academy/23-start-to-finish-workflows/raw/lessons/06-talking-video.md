@@ -1,6 +1,80 @@
-# Make a talking video from a photo
+# Make a Photo Speak Your Script With Lip Sync
 
-> You end up with a finished video of a person from your portrait speaking your narration, which you can play and download.
+> Turn a portrait and a written script into a finished talking video by building the voice first and syncing it second.
+
+**Track:** Start-to-Finish Workflows  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A coach wants weekly tip videos but hates being on camera. A photo and a script can be enough, but the sync studios cannot take typed text; they run on an audio file. So the order is portrait, voice, sync, then check the mouth before you download.
+
+## The Concept
+
+- The order is Image Studio, optional Character Studio, Audio Studio, then Lip Sync Studio or Avatar Studio.
+- Lip Sync Studio and Avatar Studio are alternatives; Avatar Studio is a simpler single form with Kling Avatar models.
+- A clear, front-facing, well-lit portrait and clean speech affect mouth match more than any setting.
+- Character Studio only keeps the same person in a new outfit or scene, so skip it for a one-off video.
+- Keep audio under 60 seconds, test a short line first, and get permission for any face and voice.
+
+## Do It
+
+### Step 1: Make a portrait (or use your own)
+
+If you have no clear front-facing portrait, describe one in 'Describe the image you want to create', click Generate and then Download. Front-facing, clear, well-lit faces work best for lip sync.
+
+* *Example:* a front-facing portrait with the face clearly visible
+* *You should see:* A portrait image file on your device.
+
+### Step 2: Keep the same person across images (optional)
+
+Upload a clear face under Reference Face and describe clothes and place in Character Description, not the face. Leave the model on Flux PuLID, click Generate Character and Download.
+
+* *Example:* wearing a navy blazer, in a bright office
+* *You should see:* A portrait of the same person on your device.
+
+### Step 3: Create the narration
+
+Choose a speech model (default Minimax Speech Turbo) and type the exact words in the Prompt box. Click Generate Audio, press Play to listen, then Download Audio; keep it under 60 seconds.
+
+* *Example:* Welcome. Here is this week's tip.
+* *You should see:* You played it and it says the right words.
+
+### Step 4: Make the portrait talk in Lip Sync Studio
+
+Set Input to Portrait Image, click Upload portrait image and Upload audio file, and wait for the check marks. Pick a model (Infinite Talk is preselected) and click Generate.
+
+* *Example:* Portrait under 10MB, audio under 10MB
+* *You should see:* Both uploads show a check mark with the file name and a talking video appears.
+
+### Step 5: Or use Avatar Studio instead
+
+Choose a model at the top (default LTX LipSync), upload the portrait under 'Source Video/Image' and narration under 'Audio (for lip sync)'. Leave Native Audio off and click 'Generate Avatar Video'.
+
+* *You should see:* A talking avatar video on the Avatar Studio page.
+
+### Step 6: Check the mouth match and download
+
+Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model, then click Download.
+
+* *You should see:* The finished video plays and the downloaded file plays on your device.
+
+## Launch It
+
+- Sell presenter videos for people who will not film themselves: tips, welcomes, course intros.
+- Confirm in writing that you have permission for the face and any voice used.
+- Build a series on your own channel with one portrait and a new short script each week.
+
+## Exercises
+
+- Easy: Generate a 10 second narration in Audio Studio. Success: it says exactly your script and is downloaded.
+- Medium: Make a talking video in Lip Sync Studio from a front-facing portrait. Success: both uploads show check marks and the mouth follows the speech.
+- Hard: Make the same video in Lip Sync Studio and Avatar Studio. Success: two downloads plus a note on which matched the mouth better.
+
+---
+
+## Reference
 
 **Best for:** Creators who want a presenter, character or avatar to speak a script without filming anyone.
 

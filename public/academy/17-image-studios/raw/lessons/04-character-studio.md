@@ -1,6 +1,79 @@
-# Character Studio
+# Keep the Same Face Across Outfits, Scenes and Expressions
 
-> Consistent characters with face ID preservation
+> Use one clear face photo to generate the same person in new settings, outfits and moods for thumbnails, ads and story art.
+
+**Track:** Image Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You run a YouTube channel and ad series, but every new image of your character looks like a slightly different person. Reshooting each outfit and setting is expensive, and viewers notice when the face drifts.
+
+## The Concept
+
+- Character Studio is built on one reference face and makes one image per click, with no training step.
+- Flux PuLID is the default face-preserving model; if the likeness is weak, try Subject Reference.
+- Use a sharp, front-facing, evenly lit photo, and describe clothes, place and mood in Character Description, not the face.
+- Expression Presets only add words and cannot be toggled off, so edit the text box by hand to remove one.
+- Keep each description to one scene, one outfit and one mood, and keep your own folder of approved references.
+
+## Do It
+
+### Step 1: Upload the reference face
+
+Open #/character, keep Flux PuLID selected and upload a sharp, front-facing, evenly lit photo under Reference Face. This image is the most important input, since the model copies the identity from it.
+
+* *You should see:* The preview shows one clear face before you go on.
+
+### Step 2: Describe the scene, not the face
+
+Type the outfit, place and mood in Character Description and click Generate Character. Leave the face to the reference photo.
+
+* *Example:* wearing a leather jacket, standing in a neon-lit alley, cyberpunk style
+* *You should see:* A new image in which the person is recognisably the same as your reference.
+
+### Step 3: Switch model if the face drifts
+
+Change only the outfit and place, then open the model selector and try Subject Reference with the same text. Compare the two likenesses.
+
+* *Example:* medieval knight armor, dramatic lighting
+* *You should see:* Two results you can compare, so you know which model keeps this face better.
+
+### Step 4: Add an expression
+
+Write a simple scene, click an Expression Preset, then edit the text box by hand to swap in a different expression phrase and click Generate Again. Presets only add words and do not toggle off.
+
+* *Example:* studio background, soft light, close-up portrait + Surprised
+* *You should see:* Two portraits with different expressions, ready to test as thumbnails.
+
+### Step 5: Shorten ignored descriptions
+
+If the model ignored your text, cut it to one scene, one outfit and one mood and regenerate. Long or conflicting prompts and stacked presets cause drift.
+
+* *You should see:* The shorter description is followed more closely and the face holds better.
+
+### Step 6: Download and keep your references
+
+Click Download on your best images from the result card. Keep the reference photo and favourite descriptions in your own folder, since the studio has no Save button for characters.
+
+* *You should see:* The images are saved and you have a reference plus description notes for next time.
+
+## Launch It
+
+- Offer creators a thumbnail pack: their own face, with permission, in several outfits, backgrounds and expressions.
+- Make ad stills with a licensed spokesperson photo in different settings, after confirming you hold the rights.
+- Deliver story-character frames, then send portraits to Animate or Lip Sync studios for motion and voice.
+
+## Exercises
+
+- Easy: Generate one new-outfit image from a single face with Flux PuLID. Success: someone who knows the person recognises them.
+- Medium: Run one description on Flux PuLID and Subject Reference. Success: both outputs side by side and a reason for your pick.
+- Hard: Make four images in different outfits with two expressions from one reference. Success: all read as the same person, descriptions noted.
+
+---
+
+## Reference
 
 ## What it is
 

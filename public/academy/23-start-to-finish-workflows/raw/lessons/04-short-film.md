@@ -1,6 +1,86 @@
-# Make a short film from a story
+# Direct a Multi-Shot Short Film From One Story Idea
 
-> You end up with a finished short film video (an MP4 exported from the Timeline Editor) made from your own story idea, planned as frames, generated as cinematic clips and joined with music.
+> Plan a story as frames, generate cinematic clips scene by scene, add music and cut it all into one exported short film.
+
+**Track:** Start-to-Finish Workflows  
+**Time:** ~60 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You have a story: a runner climbs a misty ridge at dawn while the city wakes below. One long prompt gives one random clip, not a film. So plan the shots first, generate each scene separately, add music and join them, and any single scene can be redone.
+
+## The Concept
+
+- The order is Storyboard Studio, Cinema Templates, optional Cinema Studio, Audio Studio, Timeline Editor.
+- Fill 'Characters, setting and look' so people and places stay the same in every frame; keep a first film to 3 to 6 frames.
+- 'Send to video studio' carries the text plan into Cinema Templates, not the frame pictures, so you add a start image per scene.
+- A template's story length describes the story, not the clip, so generate scenes one at a time and join them in Timeline.
+- Saved storyboards live only in your browser; export a PDF, CSV or JSON copy and download each clip right away.
+
+## Do It
+
+### Step 1: Write the story and generate the board
+
+Type your story in 'Describe your storyboard'; a phrase like '30 second' sets the length. Optionally open Customize for Total length and Frames and fill 'Characters, setting and look', then click Generate storyboard.
+
+* *Example:* A 30-second film: a lone runner climbs a misty ridge at dawn, the city wakes below
+* *You should see:* A board of 3 to 12 frames, each with a shot, camera, seconds and 'What we see'.
+
+### Step 2: Edit, draw and save the frames
+
+Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), then Save. Export a PDF, CSV or JSON copy, then click 'Send to video studio'.
+
+* *You should see:* A saved board whose frames tell your story in a sensible order.
+
+### Step 3: Open the board in Cinema Templates
+
+Check the 'Storyboard Loaded' banner shows the right project name and frame count. Pick Cinematic Short Film, choose Quick Mode and fill Genre, Story Premise and Tone.
+
+* *Example:* Genre: adventure, Tone: hopeful
+* *You should see:* Your frames appear as scenes in the Scene Timeline.
+
+### Step 4: Add a start image and generate each scene
+
+Add a start image under Media Sources, since most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat for each scene you want.
+
+* *You should see:* Each scene clip downloads and plays.
+
+### Step 5: Make the music track
+
+Choose Suno Create Music, describe the film's mood, pick a Style and a Duration (15s, 30s, 60s or 120s), then Generate Audio and Download Audio. For narration use a speech model such as Minimax Speech Turbo.
+
+* *Example:* Slow rising orchestral, dawn mood
+* *You should see:* A music file saved on your computer.
+
+### Step 6: Cut the film together on the timeline
+
+Click New project, open the Edit tab and import every clip and the music. Drag clips onto a video track in story order and the music onto an audio track, trimming with B and turning Snap on with S.
+
+* *You should see:* The clips play in story order with music underneath.
+
+### Step 7: Export the short film
+
+Open the Export tab, pick a Preset and the Aspect ratio that matches your clips, such as 16:9. Try Draft first, then Standard or High Quality, and click Render.
+
+* *Example:* Standard, 30 fps, 16:9
+* *You should see:* Open Export on the latest job plays the MP4 from start to end.
+
+## Launch It
+
+- Sell the planning too: a storyboard PDF shot sheet is a deliverable a client can approve before any clips are generated.
+- Offer short branded story films or trailers, delivered scene by scene so one shot can be redone alone.
+- Pin a short film on your own channel and cut the same scenes into vertical teasers later.
+
+## Exercises
+
+- Easy: Generate and save a 4-frame storyboard from a three-sentence story. Success: frames are in a sensible order and you exported a copy.
+- Medium: Send the board to Cinema Templates and generate two scenes with start images. Success: the banner shows the right frame count and both clips play.
+- Hard: Finish a 3-scene film with Suno music and export at Standard. Success: the MP4 plays start to end with scenes in order and music underneath.
+
+---
+
+## Reference
 
 **Best for:** Beginners with a story or idea who want a multi-shot film without cameras: story first, then shots, then one edited video.
 

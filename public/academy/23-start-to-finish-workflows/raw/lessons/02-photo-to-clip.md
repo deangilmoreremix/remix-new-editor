@@ -1,6 +1,80 @@
-# Turn a photo into an animated video clip
+# Make Any Still Photo Move in a Clean Short Clip
 
-> You end up with a finished short video clip that starts from your own photo and moves, which you can play and download.
+> Take one photo from clean source to a downloaded animated clip, and learn when to use Animate Studio or Video Studio.
+
+**Track:** Start-to-Finish Workflows  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A shop owner has one great product photo and a client wants it moving by tonight. Text-only prompts give random results, but a photo fixes the first frame. The skill is a clear image, one simple move and a cheap test before you spend on high resolution.
+
+## The Concept
+
+- Image Studio and Edit Studio only prepare the photo; skip them if it is already clean.
+- Animate Studio is the simple route for one photo; Video Studio adds keyframes, more models, aspect ratio and Extend.
+- Nothing hands off automatically: download the photo, then upload it in the animation studio.
+- Describe the motion in one sentence, such as 'Slow orbit around the product, soft studio light'.
+- Test at 5 seconds and 480p first, then rerun at 720p or 1080p once the motion is right.
+
+## Do It
+
+### Step 1: Create the photo in Image Studio (optional)
+
+If you have no photo, type a simple specific sentence in 'Describe the image you want to create', set the Aspect Ratio for where you will post, click Generate and then Download. Skip this if you already have a photo.
+
+* *Example:* a red fox in a snowy forest, soft morning light
+* *You should see:* An image file on your device, also in History and the Library.
+
+### Step 2: Clean the photo in Edit Studio (optional)
+
+Click a tool card such as Remove Background, upload under 'Source image' (10MB max), click Apply Edit and check the Compare slider. Download the result, then upload it in the animation studio.
+
+* *Example:* Remove Background on a product photo
+* *You should see:* A cleaned-up image with an obvious subject, saved on your device.
+
+### Step 3: Animate the photo in Animate Studio
+
+Choose the 'Upload image' tab, add a JPEG, PNG or WebP under 10MB, write a Motion Prompt or tap a suggestion chip, and pick 5 seconds and 480p for a fast first test. Leave the model on Seedance Lite and click Animate.
+
+* *Example:* Slow orbit around the product, soft studio light
+* *You should see:* A video from 3 to 12 seconds appears in the result card, starting from your photo.
+
+### Step 4: Or animate it in Video Studio for more control
+
+Attach the photo as the start frame so the workflow switches to 'Animate image'. Use 'Select AI video model' to set model, aspect ratio, duration and resolution, then click Generate. Choose this when you need Keyframes (start + end).
+
+* *Example:* Camera pushes in slowly
+* *You should see:* A generated clip on the Video Studio result screen, starting from your photo.
+
+### Step 5: Check the clip and try another take
+
+Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate or shorten the prompt to one simple move; Extend only shows when the model has a continuation model.
+
+* *You should see:* The subject matches your photo and the motion matches what you asked for.
+
+### Step 6: Download your finished clip
+
+Click Download on the result screen (Animate Studio has it in the result card). Earlier results are also kept in History and the Library.
+
+* *You should see:* The downloaded file plays on your device.
+
+## Launch It
+
+- Sell moving versions of photos clients already own, as a small package of clips with one retry on motion.
+- Show the still photo next to the clip; the subject staying recognizable is your proof.
+- Turn each new photo you publish into a 5 second moving version for your own stories or reels.
+
+## Exercises
+
+- Easy: Animate one photo in Animate Studio at 5 seconds and 480p. Success: the clip plays and the subject looks like your photo.
+- Medium: Animate the same photo with two different Motion Prompts and compare. Success: you download the better clip and say why.
+- Hard: Make a photo in Image Studio, remove its background in Edit Studio, then animate it in Video Studio. Success: one clip starts from your edited image.
+
+---
+
+## Reference
 
 **Best for:** Anyone with a photo, product shot, portrait or illustration who wants it to move, and who wants more predictable results than text-only video.
 

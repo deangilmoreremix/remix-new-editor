@@ -1,6 +1,84 @@
-# Cinema Templates
+# Make a Brand Film or Promo from a Template and a Photo
 
-> Ready-made cinematic templates: pick one, add your media and generate.
+> Fill a few questions in a Cinema Template, add a start image, and let the studio write the full cinematic prompt, scene beats and voiceover.
+
+**Track:** Video Studios  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A restaurant, realtor or gym wants a polished promo, but writing a full cinematic prompt, scene structure and voice-over for every client takes longer than the job is worth. You need a repeatable structure from one interview and one photo.
+
+## The Concept
+
+- You pick a card (46 templates), answer its questions, and the AI Enhancer builds the Enhanced Prompt, Scene Beats, Voiceover and Negative Prompt.
+- Quick Mode asks the essentials, Advanced adds fields; switching mode resets the form, so choose it first.
+- Media decides the route: text is text-to-video, an image is image-to-video, a video is video-to-video, shown by a badge.
+- Most cinematic templates need a good, well-lit start image.
+- Video Intent (Tone, Lighting Preset, Color Grade) is saved automatically and is the fastest way to change the feel.
+- A 90 second template does not mean a 90 second clip; generate scenes separately for long stories.
+
+## Do It
+
+### Step 1: Pick a template card
+
+Open Cinema Templates and click the Brand Film card. Heart it to add it to Favorites, and stay in Quick Mode so you only answer the essentials.
+
+* *Example:* Brand Film, Quick Mode
+* *You should see:* The create screen opens with Brand Name, Brand Story and Core Values.
+
+### Step 2: Fill the template questions
+
+Answer each required field in a sentence or two; the AI Enhancer builds on what you write. A missing required field makes Generate say 'Please fill in required fields'.
+
+* *Example:* Brand Name: Harbor Bakery. Core Values: warmth, patience, craft
+* *You should see:* All required fields are filled with no warning on Generate.
+
+### Step 3: Add a start image and check the route
+
+Under Media Sources add a bright, well-lit photo as the start image. Most cinematic templates are image-driven, and a badge shows which route will run.
+
+* *Example:* A photo of the shopfront or a fresh loaf
+* *You should see:* The route badge reads Image -> Video.
+
+### Step 4: Set the Video Intent
+
+In the Video Intent panel choose Tone, Lighting Preset, Color Grade and Aspect Ratio. It is saved automatically and changes the feel quickly.
+
+* *Example:* Tone luxury, Lighting Golden Hour, 9:16
+* *You should see:* The note 'Video intent is saved automatically' appears.
+
+### Step 5: Edit the Output tabs last
+
+Read the Enhanced Prompt and Scene Beats in the Output panel and trim anything off-brand. Edit last, because changing fields or mode rebuilds the prompt.
+
+* *Example:* Check the length counter warning
+* *You should see:* The Enhanced Prompt matches your brand and is not too long.
+
+### Step 6: Generate, download and save
+
+Click Generate, review the preview, then Download. Press Save so you can reopen the project for revisions.
+
+* *Example:* Download, then Save
+* *You should see:* 'Project saved!' appears and the clip is downloaded.
+
+## Launch It
+
+- Offer a local business promo package: questionnaire, one photo, one template, a clip plus the drafted voiceover text.
+- Reuse one template across clients in a niche, changing only fields and start image.
+- For longer pieces, generate scenes separately and assemble them in Render or Timeline.
+- Add a Movie Poster key-art deliverable (2:3 or 1:1) to film or event projects.
+
+## Exercises
+
+- Easy: fill a Quick Mode template for a made-up brand and generate. Success: a downloaded clip and you can explain the route badge.
+- Medium: generate one template with two Tone and Lighting combinations. Success: you can show both looks and pick one.
+- Hard: generate three scenes from Narrative & Story templates and assemble them in Render. Success: one exported clip with three scenes.
+
+---
+
+## Reference
 
 ## What it is
 

@@ -1,6 +1,81 @@
-# Edit Studio
+# Fix, Cut Out and Reshape Photos with One Clear Tool
 
-> 16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.
+> Remove objects, cut out backgrounds, reframe for vertical, add a logo or change an outfit using Edit Studio's focused tools and chain them together.
+
+**Track:** Image Studios  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You sell handmade candles. Your best photo has a stray cable, the background is messy, and Instagram wants vertical while your shop wants a white cut-out. A reshoot costs a day, and free prompts change parts you wanted untouched.
+
+## The Concept
+
+- Edit Studio is a grid of 16 tools, each with a Source image, extra inputs, Settings and an Apply Edit button.
+- Pick the narrowest tool that does the job; use AI Edit only when nothing fits, and ask for one change at a time.
+- Use result as new source lets you chain small edits, such as Remove Background then Product Shot, instead of one giant instruction.
+- Remove Object needs a mask: paint over everything to remove, a bit beyond the edges, so the AI sees context.
+- Five tools have a Model dropdown; if a result changes too much, try another model or Generate Again.
+
+## Do It
+
+### Step 1: Remove an unwanted object
+
+Open the Remove Object card and upload a photo. Paint over the item with the Brush, going a little beyond its edges so the AI sees context, then click Apply Edit.
+
+* *Example:* Paint over a stray cable in the corner of a candle photo
+* *You should see:* The Compare slider shows the cable gone with no smearing around the spot.
+
+### Step 2: Cut out the background
+
+Click Use result as new source, then use the Switch tool dropdown to open Remove Background. Apply the edit to get a clean cut-out with a transparent background.
+
+* *You should see:* The subject sits on a transparent background and its edges look clean when you zoom in.
+
+### Step 3: Place the product in a scene
+
+Use Switch tool again to open Product Shot and write a scene in the Scene description box. Apply the edit, then compare it with a plainer scene to see which suits the product.
+
+* *Example:* on a marble counter with soft morning light
+* *You should see:* Your product appears in the new scene with its shape and label intact.
+
+### Step 4: Reframe for a vertical story
+
+Open Reframe with a landscape photo. Set Aspect Ratio to 9:16 and Render Speed to Quality, then click Apply Edit so the AI fills the new space.
+
+* *Example:* Aspect Ratio 9:16, Render Speed Quality
+* *You should see:* A vertical image whose filled edges look natural and the subject is not distorted.
+
+### Step 5: Add your logo as a watermark
+
+Open Add Watermark, upload the photo, then upload a transparent PNG as the Watermark / logo image. Lower Opacity and Size from the defaults so it is visible but not shouting.
+
+* *Example:* Opacity 40%, Size 12%, Position bottom-right
+* *You should see:* A subtle logo sits in the chosen corner without hiding the subject.
+
+### Step 6: Try one AI Edit instruction
+
+Open AI Edit, upload a photo and give one short change, since the prompt is required. Then download the result you like best.
+
+* *Example:* make it night time
+* *You should see:* The photo changes as asked while the rest stays largely untouched, and the file downloads.
+
+## Launch It
+
+- Sell a photo cleanup package: remove clutter, cut out the background, and deliver a clean cut-out plus a lifestyle version.
+- Offer a resize service: one hero image reframed into story, post and banner shapes.
+- Add branded watermarks for creators who share previews, reusing the same logo, position, opacity and size.
+
+## Exercises
+
+- Easy: Remove one unwanted object with Remove Object and download it. Success: the Compare slider shows it gone with no smearing.
+- Medium: Chain Remove Background into Product Shot with a one-line scene. Success: a downloaded image with clean edges and a new scene.
+- Hard: Make a cut-out, a 9:16 reframe and a watermarked version of one photo. Success: three downloads and you can name the tool for each.
+
+---
+
+## Reference
 
 ## What it is
 

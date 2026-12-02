@@ -1,6 +1,71 @@
-# Video Watermark Remover
+# Clean watermarks and logos off your own videos
 
-> Intro page that sends you to Video Studio to remove video watermarks.
+> Learn the Video Studio watermark remover step by step, and which of the four tool cards fits your clip, for footage you own or are licensed to edit.
+
+**Track:** Quick Generators  
+**Time:** ~15 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A recording has a leftover logo, channel watermark or overlaid caption and you need a clean version fast. The page looks like a tool, but nothing is uploaded there, so people click around and get no result.
+
+## The Concept
+
+- The Video Watermark Remover page is an information page; all buttons and cards open Video Studio, where removal happens.
+- Four cards: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover and Video Background Remover.
+- The Logo Remover card uses the same model, which also removes captions; for still-photo objects use Image Studio's AI Object Eraser.
+- No prompt is needed: after upload the prompt reads Video ready, click Generate to remove watermark.
+- Only edit footage you own or are licensed to edit; removal runs on your API key and upload needs credits.
+
+## Do It
+
+### Step 1: Pick the card that fits the problem
+
+The Available Tools cards all open Video Studio with a model chosen for you. Use the watermark card for logos and captions, the Seedance 2 card for its watermark, and Video Background Remover to cut out the subject.
+
+* *Example:* AI Video Watermark Remover for a channel logo
+* *You should see:* You know which card matches your clip.
+
+### Step 2: Open Video Studio and sign in
+
+Click Remove Watermarks Free to open Video Studio. Removal needs an API key and credits; without them you see Please sign in and add api credits.
+
+* *You should see:* Video Studio is open and you are signed in with credits.
+
+### Step 3: Prepare a short test clip
+
+Use a short clip under the 50MB upload limit first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.
+
+* *You should see:* A short test clip plus a safe copy of the original.
+
+### Step 4: Upload with the video button
+
+Click the video button left of the prompt (tooltip Upload video to remove watermark) and choose the clip. The model switches to AI Video Watermark Remover and the prompt is greyed out.
+
+* *You should see:* The prompt reads Video ready, click Generate to remove watermark, and the button shows a green tick.
+
+### Step 5: Generate and review the result
+
+Leave the prompt empty and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.
+
+* *You should see:* A clean video with no visible smear; if good, download it and run the full clip.
+
+## Launch It
+
+- Offer footage clean-up for clients' own branded clips, with their permission documented.
+- Refresh your older videos for a new platform where a previous logo no longer applies.
+- Pair it with Upscale Suite when the clean video also needs more resolution, and deliver the original too.
+
+## Exercises
+
+- Easy: Click Remove Watermarks Free and attach a clip with the video button. Success: the prompt greys out with the Video ready message.
+- Medium: Run the remover on a short clip you own with a logo. Success: you download it and note any ghosting or blur.
+- Hard: Process a clip with moving background behind the mark and compare side by side. Success: original kept, with a client note on rights.
+
+---
+
+## Reference
 
 ## What it is
 

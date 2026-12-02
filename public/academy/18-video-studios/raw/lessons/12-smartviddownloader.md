@@ -1,6 +1,84 @@
-# SmartVidDownloader
+# Save Source Videos, Transcribe Them and Turn Them into Notes
 
-> Download videos and audio from links, then transcribe them and ask AI about them.
+> Download videos or audio you have the right to use, get a transcript with speaker labels, and export subtitles, notes or an article.
+
+**Track:** Video Studios  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You repurpose interviews, podcasts and your own uploads, but they live at links. You retype subtitles, copy text by hand and lose time hunting for the right moment. You need the file, a searchable transcript and subtitles in one place.
+
+## The Concept
+
+- It runs on the SmartVidDownloader server, so files live there and 'Open File' lets you save them from a browser tab.
+- Everyone allowed in shares one app (history, settings, cookies), and 'Also delete files' removes files for everyone.
+- The flow is Add URL, Fetch, Download Video or Audio, Start Download; if the format is unavailable it uses the best available.
+- One-Click Download allows several links; playlists need a preview; Subscribe queues new uploads from a channel.
+- Transcripts add speaker labels; 'Adjust speakers' changes labels only, and export gives .txt, .md, .srt or Video + Subs.
+- AI skills run on built-in OpenAI, so only use content you have the right to use.
+
+## Do It
+
+### Step 1: Fetch a link you may use
+
+Open SmartVidDownloader from the side menu, click 'Add URL', paste a link to a video you own or are licensed to use and click 'Fetch'. Wait for the video info to load.
+
+* *Example:* A link to your own upload
+* *You should see:* The Download dialog lists the available formats.
+
+### Step 2: Choose format and time range
+
+Pick Download Video, open Advanced Options and set a Time range if you only need part of it. Click 'Start Download'.
+
+* *Example:* 00:00 to 05:00
+* *You should see:* The item appears in the queue with progress.
+
+### Step 3: Watch the queue and save the file
+
+Follow progress in the queue, using 'Retry Download' or 'Troubleshoot' if it fails. When done click 'Open File' and save from the browser tab, since files live on the server.
+
+* *Example:* Open File, then save
+* *You should see:* A playable file is on your computer.
+
+### Step 4: Transcribe and fix speakers
+
+Click 'Transcribe' and wait through the steps. Use 'Adjust speakers' if voices are mixed, and edit wrong words.
+
+* *Example:* Adjust speakers: 2 speakers
+* *You should see:* A transcript with speaker labels you have checked.
+
+### Step 5: Export subtitles
+
+Click 'Export', choose the Subtitles style in .srt or Video + Subs with Hard captions, and check the Export Preview before saving.
+
+* *Example:* Subtitles, .srt
+* *You should see:* A subtitle file or captioned video downloads.
+
+### Step 6: Turn it into an article
+
+In the transcript sidebar run 'Overview', then 'Rewrite as an article', and use 'Export as Markdown'. Transcript text goes to OpenAI when you run an AI skill.
+
+* *Example:* Rewrite as an article
+* *You should see:* A Markdown article exported from the transcript.
+
+## Launch It
+
+- Offer transcript and notes for podcasters: cleaned transcript, SRT subtitles and a summary per episode.
+- Deliver captioned versions of a client's long videos, soft for platforms and hard for social.
+- Build research packs: licensed source footage, searchable transcripts and FAQ or mind map summaries.
+- Work only with content you own or are licensed to use.
+
+## Exercises
+
+- Easy: download one short video you may use and save it with 'Open File'. Success: a playable file on your computer.
+- Medium: transcribe it, fix two words and one speaker label, and export an .srt. Success: the subtitles play correctly with the video.
+- Hard: turn a 10 minute talk into an .srt, a Markdown article and an FAQ. Success: three files with the article checked against the transcript.
+
+---
+
+## Reference
 
 ## What it is
 

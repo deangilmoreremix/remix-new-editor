@@ -1,6 +1,84 @@
-# Storyboard Studio
+# Plan Every Shot Before You Spend a Credit on Video
 
-> Plan scenes as AI storyboard frames, then turn them into video.
+> Turn a one-paragraph idea into a 3 to 12 frame storyboard with shot types, camera moves and narration, then export a client-ready shot sheet.
+
+**Track:** Video Studios  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You pitch a 30-second ad concept and the client replies 'I cannot picture it'. Or you generate clips one by one and the story does not flow and the character changes face. You need to fix the plan before paying for video.
+
+## The Concept
+
+- Stage one is the brief and 'Generate storyboard'; stage two is the board with Shot, Camera, Seconds and 'What we see' per frame.
+- With an OpenAI key the story is custom; without one a generic story arc is used, so edit the frames.
+- Write the length in the idea ('a 30-second launch ad') and use Customize for type, tone, frames and call to action.
+- 'Characters, setting and look' repeats in every frame; add 'Use the previous frame as a reference' for consistency.
+- Frames are stills; '▶ Animate' or 'Send to video studio' turns them into video.
+- Projects save in this browser only, so export JSON or a PDF shot sheet.
+
+## Do It
+
+### Step 1: Describe the story and customize
+
+Write your idea with its length in the text, then open Customize to set type, tone, frames and call to action. The studio reads '30-second' to set the total length.
+
+* *Example:* A 30-second launch ad for a trail-running shoe; Commercial, Upbeat, 6 frames
+* *You should see:* The Customize fields show your choices.
+
+### Step 2: Lock the character and look
+
+Fill 'Characters, setting and look' so the same text is repeated in every frame prompt. Then click 'Generate storyboard'.
+
+* *Example:* Mara, 30s, red jacket, short dark hair. Misty ridge at sunrise.
+* *You should see:* A board of about 6 frames appears with shot, camera and seconds.
+
+### Step 3: Edit each frame's shot and description
+
+Change 'What we see' to one clear visual per frame and vary the Shot list. Use '✨ Start from shot preset' on any blank description.
+
+* *Example:* Wide Shot, Close-Up, Low Angle
+* *You should see:* Each frame has one clear visual and a different shot type.
+
+### Step 4: Draw all frames with consistency
+
+Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'. Use 'Retry failed' if some frames fail.
+
+* *Example:* Progress shows like 3/6
+* *You should see:* 'All frames generated' appears, or failed frames are retried.
+
+### Step 5: Compare frames and fix drift
+
+Open the tools menu and choose 'Compare frames' to put two frames side by side. Regenerate any frame where the character drifts.
+
+* *Example:* Frame 1 against Frame 4
+* *You should see:* The character matches across frames, or you know which to regenerate.
+
+### Step 6: Save and export the shot sheet
+
+Check the timeline total against your target length, name the project and press Save. Then open Export for a 'PDF shot sheet' and 'JSON' backup.
+
+* *Example:* PDF shot sheet and JSON
+* *You should see:* Two files are exported and the project is saved.
+
+## Launch It
+
+- Sell the storyboard as paid pre-production: client approves the PDF shot sheet before any video is made.
+- Pitch three boards in different tones (Upbeat, Luxury, Humorous) so the client picks a direction.
+- Give freelancers the CSV shot list with camera and seconds per shot.
+- Animate approved key frames or send the board to Cinema Templates.
+
+## Exercises
+
+- Easy: generate a 4 frame board from one line and edit two descriptions. Success: the timeline total is near your target length.
+- Medium: add a character note, generate all frames with the previous-frame reference, and Compare. Success: you fix one drifting frame.
+- Hard: make a 6 frame board, export the PDF and JSON, and animate one frame. Success: two files and one clip matching its frame.
+
+---
+
+## Reference
 
 ## What it is
 

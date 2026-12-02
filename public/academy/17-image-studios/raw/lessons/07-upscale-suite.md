@@ -1,6 +1,78 @@
-# Upscale Suite
+# Rescue Small or Blurry Images for Print and Large Screens
 
-> Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).
+> Enlarge a low-resolution image with the right method and scale factor, compare results, and avoid the plastic over-sharpened look.
+
+**Track:** Image Studios  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client sends a tiny logo photo, or your AI image came out small, or an old scan goes soft at poster size. Zooming just makes it blocky, and redoing it would lose the approved look.
+
+## The Concept
+
+- Upscale Suite is single-purpose: choose a method, upload one image, click Upscale Image, and there is no prompt box.
+- AI Upscaler is the everyday default, Topaz Upscale is described as premium, and Seed Upscale as high-fidelity restoration.
+- Only AI Upscaler shows a 2x or 4x Scale Factor, in Advanced; use Edit Studio's Upscale tool for Topaz factors or SeedVR2 resolutions.
+- AI adds detail that was not there, so 4x can look plastic; try 2x first and switch method if it looks wrong.
+- Upscale last, keep the original, and download at once because only the latest result stays on the page.
+
+## Do It
+
+### Step 1: Upload a small image
+
+Open Upscale Suite and upload an image under 10MB with the picker button, such as an Image Studio result or an old scan. Note its original pixel size from your file info.
+
+* *You should see:* The image is loaded and the Upscale Image button is ready.
+
+### Step 2: Run AI Upscaler at 2x
+
+Keep AI Upscaler, open Advanced and choose 2x under Scale Factor. Click Upscale Image and download the result when the button returns from Upscaling.
+
+* *Example:* AI Upscaler, Scale Factor 2x
+* *You should see:* A larger image appears in the result card with a Download link.
+
+### Step 3: Compare 2x with 4x
+
+Run the same image at 4x and download it. Open both files at 100 percent and look for over-sharpening, since bigger is not always cleaner.
+
+* *Example:* Scale Factor 4x
+* *You should see:* Two files you can compare for plastic-looking detail.
+
+### Step 4: Try the other methods
+
+Click the method button and choose Topaz Upscale, then Seed Upscale, running and downloading each. Only AI Upscaler has a factor button here.
+
+* *You should see:* Four downloads of one image from different methods.
+
+### Step 5: Choose and record the winner
+
+Compare all files side by side and note the method and setting that looks most natural for your purpose. Download right away, because only the latest result stays on the page.
+
+* *You should see:* You can name one method and setting for this image.
+
+### Step 6: Fine-tune in Edit Studio
+
+For Topaz factors or SeedVR2 resolution, open Edit Studio and use its Upscale tool with the Before / After slider. Judge the change before you deliver.
+
+* *You should see:* The slider shows exactly what the upscale changed.
+
+## Launch It
+
+- Offer print-ready rescue: enlarge clients' small images and deliver a checked version with the original kept.
+- Make upscaling the last step of your own deliveries so posters and thumbnails arrive large enough.
+- Sell old-photo restoration: clean the scan first, upscale it, and show the before and after pair, noting AI adds detail.
+
+## Exercises
+
+- Easy: Upscale one image with AI Upscaler at 2x. Success: the download is larger and clean at 100 percent.
+- Medium: Run one image through 2x, 4x, Topaz and Seed Upscale. Success: four files and a note on the most natural one.
+- Hard: Clean a soft scan in Edit Studio, upscale it, and compare using Before / After. Success: one final file plus method and reason.
+
+---
+
+## Reference
 
 ## What it is
 

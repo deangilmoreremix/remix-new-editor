@@ -1,6 +1,73 @@
-# Apps
+# Find the Right Studio in Seconds Instead of Hunting Through the Menu
 
-> Searchable grid of all 26 tools. Pick one to open it.
+> Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.
+
+**Track:** Getting Started & Your Library  
+**Time:** ~15 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client brief needs a product photo, a 10-second clip and a voiceover. You scroll the side menu, click the wrong studio, back out, try another. Ten minutes later you have made nothing. A map of the tools fixes that.
+
+## The Concept
+
+- The Apps hub (#/apps) generates nothing; it shows 26 cards in four sections: Image, Video, Agents and My Work.
+- The hub and the left side menu list the same tools, but cards use long names (Product Shot Studio) and the menu short ones (Product Shot).
+- Start from the output you want: pictures under Image apps, video and audio under Video apps, workflows under Agents apps.
+- The "Search apps..." box matches card names and descriptions only, so "upscale" finds Upscale Suite but a model name will not.
+- Recently Used keeps up to 8 chips in this browser, and only for tools you opened by clicking a hub card.
+
+## Do It
+
+### Step 1: Open the Apps hub from the logo
+
+Click the logo at the top left (its label is "All apps") to reach the hub. It is the one place that lists every tool, so make it your starting point instead of the side menu.
+
+* *You should see:* You see the three step cards (Choose an app, Create, Keep it) and four sections of cards.
+
+### Step 2: Search for a tool by name
+
+Type a word into the "Search apps..." box. Cards are matched on name and description, and sections with no match disappear while the counts update.
+
+* *Example:* Type "upscale", then clear it and type "lip"
+* *You should see:* Only Upscale Suite remains for "upscale", and Lip Sync Studio for "lip".
+
+### Step 3: Plan a brief using the sections
+
+Start from the output you want rather than the tool name. Read Image apps for photos, Video apps for clips and audio, and note the studio for each part of the job before opening anything.
+
+* *Example:* Product Shot Studio, Video Studio, Audio Studio
+* *You should see:* You have one studio named for the photo, the clip and the voiceover.
+
+### Step 4: Open a tool and check Recently Used
+
+Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the row builds up.
+
+* *Example:* Video Studio card
+* *You should see:* A "Video Studio" chip now shows in Recently Used, most recent first.
+
+### Step 5: Find your results in Library
+
+After you generate in any studio, open Library from the My Work section. The hub step card "Keep it" means results land there automatically.
+
+* *You should see:* Your new result is listed in Library without you saving anything.
+
+## Launch It
+
+- Start every session at the hub and click cards, so Recently Used becomes your real toolset.
+- Write a cheat sheet mapping each service you sell to the studio that starts it.
+- When a client asks "can you do X?", answer by section and scope the job on the spot.
+
+## Exercises
+
+- Easy: Search the hub for "upscale", "lip" and "avatar". Success: you can name the studio and section for each.
+- Medium: List the studios for a 15-second product teaser and open each from its card. Success: all show as Recently Used chips.
+- Hard: Write a one-page "which studio for which job" sheet for all four sections. Success: a teammate picks the right studio for three briefs using it.
+
+---
+
+## Reference
 
 ## What it is
 

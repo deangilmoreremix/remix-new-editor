@@ -19,12 +19,12 @@ export const LESSONS_STUDIO = [
    "The trap is the silent model swap: adding or clearing a reference changes your model, so glance at the model button each time."
   ],
   "doIt": [
-   "Type: flat-lay of a coffee cup and notebook on a wooden desk, soft window light, minimal. Set 4:5, click Generate, and check the shape and subject.",
-   "Click Regenerate twice and compare the three thumbnails in the History strip to pick a winner.",
-   "Change only the model (for example Flux 2 Pro) and rerun the same prompt, so you can see what the model alone changed.",
-   "Upload a photo under 10MB with the picker, type turn this into a watercolor painting, and compare Reference Strength at 30 and 70.",
-   "Click Draw, sketch a horizon, tree and house, add it as a reference, describe the scene and check your layout survived.",
-   "Click Download on the best result; History lives in your browser, so downloading is how you keep it."
+   "Write a prompt and pick the shape",
+   "Regenerate and compare variations",
+   "Change only the model",
+   "Restyle your own photo",
+   "Sketch a layout and follow it",
+   "Download the winner"
   ],
   "launchIt": [
    "Sell a weekly content pack: images for a local business in the right ratio per platform, delivered in one folder named by day.",
@@ -47,6 +47,102 @@ export const LESSONS_STUDIO = [
    "17-image-studios::image-studio-shot-4",
    "17-image-studios::image-studio-shot-5",
    "17-image-studios::image-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Write a prompt and pick the shape",
+    "body": "Open Image Studio and keep the default model. Type a prompt that names subject, setting, lighting and style, then open the Aspect Ratio button and choose 4:5 before you click Generate.",
+    "example": "flat-lay of a coffee cup and notebook on a wooden desk, soft window light, minimal",
+    "expect": "The canvas shows a 4:5 image with the cup, notebook and soft light you described.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/text-to-image.webp",
+     "start": 10.6,
+     "end": 23.6,
+     "label": "Text-to-image"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Regenerate and compare variations",
+    "body": "Click Regenerate twice to get new variations with the same settings. Every result lands in the History strip on the right, so you can compare thumbnails and choose a winner.",
+    "expect": "The History strip holds three thumbnails and you can name the strongest composition.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/result-canvas-history-and-publish.webp",
+     "start": 104.8,
+     "end": 116.4,
+     "label": "Result canvas, History and Publish"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Change only the model",
+    "body": "Open the model button and pick a different model, for example Flux 2 Pro or Seedream 5.0, then rerun the same prompt. Change one thing at a time so you can tell what the model alone did.",
+    "example": "Same prompt, model set to Flux 2 Pro",
+    "expect": "A second image of the same scene, and the aspect ratio still reads 4:5 after the model change.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/model-picker.webp",
+     "start": 43.8,
+     "end": 55.2,
+     "label": "Model picker"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Restyle your own photo",
+    "body": "Click the picker button at the left of the prompt bar and upload a photo under 10MB. Check which editing model the studio chose, then describe the change and open Advanced to try Reference Strength at 30 and at 70.",
+    "example": "turn this into a watercolor painting, soft pastel colors",
+    "expect": "The placeholder reads Describe how to transform this image, and the 70 version stays closer to your photo.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/image-to-image-reference-images.webp",
+     "start": 24,
+     "end": 43.4,
+     "label": "Image-to-image (reference images)"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Sketch a layout and follow it",
+    "body": "Click Draw and sketch rough shapes, then finish so the sketch is added as a reference. Describe the scene in the prompt and generate, so the model follows your composition.",
+    "example": "Sketch a horizon, a tree and a house, then prompt: a cottage by an oak at sunset",
+    "expect": "You see Sketch added as reference, and the final image keeps your layout.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/draw-sketch-a-reference.webp",
+     "start": 92.6,
+     "end": 104.6,
+     "label": "Draw (sketch a reference)"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Download the winner",
+    "body": "Click Download on your best result to save the file, which is named like muapi-<id>.jpg. History lives in your browser, so downloading is how you keep it.",
+    "expect": "The image file is saved to your device and the result also appears in your Library.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/result-canvas-history-and-publish.webp",
+     "start": 104.8,
+     "end": 116.4,
+     "label": "Result canvas, History and Publish"
+    }
+   }
   ]
  },
  {
@@ -66,12 +162,12 @@ export const LESSONS_STUDIO = [
    "Five tools have a Model dropdown; if a result changes too much, try another model or Generate Again."
   ],
   "doIt": [
-   "Open Remove Object, paint over the unwanted item with the Brush, click Apply Edit and check the spot with the Compare slider.",
-   "Click Use result as new source, switch to Remove Background, apply, and check the cut-out edges.",
-   "Switch to Product Shot and type on a marble counter with soft morning light, then apply and compare with a plainer scene.",
-   "Open Reframe, set 9:16 and Render Speed Quality, apply, and check the filled edges look natural.",
-   "Open Add Watermark, upload a transparent PNG logo, and lower Opacity to about 40% and Size to 12% before applying.",
-   "Try AI Edit with one instruction like make it night time, then download your favourite result."
+   "Remove an unwanted object",
+   "Cut out the background",
+   "Place the product in a scene",
+   "Reframe for a vertical story",
+   "Add your logo as a watermark",
+   "Try one AI Edit instruction"
   ],
   "launchIt": [
    "Sell a photo cleanup package: remove clutter, cut out the background, and deliver a clean cut-out plus a lifestyle version.",
@@ -94,6 +190,99 @@ export const LESSONS_STUDIO = [
    "17-image-studios::edit-studio-shot-4",
    "17-image-studios::edit-studio-shot-5",
    "17-image-studios::edit-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Remove an unwanted object",
+    "body": "Open the Remove Object card and upload a photo. Paint over the item with the Brush, going a little beyond its edges so the AI sees context, then click Apply Edit.",
+    "example": "Paint over a stray cable in the corner of a candle photo",
+    "expect": "The Compare slider shows the cable gone with no smearing around the spot.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/captions.vtt",
+     "poster": "/guides/edit-studio/remove-object.webp",
+     "start": 13.2,
+     "end": 32.1,
+     "label": "Remove Object"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Cut out the background",
+    "body": "Click Use result as new source, then use the Switch tool dropdown to open Remove Background. Apply the edit to get a clean cut-out with a transparent background.",
+    "expect": "The subject sits on a transparent background and its edges look clean when you zoom in.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/captions.vtt",
+     "poster": "/guides/edit-studio/remove-background.webp",
+     "start": 32.5,
+     "end": 50.9,
+     "label": "Remove Background"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Place the product in a scene",
+    "body": "Use Switch tool again to open Product Shot and write a scene in the Scene description box. Apply the edit, then compare it with a plainer scene to see which suits the product.",
+    "example": "on a marble counter with soft morning light",
+    "expect": "Your product appears in the new scene with its shape and label intact.",
+    "media": {
+     "type": "image",
+     "src": "/guides/edit-studio/product-shot.webp",
+     "label": "Product Shot"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Reframe for a vertical story",
+    "body": "Open Reframe with a landscape photo. Set Aspect Ratio to 9:16 and Render Speed to Quality, then click Apply Edit so the AI fills the new space.",
+    "example": "Aspect Ratio 9:16, Render Speed Quality",
+    "expect": "A vertical image whose filled edges look natural and the subject is not distorted.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/captions.vtt",
+     "poster": "/guides/edit-studio/reframe.webp",
+     "start": 96.2,
+     "end": 121.9,
+     "label": "Reframe"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Add your logo as a watermark",
+    "body": "Open Add Watermark, upload the photo, then upload a transparent PNG as the Watermark / logo image. Lower Opacity and Size from the defaults so it is visible but not shouting.",
+    "example": "Opacity 40%, Size 12%, Position bottom-right",
+    "expect": "A subtle logo sits in the chosen corner without hiding the subject.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/captions.vtt",
+     "poster": "/guides/edit-studio/add-watermark.webp",
+     "start": 140.6,
+     "end": 158.5,
+     "label": "Add Watermark"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Try one AI Edit instruction",
+    "body": "Open AI Edit, upload a photo and give one short change, since the prompt is required. Then download the result you like best.",
+    "example": "make it night time",
+    "expect": "The photo changes as asked while the rest stays largely untouched, and the file downloads.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/captions.vtt",
+     "poster": "/guides/edit-studio/ai-edit.webp",
+     "start": 70.1,
+     "end": 95.8,
+     "label": "AI Edit"
+    }
+   }
   ]
  },
  {
@@ -113,12 +302,12 @@ export const LESSONS_STUDIO = [
    "For a consistent series, reuse the same photo, preset and attributes; Seed lock helps but does not guarantee identical results."
   ],
   "doIt": [
-   "Open #/influencer, upload a reference photo, click Reset, and check the tag bar is empty.",
-   "Choose Gender, Eye Color, Body Type, Hair and a Rendering Style across the Face, Body and Style tabs, keeping them consistent.",
-   "Pick Quiet luxury and Instagram Post (1:1), add seated in a sunlit cafe, cream blazer, then Generate Content and Save.",
-   "Open Advanced and compare Style Intensity at 40% and 90% on the same setup.",
-   "Switch to Story / Reel (9:16), add standing on a sunset beach, generate, and confirm the file keeps your ratio.",
-   "Use Shuffle a few times for ideas, then Reset and rebuild the best one by hand."
+   "Upload a reference and Reset",
+   "Choose your attributes",
+   "Pick a preset and a format, then generate",
+   "Compare Style Intensity",
+   "Make a vertical story version",
+   "Shuffle for ideas, then rebuild"
   ],
   "launchIt": [
    "Pitch a virtual brand ambassador: a character sheet in one preset with feed, story and thumbnail versions.",
@@ -144,6 +333,102 @@ export const LESSONS_STUDIO = [
    "17-image-studios::ai-influencer-shot-4",
    "17-image-studios::ai-influencer-shot-5",
    "17-image-studios::ai-influencer-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Upload a reference and Reset",
+    "body": "Open the studio at #/influencer and upload a reference photo, which is required. Then click Reset so none of the default first-option attributes are sent to the model.",
+    "expect": "The tag bar below the attributes is empty and your photo shows in Your Photo.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
+     "poster": "/guides/ai-influencer/your-photo-reference-upload.webp",
+     "start": 11,
+     "end": 29.5,
+     "label": "Your Photo (reference upload)"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Choose your attributes",
+    "body": "On the Face, Body and Style tabs click picture cards for only what you want. Keep the choices consistent with each other, for example do not mix an anime rendering with hyper-real skin.",
+    "example": "Gender, Eye Color, Body Type, Hair and Rendering Style: Hyper-Realistic",
+    "expect": "The tag bar lists just the options you picked.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
+     "poster": "/guides/ai-influencer/visual-attributes-face-body-style-tabs.webp",
+     "start": 29.9,
+     "end": 46,
+     "label": "Visual Attributes (Face / Body / Style tabs)"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Pick a preset and a format, then generate",
+    "body": "Choose a Style Preset and an Output Format, add optional instructions, then click Generate Content and Save the result you like.",
+    "example": "Quiet luxury, Instagram Post (1:1), seated in a sunlit cafe, cream blazer",
+    "expect": "A portrait appears in the 3:4 preview and your saved file uses the 1:1 ratio.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
+     "poster": "/guides/ai-influencer/style-preset.webp",
+     "start": 58.7,
+     "end": 70.5,
+     "label": "Style Preset"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Compare Style Intensity",
+    "body": "Open Advanced and run the same setup with Style Intensity at 40% and then 90%. This shows how strongly the preset shapes the look.",
+    "example": "Style Intensity 40% vs 90%",
+    "expect": "Two results in the History strip that differ in how strong the style looks.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
+     "poster": "/guides/ai-influencer/style-intensity-and-seed-lock-advanced.webp",
+     "start": 84.4,
+     "end": 94.6,
+     "label": "Style Intensity and Seed lock (Advanced)"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Make a vertical story version",
+    "body": "Switch the Output Format to Story / Reel (9:16) and add a setting in Additional instructions. Generate and Save, then check the downloaded file keeps your ratio.",
+    "example": "standing on a sunset beach",
+    "expect": "A 9:16 file, even if the preview box looks cropped.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
+     "poster": "/guides/ai-influencer/output-format.webp",
+     "start": 70.5,
+     "end": 84.1,
+     "label": "Output Format"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Shuffle for ideas, then rebuild",
+    "body": "Click Shuffle a few times and generate to find directions you would not have chosen. Then click Reset and rebuild the best one by hand so you control every attribute.",
+    "expect": "The History strip shows your experiments and you have a hand-built final character.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
+     "poster": "/guides/ai-influencer/shuffle-and-reset.webp",
+     "start": 46.2,
+     "end": 58.5,
+     "label": "Shuffle and Reset"
+    }
+   }
   ]
  },
  {
@@ -163,12 +448,12 @@ export const LESSONS_STUDIO = [
    "Keep each description to one scene, one outfit and one mood, and keep your own folder of approved references."
   ],
   "doIt": [
-   "Open #/character, keep Flux PuLID, and upload a front-facing photo under Reference Face.",
-   "Type wearing a leather jacket, standing in a neon-lit alley, cyberpunk style, click Generate Character, and check the face.",
-   "Change only the outfit and place (medieval knight armor, dramatic lighting) and switch to Subject Reference if the face drifts.",
-   "Write studio background, soft light, close-up portrait, click Surprised, then edit in Happy wording and Generate Again.",
-   "Shorten any ignored description to one scene, one outfit and one mood, and regenerate.",
-   "Download your best images and keep the reference photo with them for next time."
+   "Upload the reference face",
+   "Describe the scene, not the face",
+   "Switch model if the face drifts",
+   "Add an expression",
+   "Shorten ignored descriptions",
+   "Download and keep your references"
   ],
   "launchIt": [
    "Offer creators a thumbnail pack: their own face, with permission, in several outfits, backgrounds and expressions.",
@@ -194,6 +479,97 @@ export const LESSONS_STUDIO = [
    "17-image-studios::character-studio-shot-4",
    "17-image-studios::character-studio-shot-5",
    "17-image-studios::character-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Upload the reference face",
+    "body": "Open #/character, keep Flux PuLID selected and upload a sharp, front-facing, evenly lit photo under Reference Face. This image is the most important input, since the model copies the identity from it.",
+    "expect": "The preview shows one clear face before you go on.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+     "poster": "/guides/character-studio/reference-face.webp",
+     "start": 28,
+     "end": 48.9,
+     "label": "Reference Face"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Describe the scene, not the face",
+    "body": "Type the outfit, place and mood in Character Description and click Generate Character. Leave the face to the reference photo.",
+    "example": "wearing a leather jacket, standing in a neon-lit alley, cyberpunk style",
+    "expect": "A new image in which the person is recognisably the same as your reference.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+     "poster": "/guides/character-studio/character-description.webp",
+     "start": 49,
+     "end": 60.6,
+     "label": "Character Description"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Switch model if the face drifts",
+    "body": "Change only the outfit and place, then open the model selector and try Subject Reference with the same text. Compare the two likenesses.",
+    "example": "medieval knight armor, dramatic lighting",
+    "expect": "Two results you can compare, so you know which model keeps this face better.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+     "poster": "/guides/character-studio/model-selector-flux-pulid-subject-reference.webp",
+     "start": 11.7,
+     "end": 27.8,
+     "label": "Model selector (Flux PuLID / Subject Reference)"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Add an expression",
+    "body": "Write a simple scene, click an Expression Preset, then edit the text box by hand to swap in a different expression phrase and click Generate Again. Presets only add words and do not toggle off.",
+    "example": "studio background, soft light, close-up portrait + Surprised",
+    "expect": "Two portraits with different expressions, ready to test as thumbnails.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+     "poster": "/guides/character-studio/expression-presets.webp",
+     "start": 61,
+     "end": 71.9,
+     "label": "Expression Presets"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Shorten ignored descriptions",
+    "body": "If the model ignored your text, cut it to one scene, one outfit and one mood and regenerate. Long or conflicting prompts and stacked presets cause drift.",
+    "expect": "The shorter description is followed more closely and the face holds better.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+     "poster": "/guides/character-studio/character-description.webp",
+     "start": 49,
+     "end": 60.6,
+     "label": "Character Description"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Download and keep your references",
+    "body": "Click Download on your best images from the result card. Keep the reference photo and favourite descriptions in your own folder, since the studio has no Save button for characters.",
+    "expect": "The images are saved and you have a reference plus description notes for next time.",
+    "media": {
+     "type": "image",
+     "src": "/guides/character-studio/result-card.webp",
+     "label": "Result card"
+    }
+   }
   ]
  },
  {
@@ -213,12 +589,12 @@ export const LESSONS_STUDIO = [
    "Photo Studio makes product photos from 30 presets at 1k, 2k or 4k; the logo must be PNG, JPG or WebP to be used."
   ],
   "doIt": [
-   "Open #/brand, enter your homepage URL and click Analyze, then wait for the Brand DNA page.",
-   "Fix wrong colours, add a PNG address in Logo URL if the logo is missing, and click Save.",
-   "Click New campaign, choose Product Launch, add spring collection as direction, Generate Concepts, and Select the best fit.",
-   "Choose Instagram Feed and LinkedIn, click Generate Assets, and read every headline before trusting it.",
-   "Click Edit on an asset, set Position and Size, and add a Background colour if the text is hard to read, then Save.",
-   "In Photo Studio upload a product, pick Studio white and Lifestyle natural at 1k, then re-run finalists at 4k."
+   "Analyze your website",
+   "Correct the Brand DNA and Save",
+   "Generate campaign concepts",
+   "Generate platform assets",
+   "Polish an asset in the Asset Editor",
+   "Make product photos"
   ],
   "launchIt": [
    "Sell a brand starter kit: corrected Brand DNA, one campaign for three platforms and a batch of product photos.",
@@ -241,6 +617,102 @@ export const LESSONS_STUDIO = [
    "17-image-studios::brand-studio-shot-4",
    "17-image-studios::brand-studio-shot-5",
    "17-image-studios::brand-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Analyze your website",
+    "body": "Open #/brand, enter your homepage URL starting with https:// and click Analyze. Wait for the Extracting brand DNA overlay to finish and the Brand DNA page to open.",
+    "example": "https://your-website.com",
+    "expect": "The Brand DNA page shows name, tone, colours, fonts and a screenshot.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
+     "poster": "/guides/brand-studio/analyze-website-to-brand-dna.webp",
+     "start": 15.9,
+     "end": 27.3,
+     "label": "Analyze (website to Brand DNA)"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Correct the Brand DNA and Save",
+    "body": "Fix wrong colours, tone or key messages, and paste a PNG or JPG address into Logo URL if the logo is missing. Click Save, because edits are not kept until you do.",
+    "expect": "The button briefly reads Saved! and the brand appears under Recent Brands.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
+     "poster": "/guides/brand-studio/brand-dna-editor.webp",
+     "start": 54,
+     "end": 68.5,
+     "label": "Brand DNA editor"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Generate campaign concepts",
+    "body": "Click New campaign, choose a Campaign Goal, add an optional direction and click Generate Concepts. Read all four concepts and click Select on the best fit.",
+    "example": "Product Launch, direction: spring collection",
+    "expect": "Four concepts, each with title, key message, CTA and tone notes.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
+     "poster": "/guides/brand-studio/campaign-studio.webp",
+     "start": 66.8,
+     "end": 80.1,
+     "label": "Campaign Studio"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Generate platform assets",
+    "body": "Choose platform chips and click Generate Assets. Each row shows running, done or error, and you should read every headline and body before trusting it.",
+    "example": "Instagram Feed and LinkedIn",
+    "expect": "Each platform shows a picture with headline, body and CTA.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
+     "poster": "/guides/brand-studio/campaign-studio.webp",
+     "start": 66.8,
+     "end": 80.1,
+     "label": "Campaign Studio"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Polish an asset in the Asset Editor",
+    "body": "Click Edit on an asset and set the headline Position and Size where the picture has space. Add a Background colour if the text is hard to read, then click Save.",
+    "expect": "The toast reads Asset saved and the text is readable on the picture.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
+     "poster": "/guides/brand-studio/asset-editor.webp",
+     "start": 78.1,
+     "end": 92.7,
+     "label": "Asset Editor"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Make product photos",
+    "body": "Open Photo Studio, upload a product image, choose your brand and pick Resolution 1k for testing. Select a few presets and click Generate Product Photos, then re-run finalists at 4k.",
+    "example": "Studio white, Lifestyle natural and Golden hour at 1k",
+    "expect": "One image per selected preset, each with Download and Animate buttons.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
+     "poster": "/guides/brand-studio/photo-studio.webp",
+     "start": 90.5,
+     "end": 119.6,
+     "label": "Photo Studio"
+    }
+   }
   ]
  },
  {
@@ -260,12 +732,12 @@ export const LESSONS_STUDIO = [
    "Ad video works from a script: @image1 is the product and @image2 an optional avatar, and the product must be an image."
   ],
   "doIt": [
-   "Open #/commercial and upload a clean, well-lit product photo; check the label is readable.",
-   "Pick Luxury marble surface and Social Post (1:1), click Generate Product Shot, and check the product is intact.",
-   "Switch the Model to Product Photography, pick Neon tech showroom and Story (9:16), and compare with a Studio white version.",
-   "Download a Studio white background image for marketplaces and a lifestyle one for social, naming files by product and scene.",
-   "Switch to Ad video, upload the image, write @image1 shown in a hand, simple morning routine, choose Unboxing, 9:16, 720p, 5s.",
-   "Re-run at 1080p and your final duration (4 to 15 seconds) once the test follows your script."
+   "Upload a clean product photo",
+   "Choose a scene and format",
+   "Switch to Product Photography for exact shape",
+   "Save marketplace and social versions",
+   "Switch to Ad video and write a script",
+   "Re-run the winning ad at full quality"
   ],
   "launchIt": [
    "Sell listing packs: a white-background image plus two lifestyle scenes per product, with files named by SKU.",
@@ -288,6 +760,102 @@ export const LESSONS_STUDIO = [
    "17-image-studios::product-shot-studio-shot-4",
    "17-image-studios::product-shot-studio-shot-5",
    "17-image-studios::product-shot-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Upload a clean product photo",
+    "body": "Open #/commercial in Product shot mode and upload a well-lit product image under 10MB. Check the label is readable, because the product is the star of every result.",
+    "expect": "The upload shows your product centred and its label legible.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+     "poster": "/guides/product-shot-studio/product-media-upload.webp",
+     "start": 33.2,
+     "end": 51.9,
+     "label": "Product Media upload"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Choose a scene and format",
+    "body": "Pick a Scene Preset and an Output Format, then click Generate Product Shot. Check the product has not been altered.",
+    "example": "Luxury marble surface and Social Post (1:1)",
+    "expect": "A 1:1 marble scene with the product and its label intact.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+     "poster": "/guides/product-shot-studio/scene-preset.webp",
+     "start": 52.3,
+     "end": 64.2,
+     "label": "Scene Preset"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Switch to Product Photography for exact shape",
+    "body": "Open the Model dropdown and choose Product Photography, since the aspect ratio is only sent with that model. Pick another scene and format and compare it with a Studio white version.",
+    "example": "Neon tech showroom and Story (9:16)",
+    "expect": "A 9:16 image that follows your chosen format.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+     "poster": "/guides/product-shot-studio/model-product-shot-product-photography.webp",
+     "start": 21.9,
+     "end": 33.5,
+     "label": "Model (Product Shot / Product Photography)"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Save marketplace and social versions",
+    "body": "Run the Studio white background preset for a marketplace base image and a lifestyle preset for social. Download both and name the files by product and scene.",
+    "expect": "Two downloaded files, one clean white and one lifestyle.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+     "poster": "/guides/product-shot-studio/output-format.webp",
+     "start": 64.6,
+     "end": 76.9,
+     "label": "Output Format"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Switch to Ad video and write a script",
+    "body": "Flip the toggle to Ad video, upload the product image and write a short script using @image1 for the product. Choose a format, ratio, resolution and duration, and test with cheap settings.",
+    "example": "@image1 shown in a hand, simple morning routine; Unboxing, 9:16, 720p, 5s",
+    "expect": "A short clip that follows your script and shows the product.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+     "poster": "/guides/product-shot-studio/ad-video-script-and-image-references.webp",
+     "start": 77,
+     "end": 88.2,
+     "label": "Ad video: script and @image references"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Re-run the winning ad at full quality",
+    "body": "Once the test follows your script, raise Resolution to 1080p and set your final duration between 4 and 15 seconds. Click Generate Ad Video again and download it.",
+    "example": "1080p, 15s",
+    "expect": "A final video file at your chosen length and size.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+     "poster": "/guides/product-shot-studio/ad-video-format-ratio-resolution-duration.webp",
+     "start": 99.8,
+     "end": 110.9,
+     "label": "Ad video: format, ratio, resolution, duration"
+    }
+   }
   ]
  },
  {
@@ -307,12 +875,12 @@ export const LESSONS_STUDIO = [
    "Upscale last, keep the original, and download at once because only the latest result stays on the page."
   ],
   "doIt": [
-   "Upload a small image under 10MB, such as an Image Studio result or an old scan.",
-   "Keep AI Upscaler, open Advanced, choose 2x, click Upscale Image, and download the result.",
-   "Run the same image at 4x and compare both files at 100 percent for over-sharpening.",
-   "Switch the method to Topaz Upscale, then Seed Upscale, running and downloading each.",
-   "Compare all files side by side and note the method and setting that looks most natural.",
-   "For finer control, try Edit Studio's Upscale tool and use its Before / After slider."
+   "Upload a small image",
+   "Run AI Upscaler at 2x",
+   "Compare 2x with 4x",
+   "Try the other methods",
+   "Choose and record the winner",
+   "Fine-tune in Edit Studio"
   ],
   "launchIt": [
    "Offer print-ready rescue: enlarge clients' small images and deliver a checked version with the original kept.",
@@ -335,6 +903,91 @@ export const LESSONS_STUDIO = [
    "17-image-studios::upscale-suite-shot-4",
    "17-image-studios::upscale-suite-shot-5",
    "17-image-studios::upscale-suite-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Upload a small image",
+    "body": "Open Upscale Suite and upload an image under 10MB with the picker button, such as an Image Studio result or an old scan. Note its original pixel size from your file info.",
+    "expect": "The image is loaded and the Upscale Image button is ready.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
+     "poster": "/guides/upscale-suite/upload-and-pexels.webp",
+     "start": 11.5,
+     "end": 29.6,
+     "label": "Upload and Pexels"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Run AI Upscaler at 2x",
+    "body": "Keep AI Upscaler, open Advanced and choose 2x under Scale Factor. Click Upscale Image and download the result when the button returns from Upscaling.",
+    "example": "AI Upscaler, Scale Factor 2x",
+    "expect": "A larger image appears in the result card with a Download link.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
+     "poster": "/guides/upscale-suite/scale-factor.webp",
+     "start": 43.9,
+     "end": 56.5,
+     "label": "Scale Factor"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Compare 2x with 4x",
+    "body": "Run the same image at 4x and download it. Open both files at 100 percent and look for over-sharpening, since bigger is not always cleaner.",
+    "example": "Scale Factor 4x",
+    "expect": "Two files you can compare for plastic-looking detail.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
+     "poster": "/guides/upscale-suite/upscale-image.webp",
+     "start": 56.8,
+     "end": 67.5,
+     "label": "Upscale Image"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Try the other methods",
+    "body": "Click the method button and choose Topaz Upscale, then Seed Upscale, running and downloading each. Only AI Upscaler has a factor button here.",
+    "expect": "Four downloads of one image from different methods.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
+     "poster": "/guides/upscale-suite/method-picker.webp",
+     "start": 29.9,
+     "end": 43.7,
+     "label": "Method picker"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Choose and record the winner",
+    "body": "Compare all files side by side and note the method and setting that looks most natural for your purpose. Download right away, because only the latest result stays on the page.",
+    "expect": "You can name one method and setting for this image.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
+     "poster": "/guides/upscale-suite/result-card-download-and-publish-to-social.webp",
+     "start": 66.2,
+     "end": 78.2,
+     "label": "Result card: Download and Publish to Social"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Fine-tune in Edit Studio",
+    "body": "For Topaz factors or SeedVR2 resolution, open Edit Studio and use its Upscale tool with the Before / After slider. Judge the change before you deliver.",
+    "expect": "The slider shows exactly what the upscale changed."
+   }
   ]
  },
  {
@@ -354,12 +1007,12 @@ export const LESSONS_STUDIO = [
    "Reuse in My Generations reloads a result's model and settings, which makes fair model comparisons easy."
   ],
   "doIt": [
-   "Open SmartVid Studio, paste your MuAPI key in the API keys window, click Save, and check it opens in Image mode.",
-   "Set batch 1, type ceramic mug on a sunlit windowsill, soft shadows, photorealistic, and read the price before clicking Generate.",
-   "Click Reuse, switch to a different model, and generate again; repeat once more for a third model.",
-   "Approve the best result and Reject the weakest, then use the filters to see your shortlist.",
-   "In Video mode pick an image-to-video model, drop in your approved image, describe the motion, check the price and generate at batch 1.",
-   "Download everything you want to keep, since labels and recent uploads live only in this browser."
+   "Add your MuAPI key",
+   "Check the price before generating",
+   "Compare models with Reuse",
+   "Approve and reject results",
+   "Animate your approved image",
+   "Download what you want to keep"
   ],
   "launchIt": [
    "Sell a model comparison to a client: one prompt across several models with prices and a reasoned recommendation.",
@@ -392,6 +1045,96 @@ export const LESSONS_STUDIO = [
    "17-image-studios::smartvid-studio-shot-4",
    "17-image-studios::smartvid-studio-shot-5",
    "17-image-studios::smartvid-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Add your MuAPI key",
+    "body": "Open SmartVid Studio from the Image group. If the API keys window opens, paste your MuAPI key and click Save, and the studio loads by itself.",
+    "expect": "The studio opens in Image mode with a left rail of modes.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smartvid-studio/your-own-muapi-key.webp",
+     "label": "Your own MuAPI key"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Check the price before generating",
+    "body": "Set the batch to 1, pick a model and type a prompt. Read the price on the Generate button before you click it, since a click above $0.25 asks you to confirm.",
+    "example": "ceramic mug on a sunlit windowsill, soft shadows, photorealistic",
+    "expect": "The Generate button shows a price for your exact settings and batch.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
+     "poster": "/guides/smartvid-studio/live-price-and-batch.webp",
+     "start": 81,
+     "end": 94.9,
+     "label": "Live price and batch"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Compare models with Reuse",
+    "body": "Click Reuse on the result, switch to a different model and generate again. Repeat for a third model so one prompt has three results.",
+    "expect": "My Generations lists three results for the same prompt from three models.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
+     "poster": "/guides/smartvid-studio/model-picker.webp",
+     "start": 15.5,
+     "end": 30,
+     "label": "Model picker"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Approve and reject results",
+    "body": "In My Generations click Approve on the best result and Reject on the weakest. Use the filters to see your shortlist.",
+    "expect": "The Approved filter shows only your pick.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
+     "poster": "/guides/smartvid-studio/my-generations.webp",
+     "start": 95.3,
+     "end": 109.6,
+     "label": "My Generations"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Animate your approved image",
+    "body": "Switch to Video mode and pick an image-to-image video model. Drop your approved image onto the image field, describe the motion, check the price and generate at batch 1.",
+    "example": "slow camera push-in, steam rising from the mug",
+    "expect": "A short clip in My Generations and a price you saw beforehand.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
+     "poster": "/guides/smartvid-studio/uploading-files.webp",
+     "start": 30.4,
+     "end": 46.9,
+     "label": "Uploading files"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Download what you want to keep",
+    "body": "Download every result you need. Approve and Reject labels and recent uploads live only in this browser, so files are your backup.",
+    "expect": "Your chosen files are saved on your device.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
+     "poster": "/guides/smartvid-studio/my-generations.webp",
+     "start": 95.3,
+     "end": 109.6,
+     "label": "My Generations"
+    }
+   }
   ]
  },
  {
@@ -412,12 +1155,12 @@ export const LESSONS_STUDIO = [
    "Keep one subject and one action per prompt, and name the camera move, such as 'slow dolly in'."
   ],
   "doIt": [
-   "With nothing attached, type 'A barista pours latte art into a white cup, slow dolly in', choose 9:16 and 5s, then press Generate.",
-   "Click Regenerate for a second take, keep the better one and Download it right away.",
-   "Attach a product photo as the start frame, type 'Slow orbit around the product, soft studio light', and re-pick your model.",
-   "Run the same photo and prompt in two models and keep the one that preserves your product's shape.",
-   "In the workflow menu choose 'Keyframes (start + end)', attach two frames, and check the clip starts and ends on them.",
-   "On the result click 'Add AI Captions', then 'Open in Render' or 'Publish to Social'."
+   "Write a one-action text prompt",
+   "Regenerate and keep the better take",
+   "Animate a product photo",
+   "Compare two models on one photo",
+   "Try Keyframes between two pictures",
+   "Caption and send it on"
   ],
   "launchIt": [
    "Sell a pack of vertical product clips: three client photos animated, captioned and delivered as downloads.",
@@ -444,6 +1187,104 @@ export const LESSONS_STUDIO = [
    "18-video-studios::video-studio-shot-4",
    "18-video-studios::video-studio-shot-5",
    "18-video-studios::video-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Write a one-action text prompt",
+    "body": "With nothing attached, Video Studio runs text-to-video. Keep one subject and one action, and name the camera move so the model has a clear job. Choose 9:16 and 5s for a social clip, then press Generate.",
+    "example": "A barista pours latte art into a white cup, slow dolly in",
+    "expect": "The progress overlay finishes and the result screen shows your clip.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/text-to-video.webp",
+     "start": 11,
+     "end": 25.1,
+     "label": "Text to video"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Regenerate and keep the better take",
+    "body": "Click Regenerate to get a second take with the same settings, then compare the two. Download the one you prefer straight away, because the History strip should not be your only copy.",
+    "example": "Regenerate once, then Download",
+    "expect": "You have two takes and one saved file you can explain choosing.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/result-actions.webp",
+     "start": 129.3,
+     "end": 139.4,
+     "label": "Result actions"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Animate a product photo",
+    "body": "Attach a product photo as the start frame; the studio switches to image-to-video and the prompt only needs to describe motion. Attaching media resets the model, so pick your model again afterwards.",
+    "example": "Slow orbit around the product, soft studio light",
+    "expect": "The prompt placeholder reads 'Describe the motion or effect (optional)' and the clip starts from your photo.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/animate-image-image-to-video.webp",
+     "start": 25.5,
+     "end": 48.3,
+     "label": "Animate image (image-to-video)"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Compare two models on one photo",
+    "body": "Run the same photo and prompt in two different models, changing only the model. Keep the one that preserves your product's shape and label best.",
+    "example": "Same photo, same prompt, two models",
+    "expect": "You can name the model that kept the product recognisable.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/text-to-video.webp",
+     "start": 11,
+     "end": 25.1,
+     "label": "Text to video"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Try Keyframes between two pictures",
+    "body": "Open the workflow menu and choose 'Keyframes (start + end)', then attach a start frame and an end frame. Describe the transition in the prompt so the clip moves from one picture to the other.",
+    "example": "A plain room, then the same room furnished",
+    "expect": "The clip begins on your start frame and ends on your end frame.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/keyframes-start-end.webp",
+     "start": 48.6,
+     "end": 60.7,
+     "label": "Keyframes (start + end)"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Caption and send it on",
+    "body": "On the result screen click 'Add AI Captions' and wait for the preview to update. Then use 'Open in Render' to keep editing or 'Publish to Social' to post.",
+    "example": "Add AI Captions, then Publish to Social",
+    "expect": "The preview shows captions, and Render or the publish dialog opens.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/result-actions.webp",
+     "start": 129.3,
+     "end": 139.4,
+     "label": "Result actions"
+    }
+   }
   ]
  },
  {
@@ -464,12 +1305,12 @@ export const LESSONS_STUDIO = [
    "Change one cinematography setting at a time and keep the scene to one shot."
   ],
   "doIt": [
-   "Write the scene only: 'A detective lights a cigarette under a flickering streetlamp in the rain'.",
-   "Open camera settings and choose Studio Digital S35, Vintage Prime, 35mm and f/1.4; check the summary card.",
-   "In the Quick camera builder set Movement Dolly In and Film Look Moody Noir, then press 'Use This Setup'.",
-   "Set 21:9, pick the model, then the resolution, and generate; wait for 'SHOOTING...' to finish.",
-   "Switch to Image, make a still you like, then attach it as the Start frame in Video mode.",
-   "Use Copy Prompt and save it as your reusable recipe."
+   "Write the scene without camera words",
+   "Choose camera, lens, focal length and aperture",
+   "Set movement and film look",
+   "Pick model, ratio and resolution, then generate",
+   "Test the look as a still first",
+   "Save the recipe"
   ],
   "launchIt": [
    "Package a hero-shot service: one 21:9 cinematic shot plus a 9:16 cut, with the look recipe documented.",
@@ -496,6 +1337,104 @@ export const LESSONS_STUDIO = [
    "18-video-studios::cinema-studio-shot-4",
    "18-video-studios::cinema-studio-shot-5",
    "18-video-studios::cinema-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Write the scene without camera words",
+    "body": "Describe only the subject, action and place, and let the controls handle camera language. Keep it to one shot.",
+    "example": "A detective lights a cigarette under a flickering streetlamp in the rain",
+    "expect": "The prompt box holds a short, single-shot scene description.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
+     "poster": "/guides/cinema-studio/cinema-prompt-builder.webp",
+     "start": 55.1,
+     "end": 68.6,
+     "label": "Cinema Prompt Builder"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Choose camera, lens, focal length and aperture",
+    "body": "Click the summary card to open the camera settings and pick a Camera, Lens, Focal Length and Aperture. These are turned into plain-English camera wording in the prompt.",
+    "example": "Studio Digital S35, Vintage Prime, 35mm, f/1.4",
+    "expect": "The summary card now shows your four choices.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
+     "poster": "/guides/cinema-studio/camera-and-lens-controls.webp",
+     "start": 24,
+     "end": 36.8,
+     "label": "Camera and lens controls"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Set movement and film look",
+    "body": "Open the Quick camera builder, choose Movement and Film Look, then press 'Use This Setup'. Without that press the choices are not saved.",
+    "example": "Movement Dolly In, Film Look Moody Noir",
+    "expect": "The summary card shows your movement and look.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
+     "poster": "/guides/cinema-studio/camera-movement.webp",
+     "start": 35.6,
+     "end": 47.2,
+     "label": "Camera movement"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Pick model, ratio and resolution, then generate",
+    "body": "Choose 21:9 for a cinematic frame, pick your model, and only then pick the resolution, since it resets on model change. Press generate and wait for 'SHOOTING...' to finish.",
+    "example": "21:9, 2K",
+    "expect": "The clip shows a visible push-in and a dark noir grade, even if loosely followed.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
+     "poster": "/guides/cinema-studio/film-look.webp",
+     "start": 46.3,
+     "end": 56.8,
+     "label": "Film look"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Test the look as a still first",
+    "body": "Switch from Video to Image to render a cinematic still of the same scene. Pick one you like, switch back to Video and attach it as the Start frame to animate that exact look.",
+    "example": "Image mode, then attach the still as Start frame",
+    "expect": "The video starts from the still you chose.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
+     "poster": "/guides/cinema-studio/video-image-switch.webp",
+     "start": 11,
+     "end": 23.7,
+     "label": "Video / Image switch"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Save the recipe",
+    "body": "Use Copy Prompt on the result and store the text with your settings so you can repeat the look for the client.",
+    "example": "noir street, S35, vintage prime, dolly in",
+    "expect": "You have a copied prompt and a note of the settings.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
+     "poster": "/guides/cinema-studio/result-screen.webp",
+     "start": 94.2,
+     "end": 102.3,
+     "label": "Result screen"
+    }
+   }
   ]
  },
  {
@@ -516,12 +1455,12 @@ export const LESSONS_STUDIO = [
    "A 90 second template does not mean a 90 second clip; generate scenes separately for long stories."
   ],
   "doIt": [
-   "Open the Brand Film card in Quick Mode (heart it for Favorites).",
-   "Fill Brand Name 'Harbor Bakery', a one-line Brand Story and Core Values 'warmth, patience, craft'.",
-   "Under Media Sources add a bright shopfront photo and check the badge reads Image -> Video.",
-   "In Video Intent set Tone, Lighting Preset Golden Hour and your Aspect Ratio.",
-   "Read the Enhanced Prompt and Scene Beats, trim what does not fit, and edit last because changes elsewhere rebuild it.",
-   "Click Generate, Download, and press Save to reopen the project later."
+   "Pick a template card",
+   "Fill the template questions",
+   "Add a start image and check the route",
+   "Set the Video Intent",
+   "Edit the Output tabs last",
+   "Generate, download and save"
   ],
   "launchIt": [
    "Offer a local business promo package: questionnaire, one photo, one template, a clip plus the drafted voiceover text.",
@@ -545,6 +1484,100 @@ export const LESSONS_STUDIO = [
    "18-video-studios::cinema-templates-shot-4",
    "18-video-studios::cinema-templates-shot-5",
    "18-video-studios::cinema-templates-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Pick a template card",
+    "body": "Open Cinema Templates and click the Brand Film card. Heart it to add it to Favorites, and stay in Quick Mode so you only answer the essentials.",
+    "example": "Brand Film, Quick Mode",
+    "expect": "The create screen opens with Brand Name, Brand Story and Core Values.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+     "poster": "/guides/cinema-templates/template-browser.webp",
+     "start": 11.4,
+     "end": 23.7,
+     "label": "Template browser"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Fill the template questions",
+    "body": "Answer each required field in a sentence or two; the AI Enhancer builds on what you write. A missing required field makes Generate say 'Please fill in required fields'.",
+    "example": "Brand Name: Harbor Bakery. Core Values: warmth, patience, craft",
+    "expect": "All required fields are filled with no warning on Generate.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+     "poster": "/guides/cinema-templates/quick-mode-vs-advanced.webp",
+     "start": 24.2,
+     "end": 34.6,
+     "label": "Quick Mode vs Advanced"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Add a start image and check the route",
+    "body": "Under Media Sources add a bright, well-lit photo as the start image. Most cinematic templates are image-driven, and a badge shows which route will run.",
+    "example": "A photo of the shopfront or a fresh loaf",
+    "expect": "The route badge reads Image -> Video.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+     "poster": "/guides/cinema-templates/media-sources-and-routing.webp",
+     "start": 60.6,
+     "end": 79.4,
+     "label": "Media Sources and routing"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Set the Video Intent",
+    "body": "In the Video Intent panel choose Tone, Lighting Preset, Color Grade and Aspect Ratio. It is saved automatically and changes the feel quickly.",
+    "example": "Tone luxury, Lighting Golden Hour, 9:16",
+    "expect": "The note 'Video intent is saved automatically' appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+     "poster": "/guides/cinema-templates/video-intent-panel.webp",
+     "start": 35,
+     "end": 46.8,
+     "label": "Video Intent panel"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Edit the Output tabs last",
+    "body": "Read the Enhanced Prompt and Scene Beats in the Output panel and trim anything off-brand. Edit last, because changing fields or mode rebuilds the prompt.",
+    "example": "Check the length counter warning",
+    "expect": "The Enhanced Prompt matches your brand and is not too long.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+     "poster": "/guides/cinema-templates/editable-output-tabs.webp",
+     "start": 90.9,
+     "end": 102.6,
+     "label": "Editable Output tabs"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Generate, download and save",
+    "body": "Click Generate, review the preview, then Download. Press Save so you can reopen the project for revisions.",
+    "example": "Download, then Save",
+    "expect": "'Project saved!' appears and the clip is downloaded.",
+    "media": {
+     "type": "image",
+     "src": "/guides/cinema-templates/result-preview.webp",
+     "label": "Result preview"
+    }
+   }
   ]
  },
  {
@@ -565,12 +1598,12 @@ export const LESSONS_STUDIO = [
    "Projects save in this browser only, so export JSON or a PDF shot sheet."
   ],
   "doIt": [
-   "Type 'A 30-second launch ad for a trail-running shoe'; in Customize set Commercial, Upbeat, 6 frames and a call to action.",
-   "In 'Characters, setting and look' write 'Mara, 30s, red jacket, short dark hair. Misty ridge at sunrise.' then Generate storyboard.",
-   "Edit each 'What we see' to one clear visual and vary shots; use '✨ Start from shot preset' on blanks.",
-   "Tick 'Use the previous frame as a reference', click 'Generate all frames', and 'Retry failed' if needed.",
-   "Open Compare frames to check Mara matches, and regenerate any frame that drifts.",
-   "Check the timeline total, then Save and Export 'PDF shot sheet' and 'JSON'."
+   "Describe the story and customize",
+   "Lock the character and look",
+   "Edit each frame's shot and description",
+   "Draw all frames with consistency",
+   "Compare frames and fix drift",
+   "Save and export the shot sheet"
   ],
   "launchIt": [
    "Sell the storyboard as paid pre-production: client approves the PDF shot sheet before any video is made.",
@@ -594,6 +1627,100 @@ export const LESSONS_STUDIO = [
    "18-video-studios::storyboard-studio-shot-4",
    "18-video-studios::storyboard-studio-shot-5",
    "18-video-studios::storyboard-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Describe the story and customize",
+    "body": "Write your idea with its length in the text, then open Customize to set type, tone, frames and call to action. The studio reads '30-second' to set the total length.",
+    "example": "A 30-second launch ad for a trail-running shoe; Commercial, Upbeat, 6 frames",
+    "expect": "The Customize fields show your choices.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/customize-panel.webp",
+     "start": 25.4,
+     "end": 43.1,
+     "label": "Customize panel"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Lock the character and look",
+    "body": "Fill 'Characters, setting and look' so the same text is repeated in every frame prompt. Then click 'Generate storyboard'.",
+    "example": "Mara, 30s, red jacket, short dark hair. Misty ridge at sunrise.",
+    "expect": "A board of about 6 frames appears with shot, camera and seconds.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/describe-and-generate-a-storyboard.webp",
+     "start": 13,
+     "end": 25,
+     "label": "Describe and generate a storyboard"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Edit each frame's shot and description",
+    "body": "Change 'What we see' to one clear visual per frame and vary the Shot list. Use '✨ Start from shot preset' on any blank description.",
+    "example": "Wide Shot, Close-Up, Low Angle",
+    "expect": "Each frame has one clear visual and a different shot type.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/frame-cards.webp",
+     "start": 56.5,
+     "end": 68.3,
+     "label": "Frame cards"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Draw all frames with consistency",
+    "body": "Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'. Use 'Retry failed' if some frames fail.",
+    "example": "Progress shows like 3/6",
+    "expect": "'All frames generated' appears, or failed frames are retried.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/generate-all-frames-retry-failed.webp",
+     "start": 80.9,
+     "end": 94.4,
+     "label": "Generate all frames / Retry failed"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Compare frames and fix drift",
+    "body": "Open the tools menu and choose 'Compare frames' to put two frames side by side. Regenerate any frame where the character drifts.",
+    "example": "Frame 1 against Frame 4",
+    "expect": "The character matches across frames, or you know which to regenerate.",
+    "media": {
+     "type": "image",
+     "src": "/guides/storyboard-studio/compare-frames.webp",
+     "label": "Compare frames"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Save and export the shot sheet",
+    "body": "Check the timeline total against your target length, name the project and press Save. Then open Export for a 'PDF shot sheet' and 'JSON' backup.",
+    "example": "PDF shot sheet and JSON",
+    "expect": "Two files are exported and the project is saved.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/save-load-and-export.webp",
+     "start": 94.7,
+     "end": 106,
+     "label": "Save, Load and Export"
+    }
+   }
   ]
  },
  {
@@ -614,12 +1741,12 @@ export const LESSONS_STUDIO = [
    "Reference, First Last Frame and Omni Reference models need extra inputs, so use Video Studio."
   ],
   "doIt": [
-   "Choose Upload image and add a clean product photo under 10 MB; check the preview appears.",
-   "Click the chip 'Zoom into the subject with gentle focus pull', keep 5s and 480p, and press Animate.",
-   "Check the subject stays stable; if it warps, use a subtler move and run again.",
-   "Press Model to 'Choose a model', pick another, and compare both clips with the same image and prompt.",
-   "Add Negative Prompt 'distortion, flicker', raise to 720p or 1080p for the final, and Download.",
-   "Try 'From Photo Studio' with a saved photoshoot and 'Particle dust floating in light beams'."
+   "Upload a clean source image",
+   "Pick a motion with a chip",
+   "Start cheap, then animate",
+   "Compare another model",
+   "Finish with a negative prompt and higher quality",
+   "Animate a Photo Studio shoot"
   ],
   "launchIt": [
    "Offer photos-to-motion packs: each product photo becomes a 5 second clip for stories and listings.",
@@ -643,6 +1770,104 @@ export const LESSONS_STUDIO = [
    "18-video-studios::animate-studio-shot-4",
    "18-video-studios::animate-studio-shot-5",
    "18-video-studios::animate-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Upload a clean source image",
+    "body": "Choose Upload image and add one high-contrast photo with a clear subject, under 10 MB. Only images are accepted here.",
+    "example": "A product photo on a plain background",
+    "expect": "A small preview appears under the picker.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/source-upload-image.webp",
+     "start": 13.8,
+     "end": 32.4,
+     "label": "Source: Upload image"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Pick a motion with a chip",
+    "body": "Click a suggestion chip to fill the Motion Prompt, since it only fills when clicked. Describe one motion only.",
+    "example": "Zoom into the subject with gentle focus pull",
+    "expect": "The Motion Prompt box shows the chip text.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/motion-prompt-and-suggestion-chips.webp",
+     "start": 45,
+     "end": 56.7,
+     "label": "Motion Prompt and suggestion chips"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Start cheap, then animate",
+    "body": "Keep Duration at 5 seconds and Resolution at 480p for a test, then press Animate. Check the subject stays stable.",
+    "example": "5 seconds, 480p",
+    "expect": "The result card shows the clip with its length and resolution.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/duration-and-resolution.webp",
+     "start": 57.2,
+     "end": 67.1,
+     "label": "Duration and Resolution"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Compare another model",
+    "body": "Press the Model button until it reads 'Choose a model', pick an entry from MuAPI Model (I2V), and run the same image and prompt. If you pick none it uses Seedance Lite.",
+    "example": "Same image and prompt, different model",
+    "expect": "You can compare both clips in your generation history.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/model-seedance-lite-default-choose-a-model.webp",
+     "start": 67.5,
+     "end": 79.3,
+     "label": "Model: Seedance Lite (default) / Choose a model"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Finish with a negative prompt and higher quality",
+    "body": "With a model chosen, add a Negative Prompt and raise Resolution to 720p or 1080p for the keeper. Step back if the model rejects a setting, then Download.",
+    "example": "distortion, flicker",
+    "expect": "A sharper clip with less warping is downloaded.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/advanced-model-fields.webp",
+     "start": 79.8,
+     "end": 89,
+     "label": "Advanced model fields"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Animate a Photo Studio shoot",
+    "body": "Switch the source to 'From Photo Studio', select a saved photoshoot and animate it. This needs at least one photoshoot saved in this browser.",
+    "example": "Particle dust floating in light beams",
+    "expect": "The result card shows an animation of your shoot.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/source-from-photo-studio.webp",
+     "start": 32.9,
+     "end": 44.6,
+     "label": "Source: From Photo Studio"
+    }
+   }
   ]
  },
  {
@@ -663,12 +1888,12 @@ export const LESSONS_STUDIO = [
    "To change the look, edit the face in Character Studio or Image Studio first."
   ],
   "doIt": [
-   "In Audio Studio generate a 20 second narration of your script and download it.",
-   "Open Avatar Studio and choose Kling Avatar v2 Standard, or keep the default LTX LipSync for a first test.",
-   "Upload a front-facing, well-lit portrait and then the narration; confirm both show.",
-   "Click 'Generate Avatar Video', wait for 'Avatar generated successfully!', and check lips and face.",
-   "Click '💬 Add AI Captions', wait for the preview, then Download Video or Publish to Social.",
-   "Repeat with a second model on the same inputs and keep the cleaner one."
+   "Prepare the voice track",
+   "Choose a model",
+   "Upload the portrait",
+   "Upload the audio and generate",
+   "Caption and download",
+   "Compare a second model"
   ],
   "launchIt": [
    "Offer a recurring presenter: a client headshot and script become a weekly captioned update.",
@@ -695,6 +1920,104 @@ export const LESSONS_STUDIO = [
    "18-video-studios::avatar-studio-shot-4",
    "18-video-studios::avatar-studio-shot-5",
    "18-video-studios::avatar-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Prepare the voice track",
+    "body": "Avatar Studio needs your own audio, so generate the narration in Audio Studio first and download it. Keep it short and without background music.",
+    "example": "Hi, I am Sam, and here are three tips for healthier gums",
+    "expect": "You have a clean audio file of about 20 seconds.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+     "poster": "/guides/avatar-studio/audio-for-lip-sync.webp",
+     "start": 43.5,
+     "end": 56.6,
+     "label": "Audio (for lip sync)"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Choose a model",
+    "body": "Click the model button at the top and pick a model; the form updates to match. Try Kling Avatar v2 Standard, or keep the default LTX LipSync for a first test.",
+    "example": "Kling Avatar v2 Standard",
+    "expect": "The form shows the upload fields that model needs.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+     "poster": "/guides/avatar-studio/model-selector.webp",
+     "start": 9.8,
+     "end": 25.3,
+     "label": "Model selector"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Upload the portrait",
+    "body": "Under 'Source Video/Image' upload a clear, front-facing, well-lit portrait under 10 MB. You can also browse Pexels stock.",
+    "example": "A front-facing headshot",
+    "expect": "The source shows as uploaded.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+     "poster": "/guides/avatar-studio/source-video-image-upload.webp",
+     "start": 24.3,
+     "end": 43.2,
+     "label": "Source Video/Image upload"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Upload the audio and generate",
+    "body": "Under 'Audio (for lip sync)' upload the narration, confirm it is there, then click 'Generate Avatar Video'. Generate is not blocked without audio.",
+    "example": "narration.mp3",
+    "expect": "'Avatar generated successfully!' appears and the video plays.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+     "poster": "/guides/avatar-studio/audio-for-lip-sync.webp",
+     "start": 43.5,
+     "end": 56.6,
+     "label": "Audio (for lip sync)"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Caption and download",
+    "body": "Click '💬 Add AI Captions', wait for the preview to update, then Download Video or Publish to Social.",
+    "example": "Add AI Captions, then Download Video",
+    "expect": "The preview shows captions and you have the downloaded file.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+     "poster": "/guides/avatar-studio/result-actions.webp",
+     "start": 89.2,
+     "end": 99.7,
+     "label": "Result actions"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Compare a second model",
+    "body": "Rerun with the same photo and audio in another model and keep the cleaner result.",
+    "example": "Same photo and audio, second model",
+    "expect": "You can name the model that matched the lips better.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+     "poster": "/guides/avatar-studio/model-selector.webp",
+     "start": 9.8,
+     "end": 25.3,
+     "label": "Model selector"
+    }
+   }
   ]
  },
  {
@@ -715,12 +2038,12 @@ export const LESSONS_STUDIO = [
    "History keeps 30 entries in this browser only, so download what matters."
   ],
   "doIt": [
-   "In Audio Studio create a 20 second greeting without music and download it.",
-   "Keep '🖼 Portrait Image', upload a front-facing photo and the audio, and use the default model.",
-   "Click 'Generate ✨', check the lips match, and '↓ Download'.",
-   "Switch to '🎬 Video', upload a short clip and new audio, pick a Video-group model like Sync Lipsync, and generate.",
-   "On a model with resolution, such as Infinite Talk, rerun at 720p with '↻ Regenerate' and compare.",
-   "Add '💬 Add AI Captions' to the best result and download."
+   "Make the audio first",
+   "Use Portrait Image mode",
+   "Generate and check the lips",
+   "Dub a clip in Video mode",
+   "Raise the resolution",
+   "Caption and keep the result"
   ],
   "launchIt": [
    "Offer language versions of a client's short ads: they send translated audio, you return a lip-synced cut.",
@@ -744,6 +2067,104 @@ export const LESSONS_STUDIO = [
    "18-video-studios::lip-sync-studio-shot-4",
    "18-video-studios::lip-sync-studio-shot-5",
    "18-video-studios::lip-sync-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Make the audio first",
+    "body": "Lip Sync Studio is driven by an audio file, not typed text. Create a short greeting in Audio Studio without music and download it.",
+    "example": "Thanks for your order, here is how to get started",
+    "expect": "You have a clean audio file of about 20 seconds.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/optional-prompt.webp",
+     "start": 72.4,
+     "end": 82.9,
+     "label": "Optional prompt"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Use Portrait Image mode",
+    "body": "Keep '🖼 Portrait Image' selected, upload a front-facing photo under 10 MB and the audio file. Keep the default model and resolution.",
+    "example": "A front-facing portrait",
+    "expect": "Both uploads show a READY state.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/portrait-image-mode.webp",
+     "start": 11.5,
+     "end": 32.6,
+     "label": "Portrait Image mode"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Generate and check the lips",
+    "body": "Click 'Generate ✨', then check the mouth is in time with the words and download.",
+    "example": "Download lipsync-<id>.mp4",
+    "expect": "The canvas shows a talking video that follows your audio.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/result-actions.webp",
+     "start": 96.4,
+     "end": 105.8,
+     "label": "Result actions"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Dub a clip in Video mode",
+    "body": "Switch to '🎬 Video', upload a short clip under 50 MB and new audio, and pick a model from the Video group. Switching mode resets the model, so pick it afterwards.",
+    "example": "Sync Lipsync",
+    "expect": "The result shows the same clip with lips matched to the new audio.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/video-mode.webp",
+     "start": 33,
+     "end": 48.1,
+     "label": "Video mode"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Raise the resolution",
+    "body": "On a model that offers resolution, such as Infinite Talk, rerun at 720p and compare sharpness against waiting time. Use '↻ Regenerate' to reuse inputs.",
+    "example": "480p versus 720p",
+    "expect": "You can state the quality gain and time cost.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/resolution-picker.webp",
+     "start": 61.4,
+     "end": 72,
+     "label": "Resolution picker"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Caption and keep the result",
+    "body": "Click '💬 Add AI Captions' on the best result and download it, since History keeps only 30 entries in this browser.",
+    "example": "Add AI Captions, then Download",
+    "expect": "A captioned preview and a downloaded file.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/pending-job-recovery-and-history.webp",
+     "start": 83.2,
+     "end": 96.2,
+     "label": "Pending job recovery and History"
+    }
+   }
   ]
  },
  {
@@ -764,11 +2185,11 @@ export const LESSONS_STUDIO = [
    "The built-in Audio Editor is basic; download and mix in Timeline Studio, since history is browser-only."
   ],
   "doIt": [
-   "Choose Minimax Speech HD or Eleven v4, paste a 30 second script, pick a Voice and click 'Generate Audio'.",
-   "Respell any mispronounced names in the script, regenerate, and 'Download Audio'.",
-   "Switch to Suno Create Music, prompt 'calm lo-fi beat with soft piano, 80 bpm', Style Ambient, Duration 60s, and generate.",
-   "Choose Suno Generate Sounds, type 'A car passing by', toggle Loop if needed, and download.",
-   "Name files by purpose (vo-intro, bed-lofi, sfx-car) and mix them in Timeline Studio."
+   "Pick a speech model and write the script",
+   "Fix pronunciation in the script",
+   "Generate a music bed",
+   "Add a sound effect",
+   "Name files and mix them"
   ],
   "launchIt": [
    "Sell a bundle: voice-over, music bed and two or three effects as separate files.",
@@ -795,6 +2216,88 @@ export const LESSONS_STUDIO = [
    "18-video-studios::audio-studio-shot-4",
    "18-video-studios::audio-studio-shot-5",
    "18-video-studios::audio-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Pick a speech model and write the script",
+    "body": "Choose Minimax Speech HD or Eleven v4 in the model selector, paste your script into Prompt, pick a Voice and click 'Generate Audio'.",
+    "example": "A 30 second narration script",
+    "expect": "A waveform player shows your narration.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/model-selector.webp",
+     "start": 10.2,
+     "end": 21.9,
+     "label": "Model selector"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Fix pronunciation in the script",
+    "body": "Listen for mispronounced names or numbers, respell them the way they should sound, regenerate and press 'Download Audio'.",
+    "example": "Write numbers and acronyms as spoken",
+    "expect": "You have a clean take downloaded.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/voice-and-speed-speech.webp",
+     "start": 57,
+     "end": 66.8,
+     "label": "Voice and Speed (speech)"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Generate a music bed",
+    "body": "Switch to Suno Create Music and describe genre, mood, tempo and instruments. Pick a Style and Duration, then generate.",
+    "example": "calm lo-fi beat with soft piano, 80 bpm; Ambient; 60s",
+    "expect": "A music track plays in the waveform player.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/style-music.webp",
+     "start": 32.7,
+     "end": 44.8,
+     "label": "Style (music)"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Add a sound effect",
+    "body": "Choose Suno Generate Sounds, type a short description and toggle Loop if you need a loopable sound. Then generate and download.",
+    "example": "A car passing by",
+    "expect": "A short effect appears in the player.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/model-specific-controls.webp",
+     "start": 67.2,
+     "end": 80,
+     "label": "Model-specific controls"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Name files and mix them",
+    "body": "Name each download by purpose and mix them in Timeline Studio, since the built-in Audio Editor is basic.",
+    "example": "vo-intro, bed-lofi, sfx-car",
+    "expect": "Three labelled files ready for your editor.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/waveform-player-and-audio-editor.webp",
+     "start": 91.5,
+     "end": 102.7,
+     "label": "Waveform player and Audio Editor"
+    }
+   }
   ]
  },
  {
@@ -815,11 +2318,11 @@ export const LESSONS_STUDIO = [
    "Motion graphics mode makes animated titles and charts from text and can Remix saved results."
   ],
   "doIt": [
-   "On Nano Banana search '3D Figurine', upload a clear portrait, Generate, then Compare and Download.",
-   "On Video Effects pick Cakeify, upload an object photo, type the subject, and allow up to 3 minutes.",
-   "On Motion Controls click Dolly In, upload a product photo, prompt 'a ceramic coffee mug', then 'Insert into Timeline'.",
-   "On Kontext Effects choose Background Change and prompt 'change the background to a sunset beach'.",
-   "Switch to Motion graphics, 16:9 and 8s, prompt 'Animated sales dashboard with glowing bar charts', then Edit to 'make bars gold'."
+   "Style a portrait on Nano Banana",
+   "Make a video effect clip",
+   "Add a camera move to a still",
+   "Edit a photo with Kontext Effects",
+   "Create a motion graphic and remix it"
   ],
   "launchIt": [
    "Sell social-profile makeovers: figurine, comic and decade looks from one portrait.",
@@ -846,6 +2349,88 @@ export const LESSONS_STUDIO = [
    "18-video-studios::effects-studio-shot-4",
    "18-video-studios::effects-studio-shot-5",
    "18-video-studios::effects-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Style a portrait on Nano Banana",
+    "body": "Open the Nano Banana tab, search for an effect and click its card, then upload a clear portrait and press Generate. Use Compare to judge how strongly it changed the photo.",
+    "example": "3D Figurine",
+    "expect": "A styled still appears and Compare shows input beside output.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/captions.vtt",
+     "poster": "/guides/effects-studio/nano-banana-tab.webp",
+     "start": 38.6,
+     "end": 50,
+     "label": "Nano Banana tab"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Make a video effect clip",
+    "body": "On the Video Effects tab pick a preset, upload a photo and type the subject in 'Optional prompt...'. Allow up to 3 minutes for the 5 second 720p clip.",
+    "example": "Cakeify with a photo of a mug",
+    "expect": "The Output panel fills with a short effect video.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/captions.vtt",
+     "poster": "/guides/effects-studio/video-effects-tab.webp",
+     "start": 66.3,
+     "end": 77.3,
+     "label": "Video Effects tab"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Add a camera move to a still",
+    "body": "On Motion Controls click a move, upload a product photo and describe the subject, not the camera. Use 'Insert into Timeline' to keep editing.",
+    "example": "Dolly In, a ceramic coffee mug",
+    "expect": "A 5 second clip shows the camera move on your product.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/captions.vtt",
+     "poster": "/guides/effects-studio/motion-controls-tab.webp",
+     "start": 77.7,
+     "end": 89.1,
+     "label": "Motion Controls tab"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Edit a photo with Kontext Effects",
+    "body": "On Kontext Effects pick an edit and write a specific instruction, since an empty prompt sends only the effect name.",
+    "example": "Background Change: change the background to a sunset beach",
+    "expect": "An edited still with the new background appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/captions.vtt",
+     "poster": "/guides/effects-studio/kontext-effects-tab.webp",
+     "start": 50.4,
+     "end": 65.9,
+     "label": "Kontext Effects tab"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Create a motion graphic and remix it",
+    "body": "Switch the top toggle to Motion graphics, choose 16:9 and 8s, describe the graphic and Generate. Then switch to Edit, pick the result and Remix.",
+    "example": "Animated sales dashboard with glowing bar charts; make bars gold",
+    "expect": "A motion graphic plays, then the remix changes the bars.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/captions.vtt",
+     "poster": "/guides/effects-studio/motion-graphics-vibe-motion-mode.webp",
+     "start": 116,
+     "end": 130,
+     "label": "Motion graphics (Vibe Motion) mode"
+    }
+   }
   ]
  },
  {
@@ -866,11 +2451,11 @@ export const LESSONS_STUDIO = [
    "Output is 480p or 720p, so upscale finished clips in Video Tools."
   ],
   "doIt": [
-   "On Motion Controls click Dolly In, upload a watch photo, prompt 'a black leather watch', and set 16:9 Landscape.",
-   "Test on 5s, 480p, Medium, then rerun the keeper at 720p and High and Download.",
-   "On the VFX tab pick Car Explosion, paste an https link to a clear car photo, and test on defaults.",
-   "On AI Effects pick Hulk Transformation, upload a half-body photo, and keep 9:16 Portrait.",
-   "Try Duration 10s on the best idea and download keepers, since the grid holds only this visit."
+   "Pick a camera move card",
+   "Add one image and name the subject",
+   "Test on defaults, then upgrade",
+   "Try a VFX element",
+   "Try a transformation and a longer clip"
   ],
   "launchIt": [
    "Offer a hero teaser: one product photo becomes a 720p High camera-move clip in the client's ratio.",
@@ -894,6 +2479,88 @@ export const LESSONS_STUDIO = [
    "18-video-studios::ai-vfx-studio-shot-4",
    "18-video-studios::ai-vfx-studio-shot-5",
    "18-video-studios::ai-vfx-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Pick a camera move card",
+    "body": "Open the Motion Controls tab and click a move card to select it. You cannot type a custom effect.",
+    "example": "Dolly In",
+    "expect": "The card is highlighted as the selected effect.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/captions.vtt",
+     "poster": "/guides/ai-vfx-studio/motion-controls-tab.webp",
+     "start": 25.6,
+     "end": 37.3,
+     "label": "Motion Controls tab"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Add one image and name the subject",
+    "body": "Upload a sharp, well-lit image or paste an https link, then type a short noun phrase. The prompt fills the effect template.",
+    "example": "a black leather watch",
+    "expect": "The image shows in the input box and the prompt is set.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/captions.vtt",
+     "poster": "/guides/ai-vfx-studio/image-input-upload-or-url.webp",
+     "start": 49.6,
+     "end": 59.3,
+     "label": "Image input (upload or URL)"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Test on defaults, then upgrade",
+    "body": "Set Aspect first, keep 5s, 480p and Medium for a quick test, press Generate and wait for Video ready. Then rerun the keeper at 720p and High and Download.",
+    "example": "16:9 Landscape, then 720p High",
+    "expect": "A result card shows with a Download link.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/captions.vtt",
+     "poster": "/guides/ai-vfx-studio/aspect-duration-size-quality-dropdowns.webp",
+     "start": 71.3,
+     "end": 81.3,
+     "label": "Aspect, Duration, Size, Quality dropdowns"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Try a VFX element",
+    "body": "On the VFX tab pick an effect that matches your image and paste an https link to the photo. Test on defaults first.",
+    "example": "Car Explosion with a clear car photo",
+    "expect": "A short VFX clip appears in the results grid.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/captions.vtt",
+     "poster": "/guides/ai-vfx-studio/vfx-tab.webp",
+     "start": 37.6,
+     "end": 49.2,
+     "label": "VFX tab"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Try a transformation and a longer clip",
+    "body": "On AI Effects pick a transformation with a clear half-body photo, keep 9:16 for short-form, and try Duration 10s on the best idea. Download keepers because the grid holds only this visit.",
+    "example": "Hulk Transformation, 9:16, 10s",
+    "expect": "A downloaded clip in the right shape.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/captions.vtt",
+     "poster": "/guides/ai-vfx-studio/ai-effects-tab.webp",
+     "start": 13.3,
+     "end": 25.2,
+     "label": "AI Effects tab"
+    }
+   }
   ]
  },
  {
@@ -914,11 +2581,11 @@ export const LESSONS_STUDIO = [
    "Videos are limited to 50 MB; do edits and captions first, then upscale last."
   ],
   "doIt": [
-   "Keep AI Video Upscaler, upload a short clip under 50 MB, press Process Video, and compare at full size.",
-   "On the result click 'Add AI Captions', press 'Generate captions — free', fix words, pick Hormozi, and 'Render video — free'.",
-   "Choose WAN 2.2 Edit Video, upload a clip, prompt 'make it look like a watercolor painting', and Process.",
-   "On Recast upload a dance clip and a sharp mascot image, keep Kling 3.0 Pro Motion Control, set Orientation follow the video, and Generate.",
-   "On Motion control pick Objects swap, upload a clip and product images, choose Seedance 2.5 Motion Control, and Generate."
+   "Upscale a soft clip",
+   "Caption it with the free window",
+   "Restyle a clip with a prompt",
+   "Recast a mascot",
+   "Swap a product with Motion control"
   ],
   "launchIt": [
    "Offer footage rescue: upscale and caption old videos, with SRT or VTT files included.",
@@ -942,6 +2609,88 @@ export const LESSONS_STUDIO = [
    "18-video-studios::video-tools-shot-4",
    "18-video-studios::video-tools-shot-5",
    "18-video-studios::video-tools-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Upscale a soft clip",
+    "body": "On the Tools tab keep AI Video Upscaler, upload a short clip under 50 MB and press Process Video. Compare the result at full size.",
+    "example": "A low-resolution clip",
+    "expect": "The player shows the clip with a Download Video button.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
+     "poster": "/guides/video-tools/ai-video-upscaler-ai-video-upscaler-pro-topaz-video-upscale-wan-3-0-upscale.webp",
+     "start": 24.8,
+     "end": 42.9,
+     "label": "AI Video Upscaler, AI Video Upscaler Pro, Topaz Video Upscale, Wan 3.0 Upscale"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Caption it with the free window",
+    "body": "Click 'Add AI Captions' on the result, press 'Generate captions — free', fix wrong words, pick a look and press 'Render video — free'.",
+    "example": "Look: Hormozi",
+    "expect": "A video with burned-in captions that rendered in your browser.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
+     "poster": "/guides/video-tools/ai-captions-vadoo.webp",
+     "start": 87.1,
+     "end": 105.7,
+     "label": "AI Captions (Vadoo)"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Restyle a clip with a prompt",
+    "body": "Choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.",
+    "example": "make it look like a watercolor painting",
+    "expect": "The processed clip shows the new style.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
+     "poster": "/guides/video-tools/wan-2-2-edit-video-and-luma-modify-video.webp",
+     "start": 43.3,
+     "end": 68.1,
+     "label": "WAN 2.2 Edit Video and Luma Modify Video"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Recast a mascot",
+    "body": "Open the Recast tab, upload a Motion video and a sharp mascot as the Character image, keep Kling 3.0 Pro Motion Control and set Orientation to follow the video. Generate and review.",
+    "example": "A dance clip and a mascot image",
+    "expect": "The mascot repeats the performance.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
+     "poster": "/guides/video-tools/recast-tab.webp",
+     "start": 106,
+     "end": 129.8,
+     "label": "Recast tab"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Swap a product with Motion control",
+    "body": "Open Motion control, choose Objects swap, upload the clip and product references, pick Seedance 2.5 Motion Control and a fitting duration, then Generate.",
+    "example": "Product reference images",
+    "expect": "The same scene shows the swapped product.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
+     "poster": "/guides/video-tools/motion-control-tab.webp",
+     "start": 130.2,
+     "end": 154.5,
+     "label": "Motion control tab"
+    }
+   }
   ]
  },
  {
@@ -962,12 +2711,12 @@ export const LESSONS_STUDIO = [
    "AI skills run on built-in OpenAI, so only use content you have the right to use."
   ],
   "doIt": [
-   "Open SmartVidDownloader, click 'Add URL', paste a link to a video you own, and click 'Fetch'.",
-   "Pick Download Video, set a Time range like 00:00 to 05:00 in Advanced Options, and 'Start Download'.",
-   "When finished, click 'Open File' and save it from the browser tab.",
-   "Click 'Transcribe', use 'Adjust speakers' if voices are mixed, and fix wrong words.",
-   "Click 'Export', choose Subtitles in .srt, or Video + Subs with Hard captions, and check the preview.",
-   "Run 'Overview' then 'Rewrite as an article' in the sidebar and 'Export as Markdown'."
+   "Fetch a link you may use",
+   "Choose format and time range",
+   "Watch the queue and save the file",
+   "Transcribe and fix speakers",
+   "Export subtitles",
+   "Turn it into an article"
   ],
   "launchIt": [
    "Offer transcript and notes for podcasters: cleaned transcript, SRT subtitles and a summary per episode.",
@@ -991,6 +2740,104 @@ export const LESSONS_STUDIO = [
    "18-video-studios::smartviddownloader-shot-4",
    "18-video-studios::smartviddownloader-shot-5",
    "18-video-studios::smartviddownloader-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Fetch a link you may use",
+    "body": "Open SmartVidDownloader from the side menu, click 'Add URL', paste a link to a video you own or are licensed to use and click 'Fetch'. Wait for the video info to load.",
+    "example": "A link to your own upload",
+    "expect": "The Download dialog lists the available formats.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+     "poster": "/guides/smartviddownloader/download-by-link.webp",
+     "start": 15.9,
+     "end": 31.2,
+     "label": "Download by link"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Choose format and time range",
+    "body": "Pick Download Video, open Advanced Options and set a Time range if you only need part of it. Click 'Start Download'.",
+    "example": "00:00 to 05:00",
+    "expect": "The item appears in the queue with progress.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+     "poster": "/guides/smartviddownloader/formats-and-quality.webp",
+     "start": 29.5,
+     "end": 44.9,
+     "label": "Formats and quality"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Watch the queue and save the file",
+    "body": "Follow progress in the queue, using 'Retry Download' or 'Troubleshoot' if it fails. When done click 'Open File' and save from the browser tab, since files live on the server.",
+    "example": "Open File, then save",
+    "expect": "A playable file is on your computer.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+     "poster": "/guides/smartviddownloader/download-queue.webp",
+     "start": 57.6,
+     "end": 71.2,
+     "label": "Download queue"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Transcribe and fix speakers",
+    "body": "Click 'Transcribe' and wait through the steps. Use 'Adjust speakers' if voices are mixed, and edit wrong words.",
+    "example": "Adjust speakers: 2 speakers",
+    "expect": "A transcript with speaker labels you have checked.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/poster.webp",
+     "start": 83.3,
+     "end": 97.7,
+     "label": "Speaker labels"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Export subtitles",
+    "body": "Click 'Export', choose the Subtitles style in .srt or Video + Subs with Hard captions, and check the Export Preview before saving.",
+    "example": "Subtitles, .srt",
+    "expect": "A subtitle file or captioned video downloads.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/poster.webp",
+     "start": 96.9,
+     "end": 112.4,
+     "label": "Export"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Turn it into an article",
+    "body": "In the transcript sidebar run 'Overview', then 'Rewrite as an article', and use 'Export as Markdown'. Transcript text goes to OpenAI when you run an AI skill.",
+    "example": "Rewrite as an article",
+    "expect": "A Markdown article exported from the transcript.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/poster.webp",
+     "start": 111.3,
+     "end": 127,
+     "label": "AI skills"
+    }
+   }
   ]
  },
  {
@@ -1010,12 +2857,12 @@ export const LESSONS_STUDIO = [
    "GTM Boost turns a rough marketing idea into a prompt and sends it to Image Studio when you click Apply."
   ],
   "doIt": [
-   "Open #/text-to-image and scan the Available Models grid for two families that fit your job.",
-   "Click Try this on the example closest to your idea; Image Studio opens with the prompt filled in.",
-   "Rewrite it for your subject, e.g. \"Cozy cafe interior, warm morning light, steaming latte on a wooden table\".",
-   "Check the model button in Image Studio, then set the aspect ratio for where the image will be used.",
-   "Click Generate and check the subject, light and any garbled details; change one thing at a time to refine.",
-   "Try GTM Boost with \"Spring latte promo for commuters\", click Boost, Apply, and compare results."
+   "Scan the Available Models grid",
+   "Start from an example prompt",
+   "Rewrite the prompt for your subject",
+   "Check the model and set the ratio",
+   "Generate and refine one thing at a time",
+   "Try GTM Boost for a marketing prompt"
   ],
   "launchIt": [
    "Use the winning image as a promo post, menu banner or thumbnail, generated at the final ratio.",
@@ -1038,6 +2885,76 @@ export const LESSONS_STUDIO = [
    "19-quick-generators::text-to-image-shot-4",
    "19-quick-generators::text-to-image-shot-5",
    "19-quick-generators::text-to-image-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Scan the Available Models grid",
+    "body": "Open #/text-to-image and look at the Available Models grid. This page is a menu, so nothing generates here; you are only choosing two families that fit your job.",
+    "example": "Flux and Ideogram if you need text on the image",
+    "expect": "You have two model names noted and know the grid shows 27 of the 84 models.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/captions.vtt",
+     "poster": "/guides/text-to-image/available-models.webp",
+     "start": 38.8,
+     "end": 50.8,
+     "label": "Available Models"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Start from an example prompt",
+    "body": "Click Try this on the Example Prompts card closest to your idea. It opens Image Studio with the prompt in the box and the badge model selected when the name matches.",
+    "example": "The Flux Dev cityscape example",
+    "expect": "Image Studio is open with the prompt text already filled in.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/captions.vtt",
+     "poster": "/guides/text-to-image/example-prompts.webp",
+     "start": 51.2,
+     "end": 63.7,
+     "label": "Example Prompts"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Rewrite the prompt for your subject",
+    "body": "Swap the example subject for your own in the Image Studio prompt box. Keep it to one scene so the model has a single clear job.",
+    "example": "Cozy cafe interior, warm morning light, steaming latte on a wooden table",
+    "expect": "The prompt describes your subject, light and setting in one or two sentences."
+   },
+   {
+    "n": 4,
+    "title": "Check the model and set the ratio",
+    "body": "Look at the model button in Image Studio, because cards with no exact match open on your last-used model. Re-pick the model if needed, then set the aspect ratio for where the image will be used.",
+    "example": "Square for a feed post",
+    "expect": "The model button shows the model you want and the ratio matches the placement."
+   },
+   {
+    "n": 5,
+    "title": "Generate and refine one thing at a time",
+    "body": "Click Generate in Image Studio. Check the subject, the light and any garbled details, and change only one part of the prompt per retry so you learn what helped.",
+    "expect": "You have a generated image and know what you would change for the next try."
+   },
+   {
+    "n": 6,
+    "title": "Try GTM Boost for a marketing prompt",
+    "body": "Back on the launcher, click GTM Boost, write your idea, pick an angle, audience and goal, then click Boost and Apply. Image Studio opens with the boosted prompt for you to compare.",
+    "example": "Spring latte promo for commuters",
+    "expect": "Image Studio opens with a prompt written by GTM Boost in the prompt box.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/captions.vtt",
+     "poster": "/guides/text-to-image/gtm-boost.webp",
+     "start": 64.1,
+     "end": 79.7,
+     "label": "GTM Boost"
+    }
+   }
   ]
  },
  {
@@ -1057,11 +2974,11 @@ export const LESSONS_STUDIO = [
    "Most clicked models are not pre-selected, so add your image first, then pick the editing model with the model button."
   ],
   "doIt": [
-   "Sort the request: a defined job like Remove Background goes to Edit Studio, a style change goes to Image Studio.",
-   "For the defined job, click Start Editing, choose Remove Background, upload the photo and check the edges at full size.",
-   "For the style change, click the example \"Convert to watercolor painting style with soft colors\".",
-   "In Image Studio add your photo as a reference image and pick an editing model such as Nano Banana Edit.",
-   "Add what must stay, e.g. \"keep the product shape and label text readable\", click Generate, and check the product is recognizable."
+   "Sort the request into the right studio",
+   "Run the defined job in Edit Studio",
+   "Pick an example transformation",
+   "Add your photo and choose an editing model",
+   "Say what must stay, then generate"
   ],
   "launchIt": [
    "Offer a photo refresh package: a clean cutout from Edit Studio plus a stylized version from Image Studio.",
@@ -1084,6 +3001,70 @@ export const LESSONS_STUDIO = [
    "19-quick-generators::image-to-image-shot-4",
    "19-quick-generators::image-to-image-shot-5",
    "19-quick-generators::image-to-image-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Sort the request into the right studio",
+    "body": "Decide first whether the job is a defined tool or a style change. Remove Background or Face Swap belong in Edit Studio, while a free-form restyle belongs in Image Studio with a reference image.",
+    "example": "Remove the background vs make a watercolor poster",
+    "expect": "Each request is assigned to Edit Studio or Image Studio before you click anything.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/captions.vtt",
+     "poster": "/guides/image-to-image/available-models.webp",
+     "start": 20.8,
+     "end": 29.1,
+     "label": "Available Models"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Run the defined job in Edit Studio",
+    "body": "Open #/image-to-image and click Start Editing, which opens Edit Studio. Choose the matching tool, upload your photo and run it.",
+    "example": "Remove Background on the product photo",
+    "expect": "You get a clean cutout and the edges look right at full size.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/captions.vtt",
+     "poster": "/guides/image-to-image/start-editing.webp",
+     "start": 57.2,
+     "end": 65.2,
+     "label": "Start Editing"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Pick an example transformation",
+    "body": "For the style change, click the example card; it opens Image Studio with the text in the prompt box. No image is attached yet, so do not generate.",
+    "example": "Convert to watercolor painting style with soft colors",
+    "expect": "Image Studio is open with the example text in the prompt box.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/captions.vtt",
+     "poster": "/guides/image-to-image/example-transformations.webp",
+     "start": 29.4,
+     "end": 41.2,
+     "label": "Example Transformations"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Add your photo and choose an editing model",
+    "body": "In Image Studio add your photo as a reference image, which switches it to image-to-image models. Then pick an editing model with the model button, since the clicked card is rarely pre-selected.",
+    "example": "Nano Banana Edit",
+    "expect": "The model list shows image-to-image models and your chosen model is selected."
+   },
+   {
+    "n": 5,
+    "title": "Say what must stay, then generate",
+    "body": "Add what to protect to the prompt, click Generate and check the result against the original. If the product changed shape, tighten the wording.",
+    "example": "Keep the product shape and label text readable",
+    "expect": "The style changed but the product is still recognizable."
+   }
   ]
  },
  {
@@ -1103,12 +3084,12 @@ export const LESSONS_STUDIO = [
    "Use this launcher when you start from words; pick Image to Video for a picture and Video to Video for footage."
   ],
   "doIt": [
-   "Open #/text-to-video and click Try this on the example whose camera movement is closest to your need.",
-   "In Video Studio, confirm the model button and re-pick the model if it opened on Seedance Lite.",
-   "Rewrite the prompt, e.g. \"Slow push-in on a steaming espresso cup, morning window light, soft background blur\".",
-   "Set aspect ratio and duration in Video Studio for the placement, such as vertical for a Reel.",
-   "Click Generate and check the camera move, any warping on the subject and the last frame.",
-   "If it misses, change only one thing: camera move, subject or model."
+   "Pick the example closest to your shot",
+   "Confirm the model in Video Studio",
+   "Rewrite the prompt with a camera move",
+   "Set aspect ratio and duration",
+   "Generate and check the result",
+   "Refine by changing one thing"
   ],
   "launchIt": [
    "Use the clip as B-roll, a looping background or an ad opener in your editor.",
@@ -1131,6 +3112,66 @@ export const LESSONS_STUDIO = [
    "19-quick-generators::text-to-video-shot-4",
    "19-quick-generators::text-to-video-shot-5",
    "19-quick-generators::text-to-video-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Pick the example closest to your shot",
+    "body": "Open #/text-to-video and read the Example Prompts. Click Try this on the one whose camera movement matches your need; it opens Video Studio with the prompt filled in.",
+    "example": "A drone shot flying over a futuristic city at sunset",
+    "expect": "Video Studio opens with the example text in the prompt box.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-video/captions.vtt",
+     "poster": "/guides/text-to-video/example-prompts.webp",
+     "start": 69.1,
+     "end": 82.6,
+     "label": "Example Prompts"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Confirm the model in Video Studio",
+    "body": "Check the model button, because cards like Kling v2.5 or Hailuo 2.3 have no match and Video Studio falls back to Seedance Lite. Re-pick the model you want.",
+    "example": "Search the picker for your model name",
+    "expect": "The model button shows the model you intend to use.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-video/captions.vtt",
+     "poster": "/guides/text-to-video/available-models.webp",
+     "start": 55.3,
+     "end": 68.8,
+     "label": "Available Models"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Rewrite the prompt with a camera move",
+    "body": "Describe subject, camera move and light in one or two sentences. Video prompts work best when they say how the camera moves.",
+    "example": "Slow push-in on a steaming espresso cup, morning window light, soft background blur",
+    "expect": "The prompt names a subject, a camera move and the light."
+   },
+   {
+    "n": 4,
+    "title": "Set aspect ratio and duration",
+    "body": "Set these in Video Studio, not on the launcher, since durations and resolutions depend on the model. Match the final placement.",
+    "example": "Vertical for a Reel or Short",
+    "expect": "Ratio and duration match where the clip will be used."
+   },
+   {
+    "n": 5,
+    "title": "Generate and check the result",
+    "body": "Click Generate in Video Studio. Watch for the camera move you asked for, warping on the subject and a usable last frame.",
+    "expect": "You have a clip and know whether the move, subject and ending are usable."
+   },
+   {
+    "n": 6,
+    "title": "Refine by changing one thing",
+    "body": "If it misses, change only the camera move, the subject or the model. Changing several at once hides what actually helped.",
+    "expect": "The second clip differs from the first in just one respect."
+   }
   ]
  },
  {
@@ -1150,12 +3191,12 @@ export const LESSONS_STUDIO = [
    "The grid shows 19 featured models out of 188 image-to-video models, so treat it as a map of families."
   ],
   "doIt": [
-   "Open #/image-to-video and click Try this on an example like \"Create a dynamic zoom out effect\".",
-   "Click the image (start frame) button in Video Studio and attach your picture first.",
-   "Open the model picker and choose an image-to-video model such as Kling I2V; the launcher card was not carried over.",
-   "Make the prompt motion only, e.g. \"Slow zoom out revealing the full product, background stays still\".",
-   "Click Generate; check the first frame matches your image and the subject does not warp.",
-   "If motion is too wild, soften with \"gentle\" or \"slow\"; if too still, name the camera move."
+   "Choose a motion example",
+   "Attach your image first",
+   "Pick an image-to-video model",
+   "Write motion only",
+   "Generate and check the first frame",
+   "Tune the amount of motion"
   ],
   "launchIt": [
    "Turn product photos into short animated ads, keeping the still as the poster frame.",
@@ -1178,6 +3219,75 @@ export const LESSONS_STUDIO = [
    "19-quick-generators::image-to-video-shot-4",
    "19-quick-generators::image-to-video-shot-5",
    "19-quick-generators::image-to-video-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Choose a motion example",
+    "body": "Open #/image-to-video and click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.",
+    "example": "Create a dynamic zoom out effect",
+    "expect": "Video Studio is open with the motion text in the prompt box.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/captions.vtt",
+     "poster": "/guides/image-to-video/example-animations.webp",
+     "start": 30.8,
+     "end": 41.1,
+     "label": "Example Animations"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Attach your image first",
+    "body": "Click the image (start frame) button in Video Studio and attach your picture. This switches it to image-to-video; generating before this makes a text-to-video clip instead.",
+    "example": "Your product photo",
+    "expect": "The studio shows your image as the start frame in image-to-video mode.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/captions.vtt",
+     "poster": "/guides/image-to-video/animate-your-images.webp",
+     "start": 56.8,
+     "end": 67.8,
+     "label": "Animate Your Images"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Pick an image-to-video model",
+    "body": "Open the model picker and search for a model name, because the launcher card you clicked was not carried over. Choose it only after the image is attached.",
+    "example": "Kling I2V or Seedance I2V",
+    "expect": "The picker lists image-to-video models and yours is selected.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/captions.vtt",
+     "poster": "/guides/image-to-video/available-models.webp",
+     "start": 21.8,
+     "end": 30.5,
+     "label": "Available Models"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Write motion only",
+    "body": "The image already shows the scene, so describe movement and camera work, and say what must stay still.",
+    "example": "Slow zoom out revealing the full product, background stays still",
+    "expect": "The prompt names a movement and does not re-describe the picture."
+   },
+   {
+    "n": 5,
+    "title": "Generate and check the first frame",
+    "body": "Click Generate in Video Studio. Check that the first frame matches your image and the subject does not warp.",
+    "expect": "The clip starts from your image and the subject keeps its shape."
+   },
+   {
+    "n": 6,
+    "title": "Tune the amount of motion",
+    "body": "If the motion is too wild, soften the wording with words like gentle or slow. If it barely moves, name the camera move more directly.",
+    "expect": "A second take with more natural movement."
+   }
   ]
  },
  {
@@ -1197,12 +3307,12 @@ export const LESSONS_STUDIO = [
    "Video uploads are limited to 50MB, so trim long clips and keep the original safe."
   ],
   "doIt": [
-   "State the job in one sentence first, e.g. \"remove the logo\" or \"extend the last scene\".",
-   "Check the file: under 50MB, short, and footage you have the right to edit.",
-   "Open #/video-to-video and click Get Started Free, or use GTM Boost, click Boost, then Apply for prompt help.",
-   "In Video Studio click the video button, attach the clip and pick the workflow that matches your sentence.",
-   "Add a prompt only if asked, e.g. \"warm cinematic color grade, keep the action unchanged\", then click Generate.",
-   "Compare with the original, checking motion, faces and edges, and keep both versions."
+   "State the job in one sentence",
+   "Check the file before you upload",
+   "Open Video Studio from the launcher",
+   "Attach the clip and pick a workflow",
+   "Add a prompt only if asked, then Generate",
+   "Compare with the original"
   ],
   "launchIt": [
    "Offer clip cleanup and restyling as a service, which can be cheaper for clients than a reshoot.",
@@ -1223,6 +3333,74 @@ export const LESSONS_STUDIO = [
    "19-quick-generators::video-to-video-shot-2",
    "19-quick-generators::video-to-video-shot-3",
    "19-quick-generators::video-to-video-shot-4"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "State the job in one sentence",
+    "body": "Before clicking, decide what you want from the clip, because that picks the workflow. Options in Video Studio include watermark removal, Edit video, Extend uploaded video and Motion transfer.",
+    "example": "Remove the logo, or extend the last scene",
+    "expect": "You have one sentence naming the job and the workflow.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/captions.vtt",
+     "poster": "/guides/video-to-video/title-banner.webp",
+     "start": 13.8,
+     "end": 25.5,
+     "label": "Title banner"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Check the file before you upload",
+    "body": "Video uploads are limited to 50MB, so trim or compress long clips and keep the original safe. Only use footage you own or are licensed to edit.",
+    "expect": "Your clip is under 50MB and a copy of the original is stored."
+   },
+   {
+    "n": 3,
+    "title": "Open Video Studio from the launcher",
+    "body": "Open #/video-to-video and click Get Started Free. For help wording an edit, click GTM Boost, describe the video, click Boost, then Apply.",
+    "example": "Describe the clip and the look you want",
+    "expect": "Video Studio opens, in text-to-video until you attach a video.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/captions.vtt",
+     "poster": "/guides/video-to-video/get-started-free.webp",
+     "start": 25.9,
+     "end": 39.1,
+     "label": "Get Started Free"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Attach the clip and pick a workflow",
+    "body": "Click the video button in Video Studio and attach your clip. The studio switches to its video-to-video list of 77 entries, starting with AI Video Watermark Remover.",
+    "expect": "The model list changes and you can select the workflow you chose.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/captions.vtt",
+     "poster": "/guides/video-to-video/video-to-video-in-video-studio.webp",
+     "start": 58,
+     "end": 71.1,
+     "label": "Video-to-video in Video Studio"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Add a prompt only if asked, then Generate",
+    "body": "Some workflows need a prompt or a character image; watermark removal needs neither. Fill what the workflow asks for, then click Generate.",
+    "example": "Warm cinematic color grade, keep the action unchanged",
+    "expect": "A new clip is generated with the inputs the workflow required."
+   },
+   {
+    "n": 6,
+    "title": "Compare with the original",
+    "body": "Play the result next to your original and check motion, faces and edges. Keep both versions until you are sure.",
+    "expect": "You can say what changed and whether the result is usable."
+   }
   ]
  },
  {
@@ -1242,12 +3420,11 @@ export const LESSONS_STUDIO = [
    "Only edit footage you own or are licensed to edit; removal runs on your API key and upload needs credits."
   ],
   "doIt": [
-   "Pick the card by problem: standard watermark or logo, Seedance 2.0 watermark, or subject cutout.",
-   "Click Remove Watermarks Free; sign in and add credits if you see Please sign in and add api credits.",
-   "Test a short clip under 50MB and keep the original untouched in another folder.",
-   "Click the video button left of the prompt and choose the clip; the model switches to AI Video Watermark Remover.",
-   "Leave the prompt empty, click Generate, and play the output all the way through.",
-   "Check where the watermark was for blur or ghosting, then download and run the full clip."
+   "Pick the card that fits the problem",
+   "Open Video Studio and sign in",
+   "Prepare a short test clip",
+   "Upload with the video button",
+   "Generate and review the result"
   ],
   "launchIt": [
    "Offer footage clean-up for clients' own branded clips, with their permission documented.",
@@ -1270,6 +3447,66 @@ export const LESSONS_STUDIO = [
    "19-quick-generators::video-watermark-remover-shot-4",
    "19-quick-generators::video-watermark-remover-shot-5",
    "19-quick-generators::video-watermark-remover-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Pick the card that fits the problem",
+    "body": "The Available Tools cards all open Video Studio with a model chosen for you. Use the watermark card for logos and captions, the Seedance 2 card for its watermark, and Video Background Remover to cut out the subject.",
+    "example": "AI Video Watermark Remover for a channel logo",
+    "expect": "You know which card matches your clip.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/captions.vtt",
+     "poster": "/guides/video-watermark-remover/logo-seedance-and-background-remover-cards.webp",
+     "start": 58.6,
+     "end": 72.6,
+     "label": "Logo, Seedance and Background Remover cards"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Open Video Studio and sign in",
+    "body": "Click Remove Watermarks Free to open Video Studio. Removal needs an API key and credits; without them you see Please sign in and add api credits.",
+    "expect": "Video Studio is open and you are signed in with credits.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/captions.vtt",
+     "poster": "/guides/video-watermark-remover/remove-watermarks-free-button.webp",
+     "start": 12.6,
+     "end": 22.8,
+     "label": "Remove Watermarks Free button"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Prepare a short test clip",
+    "body": "Use a short clip under the 50MB upload limit first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.",
+    "expect": "A short test clip plus a safe copy of the original."
+   },
+   {
+    "n": 4,
+    "title": "Upload with the video button",
+    "body": "Click the video button left of the prompt (tooltip Upload video to remove watermark) and choose the clip. The model switches to AI Video Watermark Remover and the prompt is greyed out.",
+    "expect": "The prompt reads Video ready, click Generate to remove watermark, and the button shows a green tick.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/captions.vtt",
+     "poster": "/guides/video-watermark-remover/removing-a-watermark-in-video-studio.webp",
+     "start": 72.8,
+     "end": 85.5,
+     "label": "Removing a watermark in Video Studio"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Generate and review the result",
+    "body": "Leave the prompt empty and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.",
+    "expect": "A clean video with no visible smear; if good, download it and run the full clip."
+   }
   ]
  },
  {
@@ -1289,12 +3526,12 @@ export const LESSONS_STUDIO = [
    "Nothing is stored until you click Save, and the header shortcuts do not save for you."
   ],
   "doIt": [
-   "Open the brand and check the screenshot and logo; if the logo is wrong, paste a PNG, JPG or WebP address into Logo URL.",
-   "Rewrite Brand Name, Tagline, Value Proposition and Target Audience, e.g. \"Busy dentists who want more booked appointments\".",
-   "Click the x on generic tone chips, then type your own words like \"warm\" or \"plain-spoken\" and press Enter.",
-   "Add three Key Messages, e.g. \"Same-week appointments\", and correct the Primary and Secondary swatches with the color picker.",
-   "Keep the real brand typeface first in Detected Fonts, since it shows as (brand) in the Asset Editor.",
-   "Click Save, wait for \"Saved!\", reload to confirm the edits stuck, then open New campaign or Photo Studio."
+   "Check the screenshot and logo against the real site",
+   "Rewrite the brand detail fields",
+   "Replace generic tone words and add key messages",
+   "Correct the Primary and Secondary colors",
+   "Put the real brand font first",
+   "Save, reload and move on"
   ],
   "launchIt": [
    "Make brand setup a paid first step for every client project.",
@@ -1318,6 +3555,104 @@ export const LESSONS_STUDIO = [
    "20-brand-and-campaigns::brand-dna-editor-shot-4",
    "20-brand-and-campaigns::brand-dna-editor-shot-5",
    "20-brand-and-campaigns::brand-dna-editor-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Check the screenshot and logo against the real site",
+    "body": "Open the brand from Brand Studio and compare the website screenshot and logo preview with the live site. If the logo is wrong, paste a PNG, JPG or WebP address into Logo URL, because Campaign Studio only uses those formats as a reference.",
+    "example": "Logo URL: https://yourclient.com/logo.png",
+    "expect": "The correct logo shows in the preview and the header reads the real brand name.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/captions.vtt",
+     "poster": "/guides/brand-dna-editor/website-screenshot-and-logo.webp",
+     "start": 15.2,
+     "end": 28.5,
+     "label": "Website screenshot and logo"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Rewrite the brand detail fields",
+    "body": "Fix Brand Name, Tagline, Value Proposition and Target Audience. These fields are written into every campaign concept, so plain, specific sentences give you better results later.",
+    "example": "Target Audience: Busy dentists who want more booked appointments",
+    "expect": "Every text field reads like the client would say it, with no generic filler left.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/captions.vtt",
+     "poster": "/guides/brand-dna-editor/brand-details-fields.webp",
+     "start": 28.9,
+     "end": 40.1,
+     "label": "Brand details fields"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Replace generic tone words and add key messages",
+    "body": "Click the x on generic chips in Tone of Voice and Brand Personality, then type your own word and press Enter. Add three Key Messages the same way so concepts and copy are written to match them.",
+    "example": "Tone: warm, plain-spoken. Key Message: Same-week appointments",
+    "expect": "Each list shows only chips that sound like the brand, including three Key Messages.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/captions.vtt",
+     "poster": "/guides/brand-dna-editor/tone-of-voice-brand-personality-and-key-messages.webp",
+     "start": 40.6,
+     "end": 52.9,
+     "label": "Tone of Voice, Brand Personality and Key Messages"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Correct the Primary and Secondary colors",
+    "body": "Under Colors, click a swatch to change it with the color picker, click its x to remove it, or click + to add a new one. The palette is written into campaign image prompts and offered as swatches in the Asset Editor.",
+    "example": "Primary: the exact hex from the client style guide",
+    "expect": "The swatches match the client brand colors, with no stray ad-banner colors left.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/captions.vtt",
+     "poster": "/guides/brand-dna-editor/colors.webp",
+     "start": 65.4,
+     "end": 77.7,
+     "label": "Colors"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Put the real brand font first",
+    "body": "In Detected Fonts, add or remove font names so the true brand typeface is first. It appears first in the Asset Editor Font list marked (brand), and new campaign assets use it by default.",
+    "example": "Detected Fonts: add Playfair Display",
+    "expect": "The brand font is the first chip in the Detected Fonts list.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/captions.vtt",
+     "poster": "/guides/brand-dna-editor/detected-fonts.webp",
+     "start": 53.4,
+     "end": 64.9,
+     "label": "Detected Fonts"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Save, reload and move on",
+    "body": "Click Save in the header and wait for the button to read \"Saved!\", because nothing is stored before that. Then reload to confirm the edits stuck before opening New campaign or Photo Studio, which do not save for you.",
+    "example": "Click Save, wait for \"Saved!\", then press reload",
+    "expect": "After reload, every field, chip and color is still your corrected version.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/captions.vtt",
+     "poster": "/guides/brand-dna-editor/save.webp",
+     "start": 103.4,
+     "end": 114.8,
+     "label": "Save"
+    }
+   }
   ]
  },
  {
@@ -1337,12 +3672,12 @@ export const LESSONS_STUDIO = [
    "Resolution (1k, 2k default, 4k) applies to the whole batch, so start small to save cost."
   ],
   "doIt": [
-   "Add a sharp, evenly lit product photo with the reference button (Upload new, From URL or Library, up to 10MB).",
-   "Pick the brand in the dropdown, ideally one with a PNG, JPG or WebP logo, and type a Direction like \"warm autumn mood, keep the label\".",
-   "Leave Resolution at 2k and select three presets, e.g. \"Studio white\", \"Lifestyle natural\" and \"Gradient modern\".",
-   "Click Generate Product Photos and check for \"Generated N photos\" and any red error cards.",
-   "Inspect each result at full size for a changed label, shape or color; if altered, tighten the Direction and try again.",
-   "Click Download on the keepers, or \"Animate →\" on a favorite to start a short video."
+   "Add a sharp, evenly lit product photo",
+   "Pick the brand and write a Direction",
+   "Select three presets at 2k",
+   "Generate and check the results",
+   "Inspect each photo for product changes",
+   "Download keepers or animate a favorite"
   ],
   "launchIt": [
    "Sell a product photo pack to small stores: one source photo in, white, lifestyle and banner images out.",
@@ -1366,6 +3701,96 @@ export const LESSONS_STUDIO = [
    "20-brand-and-campaigns::photo-studio-shot-4",
    "20-brand-and-campaigns::photo-studio-shot-5",
    "20-brand-and-campaigns::photo-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Add a sharp, evenly lit product photo",
+    "body": "Click the reference button at the top and choose Upload new, From URL or Library. Everything is staged from this one image, so a sharp, evenly lit photo gives the best results. Images only, up to 10MB.",
+    "example": "candle-kitchen-table.jpg",
+    "expect": "The product thumbnail appears next to the brand dropdown.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/captions.vtt",
+     "poster": "/guides/photo-studio/product-image.webp",
+     "start": 12.6,
+     "end": 31.1,
+     "label": "Product image"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Pick the brand and write a Direction",
+    "body": "Choose a brand in the dropdown so its logo, colors and imagery style are used. Then add a Direction for details the preset does not cover. A PNG, JPG or WebP logo works best, since SVG logos are left out.",
+    "example": "Direction: warm autumn mood, keep the label exactly",
+    "expect": "The brand is selected and your Direction text is in the box.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/captions.vtt",
+     "poster": "/guides/photo-studio/brand-selector.webp",
+     "start": 31.6,
+     "end": 42.9,
+     "label": "Brand selector"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Select three presets at 2k",
+    "body": "Leave Resolution at 2k and hover over presets to read what each stages. Click to select; each one becomes one finished photo with its own fixed aspect ratio. Start with a few, since more presets cost more.",
+    "example": "Studio white, Lifestyle natural, Gradient modern",
+    "expect": "Three presets are highlighted, each showing its aspect ratio such as 1:1.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/captions.vtt",
+     "poster": "/guides/photo-studio/photo-style-presets.webp",
+     "start": 64.6,
+     "end": 81.5,
+     "label": "Photo style presets"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Generate and check the results",
+    "body": "Click Generate Product Photos. It makes one photo per preset, two at a time, and ends with \"Generated N photos\". Check for any red \"Error generating photo\" cards.",
+    "example": "Click Generate Product Photos",
+    "expect": "One result card per preset showing style, category, aspect and resolution.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/captions.vtt",
+     "poster": "/guides/photo-studio/generate-product-photos.webp",
+     "start": 103.8,
+     "end": 113.9,
+     "label": "Generate Product Photos"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Inspect each photo for product changes",
+    "body": "Open each result at full size and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.",
+    "example": "Direction: keep the label and wax color exactly",
+    "expect": "Every keeper shows the same product shape, label and colors as your source.",
+    "media": {
+     "type": "image",
+     "src": "/guides/photo-studio/result-cards-and-download.webp",
+     "label": "Result cards and Download"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Download keepers or animate a favorite",
+    "body": "Click Download on the photos you want, since results on the page are cleared when you leave. Use \"Animate →\" on a favorite to open Animate Studio with that photo loaded.",
+    "example": "Animate → on a Golden hour 16:9 result",
+    "expect": "Files are downloaded, or Animate Studio opens with your photo loaded.",
+    "media": {
+     "type": "image",
+     "src": "/guides/photo-studio/animate.webp",
+     "label": "Animate"
+    }
+   }
   ]
  },
  {
@@ -1385,12 +3810,12 @@ export const LESSONS_STUDIO = [
    "Nothing is kept until you click Save, and there is no undo or export button."
   ],
   "doIt": [
-   "Click Edit on an asset in Campaign Studio or a campaign page, since opening #/asset-edit directly shows \"Asset not found\".",
-   "On the Headline tab, shorten the text, e.g. \"Gift the glow\", then set Position to empty space and Size to large or huge.",
-   "Set text Color for contrast, then give the CTA a brand-color Background so it looks like a button.",
-   "Choose the Font, using the (brand) one if it displays right, otherwise a system font like Georgia.",
-   "If the picture is wrong, use Clean background (no text) rather than Swap image, which can duplicate the headline.",
-   "Click Save, confirm \"Asset saved\", then use Back to campaign to check the card."
+   "Open an asset with the Edit button",
+   "Shorten the headline and place it",
+   "Set text color and a button background",
+   "Choose the font",
+   "Fix a bad picture with Clean background",
+   "Save and check the campaign page"
   ],
   "launchIt": [
    "Charge for finished creatives, not raw generations: brand fonts, colors and readable copy are what clients post.",
@@ -1413,6 +3838,100 @@ export const LESSONS_STUDIO = [
    "20-brand-and-campaigns::asset-editor-shot-4",
    "20-brand-and-campaigns::asset-editor-shot-5",
    "20-brand-and-campaigns::asset-editor-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open an asset with the Edit button",
+    "body": "Click Edit on an asset in Campaign Studio or on a campaign page. Opening #/asset-edit directly shows \"Asset not found\". The canvas appears in the platform shape with headline, body and CTA over the picture.",
+    "example": "Edit on an Instagram Feed asset",
+    "expect": "A 1:1 canvas shows the picture with three text blocks at the bottom left.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/captions.vtt",
+     "poster": "/guides/asset-editor/canvas.webp",
+     "start": 13.1,
+     "end": 25.7,
+     "label": "Canvas"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Shorten the headline and place it",
+    "body": "Select the Headline tab, rewrite the text shorter, then set Position to a spot with empty space and Size to large or huge. Position is a nine-button grid, so there is no free dragging.",
+    "example": "Text: Gift the glow. Position: top left. Size: huge",
+    "expect": "The headline sits in empty picture space and is the biggest block.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/captions.vtt",
+     "poster": "/guides/asset-editor/position.webp",
+     "start": 51.7,
+     "end": 62.7,
+     "label": "Position"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Set text color and a button background",
+    "body": "Choose a text Color that contrasts with the picture, using white, black or a brand swatch. Then on the CTA tab set a Background so the CTA looks like a pill-shaped button.",
+    "example": "CTA Background: your brand primary color",
+    "expect": "All three text blocks are readable over the busiest part of the picture.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/captions.vtt",
+     "poster": "/guides/asset-editor/background.webp",
+     "start": 87,
+     "end": 100.2,
+     "label": "Background"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Choose the font",
+    "body": "Open the Font dropdown, which lists your brand Detected Fonts marked (brand) and then system fonts. Use the brand font if it displays correctly in your browser, otherwise pick a system font.",
+    "example": "Font: Georgia",
+    "expect": "The text shows in the chosen typeface, not a default fallback.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/captions.vtt",
+     "poster": "/guides/asset-editor/font.webp",
+     "start": 100.2,
+     "end": 114.2,
+     "label": "Font"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Fix a bad picture with Clean background",
+    "body": "If the picture is wrong, use Clean background to make a new picture with no text. Swap image draws the headline into the picture, so the headline can appear twice. You can also use Upload image for your own photo.",
+    "example": "Click Clean background",
+    "expect": "The status reads \"New image ready — save to keep it\" and no headline is baked in.",
+    "media": {
+     "type": "image",
+     "src": "/guides/asset-editor/swap-image-and-clean-background.webp",
+     "label": "Swap image and Clean background"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Save and check the campaign page",
+    "body": "Click Save and look for the \"Asset saved\" toast, since there is no undo or auto-save. Then use Back to campaign to see the card with your new text.",
+    "example": "Save, then ← Back to campaign",
+    "expect": "The toast says \"Asset saved\" and the campaign card shows the new headline.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/captions.vtt",
+     "poster": "/guides/asset-editor/save.webp",
+     "start": 114.4,
+     "end": 123.7,
+     "label": "Save"
+    }
+   }
   ]
  },
  {
@@ -1433,12 +3952,12 @@ export const LESSONS_STUDIO = [
    "Each goal's run is saved as a campaign in your browser; a different goal starts a new one."
   ],
   "doIt": [
-   "Open Campaign Studio from the Brand DNA page with New campaign, and confirm the brand name in the header.",
-   "Click a goal like Product Launch and type a direction such as \"Holiday gifting season\", then click Generate Concepts.",
-   "Read the four cards and click Select on the one that sounds most like the brand, before choosing platforms.",
-   "Turn on two or three chips, e.g. Instagram Feed, Instagram Story and Email Header, then click Generate Assets.",
-   "Review every headline and CTA on the cards, and click Edit to fix copy and layout in the Asset Editor.",
-   "Click View campaign to see goal, concepts and assets together, and Animate the strongest picture if needed."
+   "Open Campaign Studio for the right brand",
+   "Pick a goal and add a direction",
+   "Generate Concepts and choose one",
+   "Turn on two or three platform chips",
+   "Generate Assets and review the copy",
+   "View the campaign and animate the best asset"
   ],
   "launchIt": [
    "Package a campaign-in-a-box: the chosen concept plus platform-sized creatives and copy.",
@@ -1462,6 +3981,104 @@ export const LESSONS_STUDIO = [
    "20-brand-and-campaigns::campaign-studio-shot-4",
    "20-brand-and-campaigns::campaign-studio-shot-5",
    "20-brand-and-campaigns::campaign-studio-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open Campaign Studio for the right brand",
+    "body": "Start from the Brand DNA page with New campaign after saving a corrected brand. Campaign Studio uses that record, so confirm the header shows the right brand name and industry.",
+    "example": "Brand DNA page, then New campaign",
+    "expect": "The header reads Campaign Studio with your brand name and industry.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+     "poster": "/guides/campaign-studio/campaign-goal.webp",
+     "start": 11.5,
+     "end": 22.3,
+     "label": "Campaign Goal"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Pick a goal and add a direction",
+    "body": "Click one of the six goal cards, then type an optional direction. The goal steers the four concepts and the direction narrows them to a season or offer.",
+    "example": "Product Launch + \"Holiday gifting season\"",
+    "expect": "The chosen goal card is highlighted and the direction box holds your text.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+     "poster": "/guides/campaign-studio/optional-direction-or-theme.webp",
+     "start": 22.8,
+     "end": 32.4,
+     "label": "Optional direction or theme"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Generate Concepts and choose one",
+    "body": "Click Generate Concepts and wait for four cards with title, key message, CTA and tone notes. Click Select on the one that sounds most like the brand, before choosing platforms, because selecting clears platform chips.",
+    "example": "Select the concept whose tone notes fit the brand",
+    "expect": "One card is marked Selected and the Assets step opens.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+     "poster": "/guides/campaign-studio/select-a-concept.webp",
+     "start": 46.2,
+     "end": 56.6,
+     "label": "Select a concept"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Turn on two or three platform chips",
+    "body": "Toggle the chips for the platforms you need, each with its own picture shape and word limits. Start with a few to check the style before generating the full set.",
+    "example": "Instagram Feed, Instagram Story, Email Header",
+    "expect": "The chosen chips are highlighted, at least one on.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+     "poster": "/guides/campaign-studio/platform-chips.webp",
+     "start": 57,
+     "end": 68.5,
+     "label": "Platform chips"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Generate Assets and review the copy",
+    "body": "Click Generate Assets and watch the status rows for running, done or error. Read every headline and CTA on the cards, and click Edit to fix copy and layout in the Asset Editor.",
+    "example": "Click Generate Assets",
+    "expect": "A toast says \"Generated N assets\" and each card shows picture, headline, body and CTA.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+     "poster": "/guides/campaign-studio/generate-assets.webp",
+     "start": 68.9,
+     "end": 78.9,
+     "label": "Generate Assets"
+    }
+   },
+   {
+    "n": 6,
+    "title": "View the campaign and animate the best asset",
+    "body": "Click View campaign to see goal, direction, concepts and all assets together on the campaign page. Use Animate on the strongest asset to send its picture to Animate Studio.",
+    "example": "View campaign, then Animate on the best asset",
+    "expect": "The campaign page lists the concepts and each generated asset with Edit and Animate.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+     "poster": "/guides/campaign-studio/view-campaign.webp",
+     "start": 92.4,
+     "end": 104.3,
+     "label": "View campaign"
+    }
+   }
   ]
  },
  {
@@ -1481,11 +4098,10 @@ export const LESSONS_STUDIO = [
    "Importing assets into a library needs sign-in, so download or import what you need before leaving."
   ],
   "doIt": [
-   "Open #/find-my-brand, and click Find My Brand if the modal does not appear.",
-   "Paste the home page, e.g. https://yourbusiness.com, or search by business name if you lack the site.",
-   "Click Find My Brand and wait while it reads \"Finding...\", then check the Discovered section.",
-   "Drag the logo and best product photos into their sections and remove blurry or irrelevant images.",
-   "If the logo is wrong or missing, pick another image or plan to upload your own in Personalizer."
+   "Open Find My Brand",
+   "Paste the website and run discovery",
+   "Search by name if you lack the website",
+   "Sort the assets and drop the junk"
   ],
   "launchIt": [
    "Use it as a free first look at every prospect before you pitch.",
@@ -1507,6 +4123,72 @@ export const LESSONS_STUDIO = [
    "20-brand-and-campaigns::find-my-brand-shot-2",
    "20-brand-and-campaigns::find-my-brand-shot-3",
    "20-brand-and-campaigns::find-my-brand-shot-4"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open Find My Brand",
+    "body": "Go to #/find-my-brand. The discovery modal opens by itself on arrival; if it is closed, click the Find My Brand button to reopen it. No sign-in is needed.",
+    "example": "Open #/find-my-brand",
+    "expect": "The modal shows a field with the placeholder https://yourbusiness.com.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
+     "poster": "/guides/find-my-brand/find-my-brand-button.webp",
+     "start": 11.9,
+     "end": 24.7,
+     "label": "Find My Brand button"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Paste the website and run discovery",
+    "body": "Paste the business home page, which usually holds the logo and best photos, then click Find My Brand. The button reads \"Finding...\" while it works.",
+    "example": "https://yourbusiness.com",
+    "expect": "Found logos, photos and products appear in the Discovered section.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
+     "poster": "/guides/find-my-brand/website-url-discovery.webp",
+     "start": 25.1,
+     "end": 37.5,
+     "label": "Website URL discovery"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Search by name if you lack the website",
+    "body": "If you only know the business name and place, use the business search instead. If a result says no website is listed, find the site yourself and paste it in the Website field. Search data comes from OpenStreetMap and may be incomplete.",
+    "example": "A local bakery name and its town",
+    "expect": "You get a business result and its website, or a message to paste one yourself.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
+     "poster": "/guides/find-my-brand/search-for-a-business-instead.webp",
+     "start": 37.9,
+     "end": 52,
+     "label": "Search for a business instead"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Sort the assets and drop the junk",
+    "body": "Drag the logo and best product photos into sections like logos or products. Open the viewer with Previous and Next, and remove blurry or irrelevant images.",
+    "example": "Drag the logo into the logos section",
+    "expect": "Only usable images remain, correctly sorted. If the logo is wrong, pick another or upload your own later.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
+     "poster": "/guides/find-my-brand/review-and-arrange.webp",
+     "start": 52.3,
+     "end": 65.1,
+     "label": "Review and arrange"
+    }
+   }
   ]
  },
  {
@@ -1527,12 +4209,12 @@ export const LESSONS_STUDIO = [
    "Save Canvas works only in this browser, so Export HTML doubles as your backup."
   ],
   "doIt": [
-   "Choose the Landing Page preset, add a Heading and type \"Hi {{firstName}}, a quick idea for {{company}}\".",
-   "Add a Text element using {{company}} and {{painPoint}}, then an Image via Upload image... for your logo.",
-   "Add a Button with your offer in Link URL, and style it in the Properties panel.",
-   "Create two or three sample contacts in the hub, pick one in Active Contact, and click Preview Personalized.",
-   "Switch contacts and check every token fills in; add any missing field to that profile.",
-   "Click Save Canvas, then Export HTML, allowing popups if the window is blocked."
+   "Choose a canvas size and add a heading",
+   "Write tokens into the heading and text",
+   "Add your logo and a button",
+   "Create sample contacts in the hub",
+   "Preview with each contact",
+   "Save the canvas and export HTML"
   ],
   "launchIt": [
    "Sell a personalized outreach pack: one branded template plus an exported page per prospect.",
@@ -1556,6 +4238,104 @@ export const LESSONS_STUDIO = [
    "20-brand-and-campaigns::personalizer-shot-4",
    "20-brand-and-campaigns::personalizer-shot-5",
    "20-brand-and-campaigns::personalizer-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Choose a canvas size and add a heading",
+    "body": "Pick a preset such as Landing Page, then click Heading in the element palette to add it. Match the size to where the page will live.",
+    "example": "Landing Page preset",
+    "expect": "A 1280x800 canvas appears with a new Heading element.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
+     "poster": "/guides/personalizer/canvas-size.webp",
+     "start": 24.1,
+     "end": 36.8,
+     "label": "Canvas size"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Write tokens into the heading and text",
+    "body": "Type the heading with a token, then add a Text element and use {{company}} and {{painPoint}}. Tokens are placeholders replaced with a contact's details when you preview or export.",
+    "example": "Hi {{firstName}}, a quick idea for {{company}}",
+    "expect": "The Properties panel lists the detected tokens in each element.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
+     "poster": "/guides/personalizer/tokens.webp",
+     "start": 37.2,
+     "end": 47.6,
+     "label": "Tokens"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Add your logo and a button",
+    "body": "Add an Image element and use Upload image... for your logo, which is stored in your Asset Library. Add a Button with your offer in Link URL and style it in the Properties panel.",
+    "example": "Link URL: your booking page",
+    "expect": "The logo and a styled button are on the canvas, inside the allowed 0-95 percent range.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
+     "poster": "/guides/personalizer/properties-panel.webp",
+     "start": 57.3,
+     "end": 65.7,
+     "label": "Properties panel"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Create sample contacts in the hub",
+    "body": "Open the Personalization hub at the bottom of the sidebar and create two or three client profiles with different names, companies and pain points. You will flip between them while previewing.",
+    "example": "Ana at Bright Dental, pain point: no-shows",
+    "expect": "Your profiles appear in the Active Contact dropdown.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
+     "poster": "/guides/personalizer/personalization-hub.webp",
+     "start": 66.1,
+     "end": 77.4,
+     "label": "Personalization hub"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Preview with each contact",
+    "body": "Pick a contact in Active Contact and click Preview Personalized. Switch contacts and check every token fills in; if something is blank, add the missing field to that profile.",
+    "example": "Preview with two different contacts",
+    "expect": "The toast says \"Preview updated\" and the page shows each person's details.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
+     "poster": "/guides/personalizer/active-contact-and-preview.webp",
+     "start": 48,
+     "end": 56.8,
+     "label": "Active Contact and preview"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Save the canvas and export HTML",
+    "body": "Click Save Canvas to keep your work in this browser, then Export HTML for a standalone page. If the window is blocked, allow popups for the site and click again.",
+    "example": "Save Canvas, then Export HTML",
+    "expect": "A new window opens with a page titled Personalized Page.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
+     "poster": "/guides/personalizer/export-html.webp",
+     "start": 77.8,
+     "end": 86.4,
+     "label": "Export HTML"
+    }
+   }
   ]
  },
  {
@@ -2284,11 +5064,11 @@ export const LESSONS_STUDIO = [
    "Recently Used keeps up to 8 chips in this browser, and only for tools you opened by clicking a hub card."
   ],
   "doIt": [
-   "Click the logo at the top left (\"All apps\") and check you see the three step cards and four sections.",
-   "Type \"upscale\" in \"Search apps...\", confirm only Upscale Suite remains, then try \"lip\" for Lip Sync Studio.",
-   "Plan the brief: Product Shot Studio for the photo, Video Studio for the clip, Audio Studio for the voiceover.",
-   "Open Video Studio from its card, click the logo to return, and check a \"Video Studio\" chip is in Recently Used.",
-   "After generating, open Library from My Work and check the result landed there."
+   "Open the Apps hub from the logo",
+   "Search for a tool by name",
+   "Plan a brief using the sections",
+   "Open a tool and check Recently Used",
+   "Find your results in Library"
   ],
   "launchIt": [
    "Start every session at the hub and click cards, so Recently Used becomes your real toolset.",
@@ -2308,6 +5088,77 @@ export const LESSONS_STUDIO = [
    "22-getting-started-and-library::apps-shot-1",
    "22-getting-started-and-library::apps-shot-2",
    "22-getting-started-and-library::apps-shot-3"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open the Apps hub from the logo",
+    "body": "Click the logo at the top left (its label is \"All apps\") to reach the hub. It is the one place that lists every tool, so make it your starting point instead of the side menu.",
+    "expect": "You see the three step cards (Choose an app, Create, Keep it) and four sections of cards.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/captions.vtt",
+     "poster": "/guides/apps/section-groups.webp",
+     "start": 24.3,
+     "end": 36.4,
+     "label": "Section groups"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Search for a tool by name",
+    "body": "Type a word into the \"Search apps...\" box. Cards are matched on name and description, and sections with no match disappear while the counts update.",
+    "example": "Type \"upscale\", then clear it and type \"lip\"",
+    "expect": "Only Upscale Suite remains for \"upscale\", and Lip Sync Studio for \"lip\".",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/captions.vtt",
+     "poster": "/guides/apps/search-apps.webp",
+     "start": 11.5,
+     "end": 23.9,
+     "label": "Search apps"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Plan a brief using the sections",
+    "body": "Start from the output you want rather than the tool name. Read Image apps for photos, Video apps for clips and audio, and note the studio for each part of the job before opening anything.",
+    "example": "Product Shot Studio, Video Studio, Audio Studio",
+    "expect": "You have one studio named for the photo, the clip and the voiceover.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/captions.vtt",
+     "poster": "/guides/apps/section-groups.webp",
+     "start": 24.3,
+     "end": 36.4,
+     "label": "Section groups"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Open a tool and check Recently Used",
+    "body": "Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the row builds up.",
+    "example": "Video Studio card",
+    "expect": "A \"Video Studio\" chip now shows in Recently Used, most recent first.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/captions.vtt",
+     "poster": "/guides/apps/recently-used.webp",
+     "start": 36.7,
+     "end": 50.7,
+     "label": "Recently Used"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Find your results in Library",
+    "body": "After you generate in any studio, open Library from the My Work section. The hub step card \"Keep it\" means results land there automatically.",
+    "expect": "Your new result is listed in Library without you saving anything."
+   }
   ]
  },
  {
@@ -2327,11 +5178,11 @@ export const LESSONS_STUDIO = [
    "Trending Templates (such as TikTok Video Creator) open the Template Studio, and the star adds a template to Your favorites."
   ],
   "doIt": [
-   "Open Explore and scroll all five sections once, noting any prompt or template you could use.",
-   "Click \"Try this prompt\" on \"Cyberpunk street market at night, neon signs, rain reflections, detailed\" and check Image Studio is pre-filled.",
-   "Check the selected model, press Generate, and confirm the result appears in Library.",
-   "Edit the prompt: keep the lighting and style, swap the subject to \"Tokyo ramen street\", and generate again to compare.",
-   "Click the TikTok Video Creator card, then star two templates and confirm they appear under Your favorites."
+   "Scan every section of Explore once",
+   "Send a curated prompt to Image Studio",
+   "Check the model, then generate",
+   "Edit the prompt using the pattern",
+   "Open a trending template and star two"
   ],
   "launchIt": [
    "Make Explore a Monday ritual: one prompt and one template, both produced.",
@@ -2351,6 +5202,78 @@ export const LESSONS_STUDIO = [
    "22-getting-started-and-library::explore-shot-1",
    "22-getting-started-and-library::explore-shot-2",
    "22-getting-started-and-library::explore-shot-3"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Scan every section of Explore once",
+    "body": "Open Explore from the left side menu and scroll through Your favorites, Trending Templates, Prompt Library, Browse by Category and All studios. Just look first and note anything you could use this week.",
+    "expect": "You have noted at least one prompt or template to try."
+   },
+   {
+    "n": 2,
+    "title": "Send a curated prompt to Image Studio",
+    "body": "In the Prompt Library choose a prompt and click \"Try this prompt\". It saves the prompt and opens Image Studio with the text already filled in.",
+    "example": "Cyberpunk street market at night, neon signs, rain reflections, detailed",
+    "expect": "Image Studio opens with that prompt in the prompt box.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/captions.vtt",
+     "poster": "/guides/explore/prompt-library.webp",
+     "start": 28.1,
+     "end": 41.5,
+     "label": "Prompt Library"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Check the model, then generate",
+    "body": "The model label in the library is only informational, so look at the model selected in Image Studio before you press Generate. Then find the result in Library.",
+    "example": "Match the label, for example flux-dev",
+    "expect": "A generated image appears, and the same image is in Library.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/captions.vtt",
+     "poster": "/guides/explore/prompt-library.webp",
+     "start": 28.1,
+     "end": 41.5,
+     "label": "Prompt Library"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Edit the prompt using the pattern",
+    "body": "Keep the lighting and style words and swap only the subject, then generate again. This teaches you the subject, setting, lighting, style pattern instead of copying one prompt.",
+    "example": "Tokyo ramen street at night, neon signs, rain reflections, detailed",
+    "expect": "Two images share the same mood but show different subjects.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/captions.vtt",
+     "poster": "/guides/explore/prompt-library.webp",
+     "start": 28.1,
+     "end": 41.5,
+     "label": "Prompt Library"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Open a trending template and star two",
+    "body": "Go back to Explore and click a Trending Templates card. It opens the Template Studio and asks for its own inputs. Click the star on two cards to add them to Your favorites.",
+    "example": "TikTok Video Creator",
+    "expect": "The studio asks for your photo and a description, and two stars show under Your favorites.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/captions.vtt",
+     "poster": "/guides/explore/trending-templates.webp",
+     "start": 13.8,
+     "end": 27.7,
+     "label": "Trending Templates"
+    }
+   }
   ]
  },
  {
@@ -2370,11 +5293,11 @@ export const LESSONS_STUDIO = [
    "The output tabs (Enhanced Prompt, Scene Beats, Voiceover, Negative Prompt) show what the AI receives, and you need a Muapi API key saved in Settings."
   ],
   "doIt": [
-   "Search \"Anime\", open Anime Converter, and check it asks for \"Upload your photo\" and a description.",
-   "Upload a well-lit portrait, describe it as \"a barista smiling behind the counter, warm morning light\", and press Generate.",
-   "Open the Enhanced Prompt tab to read what was sent, then press Regenerate and Download the better one.",
-   "Pick the Salon & Barbershop chip after the divider and open Final Cut Film.",
-   "In Advanced set Business Type \"neighborhood barbershop\" and CTA \"Book your cut this week\", then generate and check the Voiceover tab."
+   "Search for a template and open it",
+   "Add your photo and description, then generate",
+   "Read the Enhanced Prompt and compare",
+   "Switch to an industry template",
+   "Steer it with Advanced controls"
   ],
   "launchIt": [
    "Star three to five templates per client type and work from the Favorites chip.",
@@ -2397,6 +5320,87 @@ export const LESSONS_STUDIO = [
    "22-getting-started-and-library::templates-shot-4",
    "22-getting-started-and-library::templates-shot-5",
    "22-getting-started-and-library::templates-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Search for a template and open it",
+    "body": "Type a look into \"Search templates...\" and click the matching card. It opens in the Template Studio and asks for your photo and a description.",
+    "example": "Search \"Anime\", open Anime Converter",
+    "expect": "The studio shows \"Upload your photo\" and a description field.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
+     "poster": "/guides/templates/template-categories-standard.webp",
+     "start": 14.8,
+     "end": 27.9,
+     "label": "Template categories (standard)"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Add your photo and description, then generate",
+    "body": "Upload a clear, well-lit photo and describe it in a sentence or two, then press Generate. Image templates fail with \"Please upload an image before generating.\" if no photo is attached.",
+    "example": "a barista smiling behind the counter, warm morning light",
+    "expect": "A result appears in the preview and is saved to Library.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
+     "poster": "/guides/templates/template-studio-model-and-media-sources.webp",
+     "start": 42.2,
+     "end": 55.4,
+     "label": "Template Studio: Model and Media Sources"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Read the Enhanced Prompt and compare",
+    "body": "The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to see what was sent, then press Regenerate and Download the better version.",
+    "expect": "You can read the expanded prompt and have one downloaded file.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
+     "poster": "/guides/templates/ai-enhancer.webp",
+     "start": 55.8,
+     "end": 69.6,
+     "label": "AI Enhancer"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Switch to an industry template",
+    "body": "Use the industry chips after the \"|\" divider, because earlier chips can show an empty list. Open a film template made for the business you are serving.",
+    "example": "Salon & Barbershop chip, then Final Cut Film",
+    "expect": "Industry templates are listed and the chosen one opens in the Template Studio.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
+     "poster": "/guides/templates/industry-niche-templates.webp",
+     "start": 28.4,
+     "end": 41.8,
+     "label": "Industry (niche) templates"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Steer it with Advanced controls",
+    "body": "Click Advanced and fill the optional fields to set the audience, tone and call to action. Generate again and open the Voiceover tab to borrow the suggested script.",
+    "example": "Business Type \"neighborhood barbershop\", CTA \"Book your cut this week\"",
+    "expect": "The video and the Voiceover script mention your business and call to action.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
+     "poster": "/guides/templates/advanced-controls.webp",
+     "start": 70,
+     "end": 81.2,
+     "label": "Advanced controls"
+    }
+   }
   ]
  },
  {
@@ -2416,12 +5420,12 @@ export const LESSONS_STUDIO = [
    "\"Copy link\" gives a lesson URL, bookmarks cover lessons only, and template text you type is not saved, so copy it out with \"Use Template\"."
   ],
   "doIt": [
-   "Open \"AI Video Ads & UGC\", then the lesson \"How AI UGC Actually Works\", and click \"Read full lesson\".",
-   "On the See tab click an example and \"Try this in <Studio>\", and check the studio opens pre-filled; do not generate yet.",
-   "On the Create tab open Ad Brief Checklist, press \"Show example\", clear it, and fill your own product and tone.",
-   "Click \"Use Template\", check it shows \"Copied!\", and paste the text into a note outside the app.",
-   "Mark the lesson complete, bookmark the next one, and check the Progress bar and \"Bookmarks (N)\" on the hub.",
-   "Click \"Copy link\", paste it into a new tab, and check it opens the same lesson."
+   "Open a track and a lesson",
+   "Read the full lesson on the Learn tab",
+   "Preview an example on the See tab",
+   "Fill a template on the Create tab",
+   "Mark progress and bookmark the next lesson",
+   "Share a lesson with Copy link"
   ],
   "launchIt": [
    "Block 30 minutes twice a week and finish one lesson each time: Learn, one example, one template.",
@@ -2444,6 +5448,96 @@ export const LESSONS_STUDIO = [
    "22-getting-started-and-library::smart-video-academy-shot-4",
    "22-getting-started-and-library::smart-video-academy-shot-5",
    "22-getting-started-and-library::smart-video-academy-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open a track and a lesson",
+    "body": "From the hub click a track card, then click a lesson under \"Lessons (N)\". Opening a lesson marks it in-progress, and the Learn tab shows the concept.",
+    "example": "AI Video Ads & UGC, then How AI UGC Actually Works",
+    "expect": "The lesson opens with Learn, See and Create tabs and a blue in-progress dot.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "poster": "/guides/smart-video-academy/track-page.webp",
+     "start": 28.3,
+     "end": 44.2,
+     "label": "Track page"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Read the full lesson on the Learn tab",
+    "body": "Read The problem and The concept, then click \"Read full lesson\" for the complete text. Reading first means the template in the Create tab will make sense.",
+    "expect": "The full text loads, and the button changes to \"Hide full lesson\".",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "poster": "/guides/smart-video-academy/lesson-page-learn-tab.webp",
+     "start": 42.4,
+     "end": 54.9,
+     "label": "Lesson page: Learn tab"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Preview an example on the See tab",
+    "body": "Click an example image or video to enlarge it, then click \"Try this in <Studio>\". It pre-fills a studio with the example text. Do not generate yet, since generation uses that studio's credits.",
+    "expect": "A studio opens with the example title and description as a prompt.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "poster": "/guides/smart-video-academy/lesson-page-see-tab.webp",
+     "start": 55.3,
+     "end": 69.2,
+     "label": "Lesson page: See tab"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Fill a template on the Create tab",
+    "body": "Click \"Open template\" on a linked template and press \"Show example\" to see a good answer. Clear it, fill your own fields, then click \"Use Template\" to copy the text.",
+    "example": "Ad Brief Checklist: your product and tone",
+    "expect": "The button shows \"Copied!\"; paste the text in a note, as template inputs are not saved.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "poster": "/guides/smart-video-academy/template-editor.webp",
+     "start": 109.3,
+     "end": 122.9,
+     "label": "Template editor"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Mark progress and bookmark the next lesson",
+    "body": "Click the round button to mark the lesson completed, then click the star (\"Bookmark for later\") on the next one. Both are stored in this browser only.",
+    "expect": "The Progress bar moves and \"Bookmarks (N)\" appears on the hub.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "poster": "/guides/smart-video-academy/progress-tracking.webp",
+     "start": 85.7,
+     "end": 97.7,
+     "label": "Progress tracking"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Share a lesson with Copy link",
+    "body": "On the lesson page click \"Copy link\" and paste it into a new tab to test it. Whoever opens it sees the lesson but not your progress or bookmarks.",
+    "expect": "The button shows \"Copied!\" and the pasted link opens the same lesson.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smart-video-academy/copy-link-share-a-lesson.webp",
+     "label": "Copy link (share a lesson)"
+    }
+   }
   ]
  },
  {
@@ -2463,11 +5557,11 @@ export const LESSONS_STUDIO = [
    "Uploads has \"Use in studio\", which sends a file to one of eight studios without re-uploading; Library itself cannot edit media."
   ],
   "doIt": [
-   "Open Library, click Images, and check the label shows a count such as \"Images · 4\".",
-   "Search a word you remember, such as \"perfume\", then clear it and flip the sort to Oldest first.",
-   "Hover a good result, press Copy prompt, check the toast says \"Prompt copied\", and paste it into Image Studio.",
-   "Press Save on your three best results and confirm they appear under Saved in Content.",
-   "Open Uploads, hover a file, press \"Use in studio\", choose Upscale Suite, and check the file is queued there."
+   "Filter by type and read the counts",
+   "Search by a word and change the sort",
+   "Copy a prompt to rebuild a result",
+   "Save your best results to Content",
+   "Reuse an upload with Use in studio"
   ],
   "launchIt": [
    "Download deliverables at the end of each session and press Save on anything reusable.",
@@ -2499,6 +5593,86 @@ export const LESSONS_STUDIO = [
    "22-getting-started-and-library::library-shot-3",
    "22-getting-started-and-library::library-shot-4",
    "22-getting-started-and-library::library-shot-5"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Filter by type and read the counts",
+    "body": "Open Library from the left side menu and click a filter button. The counts after All, Images, Videos and Audio cover generations only, not Uploads.",
+    "example": "Click Images",
+    "expect": "The label shows a count such as \"Images · 4\" and the grid shows only images.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
+     "poster": "/guides/library/filters-and-counts.webp",
+     "start": 12.5,
+     "end": 25.9,
+     "label": "Filters and counts"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Search by a word and change the sort",
+    "body": "Type a word you remember into \"Search by prompt or model...\", then clear it and use the sort menu. Search matches text only, not what is inside the image.",
+    "example": "perfume, then Oldest first",
+    "expect": "Only matching items show, and the order flips when you change the sort.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
+     "poster": "/guides/library/search-and-sort.webp",
+     "start": 26.4,
+     "end": 38.8,
+     "label": "Search and sort"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Copy a prompt to rebuild a result",
+    "body": "Hover a good result and press Copy prompt, which only appears if the item has a prompt. Paste it into Image Studio to recreate a similar image.",
+    "expect": "The toast says \"Prompt copied\" and pasting shows the original text.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
+     "poster": "/guides/library/quick-actions.webp",
+     "start": 39.2,
+     "end": 51.7,
+     "label": "Quick actions"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Save your best results to Content",
+    "body": "Hover your three best results and press Save on each. Library is the full history, so Save is how you mark keepers on a shorter shelf.",
+    "expect": "The toast says \"Saved to Content\" and the items show under Saved in Content.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
+     "poster": "/guides/library/quick-actions.webp",
+     "start": 39.2,
+     "end": 51.7,
+     "label": "Quick actions"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Reuse an upload with Use in studio",
+    "body": "Open the Uploads filter, hover a file and press \"Use in studio\". Pick a studio from the chooser so you do not have to upload the file again.",
+    "example": "Choose Upscale Suite",
+    "expect": "Upscale Suite opens with your file queued.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
+     "poster": "/guides/library/uploads-and-use-in-studio.webp",
+     "start": 64.1,
+     "end": 77.5,
+     "label": "Uploads and Use in studio"
+    }
+   }
   ]
  },
  {
@@ -2518,11 +5692,11 @@ export const LESSONS_STUDIO = [
    "Removing a saved item says \"(It stays in your Library.)\", but deleting from Library removes it from history."
   ],
   "doIt": [
-   "In Library hover your best result, press Save, and check the toast says \"Saved to Content\".",
-   "Open Content, click Saved, and confirm the item shows with its prompt and model.",
-   "Press Browse Stock Media, search \"coffee shop\", pick two clips, and check the PEXELS badge and credit.",
-   "Upload a short reference PDF or video and check it appears under the matching tab.",
-   "Search the client name in \"Search saved content...\", then open one item, check its size and attribution, and press Download."
+   "Save a result from Library",
+   "Find it under the Saved tab",
+   "Add free stock with Browse Stock Media",
+   "Upload a reference file",
+   "Search, preview and download"
   ],
   "launchIt": [
    "Name uploads with the client first, like \"BrightDental-logo-brief\", so search groups a project.",
@@ -2544,6 +5718,85 @@ export const LESSONS_STUDIO = [
    "22-getting-started-and-library::content-library-shot-3",
    "22-getting-started-and-library::content-library-shot-4",
    "22-getting-started-and-library::content-library-shot-5"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Save a result from Library",
+    "body": "In Library hover your best result and press Save. It copies the item to Content with its prompt and model, so keepers sit apart from your full history.",
+    "expect": "The toast says \"Saved to Content\".",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/captions.vtt",
+     "poster": "/guides/content-library/save-to-content.webp",
+     "start": 11.5,
+     "end": 26.3,
+     "label": "Save to Content"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Find it under the Saved tab",
+    "body": "Open Content from the left side menu and click the Saved tab. The status line gives a count, and saved items are stored in this browser only.",
+    "expect": "The item shows with its prompt and model, and the status line reads like \"1 items in saved\".",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/captions.vtt",
+     "poster": "/guides/content-library/save-to-content.webp",
+     "start": 11.5,
+     "end": 26.3,
+     "label": "Save to Content"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Add free stock with Browse Stock Media",
+    "body": "Press Browse Stock Media, search in the picker and choose clips. Each saves with the photographer credit, which you should keep when you publish.",
+    "example": "Search \"coffee shop\", pick two clips",
+    "expect": "Both clips appear with a PEXELS badge and \"Name on Pexels\" credit.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/captions.vtt",
+     "poster": "/guides/content-library/browse-stock-media.webp",
+     "start": 26.7,
+     "end": 43.1,
+     "label": "Browse Stock Media"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Upload a reference file",
+    "body": "Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files, and otherwise entries stay in this browser.",
+    "example": "A client brief PDF",
+    "expect": "The file shows under the matching tab, such as PDFs.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/captions.vtt",
+     "poster": "/guides/content-library/upload.webp",
+     "start": 43.5,
+     "end": 62,
+     "label": "Upload"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Search, preview and download",
+    "body": "Type the client name into \"Search saved content...\", then click an item to open the preview. Check the size and attribution, then press Download.",
+    "expect": "Only matching items show, and the file downloads from the preview.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/captions.vtt",
+     "poster": "/guides/content-library/preview.webp",
+     "start": 62.4,
+     "end": 76.2,
+     "label": "Preview"
+    }
+   }
   ]
  },
  {
@@ -2564,12 +5817,12 @@ export const LESSONS_STUDIO = [
    "Both render the MP4 inside your browser tab, so keep the tab open and in front."
   ],
   "doIt": [
-   "In Video Agent, type in 'What do you want to create?': 'Navy background, white headline Launching Friday, bar chart 120, 240, 480'.",
-   "In Video Agent, tune it in 'Tune your animation...' and use 'Use current frame of Preview as image in chat' to point at a problem.",
-   "In Video Agent, open Settings, set Duration (frames) and FPS, click Render & Download, then Download video.",
-   "In Motion Director (#/motion-director), write 'Make a 30 second launch film for https://your-product.com', pick an Aspect ratio and click Generate.",
-   "In Motion Director, answer the questions (Use Ink Press or Work it out together) and confirm with Looks right - write the storyboard.",
-   "In Motion Director, click Open in Motion Workbench, fix text with the Edit agent, click Export video and download the MP4."
+   "Describe your animation in Video Agent",
+   "Tune the preview by chatting",
+   "Set length and render the MP4",
+   "Brief Motion Director with your site",
+   "Answer the director and approve the storyboard",
+   "Edit and export the film"
   ],
   "launchIt": [
    "Sell the outcome: a launch film or animated explainer delivered as an MP4 in the client's aspect ratio.",
@@ -2587,6 +5840,116 @@ export const LESSONS_STUDIO = [
   "relatedAssetIds": [
    "21-agents-and-automation::video-agent-tour",
    "21-agents-and-automation::motion-director-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Describe your animation in Video Agent",
+    "body": "Open Video Agent from the Agents group and type exactly what should appear in 'What do you want to create?'. Include the words, colors and numbers, because the agent invents data you leave out.",
+    "example": "Navy background, white headline Launching Friday, bar chart 120, 240, 480",
+    "expect": "The agent writes the animation and it starts playing in the live preview.",
+    "studio": "video-agent",
+    "studioName": "Animation Agent",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/describe-your-animation.webp",
+     "start": 11.8,
+     "end": 23.4,
+     "label": "Describe your animation"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Tune the preview by chatting",
+    "body": "Ask for one change at a time in 'Tune your animation...'. To point at a problem, click 'Use current frame of Preview as image in chat', and type exact values if a chart is wrong.",
+    "example": "Make the bars teal and slow the headline fade",
+    "expect": "The preview shows the right text and colors before you spend time polishing.",
+    "studio": "video-agent",
+    "studioName": "Animation Agent",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/follow-up-chat-tune-your-animation.webp",
+     "start": 51.9,
+     "end": 62.4,
+     "label": "Follow-up chat (Tune your animation)"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Set length and render the MP4",
+    "body": "Open Settings and set Duration (frames) and FPS; length is frames divided by FPS. Close it, click Render & Download, keep the tab open and in front, then click Download video.",
+    "example": "450 frames at 30 FPS is 15 seconds",
+    "expect": "The button becomes Download video and the status reads 'Saved to your library'.",
+    "studio": "video-agent",
+    "studioName": "Animation Agent",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/render-and-download.webp",
+     "start": 85.4,
+     "end": 96,
+     "label": "Render & Download"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Brief Motion Director with your site",
+    "body": "Path B, for when you have a website. Open #/motion-director, write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.",
+    "example": "Make a 30 second launch film for https://your-product.com",
+    "expect": "The director starts reading your site and planning the film.",
+    "studio": "motion-director",
+    "studioName": "Motion Director",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/describe-your-motion-video-chat-composer.webp",
+     "start": 13.8,
+     "end": 29,
+     "label": "Describe your motion video (chat composer)"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Answer the director and approve the storyboard",
+    "body": "Choose Use Ink Press, Let the director pick shots or Work it out together, then confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard. Type any changes you want.",
+    "example": "Use Ink Press",
+    "expect": "A built film plays in the chat result card.",
+    "studio": "motion-director",
+    "studioName": "Motion Director",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/storyboard-planning-with-your-options.webp",
+     "start": 29.4,
+     "end": 39.7,
+     "label": "Storyboard planning with your options"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Edit and export the film",
+    "body": "Click Open in Motion Workbench, fix text with the Edit agent, then click Export video. Tick Fast draft (720p) for a quick check or Without music if you want silence, and keep the tab open.",
+    "example": "make the headline bigger",
+    "expect": "The export shows 'Exported' and you can download the MP4 and play it start to end.",
+    "studio": "motion-director",
+    "studioName": "Motion Director",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/export-video.webp",
+     "start": 103.4,
+     "end": 113,
+     "label": "Export video"
+    }
+   }
   ]
  },
  {
@@ -2606,12 +5969,12 @@ export const LESSONS_STUDIO = [
    "Test at 5 seconds and 480p first, then rerun at 720p or 1080p once the motion is right."
   ],
   "doIt": [
-   "In Image Studio (optional), type 'a red fox in a snowy forest, soft morning light', click Generate and then Download.",
-   "In Edit Studio (optional), pick Remove Background, upload under 'Source image', click Apply Edit, check Compare and Download.",
-   "In Animate Studio (#/animate), use the 'Upload image' tab, add the photo, write a Motion Prompt, pick 5 seconds and 480p, click Animate.",
-   "In Video Studio (#/video), attach the photo as the start frame ('Animate image'), choose the model with 'Select AI video model', click Generate.",
-   "In Video Studio, check the subject still looks like your photo, and click Regenerate if the motion is wrong.",
-   "In Video Studio, click Download (Animate Studio has it in the result card) and play the file."
+   "Create the photo in Image Studio (optional)",
+   "Clean the photo in Edit Studio (optional)",
+   "Animate the photo in Animate Studio",
+   "Or animate it in Video Studio for more control",
+   "Check the clip and try another take",
+   "Download your finished clip"
   ],
   "launchIt": [
    "Sell moving versions of photos clients already own, as a small package of clips with one retry on motion.",
@@ -2631,6 +5994,114 @@ export const LESSONS_STUDIO = [
    "17-image-studios::edit-studio-tour",
    "18-video-studios::animate-studio-tour",
    "18-video-studios::video-studio-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Create the photo in Image Studio (optional)",
+    "body": "If you have no photo, type a simple specific sentence in 'Describe the image you want to create', set the Aspect Ratio for where you will post, click Generate and then Download. Skip this if you already have a photo.",
+    "example": "a red fox in a snowy forest, soft morning light",
+    "expect": "An image file on your device, also in History and the Library.",
+    "studio": "image",
+    "studioName": "Image Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/text-to-image.webp",
+     "start": 10.6,
+     "end": 23.6,
+     "label": "Text-to-image"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Clean the photo in Edit Studio (optional)",
+    "body": "Click a tool card such as Remove Background, upload under 'Source image' (10MB max), click Apply Edit and check the Compare slider. Download the result, then upload it in the animation studio.",
+    "example": "Remove Background on a product photo",
+    "expect": "A cleaned-up image with an obvious subject, saved on your device.",
+    "studio": "edit",
+    "studioName": "Edit Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/captions.vtt",
+     "poster": "/guides/edit-studio/remove-background.webp",
+     "start": 32.5,
+     "end": 50.9,
+     "label": "Remove Background"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Animate the photo in Animate Studio",
+    "body": "Choose the 'Upload image' tab, add a JPEG, PNG or WebP under 10MB, write a Motion Prompt or tap a suggestion chip, and pick 5 seconds and 480p for a fast first test. Leave the model on Seedance Lite and click Animate.",
+    "example": "Slow orbit around the product, soft studio light",
+    "expect": "A video from 3 to 12 seconds appears in the result card, starting from your photo.",
+    "studio": "animate",
+    "studioName": "Animate Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/motion-prompt-and-suggestion-chips.webp",
+     "start": 45,
+     "end": 56.7,
+     "label": "Motion Prompt and suggestion chips"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Or animate it in Video Studio for more control",
+    "body": "Attach the photo as the start frame so the workflow switches to 'Animate image'. Use 'Select AI video model' to set model, aspect ratio, duration and resolution, then click Generate. Choose this when you need Keyframes (start + end).",
+    "example": "Camera pushes in slowly",
+    "expect": "A generated clip on the Video Studio result screen, starting from your photo.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/animate-image-image-to-video.webp",
+     "start": 25.5,
+     "end": 48.3,
+     "label": "Animate image (image-to-video)"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Check the clip and try another take",
+    "body": "Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate or shorten the prompt to one simple move; Extend only shows when the model has a continuation model.",
+    "expect": "The subject matches your photo and the motion matches what you asked for.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/result-actions.webp",
+     "start": 129.3,
+     "end": 139.4,
+     "label": "Result actions"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Download your finished clip",
+    "body": "Click Download on the result screen (Animate Studio has it in the result card). Earlier results are also kept in History and the Library.",
+    "expect": "The downloaded file plays on your device.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/result-actions.webp",
+     "start": 129.3,
+     "end": 139.4,
+     "label": "Result actions"
+    }
+   }
   ]
  },
  {
@@ -2650,12 +6121,11 @@ export const LESSONS_STUDIO = [
    "Keep music and voice on separate audio tracks so you can fix each one alone."
   ],
   "doIt": [
-   "In Product Shot Studio (#/commercial), upload under Product Media, keep 'Studio white background', click Generate Product Shot, then Download.",
-   "In Animate Studio, upload the shot, write 'camera slowly pushes in, soft light sweeps across the product', use 5 seconds and 480p, Animate, Download.",
-   "In Audio Studio, use Suno Create Music with a Style and Duration, or Minimax Speech Turbo for a voice-over, then Download Audio.",
-   "In Timeline Editor (#/timeline), click New project, import clips and audio, drag them in order and put music and voice on separate tracks.",
-   "In Timeline Editor's Export tab, pick Draft first, set Aspect ratio (9:16 for vertical), then Standard and click Render.",
-   "In Timeline Editor, click Open Export on the latest job and save the MP4 from the new tab."
+   "Make a clean product shot",
+   "Animate the product shot",
+   "Create music or a voice-over",
+   "Build the ad on the timeline",
+   "Export the ad as an MP4"
   ],
   "launchIt": [
    "Sell a product ad service: the client sends one sharp photo and a motion idea, you deliver an MP4 in their platform's ratio.",
@@ -2675,6 +6145,98 @@ export const LESSONS_STUDIO = [
    "18-video-studios::animate-studio-tour",
    "18-video-studios::audio-studio-tour",
    "21-agents-and-automation::timeline-editor-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Make a clean product shot",
+    "body": "Open Product Shot Studio at #/commercial with the toggle on Product shot, upload your photo under Product Media and keep the scene 'Studio white background'. Click Generate Product Shot, then Download.",
+    "example": "One sharp photo with the whole product visible on a plain background",
+    "expect": "The whole product is visible, not cropped or distorted.",
+    "studio": "commercial",
+    "studioName": "Product Shot Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+     "poster": "/guides/product-shot-studio/product-media-upload.webp",
+     "start": 33.2,
+     "end": 51.9,
+     "label": "Product Media upload"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Animate the product shot",
+    "body": "Choose Upload image, add the shot and describe what moves in Motion Prompt. Use Duration 5 and Resolution 480p for the test, click Animate, then Download; make 2 or 3 clips from different shots for a longer ad.",
+    "example": "camera slowly pushes in, soft light sweeps across the product",
+    "expect": "The motion looks right at 5 seconds and 480p before you spend more.",
+    "studio": "animate",
+    "studioName": "Animate Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+     "poster": "/guides/animate-studio/motion-prompt-and-suggestion-chips.webp",
+     "start": 45,
+     "end": 56.7,
+     "label": "Motion Prompt and suggestion chips"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Create music or a voice-over",
+    "body": "For music choose Suno Create Music, describe it, pick a Style and Duration and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate, then click Download Audio.",
+    "example": "Upbeat acoustic track, 30s",
+    "expect": "You can play the music or voice and it is downloaded.",
+    "studio": "audio",
+    "studioName": "Audio Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/prompt.webp",
+     "start": 22.3,
+     "end": 32.4,
+     "label": "Prompt"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Build the ad on the timeline",
+    "body": "Click New project, name it and open the Edit tab. Import your clips and audio with the import button, drag clips in order onto a video track, and use Add Track so music and voice sit on separate audio tracks.",
+    "example": "Press Space to play and B to cut",
+    "expect": "The clips play in order and the audio is on its own track.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/import-media-files.webp",
+     "start": 24.6,
+     "end": 45.2,
+     "label": "Import media files"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Export the ad as an MP4",
+    "body": "Open the Export tab and pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16. Render a Draft first, then Standard for the final; Render is greyed out until a clip is on the timeline.",
+    "example": "Standard, 30 fps, 9:16",
+    "expect": "Click Open Export on the latest job and the finished MP4 plays with picture and sound.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/export-tab.webp",
+     "start": 103.9,
+     "end": 112.2,
+     "label": "Export tab"
+    }
+   }
   ]
  },
  {
@@ -2694,12 +6256,13 @@ export const LESSONS_STUDIO = [
    "Saved storyboards live only in your browser; export a PDF, CSV or JSON copy and download each clip right away."
   ],
   "doIt": [
-   "In Storyboard Studio (#/storyboard), type 'A 30-second film: a lone runner climbs a misty ridge at dawn' and click Generate storyboard.",
-   "In Storyboard Studio, edit each frame's 'What we see', click Generate all frames, Save, Export a copy, then 'Send to video studio'.",
-   "In Cinema Templates, check the 'Storyboard Loaded' banner, pick Cinematic Short Film, add a start image under Media Sources, Generate.",
-   "In Cinema Studio (optional), type the scene, pick Movement and Film Look in the Quick camera builder, click Use This Setup and generate an extra shot.",
-   "In Audio Studio, choose Suno Create Music, describe the mood, pick a Style and Duration, then Download Audio.",
-   "In Timeline Editor, import clips and music, drag clips in story order, trim with B, then Export a Draft and the final at 16:9."
+   "Write the story and generate the board",
+   "Edit, draw and save the frames",
+   "Open the board in Cinema Templates",
+   "Add a start image and generate each scene",
+   "Make the music track",
+   "Cut the film together on the timeline",
+   "Export the short film"
   ],
   "launchIt": [
    "Sell the planning too: a storyboard PDF shot sheet is a deliverable a client can approve before any clips are generated.",
@@ -2720,6 +6283,131 @@ export const LESSONS_STUDIO = [
    "18-video-studios::cinema-studio-tour",
    "18-video-studios::audio-studio-tour",
    "21-agents-and-automation::timeline-editor-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Write the story and generate the board",
+    "body": "Type your story in 'Describe your storyboard'; a phrase like '30 second' sets the length. Optionally open Customize for Total length and Frames and fill 'Characters, setting and look', then click Generate storyboard.",
+    "example": "A 30-second film: a lone runner climbs a misty ridge at dawn, the city wakes below",
+    "expect": "A board of 3 to 12 frames, each with a shot, camera, seconds and 'What we see'.",
+    "studio": "storyboard",
+    "studioName": "Storyboard Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/describe-and-generate-a-storyboard.webp",
+     "start": 13,
+     "end": 25,
+     "label": "Describe and generate a storyboard"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Edit, draw and save the frames",
+    "body": "Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), then Save. Export a PDF, CSV or JSON copy, then click 'Send to video studio'.",
+    "expect": "A saved board whose frames tell your story in a sensible order.",
+    "studio": "storyboard",
+    "studioName": "Storyboard Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/save-load-and-export.webp",
+     "start": 94.7,
+     "end": 106,
+     "label": "Save, Load and Export"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Open the board in Cinema Templates",
+    "body": "Check the 'Storyboard Loaded' banner shows the right project name and frame count. Pick Cinematic Short Film, choose Quick Mode and fill Genre, Story Premise and Tone.",
+    "example": "Genre: adventure, Tone: hopeful",
+    "expect": "Your frames appear as scenes in the Scene Timeline.",
+    "studio": "cinema-template",
+    "studioName": "Cinema Templates",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+     "poster": "/guides/cinema-templates/storyboard-hand-off.webp",
+     "start": 103.1,
+     "end": 113,
+     "label": "Storyboard hand-off"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Add a start image and generate each scene",
+    "body": "Add a start image under Media Sources, since most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat for each scene you want.",
+    "expect": "Each scene clip downloads and plays.",
+    "studio": "cinema-template",
+    "studioName": "Cinema Templates",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+     "poster": "/guides/cinema-templates/media-sources-and-routing.webp",
+     "start": 60.6,
+     "end": 79.4,
+     "label": "Media Sources and routing"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Make the music track",
+    "body": "Choose Suno Create Music, describe the film's mood, pick a Style and a Duration (15s, 30s, 60s or 120s), then Generate Audio and Download Audio. For narration use a speech model such as Minimax Speech Turbo.",
+    "example": "Slow rising orchestral, dawn mood",
+    "expect": "A music file saved on your computer.",
+    "studio": "audio",
+    "studioName": "Audio Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/style-music.webp",
+     "start": 32.7,
+     "end": 44.8,
+     "label": "Style (music)"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Cut the film together on the timeline",
+    "body": "Click New project, open the Edit tab and import every clip and the music. Drag clips onto a video track in story order and the music onto an audio track, trimming with B and turning Snap on with S.",
+    "expect": "The clips play in story order with music underneath.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/import-media-files.webp",
+     "start": 24.6,
+     "end": 45.2,
+     "label": "Import media files"
+    }
+   },
+   {
+    "n": 7,
+    "title": "Export the short film",
+    "body": "Open the Export tab, pick a Preset and the Aspect ratio that matches your clips, such as 16:9. Try Draft first, then Standard or High Quality, and click Render.",
+    "example": "Standard, 30 fps, 16:9",
+    "expect": "Open Export on the latest job plays the MP4 from start to end.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/export-tab.webp",
+     "start": 103.9,
+     "end": 112.2,
+     "label": "Export tab"
+    }
+   }
   ]
  },
  {
@@ -2739,12 +6427,12 @@ export const LESSONS_STUDIO = [
    "Nothing hands off to Timeline, so download each file and import it there."
   ],
   "doIt": [
-   "In Viral Studio (#/viral), click Videos, pick a card such as Product Ads and click Create This Style (or Copy Prompt).",
-   "In Video Studio, keep one subject and one action, set Aspect ratio to 9:16, click Generate and Download; repeat for 2 to 4 clips.",
-   "In Video Tools (optional), choose AI Clipping, upload a long video under Source Video, Process Video, Download Video.",
-   "In Video Tools, choose AI Captions (Vadoo), upload a clip under Source Video, Process Video, Download Video.",
-   "In Timeline Editor, import the clips, cut slow parts with B and keep music on its own track with Add Track.",
-   "In Timeline Editor's Export tab, set 9:16, Standard, 30 fps, check Contain or Cover, Render, then Open Export."
+   "Pick a trending prompt idea",
+   "Generate a vertical clip",
+   "Cut a long video into clips (optional)",
+   "Add animated captions",
+   "Assemble the clips on the timeline",
+   "Export the vertical video"
   ],
   "launchIt": [
    "Sell a weekly short-form package: you bring ideas, clips, captions and export, they approve and post.",
@@ -2764,6 +6452,108 @@ export const LESSONS_STUDIO = [
    "18-video-studios::video-studio-tour",
    "18-video-studios::video-tools-tour",
    "21-agents-and-automation::timeline-editor-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Pick a trending prompt idea",
+    "body": "Click Videos, use search or a category such as Product Ads or Cinematic, and open a card you like. Click Create This Style to fill Video Studio, or Copy Prompt to paste it yourself.",
+    "example": "Category: Product Ads",
+    "expect": "The prompt is copied or already filled into Video Studio.",
+    "studio": "viral",
+    "studioName": "Smart Video Viral",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+     "poster": "/guides/smart-video-viral/create-this-style.webp",
+     "start": 72.9,
+     "end": 84.6,
+     "label": "Create This Style"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Generate a vertical clip",
+    "body": "Keep the prompt to one subject and one action and set Aspect ratio to 9:16. Click Generate, then Download, and repeat to make 2 to 4 clips; attach a start frame for more predictable results.",
+    "expect": "The clip is vertical (9:16) and plays.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/text-to-video.webp",
+     "start": 11,
+     "end": 25.1,
+     "label": "Text to video"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Cut a long video into clips (optional)",
+    "body": "Only if you have a long video of your own, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.",
+    "expect": "Short segments cut from your long video are downloaded.",
+    "studio": "videotools",
+    "studioName": "Video Tools",
+    "media": {
+     "type": "image",
+     "src": "/guides/video-tools/ai-clipping.webp",
+     "label": "AI Clipping"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Add animated captions",
+    "body": "Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. Captions matter because many feeds autoplay silently.",
+    "expect": "Captions are readable on the clip.",
+    "studio": "videotools",
+    "studioName": "Video Tools",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
+     "poster": "/guides/video-tools/ai-captions-vadoo.webp",
+     "start": 87.1,
+     "end": 105.7,
+     "label": "AI Captions (Vadoo)"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Assemble the clips on the timeline",
+    "body": "Click New project, open the Edit tab and import your downloaded files. Drag clips onto a video track, press B to cut slow parts, and keep music on its own track with Add Track or the Music Tool.",
+    "expect": "The clips play in order with no gaps.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/import-media-files.webp",
+     "start": 24.6,
+     "end": 45.2,
+     "label": "Import media files"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Export the vertical video",
+    "body": "In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render and then Open Export on the latest job.",
+    "example": "9:16, Standard, 30 fps",
+    "expect": "The exported MP4 is vertical and plays with sound.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/export-tab.webp",
+     "start": 103.9,
+     "end": 112.2,
+     "label": "Export tab"
+    }
+   }
   ]
  },
  {
@@ -2783,12 +6573,12 @@ export const LESSONS_STUDIO = [
    "Keep audio under 60 seconds, test a short line first, and get permission for any face and voice."
   ],
   "doIt": [
-   "In Image Studio (optional), describe a front-facing portrait with the face clearly visible, click Generate and Download.",
-   "In Character Studio (optional), upload a Reference Face, describe outfit and place in Character Description, Generate Character.",
-   "In Audio Studio, keep Minimax Speech Turbo, type the exact words in Prompt, Generate Audio, listen, then Download Audio.",
-   "In Lip Sync Studio (#/lipsync), set Input to Portrait Image, upload the portrait and audio, wait for the check marks and click Generate.",
-   "In Avatar Studio (#/avatar), upload the portrait under 'Source Video/Image' and audio under 'Audio (for lip sync)', then 'Generate Avatar Video'.",
-   "In Lip Sync Studio, check the mouth follows the audio, click Regenerate if not, then Download."
+   "Make a portrait (or use your own)",
+   "Keep the same person across images (optional)",
+   "Create the narration",
+   "Make the portrait talk in Lip Sync Studio",
+   "Or use Avatar Studio instead",
+   "Check the mouth match and download"
   ],
   "launchIt": [
    "Sell presenter videos for people who will not film themselves: tips, welcomes, course intros.",
@@ -2809,6 +6599,114 @@ export const LESSONS_STUDIO = [
    "18-video-studios::audio-studio-tour",
    "18-video-studios::lip-sync-studio-tour",
    "18-video-studios::avatar-studio-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Make a portrait (or use your own)",
+    "body": "If you have no clear front-facing portrait, describe one in 'Describe the image you want to create', click Generate and then Download. Front-facing, clear, well-lit faces work best for lip sync.",
+    "example": "a front-facing portrait with the face clearly visible",
+    "expect": "A portrait image file on your device.",
+    "studio": "image",
+    "studioName": "Image Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/text-to-image.webp",
+     "start": 10.6,
+     "end": 23.6,
+     "label": "Text-to-image"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Keep the same person across images (optional)",
+    "body": "Upload a clear face under Reference Face and describe clothes and place in Character Description, not the face. Leave the model on Flux PuLID, click Generate Character and Download.",
+    "example": "wearing a navy blazer, in a bright office",
+    "expect": "A portrait of the same person on your device.",
+    "studio": "character",
+    "studioName": "Character Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+     "poster": "/guides/character-studio/reference-face.webp",
+     "start": 28,
+     "end": 48.9,
+     "label": "Reference Face"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Create the narration",
+    "body": "Choose a speech model (default Minimax Speech Turbo) and type the exact words in the Prompt box. Click Generate Audio, press Play to listen, then Download Audio; keep it under 60 seconds.",
+    "example": "Welcome. Here is this week's tip.",
+    "expect": "You played it and it says the right words.",
+    "studio": "audio",
+    "studioName": "Audio Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/prompt.webp",
+     "start": 22.3,
+     "end": 32.4,
+     "label": "Prompt"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Make the portrait talk in Lip Sync Studio",
+    "body": "Set Input to Portrait Image, click Upload portrait image and Upload audio file, and wait for the check marks. Pick a model (Infinite Talk is preselected) and click Generate.",
+    "example": "Portrait under 10MB, audio under 10MB",
+    "expect": "Both uploads show a check mark with the file name and a talking video appears.",
+    "studio": "lipsync",
+    "studioName": "Lip Sync Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/portrait-image-mode.webp",
+     "start": 11.5,
+     "end": 32.6,
+     "label": "Portrait Image mode"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Or use Avatar Studio instead",
+    "body": "Choose a model at the top (default LTX LipSync), upload the portrait under 'Source Video/Image' and narration under 'Audio (for lip sync)'. Leave Native Audio off and click 'Generate Avatar Video'.",
+    "expect": "A talking avatar video on the Avatar Studio page.",
+    "studio": "avatar",
+    "studioName": "Avatar Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+     "poster": "/guides/avatar-studio/audio-for-lip-sync.webp",
+     "start": 43.5,
+     "end": 56.6,
+     "label": "Audio (for lip sync)"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Check the mouth match and download",
+    "body": "Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model, then click Download.",
+    "expect": "The finished video plays and the downloaded file plays on your device.",
+    "studio": "lipsync",
+    "studioName": "Lip Sync Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/result-actions.webp",
+     "start": 96.4,
+     "end": 105.8,
+     "label": "Result actions"
+    }
+   }
   ]
  },
  {
@@ -2828,12 +6726,12 @@ export const LESSONS_STUDIO = [
    "Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists."
   ],
   "doIt": [
-   "In Video Studio (#/video), leave the workflow on 'Text to video' and decide one subject and one action.",
-   "In Video Studio, type your idea in 'Describe the video you want to create' and keep the default model and aspect ratio first.",
-   "In Image Studio (optional), describe a first frame, Generate and Download, then attach it in Video Studio as the start frame.",
-   "In Video Studio, click Generate; if a sign-in box appears, sign in, check your MuAPI key and click Generate again.",
-   "In Video Studio, play the clip, click Regenerate for another take, or shorten the prompt if it is off.",
-   "In Video Studio, click Download on the result screen and play the saved file."
+   "Open Video Studio and pick your idea",
+   "Type your description",
+   "Pick a model and video shape",
+   "Make a first frame (optional)",
+   "Generate and review the clip",
+   "Download your finished video"
   ],
   "launchIt": [
    "Sell short concept clips, teasers and b-roll for presentations, showing two or three takes per prompt.",
@@ -2851,6 +6749,112 @@ export const LESSONS_STUDIO = [
   "relatedAssetIds": [
    "17-image-studios::image-studio-tour",
    "18-video-studios::video-studio-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open Video Studio and pick your idea",
+    "body": "Open Video Studio from the side menu and leave the workflow on 'Text to video'. You need no file; decide one subject and one action first.",
+    "expect": "Video Studio is open and ready for a prompt.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/text-to-video.webp",
+     "start": 11,
+     "end": 25.1,
+     "label": "Text to video"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Type your description",
+    "body": "Click 'Describe the video you want to create' and type your idea. One subject and one clear action works best; with no prompt, Generate shows 'Please enter a prompt to generate a video.'",
+    "example": "A slow dolly in on a steaming coffee cup on a wooden table, morning light",
+    "expect": "Your description is in the prompt box.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/text-to-video.webp",
+     "start": 11,
+     "end": 25.1,
+     "label": "Text to video"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Pick a model and video shape",
+    "body": "Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. If 9:16 or 16:9 is missing, the model does not support it.",
+    "expect": "A model, aspect ratio and duration are set.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/text-to-video.webp",
+     "start": 11,
+     "end": 25.1,
+     "label": "Text to video"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Make a first frame (optional)",
+    "body": "Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run then becomes 'Animate image' and your prompt only describes motion.",
+    "example": "a steaming coffee cup on a wooden table",
+    "expect": "An image file saved on your device.",
+    "studio": "image",
+    "studioName": "Image Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/text-to-image.webp",
+     "start": 10.6,
+     "end": 23.6,
+     "label": "Text-to-image"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Generate and review the clip",
+    "body": "Click Generate and wait for the progress overlay. Play the clip, click Regenerate for another take, or shorten the prompt to one subject and one action if it is off.",
+    "expect": "A clip appears on the result screen and matches your idea.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/result-actions.webp",
+     "start": 129.3,
+     "end": 139.4,
+     "label": "Result actions"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Download your finished video",
+    "body": "Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first.",
+    "expect": "The downloaded file plays on your device.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/result-actions.webp",
+     "start": 129.3,
+     "end": 139.4,
+     "label": "Result actions"
+    }
+   }
   ]
  },
  {
@@ -2871,13 +6875,13 @@ export const LESSONS_STUDIO = [
    "Keep the hook in the first 2 seconds, and test each export with sound off and on."
   ],
   "doIt": [
-   "In Character Studio (#/character), upload one face under Reference Face, write 'casual hoodie, sitting in a car', Generate Character, Download.",
-   "In Video Studio, attach the portrait as start frame, describe one action (looks at camera, holds up the product), Generate, Download.",
-   "In Audio Studio, pick Minimax Speech Turbo, write the exact words in Prompt, Generate Audio, Download Audio; change only the hook per ad.",
-   "In Lip Sync Studio, choose Video or Portrait Image, upload the clip and audio, wait for the check marks, Generate, Download.",
-   "In Library (#/library), click Videos, search by prompt or model, and download every clip and voice file you need.",
-   "In Timeline Editor, import files, put the talking clip first, add product shots with Add Track, cut with B.",
-   "In Timeline Editor's Export tab, pick Preset and Aspect ratio, Render, Open Export, save the MP4, then repeat with a new hook."
+   "Make your AI creator",
+   "Animate the portrait into a clip",
+   "Turn your script into a voice-over",
+   "Make your creator say the script",
+   "Collect the batch from Library",
+   "Assemble each ad on the timeline",
+   "Export the ad, then repeat with a new hook"
   ],
   "launchIt": [
    "Sell a test batch of three to five variants of one product with the same creator and a different hook each.",
@@ -2899,6 +6903,131 @@ export const LESSONS_STUDIO = [
    "18-video-studios::lip-sync-studio-tour",
    "22-getting-started-and-library::library-tour",
    "21-agents-and-automation::timeline-editor-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Make your AI creator",
+    "body": "Leave the model on Flux PuLID and upload one clear front-facing face under Reference Face. Describe outfit, place and mood in Character Description, click Generate Character, use Generate Again for variations and Download your favorite.",
+    "example": "wearing a casual hoodie, sitting in a car, natural daylight",
+    "expect": "A portrait of your creator saved on your computer.",
+    "studio": "character",
+    "studioName": "Character Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+     "poster": "/guides/character-studio/reference-face.webp",
+     "start": 28,
+     "end": 48.9,
+     "label": "Reference Face"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Animate the portrait into a clip",
+    "body": "Attach the portrait as the start frame so the workflow becomes 'Animate image'. Describe one action, set the aspect ratio to 9:16 if offered, click Generate and Download.",
+    "example": "The creator looks at the camera, smiles and holds up the product",
+    "expect": "A short clip of your creator saved on your computer.",
+    "studio": "video",
+    "studioName": "Video Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+     "poster": "/guides/video-studio/animate-image-image-to-video.webp",
+     "start": 25.5,
+     "end": 48.3,
+     "label": "Animate image (image-to-video)"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Turn your script into a voice-over",
+    "body": "Pick a speech model such as Minimax Speech Turbo, write the exact spoken words in Prompt like a real person talks, Generate Audio and Download Audio. For a batch change only the hook line.",
+    "example": "Hook line + same pitch and call to action",
+    "expect": "A speech audio file for one ad that does not sound read-aloud.",
+    "studio": "audio",
+    "studioName": "Audio Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+     "poster": "/guides/audio-studio/prompt.webp",
+     "start": 22.3,
+     "end": 32.4,
+     "label": "Prompt"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Make your creator say the script",
+    "body": "Choose Video or Portrait Image, upload the clip or portrait and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.",
+    "expect": "A talking video where the mouth matches the audio.",
+    "studio": "lipsync",
+    "studioName": "Lip Sync Studio",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/video-mode.webp",
+     "start": 33,
+     "end": 48.1,
+     "label": "Video mode"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Collect the batch from Library",
+    "body": "Click Videos, search with 'Search by prompt or model...' and sort by Newest first. Download every clip and voice file you want, naming them by ad number and hook.",
+    "expect": "Your clips and voice files are downloaded and named by ad.",
+    "studio": "library",
+    "studioName": "Library",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
+     "poster": "/guides/library/search-and-sort.webp",
+     "start": 26.4,
+     "end": 38.8,
+     "label": "Search and sort"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Assemble each ad on the timeline",
+    "body": "Click New project, import your files and put the talking clip first. Use Add Track for product shots over the pitch and proof, cut with B, and keep the hook in the first 2 seconds.",
+    "expect": "One ad plays from hook to call to action.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/tracks.webp",
+     "start": 68.6,
+     "end": 80.9,
+     "label": "Tracks"
+    }
+   },
+   {
+    "n": 7,
+    "title": "Export the ad, then repeat with a new hook",
+    "body": "In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, Render and click Open Export. Test with sound off and on, then change only the hook for the next ad.",
+    "example": "9:16 if offered",
+    "expect": "An MP4 that plays with the right aspect ratio, with sound on and off.",
+    "studio": "timeline",
+    "studioName": "Timeline Editor",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/export-tab.webp",
+     "start": 103.9,
+     "end": 112.2,
+     "label": "Export tab"
+    }
+   }
   ]
  }
 ];

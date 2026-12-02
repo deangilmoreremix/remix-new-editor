@@ -1,6 +1,81 @@
-# Text to Image
+# Go from a rough idea to a generated image in minutes
 
-> Pick an image model or example prompt, then create it in Image Studio.
+> Use the Text to Image launcher to pick a model or a proven example prompt, then open Image Studio pre-filled and generate your first image.
+
+**Track:** Quick Generators  
+**Time:** ~15 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You run a small coffee shop and need a hero image for tomorrow's promo post. You have a vague idea ("cozy cafe, morning light") but dozens of model names and a blank prompt box leave you stuck. You need a starting point that already works.
+
+## The Concept
+
+- Text to Image is a menu, not a generator: it has no prompt box or Generate button, and every card opens Image Studio.
+- The Available Models grid shows 27 featured models out of the 84 text-to-image models in Image Studio, tagged by family.
+- Example Prompts are templates: Try this puts the prompt and the badge model into Image Studio, and you swap in your own subject.
+- A model is pre-selected only if Image Studio has the same name; cards like SDXL or Ideogram v3 open on your last-used model instead.
+- GTM Boost turns a rough marketing idea into a prompt and sends it to Image Studio when you click Apply.
+
+## Do It
+
+### Step 1: Scan the Available Models grid
+
+Open #/text-to-image and look at the Available Models grid. This page is a menu, so nothing generates here; you are only choosing two families that fit your job.
+
+* *Example:* Flux and Ideogram if you need text on the image
+* *You should see:* You have two model names noted and know the grid shows 27 of the 84 models.
+
+### Step 2: Start from an example prompt
+
+Click Try this on the Example Prompts card closest to your idea. It opens Image Studio with the prompt in the box and the badge model selected when the name matches.
+
+* *Example:* The Flux Dev cityscape example
+* *You should see:* Image Studio is open with the prompt text already filled in.
+
+### Step 3: Rewrite the prompt for your subject
+
+Swap the example subject for your own in the Image Studio prompt box. Keep it to one scene so the model has a single clear job.
+
+* *Example:* Cozy cafe interior, warm morning light, steaming latte on a wooden table
+* *You should see:* The prompt describes your subject, light and setting in one or two sentences.
+
+### Step 4: Check the model and set the ratio
+
+Look at the model button in Image Studio, because cards with no exact match open on your last-used model. Re-pick the model if needed, then set the aspect ratio for where the image will be used.
+
+* *Example:* Square for a feed post
+* *You should see:* The model button shows the model you want and the ratio matches the placement.
+
+### Step 5: Generate and refine one thing at a time
+
+Click Generate in Image Studio. Check the subject, the light and any garbled details, and change only one part of the prompt per retry so you learn what helped.
+
+* *You should see:* You have a generated image and know what you would change for the next try.
+
+### Step 6: Try GTM Boost for a marketing prompt
+
+Back on the launcher, click GTM Boost, write your idea, pick an angle, audience and goal, then click Boost and Apply. Image Studio opens with the boosted prompt for you to compare.
+
+* *Example:* Spring latte promo for commuters
+* *You should see:* Image Studio opens with a prompt written by GTM Boost in the prompt box.
+
+## Launch It
+
+- Use the winning image as a promo post, menu banner or thumbnail, generated at the final ratio.
+- Sell local businesses three image options from three models so they can choose from a comparison.
+- Save the prompts that worked as a personal library for faster client turnarounds.
+
+## Exercises
+
+- Easy: Click Try this on any example and generate in Image Studio. Success: one image exists and you can name its model.
+- Medium: Click three model cards and check the model button each time. Success: you note which pre-selected correctly.
+- Hard: Use GTM Boost for a real business and generate three variations at a real ratio. Success: you pick one and justify it.
+
+---
+
+## Reference
 
 ## What it is
 

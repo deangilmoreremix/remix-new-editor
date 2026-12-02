@@ -1,6 +1,80 @@
-# Image to Video
+# Bring a still image to life with the right motion prompt
 
-> Browse image-animation models and examples, then animate in Video Studio.
+> Use the Image to Video launcher to find motion wording, then attach your own image in Video Studio and animate it with an image-to-video model.
+
+**Track:** Quick Generators  
+**Time:** ~20 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You have a strong product photo, but feeds reward movement and a still gets scrolled past. You want a short animated version without reshooting. The trap: generating right away makes a new clip from text instead of animating your picture.
+
+## The Concept
+
+- Image to Video is a launcher with no upload or Generate button; an example only supplies a motion prompt to Video Studio.
+- The page passes no model and no image, so Video Studio opens on its text-to-video list (default Seedance Lite).
+- Attaching a start image in Video Studio switches it to image-to-video; only then pick a model like Kling I2V or Seedance I2V.
+- Write motion, not content: a smooth camera pan left or a gentle breathing animation, since the image already shows the scene.
+- The grid shows 19 featured models out of 188 image-to-video models, so treat it as a map of families.
+
+## Do It
+
+### Step 1: Choose a motion example
+
+Open #/image-to-video and click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.
+
+* *Example:* Create a dynamic zoom out effect
+* *You should see:* Video Studio is open with the motion text in the prompt box.
+
+### Step 2: Attach your image first
+
+Click the image (start frame) button in Video Studio and attach your picture. This switches it to image-to-video; generating before this makes a text-to-video clip instead.
+
+* *Example:* Your product photo
+* *You should see:* The studio shows your image as the start frame in image-to-video mode.
+
+### Step 3: Pick an image-to-video model
+
+Open the model picker and search for a model name, because the launcher card you clicked was not carried over. Choose it only after the image is attached.
+
+* *Example:* Kling I2V or Seedance I2V
+* *You should see:* The picker lists image-to-video models and yours is selected.
+
+### Step 4: Write motion only
+
+The image already shows the scene, so describe movement and camera work, and say what must stay still.
+
+* *Example:* Slow zoom out revealing the full product, background stays still
+* *You should see:* The prompt names a movement and does not re-describe the picture.
+
+### Step 5: Generate and check the first frame
+
+Click Generate in Video Studio. Check that the first frame matches your image and the subject does not warp.
+
+* *You should see:* The clip starts from your image and the subject keeps its shape.
+
+### Step 6: Tune the amount of motion
+
+If the motion is too wild, soften the wording with words like gentle or slow. If it barely moves, name the camera move more directly.
+
+* *You should see:* A second take with more natural movement.
+
+## Launch It
+
+- Turn product photos into short animated ads, keeping the still as the poster frame.
+- Post one animated illustration or portrait as a Reel or Short, with several moves from one image.
+- Make the still in Image Studio first and sell still plus motion as a bundle.
+
+## Exercises
+
+- Easy: Click an example, attach a photo in Video Studio and generate. Success: the clip starts from your photo.
+- Medium: Animate one image with a camera pan and a zoom out. Success: two clips and a note on which suits the image.
+- Hard: Make a product image, then animate it with a model chosen after attaching it. Success: product shape and label stay intact.
+
+---
+
+## Reference
 
 ## What it is
 

@@ -1,6 +1,80 @@
-# Image Studio
+# Turn a Sentence or a Photo into On-Brief Images
 
-> Generate images from text or reference photos with 80+ AI models.
+> Write a prompt, pick the right model and aspect ratio, and produce a post, banner or restyled photo you can actually publish.
+
+**Track:** Image Studios  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You run a coffee shop account and need a fresh image every day. Stock photos look generic, and vague AI prompts give random results in the wrong shape. You lose an hour per post cropping and retrying.
+
+## The Concept
+
+- One prompt bar does two jobs: with no reference it is text-to-image, and adding a photo switches it to image-to-image.
+- The default model, Nano Banana, is fast; try Flux 2 Pro, Seedream 5.0 or Imagen 4 for finals, and draft on a fast model first.
+- Pick the aspect ratio before you generate (9:16 stories, 16:9 banners, 4:5 posts), and re-check it after every model change.
+- A strong prompt names subject, setting, lighting, style and camera angle; Advanced adds Style Preset, Batch Count 1-4 and Reference Strength.
+- The trap is the silent model swap: adding or clearing a reference changes your model, so glance at the model button each time.
+
+## Do It
+
+### Step 1: Write a prompt and pick the shape
+
+Open Image Studio and keep the default model. Type a prompt that names subject, setting, lighting and style, then open the Aspect Ratio button and choose 4:5 before you click Generate.
+
+* *Example:* flat-lay of a coffee cup and notebook on a wooden desk, soft window light, minimal
+* *You should see:* The canvas shows a 4:5 image with the cup, notebook and soft light you described.
+
+### Step 2: Regenerate and compare variations
+
+Click Regenerate twice to get new variations with the same settings. Every result lands in the History strip on the right, so you can compare thumbnails and choose a winner.
+
+* *You should see:* The History strip holds three thumbnails and you can name the strongest composition.
+
+### Step 3: Change only the model
+
+Open the model button and pick a different model, for example Flux 2 Pro or Seedream 5.0, then rerun the same prompt. Change one thing at a time so you can tell what the model alone did.
+
+* *Example:* Same prompt, model set to Flux 2 Pro
+* *You should see:* A second image of the same scene, and the aspect ratio still reads 4:5 after the model change.
+
+### Step 4: Restyle your own photo
+
+Click the picker button at the left of the prompt bar and upload a photo under 10MB. Check which editing model the studio chose, then describe the change and open Advanced to try Reference Strength at 30 and at 70.
+
+* *Example:* turn this into a watercolor painting, soft pastel colors
+* *You should see:* The placeholder reads Describe how to transform this image, and the 70 version stays closer to your photo.
+
+### Step 5: Sketch a layout and follow it
+
+Click Draw and sketch rough shapes, then finish so the sketch is added as a reference. Describe the scene in the prompt and generate, so the model follows your composition.
+
+* *Example:* Sketch a horizon, a tree and a house, then prompt: a cottage by an oak at sunset
+* *You should see:* You see Sketch added as reference, and the final image keeps your layout.
+
+### Step 6: Download the winner
+
+Click Download on your best result to save the file, which is named like muapi-<id>.jpg. History lives in your browser, so downloading is how you keep it.
+
+* *You should see:* The image file is saved to your device and the result also appears in your Library.
+
+## Launch It
+
+- Sell a weekly content pack: images for a local business in the right ratio per platform, delivered in one folder named by day.
+- Offer fast concept boards: three or four directions from different models before a client pays for a shoot.
+- Use your own images for thumbnails and ads, and send finals through Upscale Suite when they need to be larger.
+
+## Exercises
+
+- Easy: Generate and download one 1:1 image whose prompt names subject, setting, lighting and style. Success: all four show.
+- Medium: Run one prompt on three models with the same ratio. Success: three images in History and one sentence on what each did best.
+- Hard: Restyle your own photo at two Reference Strength values, then make a sketch version. Success: you can show all three and justify your pick.
+
+---
+
+## Reference
 
 ## What it is
 

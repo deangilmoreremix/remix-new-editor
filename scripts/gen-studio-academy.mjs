@@ -26,6 +26,7 @@ const guides = buildGuides(kb, readJson('src/data/guideScreenshots.json'), { inc
 const byRoute = Object.fromEntries(guides.map((g) => [g.route, g]));
 const journeys = fs.readdirSync(path.join(root, 'src/data/askJourneys')).filter((f) => f.endsWith('.json')).sort().map((f) => readJson(`src/data/askJourneys/${f}`));
 const baseCatalog = rd('src/data/academy/catalog.js');
+const featureTimes = readJson('src/data/guideFeatureTimes.json'); // { slug: { featureId: [start, end] } }, from scripts/guide-videos/feature-times.mjs
 
 // ---- track layout ---------------------------------------------------------
 // Studios not listed here are skipped on purpose: video-analytics-retarget (already track 16), smart-video-studio (same studio as smartvid-studio).
@@ -44,7 +45,8 @@ for (const g of guides) if (!placed.has(g.route) && !SKIPPED.has(g.route)) throw
 for (const t of TRACKS) for (const r of t.routes) if (!byRoute[r]) throw new Error(`Unknown studio route "${r}" in ${t.slug}`);
 
 // ---- authored lesson text ------------------------------------------------
-// scripts/studio-lessons/<track>.mjs default-exports { <studio route | journey id>: { title, summary, time, problem, concept[], doIt[], launchIt[], exercises[] } }.
+// scripts/studio-lessons/<track>.mjs default-exports { <studio route | journey id>: { title, summary, time, problem, concept[], steps[{ title, body, example?, expect, feature?, studio? }], launchIt[], exercises[] } }.
+// `feature` is a guide feature id (see scripts/studio-lessons-features.mjs); `studio` is a studio route, needed in track 23 where steps span studios.
 // When a studio or journey has authored text it replaces the mechanical mapping below; the rest is still generated.
 const authored = {};
 for (const f of fs.existsSync(path.join(root, 'scripts/studio-lessons')) ? fs.readdirSync(path.join(root, 'scripts/studio-lessons')).filter((x) => x.endsWith('.mjs')).sort() : []) {
@@ -157,6 +159,34 @@ function journeyMarkdown(j) {
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
 }
 
+
+// A step's media: the feature's slice of the studio tour when its time range is known, else the feature screenshot.
+function resolveStep(st, n, g) {
+  const sg = st.studio ? byRoute[st.studio] : g;
+  const f = sg?.features.find((x) => x.id === st.feature);
+  const range = sg && st.feature ? featureTimes[sg.slug]?.[st.feature] : null;
+  let media = null;
+  if (sg?.tour && range) media = { type: 'clip', src: sg.tour.video, captions: sg.tour.captions, poster: f?.hasOwnScreenshot ? f.screenshot : sg.tour.poster, start: range[0], end: range[1], label: f?.name || sg.name };
+  else if (f?.hasOwnScreenshot) media = { type: 'image', src: f.screenshot, label: f.name };
+  return { n, title: s(st.title), body: s(st.body), ...(st.example ? { example: s(st.example) } : {}), expect: s(st.expect), ...(st.studio ? { studio: st.studio, studioName: nameOf(st.studio) } : {}), ...(media ? { media } : {}) };
+}
+
+// "Read full lesson" for a studio lesson, in the format of the earlier studio lessons: Problem, Concept, Do It as
+// numbered steps with an example and what you should see, Launch It, Exercises, then the studio reference at the end.
+function authoredMarkdown({ title, au, steps, trackTitle, referenceMd }) {
+  const out = [`# ${title}`, '', `> ${s(au.summary)}`, '', `**Track:** ${trackTitle}  `, `**Time:** ${s(au.time)}  `, '**Prerequisites:** None', ''];
+  out.push('## The Problem', '', s(au.problem), '', '## The Concept', '', ...arr(au.concept).map(bullet), '', '## Do It', '');
+  for (const st of steps) {
+    out.push(`### Step ${st.n}: ${st.title}`, '', st.body, '');
+    if (st.example) out.push(`* *Example:* ${st.example}`);
+    if (st.expect) out.push(`* *You should see:* ${st.expect}`);
+    out.push('');
+  }
+  out.push('## Launch It', '', ...arr(au.launchIt).map(bullet), '', '## Exercises', '', ...arr(au.exercises).map(bullet), '');
+  if (referenceMd) out.push('---', '', '## Reference', '', referenceMd.replace(/^# .*\n+(> .*\n+)?/, ''));
+  return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
+}
+
 // ---- build ----------------------------------------------------------------
 const tracks = [];
 const lessons = [];
@@ -222,11 +252,18 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       relatedTemplateIds: [templateId],
       relatedAssetIds: lessonAssets,
     });
-    if (au) { const r = rich[rich.length - 1]; for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k]; delete r.launchTitle; if (au.prerequisites) r.prerequisites = au.prerequisites; }
+    let mdSteps = null;
+    if (au) {
+      const r = rich[rich.length - 1];
+      for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k];
+      delete r.launchTitle;
+      if (au.prerequisites) r.prerequisites = au.prerequisites;
+      if (arr(au.steps).length) { mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, g)); r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title); }
+    }
     refs[route] = { track: t.slug, lesson: fileSlug, why: `Full lesson with the tour video and screenshots: ${trunc(g.shortDescription, 110)}` };
     apps[t.slug].app_mapping[lessonId] = { app_id: `studio-${route}`, app_name: g.name, pageId: g.openRoute };
 
-    writeCourseFile(t.slug, 'lessons', fileSlug, lessonMarkdown(g), stubMarkdown(lessons[lessons.length - 1].title, summary, [...g.keyFeatures.slice(0, 5), 'The studio tour video, screenshots and a first-run checklist.']));
+    writeCourseFile(t.slug, 'lessons', fileSlug, mdSteps ? authoredMarkdown({ title: lessons[lessons.length - 1].title, au, steps: mdSteps, trackTitle: t.title, referenceMd: lessonMarkdown(g) }) : lessonMarkdown(g), stubMarkdown(lessons[lessons.length - 1].title, summary, [...g.keyFeatures.slice(0, 5), 'The studio tour video, screenshots and a first-run checklist.']));
     writeCourseFile(t.slug, 'templates', `${g.slug}-first-run`, checklistMarkdown(g));
   });
   tracks.push(track);
@@ -264,10 +301,17 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       relatedTemplateIds: [templateId],
       relatedAssetIds: assetIds,
     });
-    if (au) { const r = rich[rich.length - 1]; r.title = lessons[lessons.length - 1].title; for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k]; delete r.launchTitle; }
+    let mdSteps = null;
+    if (au) {
+      const r = rich[rich.length - 1];
+      r.title = lessons[lessons.length - 1].title;
+      for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k];
+      delete r.launchTitle;
+      if (arr(au.steps).length) { mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, null)); r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title); }
+    }
     apps[t.slug].app_mapping[lessonId] = { app_id: `journey-${j.id}`, app_name: nameOf(firstStudio), pageId: byRoute[firstStudio]?.openRoute || firstStudio };
     refs[`journey:${j.id}`] = { track: t.slug, lesson: fileSlug, why: `Step-by-step: ${j.title}.` };
-    writeCourseFile(t.slug, 'lessons', fileSlug, journeyMarkdown(j), stubMarkdown(j.title, summary, [`Studios used: ${studios.map(nameOf).join(', ')}.`, `${arr(j.steps).length} steps with checkpoints.`]));
+    writeCourseFile(t.slug, 'lessons', fileSlug, mdSteps ? authoredMarkdown({ title: lessons[lessons.length - 1].title, au, steps: mdSteps, trackTitle: t.title, referenceMd: journeyMarkdown(j) }) : journeyMarkdown(j), stubMarkdown(j.title, summary, [`Studios used: ${studios.map(nameOf).join(', ')}.`, `${arr(j.steps).length} steps with checkpoints.`]));
     writeCourseFile(t.slug, 'templates', `${j.id}-checklist`, `${[`# ${j.title}: Checklist`, '', ...arr(j.steps).map((st) => `- [ ] Step ${st.n} (${nameOf(st.studio)}): ${s(st.action)}`), '', '## Checkpoints', '', ...arr(j.checkpoints).map((c) => `- [ ] ${s(c)}`), ''].join('\n')}\n`);
   });
   tracks.push(track);

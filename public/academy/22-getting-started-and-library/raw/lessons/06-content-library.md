@@ -1,6 +1,72 @@
-# Content
+# Build a Personal Shelf of Keepers, References and Stock Footage
 
-> Your saved content: saved generations, uploads, PDFs and stock media.
+> Use Content to keep favorites, upload references and PDFs, and pull Pexels stock with credit so your best assets are one click away.
+
+**Track:** Getting Started & Your Library  
+**Time:** ~15 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+Your Library has hundreds of items, and the three clips a client approved are buried among forty failed attempts. You also need a reference PDF and some free b-roll. A smaller shelf of only what you chose to keep saves time.
+
+## The Concept
+
+- Content (#/content-library) holds what you chose to keep: saved generations, uploads, PDFs and stock media.
+- Tabs are All, Saved, Images, Videos, Audio and PDFs, and "Search saved content..." matches filename, prompt and model.
+- Items arrive by Save from a result, Browse Stock Media (Pexels, with credit and a PEXELS badge), or the upload button.
+- Saved generations live in this browser only, and cloud upload accepts only PDF and video files, so download what matters.
+- Removing a saved item says "(It stays in your Library.)", but deleting from Library removes it from history.
+
+## Do It
+
+### Step 1: Save a result from Library
+
+In Library hover your best result and press Save. It copies the item to Content with its prompt and model, so keepers sit apart from your full history.
+
+* *You should see:* The toast says "Saved to Content".
+
+### Step 2: Find it under the Saved tab
+
+Open Content from the left side menu and click the Saved tab. The status line gives a count, and saved items are stored in this browser only.
+
+* *You should see:* The item shows with its prompt and model, and the status line reads like "1 items in saved".
+
+### Step 3: Add free stock with Browse Stock Media
+
+Press Browse Stock Media, search in the picker and choose clips. Each saves with the photographer credit, which you should keep when you publish.
+
+* *Example:* Search "coffee shop", pick two clips
+* *You should see:* Both clips appear with a PEXELS badge and "Name on Pexels" credit.
+
+### Step 4: Upload a reference file
+
+Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files, and otherwise entries stay in this browser.
+
+* *Example:* A client brief PDF
+* *You should see:* The file shows under the matching tab, such as PDFs.
+
+### Step 5: Search, preview and download
+
+Type the client name into "Search saved content...", then click an item to open the preview. Check the size and attribution, then press Download.
+
+* *You should see:* Only matching items show, and the file downloads from the preview.
+
+## Launch It
+
+- Name uploads with the client first, like "BrightDental-logo-brief", so search groups a project.
+- Keep a vetted b-roll set with credit text in your notes, and check Pexels license terms before commercial use.
+- Download each approved deliverable at the end of the job, since saved items live in one browser.
+
+## Exercises
+
+- Easy: Save two results from Library to Content. Success: both show under Saved and the status line counts them.
+- Medium: Add one stock clip and one upload, then find both by tab and search. Success: the stock item shows a PEXELS badge with credit.
+- Hard: Build a pretend client shelf: three saved results, two stock clips, one reference file, all prefixed and downloaded. Success: one search shows the full set.
+
+---
+
+## Reference
 
 ## What it is
 

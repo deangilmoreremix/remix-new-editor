@@ -1,6 +1,83 @@
-# Brand DNA Editor
+# Fix Your Brand DNA Once So Every Campaign Sounds Right
 
-> Review and fix your brand's name, voice, messages, fonts and colors
+> Correct a brand's name, tone, key messages, fonts, colors and logo after analysis, so every campaign and photo tool starts from accurate data.
+
+**Track:** Brand & Campaigns  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You analysed a client's website in Brand Studio and the result is close but wrong: generic tone words, a stale tagline, a primary color taken from an ad banner, no logo. Generate now and every concept inherits those mistakes. Fix the source record first.
+
+## The Concept
+
+- The Brand DNA Editor (#/brand-dna) holds the brand record that Campaign Studio, Photo Studio and the Asset Editor all read.
+- The page uses no AI. It only edits the saved record in your browser, so you can iterate for free.
+- Text fields like Tagline, Value Proposition and Target Audience are written into every campaign concept, so vague fields give vague campaigns.
+- Chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) steer the copy; swap generic words for the client's own.
+- Nothing is stored until you click Save, and the header shortcuts do not save for you.
+
+## Do It
+
+### Step 1: Check the screenshot and logo against the real site
+
+Open the brand from Brand Studio and compare the website screenshot and logo preview with the live site. If the logo is wrong, paste a PNG, JPG or WebP address into Logo URL, because Campaign Studio only uses those formats as a reference.
+
+* *Example:* Logo URL: https://yourclient.com/logo.png
+* *You should see:* The correct logo shows in the preview and the header reads the real brand name.
+
+### Step 2: Rewrite the brand detail fields
+
+Fix Brand Name, Tagline, Value Proposition and Target Audience. These fields are written into every campaign concept, so plain, specific sentences give you better results later.
+
+* *Example:* Target Audience: Busy dentists who want more booked appointments
+* *You should see:* Every text field reads like the client would say it, with no generic filler left.
+
+### Step 3: Replace generic tone words and add key messages
+
+Click the x on generic chips in Tone of Voice and Brand Personality, then type your own word and press Enter. Add three Key Messages the same way so concepts and copy are written to match them.
+
+* *Example:* Tone: warm, plain-spoken. Key Message: Same-week appointments
+* *You should see:* Each list shows only chips that sound like the brand, including three Key Messages.
+
+### Step 4: Correct the Primary and Secondary colors
+
+Under Colors, click a swatch to change it with the color picker, click its x to remove it, or click + to add a new one. The palette is written into campaign image prompts and offered as swatches in the Asset Editor.
+
+* *Example:* Primary: the exact hex from the client style guide
+* *You should see:* The swatches match the client brand colors, with no stray ad-banner colors left.
+
+### Step 5: Put the real brand font first
+
+In Detected Fonts, add or remove font names so the true brand typeface is first. It appears first in the Asset Editor Font list marked (brand), and new campaign assets use it by default.
+
+* *Example:* Detected Fonts: add Playfair Display
+* *You should see:* The brand font is the first chip in the Detected Fonts list.
+
+### Step 6: Save, reload and move on
+
+Click Save in the header and wait for the button to read "Saved!", because nothing is stored before that. Then reload to confirm the edits stuck before opening New campaign or Photo Studio, which do not save for you.
+
+* *Example:* Click Save, wait for "Saved!", then press reload
+* *You should see:* After reload, every field, chip and color is still your corrected version.
+
+## Launch It
+
+- Make brand setup a paid first step for every client project.
+- Screenshot the finished voice words, key messages and palette for client approval before producing anything.
+- Reuse the same record for campaigns, product photos and animated creatives so all deliverables match.
+- Brand data lives in this browser only, so keep a text copy of tone words and hex colors in the client folder.
+
+## Exercises
+
+- Easy: Change the Tagline and add one Key Message, click Save, reload, and confirm both are still there.
+- Medium: Replace all tone words with four of your own and fix the Primary palette to real hex colors, then start a New campaign and check the concepts reflect them.
+- Hard: Build a full client-ready DNA (value proposition, 3 messages, palette, PNG/JPG logo URL, brand font), save it, and confirm a new campaign uses it.
+
+---
+
+## Reference
 
 ## What it is
 
