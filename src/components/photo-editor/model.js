@@ -190,6 +190,13 @@ export function siblingBelowIndex(layers, index) {
   return -1;
 }
 
+/** Is `belowId` still the sibling directly under `topId`? (A merge must not run if a layer slipped in between them.) */
+export function stillAdjacent(state, topId, belowId) {
+  const i = indexOfLayer(state, topId);
+  const bi = i < 0 ? -1 : siblingBelowIndex(state.layers, i);
+  return bi >= 0 && state.layers[bi].id === belowId;
+}
+
 /** Replace a layer and the sibling below it with one merged (already rasterised) layer. */
 export function mergeDown(state, id, merged) {
   const i = indexOfLayer(state, id);

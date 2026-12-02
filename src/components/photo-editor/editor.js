@@ -17,6 +17,7 @@ import { encodeCanvas } from '../../lib/freeImageEdit/exportImage.js';
 import { loadBlob } from '../../lib/freeImageEdit/canvasOps.js';
 import { saveAutosave } from './persist.js';
 import { RetouchStroke } from './retouchStroke.js';
+import { retouchBlockedReason } from './retouch.js';
 import { lerpPixel } from './retouchBrushes.js';
 import { makeRasterMapper } from './rasterMap.js';
 import { maskSizeFor, rectMask, combineMasks, invertMask, featherMask, growMask, shrinkMask, maskIsEmpty, floodSelect, sampleMask, maskBox } from './selection.js';
@@ -394,6 +395,8 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       let l = M.selectedLayer(s);
       if (l && l.locked) { api.toast('This layer is locked.'); return false; }
       if (!l || l.type !== 'image') { const made = makePaintLayer(s); s = made.state; l = made.layer; }
+      const fillBlocked = retouchBlockedReason(l);
+      if (fillBlocked) { api.toast(fillBlocked.replace('Retouch paints', 'Filling paints')); return false; }
       const c1 = hexToRgb(spec.color || '#000000'); const c2 = spec.color2 ? hexToRgb(spec.color2) : null;
       const ang = ((spec.angle ?? 90) * Math.PI) / 180; const dx = Math.cos(ang); const dy = Math.sin(ang);
       const cx0 = box.x + box.w / 2; const cy0 = box.y + box.h / 2;
@@ -425,6 +428,8 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       if (!l || l.type === 'group') { api.toast('Select a layer first.'); return false; }
       if (l.locked) { api.toast('This layer is locked.'); return false; }
       if (l.type !== 'image') return api.selectionToMask(l.id, { mode: 'subtract' });
+      const delBlocked = retouchBlockedReason(l);
+      if (delBlocked) { api.toast(delBlocked.replace('Retouch paints', 'Deleting erases')); return false; }
       const cw = s.canvas.width;
       const assetId = rewriteRaster(l, (img, map) => {
         for (let y = 0; y < img.height; y += 1) {
@@ -598,6 +603,8 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       const now = history.present;
       const same = (a, b) => !!b && JSON.stringify({ ...a, nat: 0 }) === JSON.stringify({ ...b, nat: 0 });
       if (!same(top, M.findLayer(now, top.id)) || !same(below, M.findLayer(now, below.id))) { api.toast('The layers changed while merging. Nothing was merged; try again.'); return false; }
+      // a layer inserted or moved between the two while rendering would be deleted by the merge: they must still be neighbours
+      if (!M.stillAdjacent(now, id, below.id)) { api.toast('The layers changed while merging. Nothing was merged; try again.'); return false; }
       commit(M.mergeDown(now, id, merged));
       return true;
     },
@@ -619,7 +626,7 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       // the full-resolution result (as the preview does once it finishes), so the export is right either way.
       const fixed = { ...s, layers: s.layers.map((l) => {
         const r = full.get(l.id);
-        if (!r || !l.nat || !(r.width > 0) || !(r.height > 0)) return l;
+        if (!r || !l.nat || !(l.nat.w > 0) || !(l.nat.h > 0) || !(r.width > 0) || !(r.height > 0)) return l;
         if (Math.abs(r.width - l.nat.w) <= 1 && Math.abs(r.height - l.nat.h) <= 1) return l;
         return { ...l, nat: { w: r.width, h: r.height }, w: l.w * (r.width / l.nat.w), h: l.h * (r.height / l.nat.h) };
       }) };

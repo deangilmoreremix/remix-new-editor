@@ -5,6 +5,7 @@ import { EFFECT_TOOLS, getEffectTool, effectDefaults, effectsKey, scaleForProxy 
 import { shadowExtent } from '../geometry.js';
 import { makeRasterMapper } from '../rasterMap.js';
 import { dataHasAlpha } from '../assets.js';
+import { stillAdjacent } from '../model.js';
 import { retouchBlockedReason } from '../retouch.js';
 import { TOOLS } from '../toolbar.js';
 import { IMAGE_ACCEPT } from '../actions.js';
@@ -100,5 +101,15 @@ describe('Photo Editor extras', () => {
     expect(retouchBlockedReason({ effects: [{ slug: 'crop-rotate', enabled: false }] })).toBeNull();
     expect(retouchBlockedReason({ effects: [{ slug: 'blur-sharpen' }] })).toBeNull();
     expect(retouchBlockedReason({})).toBeNull();
+  });
+
+  it('knows whether two layers are still neighbours before a merge is committed', () => {
+    const L = (id, parentId = null) => ({ id, parentId });
+    const state = (layers) => ({ layers });
+    expect(stillAdjacent(state([L('lower'), L('upper')]), 'upper', 'lower')).toBe(true);
+    expect(stillAdjacent(state([L('lower'), L('extra'), L('upper')]), 'upper', 'lower')).toBe(false); // a layer slipped in between
+    expect(stillAdjacent(state([L('upper'), L('lower')]), 'upper', 'lower')).toBe(false); // order swapped
+    expect(stillAdjacent(state([L('lower')]), 'upper', 'lower')).toBe(false); // top removed
+    expect(stillAdjacent(state([L('g'), L('lower', 'g'), L('upper', 'g')]), 'upper', 'lower')).toBe(true); // same group
   });
 });
