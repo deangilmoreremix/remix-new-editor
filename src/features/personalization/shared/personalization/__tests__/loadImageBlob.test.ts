@@ -4,7 +4,7 @@
  * (OpenHiggsBolt's production CSP has no `data:` in connect-src).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { loadImageBlob, dataUrlToBlob, resetProxyChoiceForTests, SIGNED_IN_REFUSAL_MEMORY_MS } from '../backgroundRemoval/loadImageBlob'
+import { loadImageBlob, dataUrlToBlob, resetProxyChoiceForTests, SIGNED_IN_REFUSAL_MEMORY_MS, downloadImageBatch } from '../backgroundRemoval/loadImageBlob'
 
 const read = (blob: Blob): Promise<string> =>
   // A Response's blob is a Node Blob (has .text()); jsdom's own Blob needs a FileReader.
@@ -202,5 +202,54 @@ describe('loadImageBlob', () => {
       vi.stubGlobal('fetch', vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => hangUntilAborted(init)))
       await expect(loadImageBlob('https://slow.example/a.jpg', { directTimeoutMs: 20, proxyTimeoutMs: 20 })).rejects.toThrow('could not be loaded')
     })
+  })
+})
+
+describe('downloadImageBatch (asset import)', () => {
+  const ok = (results: unknown[]) => new Response(JSON.stringify({ ok: true, results }), { status: 200, headers: { 'content-type': 'application/json' } })
+  const status = (code: number, body: unknown = {}) => new Response(JSON.stringify(body), { status: code, headers: { 'content-type': 'application/json' } })
+  const urls = (n: number) => Array.from({ length: n }, (_, i) => `https://shop.example/${i}.jpg`)
+
+  it('uses the signed-in route when it answers', async () => {
+    const f = vi.fn(async () => ok([{ ok: true, url: 'u', dataUrl: 'data:image/png;base64,AA==' }]))
+    vi.stubGlobal('fetch', f)
+    const r = await downloadImageBatch(urls(2))
+    expect(r.ok).toBe(true)
+    expect(f).toHaveBeenCalledTimes(1)
+    expect(String(f.mock.calls[0][0])).toBe('/api/personalization/download-image')
+  })
+
+  it('falls back to the public route in groups of 5 when the visitor is signed out (401)', async () => {
+    const f = vi.fn(async (endpoint: string) => (endpoint === '/api/personalization/download-image' ? status(401) : ok([{ ok: true }])))
+    vi.stubGlobal('fetch', f)
+    const r = await downloadImageBatch(urls(12))
+    expect(r.ok).toBe(true)
+    const calls = f.mock.calls.map((c) => String(c[0]))
+    expect(calls[0]).toBe('/api/personalization/download-image')
+    expect(calls.slice(1)).toEqual(['/api/demo/download-image', '/api/demo/download-image', '/api/demo/download-image'])
+    const sizes = f.mock.calls.slice(1).map((c) => JSON.parse(String((c[1] as RequestInit).body)).urls.length)
+    expect(sizes).toEqual([5, 5, 2])
+  })
+
+  it('remembers the refusal and goes straight to the public route next time', async () => {
+    const f = vi.fn(async (endpoint: string) => (endpoint === '/api/personalization/download-image' ? status(401) : ok([])))
+    vi.stubGlobal('fetch', f)
+    await downloadImageBatch(urls(1))
+    f.mockClear()
+    await downloadImageBatch(urls(1))
+    expect(f.mock.calls.map((c) => String(c[0]))).toEqual(['/api/demo/download-image'])
+  })
+
+  it('does not route around a rate limit or a server error on the signed-in route', async () => {
+    const f = vi.fn(async () => status(429, { error: 'Too many requests' }))
+    vi.stubGlobal('fetch', f)
+    expect(await downloadImageBatch(urls(1))).toEqual({ ok: false, status: 429, error: 'Too many requests' })
+    expect(f).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports a failure of the public route', async () => {
+    const f = vi.fn(async (endpoint: string) => (endpoint === '/api/personalization/download-image' ? status(401) : status(503)))
+    vi.stubGlobal('fetch', f)
+    expect(await downloadImageBatch(urls(1))).toMatchObject({ ok: false, status: 503 })
   })
 })

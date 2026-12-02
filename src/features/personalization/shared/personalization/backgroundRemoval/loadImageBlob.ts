@@ -121,3 +121,48 @@ export async function loadImageBlob(
   if (signal?.aborted) throw abortError()
   throw new Error('The image could not be loaded.')
 }
+
+/** The public route takes at most this many URLs per call. */
+export const PUBLIC_PROXY_MAX_URLS = 5
+
+export type DownloadedImage = { ok?: boolean; url?: string; dataUrl?: string }
+export type DownloadBatchResult =
+  | { ok: true; results: DownloadedImage[] }
+  | { ok: false; status: number; error?: string }
+
+/**
+ * Downloads a batch of website images through the same-origin proxy, for the asset import.
+ * Same route choice as `loadImageBlob`: signed-in visitors use the personalization route, and when
+ * it answers 401/403 (a visitor without a session) the batch goes to the public, rate-limited route
+ * in groups of {@link PUBLIC_PROXY_MAX_URLS}, so a signed-out visitor never sees "sign in" for a free step.
+ * Any other failure (429, 5xx) is returned as is: it must not be routed around its own limits.
+ */
+export async function downloadImageBatch(urls: string[], options: { anonymous?: boolean } = {}): Promise<DownloadBatchResult> {
+  const post = async (endpoint: string, chunk: string[]) => {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ urls: chunk }),
+    })
+    const data = await res.json().catch(() => ({}))
+    return { res, data }
+  }
+
+  if (!options.anonymous && !signedInProxyRefused()) {
+    const { res, data } = await post(SIGNED_IN_PROXY, urls)
+    if (res.status !== 401 && res.status !== 403) {
+      if (!res.ok) return { ok: false, status: res.status, error: typeof data?.error === 'string' ? data.error : undefined }
+      return { ok: true, results: Array.isArray(data?.results) ? data.results : [] }
+    }
+    signedInProxyRefusedAt = Date.now()
+  }
+
+  const results: DownloadedImage[] = []
+  for (let start = 0; start < urls.length; start += PUBLIC_PROXY_MAX_URLS) {
+    const { res, data } = await post(PUBLIC_PROXY, urls.slice(start, start + PUBLIC_PROXY_MAX_URLS))
+    if (!res.ok) return { ok: false, status: res.status, error: typeof data?.error === 'string' ? data.error : undefined }
+    if (Array.isArray(data?.results)) results.push(...data.results)
+  }
+  return { ok: true, results }
+}
