@@ -131,7 +131,7 @@ async function postJson(fetchImpl: typeof fetch, url: string, headers: Record<st
  */
 export async function fetchMapsListings(q: MapsQuery, deps: FetchDeps): Promise<MapsScrapeResult> {
   const fetchImpl = deps.fetchImpl ?? fetch
-  const timeoutMs = deps.timeoutMs ?? 24_000
+  const timeoutMs = deps.timeoutMs ?? 45_000
   let last: MapsScrapeResult = { ok: false, rows: [], error: 'no maps worker configured' }
   if (deps.netlifyUrl) {
     last = await postJson(fetchImpl, deps.netlifyUrl, { 'x-internal-service-token': deps.secret }, q, timeoutMs)

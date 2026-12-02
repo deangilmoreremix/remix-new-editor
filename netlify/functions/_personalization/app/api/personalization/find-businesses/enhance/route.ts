@@ -17,7 +17,7 @@ export const runtime = 'nodejs'
 
 const MAX_LOCATION_LENGTH = 200
 const MAX_LIMIT = 15
-const DEFAULT_LIMIT = 10
+const DEFAULT_LIMIT = 6
 const CACHE_TTL_MS = 60 * 60 * 1000
 const cache = new Map<string, { at: number; records: BusinessDiscoveryRecord[] }>()
 
@@ -28,7 +28,9 @@ function internalSecret(): string {
 }
 
 function workerUrl(req: NextRequest): string | null {
-  const configured = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
+  // DEPLOY_PRIME_URL is this deploy's own URL, so a Deploy Preview calls its own worker (NEXT_PUBLIC_SITE_URL is
+  // aliased to the production URL there, where the worker may not exist).
+  const configured = (process.env.DEPLOY_PRIME_URL || process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
   const base = configured || req.nextUrl?.origin || ''
   return base ? `${base}/.netlify/functions/personalization-maps-businesses` : null
 }

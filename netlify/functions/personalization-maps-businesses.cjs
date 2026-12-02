@@ -6,8 +6,15 @@
  */
 const { scrapeMapsListings } = require('./_mapsBusinessScraper.cjs')
 
-const INTERNAL_FUNCTION_SECRET =
-  process.env.INTERNAL_FUNCTION_SECRET || process.env.PERSONALIZATION_DISCOVERY_SECRET || ''
+// Same resolution as the API route (shims/internalSecret.ts): explicit secret, else one derived from the service key.
+function resolveSecret() {
+  const explicit = process.env.INTERNAL_FUNCTION_SECRET || process.env.PERSONALIZATION_DISCOVERY_SECRET
+  if (explicit) return explicit
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  if (!key) return ''
+  return require('node:crypto').createHmac('sha256', key).update('remix-internal-function-secret').digest('hex')
+}
+const INTERNAL_FUNCTION_SECRET = resolveSecret()
 
 function json(statusCode, payload) {
   return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
@@ -57,7 +64,7 @@ function createHandler(overrides = {}) {
     let browser
     try {
       browser = await deps.launchBrowser()
-      const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit, deadlineMs: 22000 })
+      const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit || 6, deadlineMs: 20000 })
       return json(200, result)
     } catch (e) {
       return json(200, { ok: false, blocked: false, rows: [], error: e && e.message ? String(e.message).slice(0, 200) : 'launch failed' })

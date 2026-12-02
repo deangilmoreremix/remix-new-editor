@@ -53,8 +53,15 @@ function extractListingFromDocument(doc) {
   const catBtn = doc.querySelector('button[jsaction*="category"]')
   const ratingEl = doc.querySelector('div.F7nice span[aria-hidden="true"]')
   const reviewsEl = doc.querySelector('div.F7nice span[aria-label*="review"]')
-  const hoursRows = Array.from(doc.querySelectorAll('table tr')).map((tr) => text(tr)).filter(Boolean)
-  const reviewsText = (reviewsEl ? reviewsEl.getAttribute('aria-label') || text(reviewsEl) : '').replace(/[^\d]/g, '')
+  const hoursRows = Array.from(doc.querySelectorAll('table tr'))
+    .map((tr) => Array.from(tr.children).map((c) => text(c)).filter(Boolean).join(' '))
+    .filter(Boolean)
+  // Review count: aria-label "1,234 reviews", else the "(1,234)" next to the rating, else any reviews button label.
+  const ratingBlock = doc.querySelector('div.F7nice')
+  const paren = ratingBlock ? (text(ratingBlock).match(/\(([\d,.]+[KkMm]?)\)/) || [])[1] : ''
+  const btn = doc.querySelector('button[aria-label*="reviews"], span[aria-label*="reviews"]')
+  const reviewsRaw = (reviewsEl ? reviewsEl.getAttribute('aria-label') || text(reviewsEl) : '') || (btn ? btn.getAttribute('aria-label') : '') || paren || ''
+  const reviewsText = String(reviewsRaw).replace(/[^\d]/g, '')
   return {
     name: text(h1),
     category: text(catBtn),
