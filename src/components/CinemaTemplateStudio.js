@@ -11,6 +11,8 @@ import { createPresetsControl, createTipStrip, savePreset, buildExampleValues, s
 import { escapeHtml } from '../lib/security.js';
 import { resolveTemplate } from '../lib/showcaseTemplateResolver.js';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
+import { arrangeWorkbench } from './studio/studioWorkbench.js';
+import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { muapi } from '../lib/muapi.js';
 import { navigate } from '../lib/router.js';
@@ -549,11 +551,9 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
           </svg>
         </button>
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center text-xl">
-            ${escapeHtml(currentTemplate.icon)}
-          </div>
+          <div id="hero-slot" class="flex items-center"></div>
           <div>
-            <h1 class="text-xl font-black text-white">${escapeHtml(currentTemplate.name)}</h1>
+            <h1 class="text-xl font-black text-white" title="${escapeHtml(currentTemplate.description || '')}">${escapeHtml(currentTemplate.name)}</h1>
             <p class="text-xs text-secondary">Create your ${currentTemplate.category.toLowerCase()} video</p>
           </div>
         </div>
@@ -578,18 +578,19 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     `;
     container.appendChild(header);
 
-    // Layout mirrors TemplateStudio's editor view: a scrolling content area
-    // holding a centered 980px column — centered hero on top, then a
-    // two-column grid (form card left, preview/output right) that stacks on
-    // narrower screens.
+    // Workbench layout shared with TemplateStudio: Inputs | Advanced tabs |
+    // Preview + Output, with a sticky action bar. On xl screens each zone
+    // scrolls on its own; below xl the zones switch via a Inputs / Advanced /
+    // Output tab bar.
     const content = document.createElement('div');
-    content.className = 'studio-short-body flex-1 overflow-auto px-4 py-6 sm:px-8 sm:py-10';
+    content.className = 'studio-short-body min-h-0 flex-1 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
-    const centeredContainer = document.createElement('div');
-    centeredContainer.className = 'mx-auto max-w-[980px]';
-    content.appendChild(centeredContainer);
+    const centeredContainer = content;
     const tipStrip = createTipStrip();
-    if (tipStrip) centeredContainer.appendChild(tipStrip);
+    if (tipStrip) {
+      tipStrip.classList.add('mx-4', 'mt-2', 'sm:mx-6');
+      centeredContainer.appendChild(tipStrip);
+    }
 
     // Left: Form inputs
     const formPanel = document.createElement('div');
@@ -600,14 +601,14 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       const name = t?.dataset?.advancedField || t?.name;
       if (name) userEditedFields.add(name);
     }));
-    formPanel.className = 'min-w-0 rounded-[24px] sm:rounded-[34px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.02))] p-4 sm:p-6 shadow-[0_20px_80px_rgba(0,0,0,0.45)]';
+    formPanel.className = 'min-w-0';
 
-    // Hero thumbnail section (matches TemplateStudio editor view)
+    // Compact hero thumbnail, shown in the header bar
     const heroSection = document.createElement('div');
-    heroSection.className = 'flex flex-col items-center text-center';
+    heroSection.className = 'flex items-center';
 
     const thumbnailEl = document.createElement('div');
-    thumbnailEl.className = 'mb-4 h-24 w-24 rounded-[28px] border border-emerald-400/20 shadow-[0_0_40px_rgba(16,185,129,0.10)] overflow-hidden flex items-center justify-center';
+    thumbnailEl.className = 'h-10 w-10 shrink-0 rounded-xl border border-white/10 overflow-hidden flex items-center justify-center text-xl';
 
     const img = document.createElement('img');
     img.id = 'template-hero-thumb';
@@ -650,43 +651,19 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       modal.open();
     };
 
-    // Title
-    const title = document.createElement('h1');
-    title.className = 'text-5xl font-semibold tracking-tight';
-    title.textContent = currentTemplate.name;
-    heroSection.appendChild(title);
+    // The title, description tooltip and category live in the header; the
+    // thumbnail goes into the header's hero slot.
+    header.querySelector('#hero-slot')?.appendChild(heroSection);
 
-    // Description
-    const desc = document.createElement('p');
-    desc.className = 'mt-3 text-lg text-zinc-400';
-    desc.textContent = currentTemplate.description || '';
-    heroSection.appendChild(desc);
-
-    // Pills
-    const pills = document.createElement('div');
-    pills.className = 'mt-5 flex flex-wrap gap-2 justify-center';
-    pills.innerHTML = `
-      <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${currentTemplate.outputType === 'video' ? 'Video' : 'Image'}</span>
-      <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentTemplate.category}</span>
-      ${currentTemplate.coreUseCase ? `<span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentTemplate.coreUseCase}</span>` : ''}
-    `;
-    heroSection.appendChild(pills);
-
-    centeredContainer.appendChild(heroSection);
-
-    // Two-column grid — same breakpoints/widths as TemplateStudio
-    const grid = document.createElement('div');
-    grid.className = 'mt-10 grid grid-cols-1 gap-8 xl:grid-cols-[520px_1fr] xl:items-start';
-    centeredContainer.appendChild(grid);
-
-    // Inner content wrapper (form fields, etc.)
+    // Inner content wrapper (form fields, etc.). Each section is tagged with
+    // the workbench zone it belongs to; untagged = Inputs zone.
     const innerWrapper = document.createElement('div');
     innerWrapper.innerHTML = `
-      <div id="video-intent-section" class="mb-6">
+      <div id="video-intent-section" data-ws-tab="intent">
         <!-- Video Intent form rendered here -->
       </div>
 
-      <div class="mb-6">
+      <div>
         <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white mb-2">Basic Information</h2>
         <p class="text-sm text-secondary">Enter the key details for your video</p>
       </div>
@@ -696,7 +673,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       </div>
 
       ${currentTemplate.includeBrandContext ? `
-        <div class="mt-8 pt-8 border-t border-white/10">
+        <div data-ws-tab="timeline" class="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white mb-2">Brand Context</h2>
           <p class="text-sm text-secondary">Add your brand details for consistent messaging</p>
           <div id="brand-form" class="space-y-4 mt-4">
@@ -706,7 +683,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       ` : ''}
 
       ${currentTemplate.outputType === 'video' ? `
-        <div class="mt-8 pt-8 border-t border-white/10">
+        <div data-ws-tab="timeline" class="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white">Scene Timeline</h2>
@@ -723,7 +700,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       ` : ''}
 
       ${currentTemplate.sceneBuilder ? `
-        <div class="mt-8 pt-8 border-t border-white/10">
+        <div data-ws-tab="timeline" class="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white">Scene Builder</h2>
@@ -744,13 +721,20 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         </div>
       ` : ''}
     `;
-    formPanel.appendChild(innerWrapper);
-    grid.appendChild(formPanel);
+    // Flatten the sections into formPanel so arrangeWorkbench() can place them.
+    Array.from(innerWrapper.children).forEach((child) => formPanel.appendChild(child));
 
-    renderModelSelector(formPanel);
-    renderVideoUploadButton(formPanel);
+    // Tag whatever a render helper appends with the workbench zone it belongs to.
+    const tagNew = (tab, render) => {
+      const before = formPanel.children.length;
+      render();
+      Array.from(formPanel.children).slice(before).forEach((n) => { n.dataset.wsTab = tab; });
+    };
 
-    renderAiEnhancer(formPanel);
+    tagNew('model', () => renderModelSelector(formPanel));
+    tagNew('media', () => renderVideoUploadButton(formPanel));
+
+    tagNew('enhancer', () => renderAiEnhancer(formPanel));
     renderGtmBoost(formPanel);
 
     // Unified action row (matches Image Studio): Thumbnail · Advanced · Personalize.
@@ -762,11 +746,12 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     actionRow.id = 'personalize-trigger';
     const advancedToggleBtn = createAdvancedButton({ id: 'advancedToggle', tooltip: 'Show advanced controls' });
     arrangeActionRow(actionRow, { thumbnail: thumbAction, advanced: advancedToggleBtn });
+    actionRow.dataset.wsTab = 'enhancer';
     formPanel.appendChild(actionRow);
 
-    renderGenerateButton(formPanel);
+    tagNew('bar', () => renderGenerateButton(formPanel));
 
-    renderCreativeIntelligence(formPanel);
+    tagNew('intelligence', () => renderCreativeIntelligence(formPanel));
 
     // Right: Output panel
     const outputPanel = document.createElement('div');
@@ -799,7 +784,27 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
          </div>
        `;
-    grid.appendChild(outputPanel);
+    // Build the 3-zone workbench. Cinema keeps its own Quick Mode / Advanced
+    // header toggle (it changes which inputs exist), so the workbench's own
+    // toggle is not shown here and the Advanced tabs stay visible.
+    const workbench = arrangeWorkbench({
+      leftPanel: formPanel,
+      rightPanel: outputPanel,
+      storageKey: 'cinema_template_workbench_mode',
+      defaultMode: 'advanced',
+      tabs: [
+        { id: 'intent', label: 'Intent' },
+        { id: 'model', label: 'Model' },
+        { id: 'media', label: 'Media' },
+        { id: 'enhancer', label: 'Enhancer' },
+        { id: 'intelligence', label: 'Intelligence' },
+        { id: 'timeline', label: 'Timeline' },
+      ],
+    });
+    workbench.setMode('advanced');
+    centeredContainer.appendChild(workbench.mobileNav);
+    centeredContainer.appendChild(workbench.grid);
+    centeredContainer.appendChild(workbench.actionBar);
 
     renderOutputTabs(outputPanel);
     outputPanel.appendChild(resultHistory.element);
@@ -2578,7 +2583,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     const genBtn = document.createElement('button');
     genBtn.type = 'button';
     genBtn.id = 'generate-btn';
-    genBtn.className = 'mt-6 flex h-14 w-full items-center justify-center rounded-[20px] bg-white text-lg font-semibold text-black shadow-xl transition hover:opacity-90';
+    genBtn.className = WORKBENCH_THEME.generate;
     genBtn.textContent = 'Generate';
     genBtn.setAttribute('aria-label', 'Generate template');
     formPanel.appendChild(genBtn);
@@ -2605,7 +2610,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       captionBtn.type = 'button';
       captionBtn.textContent = '💬 Add AI Captions';
       captionBtn.setAttribute('data-caption-test', 'cinema-template-studio-v1');
-      captionBtn.className = 'mt-3 flex w-full items-center justify-center rounded-[18px] bg-white/10 px-4 py-3 text-sm font-bold text-white border border-white/10 transition-all hover:bg-white/20';
+      captionBtn.className = 'flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.08]';
       if (!generationResult) {
         captionBtn.disabled = true;
         captionBtn.classList.add('opacity-50', 'cursor-not-allowed');

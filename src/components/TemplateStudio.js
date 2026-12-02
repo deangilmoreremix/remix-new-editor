@@ -21,6 +21,8 @@ import { navigate } from '../lib/router.js';
 import { sanitizeUrl } from '../lib/security.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
+import { arrangeWorkbench } from './studio/studioWorkbench.js';
+import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
@@ -183,11 +185,11 @@ export function TemplateStudio(templateId) {
 
   // Create full-page wrapper
   const container = document.createElement('div');
-  container.className = 'template-studio min-h-screen bg-[#0a0a0b] text-white';
+  container.className = 'template-studio min-h-screen bg-[#0a0a0b] text-white xl:h-screen xl:overflow-hidden';
 
   // Create app shell row
   const appShell = document.createElement('div');
-  appShell.className = 'flex min-h-screen';
+  appShell.className = 'flex min-h-screen xl:h-screen';
 
   // Left rail spacer
   const leftRail = document.createElement('aside');
@@ -198,32 +200,31 @@ export function TemplateStudio(templateId) {
   const main = document.createElement('main');
   // min-w-0 lets this flex child shrink to the viewport instead of growing to
   // its widest content (which pushed the form off-screen on phones).
-  main.className = 'flex-1 min-w-0';
+  main.className = 'flex min-w-0 flex-1 flex-col';
 
-  // Content area with padding
+  // Workbench column: header, tip, zones, sticky action bar
   const contentArea = document.createElement('div');
-  contentArea.className = 'px-4 py-6 sm:px-8 sm:py-10';
+  contentArea.className = 'flex min-h-0 flex-1 flex-col';
 
-  // Back button
+  // Back button (lives in the header)
   const backBtn = document.createElement('button');
-  backBtn.className = 'mb-10 text-sm text-zinc-400 transition hover:text-white';
-  backBtn.innerHTML = '&larr; Back to Templates';
+  backBtn.className = 'shrink-0 text-sm text-zinc-400 transition hover:text-white';
+  backBtn.innerHTML = '&larr; <span class="hidden sm:inline">Back to Templates</span>';
+  backBtn.setAttribute('aria-label', 'Back to Templates');
   backBtn.onclick = () => navigate('templates');
-  contentArea.appendChild(backBtn);
   const tipStrip = createTipStrip();
-  if (tipStrip) contentArea.appendChild(tipStrip);
 
-  // Centered template container
+  // Full-width workbench container
   const centeredContainer = document.createElement('div');
-  centeredContainer.className = 'mx-auto max-w-[980px]';
+  centeredContainer.className = 'flex min-h-0 flex-1 flex-col';
 
-  // Hero section - centered
+  // Compact hero (thumbnail + title + pills) shown in the header bar
   const heroSection = document.createElement('div');
-  heroSection.className = 'flex flex-col items-center text-center';
+  heroSection.className = 'flex min-w-0 flex-1 items-center gap-3';
 
   // Thumbnail
   const thumbnailEl = document.createElement('div');
-  thumbnailEl.className = 'mb-4 h-24 w-24 rounded-[28px] border border-emerald-400/20 shadow-[0_0_40px_rgba(16,185,129,0.10)] overflow-hidden flex items-center justify-center';
+  thumbnailEl.className = 'h-10 w-10 shrink-0 rounded-xl border border-white/10 overflow-hidden flex items-center justify-center';
   
   const img = document.createElement('img');
   img.id = 'template-hero-thumb';
@@ -278,34 +279,31 @@ export function TemplateStudio(templateId) {
 
   // Title
   const title = document.createElement('h1');
-  title.className = 'text-3xl sm:text-5xl font-semibold tracking-tight break-words';
+  title.className = 'min-w-0 truncate text-lg font-semibold tracking-tight';
   title.textContent = template.name;
   heroSection.appendChild(title);
 
-  // Description
+  // Description (full text on hover; truncated in the header)
   const desc = document.createElement('p');
-  desc.className = 'mt-3 text-lg text-zinc-400';
+  desc.className = 'hidden min-w-0 truncate text-sm text-zinc-400 2xl:block';
   desc.textContent = hasSpecs && specs.uiDescription ? specs.uiDescription : template.description;
+  desc.title = desc.textContent;
   heroSection.appendChild(desc);
 
   // Pills
   const pills = document.createElement('div');
-  pills.className = 'mt-5 flex flex-wrap gap-2 justify-center';
+  pills.className = 'hidden shrink-0 gap-2 lg:flex';
   pills.innerHTML = `
-    <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
+    <span class="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
     <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${template.category}</span>
     ${hasSpecs && specs.coreUseCase ? `<span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${specs.coreUseCase}</span>` : ''}
   `;
   heroSection.appendChild(pills);
-  centeredContainer.appendChild(heroSection);
 
-  // Two-column grid
-  const grid = document.createElement('div');
-  grid.className = 'mt-10 grid gap-8 xl:grid-cols-[520px_1fr] xl:items-start';
-
-  // Left panel - Form inputs
+  // Left panel - Form inputs. arrangeWorkbench() later splits its sections
+  // into the Inputs zone, the Advanced tabs and the sticky action bar.
   const leftPanel = document.createElement('div');
-  leftPanel.className = 'min-w-0 rounded-[24px] sm:rounded-[34px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.02))] p-4 sm:p-6 shadow-[0_20px_80px_rgba(0,0,0,0.45)]';
+  leftPanel.className = 'min-w-0';
 
   // Identify the primary prompt field. Templates usually have one input
   // with name === 'prompt'; if not, fall back to the first text/textarea
@@ -760,6 +758,7 @@ export function TemplateStudio(templateId) {
     modelWrapper.appendChild(videoTools.element);
     videoTools.refresh();
     modelWrapper.appendChild(dropdown);
+    modelWrapper.dataset.wsTab = 'model';
     leftPanel.appendChild(modelWrapper);
 
     // Media sources for video templates — the same pickers the Video Studio
@@ -805,6 +804,7 @@ export function TemplateStudio(templateId) {
         fieldsHost.appendChild(videoField.element);
         mediaFields.video.push(videoField);
       }
+      mediaSection.dataset.wsTab = 'media';
       leftPanel.appendChild(mediaSection);
       refreshMediaRoute();
     }
@@ -830,6 +830,7 @@ export function TemplateStudio(templateId) {
     </div>
     <div id="advancedControls" class="mt-5 grid gap-4 md:grid-cols-2 hidden"></div>
   `;
+  enhancerSection.dataset.wsTab = 'enhancer';
   leftPanel.appendChild(enhancerSection);
 
   // GTM Boost affordance (opt-in enhancement via GTMPromptModal).
@@ -905,7 +906,8 @@ export function TemplateStudio(templateId) {
   // Generate button
   const genBtn = document.createElement('button');
   genBtn.type = 'button';
-  genBtn.className = 'mt-6 flex h-14 w-full items-center justify-center rounded-[20px] bg-white text-lg font-semibold text-black shadow-xl transition hover:opacity-90';
+  genBtn.className = WORKBENCH_THEME.generate;
+  genBtn.dataset.wsTab = 'bar';
   genBtn.textContent = 'Generate';
   genBtn.setAttribute('aria-label', 'Generate template');
   const errorContainer = document.createElement('div');
@@ -914,6 +916,7 @@ export function TemplateStudio(templateId) {
   const actionRow = createActionRow('mt-6');
   const advancedToggleBtn = createAdvancedButton({ id: 'advancedToggle', tooltip: 'Show advanced controls' });
   arrangeActionRow(actionRow, { thumbnail: thumbAction, advanced: advancedToggleBtn });
+  actionRow.dataset.wsTab = 'enhancer';
   leftPanel.appendChild(actionRow);
   leftPanel.appendChild(errorContainer);
   // Try an example: fills every text / select field with sample values.
@@ -934,7 +937,8 @@ export function TemplateStudio(templateId) {
   const shareBtn = document.createElement('button');
   shareBtn.type = 'button';
   shareBtn.dataset.action = 'copy-link';
-  shareBtn.className = 'mt-2 flex w-full items-center justify-center rounded-[18px] border border-white/10 bg-white/[0.02] px-4 py-2 text-xs font-semibold text-zinc-400 transition hover:bg-white/[0.06] hover:text-white';
+  shareBtn.className = 'flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-zinc-300 transition hover:bg-white/[0.08] hover:text-white';
+  shareBtn.dataset.wsTab = 'bar';
   shareBtn.textContent = '🔗 Copy link with these inputs';
   shareBtn.onclick = async () => {
     const url = buildShareUrl(template.id, allInputs, formState);
@@ -967,6 +971,7 @@ export function TemplateStudio(templateId) {
       return { model, settings: videoSettings ? videoSettings.getSettings() : {} };
     },
   });
+  costEstimate.element.dataset.wsTab = 'bar';
   leftPanel.appendChild(costEstimate.element);
   costEstimateRefresh = () => costEstimate.refresh();
   costEstimate.refresh();
@@ -1016,7 +1021,8 @@ export function TemplateStudio(templateId) {
     const captionBtn = document.createElement('button');
     captionBtn.type = 'button';
     captionBtn.textContent = '💬 Add AI Captions';
-    captionBtn.className = 'mt-3 flex w-full items-center justify-center rounded-[18px] bg-white/10 px-4 py-3 text-sm font-bold text-white border border-white/10 transition-all hover:bg-white/20';
+    captionBtn.className = 'flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.08]';
+    captionBtn.dataset.wsTab = 'bar';
     captionBtn.onclick = () => {
       const lastUrl = lastGeneratedUrl || '';
       addCaptionButton({
@@ -1067,6 +1073,7 @@ export function TemplateStudio(templateId) {
       </div>
     </div>
   `;
+  intelligenceSection.dataset.wsTab = 'intelligence';
   leftPanel.appendChild(intelligenceSection);
   intelligenceSection.querySelectorAll('[data-tile]').forEach((ta) => {
     ta.addEventListener('input', () => {
@@ -1076,8 +1083,6 @@ export function TemplateStudio(templateId) {
   });
   // Any change to the inputs makes Generate rebuild the prompt from them.
   ['input', 'change'].forEach((evt) => leftPanel.addEventListener(evt, () => { promptManuallyEdited = false; }));
-
-  grid.appendChild(leftPanel);
 
   // Right panel - Preview and Output
   const rightPanel = document.createElement('div');
@@ -1176,20 +1181,42 @@ export function TemplateStudio(templateId) {
   outputSection.appendChild(outputContent);
   rightPanel.appendChild(outputSection);
 
-  grid.appendChild(rightPanel);
-  centeredContainer.appendChild(grid);
+  // Result area (hidden by default) lives in the output zone so results
+  // never push the page down.
+  const resultArea = document.createElement('div');
+  resultArea.id = 'resultArea';
+  resultArea.className = 'hidden';
+  resultArea.setAttribute('role', 'status');
+  resultArea.setAttribute('aria-live', 'polite');
+  rightPanel.appendChild(resultArea);
+
+  // Assemble the workbench: header, tip, zones, sticky action bar.
+  const workbench = arrangeWorkbench({
+    leftPanel,
+    rightPanel,
+    storageKey: 'template_studio_mode',
+    tabs: [
+      { id: 'model', label: 'Model' },
+      { id: 'media', label: 'Media' },
+      { id: 'enhancer', label: 'Enhancer' },
+      { id: 'intelligence', label: 'Intelligence' },
+    ],
+  });
+  const headerBar = document.createElement('header');
+  headerBar.className = WORKBENCH_THEME.header;
+  headerBar.append(backBtn, heroSection, workbench.modeToggle);
+  centeredContainer.appendChild(headerBar);
+  if (tipStrip) {
+    tipStrip.classList.add('mx-4', 'mt-2', 'sm:mx-6');
+    centeredContainer.appendChild(tipStrip);
+  }
+  centeredContainer.appendChild(workbench.mobileNav);
+  centeredContainer.appendChild(workbench.grid);
+  centeredContainer.appendChild(workbench.actionBar);
   contentArea.appendChild(centeredContainer);
   main.appendChild(contentArea);
   appShell.appendChild(main);
   container.appendChild(appShell);
-
-  // Result area (hidden by default)
-  const resultArea = document.createElement('div');
-  resultArea.id = 'resultArea';
-  resultArea.className = 'hidden mt-8';
-  resultArea.setAttribute('role', 'status');
-  resultArea.setAttribute('aria-live', 'polite');
-  centeredContainer.appendChild(resultArea);
 
   // Update output content based on active tab
   function updateOutputContent() {
@@ -1717,7 +1744,7 @@ export function TemplateStudio(templateId) {
       el.value = value;
       el.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    leftPanel.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    workbench.inputsZone.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
     showToast('Inputs loaded. Edit anything, then press Generate.', 'info');
   }
 
