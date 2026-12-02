@@ -28,8 +28,8 @@ export default {
       },
       {
         "title": "Check labels and fix mistakes by chat",
-        "body": "Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text so the targeted edit can find it.",
-        "example": "Change the March bar to 210",
+        "body": "Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text, or the edit may fail to find it.",
+        "example": "Change the title text to Members per Month",
         "expect": "The preview updates and no edit-failed message appears.",
         "feature": "follow-up-chat-tune-your-animation"
       },
@@ -81,8 +81,7 @@ export default {
       {
         "title": "Open Director from the Render studio",
         "body": "Director has no upload control and reads the video from the page link. Pick the webinar in Render, open Director from there, and confirm your VideoDB and OpenAI keys are saved in Settings.",
-        "expect": "The AI AGENTS panel is active and no 'No video loaded' notice shows.",
-        "feature": "ai-agents-panel"
+        "expect": "The AI AGENTS panel shows its cards and no 'No video loaded' notice appears."
       },
       {
         "title": "Summarize and detect scenes first",
@@ -158,8 +157,7 @@ export default {
       {
         "title": "Read what the director captured",
         "body": "Watch 'Capturing <address>', which takes about 2 minutes, then read the director's message. It lists the title, headline, calls to action and the pages, images and logo it captured.",
-        "expect": "A message listing captured pages and logo appears.",
-        "feature": "describe-your-motion-video-chat-composer"
+        "expect": "A message listing the captured pages and logo appears."
       },
       {
         "title": "Review and revise the storyboard",
@@ -208,20 +206,26 @@ export default {
     "steps": [
       {
         "title": "Sort the feed by Most Popular videos",
-        "body": "Click Videos and set Sort to Most Popular, then scan the Trending rail. This shows what is getting engagement right now.",
+        "body": "Click Videos and set Sort to Most Popular, then scan the Trending rail. The most-engaged prompts come first.",
         "expect": "Cards show only videos ordered by popularity.",
         "feature": "filters-and-sorting"
       },
       {
         "title": "Narrow to Product Ads and search",
-        "body": "Choose the Product Ads category and search for your client's subject. Open View Full Prompt on two or three cards to read how they describe subject, camera and lighting.",
+        "body": "Choose the Product Ads category and type your client's subject in the search box (press / to jump there). Only the loaded feed is searched.",
         "example": "Category: Product Ads, search 'sneaker'",
-        "expect": "The list narrows and the full prompt text opens in the viewer.",
+        "expect": "The list narrows to Product Ads cards that match your search word.",
         "feature": "categories"
       },
       {
-        "title": "Note the recommended model and copy",
-        "body": "Each card names a recommended model. Note it, then click Copy Prompt so you can paste the full prompt into a studio.",
+        "title": "Read the full prompt and note the model",
+        "body": "Click View Full Prompt on two or three cards to read how they describe subject, camera and lighting. Note each card's recommended model and keep its Source link.",
+        "expect": "The full prompt opens in the viewer and you can name the model on each card.",
+        "feature": "source-and-view-full-prompt"
+      },
+      {
+        "title": "Copy the prompt you like best",
+        "body": "Click Copy Prompt on the best card so you can paste the full text into any studio and keep it in your notes.",
         "expect": "The toast 'Prompt copied to clipboard!' appears.",
         "feature": "copy-prompt"
       },
@@ -235,8 +239,7 @@ export default {
       {
         "title": "Generate and refine one detail at a time",
         "body": "Click Generate in the studio, which uses that studio's credits. Compare with the original preview and change one thing, such as camera move or lighting, per attempt.",
-        "expect": "You get a result you can compare with the original card.",
-        "feature": "source-and-view-full-prompt"
+        "expect": "You get a result you can compare with the original card."
       },
       {
         "title": "Export your research as JSON",
@@ -264,7 +267,7 @@ export default {
     "concept": [
       "Timeline Editor (#/timeline) is the full editor; the Edit tab has the media pool, viewers, tool sidebar and tracks.",
       "Tools: Blade (B) splits, Ripple Trim (R) closes gaps, Roll Trim (N) moves a cut, Slip (Y) and Slide (U) shift content.",
-      "Fill Gap, Extend, Music and Mask are AI tools that take a prompt and may need a provider key in Settings.",
+      "Fill Gap, Extend, Music and Mask are AI tools in the sidebar; they may need a provider key in Settings.",
       "Import media files from other studios first; there is no one-click send. Keep music and voice on separate tracks.",
       "Export renders the active timeline at Draft 720p, Standard 1080p or High Quality 4K; Export FCPXML needs relinking after import."
     ],
@@ -291,14 +294,14 @@ export default {
       },
       {
         "title": "Bridge a jump with Fill Gap",
-        "body": "Select the gap and open Fill Gap, then describe what should happen using the surrounding frames as context. Empty prompts are refused, and a provider key may be needed.",
+        "body": "Pick the Fill Gap tool (G) at the gap between two clips and describe what should happen; it uses the surrounding frames. Empty prompts are refused, and a provider key may be needed.",
         "example": "Slow push-in on the product on the desk, same lighting",
         "expect": "Generated footage fills the gap and plays naturally.",
         "feature": "fill-gap"
       },
       {
         "title": "Balance audio on separate tracks",
-        "body": "Put the voice-over on its own track and lower the music in the clip properties. Use Solo and Mute on each track to check every layer alone.",
+        "body": "Put the voice-over on its own track and lower the music's volume in the clip properties. Use Solo and Mute on each track to check every layer alone.",
         "expect": "The voice is clear over the music on each Solo check.",
         "feature": "tracks"
       },
@@ -312,7 +315,7 @@ export default {
     ],
     "launchIt": [
       "Sell the finish: clients bring raw and AI clips, you deliver a clean edit priced per project with set revisions.",
-      "Use multiple timeline tabs to deliver 15, 30 and 60 second versions from one project.",
+      "Use timeline tabs to keep a short and a long cut in one project, and export each separately.",
       "Offer a Draft 720p render for approvals, then the final export and FCPXML for studios finishing elsewhere."
     ],
     "exercises": [
@@ -341,16 +344,16 @@ export default {
         "feature": "choosing-a-video"
       },
       {
-        "title": "Pick a preset and cut the trailer",
-        "body": "Click the Film Trailer Punch preset, then click Trailer Cut to build a teaser. Download it after the success message.",
+        "title": "Pick a look preset",
+        "body": "Click the Film Trailer Punch preset to set the finishing style. Each preset shows its Color Profile, Pacing and Export Profile, so you can compare before exporting.",
         "example": "Preset: Film Trailer Punch",
-        "expect": "A toast says 'Trailer cut exported' and the teaser downloads.",
+        "expect": "A toast says 'Preset: Film Trailer Punch' and its profile details show.",
         "feature": "presets"
       },
       {
-        "title": "Make the social variants",
-        "body": "Click Social Resize to export 9:16, 1:1, 4:5 and 16:9 files. Open each one and check that the main subject is not cropped out.",
-        "expect": "'Social variants exported' appears and four files download.",
+        "title": "Cut the trailer and the social variants",
+        "body": "Click Trailer Cut for a teaser, then Social Resize for 9:16, 1:1, 4:5 and 16:9 versions. Open each file and check the main subject is not cropped out.",
+        "expect": "Toasts say 'Trailer cut exported' and 'Social variants exported', and the files download.",
         "feature": "trailer-cut-social-resize-remix-scene"
       },
       {
@@ -360,11 +363,17 @@ export default {
         "feature": "download-frame"
       },
       {
-        "title": "Set output and export the master",
-        "body": "Choose the Output Format your browser offers, Frame Rate and Quality, then click Export Video, or Queue Render if you have several jobs. Quality 85 and above is labelled a high quality master.",
+        "title": "Set the output for your master",
+        "body": "Choose an Output Format your browser offers, a Frame Rate (24, 30 or 60) and Quality. A Quality of 85 or more is labelled a high quality master export.",
         "example": "MP4 (H.264), 30 FPS, Quality 85",
-        "expect": "'Video exported successfully' shows, or the queue offers Download render.",
+        "expect": "The Quality slider label reads 'High quality master export'.",
         "feature": "output-settings"
+      },
+      {
+        "title": "Export the master or queue several renders",
+        "body": "Click Export Video for the master. With several jobs to run, click Queue Render instead and download each file when it finishes.",
+        "expect": "'Video exported successfully' shows, or the queue offers Download render.",
+        "feature": "export-video"
       },
       {
         "title": "Save the setup as a template",
@@ -412,10 +421,17 @@ export default {
         "feature": "properties-inspector"
       },
       {
-        "title": "Upload music and lower it with AI",
-        "body": "Upload the audio file in the Media tab and put it on its own track. Then ask Edit with AI to lower it; this needs your OpenAI key.",
+        "title": "Upload your music track",
+        "body": "In the Media tab drop or choose the audio file (up to 10 MB) and drag it onto its own track. Video files can be up to 50 MB and images 10 MB.",
+        "example": "summer-beat.mp3",
+        "expect": "The status shows 'summer-beat.mp3 saved' and an audio clip sits on its own track.",
+        "feature": "upload-from-computer"
+      },
+      {
+        "title": "Lower the music with Edit with AI",
+        "body": "Open Edit with AI and describe the change. It needs your OpenAI key, applies only valid edits and can only use media already in the project.",
         "example": "Fade the music to 40% volume",
-        "expect": "A note like '1 change applied - Ctrl/Cmd+Z to undo' appears.",
+        "expect": "A note like 'N changes applied - Ctrl/Cmd+Z to undo' appears.",
         "feature": "edit-with-ai-chat"
       },
       {
@@ -477,8 +493,7 @@ export default {
       {
         "title": "Record and save the take",
         "body": "Press R, pause a moment before speaking, walk through your product for about a minute, then stop and click Save to your project. Captions are made automatically.",
-        "expect": "The take is listed and captions are generated, with a first-run model download.",
-        "feature": "record"
+        "expect": "The take is listed and captions are generated, with a first-run model download."
       },
       {
         "title": "Build scenes in Edit",
@@ -502,7 +517,7 @@ export default {
     "launchIt": [
       "Offer branded tutorials and demos to software companies and coaches, with chapters, captions and an end card.",
       "Deliver the SRT with the MP4 so clients can reuse captions on other platforms.",
-      "Use Recorder for the main take of a Video Outreach campaign; a clean, captioned take beats a raw capture."
+      "From Video Outreach, open Full Recorder and use Use this video to send your captioned export back as the campaign video."
     ],
     "exercises": [
       "Easy: Record and save a 20 second webcam take. Success: it appears in your project with captions.",
@@ -526,8 +541,7 @@ export default {
       {
         "title": "Start from a finished video",
         "body": "In Library choose Create landing page on the finished sales video, or press Video Pages in the top bar. If the video needs changes, edit it in the Timeline Editor first.",
-        "expect": "The page builder opens with your video loaded.",
-        "feature": "page-design"
+        "expect": "The page builder opens with your video loaded."
       },
       {
         "title": "Pick a design and apply your brand",
@@ -539,8 +553,7 @@ export default {
         "title": "Write one headline and one call to action",
         "body": "Edit the sections with a single clear action. Try the AI rewrite and accept only copy that sounds like the business.",
         "example": "Book a free consultation",
-        "expect": "The page shows one headline and one call to action button.",
-        "feature": "page-design"
+        "expect": "The page shows one headline and one call to action button."
       },
       {
         "title": "Turn on the lead form",
@@ -558,8 +571,7 @@ export default {
       {
         "title": "Publish and test the link",
         "body": "Publish, copy the /p/<slug> link and open it in a private window. Submit the form yourself, then check page statistics and contacts.",
-        "expect": "The page opens publicly and your test contact appears.",
-        "feature": "lead-form"
+        "expect": "The page opens publicly and your test contact appears."
       }
     ],
     "launchIt": [
@@ -603,8 +615,7 @@ export default {
       {
         "title": "Check the live preview",
         "body": "Review the preview in a phone-size window for missing sections or placeholder text before you refine anything.",
-        "expect": "All requested sections are present and readable on a narrow screen.",
-        "feature": "live-preview-and-iteration"
+        "expect": "All requested sections are present and readable on a narrow screen."
       },
       {
         "title": "Refine one change at a time",
@@ -616,13 +627,13 @@ export default {
       {
         "title": "Deploy and test the public site",
         "body": "Click Deploy, wait for the public URL and open it. Test every link and the contact form on the live site.",
-        "expect": "A public URL opens the site and the form works.",
+        "expect": "A public URL opens your site and you can click through its links and form.",
         "feature": "deploy"
       },
       {
-        "title": "Download the code and star the project",
-        "body": "Download the ZIP as a backup, or to host it yourself, and Star the project so it is easy to find on the Dashboard.",
-        "expect": "A ZIP downloads and the project shows under Starred.",
+        "title": "Download the code as a backup",
+        "body": "Download the ZIP as a backup, or to host the site yourself. Later, find the project again on the Dashboard with the search box and the sort menu.",
+        "expect": "A ZIP downloads and the project is listed on the Dashboard.",
         "feature": "download-code"
       }
     ],
@@ -711,7 +722,7 @@ export default {
     "steps": [
       {
         "title": "Record your video with a pause",
-        "body": "Click + New dynamic video, open Record and choose Both. Start with a two-second pause because the greeting plays there, record about 45 seconds and click Use this take.",
+        "body": "Click + New dynamic video, name it and choose AI greeting, then open Record and choose Both. Start with a two-second pause because the greeting plays there, then click Use this take.",
         "expect": "Your recording card shows its length and that it has sound.",
         "feature": "record"
       },
@@ -781,7 +792,13 @@ export default {
     "steps": [
       {
         "title": "Open the scheduler and the Publish tab",
-        "body": "Open #/smart-video-scheduler. Calendar and Analytics are placeholders with no data, so go to the Publish tab and click Publish to Social.",
+        "body": "Open #/smart-video-scheduler. The Calendar tab loads first and Analytics sits beside it; both are placeholders with no data, so do not plan around them.",
+        "expect": "The Calendar tab says a calendar of your posts is not available yet.",
+        "feature": "calendar-tab"
+      },
+      {
+        "title": "Open the Publish to Social window",
+        "body": "Click the Publish tab, then Publish to Social. The window walks you through Media, Thumbnail, Copy, Platform and Preview.",
         "expect": "The tab shows 'Publish a video' and the Publish to Social window opens.",
         "feature": "publish-tab"
       },
@@ -789,21 +806,18 @@ export default {
         "title": "Add the media link",
         "body": "On the Media step paste the public link to your finished video and confirm it plays. You also need a connected account and your muapi API key.",
         "example": "Public link to your MP4",
-        "expect": "The video loads in the window.",
-        "feature": "publish-tab"
+        "expect": "The Media step shows the link you pasted."
       },
       {
         "title": "Create an AI thumbnail",
         "body": "On the Thumbnail step describe the image you want. Instagram requires a thumbnail, and on YouTube it is applied after the upload.",
         "example": "Bold title text, product on the left, bright background",
-        "expect": "A thumbnail is generated that you would actually use.",
-        "feature": "publish-tab"
+        "expect": "A thumbnail is generated that you would actually use."
       },
       {
         "title": "Write and enhance the copy",
         "body": "On the Copy step write the title, description and caption, then click Enhance. Read the suggestion and edit it yourself before accepting.",
-        "expect": "Your final caption includes your own edits.",
-        "feature": "publish-tab"
+        "expect": "Your final caption includes your own edits."
       },
       {
         "title": "Connect an account and publish",
@@ -813,9 +827,8 @@ export default {
       },
       {
         "title": "Verify the live post",
-        "body": "Open the platform and confirm the post, caption and thumbnail are live. Note the steps for your client handoff.",
-        "expect": "The post is visible with its thumbnail on the platform.",
-        "feature": "calendar-tab"
+        "body": "Open the platform and confirm the post, caption and thumbnail are live. Note what you did so you can repeat it for the next client.",
+        "expect": "The post is visible with its thumbnail on the platform."
       }
     ],
     "launchIt": [
@@ -836,7 +849,7 @@ export default {
     "problem": "You want to run cold email for a client, but a new mailbox sending 200 emails on day one lands in spam and replies scatter across inboxes. You need a process: warm up, send a short sequence that stops on reply, and check results before scaling.",
     "concept": [
       "SmartWarmupAI (#/smartwarmupai) has Accounts, Campaigns, Inbox, Contacts, CRM, Deliverability and an Ask Remie assistant.",
-      "It may run in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.",
+      "The studio is built in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.",
       "Warmup sets a ramp, sending window and days; the Help default starts at 10 a day rising by 1 to 40, with no placement guarantee.",
       "Campaigns use a wizard with Email and logic steps and switches like Stop on reply and Unsubscribe header.",
       "Check SPF, DKIM and DMARC, keep sends modest, run a Placement test and keep the Suppression list current."
@@ -870,16 +883,22 @@ export default {
         "feature": "campaigns-and-sequences"
       },
       {
-        "title": "Run a placement test and work replies",
-        "body": "Run a Placement test before a big send, launch, and handle prospect replies in the Inbox views such as Action required and Hot leads.",
-        "expect": "Test results show and replies appear in one inbox.",
+        "title": "Run a placement test before you launch",
+        "body": "Open Placement tests in the side menu and click New test to check where your email lands before a big send.",
+        "expect": "A test appears in Placement tests (sample data in demo mode).",
+        "feature": "deliverability-and-placement-tests"
+      },
+      {
+        "title": "Launch and work replies in one inbox",
+        "body": "Click Review and launch, then open Inbox and work replies in views such as Action required and Hot leads. In demo mode these replies are samples.",
+        "expect": "Replies from all mailboxes appear in one Inbox list.",
         "feature": "inbox"
       },
       {
         "title": "Review results and slow down if needed",
-        "body": "Open Analytics and Deliverability to review Emails sent, Reply rate, Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication before sending more.",
-        "expect": "You can read inbox and spam rates per mailbox.",
-        "feature": "deliverability-and-placement-tests"
+        "body": "Open Analytics for Emails sent, Open rate and Reply rate, then Deliverability for Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication.",
+        "expect": "You can read sent, reply, inbox and spam rates.",
+        "feature": "analytics-and-reports"
       }
     ],
     "launchIt": [
@@ -928,14 +947,12 @@ export default {
       {
         "title": "Generate characters and keyframes",
         "body": "Pick a Look and voice, then run Generate character sheets and Generate keyframes, confirming each cost. Use Redo only on an item that is wrong.",
-        "expect": "Sheets and keyframes appear and a failed one can be redone.",
-        "feature": "pipeline-button"
+        "expect": "Sheets and keyframes appear and a failed one can be redone."
       },
       {
         "title": "Animate clips and render the final cut",
         "body": "Click Animate clips and confirm, then Render final cut, which assembles in your browser. Download the MP4 right away.",
-        "expect": "The final cut plays and Download MP4 is available.",
-        "feature": "pipeline-button"
+        "expect": "The final cut plays and Download MP4 is available."
       },
       {
         "title": "Burn in free captions",

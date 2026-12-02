@@ -13,11 +13,15 @@ const kb = {};
 for (const f of fs.readdirSync(path.join(root, 'src/data/askKb'))) if (f.endsWith('.json') && !f.startsWith('_')) kb[f.slice(0, -5)] = readJson(`src/data/askKb/${f}`);
 const guides = buildGuides(kb, readJson('src/data/guideScreenshots.json'), { includeUnlisted: true }, readJson('src/data/guideVideos.json'), readJson('src/data/muapiStudioAppsMap.json'), readJson('src/data/featureVideos.json'));
 const times = readJson('src/data/guideFeatureTimes.json');
-export const featureTable = Object.fromEntries(guides.map((g) => [g.route, g.features.map((f) => ({ id: f.id, name: f.name, timed: Boolean(times[g.slug]?.[f.id]), shot: f.hasOwnScreenshot }))]));
+const narration = (slug) => { try { return readJson(`scripts/guide-videos/narration/${slug}.json`).features || {}; } catch { return {}; } };
+export const featureTable = Object.fromEntries(guides.map((g) => [g.route, g.features.map((f) => ({ id: f.id, name: f.name, timed: Boolean(times[g.slug]?.[f.id]), shot: f.hasOwnScreenshot, says: narration(g.slug)[f.id] || '' }))]));
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const r of process.argv.slice(2)) {
     console.log(`\n${r}:`);
-    for (const f of featureTable[r] || []) console.log(`  ${f.id}  |  ${f.name}  |  ${f.timed ? 'clip' : '-'}  ${f.shot ? 'screenshot' : '-'}`);
+    for (const f of featureTable[r] || []) {
+      console.log(`  ${f.id}  |  ${f.name}  |  ${f.timed ? 'clip' : '-'}  ${f.shot ? 'screenshot' : '-'}`);
+      if (f.says) console.log(`      the tour clip says: ${f.says}`);
+    }
     if (!featureTable[r]) console.log('  (unknown studio route)');
   }
 }
