@@ -90,7 +90,13 @@ async function glideTo(page, selector) {
 // ---- the generation call, answered locally -------------------------------------------------------------------
 async function mockGeneration(context) {
   const polls = new Map();
-  const resultUrl = `${BASE}${demo.result}`;
+  // `result` is a path the dev server already serves; `resultFile` is a local file (relative to this folder) served here.
+  const resultUrl = demo.resultFile ? `${BASE}/__demo_media/${path.basename(demo.resultFile)}` : `${BASE}${demo.result}`;
+  if (demo.resultFile) {
+    const file = fs.readFileSync(path.join(here, demo.resultFile));
+    const type = demo.resultFile.endsWith('.mp4') ? 'video/mp4' : demo.resultFile.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg';
+    await context.route('**/__demo_media/*', (route) => route.fulfill({ status: 200, contentType: type, headers: { ...CORS, 'accept-ranges': 'none' }, body: file }));
+  }
   await context.route(/\/functions\/v1\//, async (route) => {
     const req = route.request();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });

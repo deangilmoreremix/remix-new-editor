@@ -1,0 +1,16 @@
+{
+  "name": "Video Studio",
+  "route": "video",
+  "ready": "textarea#v-v-prompt-textarea",
+  "resultFile": "../guide-videos/media/sample-video.mp4",
+  "processingPolls": 3,
+  "steps": [
+    { "caption": "Video Studio: describe the clip you want", "wait": 1800 },
+    { "type": { "selector": "textarea#v-v-prompt-textarea", "text": "Animated beauty macro: makeup brushes and a mascara wand at work on lips and lashes, glossy highlights, soft sparkle" }, "caption": "Type a prompt", "wait": 1200 },
+    { "move": "button#v-model-btn", "caption": "Pick a video model", "wait": 1500 },
+    { "move": "button#v-duration-btn", "caption": "Set the duration", "wait": 1300 },
+    { "move": "button#v-resolution-btn", "caption": "Choose the resolution", "wait": 1300 },
+    { "click": "button[aria-label='Generate video']", "caption": "Press Generate", "wait": 3000 },
+    { "waitFor": "video[src*='__demo_media']", "timeout": 40000, "caption": "The finished clip plays in the canvas", "wait": 6000 }
+  ]
+}
