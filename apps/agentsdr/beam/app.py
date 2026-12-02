@@ -23,6 +23,7 @@ pod = Pod(
     ports=[3000],
     entrypoint=["tini", "--", "/app/beam-entrypoint.sh"],
     cpu=2,
+    cpu_tier="shared",  # not preemptible, about a third of the performance tier's price
     memory="4Gi",
     disks=[DurableDisk(name="agentsdr-data", size="20Gi", mount_path="/data")],
     secrets=SECRETS,
