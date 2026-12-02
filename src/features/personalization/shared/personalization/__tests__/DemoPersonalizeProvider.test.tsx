@@ -1524,6 +1524,49 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     fetchSpy.mockRestore()
   })
 
+  it('keeps a signed-out visitor\'s downloaded image local: no storage upload, no upload error', async () => {
+    imageProbe.loads.mockResolvedValue(false)
+    const upload = uploadPersonalizationAsset as any
+    upload.mockClear()
+    const requested: string[] = []
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (String(url).includes('/api/demo/download-image')) {
+        const urls: string[] = JSON.parse(String(init?.body)).urls
+        requested.push(...urls)
+        return { ok: true, status: 200, json: async () => ({ ok: true, results: urls.map((u) => ({ url: u, ok: true, dataUrl: 'data:image/png;base64,iVBORw0KGgo=' })) }) } as Response
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <DemoPersonalizeProvider access="anonymous">
+          <TestOpener />
+        </DemoPersonalizeProvider>,
+      )
+    })
+    await openSource()
+    const url = 'https://blocked.example/b.jpg'
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([{ id: 'bl', sourceUrl: url, previewUrl: url, sourceType: 'WEBSITE', category: 'product', confidence: 90, selected: true, recommended: true, rejected: false, assignedSection: 'products', autoAssigned: true, originalPreviewUrl: url, edited: false, videoReady: false, hasTransparency: false }])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(requested).toEqual([url])
+    expect(upload).not.toHaveBeenCalled()
+    expect(ctx.assets.products).toHaveLength(1)
+    expect(ctx.discoveryError ?? '').not.toMatch(/upload|sign in|Authentication/i)
+
+    fetchSpy.mockRestore()
+    await act(async () => { root.unmount() })
+  })
+
   it('reports and keeps blocked images whose download fails, alongside linked ones', async () => {
     imageProbe.loads.mockImplementation(async (url: string) => !url.includes('blocked'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
