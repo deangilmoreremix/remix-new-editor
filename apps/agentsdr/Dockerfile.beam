@@ -1,0 +1,29 @@
+# AgentSDR on Beam: one container with PostgreSQL 16 (data on the durable disk) and the Next.js standalone server.
+# Build from the repository root:  beam deploy apps/agentsdr/beam/app.py:pod   (see docs/AGENTSDR_DEPLOYMENT.md).
+# NOT TESTED: no Docker in the sandbox this was written in.
+FROM oven/bun:1 AS bun
+
+FROM postgres:16-bookworm AS build
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY apps/agentsdr/package.json apps/agentsdr/bun.lock ./
+RUN bun install --frozen-lockfile
+COPY apps/agentsdr/ .
+RUN bun run build
+
+FROM postgres:16-bookworm
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+RUN apt-get update && apt-get install -y --no-install-recommends tini curl ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
+COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/.next/static ./.next/static
+COPY --from=build /app/public ./public
+COPY --from=build /app/db ./db
+COPY --from=build /app/scripts/db/setup.ts ./scripts/db/setup.ts
+COPY --from=build /app/scripts/create-scheduled-job-runs.ts ./scripts/create-scheduled-job-runs.ts
+COPY apps/agentsdr/beam/entrypoint.sh /app/beam-entrypoint.sh
+RUN chmod 755 /app/beam-entrypoint.sh
+EXPOSE 3000
+ENTRYPOINT ["tini", "--", "/app/beam-entrypoint.sh"]
