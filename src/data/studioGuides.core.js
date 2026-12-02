@@ -172,10 +172,11 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       // No public /studios page: the assistant shows it without guide links.
       unlisted: UNLISTED_GUIDES.has(route),
       name,
-      // The studio's tour video, when one is uploaded (src/data/guideVideos.json).
+      // The studio's tour video, when one is uploaded (src/data/guideVideos.json). A studio entry may carry its own `base`
+      // (a path such as "/guides" for a tour that ships in public/) instead of the shared storage base.
       // Walkthrough videos for this feature (not the studio tour).
       videos: extraVideos,
-      tour: tourInfo ? { video: `${videos.base}/${slug}/tour.mp4`, captions: `${videos.base}/${slug}/captions.vtt`, poster: `${videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
+      tour: tourInfo ? { video: `${tourInfo.base || videos.base}/${slug}/tour.mp4`, captions: `${tourInfo.base || videos.base}/${slug}/captions.vtt`, poster: `${tourInfo.base || videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
       category: CATEGORY_OVERRIDES[route] || meta.category || 'Agents',
       shortDescription: kb.shortDescription || '',
       description: kb.description || '',

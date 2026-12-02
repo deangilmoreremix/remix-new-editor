@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { buildGuides } from '../src/data/studioGuides.core.js';
 import { getAssetsForStudio, EXAMPLE_ASSETS } from '../src/data/exampleGalleryAssets.js';
 import { templateVideos } from '../src/data/templateVideoLibrary.js';
+import { ACADEMY_ASSETS } from '../src/data/academy/catalog.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -222,7 +223,7 @@ const DEMO_RULES = {
   'ai-vfx': { categories: ['VFX', 'Action'] },
   viral: { categories: ['Social'] },
   // Studios whose output is a finished picture or video a clip honestly stands for. Not listed (no finished media):
-  // apps, explore, templates, academy, library, content-library, leadfinder, smart-video-scheduler, smartwarmupai, website-builder,
+  // apps, content-library, leadfinder, smart-video-scheduler, smartwarmupai, website-builder,
   // find-my-brand, media-hub, video-watermark, recorder (it records you, so no clip stands for the result).
   edit: { images: true, imageKeywords: ['product', 'portrait', 'photo', 'headshot', 'fashion', 'lifestyle'] },
   upscale: { images: true, imageKeywords: ['detail', 'landscape', 'photograph', 'texture', 'architectural', 'macro'] },
@@ -240,6 +241,12 @@ const DEMO_RULES = {
   'video-pages': { categories: ['Commercial', 'Social'] },
   outreach: { categories: ['Social'], keywords: ['ugc', 'review', 'testimonial', 'selfie', 'vlog', 'greeting'] },
   zackd: { categories: ['Animation', 'Cinema'] },
+  // Pages whose content is the media itself: Explore and Templates show template clips, the Academy shows its own course clips,
+  // and the Library holds generated results. `heading` replaces "Made with this studio" above the cards.
+  explore: { mix: ['Cinema', 'Social', 'Animation', 'Commercial'], heading: 'What you find in Explore' },
+  templates: { mix: ['Commercial', 'Social', 'Cinema', 'Fashion', 'Animation'], heading: 'Templates you can start from' },
+  academy: { academy: true, heading: 'From the course' },
+  library: { mix: ['Social', 'Commercial', 'Cinema', 'Animation'], heading: 'The kind of results you will collect here' },
   'video-agent': { categories: ['Animation'] },
   'motion-director': { categories: ['Animation'] },
   'explainer-promo': { categories: ['Animation'] },
@@ -255,7 +262,9 @@ const demoOf = (id, title, poster, video, seconds, kind, source) => ({ id, title
 const imagePool = EXAMPLE_ASSETS.filter((a) => a.studio === 'image' && !a.videoSrc && a.thumbnail && !/infographic|thumbnail|patent|map of|comic|ui\/ux|web \/ ui|app \/ web|logo/i.test(`${a.title} ${a.category} ${(a.tags || []).join(' ')}`));
 const library = templateVideos.filter((v) => v.branding === 'none' && v.videoSrc && v.posterSrc);
 
+let lastHeading = null;
 function pickDemos(key) {
+  lastHeading = null;
   const rule = DEMO_RULES[key];
   if (!rule) return [];
   const scored = new Map();
@@ -281,6 +290,14 @@ function pickDemos(key) {
       add(demoOf(`g:${a.id}`, a.title || 'Example', a.thumbnail, '', 0, 'image', 'gallery'), 100 + hits * 10);
     }
   }
+  // The Academy's own course clips and images (tracks 01-15, shipped in public/academy).
+  if (rule.academy) {
+    const own = ACADEMY_ASSETS.filter((a) => a.src?.startsWith('/academy/') && /^\d\d-/.test(a.category || '') && Number(a.category.slice(0, 2)) <= 15);
+    for (const a of own) {
+      const clip = a.type === 'video' && a.videoSrc;
+      add(demoOf(`a:${a.id}`, a.title, a.thumbnail || a.src, clip ? a.videoSrc : '', 0, clip ? 'clip' : 'image', 'academy'), clip ? 100 : 60);
+    }
+  }
   if (rule.categories || rule.mix || rule.keywords) {
     const cats = rule.categories || rule.mix || [];
     for (const v of library) {
@@ -304,9 +321,25 @@ function pickDemos(key) {
   const picks = ranked.slice(0, MAX_DEMO_PICKS).map((x) => x.d);
   if (picks.length < MIN_DEMO_PICKS) return [];
   for (const d of picks) demoUsage.set(d.id, (demoUsage.get(d.id) || 0) + 1);
+  lastHeading = rule.heading || null;
   return picks;
 }
 const demoPicks = {}; // lessonId -> picks
+const demoHeadings = {}; // lessonId -> heading, only where it differs from the default
+
+
+// Steps that produce a result (generate, render, export, download, compare) show a finished example from the lesson's examples instead
+// of a tour slice, which only ever shows the controls. Labeled as an example in the app; the learner's own result will differ.
+const RESULT_STEP = /\b(generate|render|export|download|compare|result|publish)\b/i;
+function attachResultExamples(steps, picks) {
+  if (!steps || !picks?.length) return;
+  let k = 0;
+  for (const st of steps) {
+    if (k >= 2 || k >= picks.length || !RESULT_STEP.test(st.title)) continue;
+    const d = picks[k++];
+    st.media = { type: 'example', kind: d.kind, poster: d.poster, ...(d.video ? { src: d.video } : {}), label: d.title };
+  }
+}
 
 // ---- build ----------------------------------------------------------------
 const tracks = [];
@@ -345,7 +378,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       if (!hasBaseAsset(`studio-guides::${v.id}`)) continue;
       lessonAssets.push(`studio-guides::${v.id}`); // already an Academy asset in track 16; reuse, do not duplicate
     }
-    { const d = pickDemos(route); if (d.length) demoPicks[lessonId] = d; }
+    { const d = pickDemos(route); if (d.length) { demoPicks[lessonId] = d; if (lastHeading) demoHeadings[lessonId] = lastHeading; } }
 
     const au = authored[t.slug]?.[route];
     const shots = g.features.filter((f) => f.hasOwnScreenshot).slice(0, MAX_SHOTS);
@@ -378,7 +411,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k];
       delete r.launchTitle;
       if (au.prerequisites) r.prerequisites = au.prerequisites;
-      if (arr(au.steps).length) { mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, g)); r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title); }
+      if (arr(au.steps).length) { mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, g)); attachResultExamples(mdSteps, demoPicks[lessonId]); r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title); }
     }
     refs[route] = { track: t.slug, lesson: fileSlug, why: `Full lesson with the tour video and screenshots: ${trunc(g.shortDescription, 110)}` };
     apps[t.slug].app_mapping[lessonId] = { app_id: `studio-${route}`, app_name: g.name, pageId: g.openRoute };
@@ -399,7 +432,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
     const fileSlug = `${pad(n)}-${j.id}`;
     const lessonId = `${t.slug}::${fileSlug}`;
     const templateId = `${t.slug}::${j.id}-checklist`;
-    { const d = pickDemos(j.id); if (d.length) demoPicks[lessonId] = d; }
+    { const d = pickDemos(j.id); if (d.length) { demoPicks[lessonId] = d; if (lastHeading) demoHeadings[lessonId] = lastHeading; } }
     const studios = [...new Set(arr(j.studios))];
     const assetIds = studios.map((r) => tourAssetByRoute[r]).filter(Boolean).slice(0, 6);
     const stepLines = arr(j.steps).map((st) => `Step ${st.n} in ${nameOf(st.studio)}: ${s(st.action)} ${s(st.details)}${st.result ? ` You should see: ${s(st.result)}` : ''}`.trim());
@@ -428,7 +461,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       r.title = lessons[lessons.length - 1].title;
       for (const k of ['problem', 'concept', 'doIt', 'launchIt', 'exercises']) if (au[k]?.length) r[k] = au[k];
       delete r.launchTitle;
-      if (arr(au.steps).length) { mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, null)); r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title); }
+      if (arr(au.steps).length) { mdSteps = au.steps.map((st, k) => resolveStep(st, k + 1, null)); attachResultExamples(mdSteps, demoPicks[lessonId]); r.steps = mdSteps; r.doIt = mdSteps.map((x) => x.title); }
     }
     apps[t.slug].app_mapping[lessonId] = { app_id: `journey-${j.id}`, app_name: nameOf(firstStudio), pageId: byRoute[firstStudio]?.openRoute || firstStudio };
     refs[`journey:${j.id}`] = { track: t.slug, lesson: fileSlug, why: `Step-by-step: ${j.title}.` };
@@ -444,5 +477,5 @@ refs['smart-video-studio'] = refs['muapi-studio'];
 writeFile('src/data/academy/studioCatalog.generated.js', asModule(`${tracks.length} tracks, ${lessons.length} lessons, ${templates.length} templates, ${assets.length} assets from the studio guides.`, { STUDIO_TRACKS: tracks, STUDIO_LESSONS: lessons, STUDIO_TEMPLATE_META: templates, STUDIO_ASSETS: assets }));
 writeFile('src/data/academy/studioRichLessons.generated.js', asModule('Learn-tab bodies for the studio tracks.', { LESSONS_STUDIO: rich }));
 writeFile('src/data/academy/studioRefs.generated.js', asModule('Small lookups: studio route -> Academy lesson, and lesson -> studio to open.', { STUDIO_LESSON_REFS: refs, STUDIO_APPS_DATA: apps }));
-writeFile('src/data/academy/studioDemos.generated.json', `${JSON.stringify(demoPicks)}\n`);
+writeFile('src/data/academy/studioDemos.generated.json', `${JSON.stringify(Object.keys(demoHeadings).length ? { ...demoPicks, _headings: demoHeadings } : demoPicks)}\n`);
 console.log(`[studio-academy] ${tracks.length} tracks, ${lessons.length} lessons, ${templates.length} templates, ${assets.length} assets`);

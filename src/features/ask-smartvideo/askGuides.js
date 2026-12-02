@@ -34,7 +34,8 @@ export async function tourVideoFor(slug) {
   const data = await videosPromise;
   const v = data?.studios?.[slug];
   if (!v) return null;
-  return { video: `${data.base}/${slug}/tour.mp4`, captions: `${data.base}/${slug}/captions.vtt`, poster: `${data.base}/${slug}/poster.webp`, seconds: v.seconds };
+  const base = v.base || data.base;
+  return { video: `${base}/${slug}/tour.mp4`, captions: `${base}/${slug}/captions.vtt`, poster: `${base}/${slug}/poster.webp`, seconds: v.seconds };
 }
 
 /** Where "Open <studio>" goes: the page a feature guide lives in (openRoute, e.g. timeline), else the studio's own route. */

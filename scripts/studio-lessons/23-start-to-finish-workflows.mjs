@@ -1,5 +1,3 @@
-// Hand-written Academy lessons for track 23 (Start-to-Finish Workflows).
-// Facts come from src/data/askJourneys/<id>.json; the voice follows the older tracks.
 export default {
   "explainer-promo": {
     "title": "Ship an Explainer or Launch Film Without Filming",
@@ -7,18 +5,18 @@ export default {
     "time": "~40 minutes",
     "problem": "A founder launches Friday with no footage and no animator. She has an idea (three metrics and a headline) and a live website. Pick the wrong studio and you get something generic, so you need to know which tool fits which starting point.",
     "concept": [
-      "Two alternative paths, not a pipeline: Video Agent for an idea or data, Motion Director for a film of your real website.",
+      "Two alternative paths, not a pipeline: Animation Agent for an idea or data, Motion Director for a film of your real website.",
       "Both run on your own OpenAI key from Settings -> API keys; check it with Test before you start.",
-      "Video Agent plays the animation live, so you tune it by chatting instead of regenerating.",
+      "Animation Agent plays the animation live, so you tune it by chatting instead of regenerating.",
       "The agent invents data you do not give it, so type exact text, colors and numbers in the prompt.",
       "Motion Director needs the full website address and a length, or it defaults to 20 seconds (films run 5 to 90).",
       "Both render the MP4 inside your browser tab, so keep the tab open and in front."
     ],
     "steps": [
       {
-        "title": "Describe your animation in Video Agent",
+        "title": "Describe your animation in Animation Agent",
         "studio": "video-agent",
-        "body": "Open Video Agent from the Agents group and type exactly what should appear in 'What do you want to create?'. Include the words, colors and numbers, because the agent invents data you leave out.",
+        "body": "Open Animation Agent from the AI Agents group and type exactly what should appear in 'What do you want to create?'. Include the words, colors and numbers, because the agent invents data you leave out.",
         "example": "Navy background, white headline Launching Friday, bar chart 120, 240, 480",
         "expect": "The agent writes the animation and it starts playing in the live preview.",
         "feature": "describe-your-animation"
@@ -42,7 +40,7 @@ export default {
       {
         "title": "Brief Motion Director with your site",
         "studio": "motion-director",
-        "body": "Path B is an alternative to steps 1 to 3, for when you have a website. Type #/motion-director in the address bar (it is not in the side menu), write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.",
+        "body": "Path B is an alternative to steps 1 to 3, for when you have a website. Open Motion Director from the AI Agents group in the side menu, write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate.",
         "example": "Make a 30 second launch film for https://your-product.com",
         "expect": "The director starts reading your site and planning the film.",
         "feature": "describe-your-motion-video-chat-composer"
@@ -70,9 +68,9 @@ export default {
       "Make a launch film or animated chart for each release of your own product to feed your channel."
     ],
     "exercises": [
-      "Easy: In Video Agent, start from the Metric counters chip and use three real numbers. Success: the preview shows your numbers.",
-      "Medium: Build a 15 second Video Agent animation with a logo from a public web address and download it. Success: the MP4 plays with the logo.",
-      "Hard: Make one announcement both ways, Video Agent and Motion Director from your site. Success: two MP4s plus a three-line note on when to use each."
+      "Easy: In Animation Agent, start from the Metric counters chip and use three real numbers. Success: the preview shows your numbers.",
+      "Medium: Build a 15 second Animation Agent animation with a logo from a public web address and download it. Success: the MP4 plays with the logo.",
+      "Hard: Make one announcement both ways, Animation Agent and Motion Director from your site. Success: two MP4s plus a three-line note on when to use each."
     ]
   },
   "photo-to-clip": {
@@ -457,7 +455,7 @@ export default {
         "title": "Pick a model and video shape",
         "studio": "video",
         "body": "Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. Only values the model supports are listed; if 9:16 or 16:9 is missing, choose another model.",
-        "expect": "A model, aspect ratio and duration are set and show on the settings buttons.",
+        "expect": "A model, aspect ratio and duration are set and show on the settings buttons."
       },
       {
         "title": "Make a first frame (optional)",
@@ -478,7 +476,7 @@ export default {
         "title": "Download your finished video",
         "studio": "video",
         "body": "Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first, and play the downloaded file once to check it.",
-        "expect": "The downloaded file plays on your device.",
+        "expect": "The downloaded file plays on your device."
       }
     ],
     "launchIt": [

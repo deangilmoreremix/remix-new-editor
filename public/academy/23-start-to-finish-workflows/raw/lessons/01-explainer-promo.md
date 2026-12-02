@@ -12,18 +12,18 @@ A founder launches Friday with no footage and no animator. She has an idea (thre
 
 ## The Concept
 
-- Two alternative paths, not a pipeline: Video Agent for an idea or data, Motion Director for a film of your real website.
+- Two alternative paths, not a pipeline: Animation Agent for an idea or data, Motion Director for a film of your real website.
 - Both run on your own OpenAI key from Settings -> API keys; check it with Test before you start.
-- Video Agent plays the animation live, so you tune it by chatting instead of regenerating.
+- Animation Agent plays the animation live, so you tune it by chatting instead of regenerating.
 - The agent invents data you do not give it, so type exact text, colors and numbers in the prompt.
 - Motion Director needs the full website address and a length, or it defaults to 20 seconds (films run 5 to 90).
 - Both render the MP4 inside your browser tab, so keep the tab open and in front.
 
 ## Do It
 
-### Step 1: Describe your animation in Video Agent
+### Step 1: Describe your animation in Animation Agent
 
-Open Video Agent from the Agents group and type exactly what should appear in 'What do you want to create?'. Include the words, colors and numbers, because the agent invents data you leave out.
+Open Animation Agent from the AI Agents group and type exactly what should appear in 'What do you want to create?'. Include the words, colors and numbers, because the agent invents data you leave out.
 
 * *Example:* Navy background, white headline Launching Friday, bar chart 120, 240, 480
 * *You should see:* The agent writes the animation and it starts playing in the live preview.
@@ -44,7 +44,7 @@ Open Settings and set Duration (frames) and FPS; length is frames divided by FPS
 
 ### Step 4: Brief Motion Director with your site
 
-Path B is an alternative to steps 1 to 3, for when you have a website. Type #/motion-director in the address bar (it is not in the side menu), write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.
+Path B is an alternative to steps 1 to 3, for when you have a website. Open Motion Director from the AI Agents group in the side menu, write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate.
 
 * *Example:* Make a 30 second launch film for https://your-product.com
 * *You should see:* The director starts reading your site and planning the film.
@@ -71,9 +71,9 @@ Click Open in Motion Workbench, fix text with the Edit agent, then click Export 
 
 ## Exercises
 
-- Easy: In Video Agent, start from the Metric counters chip and use three real numbers. Success: the preview shows your numbers.
-- Medium: Build a 15 second Video Agent animation with a logo from a public web address and download it. Success: the MP4 plays with the logo.
-- Hard: Make one announcement both ways, Video Agent and Motion Director from your site. Success: two MP4s plus a three-line note on when to use each.
+- Easy: In Animation Agent, start from the Metric counters chip and use three real numbers. Success: the preview shows your numbers.
+- Medium: Build a 15 second Animation Agent animation with a logo from a public web address and download it. Success: the MP4 plays with the logo.
+- Hard: Make one announcement both ways, Animation Agent and Motion Director from your site. Success: two MP4s plus a three-line note on when to use each.
 
 ---
 

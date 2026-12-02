@@ -5,7 +5,7 @@ export default {
     "time": "~30 minutes",
     "problem": "A gym owner wants an animated bar chart of member growth for Monday's post and a kinetic title for her next video. You do not code and want no After Effects job. You need plain English in, an MP4 with her real numbers out.",
     "concept": [
-      "Video Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.",
+      "Animation Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.",
       "It runs on your own OpenAI key, saved in Settings, API keys (OpenAI API Key); your OpenAI account pays for usage.",
       "Prompts must describe something visual; questions and essays are rejected with 'No valid motion graphics prompt.'",
       "Follow-up chat applies small edits to the code or a full rewrite; vague edits can fail, so name the exact text.",
@@ -15,7 +15,7 @@ export default {
     "steps": [
       {
         "title": "Add your OpenAI key in Settings",
-        "body": "Video Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Video Agent from the Agents group.",
+        "body": "Animation Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Animation Agent from the AI Agents group.",
         "example": "Settings > API keys > OpenAI API Key",
         "expect": "No 'add your OpenAI key' message appears when you open the prompt box."
       },
@@ -134,7 +134,7 @@ export default {
     "problem": "A SaaS founder has a new landing page and wants a 30 second launch film but has no footage, only the live site. Building shots and titles by hand takes days. You need his real pages turned into an editable film he can approve first.",
     "concept": [
       "Motion Director captures your real pages, proposes a storyboard from about 150 shot recipes and builds an editable film.",
-      "It lives at #/motion-director, not the side menu, and needs your OpenAI key and a plan including SmartVideo GO.",
+      "Find it under AI Agents in the side menu (or at #/motion-director); it needs your OpenAI key.",
       "Put the full https:// address, length and goal in your first message; films run 5 to 90 seconds, 20 by default.",
       "Choose Use Ink Press, Let the director pick shots or Work it out together, or hand-pick up to 12 shot cards in Templates.",
       "Open in Motion Workbench for the Edit agent and timeline; Export video renders the MP4, with Fast draft (720p) for reviews."
@@ -142,7 +142,7 @@ export default {
     "steps": [
       {
         "title": "Open Motion Director and set the ratio",
-        "body": "Go to #/motion-director, since it is not in the side menu, and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.",
+        "body": "Open Motion Director from the AI Agents group in the side menu and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.",
         "example": "Aspect ratio: 9:16",
         "expect": "The pill shows your chosen ratio before you write the prompt.",
         "feature": "aspect-ratio"
@@ -151,7 +151,7 @@ export default {
         "title": "Describe the film with your site address",
         "body": "In 'Describe your motion video' include the full https:// address, the length and the goal, then click Generate. Without a length the film is 20 seconds.",
         "example": "Make a 30 second launch film for https://your-product.com with the Ink Press template",
-        "expect": "The progress list starts and a plan check does not block you with an upgrade prompt.",
+        "expect": "The progress list starts and the director begins capturing your site.",
         "feature": "describe-your-motion-video-chat-composer"
       },
       {
@@ -401,7 +401,7 @@ export default {
     "concept": [
       "Workbench has Media, Motion, Sound and Themes tabs, a preview, a Properties inspector and a multi-track timeline where upper tracks cover lower ones.",
       "Add media with + Add your generations or Upload from computer (50 MB video, 10 MB images, 10 MB audio).",
-      "Director, Timeline and Video Agent results are not offered in the picker; download and upload them instead.",
+      "Director, Timeline and Animation Agent results are not offered in the picker; download and upload them instead.",
       "Edit with AI needs your OpenAI key, applies only valid edits and can be undone with Ctrl or Cmd+Z.",
       "Export video renders an MP4 in your browser and saves it to your library; Export JSON backs up the project."
     ],
@@ -722,7 +722,7 @@ export default {
     "steps": [
       {
         "title": "Record your video with a pause",
-        "body": "Click + New dynamic video, name it and choose AI greeting, then open Record and choose Both. Start with a two-second pause because the greeting plays there, then click Use this take.",
+        "body": "Without SmartVideo full access you only get a preview with an Upgrade button. Click + New dynamic video, name it and choose AI greeting, then open Record and choose Both. Start with a two-second pause because the greeting plays there, then click Use this take.",
         "expect": "Your recording card shows its length and that it has sound.",
         "feature": "record"
       },

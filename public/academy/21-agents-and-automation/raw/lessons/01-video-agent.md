@@ -12,7 +12,7 @@ A gym owner wants an animated bar chart of member growth for Monday's post and a
 
 ## The Concept
 
-- Video Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.
+- Animation Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.
 - It runs on your own OpenAI key, saved in Settings, API keys (OpenAI API Key); your OpenAI account pays for usage.
 - Prompts must describe something visual; questions and essays are rejected with 'No valid motion graphics prompt.'
 - Follow-up chat applies small edits to the code or a full rewrite; vague edits can fail, so name the exact text.
@@ -23,7 +23,7 @@ A gym owner wants an animated bar chart of member growth for Monday's post and a
 
 ### Step 1: Add your OpenAI key in Settings
 
-Video Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Video Agent from the Agents group.
+Animation Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Animation Agent from the AI Agents group.
 
 * *Example:* Settings > API keys > OpenAI API Key
 * *You should see:* No 'add your OpenAI key' message appears when you open the prompt box.

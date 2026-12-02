@@ -14,7 +14,7 @@ You generated six AI clips, a product image and a music track in different studi
 
 - Workbench has Media, Motion, Sound and Themes tabs, a preview, a Properties inspector and a multi-track timeline where upper tracks cover lower ones.
 - Add media with + Add your generations or Upload from computer (50 MB video, 10 MB images, 10 MB audio).
-- Director, Timeline and Video Agent results are not offered in the picker; download and upload them instead.
+- Director, Timeline and Animation Agent results are not offered in the picker; download and upload them instead.
 - Edit with AI needs your OpenAI key, applies only valid edits and can be undone with Ctrl or Cmd+Z.
 - Export video renders an MP4 in your browser and saves it to your library; Export JSON backs up the project.
 

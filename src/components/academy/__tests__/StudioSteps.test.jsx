@@ -88,4 +88,13 @@ describe('StepList', () => {
     await mount();
     expect(host.textContent).toContain('0 of 3 done');
   });
+
+  it('shows a finished example for a result step as a poster until it is played, labeled as an example', async () => {
+    const withExample = [{ n: 1, title: 'Generate and check', body: 'Click Generate and check the result in the canvas.', expect: 'A video plays in the canvas.', media: { type: 'example', kind: 'clip', poster: 'https://example.test/p.webp', src: 'https://example.test/finished.webm', label: 'Finished clip' } }];
+    await mount({ steps: withExample });
+    expect(host.querySelector('video')).toBeNull();
+    expect(host.textContent).toContain('Example of a finished result');
+    await act(async () => { host.querySelector('button[aria-label^="Play an example result"]').click(); });
+    expect(host.querySelector('video').getAttribute('src')).toBe('https://example.test/finished.webm');
+  });
 });

@@ -283,10 +283,11 @@ const PAGE = 6;
 
 function DemoShowcase({ lessonId, trackSlug, studioRoute, onOpen }) {
   const [items, setItems] = useState(null);
+  const [heading, setHeading] = useState('Made with this studio');
   const [shown, setShown] = useState(PAGE);
   useEffect(() => {
     let alive = true;
-    loadDemos().then((all) => { if (alive) setItems(Array.isArray(all[lessonId]) ? all[lessonId] : []); });
+    loadDemos().then((all) => { if (!alive) return; setItems(Array.isArray(all[lessonId]) ? all[lessonId] : []); setHeading(all._headings?.[lessonId] || 'Made with this studio'); });
     return () => { alive = false; };
   }, [lessonId]);
   if (!items || !items.length) return null;
@@ -296,7 +297,7 @@ function DemoShowcase({ lessonId, trackSlug, studioRoute, onOpen }) {
   });
   return (
     <div>
-      <p className="text-sm font-semibold text-white mb-3">Made with this studio</p>
+      <p className="text-sm font-semibold text-white mb-3">{heading}</p>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         {items.slice(0, shown).map((d) => (
           <PosterCard key={d.id} asset={asAsset(d)} onOpen={onOpen} badge={d.seconds ? `${d.seconds}s` : null} />

@@ -94,8 +94,39 @@ export function SegmentPlayer({ media }) {
   );
 }
 
+// A finished example for a step that produces a result (the tour slices only show the controls). Poster first; the video is
+// created when it is played. Labeled as an example because the learner's own result will differ.
+function ExampleResult({ media }) {
+  const [playing, setPlaying] = useState(false);
+  const isClip = media.kind === 'clip' && media.src;
+  return (
+    <div>
+      {isClip && playing ? (
+        <video className="w-full aspect-video rounded-xl bg-black" src={media.src} poster={media.poster} controls autoPlay playsInline />
+      ) : isClip ? (
+        <button
+          onClick={() => setPlaying(true)}
+          aria-label={`Play an example result: ${media.label}`}
+          className="group relative block w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10"
+        >
+          <img src={media.poster} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
+          <span className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/15 transition">
+            <span className="rounded-full bg-white text-neutral-900 w-12 h-12 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+              <Icon name="Play" size={18} />
+            </span>
+          </span>
+        </button>
+      ) : (
+        <img src={media.poster} alt={media.label || ''} className="w-full rounded-xl border border-white/10" loading="lazy" decoding="async" />
+      )}
+      <p className="text-xs text-white/50 mt-1.5">Example of a finished result. Yours will differ with your inputs.</p>
+    </div>
+  );
+}
+
 function StepMedia({ media }) {
   if (!media) return null;
+  if (media.type === 'example') return <ExampleResult media={media} />;
   if (media.type === 'clip') return <SegmentPlayer media={media} />;
   return <img src={media.src} alt={media.label || ''} className="w-full rounded-xl border border-white/10" loading="lazy" decoding="async" />;
 }

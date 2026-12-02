@@ -13,7 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const videos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/guideVideos.json'), 'utf8'));
-const out = {};
+// With slugs as arguments only those studios are refreshed and the rest of the file is kept.
+const only = process.argv.slice(2);
+const file = path.join(root, 'src/data/guideFeatureTimes.json');
+const out = only.length && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 const skipped = [];
 
 const seconds = (t) => {
@@ -22,18 +25,24 @@ const seconds = (t) => {
 };
 
 for (const slug of Object.keys(videos.studios).sort()) {
+  if (only.length && !only.includes(slug)) continue;
   const narrationFile = path.join(root, 'scripts/guide-videos/narration', `${slug}.json`);
   if (!fs.existsSync(narrationFile)) { skipped.push(`${slug}: no narration file`); continue; }
   const ids = Object.keys(JSON.parse(fs.readFileSync(narrationFile, 'utf8')).features || {});
   let vtt = '';
+  const base = videos.studios[slug].base || videos.base;
   try {
-    vtt = execFileSync('curl', ['-s', '--fail', '--max-time', '30', `${videos.base}/${slug}/captions.vtt`], { encoding: 'utf8' });
+    // A tour that ships in the repo has a path as its base (for example "/guides"): read it from public/.
+    vtt = base.startsWith('/')
+      ? fs.readFileSync(path.join(root, 'public', base, slug, 'captions.vtt'), 'utf8')
+      : execFileSync('curl', ['-s', '--fail', '--max-time', '30', `${base}/${slug}/captions.vtt`], { encoding: 'utf8' });
   } catch { skipped.push(`${slug}: captions.vtt not reachable`); continue; }
   const cues = [...vtt.matchAll(/^(\d+:\d+:\d+\.\d+) --> (\d+:\d+:\d+\.\d+)/gm)].map((m) => [seconds(m[1]), seconds(m[2])]);
   if (cues.length !== ids.length + 2) { skipped.push(`${slug}: ${cues.length} cues for ${ids.length} features (expected ${ids.length + 2})`); continue; }
   out[slug] = Object.fromEntries(ids.map((id, i) => [id, [Math.round(cues[i + 1][0] * 10) / 10, Math.round(cues[i + 1][1] * 10) / 10]]));
 }
 
-fs.writeFileSync(path.join(root, 'src/data/guideFeatureTimes.json'), `${JSON.stringify(out, null, 1)}\n`);
-console.log(`${Object.keys(out).length} studios -> src/data/guideFeatureTimes.json`);
+const sorted = Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1)));
+fs.writeFileSync(file, `${JSON.stringify(sorted, null, 1)}\n`);
+console.log(`${Object.keys(sorted).length} studios -> src/data/guideFeatureTimes.json`);
 if (skipped.length) console.log(`skipped ${skipped.length}:\n  ${skipped.join('\n  ')}`);

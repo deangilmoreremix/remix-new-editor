@@ -13,7 +13,7 @@ A SaaS founder has a new landing page and wants a 30 second launch film but has 
 ## The Concept
 
 - Motion Director captures your real pages, proposes a storyboard from about 150 shot recipes and builds an editable film.
-- It lives at #/motion-director, not the side menu, and needs your OpenAI key and a plan including SmartVideo GO.
+- Find it under AI Agents in the side menu (or at #/motion-director); it needs your OpenAI key.
 - Put the full https:// address, length and goal in your first message; films run 5 to 90 seconds, 20 by default.
 - Choose Use Ink Press, Let the director pick shots or Work it out together, or hand-pick up to 12 shot cards in Templates.
 - Open in Motion Workbench for the Edit agent and timeline; Export video renders the MP4, with Fast draft (720p) for reviews.
@@ -22,7 +22,7 @@ A SaaS founder has a new landing page and wants a 30 second launch film but has 
 
 ### Step 1: Open Motion Director and set the ratio
 
-Go to #/motion-director, since it is not in the side menu, and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.
+Open Motion Director from the AI Agents group in the side menu and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.
 
 * *Example:* Aspect ratio: 9:16
 * *You should see:* The pill shows your chosen ratio before you write the prompt.
@@ -32,7 +32,7 @@ Go to #/motion-director, since it is not in the side menu, and confirm your Open
 In 'Describe your motion video' include the full https:// address, the length and the goal, then click Generate. Without a length the film is 20 seconds.
 
 * *Example:* Make a 30 second launch film for https://your-product.com with the Ink Press template
-* *You should see:* The progress list starts and a plan check does not block you with an upgrade prompt.
+* *You should see:* The progress list starts and the director begins capturing your site.
 
 ### Step 3: Read what the director captured
 

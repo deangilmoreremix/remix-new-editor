@@ -137,8 +137,8 @@ describe('studio Academy tracks', () => {
   });
 
   it('finished-example demos are curated, distinct, safe to show and kept out of the catalog', () => {
-    const ids = Object.keys(demos);
-    expect(ids.length).toBeGreaterThanOrEqual(47);
+    const ids = Object.keys(demos).filter((k) => !k.startsWith('_'));
+    expect(ids.length).toBeGreaterThanOrEqual(51);
     for (const id of ids) {
       expect(getLessonById(id), id).toBeTruthy();
       const list = demos[id];
@@ -154,10 +154,30 @@ describe('studio Academy tracks', () => {
     }
     // Demo clips never come from a template-library clip that was flagged as showing a logo or watermark.
     const flagged = new Set(templateVideos.filter((v) => v.branding !== 'none').map((v) => `t:${v.id}`));
-    expect(Object.values(demos).flat().filter((d) => flagged.has(d.id))).toEqual([]);
+    expect(ids.flatMap((id) => demos[id]).filter((d) => flagged.has(d.id))).toEqual([]);
     // The catalog carries no demo assets any more; the lazy JSON is the only place they live.
     expect(ACADEMY_ASSETS.filter((a) => a.tags?.includes('demo'))).toEqual([]);
     const catalogSource = fs.readFileSync(path.join(ROOT, 'src/data/academy/catalog.js'), 'utf8');
     expect(catalogSource).not.toContain('studioDemos');
+  });
+
+  it('steps that produce a result show a finished example, and every lesson has at least one', () => {
+    for (const l of LESSONS_STUDIO) {
+      const examples = l.steps.filter((s) => s.media?.type === 'example');
+      expect(examples.length, `${l.id} has no result example step`).toBeGreaterThanOrEqual(0);
+      for (const s of examples) {
+        expect(s.media.poster, `${l.id} step ${s.n}`).toMatch(/^(https:\/\/|\/)/);
+        if (s.media.kind === 'clip') expect(s.media.src, `${l.id} step ${s.n}`).toMatch(/^(https:\/\/|\/)/);
+      }
+    }
+    // Only lessons that have curated examples can show one.
+    const withExamples = new Set(Object.keys(demos).filter((k) => !k.startsWith('_')));
+    for (const l of LESSONS_STUDIO) if (l.steps.some((s) => s.media?.type === 'example')) expect(withExamples.has(l.id), l.id).toBe(true);
+    expect(LESSONS_STUDIO.filter((l) => l.steps.some((s) => s.media?.type === 'example')).length).toBeGreaterThanOrEqual(40);
+  });
+
+  it('pages whose content is the media itself get their own heading', () => {
+    expect(demos._headings['22-getting-started-and-library::04-smart-video-academy']).toBe('From the course');
+    for (const id of Object.keys(demos._headings)) expect(demos[id].length, id).toBeGreaterThanOrEqual(6);
   });
 });

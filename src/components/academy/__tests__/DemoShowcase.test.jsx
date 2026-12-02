@@ -71,4 +71,10 @@ describe('See tab: Made with this studio', () => {
     expect(openStyleInStudio).toHaveBeenCalledTimes(1);
     expect(openStyleInStudio.mock.calls[0][0].route).toBe('lipsync');
   });
+
+  it('uses the page-specific heading where one is set', async () => {
+    await mount('22-getting-started-and-library::04-smart-video-academy');
+    expect(host.textContent).toContain('From the course');
+    expect(host.textContent).not.toContain('Made with this studio');
+  });
 });

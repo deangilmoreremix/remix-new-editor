@@ -7907,9 +7907,9 @@ export const STUDIO_ASSETS = [
   "title": "Academy: tour",
   "type": "video",
   "category": "22-getting-started-and-library",
-  "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/poster.webp",
-  "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/poster.webp",
-  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+  "src": "/guides/smart-video-academy/poster.webp",
+  "thumbnail": "/guides/smart-video-academy/poster.webp",
+  "captions": "/guides/smart-video-academy/captions.vtt",
   "seconds": 137,
   "lesson": "22-getting-started-and-library::04-smart-video-academy",
   "description": "A 137-second guided tour of Academy, narrated and captioned.",
@@ -7918,8 +7918,8 @@ export const STUDIO_ASSETS = [
    "tour"
   ],
   "walkthrough": true,
-  "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
-  "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/poster.webp"
+  "videoSrc": "/guides/smart-video-academy/tour.mp4",
+  "gifSrc": "/guides/smart-video-academy/poster.webp"
  },
  {
   "id": "22-getting-started-and-library::smart-video-academy-shot-1",

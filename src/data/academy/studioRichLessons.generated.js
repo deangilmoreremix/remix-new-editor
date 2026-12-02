@@ -72,13 +72,10 @@ export const LESSONS_STUDIO = [
     "body": "Click Regenerate twice to get new variations with the same settings. Every result lands in the History strip on the right, so you can compare thumbnails and choose a winner.",
     "expect": "The History strip holds three thumbnails and you can name the strongest composition.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
-     "poster": "/guides/image-studio/result-canvas-history-and-publish.webp",
-     "start": 104.8,
-     "end": 116.4,
-     "label": "Result canvas, History and Publish"
+     "type": "example",
+     "kind": "image",
+     "poster": "/thumbnails/gallery/1787299912061_ydy7y7_HQN7lYVb0AAchIw.webp",
+     "label": "Profile / Avatar - Japanese Woman Candid Bedroom Selfie"
     }
    },
    {
@@ -149,7 +146,13 @@ export const LESSONS_STUDIO = [
     "n": 7,
     "title": "Download the winner",
     "body": "Click Download on your best result to save the file, which is named like muapi-<id>.jpg. History lives in your browser, so downloading is how you keep it.",
-    "expect": "The image file is saved to your device and the result also appears in your Library."
+    "expect": "The image file is saved to your device and the result also appears in your Library.",
+    "media": {
+     "type": "example",
+     "kind": "image",
+     "poster": "/thumbnails/gallery/1787213820198_z6fcuk_HQE4irOa4AATlzx.webp",
+     "label": "E-commerce Main Image - Premium Food Ad: Lunera Butter"
+    }
    }
   ]
  },
@@ -378,13 +381,11 @@ export const LESSONS_STUDIO = [
     "example": "Quiet luxury, Instagram Post (1:1), seated in a sunlit cafe, cream blazer",
     "expect": "A portrait appears in the 3:4 preview and your saved file uses the 1:1 ratio.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
-     "poster": "/guides/ai-influencer/style-preset.webp",
-     "start": 58.7,
-     "end": 70.5,
-     "label": "Style Preset"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/krea-2-turbo-minimax-h3-in-comfyui-742459.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/krea-2-turbo-minimax-h3-in-comfyui-742459.webm",
+     "label": "Gallery Wine Glamour"
     }
    },
    {
@@ -394,13 +395,11 @@ export const LESSONS_STUDIO = [
     "example": "Style Intensity 40% vs 90%",
     "expect": "Two results in the History strip you can compare for how strongly the preset shows.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
-     "poster": "/guides/ai-influencer/style-intensity-and-seed-lock-advanced.webp",
-     "start": 84.4,
-     "end": 94.6,
-     "label": "Style Intensity and Seed lock (Advanced)"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/minimax-3-prompt-create-a-premium-16-9-landscape-fashion-108362.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/minimax-3-prompt-create-a-premium-16-9-landscape-fashion-108362.webm",
+     "label": "Desert Couture Duo"
     }
    },
    {
@@ -558,9 +557,11 @@ export const LESSONS_STUDIO = [
     "body": "Click Download on your best images from the result card. Keep the reference photo and favourite descriptions in your own folder, since the studio has no Save button for characters.",
     "expect": "The images are saved and you have a reference plus description notes for next time.",
     "media": {
-     "type": "image",
-     "src": "/guides/character-studio/result-card.webp",
-     "label": "Result card"
+     "type": "example",
+     "kind": "clip",
+     "poster": "/academy/01-ai-video-ads-ugc/images/character-anchor.jpg",
+     "src": "/academy/01-ai-video-ads-ugc/images/character-anchor.jpg",
+     "label": "Character Anchor"
     }
    }
   ]
@@ -650,13 +651,11 @@ export const LESSONS_STUDIO = [
     "example": "Product Launch, direction: spring collection",
     "expect": "Four concepts, each with title, key message, CTA and tone notes.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
-     "poster": "/guides/brand-studio/campaign-studio.webp",
-     "start": 66.8,
-     "end": 80.1,
-     "label": "Campaign Studio"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/16-9-luxury-fashion-commercial-using-as-exact-vi-969702.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/16-9-luxury-fashion-commercial-using-as-exact-vi-969702.webm",
+     "label": "Luxury Handbag Campaign"
     }
    },
    {
@@ -664,7 +663,14 @@ export const LESSONS_STUDIO = [
     "title": "Generate platform assets",
     "body": "Choose platform chips and click Generate Assets. Each row shows running, done or error, and you should read every headline and body before trusting it.",
     "example": "Instagram Feed and LinkedIn",
-    "expect": "Each platform shows a picture with headline, body and CTA."
+    "expect": "Each platform shows a picture with headline, body and CTA.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/an-other-great-use-for-product-showcase-096175.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/an-other-great-use-for-product-showcase-096175.webm",
+     "label": "Ceramic Diffuser Reveal"
+    }
    },
    {
     "n": 5,
@@ -927,13 +933,10 @@ export const LESSONS_STUDIO = [
     "example": "Scale Factor 4x",
     "expect": "Two files you can compare for plastic-looking detail.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
-     "poster": "/guides/upscale-suite/scale-factor.webp",
-     "start": 43.9,
-     "end": 56.5,
-     "label": "Scale Factor"
+     "type": "example",
+     "kind": "image",
+     "poster": "/thumbnails/gallery/1787213762180_tw7nk3_HQIu8z5WwAAVZMG.webp",
+     "label": "Profile / Avatar - Playful park portrait photography"
     }
    },
    {
@@ -1064,13 +1067,11 @@ export const LESSONS_STUDIO = [
     "body": "Click Reuse on the result, switch to a different model and generate again. Repeat for a third model so one prompt has three results.",
     "expect": "My Generations lists three results for the same prompt from three models.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
-     "poster": "/guides/smartvid-studio/model-picker.webp",
-     "start": 15.5,
-     "end": 30,
-     "label": "Model picker"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/7-second-video-the-office-us-mockumentary-style-inside-the-709123.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/7-second-video-the-office-us-mockumentary-style-inside-the-709123.webm",
+     "label": "Boardroom Meeting Comedy"
     }
    },
    {
@@ -1108,7 +1109,14 @@ export const LESSONS_STUDIO = [
     "n": 6,
     "title": "Download what you want to keep",
     "body": "Download every result you need. Approve and Reject labels and recent uploads live only in this browser, so files are your backup.",
-    "expect": "Your chosen files are saved on your device."
+    "expect": "Your chosen files are saved on your device.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/created-with-minimax-h3-059973.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/created-with-minimax-h3-059973.webm",
+     "label": "Seaside Selfie Greeting"
+    }
    }
   ]
  },
@@ -1214,7 +1222,14 @@ export const LESSONS_STUDIO = [
     "title": "Compare two models on one photo",
     "body": "Run the same photo and prompt in two different models, changing only the model. Keep the one that preserves your product's shape and label best.",
     "example": "Same photo, same prompt, two models",
-    "expect": "You can name the model that kept the product recognisable."
+    "expect": "You can name the model that kept the product recognisable.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/an-1890s-field-guide-plate-drawing-itself-963371.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/an-1890s-field-guide-plate-drawing-itself-963371.webm",
+     "label": "Antique Bird Field Guide"
+    }
    },
    {
     "n": 5,
@@ -1352,7 +1367,14 @@ export const LESSONS_STUDIO = [
     "title": "Pick model, ratio and resolution, then generate",
     "body": "Choose 21:9 for a cinematic frame, pick your model, and only then pick the resolution, since it resets on model change. Press generate and wait for 'SHOOTING...' to finish.",
     "example": "21:9, 2K",
-    "expect": "The clip shows a visible push-in and a dark noir grade, even if loosely followed."
+    "expect": "The clip shows a visible push-in and a dark noir grade, even if loosely followed.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/created-with-minimax-h3-522089.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/created-with-minimax-h3-522089.webm",
+     "label": "Street Bench Moment"
+    }
    },
    {
     "n": 5,
@@ -1524,9 +1546,11 @@ export const LESSONS_STUDIO = [
     "example": "Download, then Save",
     "expect": "'Project saved!' appears and the clip is downloaded.",
     "media": {
-     "type": "image",
-     "src": "/guides/cinema-templates/result-preview.webp",
-     "label": "Result preview"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/model-on-generative-ai-is-getting-really-good-i-238799.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/model-on-generative-ai-is-getting-really-good-i-238799.webm",
+     "label": "Retro Command Deck"
     }
    }
   ]
@@ -1652,9 +1676,11 @@ export const LESSONS_STUDIO = [
     "example": "Frame 1 against Frame 4",
     "expect": "The character matches across frames, or you know which to regenerate.",
     "media": {
-     "type": "image",
-     "src": "/guides/storyboard-studio/compare-frames.webp",
-     "label": "Compare frames"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/cinematic-editorial-film-not-a-traditional-adver-555943.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/cinematic-editorial-film-not-a-traditional-adver-555943.webm",
+     "label": "Coffee Cup Title Reveal"
     }
    },
    {
@@ -1664,13 +1690,11 @@ export const LESSONS_STUDIO = [
     "example": "PDF shot sheet and JSON",
     "expect": "Two files are exported and the project is saved.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
-     "poster": "/guides/storyboard-studio/save-load-and-export.webp",
-     "start": 94.7,
-     "end": 106,
-     "label": "Save, Load and Export"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/is-redefining-ai-with-open-weight-multimodal-int-960837.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/is-redefining-ai-with-open-weight-multimodal-int-960837.webm",
+     "label": "Space Fleet Title Teaser"
     }
    },
    {
@@ -1795,13 +1819,11 @@ export const LESSONS_STUDIO = [
     "example": "Same image and prompt, different model",
     "expect": "You can compare both clips in your generation history.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
-     "poster": "/guides/animate-studio/model-seedance-lite-default-choose-a-model.webp",
-     "start": 67.5,
-     "end": 79.3,
-     "label": "Model: Seedance Lite (default) / Choose a model"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/no-moon-restoration-yet-834347.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/no-moon-restoration-yet-834347.webm",
+     "label": "Moon Quest: Skeleton Army"
     }
    },
    {
@@ -1933,13 +1955,11 @@ export const LESSONS_STUDIO = [
     "example": "narration.mp3",
     "expect": "'Avatar generated successfully!' appears and the video plays.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
-     "poster": "/guides/avatar-studio/audio-for-lip-sync.webp",
-     "start": 43.5,
-     "end": 56.6,
-     "label": "Audio (for lip sync)"
+     "type": "example",
+     "kind": "clip",
+     "poster": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg",
+     "src": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg",
+     "label": "Emma Cafe Consistent"
     }
    },
    {
@@ -1949,13 +1969,11 @@ export const LESSONS_STUDIO = [
     "example": "Add AI Captions, then Download Video",
     "expect": "The preview shows captions and you have the downloaded file.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
-     "poster": "/guides/avatar-studio/result-actions.webp",
-     "start": 89.2,
-     "end": 99.7,
-     "label": "Result actions"
+     "type": "example",
+     "kind": "clip",
+     "poster": "/academy/05-ai-avatars-and-influencers/posters/emma-cafe-motion.webp",
+     "src": "/academy/05-ai-avatars-and-influencers/videos/emma-cafe-motion.mp4",
+     "label": "Emma Cafe Motion"
     }
    },
    {
@@ -2055,13 +2073,11 @@ export const LESSONS_STUDIO = [
     "example": "Download lipsync-<id>.mp4",
     "expect": "The canvas shows a talking video that follows your audio.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
-     "poster": "/guides/lip-sync-studio/pending-job-recovery-and-history.webp",
-     "start": 83.2,
-     "end": 96.2,
-     "label": "Pending job recovery and History"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/every-destination-becomes-magical-when-you-slow-615320.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/every-destination-becomes-magical-when-you-slow-615320.webm",
+     "label": "Tropical Sunset Cocktail Vlog"
     }
    },
    {
@@ -2103,13 +2119,11 @@ export const LESSONS_STUDIO = [
     "example": "Add AI Captions, then Download",
     "expect": "A captioned preview and a downloaded file.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
-     "poster": "/guides/lip-sync-studio/result-actions.webp",
-     "start": 96.4,
-     "end": 105.8,
-     "label": "Result actions"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/five-beautiful-women-in-five-countries-greet-the-915882.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/five-beautiful-women-in-five-countries-greet-the-915882.webm",
+     "label": "Five Countries Morning Hello"
     }
    }
   ]
@@ -2201,13 +2215,11 @@ export const LESSONS_STUDIO = [
     "example": "calm lo-fi beat with soft piano, 80 bpm; Ambient; 60s",
     "expect": "A music track plays in the waveform player.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
-     "poster": "/guides/audio-studio/style-music.webp",
-     "start": 32.7,
-     "end": 44.8,
-     "label": "Style (music)"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/is-seriously-good-at-this-kind-of-k-pop-lyric-987242.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/is-seriously-good-at-this-kind-of-k-pop-lyric-987242.webm",
+     "label": "Neon Pop Star Stage"
     }
    },
    {
@@ -2886,7 +2898,13 @@ export const LESSONS_STUDIO = [
     "n": 5,
     "title": "Generate and refine one thing at a time",
     "body": "Click Generate in Image Studio. Check the subject, the light and any garbled details, and change only one part of the prompt per retry so you learn what helped.",
-    "expect": "You have a generated image and know what you would change for the next try."
+    "expect": "You have a generated image and know what you would change for the next try.",
+    "media": {
+     "type": "example",
+     "kind": "image",
+     "poster": "/thumbnails/gallery/1787299951045_vkx0gx_HQKsgNAb0AAw6-W.webp",
+     "label": "Profile / Avatar - Golden Academia Anime Scholar"
+    }
    },
    {
     "n": 6,
@@ -3012,7 +3030,13 @@ export const LESSONS_STUDIO = [
     "title": "Say what must stay, then generate",
     "body": "Add what to protect to the prompt, click Generate and check the result against the original. If the product changed shape, tighten the wording.",
     "example": "Keep the product shape and label text readable",
-    "expect": "The style changed but the product is still recognizable."
+    "expect": "The style changed but the product is still recognizable.",
+    "media": {
+     "type": "example",
+     "kind": "image",
+     "poster": "/thumbnails/gallery/1787299929234_frbiya_HQJQCVhbgAAMMJq.webp",
+     "label": "Profile / Avatar - Children's Storybook Character Transformation"
+    }
    }
   ]
  },
@@ -3113,7 +3137,14 @@ export const LESSONS_STUDIO = [
     "n": 5,
     "title": "Generate and check the result",
     "body": "Click Generate in Video Studio. Watch for the camera move you asked for, warping on the subject and a usable last frame.",
-    "expect": "You have a clip and know whether the move, subject and ending are usable."
+    "expect": "You have a clip and know whether the move, subject and ending are usable.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/1977-boston-zombie-outbreak.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/1977-boston-zombie-outbreak.webm",
+     "label": "Zombie Street Outbreak"
+    }
    },
    {
     "n": 6,
@@ -3228,7 +3259,14 @@ export const LESSONS_STUDIO = [
     "n": 6,
     "title": "Generate and check the first frame",
     "body": "Click Generate in Video Studio. Check that the first frame matches your image and the subject does not warp.",
-    "expect": "The clip starts from your image and the subject keeps its shape."
+    "expect": "The clip starts from your image and the subject keeps its shape.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/video-prompt-case-710776-710776.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/video-prompt-case-710776-710776.webm",
+     "label": "Deer and Tabby Meadow"
+    }
    },
    {
     "n": 7,
@@ -3332,13 +3370,27 @@ export const LESSONS_STUDIO = [
     "title": "Add a prompt only if asked, then Generate",
     "body": "Some workflows need a prompt or a character image; watermark removal needs no prompt. Fill what the workflow asks for, then click Generate.",
     "example": "Warm cinematic color grade, keep the action unchanged",
-    "expect": "A new clip is generated with the inputs the workflow required."
+    "expect": "A new clip is generated with the inputs the workflow required.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/flooded-botanical-archive-climb.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/flooded-botanical-archive-climb.webm",
+     "label": "Skyscraper Climb POV"
+    }
    },
    {
     "n": 6,
     "title": "Compare with the original",
     "body": "Play the result next to your original and check motion, faces and edges. Keep both versions until you are sure.",
-    "expect": "You can say what changed and whether the result is usable."
+    "expect": "You can say what changed and whether the result is usable.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/a-handheld-found-footage-shot-from-behind-a-person-playing-800047.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/a-handheld-found-footage-shot-from-behind-a-person-playing-800047.webm",
+     "label": "Retro Arcade Color Orbs"
+    }
    }
   ]
  },
@@ -3714,13 +3766,11 @@ export const LESSONS_STUDIO = [
     "example": "Click Generate Product Photos",
     "expect": "One result card per preset showing style, category, aspect and resolution.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/captions.vtt",
-     "poster": "/guides/photo-studio/generate-product-photos.webp",
-     "start": 103.8,
-     "end": 113.9,
-     "label": "Generate Product Photos"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/continuous-body-control-dance-test-900903.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/continuous-body-control-dance-test-900903.webm",
+     "label": "Red Gown Beat Dance"
     }
    },
    {
@@ -3742,9 +3792,11 @@ export const LESSONS_STUDIO = [
     "example": "Animate → on a Golden hour 16:9 result",
     "expect": "Files are downloaded, or Animate Studio opens with your photo loaded.",
     "media": {
-     "type": "image",
-     "src": "/guides/photo-studio/animate.webp",
-     "label": "Animate"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/expression-motion-light-different-class-from-2-0-937224.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/expression-motion-light-different-class-from-2-0-937224.webm",
+     "label": "Candlelit Gown Detail"
     }
    }
   ]
@@ -3970,13 +4022,11 @@ export const LESSONS_STUDIO = [
     "example": "Click Generate Concepts",
     "expect": "Four concept cards appear, each with title, key message, CTA and tone notes.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
-     "poster": "/guides/campaign-studio/generate-concepts.webp",
-     "start": 32.8,
-     "end": 45.8,
-     "label": "Generate Concepts"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/created-with-minimax-h3-540945.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/created-with-minimax-h3-540945.webm",
+     "label": "Wireless Earbuds Launch Ad"
     }
    },
    {
@@ -4018,13 +4068,11 @@ export const LESSONS_STUDIO = [
     "example": "Click Generate Assets",
     "expect": "A toast says \"Generated N assets\" and each card shows picture, headline, body and CTA.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
-     "poster": "/guides/campaign-studio/generate-assets.webp",
-     "start": 68.9,
-     "end": 78.9,
-     "label": "Generate Assets"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/created-with-minimax-h3-823597.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/created-with-minimax-h3-823597.webm",
+     "label": "Golden Smoke Perfume Reveal"
     }
    },
    {
@@ -4291,13 +4339,11 @@ export const LESSONS_STUDIO = [
     "example": "Save Canvas, then Export HTML",
     "expect": "A new window opens with a page titled Personalized Page.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
-     "poster": "/guides/personalizer/export-html.webp",
-     "start": 77.8,
-     "end": 86.4,
-     "label": "Export HTML"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/reply-seedance-and-i-ll-send-it-must-be-following-463805.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/reply-seedance-and-i-ll-send-it-must-be-following-463805.webm",
+     "label": "Apartment Hallway Tour"
     }
    }
   ]
@@ -4312,7 +4358,7 @@ export const LESSONS_STUDIO = [
   "prerequisites": [],
   "problem": "A gym owner wants an animated bar chart of member growth for Monday's post and a kinetic title for her next video. You do not code and want no After Effects job. You need plain English in, an MP4 with her real numbers out.",
   "concept": [
-   "Video Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.",
+   "Animation Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.",
    "It runs on your own OpenAI key, saved in Settings, API keys (OpenAI API Key); your OpenAI account pays for usage.",
    "Prompts must describe something visual; questions and essays are rejected with 'No valid motion graphics prompt.'",
    "Follow-up chat applies small edits to the code or a full rewrite; vague edits can fail, so name the exact text.",
@@ -4353,7 +4399,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 1,
     "title": "Add your OpenAI key in Settings",
-    "body": "Video Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Video Agent from the Agents group.",
+    "body": "Animation Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Animation Agent from the AI Agents group.",
     "example": "Settings > API keys > OpenAI API Key",
     "expect": "No 'add your OpenAI key' message appears when you open the prompt box."
    },
@@ -4427,13 +4473,11 @@ export const LESSONS_STUDIO = [
     "body": "Click Render & Download and keep the tab open, because rendering happens in your browser. When the button becomes Download video, download and watch the file once.",
     "expect": "A progress bar finishes, the MP4 downloads and 'Saved to your library' appears.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
-     "poster": "/guides/video-agent/render-and-download.webp",
-     "start": 85.4,
-     "end": 96,
-     "label": "Render & Download"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/cinematic-story-study-501840.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/cinematic-story-study-501840.webm",
+     "label": "Sky Islands Character Sheet"
     }
    }
   ]
@@ -4489,7 +4533,14 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Open Director from the Render studio",
     "body": "Director has no upload control and reads the video from the page link. Pick the webinar in Render, open Director from there, and confirm your VideoDB and OpenAI keys are saved in Settings.",
-    "expect": "The AI AGENTS panel shows its cards and no 'No video loaded' notice appears."
+    "expect": "The AI AGENTS panel shows its cards and no 'No video loaded' notice appears.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/duration-20s-16-9-24fps-duel-from-romance-of-203080.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/duration-20s-16-9-24fps-duel-from-romance-of-203080.webm",
+     "label": "Fortress Gate Spear Duel"
+    }
    },
    {
     "n": 2,
@@ -4559,13 +4610,11 @@ export const LESSONS_STUDIO = [
     "body": "Click Cancel in the header if you picked the wrong agent, and Clear Chat to wipe the browser-saved history. Use the back arrow to return to Render with your video for export.",
     "expect": "Cancel shows 'Job cancelled' and the back arrow reopens Render.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
-     "poster": "/guides/director/clear-chat-and-back.webp",
-     "start": 93.4,
-     "end": 103.4,
-     "label": "Clear Chat and Back"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/fantasy-film-study-565204.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/fantasy-film-study-565204.webm",
+     "label": "Sunburst Warrior vs Dragon"
     }
    }
   ]
@@ -4581,7 +4630,7 @@ export const LESSONS_STUDIO = [
   "problem": "A SaaS founder has a new landing page and wants a 30 second launch film but has no footage, only the live site. Building shots and titles by hand takes days. You need his real pages turned into an editable film he can approve first.",
   "concept": [
    "Motion Director captures your real pages, proposes a storyboard from about 150 shot recipes and builds an editable film.",
-   "It lives at #/motion-director, not the side menu, and needs your OpenAI key and a plan including SmartVideo GO.",
+   "Find it under AI Agents in the side menu (or at #/motion-director); it needs your OpenAI key.",
    "Put the full https:// address, length and goal in your first message; films run 5 to 90 seconds, 20 by default.",
    "Choose Use Ink Press, Let the director pick shots or Work it out together, or hand-pick up to 12 shot cards in Templates.",
    "Open in Motion Workbench for the Edit agent and timeline; Export video renders the MP4, with Fast draft (720p) for reviews."
@@ -4620,7 +4669,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 1,
     "title": "Open Motion Director and set the ratio",
-    "body": "Go to #/motion-director, since it is not in the side menu, and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.",
+    "body": "Open Motion Director from the AI Agents group in the side menu and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.",
     "example": "Aspect ratio: 9:16",
     "expect": "The pill shows your chosen ratio before you write the prompt.",
     "media": {
@@ -4638,7 +4687,7 @@ export const LESSONS_STUDIO = [
     "title": "Describe the film with your site address",
     "body": "In 'Describe your motion video' include the full https:// address, the length and the goal, then click Generate. Without a length the film is 20 seconds.",
     "example": "Make a 30 second launch film for https://your-product.com with the Ink Press template",
-    "expect": "The progress list starts and a plan check does not block you with an upgrade prompt.",
+    "expect": "The progress list starts and the director begins capturing your site.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
@@ -4693,13 +4742,11 @@ export const LESSONS_STUDIO = [
     "example": "Make the headline shorter",
     "expect": "Export shows 'Exporting N%' then 'Exported' with a file to download.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
-     "poster": "/guides/motion-director/open-in-motion-workbench.webp",
-     "start": 92.2,
-     "end": 103.1,
-     "label": "Open in Motion Workbench"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/she-herds-clouds-651566.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/she-herds-clouds-651566.webm",
+     "label": "Cloud Shepherd Flock"
     }
    }
   ]
@@ -4833,7 +4880,14 @@ export const LESSONS_STUDIO = [
     "n": 6,
     "title": "Generate and refine one detail at a time",
     "body": "Click Generate in the studio, which uses that studio's credits. Compare with the original preview and change one thing, such as camera move or lighting, per attempt.",
-    "expect": "You get a result you can compare with the original card."
+    "expect": "You get a result you can compare with the original card.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/video-created-with-seedance-2-5-on-784738.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/video-created-with-seedance-2-5-on-784738.webm",
+     "label": "Car Window Night Vlog"
+    }
    },
    {
     "n": 7,
@@ -4841,9 +4895,11 @@ export const LESSONS_STUDIO = [
     "body": "Use the export button to save the filtered prompts for later. Keep the Source link so you can credit the original author.",
     "expect": "A viral-prompts-YYYY-MM-DD.json file downloads and 'Exported N prompts' shows.",
     "media": {
-     "type": "image",
-     "src": "/guides/smart-video-viral/refresh-and-export.webp",
-     "label": "Refresh and Export"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/video-created-with-seedance-2-5-on-cinematic-story-director-169553.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/video-created-with-seedance-2-5-on-cinematic-story-director-169553.webm",
+     "label": "Neon Garage Selfie"
     }
    }
   ]
@@ -4990,13 +5046,11 @@ export const LESSONS_STUDIO = [
     "example": "Standard 1080p, 30 fps",
     "expect": "The progress shows a file size and an 'Open Export' button.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
-     "poster": "/guides/timeline-editor/export-tab.webp",
-     "start": 103.9,
-     "end": 112.2,
-     "label": "Export tab"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/image-1-starting-frame-474111.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/image-1-starting-frame-474111.webm",
+     "label": "News Desk Presenter"
     }
    }
   ]
@@ -5132,13 +5186,11 @@ export const LESSONS_STUDIO = [
     "body": "Click Export Video for the master. With several jobs to run, click Queue Render instead and download each file when it finishes.",
     "expect": "'Video exported successfully' shows, or the queue offers Download render.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
-     "poster": "/guides/video-render/export-video.webp",
-     "start": 53.8,
-     "end": 67,
-     "label": "Export Video"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/minimax-h3-282512.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/minimax-h3-282512.webm",
+     "label": "Orange Cat Pom-Pom Play"
     }
    },
    {
@@ -5170,7 +5222,7 @@ export const LESSONS_STUDIO = [
   "concept": [
    "Workbench has Media, Motion, Sound and Themes tabs, a preview, a Properties inspector and a multi-track timeline where upper tracks cover lower ones.",
    "Add media with + Add your generations or Upload from computer (50 MB video, 10 MB images, 10 MB audio).",
-   "Director, Timeline and Video Agent results are not offered in the picker; download and upload them instead.",
+   "Director, Timeline and Animation Agent results are not offered in the picker; download and upload them instead.",
    "Edit with AI needs your OpenAI key, applies only valid edits and can be undone with Ctrl or Cmd+Z.",
    "Export video renders an MP4 in your browser and saves it to your library; Export JSON backs up the project."
   ],
@@ -5306,13 +5358,11 @@ export const LESSONS_STUDIO = [
     "body": "Click Export video and keep the tab open, then click Export JSON for a project backup. The MP4 is also uploaded to your library.",
     "expect": "'Export saved to your library' appears and a JSON file downloads.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
-     "poster": "/guides/workbench/export-video.webp",
-     "start": 98.2,
-     "end": 111.2,
-     "label": "Export video"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/bond-style-spy-thriller-op-art-anime-title-seque-295024.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/bond-style-spy-thriller-op-art-anime-title-seque-295024.webm",
+     "label": "Spy Thriller Title Sequence"
     }
    }
   ]
@@ -5562,7 +5612,14 @@ export const LESSONS_STUDIO = [
     "n": 6,
     "title": "Publish and test the link",
     "body": "Publish, copy the /p/<slug> link and open it in a private window. Submit the form yourself, then check page statistics and contacts.",
-    "expect": "The page opens publicly and your test contact appears."
+    "expect": "The page opens publicly and your test contact appears.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/create-a-30-second-ultra-realistic-documentary-home-video-of-620321.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/create-a-30-second-ultra-realistic-documentary-home-video-of-620321.webm",
+     "label": "Alley Cat Feeding"
+    }
    }
   ]
  },
@@ -5871,7 +5928,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 1,
     "title": "Record your video with a pause",
-    "body": "Click + New dynamic video, name it and choose AI greeting, then open Record and choose Both. Start with a two-second pause because the greeting plays there, then click Use this take.",
+    "body": "Without SmartVideo full access you only get a preview with an Upgrade button. Click + New dynamic video, name it and choose AI greeting, then open Record and choose Both. Start with a two-second pause because the greeting plays there, then click Use this take.",
     "expect": "Your recording card shows its length and that it has sound.",
     "media": {
      "type": "clip",
@@ -5952,13 +6009,11 @@ export const LESSONS_STUDIO = [
     "body": "Confirm the cost prompt and click Generate campaign. Open two personal links to check the greeting, then use Copy link or Download the .csv of links to paste into your own email tool.",
     "expect": "Each contact has a personal link and the app does not send email itself.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
-     "poster": "/guides/video-outreach/generate-campaign.webp",
-     "start": 97.9,
-     "end": 106.4,
-     "label": "Generate campaign"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/video-created-with-seedance-2-5-on-cinematic-story-director-169553.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/video-created-with-seedance-2-5-on-cinematic-story-director-169553.webm",
+     "label": "Neon Garage Selfie"
     }
    },
    {
@@ -6349,13 +6404,27 @@ export const LESSONS_STUDIO = [
     "n": 4,
     "title": "Generate characters and keyframes",
     "body": "Pick a Look and voice, then run Generate character sheets and Generate keyframes, confirming each cost. Use Redo only on an item that is wrong.",
-    "expect": "Sheets and keyframes appear and a failed one can be redone."
+    "expect": "Sheets and keyframes appear and a failed one can be redone.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/seedance-2-5-did-well-077118.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/seedance-2-5-did-well-077118.webm",
+     "label": "Jumbo Jet Airport Dawn"
+    }
    },
    {
     "n": 5,
     "title": "Animate clips and render the final cut",
     "body": "Click Animate clips and confirm, then Render final cut, which assembles in your browser. Download the MP4 right away.",
-    "expect": "The final cut plays and Download MP4 is available."
+    "expect": "The final cut plays and Download MP4 is available.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/seedance-2-5-in-696981.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/seedance-2-5-in-696981.webm",
+     "label": "Pastel Carnival Run"
+    }
    },
    {
     "n": 6,
@@ -6549,7 +6618,14 @@ export const LESSONS_STUDIO = [
     "title": "Check the model, then generate",
     "body": "The model name beside each prompt is only a label. Check which model Image Studio has selected, change it if you want, then press Generate. The result is also saved in Library.",
     "example": "The cyberpunk prompt is labelled Sci-Fi / flux-dev",
-    "expect": "A generated image appears, and the same image is in Library."
+    "expect": "A generated image appears, and the same image is in Library.",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/year-plan-15sec-654814.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/year-plan-15sec-654814.webm",
+     "label": "Misty Peak Swordmaster"
+    }
    },
    {
     "n": 4,
@@ -6645,13 +6721,11 @@ export const LESSONS_STUDIO = [
     "example": "a barista smiling behind the counter, warm morning light",
     "expect": "A result appears in the preview and is saved to Library.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
-     "poster": "/guides/templates/template-studio-model-and-media-sources.webp",
-     "start": 42.2,
-     "end": 55.4,
-     "label": "Template Studio: Model and Media Sources"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/japanese-mobile-carrier-family-ad.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/japanese-mobile-carrier-family-ad.webm",
+     "label": "Family Breakfast Phone Ad"
     }
    },
    {
@@ -6660,13 +6734,11 @@ export const LESSONS_STUDIO = [
     "body": "The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to read what was sent, then switch the enhancer off, press Regenerate and Download the version you prefer.",
     "expect": "You can read the expanded prompt, compare it with the raw-prompt result, and have one downloaded file.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
-     "poster": "/guides/templates/ai-enhancer.webp",
-     "start": 55.8,
-     "end": 69.6,
-     "label": "AI Enhancer"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/let-yourself-be-hypnotized-by-the-magical-sound-of-the-904230.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/let-yourself-be-hypnotized-by-the-magical-sound-of-the-904230.webm",
+     "label": "Classical Sitar Close-Up"
     }
    },
    {
@@ -6759,8 +6831,8 @@ export const LESSONS_STUDIO = [
     "expect": "The lesson opens with Learn, See and Create tabs, and its round status button shows a blue dot.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "src": "/guides/smart-video-academy/tour.mp4",
+     "captions": "/guides/smart-video-academy/captions.vtt",
      "poster": "/guides/smart-video-academy/track-page.webp",
      "start": 28.3,
      "end": 44.2,
@@ -6774,8 +6846,8 @@ export const LESSONS_STUDIO = [
     "expect": "The full text loads, and the button changes to \"Hide full lesson\".",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "src": "/guides/smart-video-academy/tour.mp4",
+     "captions": "/guides/smart-video-academy/captions.vtt",
      "poster": "/guides/smart-video-academy/lesson-page-learn-tab.webp",
      "start": 42.4,
      "end": 54.9,
@@ -6790,8 +6862,8 @@ export const LESSONS_STUDIO = [
     "expect": "A studio opens with the example title and description as a prompt.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "src": "/guides/smart-video-academy/tour.mp4",
+     "captions": "/guides/smart-video-academy/captions.vtt",
      "poster": "/guides/smart-video-academy/lesson-page-see-tab.webp",
      "start": 55.3,
      "end": 69.2,
@@ -6806,8 +6878,8 @@ export const LESSONS_STUDIO = [
     "expect": "The button shows \"Copied!\"; paste the text in a note, as template inputs are not saved.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "src": "/guides/smart-video-academy/tour.mp4",
+     "captions": "/guides/smart-video-academy/captions.vtt",
      "poster": "/guides/smart-video-academy/template-editor.webp",
      "start": 109.3,
      "end": 122.9,
@@ -6821,8 +6893,8 @@ export const LESSONS_STUDIO = [
     "expect": "The button turns into a green check and the track's \"completed/total\" counter goes up.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "src": "/guides/smart-video-academy/tour.mp4",
+     "captions": "/guides/smart-video-academy/captions.vtt",
      "poster": "/guides/smart-video-academy/progress-tracking.webp",
      "start": 85.7,
      "end": 97.7,
@@ -6836,8 +6908,8 @@ export const LESSONS_STUDIO = [
     "expect": "\"Bookmarks (N)\" appears on the hub with that lesson and a Remove button.",
     "media": {
      "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "src": "/guides/smart-video-academy/tour.mp4",
+     "captions": "/guides/smart-video-academy/captions.vtt",
      "poster": "/guides/smart-video-academy/bookmarks.webp",
      "start": 98.1,
      "end": 110,
@@ -6950,13 +7022,11 @@ export const LESSONS_STUDIO = [
     "body": "Click an image to see its prompt, model and date. Close it, then hover the item and press Copy prompt, which only shows if it has a prompt. Paste it into Image Studio to rebuild a similar image.",
     "expect": "The detail view shows the prompt, the toast says \"Prompt copied\" and pasting shows the original text.",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
-     "poster": "/guides/library/preview.webp",
-     "start": 52.1,
-     "end": 64.9,
-     "label": "Preview"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/seedance-2-5-didn-t-blink-559715.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/seedance-2-5-didn-t-blink-559715.webm",
+     "label": "Mirror Studio Dance Practice"
     }
    },
    {
@@ -7117,15 +7187,15 @@ export const LESSONS_STUDIO = [
   "prerequisites": [],
   "problem": "A founder launches Friday with no footage and no animator. She has an idea (three metrics and a headline) and a live website. Pick the wrong studio and you get something generic, so you need to know which tool fits which starting point.",
   "concept": [
-   "Two alternative paths, not a pipeline: Video Agent for an idea or data, Motion Director for a film of your real website.",
+   "Two alternative paths, not a pipeline: Animation Agent for an idea or data, Motion Director for a film of your real website.",
    "Both run on your own OpenAI key from Settings -> API keys; check it with Test before you start.",
-   "Video Agent plays the animation live, so you tune it by chatting instead of regenerating.",
+   "Animation Agent plays the animation live, so you tune it by chatting instead of regenerating.",
    "The agent invents data you do not give it, so type exact text, colors and numbers in the prompt.",
    "Motion Director needs the full website address and a length, or it defaults to 20 seconds (films run 5 to 90).",
    "Both render the MP4 inside your browser tab, so keep the tab open and in front."
   ],
   "doIt": [
-   "Describe your animation in Video Agent",
+   "Describe your animation in Animation Agent",
    "Tune the preview by chatting",
    "Set length and render the MP4",
    "Brief Motion Director with your site",
@@ -7138,9 +7208,9 @@ export const LESSONS_STUDIO = [
    "Make a launch film or animated chart for each release of your own product to feed your channel."
   ],
   "exercises": [
-   "Easy: In Video Agent, start from the Metric counters chip and use three real numbers. Success: the preview shows your numbers.",
-   "Medium: Build a 15 second Video Agent animation with a logo from a public web address and download it. Success: the MP4 plays with the logo.",
-   "Hard: Make one announcement both ways, Video Agent and Motion Director from your site. Success: two MP4s plus a three-line note on when to use each."
+   "Easy: In Animation Agent, start from the Metric counters chip and use three real numbers. Success: the preview shows your numbers.",
+   "Medium: Build a 15 second Animation Agent animation with a logo from a public web address and download it. Success: the MP4 plays with the logo.",
+   "Hard: Make one announcement both ways, Animation Agent and Motion Director from your site. Success: two MP4s plus a three-line note on when to use each."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::explainer-promo-checklist"
@@ -7152,8 +7222,8 @@ export const LESSONS_STUDIO = [
   "steps": [
    {
     "n": 1,
-    "title": "Describe your animation in Video Agent",
-    "body": "Open Video Agent from the Agents group and type exactly what should appear in 'What do you want to create?'. Include the words, colors and numbers, because the agent invents data you leave out.",
+    "title": "Describe your animation in Animation Agent",
+    "body": "Open Animation Agent from the AI Agents group and type exactly what should appear in 'What do you want to create?'. Include the words, colors and numbers, because the agent invents data you leave out.",
     "example": "Navy background, white headline Launching Friday, bar chart 120, 240, 480",
     "expect": "The agent writes the animation and it starts playing in the live preview.",
     "studio": "video-agent",
@@ -7195,19 +7265,17 @@ export const LESSONS_STUDIO = [
     "studio": "video-agent",
     "studioName": "Animation Agent",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
-     "poster": "/guides/video-agent/render-and-download.webp",
-     "start": 85.4,
-     "end": 96,
-     "label": "Render & Download"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/second-storyboard-image-to-video-using-s-minimax-h3-on-495506.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/second-storyboard-image-to-video-using-s-minimax-h3-on-495506.webm",
+     "label": "Starlit Lantern Balloon"
     }
    },
    {
     "n": 4,
     "title": "Brief Motion Director with your site",
-    "body": "Path B is an alternative to steps 1 to 3, for when you have a website. Type #/motion-director in the address bar (it is not in the side menu), write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.",
+    "body": "Path B is an alternative to steps 1 to 3, for when you have a website. Open Motion Director from the AI Agents group in the side menu, write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate.",
     "example": "Make a 30 second launch film for https://your-product.com",
     "expect": "The director starts reading your site and planning the film.",
     "studio": "motion-director",
@@ -7249,13 +7317,11 @@ export const LESSONS_STUDIO = [
     "studio": "motion-director",
     "studioName": "Motion Director",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
-     "poster": "/guides/motion-director/export-video.webp",
-     "start": 103.4,
-     "end": 113,
-     "label": "Export video"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/second-storyboard-image-to-video-using-s-minimax-h3-on-647644.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/second-storyboard-image-to-video-using-s-minimax-h3-on-647644.webm",
+     "label": "Cloud Rain Greenhouse"
     }
    }
   ]
@@ -7393,13 +7459,11 @@ export const LESSONS_STUDIO = [
     "studio": "video",
     "studioName": "Video Studio",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/result-actions.webp",
-     "start": 129.3,
-     "end": 139.4,
-     "label": "Result actions"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/an-1890s-field-guide-plate-drawing-itself-963371.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/an-1890s-field-guide-plate-drawing-itself-963371.webm",
+     "label": "Antique Bird Field Guide"
     }
    }
   ]
@@ -7529,13 +7593,11 @@ export const LESSONS_STUDIO = [
     "studio": "timeline",
     "studioName": "Timeline Editor",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
-     "poster": "/guides/timeline-editor/export-tab.webp",
-     "start": 103.9,
-     "end": 112.2,
-     "label": "Export tab"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/zerolu/guizang.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/zerolu/guizang.mp4",
+     "label": "Minimal Oak Chair Film"
     }
    }
   ]
@@ -7596,13 +7658,11 @@ export const LESSONS_STUDIO = [
     "studio": "storyboard",
     "studioName": "Storyboard Studio",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
-     "poster": "/guides/storyboard-studio/describe-and-generate-a-storyboard.webp",
-     "start": 13,
-     "end": 25,
-     "label": "Describe and generate a storyboard"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/mechanical-bull-charge-the-beasts-are-coming-720815.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/mechanical-bull-charge-the-beasts-are-coming-720815.webm",
+     "label": "Steel Bull Standoff"
     }
    },
    {
@@ -7648,13 +7708,11 @@ export const LESSONS_STUDIO = [
     "studio": "cinema-template",
     "studioName": "Cinema Templates",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
-     "poster": "/guides/cinema-templates/media-sources-and-routing.webp",
-     "start": 60.6,
-     "end": 79.4,
-     "label": "Media Sources and routing"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/minimax-h3-268047.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/minimax-h3-268047.webm",
+     "label": "Stained Glass Saint Portrait"
     }
    },
    {
@@ -7782,13 +7840,11 @@ export const LESSONS_STUDIO = [
     "studio": "video",
     "studioName": "Video Studio",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/text-to-video.webp",
-     "start": 11,
-     "end": 25.1,
-     "label": "Text to video"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/sports-film-study-274971.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/sports-film-study-274971.webm",
+     "label": "Stadium Sprint Finish"
     }
    },
    {
@@ -7847,13 +7903,11 @@ export const LESSONS_STUDIO = [
     "studio": "timeline",
     "studioName": "Timeline Editor",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
-     "poster": "/guides/timeline-editor/export-tab.webp",
-     "start": 103.9,
-     "end": 112.2,
-     "label": "Export tab"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/they-said-is-here-to-cook-and-i-agree-with-140421.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/they-said-is-here-to-cook-and-i-agree-with-140421.webm",
+     "label": "Overhead Drum Performance"
     }
    }
   ]
@@ -8000,13 +8054,11 @@ export const LESSONS_STUDIO = [
     "studio": "lipsync",
     "studioName": "Lip Sync Studio",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
-     "poster": "/guides/lip-sync-studio/result-actions.webp",
-     "start": 96.4,
-     "end": 105.8,
-     "label": "Result actions"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/15-second-cinematic-showdown-between-the-most-technolog-354071.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/15-second-cinematic-showdown-between-the-most-technolog-354071.webm",
+     "label": "Axe Warrior Showdown"
     }
    }
   ]
@@ -8105,13 +8157,11 @@ export const LESSONS_STUDIO = [
     "studio": "video",
     "studioName": "Video Studio",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/result-actions.webp",
-     "start": 129.3,
-     "end": 139.4,
-     "label": "Result actions"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/mmx25/wake-up-we-hunt-mechanical-bull-mount-700581.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/mmx25/wake-up-we-hunt-mechanical-bull-mount-700581.webm",
+     "label": "Mechanical Bull Workshop"
     }
    },
    {
@@ -8120,7 +8170,14 @@ export const LESSONS_STUDIO = [
     "body": "Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first, and play the downloaded file once to check it.",
     "expect": "The downloaded file plays on your device.",
     "studio": "video",
-    "studioName": "Video Studio"
+    "studioName": "Video Studio",
+    "media": {
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/made-with-seedance-2-5-490561.webp",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/made-with-seedance-2-5-490561.webm",
+     "label": "Armored Truck Roof Stunt"
+    }
    }
   ]
  },
@@ -8286,13 +8343,11 @@ export const LESSONS_STUDIO = [
     "studio": "timeline",
     "studioName": "Timeline Editor",
     "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
-     "poster": "/guides/timeline-editor/export-tab.webp",
-     "start": 103.9,
-     "end": 112.2,
-     "label": "Export tab"
+     "type": "example",
+     "kind": "clip",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/posters/sd25/i-just-figured-out-the-best-way-to-use-487592.jpg",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos/clips/sd25/i-just-figured-out-the-best-way-to-use-487592.webm",
+     "label": "Skincare Sample Unboxing"
     }
    }
   ]
