@@ -43,7 +43,11 @@ unverified and stay off camera or get a soft wording until someone confirms them
 | 10 | When you want AI (your choice, your key) | Simple/Advanced | 1:00 |
 | 11 | Recap and call to action | closing card | 0:30 |
 
-## Draft narration (about 1,450 words, reads in about 10 minutes)
+## Draft narration (about 710 words, reads in about 5 minutes)
+
+This draft is about half the length of the 10-12 minute target (the chapter targets above add up to 13:30 and
+assume roughly 1,500-1,800 words at 150 words per minute). Decide before approving: expand each chapter to hit
+10-12 minutes, or ship this as a tight 5 minute cut.
 
 Narration is written for the ear: no symbols or URLs. Spend nothing on audio until this is approved.
 
