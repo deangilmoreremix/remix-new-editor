@@ -20,12 +20,12 @@
       terms: '/terms',
       disclaimer: '/disclaimer'
     },
-    cartOpens: '2027-01-19T11:00:00-05:00',
+    cartOpens: '2026-12-20T11:00:00-05:00',
     schedule: [
-      { title: 'Pre-launch opens', start: '2027-01-12T11:00:00-05:00', end: '2027-01-19T11:00:00-05:00', label: 'Jan 12, 2027 · 11:00 AM ET', text: 'Share your link. Signups get free bonus credits and the 7-day warm-up begins.' },
-      { title: 'Cart opens',       start: '2027-01-19T11:00:00-05:00', end: '2027-01-19T12:00:00-05:00', label: 'Jan 19, 2027 · 11:00 AM ET', text: 'Doors open. Mail your list, post your link and watch the leaderboard.' },
-      { title: 'Closing sprint',   start: '2027-01-23T12:01:00-05:00', end: '2027-01-26T23:59:00-05:00', label: 'Jan 23, 2027 · 12:01 PM ET', text: 'Final 72 hours. The sprint contest opens and last-chance emails go out.' },
-      { title: 'Cart closes',      start: '2027-01-26T23:59:00-05:00', end: '2027-01-27T01:00:00-05:00', label: 'Jan 26, 2027 · 11:59 PM ET', text: 'The launch offer ends. Final standings are locked.' }
+      { title: 'Pre-launch opens', start: '2026-12-17T11:00:00-05:00', end: '2026-12-20T11:00:00-05:00', label: 'Thu, Dec 17 \u00b7 11:00 AM ET', text: 'Share your link. Signups get free bonus credits and the 3-day warm-up begins.' },
+      { title: 'Cart opens',       start: '2026-12-20T11:00:00-05:00', end: '2026-12-20T12:00:00-05:00', label: 'Sun, Dec 20 \u00b7 11:00 AM ET', text: 'Doors open. Mail your list, post your link and watch the leaderboard.' },
+      { title: 'Closing contest',  start: '2026-12-23T12:00:00-05:00', end: '2026-12-24T23:59:00-05:00', label: 'Wed, Dec 23 \u00b7 12:00 PM ET', text: 'Final 36 hours. The closing contest opens and last-chance emails go out.' },
+      { title: 'Cart closes',      start: '2026-12-24T23:59:00-05:00', end: '2026-12-25T01:00:00-05:00', label: 'Thu, Dec 24 \u00b7 11:59 PM ET', text: 'The launch offer ends. Final standings are locked.' }
     ],
     commission: 0.5,
     calc: { customers: 120, aov: 72 },
