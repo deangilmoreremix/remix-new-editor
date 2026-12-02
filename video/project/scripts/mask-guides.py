@@ -11,7 +11,8 @@ ROOT='/home/user/remix-new-editor'
 OCR=json.load(open('/tmp/claude-0/gm/ocr.json'))
 ts=open(f'{ROOT}/video/project/src/sc/studio/data.ts').read()
 studios=re.findall(r"id: '([a-z]+)', dir: '([a-z-]+)'.*?steps: \[(.*?)\]\s*\},",ts,re.S)
-RX=re.compile(r"seedance|banana|ltx|flux|pulid|gpt|kling|veo\d?|minimax|hailuo|sora|runway|wan\d|kontext|pika|midjourney|ideogram|krea|imagen|gemini|claude|openai|hunyuan|nano|reasoning|models?\b|\d+\+|^free$|open|source|\$\d|credits?|pricing|price",re.I)
+RX=re.compile(r"seedance|banana|ltx|flux|pulid|gpt|kling|veo\d?|minimax|hailuo|sora|runway|wan\d|kontext|pika|midjourney|ideogram|krea|imagen|gemini|claude|openai|hunyuan|nano|reasoning|models?\b|\d+\+|^free$|open[- ]source|\$\d|credits?|pricing|price",re.I)
+CNT=re.compile(r'\b\d+\+?\s*(models?|agents?|tools?|effects?|templates?|examples?|apps?)\b',re.I)
 def lines(path):
     im=Image.open(path).convert('RGB').resize((2880,1800),Image.LANCZOS); im.save('/tmp/claude-0/gm/_m.png')
     r=subprocess.run(['tesseract','/tmp/claude-0/gm/_m.png','-','--psm','11','tsv'],capture_output=True,text=True,env={**os.environ,'OMP_THREAD_LIMIT':'1'}).stdout
@@ -36,7 +37,7 @@ for sid,d,body in studios:
         a=np.array(im.resize((2880,1800),Image.LANCZOS))
         if hits:
             for e in lines(p).values():
-                if any(RX.search(w) for w in e['w']):
+                if any(RX.search(w) for w in e['w']) or CNT.search(' '.join(e['w'])):
                     pad=3; fill(a,(e['x0']-pad)*2,(e['y0']-pad)*2,(e['x1']+pad)*2,(e['y1']+pad)*2); n+=1
         Image.fromarray(a).save(f'{ROOT}/video/project/public/studio/{sid}/{f}.png')
 print('masked lines',n)
