@@ -28,6 +28,7 @@ import { openStyleInStudio } from '../../lib/examplesRail.js';
 import { getAcademyStudioRoute } from '../../data/academy/studioRoutes.ts';
 import { navigate } from '../../lib/router.js';
 import { Icon } from './icons.jsx';
+import { cardCls, GhostBtn } from './ui.jsx';
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -35,7 +36,6 @@ import { Icon } from './icons.jsx';
 const inputCls =
   'w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 text-sm text-white placeholder-white/30 outline-none transition focus:border-white/30';
 const labelCls = 'block text-xs font-medium text-white/60 mb-1';
-const cardCls = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4';
 
 function Field({ label, children }) {
   return (
@@ -303,9 +303,9 @@ function DemoShowcase({ lessonId, trackSlug, onOpen }) {
       </div>
       <div className="flex flex-wrap items-center gap-2 mt-3">
         {shown < items.length ? (
-          <GhostButton onClick={() => setShown((n) => Math.min(items.length, n + PAGE))}>Show {Math.min(PAGE, items.length - shown)} more</GhostButton>
+          <GhostBtn onClick={() => setShown((n) => Math.min(items.length, n + PAGE))}>Show {Math.min(PAGE, items.length - shown)} more</GhostBtn>
         ) : null}
-        <GhostButton onClick={() => navigate('explore')} icon="ArrowRight">More examples in Explore</GhostButton>
+        <GhostBtn onClick={() => navigate('explore')} icon="ArrowRight">More examples in Explore</GhostBtn>
       </div>
     </div>
   );
@@ -339,13 +339,9 @@ function StudioSeeTab({ assetIds, lessonId, trackSlug }) {
       ) : null}
       {shots.length ? (
         <div>
-          <button
-            onClick={() => setShowShots((v) => !v)}
-            aria-expanded={showShots}
-            className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"
-          >
-            <Icon name="ChevronRight" size={14} className={showShots ? 'rotate-90' : ''} /> Interface screenshots ({shots.length})
-          </button>
+          <GhostBtn onClick={() => setShowShots((v) => !v)} aria-expanded={showShots} icon="ChevronRight" iconClass={showShots ? 'rotate-90' : ''}>
+            Interface screenshots ({shots.length})
+          </GhostBtn>
           {showShots ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
               {shots.map((a) => <PosterCard key={a.id} asset={a} onOpen={setActive} />)}

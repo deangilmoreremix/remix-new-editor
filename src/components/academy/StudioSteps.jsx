@@ -4,9 +4,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { navigate } from '../../lib/router.js';
 import { Icon } from './icons.jsx';
+import { cardCls, GhostBtn, PrimaryBtn, ProgressBar } from './ui.jsx';
 
 const STEPS_KEY = 'academy_steps';
-const cardCls = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4';
 
 function readAll() {
   try {
@@ -104,59 +104,55 @@ function CopyExample({ text }) {
   };
   return (
     <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-      <p className="flex-1 text-sm text-white/80 leading-relaxed">
+      <p className="flex-1 text-sm text-white/70 leading-relaxed">
         <span className="text-white/40 text-xs uppercase tracking-wide mr-2">Example</span>
         {text}
       </p>
-      <button onClick={copy} className="shrink-0 text-xs text-white/50 hover:text-white border border-white/10 hover:border-white/25 rounded-lg px-2 py-1 transition">
+      <button onClick={copy} className="shrink-0 text-xs text-white/50 hover:text-white transition">
         {copied ? 'Copied' : 'Copy'}
       </button>
     </div>
   );
 }
 
-function StepCard({ step, isDone, onToggle, openRoute }) {
+// One step, in the Academy's list style: a small round check like the lesson rows, a text-sm title, text-sm body.
+function StepItem({ step, isDone, onToggle, openRoute }) {
   // The studio to open from this step: the step's own studio (workflow lessons), else the lesson's studio on step 1.
   const target = step.studio || (step.n === 1 ? openRoute : null);
-  const targetName = step.studioName || 'studio';
+  const targetName = step.studioName || 'the studio';
   return (
-    <div className={cardCls + (isDone ? ' border-emerald-400/30' : '')}>
-      <div className="flex items-start gap-3">
-        <button
-          onClick={onToggle}
-          role="checkbox"
-          aria-checked={isDone}
-          aria-label={`Step ${step.n} done`}
-          title={isDone ? 'Mark as not done' : 'Mark as done'}
-          className={
-            'shrink-0 mt-0.5 w-7 h-7 rounded-full border flex items-center justify-center text-xs font-bold transition ' +
-            (isDone ? 'bg-emerald-400/20 border-emerald-400/40 text-emerald-300' : 'border-white/20 text-white/60 hover:border-white/40')
-          }
-        >
-          {isDone ? <Icon name="Check" size={14} /> : step.n}
-        </button>
-        <div className="flex-1 min-w-0 space-y-3">
-          <p className="text-base font-semibold text-white">{step.title}</p>
-          <p className="text-sm text-white/70 leading-relaxed">{step.body}</p>
-          {step.example ? <CopyExample text={step.example} /> : null}
-          {step.expect ? (
-            <p className="text-sm text-white/60 leading-relaxed">
-              <span className="text-emerald-300/80 font-medium">You should see: </span>
-              {step.expect}
-            </p>
-          ) : null}
-          <StepMedia media={step.media} />
-          {target ? (
-            <button
-              onClick={() => navigate(target)}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 text-white text-sm px-3 py-1.5 hover:bg-white/5 transition"
-            >
-              Open {targetName === 'studio' ? 'the studio' : targetName} <Icon name="ArrowRight" size={14} />
-            </button>
-          ) : null}
-        </div>
+    <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+      <button
+        onClick={onToggle}
+        role="checkbox"
+        aria-checked={isDone}
+        aria-label={`Step ${step.n} done`}
+        title={isDone ? 'Mark as not done' : 'Mark as done'}
+        className={
+          'shrink-0 flex items-center justify-center w-6 h-6 rounded-full border text-xs font-semibold transition ' +
+          (isDone
+            ? 'bg-emerald-400/20 border-emerald-400/40 text-emerald-400 hover:bg-emerald-400/30'
+            : 'border-white/20 text-white/60 hover:border-white/40')
+        }
+      >
+        {isDone ? <Icon name="Check" size={14} /> : step.n}
+      </button>
+      <div className="flex-1 min-w-0 space-y-2.5">
+        <p className="text-sm font-semibold text-white">{step.title}</p>
+        <p className="text-sm text-white/70 leading-relaxed">{step.body}</p>
+        {step.example ? <CopyExample text={step.example} /> : null}
+        {step.expect ? (
+          <p className="text-sm text-white/60 leading-relaxed">
+            <span className="text-emerald-400 font-medium">You should see: </span>
+            {step.expect}
+          </p>
+        ) : null}
+        <StepMedia media={step.media} />
+        {target ? (
+          <GhostBtn onClick={() => navigate(target)} icon="ArrowRight">Open {targetName}</GhostBtn>
+        ) : null}
       </div>
-    </div>
+    </li>
   );
 }
 
@@ -165,26 +161,22 @@ export function StepList({ lessonId, steps, openRoute, status, onToggleCompleted
   const total = steps.length;
   const count = steps.filter((s) => done.includes(s.n)).length;
   return (
-    <div className="space-y-3">
-      <div className={cardCls + ' flex items-center gap-4'}>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-white">Do it, step by step</p>
-          <p className="text-xs text-white/50 mt-0.5">Follow along in the studio and tick each step. {count} of {total} done.</p>
-        </div>
-        <div className="w-32 h-1.5 rounded-full bg-white/10 overflow-hidden shrink-0" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={count}>
-          <div className="h-full bg-emerald-400 transition-all" style={{ width: `${total ? (count / total) * 100 : 0}%` }} />
-        </div>
+    <div className={cardCls}>
+      <div className="flex items-center justify-between gap-3 mb-2">
+        <p className="text-sm font-semibold text-white">Do it</p>
+        <span className="text-xs text-white/60">{count} of {total} done</span>
       </div>
-      {steps.map((step) => (
-        <StepCard key={step.n} step={step} isDone={done.includes(step.n)} onToggle={() => toggle(step.n)} openRoute={openRoute} />
-      ))}
+      <ProgressBar completed={count} total={total} />
+      <p className="text-xs text-white/50 mt-2 mb-4">Follow along in the studio and tick each step.</p>
+      <ol className="divide-y divide-white/10">
+        {steps.map((step) => (
+          <StepItem key={step.n} step={step} isDone={done.includes(step.n)} onToggle={() => toggle(step.n)} openRoute={openRoute} />
+        ))}
+      </ol>
       {count === total && total > 0 && status !== 'completed' ? (
-        <button
-          onClick={onToggleCompleted}
-          className="inline-flex items-center gap-2 rounded-xl bg-white text-neutral-900 font-semibold text-sm px-4 py-2 hover:bg-white/90 transition"
-        >
-          <Icon name="Check" size={14} /> Mark lesson complete
-        </button>
+        <div className="mt-4 pt-4 border-t border-white/10">
+          <PrimaryBtn onClick={onToggleCompleted} icon="Check">Mark lesson complete</PrimaryBtn>
+        </div>
       ) : null}
     </div>
   );
