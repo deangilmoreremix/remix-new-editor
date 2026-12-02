@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest';
 import { renderControls } from '../controls.js';
-import { EFFECT_TOOLS, getEffectTool, effectDefaults, effectsKey } from '../effectsRunner.js';
+import { EFFECT_TOOLS, getEffectTool, effectDefaults, effectsKey, scaleForProxy } from '../effectsRunner.js';
+import { shadowExtent } from '../geometry.js';
 import { TOOLS } from '../toolbar.js';
 import { IMAGE_ACCEPT } from '../actions.js';
 
@@ -57,5 +58,20 @@ describe('Photo Editor extras', () => {
     expect(TOOLS.some((t) => t.id === 'pickobject')).toBe(true);
     expect(IMAGE_ACCEPT).toMatch(/\.psd/);
     expect(IMAGE_ACCEPT).toMatch(/\.tiff?/);
+  });
+
+  it('scales only pixel-valued settings for the preview proxy', () => {
+    const v = { mode: 'x', edge: 1080, width: 800, height: 0, percent: 50 };
+    expect(scaleForProxy('resize', v, 0.5)).toEqual({ mode: 'x', edge: 540, width: 400, height: 0, percent: 50 });
+    expect(scaleForProxy('resize', v, 1)).toBe(v);
+    expect(scaleForProxy('nope', v, 0.5)).toBe(v);
+    const f = scaleForProxy('frames-corners', { borderWidth: 24, shadowBlur: 20, radius: 10 }, 0.5);
+    expect(f).toMatchObject({ borderWidth: 12, shadowBlur: 10, radius: 10 });
+  });
+
+  it('measures how far a drop shadow reaches past the layer', () => {
+    expect(shadowExtent({ shadow: { enabled: false, blur: 30, offsetX: 5, offsetY: 5 } })).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
+    expect(shadowExtent({ shadow: { enabled: true, blur: 10, offsetX: 40, offsetY: 0 } })).toEqual({ left: 0, right: 50, top: 10, bottom: 10 });
+    expect(shadowExtent({})).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
   });
 });

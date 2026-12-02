@@ -80,9 +80,9 @@ export const FREE_ENGINE_TOOLS = [
     controls: [
       select('mode', 'Resize by', RESIZE_MODES),
       range('percent', 'Size', 10, 400, 50, { unit: '%', ...when('mode', RESIZE_MODES[0]) }),
-      { type: 'number', key: 'edge', label: 'Longest side (px)', min: 16, max: 16384, step: 1, default: 1080, ...when('mode', RESIZE_MODES[1]) },
-      { type: 'number', key: 'width', label: 'Width (px)', min: 0, max: 16384, step: 1, default: 1080, ...when('mode', RESIZE_MODES[2]) },
-      { type: 'number', key: 'height', label: 'Height (px, 0 = automatic)', min: 0, max: 16384, step: 1, default: 0, ...when('mode', RESIZE_MODES[2]) },
+      { type: 'number', key: 'edge', label: 'Longest side (px)', px: true, min: 16, max: 16384, step: 1, default: 1080, ...when('mode', RESIZE_MODES[1]) },
+      { type: 'number', key: 'width', label: 'Width (px)', px: true, min: 0, max: 16384, step: 1, default: 1080, ...when('mode', RESIZE_MODES[2]) },
+      { type: 'number', key: 'height', label: 'Height (px, 0 = automatic)', px: true, min: 0, max: 16384, step: 1, default: 0, ...when('mode', RESIZE_MODES[2]) },
       toggle('keepAspect', 'Keep the proportions', true, when('mode', RESIZE_MODES[2])),
       toggle('noUpscale', 'Never enlarge', false),
     ],
@@ -314,9 +314,9 @@ export const FREE_ENGINE_TOOLS = [
     icon: ico('<rect x="3" y="3" width="18" height="18" rx="5"/>'),
     controls: [
       range('radius', 'Round the corners', 0, 50, 0, { unit: '%' }),
-      select('frame', 'Frame', ['None', 'Solid border', 'Double border', 'Polaroid']), range('borderWidth', 'Border width', 1, 120, 24, { unit: 'px', ...when('frame', 'Solid border', 'Double border', 'Polaroid') }),
+      select('frame', 'Frame', ['None', 'Solid border', 'Double border', 'Polaroid']), range('borderWidth', 'Border width', 1, 120, 24, { unit: 'px', px: true, ...when('frame', 'Solid border', 'Double border', 'Polaroid') }),
       color('borderColor', 'Border colour', '#ffffff', when('frame', 'Solid border', 'Double border', 'Polaroid')), color('lineColor', 'Inner line colour', '#222222', when('frame', 'Double border')),
-      toggle('shadow', 'Drop shadow', false), range('shadowBlur', 'Shadow softness', 0, 80, 20, { ...when('shadow', true) }), range('shadowOpacity', 'Shadow strength', 5, 100, 50, { unit: '%', ...when('shadow', true) }),
+      toggle('shadow', 'Drop shadow', false), range('shadowBlur', 'Shadow softness', 0, 80, 20, { px: true, ...when('shadow', true) }), range('shadowOpacity', 'Shadow strength', 5, 100, 50, { unit: '%', ...when('shadow', true) }),
       color('background', 'Background behind the shadow (leave white for a flat page)', '#ffffff', when('shadow', true)), toggle('transparentBg', 'Transparent background', false, when('shadow', true)),
     ],
     run(img, v) {

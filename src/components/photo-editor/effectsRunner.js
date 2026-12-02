@@ -53,6 +53,21 @@ export function effectsKey(layer) {
 
 class Superseded extends Error {}
 
+/**
+ * Settings given in pixels (controls marked `px`) are meant for the full-size photo. The preview runs on a
+ * smaller proxy, so scale them by the proxy ratio there; the picture then comes out `ratio` times the size of
+ * the full-size result and dividing by the ratio recovers the real size. Everything else is left as is.
+ */
+export function scaleForProxy(slug, values, ratio) {
+  const t = getEffectTool(slug);
+  if (!t || !(ratio > 0) || ratio === 1) return values;
+  const out = { ...values };
+  (t.controls || []).forEach((c) => {
+    if (c.px && out[c.key] !== undefined && out[c.key] !== '' && Number.isFinite(Number(out[c.key]))) out[c.key] = Number(out[c.key]) * ratio;
+  });
+  return out;
+}
+
 async function runOne(slug, pixels, values, { onProgress, signal } = {}) {
   const t = getEffectTool(slug);
   if (t.kind === 'pixels') return runPixelsAsync(slug, pixels, values, signal);
@@ -90,6 +105,7 @@ export function createEffectsRunner({ assets, onUpdate, onBusy, onError, onProgr
     setBusy(1);
     try {
       let pixels = proxyPixels(layer.assetId);
+      const proxyRatio = assets.proxy(layer.assetId).width / a.width;
       const keys = [];
       let acc = layer.assetId;
       for (let i = 0; i < fx.length; i += 1) {
@@ -98,7 +114,7 @@ export function createEffectsRunner({ assets, onUpdate, onBusy, onError, onProgr
         const hit = e.steps[i] && e.steps[i].key === acc ? e.steps[i] : null;
         if (hit) { pixels = hit.pixels; continue; }
         if (seq !== e.seq) throw new Superseded();
-        pixels = await runOne(fx[i].slug, pixels, mergedValues(fx[i]), { onProgress: (p) => onProgress?.(layer.id, p) });
+        pixels = await runOne(fx[i].slug, pixels, scaleForProxy(fx[i].slug, mergedValues(fx[i]), proxyRatio), { onProgress: (p) => onProgress?.(layer.id, p) });
         if (seq !== e.seq) throw new Superseded();
         e.steps[i] = { key: acc, pixels };
       }

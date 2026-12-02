@@ -36,6 +36,14 @@ export function layerBounds(layer) {
   return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
 }
 
+/** How far a layer's drop shadow reaches beyond its box, per side (px; 0 when it has none). */
+export function shadowExtent(layer) {
+  const sh = layer && layer.shadow;
+  if (!sh || !sh.enabled) return { left: 0, right: 0, top: 0, bottom: 0 };
+  const b = Math.max(0, sh.blur || 0); const ox = sh.offsetX || 0; const oy = sh.offsetY || 0;
+  return { left: Math.max(0, b - ox), right: Math.max(0, b + ox), top: Math.max(0, b - oy), bottom: Math.max(0, b + oy) };
+}
+
 export function hitLayer(layer, px, py, pad = 0) {
   const l = toLocal(layer, px, py);
   return Math.abs(l.x) <= layer.w / 2 + pad && Math.abs(l.y) <= layer.h / 2 + pad;

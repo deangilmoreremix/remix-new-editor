@@ -11,7 +11,7 @@ import { layoutText } from './textLayout.js';
 import { serializeProject, parseProject } from './project.js';
 import { computeCells, getTemplate } from './collage.js';
 import { rasterSizeFor, MASK_CAP, PAINT_CAP } from './masks.js';
-import { layerBounds, anchorPosition, canvasToRasterPx } from './geometry.js';
+import { layerBounds, anchorPosition, canvasToRasterPx, shadowExtent } from './geometry.js';
 import { RasterStroke } from './brush.js';
 import { encodeCanvas } from '../../lib/freeImageEdit/exportImage.js';
 import { loadBlob } from '../../lib/freeImageEdit/canvasOps.js';
@@ -569,7 +569,9 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       if (bi < 0) return false;
       const top = s.layers[i]; const below = s.layers[bi];
       if (top.type === 'group' || below.type === 'group') { api.toast('Groups cannot be merged; ungroup first.'); return false; }
-      const bt = layerBounds(top); const bb = layerBounds(below);
+      // include any drop shadow that reaches outside the layer's box, so merging does not crop it
+      const withShadow = (l) => { const b = layerBounds(l); const e = shadowExtent(l); return { x: b.x - e.left, y: b.y - e.top, w: b.w + e.left + e.right, h: b.h + e.top + e.bottom }; };
+      const bt = withShadow(top); const bb = withShadow(below);
       const x0 = Math.max(0, Math.min(bt.x, bb.x)); const y0 = Math.max(0, Math.min(bt.y, bb.y));
       const x1 = Math.min(s.canvas.width, Math.max(bt.x + bt.w, bb.x + bb.w)); const y1 = Math.min(s.canvas.height, Math.max(bt.y + bt.h, bb.y + bb.h));
       const rw = Math.max(1, x1 - x0); const rh = Math.max(1, y1 - y0);
