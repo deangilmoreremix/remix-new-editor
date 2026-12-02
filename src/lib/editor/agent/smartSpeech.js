@@ -20,7 +20,7 @@ export const PROVIDER_SETTINGS = {
   minimax: { voices: VOICES, defaultVoice: 'Wise_Woman', speed: [0.5, 2], pitch: true, instructions: false },
   openai: { voices: OPENAI_VOICES, defaultVoice: 'marin', speed: [0.25, 4], pitch: false, instructions: true },
   // Free, in the browser (Kokoro): no key, no credits. No pitch or delivery controls and no voice cloning.
-  local: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false },
+  local: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false, pronunciation: true },
 };
 
 /** Providers Smart Speech offers: the two cloud ones from audioGen (BYOK) plus the free local voice. */
@@ -62,6 +62,8 @@ export function speechRequest(d, spokenText) {
   };
   if (p.pitch) req.pitch = Math.max(-12, Math.min(12, Math.round(Number(d.pitch) || 0)));
   if (p.instructions && String(d.instructions || '').trim()) req.instructions = String(d.instructions).trim().slice(0, 500);
+  // Local voice only: "Name = how to say it" lines, applied to the spoken text.
+  if (p.pronunciation && String(d.pronunciation || '').trim()) req.pronunciation = String(d.pronunciation).trim().slice(0, 1000);
   // A voice the user cloned (Video Outreach studio) is not in the stock list: keep it, MiniMax only (never the local voice).
   if (d.provider === 'minimax' && CLONE_VOICE_ID.test(String(d.cloneVoiceId || ''))) {
     req.cloneVoiceId = d.cloneVoiceId;
@@ -87,6 +89,7 @@ export function ttsMeta(d) {
     speed: req.speed,
     ...(req.pitch !== undefined ? { pitch: req.pitch } : {}),
     ...(req.instructions ? { instructions: req.instructions } : {}),
+    ...(req.pronunciation ? { pronunciation: req.pronunciation } : {}),
     text: String(d.text || '').trim(),
     fallback: hasTokens(d.text) ? String(d.fallback || '').trim() : '',
     personalized: hasTokens(d.text),

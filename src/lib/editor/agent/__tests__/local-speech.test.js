@@ -19,7 +19,7 @@ vi.mock('../../../../features/personalization/shared/personalization/localAI/voi
 vi.mock('../../../../features/personalization/shared/personalization/localAI/voice/voiceCache', () => ({ idbStore: () => ({}) }));
 vi.mock('../../../../cinegen/lib/local-ai/audio-runtime', () => ({ getAudioModelManager: () => ({}) }));
 
-import { generateLocalSpeech } from '../localSpeech.js';
+import { generateLocalSpeech, parsePronunciations } from '../localSpeech.js';
 import { generateAudio } from '../audioGen.js';
 import { speechRequest, validateSpeech, ttsMeta, loadSavedVoices, saveVoice, SPEECH_PROVIDERS, PROVIDER_SETTINGS } from '../smartSpeech.js';
 import { openSmartSpeechModal, voiceInfo } from '../smartSpeechModal.js';
@@ -81,6 +81,34 @@ describe('Local voice provider (Smart Speech)', () => {
 
   it('a cloud provider without a key is still refused (local did not loosen it)', async () => {
     await expect(generateAudio('tts', { provider: 'openai', text: 'Hi' }, { fetchImpl: vi.fn(), keyManager: { getMuapiKey: () => '', getOpenAIKey: () => '' } })).rejects.toThrow(/OpenAI key/);
+  });
+
+  it('passes pronunciation overrides for the local voice only, and the parser reads one per line', async () => {
+    expect(parsePronunciations('Nguyen = win\n  Cholula=cho-loo-la \nbad line\n= x\ny =')).toEqual({ Nguyen: 'win', Cholula: 'cho-loo-la' });
+    expect(speechRequest({ provider: 'local', voice: 'af_heart', speed: 1, pronunciation: ' Nguyen = win ' }, 'Hi').pronunciation).toBe('Nguyen = win');
+    expect(speechRequest({ provider: 'openai', voice: 'marin', speed: 1, pronunciation: 'Nguyen = win' }, 'Hi').pronunciation).toBeUndefined();
+    expect(speechRequest({ provider: 'local', voice: 'af_heart', speed: 1 }, 'Hi').pronunciation).toBeUndefined();
+    expect(ttsMeta({ provider: 'local', voice: 'af_heart', speed: 1, text: 'Hi', pronunciation: 'A = b' }).pronunciation).toBe('A = b');
+    await generateLocalSpeech({ text: 'Call Nguyen', voice: 'af_heart', speed: 1, pronunciation: 'Nguyen = win' }, { confirmDownload: async () => true });
+    expect(engine.synthesize).toHaveBeenLastCalledWith(expect.objectContaining({ pronunciations: { Nguyen: 'win' } }));
+  });
+
+  it('the window shows the pronunciation box for the local voice only, and saves it with the voice', () => {
+    const storage = memory();
+    const m = openSmartSpeechModal({ storage, hasKey: () => true });
+    expect(m.el.querySelector('[data-k="pronunciation"]')).toBeNull();
+    m.el.querySelector('[data-provider="local"]').click();
+    const box = m.el.querySelector('[data-k="pronunciation"]');
+    expect(box).not.toBeNull();
+    box.value = 'Nguyen = win';
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(m.draft.pronunciation).toBe('Nguyen = win');
+    globalThis.prompt = () => 'My local voice';
+    m.el.querySelector('[data-act="save"]').click();
+    expect(loadSavedVoices(storage)[0]).toMatchObject({ provider: 'local', pronunciation: 'Nguyen = win' });
+    m.el.querySelector('[data-provider="openai"]').click();
+    expect(m.el.querySelector('[data-k="pronunciation"]')).toBeNull();
+    m.close();
   });
 
   it('the window shows Local, hides the missing-key notice for it, and explains where it runs', () => {

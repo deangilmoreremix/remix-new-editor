@@ -7,6 +7,16 @@
  */
 import { LOCAL_MODEL_MB } from './localVoices.js';
 
+/** "Nguyen = win" per line -> { Nguyen: 'win' }. */
+export function parsePronunciations(text) {
+  const out = {};
+  for (const line of String(text || '').split('\n')) {
+    const i = line.indexOf('=');
+    if (i > 0 && line.slice(0, i).trim() && line.slice(i + 1).trim()) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+  return out;
+}
+
 let enginePromise = null;
 function getEngine() {
   enginePromise ??= (async () => {
@@ -39,7 +49,7 @@ export async function generateLocalSpeech(request, { signal, confirmDownload = d
   signal?.addEventListener('abort', onAbort, { once: true });
   try {
     await engine.prepare();
-    const out = await engine.synthesize({ script: String(request.text || ''), profile: null, voice: request.voice, speed: request.speed });
+    const out = await engine.synthesize({ script: String(request.text || ''), profile: null, voice: request.voice, speed: request.speed, pronunciations: parsePronunciations(request.pronunciation) });
     return URL.createObjectURL(engine.toWav(out));
   } catch (e) {
     if (e?.code === 'cancelled') throw abort();

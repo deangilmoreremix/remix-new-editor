@@ -8,10 +8,10 @@ else must be checked before it is used in production.
 |---|---|---|---|---|---|
 | Kokoro 82M (kokoro-js) | Text to speech | production (shipped in CineGen, used by Smart Speech "Local voice") | Apache-2.0 | yes (read by `models-audio.ts` from the model card) | English only |
 | Whisper tiny / base / small, timestamped | Transcription | production for captions (shipped); **word timing is approximate** (about 0.2-0.4 s late), so transcript-driven audio replacement is experimental | tiny declared MIT in `localAI/engine.ts`; the app's own consent prompt says Apache-2.0 for the Whisper models | **no** (cards not re-read here, and the two in-repo statements disagree) | none claimed |
-| Chatterbox (Transformers.js demo) | Voice cloning | research | unknown | no | none |
-| Pocket TTS (Kyutai) | Voice cloning | research | unknown | no | none |
+| Chatterbox (Transformers.js demo) | Voice cloning | research (not validated: about 1 GB, WebGPU, none available in the test sandbox) | MIT (read from the Hugging Face tags) | yes | none |
+| Pocket TTS (Kyutai) via pocket-tts-web | Voice cloning | research (not integrated: about 190 MB INT8 ONNX on WebAssembly, needs a 1,300-line inference worker ported; ONNX hosting unclear) | models CC-BY-4.0 (attribution), web port code Apache-2.0 per its README (no LICENSE file) | yes | none |
 | HeadTTS | Text to speech with visemes | research | unknown | no | none |
-| OPUS-MT (Helsinki-NLP) | Translation | research | per language pair, unknown | no | none |
+| OPUS-MT (Helsinki-NLP via Xenova ONNX) | Text translation | **production for text** (six pairs verified in Chromium) | en-es, en-fr, es-en, fr-en, de-en apache-2.0; en-de CC-BY-4.0 (attribution added automatically). The Xenova conversions have no licence tag of their own | yes (upstream tags) | en, es, fr, de |
 | MediaPipe Face Landmarker | Face tracking | research | unknown | no | none |
 | MuseTalk (ONNX conversion) | Lip sync | research | code, weights and sub-models each unchecked | no | none |
 | Wav2Lip original weights | Lip sync | **blocked** | non-commercial | no | none |
@@ -21,8 +21,8 @@ else must be checked before it is used in production.
 Rules enforced by tests:
 
 - Only `production` engines can enable a feature; `research` and `blocked` entries cannot.
-- A language appears under `languages` only after it is verified; today translation advertises none.
-- No production lip sync, cloning, translation, talking-photo or avatar engine exists.
+- A language appears under `languages` only after it is verified in a browser; translation advertises English, Spanish, French and German (text only). Local speech is English only, so spoken translation is not offered.
+- No production lip sync, cloning, talking-photo or avatar engine exists. Translation is the one verified addition.
 
 Open licence question for the project owner: Kokoro's phonemizer embeds eSpeak NG (GPL-3.0) compiled to WebAssembly. This was already flagged in
 `src/cinegen/lib/local-ai/models-audio.ts`; it is unchanged by this work and still needs a decision before wider distribution.

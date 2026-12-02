@@ -21,6 +21,9 @@ Sources: a read-only audit of this repo and of OpenHiggsBolt (SmartVideo GO), an
 | LocalVoiceEngine (cache, duration, consent gate, AI label, refuses unresolved variables) | Built and unit-tested | `localAI/voice/*` |
 | Transcript to spoken variables ("John" to `{{firstName}}`), per-cut nudge and play, personalized soundtrack | **Experimental.** Built, unit-tested and run for real, but automatic word timing is not reliable enough on its own (see Verification) | `localAI/transcriptVariables.ts`, `localAI/audio/*`, `guided/TranscriptVariableEditor.tsx` |
 | Audio replacement: crossfade, gain, trim, offset, fit/ripple, silence trimming, snapping cuts to quiet moments, undo/redo, speed suggestion | Built and unit-tested; splice quality verified with exact boundaries | `localAI/audio/audioReplacement.ts`, `editHistory.ts` |
+| **Local translation** (OPUS-MT, text): en to es/fr/de and es/fr/de to en; names protected, editable output, attribution for the CC-BY pair | Built, unit-tested and **verified in Chromium** (all six pairs) | `localAI/translation/LocalTranslationEngine.ts`, `guided/TranslatePanel.tsx` |
+| **Batch spoken lines**: one personalized line per saved contact, pause / resume / cancel / retry, duplicate skip, checkpoints and recovery after reload | Built, unit-tested and **verified in Chromium** (pause, duplicate, failure, reload recovery, transcribed results) | `localAI/batch/*`, `guided/BatchSpeechPanel.tsx` |
+| **Pronunciation overrides** ("Nguyen = win") in Smart Speech's Local voice, saved with the voice | Built, unit-tested and **verified in Chromium** | `lib/editor/agent/smartSpeech*.js`, `localSpeech.js` |
 
 ## Existing features this change reuses (not rebuilt)
 
@@ -45,16 +48,15 @@ Sources: a read-only audit of this repo and of OpenHiggsBolt (SmartVideo GO), an
 
 | Requested capability | Classification | Notes |
 |---|---|---|
-| Free real-person lip sync (MuseTalk and others) | Needs AI model research, needs licence check | **Stays disabled.** Premium lip sync is untouched. ONNX Runtime Web alone is not lip sync. No model has been validated. Original Wav2Lip weights are non-commercial and are excluded. |
+| Free real-person lip sync (MuseTalk and others) | Needs AI model research, needs licence check | **Stays disabled.** Premium lip sync is untouched. ONNX Runtime Web alone is not lip sync. No model has been validated, and the test sandbox has no WebGPU. Original Wav2Lip weights are non-commercial and are excluded. |
 | Automatic face tracking, partial lip sync pipeline | Missing, needs browser implementation | MediaPipe is already a dependency (segmentation). |
 | Talking photo, prepared avatars (TalkingHead, HeadTTS, Avatarz) | Missing, needs research and licence check | Ampixa TalkingHead is a prototype and is not to be presented as production-ready. |
-| Voice cloning | Missing, needs research and licence check | No local engine has passed validation (Chatterbox, Pocket TTS are candidates). `VoiceAuthorizationService` is in place so cloning cannot be enabled without recorded consent. |
-| Local translation and multilingual dubbing | Missing, needs research and licence check | OPUS-MT models are per language pair; none validated, so no language is advertised. Local TTS verified language: English only. |
-| Batch queue (pause, resume, retry, checkpoints, duplicate detection) | Missing | Only per-contact links exist today. |
-| Pronunciation overrides on screen | Engine only | `localAI/voice/pronunciation.ts` works; no screen exposes it, so the registry lists it as *coming later*. |
+| Voice cloning | **Researched, not integrated** | Licences read from Hugging Face: Chatterbox MIT; Pocket TTS CC-BY-4.0 (attribution) with an Apache-2.0 web port. Chatterbox's quantized ONNX is about 1 GB and targets WebGPU, which the sandbox lacks. Pocket TTS web is about 190 MB of INT8 ONNX on WebAssembly (a plausible CPU option) but needs a 1,300-line custom inference worker ported and its README does not say where the ONNX files are hosted. Cloned-voice similarity cannot be judged by transcription, so it needs a listening test. `VoiceAuthorizationService` is in place so cloning cannot be enabled without recorded consent. |
+| Spoken translation / multilingual dubbing | Missing | Text translation is done. The local voices are English only, so translated speech is not offered. |
+| Batch **video** rendering and publishing | Missing | The batch queue produces spoken audio only. Rendering and publishing stay with the existing per-contact export and link flows. |
 | Before/after comparison of speech and lip sync | Partial | Existing `BeforeAfterPreview` covers visuals only. |
-| Persisting the picker selection in the saved project | Not done | Held in browser storage per source; no schema change, so every existing saved project opens as before. |
-| OpenHiggsBolt (SmartVideo GO) | Not started | Needs its own feature page under `docs/features/` and a port; its dependencies are older (no Kokoro). |
+| Persisting the picker selection in the saved project | Not done | Held in browser storage per source (it survives reloads); no schema change, so every existing saved project opens as before. |
+| OpenHiggsBolt (SmartVideo GO) | Not started | Needs its own `docs/features/` page and a port; its dependencies are older (no Kokoro). |
 
 ## Verification status (honest)
 
@@ -73,6 +75,16 @@ Environment: a cloud sandbox, headless Chromium, CPU/WASM. **Single runs, not be
 | Network during local speech | Only `huggingface.co` and its CDN (model files), and `cdn.jsdelivr.net` (ONNX Runtime WASM, a transformers.js default). All GETs, no request bodies, no MuAPI / OpenAI / ElevenLabs calls. The Netlify CSP sets only `frame-ancestors`, so these hosts are not blocked |
 | The picker renders 13 categories; planned features are disabled with a reason | Confirmed |
 | The engine, runtime, Kokoro and `localSpeech` code are separate lazy chunks | Confirmed in the build output (not loaded when the modal opens) |
+| **Translation**, all six pairs through the real engine | Names restored exactly (twice in one script), amounts translate naturally (`15% de descuento`), the German run carries its CC BY 4.0 attribution. About 2.6-4.7 s to load a pair on first use including download, then 1-1.6 s per short script (single runs, sandbox CPU) |
+| Raw `{{variable}}` braces sent to the translator | **Unsafe**: Spanish produced a runaway garbage loop, German dropped a brace. `[1]` / `XQ1X` placeholders survived in all three, so the engine uses placeholders for names and resolves other variables first |
+| A name left inline in the text to translate | Gets translated (`Zed Plumbing` to `Zed Plombin`, `Zed Sanitär`), which is why names are protected |
+| Curly apostrophe in French | `Hello, Sam, I, created…` until quotes were straightened; fixed and unit-tested |
+| Domain words | Can be wrong (`free budget` for "presupuesto", `free date` for "Termin"), which is why translated text is editable and never auto-applied |
+| **Batch**, 5 seeded contacts, one duplicate, one missing a value | Pause held (the running job finished, the rest stayed queued), duplicate skipped, the incomplete contact failed with a clear message, 3 of 4 done |
+| Batch audio transcribed back | `Hi Samantha, I made this video for Z Plumbing.` / `Hi Maria, … Pine Street Dental.` / `Hi Omar, … Haddad Roofing.` (each prospect heard their own names) |
+| Batch recovery after a page reload mid-run | The interrupted-batch prompt appeared, "Resume it" finished every job. That finished jobs are not redone is covered by a unit test, not shown in the browser run |
+| **Pronunciation** | Without an override the voice said `Newian Cleaners`; with `Nguyen = win` it said `win cleaners` |
+| WebGPU in the sandbox | Not available (`navigator.gpu` is missing, even with software-rendering flags), so nothing GPU-only could be tested |
 
 ### The spoken-name replacement is experimental: what was measured
 
@@ -88,8 +100,9 @@ Consequences built into the product: the transcript editor defaults to the more 
 
 ### Not verified
 
-- The picker and the speech panel inside the **full** Personalization Modal flow (they were mounted standalone and in jsdom; reaching the editor step needs a stubbed business and video).
-- Real recorded speech (all source audio so far is synthetic).
-- WebGPU (the sandbox runs on WASM) and any browser other than Chromium.
+- The picker, speech, translate and batch panels inside the **full** Personalization Modal flow (they were mounted standalone and in jsdom; reaching the editor step needs a stubbed business and video).
+- Real recorded speech (all source audio so far is synthetic) and the spoken-name replacement on real footage.
+- WebGPU, and any browser other than Chromium.
 - Preview/export parity of the added voiceover track beyond the existing audio mixer's own tests.
+- Translation quality beyond one marketing sentence per pair, and any language pair other than the six listed.
 - Everything in "Not built in this change".

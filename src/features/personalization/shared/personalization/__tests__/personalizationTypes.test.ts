@@ -67,7 +67,11 @@ describe('personalization type registry', () => {
 describe('model capability registry', () => {
   it('only marks a licence verified where it was actually read', () => {
     expect(MODEL_CAPABILITIES.find((m) => m.id === 'kokoro-82m')!.license.verified).toBe(true)
-    for (const m of MODEL_CAPABILITIES.filter((x) => x.status === 'research' || x.status === 'blocked')) expect(m.license.verified).toBe(false)
+    // licences actually read from the Hugging Face model cards / tags during this work
+    const read = new Set(['kokoro-82m', 'opus-mt', 'chatterbox-browser', 'pocket-tts'])
+    for (const m of MODEL_CAPABILITIES.filter((x) => (x.status === 'research' || x.status === 'blocked') && !read.has(x.id))) expect(m.license.verified, m.id).toBe(false)
+    // and nothing that was only read may be called production unless it ran in a browser
+    for (const id of ['chatterbox-browser', 'pocket-tts']) expect(MODEL_CAPABILITIES.find((m) => m.id === id)!.status).toBe('research')
   })
 
   it('has no production lip sync, cloning, talking-photo or avatar engine (translation is the one verified addition), and blocks original Wav2Lip', () => {

@@ -48,7 +48,7 @@ const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 
  */
 export function openSmartSpeechModal(services = {}, { mount = document.body } = {}) {
   const storage = services.storage ?? globalThis.localStorage;
-  const d = { provider: 'minimax', voice: PROVIDER_SETTINGS.minimax.defaultVoice, speed: 1, pitch: 0, instructions: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
+  const d = { provider: 'minimax', voice: PROVIDER_SETTINGS.minimax.defaultVoice, speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
   const ui = { tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
@@ -85,6 +85,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           ${p.instructions ? `<label class="speech-modal__field"><span>Delivery</span>
             <input type="text" data-k="instructions" maxlength="500" placeholder="e.g. warm and upbeat, like a friendly host" value="${esc(d.instructions)}"/></label>` : ''}
+          ${p.pronunciation ? `<label class="speech-modal__field speech-modal__field--text"><span>Pronunciation</span>
+            <textarea data-k="pronunciation" rows="2" maxlength="1000" placeholder="One per line: Nguyen = win">${esc(d.pronunciation)}</textarea></label>` : ''}
           <label class="speech-modal__field speech-modal__field--text"><span>Text <output data-out="text" class="${d.text.length > limit ? 'is-over' : ''}">${d.text.length}/${limit}</output></span>
             <textarea data-k="text" rows="3" placeholder="Hi {{firstname}}, thanks for watching!">${esc(d.text)}</textarea></label>
           <div class="speech-modal__tokenbar">
@@ -324,7 +326,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const saved = t.closest('[data-saved]')?.dataset.saved;
     if (saved != null) {
       const v = loadSavedVoices(storage)[Number(saved)];
-      if (v) Object.assign(d, { provider: v.provider, voice: v.voice, speed: v.speed ?? 1, pitch: v.pitch ?? 0, instructions: v.instructions || '' });
+      if (v) Object.assign(d, { provider: v.provider, voice: v.voice, speed: v.speed ?? 1, pitch: v.pitch ?? 0, instructions: v.instructions || '', pronunciation: v.pronunciation || '' });
       draw();
       return;
     }
@@ -346,7 +348,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (use) {
       const clip = (services.listClips?.() || []).find((c) => String(c.id) === use);
       if (clip?.tts) {
-        Object.assign(d, { provider: clip.tts.provider, voice: clip.tts.voice, speed: clip.tts.speed ?? 1, pitch: clip.tts.pitch ?? 0, instructions: clip.tts.instructions || '', text: clip.tts.text || '', fallback: clip.tts.fallback || '' });
+        Object.assign(d, { provider: clip.tts.provider, voice: clip.tts.voice, speed: clip.tts.speed ?? 1, pitch: clip.tts.pitch ?? 0, instructions: clip.tts.instructions || '', pronunciation: clip.tts.pronunciation || '', text: clip.tts.text || '', fallback: clip.tts.fallback || '' });
         ui.tab = 'create';
         draw();
       }
@@ -358,7 +360,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       const v = voiceInfo(d.provider, d.voice);
       const name = (globalThis.prompt?.('Name this voice', `${v.name} ${Number(d.speed).toFixed(2)}×`) || '').trim().slice(0, 40);
       if (!name) return;
-      saveVoice({ name, provider: d.provider, voice: d.voice, speed: d.speed, pitch: d.pitch, instructions: d.instructions }, storage);
+      saveVoice({ name, provider: d.provider, voice: d.voice, speed: d.speed, pitch: d.pitch, instructions: d.instructions, pronunciation: d.pronunciation }, storage);
       draw();
       services.toast?.(`Saved voice "${name}"`, 'success');
       return;

@@ -110,7 +110,7 @@ export const PERSONALIZATION_CATEGORIES: readonly PersonalizationCategory[] = [
     features: [
       f('spoken-variables', 'Spoken variables', 'Speak {{first_name}}, {{business_name}}, offers and CTAs with a free local voice.', 'local', 'ready', { requires: ['tts'], existing: 'localAI/voice/LocalVoiceEngine' }),
       f('transcript-variables', 'Pick spoken words from the transcript', 'Select words in the transcript and turn them into variables. Experimental: word times are approximate, so check each cut by ear.', 'local', 'experimental', { requires: ['stt'], existing: 'guided/TranscriptVariableEditor' }),
-      f('pronunciation', 'Pronunciation adjustment', 'Respell a name so it is spoken correctly. The voice engine supports it; no screen exposes it yet.', 'local', 'planned', { requires: ['tts'], existing: 'localAI/voice/pronunciation (engine only)' }),
+      f('pronunciation', 'Pronunciation adjustment', 'Respell a name so it is spoken correctly ("Nguyen = win"). In the Local voice of Smart Speech.', 'local', 'ready', { requires: ['tts'], existing: 'Smart Speech Local voice, localAI/voice/pronunciation' }),
       f('audio-replace', 'Audio replacement', 'Replace a spoken segment of the video’s own audio with a free local voice. Experimental: you adjust and listen to each cut first.', 'local', 'experimental', { existing: 'localAI/audio/audioReplacement' }),
       f('premium-tts', 'Premium voices', 'Existing cloud voices (BYOK / credits).', 'premium', 'ready', { existing: 'cinegen smart-speech' }),
       f('voice-clone', 'Authorized voice cloning', 'No local cloning engine has passed validation yet.', 'local', 'planned', { requires: ['voice-cloning'] }),

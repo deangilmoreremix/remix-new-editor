@@ -50,15 +50,17 @@ export const MODEL_CAPABILITIES: readonly ModelCapability[] = [
   },
   {
     id: 'chatterbox-browser', name: 'Chatterbox (Transformers.js demo)', capability: 'voice-cloning', status: 'research', local: true,
-    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [],
+    license: { id: 'mit', verified: true, commercialUse: true, note: 'Read from the Hugging Face tags of ResembleAI/chatterbox and onnx-community/chatterbox-ONNX. Output watermark behaviour not checked.' },
+    languages: [],
     features: { cloning: true, expressiveness: true }, sourceUrl: 'https://github.com/resemble-ai/transformersjs-chatterbox-demo',
-    notes: 'Candidate. Needs: licence + weight licence check, download size, WebGPU requirement, watermark behaviour (preserve it), browser validation. Not wired.',
+    notes: 'NOT validated. The quantized ONNX set is still about 1 GB (language model q4 354 MB, speech encoder about 590 MB, decoder about 530 MB) and the browser demo targets WebGPU; the test sandbox has no WebGPU (navigator.gpu is missing even with software flags), so speed, quality and memory could not be measured.',
   },
   {
-    id: 'pocket-tts', name: 'Pocket TTS (Kyutai)', capability: 'voice-cloning', status: 'research', local: true,
-    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [],
+    id: 'pocket-tts', name: 'Pocket TTS (Kyutai) via pocket-tts-web', capability: 'voice-cloning', status: 'research', local: true,
+    license: { id: 'cc-by-4.0 (models), apache-2.0 (web port code)', verified: true, commercialUse: true, note: 'Models: huggingface.co/api/models/kyutai/pocket-tts tag cc-by-4.0 (attribution required). Web port code: Apache-2.0 as stated in its README (no LICENSE file in the repo, so confirm).' },
+    languages: [],
     features: { cloning: true }, sourceUrl: 'https://huggingface.co/kyutai/pocket-tts',
-    notes: 'Candidate lightweight cloning. Verify weights licence and the web port (lookbe/pocket-tts-web) before any integration.',
+    notes: 'NOT integrated. The web port runs on WebAssembly with about 190 MB of INT8 ONNX models, so it is a plausible CPU option, but it needs a 1,300-line custom streaming inference worker ported, and its README does not say where the ONNX files are hosted (the official repo ships safetensors). Cloned-voice similarity cannot be judged by transcription.',
   },
   {
     id: 'headtts', name: 'HeadTTS', capability: 'tts', status: 'research', local: true,
