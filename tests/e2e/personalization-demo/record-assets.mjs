@@ -12,8 +12,9 @@ import { launch, createRecorder, glide, point, caption, sleep } from '../retarge
 const BASE = process.env.PERSONALIZE_DEMO_URL || 'https://smartvid.app';
 const argv = process.argv.slice(2);
 const oi = argv.indexOf('--out');
+if (oi >= 0 && !argv[oi + 1]) throw new Error('--out needs a directory');
 const out = oi >= 0 ? argv[oi + 1] : '/tmp/personalization-assets';
-const only = argv.filter((a, i) => i !== oi && i !== oi + 1);
+const only = oi >= 0 ? argv.filter((a, i) => i !== oi && i !== oi + 1) : argv.slice();
 fs.mkdirSync(out, { recursive: true });
 
 const say = async (page, text) => {
