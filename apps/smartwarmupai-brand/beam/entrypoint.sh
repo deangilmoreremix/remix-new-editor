@@ -35,7 +35,9 @@ cd /app/src
 /app/bin/backend &
 backend=$!
 # The consumer and worker need the API up first: the worker fetches mailbox keys from it.
-for _ in $(seq 1 90); do curl -fs localhost:8080/health >/dev/null 2>&1 && break; sleep 1; done
+api_ready=
+for _ in $(seq 1 90); do curl -fs localhost:8080/health >/dev/null 2>&1 && { api_ready=1; break; }; sleep 1; done
+[ -n "$api_ready" ] || { echo "the API did not become healthy within 90s; stopping the pod so it restarts" >&2; stop; exit 1; }
 /app/bin/consumer &
 consumer=$!
 # Same settings as upstream's compose for the worker: it reads keys over HTTP from the API, not from Postgres.
@@ -45,4 +47,8 @@ consumer=$!
   exec /app/bin/worker
 ) &
 worker=$!
-wait "$backend"; stop
+# Stop the whole pod if any of the three exits. Otherwise a crashed consumer or worker would leave /health answering
+# through the API while mailbox sync and sending have silently stopped; exiting lets Beam start a fresh pod.
+wait -n "$backend" "$consumer" "$worker" || true
+echo "a SmartWarmupAI process exited; stopping the pod so it restarts" >&2
+stop; exit 1
