@@ -21,6 +21,8 @@ import { showToast } from '../lib/loading.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { uploadFileToSupabase } from '../lib/uploadService.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
+import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
+import ExampleGallery from './studios/ExampleGallery.js';
 
 const SCENE_PRESETS = [
   'Studio white background', 'Luxury marble surface', 'Outdoor natural light',
@@ -374,8 +376,7 @@ const COMMERCIAL_MODELS = [
   inlineInstructions.classList.add('w-full', 'mt-6');
   container.appendChild(inlineInstructions);
 
-  // Product Shot Studio is a focused tool: no template rails or example
-  // galleries — upload a product, pick a scene and format, generate.
+  // Deep links and "Create This Style" from the example gallery below.
   try {
     const { consumeAndApply } = await import('../lib/examplesRail.js');
     consumeAndApply('commercial', (staged) => {
@@ -528,6 +529,11 @@ const COMMERCIAL_MODELS = [
       genBtn.textContent = 'Generate Product Shot';
     }
   };
+
+    const galleryAssets = getAssetsForStudio('commercial');
+    if (galleryAssets.length > 0) {
+      container.appendChild(ExampleGallery({ studioId: 'commercial', assets: galleryAssets, maxCards: 28 }));
+    }
 
     return container;
 }

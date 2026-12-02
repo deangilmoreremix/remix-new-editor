@@ -32,7 +32,7 @@ import { createAdvancedControls } from '../lib/studioControls.js';
 import { ADVANCED_ICON, TOOLS_ICON } from './studio/actionRow.js';
 import { createMediaSlot } from './studio/mediaSlot.js';
 import { getExtendedModel } from '../lib/modelInputExtensions.js';
-import { EXAMPLE_ASSETS } from '../data/exampleGalleryAssets.js';
+import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import { showToast, createLoadingOverlay, createProgressBar } from '../lib/loading.js';
 import { showInlineError, hideInlineError } from '../lib/studioHelpers.js';
 import ExampleGallery from './studios/ExampleGallery.js';
@@ -1599,7 +1599,7 @@ generateBtn.type = 'button';
         },
     });
 
-    const galleryAssets = EXAMPLE_ASSETS.filter(asset => asset.studio === 'image' && !asset.videoSrc);
+    const galleryAssets = getAssetsForStudio('image', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const INITIAL_CARDS = 28;
       let expanded = false;

@@ -12,8 +12,13 @@ import { getRelatedAssets } from '../data/exampleGalleryAssets.js';
 // "Create This Style" destination when a source has no explicit mapping.
 const STUDIO_ROUTES = new Set([
   'video', 'cinema', 'image', 'commercial', 'influencer',
-  'avatar', 'character', 'effects', 'audio',
+  'avatar', 'character', 'animate',
 ]);
+
+// Studios whose gallery shows video demos that the demo's own source would
+// otherwise send to the Video studio. "Create This Style" stays in the studio
+// the card was shown in.
+const STAY_IN_STUDIO = new Set(['avatar', 'commercial', 'animate']);
 
 /* ------------------------------------------------------------ prompt lookup */
 
@@ -51,6 +56,10 @@ export async function resolveAssetPrompt(asset) {
 /* ------------------------------------------------------------ create target */
 
 function resolveCreateTarget(asset) {
+  if (asset.source !== 'academy' && STAY_IN_STUDIO.has(asset.studio)) {
+    return { route: asset.studio, params: {} };
+  }
+
   if (asset.source === 'minimax') {
     const demo = minimaxH3Demos.find((d) => d.slug === asset.slug)
       || beatapiMinimaxH3Demos.find((d) => d.slug === asset.slug);

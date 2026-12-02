@@ -1,7 +1,7 @@
-import { minimaxH3Demos, CATEGORY_ROUTES, getCreateTarget } from './minimaxH3Demos.js';
-import { minimaxH3Demos as beatapiMinimaxH3Demos, CATEGORY_ROUTES as minimaxRoutes, getCreateTarget as minimaxGetCreateTarget } from './beatapiMinimaxH3Demos.js';
-import { seedance25Demos, CATEGORY_ROUTES as seedanceRoutes, getCreateTarget as seedanceGetCreateTarget } from './beatapiSeedance25Demos.js';
-import { zeroLuDemos, CATEGORY_ROUTES as zeroLuRoutes, getCreateTarget as zeroLuGetCreateTarget } from './zeroLuDemos.js';
+import { minimaxH3Demos, getCreateTarget } from './minimaxH3Demos.js';
+import { minimaxH3Demos as beatapiMinimaxH3Demos, getCreateTarget as minimaxGetCreateTarget } from './beatapiMinimaxH3Demos.js';
+import { seedance25Demos, getCreateTarget as seedanceGetCreateTarget } from './beatapiSeedance25Demos.js';
+import { zeroLuDemos, getCreateTarget as zeroLuGetCreateTarget } from './zeroLuDemos.js';
 import { ACADEMY_STUDIO_ADAPTERS } from './academyStudioAdapters.js';
 import { getAssetById as getAcademyAssetById } from './academy/catalog.js';
 import { youmindImagePrompts } from './youmindImagePrompts.js';
@@ -25,112 +25,66 @@ function hasProperTitle(demo) {
   return true;
 }
 
-const AUDIO_TAGS = new Set([
-  'audio-or-sound-direction',
-  'background-music-audio',
-  'native-audio',
-  'reference-audio',
-  'spoken-voice-audio',
-]);
-const IMAGE_TAGS = new Set([
-  'product-photography',
-  'headshot',
-  'portrait',
-  'lookbook',
-  'editorial',
-  'stock',
-  'mockup',
-  'e-commerce',
-  'catalog',
-  'product',
-  'beauty',
-  'skincare',
-  'perfume',
-  'cosmetic',
-]);
-const IMAGE_ASPECT_RATIOS = new Set(['1:1', '9:16', '4:5', '3:4', '2:3']);
-const AVATAR_KEYWORDS = ['avatar', 'consistent'];
-const CHAR_TAGS = new Set(['character-reference', 'rider-character', 'warrior-character-image', 'character-consistency', 'character-sheet', 'character-bible', 'character']);
-const CHAR_KEYWORDS = [
-  'character consistency', 'character reference', 'consistent character',
-  'character sheet', 'character bible', 'face id preservation', 'subject consistency',
-  'character concept', 'character design', 'character illustration',
-  '3d character', 'anime character', 'character introduction'
+// Stricter than hasProperTitle: rejects tweet/prompt fragments that make poor
+// card titles and give no clue what the clip shows.
+const TITLE_MODEL_NAMES = /seedance|minimax|hailuo|kling|grok|runway|midjourney|higgsfield|gpt|flux|comfyui|krea|veo|sora/i;
+const TITLE_JUNK = /[\][{}"“”@#]|https?:|[\u{1F300}-\u{1FAFF}❤‍]|\bcode\b|\d%|^\d+[\s-]*(second|minute|s\b)/iu;
+const TITLE_BAD_START = /^(\d|use|made|created|reply|try|i |i'|we |is |zero|no |wow|exactly|duration|main subject|image|source|original|japanese anime style)/i;
+export function isCleanTitle(title) {
+  const t = String(title || '').trim();
+  if (t.length < 15 || t.length > 80) return false;
+  if (!/^[A-Z0-9]/.test(t)) return false;
+  if (TITLE_JUNK.test(t) || TITLE_MODEL_NAMES.test(t) || TITLE_BAD_START.test(t)) return false;
+  return true;
+}
+
+// What a video clip is, from its own category, tags and title. Checked in order.
+const hasTag = (d, ...names) => (d.tags || []).some((t) => names.includes(String(t).toLowerCase()));
+// Title only: `useCase` is a copy of the upstream bucket label on many clips.
+const textOf = (d) => String(d.title || '').toLowerCase();
+const KIND_RULES = [
+  // Only clips where a person speaks to camera. The `vlog` and `dialogue` tags
+  // also cover lifestyle POV and action clips, so they do not count here.
+  ['talking-person', (d) => hasTag(d, 'ugc', 'spoken-voice-audio', 'testimonial') ||
+    /testimonial|taste test|talking|presenter|spokesperson|interview|unboxing|lip-sync/.test(textOf(d))],
+  ['music-video', (d) => hasTag(d, 'music-video') || /music video|\bmv\b|lyric/.test(textOf(d))],
+  ['vfx', (d) => (d.category || '').toLowerCase() === 'vfx' || hasTag(d, 'vfx', 'visual-effects', 'motion-graphics', 'video-fx', 'loop')],
+  // `Commercial`, `product-commercial` and `brand-film` are catch-all upstream
+  // buckets (they hold trailers and mysteries too), so require the clip itself
+  // to say it is a product ad.
+  ['product-ad', (d) => hasTag(d, 'product') ||
+    /product|commercial|perfume|skincare|serum|brand film|advert|\bad\b/.test(textOf(d))],
+  ['animation', (d) => (d.category || '').toLowerCase() === 'animation' || hasTag(d, 'anime', 'animation', 'cartoon') || /anime|cartoon|pixar|chibi/.test(textOf(d))],
+  ['action', (d) => (d.category || '').toLowerCase() === 'action' || hasTag(d, 'cinematic-action', 'gameplay') || /fight|combat/.test(textOf(d))],
+  ['narrative', (d) => (d.category || '').toLowerCase() === 'cinema' || hasTag(d, 'cinematic-story', 'cinematic-travel', 'fantasy', 'horror', 'documentary', 'story')],
 ];
-const INFLUENCER_TAGS = new Set(['beauty', 'lifestyle', 'fashion', 'makeup', 'model', 'vlog']);
-const INFLUENCER_KEYWORDS = ['beauty', 'makeup', 'lifestyle', 'influencer', 'model'];
-const EFFECTS_TAGS = new Set(['vfx', 'visual-effects', 'motion-graphics', 'video-fx', 'video-effects', 'ai-video-effects', 'motion-controls']);
-const EFFECTS_KEYWORDS = ['vfx', 'visual effects', 'motion graphics', 'video effects', 'video fx', 'ai video effects', 'motion controls', 'motion-controls'];
 
-function isAudio(demo) {
-  return (demo.tags || []).some((t) => AUDIO_TAGS.has(t));
-}
-function isImage(demo) {
-  if (demo.videoSrc) return false;
-  return (demo.tags || []).some((t) => IMAGE_TAGS.has(t));
-}
-function isAvatar(demo) {
-  const text = ((demo.title || '') + ' ' + (demo.useCase || '')).toLowerCase();
-  return (demo.tags || []).some((t) => AVATAR_KEYWORDS.some((k) => t.toLowerCase().includes(k))) ||
-    text.includes('avatar') ||
-    text.includes('consistent character');
-}
-function isCharacter(demo) {
-  const text = ((demo.title || '') + ' ' + (demo.useCase || '')).toLowerCase();
-  return (demo.tags || []).some((t) => CHAR_TAGS.has(t)) ||
-    CHAR_KEYWORDS.some((k) => text.includes(k));
-}
-function isInfluencer(demo) {
-  if ((demo.tags || []).includes('ugc')) return false;
-  const text = ((demo.title || '') + ' ' + (demo.useCase || '')).toLowerCase();
-  return (demo.tags || []).some((t) => INFLUENCER_TAGS.has(t)) ||
-    (INFLUENCER_KEYWORDS.some((k) => text.includes(k)) && !['model', 'models'].some((k) => text.includes(k)));
-}
-function isEffects(demo) {
-  const text = ((demo.title || '') + ' ' + (demo.useCase || '')).toLowerCase();
-  const category = (demo.category || '').toLowerCase();
-  return (demo.tags || []).some((t) => EFFECTS_TAGS.has(t)) ||
-    EFFECTS_KEYWORDS.some((k) => text.includes(k)) ||
-    category === 'vfx' ||
-    category === 'ai-vfx';
+// Video studios a clip may appear in, by what it is. Studios that make
+// images, audio or edits never receive video clips.
+const KIND_STUDIOS = {
+  'talking-person': ['avatar', 'video'],
+  'music-video': ['video', 'cinema'],
+  vfx: ['video'],
+  'product-ad': ['commercial', 'video'],
+  animation: ['video', 'cinema'],
+  action: ['cinema', 'video'],
+  narrative: ['cinema', 'video'],
+};
+
+export function studiosForVideo(demo) {
+  const kind = (KIND_RULES.find(([, test]) => test(demo)) || [])[0];
+  const studios = new Set(KIND_STUDIOS[kind] || ['video']);
+  if (demo.workflow === 'i2v') studios.add('animate');
+  return [...studios];
 }
 
-function mapToStudio(demo, routes) {
-  if (isAudio(demo)) return 'audio';
-  if (isEffects(demo)) return 'effects';
-  if (isAvatar(demo)) return 'avatar';
-  if (isCharacter(demo)) return 'character';
-  if (isImage(demo)) return 'image';
-  if (isInfluencer(demo)) return 'influencer';
-
-  const cat = demo.category;
-  const route = routes[cat] || 'video';
-
-  switch (route) {
-    case 'cinema':
-      return 'cinema';
-    case 'commercial':
-      return 'commercial';
-    case 'influencer':
-      return 'influencer';
-    case 'video':
-      return 'video';
-    case 'ai-vfx':
-      return 'effects';
-    case 'character':
-      return 'character';
-    default:
-      return 'video';
-  }
-}
-
-function createAsset(demo, source, routes, getCreateTargetFn) {
-  if (!hasProperTitle(demo)) return null;
+function createAssets(demo, source, getCreateTargetFn) {
+  if (!hasProperTitle(demo) || !isCleanTitle(demo.title)) return [];
   const target = getCreateTargetFn(demo);
-  return {
+  return studiosForVideo(demo).map((studio) => ({
     id: `${source}:${demo.slug || demo.id}`,
     source,
-    studio: mapToStudio(demo, routes),
+    studio,
     title: demo.title,
     category: demo.category,
     thumbnail: demo.posterSrc,
@@ -138,24 +92,30 @@ function createAsset(demo, source, routes, getCreateTargetFn) {
     tags: demo.tags || [],
     slug: demo.slug,
     routeParams: target?.params || {},
-  };
+  }));
 }
 
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+
+export const MIN_EXAMPLES_PER_STUDIO = 20;
+
+export function getMediaType(asset) {
+  return asset.videoSrc && VIDEO_EXT.test(asset.videoSrc) ? 'video' : 'image';
+}
+
+const withMediaType = (asset) => (asset ? { ...asset, mediaType: getMediaType(asset) } : asset);
+
 export const EXAMPLE_ASSETS = [
-  ...YOUMIND_STUDIO_ASSETS,
+  ...YOUMIND_STUDIO_ASSETS.map(withMediaType),
   ...minimaxH3Demos
-    .map((demo) => createAsset(demo, 'minimax', CATEGORY_ROUTES, getCreateTarget))
-    .filter(Boolean),
+    .flatMap((demo) => createAssets(demo, 'minimax', getCreateTarget)),
   ...beatapiMinimaxH3Demos
-    .map((demo) => createAsset(demo, 'minimax', minimaxRoutes, minimaxGetCreateTarget))
-    .filter(Boolean),
+    .flatMap((demo) => createAssets(demo, 'minimax', minimaxGetCreateTarget)),
   ...seedance25Demos
-    .map((demo) => createAsset(demo, 'seedance', seedanceRoutes, seedanceGetCreateTarget))
-    .filter(Boolean),
+    .flatMap((demo) => createAssets(demo, 'seedance', seedanceGetCreateTarget)),
   ...zeroLuDemos
     .filter((d) => d.videoSrc)
-    .map((demo) => createAsset(demo, 'zerolu', zeroLuRoutes, zeroLuGetCreateTarget))
-    .filter(Boolean),
+    .flatMap((demo) => createAssets(demo, 'zerolu', zeroLuGetCreateTarget)),
   ...ACADEMY_STUDIO_ADAPTERS.map((adapter) => {
     const asset = getAcademyAssetById(adapter.id);
     if (!asset) return null;
@@ -190,7 +150,10 @@ export const EXAMPLE_ASSETS = [
       prompt: p.prompt,
     };
   }),
-];
+]
+  .map((a) => (a.mediaType ? a : withMediaType(a)))
+  // The same clip can come from two sources (e.g. minimax in both H3 files); keep the first.
+  .filter((a, i, all) => all.findIndex((b) => b.id === a.id && b.studio === a.studio) === i);
 
 // Keeps each studio's example gallery on-topic. Broad prompt sources tag many
 // assets to a studio by loose keywords, which put infographics and YouTube
@@ -202,18 +165,55 @@ const STUDIO_RELEVANCE = {
   character: (a) => /character|portrait|avatar|anime|chibi|hero|warrior|princess|knight|samurai|figure|mascot|face|selfie|cosplay/.test(assetText(a)) && !OFF_TOPIC.test(assetText(a)),
   influencer: (a) => /influencer|fashion|beauty|lifestyle|model|selfie|portrait|ugc|vlog|outfit|makeup|skincare|profile|avatar|editorial|street style/.test(assetText(a)) && !OFF_TOPIC.test(assetText(a)),
   avatar: (a) => !OFF_TOPIC.test(assetText(a)),
+  commercial: (a) => !OFF_TOPIC.test(assetText(a)),
 };
 
-export function getAssetsForStudio(studioId) {
+// The studios that have an example gallery, and what each one generates.
+// `types` is the media a demo must be to show there. `pool` additionally lets a
+// studio draw matching items from the general image-prompt library.
+// Every other studio (audio, lip sync, edit, upscale, ...) has no gallery.
+export const STUDIO_SPECS = {
+  image: { types: ['image'] },
+  character: { types: ['image'], pool: STUDIO_RELEVANCE.character },
+  influencer: { types: ['image'], pool: STUDIO_RELEVANCE.influencer },
+  avatar: { types: ['image', 'video'], pool: (a) => /profile|avatar/i.test(a.category || '') },
+  commercial: { types: ['image', 'video'], pool: (a) => /product marketing|e-commerce/i.test(a.category || '') },
+  video: { types: ['video'] },
+  cinema: { types: ['video'] },
+  animate: { types: ['video'] },
+};
+
+// Alternate media types so a studio's first page shows both, not 28 of one.
+function interleave(assets, types) {
+  if (types.length < 2) return assets;
+  const groups = types.map((t) => assets.filter((a) => a.mediaType === t));
+  const out = [];
+  for (let i = 0; groups.some((g) => i < g.length); i += 1) {
+    groups.forEach((g) => { if (i < g.length) out.push(g[i]); });
+  }
+  return out;
+}
+
+export function getAssetsForStudio(studioId, { limit = MAX_EXAMPLES_PER_STUDIO } = {}) {
+  const spec = STUDIO_SPECS[studioId];
+  if (!spec) return [];
   const relevant = STUDIO_RELEVANCE[studioId];
-  return EXAMPLE_ASSETS
-    .filter((asset) => {
-      if (asset.studio !== studioId) return false;
-      if (studioId === 'image' && asset.videoSrc) return false;
-      if (relevant && !relevant(asset)) return false;
-      return true;
-    })
-    .slice(0, MAX_EXAMPLES_PER_STUDIO);
+  const seen = new Set();
+  const seenTitles = new Set();
+  const matches = EXAMPLE_ASSETS.filter((asset) => {
+    if (!spec.types.includes(asset.mediaType)) return false;
+    const own = asset.studio === studioId;
+    const pooled = !own && asset.studio === 'image' && spec.pool && spec.pool(asset);
+    if (!own && !pooled) return false;
+    if (relevant && !relevant(asset)) return false;
+    // The same clip is published by more than one source; show it once.
+    const titleKey = `${asset.mediaType}|${String(asset.title || '').trim().toLowerCase()}`;
+    if (seen.has(asset.id) || seenTitles.has(titleKey)) return false;
+    seen.add(asset.id);
+    seenTitles.add(titleKey);
+    return true;
+  });
+  return interleave(matches, spec.types).slice(0, limit);
 }
 
 export function getAssetById(id) {

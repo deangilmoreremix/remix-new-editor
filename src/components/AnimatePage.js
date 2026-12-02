@@ -13,6 +13,8 @@ import { DEFAULT_PROMPTS, SOURCE_PROMPTS } from '../lib/animate.js';
 import { muapi } from '../lib/muapi.js';
 import { saveGeneration } from '../lib/generationHistory.js';
 import { i2vModels } from '../lib/models.js';
+import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
+import ExampleGallery from './studios/ExampleGallery.js';
 
 
 const RESOLUTIONS = ['480p', '720p', '1080p'];
@@ -272,6 +274,7 @@ export function AnimatePage() {
   promptInput.value = state.prompt;
   promptInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors resize-none';
   promptInput.rows = 2;
+  promptInput.setAttribute('data-studio-prompt', '');
   promptInput.oninput = () => { state.prompt = promptInput.value; };
   promptRow.appendChild(promptInput);
   controls.appendChild(promptRow);
@@ -656,6 +659,11 @@ export function AnimatePage() {
   }
 
   render();
+
+  const galleryAssets = getAssetsForStudio('animate');
+  if (galleryAssets.length > 0) {
+    container.appendChild(ExampleGallery({ studioId: 'animate', assets: galleryAssets, maxCards: 28 }));
+  }
 
   return container;
 }
