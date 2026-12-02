@@ -9,7 +9,7 @@ import { UiStripAway, outroSfx } from './storyboard/Outro';
 
 // crops [x, y, windowWidth] on the 1440x900 screenshot, in the order the camera passes them (the 4th tick is the whole page)
 const OVERVIEW_CROPS: [number, number, number][] = [[0, 580, 450], [96, 70, 780], [96, 380, 720]];
-const CARDS_CUTS = [0, 110, 343, 502, 730, 830, 900]; // frame-cards
+const CARDS_CUTS = [110, 170, 343, 502, 730, 830, 900]; // frame-cards (starts at 110: the top toolbar of this screenshot still shows a model name)
 const PAGE_CUTS = [0, 52, 272, 352, 449, 545, 900]; // generate-all (and the other scrolled pages)
 const DESCRIBE_CROPS: [number, number, number][] = [[96, 70, 780], [120, 380, 600], [96, 480, 600]];
 

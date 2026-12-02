@@ -12,7 +12,6 @@ import type { StudioSfx } from '../../StudioFilm';
 import { Crop, LIME, Pill, Stage, stepOf } from './common';
 
 const DUR = 108, SC = 0.9, GAPY = 12;
-const LIST_H = 900 * SC + 5 * GAPY;
 
 export const listSfx = (): StudioSfx[] => [{ at: 6, src: 'swoosh-quick', vol: 0.28 }, { at: 70, src: 'sparkle-touch', vol: 0.2 }];
 
@@ -21,6 +20,7 @@ export const ListReveal: React.FC<{ i: number; cuts: number[] }> = ({ i, cuts })
   const f = useCurrentFrame();
   const { file } = stepOf(i);
   const t = Math.min(1, f / (DUR - 1));
+  const LIST_H = (cuts[6] - cuts[0]) * SC + 5 * GAPY;
   return (
     <Stage>
       <div style={{ position: 'absolute', left: (1920 - 1440 * SC) / 2, top: (1080 - LIST_H) / 2, width: 1440 * SC, height: LIST_H, transform: `translateY(${lerp(t, 50, -50)}px)` }}>
@@ -29,7 +29,7 @@ export const ListReveal: React.FC<{ i: number; cuts: number[] }> = ({ i, cuts })
           const pc = Math.max(0, p);
           const y0 = cuts[k], bh = (cuts[k + 1] - y0) * SC;
           return (
-            <div key={k} style={{ position: 'absolute', left: 0, top: y0 * SC + k * GAPY, width: 1440 * SC, height: bh, opacity: Math.min(1, p * 2.2), transform: `scale(${0.78 + pc * 0.22}) translateY(${lerp(pc, 48, 0)}px)`, whiteSpace: 'nowrap' }}>
+            <div key={k} style={{ position: 'absolute', left: 0, top: (y0 - cuts[0]) * SC + k * GAPY, width: 1440 * SC, height: bh, opacity: Math.min(1, p * 2.2), transform: `scale(${0.78 + pc * 0.22}) translateY(${lerp(pc, 48, 0)}px)`, whiteSpace: 'nowrap' }}>
               <Crop file={file} x={0} y={y0} w={1440} h={cuts[k + 1] - y0} scale={SC} style={{ borderRadius: 14, boxShadow: `0 0 0 1.5px ${LIME}55` }} />
             </div>
           );

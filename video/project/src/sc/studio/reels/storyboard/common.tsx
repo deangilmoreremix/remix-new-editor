@@ -34,7 +34,7 @@ export const FullPage: React.FC<{ file: string; style?: React.CSSProperties }> =
 );
 
 /** Step label pill, slides/fades in at frame `from` (shot-local). */
-export const Pill: React.FC<{ i: number; from?: number; top?: number; left?: number }> = ({ i, from = 4, top = 24, left = 60 }) => {
+export const Pill: React.FC<{ i: number; from?: number; top?: number; left?: number }> = ({ i, from = 4, top = 10, left = 60 }) => {
   const f = useCurrentFrame();
   const p = interpolate(f, [from, from + 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: outCubic });
   const s = stepOf(i);
@@ -43,7 +43,7 @@ export const Pill: React.FC<{ i: number; from?: number; top?: number; left?: num
 };
 
 /** Plain "Result" pill (no number). */
-export const ResultPill: React.FC<{ from?: number; top?: number; left?: number }> = ({ from = 0, top = 24, left = 60 }) => {
+export const ResultPill: React.FC<{ from?: number; top?: number; left?: number }> = ({ from = 0, top = 10, left = 60 }) => {
   const f = useCurrentFrame();
   const p = interpolate(f, [from, from + 8], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: outCubic });
   if (f < from) return null;

@@ -11,10 +11,11 @@ import React from 'react';
 import { AbsoluteFill, Easing, Sequence, interpolate, useCurrentFrame } from 'remotion';
 import { rand } from '../../../Motion';
 import { ResultClip, type StudioSfx } from '../../StudioFilm';
-import { BASE, Crop, FullPage, LIME, ResultPill, Stage, neon, stepOf } from './common';
+import { BASE, Crop, Page, LIME, ResultPill, Stage, neon, stepOf } from './common';
 
 const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const FILE = () => stepOf(6).file; // the final step screenshot
+// NOTE: data.ts lists two result clips for this studio but the files are byte-identical; clip 2 therefore starts 2 s into the file so the two beats show different moments.
 const CLIP1 = 'storyboard-anim-clip', CLIP2 = 'astronaut-clip';
 
 export const resultSfxB = (): StudioSfx[] => [
@@ -24,7 +25,7 @@ export const resultSfxB = (): StudioSfx[] => [
 export const resultSfxA = (): StudioSfx[] => [{ at: 15, src: 'impact-cine-big', vol: 0.5, dur: 60 }];
 
 const CLOSE = [ // [x, y] window origin on the 1440x900 screenshot, shown at 1.8x in a 1400x800 card
-  [96, 196], [662, 270], [30, 456],
+  [60, 255], [662, 270], [96, 456],
 ];
 const CloseStage: React.FC<{ k: number; t: number }> = ({ k, t }) => {
   const p = interpolate(t, [4, 7], [0, 1], { easing: Easing.out(Easing.cubic), ...cl });
@@ -35,7 +36,7 @@ const CloseStage: React.FC<{ k: number; t: number }> = ({ k, t }) => {
         <div style={{ position: 'absolute', inset: 0, transform: `scale(${1 + 0.06 * p})`, transformOrigin: '50% 50%' }}>
           <Crop file={FILE()} x={x} y={y} w={1400 / 1.8} h={800 / 1.8} scale={1.8} />
         </div>
-        <div style={{ position: 'absolute', inset: 0, background: LIME, opacity: p > 0 ? 0.22 * (1 - p) : 0 }} />
+        <div style={{ position: 'absolute', inset: 0, background: LIME, opacity: p > 0 ? 0.14 * (1 - p) : 0 }} />
       </div>
     </Stage>
   );
@@ -44,7 +45,7 @@ const CloseStage: React.FC<{ k: number; t: number }> = ({ k, t }) => {
 export const ResultB: React.FC = () => {
   const f = useCurrentFrame();
   const file = FILE();
-  if (f < 25) return <Stage bg={BASE}><FullPage file={file} /><ResultPill /></Stage>;
+  if (f < 25) return <Stage bg={BASE}><Page file={file} /><ResultPill /></Stage>;
   if (f < 35) return <CloseStage k={0} t={f - 25} />;
   if (f < 45) return <CloseStage k={1} t={f - 35} />;
   if (f < 55) return <CloseStage k={2} t={f - 45} />;
@@ -54,7 +55,7 @@ export const ResultB: React.FC = () => {
   const glow = interpolate(f, [57, 84], [0, 1], cl);
   const pop = f >= 64 ? 1 : interpolate(f, [57, 60, 64], [1, 1.07, 1], { easing: Easing.out(Easing.cubic), ...cl });
   const page = (x: number, o: number, key: string) => (
-    <div key={key} style={{ position: 'absolute', inset: 0, transform: `translateX(${x}px)`, opacity: o }}><FullPage file={file} /></div>
+    <div key={key} style={{ position: 'absolute', inset: 0, transform: `translateX(${x}px)`, opacity: o }}><Page file={file} /></div>
   );
   return (
     <Stage bg={BASE}>
@@ -83,11 +84,11 @@ export const ResultA: React.FC = () => {
   return (
     <Stage bg={BASE}>
       <div style={{ position: 'absolute', inset: 0, transform: sx === 0 && sy === 0 ? undefined : `translate(${sx}px, ${sy}px)` }}>
-        <FullPage file={FILE()} />
+        <Page file={FILE()} />
         <div style={{ position: 'absolute', inset: 0, background: 'rgba(3,3,3,0.62)' }} />
         {t < 16 && <div style={{ position: 'absolute', left: 960 - ringR, top: 540 - ringR, width: ringR * 2, height: ringR * 2, borderRadius: '50%', border: `10px solid ${LIME}`, opacity: ringO }} />}
         <div style={{ position: 'absolute', left: 320, top: 180, width: 1280, height: 720, transform: `scale(${sc})`, transformOrigin: '50% 50%', borderRadius: 28, overflow: 'hidden', boxShadow: `0 0 0 4px ${LIME}, 0 0 90px ${LIME}88` }}>
-          <Sequence from={SLAM}><ResultClip name={CLIP2} style={{ width: 1280, height: 720 }} /></Sequence>
+          <Sequence from={SLAM - 60}><ResultClip name={CLIP2} style={{ width: 1280, height: 720 }} /></Sequence>
         </div>
       </div>
       <ResultPill from={SLAM + 6} />

@@ -6,7 +6,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import type { StudioSfx } from '../../StudioFilm';
-import { BASE, Crop, FullPage, LIME, Page, Pill, Stage, stepOf } from './common';
+import { BASE, Crop, LIME, Page, Pill, Stage, stepOf } from './common';
 
 const oc = Easing.out(Easing.cubic);
 const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -108,12 +108,12 @@ export const PanelB: React.FC<{ i: number }> = ({ i }) => {
 /* ------------------------------------------------------------------ A: grid-flash-mosaic (chapter 7) */
 const h = (n: number) => { const s = Math.sin(n * 127.3) * 43758.5453; return s - Math.floor(s); };
 const A_W = 480, A_H = 300, A_GAP = 12;
-const A_X = (1920 - (A_W * 3 + A_GAP * 2)) / 2, A_Y = 92;
+const A_X = (1920 - (A_W * 3 + A_GAP * 2)) / 2, A_Y = (1080 - (A_H * 3 + A_GAP * 2)) / 2;
 const A_FILL = 25, A_STEP = 2;
 const A_ORDER = Array.from({ length: 9 }, (_, k) => k).sort((a, b) => h(a + 1) - h(b + 1));
 const A_RANK: number[] = []; A_ORDER.forEach((cell, k) => (A_RANK[cell] = k));
 const A_LAST = A_FILL + 8 * A_STEP + 3, A_HOLD_END = A_LAST + 14, A_ZOOM_END = A_HOLD_END + 14;
-const A_ZOOM = 4.08; // 480 * 4.08 = 1958: page ends at 1.36x CSS, covers the frame, cell outline slides off screen
+const A_ZOOM = 3.6; // 480 * 3.6 = 1728: the cell becomes the whole page at 1.2x (the page bg is ~ the stage bg, so it reads full-frame)
 // windows (x,y) onto the "Save and export" screenshot at 1:1, cell 4 (centre) is the whole page at 1/3
 const A_CROPS: ([number, number] | null)[] = [[96, 70], [300, 230], [960, 370], [96, 370], null, [560, 420], [0, 600], [520, 600], [960, 600]];
 export const panelASfx = (): StudioSfx[] => [{ at: A_FILL, src: 'transition-snap', vol: 0.32 }, { at: A_ZOOM_END - 3, src: 'impact-cine-big', vol: 0.4, dur: 40 }];
@@ -121,10 +121,11 @@ export const panelASfx = (): StudioSfx[] => [{ at: A_FILL, src: 'transition-snap
 export const PanelA: React.FC<{ i: number }> = ({ i }) => {
   const f = useCurrentFrame();
   const { file } = stepOf(i);
-  if (f < A_FILL) return <Stage><Page file={file} /><Pill i={i} /></Stage>;
-  if (f >= A_ZOOM_END) return <Stage bg={BASE}><FullPage file={file} /><Pill i={i} from={0} /></Stage>;
+  if (f < A_FILL) return <Stage><Page file={file} /><Pill i={i} top={8} /></Stage>;
+  if (f >= A_ZOOM_END) return <Stage bg={BASE}><Page file={file} /><Pill i={i} from={0} top={8} /></Stage>;
   const breath = f >= A_LAST && f < A_HOLD_END ? 1 + 0.008 * Math.sin((Math.PI * (f - A_LAST)) / 14) : 1;
   const zoom = interpolate(f, [A_HOLD_END, A_ZOOM_END], [1, A_ZOOM], { easing: Easing.in(Easing.cubic), ...cl });
+  const gone = 1 - Math.min(1, Math.max(0, ((zoom - 1) / (A_ZOOM - 1) - 0.55) / 0.4)); // neighbours + cell outline fade out as the page lands
   return (
     <Stage>
       <div style={{ position: 'absolute', inset: 0, transform: `scale(${breath})`, transformOrigin: '960px 540px' }}>
@@ -136,15 +137,15 @@ export const PanelA: React.FC<{ i: number }> = ({ i }) => {
           const center = k === 4;
           const crop = A_CROPS[k];
           return (
-            <div key={k} style={{ position: 'absolute', left: A_X + (k % 3) * (A_W + A_GAP), top: A_Y + Math.floor(k / 3) * (A_H + A_GAP), width: A_W, height: A_H, overflow: 'hidden', background: '#0b0f16', transform: `scale(${center ? pop * zoom : pop})`, transformOrigin: 'center', zIndex: center ? 10 : 1 }}>
+            <div key={k} style={{ position: 'absolute', left: A_X + (k % 3) * (A_W + A_GAP), top: A_Y + Math.floor(k / 3) * (A_H + A_GAP), width: A_W, height: A_H, overflow: 'hidden', background: '#0b0f16', transform: `scale(${center ? pop * zoom : pop})`, transformOrigin: 'center', opacity: center ? 1 : gone, zIndex: center ? 10 : 1 }}>
               {crop ? <Crop file={file} x={crop[0]} y={crop[1]} w={A_W} h={A_H} scale={1} /> : <Crop file={file} x={0} y={0} w={1440} h={900} scale={A_W / 1440} />}
-              <div style={{ position: 'absolute', inset: 0, border: `3px solid ${LIME}`, boxSizing: 'border-box' }} />
+              <div style={{ position: 'absolute', inset: 0, border: `3px solid ${LIME}`, boxSizing: 'border-box', opacity: gone }} />
               {dark > 0.001 && <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: dark }} />}
             </div>
           );
         })}
       </div>
-      <Pill i={i} />
+      <Pill i={i} top={8} />
     </Stage>
   );
 };

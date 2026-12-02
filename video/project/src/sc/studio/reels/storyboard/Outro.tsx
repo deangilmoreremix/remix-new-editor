@@ -32,9 +32,9 @@ const LAYERS: L[] = [
   { x: 66, y: 352, w: 1374, h: 58, at: 18, dx: -80, dy: -40 }, // file row
   { x: 66, y: 410, w: 1374, h: 39, at: 18, dx: 80, dy: -40 }, // undo row
   { x: 66, y: 512, w: 1374, h: 33, at: 20, dx: 0, dy: 40 }, // frames header
-  { x: 66, y: 449, w: 1170, h: 63, at: 24, dx: 0, dy: -50 }, // toolbar (without the button)
+  { x: 66, y: 449, w: 1176, h: 63, at: 24, dx: 0, dy: -50 }, // toolbar (without the button)
 ];
-const BTN = { x: 1236, y: 449, w: 204, h: 63 };
+const BTN = { x: 1242, y: 452, w: 177, h: 58 }; // the lime-outlined button + its glow margin (button itself: 165x47 at +6,+4)
 const STRIP_BTN = CLICK + 24; // button starts migrating when the last layer starts leaving
 const BTN_FADE = CLICK + 52, LOGO_IN = CLICK + 62;
 
@@ -64,8 +64,8 @@ export const UiStripAway: React.FC = () => {
         );
       })}
       {/* survivor: the lime-outlined button, topmost the whole time */}
-      <div style={{ position: 'absolute', left: bx - (BTN.w * SC) / 2 + (960 - bx) * c, top: by - (BTN.h * SC) / 2 + (540 - by) * c, width: BTN.w * SC, height: BTN.h * SC, zIndex: 30, opacity: btnOp, transform: `scale(${(1 + 0.5 * c) * pressScale})` }}>
-        <div style={{ position: 'absolute', left: 12 * SC, top: 7 * SC, width: 165 * SC, height: 47 * SC, borderRadius: 12, boxShadow: `0 0 ${30 + 50 * c}px ${LIME}${Math.round((0.2 + 0.45 * c) * 255).toString(16).padStart(2, '0')}` }} />
+      <div style={{ position: 'absolute', left: bx - (BTN.w * SC) / 2 + (960 - bx) * c, top: by - (BTN.h * SC) / 2 + (540 - by) * c, width: BTN.w * SC, height: BTN.h * SC, zIndex: 30, opacity: btnOp, clipPath: `inset(${4 * SC - 8}px ${6 * SC - 8}px ${7 * SC - 8}px ${6 * SC - 8}px round 16px)`, transform: `scale(${(1 + 0.5 * c) * pressScale})` }}>
+        <div style={{ position: 'absolute', left: 6 * SC, top: 4 * SC, width: 165 * SC, height: 47 * SC, borderRadius: 12, boxShadow: `0 0 ${30 + 50 * c}px ${LIME}${Math.round((0.2 + 0.45 * c) * 255).toString(16).padStart(2, '0')}` }} />
         <Crop file={file} x={BTN.x} y={BTN.y} w={BTN.w} h={BTN.h} scale={SC} />
       </div>
       {f >= CLICK && f < CLICK + 14 && <div style={{ position: 'absolute', left: bx - 150 * ring, top: by - 150 * ring, width: 300 * ring, height: 300 * ring, borderRadius: '50%', border: `4px solid ${LIME}`, opacity: 1 - ring, zIndex: 29, transform: `translate(${(960 - bx) * c}px, ${(540 - by) * c}px)` }} />}

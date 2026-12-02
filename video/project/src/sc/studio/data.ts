@@ -15,7 +15,7 @@ export const STUDIOS: StudioDef[] = [
     S('overview', 'Open the studio'), S('cinema-prompt-builder', 'Build the prompt'), S('camera-and-lens-controls', 'Camera and lens'), S('camera-movement', 'Camera movement'), S('film-look', 'Film look'), S('start-frame-and-end-frame', 'Start and end frame'), S('result-screen', 'Result')] },
   { id: 'director', dir: 'director', name: 'Director', results: ['batch-suite-clip', 'agency-pitch-clip'], steps: [
     S('overview', 'Open the studio'), S('command-box-ai-chat', 'Type a command'), S('ai-agents-panel', 'Pick an agent'), S('quick-actions', 'Quick actions'), S('browse-b-roll-from-pexels', 'Browse b-roll'), S('processing-panel-and-cancel', 'Processing'), S('result-panel', 'Result')] },
-  { id: 'storyboard', dir: 'storyboard-studio', name: 'Storyboard', results: ['storyboard-anim-clip', 'astronaut-clip'], steps: [
+  { id: 'storyboard', dir: 'storyboard-studio', name: 'Storyboard', results: ['storyboard-anim-clip', 'living-room-staging-motion'], steps: [
     S('overview', 'Open the studio'), S('describe-and-generate-a-storyboard', 'Describe the story'), S('frame-cards', 'Frame cards'), S('generate-all-frames-retry-failed', 'Generate all frames'), S('compare-frames', 'Compare frames'), S('send-to-video-studio-and-animate', 'Send to Video Studio'), S('save-load-and-export', 'Save and export')] },
   { id: 'edit', dir: 'edit-studio', name: 'Edit Studio', results: ['headshot-transformation-motion', 'linen-shirt-motion'], steps: [
     S('overview', 'Open the studio'), S('remove-background', 'Remove background'), S('remove-object', 'Remove object'), S('change-dress', 'Change dress'), S('enhance-skin', 'Enhance skin'), S('extend-image', 'Extend image'), S('upscale-inside-edit-studio', 'Upscale')] },
