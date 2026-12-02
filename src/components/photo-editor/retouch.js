@@ -61,13 +61,17 @@ export async function runJob(editor, ui, name, fn) {
 
 export const cancelJob = (ui) => ui.job?.ctrl.abort();
 
+/** The layer can be removed while a job runs; report that instead of leaving an unhandled rejection. */
+async function safeReplace(editor, layerId, blob) {
+  try { await editor.replaceLayerPixels(layerId, blob); return true; } catch (err) { editor.toast(err?.message || 'Could not apply the result.', 'error'); return false; }
+}
+
 export async function removeObject(editor, ui, layerId, mask) {
   const src = await editor.getSourceBlob(layerId);
   if (!src) return false;
   const out = await runJob(editor, ui, 'Remove object', ({ signal, onProgress }) => removePainted(src, mask, { signal, onProgress }));
   if (!out) return false;
-  await editor.replaceLayerPixels(layerId, out.blob);
-  return true;
+  return safeReplace(editor, layerId, out.blob);
 }
 
 export async function engineReplace(editor, ui, layerId, name, slug, values) {
@@ -77,9 +81,9 @@ export async function engineReplace(editor, ui, layerId, name, slug, values) {
   try {
     const out = await runJob(editor, ui, name, ({ signal, onProgress }) => runFreeEdit(slug, { sourceUrl: url, values, signal, onProgress }));
     if (!out) return false;
-    await editor.replaceLayerPixels(layerId, out.blob);
+    const ok = await safeReplace(editor, layerId, out.blob);
     if (out.url) URL.revokeObjectURL(out.url);
-    return true;
+    return ok;
   } finally { URL.revokeObjectURL(url); }
 }
 

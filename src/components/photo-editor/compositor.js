@@ -14,7 +14,7 @@ import { layoutText, paintText } from './textLayout.js';
 const pool = [];
 function scratch(w, h) {
   const i = pool.findIndex((c) => c.width === w && c.height === h);
-  if (i >= 0) { const c = pool.splice(i, 1)[0]; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); return c; }
+  if (i >= 0) { const c = pool.splice(i, 1)[0]; const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.shadowColor = 'rgba(0,0,0,0)'; g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0; g.clearRect(0, 0, w, h); return c; }
   const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
 }
 function release(c) { if (c && pool.length < 10) pool.push(c); }

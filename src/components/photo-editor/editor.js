@@ -579,7 +579,7 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       for (const l of [below, top]) if (l.type === 'image') full.set(l.id, await runner.renderFull(l));
       const tmpState = {
         canvas: { width: rw, height: rh, background: '#000', transparent: true },
-        layers: [{ ...below, clip: false, x: below.x - x0, y: below.y - y0 }, { ...top, x: top.x - x0, y: top.y - y0 }],
+        layers: [{ ...below, parentId: null, clip: false, x: below.x - x0, y: below.y - y0 }, { ...top, parentId: null, x: top.x - x0, y: top.y - y0 }],
       };
       const out = newCanvas(r.width, r.height);
       renderScene(out, tmpState, { getSource: (l) => full.get(l.id) || null, getMask: maskFor, measure: measureText }, { scale: sc });

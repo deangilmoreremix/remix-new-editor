@@ -24,6 +24,7 @@ export async function toBytes(input) {
 /** Raw tags (merged) from a picture's bytes, or null when it has none / is not readable. */
 export async function readExif(input) {
   try {
+    if (typeof input?.size === 'number' && input.size > 50 * 1024 * 1024) return null; // very large files: skip the info panel rather than read them whole
     const mod = await import('exifr');
     const parse = mod.parse || mod.default?.parse;
     const tags = await parse(await toBytes(input), { tiff: true, ifd0: true, exif: true, gps: true, xmp: true, iptc: true, icc: false, interop: false, mergeOutput: true, translateKeys: true, translateValues: true, reviveValues: true });

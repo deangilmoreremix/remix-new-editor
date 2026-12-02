@@ -276,7 +276,7 @@ export function addBorder(img, { width = 24, color = '#ffffff', style = 'solid',
 
 /** Add a soft drop shadow behind the picture (grows the canvas to hold it). */
 export function dropShadow(img, { blur = 16, offsetX = 8, offsetY = 12, color = '#000000', opacity = 50, background = null } = {}) {
-  const b = Math.max(0, Math.round(blur)); const ox = Math.round(offsetX); const oy = Math.round(offsetY);
+  const b = Math.min(200, Math.max(0, Math.round(blur))); const ox = Math.round(offsetX); const oy = Math.round(offsetY);
   const pad = b * 2;
   const left = pad + Math.max(0, -ox); const top = pad + Math.max(0, -oy); const right = pad + Math.max(0, ox); const bottom = pad + Math.max(0, oy);
   const outW = img.width + left + right; const outH = img.height + top + bottom;

@@ -15,7 +15,10 @@ export const clamp255 = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 
+export const MAX_PIXELS = 200e6;
+
 export function createImage(width, height, fill = [0, 0, 0, 0]) {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 0 || height < 0 || width * height > MAX_PIXELS) throw new Error('That picture is too large to process in the browser.');
   const data = new Uint8ClampedArray(width * height * 4);
   if (fill) for (let i = 0; i < data.length; i += 4) { data[i] = fill[0]; data[i + 1] = fill[1]; data[i + 2] = fill[2]; data[i + 3] = fill[3]; }
   return { data, width, height };

@@ -37,7 +37,7 @@
     "4 free on-device tools (Remove Background, Upscale, Reframe, Add Watermark): no credits and no API key.",
     "18 more free on-device tools (crop, resize, colour, Apply LUT / Look, filters, effects, text, compress/convert, Remove Metadata, vectorize) and a layered Photo Editor.",
     "Batch (Free tools section): run one free tool over many pictures, watch each one's status, and download them one by one or all together as a ZIP.",
-    "Open PSD, TIFF and (in browsers that can) HEIC files on your own device, using the 'Open a PSD, TIFF or HEIC file…' link under the source."
+    "Open PSD, TIFF and (in browsers that can) HEIC files on your own device, using the 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…' link under the source."
   ],
   "featureExplanations": [
     {
@@ -510,7 +510,7 @@
     },
     {
       "question": "Can I open PSD, TIFF or HEIC files?",
-      "answer": "PSD (Photoshop) and TIFF open on your device: in a free tool use 'Open a PSD, TIFF or HEIC file…' under the source image, or add them in Batch. A PSD is opened as its flattened picture (layers are not kept); save it in Photoshop with Maximize Compatibility on if it opens blank. HEIC only works in browsers that can decode it themselves (Safari). Elsewhere you will see a message that this browser cannot open HEIC; convert the photo to JPG first (on an iPhone: Settings > Camera > Formats > Most Compatible)."
+      "answer": "PSD (Photoshop) and TIFF open on your device: in a free tool use 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…' under the source image, or add them in Batch. A PSD is opened as its flattened picture (layers are not kept); save it in Photoshop with Maximize Compatibility on if it opens blank. HEIC only works in browsers that can decode it themselves (Safari). Elsewhere you will see a message that this browser cannot open HEIC; convert the photo to JPG first (on an iPhone: Settings > Camera > Formats > Most Compatible)."
     },
     {
       "question": "What is Batch in Edit Studio?",

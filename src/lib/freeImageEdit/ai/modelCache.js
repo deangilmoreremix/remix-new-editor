@@ -31,7 +31,12 @@ export async function fetchModelBytes(url, expectedBytes, { label = 'model', onP
   const buf = new Uint8Array(expectedBytes);
   let got = 0;
   for (;;) {
-    const { done, value } = await reader.read();
+    let chunk;
+    try { chunk = await reader.read(); } catch (err) {
+      if (signal?.aborted) throw new FreeEditError('Cancelled.', 'cancelled');
+      throw new FreeEditError(`The ${label} download was interrupted. Please try again.`, 'model');
+    }
+    const { done, value } = chunk;
     if (done) break;
     if (got + value.length > expectedBytes) throw new FreeEditError(`The ${label} download was larger than expected.`, 'model');
     buf.set(value, got); got += value.length;

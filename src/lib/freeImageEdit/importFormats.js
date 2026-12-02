@@ -59,7 +59,13 @@ export function pixelsToNewCanvas(p) {
   return c;
 }
 
+function assertSize(width, height) {
+  if (width * height > 100e6) throw new FreeEditError('This picture is too large to open in the browser (over 100 megapixels).', 'too-large');
+}
+
 async function decodePsd(bytes) {
+  // Header: height at byte 14, width at byte 18 (big-endian). Check before decoding so a huge claimed size cannot exhaust memory.
+  if (bytes.length >= 22) { const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); assertSize(dv.getUint32(18), dv.getUint32(14)); }
   const { readPsd } = await import('ag-psd');
   let psd;
   try {
@@ -81,6 +87,7 @@ async function decodeTiff(bytes) {
   // The first page that is a real picture (skip thumbnails of 0 size).
   const page = ifds.find((p) => p.t256 && p.t257) || ifds[0];
   if (!page) throw new FreeEditError('This TIFF file has no picture in it.', 'decode');
+  assertSize(Number(page.t256?.[0]) || 0, Number(page.t257?.[0]) || 0);
   try { UTIF.decodeImage(buf, page); } catch (err) { throw new FreeEditError(`This TIFF uses a format that cannot be opened here (${err?.message || 'unsupported compression'}).`, 'decode'); }
   const rgba = UTIF.toRGBA8(page);
   return checkedPixels(rgba, page.width, page.height);

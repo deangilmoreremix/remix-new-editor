@@ -694,16 +694,28 @@ export function EditStudio({ embed = false } = {}) {
 
   // PSD / TIFF / HEIC: the shared upload picker only takes browser-native formats, so these open here:
   // decoded on this device and used as the source as a PNG.
+  // Free tools run on this device, so their pictures never go through the shared uploader (which stores the
+  // file in the Asset Library / MuAPI and needs sign-in). A browser-readable picture is used as is; PSD, TIFF
+  // and HEIC are decoded here first.
+  async function localImageBlob(file) {
+    try { const bmp = await createImageBitmap(file); bmp.close?.(); return file; } catch { /* not browser-readable */ }
+    const { decodeAnyImage } = await import('../lib/freeImageEdit/importFormats.js');
+    const { canvasToBlob } = await import('../lib/freeImageEdit/canvasOps.js');
+    const decoded = await decodeAnyImage(file);
+    const png = await canvasToBlob(decoded, 'image/png');
+    decoded.close?.();
+    return png;
+  }
   const specialInput = document.createElement('input');
   specialInput.type = 'file';
-  specialInput.accept = '.psd,.psb,.tif,.tiff,.heic,.heif';
+  specialInput.accept = 'image/*,.psd,.psb,.tif,.tiff,.heic,.heif';
   specialInput.className = 'hidden';
   specialInput.dataset.specialFormatInput = 'true';
   const specialBtn = document.createElement('button');
   specialBtn.type = 'button';
   specialBtn.dataset.openSpecialFormat = 'true';
   specialBtn.className = 'hidden w-fit text-[11px] font-bold text-primary hover:underline';
-  specialBtn.textContent = 'Open a PSD, TIFF or HEIC file…';
+  specialBtn.textContent = 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…';
   specialBtn.onclick = () => specialInput.click();
   specialInput.onchange = async () => {
     const file = specialInput.files && specialInput.files[0];
@@ -711,11 +723,7 @@ export function EditStudio({ embed = false } = {}) {
     if (!file) return;
     try {
       sourceHint.textContent = `Opening ${file.name}…`;
-      const { decodeAnyImage } = await import('../lib/freeImageEdit/importFormats.js');
-      const { canvasToBlob } = await import('../lib/freeImageEdit/canvasOps.js');
-      const decoded = await decodeAnyImage(file);
-      const png = await canvasToBlob(decoded, 'image/png');
-      decoded.close?.();
+      const png = await localImageBlob(file);
       picker.reset();
       setSource({ url: URL.createObjectURL(png), assetId: null });
       sourceHint.textContent = `${file.name} opened`;
@@ -882,7 +890,30 @@ export function EditStudio({ embed = false } = {}) {
     onClear: () => setSecondary(null),
   });
   secondaryVideoPicker.trigger.classList.add('hidden');
+  // Free tools: the second picture also stays on this device (no upload, no sign-in).
+  const secondaryLocalInput = document.createElement('input');
+  secondaryLocalInput.type = 'file';
+  secondaryLocalInput.accept = 'image/*,.psd,.psb,.tif,.tiff,.heic,.heif';
+  secondaryLocalInput.className = 'hidden';
+  secondaryLocalInput.dataset.secondaryLocalInput = 'true';
+  const secondaryLocalBtn = document.createElement('button');
+  secondaryLocalBtn.type = 'button';
+  secondaryLocalBtn.dataset.secondaryLocal = 'true';
+  secondaryLocalBtn.className = 'hidden w-fit text-[11px] font-bold text-primary hover:underline';
+  secondaryLocalBtn.textContent = 'Use a file from this device (not uploaded)…';
+  secondaryLocalBtn.onclick = () => secondaryLocalInput.click();
+  secondaryLocalInput.onchange = async () => {
+    const file = secondaryLocalInput.files && secondaryLocalInput.files[0];
+    secondaryLocalInput.value = '';
+    if (!file) return;
+    try {
+      const blob = await localImageBlob(file);
+      secondaryPicker.reset();
+      setSecondary({ url: URL.createObjectURL(blob), assetId: null });
+    } catch (err) { showError(err?.message || 'This file could not be opened.'); }
+  };
   secondaryRow.append(secondaryPicker.trigger, secondaryVideoPicker.trigger, secondaryPreview, secondaryHint, secondaryClear);
+  secondaryPanel.append(secondaryLocalBtn, secondaryLocalInput);
   container.appendChild(secondaryPicker.panel);
   container.appendChild(secondaryVideoPicker.panel);
 
@@ -1565,6 +1596,7 @@ export function EditStudio({ embed = false } = {}) {
     }
     freeBadge.classList.toggle('hidden', !tool.local);
     specialBtn.classList.toggle('hidden', !tool.local);
+    secondaryLocalBtn.classList.toggle('hidden', !(tool.local && tool.secondary));
     refreshMetaInfo();
     formError.classList.add('hidden');
     updateProgress(null);
