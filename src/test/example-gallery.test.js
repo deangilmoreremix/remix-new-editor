@@ -184,6 +184,25 @@ describe('exampleGalleryBridge', () => {
       });
     });
 
+    it('keeps a video clip in the Video gallery when its source category routes to a non-video studio', async () => {
+      const { navigate } = await import('../lib/router.js');
+      // The mocked minimax source routes this clip's category to `commercial`.
+      await handleCreateThisStyle({
+        source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial',
+        mediaType: 'video', studio: 'video',
+      });
+      expect(navigate).toHaveBeenCalledWith('video', {});
+    });
+
+    it('does the same in the Cinema gallery', async () => {
+      const { navigate } = await import('../lib/router.js');
+      await handleCreateThisStyle({
+        source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial',
+        mediaType: 'video', studio: 'cinema',
+      });
+      expect(navigate).toHaveBeenCalledWith('cinema', {});
+    });
+
     it('opens an image preview, not a video, for an image that keeps its URL in videoSrc', async () => {
       const { openAssetDetail } = await import('../lib/exampleGalleryBridge.js');
       const image = {

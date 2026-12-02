@@ -61,7 +61,8 @@ function isVideoAsset(asset) {
   return asset.mediaType ? asset.mediaType === 'video' : Boolean(asset.videoSrc);
 }
 
-function resolveCreateTarget(asset) {
+// Where the demo's own source would send "Create This Style" (by its category).
+function resolveSourceTarget(asset) {
   if (asset.source !== 'academy' && STAY_IN_STUDIO.has(asset.studio)) {
     return { route: asset.studio, params: {} };
   }
@@ -94,6 +95,27 @@ function resolveCreateTarget(asset) {
   // youmind and anything unmapped: open the studio the asset belongs to.
   const route = STUDIO_ROUTES.has(asset.studio) ? asset.studio : 'video';
   return { route, params: asset.routeParams || {} };
+}
+
+// Studios that can make a video from a prompt. A video clip shown in the Video
+// or Cinema gallery must not open anything else (Influencer and Character make
+// images; Product Shot defaults to a still).
+const VIDEO_GALLERIES = new Set(['video', 'cinema']);
+const VIDEO_STUDIOS = new Set(['video', 'cinema', 'effects', 'ai-vfx']);
+
+function resolveCreateTarget(asset) {
+  const target = resolveSourceTarget(asset);
+  if (
+    asset.source !== 'academy'
+    && asset.mediaType === 'video'
+    && VIDEO_GALLERIES.has(asset.studio)
+    && !VIDEO_STUDIOS.has(target.route)
+  ) {
+    // The source's category route is not a video studio: stay in the gallery's
+    // studio. Routes that already are video studios keep their template settings.
+    return { route: asset.studio, params: {} };
+  }
+  return target;
 }
 
 /**
