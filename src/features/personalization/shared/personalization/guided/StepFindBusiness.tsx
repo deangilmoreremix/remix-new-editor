@@ -12,7 +12,7 @@ import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from '../Discovered
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { SocialIcons } from '../SocialIcons'
 import { foundSocialLinks } from './foundSocialLinks'
-import { BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
+import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
 // its own drop zones; dropping an asset imports it into that section.
@@ -445,6 +445,7 @@ export function StepFindBusiness({
           {discoveryError && discoveredCount === 0 && (
             <p role="alert" style={{ margin: '0 0 10px', color: C.danger, fontSize: 12 }}>{discoveryError}</p>
           )}
+          {selectedBusiness && <BusinessDetailsCard business={selectedBusiness} client={clientForm} />}
           <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 10 }}>
             {businessName && (
               <div>

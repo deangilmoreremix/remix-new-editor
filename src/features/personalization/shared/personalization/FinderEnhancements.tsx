@@ -2,7 +2,9 @@ import { useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { applyFinderFilters, filtersActive, recordsFromScraperCsv } from './finderEnhancement'
 import type { FinderFilters } from './finderEnhancement'
-import type { BusinessDiscoveryRecord } from './types'
+import type { BusinessDiscoveryRecord, ClientProfile } from './types'
+import { openStatus } from '../../../../../netlify/functions/_personalization/src/server/businessEnrichment/openingHours'
+import { businessAddressLine, clientRatingLine, ratingSourceLabel } from './businessProof'
 
 const chip: CSSProperties = { fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.03em' }
 const btn: CSSProperties = { minHeight: 32, padding: '0 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,.18)', background: 'transparent', color: 'inherit', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', cursor: 'pointer' }
@@ -95,3 +97,59 @@ export function FinderFilterBar({ value, onChange, total, shown }: { value: Find
 }
 
 export { applyFinderFilters }
+
+const WEBSITE_TYPE_LABEL: Record<NonNullable<BusinessDiscoveryRecord['websiteType']>, string> = {
+  legit_website: 'Own website',
+  social_media: 'Social page only',
+  directory_listing: 'Directory link',
+  no_website: 'No website listed',
+}
+
+/**
+ * Everything the finder knows about the selected business, in one place: category, address (with a Maps link), phone,
+ * website and its type, live open/closed with hours, rating and reviews, and where each came from. Read-only and
+ * honest: a row appears only when the value exists.
+ */
+export function BusinessDetailsCard({ business, client }: { business: BusinessDiscoveryRecord; client?: Partial<ClientProfile> }) {
+  const address = client?.address || businessAddressLine(business)
+  const hours = client?.openingHours || business.openingHours
+  const status = hours ? openStatus(hours, business.region) : { state: 'unknown' as const }
+  const rating = clientRatingLine({ rating: client?.rating ?? (business.rating != null ? String(business.rating) : undefined), reviewCount: client?.reviewCount ?? (business.reviewCount != null ? String(business.reviewCount) : undefined) })
+  const ratingFrom = ratingSourceLabel({ ratingSource: client?.ratingSource })
+  const website = client?.website || business.website
+  const sources = (business.sources ?? [business.source]).map((s) => (s === 'GOOGLE_MAPS' ? 'Google Maps' : s === 'CSV_IMPORT' ? 'Imported CSV' : 'OpenStreetMap'))
+  const row: CSSProperties = { display: 'flex', gap: 8, fontSize: 11, lineHeight: 1.5 }
+  const label: CSSProperties = { width: 74, flexShrink: 0, opacity: 0.6, textTransform: 'uppercase', fontSize: 9, fontWeight: 700, paddingTop: 2 }
+  return (
+    <div data-testid="pz-business-details" style={{ display: 'flex', flexDirection: 'column', gap: 4, margin: '8px 0', padding: 10, border: '1px solid rgba(255,255,255,.14)', borderRadius: 8 }}>
+      {business.category && <div style={row}><span style={label}>Category</span><span>{business.category}</span></div>}
+      {address && (
+        <div style={row}>
+          <span style={label}>Address</span>
+          <span>
+            {address}
+            {business.placeUrl && <> · <a href={business.placeUrl} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline' }}>Open in Maps</a></>}
+          </span>
+        </div>
+      )}
+      {(client?.phone || business.phone) && <div style={row}><span style={label}>Phone</span><span>{client?.phone || business.phone}</span></div>}
+      {website && (
+        <div style={row}>
+          <span style={label}>Website</span>
+          <span>{website}{business.websiteType ? ` · ${WEBSITE_TYPE_LABEL[business.websiteType]}` : ''}</span>
+        </div>
+      )}
+      {hours && (
+        <div style={row}>
+          <span style={label}>Hours</span>
+          <span>
+            {status.state === 'open' ? <strong>Open now · </strong> : status.state === 'closed' ? <strong>Closed now · </strong> : null}
+            {hours}
+          </span>
+        </div>
+      )}
+      {rating && <div style={row}><span style={label}>Rating</span><span>{rating}{ratingFrom ? ` · from ${ratingFrom}` : ''}</span></div>}
+      <div style={row}><span style={label}>Found via</span><span>{sources.join(' + ')}</span></div>
+    </div>
+  )
+}

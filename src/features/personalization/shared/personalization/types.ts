@@ -158,6 +158,19 @@ export interface ClientProfile {
   linkedin?: string
   youtube?: string
   tiktok?: string
+  /**
+   * Facts about the business from the finder (OpenStreetMap / Google Maps / CSV) and its own site. Always real,
+   * sourced values, never invented. Strings so they share the form's auto-fill/undo handling.
+   */
+  address?: string
+  openingHours?: string
+  /** Star rating on a 5 scale, e.g. "4.9". */
+  rating?: string
+  reviewCount?: string
+  /** Where the rating came from: 'google_maps' | 'osm' | 'csv' | 'website'. */
+  ratingSource?: string
+  /** When false, rating/hours are kept out of the video prompt and end card (default: used when present). */
+  useBusinessProof?: boolean
   brandDescription: string
   /** The business's own brand colors (researched from its site, or chosen); lets the timeline editor tint designs per contact. */
   brandColors?: { primary?: string; accent?: string }

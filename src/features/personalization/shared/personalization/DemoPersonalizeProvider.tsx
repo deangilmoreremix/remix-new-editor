@@ -96,6 +96,7 @@ import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAsse
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord } from './types'
 import { mergeEnhancement } from './finderEnhancement'
+import { businessAddressLine } from './businessProof'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -1361,6 +1362,23 @@ export function clientFormFromBusiness(business: BusinessDiscoveryRecord): Parti
     // directory listing has none of its brand assets (older saved leads may
     // still carry one in `website`).
     website: isOwnedWebsite(business.website) ? business.website : undefined,
+    // Facts the finder already holds, so the form, the details card and the video prompt all see them.
+    address: businessAddressLine(business) || undefined,
+    openingHours: business.openingHours || undefined,
+    ...businessRatingFields(business),
+  }
+}
+
+/** Rating facts only when the record really has them (Google Maps or an imported CSV); never from OSM, never invented. */
+export function businessRatingFields(business: BusinessDiscoveryRecord): Partial<ClientProfile> {
+  const rating = business.rating
+  if (typeof rating !== 'number' || !(rating > 0) || rating > 5) return {}
+  const count = business.reviewCount
+  const sources = business.sources ?? [business.source]
+  return {
+    rating: rating.toFixed(1),
+    ...(typeof count === 'number' && Number.isInteger(count) && count >= 1 ? { reviewCount: String(count) } : {}),
+    ratingSource: sources.includes('GOOGLE_MAPS') ? 'google_maps' : sources.includes('CSV_IMPORT') ? 'csv' : undefined,
   }
 }
 
