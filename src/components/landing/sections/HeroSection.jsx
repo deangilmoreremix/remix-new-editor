@@ -1,5 +1,6 @@
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 import { APP_COUNT } from '../appsData.js';
+import { openDemoReelModal } from './DemoReelModal.js';
 // Hero Section - Smart Video AI Studio
 // Cinematic design with direct-response positioning and premium motion
 
@@ -214,15 +215,20 @@ export function HeroSection() {
   const secondaryButton = section.querySelector('.cta-secondary');
   if (secondaryButton) {
     secondaryButton.addEventListener('click', () => {
+      // Fallback if the reel cannot be loaded: jump to the showcase section instead.
       const scrollToShowcase = () => {
         const target = document.getElementById('made-with-smartvideo');
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       };
-      scrollToShowcase();
-      setTimeout(scrollToShowcase, 400);
-      setTimeout(scrollToShowcase, 1200);
+      openDemoReelModal(secondaryButton, {
+        onUnavailable: () => {
+          scrollToShowcase();
+          setTimeout(scrollToShowcase, 400);
+          setTimeout(scrollToShowcase, 1200);
+        },
+      });
     });
   }
 

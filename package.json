@@ -20,6 +20,7 @@
     "lint:timeline-page": "NODE_OPTIONS=--max-old-space-size=4096 eslint src/components/TimelineEditorPage.jsx",
     "lint:cinema-hex": "node scripts/check-cinema-hex.mjs",
     "build:ask-index": "node scripts/build-ask-index.mjs",
+    "gen:studio-academy": "node scripts/gen-studio-academy.mjs",
     "check:ask-index": "node scripts/build-ask-index.mjs --check",
     "test": "vitest",
     "test:media-download": "node --test backend/services/mediaDownloadProxy.nodetest.mjs backend/services/serviceEndpoint.nodetest.mjs scripts/beam-deploy-registered.nodetest.mjs && vitest run src/test/media-download.test.js",

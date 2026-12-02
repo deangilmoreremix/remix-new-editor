@@ -94,6 +94,7 @@ import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
+import { StockMediaPicker } from './StockMediaPicker'
 
 // ── Design tokens: shared remix palette (see guided/tokens.ts) ──────────────
 
@@ -295,6 +296,7 @@ function UploadZone({
   onUrl,
   collapsed = false,
   addLabel = '+ Add more',
+  stock = true,
 }: {
   primary: string
   secondary?: string
@@ -308,6 +310,8 @@ function UploadZone({
   /** The card already has images: show one compact row until it is opened. */
   collapsed?: boolean
   addLabel?: string
+  /** Offer the free Pexels / Pixabay picker (needs onUrl). */
+  stock?: boolean
 }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [isDragOver, setIsDragOver] = useState(false)
@@ -350,10 +354,15 @@ function UploadZone({
     }
   }, [handleUrlSubmit])
 
+  const stockPicker = stock && onUrl ? (
+    <StockMediaPicker videos={accept.includes('video')} disabled={disabled} onUrl={onUrl} onFiles={onFiles} />
+  ) : null
+
   if (collapsed && !expanded) {
     // Filled card: the URL box and big dropzone fold into one row (files can
     // still be dropped on it).
     return (
+      <div>
       <button
         type="button"
         data-testid="pz-upload-collapsed"
@@ -376,6 +385,8 @@ function UploadZone({
       >
         {disabled ? 'Limit reached — remove one to add another' : isDragOver ? 'Drop to add' : addLabel}
       </button>
+      {stockPicker}
+      </div>
     )
   }
 
@@ -458,6 +469,7 @@ function UploadZone({
           {secondary && <div className="text-[10px] text-[rgba(255,255,255,.36)] mt-0.5">{secondary}</div>}
         </div>
       </div>
+      {stockPicker}
     </div>
   )
 }
@@ -3986,7 +3998,7 @@ function ConfigurationView(props: any) {
                 <p style={{ margin: '5px 0 0', color: C.muted, fontSize: 11, lineHeight: 1.4 }}>Upload the client&apos;s exact logo for exact branding.</p>
               </div>
             </div>
-            <UploadZone primary="Upload Logo" secondary="Drag & drop or browse" collapsed={assets.logos.length > 0} addLabel="+ Add another logo" onFiles={handleLogoUpload} onUrl={handleLogoUrl} urlLabel="Add Logo URL" urlPlaceholder="Paste logo URL and press Enter" />
+            <UploadZone primary="Upload Logo" secondary="Drag & drop or browse" collapsed={assets.logos.length > 0} addLabel="+ Add another logo" onFiles={handleLogoUpload} onUrl={handleLogoUrl} stock={false} urlLabel="Add Logo URL" urlPlaceholder="Paste logo URL and press Enter" />
             {logoQualityNotes(assets.primaryLogo).map((note) => (
               <p key={note} data-testid="pz-logo-note" style={{ margin: '8px 0 0', color: C.muted, fontSize: 10, lineHeight: 1.4 }}>⚠ {note}</p>
             ))}
