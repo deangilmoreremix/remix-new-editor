@@ -64,7 +64,7 @@ function createHandler(overrides = {}) {
     let browser
     try {
       browser = await deps.launchBrowser()
-      const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit || 6, deadlineMs: 20000 })
+      const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit || 6, deadlineMs: 20000, debug: body.debug === true })
       return json(200, result)
     } catch (e) {
       return json(200, { ok: false, blocked: false, rows: [], error: e && e.message ? String(e.message).slice(0, 200) : 'launch failed' })

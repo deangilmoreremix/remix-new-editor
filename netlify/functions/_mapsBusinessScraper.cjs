@@ -78,7 +78,8 @@ function extractListingFromDocument(doc) {
  * Scrapes up to `limit` listings with an already launched Playwright browser.
  * Returns { ok, blocked, rows, error }. Never throws.
  */
-async function scrapeMapsListings(browser, { keyword, location, limit = 10, deadlineMs = 22000 }) {
+async function scrapeMapsListings(browser, { keyword, location, limit = 10, deadlineMs = 22000, debug = false }) {
+  const debugOut = []
   const startedAt = Date.now()
   const timeLeft = () => deadlineMs - (Date.now() - startedAt)
   const max = Math.max(1, Math.min(MAX_LISTINGS_HARD_CAP, Number(limit) || 10))
@@ -114,13 +115,28 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
         await page.waitForSelector('h1', { timeout: Math.min(4000, Math.max(500, timeLeft())) })
         const data = await page.evaluate(`(${extractListingFromDocument.toString()})(document)`)
         const coords = parseCoordsFromUrl(page.url())
+        if (debug && debugOut.length < 2) {
+          // Internal diagnostics only (worker is behind the internal secret): the markup around rating, reviews and hours.
+          debugOut.push(await page.evaluate(() => {
+            const clean = (el) => (el ? el.outerHTML.replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, '').replace(/\s+/g, ' ').slice(0, 1800) : null)
+            const q = (s) => document.querySelector(s)
+            const oh = q('[data-item-id="oh"]') || q('[aria-label*="hours" i]')
+            const rate = q('div.F7nice') || q('[role="img"][aria-label*="star" i]')
+            return {
+              rating: clean(rate && rate.parentElement ? rate.parentElement : rate),
+              hours: clean(oh && oh.parentElement ? oh.parentElement : oh),
+              reviewLabels: Array.from(document.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')).filter((l) => /review|star/i.test(l)).slice(0, 8),
+              hoursLabels: Array.from(document.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')).filter((l) => /(monday|sunday)/i.test(l)).slice(0, 4),
+            }
+          }))
+        }
         if (data && data.name) rows.push({ ...data, ...(coords || {}), placeUrl: page.url() })
       } catch (e) {
         const t = await page.evaluate(() => (document.body ? document.body.innerText.slice(0, 1500) : '')).catch(() => '')
         if (detectBlock(page.url(), t)) return { ok: true, blocked: true, rows }
       }
     }
-    return { ok: true, blocked: false, rows }
+    return { ok: true, blocked: false, rows, ...(debug ? { debug: debugOut } : {}) }
   } catch (e) {
     return { ok: false, blocked: false, rows: [], error: e && e.message ? String(e.message).slice(0, 200) : 'scrape failed' }
   } finally {
