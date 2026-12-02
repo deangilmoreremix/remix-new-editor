@@ -295,6 +295,30 @@ router.get('/videos/popular', wrap(async (req, res) => {
   return data;
 }));
 
+// ---- File copy ------------------------------------------------------------
+// GET /api/pixabay/download?url=https://cdn.pixabay.com/...
+// Same contract as netlify/functions/pixabay.js (which serves production): cdn.pixabay.com sends no CORS headers, so the page
+// cannot fetch Pixabay files itself, and Pixabay forbids hotlinking, so the page must hold its own copy. Host-locked; size-capped
+// to match the Netlify response limit so both environments accept the same files.
+export const DOWNLOAD_HOST = 'cdn.pixabay.com';
+export const MAX_DOWNLOAD_BYTES = 4_200_000;
+
+router.get('/download', async (req, res) => {
+  const fail = (status, message) => res.status(status).json({ ok: false, error: { message } });
+  let url;
+  try { url = new URL(String(req.query.url || '')); } catch { return fail(400, 'A Pixabay file URL is required.'); }
+  if (url.protocol !== 'https:' || url.hostname !== DOWNLOAD_HOST) return fail(400, 'Only Pixabay files can be copied.');
+  try {
+    const upstream = await axios.get(url.toString(), { responseType: 'arraybuffer', maxRedirects: 0, maxContentLength: MAX_DOWNLOAD_BYTES, timeout: 30000 });
+    res.set('Content-Type', upstream.headers['content-type'] || 'application/octet-stream');
+    res.set('Cache-Control', 'private, max-age=3600');
+    return res.send(Buffer.from(upstream.data));
+  } catch (e) {
+    if (/maxContentLength/i.test(e?.message || '')) return fail(413, 'This file is too large to copy. Try a smaller result.');
+    return fail(502, e?.response?.status ? `Pixabay returned ${e.response.status}.` : 'Could not copy this file.');
+  }
+});
+
 // ---- Health ---------------------------------------------------------------
 router.get('/health', (req, res) => {
   res.json({
