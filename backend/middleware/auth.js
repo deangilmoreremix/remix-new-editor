@@ -58,6 +58,7 @@ function extractToken(req) {
  * SUPABASE_JWT_SECRET, aud/role "authenticated", sub = the Clerk user id (not a Supabase Auth user), so Supabase's
  * /auth/v1/user cannot vouch for it. Returns { id, email } or null. Never throws; null means "not one of ours / not valid".
  */
+const MINTED_MAX_LIFETIME_S = 3600 + 60; // netlify/functions/supabase-token.js TTL plus a minute of slack
 export function verifyMintedToken(token, { secret = process.env.SUPABASE_JWT_SECRET || '', now = Date.now() } = {}) {
   if (!secret || typeof token !== 'string') return null;
   const parts = token.split('.');
@@ -71,8 +72,14 @@ export function verifyMintedToken(token, { secret = process.env.SUPABASE_JWT_SEC
     const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
     if (claims.aud !== 'authenticated' || claims.role !== 'authenticated') return null;
     if (typeof claims.sub !== 'string' || !claims.sub) return null;
+    // Only our own minted shape is trusted locally. Native Supabase sessions (no workspace_id) go to /auth/v1/user so a
+    // revoked or signed-out session is still refused.
+    if (typeof claims.workspace_id !== 'string' || !claims.workspace_id) return null;
     if (typeof claims.exp !== 'number' || claims.exp * 1000 <= now) return null;
-    return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null };
+    // The minter issues 1 hour tokens; refuse anything claiming a much longer life.
+    if (typeof claims.iat !== 'number' || claims.exp - claims.iat > MINTED_MAX_LIFETIME_S) return null;
+    // idp tells Clerk ids apart from Supabase UUIDs in req.user.id.
+    return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null, idp: 'clerk' };
   } catch {
     return null;
   }
