@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildGuides } from '../src/data/studioGuides.core.js';
-import { getAssetsForStudio } from '../src/data/exampleGalleryAssets.js';
+import { getAssetsForStudio, EXAMPLE_ASSETS } from '../src/data/exampleGalleryAssets.js';
 import { templateVideos } from '../src/data/templateVideoLibrary.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -199,9 +199,9 @@ const TALKING = ['talking', 'speaks', 'speaking', 'presenter', 'dialogue', 'inte
 const MIX = ['Cinema', 'Action', 'Social', 'Animation', 'Commercial'];
 // route (or journey id) -> { gallery: gallery studio ids, categories: template-library categories, keywords, mix, images }
 const DEMO_RULES = {
-  image: { gallery: ['image'], images: true },
-  'text-to-image': { gallery: ['image'], images: true },
-  'image-to-image': { gallery: ['image'], images: true },
+  image: { images: true },
+  'text-to-image': { images: true, imageKeywords: ['poster', 'illustration', 'art', 'cinematic', 'concept'] },
+  'image-to-image': { images: true, imageKeywords: ['portrait', 'style', 'transformation', 'anime', 'character'] },
   influencer: { gallery: ['influencer'], categories: ['Fashion', 'Social'] },
   character: { gallery: ['character'], categories: ['Animation'] },
   commercial: { gallery: ['commercial'], categories: ['Commercial', 'Fashion'] },
@@ -221,6 +221,25 @@ const DEMO_RULES = {
   effects: { gallery: ['effects'], categories: ['VFX'] },
   'ai-vfx': { categories: ['VFX', 'Action'] },
   viral: { categories: ['Social'] },
+  // Studios whose output is a finished picture or video a clip honestly stands for. Not listed (no finished media):
+  // apps, explore, templates, academy, library, content-library, leadfinder, smart-video-scheduler, smartwarmupai, website-builder,
+  // find-my-brand, media-hub, video-watermark, recorder (it records you, so no clip stands for the result).
+  edit: { images: true, imageKeywords: ['product', 'portrait', 'photo', 'headshot', 'fashion', 'lifestyle'] },
+  upscale: { images: true, imageKeywords: ['detail', 'landscape', 'photograph', 'texture', 'architectural', 'macro'] },
+  brand: { categories: ['Commercial', 'Fashion'] },
+  'brand-dna': { categories: ['Commercial', 'Fashion'] },
+  'asset-edit': { categories: ['Commercial', 'Fashion'] },
+  personalizer: { categories: ['Commercial', 'Social'] },
+  'muapi-studio': { mix: ['Cinema', 'Social', 'Animation', 'Commercial'] },
+  audio: { keywords: ['music', 'dance', 'song', 'beat', 'singing', 'concert', 'rhythm', 'band'] },
+  videotools: { categories: ['VFX', 'Social'] },
+  director: { categories: ['Cinema', 'Social'] },
+  timeline: { mix: ['Social', 'Cinema', 'Commercial'] },
+  render: { categories: ['Commercial', 'Social'] },
+  workbench: { categories: ['Animation', 'Social'] },
+  'video-pages': { categories: ['Commercial', 'Social'] },
+  outreach: { categories: ['Social'], keywords: ['ugc', 'review', 'testimonial', 'selfie', 'vlog', 'greeting'] },
+  zackd: { categories: ['Animation', 'Cinema'] },
   'video-agent': { categories: ['Animation'] },
   'motion-director': { categories: ['Animation'] },
   'explainer-promo': { categories: ['Animation'] },
@@ -233,6 +252,7 @@ const DEMO_RULES = {
 };
 const demoUsage = new Map(); // example id -> lessons that already use it, so neighbouring lessons differ
 const demoOf = (id, title, poster, video, seconds, kind, source) => ({ id, title: trunc(title, 70), poster, ...(video ? { video } : {}), ...(seconds ? { seconds: Math.round(seconds) } : {}), kind, source });
+const imagePool = EXAMPLE_ASSETS.filter((a) => a.studio === 'image' && !a.videoSrc && a.thumbnail && !/infographic|thumbnail|patent|map of|comic|ui\/ux|web \/ ui|app \/ web|logo/i.test(`${a.title} ${a.category} ${(a.tags || []).join(' ')}`));
 const library = templateVideos.filter((v) => v.branding === 'none' && v.videoSrc && v.posterSrc);
 
 function pickDemos(key) {
@@ -251,7 +271,17 @@ function pickDemos(key) {
       add(demoOf(`g:${a.id}`, a.title || 'Example', a.thumbnail, clip ? a.videoSrc : '', 0, clip ? 'clip' : 'image', 'gallery'), 100);
     }
   }
-  if (!rule.images) {
+  // Finished example images (the gallery's per-studio view is capped at 28, too small to keep five image lessons apart).
+  if (rule.images) {
+    const words = rule.imageKeywords || [];
+    for (const a of imagePool) {
+      const text = `${a.title || ''} ${a.category || ''} ${(a.tags || []).join(' ')}`.toLowerCase();
+      const hits = words.filter((k) => text.includes(k)).length;
+      if (words.length && !hits) continue;
+      add(demoOf(`g:${a.id}`, a.title || 'Example', a.thumbnail, '', 0, 'image', 'gallery'), 100 + hits * 10);
+    }
+  }
+  if (rule.categories || rule.mix || rule.keywords) {
     const cats = rule.categories || rule.mix || [];
     for (const v of library) {
       const text = `${v.title} ${(v.topics || []).join(' ')}`.toLowerCase();

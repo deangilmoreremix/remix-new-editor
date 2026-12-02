@@ -138,7 +138,7 @@ describe('studio Academy tracks', () => {
 
   it('finished-example demos are curated, distinct, safe to show and kept out of the catalog', () => {
     const ids = Object.keys(demos);
-    expect(ids.length).toBeGreaterThan(25);
+    expect(ids.length).toBeGreaterThanOrEqual(47);
     for (const id of ids) {
       expect(getLessonById(id), id).toBeTruthy();
       const list = demos[id];
