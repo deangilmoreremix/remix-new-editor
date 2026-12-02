@@ -8,6 +8,7 @@ Branch `claude/lucid-cray-ftjzp9`. "Verified" means exercised in real Chromium (
 |---|---|---|---|
 | Media Preview modal | `src/components/modals/PreviewMediaModal.jsx` | **NOT REACHABLE in the app today** (rebuilt, see below) | Only opened from `TimelineEditorPage.jsx`, which no route loads: `router.js` maps `timeline` to the CineGen editor and says the classic page "is no longer reachable". The production build contains none of this modal. |
 | Video Player modal | `src/components/modals/VideoPlayerModal.jsx` | **NOT REACHABLE in the app today** | Same as above: now the same viewer as Media Preview, but only `TimelineEditorPage.jsx` opens it. |
+| Detail popup (`MediaDetailView`: viral studio, Library, Effects Studio, example gallery) | `src/components/MediaDetailView.js` | **Enhanced** | Videos now play in the shared viewer (embedded). Falls back to the plain video if the viewer cannot start; `sharedViewer: false` opts out. Images, prompt panel and all actions unchanged. |
 | Personalization player | `.../personalization/preview/PersonalizationPlayer.tsx` | **Reachable (in the production build), partly enhanced** | Remotion Player. Frame stepping, Loop Section, media keys, Simple/Advanced view added. |
 | Published watch page | `src/pages/WatchPage.jsx` + `lib/editor/publish/interactivePlayer.js` | **Active, minimal change** | Already had chapters, transcript, hotspots, analytics. Only added validated `?t=` cueing. |
 | Remotion preview engine | `src/lib/editor/remotion/previewEngine.jsx` | Active, unchanged | Imperative engine used by the editor, watch page and analytics preview. Not a user-facing viewer. |
@@ -139,6 +140,7 @@ A separate config (`playwright.viewer.config.ts`): the repo's `playwright.config
 | `result-view.spec.js` | The real `ResultView` (Original vs Personalized) in the shared viewer |
 | `personalization-player-viewer.spec.js` | The player's viewing tools in real Chromium: picture (video canvas only), caption controls, zoom (and absent without a transport), mini-player (same canvas keeps playing, drag-snap, Esc), complete-frame PNG download, animated GIF download |
 | `result-view.spec.js` (added) | Chapters for a rendered result and none for a plain clip; Get share link does nothing until clicked and explains a video that only lives in this browser |
+| `detail-view.spec.js` | The video popup used by the viral studio, Library, Effects Studio and the example gallery (`MediaDetailView`): the shared viewer plays the video with its tools, the popup's own actions still work, Escape/close release it, Space/arrows inside the viewer do not move the gallery, `sharedViewer:false` keeps the plain video |
 | `modal-gif.spec.js` | Make GIF in the viewer modal: a real `GIF89a` file within the size cap, the watched video is not seeked, Cancel stops it |
 | `personalization-player.spec.js` | The real Remotion player: frame stepping, Loop Section, shortcuts, hover frame preview (Remotion `Thumbnail`), media keys |
 | `watch-page.spec.js` | The real `/watch/<id>` page: `?t=` cueing (and bad values), hover time and chapter ticks, chapters, transcript, seek, play |
