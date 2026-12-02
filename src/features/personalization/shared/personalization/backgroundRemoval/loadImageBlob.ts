@@ -158,7 +158,11 @@ export async function downloadImageBatch(
         body: JSON.stringify({ urls: chunk }),
         signal: bounded.signal,
       })
-      const data = await res.json().catch(() => ({}))
+      // A timeout or cancel can land while the body is still being read; that must surface, not become an empty answer.
+      const data = await res.json().catch((error) => {
+        if (bounded.signal.aborted || options.signal?.aborted) throw error
+        return {}
+      })
       return { res, data }
     } catch (error) {
       if (options.signal?.aborted) throw error

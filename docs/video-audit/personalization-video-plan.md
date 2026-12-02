@@ -32,7 +32,7 @@ unverified and stay off camera or get a soft wording until someone confirms them
 
 ## Chapters
 
-Narration runs about 13:35. Chapters 3 and 12 are footage-led, so they run a little longer on screen than the narration; with short pauses the finished video lands around 16 minutes (the original 10-12 minute target plus the two excerpt chapters you asked for). If it needs trimming, shorten chapters 8 and 9, or cut the montage to 8 studios.
+Narration runs about 11:53 (713 s with the chapter gaps, at the 12% sped-up pace). Chapters 3 and 12 are footage-led, so they run a little longer on screen than the narration; the finished video lands around 14 minutes, the same target as the opening paragraph. If it needs trimming, shorten chapters 8 and 9, or cut the montage to 8 studios.
 
 | # | Chapter | Mode | Narration length |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 /* global process, window, document, localStorage, Response */
 // Records the free Personalization modal walkthrough, one clip per scene, signed out, against a running app.
-//   node tests/e2e/personalization-demo/record.mjs [scene ...] [outDir]
+//   node tests/e2e/personalization-demo/record.mjs [scene ...] [outDir | --out <dir>]
 // Scenes:
 //   00-landing-to-cutouts  LIVE: signed out on https://smartvid.app (override PERSONALIZE_DEMO_URL). Landing page, pick a
 //                          demo, Personalize, enter a real business URL (PERSONALIZE_DEMO_BUSINESS_URL), find its assets
@@ -22,11 +22,20 @@ const DEV_URL = process.env.PERSONALIZE_DEMO_URL || 'http://localhost:3100';
 // Tracking parameters (gclid and friends) are dropped: they add nothing to what the page shows.
 const BUSINESS_URL = process.env.PERSONALIZE_DEMO_BUSINESS_URL || 'https://www.kreindler.com/practices/inflight-personal-injury';
 const BUSINESS_NAME = process.env.PERSONALIZE_DEMO_BUSINESS_NAME || '';
-const args = process.argv.slice(2);
-// Scene names are matched by their number or a word of their name; any other argument is the output directory
-// (`recordings`, `./recordings` and absolute paths all work).
-const isScene = (a) => /^\d\d(-|$)/.test(a) || ['landing', 'cutouts', 'find-business'].some((k) => a.includes(k));
-const out = args.find((a) => !isScene(a)) || path.join(os.tmpdir(), 'personalization-demo');
+const argv = process.argv.slice(2);
+// Output directory: `--out <dir>` / `--out=<dir>` always wins, even if the path contains a scene word. Otherwise any
+// positional argument that looks like a path (contains a slash or starts with a dot) is the output directory, and a bare
+// word that is not a scene name is too (`recordings`).
+let explicitOut = null;
+const args = [];
+for (let i = 0; i < argv.length; i++) {
+  if (argv[i] === '--out') explicitOut = argv[++i];
+  else if (argv[i].startsWith('--out=')) explicitOut = argv[i].slice(6);
+  else args.push(argv[i]);
+}
+const looksLikePath = (a) => a.includes('/') || a.startsWith('.');
+const isScene = (a) => !looksLikePath(a) && (/^\d\d(-|$)/.test(a) || ['landing', 'cutouts', 'find-business'].some((k) => a.includes(k)));
+const out = explicitOut || args.find((a) => !isScene(a)) || path.join(os.tmpdir(), 'personalization-demo');
 const only = args.filter(isScene);
 fs.mkdirSync(out, { recursive: true });
 

@@ -294,3 +294,32 @@ describe('downloadImageBatch limits', () => {
     await expect(p).rejects.toThrow(/aborted/i)
   })
 })
+
+describe('downloadImageBatch body reads', () => {
+  const stalledBody = (signal: AbortSignal | null | undefined) => {
+    const res = new Response(JSON.stringify({ ok: true, results: [] }), { status: 200, headers: { 'content-type': 'application/json' } })
+    // Headers have arrived; the body read hangs until the request is aborted.
+    vi.spyOn(res, 'json').mockImplementation(() => new Promise((_ok, bad) => {
+      signal?.addEventListener('abort', () => bad(Object.assign(new Error('aborted'), { name: 'AbortError' })))
+    }))
+    return res
+  }
+
+  it('reports a timeout that happens after the headers arrived', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: RequestInit) => stalledBody(init.signal)))
+    await expect(downloadImageBatch(['https://shop.example/a.jpg'], { timeoutMs: 30 })).rejects.toThrow(/timed out/i)
+  })
+
+  it('reports a cancel that happens after the headers arrived', async () => {
+    const ctl = new AbortController()
+    vi.stubGlobal('fetch', vi.fn(async (_u: string, init: RequestInit) => stalledBody(init.signal)))
+    const p = downloadImageBatch(['https://shop.example/a.jpg'], { signal: ctl.signal, timeoutMs: 5000 })
+    setTimeout(() => ctl.abort(), 20)
+    await expect(p).rejects.toThrow(/aborted/i)
+  })
+
+  it('still returns the results of a complete body', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ok: true, results: [{ ok: true, url: 'u' }] }), { status: 200, headers: { 'content-type': 'application/json' } })))
+    expect(await downloadImageBatch(['https://shop.example/a.jpg'])).toEqual({ ok: true, results: [{ ok: true, url: 'u' }] })
+  })
+})
