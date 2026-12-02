@@ -13,6 +13,7 @@ SECRETS = [
     "VIDBEE_ALLOWED_USERS",    # comma-separated user ids or emails allowed in; empty means nobody
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",       # the public (publishable) key, as shipped in the web app
+    "SUPABASE_JWT_SECRET",     # same value as Netlify's: lets the gate verify the token the web app mints from a Clerk sign-in
 ]
 
 pod = Pod(

@@ -28,7 +28,7 @@ node scripts/beam-deploy-registered.mjs --name opengrab-worker --port 8000 --cwd
   --scale-to-zero --min-replicas 0 --max-replicas 1 --keep-warm-seconds 600
 ```
 
-The Express backend (`~/videoagent-backend.env` holds `NODE_ENV=production`, `PORT=3001`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `MEDIA_DOWNLOADER=opengrab`, `MEDIA_WORKER_SECRET=<the remix secret>`, plus the existing `VIDBEE_*` values):
+The Express backend (`~/videoagent-backend.env` holds `NODE_ENV=production`, `PORT=3001`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET` (same value as Netlify's; without it signed-in users get "Unauthorized"), `MEDIA_DOWNLOADER=opengrab`, `MEDIA_WORKER_SECRET=<the remix secret>`, plus the existing `VIDBEE_*` values):
 
 ```bash
 node scripts/beam-deploy-registered.mjs --name videoagent-backend --port 3001 --cwd backend \

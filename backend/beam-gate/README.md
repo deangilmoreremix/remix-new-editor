@@ -12,7 +12,8 @@ beam deploy backend/beam-gate/app.py:pod        # from the repository root
 Secrets (Beam, all required before deploying): `VIDBEE_GATE_TOKEN` (**the same value the downloader pod was started with**),
 `VIDBEE_SESSION_SECRET`, `VIDBEE_WEB_URL` (the pod's address, `https://<pod stub id>-3000.app.beam.cloud`; update it and redeploy the gate whenever
 the pod is redeployed), `VIDBEE_ALLOWED_USERS` (comma-separated user ids or emails; empty or unset means nobody), `SUPABASE_URL`,
-`SUPABASE_ANON_KEY` (the public key the web app already ships).
+`SUPABASE_ANON_KEY` (the public key the web app already ships), `SUPABASE_JWT_SECRET` (the Supabase project's JWT secret, the same value
+Netlify uses to sign the sign-in token; without it every signed-in person gets "Unauthorized". Find it in Supabase: Project Settings, API, JWT Secret).
 
 ## Route it from the site
 Netlify forwards `/api/vidbee/*` and `/vidbee/*` to this service's address (a rule in `public/_redirects`), so the cookie stays first-party.
