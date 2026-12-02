@@ -28,6 +28,51 @@
       { title: 'Cart closes',      start: '2026-12-23T23:59:00-05:00', end: '2026-12-24T01:00:00-05:00', label: 'Wed, Dec 23 \u00b7 11:59 PM ET', text: 'The launch offer ends. Final standings are locked.' }
     ],
     commission: 0.5,
+    terms: {
+      payoutShort: 'Paid after the refund window',
+      payoutTitle: 'Clear payouts',
+      payoutText: "Paid on the network's schedule once the refund window closes.",
+      cookieFaq: 'Placeholder: 90 days. The partner who sends the click gets the sale.',
+      payoutFaq: 'Placeholder: paid by the affiliate network after the 30-day refund window closes.',
+      items: [
+        { color: 'var(--lime)', title: 'Commission', text: '50% on the front-end and every upgrade. On recurring offers: 50% of the first payment, 30% of recurring payments. (Placeholder)' },
+        { color: 'var(--cyan)', title: 'Cookie', text: '90 days. The partner who sends the click gets the sale. (Placeholder)' },
+        { color: 'var(--purple)', title: 'Payouts', text: 'Paid by the affiliate network after the 30-day refund window closes. (Placeholder)' },
+        { color: 'var(--pink)', title: 'Refunds', text: 'Commissions on refunded or charged-back sales are reversed.' },
+        { color: 'var(--emerald)', title: 'Contest results', text: 'Judged on qualified sales at the end of each contest window. Ties split the prize. No minimums.' },
+        { color: 'var(--yellow)', title: 'Partner training', text: 'Live walkthrough, assets tour and Q&A: Tue Dec 15, 1:00 PM ET. Replay posted. (Placeholder)' }
+      ],
+      rules: [
+        'Disclose that you earn a commission.',
+        'Never promise income or show results you cannot back up.',
+        'No spam, and no trademark bidding on SmartVideo AI terms.',
+        'Use the approved claims and banners in your kit.',
+        'Review logins are personal: never share or post them.'
+      ]
+    },
+    tiers: [
+      { title: 'Pre-launch leads', color: 'var(--cyan)', note: 'Most qualified leads during the 3-day pre-launch.', rows: [['1st', 500], ['2nd', 300], ['3rd', 200]] },
+      { title: 'Main contest', color: 'var(--lime)', note: 'Most qualified sales across the 5-day cart.', rows: [['1st', 1300], ['2nd', 900], ['3rd', 600], ['4th', 400], ['5th', 300]] },
+      { title: 'Speed milestones', color: 'var(--purple)', note: 'First partner to hit each number of sales.', rows: [['First to 25 sales', 150], ['First to 50 sales', 250], ['First to 100 sales', 600]] },
+      { title: 'Team contest', color: 'var(--emerald)', note: 'Partner up. Combined sales of two partners count.', rows: [['1st team', 700], ['2nd team', 300]] },
+      { title: 'Bonus-page contest', color: 'var(--pink)', note: 'Bundle your own extras with SmartVideo AI.', rows: [['Best bonus page', 300], ['Best bonus package', 200]] },
+      { title: 'Closing contest', color: 'var(--yellow)', note: 'Most qualified sales in the final 36 hours.', rows: [['1st', 1500], ['2nd', 1000], ['3rd', 500]] }
+    ],
+    prizePool: 10000,
+    pricing: [
+      { dayOffset: 0, window: '11:00 AM to 11:00 PM', price: '$37', code: 'EARLY10', note: 'Early-bird price' },
+      { dayOffset: 1, window: 'All day', price: '$42', code: 'DAY2', note: 'Price steps up' },
+      { dayOffset: 2, window: 'All day', price: '$47', code: '', note: 'Regular launch price' },
+      { dayOffset: 3, window: 'Final 36 hours', price: '$47', code: 'LASTCALL', note: '$5 off, last chance' }
+    ],
+    swipes: [
+      { phase: 'Pre-launch', count: 3, when: 'pre', angle: 'Free bonus credits, what the studio makes and why it matters now.', color: 'var(--cyan)' },
+      { phase: 'Launch day', count: 2, when: 'open', angle: 'The doors are open, early-bird price and the launch bonus.', color: 'var(--lime)' },
+      { phase: 'Mid-cart', count: 2, when: 'mid', angle: 'Proof, workflow demos and the objections people raise.', color: 'var(--purple)' },
+      { phase: 'Upgrades', count: 2, when: 'mid', angle: 'Stories for Pro Unlimited, Agency and Teams.', color: 'var(--emerald)' },
+      { phase: 'FAQ', count: 1, when: 'mid', angle: 'The top questions answered in one email.', color: 'var(--yellow)' },
+      { phase: 'Closing', count: 4, when: 'close', angle: 'Four last-call emails, each with a different angle: the deadline, the FAQ, regret and the final call.', color: 'var(--pink)' }
+    ],
     calc: { customers: 120, aov: 72 },
     funnel: [
       { tag: 'Front-end', name: 'SmartVideo AI', price: 47, bullets: ['All creative studios', 'Starter credits', 'Commercial license'] },
@@ -299,6 +344,57 @@
   cust.addEventListener('input', calc); aov.addEventListener('input', calc);
   cust.addEventListener('change', function () { track('calc_used', { customers: +cust.value, aov: +aov.value }); });
   calc();
+
+  /* ---------- shared terms binding (one source for payout/cookie wording) ---------- */
+  $$('[data-bind]').forEach(function (n) { var v = CONFIG.terms[n.getAttribute('data-bind')]; if (v) n.textContent = v; });
+
+  /* ---------- contest tiers (totals are computed, so the headline can never drift) ---------- */
+  var tiersEl = $('#tiers'), poolSum = 0;
+  CONFIG.tiers.forEach(function (t, i) {
+    var sub = t.rows.reduce(function (a, r) { return a + r[1]; }, 0); poolSum += sub;
+    var c = el('div', 'tier rv'); c.style.setProperty('--c', t.color);
+    var top = el('div', 'tier-top'); top.appendChild(el('h4', '', t.title)); top.appendChild(el('b', '', money(sub))); c.appendChild(top);
+    c.appendChild(el('p', '', t.note));
+    var ul = el('ul'); t.rows.forEach(function (r) { var li = el('li'); li.appendChild(el('span', '', r[0])); li.appendChild(el('b', '', money(r[1]))); ul.appendChild(li); }); c.appendChild(ul);
+    tiersEl.appendChild(c); reveal(c, i);
+  });
+  $('#tierNote').textContent = 'Tiers add up to ' + money(poolSum) + (poolSum === CONFIG.prizePool ? ', the full prize pool.' : '. Check: the headline pool is ' + money(CONFIG.prizePool) + '.');
+  if (poolSum !== CONFIG.prizePool && window.console) console.warn('Prize tiers (' + poolSum + ') do not match prizePool (' + CONFIG.prizePool + ')');
+
+  /* ---------- launch pricing and coupon table ---------- */
+  var tbl = $('#priceTbl'), openAt = new Date(CONFIG.cartOpens);
+  function etDate(d, o) { return d.toLocaleDateString('en-US', Object.assign({ timeZone: 'America/New_York' }, o)); }
+  function etTime(d) { return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }); }
+  var heads = ['Day', 'Window (ET)', 'Front-end price', 'Coupon', 'Note'];
+  var head = el('div', 'tr th'); heads.forEach(function (t) { head.appendChild(el('span', '', t)); }); tbl.appendChild(head);
+  CONFIG.pricing.forEach(function (p) {
+    var d = new Date(openAt.getTime() + p.dayOffset * 864e5), r = el('div', 'tr'); r.setAttribute('role', 'row');
+    [etDate(d, { weekday: 'short', month: 'short', day: 'numeric' }), p.window, p.price, p.code || 'None', p.note].forEach(function (t, k) {
+      var s = el('span', k === 2 ? 'px' : (k === 3 && p.code ? 'code' : ''), t); s.setAttribute('data-l', heads[k]); r.appendChild(s);
+    });
+    tbl.appendChild(r);
+  });
+
+  /* ---------- partner terms + promotion rules ---------- */
+  var tg = $('#termsGrid');
+  CONFIG.terms.items.forEach(function (t, i) {
+    var b = el('div', 'bx span2 rv'); b.style.setProperty('--c', t.color); b.appendChild(el('h3', '', t.title)); b.appendChild(el('p', '', t.text)); tg.appendChild(b); reveal(b, i);
+  });
+  var rl = $('#rules'); rl.appendChild(el('h3', '', 'Promotion rules'));
+  var rul = el('ul'); CONFIG.terms.rules.forEach(function (r) { rul.appendChild(el('li', '', r)); }); rl.appendChild(rul);
+
+  /* ---------- swipes, phase by phase (closing times are computed from the close time) ---------- */
+  var sw = $('#swipes'), closeAt = new Date(CONFIG.schedule[CONFIG.schedule.length - 1].start), preAt = new Date(CONFIG.schedule[0].start);
+  function range(a, b) { var f = { month: 'short', day: 'numeric' }; return etDate(a, f) + (etDate(a, f) === etDate(b, f) ? '' : ' to ' + etDate(b, f)); }
+  var lastPre = new Date(openAt.getTime() - 864e5), dayAfter = new Date(openAt.getTime() + 864e5), dayBeforeClose = new Date(closeAt.getTime() - 864e5);
+  CONFIG.swipes.forEach(function (s, i) {
+    var b = el('div', 'bx span2 rv'); b.style.setProperty('--c', s.color);
+    var when = s.when === 'pre' ? range(preAt, lastPre) : s.when === 'open' ? etDate(openAt, { month: 'short', day: 'numeric' }) : s.when === 'mid' ? range(dayAfter, dayBeforeClose) : 'Before the cart closes';
+    var top = el('div', 'tier-top'); top.appendChild(el('h3', '', s.phase)); top.appendChild(el('b', 'chipn', s.count + (s.count === 1 ? ' email' : ' emails'))); b.appendChild(top);
+    b.appendChild(el('p', 'when', when)); b.appendChild(el('p', '', s.angle));
+    if (s.when === 'close') { b.appendChild(el('p', 'times', [7, 5, 3, 1].map(function (h) { return etTime(new Date(closeAt.getTime() - h * 36e5)); }).join('  ·  ') + ' ET')); }
+    sw.appendChild(b); reveal(b, i);
+  });
 
   /* ---------- sticky chip ---------- */
   var sticky = $('#sticky'), dismissed = false, heroEl = $('#top'), finalEl = $('#join');
