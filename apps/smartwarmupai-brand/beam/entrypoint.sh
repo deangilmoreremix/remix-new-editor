@@ -14,7 +14,7 @@ declare -A saved; for v in "${keep[@]}"; do saved[$v]="${!v:-}"; done
 mkdir -p "$RUN/nats" "$DATA/pg" "$DATA/blobs" "$DATA/redis" "$DATA/state"
 chown -R postgres:postgres "$DATA/pg"
 as_pg() { runuser -u postgres -- "$@"; }
-stop() { as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -m fast stop 2>/dev/null || true; redis-cli -p 16379 shutdown save 2>/dev/null || true; kill "${worker:-0}" "${consumer:-0}" "${backend:-0}" 2>/dev/null || true; }
+stop() { as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -m fast stop 2>/dev/null || true; redis-cli -p 16379 shutdown save 2>/dev/null || true; for p in "${worker:-}" "${consumer:-}" "${backend:-}"; do [ -z "$p" ] || kill "$p" 2>/dev/null || true; done; }  # only PIDs that exist: `kill 0` would signal this whole process group
 trap 'stop; exit 0' TERM INT
 
 [ -f "$DATA/pg/PG_VERSION" ] || as_pg "$PGBIN/initdb" -D "$DATA/pg" -A trust >/dev/null
@@ -36,7 +36,7 @@ cd /app/src
 backend=$!
 # The consumer and worker need the API up first: the worker fetches mailbox keys from it.
 api_ready=
-for _ in $(seq 1 90); do curl -fs localhost:8080/health >/dev/null 2>&1 && { api_ready=1; break; }; sleep 1; done
+for _ in $(seq 1 90); do curl -fs --connect-timeout 2 --max-time 10 localhost:8080/health >/dev/null 2>&1 && { api_ready=1; break; }; sleep 1; done
 [ -n "$api_ready" ] || { echo "the API did not become healthy within 90s; stopping the pod so it restarts" >&2; stop; exit 1; }
 /app/bin/consumer &
 consumer=$!
