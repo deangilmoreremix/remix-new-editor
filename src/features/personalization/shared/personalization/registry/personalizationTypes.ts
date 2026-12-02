@@ -9,7 +9,7 @@
  * `processing` says where it runs: local (in-browser, no inference fee), premium (existing cloud provider, existing credit/BYOK rules,
  * explicit user action required), or both (the user chooses; never an automatic fallback from local to premium).
  */
-import { usableEngines, type CapabilityId } from './modelCapabilityRegistry'
+import { experimentalEngines, usableEngines, type CapabilityId } from './modelCapabilityRegistry'
 
 export type CategoryId =
   | 'business' | 'prospect' | 'products' | 'marketing' | 'visual' | 'person' | 'scene'
@@ -134,7 +134,7 @@ export const PERSONALIZATION_CATEGORIES: readonly PersonalizationCategory[] = [
   {
     id: 'talking', label: 'Talking Photo & Spokesperson', icon: 'Smile', summary: 'Photo animation and avatars. Likeness and voice permission required.',
     features: [
-      f('talking-photo', 'Talking photograph', 'Planned. Distinct from avatar animation and from lip sync of existing video.', 'local', 'planned', { requires: ['talking-photo'] }),
+      f('talking-photo', 'Talking photograph (basic)', 'Animate an authorized photo with speech: simple 2D mouth movement, free in your browser. Experimental: not realistic lip sync, and not lip sync of an existing video.', 'local', 'experimental', { requires: ['talking-photo'], existing: 'localAI/face/*' }),
       f('avatar', 'Prepared avatar spokesperson', 'Planned (3D avatar).', 'local', 'planned', { requires: ['avatar-3d'] }),
       f('avatar-premium', 'AI influencer / avatar (premium)', 'Existing AI Influencer Studio.', 'premium', 'ready', { existing: 'src/components/InfluencerStudio.js' }),
     ],
@@ -190,7 +190,8 @@ export function featureAvailability(feature: PersonalizationFeature, device: Dev
   for (const cap of feature.requires ?? []) {
     // capabilities already served by shipped, non-registry engines (segmentation / upscale are handled by existing workers)
     if (cap === 'segmentation' || cap === 'upscale') continue
-    if (usableEngines(cap).length === 0) return { selectable: false, reason: `Needs ${CAPABILITY_LABEL[cap] ?? cap}, which is not available yet.` }
+    const engines = feature.status === 'experimental' ? experimentalEngines(cap) : usableEngines(cap)
+    if (engines.length === 0) return { selectable: false, reason: `Needs ${CAPABILITY_LABEL[cap] ?? cap}, which is not available yet.` }
   }
   if (!device.hasIndexedDb && needsModel) return { selectable: false, reason: 'Storage is blocked, so models cannot be cached.' }
   return { selectable: true }

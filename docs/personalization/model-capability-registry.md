@@ -6,13 +6,14 @@ else must be checked before it is used in production.
 
 | Engine | Purpose | Status | Licence | Verified | Languages claimed |
 |---|---|---|---|---|---|
-| Kokoro 82M (kokoro-js) | Text to speech | production (shipped in CineGen, used by Smart Speech "Local voice") | Apache-2.0 | yes (read by `models-audio.ts` from the model card) | English only |
+| Kokoro 82M (kokoro-js) | Text to speech | production (shipped in CineGen, used by Smart Speech "Local voice") | Apache-2.0 | yes (read by `models-audio.ts` from the model card) | English only. The model ships es/fr/it/pt/hi/ja/zh voices, but kokoro-js's phonemizer is English-only, so they cannot be used (see the audit doc) |
 | Whisper tiny / base / small, timestamped | Transcription | production for captions (shipped); **word timing is approximate** (about 0.2-0.4 s late), so transcript-driven audio replacement is experimental | tiny declared MIT in `localAI/engine.ts`; the app's own consent prompt says Apache-2.0 for the Whisper models | **no** (cards not re-read here, and the two in-repo statements disagree) | none claimed |
 | Chatterbox (Transformers.js demo) | Voice cloning | research (not validated: about 1 GB, WebGPU, none available in the test sandbox) | MIT (read from the Hugging Face tags) | yes | none |
 | Pocket TTS (Kyutai) via pocket-tts-web | Voice cloning | research (not integrated: about 190 MB INT8 ONNX on WebAssembly, needs a 1,300-line inference worker ported; ONNX hosting unclear) | models CC-BY-4.0 (attribution), web port code Apache-2.0 per its README (no LICENSE file) | yes | none |
 | HeadTTS | Text to speech with visemes | research | unknown | no | none |
 | OPUS-MT (Helsinki-NLP via Xenova ONNX) | Text translation | **production for text** (six pairs verified in Chromium) | en-es, en-fr, es-en, fr-en, de-en apache-2.0; en-de CC-BY-4.0 (attribution added automatically). The Xenova conversions have no licence tag of their own | yes (upstream tags) | en, es, fr, de |
-| MediaPipe Face Landmarker | Face tracking | research | unknown | no | none |
+| MediaPipe Face Landmarker | Face tracking | **experimental** (works in Chromium: 478 landmarks, 188 ms; used by the talking photo) | package Apache-2.0; the model card was not read | no | none |
+| Audio to face (LAM Audio2Expression ONNX int8, `enconvo/avatar-lipsync-1-onnx`) | Speech to ARKit blendshapes (drives a photo or avatar; **not** lip sync of video) | **experimental** (verified in Chromium; output follows speech, look is basic) | Apache-2.0 (card); base-model licences not separately checked | yes (card) | language-independent in principle, none claimed |
 | MuseTalk (ONNX conversion) | Lip sync | research | code, weights and sub-models each unchecked | no | none |
 | Wav2Lip original weights | Lip sync | **blocked** | non-commercial | no | none |
 | Ampixa TalkingHead | Talking photo | research (prototype) | unknown | no | none |

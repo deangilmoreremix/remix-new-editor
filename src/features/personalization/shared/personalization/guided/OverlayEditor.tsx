@@ -31,6 +31,7 @@ import { PersonalizationTypePicker } from './PersonalizationTypePicker'
 import { SpokenPersonalizationPanel } from './SpokenPersonalizationPanel'
 import { TranslatePanel } from './TranslatePanel'
 import { BatchSpeechPanel } from './BatchSpeechPanel'
+import { TalkingPhotoPanel } from './TalkingPhotoPanel'
 import { useSelectedFeatures } from '../registry/selectionStore'
 import { getCategory } from '../registry/personalizationTypes'
 import { CaptionsPanel } from './CaptionsPanel'
@@ -307,6 +308,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const voiceSelected = [...(getCategory('voice')?.features ?? []), ...(getCategory('language')?.features ?? [])].some((f) => selectedFeatures.includes(f.id))
   const translateSelected = selectedFeatures.includes('translate')
   const batchSelected = selectedFeatures.includes('batch-queue')
+  const talkingSelected = selectedFeatures.includes('talking-photo')
   const fieldPrefix = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const stageWidth = useStageWidth(stageRef)
@@ -1098,6 +1100,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           {voiceSelected && <SpokenPersonalizationPanel />}
           {translateSelected && <TranslatePanel />}
           {batchSelected && <BatchSpeechPanel />}
+          {talkingSelected && <TalkingPhotoPanel />}
           <CaptionsPanel inputProps={inputProps} />
           <CutoutPanel inputProps={inputProps} />
           <div style={labelStyle}>Layers</div>

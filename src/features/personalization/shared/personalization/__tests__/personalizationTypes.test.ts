@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { PERSONALIZATION_CATEGORIES, featureAvailability, searchFeatures, getCategory } from '../registry/personalizationTypes'
-import { MODEL_CAPABILITIES, usableEngines, verifiedLanguages } from '../registry/modelCapabilityRegistry'
+import { MODEL_CAPABILITIES, experimentalEngines, usableEngines, verifiedLanguages } from '../registry/modelCapabilityRegistry'
 
 const device = { hasWasm: true, hasWebGpu: false, hasIndexedDb: true }
 const all = PERSONALIZATION_CATEGORIES.flatMap((c) => c.features)
@@ -24,7 +24,7 @@ describe('personalization type registry', () => {
   })
 
   it('keeps free local lip sync, cloning, translation and talking photo off', () => {
-    for (const id of ['lipsync-local', 'voice-clone', 'talking-photo', 'avatar', 'dubbing']) {
+    for (const id of ['lipsync-local', 'voice-clone', 'avatar', 'dubbing']) {
       const feat = all.find((x) => x.id === id)!
       expect(feat, id).toBeTruthy()
       expect(featureAvailability(feat, device).selectable, id).toBe(false)
@@ -42,6 +42,15 @@ describe('personalization type registry', () => {
     const off = featureAvailability(spoken, { ...device, hasWasm: false })
     expect(off.selectable).toBe(false)
     expect(off.reason).toMatch(/WebAssembly/)
+  })
+
+  it('lets the experimental talking photo be turned on (it has an experimental engine) but never as production', () => {
+    const tp = all.find((x) => x.id === 'talking-photo')!
+    expect(tp.status).toBe('experimental')
+    expect(featureAvailability(tp, device).selectable).toBe(true)
+    expect(experimentalEngines('talking-photo').map((m) => m.id)).toEqual(['audio2face-lam'])
+    expect(experimentalEngines('lip-sync-local')).toEqual([]) // free real-person lip sync stays off
+    expect(featureAvailability(tp, { ...device, hasWasm: false }).selectable).toBe(false)
   })
 
   it('keeps model-free local features working on a browser without WebAssembly (unsupported-browser handling)', () => {
@@ -68,14 +77,14 @@ describe('model capability registry', () => {
   it('only marks a licence verified where it was actually read', () => {
     expect(MODEL_CAPABILITIES.find((m) => m.id === 'kokoro-82m')!.license.verified).toBe(true)
     // licences actually read from the Hugging Face model cards / tags during this work
-    const read = new Set(['kokoro-82m', 'opus-mt', 'chatterbox-browser', 'pocket-tts'])
+    const read = new Set(['kokoro-82m', 'opus-mt', 'chatterbox-browser', 'pocket-tts', 'audio2face-lam'])
     for (const m of MODEL_CAPABILITIES.filter((x) => (x.status === 'research' || x.status === 'blocked') && !read.has(x.id))) expect(m.license.verified, m.id).toBe(false)
     // and nothing that was only read may be called production unless it ran in a browser
     for (const id of ['chatterbox-browser', 'pocket-tts']) expect(MODEL_CAPABILITIES.find((m) => m.id === id)!.status).toBe('research')
   })
 
   it('has no production lip sync, cloning, talking-photo or avatar engine (translation is the one verified addition), and blocks original Wav2Lip', () => {
-    for (const cap of ['lip-sync-local', 'voice-cloning', 'talking-photo', 'avatar-3d'] as const) expect(usableEngines(cap)).toEqual([])
+    for (const cap of ['lip-sync-local', 'voice-cloning', 'talking-photo', 'avatar-3d'] as const) expect(usableEngines(cap)).toEqual([]) // nothing here is production
     expect(usableEngines('translation').map((m) => m.id)).toEqual(['opus-mt'])
     expect(MODEL_CAPABILITIES.find((m) => m.id === 'wav2lip-original')!.status).toBe('blocked')
   })

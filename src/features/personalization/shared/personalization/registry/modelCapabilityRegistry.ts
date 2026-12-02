@@ -38,7 +38,7 @@ export const MODEL_CAPABILITIES: readonly ModelCapability[] = [
     languages: ['en'],
     features: { voiceSelection: true, cloning: false, speed: true, expressiveness: false, pronunciation: true },
     sourceUrl: 'https://huggingface.co/hexgrad/Kokoro-82M',
-    notes: 'Already shipped in CineGen (AudioModelManager: consent, cache, cancel, WebGPU->WASM fallback). Pronunciation = text substitution before synthesis. No voice cloning.',
+    notes: 'Already shipped in CineGen (AudioModelManager: consent, cache, cancel, WebGPU->WASM fallback). Pronunciation = text substitution before synthesis. No voice cloning. The model also ships es/fr/it/pt/hi/ja/zh voices, but the kokoro-js phonemizer accepts English dialects only (es and fr-fr are rejected), so non-English speech is NOT available.',
   },
   {
     id: 'whisper-tiny-timestamped', name: 'Whisper tiny (word timestamps)', capability: 'stt', status: 'production', local: true,
@@ -75,10 +75,18 @@ export const MODEL_CAPABILITIES: readonly ModelCapability[] = [
     notes: 'Text only. Verified in Chromium: en to es/fr/de and es/fr/de to en (names protected by placeholders; raw braces are unsafe). Domain words can be mistranslated (quote, appointment), so output is editable. Spoken translation is NOT offered: local voices are English only.',
   },
   {
-    id: 'mediapipe-face-landmarker', name: 'MediaPipe Face Landmarker', capability: 'face-tracking', status: 'research', local: true,
-    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [], features: {},
+    id: 'mediapipe-face-landmarker', name: 'MediaPipe Face Landmarker', capability: 'face-tracking', status: 'experimental', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown', note: 'The @mediapipe/tasks-vision package is Apache-2.0; the face_landmarker.task model card was not read here.' },
+    languages: [], features: {},
     sourceUrl: 'https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js',
-    notes: '@mediapipe/tasks-vision is already a dependency (selfie segmentation). Face tracking for lip sync is a later phase.',
+    notes: 'Runs in Chromium on WebAssembly (CPU): one face, 478 landmarks, 188 ms on the 528 px test portrait; 3.8 MB model fetched from Google on first use after a prompt. Used by the talking photo, with size/edge/turned-away checks and a face picker.',
+  },
+  {
+    id: 'audio2face-lam', name: 'Audio to face (LAM Audio2Expression, ONNX int8)', capability: 'talking-photo', status: 'experimental', local: true,
+    license: { id: 'apache-2.0', verified: true, commercialUse: true, note: 'Read from the Hugging Face card of enconvo/avatar-lipsync-1-onnx (bases: myned-ai/wav2arkit_cpu, 3DAIGC/LAM_audio2exp, facebook/wav2vec2-base-960h). LICENSE and NOTICE ship with the model. Base-model licences were not separately checked.' },
+    languages: [], features: {},
+    sourceUrl: 'https://huggingface.co/enconvo/avatar-lipsync-1-onnx',
+    notes: 'Speech audio to 52 ARKit blendshapes at 30 fps (146.5 MB). Measured in Chromium on WebAssembly: loads in about 1 s after a 3 s download, 8 s of audio animated in 2.8 s (faster than real time on the sandbox CPU). Channel order is ALPHABETICAL (Apple order read jawOpen as all zeros). Mouth channels follow loudness (lower-lip r about 0.6, jawOpen r 0.51) and are about 5x lower in silence; jawOpen peaks at only 0.18, so renderers must scale it. It drives a face rig or a photo; it generates no pixels, so it is NOT lip sync of an existing video.',
   },
   {
     id: 'musetalk-onnx', name: 'MuseTalk (ONNX conversion)', capability: 'lip-sync-local', status: 'research', local: true,
@@ -107,9 +115,14 @@ export const MODEL_CAPABILITIES: readonly ModelCapability[] = [
 
 export const getModelCapability = (id: string) => MODEL_CAPABILITIES.find((m) => m.id === id)
 
-/** What the UI may enable: only entries that are production AND local. */
+/** What a PRODUCTION feature may enable: only entries that are production AND local. */
 export function usableEngines(capability: CapabilityId): ModelCapability[] {
   return MODEL_CAPABILITIES.filter((m) => m.capability === capability && m.status === 'production')
+}
+
+/** What an EXPERIMENTAL feature may enable: production or experimental engines (never research or blocked). */
+export function experimentalEngines(capability: CapabilityId): ModelCapability[] {
+  return MODEL_CAPABILITIES.filter((m) => m.capability === capability && (m.status === 'production' || m.status === 'experimental'))
 }
 
 /** Languages that are actually verified for a capability (union of production engines). Empty means "do not advertise any". */

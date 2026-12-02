@@ -24,6 +24,9 @@ Sources: a read-only audit of this repo and of OpenHiggsBolt (SmartVideo GO), an
 | **Local translation** (OPUS-MT, text): en to es/fr/de and es/fr/de to en; names protected, editable output, attribution for the CC-BY pair | Built, unit-tested and **verified in Chromium** (all six pairs) | `localAI/translation/LocalTranslationEngine.ts`, `guided/TranslatePanel.tsx` |
 | **Batch spoken lines**: one personalized line per saved contact, pause / resume / cancel / retry, duplicate skip, checkpoints and recovery after reload | Built, unit-tested and **verified in Chromium** (pause, duplicate, failure, reload recovery, transcribed results) | `localAI/batch/*`, `guided/BatchSpeechPanel.tsx` |
 | **Pronunciation overrides** ("Nguyen = win") in Smart Speech's Local voice, saved with the voice | Built, unit-tested and **verified in Chromium** | `lib/editor/agent/smartSpeech*.js`, `localSpeech.js` |
+| **Audio to face animation** (speech to 52 ARKit blendshapes, 30 fps; Apache-2.0 ONNX model) | Built, unit-tested and **verified in Chromium**; the model's channel order was measured, not assumed | `localAI/face/AudioToFaceEngine.ts` |
+| **Face tracking** for a photo (MediaPipe, 478 landmarks): face picker, too-small / cut-off / turned-away checks | Built, unit-tested and **verified in Chromium** (one still image; not tracking across video frames) | `localAI/face/FaceTrackingEngine.ts` |
+| **Talking photo (basic, experimental)**: authorized photo + typed or uploaded speech to a WebM with the mouth moving and an "AI-generated" label | Built, component-tested and **run end to end in Chromium**; the look is crude (see below) | `localAI/face/talkingPhoto.ts`, `guided/TalkingPhotoPanel.tsx` |
 
 ## Existing features this change reuses (not rebuilt)
 
@@ -48,11 +51,11 @@ Sources: a read-only audit of this repo and of OpenHiggsBolt (SmartVideo GO), an
 
 | Requested capability | Classification | Notes |
 |---|---|---|
-| Free real-person lip sync (MuseTalk and others) | Needs AI model research, needs licence check | **Stays disabled.** Premium lip sync is untouched. ONNX Runtime Web alone is not lip sync. No model has been validated, and the test sandbox has no WebGPU. Original Wav2Lip weights are non-commercial and are excluded. |
-| Automatic face tracking, partial lip sync pipeline | Missing, needs browser implementation | MediaPipe is already a dependency (segmentation). |
-| Talking photo, prepared avatars (TalkingHead, HeadTTS, Avatarz) | Missing, needs research and licence check | Ampixa TalkingHead is a prototype and is not to be presented as production-ready. |
+| Free real-person lip sync (MuseTalk and others) | Researched, **blocked** | **Stays disabled.** Premium lip sync is untouched. Hugging Face search: MuseTalk has MIT-tagged builds only for Apple MLX (no ONNX or browser build); the Wav2Lip ONNX variants carry licence `other` or none; LatentSync is openrail++ and not browser-ready. The Apache-2.0 audio-to-face model generates no pixels, so it cannot re-render a real person's mouth. Original Wav2Lip weights are non-commercial and excluded. No candidate passes. |
+| Face tracking across video frames, partial lip sync pipeline | Not done | Face finding works on a still photo (above). Tracking a speaker through a video, with confidence flags per frame, is not built. |
+| Prepared 3D avatars (TalkingHead, HeadTTS, Avatarz), realistic photo animation | Not done | The basic talking photo is built; realistic animation and 3D avatars are not. The audio-to-face weights could drive a 3D avatar rig, but no rig, avatar or licence was assessed. Ampixa TalkingHead is a prototype and is not to be presented as production-ready. |
 | Voice cloning | **Researched, not integrated** | Licences read from Hugging Face: Chatterbox MIT; Pocket TTS CC-BY-4.0 (attribution) with an Apache-2.0 web port. Chatterbox's quantized ONNX is about 1 GB and targets WebGPU, which the sandbox lacks. Pocket TTS web is about 190 MB of INT8 ONNX on WebAssembly (a plausible CPU option) but needs a 1,300-line custom inference worker ported and its README does not say where the ONNX files are hosted. Cloned-voice similarity cannot be judged by transcription, so it needs a listening test. `VoiceAuthorizationService` is in place so cloning cannot be enabled without recorded consent. |
-| Spoken translation / multilingual dubbing | Missing | Text translation is done. The local voices are English only, so translated speech is not offered. |
+| Spoken translation / multilingual dubbing | Researched, **blocked** | Text translation is done. Kokoro ships Spanish, French, Italian, Portuguese, Hindi, Japanese and Chinese voices (and no German one), but kokoro-js's `phonemizer` accepts English dialects only (`es` and `fr-fr` are rejected: valid ids are `en`, `en-gb`, `en-us` and variants), so those voices cannot be used. A multilingual phonemizer such as espeak-ng WASM is GPL-3.0 and would need your approval. |
 | Batch **video** rendering and publishing | Missing | The batch queue produces spoken audio only. Rendering and publishing stay with the existing per-contact export and link flows. |
 | Before/after comparison of speech and lip sync | Partial | Existing `BeforeAfterPreview` covers visuals only. |
 | Persisting the picker selection in the saved project | Not done | Held in browser storage per source (it survives reloads); no schema change, so every existing saved project opens as before. |
@@ -84,6 +87,13 @@ Environment: a cloud sandbox, headless Chromium, CPU/WASM. **Single runs, not be
 | Batch audio transcribed back | `Hi Samantha, I made this video for Z Plumbing.` / `Hi Maria, … Pine Street Dental.` / `Hi Omar, … Haddad Roofing.` (each prospect heard their own names) |
 | Batch recovery after a page reload mid-run | The interrupted-batch prompt appeared, "Resume it" finished every job. That finished jobs are not redone is covered by a unit test, not shown in the browser run |
 | **Pronunciation** | Without an override the voice said `Newian Cleaners`; with `Nguyen = win` it said `win cleaners` |
+| **Audio-to-face model** (146.5 MB, Apache-2.0) | Downloaded in 3.3 s, loaded in 1.1 s, 8 s of audio animated in 2.8 s (faster than real time on the sandbox CPU, WebAssembly). Output channel order is **alphabetical**: Apple's order read `jawOpen` as all zeros |
+| Does its output follow speech? | Yes: `mouthLowerDown` r about 0.6 with loudness, `jawOpen` r 0.51, mouth activity about 5x lower in silence. `jawOpen` peaks at only 0.18, so renderers scale it. This shows the signal tracks speech, not that it looks right |
+| **Face tracking** on the app's own portrait | 1 face, 478 landmarks, 188 ms, passes the size/edge/turned checks |
+| **Talking photo end to end** through the real panel | Permission box gates the photo input and the run button; three prompts (face model 3.8 MB, voice 93 MB, face animation 147 MB) each appear before their download; a 5.47 s `talking-photo.webm` was produced in 29.5 s including all downloads; the mouth region of the recorded file changes frame to frame (up to 26.6 mean pixel difference) |
+| Look of the talking photo | **Crude.** Mouth-flap, not realistic lip sync: the open mouth reads as a dark shape and the closed frame is the original photo. Only one small (132 px), broadly smiling portrait was tested. Frames were sent to the owner to judge |
+| MediaRecorder WebM | Has no duration header (browsers show no length until seeked); re-muxing, for example with mediabunny, would fix it and is not done |
+| Spoken Spanish / French through Kokoro | **Not possible with this stack** (English-only phonemizer, see the not-built table) |
 | WebGPU in the sandbox | Not available (`navigator.gpu` is missing, even with software-rendering flags), so nothing GPU-only could be tested |
 
 ### The spoken-name replacement is experimental: what was measured
@@ -102,6 +112,7 @@ Consequences built into the product: the transcript editor defaults to the more 
 
 - The picker, speech, translate and batch panels inside the **full** Personalization Modal flow (they were mounted standalone and in jsdom; reaching the editor step needs a stubbed business and video).
 - Real recorded speech (all source audio so far is synthetic) and the spoken-name replacement on real footage.
+- The talking photo on other photos (only one small portrait was tested), on non-smiling faces, and with real recorded audio; and how it looks to a viewer.
 - WebGPU, and any browser other than Chromium.
 - Preview/export parity of the added voiceover track beyond the existing audio mixer's own tests.
 - Translation quality beyond one marketing sentence per pair, and any language pair other than the six listed.
