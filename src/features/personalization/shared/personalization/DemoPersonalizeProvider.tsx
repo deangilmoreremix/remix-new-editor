@@ -4341,6 +4341,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const uploadErrors: string[] = []
     const storedAssets = createdAssets.filter((asset) => asset.file)
     for (const asset of storedAssets) {
+      // A signed-out visitor has no storage owner, so an image they downloaded stays in this session
+      // (its local copy) instead of attempting an upload that can only fail with a sign-in error.
+      if (access === 'anonymous') {
+        setAssetUploadStatus(asset.id, 'ready', null)
+        continue
+      }
       try {
         await uploadAsset(asset)
       } catch (e) {
@@ -4392,7 +4398,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       clientName: clientForm.businessName || clientForm.name || undefined,
     })
     return createdAssets.map((asset) => asset.sourceDiscoveredAssetId).filter((id): id is string => Boolean(id))
-  }, [discoveredAssets, setAssets, uploadAsset, clientForm, createOwnedAsset, access])
+  }, [discoveredAssets, setAssets, uploadAsset, setAssetUploadStatus, clientForm, createOwnedAsset, access])
 
   /** Remove assets that were placed automatically for the previous business. */
   const removeAutoImportedAssets = useCallback(() => {
