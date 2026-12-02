@@ -8,12 +8,15 @@
 const PREFIX = 'sv-notify-queue:';
 const MAX_OPS = 200;
 
+// A browser whose IndexedDB never answers (some private modes) must not hang the app: every storage call gives up after a few seconds.
+const withTimeout = (p, ms = 4000) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('storage timeout')), ms))]);
+
 async function defaultKv() {
   const m = await import('idb-keyval');
-  return { get: m.get, set: m.set, del: m.del };
+  return { get: (k) => withTimeout(m.get(k)), set: (k, v) => withTimeout(m.set(k, v)), del: (k) => withTimeout(m.del(k)) };
 }
 
-export function createOfflineQueue({ kv = null } = {}) {
+export function createOfflineQueue({ kv = null, onQueued = null } = {}) {
   let store = kv;
   const kvp = async () => { store = store || await defaultKv(); return store; };
   const key = (userId) => `${PREFIX}${userId}`;
@@ -26,7 +29,9 @@ export function createOfflineQueue({ kv = null } = {}) {
       const ops = await read(userId);
       if (ops.some((o) => o.id === op.id)) return true;
       ops.push({ ...op, at: Date.now() });
-      return write(userId, ops);
+      const ok = await write(userId, ops);
+      if (ok) { try { onQueued?.(); } catch { /* ignore */ } }
+      return ok;
     },
     async size(userId) { return userId ? (await read(userId)).length : 0; },
     /**

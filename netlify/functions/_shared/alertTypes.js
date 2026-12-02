@@ -25,8 +25,11 @@ export const CATEGORY_LABELS = Object.freeze({
 /** The retarget alert types the owner opts into one by one (enabled_types). Every other type (studio, system, ...) follows the push switch only. */
 export const RETARGET_TYPES = Object.freeze(Object.keys(CATEGORY_BY_TYPE).filter((t) => !PUBLISH_TYPES.includes(t)));
 
-/** A same-site relative link ("/path"), or null. Never "//host", "/\\host" or an absolute URL. */
+/** A same-site relative link ("/path"), or null. Never "//host", "/\\host", an absolute URL, or text with control characters. */
 export function safeActionUrl(raw) {
   const u = String(raw ?? '');
-  return u.length > 0 && u.length <= 500 && /^\/[^/\\]/.test(u) && !/[\u0000-\u001f]/.test(u) ? u : (u === '/' ? '/' : null);
+  if (u === '/') return '/';
+  if (u.length === 0 || u.length > 500 || !/^\/[^/\\]/.test(u)) return null;
+  for (let i = 0; i < u.length; i += 1) if (u.charCodeAt(i) < 32) return null;
+  return u;
 }
