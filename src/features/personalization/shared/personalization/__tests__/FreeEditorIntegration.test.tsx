@@ -31,7 +31,7 @@ vi.mock('../image-editor/freeEditorResult', async (importOriginal) => ({
 const PNG = 'data:image/png;base64,iVBORw0KGgo='
 const asset = { id: 'p1', name: 'Photo', imageUrl: PNG, originalImageUrl: PNG, category: 'product' as const, source: 'discovered' as const, businessName: 'Acme', industry: 'Retail' }
 
-describe('Free Editor entry points in the personalization image editor', () => {
+describe('SmartVid Free Editor entry points in the personalization image editor', () => {
   let handle: { close: ReturnType<typeof vi.fn> }
   beforeEach(() => {
     handle = { close: vi.fn() }
@@ -47,17 +47,17 @@ describe('Free Editor entry points in the personalization image editor', () => {
     return { onClose, onApply, ...view }
   }
 
-  it('adds one Free Editor button in simple mode and leaves every existing control in place', () => {
+  it('adds one SmartVid Free Editor button in simple mode and leaves every existing control in place', () => {
     mount()
-    expect(screen.getByTestId('image-editor-free-editor-simple').textContent).toMatch(/Free Editor/)
+    expect(screen.getByTestId('image-editor-free-editor-simple').textContent).toMatch(/SmartVid Free Editor/)
     for (const label of ['Advanced Edit', 'Safe Area', 'Use Edited Asset', 'Remove Background', 'Ask SmartVid AI']) expect(screen.getAllByText(label).length, label).toBeGreaterThan(0)
   })
 
-  it('adds one Free Editor item to the advanced rail, after the Mask button, without changing the groups', () => {
+  it('adds one SmartVid Free Editor item to the advanced rail, after the Mask button, without changing the groups', () => {
     mount()
     fireEvent.click(screen.getByText('Advanced Edit'))
     const rail = screen.getByTestId('image-editor-free-editor-rail')
-    expect(rail.textContent).toMatch(/Free Editor/)
+    expect(rail.textContent).toMatch(/SmartVid Free Editor/)
     expect(screen.getByText('Select / Mask Area')).toBeTruthy()
     for (const group of ['Background', 'Objects', 'Smart', 'Effects', 'Transform', 'People', 'Product', 'Brand', 'Text', 'Scene', 'Video']) expect(screen.getAllByText(group).length, group).toBeGreaterThan(0)
   })
@@ -67,13 +67,13 @@ describe('Free Editor entry points in the personalization image editor', () => {
     fireEvent.click(screen.getByTestId('image-editor-free-editor-simple'))
     await waitFor(() => expect(openPhotoEditor).toHaveBeenCalledTimes(1))
     const opts = openPhotoEditor.mock.calls[0][0]
-    expect(opts.title).toBe('Free Editor')
+    expect(opts.title).toBe('SmartVid Photo Editor')
     expect(opts.imageBlob).toBeInstanceOf(Blob)
     expect(opts.imageBlob.type).toBe('image/png')
     expect(editSmartVideoGoImage).not.toHaveBeenCalled()
   })
 
-  it('only opens one Free Editor at a time', async () => {
+  it('only opens one SmartVid Free Editor at a time', async () => {
     mount()
     fireEvent.click(screen.getByTestId('image-editor-free-editor-simple'))
     await waitFor(() => expect(openPhotoEditor).toHaveBeenCalledTimes(1))
@@ -96,7 +96,7 @@ describe('Free Editor entry points in the personalization image editor', () => {
     expect(editSmartVideoGoImage).not.toHaveBeenCalled()
   })
 
-  it('cancelling the Free Editor adds no version and allows opening it again', async () => {
+  it('cancelling the SmartVid Free Editor adds no version and allows opening it again', async () => {
     mount()
     fireEvent.click(screen.getByTestId('image-editor-free-editor-simple'))
     await waitFor(() => expect(openPhotoEditor).toHaveBeenCalledTimes(1))
@@ -124,13 +124,13 @@ describe('Free Editor entry points in the personalization image editor', () => {
     return { ...first, onClose }
   }
 
-  it('sanity: Escape closes this dialog when the Free Editor is not open', () => {
+  it('sanity: Escape closes this dialog when the SmartVid Free Editor is not open', () => {
     const { onClose } = mountWithKeys()
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('Escape closes only the Free Editor, not this dialog, while it is open', async () => {
+  it('Escape closes only the SmartVid Free Editor, not this dialog, while it is open', async () => {
     const { onClose } = mountWithKeys()
     fireEvent.click(screen.getByTestId('image-editor-free-editor-simple'))
     await waitFor(() => expect(openPhotoEditor).toHaveBeenCalled())
@@ -141,7 +141,7 @@ describe('Free Editor entry points in the personalization image editor', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 
-  it('closing this dialog closes the Free Editor too', async () => {
+  it('closing this dialog closes the SmartVid Free Editor too', async () => {
     const { rerender, onClose, onApply } = mount()
     fireEvent.click(screen.getByTestId('image-editor-free-editor-simple'))
     await waitFor(() => expect(openPhotoEditor).toHaveBeenCalled())

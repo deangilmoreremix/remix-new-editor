@@ -493,8 +493,8 @@
       "answer": "Paint over what you want gone, then Apply Edit. An on-device AI model fills the gap. The first use downloads a model of about 200 MB (kept for later), and one pass takes roughly 25 to 40 seconds. Paint slightly beyond the object's edge for the best result; quality varies with the scene."
     },
     {
-      "question": "What is the Photo Editor?",
-      "answer": "A full-screen layered editor opened from the Free tools section or from a result with 'Open in Photo Editor'. It has layers, blend modes, masks, a brush and eraser, text, shapes, collage templates, a non-destructive effects stack per layer, undo/redo, before/after, project saving and export (PNG, JPEG, WebP). Everything runs on your device."
+      "question": "What is the SmartVid Photo Editor?",
+      "answer": "A full-screen layered editor opened from the Free tools section or from a result with 'Open in SmartVid Photo Editor'. It has layers, blend modes, masks, a brush and eraser, text, shapes, collage templates, a non-destructive effects stack per layer, undo/redo, before/after, project saving and export (PNG, JPEG, WebP). Everything runs on your device."
     },
     {
       "question": "What does Apply LUT / Look do?",

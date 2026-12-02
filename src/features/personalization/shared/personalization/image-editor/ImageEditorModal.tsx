@@ -1067,13 +1067,13 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
       const videoReady = currentVersion.videoReady
       freeEditorRef.current = openPhotoEditor({
         imageBlob: dataUrlToBlob(sourceDataUrl),
-        title: 'Free Editor',
+        title: 'SmartVid Photo Editor',
         onDone: async ({ blob }) => {
           freeEditorRef.current = null
           try {
             const encoded = await encodeFreeEditorResult(blob, browserEncodeDeps())
             appendVersionRef.current({
-              label: 'Free Editor',
+              label: 'SmartVid Free Editor',
               dataUrl: encoded.dataUrl,
               operation: 'local_adjustments',
               prompt: '',
@@ -1332,7 +1332,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
             {/* Free, on-device editor: layers, masks, effects, remove objects. Added below the existing controls so nothing above it moves. */}
             <div>
               <button type="button" data-testid="image-editor-free-editor-simple" onClick={openFreeEditor} disabled={Boolean(busyLabel) || saving} title="Open the free, on-device editor: layers, masks, effects, remove objects. Runs in your browser." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
-                <SlidersHorizontal size={14} /> Free Editor
+                <SlidersHorizontal size={14} /> SmartVid Free Editor
               </button>
             </div>
           </div>
@@ -1386,7 +1386,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
               </div>
               <div className="mt-2">
                 <button type="button" data-testid="image-editor-free-editor-rail" onClick={openFreeEditor} disabled={Boolean(busyLabel) || saving} title="Open the free, on-device editor: layers, masks, effects, remove objects. Runs in your browser." className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
-                  <SlidersHorizontal size={14} /> Free Editor
+                  <SlidersHorizontal size={14} /> SmartVid Free Editor
                 </button>
               </div>
             </aside>

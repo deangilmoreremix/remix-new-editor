@@ -420,9 +420,9 @@ export function EditStudio({ embed = false } = {}) {
   const editorCard = document.createElement('button');
   editorCard.type = 'button';
   editorCard.dataset.openPhotoEditor = 'card';
-  editorCard.setAttribute('aria-label', 'Open the layered Photo Editor');
+  editorCard.setAttribute('aria-label', 'Open the SmartVid Photo Editor');
   editorCard.className = 'mt-4 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
-  editorCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">Photo Editor</span><span class="block text-[11px] text-muted mt-0.5">Layers, masks, blend modes, brushes, text, shapes, collage, effects, undo/redo, save projects and export, all on your device.</span></span><span class="text-xs font-black text-primary">Open →</span>';
+  editorCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">SmartVid Photo Editor</span><span class="block text-[11px] text-muted mt-0.5">Layers, masks, blend modes, brushes, text, shapes, collage, effects, undo/redo, save projects and export, all on your device.</span></span><span class="text-xs font-black text-primary">Open →</span>';
   editorCard.onclick = () => openLayeredEditor(null);
   freeSection.appendChild(editorCard);
   const batchCard = document.createElement('button');
@@ -1082,7 +1082,7 @@ export function EditStudio({ embed = false } = {}) {
   editorBtn.type = 'button';
   editorBtn.dataset.openPhotoEditor = 'result';
   editorBtn.className = `flex-1 min-w-[120px] ${BTN_GHOST}`;
-  editorBtn.textContent = 'Open in Photo Editor';
+  editorBtn.textContent = 'Open in SmartVid Photo Editor';
   editorBtn.onclick = () => { if (resultUrl) openLayeredEditor(resultUrl); };
   resultActions.append(downloadBtn, regenBtn, reuseBtn, editorBtn);
 
@@ -1156,7 +1156,7 @@ export function EditStudio({ embed = false } = {}) {
       const { openPhotoEditor } = await import('./photo-editor/index.js');
       openPhotoEditor({
         imageUrl,
-        title: 'Photo Editor',
+        title: 'SmartVid Photo Editor',
         onDone: ({ blob }) => {
           const url = URL.createObjectURL(blob);
           if (!activeTool) { showToast('Saved. Open a tool to keep editing.', 'success'); return; }
@@ -1167,7 +1167,7 @@ export function EditStudio({ embed = false } = {}) {
       });
     } catch (err) {
       console.error('[EditStudio] Photo Editor failed to open:', err);
-      showToast('Could not open the Photo Editor', 'error');
+      showToast('Could not open the SmartVid Photo Editor', 'error');
     }
   }
 
