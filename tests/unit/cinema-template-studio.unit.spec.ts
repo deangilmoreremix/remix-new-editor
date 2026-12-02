@@ -1224,4 +1224,32 @@ describe('CinemaTemplateStudio feature tests', () => {
       expect(captionBtn.classList.contains('opacity-50')).toBe(true);
     });
   });
+
+  describe('Quick / Advanced mode switch', () => {
+    const wait = (ms = 60) => new Promise(r => setTimeout(r, ms));
+
+    it('keeps what the user typed for fields both modes share', async () => {
+      mount();
+      await wait();
+      (container.querySelector('.group') as HTMLElement).click();
+      await wait();
+
+      const field = (id: string) => container.querySelector(`#cin-field-${id}`) as HTMLInputElement | HTMLTextAreaElement;
+      expect(field('prompt')).not.toBeNull();
+      field('prompt').value = 'A lighthouse keeper hears a signal from the deep';
+      field('prompt').dispatchEvent(new Event('input', { bubbles: true }));
+      field('subject').value = 'The Lighthouse Signal';
+      field('subject').dispatchEvent(new Event('input', { bubbles: true }));
+
+      (container.querySelector('#advanced-mode-btn') as HTMLElement).click();
+      await wait();
+      expect(field('prompt').value).toBe('A lighthouse keeper hears a signal from the deep');
+      expect(field('subject').value).toBe('The Lighthouse Signal');
+
+      (container.querySelector('#quick-mode-btn') as HTMLElement).click();
+      await wait();
+      expect(field('prompt').value).toBe('A lighthouse keeper hears a signal from the deep');
+      expect(field('subject').value).toBe('The Lighthouse Signal');
+    });
+  });
 });
