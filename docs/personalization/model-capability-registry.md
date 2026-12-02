@@ -30,3 +30,14 @@ Open licence question for the project owner: Kokoro's phonemizer embeds eSpeak N
 
 Voice and likeness: voice cloning requires a recorded attestation (`VoiceAuthorizationService`); generated audio carries an "AI generated" label in
 its metadata, and published videos already disclose AI voices to viewers (`personalVoice.usesAiVoice` covers any clip with speech settings, including the local provider).
+
+
+## MuseTalk 1.5 (real-person lip sync) - licence read, not deployed
+- Read from the source: `LICENSE` in TMElyralab/MuseTalk is MIT; the Hugging Face model tag is `license:mit`.
+- Dependencies (Hugging Face tags): sd-vae-ft-mse MIT, whisper-tiny Apache-2.0, DWPose Apache-2.0, face-parse-bisent weights WTFPL (a mirror). S3FD was not checked.
+- Open question for the owner: the README says the weights were trained on HDTF and to ask the HDTF owner about commercialization. Commercial use is therefore **not cleared**.
+- It needs a GPU server; there is no browser build. A Beam deployment was planned but could not be tried: the Beam SDK talks gRPC, which this build sandbox's proxy does not allow. Nothing was deployed or run. Free real-person lip sync stays disabled and the existing premium provider is untouched.
+- Next step when someone with a normal network runs it: deploy MuseTalk on a Beam GPU endpoint, call it only after an explicit click (never as a silent fallback), and compare its output with the premium provider on the same clip.
+
+## Browser talking photo rendering (updated)
+The mouth is now a soft-edged opening with a tongue, a smaller maximum opening (5% of face height instead of 7%) and a very slight push-in and sway. Judged by eye on a 1024 px headshot: less harsh than before, still a 2D cartoon-like effect and not lip sync.

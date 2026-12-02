@@ -77,7 +77,7 @@ describe('model capability registry', () => {
   it('only marks a licence verified where it was actually read', () => {
     expect(MODEL_CAPABILITIES.find((m) => m.id === 'kokoro-82m')!.license.verified).toBe(true)
     // licences actually read from the Hugging Face model cards / tags during this work
-    const read = new Set(['kokoro-82m', 'opus-mt', 'chatterbox-browser', 'pocket-tts', 'audio2face-lam'])
+    const read = new Set(['kokoro-82m', 'opus-mt', 'chatterbox-browser', 'pocket-tts', 'audio2face-lam', 'musetalk-onnx'])
     for (const m of MODEL_CAPABILITIES.filter((x) => (x.status === 'research' || x.status === 'blocked') && !read.has(x.id))) expect(m.license.verified, m.id).toBe(false)
     // and nothing that was only read may be called production unless it ran in a browser
     for (const id of ['chatterbox-browser', 'pocket-tts']) expect(MODEL_CAPABILITIES.find((m) => m.id === id)!.status).toBe('research')

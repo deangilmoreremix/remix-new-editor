@@ -42,26 +42,39 @@ export function mouthGeometry(lm: Landmark[], width: number, height: number): Mo
 }
 
 /** Largest downward shift of the lower face, in pixels. */
-export const maxShift = (g: MouthGeometry) => g.faceHeight * 0.07
+export const maxShift = (g: MouthGeometry) => g.faceHeight * 0.05
 
 export const AI_LABEL = 'AI-generated'
 
 let scratch: HTMLCanvasElement | null = null
 
 /** Draw one frame. `open` is 0-1. Pure canvas code, so a screenshot at any `open` is reproducible. */
-export function drawTalkingFrame(ctx: CanvasRenderingContext2D, image: CanvasImageSource, g: MouthGeometry, open: number, size: { w: number; h: number }, label = true): void {
+export function drawTalkingFrame(ctx: CanvasRenderingContext2D, image: CanvasImageSource, g: MouthGeometry, open: number, size: { w: number; h: number }, label = true, time = 0): void {
   const { w, h } = size
   ctx.clearRect(0, 0, w, h)
+  ctx.save()
+  // a very slight push-in and sway so the picture is not frozen (about 1%); the label below is drawn outside it
+  const zoom = 1 + 0.008 + 0.006 * Math.sin(time * 1.3)
+  ctx.translate(g.centerX + Math.sin(time * 0.9) * w * 0.002, g.topY)
+  ctx.scale(zoom, zoom)
+  ctx.translate(-g.centerX, -g.topY)
   ctx.drawImage(image, 0, 0, w, h)
   const shift = open * maxShift(g)
   if (shift > 0.5) {
-    // the mouth cavity, tall enough to read as an open mouth
-    const grad = ctx.createLinearGradient(0, g.topY - shift * 0.15, 0, g.topY + shift)
-    grad.addColorStop(0, '#4a1a1f'); grad.addColorStop(1, '#14060a')
+    // the mouth opening: a soft-edged shape that is darkest at the back, with a tongue once it is open wide
+    const cy = g.topY + shift * 0.5
+    const rx = g.width * 0.36, ry = shift * 0.62 + 1
+    ctx.save()
+    ctx.filter = `blur(${Math.max(0.6, g.width * 0.012).toFixed(2)}px)`
+    const grad = ctx.createLinearGradient(0, g.topY, 0, g.topY + shift)
+    grad.addColorStop(0, '#2a0d11'); grad.addColorStop(0.6, '#3f151b'); grad.addColorStop(1, '#5a2027')
     ctx.fillStyle = grad
-    ctx.beginPath()
-    ctx.ellipse(g.centerX, g.topY + shift * 0.5, g.width * 0.4, shift * 0.7 + 1, 0, 0, Math.PI * 2)
-    ctx.fill()
+    ctx.beginPath(); ctx.ellipse(g.centerX, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill()
+    if (open > 0.35) {
+      ctx.fillStyle = 'rgba(176,84,92,0.85)'
+      ctx.beginPath(); ctx.ellipse(g.centerX, g.topY + shift * 0.82, rx * 0.55, ry * 0.32, 0, 0, Math.PI * 2); ctx.fill()
+    }
+    ctx.restore()
     // the chin and lower lip, moved down inside a feathered ellipse so no seam runs out into the cheeks
     scratch ??= document.createElement('canvas')
     scratch.width = w; scratch.height = h
@@ -70,22 +83,23 @@ export function drawTalkingFrame(ctx: CanvasRenderingContext2D, image: CanvasIma
     o.clearRect(0, 0, w, h)
     o.drawImage(image, 0, shift, w, h)
     o.globalCompositeOperation = 'destination-in'
-    const cy = g.topY + (g.chinY - g.topY) * 0.5
-    const ry = (g.chinY - g.topY) * 0.72
-    const rx = g.width * 0.78
+    const ccy = g.topY + (g.chinY - g.topY) * 0.5
+    const cry = (g.chinY - g.topY) * 0.72
+    const crx = g.width * 0.78
     o.save()
-    o.translate(g.centerX, cy)
-    o.scale(1, ry / rx)
-    const mask = o.createRadialGradient(0, 0, 0, 0, 0, rx)
+    o.translate(g.centerX, ccy)
+    o.scale(1, cry / crx)
+    const mask = o.createRadialGradient(0, 0, 0, 0, 0, crx)
     mask.addColorStop(0, 'rgba(0,0,0,1)'); mask.addColorStop(0.62, 'rgba(0,0,0,1)'); mask.addColorStop(1, 'rgba(0,0,0,0)')
     o.fillStyle = mask
-    o.fillRect(-rx, -rx, rx * 2, rx * 2)
+    o.fillRect(-crx, -crx, crx * 2, crx * 2)
     o.restore()
     ctx.save()
     ctx.beginPath(); ctx.rect(0, g.topY + shift, w, h); ctx.clip() // keep the upper lip where it is
     ctx.drawImage(scratch, 0, 0)
     ctx.restore()
   }
+  ctx.restore()
   if (label) {
     ctx.font = `${Math.max(10, Math.round(h * 0.03))}px sans-serif`
     ctx.fillStyle = 'rgba(0,0,0,.55)'
@@ -140,7 +154,7 @@ export async function recordTalkingPhoto(o: RecordOptions): Promise<Blob | null>
       const t = actx.currentTime - t0
       if (o.signal?.aborted || t > duration + 0.15) { resolve(); return }
       weightsAtTime(o.animation, t, w)
-      drawTalkingFrame(ctx, o.image, o.geometry, mouthOpenness(w), o.imageSize)
+      drawTalkingFrame(ctx, o.image, o.geometry, mouthOpenness(w), o.imageSize, true, t)
       requestAnimationFrame(tick)
     }
     tick()

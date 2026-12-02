@@ -89,10 +89,10 @@ export const MODEL_CAPABILITIES: readonly ModelCapability[] = [
     notes: 'Speech audio to 52 ARKit blendshapes at 30 fps (146.5 MB). Measured in Chromium on WebAssembly: loads in about 1 s after a 3 s download, 8 s of audio animated in 2.8 s (faster than real time on the sandbox CPU). Channel order is ALPHABETICAL (Apple order read jawOpen as all zeros). Mouth channels follow loudness (lower-lip r about 0.6, jawOpen r 0.51) and are about 5x lower in silence; jawOpen peaks at only 0.18, so renderers must scale it. It drives a face rig or a photo; it generates no pixels, so it is NOT lip sync of an existing video.',
   },
   {
-    id: 'musetalk-onnx', name: 'MuseTalk (ONNX conversion)', capability: 'lip-sync-local', status: 'research', local: true,
-    license: { id: 'unknown', verified: false, commercialUse: 'unknown', note: 'Code, weights and dependent models (e.g. face parsing, VAE, Whisper features) each need checking.' },
+    id: 'musetalk-onnx', name: 'MuseTalk 1.5 (GPU server only)', capability: 'lip-sync-local', status: 'research', local: false,
+    license: { id: 'mit', verified: true, commercialUse: 'unknown', note: 'Read: LICENSE in TMElyralab/MuseTalk is MIT and the Hugging Face model tag is license:mit. Dependencies read from their Hugging Face tags: sd-vae-ft-mse MIT, whisper-tiny Apache-2.0, DWPose Apache-2.0, face-parse-bisent weights WTFPL (a mirror). S3FD was not checked. The README says the weights were trained on HDTF and the HDTF owner should be asked about commercialization, so commercial use is not cleared.' },
     languages: [], features: {}, sourceUrl: 'https://github.com/TMElyralab/MuseTalk',
-    notes: 'R&D only. Free real-person lip sync stays DISABLED; the existing premium lip sync provider is untouched. ONNX Runtime Web alone is not lip sync.',
+    notes: 'Needs a GPU server (it is not a browser model and has no ONNX build). Not deployed: the Beam SDK uses gRPC, which the build sandbox proxy does not allow, so nothing was run. Free real-person lip sync stays DISABLED; the existing premium lip sync provider is untouched. The owner must accept the HDTF caveat before any production use.',
   },
   {
     id: 'wav2lip-original', name: 'Wav2Lip (original weights)', capability: 'lip-sync-local', status: 'blocked', local: true,

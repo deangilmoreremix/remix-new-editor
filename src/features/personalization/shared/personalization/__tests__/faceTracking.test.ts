@@ -59,6 +59,6 @@ describe('talking photo math', () => {
     expect(g.width).toBeCloseTo(0.4 * 0.5 * 400)
     expect(g.faceHeight).toBeCloseTo(0.6 * 400)
     expect(g.chinY).toBeCloseTo((0.2 + 0.6) * 400)
-    expect(maxShift(g)).toBeCloseTo(g.faceHeight * 0.07)
+    expect(maxShift(g)).toBeCloseTo(g.faceHeight * 0.05)
   })
 })
