@@ -324,3 +324,22 @@ describe('WebVTT import without parseVtt', () => {
     ]);
   });
 });
+
+describe('weight motion', () => {
+  const page = { startMs: 0, durationMs: 1200, tokens: [{ text: ' one', fromMs: 0, toMs: 400 }, { text: ' two', fromMs: 400, toMs: 800 }, { text: ' three', fromMs: 800, toMs: 1200 }] };
+  const frame = (style, ms) => import('../layout.js').then(({ layoutCaptionFrame }) => layoutCaptionFrame({ page, style, ms, width: 1000, height: 1000, measure: (t) => t.length * 10 }));
+  it('light-to-bold: the spoken word is bold, the others light', async () => {
+    const f = await frame({ weightTransition: 'light-to-bold', fontSize: 6 }, 700);
+    expect(f.words.map((w) => w.weight)).toEqual([300, 800, 300]);
+  });
+  it('bold-to-light is the reverse, and the weight eases in during the first 240ms', async () => {
+    const f = await frame({ weightTransition: 'bold-to-light', fontSize: 6 }, 400 + 120);
+    expect(f.words[0].weight).toBe(800);
+    expect(f.words[1].weight).toBeGreaterThan(300);
+    expect(f.words[1].weight).toBeLessThan(800);
+  });
+  it('leaves weight to the look when there is no motion', async () => {
+    const f = await frame({ fontSize: 6 }, 700);
+    expect(f.words.every((w) => w.weight === undefined)).toBe(true);
+  });
+});

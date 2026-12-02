@@ -37,6 +37,15 @@ export async function tourVideoFor(slug) {
   return { video: `${data.base}/${slug}/tour.mp4`, captions: `${data.base}/${slug}/captions.vtt`, poster: `${data.base}/${slug}/poster.webp`, seconds: v.seconds };
 }
 
+/** Where "Open <studio>" goes: the page a feature guide lives in (openRoute, e.g. timeline), else the studio's own route. */
+export const studioOpenUrl = (g) => `#/${g.openRoute || g.route}`;
+
+/** The guide's first walkthrough video (the full one, see src/data/featureVideos.json), or null when it has none. */
+export function walkthroughFor(g) {
+  const v = Array.isArray(g?.videos) ? g.videos[0] : null;
+  return v && v.src ? v : null;
+}
+
 export const guideUrl = (g, f) => `/studios/${g.slug}/${f ? `#feature-${f.id}` : ''}`;
 
 const STOP = new Set(('the and for with how can what does that this from into your you are use using about which when where why who '

@@ -107,6 +107,7 @@ import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestore
 import { imageLoadsInBrowser } from './imageLoadProbe'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
+import { downloadImageBatch } from './backgroundRemoval/loadImageBlob'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
@@ -4226,41 +4227,31 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const urls = remoteItems.map((a) => a.previewUrl)
       const results: Array<{ ok?: boolean; url?: string; dataUrl?: string }> = []
       for (let start = 0; start < urls.length; start += DOWNLOAD_BATCH_SIZE) {
-        let downloadRes: Response
+        // Signed-in visitors use the personalization route; a signed-out visitor falls back to the free public
+        // route inside downloadImageBatch, so this free step never asks them to sign in.
+        let batch: Awaited<ReturnType<typeof downloadImageBatch>>
         try {
-          downloadRes = await fetch('/api/personalization/download-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ urls: urls.slice(start, start + DOWNLOAD_BATCH_SIZE) }),
-            credentials: 'same-origin',
-          })
+          batch = await downloadImageBatch(urls.slice(start, start + DOWNLOAD_BATCH_SIZE), { anonymous: access === 'anonymous' })
         } catch (err) {
           setDiscoveryError(err instanceof Error ? err.message : 'Failed to reach download service')
           setDiscoveryStatus('reviewing')
           return []
         }
 
-        if (!downloadRes.ok) {
-          let data: Record<string, unknown>
-          try {
-            data = await downloadRes.json()
-          } catch {
-            data = {}
-          }
-          const status = downloadRes.status
+        if (!batch.ok) {
+          const status = batch.status
           if (status === 401) {
             setDiscoveryError('Authentication required. Please sign in to continue.')
           } else if (status === 403) {
             setDiscoveryError('You do not have access to this feature. Contact your administrator.')
           } else {
-            setDiscoveryError(typeof data?.error === 'string' ? data.error : `Download failed (HTTP ${status})`)
+            setDiscoveryError(batch.error ?? `Download failed (HTTP ${status})`)
           }
           setDiscoveryStatus('reviewing')
           return []
         }
 
-        const downloadData = await downloadRes.json()
-        if (Array.isArray(downloadData?.results)) results.push(...downloadData.results)
+        results.push(...batch.results)
       }
       const failedDownloads: string[] = []
       for (const result of results) {
@@ -4350,6 +4341,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const uploadErrors: string[] = []
     const storedAssets = createdAssets.filter((asset) => asset.file)
     for (const asset of storedAssets) {
+      // A signed-out visitor has no storage owner, so an image they downloaded stays in this session
+      // (its local copy) instead of attempting an upload that can only fail with a sign-in error.
+      if (access === 'anonymous') {
+        setAssetUploadStatus(asset.id, 'ready', null)
+        continue
+      }
       try {
         await uploadAsset(asset)
       } catch (e) {
@@ -4401,7 +4398,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       clientName: clientForm.businessName || clientForm.name || undefined,
     })
     return createdAssets.map((asset) => asset.sourceDiscoveredAssetId).filter((id): id is string => Boolean(id))
-  }, [discoveredAssets, setAssets, uploadAsset, clientForm, createOwnedAsset, access])
+  }, [discoveredAssets, setAssets, uploadAsset, setAssetUploadStatus, clientForm, createOwnedAsset, access])
 
   /** Remove assets that were placed automatically for the previous business. */
   const removeAutoImportedAssets = useCallback(() => {

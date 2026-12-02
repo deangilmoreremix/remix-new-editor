@@ -12,10 +12,15 @@ export function formatDuration(seconds) {
 }
 
 /** Tour video URLs for a studio slug, or null when it has no tour. */
+// Guides renamed after their tour video was recorded: guide slug -> tour key.
+// (Video Agent became Animation Agent; the tour files still live under video-agent.)
+const TOUR_ALIASES = { 'animation-agent': 'video-agent' };
+
 export function tourFor(slug) {
-  const t = GUIDE_VIDEOS.studios?.[slug];
+  const key = GUIDE_VIDEOS.studios?.[slug] ? slug : TOUR_ALIASES[slug];
+  const t = GUIDE_VIDEOS.studios?.[key];
   if (!t) return null;
-  const base = `${GUIDE_VIDEOS.base}/${slug}`;
+  const base = `${GUIDE_VIDEOS.base}/${key}`;
   return { seconds: t.seconds, mp4: `${base}/tour.mp4`, poster: `${base}/poster.webp`, captions: `${base}/captions.vtt` };
 }
 

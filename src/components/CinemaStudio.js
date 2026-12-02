@@ -335,7 +335,8 @@ export function CinemaStudio() {
 
     // 1. Input Area
     const inputRow = document.createElement('div');
-    inputRow.className = 'flex items-start gap-5 px-2';
+    // Phones and tablets: wrap, with the prompt on its own full-width line; lg and up stay one row.
+    inputRow.className = 'flex flex-wrap lg:flex-nowrap items-start gap-3 lg:gap-5 px-2';
 
 
 
@@ -343,7 +344,7 @@ export function CinemaStudio() {
     const textarea = document.createElement('textarea');
     textarea.setAttribute('data-studio-prompt', '');
     textarea.placeholder = 'Describe your scene - use @ to add characters & props';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full lg:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.style.height = 'auto'; // Auto-grow check
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Cinema prompt');
@@ -1229,7 +1230,7 @@ export function CinemaStudio() {
 
     // Canvas Controls
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-8 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-8 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const createActionBtn = (label, primary = false) => {
         const btn = document.createElement('button');
@@ -1813,7 +1814,7 @@ export function CinemaStudio() {
         },
     });
 
-    const galleryAssets = getAssetsForStudio('cinema');
+    const galleryAssets = getAssetsForStudio('cinema', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'cinema', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

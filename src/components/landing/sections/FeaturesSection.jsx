@@ -61,9 +61,9 @@ export function FeaturesSection({ categories }) {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="features-grid">
         ${Object.entries(resolvedCategories).map(([key, category], index) => `
           <div class="feature-category opacity-0 translate-y-4 transition-all duration-500 ease-out-quart" style="transition-delay: ${index * 100}ms;" data-index="${index}">
-            <div class="bg-gradient-to-br ${categoryColors[key].bg} border rounded-2xl p-6 hover:scale-105 transition-transform duration-300">
+            <div class="bg-gradient-to-br ${(categoryColors[key] || categoryColors.creation).bg} border rounded-2xl p-6 hover:scale-105 transition-transform duration-300">
               <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br ${categoryColors[key].icon} rounded-lg flex items-center justify-center shadow-lg">
+                <div class="w-10 h-10 bg-gradient-to-br ${(categoryColors[key] || categoryColors.creation).icon} rounded-lg flex items-center justify-center shadow-lg">
                   <span class="text-lg">${getCategoryIcon(key)}</span>
                 </div>
                 ${category.title}
@@ -108,6 +108,24 @@ export function FeaturesSection({ categories }) {
       }
     </style>
   `;
+
+  // The cards start hidden (opacity-0) and only show once `.animate-in` is added.
+  // Nothing else adds it to them, so reveal them as they scroll into view.
+  const cards = section.querySelectorAll('.feature-category');
+  const reveal = (el) => el.classList.add('animate-in', 'visible');
+  if (typeof IntersectionObserver === 'undefined') {
+    cards.forEach(reveal);
+  } else {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          reveal(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    cards.forEach((card) => observer.observe(card));
+  }
 
   return section;
 }

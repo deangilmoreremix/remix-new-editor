@@ -57,6 +57,10 @@ const localStorageMock = {
   setItem: vi.fn((key, value) => localStorageStore.set(key, value)),
   removeItem: vi.fn((key) => localStorageStore.delete(key)),
   clear: vi.fn(() => localStorageStore.clear()),
+  // Clerk's browser library calls key()/length on a timer; without them the
+  // run ends with an unhandled rejection and a non-zero exit (flaky CI gate).
+  key: vi.fn((index) => Array.from(localStorageStore.keys())[index] ?? null),
+  get length() { return localStorageStore.size; },
 };
 global.localStorage = localStorageMock;
 

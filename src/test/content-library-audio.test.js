@@ -17,11 +17,12 @@ const { insertSpy, supabaseMock } = vi.hoisted(() => {
 vi.mock('../lib/supabase.js', () => ({
   supabase: supabaseMock,
   isSupabaseConfigured: vi.fn(() => true),
+  getUserKey: () => 'user-1',
+  getClerkUserId: () => 'user-1',
 }));
 vi.mock('../lib/uploadService.js', () => ({
   uploadFileToStorage: vi.fn(async (file) => `https://storage.test/uploads/user-1/${file.name}`),
 }));
-vi.mock('../lib/userKey.js', () => ({ getUserKey: () => 'user-1' }));
 
 import * as supabaseModule from '../lib/supabase.js';
 import { saveToContent, saveContentLibraryEntry, uploadToContentLibrary } from '../lib/contentLibrary.js';
