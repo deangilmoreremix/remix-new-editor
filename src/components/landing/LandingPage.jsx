@@ -188,11 +188,14 @@ export default async function LandingPage() {
     // NEW: product demo + studio demos (click-to-play, additive).
     const productDemo = createLazySection(() => import('./sections/ProductDemoSection.jsx'), 'product-demo', {}, 1);
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
+    // NEW: "see it personalized" CTA that opens the live-preview modal.
+    const tryPersonalization = createLazySection(() => import('./sections/TryPersonalizationSection.jsx'), 'try-personalization', {}, 2);
     // NEW: video analytics & Retarget walkthrough (click-to-play, additive).
     const videoAnalytics = createLazySection(() => import('./sections/VideoAnalyticsRetargetSection.jsx'), 'video-analytics', {}, 4);
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
     container.appendChild(productDemo);     // NEW
+    container.appendChild(tryPersonalization); // NEW
     container.appendChild(aiWorkflow);      // NEW
     container.appendChild(sixEngines);
     container.appendChild(appsGrid);
