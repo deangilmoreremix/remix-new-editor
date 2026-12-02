@@ -77,8 +77,9 @@
     funnel: [
       { tag: 'Front-end', name: 'SmartVideo AI', price: 47, bullets: ['All creative studios', 'Starter credits', 'Commercial license'] },
       { tag: 'Upgrade 1', name: 'Pro Unlimited', price: 67, bullets: ['2x credits', 'Pro workflows', 'Larger storage'] },
-      { tag: 'Upgrade 2', name: 'Agency', price: 67, bullets: ['Unlimited clients', 'Brand kit per client', 'White-label pages'] },
-      { tag: 'Upgrade 3', name: 'Teams', price: 47, bullets: ['25 team seats', 'Shared brand kits', 'Roles & credit limits'] }
+      { tag: 'Upgrade 2', name: 'Max Integrations', price: 67, bullets: ['Connect your apps', 'Automation platforms', 'Chat and alert delivery'] },
+      { tag: 'Upgrade 3', name: 'Agency', price: 67, bullets: ['Unlimited clients', 'Brand kit per client', 'White-label pages'] },
+      { tag: 'Upgrade 4', name: 'Teams', price: 47, bullets: ['25 team seats', 'Shared brand kits', 'Roles & credit limits'] }
     ],
     kit: [
       { key: 'doc', cls: 'span3', color: 'var(--lime)', title: 'Partner doc', text: 'Rates, dates, rules and answers to the questions partners ask most, all in one place.', icon: 'M6 2h9l5 5v15H6zM14 2v6h6' },

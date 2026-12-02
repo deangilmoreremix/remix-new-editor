@@ -225,10 +225,10 @@ section { position: relative; padding: clamp(64px, 8vw, 112px) 0; }
 .frame .cap { position: absolute; left: 20px; bottom: 18px; z-index: 1; font-size: 13px; font-weight: 700; }
 
 /* ---------- funnel ladder ---------- */
-.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: end; margin-top: 52px; }
+.ladder { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; align-items: end; margin-top: 52px; }
 .step { background: var(--card); border-radius: 26px; padding: 26px; box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; transition: transform 0.4s var(--spring); }
 .step:hover { transform: translateY(-6px); }
-.step:nth-child(1) { min-height: 330px; --c: var(--lime); } .step:nth-child(2) { min-height: 380px; --c: var(--cyan); } .step:nth-child(3) { min-height: 430px; --c: var(--purple); } .step:nth-child(4) { min-height: 480px; --c: var(--pink); }
+.step:nth-child(1) { min-height: 330px; --c: var(--lime); } .step:nth-child(2) { min-height: 380px; --c: var(--cyan); } .step:nth-child(3) { min-height: 430px; --c: var(--purple); } .step:nth-child(4) { min-height: 480px; --c: var(--pink); } .step:nth-child(5) { min-height: 530px; --c: var(--yellow); }
 .step::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--c); }
 .step .tag { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); }
 .step h3 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
