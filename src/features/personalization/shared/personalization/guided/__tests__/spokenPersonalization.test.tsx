@@ -243,4 +243,14 @@ describe('TranscriptVariableEditor (inside the panel)', () => {
     expect(h.addAudioTrack).not.toHaveBeenCalled()
     expect(h.updatePreviewComposition).not.toHaveBeenCalled()
   })
+
+  it('transcribes remote demo videos through the same-origin proxy', async () => {
+    h.source = { id: 's1', sourceMedia: 'https://cdn.seedance2prompt.com/demo.mp4' }
+    h.consent = true
+    render(<SpokenPersonalizationPanel />)
+    fireEvent.click(screen.getByTestId('spoken-toggle'))
+    fireEvent.click(screen.getByTestId('transcript-start'))
+    await waitFor(() => expect(h.transcribe).toHaveBeenCalled())
+    expect(String(h.transcribe.mock.calls[0][0])).toMatch(/^\/api\/media\/remote\?url=/)
+  })
 })

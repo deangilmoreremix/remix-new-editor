@@ -111,6 +111,8 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
         <button type="button" data-testid="batchvideo-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>Batch talking-photo videos</button>
         <span style={badgeStyle('muted')}>Practice</span>
       </div>
+      {/* stays mounted while the panel is collapsed: a running batch keeps drawing into it */}
+      <canvas ref={canvas} style={{ display: 'none' }} />
       {open && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {!q && (
@@ -131,7 +133,6 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
               <button type="button" data-testid="batchvideo-start" disabled={!ready || busy !== null} onClick={() => void start()} style={{ ...primaryButtonStyle, minHeight: 30, fontSize: 12 }}>{busy ?? `Make ${list.length} video${list.length === 1 ? '' : 's'}`}</button>
             </>
           )}
-          <canvas ref={canvas} style={{ display: 'none' }} />
           {q && counts && (
             <>
               <div data-testid="batchvideo-summary" role="status" style={{ fontSize: 11, color: C.text }}>
