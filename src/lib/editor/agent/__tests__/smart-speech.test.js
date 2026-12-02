@@ -220,6 +220,33 @@ describe('personalized voice on /watch', () => {
       player.destroy();
     });
 
+    it('asks again when the viewer goes back to earlier details (Bob → Cy → Bob)', async () => {
+      const voiceFor = vi.fn(async (clip, profile) => `https://cdn/${profile.variables.firstname}.mp3`);
+      const updates = [];
+      const engine = { play() {}, pause() {}, seekToFrame() {}, update: (m) => updates.push(JSON.stringify(m)), destroy() {} };
+      const forms = [1, 2, 3].map((n) => ({ id: `lf${n}`, type: 'lead-form', trigger: 'pause', left: '5%', width: '1%', heading: 'Hi', fields: [{ id: 'firstname', type: 'text', label: 'First name' }], ctaText: 'Send' }));
+      const voiceClip = { id: 's1', type: 'audio', src: 'https://x/fallback.mp3', start: 0, end: 2, tts: { personalized: true, text: 'Hi {{firstname}}' } };
+      const project = { timelineSeconds: 10, tracks: [{ type: 'audio', name: 'Voiceover', items: [voiceClip, ...forms] }] };
+      const frame = document.createElement('div');
+      const player = createInteractivePlayer({ project, stage: document.createElement('div'), frame, createEngine: () => engine, profile: { id: 'c-ann', variables: { firstname: 'Ann' } }, voiceFor, onLead: async () => ({ stored: true }) });
+      const answer = async (name) => {
+        if (!player.playing) player.play();
+        player.pause(); // the viewer pauses: the next Lead Generator appears
+        const form = frame.querySelector('form');
+        form.querySelector('input').value = name;
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+        await new Promise((r) => setTimeout(r, 0));
+      };
+      await answer('Bob');
+      await vi.waitFor(() => expect(JSON.stringify(player.model)).toContain('cdn/Bob.mp3'));
+      await answer('Cy');
+      await vi.waitFor(() => expect(JSON.stringify(player.model)).toContain('cdn/Cy.mp3'));
+      await answer('Bob');
+      await vi.waitFor(() => expect(voiceFor).toHaveBeenCalledTimes(4)); // Ann on load, then Bob, Cy, Bob again
+      await vi.waitFor(() => expect(JSON.stringify(player.model)).toContain('cdn/Bob.mp3'));
+      player.destroy();
+    });
+
     it('keeps the prevoiced voice when the details still say the same line', async () => {
       const voiceFor = vi.fn(async () => 'https://cdn/x.mp3');
       const { player, submit } = setup(voiceFor);

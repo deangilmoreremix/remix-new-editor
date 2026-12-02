@@ -255,7 +255,11 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
     currentProfile = profileWithAnswers(currentProfile, data);
     // Drop audio made for the previous details; the fallback plays until the new voice arrives.
     for (const [id, k] of [...voiceKeys]) {
-      if (k !== voiceKey({ id })) { voices.delete(id); voiceKeys.delete(id); }
+      if (k !== voiceKey({ id })) {
+        voices.delete(id);
+        voiceKeys.delete(id);
+        requested.delete(k); // so coming back to those details asks for the voice again
+      }
     }
     model = buildViewerModel(voicedProject(), currentProfile, { fps });
     engine?.update(model);
