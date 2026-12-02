@@ -28,10 +28,12 @@ function internalSecret(): string {
 }
 
 function workerUrl(req: NextRequest): string | null {
-  // DEPLOY_PRIME_URL is this deploy's own URL, so a Deploy Preview calls its own worker (NEXT_PUBLIC_SITE_URL is
-  // aliased to the production URL there, where the worker may not exist).
-  const configured = (process.env.DEPLOY_PRIME_URL || process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
-  const base = configured || req.nextUrl?.origin || ''
+  // On a Netlify host (a Deploy Preview or branch deploy) call THIS deploy's own worker: NEXT_PUBLIC_SITE_URL is the
+  // production URL there, where the worker may not exist. Elsewhere use the configured site URL.
+  const origin = req.nextUrl?.origin || ''
+  const onNetlifyHost = /^https:\/\/[a-z0-9-]+\.netlify\.app$/i.test(origin)
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '')
+  const base = onNetlifyHost ? origin : configured || origin
   return base ? `${base}/.netlify/functions/personalization-maps-businesses` : null
 }
 
@@ -90,6 +92,7 @@ export async function POST(req: NextRequest) {
     businesses: records,
     count: records.length,
     blocked: !!result.blocked,
+    ...(records.length === 0 && result.error ? { reason: String(result.error).slice(0, 120) } : {}),
     providerUsed: 'GOOGLE_MAPS',
     durationMs: Date.now() - started,
   })
