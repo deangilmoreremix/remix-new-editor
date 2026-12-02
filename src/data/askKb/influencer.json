@@ -29,11 +29,11 @@
     "4 Output Formats: Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3), plus quick ratio buttons 3:4, 1:1, 9:16, 16:9 above the preview.",
     "Style Intensity slider (0-100%, default 70%) and Seed lock toggle in the Advanced panel.",
     "Optional 'Additional instructions' text box.",
-    "Model selector listing the app's image-to-image models.",
+    "Model picker: pill that opens a searchable split-pane list of photo-plus-prompt models.",
     "History strip of up to 50 generated characters with download and delete.",
     "Thumbnail, Personalize, GTM Boost, Recipes and Prompts helpers.",
     "Example Gallery at the bottom.",
-    "Model pill: choose any of the app's image-to-image models.",
+    "Model pill: opens a split-pane picker (provider list, 'Search models...', All / Text to Image / Image to Image tabs) limited to models that take one photo plus a prompt.",
     "Reference picker: Upload new, From URL, drop/paste and earlier uploads.",
     "Generate Content button with photo and sign-in checks.",
     "Thumbnail button for a custom cover image.",
@@ -106,10 +106,10 @@
     },
     {
       "feature": "Model picker",
-      "explanation": "The pill at the top left of the form (it shows the current model name, default 'Influencer Image'; tooltip 'Model') opens a small list of the app's image-to-image models. Pick one to use it for the next generation.",
+      "explanation": "The pill at the top left of the form (it shows the current model name, default 'Influencer Image'; tooltip 'Model') opens the same split-pane model picker used in the image studios (dialog 'Select model'). It has a provider list on the left ('All Providers' plus each provider), a 'Search models...' box, and 'All', 'Text to Image' and 'Image to Image' tabs. Click a model to use it for the next generation; the pill then shows its name and the picker closes. Clicking the pill again closes the picker.",
       "whyToUse": "Try a different image model for a different look or quality.",
       "inputRequired": "None.",
-      "restrictions": "The list is the same image-to-image model list used elsewhere in the app; a model may ignore Style Intensity or Seed lock."
+      "restrictions": "Only models that take one photo plus a prompt are listed. Tools that need a second image (such as face swap or outfit change) or no prompt at all are left out; they live in their own studios. A model may ignore Style Intensity or Seed lock. An example's 'Create This Style' button sets the pill to that example's model."
     },
     {
       "feature": "Reference picker (Upload new, From URL, paste)",
@@ -238,7 +238,7 @@
       "useCase": "Creating a stylised influencer or character portrait."
     }
   ],
-  "modelCapabilities": "The studio starts with an internal model id 'higgsfield-soul-image-to-image' labelled 'Influencer Image' and also shows the app's full list of image-to-image models in a model selector. That default id does not appear in the model catalog, descriptions or comparison files read, so its provider, price, speed and quality cannot be stated. The built prompt asks for an 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail' followed by your chosen attributes and style preset; choosing Anime, Cartoon or 2D Illustration under Rendering Style adds that wording. No per-model prices or rankings are given in the files read.",
+  "modelCapabilities": "The studio starts with an internal model id 'higgsfield-soul-image-to-image' labelled 'Influencer Image' and also offers a model picker (a split-pane list with provider filter and search) of the app's image-to-image models that take one photo and a prompt. That default id does not appear in the model catalog, descriptions or comparison files read, so its provider, price, speed and quality cannot be stated. The built prompt asks for an 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail' followed by your chosen attributes and style preset; choosing Anime, Cartoon or 2D Illustration under Rendering Style adds that wording. No per-model prices or rankings are given in the files read.",
   "outputs": [
     "One still image per run",
     "Preview with Save",
@@ -473,7 +473,7 @@
     "SMARTVIDEO_UIUX_RECOVERY_REPORT.md lists features (e.g. Character Studio seed lock) that are only present in Influencer Studio in the code.",
     "Exact side-menu visibility rules were not traced beyond the studio route list.",
     "Credits and prices are not in the files read.",
-    "Which models appear in the model selector depends on the app's image-to-image model list (about 88 in the catalog); individual model behaviour was not checked."
+    "Which models appear in the model picker depends on the app's image-to-image model list filtered to models that take one photo plus a prompt; the exact count and individual model behaviour were not checked."
   ],
   "sourceFiles": [
     "src/components/InfluencerStudio.js",
@@ -489,7 +489,7 @@
   "verification": {
     "status": "code-review",
     "evidence": "Read InfluencerStudio.js (attributes, presets, generate handler, history), studioLandingPages.js influencer entry, studioRoutes.js, the audit docs and muapi.generateI2I; no influencer entry in instructions.js.",
-    "verifiedAt": "2026-11-12",
+    "verifiedAt": "2026-12-02",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

@@ -28,7 +28,7 @@
     "Frame image generation for one frame, all frames ('Generate all frames' / 'Stop'), and 'Retry failed'.",
     "Toolbar: project name box, Save, Load, Export menu, '+ Add frame', Undo, Redo, Layout, model button, aspect ratio button, 'Send to video studio', Thumbnail, Personalize, and a tools menu.",
     "Generation settings panel: Negative prompt, Guidance scale, Steps, Seed and 'Use the previous frame as a reference'.",
-    "Timeline strip showing the total length and each frame's shot, camera and seconds.",
+    "Timeline strip showing the total length and each frame's shot, camera and seconds; drag a frame's right edge to change its length (1 to 60 seconds).",
     "Compare frames overlay (choose two frames side by side).",
     "Autosave after you have saved or loaded a project, and keyboard shortcuts Ctrl+S, Ctrl+Z, Ctrl+Shift+Z.",
     "Model button and aspect ratio button (text-to-image models) with settings that follow the model.",
@@ -38,7 +38,8 @@
     "Tools menu also holds Recipes and Prompts.",
     "Clickable Timeline strip that jumps to the frame.",
     "'Publish' button on each frame card.",
-    "Brief helpers: 'or build the frames by hand', 'Edit brief', 'New storyboard', folded 'How it works'."
+    "Brief helpers: 'or build the frames by hand', 'Edit brief', 'New storyboard', folded 'How it works'.",
+    "Signed-in projects sync to your account (Save, Load, Delete, cloud marker and sync status), with a prompt before overwriting a copy changed on another device."
   ],
   "featureExplanations": [
     {
@@ -92,10 +93,10 @@
     },
     {
       "feature": "Save, Load and Export",
-      "explanation": "Type a name in 'Project name' and press Save (Ctrl+S) or Load. Saved boards are listed under 'Saved storyboards' with an Open button. Export menu: 'PDF shot sheet', 'CSV shot list', 'JSON'. The PDF opens in a new window ('Popup blocked. Please allow popups to export PDF.' if blocked).",
-      "whyToUse": "Keep and share your plan.",
-      "inputRequired": "A project name; frames to export ('Nothing to export yet. Generate a storyboard first.').",
-      "restrictions": "Projects are saved in your browser. If storage is full or blocked: 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved \"name\" without N large image(s). Export a PDF to keep them.')."
+      "explanation": "Type a name in 'Project name' and press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, when you are signed in, to your account too. Saved boards are listed under 'Saved storyboards' with an Open button, and ones that are in your account are marked with a cloud (☁). Load opens the newer of the device copy and the account copy. Delete asks for confirmation and removes the project from this device and your account. A small status next to the buttons says what sync is doing ('☁ Synced', '☁ N in your account', 'Sign in to sync across devices', 'Saved on this device only', 'Offline: saved on this device'). Export menu: 'PDF shot sheet', 'CSV shot list', 'JSON'. The PDF opens in a new window ('Popup blocked. Please allow popups to export PDF.' if blocked).",
+      "whyToUse": "Keep your plan, pick it up on another device, and share it.",
+      "inputRequired": "A project name; frames to export ('Nothing to export yet. Generate a storyboard first.'). Sign in to sync to your account.",
+      "restrictions": "Account sync needs you to be signed in and online; otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards. Generated images that come back as inline data (for example from OpenAI) are not uploaded: the toast tells you how many stay on this device only. If storage is full or blocked: 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved \"name\" on this device without N large image(s). Export a PDF to keep them.')."
     },
     {
       "feature": "Layout, Undo and Redo",
@@ -162,10 +163,10 @@
     },
     {
       "feature": "Timeline strip",
-      "explanation": "Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block sized by its seconds, with its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it.",
-      "whyToUse": "See pacing and jump to a frame.",
+      "explanation": "Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds, with its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it. Drag a block's right edge ('Drag a frame's right edge to change its length, or focus the edge and use ← →') to change that frame's length in whole seconds; the card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge (it is a slider labelled 'Frame N length') and press the arrow keys (Shift = 5 seconds), Home or End.",
+      "whyToUse": "Retime frames visually and jump to a frame.",
       "inputRequired": "At least one frame.",
-      "restrictions": "It is a navigation and overview strip; it cannot be dragged to retime frames."
+      "restrictions": "A frame can be 1 to 60 seconds. One drag is one Undo step. Long storyboards scroll sideways inside the strip."
     },
     {
       "feature": "Publish a frame",
@@ -187,9 +188,16 @@
       "whyToUse": "Keep work safe and move faster.",
       "inputRequired": "A project name for autosave.",
       "restrictions": "Saved projects live in browser storage."
+    },
+    {
+      "feature": "Account sync across devices",
+      "explanation": "When you are signed in, saving a storyboard also stores it in your account, and autosave follows about 8 seconds after your last edit for a project you have saved or loaded. If the same project was changed on another device, Save asks 'This storyboard was changed on another device. Overwrite the cloud copy with this version?' and autosave simply pauses with 'Cloud copy changed elsewhere. Press Save to choose.' Your device copy is never lost. The Delete button removes the project from both places; if the account copy cannot be removed, nothing is deleted.",
+      "whyToUse": "Continue a storyboard on another computer or phone and keep a backup outside the browser.",
+      "inputRequired": "Being signed in, and a project name.",
+      "restrictions": "Signed out or offline you get 'Sign in to sync across devices' or 'Offline: saved on this device' and local saving keeps working. If cloud sync has not been switched on for the app yet, the studio says 'Cloud sync is not set up yet (saved on this device)'. Inline generated images are not synced."
     }
   ],
-  "howToUse": "1. Open Storyboard Studio from the side menu (#/storyboard). 2. In 'Describe your storyboard' type what you want to make. 3. Optional: open 'Customize (type, tone, length, frames, characters, style)' and set Video type, Tone, Total length, Frames, Audience, Call to action, 'Characters, setting and look' and the style/lighting/color grade. 4. Choose whether to keep 'Also generate frame images' ticked. 5. Click 'Generate storyboard'. 6. On the board, edit each frame's Shot, Camera, Seconds, 'What we see', 'Narration / dialogue' and 'Director notes'. 7. Pick the model and aspect ratio buttons in the toolbar. 8. Click 'Generate all frames' (or 'Generate frame' on a single card; 'Retry failed' for failures). 9. Reorder with the arrows, '+ Add frame', duplicate or delete as needed. 10. Type a Project name and click Save, then use Export (PDF shot sheet, CSV shot list, JSON). 11. Click '▶ Animate' on a frame or 'Send to video studio ▸' to continue in video.",
+  "howToUse": "1. Open Storyboard Studio from the side menu (#/storyboard). 2. In 'Describe your storyboard' type what you want to make. 3. Optional: open 'Customize (type, tone, length, frames, characters, style)' and set Video type, Tone, Total length, Frames, Audience, Call to action, 'Characters, setting and look' and the style/lighting/color grade. 4. Choose whether to keep 'Also generate frame images' ticked. 5. Click 'Generate storyboard'. 6. On the board, edit each frame's Shot, Camera, Seconds, 'What we see', 'Narration / dialogue' and 'Director notes'. 7. Pick the model and aspect ratio buttons in the toolbar. 8. Click 'Generate all frames' (or 'Generate frame' on a single card; 'Retry failed' for failures). 9. Reorder with the arrows, '+ Add frame', duplicate or delete as needed. 10. Type a Project name and click Save (signed in, it also syncs to your account; Load and Delete work on the same name), drag a timeline block's right edge to retime a frame, then use Export (PDF shot sheet, CSV shot list, JSON). 11. Click '▶ Animate' on a frame or 'Send to video studio ▸' to continue in video.",
   "howToSteps": [
     "Describe the story in the main box.",
     "Open Customize if you want to set tone, length, frames, characters and style.",
@@ -317,10 +325,11 @@
   "limitations": [
     "Planning yields 3 to 12 frames; you can add more by hand up to 40.",
     "Without an OpenAI key the story is a generic template, not a custom plan.",
-    "Saved projects live in your browser's storage and may drop large images.",
+    "Saved projects live in your browser's storage and may drop large images; signed-in projects also sync to your account (up to 100, inline generated images excluded).",
     "Each image times out after 180 seconds and failed frames are retried up to 3 times.",
     "Seed, guidance and steps are used only with MuAPI models that expose them.",
-    "Storyboard frames are still images; video comes from Animate, Video Studio or Cinema Templates."
+    "Storyboard frames are still images; video comes from Animate, Video Studio or Cinema Templates.",
+    "A frame's length is 1 to 60 whole seconds."
   ],
   "limitationDetails": [
     {
@@ -480,7 +489,7 @@
     },
     {
       "question": "Where is my project saved?",
-      "answer": "In your browser's storage after you press Save or Load a named project. Export to keep a copy."
+      "answer": "On this device in your browser's storage after you press Save or Load a named project. When you are signed in it is also saved to your account (marked with a cloud) so you can open it on another device. Export to keep a copy."
     },
     {
       "question": "What are the shot and camera choices?",
@@ -563,12 +572,14 @@
     "src/lib/models.js",
     "src/lib/modelComparisonData.js",
     "src/lib/router.js",
-    "CINEMA_STORYBOARD_EFFECTS_AUDIT.md"
+    "CINEMA_STORYBOARD_EFFECTS_AUDIT.md",
+    "src/lib/storyboardCloud.js",
+    "src/lib/storyboardTimeline.js"
   ],
   "verification": {
     "status": "code-review",
     "evidence": "Read StoryboardStudio.js (brief form, toolbar, frame cards, generation queue, save/export, hand-off) and storyboardEngine.js (limits, beats, AI planning, image generation), plus instructions and model data.",
-    "verifiedAt": "2026-11-12",
+    "verifiedAt": "2026-12-02",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }
