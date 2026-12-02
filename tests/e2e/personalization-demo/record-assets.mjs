@@ -85,10 +85,10 @@ const scenes = {
     await openStudio(page); await openModal(page);
     await soft('find', () => findBusiness(page));
     await next(page);
-    // A video is needed to render. Use the repo's own sample clip through the Upload tab (it stays in the browser).
+    // A video is needed to render. Headless Chromium has no H.264 decoder, so PERSONALIZE_DEMO_SAMPLE can point at a VP9 .webm copy. Use the repo's own sample clip through the Upload tab (it stays in the browser).
     await glide(page, root(page).getByRole('tab', { name: /^upload/i }));
     await sleep(1500);
-    await root(page).locator('input[type="file"]').first().setInputFiles(path.resolve('scripts/guide-videos/media/sample-video.mp4'));
+    await root(page).locator('input[type="file"]').first().setInputFiles(process.env.PERSONALIZE_DEMO_SAMPLE || path.resolve('scripts/guide-videos/media/sample-video.mp4'));
     await sleep(4000); await shot('uploaded');
     await next(page);
     await soft('preview', async () => { await glide(page, root(page).getByRole('button', { name: /preview my video/i })); await sleep(3000); });
@@ -97,10 +97,15 @@ const scenes = {
     await sleep(4000); await shot('step4');
     await soft('approve', async () => { await glide(page, root(page).getByRole('button', { name: /approve this personalization/i })); await sleep(2500); });
     await say(page, 'Render branded video: in your browser, no sign-in, no AI credits.');
+    // Approved by the owner for this clip only: it is the repo's own sample video, not third-party footage.
+    await glide(page, root(page).getByRole('checkbox', { name: /right to use this video commercially/i }), { raw: true });
+    await sleep(1500);
     await glide(page, root(page).getByRole('button', { name: /render branded video/i }));
     await sleep(4000); await shot('rendering');
-    await root(page).getByText(/download|render complete|ready/i).first().waitFor({ state: 'visible', timeout: 240000 }).catch(() => console.log('  render end marker not seen'));
-    await sleep(3000); await shot('rendered');
+    await root(page).getByRole('button', { name: /rendering/i }).waitFor({ state: 'hidden', timeout: 300000 }).catch(() => console.log('  render did not finish'));
+    await sleep(2000); await shot('rendered');
+    await soft('result', async () => { await page.evaluate(() => { const el = [...document.querySelectorAll('#remix-personalization-root *')].find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible'); if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }); await sleep(3500); await shot('result'); });
+    console.log('  video elements:', await page.locator('#remix-personalization-root video').count(), 'links:', await page.locator('#remix-personalization-root a[download]').count());
   },
 };
 
