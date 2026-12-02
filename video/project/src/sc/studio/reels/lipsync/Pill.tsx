@@ -11,7 +11,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import type { StudioSfx } from '../../StudioFilm';
-import { BASE, GuideImgAt, Pill, cl, outCubic, stepOf, hex } from './common';
+import { BASE, GuideImgAt, Pill, cl, stepOf, hex } from './common';
 
 const ACC = '217,255,0';
 const N = 18; // characters

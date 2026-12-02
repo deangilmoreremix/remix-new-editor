@@ -2,8 +2,8 @@
 // Kept (all tuned, frames of the 150 f demo): 0-20 hold, 20-100 uniform drift translateX +110 -> -110 inside the glyphs (scale 1.15 folded into the zoom),
 // 100-130 one bezier(.4,0,.2,1) takeover: mask wrapper scale 1 -> 26 with transform-origin PINNED INSIDE A SOLID STROKE (the stem of the I in "AI"), content layer counter-scaled
 // by 1/maskS (wrapper and content driven separately), plus the un-masked cover layer fading in over endT .25-.9 as the safety net, then still.
-// Changed: SCALE/dashboard -> "AI INFLUENCER" over the real overview screenshot (drift happens on the neon banner of the real page; the takeover lands on the
-// standard full-screenshot composition, 1.2x). Two lines (AI 360 px, INFLUENCER 280 px) because the name does not fit one line at >= 360 px.
+// Changed: SCALE/dashboard -> "AI INFLUENCER" over the real result screenshot (drift happens on the photo; the takeover lands on a tight 1.9x crop of the real result frame; the
+// bright result photo is used because the overview banner is mostly dark inside glyphs). Two lines (AI 360 px, INFLUENCER 280 px) because the name does not fit one line at >= 360 px.
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { BRAND } from '../../../beat';
@@ -17,11 +17,11 @@ const ORIGIN = '1103px 364px'; // solid stem of the "I" in AI (computed from Int
 const lerp = (t: number, a: number, b: number) => a + (b - a) * t;
 
 const Page: React.FC<{ u: number; dx: number }> = ({ u, dx }) => {
-  const s = lerp(u, 1.9, 1.2);
-  const fx = lerp(u, 880, 720), fy = lerp(u, 205, 450);
+  const s = lerp(u, 2.19, 1.9); // css scale (1.15x folded in, as the demo's dashS 1.15 -> 1)
+  const fx = 720, fy = 477; // css coords of the face region of the real result frame
   return (
     <div style={{ position: 'absolute', inset: 0, transform: `translateX(${dx}px)` }}>
-      <GuideImg studio={ID} file="overview" style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${960 - fx * s}px, ${540 - fy * s}px) scale(${s})` }} />
+      <GuideImg studio={ID} file="result-preview-and-save" style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${960 - fx * s}px, ${540 - fy * s}px) scale(${s})` }} />
     </div>
   );
 };

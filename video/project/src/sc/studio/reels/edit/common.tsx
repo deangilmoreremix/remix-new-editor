@@ -24,7 +24,7 @@ export const Shot: React.FC<{ file: string; k?: number; style?: React.CSSPropert
   <div style={{ position: 'relative', width: 1440 * k, height: 900 * k, overflow: 'hidden', ...style }}>
     <GuideImg studio={ID} file={file} style={{ width: 1440 * k, height: 900 * k, position: 'absolute', left: 0, top: 0, maxWidth: 'none' }} />
     {HERO_FILES.has(file) ? (
-      <div style={{ position: 'absolute', left: HERO_PATCH.x * k, top: HERO_PATCH.y * k, width: HERO_PATCH.w * k, height: HERO_PATCH.h * k, overflow: 'hidden', filter: 'blur(0.4px)' }}>
+      <div style={{ position: 'absolute', left: HERO_PATCH.x * k, top: HERO_PATCH.y * k, width: HERO_PATCH.w * k, height: HERO_PATCH.h * k, overflow: 'hidden', WebkitMaskImage: 'linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent), linear-gradient(to bottom, transparent, #000 10px, #000 calc(100% - 10px), transparent)', WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as React.CSSProperties}>
         <GuideImg studio={ID} file={file} style={{ width: 1440 * k, height: 900 * k, position: 'absolute', left: -HERO_PATCH.x * k, top: -(HERO_PATCH.y + HERO_PATCH.dy) * k, maxWidth: 'none' }} />
       </div>
     ) : null}

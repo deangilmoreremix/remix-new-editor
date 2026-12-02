@@ -47,7 +47,7 @@ export const VoiceReel: React.FC<{ D: number }> = ({ D }) => {
   const stripIn = interpolate(F, [6, 20], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: 240, top: 120, opacity: 0.22 * bgIn, filter: 'saturate(.6)' }}><Shot file="audio-for-lip-sync" /></div>
+      <div style={{ position: 'absolute', left: 240, top: 120, opacity: 0.22 * bgIn, filter: 'saturate(.6)', clipPath: 'inset(200px 0 0 0)' }}><Shot file="audio-for-lip-sync" /></div>
       <AbsoluteFill style={{ background: 'radial-gradient(closest-side at 50% 62%, rgba(217,255,0,0.07), rgba(0,0,0,0) 70%)' }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', justifyContent: 'center', opacity: stripIn, transform: `translateY(${(1 - stripIn) * 24}px)` }}>
         <Crop file="audio-for-lip-sync" r={[135, 435, 1238, 86]} scale={1.25} style={{ boxShadow: `0 0 50px ${LIME}44` }} />

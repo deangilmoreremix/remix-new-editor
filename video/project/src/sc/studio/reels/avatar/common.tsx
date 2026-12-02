@@ -34,12 +34,12 @@ export const Pill: React.FC<{ step: number; f: number; a?: number; b?: number; c
 // Leftover model chip / "NN examples" areas (CSS px in the 1440x900 frame). Covered with the page's own near-black so they never show.
 const PATCH: Record<string, [number, number, number, number, string][]> = {
   overview: [[664, 299, 180, 40, '#050505']],
-  'source-video-image-upload': [[664, 299, 180, 40, '#050505']],
-  'prompt-optional': [[664, 299, 180, 40, '#050505']],
-  'advanced-options': [[664, 299, 180, 40, '#050505']],
-  'audio-for-lip-sync': [[664, 206, 180, 38, '#050505'], [1300, 880, 140, 20, '#070707']],
-  'native-audio-toggle': [[664, 133, 180, 38, '#050505'], [1300, 780, 140, 26, '#070707']],
-  'result-actions': [[1300, 855, 140, 26, '#070707']],
+  'source-video-image-upload': [[664, 299, 180, 40, '#030303']],
+  'prompt-optional': [[664, 299, 180, 40, '#030303']],
+  'advanced-options': [[664, 299, 180, 40, '#030303']],
+  'audio-for-lip-sync': [[664, 206, 180, 38, '#030303'], [1300, 880, 140, 20, '#030303']],
+  'native-audio-toggle': [[664, 133, 180, 38, '#030303'], [1300, 780, 140, 26, '#030303']],
+  'result-actions': [[1300, 855, 140, 26, '#030303']],
 };
 
 /** A guide screenshot at 1440x900 CSS px with the leftover-claim patches applied. Transform it from the outside. */

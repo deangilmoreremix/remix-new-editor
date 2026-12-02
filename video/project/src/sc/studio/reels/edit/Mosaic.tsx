@@ -5,7 +5,7 @@
 // Changed: placeholder gradient tiles -> the 12 REAL tool cards cut out of this step's real screenshot (3 rows x 4 columns, fully visible). The start layout is
 // not the demo's 4x3 grid but the screenshot's NATIVE card positions (pixel-identical to the frame, UI chrome fades out as the tiles leave), so the viewer
 // sees the real step screen first. Tile 0 = the lime-highlighted card of the step (protagonist: feature anchor in B). In C the order runs backwards so that
-// tile 0 lands fully on screen at the end of the waterfall. Content area 86% (not 92%) so the 2x2 anchor needs <=1.92x of CSS texture to stay sharp.
+// tile 0 sits at waterfall step 8 so it is fully on screen. Content area 86% (not 92%) so the 2x2 anchor needs <=1.92x of CSS texture to stay sharp.
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { BRAND } from '../../../beat';
@@ -29,10 +29,15 @@ const B: Box[] = SLOTS.map(([c, r, cw, rh]) => ({
   x: ((M + c * (uw + GAP)) / 100) * W, y: ((M + r * (uh + GAP)) / 100) * H,
   w: ((cw * uw + (cw - 1) * GAP) / 100) * W, h: ((rh * uh + (rh - 1) * GAP) / 100) * H, rot: 0,
 }));
+// tile 0 sits at waterfall step 8 (fully on screen); the other tiles keep the reversed order around it
+const JORDER = [8, 11, 10, 9, 7, 6, 5, 4, 3, 2, 1, 0];
 const C: Box[] = Array.from({ length: 12 }, (_, i) => {
-  const j = 11 - i; // reversed: tile 0 (protagonist) is the last, fully visible one
-  return { x: ((1 + j * 6.4) / 100) * W, y: ((-7 + j * 7.6) / 100) * H, w: 0.23 * W, h: 0.27 * H, rot: -15 + j * 3 };
+  const j = JORDER[i];
+  return { x: ((1 + j * 6.4) / 100) * W, y: ((-7 + j * 7.6) / 100) * H, w: i === 0 ? 0.27 * H * ((CW + 2 * RING) / (CH + 2 * RING)) : 0.23 * W, h: 0.27 * H, rot: -15 + j * 3 };
 });
+
+// the anchor keeps the card's own aspect (lime ring stays whole): shrink its 2x2 footprint to that aspect, centred
+{ const a = (CW + 2 * RING) / (CH + 2 * RING); const o = B[0]; const h = Math.min(o.h, o.w / a), w = h * a; B[0] = { ...o, x: o.x + (o.w - w) / 2, y: o.y + (o.h - h) / 2, w, h }; }
 
 const acc = (f: number, base: Box, kfs: { at: [number, number]; to: Box }[]): Box => {
   const out: Box = { ...base };

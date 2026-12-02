@@ -14,7 +14,7 @@ import { DesignStage } from '../../../Motion';
 import { BRAND } from '../../../beat';
 import type { StudioSfx } from '../../StudioFilm';
 import { useCurrentFrame } from 'remotion';
-import { BASE, Crop, LIME, Pill, stepOf } from './common';
+import { BASE, Crop, LIME, Pill } from './common';
 
 export const rippleSfx = (): StudioSfx[] => [
   { at: Math.round(0.22 * 168) - 2, src: 'sparkle-touch', vol: 0.32 }, { at: Math.round(0.4 * 168) - 2, src: 'sparkle-touch', vol: 0.26 },
@@ -47,7 +47,6 @@ export const RadialRipple: React.FC<{ i: number; v: 0 | 1 }> = ({ i, v }) => {
   const f = useCurrentFrame();
   const t = f / 168;
   const V = VARIANTS[v];
-  void stepOf;
   const chipStyle = (t0: number, ph: number): React.CSSProperties => {
     const p = seg(t, t0, t0 + 0.12, E.outBack);
     const fl = Math.sin(t * Math.PI * 2 * 2 + ph) * 3 * seg(t, t0 + 0.12, t0 + 0.3);

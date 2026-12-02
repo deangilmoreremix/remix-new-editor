@@ -47,7 +47,23 @@ export const Stage: React.FC<{ children: React.ReactNode; bg?: string }> = ({ ch
   <AbsoluteFill style={{ background: bg, overflow: 'hidden' }}>{children}</AbsoluteFill>
 );
 
-/** Whole screenshot drawn at `scale` css px per source px, at an absolute (left, top). */
-export const GuideImgAt: React.FC<{ file: string; left: number; top: number; scale: number }> = ({ file, left, top, scale }) => (
-  <GuideImg studio={STUDIO_ID} file={file} style={{ position: 'absolute', left, top, width: 1440 * scale, height: 900 * scale }} />
-);
+// The toolbar's model chip (bottom-left of the input card) is never shown: page-level draws paint a flat card-colour patch over it.
+// Rects are on the 1440x900 page: overview/portrait/prompt/resolution/history -> x118..279 y527..578; video-mode -> x118..290 y508..560.
+const HOLES: Record<string, { x: number; y: number; w: number; h: number; c: string }> = {
+  'overview': { x: 118, y: 527, w: 161, h: 51, c: '#111111' },
+  'video-mode': { x: 118, y: 508, w: 172, h: 52, c: '#0c0c0c' },
+  'portrait-image-mode': { x: 118, y: 527, w: 161, h: 51, c: '#0a0a0a' },
+  'optional-prompt': { x: 118, y: 527, w: 161, h: 51, c: '#0a0a0a' },
+  'resolution-picker': { x: 118, y: 527, w: 161, h: 51, c: '#0a0a0a' },
+  'pending-job-recovery-and-history': { x: 118, y: 527, w: 161, h: 51, c: '#0a0a0a' },
+};
+/** Whole screenshot drawn at `scale` css px per source px, at an absolute (left, top), with the model-chip patch. */
+export const GuideImgAt: React.FC<{ file: string; left: number; top: number; scale: number }> = ({ file, left, top, scale }) => {
+  const H = HOLES[file];
+  return (
+    <>
+      <GuideImg studio={STUDIO_ID} file={file} style={{ position: 'absolute', left, top, width: 1440 * scale, height: 900 * scale }} />
+      {H && <div style={{ position: 'absolute', left: left + H.x * scale, top: top + H.y * scale, width: H.w * scale, height: H.h * scale, background: H.c }} />}
+    </>
+  );
+};
