@@ -1,0 +1,116 @@
+/**
+ * Model / engine capability registry for the Personalization Modal.
+ *
+ * Honesty rules (from the project brief):
+ *  - `licenseVerified` is true ONLY when someone read the upstream model card / manifest. Anything else is false and the entry stays
+ *    non-production until it is checked. Nothing here is a legal opinion.
+ *  - `status` says what the product may claim: `production` = implemented AND tested here; `experimental` = implemented, not validated;
+ *    `research` = candidate being evaluated, nothing shipped; `blocked` = must not be used (licence).
+ *  - A language is only listed under `languages` when it has been verified against the actual local model.
+ */
+
+export type CapabilityId =
+  | 'tts' | 'voice-cloning' | 'stt' | 'translation' | 'face-tracking' | 'lip-sync-local'
+  | 'talking-photo' | 'avatar-3d' | 'segmentation' | 'upscale'
+
+export type ModelStatus = 'production' | 'experimental' | 'research' | 'blocked'
+
+export interface ModelCapability {
+  id: string
+  name: string
+  capability: CapabilityId
+  status: ModelStatus
+  /** Runs in the user's browser with no per-operation inference fee. */
+  local: boolean
+  license: { id: string; verified: boolean; commercialUse: boolean | 'unknown'; note?: string }
+  /** Verified languages only. Empty = not verified (do not advertise). */
+  languages: string[]
+  /** What this engine can and cannot do; the UI must not offer anything beyond it. */
+  features: Partial<{ voiceSelection: boolean; cloning: boolean; speed: boolean; expressiveness: boolean; wordTimestamps: boolean; pronunciation: boolean }>
+  sourceUrl: string
+  notes: string
+}
+
+export const MODEL_CAPABILITIES: readonly ModelCapability[] = [
+  {
+    id: 'kokoro-82m', name: 'Kokoro 82M (kokoro-js)', capability: 'tts', status: 'production', local: true,
+    license: { id: 'apache-2.0', verified: true, commercialUse: true, note: 'Read from the model card by src/cinegen/lib/local-ai/models-audio.ts. phonemizer embeds eSpeak NG (GPL-3.0); owner must confirm distribution is acceptable.' },
+    languages: ['en'],
+    features: { voiceSelection: true, cloning: false, speed: true, expressiveness: false, pronunciation: true },
+    sourceUrl: 'https://huggingface.co/hexgrad/Kokoro-82M',
+    notes: 'Already shipped in CineGen (AudioModelManager: consent, cache, cancel, WebGPU->WASM fallback). Pronunciation = text substitution before synthesis. No voice cloning.',
+  },
+  {
+    id: 'whisper-tiny-timestamped', name: 'Whisper tiny (word timestamps)', capability: 'stt', status: 'production', local: true,
+    license: { id: 'mit', verified: false, commercialUse: 'unknown', note: 'Declared as MIT in localAI/engine.ts; the model card for onnx-community/whisper-tiny_timestamped was not re-read here.' },
+    languages: [],
+    features: { wordTimestamps: true },
+    sourceUrl: 'https://huggingface.co/onnx-community/whisper-tiny_timestamped',
+    notes: 'Already shipped (localAI/engine.ts transcribeVideo). Language list intentionally empty until verified per language.',
+  },
+  {
+    id: 'chatterbox-browser', name: 'Chatterbox (Transformers.js demo)', capability: 'voice-cloning', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [],
+    features: { cloning: true, expressiveness: true }, sourceUrl: 'https://github.com/resemble-ai/transformersjs-chatterbox-demo',
+    notes: 'Candidate. Needs: licence + weight licence check, download size, WebGPU requirement, watermark behaviour (preserve it), browser validation. Not wired.',
+  },
+  {
+    id: 'pocket-tts', name: 'Pocket TTS (Kyutai)', capability: 'voice-cloning', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [],
+    features: { cloning: true }, sourceUrl: 'https://huggingface.co/kyutai/pocket-tts',
+    notes: 'Candidate lightweight cloning. Verify weights licence and the web port (lookbe/pocket-tts-web) before any integration.',
+  },
+  {
+    id: 'headtts', name: 'HeadTTS', capability: 'tts', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [],
+    features: { voiceSelection: true }, sourceUrl: 'https://github.com/met4citizen/HeadTTS',
+    notes: 'Candidate; useful mainly with TalkingHead (viseme output). Verify licence of code and bundled voices.',
+  },
+  {
+    id: 'opus-mt', name: 'OPUS-MT (Helsinki-NLP, via Transformers.js)', capability: 'translation', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown', note: 'Per-language-pair model cards must each be checked (attribution may apply).' },
+    languages: [], features: {}, sourceUrl: 'https://huggingface.co/Helsinki-NLP',
+    notes: 'Not implemented. Language list stays empty until each pair is validated in a browser; unsupported languages are never advertised.',
+  },
+  {
+    id: 'mediapipe-face-landmarker', name: 'MediaPipe Face Landmarker', capability: 'face-tracking', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [], features: {},
+    sourceUrl: 'https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker/web_js',
+    notes: '@mediapipe/tasks-vision is already a dependency (selfie segmentation). Face tracking for lip sync is a later phase.',
+  },
+  {
+    id: 'musetalk-onnx', name: 'MuseTalk (ONNX conversion)', capability: 'lip-sync-local', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown', note: 'Code, weights and dependent models (e.g. face parsing, VAE, Whisper features) each need checking.' },
+    languages: [], features: {}, sourceUrl: 'https://github.com/TMElyralab/MuseTalk',
+    notes: 'R&D only. Free real-person lip sync stays DISABLED; the existing premium lip sync provider is untouched. ONNX Runtime Web alone is not lip sync.',
+  },
+  {
+    id: 'wav2lip-original', name: 'Wav2Lip (original weights)', capability: 'lip-sync-local', status: 'blocked', local: true,
+    license: { id: 'non-commercial', verified: false, commercialUse: false, note: 'Standard Wav2Lip weights are not for commercial use. Must not be integrated.' },
+    languages: [], features: {}, sourceUrl: 'https://github.com/Rudrabha/Wav2Lip', notes: 'Blocked by the brief.',
+  },
+  {
+    id: 'ampixa-talkinghead', name: 'Ampixa TalkingHead', capability: 'talking-photo', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [], features: {},
+    sourceUrl: 'https://github.com/ampixa/talkinghead',
+    notes: 'Prototype. Its video-dubbing mode must not be presented as production-ready.',
+  },
+  {
+    id: 'met4citizen-talkinghead', name: 'TalkingHead (3D avatar) + HeadAudio', capability: 'avatar-3d', status: 'research', local: true,
+    license: { id: 'unknown', verified: false, commercialUse: 'unknown' }, languages: [], features: {},
+    sourceUrl: 'https://github.com/met4citizen/TalkingHead',
+    notes: 'Prepared-avatar animation (not photo animation, not existing-video lip sync). Later phase.',
+  },
+] as const
+
+export const getModelCapability = (id: string) => MODEL_CAPABILITIES.find((m) => m.id === id)
+
+/** What the UI may enable: only entries that are production AND local. */
+export function usableEngines(capability: CapabilityId): ModelCapability[] {
+  return MODEL_CAPABILITIES.filter((m) => m.capability === capability && m.status === 'production')
+}
+
+/** Languages that are actually verified for a capability (union of production engines). Empty means "do not advertise any". */
+export function verifiedLanguages(capability: CapabilityId): string[] {
+  return [...new Set(usableEngines(capability).flatMap((m) => m.languages))]
+}

@@ -12,15 +12,14 @@
  * Runs on the user's own MuAPI / OpenAI keys (BYOK); the logic lives in
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
-import { TTS_PROVIDERS } from './audioGen.js';
 import {
-  LIMIT, PERSONAL_LIMIT, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
+  SPEECH_PROVIDERS, LIMIT, PERSONAL_LIMIT, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
 } from './smartSpeech.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI' };
+const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local' };
 const KEY_NAME = { minimax: 'MuAPI', openai: 'OpenAI' };
 
 /** Voice name + description from a [id, label] entry ("Marin — natural, warm" or "Calm female"). */
@@ -60,7 +59,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   mount.appendChild(backdrop);
 
   const voices = () => PROVIDER_SETTINGS[d.provider].voices;
-  const keyMissing = () => services.hasKey && !services.hasKey(d.provider);
+  const keyMissing = () => d.provider !== 'local' && services.hasKey && !services.hasKey(d.provider);
 
   function createHtml() {
     const p = PROVIDER_SETTINGS[d.provider];
@@ -74,7 +73,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         <div class="speech-modal__form">
           ${saved.length ? `<div class="speech-modal__saved" aria-label="My voices">${saved.map((s, i) => `<button type="button" class="speech-modal__chip" data-saved="${i}" title="${esc(`${PROVIDER_LABEL[s.provider]} · ${s.voice}`)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
           <div class="speech-modal__seg" role="radiogroup" aria-label="Voice provider">
-            ${TTS_PROVIDERS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${id === d.provider}" class="speech-modal__seg-btn${id === d.provider ? ' is-on' : ''}" data-provider="${id}" title="${esc(label)}">${esc(PROVIDER_LABEL[id])}</button>`).join('')}
+            ${SPEECH_PROVIDERS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${id === d.provider}" class="speech-modal__seg-btn${id === d.provider ? ' is-on' : ''}" data-provider="${id}" title="${esc(label)}">${esc(PROVIDER_LABEL[id])}</button>`).join('')}
           </div>
           <label class="speech-modal__field"><span>Voice</span>
             <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
@@ -112,7 +111,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <button type="button" class="speech-modal__arrow" data-step="1" aria-label="Next voice">▶</button>
           </div>
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
-          <p class="speech-modal__byok">Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.</p>
+          <p class="speech-modal__byok">${d.provider === 'local'
+            ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
+            : `Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.`}</p>
         </aside>
       </div>
       <footer class="speech-modal__foot">

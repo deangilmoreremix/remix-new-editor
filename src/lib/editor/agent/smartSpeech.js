@@ -10,6 +10,7 @@
  * via /api/agent-audio.
  */
 import { VOICES, OPENAI_VOICES, TTS_PROVIDERS } from './audioGen.js';
+import { LOCAL_VOICES } from './localVoices.js';
 
 export const LIMIT = 150;
 export const PERSONAL_LIMIT = 70;
@@ -18,7 +19,12 @@ export const SAVED_KEY = 'remix.smartSpeech.voices';
 export const PROVIDER_SETTINGS = {
   minimax: { voices: VOICES, defaultVoice: 'Wise_Woman', speed: [0.5, 2], pitch: true, instructions: false },
   openai: { voices: OPENAI_VOICES, defaultVoice: 'marin', speed: [0.25, 4], pitch: false, instructions: true },
+  // Free, in the browser (Kokoro): no key, no credits. No pitch or delivery controls and no voice cloning.
+  local: { voices: LOCAL_VOICES, defaultVoice: 'af_heart', speed: [0.6, 1.5], pitch: false, instructions: false },
 };
+
+/** Providers Smart Speech offers: the two cloud ones from audioGen (BYOK) plus the free local voice. */
+export const SPEECH_PROVIDERS = [...TTS_PROVIDERS, ['local', 'Local voice (free, in your browser)']];
 
 // Same rule as agent-audio's CLONE_VOICE_ID.
 export const CLONE_VOICE_ID = /^[A-Za-z][A-Za-z0-9_-]{7,63}$/;
@@ -56,8 +62,8 @@ export function speechRequest(d, spokenText) {
   };
   if (p.pitch) req.pitch = Math.max(-12, Math.min(12, Math.round(Number(d.pitch) || 0)));
   if (p.instructions && String(d.instructions || '').trim()) req.instructions = String(d.instructions).trim().slice(0, 500);
-  // A voice the user cloned (Video Outreach studio) is not in the stock list: keep it, MiniMax only.
-  if (d.provider !== 'openai' && CLONE_VOICE_ID.test(String(d.cloneVoiceId || ''))) {
+  // A voice the user cloned (Video Outreach studio) is not in the stock list: keep it, MiniMax only (never the local voice).
+  if (d.provider === 'minimax' && CLONE_VOICE_ID.test(String(d.cloneVoiceId || ''))) {
     req.cloneVoiceId = d.cloneVoiceId;
     req.voice = d.cloneVoiceId;
   }
