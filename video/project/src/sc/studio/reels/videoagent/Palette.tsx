@@ -40,7 +40,7 @@ const ChipRow: React.FC<{ i: number }> = ({ i }) => {
   return (
     <div style={{ height: (ROW_H + ROW_GAP) * exitT, opacity: inOp * exitT, overflow: 'hidden' }}>
       <div style={{ height: ROW_H, borderRadius: 12, background: hl > 0 ? `rgba(217,255,0,${0.14 * hl})` : 'transparent', boxShadow: hl > 0 ? `inset 4px 0 0 rgba(217,255,0,${hl})` : 'none', display: 'flex', alignItems: 'center', padding: '0 22px', boxSizing: 'border-box', transform: `translateY(${inY}px)` }}>
-        <Crop file={F.overview} x={x - 3} y={706} w={w + 6} h={28} scale={2} />
+        <Crop file={F.overview} x={x - 3} y={706} w={w + 6} h={28} scale={2} style={{ mixBlendMode: 'lighten' }} />
       </div>
     </div>
   );
@@ -60,7 +60,7 @@ export const PaletteAgent: React.FC<{ i: number }> = ({ i }) => {
       {f >= T1.PANEL_IN && (
         <div style={{ position: 'absolute', left: 570, top: 270, width: 780, transform: `translateY(${dropY(f, T1.PANEL_IN)}px)`, opacity: op, zIndex: 5, background: '#0a0a0a', borderRadius: 18, boxShadow: `0 0 0 2px ${LIME}, 0 0 34px ${LIME}66, 0 28px 90px rgba(0,0,0,0.6)`, padding: 20, boxSizing: 'border-box' }}>
           <div style={{ height: 76, borderRadius: 12, background: '#1a1a1a', display: 'flex', alignItems: 'center', gap: 14, padding: '0 18px', boxSizing: 'border-box' }}>
-            <Crop file={F.overview} x={116} y={233} w={32} h={32} scale={1.3} />
+            <Crop file={F.overview} x={116} y={233} w={32} h={32} scale={1.3} style={{ mixBlendMode: 'lighten' }} />
             {Array.from({ length: typed }).map((_, c) => <div key={c} style={{ width: 28, height: 38, borderRadius: 6, background: 'rgba(255,255,255,0.8)' }} />)}
             {cursorOn && <div style={{ width: 4, height: 42, background: LIME, borderRadius: 2 }} />}
             {typed === 0 && <Crop file={F.overview} x={385} y={541} w={385} h={25} scale={1.5} />}

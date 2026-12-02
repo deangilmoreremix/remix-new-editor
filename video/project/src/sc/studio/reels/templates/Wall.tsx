@@ -57,7 +57,7 @@ export const Bento: React.FC<{ n: number; file: string; crops: R[] }> = ({ n, fi
 export const BENTO5: R[] = [[420, 230, 1120, 713], [420, 480, 1120, 963], [1150, 60, 1850, 543], [0, 500, 700, 983], [420, 767, 1120, 1250], [1150, 380, 1850, 863]];
 
 // ---- B ----
-const COLS = 3, ROWS = 3, GP = 3, HOLD = 20, STAGGER = 6, FLIP = 14;
+const COLS = 3, ROWS = 3, GP = 0, HOLD = 20, STAGGER = 6, FLIP = 14;
 const TW = 480, TH = 300;
 const flipEase = Easing.bezier(0.35, 0, 0.25, 1);
 const angleAt = (f: number, row: number, col: number) => {
