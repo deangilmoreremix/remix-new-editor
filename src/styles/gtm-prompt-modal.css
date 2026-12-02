@@ -1262,3 +1262,13 @@
   box-shadow: none;
   border-color: var(--border-color);
 }
+
+/* Studio skill picker (above the angle chips) */
+.gtm-skill-picker { margin: 4px 0 8px; }
+.gtm-skill-note {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted, rgba(255, 255, 255, 0.6));
+}
+.gtm-skill-note strong { color: var(--text-primary, #fff); font-weight: 600; }

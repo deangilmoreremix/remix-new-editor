@@ -314,6 +314,43 @@ class GTMContentLibrary {
     }));
   }
 
+  /**
+   * Plain-language description of the picked GTM context, for the model.
+   * Uses labels (not slugs) and the library's richer fields: role objectives
+   * and KPI, industry pain points and value drivers, methodology elements,
+   * and tonality guidelines. Unknown values are passed through as given.
+   *
+   * @returns {string[]} one line per selected dimension (empty when nothing is picked)
+   */
+  describeContext({ role, industry, methodology, tonality } = {}) {
+    const lines = [];
+    const top = (arr, n = 3) => (Array.isArray(arr) ? arr.slice(0, n).join('; ') : '');
+    const r = role && this.roles[role];
+    if (role) {
+      lines.push(`Target role: ${r ? r.title : role}`);
+      if (r?.primaryKPI) lines.push(`  Primary KPI: ${r.primaryKPI}`);
+      if (r?.objectives?.length) lines.push(`  Objectives: ${top(r.objectives)}`);
+    }
+    const i = industry && this.industries[industry];
+    if (industry) {
+      lines.push(`Industry: ${i ? i.name : industry}`);
+      if (i?.painPoints?.length) lines.push(`  Buyer pain points: ${top(i.painPoints)}`);
+      if (i?.valueDrivers?.length) lines.push(`  What they value: ${top(i.valueDrivers)}`);
+    }
+    const m = methodology && this.methodologies[methodology];
+    if (methodology) {
+      lines.push(`Sales methodology: ${m ? m.name : methodology}`);
+      const elements = m?.elements ? Object.values(m.elements).slice(0, 4).join('; ') : '';
+      if (elements) lines.push(`  Apply: ${elements}`);
+    }
+    const t = tonality && this.tonalities[tonality];
+    if (tonality) {
+      lines.push(`Writing style/tonality: ${t ? t.name : tonality}`);
+      if (t?.guidelines) lines.push(`  Style guidelines: ${t.guidelines}`);
+    }
+    return lines;
+  }
+
   // ===== ROLE DEFINITIONS =====
 
   initializeRoles() {

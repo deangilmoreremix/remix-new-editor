@@ -12,6 +12,8 @@ import {
 import { supabase, isSupabaseConfigured } from '../../lib/supabase.js';
 import { AuthModal } from '../AuthModal.js';
 import { GTMInfoModal } from './GTMInfoModal.jsx';
+import { saveGtmContext, getGtmContext } from '../../lib/gtmContextStore.js';
+import { getGtmSkillsForKind, getGtmSkill } from '../../lib/gtmSkillsLoader.js';
 
 /**
  * GTMPromptModal — GTM Boost, adapted to the studio that opened it.
@@ -62,18 +64,26 @@ export class GTMPromptModal extends BaseModal {
 
     const ctx = options.templateContext || null;
     this.templateContext = ctx;
+    // What the user picked last time in this studio. A context passed in by a
+    // template wins per field; the remembered one only fills the gaps.
+    const remembered = getGtmContext(this.appTheme) || {};
 
     // Selections
-    this.selectedRole = this._matchOption(gtmContentLibrary.getRoleOptions(), ctx?.role);
-    this.selectedIndustry = this._matchOption(gtmContentLibrary.getIndustryOptions(), ctx?.industry);
-    this.selectedMethodology = this._matchOption(gtmContentLibrary.getMethodologyOptions(), ctx?.methodology);
-    this.selectedTonality = this._matchOption(gtmContentLibrary.getTonalityOptions(), ctx?.tonality);
+    this.selectedRole = this._matchOption(gtmContentLibrary.getRoleOptions(), ctx?.role || remembered.role);
+    this.selectedIndustry = this._matchOption(gtmContentLibrary.getIndustryOptions(), ctx?.industry || remembered.industry);
+    this.selectedMethodology = this._matchOption(gtmContentLibrary.getMethodologyOptions(), ctx?.methodology || remembered.methodology);
+    this.selectedTonality = this._matchOption(gtmContentLibrary.getTonalityOptions(), ctx?.tonality || remembered.tonality);
     this.selectedAngle = '';
+    // Studio skill: only one written for this studio's kind can be selected.
+    const rememberedSkill = getGtmSkill(remembered.skill);
+    this.selectedSkill = rememberedSkill && rememberedSkill.kind === this.profile.kind ? rememberedSkill.name : '';
     this.selectedModel = this._readStoredModel();
     this.basePrompt = (typeof options.basePrompt === 'string' && options.basePrompt.trim())
       ? options.basePrompt.trim()
       : (ctx?.basePrompt || '');
-    this.focusAreas = [];
+    this.focusAreas = Array.isArray(remembered.focus)
+      ? remembered.focus.filter((f) => GTM_GOALS.some((g) => g.value === f))
+      : [];
     // Studio-specific enhancement toggles (key → on/off).
     this.cinematicOptions = defaultEnhancements(this.profile);
 
@@ -176,6 +186,7 @@ export class GTMPromptModal extends BaseModal {
             <div class="form-section">
               <textarea id="gtm-base-prompt" aria-labelledby="gtm-step-idea" placeholder="${this.escapeHtml(p.placeholder)}">${this.escapeHtml(this.basePrompt)}</textarea>
             </div>
+            ${this._renderSkillPicker()}
             <div class="gtm-chip-row" role="group" aria-label="Content angle">
               ${p.angles.map((a) => `<button type="button" class="gtm-chip ${this.selectedAngle === a ? 'active' : ''}" data-action="select-angle" data-value="${this.escapeHtml(a)}" aria-pressed="${this.selectedAngle === a}">${this.escapeHtml(a)}</button>`).join('')}
             </div>
@@ -460,6 +471,7 @@ export class GTMPromptModal extends BaseModal {
     const bindSelect = (id, key) => {
       scope.querySelector(id)?.addEventListener('change', (e) => {
         this[key] = e.target.value;
+        this._persistContext();
         this.refreshSkillExamples();
       });
     };
@@ -471,6 +483,13 @@ export class GTMPromptModal extends BaseModal {
     scope.querySelector('#gtm-model-select')?.addEventListener('change', (e) => {
       this.selectedModel = e.target.value;
       this._persistModel();
+    });
+
+    scope.querySelectorAll('[data-action="select-skill"]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this._toggleSkill(btn.getAttribute('data-value') || '');
+        this.refreshBody();
+      });
     });
 
     scope.querySelectorAll('[data-action="select-angle"]').forEach((btn) => {
@@ -487,6 +506,7 @@ export class GTMPromptModal extends BaseModal {
         this.focusAreas = this.focusAreas.includes(value)
           ? this.focusAreas.filter((f) => f !== value)
           : [...this.focusAreas, value];
+        this._persistContext();
         this.refreshBody();
       });
     });
@@ -548,6 +568,38 @@ export class GTMPromptModal extends BaseModal {
     return (options.find((o) => o.value === value) || {}).label || '';
   }
 
+  /** Studio skill chips (src/lib/gtmSkills/*) plus the selected skill's fit note. */
+  _renderSkillPicker() {
+    const skills = getGtmSkillsForKind(this.profile.kind);
+    if (!skills.length) return '';
+    const active = skills.find((s) => s.name === this.selectedSkill);
+    return `
+            <div class="gtm-skill-picker">
+              <div class="gtm-chip-row" role="group" aria-label="Studio skill">
+                <span class="gtm-chip-label">Skill</span>
+                ${skills.map((s) => `<button type="button" class="gtm-chip ${s.name === this.selectedSkill ? 'active' : ''}" data-action="select-skill" data-value="${this.escapeHtml(s.name)}" aria-pressed="${s.name === this.selectedSkill}" title="${this.escapeHtml(s.description)}">${this.escapeHtml(s.title)}</button>`).join('')}
+              </div>
+              ${active ? `<p class="gtm-skill-note"><strong>Use when</strong> ${this.escapeHtml(active.useWhen)}${active.notFor ? ` <strong>Not for</strong> ${this.escapeHtml(active.notFor)}` : ''}</p>` : ''}
+            </div>`;
+  }
+
+  _toggleSkill(name) {
+    this.selectedSkill = this.selectedSkill === name ? '' : name;
+    this._persistContext();
+  }
+
+  /** Remember the audience picks for this studio (see gtmContextStore.js). */
+  _persistContext() {
+    saveGtmContext(this.appTheme, {
+      role: this.selectedRole,
+      industry: this.selectedIndustry,
+      methodology: this.selectedMethodology,
+      tonality: this.selectedTonality,
+      focus: this.focusAreas,
+      skill: this.selectedSkill,
+    });
+  }
+
   _gtmParams() {
     return {
       basePrompt: this.basePrompt,
@@ -556,6 +608,7 @@ export class GTMPromptModal extends BaseModal {
       methodology: this.selectedMethodology,
       tonality: this.selectedTonality,
       angle: this.selectedAngle,
+      skill: this.selectedSkill,
       model: resolveGtmModel(this.selectedModel),
       focus: this.focusAreas,
       cinematicOptions: this.cinematicOptions,

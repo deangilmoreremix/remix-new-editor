@@ -145,6 +145,8 @@ export function gtmStructuredToText(p) {
 }
 
 import { gtmSkillsPromptForContext } from './gtmSkillsData.js';
+import { gtmContentLibrary } from './gtmContentLibrary.js';
+import { getGtmSkill, renderSkillForPrompt } from './gtmSkillsLoader.js';
 
 /**
  * Build the GTM system persona for a studio. The output contract (what the
@@ -174,6 +176,7 @@ export function buildInstructions(appTheme, outputType) {
     profile.hasDuration
       ? 'estimatedDurationSec: realistic runtime in seconds.'
       : 'estimatedDurationSec: 0 (this output is a still).',
+    'When the input contains a "STUDIO SKILL" block, follow its Rules and Process strictly; they take priority over generic style advice.',
     exampleNote,
     'Output ONLY the JSON schema. No markdown, no preamble.',
   ].join('\n');
@@ -209,6 +212,7 @@ export function buildGTMInput(params) {
     methodology,
     tonality,
     angle,
+    skill,
     focus = [],
     cinematicOptions = {},
     appTheme,
@@ -222,10 +226,7 @@ export function buildGTMInput(params) {
 
   const ctx = [
     `Studio: ${profile.studioName} (${profile.kindLabel})`,
-    role ? `Target role: ${role}` : null,
-    industry ? `Industry: ${industry}` : null,
-    methodology ? `Sales methodology: ${methodology}` : null,
-    tonality ? `Writing style/tonality: ${tonality}` : null,
+    ...gtmContentLibrary.describeContext({ role, industry, methodology, tonality }),
     angle ? `Content angle: ${angle}` : null,
     focus.length ? `Conversion goal: ${focus.join(', ')}` : null,
     enhancementLines.length ? `Must include:\n${enhancementLines.join('\n')}` : null,
@@ -233,7 +234,13 @@ export function buildGTMInput(params) {
 
   const skillContext = buildSkillContext({ role, industry, methodology, limit: 3 });
 
-  return `GTM CONTEXT:\n${ctx.join('\n')}\n\nBASE PROMPT:\n${basePrompt}${skillContext}`;
+  // A studio skill only applies to the kind of studio it was written for.
+  const studioSkill = getGtmSkill(skill);
+  const skillBlock = studioSkill && studioSkill.kind === profile.kind
+    ? `\n\n${renderSkillForPrompt(studioSkill)}`
+    : '';
+
+  return `GTM CONTEXT:\n${ctx.join('\n')}${skillBlock}\n\nBASE PROMPT:\n${basePrompt}${skillContext}`;
 }
 
 /** GPT-5-family / o-series reasoning models reject `temperature`. */
