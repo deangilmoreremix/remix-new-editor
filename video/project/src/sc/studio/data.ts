@@ -13,7 +13,7 @@ export const STUDIOS: StudioDef[] = [
     S('overview', 'Open the studio'), S('text-to-image', 'Describe the image'), S('aspect-ratio-and-resolution', 'Aspect ratio and size'), S('advanced-panel', 'Advanced options'), S('image-to-image-reference-images', 'Reference images'), S('tools-panel-quick-starters-and-prompt-enhancer', 'Prompt enhancer'), S('result-canvas-history-and-publish', 'Result and history')] },
   { id: 'cinema', dir: 'cinema-studio', name: 'Cinema Studio', results: ['camera-motion-matrix-motion', 'astronaut-intro-clip'], steps: [
     S('overview', 'Open the studio'), S('cinema-prompt-builder', 'Build the prompt'), S('camera-and-lens-controls', 'Camera and lens'), S('camera-movement', 'Camera movement'), S('film-look', 'Film look'), S('start-frame-and-end-frame', 'Start and end frame'), S('result-screen', 'Result')] },
-  { id: 'director', dir: 'director', name: 'Director', results: ['batch-suite-clip', 'tools-workflow-motion'], steps: [
+  { id: 'director', dir: 'director', name: 'Director', results: ['batch-suite-clip', 'agency-pitch-clip'], steps: [
     S('overview', 'Open the studio'), S('command-box-ai-chat', 'Type a command'), S('ai-agents-panel', 'Pick an agent'), S('quick-actions', 'Quick actions'), S('browse-b-roll-from-pexels', 'Browse b-roll'), S('processing-panel-and-cancel', 'Processing'), S('result-panel', 'Result')] },
   { id: 'storyboard', dir: 'storyboard-studio', name: 'Storyboard', results: ['storyboard-anim-clip', 'astronaut-clip'], steps: [
     S('overview', 'Open the studio'), S('describe-and-generate-a-storyboard', 'Describe the story'), S('frame-cards', 'Frame cards'), S('generate-all-frames-retry-failed', 'Generate all frames'), S('compare-frames', 'Compare frames'), S('send-to-video-studio-and-animate', 'Send to Video Studio'), S('save-load-and-export', 'Save and export')] },
@@ -31,7 +31,7 @@ export const STUDIOS: StudioDef[] = [
     S('overview', 'Open the studio'), S('image-input-upload-or-url', 'Add an image'), S('ai-effects-tab', 'AI effects'), S('vfx-tab', 'VFX'), S('motion-controls-tab', 'Motion controls'), S('prompt-box', 'Prompt'), S('results-grid', 'Results')] },
   { id: 'effects', dir: 'effects-studio', name: 'Effects Studio', results: ['future-technology-stock-motion', 'merch-design-vector-motion'], steps: [
     S('overview', 'Open the studio'), S('image-effects-tab', 'Image effects'), S('video-effects-tab', 'Video effects'), S('motion-controls-tab', 'Motion controls'), S('motion-graphics-vibe-motion-mode', 'Motion graphics'), S('compare', 'Compare'), S('result-actions', 'Result actions')] },
-  { id: 'workbench', dir: 'workbench', name: 'Workbench', results: ['fashion-lookbook-loop', 'client-dashboard-motion'], steps: [
+  { id: 'workbench', dir: 'workbench', name: 'Workbench', results: ['fashion-lookbook-loop', 'stock-catalog-motion'], steps: [
     S('overview', 'Open the editor'), S('library-media-motion-sound-themes', 'Media library'), S('upload-from-computer', 'Upload'), S('add-your-generations', 'Add your generations'), S('timeline', 'Timeline'), S('properties-inspector', 'Properties'), S('edit-with-ai-chat', 'Edit with AI chat'), S('export-video', 'Export')] },
   { id: 'templates', dir: 'templates', name: 'Templates', results: ['merch-design-motion', 'vintage-botanical-mug-motion'], steps: [
     S('overview', 'Open the library'), S('template-categories-standard', 'Categories'), S('industry-niche-templates', 'Industry templates'), S('advanced-controls', 'Advanced controls'), S('ai-enhancer', 'AI enhancer'), S('output-tabs', 'Output')] },
