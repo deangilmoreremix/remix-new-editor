@@ -10,8 +10,11 @@ WORKDIR /app
 COPY apps/agentsdr/package.json apps/agentsdr/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY apps/agentsdr/ .
-# Show the app as SmartAgentSDR: rewrites this build copy only (see brand/README.md), then fails the build if any allowlisted file was missed.
-RUN bun brand/rebrand.mjs --apply && bun brand/rebrand.mjs --check
+# SmartVideo single sign-on: switch every login off and add the one SSO entry (host/README.md). Aborts the build if any patch did not apply.
+# Then show the app as SmartAgentSDR (brand/README.md). host/ and brand/ are removed afterwards so the build only sees the finished tree.
+RUN bun host/apply.mjs --apply && bun host/apply.mjs --check \
+ && bun brand/rebrand.mjs --apply && bun brand/rebrand.mjs --check \
+ && rm -rf host brand
 RUN bun run build
 
 FROM postgres:16-bookworm

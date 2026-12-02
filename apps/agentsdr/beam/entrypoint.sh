@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Boots PostgreSQL 16 and AgentSDR inside one Beam Pod. Data lives on the durable disk (DATA, default /data).
 # Required secrets (Beam secrets, see docs/AGENTSDR_DEPLOYMENT.md): BETTER_AUTH_SECRET INTEGRATION_CREDENTIALS_KEY UNSUBSCRIBE_SECRET APP_URL
-# Optional: RESEND_API_KEY AUTH_EMAIL_FROM (needed for sign-up emails in production), AUTH_SIGNUP (invite-only|open), CRON_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET.
+# SMARTAGENTSDR_SSO_SECRET (>= 32 chars, same value as the SmartVideo servers) SMARTAGENTSDR_OPERATOR_EMAILS (comma separated)
 # Run exactly ONE instance: the scheduled jobs run inside the app process.
 set -euo pipefail
 DATA="${DATA:-/data}"; PGBIN=/usr/lib/postgresql/16/bin; PGPORT=15432
-for v in BETTER_AUTH_SECRET INTEGRATION_CREDENTIALS_KEY UNSUBSCRIBE_SECRET APP_URL; do
+for v in BETTER_AUTH_SECRET INTEGRATION_CREDENTIALS_KEY UNSUBSCRIBE_SECRET APP_URL SMARTAGENTSDR_SSO_SECRET SMARTAGENTSDR_OPERATOR_EMAILS; do
   [ -n "${!v:-}" ] || { echo "agentsdr: missing required secret $v" >&2; exit 1; }
 done
+[ "${#SMARTAGENTSDR_SSO_SECRET}" -ge 32 ] || { echo "agentsdr: SMARTAGENTSDR_SSO_SECRET must be at least 32 characters" >&2; exit 1; }
 case "${BETTER_AUTH_SECRET}${INTEGRATION_CREDENTIALS_KEY}${UNSUBSCRIBE_SECRET}" in *changeme*|*CHANGEME*) echo "agentsdr: a secret still holds a placeholder" >&2; exit 1;; esac
 
 mkdir -p "$DATA/pg"; chown -R postgres:postgres "$DATA/pg"; chmod 700 "$DATA/pg"
