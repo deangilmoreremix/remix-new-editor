@@ -1,0 +1,41 @@
+// personalizeDraft.js
+//
+// What the visitor typed, remembered across pages in this browser only.
+// localStorage is a convenience: every call is guarded and the feature works
+// (just without memory) when storage is blocked or full.
+
+import { SAMPLE_INPUTS, sanitizeInputs } from './personalizeLiveRecipes.js';
+
+const KEY = 'sv:personalize-sidebar:v1';
+
+export const EMPTY_BRAND = Object.freeze({ logo: '', accent: '' });
+
+export function defaultDraft() {
+  return { inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND }, website: '', enabled: null };
+}
+
+/** `enabled`: null = never chosen (opening the drawer turns it on), true/false = the visitor's choice. */
+export function readDraft() {
+  const base = defaultDraft();
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!raw || typeof raw !== 'object') return base;
+    return {
+      inputs: { ...base.inputs, ...sanitizeInputs(raw.inputs || {}) },
+      brand: {
+        logo: typeof raw.brand?.logo === 'string' ? raw.brand.logo : '',
+        accent: typeof raw.brand?.accent === 'string' ? raw.brand.accent : '',
+      },
+      website: typeof raw.website === 'string' ? raw.website.slice(0, 120) : '',
+      enabled: typeof raw.enabled === 'boolean' ? raw.enabled : null,
+    };
+  } catch {
+    return base;
+  }
+}
+
+export function writeDraft(draft) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(draft));
+  } catch { /* storage is a convenience only */ }
+}

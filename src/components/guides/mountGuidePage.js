@@ -62,6 +62,13 @@ export function mountGuidePage(app, slug) {
   if (hash && !hash.startsWith('/')) document.getElementById(hash)?.scrollIntoView();
   else window.scrollTo(0, 0);
 
+  // "Personalize" edge tab: live-personalizes the guide's tour video. Guides only (the hub has no demo videos).
+  if (guide) {
+    import('../demos/personalizeSidebarMount.js')
+      .then((m) => m.mountPersonalizeSidebar(app))
+      .catch((err) => console.warn('[GuidePage] Personalize sidebar failed to load:', err));
+  }
+
   // Ask SmartVideo on the guide pages too, set to this guide's studio (the hub gets general help).
   // Loaded after the page so it never delays the guide content.
   import('../../features/ask-smartvideo/AskSmartVideo.js')
