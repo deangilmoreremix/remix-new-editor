@@ -29,65 +29,80 @@ unverified and stay off camera or get a soft wording until someone confirms them
 
 ## Chapters
 
-| # | Chapter | Mode | Target |
+Narration runs about 10:20; with pauses between chapters the finished video lands around 11 minutes.
+
+| # | Chapter | Mode | Narration length |
 |---|---|---|---|
-| 1 | Why this is different | title and hook | 0:45 |
-| 2 | Open it from any studio | Personalize button | 0:45 |
-| 3 | Step 1: find the business and its brand | Simple | 1:45 |
-| 4 | Step 2: choose a video | Simple | 1:15 |
-| 5 | Step 3: personalize automatically | Simple | 2:00 |
-| 6 | Step 4: preview, edit, render free | Simple | 2:30 |
-| 7 | Advanced Editing: client and assets | Advanced | 1:30 |
-| 8 | Advanced Editing: overlays and create without AI | Advanced | 1:00 |
-| 9 | Share it: download, email links | Result view | 0:45 |
-| 10 | When you want AI (your choice, your key) | Simple/Advanced | 1:00 |
-| 11 | Recap and call to action | closing card | 0:30 |
+| 1 | Why this is different | title and hook | 0:41 |
+| 2 | Open it from any studio | Personalize button | 0:41 |
+| 3 | Step 1: find the business and its brand | Simple | 1:22 |
+| 4 | Step 2: choose a video | Simple | 0:57 |
+| 5 | Step 3: personalize automatically | Simple | 1:17 |
+| 6 | Step 4: preview, edit, render free | Simple | 2:00 |
+| 7 | Advanced Editing: client and assets | Advanced | 1:16 |
+| 8 | Advanced Editing: overlays and create without AI | Advanced | 0:33 |
+| 9 | Share it: download, email links | Result view | 0:32 |
+| 10 | When you want AI (your choice, your key) | Simple/Advanced | 0:38 |
+| 11 | Recap and call to action | closing card | 0:17 |
 
-## Draft narration (about 710 words, reads in about 5 minutes)
+## Draft narration (about 1,540 words, reads in about 10.3 minutes)
 
-This draft is about half the length of the 10-12 minute target (the chapter targets above add up to 13:30 and
-assume roughly 1,500-1,800 words at 150 words per minute). Decide before approving: expand each chapter to hit
-10-12 minutes, or ship this as a tight 5 minute cut.
-
-Narration is written for the ear: no symbols or URLs. Spend nothing on audio until this is approved.
+Written for the ear: no symbols or URLs. Facts come from the code audit; CHECK items are kept off camera or worded softly. Spend nothing on audio until this is approved.
 
 **1. Why this is different**
-Most video tools charge you for every change. Smart Video works the other way around. The personalization modal lets you take a video, make it about a specific business, and render the finished result, all without spending a single AI credit. AI is there when you want it. This video shows everything you can do first, for free.
+Most video tools charge you every time you click. Smart Video works the other way around. The personalization modal takes a video and makes it about one specific business, with its name, its logo, its photos, its offer and its call to action. And you can do all of that, start to finish, without spending a single AI credit.
+AI is still here, and we will show you exactly where it lives at the end. But first, let's go through everything you get for free. There is a lot of it, and it is what makes this platform different from the others.
 
 **2. Open it from any studio**
-You can open personalization from almost any studio. Look for the Personalize button. It opens a guided four step flow, with an Advanced Editing mode for people who want every control. Nothing here needs an AI key to get started.
+You can open personalization from almost any studio. Look for the Personalize button. Image Studio, Video Studio, Cinema Studio, Avatar Studio and more all have one. If the studio already has a video on screen, the modal opens with that video ready to go. If not, it simply starts by helping you find your business.
+There are two ways to work. Simple Mode is a guided four step flow, and it is the default. Advanced Editing gives you every control on four tabs. A button in the header switches between them at any time. Neither one needs an API key to get started.
 
 **3. Step 1: find the business and its brand**
-Step one is finding the business. Pick a niche, a location and a search radius, and we look up real local businesses using open map data. Already have a website? Enter it and choose Find my brand. We read the public page and pull out the logo, photos, products and social links. Nothing is generated and nothing is charged.
-The results appear as a grid of assets. Drag any image into the section it belongs in, like logo, person or products. Background removal runs right on your device. The first time, your browser asks permission to download a small model, and after that it costs nothing.
+Step one is finding the business. You have two ways in.
+The first is search. Pick a niche, type a location, and choose a radius of five, fifteen or fifty miles. We look up real local businesses using open map data. Each result shows whether it looks like a business with its own website, and if a business only has a social media page, we say so and look for its real website when you use it.
+The second way is to enter the business name and website, then choose Find my brand. We read the public page and pull out the logo, the photos, the products, the phone number and the social links. Nothing is generated, and nothing is charged.
+Everything we find lands in a grid of assets. Select the ones you want, remove the ones you do not, and drag any image into the section where it belongs, such as person, logo, products or brand. A single click on Add all cutouts removes the background from every image. That happens on your own device, and the first time, your browser asks permission to download a small model. After that, it costs nothing.
+When you are happy, choose Use assets, and move on.
 
 **4. Step 2: choose a video**
-Step two is choosing the video to personalize. Use your own, pick from the AI Demos gallery, browse the Motion Studio templates, or upload a file. Uploaded videos stay in your browser. Browsing is free, and so is every one of these choices.
+Step two is choosing the video to personalize. There are four tabs.
+Your video is the clip you came in with, plus your saved videos from earlier studio work. AI Demos is a gallery of ready made demo videos. Search it, filter by style, aspect ratio or whether a logo is visible, and hover over a card to preview it. Browsing the library is free.
+Motion Studio is a template browser with well over a hundred recipes across ten categories. Browsing and choosing a template costs nothing. And Upload lets you pick a file from your computer. Uploaded videos stay in your browser. Nothing is sent to a server.
+There is also an optional step to replace the person in the video. That one is AI, and it is clearly labeled. You can skip it, and the rest of the flow stays free.
 
 **5. Step 3: personalize automatically**
-Now the personalization. Tell it which image is the product, which is the logo, and which to leave out. Turn a logo into a clean vector, or sharpen a small image, on your own device. Type the business name, headline, offer and call to action. Not sure what to say? Suggest wording gives you offline suggestions that never invent discounts or prices.
-Pick brand colors, with automatic contrast so text stays readable. Add captions, which are created on your device and are free.
+Now the personalization. The first panel shows what will be placed on your video. Assign each asset a role, product, service, main logo, or remove it. If a logo is a small raster image, trace it to a clean vector right in the browser. If an image is too soft, sharpen it two times larger. Both run on your device. Sharpening is labeled free, on this device.
+Next, your details. Type the business name, a headline, an offer, and a call to action. The rating shows up as a chip when we found one. If you are stuck for words, choose Suggest wording. The suggestions are written from offline templates, and we never invent discounts, prices or claims.
+Then brand colors. Pick a primary, an accent and a text color, and the contrast adjusts so text stays readable. A slider controls the shade behind your text. Layouts are chosen for you automatically, and you can switch any time.
+Captions are optional. They are created on your device by a speech model, and they are labeled free, no credits. Finally, a layer list shows everything that will be placed, with a toggle on each one.
 
 **6. Step 4: preview, edit, render free**
-Step four is where it comes together. Preview before and after, as many times as you like. Previews are free and run in your browser.
-Add designs like animated headlines, lower thirds and end cards. Choose a video shape for wide, vertical, square or portrait. Then use the on video editor. Drag, resize and rotate anything. Add keyframes and effects, save your styles, apply a film look, cut out a presenter, mix in music or a voiceover, and run a layout check that finds and fixes problems.
-When it looks right, approve it and choose Render branded video. It renders in your browser. No server, no account, and no AI credits. You can also export the other video shapes the same way.
+Step four is where it all comes together. The preview shows before and after, side by side. Previews are free and run in your browser, so look as many times as you like.
+Add designs from a gallery of animated headlines, logo reveals, lower thirds, call to action cards, transitions, and intro and end scenes. Choose a video shape, wide, vertical, square or portrait.
+Then there is the on video editor, and this is where the free features really stack up. Drag, resize and rotate anything on the video, with snap guides to keep things aligned. Undo and redo, lock a layer, bring it forward, send it back, or hide it. Add keyframes and timeline bars to control when things appear and how they move. Add effects to any layer.
+Save a style and reuse it. Save a whole layout as your own template, stored in your browser, free and offline. Apply your brand kit in one click. Pick a film look from the presets. Cut out a presenter so the person sits on top of your design. Mix audio with your own music or a voiceover, in MP3, M4A, WAV, OGG or AAC, up to twenty five megabytes each. All free.
+There is also a layout quality check. It checks your layout for problems, and Fix all repairs them. Find it for me uses object detection on your own device to locate things in the frame.
+When it looks right, choose Approve this personalization. Some videos ask you to confirm you have the rights to use them. Then choose Render branded video. It renders right in your browser. No server, no account, and no AI credits. You can export the same video in the other shapes the same way.
 
 **7. Advanced Editing: client and assets**
-Advanced Editing gives you the same free tools with more control. On the client tab you search local businesses, open the ones that are open right now, export the list as a spreadsheet, see contacts we found on their sites, and get look alike and competitor insights. Sign in if you want to save leads and clients.
-On the assets tab, six cards hold your person, logo, products, brand references, and first and last frames. Drag images between cards and set a primary for each.
+Advanced Editing gives you the same free tools with more control, grouped on four tabs. The first is Client. At the top, Find my brand again, and below it a toggle for who this is for, you, your business, or a client.
+For a client, search local businesses. Show the ones that are open right now first, in their own time zone. We show contacts we found on their websites, such as an email address or phone number, and where each was found. Export the whole list as a spreadsheet. A panel shows look alike businesses, nearby competitors, and how fresh their web presence is. A drafted outreach message is built only from facts we actually found, with no AI. Move each lead through stages from New to Converted. Saving leads, searches and client profiles needs you to sign in.
+The Assets tab has six cards, person or presenter, logo, products, brand references, a first frame and a last frame. Drag images between cards, set a primary for each, and see notes on logo quality. The content section holds your product or service, offer, call to action headline and button text.
 
 **8. Advanced Editing: overlays and create without AI**
-On the create tab you get the same overlay editor with a live preview. Under Output, the choice is clear. Create without AI is free. Your overlays, text and assets are rendered on the video you chose, in this browser.
+The last tab, Create, includes the same overlay editor with a live preview next to it, so every change shows instantly.
+Further down, Output and engine asks how the video should be made. The first choice is Create without AI. The label says it plainly, free, no credits. Your overlays, text and assets are rendered on the video you chose, in this browser. The second choice is Generate with AI, which says it uses credits. You decide, every time, and nothing is hidden.
 
 **9. Share it**
-When it's done, download the video, send it to Image Studio or Video Studio for more work, or copy email merge links so each recipient gets their own personalized video.
+Once it is rendered, the result view gives you options. Download the video. Send it to Image Studio or Video Studio to keep working. If your text includes merge tags like first name, an Email tab gives you a link for each recipient, ready for your email tool, plus a spreadsheet of personal links, one for every lead. All free.
+You can also publish to your connected social accounts. That uses the accounts you have connected, not AI credits.
 
 **10. When you want AI**
-Sometimes you do want AI. You can replace the person in a video, generate a new version, remove branding, edit an image, or personalize a prompt. Each one is a separate choice, labeled before you click, and runs on your own account. Skip them, and everything you just saw still works.
+Now, AI. Sometimes the job calls for it. You can replace the person in a video. You can generate a new version with AI. You can remove branding from a video, edit an image with AI, analyze your assets with vision, or have AI rewrite your prompt.
+Every one of these is a separate button, labeled before you click. Where it matters, a confirmation tells you it uses your account credits. They run on your own account and your own key, never by surprise. Skip every one of them, and everything you just saw still works.
 
 **11. Recap and call to action**
-That's personalization. Find the business, choose a video, personalize, and render, free. Use AI only when it adds something. Try it from any studio today.
+That is the personalization modal. Find the business. Choose a video. Personalize it. Preview it, edit it, and render it, all free, all in your browser. Use AI only when it adds something. Open any studio, press Personalize, and try it today.
 
 ## Capture plan
 
