@@ -36,11 +36,11 @@ export function computeContentBox(frameW, frameH, videoW, videoH, fit = 'contain
 }
 
 const POSITION_STYLE = {
-  'top-left': { top: '4%', left: '3%', alignItems: 'flex-start' },
-  // Right-hand groups clear the 26px sidebar tab that sits on the frame's right edge.
-  'top-right': { top: '4%', right: 'calc(3% + 28px)', alignItems: 'flex-end' },
-  'bottom-left': { bottom: '5%', left: '3%', alignItems: 'flex-start' },
-  'bottom-right': { bottom: '5%', right: 'calc(3% + 28px)', alignItems: 'flex-end' },
+  // Left-hand groups clear the 26px sidebar tab that sits on the frame's left edge.
+  'top-left': { top: '4%', left: 'calc(3% + 28px)', alignItems: 'flex-start' },
+  'top-right': { top: '4%', right: '3%', alignItems: 'flex-end' },
+  'bottom-left': { bottom: '5%', left: 'calc(3% + 28px)', alignItems: 'flex-start' },
+  'bottom-right': { bottom: '5%', right: '3%', alignItems: 'flex-end' },
 };
 
 function boxElement(box, accent) {

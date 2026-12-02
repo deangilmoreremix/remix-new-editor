@@ -4,7 +4,7 @@
 //
 //   createPersonalizeRail(frame, { store })
 //
-// Collapsed it is a slim "Personalize" tab on the right edge of the card's
+// Collapsed it is a slim "Personalize" tab on the left edge of the card's
 // video; click it and the inputs come up. It lives entirely INSIDE the video
 // frame: it is appended as one child and never touches the card's title,
 // description or action buttons. All state is the shared store, so every
@@ -49,7 +49,7 @@ export function createPersonalizeRail(frame, { store }) {
   // ---- tab (collapsed state) ------------------------------------------------
   const tab = el('button', {
     pointerEvents: 'auto', cursor: 'pointer', border: '0', color: NEON, fontWeight: '700', fontSize: '11px',
-    letterSpacing: '.08em', background: 'rgba(0,0,0,.55)', backdropFilter: 'blur(6px)', borderLeft: `1px solid ${NEON}73`,
+    letterSpacing: '.08em', background: 'rgba(0,0,0,.55)', backdropFilter: 'blur(6px)', borderRight: `1px solid ${NEON}73`,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   }, { type: 'button', textContent: '✦ Personalize' });
   tab.setAttribute('aria-expanded', 'false');
@@ -60,7 +60,7 @@ export function createPersonalizeRail(frame, { store }) {
   const panel = el('div', {
     pointerEvents: 'auto', overflowY: 'auto', background: 'rgba(13,13,16,.95)', backdropFilter: 'blur(8px)',
     color: '#fff', font: '12px/1.35 system-ui, sans-serif', padding: '9px 10px', boxSizing: 'border-box',
-    borderLeft: `1px solid ${NEON}73`, display: 'none',
+    borderRight: `1px solid ${NEON}73`, display: 'none',
   }, { id });
   panel.setAttribute('role', 'group');
   panel.setAttribute('aria-label', 'Personalize this demo');
@@ -114,17 +114,18 @@ export function createPersonalizeRail(frame, { store }) {
   // ---- layout ---------------------------------------------------------------
   function layout() {
     sheet = frame.clientWidth > 0 && frame.clientWidth < SHEET_BELOW;
-    if (sheet) {
-      Object.assign(root.style, { top: 'auto', bottom: '0', left: open ? '0' : 'auto', right: '0', height: 'auto', flexDirection: 'column', alignItems: 'flex-end' });
-      Object.assign(tab.style, { width: 'auto', height: 'auto', writingMode: 'horizontal-tb', padding: '5px 10px', borderRadius: '10px 0 0 0', borderTop: `1px solid ${NEON}73` });
-      header.style.paddingRight = '0';
-      Object.assign(panel.style, { width: '100%', maxHeight: `${Math.max(120, Math.round(frame.clientHeight * 0.8))}px`, borderLeft: '0', borderTop: `1px solid ${NEON}73` });
+    // Collapsed: a slim tab on the left edge. Expanded: the panel is the same size as the video frame.
+    if (open) {
+      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: '0', height: '', flexDirection: 'row', alignItems: 'stretch' });
+      Object.assign(panel.style, { width: '100%', height: '100%', maxHeight: '', borderTop: '0', borderRight: '0' });
+      const pad = sheet ? '8px 10px' : '14px 18px';
+      panel.style.padding = pad;
+      Object.assign(panel.style, { maxWidth: '', });
+      for (const child of panel.children) child.style.maxWidth = sheet ? '' : `${PANEL_W + 120}px`;
+      for (const child of panel.children) { child.style.marginLeft = 'auto'; child.style.marginRight = 'auto'; child.style.width = '100%'; }
     } else {
-      Object.assign(root.style, { top: '0', bottom: '0', left: 'auto', right: '0', height: '', flexDirection: 'row', alignItems: 'stretch' });
+      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', height: '', flexDirection: 'row', alignItems: 'stretch' });
       Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
-      // The card's own duration pill sits at the frame's top-right corner: keep Close clear of it.
-      header.style.paddingRight = '46px';
-      Object.assign(panel.style, { width: `${PANEL_W}px`, maxHeight: '', height: '100%', borderTop: '0', borderLeft: `1px solid ${NEON}73` });
     }
   }
 
