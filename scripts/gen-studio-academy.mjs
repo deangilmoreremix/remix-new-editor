@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildGuides } from '../src/data/studioGuides.core.js';
 import { getAssetsForStudio } from '../src/data/exampleGalleryAssets.js';
+import { templateVideos } from '../src/data/templateVideoLibrary.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -187,6 +188,96 @@ function authoredMarkdown({ title, au, steps, trackTitle, referenceMd }) {
   return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
 }
 
+
+// ---- finished-example demos -----------------------------------------------
+// Up to MAX_DEMO_PICKS finished clips or images per lesson, written to a separate JSON the Academy loads lazily (never part of
+// catalog.js). Pool: the template video library (only clips reviewed as having no visible logo or watermark) and the example
+// gallery. A lesson without a sensible match gets none rather than off-topic clips.
+const MAX_DEMO_PICKS = 12;
+const MIN_DEMO_PICKS = 6;
+const TALKING = ['talking', 'speaks', 'speaking', 'presenter', 'dialogue', 'interview', 'portrait', 'monologue', 'vlog'];
+const MIX = ['Cinema', 'Action', 'Social', 'Animation', 'Commercial'];
+// route (or journey id) -> { gallery: gallery studio ids, categories: template-library categories, keywords, mix, images }
+const DEMO_RULES = {
+  image: { gallery: ['image'], images: true },
+  'text-to-image': { gallery: ['image'], images: true },
+  'image-to-image': { gallery: ['image'], images: true },
+  influencer: { gallery: ['influencer'], categories: ['Fashion', 'Social'] },
+  character: { gallery: ['character'], categories: ['Animation'] },
+  commercial: { gallery: ['commercial'], categories: ['Commercial', 'Fashion'] },
+  campaign: { categories: ['Commercial', 'Fashion'] },
+  'photo-studio': { categories: ['Fashion', 'Commercial'] },
+  video: { gallery: ['video'], mix: MIX },
+  'text-to-video': { mix: MIX },
+  'image-to-video': { mix: ['Animation', 'Cinema', 'Fashion', 'Action'] },
+  'video-to-video': { mix: ['Action', 'VFX', 'Cinema', 'Animation'] },
+  cinema: { gallery: ['cinema'], categories: ['Cinema'] },
+  'cinema-template': { categories: ['Cinema', 'Action'] },
+  storyboard: { categories: ['Cinema'], keywords: ['storyboard', 'scene', 'sequence'] },
+  animate: { categories: ['Animation'] },
+  avatar: { gallery: ['avatar'], keywords: TALKING },
+  lipsync: { keywords: TALKING },
+  audio: { gallery: ['audio'] },
+  effects: { gallery: ['effects'], categories: ['VFX'] },
+  'ai-vfx': { categories: ['VFX', 'Action'] },
+  viral: { categories: ['Social'] },
+  'video-agent': { categories: ['Animation'] },
+  'motion-director': { categories: ['Animation'] },
+  'explainer-promo': { categories: ['Animation'] },
+  'photo-to-clip': { categories: ['Cinema', 'Animation'] },
+  'product-ad': { categories: ['Commercial'] },
+  'short-film': { categories: ['Cinema'] },
+  'social-shorts': { categories: ['Social'] },
+  'talking-video': { keywords: TALKING },
+  'ugc-ad-batch': { categories: ['Social', 'Commercial'], keywords: ['ugc', 'review', 'unboxing', 'testimonial'] },
+};
+const demoUsage = new Map(); // example id -> lessons that already use it, so neighbouring lessons differ
+const demoOf = (id, title, poster, video, seconds, kind, source) => ({ id, title: trunc(title, 70), poster, ...(video ? { video } : {}), ...(seconds ? { seconds: Math.round(seconds) } : {}), kind, source });
+const library = templateVideos.filter((v) => v.branding === 'none' && v.videoSrc && v.posterSrc);
+
+function pickDemos(key) {
+  const rule = DEMO_RULES[key];
+  if (!rule) return [];
+  const scored = new Map();
+  const add = (d, score) => { if (!scored.has(d.id) || scored.get(d.id).score < score) scored.set(d.id, { d, score }); };
+  // Gallery examples tagged to this studio come first.
+  for (const sid of rule.gallery || []) {
+    for (const a of getAssetsForStudio(sid)) {
+      const clip = Boolean(a.videoSrc);
+      if (!a.thumbnail || (!clip && !rule.images)) continue;
+      if (rule.images && clip) continue;
+      // Gallery clips from outside sources show provider watermarks; only the Academy's own course clips are used. Template-library clips are reviewed for logos.
+      if (clip && a.source !== 'academy') continue;
+      add(demoOf(`g:${a.id}`, a.title || 'Example', a.thumbnail, clip ? a.videoSrc : '', 0, clip ? 'clip' : 'image', 'gallery'), 100);
+    }
+  }
+  if (!rule.images) {
+    const cats = rule.categories || rule.mix || [];
+    for (const v of library) {
+      const text = `${v.title} ${(v.topics || []).join(' ')}`.toLowerCase();
+      const hits = (rule.keywords || []).filter((k) => text.includes(k)).length;
+      const ci = cats.indexOf(v.category);
+      if (ci < 0 && !hits) continue;
+      if (!cats.length && !hits) continue;
+      add(demoOf(`t:${v.id}`, v.title, v.posterSrc, v.videoSrc, v.duration, 'clip', 'template'), 50 - Math.max(ci, 0) * 3 + hits * 10);
+    }
+  }
+  let ranked = [...scored.values()].sort((a, b) => (b.score - (demoUsage.get(b.d.id) || 0) * 40) - (a.score - (demoUsage.get(a.d.id) || 0) * 40) || (a.d.id < b.d.id ? -1 : 1));
+  if (rule.mix) {
+    // Round-robin across the mix so a general lesson shows variety, not twelve cinematic clips.
+    const lanes = rule.mix.map((c) => ranked.filter((x) => x.d.id.startsWith('t:') && library.find((v) => `t:${v.id}` === x.d.id)?.category === c));
+    const gallery = ranked.filter((x) => x.d.id.startsWith('g:'));
+    const out = [...gallery.slice(0, 3)];
+    for (let i = 0; out.length < MAX_DEMO_PICKS && i < 40; i++) for (const lane of lanes) if (lane[i] && out.length < MAX_DEMO_PICKS) out.push(lane[i]);
+    ranked = out;
+  }
+  const picks = ranked.slice(0, MAX_DEMO_PICKS).map((x) => x.d);
+  if (picks.length < MIN_DEMO_PICKS) return [];
+  for (const d of picks) demoUsage.set(d.id, (demoUsage.get(d.id) || 0) + 1);
+  return picks;
+}
+const demoPicks = {}; // lessonId -> picks
+
 // ---- build ----------------------------------------------------------------
 const tracks = [];
 const lessons = [];
@@ -224,8 +315,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
       if (!hasBaseAsset(`studio-guides::${v.id}`)) continue;
       lessonAssets.push(`studio-guides::${v.id}`); // already an Academy asset in track 16; reuse, do not duplicate
     }
-    const demos = getAssetsForStudio(g.route).filter((d) => d.videoSrc && d.thumbnail).slice(0, MAX_DEMOS);
-    demos.forEach((d, k) => addAsset({ id: `${t.slug}::${g.slug}-demo-${k + 1}`, title: d.title || `${g.name} example`, type: 'video', category: t.slug, src: d.thumbnail, thumbnail: d.thumbnail, lesson: lessonId, description: trunc(d.prompt || `An example made in ${g.name}.`, 180), tags: [t.slug, 'demo'], videoSrc: d.videoSrc }));
+    { const d = pickDemos(route); if (d.length) demoPicks[lessonId] = d; }
 
     const au = authored[t.slug]?.[route];
     const shots = g.features.filter((f) => f.hasOwnScreenshot).slice(0, MAX_SHOTS);
@@ -279,6 +369,7 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
     const fileSlug = `${pad(n)}-${j.id}`;
     const lessonId = `${t.slug}::${fileSlug}`;
     const templateId = `${t.slug}::${j.id}-checklist`;
+    { const d = pickDemos(j.id); if (d.length) demoPicks[lessonId] = d; }
     const studios = [...new Set(arr(j.studios))];
     const assetIds = studios.map((r) => tourAssetByRoute[r]).filter(Boolean).slice(0, 6);
     const stepLines = arr(j.steps).map((st) => `Step ${st.n} in ${nameOf(st.studio)}: ${s(st.action)} ${s(st.details)}${st.result ? ` You should see: ${s(st.result)}` : ''}`.trim());
@@ -323,4 +414,5 @@ refs['smart-video-studio'] = refs['muapi-studio'];
 writeFile('src/data/academy/studioCatalog.generated.js', asModule(`${tracks.length} tracks, ${lessons.length} lessons, ${templates.length} templates, ${assets.length} assets from the studio guides.`, { STUDIO_TRACKS: tracks, STUDIO_LESSONS: lessons, STUDIO_TEMPLATE_META: templates, STUDIO_ASSETS: assets }));
 writeFile('src/data/academy/studioRichLessons.generated.js', asModule('Learn-tab bodies for the studio tracks.', { LESSONS_STUDIO: rich }));
 writeFile('src/data/academy/studioRefs.generated.js', asModule('Small lookups: studio route -> Academy lesson, and lesson -> studio to open.', { STUDIO_LESSON_REFS: refs, STUDIO_APPS_DATA: apps }));
+writeFile('src/data/academy/studioDemos.generated.json', `${JSON.stringify(demoPicks)}\n`);
 console.log(`[studio-academy] ${tracks.length} tracks, ${lessons.length} lessons, ${templates.length} templates, ${assets.length} assets`);

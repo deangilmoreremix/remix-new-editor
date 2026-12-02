@@ -26,6 +26,7 @@ import { getAssetsForTemplate, getAssetById } from '../../data/academyAssets.js'
 import { getRecipePrompt, executeRecipe } from '../../lib/recipes/executor.js';
 import { openStyleInStudio } from '../../lib/examplesRail.js';
 import { getAcademyStudioRoute } from '../../data/academy/studioRoutes.ts';
+import { navigate } from '../../lib/router.js';
 import { Icon } from './icons.jsx';
 
 // ---------------------------------------------------------------------------
@@ -213,7 +214,7 @@ function AssetGallery({ assetIds }) {
 // ---------------------------------------------------------------------------
 const isStudioMedia = (a) => Array.isArray(a.tags) && a.tags.some((x) => x === 'tour' || x === 'demo' || x === 'screenshot');
 
-function PosterCard({ asset, onOpen }) {
+function PosterCard({ asset, onOpen, badge }) {
   const isVideo = asset.type === 'video';
   return (
     <button
@@ -229,6 +230,7 @@ function PosterCard({ asset, onOpen }) {
             </span>
           </span>
         ) : null}
+        {badge ? <span className="absolute right-2 bottom-2 text-[10px] font-medium bg-black/70 text-white px-1.5 py-0.5 rounded">{badge}</span> : null}
       </div>
       <div className="p-2.5">
         <p className="text-xs font-medium text-white truncate">{asset.title}</p>
@@ -266,12 +268,54 @@ function TourPlayer({ asset }) {
   );
 }
 
-function StudioSeeTab({ assetIds }) {
+
+// Finished examples for a lesson ("Made with this studio"). The curated picks live in a separate JSON that is only fetched
+// when a See tab with examples opens, and nothing but poster images loads until a card is clicked.
+let demosPromise = null;
+const loadDemos = () => {
+  if (!demosPromise) {
+    demosPromise = import('../../data/academy/studioDemos.generated.json').then((m) => m.default || m).catch(() => { demosPromise = null; return {}; });
+  }
+  return demosPromise;
+};
+const PAGE = 6;
+
+function DemoShowcase({ lessonId, trackSlug, onOpen }) {
+  const [items, setItems] = useState(null);
+  const [shown, setShown] = useState(PAGE);
+  useEffect(() => {
+    let alive = true;
+    loadDemos().then((all) => { if (alive) setItems(Array.isArray(all[lessonId]) ? all[lessonId] : []); });
+    return () => { alive = false; };
+  }, [lessonId]);
+  if (!items || !items.length) return null;
+  const asAsset = (d) => ({
+    id: d.id, title: d.title, type: d.kind === 'clip' ? 'video' : 'image', src: d.poster, thumbnail: d.poster, videoSrc: d.video || '',
+    description: d.kind === 'clip' ? 'A finished example clip' : 'A finished example image', category: trackSlug, seconds: d.seconds,
+  });
+  return (
+    <div>
+      <p className="text-sm font-semibold text-white mb-3">Made with this studio</p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        {items.slice(0, shown).map((d) => (
+          <PosterCard key={d.id} asset={asAsset(d)} onOpen={onOpen} badge={d.seconds ? `${d.seconds}s` : null} />
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 mt-3">
+        {shown < items.length ? (
+          <GhostButton onClick={() => setShown((n) => Math.min(items.length, n + PAGE))}>Show {Math.min(PAGE, items.length - shown)} more</GhostButton>
+        ) : null}
+        <GhostButton onClick={() => navigate('explore')} icon="ArrowRight">More examples in Explore</GhostButton>
+      </div>
+    </div>
+  );
+}
+
+function StudioSeeTab({ assetIds, lessonId, trackSlug }) {
   const [active, setActive] = useState(null);
   const [showShots, setShowShots] = useState(false);
   const assets = useMemo(() => (assetIds || []).map(getAssetById).filter(Boolean), [assetIds]);
   const tours = assets.filter((a) => a.tags?.includes('tour'));
-  const demos = assets.filter((a) => a.tags?.includes('demo'));
   const shots = assets.filter((a) => a.tags?.includes('screenshot'));
   const other = assets.filter((a) => !isStudioMedia(a));
   const [mainTour, ...moreTours] = tours;
@@ -286,14 +330,7 @@ function StudioSeeTab({ assetIds }) {
           </div>
         </div>
       ) : null}
-      {demos.length ? (
-        <div>
-          <p className="text-sm font-semibold text-white mb-3">Made with this studio</p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            {demos.map((a) => <PosterCard key={a.id} asset={a} onOpen={setActive} />)}
-          </div>
-        </div>
-      ) : null}
+      <DemoShowcase lessonId={lessonId} trackSlug={trackSlug} onOpen={setActive} />
       {other.length ? (
         <div>
           <p className="text-sm font-semibold text-white mb-3">More walkthroughs</p>

@@ -324,9 +324,6 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "17-image-studios::ai-influencer-tour",
-   "17-image-studios::ai-influencer-demo-1",
-   "17-image-studios::ai-influencer-demo-2",
-   "17-image-studios::ai-influencer-demo-3",
    "17-image-studios::ai-influencer-shot-1",
    "17-image-studios::ai-influencer-shot-2",
    "17-image-studios::ai-influencer-shot-3",
@@ -470,9 +467,6 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "17-image-studios::character-studio-tour",
-   "17-image-studios::character-studio-demo-1",
-   "17-image-studios::character-studio-demo-2",
-   "17-image-studios::character-studio-demo-3",
    "17-image-studios::character-studio-shot-1",
    "17-image-studios::character-studio-shot-2",
    "17-image-studios::character-studio-shot-3",
@@ -1178,9 +1172,6 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "18-video-studios::video-studio-tour",
-   "18-video-studios::video-studio-demo-1",
-   "18-video-studios::video-studio-demo-2",
-   "18-video-studios::video-studio-demo-3",
    "18-video-studios::video-studio-shot-1",
    "18-video-studios::video-studio-shot-2",
    "18-video-studios::video-studio-shot-3",
@@ -1328,9 +1319,6 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "18-video-studios::cinema-studio-tour",
-   "18-video-studios::cinema-studio-demo-1",
-   "18-video-studios::cinema-studio-demo-2",
-   "18-video-studios::cinema-studio-demo-3",
    "18-video-studios::cinema-studio-shot-1",
    "18-video-studios::cinema-studio-shot-2",
    "18-video-studios::cinema-studio-shot-3",
@@ -1902,9 +1890,6 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "18-video-studios::avatar-studio-tour",
-   "18-video-studios::avatar-studio-demo-1",
-   "18-video-studios::avatar-studio-demo-2",
-   "18-video-studios::avatar-studio-demo-3",
    "18-video-studios::avatar-studio-shot-1",
    "18-video-studios::avatar-studio-shot-2",
    "18-video-studios::avatar-studio-shot-3",
@@ -2189,9 +2174,6 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "18-video-studios::audio-studio-tour",
-   "18-video-studios::audio-studio-demo-1",
-   "18-video-studios::audio-studio-demo-2",
-   "18-video-studios::audio-studio-demo-3",
    "18-video-studios::audio-studio-shot-1",
    "18-video-studios::audio-studio-shot-2",
    "18-video-studios::audio-studio-shot-3",
@@ -2322,9 +2304,6 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "18-video-studios::effects-studio-tour",
-   "18-video-studios::effects-studio-demo-1",
-   "18-video-studios::effects-studio-demo-2",
-   "18-video-studios::effects-studio-demo-3",
    "18-video-studios::effects-studio-shot-1",
    "18-video-studios::effects-studio-shot-2",
    "18-video-studios::effects-studio-shot-3",

@@ -14,6 +14,8 @@ import { ALL_GUIDES } from '../data/studioGuides.js';
 import { isKnownPage } from '../lib/router.js';
 import { LESSONS_STUDIO } from '../data/academy/studioRichLessons.generated.js';
 import featureTimes from '../data/guideFeatureTimes.json';
+import demos from '../data/academy/studioDemos.generated.json';
+import { templateVideos } from '../data/templateVideoLibrary.js';
 import guideVideos from '../data/guideVideos.json';
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -132,5 +134,30 @@ describe('studio Academy tracks', () => {
         expect(end, `${slug}/${id}`).toBeLessThanOrEqual(seconds + 2);
       }
     }
+  });
+
+  it('finished-example demos are curated, distinct, safe to show and kept out of the catalog', () => {
+    const ids = Object.keys(demos);
+    expect(ids.length).toBeGreaterThan(25);
+    for (const id of ids) {
+      expect(getLessonById(id), id).toBeTruthy();
+      const list = demos[id];
+      expect(list.length, id).toBeGreaterThanOrEqual(6);
+      expect(list.length, id).toBeLessThanOrEqual(12);
+      expect(new Set(list.map((d) => d.id)).size, id).toBe(list.length);
+      for (const d of list) {
+        expect(d.poster, `${id}/${d.id}`).toMatch(/^(https:\/\/|\/)/);
+        if (d.kind === 'clip') expect(d.video, `${id}/${d.id}`).toMatch(/^(https:\/\/|\/)/);
+        if (d.poster.startsWith('/')) expect(fs.existsSync(path.join(ROOT, 'public', d.poster)), d.poster).toBe(true);
+        if (d.video?.startsWith('/')) expect(fs.existsSync(path.join(ROOT, 'public', d.video)), d.video).toBe(true);
+      }
+    }
+    // Demo clips never come from a template-library clip that was flagged as showing a logo or watermark.
+    const flagged = new Set(templateVideos.filter((v) => v.branding !== 'none').map((v) => `t:${v.id}`));
+    expect(Object.values(demos).flat().filter((d) => flagged.has(d.id))).toEqual([]);
+    // The catalog carries no demo assets any more; the lazy JSON is the only place they live.
+    expect(ACADEMY_ASSETS.filter((a) => a.tags?.includes('demo'))).toEqual([]);
+    const catalogSource = fs.readFileSync(path.join(ROOT, 'src/data/academy/catalog.js'), 'utf8');
+    expect(catalogSource).not.toContain('studioDemos');
   });
 });

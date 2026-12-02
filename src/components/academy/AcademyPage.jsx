@@ -402,7 +402,7 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
     <div>
       <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
       {lesson.relatedAssetIds.some((id) => { const a = getAssetById(id); return a && isStudioMedia(a); })
-        ? <StudioSeeTab assetIds={lesson.relatedAssetIds} />
+        ? <StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} />
         : <AssetGallery assetIds={lesson.relatedAssetIds} />}
       {(() => {
         const appInfo = lesson.trackSlug ? getAppForLesson(lesson.trackSlug, lesson.id) : null;
