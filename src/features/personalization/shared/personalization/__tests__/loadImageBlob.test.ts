@@ -262,3 +262,35 @@ describe('downloadImageBatch in anonymous mode', () => {
     expect(f.mock.calls.map((c) => String(c[0]))).toEqual(['/api/demo/download-image'])
   })
 })
+
+describe('downloadImageBatch limits', () => {
+  const okJson = (results: unknown[] = []) => new Response(JSON.stringify({ ok: true, results }), { status: 200, headers: { 'content-type': 'application/json' } })
+
+  it('sends the signed-in route no more than 20 URLs per request', async () => {
+    const f = vi.fn(async () => okJson())
+    vi.stubGlobal('fetch', f)
+    const urls = Array.from({ length: 45 }, (_, i) => `https://shop.example/${i}.jpg`)
+    const r = await downloadImageBatch(urls)
+    expect(r.ok).toBe(true)
+    const sizes = f.mock.calls.map((c) => JSON.parse(String((c[1] as RequestInit).body)).urls.length)
+    expect(sizes).toEqual([20, 20, 5])
+    expect(f.mock.calls.every((c) => String(c[0]) === '/api/personalization/download-image')).toBe(true)
+  })
+
+  it('gives up with a clear error when the download service stalls', async () => {
+    vi.stubGlobal('fetch', vi.fn((_u: string, init: RequestInit) => new Promise((_res, rej) => {
+      init.signal?.addEventListener('abort', () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' })))
+    })))
+    await expect(downloadImageBatch(['https://shop.example/a.jpg'], { timeoutMs: 30 })).rejects.toThrow(/timed out/i)
+  })
+
+  it('stops when the caller cancels', async () => {
+    const ctl = new AbortController()
+    vi.stubGlobal('fetch', vi.fn((_u: string, init: RequestInit) => new Promise((_res, rej) => {
+      init.signal?.addEventListener('abort', () => rej(Object.assign(new Error('aborted'), { name: 'AbortError' })))
+    })))
+    const p = downloadImageBatch(['https://shop.example/a.jpg'], { signal: ctl.signal, timeoutMs: 5000 })
+    ctl.abort()
+    await expect(p).rejects.toThrow(/aborted/i)
+  })
+})
