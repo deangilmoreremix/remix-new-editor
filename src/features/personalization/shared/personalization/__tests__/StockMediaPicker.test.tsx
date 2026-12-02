@@ -60,6 +60,16 @@ describe('StockMediaPicker', () => {
     await waitFor(() => expect(onUrl).toHaveBeenCalledWith('https://images.pexels.com/p.jpeg'))
     expect(onFiles).not.toHaveBeenCalled()
   })
+  it('Pexels photo download has a timeout and falls back to the link when it fires', async () => {
+    fetchMock.mockImplementation((_u: string, opts: { signal: AbortSignal }) => {
+      expect(opts.signal).toBeInstanceOf(AbortSignal)
+      return Promise.reject(Object.assign(new Error('timed out'), { name: 'TimeoutError' }))
+    })
+    open()
+    fireEvent.click(screen.getByText('pexels-image'))
+    await waitFor(() => expect(onUrl).toHaveBeenCalledWith('https://images.pexels.com/p.jpeg'))
+    expect(onFiles).not.toHaveBeenCalled()
+  })
   it('Pexels video is added by link', async () => {
     open()
     fireEvent.click(screen.getByText('pexels-video'))

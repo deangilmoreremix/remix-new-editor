@@ -39,6 +39,8 @@ const toFileList = (file: File): FileList => {
 // Pixabay videos can be tens of MB, so the direct download gets minutes; the proxy answers (or fails) within the function limit.
 const DIRECT_TIMEOUT_MS = 3 * 60_000
 const PROXY_TIMEOUT_MS = 45_000
+// A Pexels photo is a few hundred KB: past this, give up on the file and add the link instead.
+const PEXELS_PHOTO_TIMEOUT_MS = 30_000
 
 const downloadAsFile = async (item: StockItem, kind: StockKind): Promise<File> => {
   const toBlob = async (res: Response) => {
@@ -97,7 +99,7 @@ export function StockMediaPicker({
       } else if (kind === 'images') {
         // Pexels allows linking, but a real file gets the right type and survives the link changing: fall back to the link.
         try {
-          const res = await fetch(item.src)
+          const res = await fetch(item.src, { signal: AbortSignal.timeout(PEXELS_PHOTO_TIMEOUT_MS) })
           if (!res.ok) throw new Error(`HTTP ${res.status}`)
           const blob = await res.blob()
           if (!blob.type.startsWith('image/')) throw new Error('Not an image')
