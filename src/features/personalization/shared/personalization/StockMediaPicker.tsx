@@ -32,15 +32,31 @@ const toFileList = (file: File): FileList => {
   return dt.files
 }
 
-/** Pixabay forbids hotlinking and its CDN sends no CORS headers, so the copy goes through our own proxy and becomes a normal upload. */
+/**
+ * Pixabay forbids hotlinking, so its files are downloaded and added as a normal upload. Pixabay's file servers allow
+ * cross-origin GETs, so the browser downloads directly (no size limit); our proxy is the fallback if that is blocked.
+ */
+// Pixabay videos can be tens of MB, so the direct download gets minutes; the proxy answers (or fails) within the function limit.
+const DIRECT_TIMEOUT_MS = 3 * 60_000
+const PROXY_TIMEOUT_MS = 45_000
+// A Pexels photo is a few hundred KB: past this, give up on the file and add the link instead.
+const PEXELS_PHOTO_TIMEOUT_MS = 30_000
+
 const downloadAsFile = async (item: StockItem, kind: StockKind): Promise<File> => {
-  const tryFetch = async (url: string) => {
-    const res = await fetch(`/api/pixabay/download?url=${encodeURIComponent(url)}`)
+  const toBlob = async (res: Response) => {
     if (!res.ok) {
       const body = await res.json().catch(() => null)
       throw new Error(body?.error?.message || `HTTP ${res.status}`)
     }
-    const blob = await res.blob()
+    return res.blob()
+  }
+  const tryFetch = async (url: string) => {
+    let blob: Blob
+    try {
+      blob = await toBlob(await fetch(url, { signal: AbortSignal.timeout(DIRECT_TIMEOUT_MS) }))
+    } catch {
+      blob = await toBlob(await fetch(`/api/pixabay/download?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(PROXY_TIMEOUT_MS) }))
+    }
     const wanted = kind === 'videos' ? 'video/' : 'image/'
     const type = blob.type.startsWith(wanted) ? blob.type : kind === 'videos' ? 'video/mp4' : 'image/jpeg'
     const ext = type.split('/')[1].replace(/\+.*/, '') || (kind === 'videos' ? 'mp4' : 'jpg')
@@ -83,7 +99,7 @@ export function StockMediaPicker({
       } else if (kind === 'images') {
         // Pexels allows linking, but a real file gets the right type and survives the link changing: fall back to the link.
         try {
-          const res = await fetch(item.src)
+          const res = await fetch(item.src, { signal: AbortSignal.timeout(PEXELS_PHOTO_TIMEOUT_MS) })
           if (!res.ok) throw new Error(`HTTP ${res.status}`)
           const blob = await res.blob()
           if (!blob.type.startsWith('image/')) throw new Error('Not an image')
