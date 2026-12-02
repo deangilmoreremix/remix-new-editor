@@ -1,6 +1,6 @@
 import { muapi } from '../lib/muapi.js';
 import { consumeStudioPrefill } from '../lib/studioPrefill.js';
-import { saveGeneration, confirmDeleteGeneration } from '../lib/generationHistory.js';
+import { saveGeneration, confirmDeleteGeneration, readStudioHistory, refillStudioHistory } from '../lib/generationHistory.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
@@ -186,7 +186,8 @@ export function ImageStudio() {
 
     // Top Row: Input
     const topRow = document.createElement('div');
-    topRow.className = 'flex items-start gap-5 px-2';
+    // Phones: let the attachment buttons wrap and give the prompt its own full-width line; md and up stay one row.
+    topRow.className = 'flex flex-wrap md:flex-nowrap items-start gap-3 md:gap-5 px-2';
 
     // --- Image Upload Picker (Image-to-Image) ---
     const picker = createUploadPicker({
@@ -324,7 +325,7 @@ export function ImageStudio() {
 
 
     textarea.placeholder = 'Describe the image you want to create';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full md:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Image prompt');
     textarea.oninput = () => {
@@ -884,7 +885,6 @@ generateBtn.type = 'button';
                 advancedPanel.classList.remove('hidden');
             }
         }
-        document.getElementById('tools-btn-label').textContent = showToolsPanel ? 'Tools' : 'Tools';
     };
     
     toolsBtn.onclick = toggleTools;
@@ -1238,7 +1238,7 @@ generateBtn.type = 'button';
 
     // Canvas Controls
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-6 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-6 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const regenerateBtn = document.createElement('button');
     regenerateBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
@@ -1390,14 +1390,20 @@ generateBtn.type = 'button';
     };
 
     // --- Load history from localStorage ---
+    const showSavedHistory = (saved) => {
+        if (!saved.length) return;
+        saved.forEach(e => generationHistory.push(e));
+        historySidebar.classList.remove('translate-x-full', 'opacity-0');
+        historySidebar.classList.add('translate-x-0', 'opacity-100');
+        renderHistory();
+    };
     try {
-        const saved = JSON.parse(localStorage.getItem('muapi_history') || '[]');
-        if (saved.length > 0) {
-            saved.forEach(e => generationHistory.push(e));
-            historySidebar.classList.remove('translate-x-full', 'opacity-0');
-            historySidebar.classList.add('translate-x-0', 'opacity-100');
-            renderHistory();
-        }
+        // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
+        const saved = readStudioHistory('muapi_history');
+        if (saved.length > 0) showSavedHistory(saved);
+        // Empty in this browser (another browser, or another account used it): show the signed-in account's results.
+        else refillStudioHistory('muapi_history')
+            .then((list) => { if (list && !generationHistory.length) showSavedHistory(list); }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---

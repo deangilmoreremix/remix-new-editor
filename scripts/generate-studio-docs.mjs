@@ -55,7 +55,11 @@ const NOT_IN_MENUS_APPS = new Set([
 
 // ---- which guides are in the menus ----
 const menuIds = new Set(NAV_GROUPS.flatMap((g) => g.items.map((i) => i.id)));
-const shipped = guides.filter((g) => !UNFINISHED_GUIDES.has(g.route) && (menuIds.has(g.route) || getNavItemForRoute(g.route)));
+// Guides for a feature that lives inside a menu studio (its own guide file, no route of its own): guide key -> menu entry.
+const INSIDE_GUIDES = { 'video-analytics-retarget': 'timeline' }; // Analytics and Retarget in the Timeline Editor's Publish tab
+const navId = (route) => INSIDE_GUIDES[route] || (menuIds.has(route) ? route : getNavItemForRoute(route));
+const routeOf = (g) => INSIDE_GUIDES[g.route] || g.route;
+const shipped = guides.filter((g) => !UNFINISHED_GUIDES.has(g.route) && navId(g.route));
 const left = guides.filter((g) => !shipped.includes(g));
 const featureTotal = shipped.reduce((n, g) => n + g.features.length, 0);
 const shotTotal = shipped.reduce((n, g) => n + g.features.filter((f) => f.hasOwnScreenshot).length, 0);
@@ -64,7 +68,7 @@ const shotTotal = shipped.reduce((n, g) => n + g.features.filter((f) => f.hasOwn
 const groups = NAV_GROUPS.map((grp) => {
   const entries = [];
   for (const item of grp.items) {
-    const mine = shipped.filter((g) => (menuIds.has(g.route) ? g.route === item.id : getNavItemForRoute(g.route) === item.id));
+    const mine = shipped.filter((g) => navId(g.route) === item.id);
     if (!mine.length) continue;
     const primary = mine.find((g) => g.route === item.id) || mine[0];
     entries.push({ item, primary, inside: mine.filter((g) => g !== primary) });
@@ -89,7 +93,7 @@ function readmeBlock() {
   ];
   for (const grp of groups) {
     out.push('', `#### ${grp.title}`, '', '| Studio | Route | Features | What it does |', '|---|---|---|---|');
-    for (const { g, inside } of rows(grp)) out.push(`| ${inside ? '↳ ' : ''}[${cell(g.name)}](${guideUrl(g)}) | \`#/${g.route}\` | ${g.features.length} | ${clip(g.shortDescription, 200)} |`);
+    for (const { g, inside } of rows(grp)) out.push(`| ${inside ? '↳ ' : ''}[${cell(g.name)}](${guideUrl(g)}) | \`#/${routeOf(g)}\` | ${g.features.length} | ${clip(g.shortDescription, 200)} |`);
   }
   return out.join('\n');
 }
@@ -108,7 +112,7 @@ function pagesBlock() {
     out.push('', `### ${grp.title}`, '', '| Studio | App route | Guide | Features | Own screenshots |', '|---|---|---|---|---|');
     for (const { g, inside } of rows(grp)) {
       const sc = shots(g);
-      out.push(`| ${inside ? '↳ ' : ''}${cell(g.name)} | #/${g.route} | ${guideUrl(g)} | ${g.features.length} | ${sc === g.features.length ? sc : `${sc} (rest use the studio thumbnail)`} |`);
+      out.push(`| ${inside ? '↳ ' : ''}${cell(g.name)} | #/${routeOf(g)} | ${guideUrl(g)} | ${g.features.length} | ${sc === g.features.length ? sc : `${sc} (rest use the studio thumbnail)`} |`);
     }
   }
   return out.join('\n');
@@ -130,7 +134,7 @@ function catalogFile() {
   for (const grp of groups) {
     out.push('', `## ${grp.title}`);
     for (const { g, inside } of rows(grp)) {
-      out.push('', `### ${cell(g.name)}`, '', `${inside ? 'Page inside a menu entry · ' : ''}Route \`#/${g.route}\` · public guide \`${guideUrl(g)}\` · ${g.features.length} features`, '', cell(g.shortDescription));
+      out.push('', `### ${cell(g.name)}`, '', `${inside ? 'Page inside a menu entry · ' : ''}Route \`#/${routeOf(g)}\` · public guide \`${guideUrl(g)}\` · ${g.features.length} features`, '', cell(g.shortDescription));
       if (g.bestFor) out.push('', `**Best for:** ${clip(g.bestFor, 400)}`);
       out.push('', '| Feature | What it does |', '|---|---|');
       for (const f of g.features) out.push(`| ${cell(f.name)} | ${clip(f.definition || f.whyToUse, 260)} |`);

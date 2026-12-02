@@ -640,7 +640,8 @@
     "audio",
     "workbench",
     "personalizer",
-    "library"
+    "library",
+    "video-analytics-retarget"
   ],
   "relatedStudioGuidance": [
     {
@@ -666,7 +667,8 @@
       "relationship": "Where your assets live",
       "whenToMove": "You want to find saved videos to edit.",
       "why": "Library lists your generated media."
-    }
+    },
+    {"studio": "video-analytics-retarget", "relationship": "Seeing who watched what you published", "whenToMove": "You have published a video and want its plays, alerts and follow-up suggestions.", "why": "The Published & analytics tab in this editor opens Video Analytics & Retarget."}
   ],
   "notConfirmed": [
     "Exact supported import file types and size limits.",

@@ -15,7 +15,7 @@ export interface CloudJob {
 
 /** What the modal prepares for scheduling: public media, exact MuAPI payloads per destination, and any blockers. */
 export interface PreparedSchedule {
-  jobs: Array<{ platform: string; account_id: number | string; payload: Record<string, any> }>
+  jobs: Array<{ platform: string; account_id: number | string; payload: Record<string, any>; thumbnail_url?: string }>
   mediaUrl: string
   mediaType: 'video' | 'image'
   caption: string

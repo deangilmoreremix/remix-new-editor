@@ -188,7 +188,8 @@
     "timeline",
     "personalizer",
     "website-builder",
-    "library"
+    "library",
+    "video-analytics-retarget"
   ],
   "relatedStudioGuidance": [
     {
@@ -196,7 +197,8 @@
       "relationship": "Edit the video before building a page.",
       "whenToMove": "When the video needs changes.",
       "why": "The page uses the finished video."
-    }
+    },
+    {"studio": "video-analytics-retarget", "relationship": "Viewer analytics and follow-up for a page's video", "whenToMove": "You want to see who watched the page's video and what to follow up on.", "why": "A Video Page's video also records viewing and can be followed up with Retarget."}
   ],
   "notConfirmed": [
     "Maximum upload size.",

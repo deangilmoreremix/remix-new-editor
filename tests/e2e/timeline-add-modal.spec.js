@@ -82,7 +82,8 @@ test.describe('Add to timeline modal', () => {
     await openModal(page, 'all');
     await expect.poll(() => tabCount(page, 'motion')).toBeGreaterThan(200); // the motion graphics load after the window opens
     const [all, animations, motion, overlays, endscreens] = await Promise.all(['all', 'animations', 'motion', 'overlays', 'endscreens'].map((t) => tabCount(page, t)));
-    expect(overlays).toBe(10);
+    // the ten original overlays plus every Lead Generator / List Builder design (cards come from FORM_DESIGNS, so no fixed total here)
+    expect(overlays).toBeGreaterThanOrEqual(10);
     expect(endscreens).toBe(13);
     expect(animations).toBeGreaterThan(200);
     expect(motion).toBeGreaterThan(200);
@@ -92,8 +93,10 @@ test.describe('Add to timeline modal', () => {
   });
 
   test('every card has a + with the "Add to the timeline" tooltip', async ({ page }) => {
-    for (const [tab, expected] of [['overlays', 10], ['endscreens', 13]]) {
+    for (const tab of ['overlays', 'endscreens']) {
       await openModal(page, tab);
+      const expected = await tabCount(page, tab);
+      expect(expected).toBeGreaterThanOrEqual(13);
       await expect(page.locator('.add-card')).toHaveCount(expected);
       await expect(page.locator('.add-card-plus')).toHaveCount(expected);
       await expect(page.locator('.add-card-plus').first()).toHaveAccessibleName(/Add to the timeline/);
@@ -126,14 +129,16 @@ test.describe('Add to timeline modal', () => {
     await expect(dialog(page)).toBeHidden();
   });
 
-  test('+ adds every overlay (10) to the lane, once each', async ({ page }) => {
-    test.setTimeout(240_000);
+  test('+ adds every basic overlay to the lane, once each', async ({ page }) => {
+    test.setTimeout(300_000);
     await openModal(page, 'overlays');
     const ids = (await cardIds(page, 'add-')).filter((t) => !t.startsWith('add-tpl:'));
     await page.keyboard.press('Escape');
-    expect(ids).toHaveLength(10);
-    for (const id of ids) await addViaPlus(page, 'overlays', id);
-    await expect(lane(page)).toHaveCount(10);
+    expect(ids.length).toBeGreaterThanOrEqual(10);
+    // Studio Design builds its design from the network (async), so it is not a plain add; it has its own coverage
+    const plain = ids.filter((id) => id !== 'add-overlay-studio-design');
+    for (const id of plain) await addViaPlus(page, 'overlays', id);
+    await expect(lane(page)).toHaveCount(plain.length);
   });
 
   test('+ adds every end screen and connect form (13); connect forms ask for a phone', async ({ page }) => {
@@ -196,11 +201,11 @@ test.describe('Add to timeline modal', () => {
     await openModal(page, 'all');
     await expect(dialog(page).locator('section[aria-label]')).toHaveCount(4);
     expect(await page.locator('.add-card').count()).toBe(await tabCount(page, 'all'));
-    await dialog(page).getByRole('textbox', { name: 'Search', exact: true }).fill('lower');
+    await dialog(page).getByRole('textbox', { name: 'Search the catalog', exact: true }).fill('lower');
     await expect.poll(() => dialog(page).locator('section[aria-label]').count()).toBeGreaterThanOrEqual(2);
     expect(await page.locator('.add-card').count()).toBeLessThan(await tabCount(page, 'all'));
-    await dialog(page).getByRole('textbox', { name: 'Search', exact: true }).fill('');
-    const scroller = dialog(page).locator('section').first().locator('xpath=ancestor::div[contains(@style,"overflow: auto")][1]');
+    await dialog(page).getByRole('textbox', { name: 'Search the catalog', exact: true }).fill('');
+    const scroller = dialog(page).locator('.etm-scroll');
     for (const y of [2000, 6000, 12000, 20000, 40000]) {
       await scroller.evaluate((e, top) => { e.scrollTop = top; }, y);
       await page.waitForTimeout(700);
@@ -239,7 +244,7 @@ test.describe('Add to timeline modal', () => {
 
   test('the List Builder card preview shows the form only: no pointer-hint bubble over it, before or after 5 s, or on hover', async ({ page }) => {
     await openModal(page, 'overlays');
-    const card = dialog(page).locator('.add-card-wrap', { hasText: 'List Builder' });
+    const card = dialog(page).locator('.add-card-wrap').filter({ has: page.getByTestId('add-list-builder') });
     const hint = card.locator('.overlay-arrow');
     await expect(card.locator('form')).toBeVisible();
     await expect(hint).toHaveCount(0);
@@ -276,7 +281,7 @@ test.describe('Add to timeline modal', () => {
   test('the BILD lower third (GSAP based) renders its title and shows no error notice', async ({ page }) => {
     test.setTimeout(120_000);
     await openModal(page, 'all');
-    await dialog(page).getByRole('textbox', { name: 'Search', exact: true }).fill('BILD');
+    await dialog(page).getByRole('textbox', { name: 'Search the catalog', exact: true }).fill('BILD');
     await dialog(page).locator('.add-card-wrap', { hasText: 'BILD Style' }).first().locator('.add-card-plus').click();
     await expect(dialog(page)).toBeHidden();
     await expect(lane(page)).toHaveCount(1);
@@ -340,7 +345,7 @@ test.describe('Add to timeline modal', () => {
 
   test('card previews are inert: a form preview does not steal focus from the search field', async ({ page }) => {
     await openModal(page, 'overlays');
-    const search = dialog(page).getByRole('textbox', { name: 'Search', exact: true });
+    const search = dialog(page).getByRole('textbox', { name: 'Search the catalog', exact: true });
     await expect(search).toBeFocused();
     await page.waitForTimeout(3000); // the Lead Generator preview mounts and used to focus its own input
     await expect(search).toBeFocused();

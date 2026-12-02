@@ -18,7 +18,9 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
   const [view, setView] = useState<'projects' | 'videos'>('projects'); // [remix] 'videos' = published videos overview
   useEffect(() => { // [remix] the header bell opens the overview on the project with unread alerts
     const open = () => setView('videos');
-    try { if (sessionStorage.getItem('remix_open_projects')) setView('videos'); } catch { /* ignore */ } // the overview clears the flag once it has shown the alerts
+    // The overview clears the flag once it has shown the alerts. A studio's Retarget button leaves the project to open under its own key:
+    // without this the page lands on "All projects" and the overview that reads that key is never shown.
+    try { if (sessionStorage.getItem('remix_open_projects') || sessionStorage.getItem('remix_open_retarget_project')) setView('videos'); } catch { /* ignore */ }
     window.addEventListener('remix:open-projects', open);
     return () => window.removeEventListener('remix:open-projects', open);
   }, []);

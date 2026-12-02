@@ -9,7 +9,7 @@
  * The returned URL can be passed to generation providers.
  */
 
-import { supabase, isSupabaseConfigured, getSupabaseUrl, getSupabaseAnonKey, getClerkUserId, primeSupabaseIdentity } from './supabase.js';
+import { supabase, isSupabaseConfigured, getSupabaseUrl, getSupabaseAnonKey, getClerkUserId, primeSupabaseIdentity, getClerkSessionToken } from './supabase.js';
 import { describeUploadError } from './resultActions/storageUpload.js';
 import { UPLOAD_LIMITS, UPLOAD_MIME_TYPES, UPLOAD_EXTENSIONS, categoryFromMimeType, isAllowedMimeType, isAllowedExtension } from './editor/uploadLimits.js';
 
@@ -197,4 +197,51 @@ export async function uploadFileToSupabase(file, options = {}) {
  */
 export async function uploadFileToStorage(file, options = {}) {
   return uploadFileToSupabase(file, options);
+}
+
+/**
+ * Delete uploaded files from the `uploads` bucket. Returns { deleted, failed } (paths); never throws.
+ *
+ * A signed-in user's own files (`smartvideo/<clerk id>/…`) are deleted by the `storage-delete` Netlify function:
+ * the browser cannot do it itself, because other apps' storage policies in this shared Supabase project cast the
+ * token's `sub` to a uuid and a Clerk id makes every storage delete fail (see netlify/functions/storage-delete.js).
+ * Anything else (signed-out files) goes through the storage client as before.
+ */
+export async function deleteUploadedFiles(paths, { fetchImpl = globalThis.fetch } = {}) {
+  const list = [...new Set((Array.isArray(paths) ? paths : [paths]).filter((p) => typeof p === 'string' && p))];
+  const userId = getClerkUserId();
+  const own = userId ? list.filter((p) => p.startsWith(`smartvideo/${userId}/`)) : [];
+  const other = list.filter((p) => !own.includes(p));
+  const deleted = [];
+  const failed = [];
+
+  if (own.length) {
+    try {
+      const token = await getClerkSessionToken();
+      if (!token) throw new Error('no session');
+      const res = await fetchImpl(`${globalThis.location?.origin || ''}/.netlify/functions/storage-delete`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ paths: own }),
+      });
+      const out = await res.json().catch(() => ({}));
+      const done = res.ok && Array.isArray(out.deleted) ? out.deleted : [];
+      deleted.push(...done);
+      failed.push(...own.filter((p) => !done.includes(p)));
+    } catch {
+      failed.push(...own);
+    }
+  }
+
+  if (other.length) {
+    try {
+      const { error } = await supabase.storage.from(resolveSupabaseBucket()).remove(other);
+      if (error) failed.push(...other); else deleted.push(...other);
+    } catch {
+      failed.push(...other);
+    }
+  }
+
+  if (failed.length) console.error('[uploadService] could not delete', failed.length, 'stored file(s)');
+  return { deleted, failed };
 }
