@@ -61,7 +61,7 @@ Sources: a read-only audit of this repo and of OpenHiggsBolt (SmartVideo GO), an
 | Spoken translation / multilingual dubbing | Researched, **blocked** | Text translation is done. Kokoro ships Spanish, French, Italian, Portuguese, Hindi, Japanese and Chinese voices (and no German one), but kokoro-js's `phonemizer` accepts English dialects only (`es` and `fr-fr` are rejected: valid ids are `en`, `en-gb`, `en-us` and variants), so those voices cannot be used. A multilingual phonemizer such as espeak-ng WASM is GPL-3.0 and would need your approval. |
 | Batch rendering of the full Remotion composition, and publishing | Not done | The batch produces spoken audio and talking-photo videos. Rendering a whole composition and publishing remain with the existing per-contact export and link flows. |
 | Persisting the picker selection in the saved project | Not done | Held in browser storage per source (it survives reloads); no schema change, so every existing saved project opens as before. |
-| OpenHiggsBolt (SmartVideo GO) | Not started | Needs its own `docs/features/` page and a port; its dependencies are older (no Kokoro). |
+| OpenHiggsBolt (SmartVideo GO) | Ported; engines run-tested | Same registry, engines, panels and tests ported (feature page under `docs/features/personalization/`). Kokoro, audio-to-face, translation and face detection were run in Chromium inside OHB's Next dev server; the full modal UI was not. OHB's CSP needed `storage.googleapis.com` for the face model. `package-lock.json` there is stale (pnpm lock updated). |
 
 ## Verification status (honest)
 
