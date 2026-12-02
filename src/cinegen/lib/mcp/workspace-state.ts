@@ -62,6 +62,8 @@ export type WorkspaceAction =
   | { type: 'ADD_OVERLAY'; overlay: OverlayClip }
   | { type: 'UPDATE_OVERLAY'; overlayId: string; updates: Partial<OverlayClip> }
   | { type: 'REMOVE_OVERLAY'; overlayId: string }
+  /** [remix] the Personalize window's overlays swapped for a new set in one step (so one undo reverts it) */
+  | { type: 'REPLACE_BRIDGED_OVERLAYS'; overlays: OverlayClip[] }
   | { type: 'UPDATE_NODE_CONFIG'; nodeId: string; config: Record<string, unknown> }
   | { type: 'APPLY_ELEMENT_MENTION'; nodeId: string; elementId: string; config: Record<string, unknown> }
   | { type: 'HYDRATE'; payload: HydratePayload }
@@ -592,6 +594,12 @@ export function workspaceReducer(state: WorkspaceState, action: WorkspaceAction)
 
     case 'UPDATE_OVERLAY':
       return { ...state, overlays: state.overlays.map((o) => (o.id === action.overlayId ? { ...o, ...action.updates } : o)) };
+
+    case 'REPLACE_BRIDGED_OVERLAYS': {
+      const ids = new Set(action.overlays.map((o) => o.id));
+      const kept = state.overlays.filter((o) => (o.bridge as { source?: string } | undefined)?.source !== 'personalize-modal' && !ids.has(o.id));
+      return { ...state, overlays: [...kept, ...action.overlays] };
+    }
 
     case 'REMOVE_OVERLAY':
       return { ...state, overlays: state.overlays.filter((o) => o.id !== action.overlayId) };

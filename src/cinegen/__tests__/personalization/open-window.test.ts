@@ -47,14 +47,15 @@ describe('firstVideoUrl', () => {
 import { applyLayers, applyRecommended, loadSaved } from '@cinegen/lib/personalization/open-window';
 
 describe('applyLayers / applyRecommended', () => {
-  it('replaces the bridged overlays only, and remembers the layers', () => {
+  it('replaces the bridged overlays in one step, and remembers the layers', () => {
     localStorage.clear();
     const made = overlaysFromLayers(layers, settings, 42);
     const other = { id: 'mine', type: 'overlay-text', name: 'Mine', start: 0, end: 3 };
-    const calls: Array<{ type: string; overlayId?: string }> = [];
-    applyLayers({ getState: () => ({ assets: [], overlays: [...made, other as never] }), dispatch: (a) => calls.push({ type: a.type, overlayId: (a as { overlayId?: string }).overlayId }), projectId: 'p1' }, layers, settings);
-    expect(calls.filter((c) => c.type === 'REMOVE_OVERLAY').map((c) => c.overlayId)).toEqual(made.map((o) => o.id));
-    expect(calls.filter((c) => c.type === 'ADD_OVERLAY')).toHaveLength(3);
+    const calls: Array<{ type: string; overlays?: unknown[] }> = [];
+    applyLayers({ getState: () => ({ assets: [], overlays: [...made, other as never] }), dispatch: (a) => calls.push(a as never), projectId: 'p1' }, layers, settings);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].type).toBe('REPLACE_BRIDGED_OVERLAYS');
+    expect(calls[0].overlays).toHaveLength(3);
     expect(loadSaved('p1')?.layers).toHaveLength(4);
   });
   it('explains itself when there is nothing to move', async () => {
@@ -62,5 +63,18 @@ describe('applyLayers / applyRecommended', () => {
     const ctx = { getState: () => ({ assets: [], overlays: [] }), dispatch: () => {}, projectId: 'p2' };
     expect(await applyRecommended(ctx, null)).toMatch(/contact/);
     expect(await applyRecommended(ctx, { id: 'a' })).toMatch(/Personalize window/);
+  });
+});
+
+import { workspaceReducer, createInitialWorkspaceState } from '@cinegen/lib/mcp/workspace-state';
+
+describe('REPLACE_BRIDGED_OVERLAYS', () => {
+  it('swaps only the window\'s overlays and keeps the user\'s own', () => {
+    const mine = { id: 'mine', type: 'overlay-text', name: 'Mine', start: 0, end: 3 };
+    const old = overlaysFromLayers(layers, settings, 42);
+    const start = { ...createInitialWorkspaceState(), overlays: [mine, ...old] } as never;
+    const fresh = overlaysFromLayers(layers.slice(0, 2), settings, 42);
+    const next = workspaceReducer(start, { type: 'REPLACE_BRIDGED_OVERLAYS', overlays: fresh });
+    expect(next.overlays.map((o) => o.id)).toEqual(['mine', ...fresh.map((o) => o.id)]);
   });
 });

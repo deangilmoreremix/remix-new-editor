@@ -56,7 +56,7 @@ export function firstVideoUrl(timeline: Timeline | undefined, assets: Asset[]): 
 
 interface OpenArgs {
   getState: () => { assets: Asset[]; overlays?: OverlayClip[]; timeline?: Timeline };
-  dispatch: (a: { type: 'ADD_OVERLAY'; overlay: OverlayClip } | { type: 'REMOVE_OVERLAY'; overlayId: string }) => void;
+  dispatch: (a: { type: 'REPLACE_BRIDGED_OVERLAYS'; overlays: OverlayClip[] }) => void;
   projectId: string;
   title?: string;
   openTo?: string;
@@ -72,8 +72,7 @@ export function applyLayers({ getState, dispatch, projectId }: Ctx, layers: unkn
   const s = getState();
   const seconds = Math.max(1, s.timeline?.duration || 10);
   const made = overlaysFromLayers(layers, settings, seconds);
-  (s.overlays ?? []).filter(isBridged).forEach((o) => dispatch({ type: 'REMOVE_OVERLAY', overlayId: o.id }));
-  made.forEach((overlay) => dispatch({ type: 'ADD_OVERLAY', overlay }));
+  dispatch({ type: 'REPLACE_BRIDGED_OVERLAYS', overlays: made });
   saveSaved(projectId, { layers, settings });
   const kept = keptInWindow(layers);
   notify(`Updated ${made.length} overlay${made.length === 1 ? '' : 's'} from Personalize${kept ? `. ${kept} end-card layer${kept === 1 ? ' stays' : 's stay'} in the Personalize window and ${kept === 1 ? 'is' : 'are'} not in this timeline's export` : ''}`);
