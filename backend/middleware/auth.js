@@ -53,7 +53,34 @@ function extractToken(req) {
   return token || null;
 }
 
+/**
+ * Verify the token the web app mints from a Clerk session (netlify/functions/supabase-token.js): HS256, signed with
+ * SUPABASE_JWT_SECRET, aud/role "authenticated", sub = the Clerk user id (not a Supabase Auth user), so Supabase's
+ * /auth/v1/user cannot vouch for it. Returns { id, email } or null. Never throws; null means "not one of ours / not valid".
+ */
+export function verifyMintedToken(token, { secret = process.env.SUPABASE_JWT_SECRET || '', now = Date.now() } = {}) {
+  if (!secret || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3 || parts.some((p) => !p)) return null;
+  try {
+    const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8'));
+    if (header?.alg !== 'HS256') return null; // pin the algorithm: never trust the token to pick its own
+    const expected = crypto.createHmac('sha256', secret).update(`${parts[0]}.${parts[1]}`).digest();
+    const given = Buffer.from(parts[2], 'base64url');
+    if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return null;
+    const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
+    if (claims.aud !== 'authenticated' || claims.role !== 'authenticated') return null;
+    if (typeof claims.sub !== 'string' || !claims.sub) return null;
+    if (typeof claims.exp !== 'number' || claims.exp * 1000 <= now) return null;
+    return { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : null };
+  } catch {
+    return null;
+  }
+}
+
 async function verifySupabaseToken(token) {
+  const minted = verifyMintedToken(token);
+  if (minted) return { ok: true, user: minted };
   if (!SUPABASE_URL) {
     return { ok: false, status: 500, reason: 'SUPABASE_URL not configured' };
   }
