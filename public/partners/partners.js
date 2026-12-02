@@ -20,12 +20,12 @@
       terms: '/terms',
       disclaimer: '/disclaimer'
     },
-    cartOpens: '2026-12-20T11:00:00-05:00',
+    cartOpens: '2026-12-19T11:00:00-05:00',
     schedule: [
-      { title: 'Pre-launch opens', start: '2026-12-17T11:00:00-05:00', end: '2026-12-20T11:00:00-05:00', label: 'Thu, Dec 17 \u00b7 11:00 AM ET', text: 'Share your link. Signups get free bonus credits and the 3-day warm-up begins.' },
-      { title: 'Cart opens',       start: '2026-12-20T11:00:00-05:00', end: '2026-12-20T12:00:00-05:00', label: 'Sun, Dec 20 \u00b7 11:00 AM ET', text: 'Doors open. Mail your list, post your link and watch the leaderboard.' },
-      { title: 'Closing contest',  start: '2026-12-23T12:00:00-05:00', end: '2026-12-24T23:59:00-05:00', label: 'Wed, Dec 23 \u00b7 12:00 PM ET', text: 'Final 36 hours. The closing contest opens and last-chance emails go out.' },
-      { title: 'Cart closes',      start: '2026-12-24T23:59:00-05:00', end: '2026-12-25T01:00:00-05:00', label: 'Thu, Dec 24 \u00b7 11:59 PM ET', text: 'The launch offer ends. Final standings are locked.' }
+      { title: 'Pre-launch opens', start: '2026-12-16T11:00:00-05:00', end: '2026-12-19T11:00:00-05:00', label: 'Wed, Dec 16 \u00b7 11:00 AM ET', text: 'Share your link. Signups get free bonus credits and the 3-day warm-up begins.' },
+      { title: 'Cart opens',       start: '2026-12-19T11:00:00-05:00', end: '2026-12-19T12:00:00-05:00', label: 'Sat, Dec 19 \u00b7 11:00 AM ET', text: 'Doors open. Mail your list, post your link and watch the leaderboard.' },
+      { title: 'Closing contest',  start: '2026-12-22T12:00:00-05:00', end: '2026-12-23T23:59:00-05:00', label: 'Tue, Dec 22 \u00b7 12:00 PM ET', text: 'Final 36 hours. The closing contest opens and last-chance emails go out.' },
+      { title: 'Cart closes',      start: '2026-12-23T23:59:00-05:00', end: '2026-12-24T01:00:00-05:00', label: 'Wed, Dec 23 \u00b7 11:59 PM ET', text: 'The launch offer ends. Final standings are locked.' }
     ],
     commission: 0.5,
     calc: { customers: 120, aov: 72 },
