@@ -74,7 +74,7 @@ The first is search. Pick a niche, type a location, and choose a radius of five,
 The second way is to enter the business name and website, then choose Find my brand. We read the public page and pull out the logo, the photos, the products, the phone number and the social links. Nothing is generated, and nothing is charged.
 Everything we find lands in a grid of assets. Select the ones you want, remove the ones you do not, and drag any image into the section where it belongs, such as person, logo, products or brand.
 Here is the first big free feature. Free background removal. Choose Add all cutouts, or Remove BG on a single image, and the background disappears. It runs on your own device, so nothing leaves your computer. The first time, your browser asks permission to download a small model. After that, it costs nothing, no matter how many images you cut out.
-And here is the second. Finding social media, for free. When we read the website, we also look for the business's profile links. A panel called Social media found shows icons for Facebook, Instagram, LinkedIn, YouTube and TikTok, with a link to each one we found. If a business only has a social page and no website, we say so and look for its real website when you use it.
+And here is the second. Finding social media, for free. When we read the website, we also look for the business's profile links. A panel called Social media found shows icons for Facebook, Instagram, LinkedIn, YouTube and TikTok, with a link to each one we found.
 When you are happy, choose Use assets, and move on.
 
 **5. Step 2: choose a video**
