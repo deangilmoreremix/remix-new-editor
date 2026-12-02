@@ -62,6 +62,8 @@ const stepLine = (t) => s(t).replace(/^\s*\d+[.)]\s*/, '');
 const bullet = (t) => `- ${s(t)}`;
 const numbered = (list) => list.map((t, i) => `${i + 1}. ${stepLine(t)}`).join('\n');
 const nameOf = (route) => byRoute[route]?.name || route;
+// Studios that match one of the generic Create With Smart Video recipes (src/lib/recipes/registry.js).
+const RECIPE_BY_ROUTE = { commercial: 'create-ugc-ad', character: 'create-consistent-character', director: 'ai-campaign-planner' };
 const MAX_SHOTS = 6;
 const MAX_DEMOS = 3;
 const hasBaseAsset = (id) => baseCatalog.includes(`"${id}"`);
@@ -186,21 +188,21 @@ for (const t of TRACKS.filter((x) => x.routes.length)) {
     if (g.tour) {
       const id = `${t.slug}::${g.slug}-tour`;
       tourAssetByRoute[route] = id;
-      addAsset({ id, title: `${g.name}: tour`, type: 'video', category: t.slug, src: g.tour.poster, thumbnail: g.tour.poster, lesson: lessonId, description: `A ${g.tour.seconds}-second guided tour of ${g.name}, narrated and captioned.`, tags: [t.slug, 'tour'], walkthrough: true, videoSrc: g.tour.video, gifSrc: g.tour.poster });
+      addAsset({ id, title: `${g.name}: tour`, type: 'video', category: t.slug, src: g.tour.poster, thumbnail: g.tour.poster, captions: g.tour.captions, seconds: g.tour.seconds, lesson: lessonId, description: `A ${g.tour.seconds}-second guided tour of ${g.name}, narrated and captioned.`, tags: [t.slug, 'tour'], walkthrough: true, videoSrc: g.tour.video, gifSrc: g.tour.poster });
     }
     for (const v of g.videos) {
       if (!hasBaseAsset(`studio-guides::${v.id}`)) continue;
       lessonAssets.push(`studio-guides::${v.id}`); // already an Academy asset in track 16; reuse, do not duplicate
     }
-    const shots = g.features.filter((f) => f.hasOwnScreenshot).slice(0, MAX_SHOTS);
-    shots.forEach((f, k) => addAsset({ id: `${t.slug}::${g.slug}-shot-${k + 1}`, title: `${g.name}: ${f.name}`, type: 'image', category: t.slug, src: f.screenshot, thumbnail: f.screenshot, lesson: lessonId, description: trunc(f.definition, 180), tags: [t.slug, 'screenshot'] }));
     const demos = getAssetsForStudio(g.route).filter((d) => d.videoSrc && d.thumbnail).slice(0, MAX_DEMOS);
     demos.forEach((d, k) => addAsset({ id: `${t.slug}::${g.slug}-demo-${k + 1}`, title: d.title || `${g.name} example`, type: 'video', category: t.slug, src: d.thumbnail, thumbnail: d.thumbnail, lesson: lessonId, description: trunc(d.prompt || `An example made in ${g.name}.`, 180), tags: [t.slug, 'demo'], videoSrc: d.videoSrc }));
 
     const au = authored[t.slug]?.[route];
+    const shots = g.features.filter((f) => f.hasOwnScreenshot).slice(0, MAX_SHOTS);
+    shots.forEach((f, k) => addAsset({ id: `${t.slug}::${g.slug}-shot-${k + 1}`, title: `${g.name}: ${f.name}`, type: 'image', category: t.slug, src: f.screenshot, thumbnail: f.screenshot, lesson: lessonId, description: trunc(f.definition, 180), tags: [t.slug, 'screenshot'] }));
     const summary = au?.summary || sentence(g.shortDescription || g.description);
     lessons.push({ id: lessonId, trackSlug: t.slug, order: n, title: au?.title || `${g.name}: ${trunc(g.shortDescription || 'a complete walkthrough', 80).replace(/\.$/, '')}`, summary, time: au?.time || minutes(g.features.length), prerequisites: 'None', rawPath: `/academy/${t.slug}/raw/lessons/${fileSlug}.md`, relatedTemplateIds: [templateId], relatedAssetIds: lessonAssets, openRoute: g.openRoute });
-    templates.push({ id: templateId, trackSlug: t.slug, kind: 'studio-first-run', title: `${g.name}: First Run Checklist`, description: `A fill-in checklist for your first result in ${g.name}.`, lessonId, assetIds: lessonAssets, ctaLabel: 'Use Template', rawPath: `/academy/${t.slug}/raw/templates/${g.slug}-first-run.md` });
+    templates.push({ id: templateId, trackSlug: t.slug, kind: 'studio-first-run', title: `${g.name}: First Run Checklist`, description: `A fill-in checklist for your first result in ${g.name}.`, lessonId, ...(RECIPE_BY_ROUTE[route] ? { recipeId: RECIPE_BY_ROUTE[route] } : {}), assetIds: lessonAssets, ctaLabel: RECIPE_BY_ROUTE[route] ? 'Create With Smart Video' : 'Use Template', rawPath: `/academy/${t.slug}/raw/templates/${g.slug}-first-run.md` });
     track.lessonIds.push(lessonId);
     track.templateIds.push(templateId);
 

@@ -43,25 +43,25 @@ export const STUDIO_TRACKS = [
    "17-image-studios::edit-studio-shot-5",
    "17-image-studios::edit-studio-shot-6",
    "17-image-studios::ai-influencer-tour",
+   "17-image-studios::ai-influencer-demo-1",
+   "17-image-studios::ai-influencer-demo-2",
+   "17-image-studios::ai-influencer-demo-3",
    "17-image-studios::ai-influencer-shot-1",
    "17-image-studios::ai-influencer-shot-2",
    "17-image-studios::ai-influencer-shot-3",
    "17-image-studios::ai-influencer-shot-4",
    "17-image-studios::ai-influencer-shot-5",
    "17-image-studios::ai-influencer-shot-6",
-   "17-image-studios::ai-influencer-demo-1",
-   "17-image-studios::ai-influencer-demo-2",
-   "17-image-studios::ai-influencer-demo-3",
    "17-image-studios::character-studio-tour",
+   "17-image-studios::character-studio-demo-1",
+   "17-image-studios::character-studio-demo-2",
+   "17-image-studios::character-studio-demo-3",
    "17-image-studios::character-studio-shot-1",
    "17-image-studios::character-studio-shot-2",
    "17-image-studios::character-studio-shot-3",
    "17-image-studios::character-studio-shot-4",
    "17-image-studios::character-studio-shot-5",
    "17-image-studios::character-studio-shot-6",
-   "17-image-studios::character-studio-demo-1",
-   "17-image-studios::character-studio-demo-2",
-   "17-image-studios::character-studio-demo-3",
    "17-image-studios::brand-studio-tour",
    "17-image-studios::brand-studio-shot-1",
    "17-image-studios::brand-studio-shot-2",
@@ -127,25 +127,25 @@ export const STUDIO_TRACKS = [
   ],
   "assetIds": [
    "18-video-studios::video-studio-tour",
+   "18-video-studios::video-studio-demo-1",
+   "18-video-studios::video-studio-demo-2",
+   "18-video-studios::video-studio-demo-3",
    "18-video-studios::video-studio-shot-1",
    "18-video-studios::video-studio-shot-2",
    "18-video-studios::video-studio-shot-3",
    "18-video-studios::video-studio-shot-4",
    "18-video-studios::video-studio-shot-5",
    "18-video-studios::video-studio-shot-6",
-   "18-video-studios::video-studio-demo-1",
-   "18-video-studios::video-studio-demo-2",
-   "18-video-studios::video-studio-demo-3",
    "18-video-studios::cinema-studio-tour",
+   "18-video-studios::cinema-studio-demo-1",
+   "18-video-studios::cinema-studio-demo-2",
+   "18-video-studios::cinema-studio-demo-3",
    "18-video-studios::cinema-studio-shot-1",
    "18-video-studios::cinema-studio-shot-2",
    "18-video-studios::cinema-studio-shot-3",
    "18-video-studios::cinema-studio-shot-4",
    "18-video-studios::cinema-studio-shot-5",
    "18-video-studios::cinema-studio-shot-6",
-   "18-video-studios::cinema-studio-demo-1",
-   "18-video-studios::cinema-studio-demo-2",
-   "18-video-studios::cinema-studio-demo-3",
    "18-video-studios::cinema-templates-tour",
    "18-video-studios::cinema-templates-shot-1",
    "18-video-studios::cinema-templates-shot-2",
@@ -168,15 +168,15 @@ export const STUDIO_TRACKS = [
    "18-video-studios::animate-studio-shot-5",
    "18-video-studios::animate-studio-shot-6",
    "18-video-studios::avatar-studio-tour",
+   "18-video-studios::avatar-studio-demo-1",
+   "18-video-studios::avatar-studio-demo-2",
+   "18-video-studios::avatar-studio-demo-3",
    "18-video-studios::avatar-studio-shot-1",
    "18-video-studios::avatar-studio-shot-2",
    "18-video-studios::avatar-studio-shot-3",
    "18-video-studios::avatar-studio-shot-4",
    "18-video-studios::avatar-studio-shot-5",
    "18-video-studios::avatar-studio-shot-6",
-   "18-video-studios::avatar-studio-demo-1",
-   "18-video-studios::avatar-studio-demo-2",
-   "18-video-studios::avatar-studio-demo-3",
    "18-video-studios::lip-sync-studio-tour",
    "18-video-studios::lip-sync-studio-shot-1",
    "18-video-studios::lip-sync-studio-shot-2",
@@ -185,25 +185,25 @@ export const STUDIO_TRACKS = [
    "18-video-studios::lip-sync-studio-shot-5",
    "18-video-studios::lip-sync-studio-shot-6",
    "18-video-studios::audio-studio-tour",
+   "18-video-studios::audio-studio-demo-1",
+   "18-video-studios::audio-studio-demo-2",
+   "18-video-studios::audio-studio-demo-3",
    "18-video-studios::audio-studio-shot-1",
    "18-video-studios::audio-studio-shot-2",
    "18-video-studios::audio-studio-shot-3",
    "18-video-studios::audio-studio-shot-4",
    "18-video-studios::audio-studio-shot-5",
    "18-video-studios::audio-studio-shot-6",
-   "18-video-studios::audio-studio-demo-1",
-   "18-video-studios::audio-studio-demo-2",
-   "18-video-studios::audio-studio-demo-3",
    "18-video-studios::effects-studio-tour",
+   "18-video-studios::effects-studio-demo-1",
+   "18-video-studios::effects-studio-demo-2",
+   "18-video-studios::effects-studio-demo-3",
    "18-video-studios::effects-studio-shot-1",
    "18-video-studios::effects-studio-shot-2",
    "18-video-studios::effects-studio-shot-3",
    "18-video-studios::effects-studio-shot-4",
    "18-video-studios::effects-studio-shot-5",
    "18-video-studios::effects-studio-shot-6",
-   "18-video-studios::effects-studio-demo-1",
-   "18-video-studios::effects-studio-demo-2",
-   "18-video-studios::effects-studio-demo-3",
    "18-video-studios::ai-vfx-studio-tour",
    "18-video-studios::ai-vfx-studio-shot-1",
    "18-video-studios::ai-vfx-studio-shot-2",
@@ -666,15 +666,15 @@ export const STUDIO_LESSONS = [
   ],
   "relatedAssetIds": [
    "17-image-studios::ai-influencer-tour",
+   "17-image-studios::ai-influencer-demo-1",
+   "17-image-studios::ai-influencer-demo-2",
+   "17-image-studios::ai-influencer-demo-3",
    "17-image-studios::ai-influencer-shot-1",
    "17-image-studios::ai-influencer-shot-2",
    "17-image-studios::ai-influencer-shot-3",
    "17-image-studios::ai-influencer-shot-4",
    "17-image-studios::ai-influencer-shot-5",
-   "17-image-studios::ai-influencer-shot-6",
-   "17-image-studios::ai-influencer-demo-1",
-   "17-image-studios::ai-influencer-demo-2",
-   "17-image-studios::ai-influencer-demo-3"
+   "17-image-studios::ai-influencer-shot-6"
   ],
   "openRoute": "influencer"
  },
@@ -692,15 +692,15 @@ export const STUDIO_LESSONS = [
   ],
   "relatedAssetIds": [
    "17-image-studios::character-studio-tour",
+   "17-image-studios::character-studio-demo-1",
+   "17-image-studios::character-studio-demo-2",
+   "17-image-studios::character-studio-demo-3",
    "17-image-studios::character-studio-shot-1",
    "17-image-studios::character-studio-shot-2",
    "17-image-studios::character-studio-shot-3",
    "17-image-studios::character-studio-shot-4",
    "17-image-studios::character-studio-shot-5",
-   "17-image-studios::character-studio-shot-6",
-   "17-image-studios::character-studio-demo-1",
-   "17-image-studios::character-studio-demo-2",
-   "17-image-studios::character-studio-demo-3"
+   "17-image-studios::character-studio-shot-6"
   ],
   "openRoute": "character"
  },
@@ -820,15 +820,15 @@ export const STUDIO_LESSONS = [
   ],
   "relatedAssetIds": [
    "18-video-studios::video-studio-tour",
+   "18-video-studios::video-studio-demo-1",
+   "18-video-studios::video-studio-demo-2",
+   "18-video-studios::video-studio-demo-3",
    "18-video-studios::video-studio-shot-1",
    "18-video-studios::video-studio-shot-2",
    "18-video-studios::video-studio-shot-3",
    "18-video-studios::video-studio-shot-4",
    "18-video-studios::video-studio-shot-5",
-   "18-video-studios::video-studio-shot-6",
-   "18-video-studios::video-studio-demo-1",
-   "18-video-studios::video-studio-demo-2",
-   "18-video-studios::video-studio-demo-3"
+   "18-video-studios::video-studio-shot-6"
   ],
   "openRoute": "video"
  },
@@ -846,15 +846,15 @@ export const STUDIO_LESSONS = [
   ],
   "relatedAssetIds": [
    "18-video-studios::cinema-studio-tour",
+   "18-video-studios::cinema-studio-demo-1",
+   "18-video-studios::cinema-studio-demo-2",
+   "18-video-studios::cinema-studio-demo-3",
    "18-video-studios::cinema-studio-shot-1",
    "18-video-studios::cinema-studio-shot-2",
    "18-video-studios::cinema-studio-shot-3",
    "18-video-studios::cinema-studio-shot-4",
    "18-video-studios::cinema-studio-shot-5",
-   "18-video-studios::cinema-studio-shot-6",
-   "18-video-studios::cinema-studio-demo-1",
-   "18-video-studios::cinema-studio-demo-2",
-   "18-video-studios::cinema-studio-demo-3"
+   "18-video-studios::cinema-studio-shot-6"
   ],
   "openRoute": "cinema"
  },
@@ -941,15 +941,15 @@ export const STUDIO_LESSONS = [
   ],
   "relatedAssetIds": [
    "18-video-studios::avatar-studio-tour",
+   "18-video-studios::avatar-studio-demo-1",
+   "18-video-studios::avatar-studio-demo-2",
+   "18-video-studios::avatar-studio-demo-3",
    "18-video-studios::avatar-studio-shot-1",
    "18-video-studios::avatar-studio-shot-2",
    "18-video-studios::avatar-studio-shot-3",
    "18-video-studios::avatar-studio-shot-4",
    "18-video-studios::avatar-studio-shot-5",
-   "18-video-studios::avatar-studio-shot-6",
-   "18-video-studios::avatar-studio-demo-1",
-   "18-video-studios::avatar-studio-demo-2",
-   "18-video-studios::avatar-studio-demo-3"
+   "18-video-studios::avatar-studio-shot-6"
   ],
   "openRoute": "avatar"
  },
@@ -990,15 +990,15 @@ export const STUDIO_LESSONS = [
   ],
   "relatedAssetIds": [
    "18-video-studios::audio-studio-tour",
+   "18-video-studios::audio-studio-demo-1",
+   "18-video-studios::audio-studio-demo-2",
+   "18-video-studios::audio-studio-demo-3",
    "18-video-studios::audio-studio-shot-1",
    "18-video-studios::audio-studio-shot-2",
    "18-video-studios::audio-studio-shot-3",
    "18-video-studios::audio-studio-shot-4",
    "18-video-studios::audio-studio-shot-5",
-   "18-video-studios::audio-studio-shot-6",
-   "18-video-studios::audio-studio-demo-1",
-   "18-video-studios::audio-studio-demo-2",
-   "18-video-studios::audio-studio-demo-3"
+   "18-video-studios::audio-studio-shot-6"
   ],
   "openRoute": "audio"
  },
@@ -1016,15 +1016,15 @@ export const STUDIO_LESSONS = [
   ],
   "relatedAssetIds": [
    "18-video-studios::effects-studio-tour",
+   "18-video-studios::effects-studio-demo-1",
+   "18-video-studios::effects-studio-demo-2",
+   "18-video-studios::effects-studio-demo-3",
    "18-video-studios::effects-studio-shot-1",
    "18-video-studios::effects-studio-shot-2",
    "18-video-studios::effects-studio-shot-3",
    "18-video-studios::effects-studio-shot-4",
    "18-video-studios::effects-studio-shot-5",
-   "18-video-studios::effects-studio-shot-6",
-   "18-video-studios::effects-studio-demo-1",
-   "18-video-studios::effects-studio-demo-2",
-   "18-video-studios::effects-studio-demo-3"
+   "18-video-studios::effects-studio-shot-6"
   ],
   "openRoute": "effects"
  },
@@ -2067,15 +2067,15 @@ export const STUDIO_TEMPLATE_META = [
   "lessonId": "17-image-studios::03-ai-influencer",
   "assetIds": [
    "17-image-studios::ai-influencer-tour",
+   "17-image-studios::ai-influencer-demo-1",
+   "17-image-studios::ai-influencer-demo-2",
+   "17-image-studios::ai-influencer-demo-3",
    "17-image-studios::ai-influencer-shot-1",
    "17-image-studios::ai-influencer-shot-2",
    "17-image-studios::ai-influencer-shot-3",
    "17-image-studios::ai-influencer-shot-4",
    "17-image-studios::ai-influencer-shot-5",
-   "17-image-studios::ai-influencer-shot-6",
-   "17-image-studios::ai-influencer-demo-1",
-   "17-image-studios::ai-influencer-demo-2",
-   "17-image-studios::ai-influencer-demo-3"
+   "17-image-studios::ai-influencer-shot-6"
   ],
   "ctaLabel": "Use Template",
   "rawPath": "/academy/17-image-studios/raw/templates/ai-influencer-first-run.md"
@@ -2087,19 +2087,20 @@ export const STUDIO_TEMPLATE_META = [
   "title": "Character Studio: First Run Checklist",
   "description": "A fill-in checklist for your first result in Character Studio.",
   "lessonId": "17-image-studios::04-character-studio",
+  "recipeId": "create-consistent-character",
   "assetIds": [
    "17-image-studios::character-studio-tour",
+   "17-image-studios::character-studio-demo-1",
+   "17-image-studios::character-studio-demo-2",
+   "17-image-studios::character-studio-demo-3",
    "17-image-studios::character-studio-shot-1",
    "17-image-studios::character-studio-shot-2",
    "17-image-studios::character-studio-shot-3",
    "17-image-studios::character-studio-shot-4",
    "17-image-studios::character-studio-shot-5",
-   "17-image-studios::character-studio-shot-6",
-   "17-image-studios::character-studio-demo-1",
-   "17-image-studios::character-studio-demo-2",
-   "17-image-studios::character-studio-demo-3"
+   "17-image-studios::character-studio-shot-6"
   ],
-  "ctaLabel": "Use Template",
+  "ctaLabel": "Create With Smart Video",
   "rawPath": "/academy/17-image-studios/raw/templates/character-studio-first-run.md"
  },
  {
@@ -2128,6 +2129,7 @@ export const STUDIO_TEMPLATE_META = [
   "title": "Product Shot Studio: First Run Checklist",
   "description": "A fill-in checklist for your first result in Product Shot Studio.",
   "lessonId": "17-image-studios::06-product-shot-studio",
+  "recipeId": "create-ugc-ad",
   "assetIds": [
    "17-image-studios::product-shot-studio-tour",
    "17-image-studios::product-shot-studio-shot-1",
@@ -2137,7 +2139,7 @@ export const STUDIO_TEMPLATE_META = [
    "17-image-studios::product-shot-studio-shot-5",
    "17-image-studios::product-shot-studio-shot-6"
   ],
-  "ctaLabel": "Use Template",
+  "ctaLabel": "Create With Smart Video",
   "rawPath": "/academy/17-image-studios/raw/templates/product-shot-studio-first-run.md"
  },
  {
@@ -2197,15 +2199,15 @@ export const STUDIO_TEMPLATE_META = [
   "lessonId": "18-video-studios::01-video-studio",
   "assetIds": [
    "18-video-studios::video-studio-tour",
+   "18-video-studios::video-studio-demo-1",
+   "18-video-studios::video-studio-demo-2",
+   "18-video-studios::video-studio-demo-3",
    "18-video-studios::video-studio-shot-1",
    "18-video-studios::video-studio-shot-2",
    "18-video-studios::video-studio-shot-3",
    "18-video-studios::video-studio-shot-4",
    "18-video-studios::video-studio-shot-5",
-   "18-video-studios::video-studio-shot-6",
-   "18-video-studios::video-studio-demo-1",
-   "18-video-studios::video-studio-demo-2",
-   "18-video-studios::video-studio-demo-3"
+   "18-video-studios::video-studio-shot-6"
   ],
   "ctaLabel": "Use Template",
   "rawPath": "/academy/18-video-studios/raw/templates/video-studio-first-run.md"
@@ -2219,15 +2221,15 @@ export const STUDIO_TEMPLATE_META = [
   "lessonId": "18-video-studios::02-cinema-studio",
   "assetIds": [
    "18-video-studios::cinema-studio-tour",
+   "18-video-studios::cinema-studio-demo-1",
+   "18-video-studios::cinema-studio-demo-2",
+   "18-video-studios::cinema-studio-demo-3",
    "18-video-studios::cinema-studio-shot-1",
    "18-video-studios::cinema-studio-shot-2",
    "18-video-studios::cinema-studio-shot-3",
    "18-video-studios::cinema-studio-shot-4",
    "18-video-studios::cinema-studio-shot-5",
-   "18-video-studios::cinema-studio-shot-6",
-   "18-video-studios::cinema-studio-demo-1",
-   "18-video-studios::cinema-studio-demo-2",
-   "18-video-studios::cinema-studio-demo-3"
+   "18-video-studios::cinema-studio-shot-6"
   ],
   "ctaLabel": "Use Template",
   "rawPath": "/academy/18-video-studios/raw/templates/cinema-studio-first-run.md"
@@ -2298,15 +2300,15 @@ export const STUDIO_TEMPLATE_META = [
   "lessonId": "18-video-studios::06-avatar-studio",
   "assetIds": [
    "18-video-studios::avatar-studio-tour",
+   "18-video-studios::avatar-studio-demo-1",
+   "18-video-studios::avatar-studio-demo-2",
+   "18-video-studios::avatar-studio-demo-3",
    "18-video-studios::avatar-studio-shot-1",
    "18-video-studios::avatar-studio-shot-2",
    "18-video-studios::avatar-studio-shot-3",
    "18-video-studios::avatar-studio-shot-4",
    "18-video-studios::avatar-studio-shot-5",
-   "18-video-studios::avatar-studio-shot-6",
-   "18-video-studios::avatar-studio-demo-1",
-   "18-video-studios::avatar-studio-demo-2",
-   "18-video-studios::avatar-studio-demo-3"
+   "18-video-studios::avatar-studio-shot-6"
   ],
   "ctaLabel": "Use Template",
   "rawPath": "/academy/18-video-studios/raw/templates/avatar-studio-first-run.md"
@@ -2339,15 +2341,15 @@ export const STUDIO_TEMPLATE_META = [
   "lessonId": "18-video-studios::08-audio-studio",
   "assetIds": [
    "18-video-studios::audio-studio-tour",
+   "18-video-studios::audio-studio-demo-1",
+   "18-video-studios::audio-studio-demo-2",
+   "18-video-studios::audio-studio-demo-3",
    "18-video-studios::audio-studio-shot-1",
    "18-video-studios::audio-studio-shot-2",
    "18-video-studios::audio-studio-shot-3",
    "18-video-studios::audio-studio-shot-4",
    "18-video-studios::audio-studio-shot-5",
-   "18-video-studios::audio-studio-shot-6",
-   "18-video-studios::audio-studio-demo-1",
-   "18-video-studios::audio-studio-demo-2",
-   "18-video-studios::audio-studio-demo-3"
+   "18-video-studios::audio-studio-shot-6"
   ],
   "ctaLabel": "Use Template",
   "rawPath": "/academy/18-video-studios/raw/templates/audio-studio-first-run.md"
@@ -2361,15 +2363,15 @@ export const STUDIO_TEMPLATE_META = [
   "lessonId": "18-video-studios::09-effects-studio",
   "assetIds": [
    "18-video-studios::effects-studio-tour",
+   "18-video-studios::effects-studio-demo-1",
+   "18-video-studios::effects-studio-demo-2",
+   "18-video-studios::effects-studio-demo-3",
    "18-video-studios::effects-studio-shot-1",
    "18-video-studios::effects-studio-shot-2",
    "18-video-studios::effects-studio-shot-3",
    "18-video-studios::effects-studio-shot-4",
    "18-video-studios::effects-studio-shot-5",
-   "18-video-studios::effects-studio-shot-6",
-   "18-video-studios::effects-studio-demo-1",
-   "18-video-studios::effects-studio-demo-2",
-   "18-video-studios::effects-studio-demo-3"
+   "18-video-studios::effects-studio-shot-6"
   ],
   "ctaLabel": "Use Template",
   "rawPath": "/academy/18-video-studios/raw/templates/effects-studio-first-run.md"
@@ -2681,6 +2683,7 @@ export const STUDIO_TEMPLATE_META = [
   "title": "Director: First Run Checklist",
   "description": "A fill-in checklist for your first result in Director.",
   "lessonId": "21-agents-and-automation::02-director",
+  "recipeId": "ai-campaign-planner",
   "assetIds": [
    "21-agents-and-automation::director-tour",
    "21-agents-and-automation::director-shot-1",
@@ -2690,7 +2693,7 @@ export const STUDIO_TEMPLATE_META = [
    "21-agents-and-automation::director-shot-5",
    "21-agents-and-automation::director-shot-6"
   ],
-  "ctaLabel": "Use Template",
+  "ctaLabel": "Create With Smart Video",
   "rawPath": "/academy/21-agents-and-automation/raw/templates/director-first-run.md"
  },
  {
@@ -3197,6 +3200,8 @@ export const STUDIO_ASSETS = [
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+  "seconds": 127,
   "lesson": "17-image-studios::01-image-studio",
   "description": "A 127-second guided tour of Image Studio, narrated and captioned.",
   "tags": [
@@ -3298,6 +3303,8 @@ export const STUDIO_ASSETS = [
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/edit-studio/captions.vtt",
+  "seconds": 190,
   "lesson": "17-image-studios::02-edit-studio",
   "description": "A 190-second guided tour of Edit Studio, narrated and captioned.",
   "tags": [
@@ -3399,6 +3406,8 @@ export const STUDIO_ASSETS = [
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/captions.vtt",
+  "seconds": 127,
   "lesson": "17-image-studios::03-ai-influencer",
   "description": "A 127-second guided tour of AI Influencer, narrated and captioned.",
   "tags": [
@@ -3408,6 +3417,51 @@ export const STUDIO_ASSETS = [
   "walkthrough": true,
   "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
   "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/poster.webp"
+ },
+ {
+  "id": "17-image-studios::ai-influencer-demo-1",
+  "title": "Low-Angle Fashion Tracking Film",
+  "type": "video",
+  "category": "17-image-studios",
+  "src": "/media/minimax-h3/previews/low-angle-fashion-tracking-film.webp",
+  "thumbnail": "/media/minimax-h3/previews/low-angle-fashion-tracking-film.webp",
+  "lesson": "17-image-studios::03-ai-influencer",
+  "description": "An example made in AI Influencer.",
+  "tags": [
+   "17-image-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/low-angle-fashion-tracking-film.webm"
+ },
+ {
+  "id": "17-image-studios::ai-influencer-demo-2",
+  "title": "Surreal Blue Studio Dance with a Horse",
+  "type": "video",
+  "category": "17-image-studios",
+  "src": "/media/minimax-h3/previews/surreal-blue-studio-dance-with-a-horse.webp",
+  "thumbnail": "/media/minimax-h3/previews/surreal-blue-studio-dance-with-a-horse.webp",
+  "lesson": "17-image-studios::03-ai-influencer",
+  "description": "An example made in AI Influencer.",
+  "tags": [
+   "17-image-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/surreal-blue-studio-dance-with-a-horse.webm"
+ },
+ {
+  "id": "17-image-studios::ai-influencer-demo-3",
+  "title": "Theme Park Memory Montage",
+  "type": "video",
+  "category": "17-image-studios",
+  "src": "/media/minimax-h3/previews/theme-park-memory-montage.webp",
+  "thumbnail": "/media/minimax-h3/previews/theme-park-memory-montage.webp",
+  "lesson": "17-image-studios::03-ai-influencer",
+  "description": "An example made in AI Influencer.",
+  "tags": [
+   "17-image-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/theme-park-memory-montage.webm"
  },
  {
   "id": "17-image-studios::ai-influencer-shot-1",
@@ -3494,57 +3548,14 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "17-image-studios::ai-influencer-demo-1",
-  "title": "Low-Angle Fashion Tracking Film",
-  "type": "video",
-  "category": "17-image-studios",
-  "src": "/media/minimax-h3/previews/low-angle-fashion-tracking-film.webp",
-  "thumbnail": "/media/minimax-h3/previews/low-angle-fashion-tracking-film.webp",
-  "lesson": "17-image-studios::03-ai-influencer",
-  "description": "An example made in AI Influencer.",
-  "tags": [
-   "17-image-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/low-angle-fashion-tracking-film.webm"
- },
- {
-  "id": "17-image-studios::ai-influencer-demo-2",
-  "title": "Surreal Blue Studio Dance with a Horse",
-  "type": "video",
-  "category": "17-image-studios",
-  "src": "/media/minimax-h3/previews/surreal-blue-studio-dance-with-a-horse.webp",
-  "thumbnail": "/media/minimax-h3/previews/surreal-blue-studio-dance-with-a-horse.webp",
-  "lesson": "17-image-studios::03-ai-influencer",
-  "description": "An example made in AI Influencer.",
-  "tags": [
-   "17-image-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/surreal-blue-studio-dance-with-a-horse.webm"
- },
- {
-  "id": "17-image-studios::ai-influencer-demo-3",
-  "title": "Theme Park Memory Montage",
-  "type": "video",
-  "category": "17-image-studios",
-  "src": "/media/minimax-h3/previews/theme-park-memory-montage.webp",
-  "thumbnail": "/media/minimax-h3/previews/theme-park-memory-montage.webp",
-  "lesson": "17-image-studios::03-ai-influencer",
-  "description": "An example made in AI Influencer.",
-  "tags": [
-   "17-image-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/theme-park-memory-montage.webm"
- },
- {
   "id": "17-image-studios::character-studio-tour",
   "title": "Character Studio: tour",
   "type": "video",
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
+  "seconds": 113,
   "lesson": "17-image-studios::04-character-studio",
   "description": "A 113-second guided tour of Character Studio, narrated and captioned.",
   "tags": [
@@ -3554,6 +3565,51 @@ export const STUDIO_ASSETS = [
   "walkthrough": true,
   "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
   "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/poster.webp"
+ },
+ {
+  "id": "17-image-studios::character-studio-demo-1",
+  "title": "Blue-Haired Hero and Spirit Fox Escape",
+  "type": "video",
+  "category": "17-image-studios",
+  "src": "/media/minimax-h3/previews/blue-haired-hero-and-spirit-fox-escape.webp",
+  "thumbnail": "/media/minimax-h3/previews/blue-haired-hero-and-spirit-fox-escape.webp",
+  "lesson": "17-image-studios::04-character-studio",
+  "description": "An example made in Character Studio.",
+  "tags": [
+   "17-image-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/blue-haired-hero-and-spirit-fox-escape.webm"
+ },
+ {
+  "id": "17-image-studios::character-studio-demo-2",
+  "title": "Cyber Warrior vs. Primordial Fighter",
+  "type": "video",
+  "category": "17-image-studios",
+  "src": "/media/minimax-h3/previews/cyber-warrior-vs-primordial-fighter.webp",
+  "thumbnail": "/media/minimax-h3/previews/cyber-warrior-vs-primordial-fighter.webp",
+  "lesson": "17-image-studios::04-character-studio",
+  "description": "An example made in Character Studio.",
+  "tags": [
+   "17-image-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/cyber-warrior-vs-primordial-fighter.webm"
+ },
+ {
+  "id": "17-image-studios::character-studio-demo-3",
+  "title": "Enra Vael Forge-City Character Introduction",
+  "type": "video",
+  "category": "17-image-studios",
+  "src": "https://media.beatapi.io/prompt-gallery/minimax-h3/enra-vael-forge-city-character-introduction-325876/poster-084b15d05dee.jpg",
+  "thumbnail": "https://media.beatapi.io/prompt-gallery/minimax-h3/enra-vael-forge-city-character-introduction-325876/poster-084b15d05dee.jpg",
+  "lesson": "17-image-studios::04-character-studio",
+  "description": "An example made in Character Studio.",
+  "tags": [
+   "17-image-studios",
+   "demo"
+  ],
+  "videoSrc": "https://media.beatapi.io/prompt-gallery/minimax-h3/enra-vael-forge-city-character-introduction-325876/video-860852f08613.webm"
  },
  {
   "id": "17-image-studios::character-studio-shot-1",
@@ -3640,57 +3696,14 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "17-image-studios::character-studio-demo-1",
-  "title": "Blue-Haired Hero and Spirit Fox Escape",
-  "type": "video",
-  "category": "17-image-studios",
-  "src": "/media/minimax-h3/previews/blue-haired-hero-and-spirit-fox-escape.webp",
-  "thumbnail": "/media/minimax-h3/previews/blue-haired-hero-and-spirit-fox-escape.webp",
-  "lesson": "17-image-studios::04-character-studio",
-  "description": "An example made in Character Studio.",
-  "tags": [
-   "17-image-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/blue-haired-hero-and-spirit-fox-escape.webm"
- },
- {
-  "id": "17-image-studios::character-studio-demo-2",
-  "title": "Cyber Warrior vs. Primordial Fighter",
-  "type": "video",
-  "category": "17-image-studios",
-  "src": "/media/minimax-h3/previews/cyber-warrior-vs-primordial-fighter.webp",
-  "thumbnail": "/media/minimax-h3/previews/cyber-warrior-vs-primordial-fighter.webp",
-  "lesson": "17-image-studios::04-character-studio",
-  "description": "An example made in Character Studio.",
-  "tags": [
-   "17-image-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/cyber-warrior-vs-primordial-fighter.webm"
- },
- {
-  "id": "17-image-studios::character-studio-demo-3",
-  "title": "Enra Vael Forge-City Character Introduction",
-  "type": "video",
-  "category": "17-image-studios",
-  "src": "https://media.beatapi.io/prompt-gallery/minimax-h3/enra-vael-forge-city-character-introduction-325876/poster-084b15d05dee.jpg",
-  "thumbnail": "https://media.beatapi.io/prompt-gallery/minimax-h3/enra-vael-forge-city-character-introduction-325876/poster-084b15d05dee.jpg",
-  "lesson": "17-image-studios::04-character-studio",
-  "description": "An example made in Character Studio.",
-  "tags": [
-   "17-image-studios",
-   "demo"
-  ],
-  "videoSrc": "https://media.beatapi.io/prompt-gallery/minimax-h3/enra-vael-forge-city-character-introduction-325876/video-860852f08613.webm"
- },
- {
   "id": "17-image-studios::brand-studio-tour",
   "title": "Brand Studio: tour",
   "type": "video",
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
+  "seconds": 131,
   "lesson": "17-image-studios::05-brand-studio",
   "description": "A 131-second guided tour of Brand Studio, narrated and captioned.",
   "tags": [
@@ -3792,6 +3805,8 @@ export const STUDIO_ASSETS = [
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/captions.vtt",
+  "seconds": 123,
   "lesson": "17-image-studios::06-product-shot-studio",
   "description": "A 123-second guided tour of Product Shot Studio, narrated and captioned.",
   "tags": [
@@ -3893,6 +3908,8 @@ export const STUDIO_ASSETS = [
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
+  "seconds": 100,
   "lesson": "17-image-studios::07-upscale-suite",
   "description": "A 100-second guided tour of Upscale Suite, narrated and captioned.",
   "tags": [
@@ -3994,6 +4011,8 @@ export const STUDIO_ASSETS = [
   "category": "17-image-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
+  "seconds": 120,
   "lesson": "17-image-studios::08-smartvid-studio",
   "description": "A 120-second guided tour of SmartVid Studio, narrated and captioned.",
   "tags": [
@@ -4095,6 +4114,8 @@ export const STUDIO_ASSETS = [
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
+  "seconds": 149,
   "lesson": "18-video-studios::01-video-studio",
   "description": "A 149-second guided tour of Video Studio, narrated and captioned.",
   "tags": [
@@ -4104,6 +4125,51 @@ export const STUDIO_ASSETS = [
   "walkthrough": true,
   "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
   "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/poster.webp"
+ },
+ {
+  "id": "18-video-studios::video-studio-demo-1",
+  "title": "1980s open-source family comedy",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/1980s-open-source-family-comedy.webp",
+  "thumbnail": "/media/minimax-h3/previews/1980s-open-source-family-comedy.webp",
+  "lesson": "18-video-studios::01-video-studio",
+  "description": "An example made in Video Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/1980s-open-source-family-comedy.webm"
+ },
+ {
+  "id": "18-video-studios::video-studio-demo-2",
+  "title": "Ramen Bowl UGC Taste Test",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/ramen-bowl-ugc-taste-test.webp",
+  "thumbnail": "/media/minimax-h3/previews/ramen-bowl-ugc-taste-test.webp",
+  "lesson": "18-video-studios::01-video-studio",
+  "description": "An example made in Video Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/ramen-bowl-ugc-taste-test.webm"
+ },
+ {
+  "id": "18-video-studios::video-studio-demo-3",
+  "title": "Gourmet Burger UGC Taste Test",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/gourmet-burger-ugc-taste-test.webp",
+  "thumbnail": "/media/minimax-h3/previews/gourmet-burger-ugc-taste-test.webp",
+  "lesson": "18-video-studios::01-video-studio",
+  "description": "An example made in Video Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/gourmet-burger-ugc-taste-test.webm"
  },
  {
   "id": "18-video-studios::video-studio-shot-1",
@@ -4190,57 +4256,14 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "18-video-studios::video-studio-demo-1",
-  "title": "1980s open-source family comedy",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/1980s-open-source-family-comedy.webp",
-  "thumbnail": "/media/minimax-h3/previews/1980s-open-source-family-comedy.webp",
-  "lesson": "18-video-studios::01-video-studio",
-  "description": "An example made in Video Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/1980s-open-source-family-comedy.webm"
- },
- {
-  "id": "18-video-studios::video-studio-demo-2",
-  "title": "Ramen Bowl UGC Taste Test",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/ramen-bowl-ugc-taste-test.webp",
-  "thumbnail": "/media/minimax-h3/previews/ramen-bowl-ugc-taste-test.webp",
-  "lesson": "18-video-studios::01-video-studio",
-  "description": "An example made in Video Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/ramen-bowl-ugc-taste-test.webm"
- },
- {
-  "id": "18-video-studios::video-studio-demo-3",
-  "title": "Gourmet Burger UGC Taste Test",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/gourmet-burger-ugc-taste-test.webp",
-  "thumbnail": "/media/minimax-h3/previews/gourmet-burger-ugc-taste-test.webp",
-  "lesson": "18-video-studios::01-video-studio",
-  "description": "An example made in Video Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/gourmet-burger-ugc-taste-test.webm"
- },
- {
   "id": "18-video-studios::cinema-studio-tour",
   "title": "Cinema Studio: tour",
   "type": "video",
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
+  "seconds": 112,
   "lesson": "18-video-studios::02-cinema-studio",
   "description": "A 112-second guided tour of Cinema Studio, narrated and captioned.",
   "tags": [
@@ -4250,6 +4273,51 @@ export const STUDIO_ASSETS = [
   "walkthrough": true,
   "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
   "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/poster.webp"
+ },
+ {
+  "id": "18-video-studios::cinema-studio-demo-1",
+  "title": "Modern warfare FPS gameplay",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/modern-warfare-fps-gameplay.webp",
+  "thumbnail": "/media/minimax-h3/previews/modern-warfare-fps-gameplay.webp",
+  "lesson": "18-video-studios::02-cinema-studio",
+  "description": "An example made in Cinema Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/modern-warfare-fps-gameplay.webm"
+ },
+ {
+  "id": "18-video-studios::cinema-studio-demo-2",
+  "title": "Radio operator evacuation bridge",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/radio-operator-evacuation-bridge.webp",
+  "thumbnail": "/media/minimax-h3/previews/radio-operator-evacuation-bridge.webp",
+  "lesson": "18-video-studios::02-cinema-studio",
+  "description": "An example made in Cinema Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/radio-operator-evacuation-bridge.webm"
+ },
+ {
+  "id": "18-video-studios::cinema-studio-demo-3",
+  "title": "Greenhouse tea isekai anime",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/greenhouse-tea-isekai-anime.webp",
+  "thumbnail": "/media/minimax-h3/previews/greenhouse-tea-isekai-anime.webp",
+  "lesson": "18-video-studios::02-cinema-studio",
+  "description": "An example made in Cinema Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/greenhouse-tea-isekai-anime.webm"
  },
  {
   "id": "18-video-studios::cinema-studio-shot-1",
@@ -4336,57 +4404,14 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "18-video-studios::cinema-studio-demo-1",
-  "title": "Modern warfare FPS gameplay",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/modern-warfare-fps-gameplay.webp",
-  "thumbnail": "/media/minimax-h3/previews/modern-warfare-fps-gameplay.webp",
-  "lesson": "18-video-studios::02-cinema-studio",
-  "description": "An example made in Cinema Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/modern-warfare-fps-gameplay.webm"
- },
- {
-  "id": "18-video-studios::cinema-studio-demo-2",
-  "title": "Radio operator evacuation bridge",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/radio-operator-evacuation-bridge.webp",
-  "thumbnail": "/media/minimax-h3/previews/radio-operator-evacuation-bridge.webp",
-  "lesson": "18-video-studios::02-cinema-studio",
-  "description": "An example made in Cinema Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/radio-operator-evacuation-bridge.webm"
- },
- {
-  "id": "18-video-studios::cinema-studio-demo-3",
-  "title": "Greenhouse tea isekai anime",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/greenhouse-tea-isekai-anime.webp",
-  "thumbnail": "/media/minimax-h3/previews/greenhouse-tea-isekai-anime.webp",
-  "lesson": "18-video-studios::02-cinema-studio",
-  "description": "An example made in Cinema Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/greenhouse-tea-isekai-anime.webm"
- },
- {
   "id": "18-video-studios::cinema-templates-tour",
   "title": "Cinema Templates: tour",
   "type": "video",
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-templates/captions.vtt",
+  "seconds": 123,
   "lesson": "18-video-studios::03-cinema-templates",
   "description": "A 123-second guided tour of Cinema Templates, narrated and captioned.",
   "tags": [
@@ -4488,6 +4513,8 @@ export const STUDIO_ASSETS = [
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+  "seconds": 129,
   "lesson": "18-video-studios::04-storyboard-studio",
   "description": "A 129-second guided tour of Storyboard Studio, narrated and captioned.",
   "tags": [
@@ -4589,6 +4616,8 @@ export const STUDIO_ASSETS = [
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/animate-studio/captions.vtt",
+  "seconds": 120,
   "lesson": "18-video-studios::05-animate-studio",
   "description": "A 120-second guided tour of Animate Studio, narrated and captioned.",
   "tags": [
@@ -4690,6 +4719,8 @@ export const STUDIO_ASSETS = [
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
+  "seconds": 111,
   "lesson": "18-video-studios::06-avatar-studio",
   "description": "A 111-second guided tour of Avatar Studio, narrated and captioned.",
   "tags": [
@@ -4699,6 +4730,51 @@ export const STUDIO_ASSETS = [
   "walkthrough": true,
   "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
   "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/poster.webp"
+ },
+ {
+  "id": "18-video-studios::avatar-studio-demo-1",
+  "title": "Emma Cafe Consistent",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg",
+  "thumbnail": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg",
+  "lesson": "18-video-studios::06-avatar-studio",
+  "description": "Consistent AI character portrait of Emma in a cafe setting, locked facial features, warm ambient cafe lighting, photorealistic skin texture, upper body shot",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg"
+ },
+ {
+  "id": "18-video-studios::avatar-studio-demo-2",
+  "title": "Emma Cafe Motion",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/academy/05-ai-avatars-and-influencers/posters/emma-cafe-motion.webp",
+  "thumbnail": "/academy/05-ai-avatars-and-influencers/posters/emma-cafe-motion.webp",
+  "lesson": "18-video-studios::06-avatar-studio",
+  "description": "AI influencer Emma in a cafe environment, subtle head turn and natural smile, locked face identity, cinematic shallow depth of field, 5 second loop",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/academy/05-ai-avatars-and-influencers/videos/emma-cafe-motion.mp4"
+ },
+ {
+  "id": "18-video-studios::avatar-studio-demo-3",
+  "title": "Emma Master",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/academy/05-ai-avatars-and-influencers/images/emma-master.jpg",
+  "thumbnail": "/academy/05-ai-avatars-and-influencers/images/emma-master.jpg",
+  "lesson": "18-video-studios::06-avatar-studio",
+  "description": "Master character reference sheet for AI avatar Emma, multiple angles, consistent facial features, neutral lighting, front-facing reference",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/academy/05-ai-avatars-and-influencers/images/emma-master.jpg"
  },
  {
   "id": "18-video-studios::avatar-studio-shot-1",
@@ -4785,57 +4861,14 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "18-video-studios::avatar-studio-demo-1",
-  "title": "Emma Cafe Consistent",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg",
-  "thumbnail": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg",
-  "lesson": "18-video-studios::06-avatar-studio",
-  "description": "Consistent AI character portrait of Emma in a cafe setting, locked facial features, warm ambient cafe lighting, photorealistic skin texture, upper body shot",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/academy/05-ai-avatars-and-influencers/images/emma-cafe-consistent.jpg"
- },
- {
-  "id": "18-video-studios::avatar-studio-demo-2",
-  "title": "Emma Cafe Motion",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/academy/05-ai-avatars-and-influencers/posters/emma-cafe-motion.webp",
-  "thumbnail": "/academy/05-ai-avatars-and-influencers/posters/emma-cafe-motion.webp",
-  "lesson": "18-video-studios::06-avatar-studio",
-  "description": "AI influencer Emma in a cafe environment, subtle head turn and natural smile, locked face identity, cinematic shallow depth of field, 5 second loop",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/academy/05-ai-avatars-and-influencers/videos/emma-cafe-motion.mp4"
- },
- {
-  "id": "18-video-studios::avatar-studio-demo-3",
-  "title": "Emma Master",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/academy/05-ai-avatars-and-influencers/images/emma-master.jpg",
-  "thumbnail": "/academy/05-ai-avatars-and-influencers/images/emma-master.jpg",
-  "lesson": "18-video-studios::06-avatar-studio",
-  "description": "Master character reference sheet for AI avatar Emma, multiple angles, consistent facial features, neutral lighting, front-facing reference",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/academy/05-ai-avatars-and-influencers/images/emma-master.jpg"
- },
- {
   "id": "18-video-studios::lip-sync-studio-tour",
   "title": "Lip Sync Studio: tour",
   "type": "video",
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+  "seconds": 114,
   "lesson": "18-video-studios::07-lip-sync-studio",
   "description": "A 114-second guided tour of Lip Sync Studio, narrated and captioned.",
   "tags": [
@@ -4937,6 +4970,8 @@ export const STUDIO_ASSETS = [
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
+  "seconds": 113,
   "lesson": "18-video-studios::08-audio-studio",
   "description": "A 113-second guided tour of Audio Studio, narrated and captioned.",
   "tags": [
@@ -4946,6 +4981,51 @@ export const STUDIO_ASSETS = [
   "walkthrough": true,
   "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
   "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/poster.webp"
+ },
+ {
+  "id": "18-video-studios::audio-studio-demo-1",
+  "title": "Desert Buggy Combat Chase",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/15-second-16-9-photoreal-cinematic-action-sequence-with-743096.webp",
+  "thumbnail": "/media/minimax-h3/previews/15-second-16-9-photoreal-cinematic-action-sequence-with-743096.webp",
+  "lesson": "18-video-studios::08-audio-studio",
+  "description": "An example made in Audio Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/15-second-16-9-photoreal-cinematic-action-sequence-with-743096.webm"
+ },
+ {
+  "id": "18-video-studios::audio-studio-demo-2",
+  "title": "Cyber Warrior vs. Primordial Fighter",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/15-second-cinematic-showdown-between-the-most-technolog-354071.webp",
+  "thumbnail": "/media/minimax-h3/previews/15-second-cinematic-showdown-between-the-most-technolog-354071.webp",
+  "lesson": "18-video-studios::08-audio-studio",
+  "description": "An example made in Audio Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/15-second-cinematic-showdown-between-the-most-technolog-354071.webm"
+ },
+ {
+  "id": "18-video-studios::audio-studio-demo-3",
+  "title": "Rain-Soaked Korean Noir Reunion",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/16-9-15s-hyper-realistic-korean-noir-crime-teaser-a-447606.webp",
+  "thumbnail": "/media/minimax-h3/previews/16-9-15s-hyper-realistic-korean-noir-crime-teaser-a-447606.webp",
+  "lesson": "18-video-studios::08-audio-studio",
+  "description": "An example made in Audio Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/16-9-15s-hyper-realistic-korean-noir-crime-teaser-a-447606.webm"
  },
  {
   "id": "18-video-studios::audio-studio-shot-1",
@@ -5032,57 +5112,14 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "18-video-studios::audio-studio-demo-1",
-  "title": "Desert Buggy Combat Chase",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/15-second-16-9-photoreal-cinematic-action-sequence-with-743096.webp",
-  "thumbnail": "/media/minimax-h3/previews/15-second-16-9-photoreal-cinematic-action-sequence-with-743096.webp",
-  "lesson": "18-video-studios::08-audio-studio",
-  "description": "An example made in Audio Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/15-second-16-9-photoreal-cinematic-action-sequence-with-743096.webm"
- },
- {
-  "id": "18-video-studios::audio-studio-demo-2",
-  "title": "Cyber Warrior vs. Primordial Fighter",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/15-second-cinematic-showdown-between-the-most-technolog-354071.webp",
-  "thumbnail": "/media/minimax-h3/previews/15-second-cinematic-showdown-between-the-most-technolog-354071.webp",
-  "lesson": "18-video-studios::08-audio-studio",
-  "description": "An example made in Audio Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/15-second-cinematic-showdown-between-the-most-technolog-354071.webm"
- },
- {
-  "id": "18-video-studios::audio-studio-demo-3",
-  "title": "Rain-Soaked Korean Noir Reunion",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/16-9-15s-hyper-realistic-korean-noir-crime-teaser-a-447606.webp",
-  "thumbnail": "/media/minimax-h3/previews/16-9-15s-hyper-realistic-korean-noir-crime-teaser-a-447606.webp",
-  "lesson": "18-video-studios::08-audio-studio",
-  "description": "An example made in Audio Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/16-9-15s-hyper-realistic-korean-noir-crime-teaser-a-447606.webm"
- },
- {
   "id": "18-video-studios::effects-studio-tour",
   "title": "Effects Studio: tour",
   "type": "video",
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/captions.vtt",
+  "seconds": 140,
   "lesson": "18-video-studios::09-effects-studio",
   "description": "A 140-second guided tour of Effects Studio, narrated and captioned.",
   "tags": [
@@ -5092,6 +5129,51 @@ export const STUDIO_ASSETS = [
   "walkthrough": true,
   "videoSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/tour.mp4",
   "gifSrc": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/effects-studio/poster.webp"
+ },
+ {
+  "id": "18-video-studios::effects-studio-demo-1",
+  "title": "Giant koi park incident",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/giant-koi-park-incident.webp",
+  "thumbnail": "/media/minimax-h3/previews/giant-koi-park-incident.webp",
+  "lesson": "18-video-studios::09-effects-studio",
+  "description": "An example made in Effects Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/giant-koi-park-incident.webm"
+ },
+ {
+  "id": "18-video-studios::effects-studio-demo-2",
+  "title": "Kintsugi Sword Seamless Loop",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/kintsugi-sword-seamless-loop.webp",
+  "thumbnail": "/media/minimax-h3/previews/kintsugi-sword-seamless-loop.webp",
+  "lesson": "18-video-studios::09-effects-studio",
+  "description": "An example made in Effects Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/kintsugi-sword-seamless-loop.webm"
+ },
+ {
+  "id": "18-video-studios::effects-studio-demo-3",
+  "title": "Macaw Scream in Extreme Slow Motion",
+  "type": "video",
+  "category": "18-video-studios",
+  "src": "/media/minimax-h3/previews/macaw-scream-in-extreme-slow-motion.webp",
+  "thumbnail": "/media/minimax-h3/previews/macaw-scream-in-extreme-slow-motion.webp",
+  "lesson": "18-video-studios::09-effects-studio",
+  "description": "An example made in Effects Studio.",
+  "tags": [
+   "18-video-studios",
+   "demo"
+  ],
+  "videoSrc": "/media/minimax-h3/videos/macaw-scream-in-extreme-slow-motion.webm"
  },
  {
   "id": "18-video-studios::effects-studio-shot-1",
@@ -5178,57 +5260,14 @@ export const STUDIO_ASSETS = [
   ]
  },
  {
-  "id": "18-video-studios::effects-studio-demo-1",
-  "title": "Giant koi park incident",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/giant-koi-park-incident.webp",
-  "thumbnail": "/media/minimax-h3/previews/giant-koi-park-incident.webp",
-  "lesson": "18-video-studios::09-effects-studio",
-  "description": "An example made in Effects Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/giant-koi-park-incident.webm"
- },
- {
-  "id": "18-video-studios::effects-studio-demo-2",
-  "title": "Kintsugi Sword Seamless Loop",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/kintsugi-sword-seamless-loop.webp",
-  "thumbnail": "/media/minimax-h3/previews/kintsugi-sword-seamless-loop.webp",
-  "lesson": "18-video-studios::09-effects-studio",
-  "description": "An example made in Effects Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/kintsugi-sword-seamless-loop.webm"
- },
- {
-  "id": "18-video-studios::effects-studio-demo-3",
-  "title": "Macaw Scream in Extreme Slow Motion",
-  "type": "video",
-  "category": "18-video-studios",
-  "src": "/media/minimax-h3/previews/macaw-scream-in-extreme-slow-motion.webp",
-  "thumbnail": "/media/minimax-h3/previews/macaw-scream-in-extreme-slow-motion.webp",
-  "lesson": "18-video-studios::09-effects-studio",
-  "description": "An example made in Effects Studio.",
-  "tags": [
-   "18-video-studios",
-   "demo"
-  ],
-  "videoSrc": "/media/minimax-h3/videos/macaw-scream-in-extreme-slow-motion.webm"
- },
- {
   "id": "18-video-studios::ai-vfx-studio-tour",
   "title": "AI VFX Studio: tour",
   "type": "video",
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/captions.vtt",
+  "seconds": 103,
   "lesson": "18-video-studios::10-ai-vfx-studio",
   "description": "A 103-second guided tour of AI VFX Studio, narrated and captioned.",
   "tags": [
@@ -5330,6 +5369,8 @@ export const STUDIO_ASSETS = [
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
+  "seconds": 184,
   "lesson": "18-video-studios::11-video-tools",
   "description": "A 184-second guided tour of Video Tools, narrated and captioned.",
   "tags": [
@@ -5431,6 +5472,8 @@ export const STUDIO_ASSETS = [
   "category": "18-video-studios",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+  "seconds": 151,
   "lesson": "18-video-studios::12-smartviddownloader",
   "description": "A 151-second guided tour of SmartVidDownloader, narrated and captioned.",
   "tags": [
@@ -5532,6 +5575,8 @@ export const STUDIO_ASSETS = [
   "category": "19-quick-generators",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-image/captions.vtt",
+  "seconds": 103,
   "lesson": "19-quick-generators::01-text-to-image",
   "description": "A 103-second guided tour of Text to Image, narrated and captioned.",
   "tags": [
@@ -5633,6 +5678,8 @@ export const STUDIO_ASSETS = [
   "category": "19-quick-generators",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-image/captions.vtt",
+  "seconds": 83,
   "lesson": "19-quick-generators::02-image-to-image",
   "description": "A 83-second guided tour of Image to Image, narrated and captioned.",
   "tags": [
@@ -5734,6 +5781,8 @@ export const STUDIO_ASSETS = [
   "category": "19-quick-generators",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-video/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-video/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/text-to-video/captions.vtt",
+  "seconds": 108,
   "lesson": "19-quick-generators::03-text-to-video",
   "description": "A 108-second guided tour of Text to Video, narrated and captioned.",
   "tags": [
@@ -5835,6 +5884,8 @@ export const STUDIO_ASSETS = [
   "category": "19-quick-generators",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/captions.vtt",
+  "seconds": 85,
   "lesson": "19-quick-generators::04-image-to-video",
   "description": "A 85-second guided tour of Image to Video, narrated and captioned.",
   "tags": [
@@ -5936,6 +5987,8 @@ export const STUDIO_ASSETS = [
   "category": "19-quick-generators",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/captions.vtt",
+  "seconds": 79,
   "lesson": "19-quick-generators::05-video-to-video",
   "description": "A 79-second guided tour of Video to Video, narrated and captioned.",
   "tags": [
@@ -6009,6 +6062,8 @@ export const STUDIO_ASSETS = [
   "category": "19-quick-generators",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-watermark-remover/captions.vtt",
+  "seconds": 95,
   "lesson": "19-quick-generators::06-video-watermark-remover",
   "description": "A 95-second guided tour of Video Watermark Remover, narrated and captioned.",
   "tags": [
@@ -6110,6 +6165,8 @@ export const STUDIO_ASSETS = [
   "category": "20-brand-and-campaigns",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-dna-editor/captions.vtt",
+  "seconds": 123,
   "lesson": "20-brand-and-campaigns::01-brand-dna-editor",
   "description": "A 123-second guided tour of Brand DNA Editor, narrated and captioned.",
   "tags": [
@@ -6211,6 +6268,8 @@ export const STUDIO_ASSETS = [
   "category": "20-brand-and-campaigns",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/captions.vtt",
+  "seconds": 124,
   "lesson": "20-brand-and-campaigns::02-photo-studio",
   "description": "A 124-second guided tour of Photo Studio, narrated and captioned.",
   "tags": [
@@ -6312,6 +6371,8 @@ export const STUDIO_ASSETS = [
   "category": "20-brand-and-campaigns",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/asset-editor/captions.vtt",
+  "seconds": 133,
   "lesson": "20-brand-and-campaigns::03-asset-editor",
   "description": "A 133-second guided tour of Asset Editor, narrated and captioned.",
   "tags": [
@@ -6413,6 +6474,8 @@ export const STUDIO_ASSETS = [
   "category": "20-brand-and-campaigns",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+  "seconds": 113,
   "lesson": "20-brand-and-campaigns::04-campaign-studio",
   "description": "A 113-second guided tour of Campaign Studio, narrated and captioned.",
   "tags": [
@@ -6514,6 +6577,8 @@ export const STUDIO_ASSETS = [
   "category": "20-brand-and-campaigns",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
+  "seconds": 72,
   "lesson": "20-brand-and-campaigns::05-find-my-brand",
   "description": "A 72-second guided tour of Find My Brand, narrated and captioned.",
   "tags": [
@@ -6587,6 +6652,8 @@ export const STUDIO_ASSETS = [
   "category": "20-brand-and-campaigns",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/captions.vtt",
+  "seconds": 97,
   "lesson": "20-brand-and-campaigns::06-personalizer",
   "description": "A 97-second guided tour of Personalizer, narrated and captioned.",
   "tags": [
@@ -6688,6 +6755,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+  "seconds": 106,
   "lesson": "21-agents-and-automation::01-video-agent",
   "description": "A 106-second guided tour of Animation Agent, narrated and captioned.",
   "tags": [
@@ -6789,6 +6858,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
+  "seconds": 112,
   "lesson": "21-agents-and-automation::02-director",
   "description": "A 112-second guided tour of Director, narrated and captioned.",
   "tags": [
@@ -6890,6 +6961,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+  "seconds": 124,
   "lesson": "21-agents-and-automation::03-motion-director",
   "description": "A 124-second guided tour of Motion Director, narrated and captioned.",
   "tags": [
@@ -6991,6 +7064,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+  "seconds": 109,
   "lesson": "21-agents-and-automation::04-smart-video-viral",
   "description": "A 109-second guided tour of Smart Video Viral, narrated and captioned.",
   "tags": [
@@ -7092,6 +7167,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+  "seconds": 122,
   "lesson": "21-agents-and-automation::05-timeline-editor",
   "description": "A 122-second guided tour of Timeline Editor, narrated and captioned.",
   "tags": [
@@ -7193,6 +7270,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+  "seconds": 132,
   "lesson": "21-agents-and-automation::06-video-render",
   "description": "A 132-second guided tour of Video Render, narrated and captioned.",
   "tags": [
@@ -7294,6 +7373,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+  "seconds": 140,
   "lesson": "21-agents-and-automation::07-workbench",
   "description": "A 140-second guided tour of Workbench, narrated and captioned.",
   "tags": [
@@ -7395,6 +7476,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
+  "seconds": 91,
   "lesson": "21-agents-and-automation::08-recorder",
   "description": "A 91-second guided tour of Recorder, narrated and captioned.",
   "tags": [
@@ -7496,6 +7579,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
+  "seconds": 54,
   "lesson": "21-agents-and-automation::09-video-pages",
   "description": "A 54-second guided tour of Video Pages, narrated and captioned.",
   "tags": [
@@ -7513,6 +7598,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
+  "seconds": 112,
   "lesson": "21-agents-and-automation::10-website-builder",
   "description": "A 112-second guided tour of Website Builder, narrated and captioned.",
   "tags": [
@@ -7530,6 +7617,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/captions.vtt",
+  "seconds": 105,
   "lesson": "21-agents-and-automation::11-lead-finder",
   "description": "A 105-second guided tour of Lead Finder, narrated and captioned.",
   "tags": [
@@ -7631,6 +7720,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+  "seconds": 127,
   "lesson": "21-agents-and-automation::12-video-outreach",
   "description": "A 127-second guided tour of Video Outreach, narrated and captioned.",
   "tags": [
@@ -7732,6 +7823,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+  "seconds": 54,
   "lesson": "21-agents-and-automation::13-smart-video-scheduler",
   "description": "A 54-second guided tour of Smart Video Scheduler, narrated and captioned.",
   "tags": [
@@ -7791,6 +7884,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+  "seconds": 137,
   "lesson": "21-agents-and-automation::14-smartwarmupai",
   "description": "A 137-second guided tour of SmartWarmupAI, narrated and captioned.",
   "tags": [
@@ -7892,6 +7987,8 @@ export const STUDIO_ASSETS = [
   "category": "21-agents-and-automation",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
+  "seconds": 82,
   "lesson": "21-agents-and-automation::15-zack-d-studio",
   "description": "A 82-second guided tour of Zack D Studio, narrated and captioned.",
   "tags": [
@@ -7965,6 +8062,8 @@ export const STUDIO_ASSETS = [
   "category": "22-getting-started-and-library",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/captions.vtt",
+  "seconds": 59,
   "lesson": "22-getting-started-and-library::01-apps",
   "description": "A 59-second guided tour of Apps, narrated and captioned.",
   "tags": [
@@ -8024,6 +8123,8 @@ export const STUDIO_ASSETS = [
   "category": "22-getting-started-and-library",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/captions.vtt",
+  "seconds": 65,
   "lesson": "22-getting-started-and-library::02-explore",
   "description": "A 65-second guided tour of Explore, narrated and captioned.",
   "tags": [
@@ -8083,6 +8184,8 @@ export const STUDIO_ASSETS = [
   "category": "22-getting-started-and-library",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/captions.vtt",
+  "seconds": 106,
   "lesson": "22-getting-started-and-library::03-templates",
   "description": "A 106-second guided tour of Templates, narrated and captioned.",
   "tags": [
@@ -8184,6 +8287,8 @@ export const STUDIO_ASSETS = [
   "category": "22-getting-started-and-library",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+  "seconds": 137,
   "lesson": "22-getting-started-and-library::04-smart-video-academy",
   "description": "A 137-second guided tour of Academy, narrated and captioned.",
   "tags": [
@@ -8285,6 +8390,8 @@ export const STUDIO_ASSETS = [
   "category": "22-getting-started-and-library",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
+  "seconds": 87,
   "lesson": "22-getting-started-and-library::05-library",
   "description": "A 87-second guided tour of Library, narrated and captioned.",
   "tags": [
@@ -8372,6 +8479,8 @@ export const STUDIO_ASSETS = [
   "category": "22-getting-started-and-library",
   "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/poster.webp",
   "thumbnail": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/poster.webp",
+  "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/captions.vtt",
+  "seconds": 101,
   "lesson": "22-getting-started-and-library::06-content-library",
   "description": "A 101-second guided tour of Content, narrated and captioned.",
   "tags": [

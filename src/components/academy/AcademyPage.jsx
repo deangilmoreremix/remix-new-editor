@@ -12,13 +12,14 @@ import {
   ACADEMY_TEMPLATE_META,
   getLessonById,
   getTemplateMeta,
+  getAssetById,
 } from '../../data/academy/catalog.js';
 import { ACADEMY_LESSONS as RICH_LESSONS } from '../../data/academy/lessons.js';
 import { getAssetsForLesson } from '../../data/academyAssets.js';
 import { getAppForLesson, getTrackAppName } from '../../data/academyApps.js';
 import { executeRecipe } from '../../lib/recipes/executor.js';
 import { getTemplateRecipeId } from '../../data/academy/template-recipes/index.js';
-import { TemplateEditor, AssetGallery } from './InteractiveTemplates.jsx';
+import { TemplateEditor, AssetGallery, StudioSeeTab, isStudioMedia } from './InteractiveTemplates.jsx';
 import { Markdown } from './Markdown.jsx';
 import { Icon } from './icons.jsx';
 
@@ -395,7 +396,9 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
   {tab === 'see' ? (
     <div>
       <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
-      <AssetGallery assetIds={lesson.relatedAssetIds} />
+      {lesson.relatedAssetIds.some((id) => { const a = getAssetById(id); return a && isStudioMedia(a); })
+        ? <StudioSeeTab assetIds={lesson.relatedAssetIds} />
+        : <AssetGallery assetIds={lesson.relatedAssetIds} />}
       {(() => {
         const appInfo = lesson.trackSlug ? getAppForLesson(lesson.trackSlug, lesson.id) : null;
         if (!appInfo) return null;
@@ -440,14 +443,6 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
           <p className="text-sm text-white/60">
             Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe.
           </p>
-          {lesson.openRoute ? (
-            <button
-              onClick={() => navigate(lesson.openRoute)}
-              className="inline-flex items-center gap-2 rounded-xl bg-white text-neutral-900 font-semibold text-sm px-3 py-2 hover:bg-white/90 transition"
-            >
-              <Icon name="Sparkles" size={14} /> Open this studio and try it <Icon name="ArrowRight" size={14} />
-            </button>
-          ) : null}
           {relatedTemplates.map((t) => (
             <div key={t.id} className={cardCls + ' flex items-center justify-between gap-4'}>
               <div>
@@ -472,6 +467,20 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
               </div>
             </div>
           ))}
+          {lesson.openRoute ? (
+            <div className={cardCls + ' flex items-center justify-between gap-4'}>
+              <div>
+                <p className="text-sm font-semibold text-white">Try it in the studio</p>
+                <p className="text-xs text-white/50 mt-0.5">Open the real studio and make your first result.</p>
+              </div>
+              <button
+                onClick={() => navigate(lesson.openRoute)}
+                className="inline-flex items-center gap-2 rounded-xl bg-white text-neutral-900 font-semibold text-sm px-3 py-2 hover:bg-white/90 transition shrink-0"
+              >
+                <Icon name="Sparkles" size={14} /> Open studio <Icon name="ArrowRight" size={14} />
+              </button>
+            </div>
+          ) : null}
           {relatedTemplates.length === 0 ? <p className="text-sm text-white/40">No linked templates.</p> : null}
         </div>
       ) : null}

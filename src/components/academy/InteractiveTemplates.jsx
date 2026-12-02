@@ -206,6 +206,124 @@ function AssetGallery({ assetIds }) {
   );
 }
 
+
+// ---------------------------------------------------------------------------
+// Studio lessons (tracks 17-23): tour first, finished examples next, interface screenshots last and collapsed.
+// Older lessons keep the plain AssetGallery. Only posters/images load until a clip is opened.
+// ---------------------------------------------------------------------------
+const isStudioMedia = (a) => Array.isArray(a.tags) && a.tags.some((x) => x === 'tour' || x === 'demo' || x === 'screenshot');
+
+function PosterCard({ asset, onOpen }) {
+  const isVideo = asset.type === 'video';
+  return (
+    <button
+      onClick={() => onOpen(asset)}
+      className="group block w-full text-left rounded-xl overflow-hidden border border-white/10 bg-black/30 hover:border-white/25 transition"
+    >
+      <div className="relative aspect-[4/3] bg-black overflow-hidden">
+        <img src={asset.thumbnail || asset.src} alt={asset.title} className="h-full w-full object-cover" loading="lazy" decoding="async" />
+        {isVideo ? (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="rounded-full bg-black/60 text-white w-10 h-10 flex items-center justify-center group-hover:bg-black/80 transition">
+              <Icon name="Play" size={16} />
+            </span>
+          </span>
+        ) : null}
+      </div>
+      <div className="p-2.5">
+        <p className="text-xs font-medium text-white truncate">{asset.title}</p>
+        <p className="text-[11px] text-white/50 line-clamp-2 mt-0.5">{asset.description}</p>
+      </div>
+    </button>
+  );
+}
+
+function TourPlayer({ asset }) {
+  // Same pattern as the landing demos: a poster until Play is pressed, so nothing downloads on open.
+  const [playing, setPlaying] = useState(false);
+  return (
+    <div className="rounded-2xl overflow-hidden border border-white/10 bg-black">
+      <div className="relative aspect-video bg-black">
+        {playing ? (
+          // Cross-origin caption tracks are ignored unless the video itself opts in to CORS.
+          <video className="absolute inset-0 w-full h-full bg-black" src={asset.videoSrc} poster={asset.thumbnail} controls autoPlay playsInline crossOrigin={asset.captions ? 'anonymous' : undefined}>
+            {asset.captions ? <track kind="captions" src={asset.captions} srcLang="en" label="English" default /> : null}
+          </video>
+        ) : (
+          <button onClick={() => setPlaying(true)} aria-label={`Play ${asset.title}`} className="group absolute inset-0 w-full h-full">
+            <img src={asset.thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
+            <span className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/15 transition">
+              <span className="rounded-full bg-white text-neutral-900 w-16 h-16 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+                <Icon name="Play" size={22} />
+              </span>
+            </span>
+          </button>
+        )}
+      </div>
+      <div className="px-4 py-3">
+        <p className="text-sm font-semibold text-white">{asset.title}</p>
+        <p className="text-xs text-white/50 mt-0.5">{asset.description}</p>
+      </div>
+    </div>
+  );
+}
+
+function StudioSeeTab({ assetIds }) {
+  const [active, setActive] = useState(null);
+  const [showShots, setShowShots] = useState(false);
+  const assets = useMemo(() => (assetIds || []).map(getAssetById).filter(Boolean), [assetIds]);
+  const tours = assets.filter((a) => a.tags?.includes('tour'));
+  const demos = assets.filter((a) => a.tags?.includes('demo'));
+  const shots = assets.filter((a) => a.tags?.includes('screenshot'));
+  const other = assets.filter((a) => !isStudioMedia(a));
+  const [mainTour, ...moreTours] = tours;
+  return (
+    <div className="space-y-6">
+      {mainTour ? <TourPlayer asset={mainTour} /> : null}
+      {moreTours.length ? (
+        <div>
+          <p className="text-sm font-semibold text-white mb-3">Studio tours used in this workflow</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {moreTours.map((a) => <PosterCard key={a.id} asset={a} onOpen={setActive} />)}
+          </div>
+        </div>
+      ) : null}
+      {demos.length ? (
+        <div>
+          <p className="text-sm font-semibold text-white mb-3">Made with this studio</p>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {demos.map((a) => <PosterCard key={a.id} asset={a} onOpen={setActive} />)}
+          </div>
+        </div>
+      ) : null}
+      {other.length ? (
+        <div>
+          <p className="text-sm font-semibold text-white mb-3">More walkthroughs</p>
+          <AssetGallery assetIds={other.map((a) => a.id)} />
+        </div>
+      ) : null}
+      {shots.length ? (
+        <div>
+          <button
+            onClick={() => setShowShots((v) => !v)}
+            aria-expanded={showShots}
+            className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"
+          >
+            <Icon name="ChevronRight" size={14} className={showShots ? 'rotate-90' : ''} /> Interface screenshots ({shots.length})
+          </button>
+          {showShots ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-3">
+              {shots.map((a) => <PosterCard key={a.id} asset={a} onOpen={setActive} />)}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {!assets.length ? <p className="text-sm text-white/40">No example media for this item.</p> : null}
+      <Lightbox asset={active} onClose={() => setActive(null)} />
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Recipe action buttons
 // ---------------------------------------------------------------------------
@@ -839,4 +957,4 @@ function GenericTemplateDoc({ meta, onOpenLesson }) {
   );
 }
 
-export { AssetGallery };
+export { AssetGallery, StudioSeeTab, isStudioMedia };

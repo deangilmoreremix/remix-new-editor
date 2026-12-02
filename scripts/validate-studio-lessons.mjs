@@ -27,14 +27,18 @@ for (const track of wanted.length ? wanted : Object.keys(expected)) {
   for (const k of Object.keys(data)) if (!(expected[track] || []).includes(k)) err(track, k, 'unknown key (not a studio route or journey id of this track)');
   for (const [k, l] of Object.entries(data)) {
     const str = (f, min, max) => { if (typeof l[f] !== 'string' || l[f].trim().length < min || l[f].length > max) err(track, k, `${f} must be a string of ${min}-${max} characters`); };
-    const list = (f, min, max, minLen = 25) => {
+    // Old lessons use short one-line bullets (about 90-130 characters), so cap the length too.
+    const list = (f, min, max, minLen = 25, maxLen = 150) => {
       if (!Array.isArray(l[f]) || l[f].length < min || l[f].length > max) return err(track, k, `${f} needs ${min}-${max} items`);
-      l[f].forEach((x, i) => { if (typeof x !== 'string' || x.trim().length < minLen) err(track, k, `${f}[${i}] is too short or not a string`); });
+      l[f].forEach((x, i) => {
+        if (typeof x !== 'string' || x.trim().length < minLen) err(track, k, `${f}[${i}] is too short or not a string`);
+        else if (x.length > maxLen) err(track, k, `${f}[${i}] is ${x.length} characters; keep it to ${maxLen} or fewer (one short sentence)`);
+      });
     };
-    str('title', 12, 90); str('summary', 40, 220); str('problem', 150, 700);
+    str('title', 12, 90); str('summary', 40, 220); str('problem', 150, 380);
     if (!/^~\d{2} minutes$/.test(l.time || '')) err(track, k, 'time must look like "~30 minutes"');
     if (/^[^:]+: /.test(l.title || '') && /Studio: /.test(l.title || '')) err(track, k, 'title should be benefit-style, not "Studio: tagline"');
-    list('concept', 4, 6, 40); list('doIt', 4, 8); list('launchIt', 3, 4); list('exercises', 3, 3, 40);
+    list('concept', 4, 6, 40, 150); list('doIt', 4, 7, 25, 150); list('launchIt', 3, 4, 25, 150); list('exercises', 3, 3, 40, 190);
     (l.exercises || []).forEach((x, i) => { if (!x.startsWith(['Easy: ', 'Medium: ', 'Hard: '][i])) err(track, k, `exercises[${i}] must start with "${['Easy: ', 'Medium: ', 'Hard: '][i]}"`); });
   }
 }
