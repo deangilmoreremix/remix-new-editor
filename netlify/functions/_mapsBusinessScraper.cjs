@@ -123,7 +123,7 @@ async function readListing(page, href, timeLeft) {
  * Scrapes up to `limit` listings with an already launched Playwright browser; listings are opened a few at a time.
  * Returns { ok, blocked, rows, error }. Never throws.
  */
-async function scrapeMapsListings(browser, { keyword, location, limit = 10, deadlineMs = 22000, debug = false, concurrency = 3 }) {
+async function scrapeMapsListings(browser, { keyword, location, limit = 10, deadlineMs = 22000, debug = false, concurrency = 3, sink = null }) {
   const startedAt = Date.now()
   const timeLeft = () => deadlineMs - (Date.now() - startedAt)
   const max = Math.max(1, Math.min(MAX_LISTINGS_HARD_CAP, Number(limit) || 10))
@@ -174,7 +174,11 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
               return { reviewLines: lines, labels: Array.from(document.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label')).filter((l) => /review/i.test(l)).slice(0, 8), hoursRows: document.querySelectorAll('table tr').length }
             }))
           }
-          if (read.data && read.data.name) results[index] = { ...read.data, ...(read.coords || {}), placeUrl: read.url }
+          if (read.data && read.data.name) {
+            results[index] = { ...read.data, ...(read.coords || {}), placeUrl: read.url }
+            // Lets the caller return what was gathered so far if it has to stop waiting.
+            if (sink) sink.rows.push(results[index])
+          }
         } catch (e) {
           const t = await workerPage.evaluate(() => (document.body ? document.body.innerText.slice(0, 1500) : '')).catch(() => '')
           if (detectBlock(workerPage.url(), t)) blocked = true

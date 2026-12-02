@@ -61,15 +61,28 @@ function createHandler(overrides = {}) {
     const keyword = String(body.keyword || '').trim().slice(0, 120)
     const location = String(body.location || '').trim().slice(0, 200)
     if (!keyword || !location) return json(400, { error: 'keyword and location are required' })
+    // Netlify's gateway answers 504 after ~30s without a response, and Chromium's cold start is slow, so stop waiting
+    // at a hard wall-clock limit and return whatever listings were read by then.
+    const HARD_LIMIT_MS = 22000
+    const startedAt = Date.now()
+    const sink = { rows: [] }
     let browser
+    let timer
     try {
-      browser = await deps.launchBrowser()
-      const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit || 6, deadlineMs: 19000, debug: body.debug === true })
-      return json(200, result)
+      const work = (async () => {
+        browser = await deps.launchBrowser()
+        const launchedMs = Date.now() - startedAt
+        const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit || 6, deadlineMs: Math.max(5000, HARD_LIMIT_MS - launchedMs - 2500), debug: body.debug === true, sink })
+        return body.debug === true ? { ...result, launchedMs } : result
+      })()
+      const stop = new Promise((resolve) => { timer = setTimeout(() => resolve({ ok: true, blocked: false, rows: sink.rows, partial: true }), HARD_LIMIT_MS) })
+      return json(200, await Promise.race([work, stop]))
     } catch (e) {
-      return json(200, { ok: false, blocked: false, rows: [], error: e && e.message ? String(e.message).slice(0, 200) : 'launch failed' })
+      return json(200, { ok: false, blocked: false, rows: sink.rows, error: e && e.message ? String(e.message).slice(0, 200) : 'launch failed' })
     } finally {
-      try { if (browser) await browser.close() } catch { /* ignore */ }
+      clearTimeout(timer)
+      // Do not wait on the browser: a slow close must not delay the response.
+      if (browser) browser.close().catch(() => {})
     }
   }
 }
