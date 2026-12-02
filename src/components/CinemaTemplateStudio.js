@@ -583,7 +583,8 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     // scrolls on its own; below xl the zones switch via a Inputs / Advanced /
     // Output tab bar.
     const content = document.createElement('div');
-    content.className = 'studio-short-body min-h-0 flex-1 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
+    // scroll-pb-28 keeps a control scrolled into view clear of the sticky Generate bar.
+    content.className = 'studio-short-body min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
     const centeredContainer = content;
     const tipStrip = createTipStrip();

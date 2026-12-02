@@ -185,7 +185,9 @@ export function TemplateStudio(templateId) {
 
   // Create full-page wrapper
   const container = document.createElement('div');
-  container.className = 'template-studio min-h-screen bg-[#0a0a0b] text-white xl:h-screen xl:overflow-hidden';
+  // Below xl the container is the scroller (scroll-pb-28 keeps a control scrolled
+  // into view clear of the sticky Generate bar); on xl each zone scrolls itself.
+  container.className = 'template-studio min-h-screen bg-[#0a0a0b] text-white scroll-pb-28 max-xl:h-screen max-xl:overflow-y-auto xl:h-screen xl:overflow-hidden';
 
   // Create app shell row
   const appShell = document.createElement('div');
