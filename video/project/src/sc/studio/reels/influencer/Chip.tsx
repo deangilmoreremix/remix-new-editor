@@ -54,7 +54,11 @@ export const Chip: React.FC<{ cfg: ChipCfg }> = ({ cfg }) => {
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
       {/* the highlighted label of the step (the "title" of the demo) */}
       <div style={{ position: 'absolute', left: px(cfg.label[0]), top: cfg.ly, opacity: seg(t, 0.02, 0.1, E.outQuad) }}>
-        <Cr file={file} r={cfg.label} s={s} />
+        <div style={{ WebkitMaskImage: 'linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent)', maskImage: 'linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent)' }}>
+          <div style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, #000 1%, #000 99%, transparent)', maskImage: 'linear-gradient(to right, transparent, #000 1%, #000 99%, transparent)' }}>
+            <Cr file={file} r={cfg.label} s={s} />
+          </div>
+        </div>
       </div>
       {cfg.chips.map((r, i) => {
         const isT = i === cfg.target;
@@ -97,7 +101,7 @@ const LABEL: R = [170, 628, 1925, 690];
 export const CHIP3: ChipCfg = {
   n: 3, label: LABEL,
   chips: [[196, 703, 759, 745], [766, 703, 1329, 745], [1336, 703, 1898, 745]], target: 0, tight: [196, 703, 759, 745],
-  follow: [196, 890, 1892, 1222], step: 0.028, s: 1.0, gy: 250, ly: 96, fy: 470, lift: 100, radius: 21,
+  follow: [196, 890, 1892, 1222], step: 0.028, s: 1.0, gy: 354, ly: 190, fy: 560, lift: 90, radius: 21,
 };
 const B1 = [196, 304.5, 438, 578.5, 737, 859, 1008.5, 1168, 1297.5, 1496, 1615.5, 1749.5, 1876];
 const B2 = [196, 334.5, 477, 586, 740.5, 917.5, 1012.5, 1144, 1362];
@@ -108,5 +112,5 @@ export const CHIP4: ChipCfg = {
     ...B2.slice(0, -1).map((x, i): R => [x, 736, B2[i + 1], 776]),
   ],
   target: 0, tight: [196, 688, 303, 726],
-  follow: [196, 802, 1898, 895], step: 0.0085, s: 1.0, gy: 250, ly: 96, fy: 500, lift: 100, radius: 19,
+  follow: [196, 802, 1898, 895], step: 0.0085, s: 1.0, gy: 390, ly: 220, fy: 640, lift: 90, radius: 19,
 };
