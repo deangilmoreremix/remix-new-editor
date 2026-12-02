@@ -204,6 +204,7 @@ function parsePushPayload(raw) {
     notificationId: str(data.notificationId, 80),
     videoId: str(data.videoId, 80),
     url: str(data.url, 300),
+    priority: ['low', 'normal', 'high', 'urgent'].includes(data.priority) ? data.priority : 'normal',
   };
 }
 
@@ -219,9 +220,16 @@ function buildNotificationOptions(p) {
     tag: p.tag,
     icon: PUSH_ICON,
     badge: PUSH_ICON,
-    requireInteraction: false,
-    data: { url: resolvePushUrl(p.url), type: p.type, notificationId: p.notificationId, videoId: p.videoId },
+    requireInteraction: p.priority === 'urgent', // only urgent alerts stay until dismissed
+    actions: [{ action: 'open', title: 'Open' }], // browsers without action buttons ignore this; a plain click does the same
+    data: { url: resolvePushUrl(p.url), type: p.type, notificationId: p.notificationId, videoId: p.videoId, priority: p.priority },
   };
+}
+
+// A link other than the alerts default (e.g. "/image?id=1" from a studio event) opens that page; the default opens the alerts view.
+function isSpecificUrl(url) {
+  const safe = resolvePushUrl(url);
+  return safe !== PUSH_DEFAULT_URL && !/^\/#\/timeline/.test(safe);
 }
 
 // With no window open the page is opened with ?alerts=1, which the page turns into the same
@@ -255,11 +263,29 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const win = pickAppWindow(windows, self.location.origin);
+    const specific = isSpecificUrl(data.url);
     if (win) {
-      try { win.postMessage({ type: 'remix:open-alerts', notificationId: data.notificationId || '', videoId: data.videoId || '' }); } catch { /* window went away */ }
+      try { win.postMessage(specific ? { type: 'sv-open-url', url: resolvePushUrl(data.url), notificationId: data.notificationId || '' } : { type: 'remix:open-alerts', notificationId: data.notificationId || '', videoId: data.videoId || '' }); } catch { /* window went away */ }
       if (typeof win.focus === 'function') { try { await win.focus(); } catch { /* focus can be refused */ } }
       return undefined;
     }
-    return self.clients.openWindow ? self.clients.openWindow(coldOpenUrl(data.url)) : undefined;
+    return self.clients.openWindow ? self.clients.openWindow(specific ? resolvePushUrl(data.url) : coldOpenUrl(data.url)) : undefined;
   })());
 });
+
+// Dismissed without clicking (where the browser reports it): open tabs may clear their own copy of it.
+async function pingWindows(message) {
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  windows.forEach((w) => { try { w.postMessage(message); } catch { /* window went away */ } });
+  return windows.length;
+}
+self.addEventListener('notificationclose', (event) => {
+  const data = event.notification.data || {};
+  event.waitUntil(pingWindows({ type: 'sv-notification-closed', notificationId: data.notificationId || '' }));
+});
+
+// Background Sync / Periodic Background Sync (where the browser supports and allows them): wake an open tab so it can replay
+// its offline queue and refresh counts. A worker cannot do that itself (it holds no sign-in), and with no tab open the
+// changes simply wait for the next visit. Neither API is a guarantee of when, or whether, it runs.
+self.addEventListener('sync', (event) => { if (event.tag === 'sv-notify-sync') event.waitUntil(pingWindows({ type: 'sv-sync' })); });
+self.addEventListener('periodicsync', (event) => { if (event.tag === 'sv-notify-refresh') event.waitUntil(pingWindows({ type: 'sv-sync' })); });

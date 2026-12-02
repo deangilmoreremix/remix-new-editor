@@ -1814,7 +1814,7 @@ export function CinemaStudio() {
         },
     });
 
-    const galleryAssets = getAssetsForStudio('cinema');
+    const galleryAssets = getAssetsForStudio('cinema', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'cinema', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

@@ -2299,7 +2299,7 @@ generateBtn.type = 'button';
         },
     });
 
-    const galleryAssets = getAssetsForStudio('video');
+    const galleryAssets = getAssetsForStudio('video', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'video', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

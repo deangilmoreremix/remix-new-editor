@@ -419,8 +419,8 @@
         "slug": "smart-video-academy",
         "name": "Academy",
         "route": "academy",
-        "shortDescription": "Learn AI creator skills in 15 tracks, 66 lessons and 77 templates, then jump into SmartVideo studios to make things.",
-        "features": 25,
+        "shortDescription": "Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to make things.",
+        "features": 26,
         "thumbnail": "/guides/smart-video-academy/overview.webp"
       },
       {
@@ -469,6 +469,14 @@
         "shortDescription": "Everything you generated and uploaded, in one place.",
         "features": 5,
         "thumbnail": "/guides/library/overview.webp"
+      },
+      {
+        "slug": "video-analytics-retarget",
+        "name": "Video Analytics & Retarget",
+        "route": "video-analytics-retarget",
+        "shortDescription": "See who watched your published videos, what they cared about, and what to follow up on.",
+        "features": 8,
+        "thumbnail": "/guides/video-analytics-retarget/overview.webp"
       }
     ]
   }

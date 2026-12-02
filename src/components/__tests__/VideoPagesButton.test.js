@@ -2,8 +2,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const picker = vi.hoisted(() => ({ open: vi.fn() }));
-vi.mock('../modals/MyVideoPagesModal.js', () => ({ openMyVideoPages: picker.open }));
 vi.mock('../../lib/landingPages/pickerModal.js', () => ({
+  openLandingPagePicker: picker.open,
   toPickerVideo: (v) => (v && /^https:\/\//.test(v.url) ? v : null),
 }));
 
@@ -45,18 +45,17 @@ describe('openVideoPages', () => {
 });
 
 describe('the window opens even when the history never answers', () => {
-  it('waits 1.5 seconds at most, then opens My Video Pages', async () => {
+  it('waits 1.5 seconds at most, then opens the picker', async () => {
     vi.useFakeTimers();
     const open = vi.fn();
     vi.doMock('../../lib/generationHistory.js', () => ({ loadGenerationHistory: () => new Promise(() => {}) }));
-    vi.doMock('../modals/MyVideoPagesModal.js', () => ({ openMyVideoPages: open }));
-    vi.doMock('../../lib/landingPages/pickerModal.js', () => ({ toPickerVideo: (v) => v }));
+    vi.doMock('../../lib/landingPages/pickerModal.js', () => ({ openLandingPagePicker: open, toPickerVideo: (v) => v }));
     vi.doMock('../studio/landingPageAction.js', () => ({ recentItems: async () => [] }));
     vi.resetModules();
     const { openVideoPages } = await import('../VideoPagesButton.js');
     openVideoPages();
     await vi.advanceTimersByTimeAsync(1600);
     expect(open).toHaveBeenCalledTimes(1);
-    vi.useRealTimers(); vi.resetModules(); vi.doUnmock('../../lib/generationHistory.js'); vi.doUnmock('../../lib/landingPages/pickerModal.js'); vi.doUnmock('../modals/MyVideoPagesModal.js'); vi.doUnmock('../studio/landingPageAction.js');
+    vi.useRealTimers(); vi.resetModules(); vi.doUnmock('../../lib/generationHistory.js'); vi.doUnmock('../../lib/landingPages/pickerModal.js'); vi.doUnmock('../studio/landingPageAction.js');
   });
 });
