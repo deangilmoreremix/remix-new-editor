@@ -12,6 +12,7 @@
  * directly (Text Mask's SVG mask) are pre-rendered to an image.
  */
 import { cursorAt, cursorStops } from './websiteCursor.js';
+import { scrollAt } from './scroll.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AbsoluteFill, Sequence, Img, useCurrentFrame, useVideoConfig, delayRender, continueRender,
@@ -33,6 +34,8 @@ import { buildEffectDescriptors } from './effects.js';
 import { stretchLowerThird } from '../addons/lowerThirds.js';
 import { transformStyleAt, effectOverridesAt, valueAt, hasKeyframes } from './keyframes.js';
 import { captionPages, pageAt } from './captions.js';
+import { resolveWeight } from '../../captionStudio/fonts/captionFonts.js';
+import { WEIGHT_MOTION } from '../../captionStudio/layout.js';
 import { CodeLayer } from './codeLayer.jsx';
 // [hyperframes] additive layer kind; renders nothing unless a layer of kind 'hyperframes' exists in the model
 import { HyperframesLayer } from './hyperframes/HyperframesLayer.jsx';
@@ -53,7 +56,7 @@ import { ctaBox, CTA_FPS } from '../addons/ctaLottie.js';
 
 // ------------------------------------------------------------------ fonts
 
-const FontsReady = React.createContext(false);
+export const FontsReady = React.createContext(false);
 
 function googleFontHref(family) {
   return `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, '+')}:ital,wght@0,400;0,700;1,400;1,700&display=block`;
@@ -555,7 +558,7 @@ function MediaLayerBody({ layer, seqFrom }) {
   }
   // A scrolling page (e.g. a website screenshot behind the presenter): top of the image at the start,
   // bottom at the end of the clip.
-  const scroll = layer.scroll ? { objectPosition: `50% ${Math.round(Math.max(0, Math.min(1, t / Math.max(0.001, layer.durationInFrames / fps))) * 1000) / 10}%` } : {};
+  const scroll = layer.scroll ? { objectPosition: `50% ${Math.round(scrollAt(t / Math.max(0.001, layer.durationInFrames / fps), layer.scrollBack) * 1000) / 10}%` } : {};
   const img = <Img src={layer.src} effects={fx} style={{ width: '100%', height: '100%', objectFit: fit, ...scroll, ...mirror }} />;
   if (!layer.cursor) return img;
   // A pointer moving over the page (src/lib/editor/remotion/websiteCursor.js).
@@ -618,7 +621,7 @@ export function CaptionsLayer({ layer }) {
     <AbsoluteFill style={{ pointerEvents: 'none' }}>
       <div style={{ position: 'absolute', left: '6%', right: '6%', top: Number.isFinite(s.positionY) ? `${Math.max(4, Math.min(96, s.positionY * 100))}%` : (CAPTION_TOP[s.position] || CAPTION_TOP.bottom), transform: 'translateY(-50%)', display: 'flex', justifyContent: 'center' }}>
         <div style={{
-          fontFamily: `"${s.fontFamily || 'Inter'}", Arial, sans-serif`, fontWeight: s.bold ? 800 : 500, fontStyle: s.italic ? 'italic' : 'normal', fontSize, lineHeight: 1.25,
+          fontFamily: `"${s.fontFamily || 'Inter'}", Arial, sans-serif`, fontWeight: resolveWeight(s), fontStyle: s.italic ? 'italic' : 'normal', fontSize, lineHeight: 1.25,
           textAlign: 'center', color: s.color || '#fff', textTransform: s.uppercase ? 'uppercase' : 'none', textShadow: lineBg ? undefined : shadow,
           background: lineBg, padding: lineBg ? `${fontSize * 0.12}px ${fontSize * 0.35}px` : undefined, borderRadius: lineBg ? fontSize * 0.18 : undefined,
           whiteSpace: 'pre-wrap',
@@ -628,6 +631,19 @@ export function CaptionsLayer({ layer }) {
             const spoken = (s.preset === 'karaoke' || s.karaoke === true) && ms >= tk.fromMs;
             const color = active || spoken ? (s.highlightColor || '#FFE14D') : (s.color || '#fff');
             const box = boxedWords ? { background: active ? (s.highlightColor || '#EB5054') : (s.backgroundColor || 'rgba(0,0,0,0.6)'), color: '#fff', borderRadius: fontSize * 0.15, padding: `0 ${fontSize * 0.15}px`, textShadow: 'none' } : null;
+            // Weight motion: the spoken word and the rest swap weight. A hidden copy at the heavy weight sits in the same grid cell, so the
+            // line keeps the width of its heaviest weight and nothing moves when the weight does.
+            const motion = WEIGHT_MOTION[s.weightTransition];
+            if (motion) {
+              const ramp = Math.min(1, Math.max(0, (ms - tk.fromMs) / Math.max(1, Math.min(240, tk.toMs - tk.fromMs))));
+              const weight = Math.round(motion[0] + (motion[1] - motion[0]) * (active ? ramp : 0));
+              return (
+                <span key={i} style={{ display: 'inline-grid', color, ...(box || {}) }}>
+                  <span aria-hidden="true" style={{ gridArea: '1 / 1', visibility: 'hidden', fontWeight: 800 }}>{tk.text}</span>
+                  <span style={{ gridArea: '1 / 1', textAlign: 'center', fontWeight: weight }}>{tk.text}</span>
+                </span>
+              );
+            }
             return <span key={i} style={{ color, ...(box || {}) }}>{tk.text}</span>;
           })}
         </div>

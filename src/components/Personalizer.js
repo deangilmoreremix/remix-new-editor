@@ -347,7 +347,7 @@ function renderContainerElement(options) {
 
 export function Personalizer() {
   const container = document.createElement('div');
-  container.className = 'personalizer-studio w-full h-full flex flex-col bg-app-bg overflow-hidden';
+  container.className = 'personalizer-studio studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-hidden';
 
   // Top bar + drawer
   const chromeContainer = document.createElement('div');
@@ -357,6 +357,25 @@ export function Personalizer() {
   chromeContainer.querySelector('.studio-topbar__title')?.remove();
   container.appendChild(createEditorBanner('personalizer', 'Personalizer', 'Design one video or page, then personalise it for every viewer'));
   container.appendChild(chromeContainer);
+
+  // Recorder is a feature of the apps that need a video, not a side-menu app: open it from here (Video Outreach
+  // has its own Record step). Same outline-button recipe as the rest of the app.
+  const recordBtn = document.createElement('button');
+  recordBtn.type = 'button';
+  recordBtn.dataset.testid = 'personalizer-record';
+  recordBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold border border-white/10 text-secondary hover:text-white hover:border-primary/60 transition-colors';
+  recordBtn.textContent = 'Record a video';
+  recordBtn.title = 'Record your screen and camera, then use the video here';
+  recordBtn.onclick = () => navigate('recorder');
+  const topbarEl = chromeContainer.querySelector('.studio-topbar');
+  if (topbarEl) {
+    topbarEl.appendChild(recordBtn);
+  } else {
+    const row = document.createElement('div');
+    row.className = 'flex justify-end px-4 py-2';
+    row.appendChild(recordBtn);
+    chromeContainer.appendChild(row);
+  }
 
   // Main layout: sidebar + canvas
   const main = document.createElement('div');

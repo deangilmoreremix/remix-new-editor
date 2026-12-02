@@ -225,7 +225,7 @@ export async function POST(req: NextRequest) {
         safeMessage: `Missing required env vars: ${envCheck.missingRequired.join(', ')}`,
         correlationId,
       })
-      return NextResponse.json({ error: 'Server configuration error' }, { status: 500 })
+      return NextResponse.json({ error: `Server configuration error (missing: ${envCheck.missingRequired.join(', ')})`, code: 'ENV_MISSING', missing: envCheck.missingRequired }, { status: 500 })
     }
 
     const { userId } = await auth()
@@ -326,7 +326,7 @@ export async function POST(req: NextRequest) {
         stage: 'job-create',
         httpStatus: 500,
         safeErrorCode: 'JOB_CREATE_FAILED',
-        safeMessage: 'Failed to create discovery job',
+        safeMessage: err instanceof Error ? err.message : 'Failed to create discovery job',
         correlationId,
         durationMs: Date.now() - startTime,
       })

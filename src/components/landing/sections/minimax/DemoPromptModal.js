@@ -159,7 +159,7 @@ export function openDemoPromptModal(demo, trigger, options = {}) {
   const createSlot = backdrop.querySelector('[data-mmx-create-slot]');
 
   createSlot.appendChild(createPersonalizeButton(demo, { loadPrompt: loadPrompt || loadMiniMaxDemoPrompt }));
-  createSlot.appendChild(createStyleLink(demo, { label: 'Create This Style', variant: 'primary', getTarget: options.getTarget, loadPrompt: loadPrompt || loadMiniMaxDemoPrompt }));
+  createSlot.appendChild(createStyleLink(demo, { label: 'Create This Style', variant: 'primary', getTarget: options.getTarget, loadPrompt: loadPrompt || loadMiniMaxDemoPrompt, model: options.model }));
 
   let promptText = '';
 

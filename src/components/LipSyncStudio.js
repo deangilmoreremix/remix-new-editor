@@ -20,6 +20,8 @@ import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
+import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 export function LipSyncStudio() {
     const container = document.createElement('div');
@@ -84,6 +86,7 @@ export function LipSyncStudio() {
     videoModeBtn.type = 'button';
     videoModeBtn.className = 'px-4 py-1.5 rounded-xl text-xs font-bold transition-all border border-white/10 text-muted hover:border-white/30 hover:text-white';
     videoModeBtn.textContent = '🎬 Video';
+    videoModeBtn.dataset.help = 'video source';
 
     modeToggleRow.appendChild(modeLabel);
     modeToggleRow.appendChild(imageModeBtn);
@@ -92,7 +95,8 @@ export function LipSyncStudio() {
 
     // --- Uploads Row ---
     const uploadsRow = document.createElement('div');
-    uploadsRow.className = 'flex items-start gap-3 px-2';
+    // Phones and tablets: wrap, with the prompt on its own full-width line; lg and up stay one row.
+    uploadsRow.className = 'flex flex-wrap lg:flex-nowrap items-start gap-3 px-2';
 
     // ── Image Upload ──
     const imageFileInput = document.createElement('input');
@@ -166,7 +170,7 @@ export function LipSyncStudio() {
     // ── Prompt Textarea ──
     const textarea = document.createElement('textarea');
     textarea.placeholder = 'Optional: describe the talking style or motion...';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full lg:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 2;
     textarea.setAttribute('aria-label', 'Lip sync prompt');
 
@@ -946,7 +950,7 @@ export function LipSyncStudio() {
     videoContainer.appendChild(resultVideo);
 
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-6 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-6 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const regenerateBtn = document.createElement('button');
     regenerateBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white';
@@ -970,6 +974,10 @@ export function LipSyncStudio() {
     publishBtn.textContent = 'Publish to Social';
 
     canvasControls.appendChild(publishBtn);
+    const landingBtn = createLandingPageButton({ like: downloadBtn });
+    canvasControls.appendChild(landingBtn);
+    const retargetBtn = createRetargetButton({ like: downloadBtn, toast: (m) => showToast(m, 'info') });
+    canvasControls.appendChild(retargetBtn);
 
     canvas.appendChild(videoContainer);
     canvas.appendChild(canvasControls);
@@ -986,6 +994,8 @@ export function LipSyncStudio() {
             canvasControls.classList.add('opacity-100');
         };
         publishBtn.onclick = () => openSocialPublish({ mediaUrl: videoUrl, mediaType: 'video' });
+        landingBtn.onclick = () => { void openLandingPageFor({ url: resultVideo.src || videoUrl, type: 'video', studio: 'lipsync' }); };
+        retargetBtn.onclick = () => { void retargetFor({ url: resultVideo.src || videoUrl, type: 'video', studio: 'lipsync' }, { toast: (m) => showToast(m, 'info') }); };
 
         const captionBtn = document.createElement('button');
         captionBtn.type = 'button';

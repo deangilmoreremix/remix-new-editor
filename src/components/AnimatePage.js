@@ -4,6 +4,7 @@
 
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { listBrands, getBrand, saveAnimation, listAnimations, listCampaigns, listAssets, resolveBrandId } from '../lib/brandStore.js';
 import { createUploadPicker } from './UploadPicker.js';
 import { showToast, createLoadingOverlay } from '../lib/loading.js';
@@ -12,6 +13,8 @@ import { DEFAULT_PROMPTS, SOURCE_PROMPTS } from '../lib/animate.js';
 import { muapi } from '../lib/muapi.js';
 import { saveGeneration } from '../lib/generationHistory.js';
 import { i2vModels } from '../lib/models.js';
+import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
+import ExampleGallery from './studios/ExampleGallery.js';
 
 
 const RESOLUTIONS = ['480p', '720p', '1080p'];
@@ -251,6 +254,7 @@ export function AnimatePage() {
   promptSuggestions.className = 'flex flex-wrap gap-1 mb-2';
   DEFAULT_PROMPTS.forEach((p, idx) => {
     const chip = document.createElement('button');
+    chip.dataset.help = 'motion idea';
     chip.type = 'button';
     chip.className = `px-2 py-1 rounded-lg text-[10px] font-bold transition-all border ${state.promptIndex === idx ? 'bg-primary text-black border-primary' : 'bg-white/5 text-white border-white/10 hover:bg-white/10'}`;
     chip.textContent = p.length > 28 ? `${p.slice(0, 26)}…` : p;
@@ -270,6 +274,7 @@ export function AnimatePage() {
   promptInput.value = state.prompt;
   promptInput.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors resize-none';
   promptInput.rows = 2;
+  promptInput.setAttribute('data-studio-prompt', '');
   promptInput.oninput = () => { state.prompt = promptInput.value; };
   promptRow.appendChild(promptInput);
   controls.appendChild(promptRow);
@@ -322,6 +327,7 @@ export function AnimatePage() {
   muapiModeRow.appendChild(muapiLabel);
 
   const modeToggle = document.createElement('button');
+  modeToggle.dataset.help = 'model';
   modeToggle.type = 'button';
   modeToggle.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all border ${state.muapiMode ? 'bg-primary text-black border-primary' : 'bg-white/5 text-white border-white/10 hover:bg-white/10'}`;
   modeToggle.textContent = state.muapiMode ? 'Choose a model' : 'Seedance Lite (default)';
@@ -515,6 +521,10 @@ export function AnimatePage() {
     }
   };
   controls.appendChild(generateBtn);
+  const pagesRow = document.createElement('div');
+  pagesRow.className = 'mt-2 flex';
+  pagesRow.appendChild(createStudioVideoPagesButton({ studioId: 'animate', getResult: () => state.result?.videoUrl || '', getAsset: () => ({ type: 'video' }) }));
+  controls.appendChild(pagesRow);
   root.appendChild(controls);
 
   // ---- Result ----
@@ -649,6 +659,11 @@ export function AnimatePage() {
   }
 
   render();
+
+  const galleryAssets = getAssetsForStudio('animate', { limit: Infinity });
+  if (galleryAssets.length > 0) {
+    container.appendChild(ExampleGallery({ studioId: 'animate', assets: galleryAssets, maxCards: 28 }));
+  }
 
   return container;
 }

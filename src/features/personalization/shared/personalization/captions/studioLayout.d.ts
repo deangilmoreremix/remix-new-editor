@@ -5,10 +5,11 @@ export interface CaptionFrameStyle {
   color?: string; highlightColor?: string; strokeColor?: string; backgroundColor?: string
   uppercase?: boolean; stroke?: boolean; background?: boolean; highlightActive?: boolean
   animation?: 'highlight' | 'scale' | 'pop' | 'bounce' | 'glow' | 'box' | 'karaoke'
+  weightTransition?: 'light-to-bold' | 'bold-to-light'
 }
 export interface FrameBox { x: number; y: number; w: number; h: number; r: number; color: string }
 export interface FrameWord {
-  text: string; width: number; cx: number; cy: number; scale: number
+  text: string; width: number; cx: number; cy: number; scale: number; rtl: boolean; weight?: number
   box: FrameBox | null; color: string; wipe: { fraction: number; color: string } | null
   outlinePx: number; outlineColor: string | null; shadow: { color: string; blur: number; offsetY: number } | null
 }
@@ -16,3 +17,5 @@ export interface CaptionFrame { fontPx: number; lineH: number; anim: string; lin
 export function activePageAt(pages: CaptionPage[], ms: number, holdMs?: number): CaptionPage | null
 export function layoutWords(tokens: { text: string }[], measure: (t: string) => number, maxWidth: number, uppercase?: boolean): { lines: { words: { text: string; width: number; token: unknown }[]; width: number }[]; space: number }
 export function layoutCaptionFrame(o: { page: CaptionPage | null | undefined; style?: CaptionFrameStyle; ms: number; width: number; height: number; measure: (t: string) => number }): CaptionFrame | null
+export const WEIGHT_MOTION: Readonly<Record<'light-to-bold' | 'bold-to-light', [number, number]>>
+export const HEAVY_WEIGHT: number

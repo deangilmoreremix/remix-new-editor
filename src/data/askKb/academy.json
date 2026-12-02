@@ -2,9 +2,9 @@
   "id": "academy",
   "name": "Academy",
   "route": "#/academy",
-  "description": "Academy (page title \"AI Creator Academy\", breadcrumb \"Smart Video Academy\") is SmartVideo's learning area. It has 15 tracks, 66 lessons and 77 templates. Each lesson has Learn, See and Create tabs, and you can mark lessons complete, bookmark them and copy a share link.",
-  "shortDescription": "Learn AI creator skills in 15 tracks, 66 lessons and 77 templates, then jump into SmartVideo studios to make things.",
-  "fullDescription": "The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading \"AI Creator Academy\", a summary line (\"15 tracks, 66 lessons and 77 templates imported from the creator academy. Learn the concept, see the real examples, then create with SmartVideo's studios.\"), an overall Progress bar, a \"Reset progress\" button, a Bookmarks list (once you bookmark something) and a grid of Tracks. Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs: Learn (the concept, plus a \"Read full lesson\" button), See (example media and, for some lessons, a link to an app or studio) and Create (linked templates). Click a template to open an editor with tabs Create, See and Learn. Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the \"Copy link\" button, which copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>. Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors; the other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio; it points you to the studios that do.",
+  "description": "Academy (page title \"AI Creator Academy\", breadcrumb \"Smart Video Academy\") is SmartVideo's learning area. It has 23 tracks, 128 lessons and 138 templates. Each lesson has Learn, See and Create tabs, and you can mark lessons complete, bookmark them and copy a share link.",
+  "shortDescription": "Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to make things.",
+  "fullDescription": "The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading \"AI Creator Academy\", a summary line (\"23 tracks, 128 lessons and 138 templates from the creator academy and a lesson, with tour video and screenshots, for every studio. Learn the concept, see the real examples, then create with SmartVideo's studios.\"), an overall Progress bar, a \"Reset progress\" button, a Bookmarks list (once you bookmark something) and a grid of Tracks. Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs: Learn (the concept, plus a \"Read full lesson\" button), See (example media and, for some lessons, a link to an app or studio) and Create (linked templates). Click a template to open an editor with tabs Create, See and Learn. Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the \"Copy link\" button, which copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>. Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors; the other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio; it points you to the studios that do.",
   "bestFor": "Beginners and creators who want a structured path (ads and UGC, filmmaking, faceless channels, avatars, audio, product photos, fashion, real estate, headshots, merch, stock, tool choice, freelancing, agents) and ready-to-fill templates before using a studio.",
   "whenToUse": [
     "You are new to AI video/image creation and want step-by-step lessons.",
@@ -16,7 +16,7 @@
   "whenToUseAnother": [
     "Use Apps (#/apps) when you want to browse and open SmartVideo's tools and studios rather than read lessons.",
     "Use Templates (#/templates) when you want ready-made video/ad templates to generate from, not learning templates (checklists, scripts, worksheets).",
-    "Use Explore (#/explore) when you want to browse example outputs and styles for inspiration.",
+    "Use Templates (#/templates) and its Prompts filter when you want example prompts and styles for inspiration.",
     "Use Video Studio (#/video) when you want to actually generate a video clip.",
     "Use Cinema Studio (#/cinema) when you want to generate cinematic footage.",
     "Use Image Studio (#/image) when you want to generate images.",
@@ -24,7 +24,7 @@
     "Use Audio Studio (#/audio) when you want to generate voice, music or sound."
   ],
   "keyFeatures": [
-    "15 tracks, 66 lessons and 77 templates (counts come from the catalog).",
+    "23 tracks, 128 lessons and 138 templates (counts come from the catalog).",
     "Overall Progress bar on the hub and a per-track \"completed/total\" counter.",
     "\"Mark as completed\" / \"Mark as incomplete\" round check button on each lesson row and on the lesson page.",
     "Bookmarks: \"Bookmark for later\" (star), \"Bookmarked\", \"Remove bookmark\"; bookmarked lessons are listed on the hub under \"Bookmarks (N)\".",
@@ -51,21 +51,21 @@
     },
     {
       "feature": "Lesson page: Learn tab",
-      "explanation": "For the five Track 01 lessons the Learn tab shows cards titled \"The problem\", \"The concept\", \"Do it\", \"Launch it (get paid)\" and \"Exercises\". For other lessons it shows the lesson summary. Every lesson has a \"Read full lesson\" button (toggles to \"Hide full lesson\") that loads the full Markdown text. The header shows \"Lesson N\" plus an estimated time (for example \"~45 minutes\") when the lesson has one.",
+      "explanation": "Lessons show cards titled \"The problem\", \"The concept\", \"Do it\", \"Launch it (get paid)\" and \"Exercises\". In the studio lessons (tracks 17 to 23) \"Do it\" is a list of numbered steps. Each step has a title, a short explanation, an example you can copy, what you should see, a round box to tick it done and, where the studio has a matching part of its tour, a poster you can play to watch that step in the studio. A bar shows how many steps are done, and once every step is ticked a \"Mark lesson complete\" button appears. Ticked steps are saved in this browser only (localStorage key academy_steps). Every lesson has a \"Read full lesson\" button (toggles to \"Hide full lesson\") that loads the full Markdown text; in the studio lessons it lists the same steps and ends with the studio reference. The header shows \"Lesson N\" plus an estimated time (for example \"~45 minutes\") when the lesson has one.",
       "whyToUse": "Read the concept and the steps before you create.",
       "inputRequired": "None.",
       "restrictions": "If the full lesson text cannot be loaded you see \"Could not load content.\"; while loading it shows \"Loading...\"."
     },
     {
       "feature": "Lesson page: See tab",
-      "explanation": "Says \"Example media referenced in this lesson.\" and shows a gallery of example images/videos (shows \"No example media for this item.\" if none). Click one to open a larger view with a \"Try this in <Studio>\" button. Below the gallery, some lessons show \"Open <app name>\" (tracks 07 and 08 open an in-app studio page), \"View App Source\" (an external GitHub link for lessons marked existing) or the note \"App for this lesson is under development.\" (lessons marked needed).",
+      "explanation": "Studio lessons (tracks 17 to 23) show the studio tour video first (press play), then \"Made with this studio\" when the lesson has finished examples (six cards at first, a \"Show more\" button for the rest, up to twelve, and a \"More examples in Explore\" button), then a collapsed \"Interface screenshots\" list. Click an example to open it larger with a \"Try this in <Studio>\" button. The other lessons say \"Example media referenced in this lesson.\" and show a gallery of example images/videos (or \"No example media for this item.\"); click one to open a larger view with a \"Try this in <Studio>\" button. Below the gallery, some lessons show \"Open <app name>\" (tracks 07 and 08 open an in-app studio page, and studio lessons open their studio), \"View App Source\" (an external GitHub link for lessons marked existing) or the note \"App for this lesson is under development.\" (lessons marked needed).",
       "whyToUse": "See real examples and jump to the right tool.",
       "inputRequired": "None.",
       "restrictions": "Not every lesson has media or an app link."
     },
     {
       "feature": "Lesson page: Create tab",
-      "explanation": "Says \"Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe.\" Each linked template is listed with an \"Open template\" button, and some also have a \"Create With Smart Video\" button that launches a linked recipe. Shows \"No linked templates.\" if none.",
+      "explanation": "Says \"Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe.\" Each linked template is listed with an \"Open template\" button, and some also have a \"Create With Smart Video\" button that launches a linked recipe. Studio lessons also have a \"Try it in the studio\" row with an \"Open studio\" button. Shows \"No linked templates.\" if none.",
       "whyToUse": "Turn a lesson into a real deliverable.",
       "inputRequired": "None.",
       "restrictions": "Only templates linked to that lesson appear."
@@ -204,6 +204,13 @@
       "restrictions": "None known."
     },
     {
+      "feature": "Track 16: studio-guides - Studio Guides (1 lesson, 0 templates)",
+      "explanation": "Short lessons on the features of the app itself, each with screen recordings of the real thing. The first lesson, Video Analytics & Retarget, covers publishing with Retarget, alerts, the Audience view and follow-up suggestions.",
+      "whyToUse": "Learn a feature of the app by watching it used, then read the steps.",
+      "inputRequired": "None.",
+      "restrictions": "The videos here are screen recordings of the app, so the See tab has no Try this in Studio button for them."
+    },
+    {
       "feature": "\"Try this in <Studio>\" on example media",
       "explanation": "In the See tab, open an example and click \"Try this in <Studio>\". It sends the example's title and description as a prompt to a studio chosen by the example's track: 01 Video Studio (with model MiniMax Hailuo 3 (H3) preselected), 02 Cinema Studio, 03 Video Studio, 04 Template Studio (templates), 05 Avatar Studio, 06 Audio Studio, 07-11 Image Studio, 12 Video Studio, 13 Video Studio, 14 Template Studio, 15 Video Studio. If an example has no mapping the button reads \"Try this in Studio\" and opens the image route.",
       "whyToUse": "Recreate an example yourself.",
@@ -211,7 +218,7 @@
       "restrictions": "Pre-fills the studio; you still generate there, and generation uses that studio's own rules and credits."
     }
   ],
-  "howToUse": "1. Open Academy from the side menu (#/academy). 2. Click a track card under \"Tracks\". 3. Click a lesson under \"Lessons (N)\" to open it (it is marked in-progress). 4. On the Learn tab read the content and click \"Read full lesson\" for the whole text. 5. Open the See tab for example media; click an example and \"Try this in <Studio>\" to open the matching studio. 6. Open the Create tab and click \"Open template\" for a linked template, then fill it in and click \"Use Template\" (copies it) or \"Create With Smart Video\". 7. Click the round check button (\"Mark as completed\") when done. 8. Click \"Bookmark for later\" (star) to save it and \"Copy link\" to share it. 9. Click \"Back to track\" or \"All tracks\" to continue.",
+  "howToUse": "1. Open Academy from the side menu (#/academy). 2. Click a track card under \"Tracks\". 3. Click a lesson under \"Lessons (N)\" to open it (it is marked in-progress). 4. On the Learn tab read the content, work through the numbered steps in the studio lessons and tick each one, and click \"Read full lesson\" for the whole text. 5. Open the See tab for example media; click an example and \"Try this in <Studio>\" to open the matching studio. 6. Open the Create tab and click \"Open template\" for a linked template, then fill it in and click \"Use Template\" (copies it) or \"Create With Smart Video\". 7. Click the round check button (\"Mark as completed\") when done. 8. Click \"Bookmark for later\" (star) to save it and \"Copy link\" to share it. 9. Click \"Back to track\" or \"All tracks\" to continue.",
   "howToSteps": [
     "Open Academy from the side menu (#/academy).",
     "Click a track card under \"Tracks\".",
@@ -455,7 +462,7 @@
     },
     {
       "question": "How many tracks, lessons and templates are there?",
-      "answer": "15 tracks, 66 lessons and 77 templates, according to the catalog."
+      "answer": "23 tracks, 128 lessons and 138 templates, according to the catalog."
     },
     {
       "question": "How do I mark a lesson complete?",
@@ -513,7 +520,6 @@
   "relatedStudios": [
     "apps",
     "templates",
-    "explore",
     "image",
     "video",
     "cinema",
@@ -569,7 +575,7 @@
   ],
   "notConfirmed": [
     "Whether the studio buttons on track 07 and 08 lessons carry any lesson content into the studio; the code only navigates to the studio (and, for track 08, selects the Change Dress tool).",
-    "Exact recipes behind \"Create With Smart Video\" for each template (recipe ids are in template-recipes, which was not read in detail), and which of the 77 templates have one beyond the three in track 01.",
+    "Exact recipes behind \"Create With Smart Video\" for each template (recipe ids are in template-recipes, which was not read in detail), and which of the 138 templates have one beyond the three in track 01.",
     "Which lessons in tracks 02-15 have example media in the See tab (asset data in academyAssets.js was not read in full).",
     "Whether track READMEs under src/content/academy match the catalog summaries exactly; summaries here come from the catalog.",
     "Whether progress or bookmarks sync across devices through any account feature outside the Academy code (none found).",

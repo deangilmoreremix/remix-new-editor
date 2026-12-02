@@ -108,7 +108,7 @@ describe('payload', () => {
   ])('%s -> %s', (type, prefix) => {
     const p = buildPayload({ ...NOTE, type });
     expect(p.title.startsWith(prefix)).toBe(true);
-    expect(p).toMatchObject({ type, notificationId: ID, videoId: 'vid12345', url: '/#/timeline', tag: 'lead:1' });
+    expect(p).toMatchObject({ type, notificationId: ID, videoId: 'vid12345', url: '/timeline', tag: 'lead:1' });
   });
   it('trims, falls back to type for tag, stays under 3KB', () => {
     const p = buildPayload({ ...NOTE, dedupe_key: '', summary: 'x'.repeat(600), title: 't'.repeat(200) });
@@ -148,5 +148,57 @@ describe('subscription upkeep', () => {
     const b = setup({ send: boom, subs: [{ ...SUB, failure_count: MAX_FAILURES - 1 }] });
     await go(b);
     expect(b.calls.some((c) => c.method === 'DELETE')).toBe(true);
+  });
+});
+
+describe('generic notifications (studio / system types)', () => {
+  const GEN = { id: ID, clerk_user_id: 'user_1', type: 'studio.image.completed', category: 'image_production', priority: 'high', title: 'Image ready', summary: 'Your image finished', dedupe_key: 'gen:1', action_url: '/image?id=1' };
+
+  it('pushes a generic type with the push switch alone (not in enabled_types) and opens its own link', async () => {
+    const s = setup({ note: GEN });
+    expect(await go(s)).toMatchObject({ sent: 1 });
+    const payload = JSON.parse(s.webpush.sendNotification.mock.calls[0][1]);
+    expect(payload).toMatchObject({ url: '/image?id=1', priority: 'high', type: 'studio.image.completed', title: 'Image: Image ready' });
+    expect(s.webpush.sendNotification.mock.calls[0][2]).toMatchObject({ urgency: 'high' });
+  });
+  it('an explicit push_types list can still mute a generic type', async () => {
+    const s = setup({ note: GEN, prefs: { ...PREFS, push_types: ['new_lead'] } });
+    expect(await go(s)).toMatchObject({ sent: 0, reason: 'type_push_disabled' });
+  });
+  it('never trusts an unsafe action_url', () => {
+    for (const bad of ['//evil.example', '/\\evil.example', 'https://evil.example/x', 'javascript:alert(1)', '/x\ny']) {
+      expect(buildPayload({ ...GEN, action_url: bad }).url).toBe('/timeline');
+    }
+  });
+  it('Do Not Disturb sends nothing and holds nothing', async () => {
+    const s = setup({ note: GEN, prefs: { ...PREFS, dnd_until: '2026-11-18T13:00:00Z' } });
+    expect(await go(s)).toMatchObject({ sent: 0, reason: 'dnd' });
+    expect(s.webpush.sendNotification).not.toHaveBeenCalled();
+    expect(s.calls.some((c) => c.u.includes('owner_push_deferred'))).toBe(false);
+  });
+  it('an expired Do Not Disturb no longer blocks', async () => {
+    const s = setup({ note: GEN, prefs: { ...PREFS, dnd_until: '2026-11-18T11:00:00Z' } });
+    expect(await go(s)).toMatchObject({ sent: 1 });
+  });
+  it('writes one delivery-log row per channel, and never claims more than the push service accepted', async () => {
+    const s = setup({ note: GEN });
+    await go(s);
+    const log = s.calls.filter((c) => c.u.includes('notification_delivery_log') && c.method === 'POST');
+    expect(log).toHaveLength(1);
+    expect(log[0].body).toEqual([{ notification_id: ID, clerk_user_id: 'user_1', channel: 'push', status: 'sent', attempts: 1 }]);
+  });
+  it('logs a removed endpoint and a failure separately; a missing log table never fails the dispatch', async () => {
+    const gone = setup({ note: GEN, send: async () => { throw Object.assign(new Error('gone'), { statusCode: 410 }); } });
+    await go(gone);
+    expect(gone.calls.find((c) => c.u.includes('notification_delivery_log')).body[0]).toMatchObject({ status: 'removed', reason: 'endpoint_gone' });
+    const s = setup({ note: GEN });
+    const orig = s.fetchImpl.getMockImplementation();
+    s.fetchImpl.mockImplementation(async (u, i) => (String(u).includes('notification_delivery_log') ? { ok: false, status: 404, text: async () => '' } : orig(u, i)));
+    expect(await go(s)).toMatchObject({ sent: 1 });
+  });
+  it('a skipped push is logged with its reason, but a server with no VAPID logs nothing', async () => {
+    const s = setup({ note: GEN, prefs: { ...PREFS, push: false } });
+    await go(s);
+    expect(s.calls.find((c) => c.u.includes('notification_delivery_log')).body[0]).toMatchObject({ channel: 'push', status: 'skipped', reason: 'push_disabled' });
   });
 });

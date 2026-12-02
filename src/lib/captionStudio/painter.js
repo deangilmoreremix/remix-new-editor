@@ -6,7 +6,8 @@
  */
 import { captionPages, pageAt } from './model.js';
 import { capiteStyleById } from './styles.js';
-import { layoutCaptionFrame } from './layout.js';
+import { layoutCaptionFrame, WEIGHT_MOTION, HEAVY_WEIGHT } from './layout.js';
+import { fontStack, resolveWeight, embeddedFont, loadEmbeddedFont } from './fonts/captionFonts.js';
 
 /** Which Capite motion a style uses ('highlight' | 'scale' | 'pop' | 'bounce' | 'glow' | 'box' | 'karaoke'). */
 export function captionAnimation(style = {}) {
@@ -25,9 +26,9 @@ const SCRIPT_FONTS = [
 /** The fallback families a piece of text needs (for example ['Noto Sans JP'] for Japanese). */
 export const scriptFontsFor = (text = '') => SCRIPT_FONTS.filter(([re]) => re.test(text)).map(([, f]) => f);
 const FALLBACKS = ['Noto Sans', ...SCRIPT_FONTS.map(([, f]) => `"${f}"`), 'Arial', 'sans-serif'];
-export const captionFont = (style, px) => `${style.italic ? 'italic ' : ''}${style.bold ? 800 : 500} ${px}px "${style.fontFamily || 'Inter'}", ${FALLBACKS.join(', ')}`;
+export const captionFont = (style, px, weight = resolveWeight(style)) => `${style.italic ? 'italic ' : ''}${weight} ${px}px ${fontStack(style.fontFamily || 'Inter', FALLBACKS.join(', '))}`;
 
-export { layoutWords, layoutCaptionFrame, activePageAt } from './layout.js';
+export { layoutWords, layoutCaptionFrame, activePageAt, WEIGHT_MOTION, HEAVY_WEIGHT } from './layout.js';
 
 const roundRect = (ctx, x, y, w, h, r) => {
   ctx.beginPath();
@@ -57,11 +58,13 @@ export function drawCaptionFrame(ctx, frame, style = {}) {
     ctx.save();
     ctx.translate(w.cx, w.cy);
     ctx.scale(w.scale, w.scale);
-    const lx = -w.width / 2;
+    // A word whose weight moves is centred in its slot (the slot is as wide as the heaviest weight).
+    const lx = w.weight ? 0 : -w.width / 2;
+    if (w.weight) { ctx.font = captionFont(style, fontPx, w.weight); ctx.textAlign = 'center'; }
     if (w.box) { ctx.fillStyle = w.box.color; roundRect(ctx, w.box.x, w.box.y, w.box.w, w.box.h, w.box.r); ctx.fill(); }
     const draw = (color, clipFraction) => {
       ctx.save();
-      if (clipFraction != null) { ctx.beginPath(); ctx.rect(lx, -lineH, w.width * clipFraction, lineH * 2); ctx.clip(); }
+      if (clipFraction != null) { ctx.beginPath(); ctx.rect(w.rtl ? lx + w.width * (1 - clipFraction) : lx, -lineH, w.width * clipFraction, lineH * 2); ctx.clip(); }
       if (w.outlinePx) {
         ctx.lineWidth = w.outlinePx * 2; // the stroke is centred on the glyph edge, so half of it shows outside
         ctx.strokeStyle = w.outlineColor;
@@ -90,7 +93,7 @@ export function paintCaptions(ctx, W, H, captions, style = {}, ms = 0, { pages }
   const fs = frameStyle(style);
   const fontPx = (Math.max(1, Number(style.fontSize) || 6) / 100) * H;
   ctx.save();
-  ctx.font = captionFont(style, fontPx); // measuring happens at the caption's real size
+  ctx.font = captionFont(style, fontPx, WEIGHT_MOTION[style.weightTransition] ? HEAVY_WEIGHT : undefined); // measured at the caption's real size (heaviest weight when it moves)
   const frame = layoutCaptionFrame({ page, style: fs, ms, width: W, height: H, measure: (t) => ctx.measureText(t).width });
   ctx.restore();
   if (!frame) return false;
@@ -117,13 +120,16 @@ export async function ensureCaptionFont(style = {}, text = '') {
   if (typeof document === 'undefined' || !document.fonts) return;
   const family = style.fontFamily || 'Inter';
   const scripts = scriptFontsFor(text);
-  const key = `${family}|${style.bold ? 1 : 0}|${style.italic ? 1 : 0}|${scripts.join(',')}`;
+  // Weight motion draws at its two weights, so both are loaded.
+  const weights = WEIGHT_MOTION[style.weightTransition] || [resolveWeight(style)];
+  const key = `${family}|${weights.join('/')}|${style.italic ? 1 : 0}|${scripts.join(',')}`;
   if (loaded.has(key)) return;
   try {
-    if (!document.fonts.check(`16px "${family}"`)) addFontLink(family, ':ital,wght@0,500;0,800;1,500;1,800');
-    scripts.forEach((f) => { if (!document.fonts.check(`16px "${f}"`)) addFontLink(f, ':wght@500;800'); });
+    const own = embeddedFont(family); // embedded: no request; anything else comes from Google Fonts
+    if (!own && !document.fonts.check(`16px "${family}"`)) addFontLink(family, ':ital,wght@0,300;0,400;0,500;0,700;0,800;1,300;1,400;1,500;1,700;1,800');
+    scripts.forEach((f) => { if (!document.fonts.check(`16px "${f}"`)) addFontLink(f, ':wght@300;400;500;700;800'); });
     await Promise.race([
-      Promise.all([document.fonts.load(captionFont(style, 32), text || undefined), ...scripts.map((f) => document.fonts.load(`800 32px "${f}"`, text))]),
+      Promise.all([...weights.map((wt) => (own ? loadEmbeddedFont(family, { weight: wt, italic: !!style.italic, text }) : document.fonts.load(captionFont(style, 32, wt), text || undefined))), ...scripts.map((f) => document.fonts.load(`800 32px "${f}"`, text))]),
       new Promise((r) => setTimeout(r, 5000)),
     ]);
   } catch { /* fall back to the system font */ }

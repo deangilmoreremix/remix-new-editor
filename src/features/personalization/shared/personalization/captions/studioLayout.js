@@ -9,6 +9,12 @@
  */
 
 const POSITION_Y = { top: 0.08, middle: 0.5, bottom: 0.82 };
+/**
+ * Weight motion: [weight of a word that is not being spoken, weight of the word being spoken]. Same names as the ASS export option.
+ * Callers measure the words at HEAVY so a line never reflows when the active word changes weight; lighter words are centred in their slot.
+ */
+export const WEIGHT_MOTION = { 'light-to-bold': [300, 800], 'bold-to-light': [800, 300] };
+export const HEAVY_WEIGHT = 800;
 const clamp01 = (n) => Math.max(0, Math.min(1, n));
 const easeOutBack = (t) => { const c = 1.70158; const x = t - 1; return 1 + (c + 1) * x * x * x + c * x * x; };
 
@@ -28,6 +34,10 @@ export function activePageAt(pages, ms, holdMs = 600) {
   }
   return null;
 }
+
+const RTL_CHAR = /[\u0590-\u05ff\u0600-\u06ff\u0750-\u077f\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
+/** A line reads right-to-left when most of its words are Hebrew / Arabic script. */
+const isRtlLine = (line) => line.words.filter((w) => RTL_CHAR.test(w.text)).length * 2 > line.words.length;
 
 /** Word-wrap a page's tokens into lines that fit maxWidth. `measure(text) => width` is the only thing that touches a font. */
 export function layoutWords(tokens, measure, maxWidth, uppercase) {
@@ -76,9 +86,14 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
   const words = [];
   lines.forEach((line, li) => {
     const cy = top + li * lineH + lineH / 2;
-    let x = (W - line.width) / 2;
-    if (lineBgColor) lineBoxes.push({ x: x - fontPx * 0.35, y: cy - lineH / 2 + fontPx * 0.06, w: line.width + fontPx * 0.7, h: lineH - fontPx * 0.12, r: fontPx * 0.18, color: lineBgColor });
-    line.words.forEach((w) => {
+    const x0 = (W - line.width) / 2;
+    const rtl = isRtlLine(line);
+    const xs = [];
+    let cursor = x0;
+    (rtl ? line.words.map((_, i) => i).reverse() : line.words.map((_, i) => i)).forEach((i) => { xs[i] = cursor; cursor += line.words[i].width + space; });
+    if (lineBgColor) lineBoxes.push({ x: x0 - fontPx * 0.35, y: cy - lineH / 2 + fontPx * 0.06, w: line.width + fontPx * 0.7, h: lineH - fontPx * 0.12, r: fontPx * 0.18, color: lineBgColor });
+    line.words.forEach((w, wi) => {
+      const x = xs[wi];
       const { fromMs, toMs } = w.token;
       const active = style.highlightActive !== false && ms >= fromMs && ms < toMs;
       const spoken = anim === 'karaoke' && ms >= fromMs;
@@ -89,6 +104,8 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
         else if (anim === 'pop') scale = 0.85 + 0.3 * easeOutBack(progress);
         else if (anim === 'bounce') dy = -Math.sin(progress * Math.PI) * fontPx * 0.18;
       }
+      const motion = WEIGHT_MOTION[style.weightTransition];
+      const weight = motion ? Math.round(motion[0] + (motion[1] - motion[0]) * (active ? progress : 0)) : undefined;
       const glow = anim === 'glow' && active;
       let wipe = null;
       if (anim === 'karaoke') {
@@ -96,7 +113,7 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
         if (f > 0) wipe = { fraction: f, color: hi };
       }
       words.push({
-        text: w.text, width: w.width, cx: x + w.width / 2, cy: cy + dy, scale,
+        text: w.text, width: w.width, cx: x + w.width / 2, cy: cy + dy, scale, rtl, weight,
         // boxed words get a pill behind them, drawn relative to the word's centre
         box: boxed ? { x: -w.width / 2 - fontPx * 0.15, y: -lineH / 2 + fontPx * 0.1, w: w.width + fontPx * 0.3, h: lineH - fontPx * 0.2, r: fontPx * 0.15, color: active ? hi : (style.backgroundColor || 'rgba(0,0,0,0.6)') } : null,
         color: boxed ? '#FFFFFF' : anim === 'karaoke' ? base : ((active || spoken) ? hi : base),
@@ -105,7 +122,6 @@ export function layoutCaptionFrame({ page, style = {}, ms, width: W, height: H, 
         outlineColor: outlined ? (style.strokeColor || '#000000') : null,
         shadow: !lineBgColor && !boxed ? { color: glow ? hi : 'rgba(0,0,0,0.55)', blur: glow ? fontPx * 0.5 : fontPx * 0.2, offsetY: glow ? 0 : 2 } : null,
       });
-      x += w.width + space;
     });
   });
   return { fontPx, lineH, anim, lineBoxes, words };

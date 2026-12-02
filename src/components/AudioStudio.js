@@ -15,8 +15,6 @@ import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { mountModelSelector } from '../lib/modelSelectorUI.js';
 import { showToast } from '../lib/loading.js';
 import { formatErrorMessage } from '../lib/errorMessages.js';
-import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
-import ExampleGallery from './studios/ExampleGallery.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
@@ -307,6 +305,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
         optionBtn.type = 'button';
         optionBtn.className = `w-full text-left px-4 py-2.5 rounded text-xs font-bold transition-all border ${schemaParams[key] === optionValue ? 'text-primary bg-primary/10 border-primary/20' : 'text-zinc-200 border-transparent hover:bg-zinc-900 hover:text-white'}`;
         optionBtn.textContent = optionLabel;
+        optionBtn.dataset.help = 'option';
         optionBtn.addEventListener('click', () => {
           setSchemaParams(prev => ({ ...prev, [key]: optionValue }));
           optionsList.classList.add('hidden');
@@ -424,6 +423,7 @@ function renderSchemaControls(selectedModel, schemaParams, setSchemaParams, cont
           chip.type = 'button';
           chip.className = 'text-[11px] px-3 py-1 bg-zinc-800/80 border border-zinc-700 hover:bg-primary/20 hover:border-primary/45 hover:text-white rounded-full transition-all font-semibold text-zinc-100';
           chip.textContent = `"${ex.slice(0, 35)}${ex.length > 35 ? '...' : ''}"`;
+          chip.dataset.help = 'example prompt';
           chip.addEventListener('click', () => {
             setSchemaParams(prev => ({ ...prev, [key]: ex }));
             textarea.value = ex;
@@ -599,6 +599,7 @@ export function AudioStudio() {
   // Model selector
   const modelWrapper = document.createElement('div');
   modelWrapper.className = 'w-full mb-6 animate-fade-in-up';
+  modelWrapper.dataset.help = 'model';
   modelWrapper.style.animationDelay = '0.1s';
   container.appendChild(modelWrapper);
 
@@ -823,6 +824,7 @@ export function AudioStudio() {
   durationGroup.appendChild(durationLabel);
   const durationRow = document.createElement('div');
   durationRow.className = 'flex gap-2';
+  durationRow.dataset.help = 'duration';
   ['15', '30', '60', '120'].forEach(d => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -849,6 +851,7 @@ export function AudioStudio() {
   voiceGroup.appendChild(voiceLabel);
   const voiceSelect = document.createElement('select');
   voiceSelect.className = 'w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white focus:border-primary focus:outline-none';
+  voiceSelect.dataset.help = 'voice';
   voiceSelect.innerHTML = `
     <option value="female-1">Female 1</option>
     <option value="male-qn-qingse">Male Qingse</option>
@@ -1528,28 +1531,6 @@ export function AudioStudio() {
       addToHistory({ id: job.requestId, url, ...job.historyMeta, timestamp: new Date().toISOString() });
       showToast('Recovered a generation that finished while you were away', 'success');
     },
-  });
-
-  // MiniMax H3 example styles — demos that align with this studio, shown as
-  // examples at the bottom of the controls. Each card opens a detail modal;
-  // "Create This Style" opens this studio pre-filled with the selected style.
-  Promise.all([
-    import('./demos/DemoRail.jsx'),
-    import('../data/minimax/presets.js'),
-  ]).then(([{ createDemoRail }, { minimaxPresets }]) => {
-    const items = minimaxPresets.filter((p) => p.targetStudio === 'AudioStudio');
-    if (!items.length) return;
-    const rail = createDemoRail({
-      items,
-      source: 'minimax',
-      variant: 'rail',
-      title: 'MiniMax H3 Example Styles',
-      subtitle: 'Examples for this studio — click any clip, or create in this style',
-      className: 'mt-10 max-w-6xl mx-auto',
-    });
-    container.appendChild(rail);
-  }).catch((e) => {
-    console.error('[AudioStudio] demo rail failed', e);
   });
 
   return container;

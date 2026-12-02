@@ -9,8 +9,10 @@
 // hero media never blocks FMP. The frame reserves its box, so there is no CLS.
 
 import { requireDemo } from '../../../data/minimaxH3Demos.js';
+import { APP_COUNT } from '../appsData.js';
 import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
+import { openDemoReelModal } from './DemoReelModal.js';
 
 const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
 
@@ -95,7 +97,7 @@ export function CinematicVideoHero() {
           <div>
             <dt class="sr-only">Professional studios included</dt>
             <dd>
-               <span class="block text-2xl font-black text-white sm:text-3xl">34</span>
+               <span class="block text-2xl font-black text-white sm:text-3xl">${APP_COUNT}</span>
                <span class="mt-0.5 block text-xs uppercase tracking-[0.14em] text-gray-500">Professional Studios</span>
             </dd>
           </div>
@@ -154,8 +156,8 @@ export function CinematicVideoHero() {
 
   const secondary = section.querySelector('[data-mmx-hero-secondary]');
 
-  secondary.addEventListener('click', () => {
-    // Stay on the page — jump to the showcase reel.
+  // Fallback if the reel cannot be loaded: jump to the showcase section instead.
+  const scrollToShowcase = () => {
     const target = document.getElementById('made-with-smartvideo');
     if (target) {
       target.scrollIntoView({
@@ -165,6 +167,10 @@ export function CinematicVideoHero() {
     } else {
       goToRoute('explore');
     }
+  };
+
+  secondary.addEventListener('click', () => {
+    openDemoReelModal(secondary, { onUnavailable: scrollToShowcase });
   });
 
   /* ---------------------------------------------------------------- reveal in */

@@ -11,7 +11,7 @@ Supabase project or Netlify site. Tick items off in order; later steps depend on
 
 ## 1. Database migrations
 
-> **Applied on 2026-11-18** to the `VideoRemix Product` Supabase project (all five, plus a small `search_path` follow-up for the two lead helper functions). Skip this section for that project. It remains the reference if you set up another environment. Note the push table is `owner_push_subscriptions`: the project already had an unrelated `push_subscriptions` table owned by the personalization app, so the name was changed to avoid touching it.
+> **Applied on 2026-11-18** to the `VideoRemix Product` Supabase project (all five, plus a small `search_path` follow-up for the two lead helper functions). Skip migrations 1–5 for that project (migrations 6 and 7 below are optional and were not part of that run: check the Migrations list and apply them if you want those features). This section remains the reference if you set up another environment. Note the push table is `owner_push_subscriptions`: the project already had an unrelated `push_subscriptions` table owned by the personalization app, so the name was changed to avoid touching it.
 
 Apply **in this order**. Each is safe to re-run (`if not exists` / guarded), and the app degrades gracefully if one
 is missing, but features below stay off until it is applied.
@@ -34,6 +34,7 @@ Prerequisites that should already be applied (check the Migrations list): `20261
 - [ ] 5 applied (Push). **Apply 4 before or together with the Netlify deploy**: the ingest function falls back safely if it is missing, but country data is lost until then.
 - [ ] 7 applied (optional: quiet-hours summary push)
 - [ ] Saving notification preferences now writes a `push` column, so apply **5 before** anyone saves preferences.
+- [ ] 8 applied: `20261202090000_notifications_core.sql` (notification center, generic events, archive/delete, per-category counts, delivery log, Do Not Disturb). See `docs/notifications.md`.
 
 Note: three older migrations already share a version number (`20261013000000`, `20261104120000`,
 `20261115000000`). This predates this work. If Supabase complains when applying, that is why.

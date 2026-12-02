@@ -17,6 +17,9 @@ describe('interest mapping', () => {
     expect(map[0].interest).toEqual({ type: 'service', label: 'Roof repair' });
     expect(map[1].interest).toBeNull();
     expect(seedInterestMap({ timelineSeconds: 10, tracks: [] })).toEqual([]);
+    // no scenes to read: the sections the owner typed in are kept
+    expect(seedInterestMap({ timelineSeconds: 100, tracks: [] }, [{ id: 'm0', title: 'Intro', start: 0, end: 40, interest: { type: 'topic', label: 'Intro' } }]))
+      .toEqual([{ id: 'm0', title: 'Intro', start: 0, end: 40, interest: { type: 'topic', label: 'Intro' }, clipIds: [] }]);
   });
   it('cleans owner input (types, labels, lengths) and drops unmapped/invalid rows from what is saved', async () => {
     const cleaned = cleanInterestMap([
@@ -48,7 +51,7 @@ function client(o = {}) {
     const q = { table, f: [] };
     const api = {
       select: () => api, eq: (c, v) => { q.f.push([c, v]); return api; }, is: () => api, or: () => api, order: () => api, limit: () => api, range: (a, b) => { q.range = [a, b]; return api; },
-      upsert: async (row) => { calls.push(['upsert', table, row]); const err = o.upsertError?.(row); if (err) return { error: err }; state.prefs = row; return { error: null }; },
+      upsert: async (row) => { calls.push(['upsert', table, row]); if (o.beforeUpsert) await o.beforeUpsert(row); const err = o.upsertError?.(row); if (err) return { error: err }; state.prefs = row; return { error: null }; },
       insert: (row) => { q.ins = row; return api; },
       single: async () => { const r = { id: 'new-proj', name: q.ins.name, ...q.ins }; state.inserted.push(r); return { data: r, error: null }; },
       maybeSingle: async () => {
@@ -149,6 +152,63 @@ describe('Retarget tab', () => {
     expect(upd).toHaveBeenCalledTimes(1);
     expect(upd.mock.calls[0][0].settings.interestMap).toEqual([{ id: 'a', title: 'Roof repair', start: 0, end: 50, interest: { type: 'service', label: 'Roof repair' }, clipIds: ['cta1'] }]);
     expect(panel.querySelector('[data-map-msg]').textContent).toContain('Publish again');
+  });
+  it('for a video with no scenes, lets the owner type sections by time, saves them as interests, and then lists them for editing', async () => {
+    const c = client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } });
+    let settings = {};
+    const upd = vi.fn((patch) => ({ eq: vi.fn(async () => { settings = patch.settings; return { error: null }; }) }));
+    const base = c.from;
+    const tp = { select: () => tp, eq: () => tp, is: () => tp, or: () => tp, order: () => tp, limit: () => tp, update: upd, then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'orig', name: 'Webinar', data: { timelineSeconds: 100, tracks: [{ type: 'video', items: [{ id: 'a', left: 0, width: 100 }] }] }, tags: [], settings }, error: null }) };
+    c.from = (t) => (t === 'timeline_projects' ? tp : base(t));
+    const { panel } = mount(retargetTab, c);
+    await tick(10);
+    expect(panel.querySelectorAll('[data-row]')).toHaveLength(0);
+    expect(panel.textContent).toContain('type the sections by time');
+    panel.querySelector('[data-sections-text]').value = '0:45 Pricing';
+    panel.querySelector('[data-save-sections]').click();
+    await tick(15);
+    expect(upd.mock.calls[0][0].settings.interestMap).toEqual([
+      { id: 'm0', title: 'Intro', start: 0, end: 45, interest: { type: 'topic', label: 'Intro' }, clipIds: [] },
+      { id: 'm1', title: 'Pricing', start: 45, end: 100, interest: { type: 'topic', label: 'Pricing' }, clipIds: [] },
+    ]);
+    expect(panel.querySelectorAll('[data-row]')).toHaveLength(2); // now editable like any other mapping
+  });
+  it('for a video made elsewhere, applies a saved mapping to the published copy so viewers are scored with it', async () => {
+    const c = client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } });
+    const projectUpdates = [];
+    let settings = { source: 'external' };
+    let published = { timelineSeconds: 100, tracks: [{ type: 'video', items: [{ id: 'a', left: 0, width: 100 }] }] };
+    const base = c.from;
+    const tp = { select: () => tp, eq: () => tp, is: () => tp, or: () => tp, order: () => tp, limit: () => tp, update: (patch) => ({ eq: async () => { settings = patch.settings; return { error: null }; } }), then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'orig', name: 'Webinar', data: published, tags: [], settings }, error: null }) };
+    const pv = { select: () => pv, eq: () => pv, is: () => pv, order: () => pv, limit: () => pv, then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'vid-1', title: 'Webinar', published: true, slug: 'w', project: published }, error: null }),
+      update: (patch) => ({ eq: async () => { projectUpdates.push(patch.project); published = patch.project; return { error: null }; } }) };
+    c.from = (t) => (t === 'timeline_projects' ? tp : t === 'published_videos' ? pv : base(t));
+    const { panel } = mount(retargetTab, c);
+    await tick(10);
+    panel.querySelector('[data-sections-text]').value = '0:45 Pricing';
+    panel.querySelector('[data-save-sections]').click();
+    await tick(20);
+    expect(projectUpdates).toHaveLength(1);
+    expect(projectUpdates[0].interestMap.map((m) => m.interest.label)).toEqual(['Intro', 'Pricing']);
+    expect(panel.querySelector('[data-map-stale]').hidden).toBe(true);
+  });
+  it('shows a clear message for sections that cannot be saved, and saves nothing', async () => {
+    const c = client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } });
+    const upd = vi.fn(() => ({ eq: vi.fn(async () => ({ error: null })) }));
+    const base = c.from;
+    const tp = { select: () => tp, eq: () => tp, is: () => tp, or: () => tp, order: () => tp, limit: () => tp, update: upd, then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'orig', name: 'Webinar', data: { timelineSeconds: 100, tracks: [] }, tags: [], settings: {} }, error: null }) };
+    c.from = (t) => (t === 'timeline_projects' ? tp : base(t));
+    const { panel } = mount(retargetTab, c);
+    await tick(10);
+    panel.querySelector('[data-sections-text]').value = 'hello';
+    panel.querySelector('[data-save-sections]').click();
+    await tick();
+    expect(panel.querySelector('[data-sections-msg]').textContent).toMatch(/does not start with a time/);
+    expect(upd).not.toHaveBeenCalled();
   });
   it('without evidence it recommends nothing', async () => {
     const { panel } = mount(retargetTab, client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } }));
@@ -324,6 +384,51 @@ describe('Notifications preferences: per-type push and quiet hours', () => {
     expect(ups).toHaveLength(2);
     expect('push_types' in ups[1][2]).toBe(false);
     expect(panel.querySelector('[data-prefs-msg]').textContent).toMatch(/per-type push choices need a database update/i);
+  });
+  it('with In-app alerts off the Push boxes are disabled and the form says no push or e-mail will be sent', async () => {
+    const { panel } = mount(notificationsTab, client({ prefs: { ...DEFAULT_PREFERENCES, push: true, in_app: true } }), usable());
+    await tick(12);
+    const inapp = panel.querySelector('[name=inapp]'); const hint = () => panel.querySelector('[data-inapp-hint]').textContent;
+    expect(row(panel, 'new_lead').push.disabled).toBe(false);
+    expect(panel.querySelector('[data-group-push]').disabled).toBe(false);
+    expect(hint()).toBe('');
+    change(inapp, false);
+    expect(row(panel, 'new_lead').push.disabled).toBe(true);
+    expect(panel.querySelector('[data-group-push]').disabled).toBe(true);
+    expect(hint()).toMatch(/In-app alerts is off.*no push or e-mail/);
+    change(inapp, true);
+    expect(row(panel, 'new_lead').push.disabled).toBe(false);
+    expect(hint()).toBe('');
+  });
+  it('after saving, a redraw (Mark as read) shows the SAVED quiet hours and push choices, not the values from the first load', async () => {
+    const unread = [{ id: 'n1', type: 'new_lead', title: 'New lead', summary: 's', interest: null, metrics: {}, read_at: null, created_at: '2026-11-10T10:00:00Z' }];
+    const c = client({ notes: unread, prefs: { ...DEFAULT_PREFERENCES, push: true, enabled_types: ['new_lead', 'milestone'], push_types: null } });
+    const { panel } = mount(notificationsTab, c, usable());
+    await tick(12);
+    change(panel.querySelector('[name=quiet]'), true);
+    panel.querySelector('[name=quiet-start]').value = '21:30';
+    change(row(panel, 'milestone').push, false);
+    await submit(panel);
+    panel.querySelector('[data-read]').click();                        // redraws the whole tab
+    await tick(12);
+    expect(panel.querySelector('[name=quiet]').checked).toBe(true);
+    expect(panel.querySelector('[name=quiet-start]').value).toBe('21:30');
+    expect(row(panel, 'milestone').push.checked).toBe(false);
+    expect(row(panel, 'new_lead').push.checked).toBe(true);
+  });
+  it('the push toggle and the preferences form do not overwrite each other when they save at the same time', async () => {
+    let release; const gate = new Promise((r) => { release = r; }); let n = 0;
+    const c = client({ prefs: { ...DEFAULT_PREFERENCES, push: false }, beforeUpsert: async () => { if (n++ === 0) await gate; } }); // the first write is slow
+    const { panel } = mount(notificationsTab, c, usable());
+    await tick(12);
+    const master = panel.querySelector('[name=push]');
+    master.checked = true; master.dispatchEvent(new Event('change', { bubbles: true }));   // write 1: push on (held back)
+    await tick(2);
+    panel.querySelector('[name=threshold]').value = '77';
+    await submit(panel);                                              // write 2: the form
+    release(); await tick(20);
+    expect(c.state.prefs.push).toBe(true);
+    expect(Number(c.state.prefs.interest_threshold)).toBe(77);
   });
   it('quiet hours: off by default, defaults 22:00-07:00 and the browser zone when enabled, saved as jsonb', async () => {
     const c = client({ prefs: null });

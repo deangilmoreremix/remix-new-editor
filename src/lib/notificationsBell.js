@@ -1,3 +1,4 @@
+import { routeHash } from './routeUrl.js';
 /**
  * Header notification bell: unread count for the signed-in owner's video alerts (owner_notifications).
  * Counts come from the owner-only RPC (row-level security), refreshed on load, when the tab regains focus and
@@ -11,7 +12,7 @@
  */
 export const OPEN_FLAG = 'remix_open_projects';
 
-export function createNotificationsBell({ getClient, isSignedIn = () => !!globalThis.window?.Clerk?.user, navigate, intervalMs = 180000, doc = globalThis.document, getRealtime = null, realtimeCheckMs = 300000, toastMs = 6000, getCurrentUserId = null, identityCheckMs = 3000, reconnectCooldownMs = 30000 }) {
+export function createNotificationsBell({ getClient, isSignedIn = () => !!globalThis.window?.Clerk?.user, navigate, intervalMs = 180000, doc = globalThis.document, getRealtime = null, realtimeCheckMs = 300000, toastMs = 6000, getCurrentUserId = null, identityCheckMs = 3000, reconnectCooldownMs = 30000, onOpen = null, onInsertRow = null, onCount = null }) {
   const btn = doc.createElement('button');
   btn.type = 'button';
   btn.className = 'hidden relative p-2 text-secondary hover:text-white transition-colors';
@@ -25,8 +26,10 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
 
   let count = 0; let last = 0; let alive = true; let timer = null;
   let lastReconnect = 0; // when the identity timer last tried to open a missing channel
+  let lastReconnectFor = null; // the owner that attempt was for: a different owner is never held back by the cooldown
   let refreshSeq = 0; // generation counter: a refresh answer is discarded if a newer refresh or an owner change started meanwhile
   const draw = () => {
+    try { onCount?.(count); } catch { /* the host's listener never breaks the bell */ }
     btn.classList.toggle('hidden', !isSignedIn());
     badge.classList.toggle('hidden', count <= 0);
     badge.textContent = count > 99 ? '99+' : String(count);
@@ -47,8 +50,9 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
     return count;
   }
   btn.addEventListener('click', () => {
+    if (typeof onOpen === 'function') { onOpen(btn); return; } // the notification center replaces "open the Projects panel"
     try { sessionStorage.setItem(OPEN_FLAG, '1'); } catch { /* the event below still works on the editor page */ }
-    const hash = globalThis.location?.hash || '';
+    const hash = routeHash(globalThis.location);
     if (/^#\/timeline-classic/.test(hash)) { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } globalThis.dispatchEvent(new CustomEvent('remix:open-projects')); }
     else if (/^#\/timeline(?![-\w])/.test(hash)) globalThis.dispatchEvent(new CustomEvent('remix:open-projects')); // the new editor listens too
     else navigate?.('timeline'); // opens the editor; its Analytics tab reads the flag and shows the alerts
@@ -75,6 +79,8 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
     if (!alive || row.read_at) return;
     count += 1; draw();                                    // immediate; the event below triggers the authoritative refresh
     globalThis.dispatchEvent?.(new CustomEvent('remix:notifications-changed'));
+    // A host that presents live alerts itself (toast, sound, native notification, one tab only) takes over from the inline toast.
+    if (typeof onInsertRow === 'function') { try { onInsertRow(row); } catch { /* ignore */ } return; }
     if (doc.visibilityState === 'visible') {
       const title = String(row.title || row.summary || 'New alert').slice(0, 140);
       showToast(row.type === 'new_lead' && !/^new lead/i.test(title) ? `New lead: ${title}` : title);
@@ -87,9 +93,10 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
   const ownerChanged = (mine) => {
     try { return typeof getCurrentUserId === 'function' && (getCurrentUserId() || '') !== mine.userId; } catch { return false; } // a throwing host callback never breaks the bell
   };
+  const currentOwner = () => { try { return getCurrentUserId() || ''; } catch { return null; } }; // null = unknown (the host callback threw): never mistaken for an owner change
   // Removes the channel AND the previous owner's unread number, so a stale badge is never shown to someone else.
   // (guardedInsert reconnects for whoever is signed in now; the identity timer only watches a channel that still exists.)
-  const dropChannel = () => { ++refreshSeq; last = 0; lastReconnect = 0; count = 0; draw(); return stopRealtime(); };
+  const dropChannel = () => { ++refreshSeq; last = 0; lastReconnect = 0; lastReconnectFor = null; count = 0; draw(); return stopRealtime(); };
   async function guardedInsert(payload, mine) {
     if (!alive || rt !== mine) return;
     if (!isSignedIn() || ownerChanged(mine)) { dropChannel().then(() => ensureRealtime()); return; }               // signed out or another account: drop the channel now
@@ -136,11 +143,16 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
     ? setInterval(() => {
       const cur = rt;
       if (cur) { if (!isSignedIn() || ownerChanged(cur)) dropChannel().then(() => ensureRealtime()); }
-      else if (isSignedIn() && Date.now() - lastReconnect >= reconnectCooldownMs) { lastReconnect = Date.now(); ensureRealtime(); } // signed in but no channel (e.g. after a sign-out and a different sign-in): reconnect, but a failing setup is retried at most once per cooldown
+      else if (isSignedIn() && !rtBusy) {                 // signed in but no channel (e.g. after a sign-out and a different sign-in): reconnect, but a failing setup is retried at most once per cooldown
+        // Only an attempt that can actually start is recorded (while a setup is pending ensureRealtime() does nothing, and the next tick must still be free to try).
+        const who = currentOwner();
+        const ownerSwitched = who !== null && lastReconnectFor !== null && who !== lastReconnectFor; // both known and different
+        if (ownerSwitched || Date.now() - lastReconnect >= reconnectCooldownMs) { lastReconnect = Date.now(); lastReconnectFor = who; ensureRealtime(); }
+      }
     }, identityCheckMs)
     : null;
   refresh(true); ensureRealtime();
   // Clerk usually finishes loading after the header is created: re-check a few times so a signed-in owner sees the bell soon.
   [1500, 4000, 9000].forEach((ms) => setTimeout(() => { if (alive && !isSignedIn()) return; refresh(true); ensureRealtime(); }, ms));
-  return { element: btn, refresh: () => refresh(true), destroy() { alive = false; clearInterval(timer); clearInterval(rtTimer); clearInterval(identityTimer); clearTimeout(toastTimer); toastEl?.remove(); stopRealtime(); globalThis.removeEventListener?.('focus', onFocus); globalThis.removeEventListener?.('remix:notifications-changed', onRead); }, _count: () => count };
+  return { element: btn, refresh: () => refresh(true), setCount(n) { count = Math.max(0, Math.floor(Number(n) || 0)); draw(); }, destroy() { alive = false; clearInterval(timer); clearInterval(rtTimer); clearInterval(identityTimer); clearTimeout(toastTimer); toastEl?.remove(); stopRealtime(); globalThis.removeEventListener?.('focus', onFocus); globalThis.removeEventListener?.('remix:notifications-changed', onRead); }, _count: () => count };
 }

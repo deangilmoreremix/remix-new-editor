@@ -19,6 +19,16 @@ describe('add-to-timeline catalog', () => {
     expect(entries.filter((e) => e.tab === 'endscreens').length).toBeGreaterThan(5);
   });
 
+  it('pause / skip / loop show a caption (the real overlay draws nothing in the editor); what is added is still the real overlay', () => {
+    for (const kind of ['addon-pause', 'addon-skip', 'addon-loop']) {
+      const e = entries.find((x) => x.id === kind)!;
+      const clips = (e.preview as { build: () => Array<{ type: string; addon?: { text?: string } }> }).build();
+      expect(clips[0].type, kind).toBe('overlay-text');
+      expect(clips[0].addon?.text, kind).toMatch(/\w{4}/);
+      expect(createOverlay(kind as never, 0, 6).type, kind).toBe(kind);
+    }
+  });
+
   it('gives every entry a preview that resolves', () => {
     for (const e of entries) expect(previewResolves(e.preview), `${e.id} has no working preview`).toBe(true);
   });
@@ -64,7 +74,8 @@ describe('add-to-timeline catalog', () => {
       expect(calls.length, `${e.id} did nothing`).toBeGreaterThan(0);
       if (e.tab === 'animations') expect(calls).toEqual([`hf:${e.id.slice(3)}`]);
       else if (e.tab === 'motion') expect(calls).toEqual([`mg:${e.id.slice(3)}`]);
-      else if (e.tab === 'overlays') expect(calls).toEqual([`kind:${e.id}`, 'close']);
+      // a design card ('design:<kind>:<design>') creates that kind (with the design); a plain card's id is the kind
+      else if (e.tab === 'overlays') expect(calls).toEqual([`kind:${e.id.startsWith('design:') ? e.id.split(':')[1] : e.id}`, 'close']);
       else if (isConnectTemplate(e.id.slice(4))) expect(calls).toEqual([`phone:${e.id.slice(4)}`]); // asks for the phone first, adds nothing yet
       else expect(calls).toEqual([`tpl:${e.id.slice(4)}`, 'close']);
     }

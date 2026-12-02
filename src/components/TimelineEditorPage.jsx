@@ -99,7 +99,7 @@ import { EnhancedRecorderModal } from './modals/EnhancedRecorderModal.jsx';
 import { TemplateGeneratorModal } from './modals/TemplateGeneratorModal.jsx';
 import { TemplatePreviewModal } from './modals/TemplatePreviewModal.jsx';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
-import { EmailCampaignModal } from './modals/EmailCampaignModal.jsx';
+import * as shareEmail from '../lib/editor/publish/shareEmailBridge.js';
 import { UrlVideoModal } from './modals/UrlVideoModal.jsx';
 import { PageShotModal } from './modals/PageShotModal.jsx';
 import { ContactImporterModal } from './modals/ContactImporterModal.jsx';
@@ -6331,10 +6331,20 @@ export function TimelineEditorPage() {
           // Interest mapping lives with the project (Projects > Retarget); publishing carries it to viewers.
           if (state.projectId) {
             try { state.interestMap = (await (await projectStore()).loadProject(client, state.projectId))?.settings?.interestMap || undefined; } catch { /* publish without a mapping */ }
+          } else if (videoId()) {
+            // An unsaved timeline republished: the video's own project row (made when it was first published) holds the mapping.
+            try {
+              const { data: linked } = await client.from('published_videos').select('project_id').eq('id', videoId()).maybeSingle();
+              if (linked?.project_id) state.interestMap = (await (await projectStore()).loadProject(client, linked.project_id))?.settings?.interestMap || undefined;
+            } catch { /* publish without a mapping */ }
           }
           const project = pub.preparePublishProject(state, { title });
           const id = videoId() || pub.makeSlug();
           const info = await pub.publishVideo(client, { id, project, projectId: state.projectId || null });
+          // An unsaved timeline has no project row, so give the video one: Analytics / Retarget / Alerts need it (accounts only; best-effort).
+          if (!state.projectId && !isGuest()) {
+            try { await (await import('../cinegen/lib/leads/project-link.ts')).enableRetargetForVideo(client, id); } catch { /* the video is published; it can be linked later from Analytics */ }
+          }
           state.publishedVideos = { ...(state.publishedVideos || {}), [publishedKey()]: id };
           debouncedSave();
           // With a business name already chosen, give a new video a readable
@@ -6350,14 +6360,14 @@ export function TimelineEditorPage() {
           } catch { /* the /watch/<id> link always works */ }
           showToast('Published — copy the link to share it', 'success');
           captureProjectThumbnail();
-          return { ...(await pub.getMyVideo(client, id).catch(() => info)), published: true };
+          return { ...shareEmail.remember(pub, await pub.getMyVideo(client, id).catch(() => info)), published: true };
         },
         guest: isGuest,
         async saveLink({ business, slug }) {
           const client = await publishOwnerClient();
           if (business) await pub.claimBusinessSlug(client, business);
           await pub.setVideoSlug(client, videoId(), slug);
-          return pub.getMyVideo(client, videoId());
+          return shareEmail.remember(pub, await pub.getMyVideo(client, videoId()));
         },
         async setPrivacy(privacy) { await pub.setVideoPrivacy(await publishOwnerClient(), videoId(), privacy); },
         async listRevisions() { return pub.listRevisions(await publishOwnerClient(), videoId()); },
@@ -6370,6 +6380,7 @@ export function TimelineEditorPage() {
           return Array.isArray(leads) ? leads.length : null;
         },
         copy: (text) => navigator.clipboard.writeText(text),
+        ...shareEmail.panelOptions({ pub, tokens: () => projectTokens(state.tracks), client: publishOwnerClient, videoId }),
         personalLinks: (link) => {
           const tokens = projectTokens(state.tracks);
           const contacts = listContactProfiles(contactStore);
@@ -7757,19 +7768,8 @@ export function TimelineEditorPage() {
       }
     }
 
-    function openEmailCampaignModal(state, showToast) {
-      try {
-        const modal = new EmailCampaignModal({
-          projectData: state,
-          onComplete: (result) => {
-          },
-          onError: (error) => console.log(`Email campaign creation failed: ${error}`, 'error')
-        });
-        modal.open();
-      } catch (error) {
-        console.error('Email campaign creation failed:', error);
-        showToast(`Email campaign creation failed: ${error.message || error}`, 'error');
-      }
+    function openEmailCampaignModal() {
+      openPanel('sharePanel'); // the Share panel holds the email links (merge-tag link, recipient list, per-contact links)
     }
 
     function openUrlVideoModal(state, showToast) {

@@ -5,13 +5,14 @@
  * from owner-only RPCs; nothing here is static or demo data.
  */
 import {
-  getProjectVideo, loadAudience, seedInterestMap, saveInterestMap, INTEREST_TYPES, loadFollowupComparison,
+  getProjectVideo, loadAudience, seedInterestMap, saveInterestMap, applyMappingToPublished, mappingIsStale, INTEREST_TYPES, loadFollowupComparison,
   listNotifications, markRead, NOTIFICATION_TYPES, NOTIFICATION_GROUPS, groupState, loadPreferences, savePreferences, effectivePushTypes, pushGroupState,
 } from './tabsData.js';
 import { quietToForm, quietFromForm, timeZoneOptions, browserTimeZone, QUIET_NOTE_SUMMARY, QUIET_NOTE_DROPPED } from './quietHours.js';
 import { recommend, SEGMENT_LABELS, SCORE_EXPLANATION } from './retarget/recommendations.js';
 import { listFollowups, loadProject } from './projectStore.js';
 import { launchFollowup } from './retarget/followup.js';
+import { parseSections } from './sectionsText.js';
 import { canonicalUrl, setPublished } from '../publish/publishClient.js';
 import { mountPushCard } from '../../push/pushCard.js';
 
@@ -65,7 +66,7 @@ export function audienceTab(deps) {
 export function retargetTab(deps) {
   return (panel, ctx) => {
     let alive = true;
-    withVideo(panel, ctx, deps, async (client, video) => {
+    const render = async (client, video) => {
       // The list row omits the heavy `data` column; the mapping editor needs the project's scenes.
       const original = (await loadProject(client, ctx.project.id)) || ctx.project;
       const [aud, followups] = await Promise.all([loadAudience(client, video.id, '30d', deps.now?.()), listFollowups(client, original.id)]);
@@ -86,20 +87,32 @@ export function retargetTab(deps) {
           ${map.length ? `<div data-map>${map.map((m, i) => `<div class="sv-section-bar" data-row="${i}"><div><span>${esc(m.title)} <small class="sv-subtitle">${fmtTime(m.start)}–${fmtTime(m.end)}${m.clipIds.length ? ` · ${m.clipIds.length} call${m.clipIds.length === 1 ? '' : 's'} to action` : ''}</small></span></div>
               <div class="sv-custom-range"><label>Type<select data-type="${i}">${INTEREST_TYPES.map((t) => `<option value="${t}" ${(m.interest?.type || 'service') === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
               <label>Product, service or topic<input type="text" maxlength="80" data-label="${i}" value="${esc(m.interest?.label || '')}" placeholder="e.g. Roof repair" /></label></div></div>`).join('')}
-            <button type="button" class="sv-primary-btn" data-save-map>Save mapping</button> <span class="sv-hint" data-map-msg role="status"></span></div>`
-            : '<p class="sv-subtitle">This project has fewer than two scenes. Add scenes to the timeline to map sections to interests.</p>'}
+            <button type="button" class="sv-primary-btn" data-save-map>Save mapping</button> <span class="sv-hint" data-map-msg role="status"></span>
+            <p class="sv-hint" data-map-stale role="status" ${mappingIsStale(original.settings?.interestMap, video.project?.interestMap) ? '' : 'hidden'}>Your saved mapping is not on the published video yet. Publish the video again so viewers use it.</p></div>`
+            : `<p class="sv-subtitle">This video has fewer than two scenes, so there are no sections to map yet. Add scenes in the editor, or type the sections by time here (one per line, like <code>0:45 Pricing</code>). Each section becomes an interest named after it; you can rename them afterwards.</p>
+              <textarea rows="4" data-sections-text aria-label="Sections by time" placeholder="0:00 Intro&#10;0:45 Pricing&#10;1:30 Book a call" style="width:100%"></textarea>
+              <button type="button" class="sv-primary-btn" data-save-sections>Save sections</button> <span class="sv-hint" data-sections-msg role="status"></span>`}
         </div>
         ${compare.length > 1 ? `<div class="sv-card"><h3>Original vs follow-ups</h3><div style="overflow:auto"><table class="pz-table"><thead><tr><th></th><th>Plays</th><th>Completed</th><th>CTA</th><th>Leads</th></tr></thead><tbody>${compare.map((r) => `<tr><td>${esc(r.kind)}: ${esc(r.name)}</td>${r.published ? `<td>${r.plays}</td><td>${r.completion == null ? '—' : r.completion + '%'}</td><td>${r.cta}</td><td>${r.leads}</td>` : '<td colspan="4"><span class="sv-hint">Not published yet</span></td>'}</tr>`).join('')}</tbody></table></div><p class="sv-hint">Last 90 days. Counts are viewing sessions, so compare similar audiences with care.</p></div>` : ''}`);
       const flash = (m) => { const el = root.querySelector('[data-map-msg]'); if (el) el.textContent = m; };
       root.querySelector('[data-save-map]')?.addEventListener('click', async () => {
         const entries = map.map((m, i) => ({ ...m, interest: root.querySelector(`[data-label="${i}"]`).value.trim() ? { type: root.querySelector(`[data-type="${i}"]`).value, label: root.querySelector(`[data-label="${i}"]`).value } : null }));
-        try { const saved = await saveInterestMap(client, original.id, original.settings, entries); original.settings = { ...(original.settings || {}), interestMap: saved }; deps.onInterestMapSaved?.(saved); flash(`Saved ${saved.length} mapping${saved.length === 1 ? '' : 's'}. Publish again to apply it to viewers.`); } catch (e) { flash(e.message); }
+        try { const saved = await saveInterestMap(client, original.id, original.settings, entries); original.settings = { ...(original.settings || {}), interestMap: saved }; deps.onInterestMapSaved?.(saved); if (original.settings.source === 'external') video.project = await applyMappingToPublished(client, video.id, saved); const stale = root.querySelector('[data-map-stale]'); if (stale) stale.hidden = !mappingIsStale(saved, video.project?.interestMap); flash(original.settings.source === 'external' ? `Saved ${saved.length} mapping${saved.length === 1 ? '' : 's'} and applied it to viewers.` : `Saved ${saved.length} mapping${saved.length === 1 ? '' : 's'}. Publish again to apply it to viewers.`); } catch (e) { flash(e.message); }
+      });
+      root.querySelector('[data-save-sections]')?.addEventListener('click', async () => {
+        const say = (m) => { const el = root.querySelector('[data-sections-msg]'); if (el) el.textContent = m; };
+        const parsed = parseSections(root.querySelector('[data-sections-text]').value, Number(original.data?.timelineSeconds) || 0);
+        if (parsed.error) { say(parsed.error); return; }
+        if (!parsed.sections.length) { say('Add at least one section, like 0:45 Pricing.'); return; }
+        const entries = parsed.sections.map((s, i) => ({ id: `m${i}`, title: s.title, start: s.start, end: s.end, interest: { type: 'topic', label: s.title }, clipIds: [] }));
+        try { const saved = await saveInterestMap(client, original.id, original.settings, entries); original.settings = { ...(original.settings || {}), interestMap: saved }; deps.onInterestMapSaved?.(saved); if (original.settings.source === 'external') video.project = await applyMappingToPublished(client, video.id, saved); if (alive) await render(client, video); } catch (e) { say(e.message); }
       });
       root.querySelectorAll('[data-rec]').forEach((b) => b.addEventListener('click', async () => {
         b.disabled = true;
-        try { await launchFollowup({ client, original, followup: recs[Number(b.dataset.rec)].followup, navigate: deps.navigate, videoUrl: url }); } catch (e) { b.disabled = false; deps.onToast?.(e.message, 'error'); }
+        try { await launchFollowup({ client, original, followup: recs[Number(b.dataset.rec)].followup, navigate: deps.navigate, videoUrl: url, openFollowup: deps.openFollowup }); } catch (e) { b.disabled = false; deps.onToast?.(e.message, 'error'); }
       }));
-    });
+    };
+    withVideo(panel, ctx, deps, render);
     return () => { alive = false; };
   };
 }
@@ -112,13 +125,13 @@ export function notificationsTab(deps) {
     (async () => {
       try {
         const client = await deps.getClient();
-        const [page, loadedPrefs] = await Promise.all([listNotifications(client, ctx.project.id), loadPreferences(client)]); let prefs = loadedPrefs;
+        const [page, loadedPrefs] = await Promise.all([listNotifications(client, ctx.project?.id), loadPreferences(client)]); let prefs = loadedPrefs;
         let notes = page.rows; let hasMore = page.hasMore; let pushCard = null;
         if (!alive) return;
         const typeLabel = Object.fromEntries(NOTIFICATION_TYPES);
         const grouped = new Set(NOTIFICATION_GROUPS.flatMap((g) => g.types));
         let pushUsable = false; // master "Send me push notifications" is on and push is set up here (reported by the push card)
-        const pushed = new Set(effectivePushTypes(prefs));
+        let pushed = new Set(effectivePushTypes(prefs)); // all derived from the SAVED prefs again on every draw()
         const typeRow = (k, l) => {
           const canPush = grouped.has(k);
           return `<div style="display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between" data-type-row="${k}">
@@ -139,10 +152,14 @@ export function notificationsTab(deps) {
               <div style="display:flex;flex-direction:column;gap:4px;margin:4px 0 0 24px">${g.types.map((k) => typeRow(k, typeLabel[k] || k)).join('')}</div></fieldset>`).join('')
           + NOTIFICATION_TYPES.filter(([k]) => !grouped.has(k)).map(([k, l]) => typeRow(k, l)).join('');
         const syncGroups = (form) => {
+          // Pushes and e-mails are made from the in-app alert itself: with In-app alerts off no alert is created, so neither is ever sent.
+          const inApp = form.querySelector('[name=inapp]')?.checked !== false;
+          const inAppHint = form.querySelector('[data-inapp-hint]');
+          if (inAppHint) inAppHint.textContent = !inApp && (pushUsable || form.querySelector('[name=email]')?.checked) ? 'In-app alerts is off, so no alerts are created and no push or e-mail is sent. Turn it on to receive them.' : '';
           form.querySelectorAll('[name=pushtype]').forEach((p) => {
             const alert = form.querySelector(`[name=type][value="${p.value}"]`);
             if (alert && !alert.checked) p.checked = false; // Push only exists for alerts that are on
-            p.disabled = !pushUsable || !alert?.checked;
+            p.disabled = !pushUsable || !inApp || !alert?.checked;
           });
           NOTIFICATION_GROUPS.forEach((g) => {
             const box = form.querySelector(`[data-group="${g.id}"]`); if (!box) return;
@@ -152,11 +169,11 @@ export function notificationsTab(deps) {
             const pkids = [...form.querySelectorAll(`[data-group-box="${g.id}"] [name=pushtype]`)].filter((k) => form.querySelector(`[name=type][value="${k.value}"]`)?.checked);
             const pn = pkids.filter((k) => k.checked).length;
             pbox.checked = pkids.length > 0 && pn === pkids.length; pbox.indeterminate = pn > 0 && pn < pkids.length;
-            pbox.disabled = !pushUsable || pkids.length === 0;
+            pbox.disabled = !pushUsable || !inApp || pkids.length === 0;
           });
         };
         const zoneNow = browserTimeZone();
-        const quiet = quietToForm(prefs.quiet_hours, zoneNow);
+        let quiet = quietToForm(prefs.quiet_hours, zoneNow);
         const quietHtml = () => `<fieldset style="border:0;padding:0;margin:12px 0" data-quiet>
               <legend><strong>Quiet hours</strong></legend>
               <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="quiet" ${quiet.enabled ? 'checked' : ''}/> Enable quiet hours</label>
@@ -174,7 +191,16 @@ export function notificationsTab(deps) {
           form.querySelector('[data-quiet-note]').textContent = form.querySelector('[name=quiet-summary]').checked ? QUIET_NOTE_SUMMARY : QUIET_NOTE_DROPPED;
           form.querySelector('[data-quiet-hint]').textContent = r.error || (r.same ? 'From and Until are the same time, so quiet hours are off.' : '');
         };
+        // Every preference write goes through one chain, and each payload is built from the latest saved prefs when it runs, so the push
+        // toggle and the form (or two quick saves) can never overwrite each other's change with a stale copy.
+        let writeChain = Promise.resolve();
+        const savePrefs = (build, saveOpts) => {
+          const run = writeChain.then(async () => { prefs = await savePreferences(client, build(prefs), saveOpts); return prefs; });
+          writeChain = run.catch(() => {});
+          return run;
+        };
         const draw = () => {
+          pushed = new Set(effectivePushTypes(prefs)); quiet = quietToForm(prefs.quiet_hours, zoneNow);
           const root = wrap(panel, `
             <div class="sv-heading"><div><div class="sv-breadcrumb">Owner alerts</div><h1>Notifications</h1></div>${notes.some((n) => !n.read_at) ? '<button type="button" class="sv-secondary-btn" data-read-all>Mark all as read</button>' : ''}</div>
             <div class="sv-card"><h3>History</h3>
@@ -190,6 +216,7 @@ export function notificationsTab(deps) {
               <div class="sv-custom-range"><label>High-interest threshold<input type="number" name="threshold" min="10" max="500" value="${esc(prefs.interest_threshold)}"/></label>
                 <label>Digest<select name="digest"><option value="off">Off</option><option value="daily" ${prefs.digest_frequency === 'daily' ? 'selected' : ''}>Daily</option><option value="weekly" ${prefs.digest_frequency === 'weekly' ? 'selected' : ''}>Weekly</option></select></label></div>
               <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="inapp" ${prefs.in_app ? 'checked' : ''}/> In-app alerts</label>
+              <p class="sv-hint" data-inapp-hint role="status"></p>
               <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="email" ${prefs.email ? 'checked' : ''}/> Email alerts</label>
               <p class="sv-hint">Email alerts go to the address on your account. Pushes and email follow the same quiet hours.</p>
               <button type="submit" class="sv-primary-btn">Save preferences</button> <span class="sv-hint" data-prefs-msg role="status"></span></form>`);
@@ -198,14 +225,14 @@ export function notificationsTab(deps) {
             el.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => ctx.openTab(b.dataset.go)));
             el.querySelector('[data-read]')?.addEventListener('click', async () => { await markRead(client, [n.id]); n.read_at = new Date().toISOString(); deps.onUnreadChanged?.(); draw(); });
             el.querySelector('[data-follow]')?.addEventListener('click', async () => {
-              try { await launchFollowup({ client, original: ctx.project, followup: { interest: n.interest, interestType: n.metrics?.type || 'topic', ctaPurpose: 'learn_more', suggestedMessage: `Follow up on ${n.interest}.` }, navigate: deps.navigate }); } catch (e) { deps.onToast?.(e.message, 'error'); }
+              try { if (!ctx.project) { deps.onToast?.('Open the published video to create a follow-up.', 'error'); return; } await launchFollowup({ client, original: ctx.project, followup: { interest: n.interest, interestType: n.metrics?.type || 'topic', ctaPurpose: 'learn_more', suggestedMessage: `Follow up on ${n.interest}.` }, navigate: deps.navigate }); } catch (e) { deps.onToast?.(e.message, 'error'); }
             });
             if (opts.focusId === n.id) { el.scrollIntoView?.({ block: 'center' }); if (!n.read_at) markRead(client, [n.id]).then(() => { n.read_at = new Date().toISOString(); deps.onUnreadChanged?.(); draw(); }).catch(() => {}); }
           });
           root.querySelector('[data-more]')?.addEventListener('click', async (e) => {
             const btn = e.currentTarget; // currentTarget is null after an await
             btn.disabled = true;
-            try { const next = await listNotifications(client, ctx.project.id, { offset: notes.length }); notes = [...notes, ...next.rows]; hasMore = next.hasMore; draw(); } catch (err) { btn.disabled = false; btn.textContent = err.message || 'Could not load more'; }
+            try { const next = await listNotifications(client, ctx.project?.id, { offset: notes.length }); notes = [...notes, ...next.rows]; hasMore = next.hasMore; draw(); } catch (err) { btn.disabled = false; btn.textContent = err.message || 'Could not load more'; }
           });
           root.querySelector('[data-read-all]')?.addEventListener('click', async () => {
             try {
@@ -224,7 +251,7 @@ export function notificationsTab(deps) {
           pushCard?.destroy(); pushCard = mountPushCard(root, {
             getClient: () => deps.getClient(), pushEnabled: prefs.push, onToast: deps.onToast, ...(deps.push || {}),
             onState: ({ available, on }) => { pushUsable = available && on; const f = root.querySelector('[data-prefs]'); if (f) syncGroups(f); },
-            onPushPref: async (v) => { prefs = await savePreferences(client, { ...prefs, push: v }); },
+            onPushPref: async (v) => { await savePrefs((p) => ({ ...p, push: v })); },
           });
           root.querySelector('[data-prefs]').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -234,10 +261,11 @@ export function notificationsTab(deps) {
             if (q.error) { msg.textContent = `Quiet hours: ${q.error}`; return; }
             try {
               let columnMissing = false;
-              prefs = await savePreferences(client, {
-                ...prefs, enabled_types: [...f.querySelectorAll('[name=type]:checked')].map((x) => x.value), push_types: [...f.querySelectorAll('[name=pushtype]:checked')].map((x) => x.value),
+              const fromForm = { // read now: the form is what the owner sees at the moment of saving
+                enabled_types: [...f.querySelectorAll('[name=type]:checked')].map((x) => x.value), push_types: [...f.querySelectorAll('[name=pushtype]:checked')].map((x) => x.value),
                 interest_threshold: f.querySelector('[name=threshold]').value, digest_frequency: f.querySelector('[name=digest]').value, in_app: f.querySelector('[name=inapp]').checked, email: f.querySelector('[name=email]').checked, quiet_hours: q.value,
-              }, { onPushTypesMissing: () => { columnMissing = true; } });
+              };
+              await savePrefs((p) => ({ ...p, ...fromForm }), { onPushTypesMissing: () => { columnMissing = true; } });
               msg.textContent = columnMissing ? 'Saved. Per-type push choices need a database update, so push still follows your alert selection.' : 'Saved.';
             } catch (err) { msg.textContent = err.message; }
           });

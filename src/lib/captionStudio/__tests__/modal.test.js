@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 const live = vi.hoisted(() => ({ start: null }));
 vi.mock('../live.js', async (orig) => ({ ...(await orig()), liveSpeechSupported: () => true, startLiveCaptions: (...a) => live.start(...a) }));
 
-import { CaptionStudioModal } from '../modal.js';
+import { CaptionStudioModal, surfaceTheme } from '../modal.js';
 import { burnWithRecorder } from '../burn.js';
 
 const words = (...t) => t.map((text, i) => ({ text: (i ? ' ' : '') + text, startMs: i * 400, endMs: i * 400 + 400, timestampMs: i * 400 + 200, confidence: null }));
@@ -116,5 +116,85 @@ describe('rendering by recording: the wait for the video to open', () => {
     await vi.advanceTimersByTimeAsync(20001);
     await assertion;
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+  });
+});
+
+describe('host surface theme', () => {
+  it('applies the host surfaces to the dialog and keeps defaults otherwise', () => {
+    const m = open({ accentColor: '#22d3ee', theme: { bg: '#0a0a0a', card: 'rgba(17, 17, 17, 1)', line: 'rgba(255,255,255,0.08)' } });
+    const style = document.querySelector('.csm-dialog').getAttribute('style');
+    expect(style).toContain('--app-primary:#22d3ee');
+    expect(style).toContain('--bg:#0a0a0a');
+    expect(style).toContain('--card:rgba(17, 17, 17, 1)');
+    expect(style).not.toContain('--ink');
+    m.close?.();
+  });
+  it('drops anything that is not a plain colour', () => {
+    expect(surfaceTheme({ bg: 'red;background:url(x)', card: 'url(javascript:1)', ink: '#fff', mute: '"><script>', nope: '#000', line: 'var(--x)' })).toEqual({ ink: '#fff' });
+    expect(surfaceTheme(null)).toEqual({});
+  });
+});
+
+describe('player controls and views', () => {
+  const stageVideo = () => document.querySelector('.csm-stage video');
+  it('steps a frame at a time and pauses', () => {
+    const m = open({ videoUrl: 'blob:orig' });
+    const v = stageVideo();
+    Object.defineProperty(v, 'duration', { value: 10, configurable: true });
+    v.pause = vi.fn(); v.currentTime = 1;
+    m.stepFrame(1);
+    expect(v.pause).toHaveBeenCalled();
+    expect(v.currentTime).toBeCloseTo(1 + 1 / 30, 5);
+    m.stepFrame(-1); m.stepFrame(-1);
+    expect(v.currentTime).toBeCloseTo(1 - 1 / 30, 5);
+    v.currentTime = 0; m.stepFrame(-1);
+    expect(v.currentTime).toBe(0);
+  });
+  it(', and . step frames from the keyboard but not while typing', () => {
+    const m = open({ videoUrl: 'blob:orig' });
+    const spy = vi.spyOn(m, 'stepFrame');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '.', bubbles: true }));
+    expect(spy).toHaveBeenCalledWith(1);
+    const input = document.createElement('input'); document.body.appendChild(input);
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: ',', bubbles: true }));
+    expect(spy).toHaveBeenCalledTimes(1);
+    input.remove();
+  });
+  it('switches between the original and the rendered video, and falls back when the render is gone', () => {
+    const m = open({ videoUrl: 'blob:orig' });
+    m.result = { url: 'blob:burned', ext: 'mp4' };
+    m.setView(true);
+    expect(m.viewResult).toBe(true);
+    expect(stageVideo().getAttribute('src') || stageVideo().src).toContain('blob:burned');
+    m.setView(false);
+    expect(stageVideo().src).toContain('blob:orig');
+    m.setView(true); m.result = null; m.loop();
+    expect(m.viewResult).toBe(false);
+  });
+  it('shows the pipeline steps while working', () => {
+    const m = open({});
+    m.busy = { text: 'Downloading the free speech model… 40%', progress: 0.4, kind: 'transcribe' };
+    expect(m.progressHtml()).toMatch(/csm-steps/);
+    expect(m.progressHtml()).toMatch(/class="done">Read audio/);
+    expect(m.progressHtml()).toMatch(/class="on">Speech model/);
+    m.busy = { text: 'Rendering captions into the video…', progress: 0.99, kind: 'render' };
+    expect(m.progressHtml()).toMatch(/class="on">Finalize/);
+  });
+});
+
+describe('light scheme', () => {
+  it('flips the surfaces and the translucent washes, and lets the host override single colours', () => {
+    expect(surfaceTheme({ scheme: 'light' })).toMatchObject({ bg: '#faf7f2', ink: '#1d1b17', wash: '0 0 0' });
+    expect(surfaceTheme({ scheme: 'light', bg: '#ffffff' }).bg).toBe('#ffffff');
+    expect(surfaceTheme({ scheme: 'dark' })).toEqual({});
+    const m = open({ theme: { scheme: 'light' } });
+    expect(document.querySelector('.csm-dialog').getAttribute('style')).toContain('--wash:0 0 0');
+    m.close?.();
+  });
+  it('keeps no white-alpha colour in the stylesheet that a light scheme could not flip', () => {
+    open({});
+    const css = [...document.querySelectorAll('style')].map((e) => e.textContent).join('');
+    expect(css).not.toMatch(/rgba\(255,255,255,\.\d+\)/);
+    expect(css).toMatch(/rgb\(var\(--wash,255 255 255\) \/ \.\d+\)/);
   });
 });
