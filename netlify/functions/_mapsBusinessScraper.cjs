@@ -182,7 +182,7 @@ async function readListing(page, href, timeLeft) {
  * Scrapes up to `limit` listings with an already launched Playwright browser; listings are opened a few at a time.
  * Returns { ok, blocked, rows, error }. Never throws.
  */
-async function scrapeMapsListings(browser, { keyword, location, limit = 10, deadlineMs = 22000, debug = false, concurrency = 3, sink = null }) {
+async function scrapeMapsListings(browser, { keyword, location, limit = 10, deadlineMs = 22000, debug = false, concurrency = 3, sink = null, detail = false }) {
   const startedAt = Date.now()
   const timeLeft = () => deadlineMs - (Date.now() - startedAt)
   const max = Math.max(1, Math.min(MAX_LISTINGS_HARD_CAP, Number(limit) || 10))
@@ -238,7 +238,9 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
       }).catch(() => null))
     }
     // Per-listing reads only add detail (full-week hours) and only when plenty of time is left.
-    if (cardRows.length >= 1 && timeLeft() < 5500) {
+    // Opening each listing page is too slow for a serverless request (several seconds apiece), so the card pass is the
+    // normal result; listing reads run only when a caller explicitly asks for them (`detail: true`) and time allows.
+    if (cardRows.length >= 1 && (!detail || timeLeft() < 14000)) {
       return { ok: true, blocked: false, rows: cardRows, ...(debug ? { debug: debugOut, timings } : {}) }
     }
     hrefs = hrefs.slice(0, 3)

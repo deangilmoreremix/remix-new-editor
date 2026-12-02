@@ -22,6 +22,18 @@ describe('mergeEnhancement', () => {
     expect(out[0]).toMatchObject({ website: 'https://acme.com', rating: 4.7, reviewCount: 80, openingHours: 'Mo-Fr 9-5', osmId: '1' })
     expect(out[0].sources).toEqual(expect.arrayContaining(['OPENSTREETMAP', 'GOOGLE_MAPS']))
   })
+  it('pairs a Maps card (no city) with its OSM duplicate by name and nearby coordinates', () => {
+    const osmRec = osm({ name: "Joe's Slice of Sicily", city: 'Austin', region: 'TX', latitude: 30.26192, longitude: -97.7889 })
+    const card = maps({ id: 'maps-joes', name: 'Joes Slice of Sicily', city: undefined, region: undefined, address: 'Inside Barton Hills Market', latitude: 30.2619242, longitude: -97.7888, rating: 4.8 })
+    const out = mergeEnhancement([osmRec], [card])
+    expect(out).toHaveLength(1)
+    expect(out[0]).toMatchObject({ rating: 4.8, city: 'Austin', osmId: '1' })
+  })
+  it('does not pair same-named businesses that are far apart', () => {
+    const osmRec = osm({ name: 'Pizza Hut', city: 'Austin', region: 'TX', latitude: 30.26, longitude: -97.75 })
+    const card = maps({ id: 'maps-ph', name: 'Pizza Hut', city: undefined, region: undefined, latitude: 30.4, longitude: -97.7 })
+    expect(mergeEnhancement([osmRec], [card])).toHaveLength(2)
+  })
   it('adds non-matching Maps businesses and keeps every OSM record', () => {
     const out = mergeEnhancement([osm({}), osm({ id: 'osm-node-2', osmId: '2', name: 'Bay Homes' })], [maps({ name: 'Sunshine Properties', id: 'maps-sun' })])
     expect(out.map((r) => r.name).sort()).toEqual(['Acme Realty', 'Bay Homes', 'Sunshine Properties'])

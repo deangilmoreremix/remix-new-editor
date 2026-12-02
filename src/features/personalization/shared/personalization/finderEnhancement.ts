@@ -19,8 +19,42 @@ const sourceOf = (r: BusinessDiscoveryRecord): Source => (r.source === 'GOOGLE_M
  * one record: the richest wins, gaps are filled from the other. Matched records are re-scored; the list is re-ranked.
  * `current` records that match nothing are returned untouched, so this can only add information.
  */
-export function mergeEnhancement(current: BusinessDiscoveryRecord[], extra: BusinessDiscoveryRecord[]): BusinessDiscoveryRecord[] {
-  if (extra.length === 0) return current
+/** Metres between two coordinates (haversine). */
+function metersBetween(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const rad = (d: number) => (d * Math.PI) / 180
+  const h = Math.sin(rad(bLat - aLat) / 2) ** 2 + Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(rad(bLng - aLng) / 2) ** 2
+  return 6_371_000 * 2 * Math.asin(Math.sqrt(h))
+}
+
+/**
+ * Search cards give a street address but no city, so the same business from another source would not match on name+city.
+ * When an extra record has the same normalized name as a current one and is within 250 m (or one name has no coordinates
+ * but the other contains it), borrow the current record's city/region/postal code so the normal identity merge pairs them.
+ */
+/** Name with every non-letter/digit removed ("Joe's Slice" and "Joes Slice" compare equal), minus legal suffixes. */
+const squash = (n: string): string => n.toLowerCase().replace(/\b(llc|inc|co|corp|ltd|the)\b/g, '').replace(/[^a-z0-9]/g, '')
+
+function alignWithCurrent(current: BusinessDiscoveryRecord[], extra: BusinessDiscoveryRecord[]): BusinessDiscoveryRecord[] {
+  return extra.map((e) => {
+    if (e.city && e.region) return e
+    const name = squash(e.name)
+    if (!name) return e
+    const match = current.find((c) => {
+      const cn = squash(c.name)
+      if (!cn || (cn !== name && !(cn.length > 4 && name.length > 4 && (cn.includes(name) || name.includes(cn))))) return false
+      if (typeof c.latitude === 'number' && typeof c.longitude === 'number' && typeof e.latitude === 'number' && typeof e.longitude === 'number') {
+        return metersBetween(c.latitude, c.longitude, e.latitude, e.longitude) <= 250
+      }
+      return cn === name && !!c.city
+    })
+    if (!match) return e
+    return { ...e, city: e.city || match.city, region: e.region || match.region, postalCode: e.postalCode || match.postalCode, name: squash(e.name) === squash(match.name) ? match.name : e.name }
+  })
+}
+
+export function mergeEnhancement(current: BusinessDiscoveryRecord[], rawExtra: BusinessDiscoveryRecord[]): BusinessDiscoveryRecord[] {
+  if (rawExtra.length === 0) return current
+  const extra = alignWithCurrent(current, rawExtra)
   const currentKeys = new Set(current.flatMap(identityKeys))
   const extraKeys = new Set(extra.flatMap(identityKeys))
   const merged = mergeDuplicates([...current, ...extra])

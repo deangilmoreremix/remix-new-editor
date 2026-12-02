@@ -72,7 +72,7 @@ function createHandler(overrides = {}) {
       const work = (async () => {
         browser = await deps.launchBrowser()
         const launchedMs = Date.now() - startedAt
-        const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit || 6, deadlineMs: Math.max(5000, HARD_LIMIT_MS - launchedMs - 2500), debug: body.debug === true, sink })
+        const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit || 6, deadlineMs: Math.max(5000, HARD_LIMIT_MS - launchedMs - 2500), debug: body.debug === true, detail: body.detail === true, sink })
         return body.debug === true ? { ...result, launchedMs } : result
       })()
       const stop = new Promise((resolve) => { timer = setTimeout(() => resolve({ ok: true, blocked: false, rows: sink.rows, partial: true }), HARD_LIMIT_MS) })
