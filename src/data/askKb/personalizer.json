@@ -148,7 +148,7 @@
     },
     {
       "feature": "Record a video",
-      "explanation": "The 'Record a video' button in the top bar (tooltip 'Record your screen and camera, then use the video here') opens the Recorder studio (#/recorder) as an ordinary page. There you record, edit and export a video.",
+      "explanation": "The 'Record a video' button in the top bar (tooltip 'Open the Recorder to record your screen and camera') opens the Recorder studio (#/recorder) as an ordinary page. There you record, edit and export a video.",
       "whyToUse": "Make a video for your page or email without leaving the app.",
       "inputRequired": "Camera, microphone or screen permission in the Recorder.",
       "restrictions": "It only opens the Recorder: the exported video is not sent back to the canvas. 'Use this video' appears only when the Recorder is opened from Video Outreach, so download the export and add it yourself (for example as a Video element's Source URL)."

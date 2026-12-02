@@ -135,7 +135,7 @@
     },
     {
       "feature": "Opening the Recorder from other studios",
-      "explanation": "The Recorder is not a side-menu entry; you reach it from the studios that need a video. In Video Outreach's Record step, 'Or open the Full Recorder (captions, scenes, B-roll) →' opens it full screen over the studio; its Export tab then shows 'Use this video', which closes the Recorder and sets the export as the campaign video, and a Close button leaves without one. In Personalizer's top bar, 'Record a video' (tooltip 'Record your screen and camera, then use the video here') opens the Recorder as an ordinary page. You can also go to #/recorder directly.",
+      "explanation": "The Recorder is not a side-menu entry; you reach it from the studios that need a video. In Video Outreach's Record step, 'Or open the Full Recorder (captions, scenes, B-roll) →' opens it full screen over the studio; its Export tab then shows 'Use this video', which closes the Recorder and sets the export as the campaign video, and a Close button leaves without one. In Personalizer's top bar, 'Record a video' (tooltip 'Open the Recorder to record your screen and camera') opens the Recorder as an ordinary page. You can also go to #/recorder directly.",
       "whyToUse": "Record and polish a video, then bring it into the studio that needs it.",
       "inputRequired": "None to open; camera, microphone and screen permission to record.",
       "restrictions": "'Use this video' only appears when the Recorder is opened from Video Outreach. Opened from Personalizer, the Recorder does not hand the video back: export it and use Download. Projects and takes stay in this browser."
