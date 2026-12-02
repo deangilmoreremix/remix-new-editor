@@ -55,7 +55,7 @@ describe('See tab: Made with this studio', () => {
   });
 
   it('shows nothing extra for a lesson with no curated examples', async () => {
-    await mount('21-agents-and-automation::05-timeline-editor');
+    await mount('21-agents-and-automation::13-smart-video-scheduler');
     expect(host.textContent).not.toContain('Made with this studio');
   });
 });
