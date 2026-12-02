@@ -90,4 +90,30 @@ export const routes = [
   [/^health$/, async () => ({ status: 'ok', baseUrl: PIXABAY_ORIGIN, hasServerKey: Boolean((process.env.PIXABAY_API_KEY || '').trim()) })],
 ];
 
-export const handler = makeHandler('pixabay', routes, { cacheSeconds: 86400 });
+const apiHandler = makeHandler('pixabay', routes, { cacheSeconds: 86400 });
+
+// Copy of a Pixabay file for the browser. cdn.pixabay.com sends no CORS headers, so the page cannot fetch it itself, and
+// Pixabay forbids permanent hotlinking, so the page must hold its own copy. Netlify caps a response at 6 MB (base64 adds a third).
+export const DOWNLOAD_HOST = 'cdn.pixabay.com';
+export const MAX_DOWNLOAD_BYTES = 4_200_000;
+const plain = (statusCode, message) => ({ statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ok: false, error: { message } }) });
+
+export async function downloadFile(rawUrl, fetchImpl = globalThis.fetch) {
+  let url;
+  try { url = new URL(String(rawUrl || '')); } catch { return plain(400, 'A Pixabay file URL is required.'); }
+  if (url.protocol !== 'https:' || url.hostname !== DOWNLOAD_HOST) return plain(400, 'Only Pixabay files can be copied.');
+  const res = await fetchImpl(url.toString(), { redirect: 'error' });
+  if (!res.ok) return plain(502, `Pixabay returned ${res.status}.`);
+  const declared = Number(res.headers.get('content-length') || 0);
+  if (declared > MAX_DOWNLOAD_BYTES) return plain(413, 'This file is too large to copy. Try a smaller result.');
+  const buf = Buffer.from(await res.arrayBuffer());
+  if (buf.length > MAX_DOWNLOAD_BYTES) return plain(413, 'This file is too large to copy. Try a smaller result.');
+  return { statusCode: 200, isBase64Encoded: true, body: buf.toString('base64'), headers: { 'Content-Type': res.headers.get('content-type') || 'application/octet-stream', 'Cache-Control': 'private, max-age=3600' } };
+}
+
+export const handler = async (event) => {
+  if (event.httpMethod === 'GET' && /\/download\/?$/.test(event.path || '')) {
+    try { return await downloadFile(event.queryStringParameters?.url); } catch { return plain(502, 'Could not copy this file.'); }
+  }
+  return apiHandler(event);
+};
