@@ -21,12 +21,12 @@ export const PAGE_SIZE = 1000;
 export const MAX_PAGES = 10; // at most 10,000 deferred rows are looked at per run; the rest wait for the next run
 const DELETE_CHUNK = 50;
 
-const LABELS = [['New lead', 'new lead', 'new leads'], ['Retarget', 'retarget alert', 'retarget alerts'], ['Video', 'video update', 'video updates']];
+const LABELS = [['New lead', 'new lead', 'new leads'], ['Retarget', 'retarget alert', 'retarget alerts'], ['Video', 'video update', 'video updates'], ['Other', 'other alert', 'other alerts']];
 
 /** Notification types -> counts per category. */
 export function summaryCounts(types) {
   const counts = {};
-  for (const t of types) { const c = CATEGORY_BY_TYPE[t]; if (c) counts[c] = (counts[c] || 0) + 1; }
+  for (const t of types) { if (t === 'daily_digest') continue; const c = CATEGORY_BY_TYPE[t] || 'Other'; counts[c] = (counts[c] || 0) + 1; }
   return counts;
 }
 

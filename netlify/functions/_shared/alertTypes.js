@@ -14,3 +14,19 @@ export const CATEGORY_BY_TYPE = Object.freeze({
 
 /** Results of the owner's own scheduled posts: always shown, they are not part of the retarget opt-in list. */
 export const PUBLISH_TYPES = Object.freeze(['post_published', 'post_failed']);
+
+/** Labels for the generic `category` column (owner_notifications.category). */
+export const CATEGORY_LABELS = Object.freeze({
+  leads: 'Lead', hot_prospects: 'Hot prospect', video_engagement: 'Video', personalization: 'Personalization',
+  video_production: 'Video', image_production: 'Image', social: 'Publishing', email_outreach: 'Email',
+  analytics: 'Analytics', workflows: 'Workflow', account: 'Account', system: 'Alert',
+});
+
+/** The retarget alert types the owner opts into one by one (enabled_types). Every other type (studio, system, ...) follows the push switch only. */
+export const RETARGET_TYPES = Object.freeze(Object.keys(CATEGORY_BY_TYPE).filter((t) => !PUBLISH_TYPES.includes(t)));
+
+/** A same-site relative link ("/path"), or null. Never "//host", "/\\host" or an absolute URL. */
+export function safeActionUrl(raw) {
+  const u = String(raw ?? '');
+  return u.length > 0 && u.length <= 500 && /^\/[^/\\]/.test(u) && !/[\u0000-\u001f]/.test(u) ? u : (u === '/' ? '/' : null);
+}
