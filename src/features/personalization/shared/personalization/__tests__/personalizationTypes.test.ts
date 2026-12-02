@@ -24,7 +24,7 @@ describe('personalization type registry', () => {
   })
 
   it('keeps free local lip sync, cloning, translation and talking photo off', () => {
-    for (const id of ['lipsync-local', 'voice-clone', 'translate', 'talking-photo', 'avatar', 'dubbing', 'batch-queue']) {
+    for (const id of ['lipsync-local', 'voice-clone', 'talking-photo', 'avatar', 'dubbing', 'batch-queue']) {
       const feat = all.find((x) => x.id === id)!
       expect(feat, id).toBeTruthy()
       expect(featureAvailability(feat, device).selectable, id).toBe(false)
@@ -70,13 +70,14 @@ describe('model capability registry', () => {
     for (const m of MODEL_CAPABILITIES.filter((x) => x.status === 'research' || x.status === 'blocked')) expect(m.license.verified).toBe(false)
   })
 
-  it('has no production lip sync, cloning or translation engine, and blocks original Wav2Lip', () => {
-    for (const cap of ['lip-sync-local', 'voice-cloning', 'translation', 'talking-photo', 'avatar-3d'] as const) expect(usableEngines(cap)).toEqual([])
+  it('has no production lip sync, cloning, talking-photo or avatar engine (translation is the one verified addition), and blocks original Wav2Lip', () => {
+    for (const cap of ['lip-sync-local', 'voice-cloning', 'talking-photo', 'avatar-3d'] as const) expect(usableEngines(cap)).toEqual([])
+    expect(usableEngines('translation').map((m) => m.id)).toEqual(['opus-mt'])
     expect(MODEL_CAPABILITIES.find((m) => m.id === 'wav2lip-original')!.status).toBe('blocked')
   })
 
-  it('does not advertise translation languages and lists only verified TTS languages', () => {
-    expect(verifiedLanguages('translation')).toEqual([])
+  it('advertises only the verified translation languages and the verified TTS language', () => {
+    expect(verifiedLanguages('translation').sort()).toEqual(['de', 'en', 'es', 'fr'])
     expect(verifiedLanguages('tts')).toEqual(['en'])
   })
 })

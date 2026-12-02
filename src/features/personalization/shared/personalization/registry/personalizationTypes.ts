@@ -127,8 +127,8 @@ export const PERSONALIZATION_CATEGORIES: readonly PersonalizationCategory[] = [
     id: 'language', label: 'Language & Dubbing', icon: 'Languages', summary: 'Transcription now; translation and dubbing after language validation.',
     features: [
       f('transcribe', 'Automatic transcription', 'Word-level transcript in your browser.', 'local', 'ready', { requires: ['stt'], existing: 'localAI/engine.transcribeVideo' }),
-      f('translate', 'Local translation', 'Not available: no language pair has been validated.', 'local', 'planned', { requires: ['translation'] }),
-      f('dubbing', 'Multilingual dubbing', 'Planned; depends on translation and voices per language.', 'local', 'planned'),
+      f('translate', 'Local translation (text)', 'Translate overlay, caption and CTA text in your browser: English with Spanish, French and German. Names are protected and the result is editable.', 'local', 'ready', { requires: ['translation'], existing: 'localAI/translation/LocalTranslationEngine' }),
+      f('dubbing', 'Multilingual dubbing (spoken)', 'Planned: the local voices are English only, so translated speech is not offered yet.', 'local', 'planned'),
     ],
   },
   {

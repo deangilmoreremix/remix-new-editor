@@ -67,10 +67,10 @@ export const MODEL_CAPABILITIES: readonly ModelCapability[] = [
     notes: 'Candidate; useful mainly with TalkingHead (viseme output). Verify licence of code and bundled voices.',
   },
   {
-    id: 'opus-mt', name: 'OPUS-MT (Helsinki-NLP, via Transformers.js)', capability: 'translation', status: 'research', local: true,
-    license: { id: 'unknown', verified: false, commercialUse: 'unknown', note: 'Per-language-pair model cards must each be checked (attribution may apply).' },
-    languages: [], features: {}, sourceUrl: 'https://huggingface.co/Helsinki-NLP',
-    notes: 'Not implemented. Language list stays empty until each pair is validated in a browser; unsupported languages are never advertised.',
+    id: 'opus-mt', name: 'OPUS-MT (Helsinki-NLP, via Transformers.js)', capability: 'translation', status: 'production', local: true,
+    license: { id: 'apache-2.0 / cc-by-4.0 (per pair)', verified: true, commercialUse: true, note: 'Read from huggingface.co/api/models/Helsinki-NLP/opus-mt-<pair>: en-es, en-fr, es-en, fr-en, de-en are apache-2.0; en-de is cc-by-4.0 and needs attribution (added automatically). The Xenova ONNX conversions carry no licence of their own and derive from these.' },
+    languages: ['en', 'es', 'fr', 'de'], features: {}, sourceUrl: 'https://huggingface.co/Helsinki-NLP',
+    notes: 'Text only. Verified in Chromium: en to es/fr/de and es/fr/de to en (names protected by placeholders; raw braces are unsafe). Domain words can be mistranslated (quote, appointment), so output is editable. Spoken translation is NOT offered: local voices are English only.',
   },
   {
     id: 'mediapipe-face-landmarker', name: 'MediaPipe Face Landmarker', capability: 'face-tracking', status: 'research', local: true,
