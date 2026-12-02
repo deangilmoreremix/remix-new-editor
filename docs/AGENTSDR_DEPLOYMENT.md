@@ -7,9 +7,17 @@ smartvid.app  --iframe-->  https://agentsdr.smartvid.app  -->  Beam pod (Postgre
 ```
 
 ## 1. Create the Beam secrets
+Run these on a machine where you are logged in to Beam (`beam login`). The Beam CLI talks gRPC to `gateway.beam.cloud`, which the Claude Code cloud sandbox cannot reach.
+```bash
+beam secret create BETTER_AUTH_SECRET "$(openssl rand -hex 32)"
+beam secret create INTEGRATION_CREDENTIALS_KEY "$(openssl rand -hex 32)"
+beam secret create UNSUBSCRIBE_SECRET "$(openssl rand -hex 32)"
+beam secret create APP_URL "https://agentsdr.smartvid.app"
+beam secret list
+```
 `BETTER_AUTH_SECRET`, `INTEGRATION_CREDENTIALS_KEY`, `UNSUBSCRIBE_SECRET`: each a random value (`openssl rand -hex 32`). **Back up `INTEGRATION_CREDENTIALS_KEY`**: it encrypts every user's saved Gmail / Unipile / enrichment keys, and losing it makes them unreadable.
 `APP_URL`: `https://agentsdr.smartvid.app` (no trailing slash).
-Needed for sign-up emails in production: `RESEND_API_KEY`, `AUTH_EMAIL_FROM`. Optional: `CRON_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
+Only these four are listed in `beam/app.py`, because Beam requires every listed secret to exist. Optional extras: `RESEND_API_KEY` + `AUTH_EMAIL_FROM` (sign-up and reset emails; upstream requires them in production), `CRON_SECRET`, `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`. Create each with `beam secret create`, add its name to `SECRETS` in `beam/app.py`, and redeploy.
 Sign-up is `invite-only` (`AUTH_SIGNUP` in `beam/app.py`): the first-run page creates the admin, who invites everyone else.
 
 ## 2. Deploy

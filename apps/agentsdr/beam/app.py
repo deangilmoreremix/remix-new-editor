@@ -6,7 +6,11 @@ Create the secrets first; see docs/AGENTSDR_DEPLOYMENT.md. Exactly one instance:
 """
 from beam import DurableDisk, Image, Pod
 
-SECRETS = ["BETTER_AUTH_SECRET", "INTEGRATION_CREDENTIALS_KEY", "UNSUBSCRIBE_SECRET", "APP_URL", "RESEND_API_KEY", "AUTH_EMAIL_FROM", "CRON_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"]
+# Beam requires every secret listed here to exist, so only the four AgentSDR cannot start without are listed.
+# Optional extras: create the secret first (`beam secret create NAME VALUE`), then add its name to this list and redeploy.
+#   RESEND_API_KEY + AUTH_EMAIL_FROM (sign-up / reset emails; upstream requires them in production), CRON_SECRET,
+#   GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET (Google sign-in).
+SECRETS = ["BETTER_AUTH_SECRET", "INTEGRATION_CREDENTIALS_KEY", "UNSUBSCRIBE_SECRET", "APP_URL"]
 
 pod = Pod(
     name="agentsdr",
