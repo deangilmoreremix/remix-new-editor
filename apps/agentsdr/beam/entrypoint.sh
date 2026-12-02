@@ -4,7 +4,7 @@
 # SMARTAGENTSDR_SSO_SECRET (>= 32 chars, same value as the SmartVideo servers) SMARTAGENTSDR_OPERATOR_EMAILS (comma separated)
 # Run exactly ONE instance: the scheduled jobs run inside the app process.
 set -euo pipefail
-DATA="${DATA:-/data}"; PGBIN=/usr/lib/postgresql/16/bin; PGPORT=15432
+DATA="${DATA:-/data}"; PGBIN=/usr/lib/postgresql/16/bin; PGPORT=15432; export DATA
 for v in BETTER_AUTH_SECRET INTEGRATION_CREDENTIALS_KEY UNSUBSCRIBE_SECRET APP_URL SMARTAGENTSDR_SSO_SECRET SMARTAGENTSDR_OPERATOR_EMAILS; do
   [ -n "${!v:-}" ] || { echo "agentsdr: missing required secret $v" >&2; exit 1; }
 done
@@ -13,10 +13,26 @@ case "${BETTER_AUTH_SECRET}${INTEGRATION_CREDENTIALS_KEY}${UNSUBSCRIBE_SECRET}" 
 
 mkdir -p "$DATA/pg"; chown -R postgres:postgres "$DATA/pg"; chmod 700 "$DATA/pg"
 as_pg() { runuser -u postgres -- "$@"; }
-stop() { as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -m fast stop 2>/dev/null || true; kill "${app:-0}" 2>/dev/null || true; }
+# Backups: a dump on the durable disk, newest 7 kept. The pod scales to zero after idle time, so a plain "sleep 24 h" loop would almost never
+# run: take one at start, every 6 hours while awake, and just before a clean stop, each only if the newest is older than 20 hours.
+backup() {
+  mkdir -p "$DATA/backups"
+  f="$DATA/backups/agentsdr-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+  pg_dump "$DATABASE_URL" | gzip > "$f" || rm -f "$f"
+  ls -1t "$DATA"/backups/agentsdr-*.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm -f || true
+}
+recent_backup() { [ -n "$(find "$DATA/backups" -name 'agentsdr-*.sql.gz' -mmin -1200 2>/dev/null | head -n 1)" ]; }
+stop() { ( recent_backup || timeout 60 bash -c "set -o pipefail; $(declare -f backup); backup" ) 2>/dev/null || true; as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -m fast stop 2>/dev/null || true; [ -z "${app:-}" ] || kill "$app" 2>/dev/null || true; }
 trap 'stop; exit 0' TERM INT
 
-[ -f "$DATA/pg/PG_VERSION" ] || as_pg "$PGBIN/initdb" -D "$DATA/pg" -A scram-sha-256 --pwfile=<(printf '%s' "${POSTGRES_PASSWORD:-$BETTER_AUTH_SECRET}") >/dev/null
+if [ ! -f "$DATA/pg/PG_VERSION" ]; then
+  # initdb runs as postgres and cannot open a pipe made by root (process substitution fails with "Permission denied"), so the password
+  # goes through a short-lived file that only postgres can read.
+  pwfile=$(mktemp); chown postgres:postgres "$pwfile"; chmod 600 "$pwfile"
+  printf '%s' "${POSTGRES_PASSWORD:-$BETTER_AUTH_SECRET}" > "$pwfile"
+  as_pg "$PGBIN/initdb" -D "$DATA/pg" -A scram-sha-256 --pwfile="$pwfile" >/dev/null
+  rm -f "$pwfile"
+fi
 rm -f "$DATA/pg/postmaster.pid"
 as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -o "-p $PGPORT -c listen_addresses=127.0.0.1 -k /tmp" -l "$DATA/pg/log" -w start >/dev/null
 export PGPASSWORD="${POSTGRES_PASSWORD:-$BETTER_AUTH_SECRET}"
@@ -31,14 +47,8 @@ bun scripts/db/setup.ts --if-empty
 # upstream's schema snapshot lags its code: apply the idempotent fixes in beam/post-setup.sql (stops the pod if one fails)
 psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -f /app/beam-post-setup.sql
 
-# Nightly dump on the durable disk, newest 7 kept. Restore: gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"
-mkdir -p "$DATA/backups"
-( while true; do
-    sleep 86400
-    f="$DATA/backups/agentsdr-$(date -u +%Y%m%d-%H%M%S).sql.gz"
-    pg_dump "$DATABASE_URL" | gzip > "$f" || rm -f "$f"
-    ls -1t "$DATA"/backups/agentsdr-*.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm -f
-  done ) &
+# Restore: gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"
+( recent_backup || backup; while true; do sleep 21600; recent_backup || backup; done ) &
 
 bun server.js &
 app=$!

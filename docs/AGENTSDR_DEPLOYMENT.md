@@ -72,7 +72,7 @@ Feature-by-feature status: `docs/SMARTAGENTSDR_FEATURES.md`.
 On every start the pod runs `db:setup --if-empty` (creates the schema in an empty database) and then `beam/post-setup.sql` (idempotent fixes for upstream's lagging schema snapshot, and the operator organization). A nightly `pg_dump` goes to `/data/backups` on the durable disk (newest 7 kept). Restore: `gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"`.
 
 ## Status
-The Beam image and entrypoint (`Dockerfile.beam`, `beam/entrypoint.sh`) have **not been built or run as an image**: the sandbox they were written in has no Docker daemon. The application itself was built in production mode and tested locally against an empty database: every credential path is refused, and the only way in is a valid, single-use token from the SmartVideo frame. Expect to debug the first Beam build (it also needs the SheetJS CDN reachable).
+The Beam image and entrypoint (`Dockerfile.beam`, `beam/entrypoint.sh`) have **not been built or run as an image**: the sandbox they were written in has no Docker daemon. The entrypoint's boot sequence (first-time `initdb`, database creation, backups, clean stop) was run against a real PostgreSQL 16 on a fresh disk, and the build context is just `apps/agentsdr`. The application itself was built in production mode and tested locally against an empty database: every credential path is refused, and the only way in is a valid, single-use token from the SmartVideo frame. Expect to debug the first Beam build (it also needs the SheetJS CDN reachable).
 
 ## Known limits
 - Each customer has one private workspace; team invitations are not offered.

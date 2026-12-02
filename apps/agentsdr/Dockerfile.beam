@@ -1,5 +1,5 @@
 # AgentSDR on Beam: one container with PostgreSQL 16 (data on the durable disk) and the Next.js standalone server.
-# Build from the repository root:  beam deploy apps/agentsdr/beam/app.py:pod   (see docs/AGENTSDR_DEPLOYMENT.md).
+# Build context: apps/agentsdr (see beam/app.py).  Deploy from the repository root:  beam deploy apps/agentsdr/beam/app.py:pod   (see docs/AGENTSDR_DEPLOYMENT.md).
 # NOT TESTED: no Docker in the sandbox this was written in.
 FROM oven/bun:1 AS bun
 
@@ -7,9 +7,9 @@ FROM postgres:16-bookworm AS build
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl unzip && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
-COPY apps/agentsdr/package.json apps/agentsdr/bun.lock ./
+COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
-COPY apps/agentsdr/ .
+COPY . .
 # SmartVideo single sign-on: switch every login off and add the one SSO entry (host/README.md). Aborts the build if any patch did not apply.
 # Then show the app as SmartAgentSDR (brand/README.md). host/ and brand/ are removed afterwards so the build only sees the finished tree.
 RUN bun host/apply.mjs --apply && bun host/apply.mjs --check \
@@ -28,8 +28,8 @@ COPY --from=build /app/public ./public
 COPY --from=build /app/db ./db
 COPY --from=build /app/scripts/db/setup.ts ./scripts/db/setup.ts
 COPY --from=build /app/scripts/create-scheduled-job-runs.ts ./scripts/create-scheduled-job-runs.ts
-COPY apps/agentsdr/beam/entrypoint.sh /app/beam-entrypoint.sh
-COPY apps/agentsdr/beam/post-setup.sql /app/beam-post-setup.sql
+COPY beam/entrypoint.sh /app/beam-entrypoint.sh
+COPY beam/post-setup.sql /app/beam-post-setup.sql
 RUN chmod 755 /app/beam-entrypoint.sh
 EXPOSE 3000
 ENTRYPOINT ["tini", "--", "/app/beam-entrypoint.sh"]

@@ -14,7 +14,8 @@ SECRETS = ["BETTER_AUTH_SECRET", "INTEGRATION_CREDENTIALS_KEY", "UNSUBSCRIBE_SEC
 
 pod = Pod(
     name="agentsdr",
-    image=Image.from_dockerfile("apps/agentsdr/Dockerfile.beam", context_dir="."),
+    # The build context is just apps/agentsdr (44 MB, not the whole repository), so upstream's own .dockerignore applies.
+    image=Image.from_dockerfile("apps/agentsdr/Dockerfile.beam", context_dir="apps/agentsdr"),
     ports=[3000],
     entrypoint=["tini", "--", "/app/beam-entrypoint.sh"],
     cpu=2,
