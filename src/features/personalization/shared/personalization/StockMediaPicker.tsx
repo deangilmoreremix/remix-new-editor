@@ -32,16 +32,20 @@ const toFileList = (file: File): FileList => {
   return dt.files
 }
 
-/** Pixabay forbids hotlinking, so its files are downloaded and added as a normal upload. */
+/** Pixabay forbids hotlinking and its CDN sends no CORS headers, so the copy goes through our own proxy and becomes a normal upload. */
 const downloadAsFile = async (item: StockItem, kind: StockKind): Promise<File> => {
   const tryFetch = async (url: string) => {
-    const res = await fetch(url)
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    const res = await fetch(`/api/pixabay/download?url=${encodeURIComponent(url)}`)
+    if (!res.ok) {
+      const body = await res.json().catch(() => null)
+      throw new Error(body?.error?.message || `HTTP ${res.status}`)
+    }
     const blob = await res.blob()
-    const ext = kind === 'videos' ? 'mp4' : 'jpg'
-    const type = blob.type || (kind === 'videos' ? 'video/mp4' : 'image/jpeg')
-    const base = (item.name || `${item.source}-${item.id}`).replace(/[^\w.-]+/g, '-').slice(0, 60) || 'stock'
-    return new File([blob], base.includes('.') ? base : `${base}.${ext}`, { type })
+    const wanted = kind === 'videos' ? 'video/' : 'image/'
+    const type = blob.type.startsWith(wanted) ? blob.type : kind === 'videos' ? 'video/mp4' : 'image/jpeg'
+    const ext = type.split('/')[1].replace(/\+.*/, '') || (kind === 'videos' ? 'mp4' : 'jpg')
+    const base = (item.name || `${item.source}-${item.id}`).replace(/[^\w-]+/g, '-').slice(0, 60) || 'stock'
+    return new File([blob], `${base}.${ext}`, { type })
   }
   try {
     return await tryFetch(item.src)
@@ -72,11 +76,23 @@ export function StockMediaPicker({
       if (item.source === 'pixabay' || item.mustCopy) {
         try {
           onFiles(toFileList(await downloadAsFile(item, kind)))
+        } catch (err) {
+          const why = err instanceof Error ? err.message : ''
+          throw new Error(`Pixabay doesn't allow linking to its files, and a copy couldn't be saved${why ? ` (${why})` : ''}. Try another result.`)
+        }
+      } else if (kind === 'images') {
+        // Pexels allows linking, but a real file gets the right type and survives the link changing: fall back to the link.
+        try {
+          const res = await fetch(item.src)
+          if (!res.ok) throw new Error(`HTTP ${res.status}`)
+          const blob = await res.blob()
+          if (!blob.type.startsWith('image/')) throw new Error('Not an image')
+          onFiles(toFileList(new File([blob], `${item.name.replace(/[^\w-]+/g, '-').slice(0, 60) || item.id}.${blob.type.split('/')[1].replace(/\+.*/, '')}`, { type: blob.type })))
         } catch {
-          throw new Error("Pixabay doesn't allow linking to its files and a copy couldn't be saved. Try another result.")
+          onUrl(item.src)
         }
       } else {
-        onUrl(item.src)
+        onUrl(item.src) // Pexels videos are linked (large files; Pexels allows it)
       }
       setOpen(false)
     },
