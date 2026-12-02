@@ -46,6 +46,18 @@ const findBusiness = async (page) => {
 };
 const next = async (page) => { await glide(page, root(page).getByRole('button', { name: /^continue/i })); await sleep(2500); };
 
+
+const toAdvanced = async (page) => {
+  await openStudio(page); await openModal(page);
+  await soft('find', () => findBusiness(page));
+  await glide(page, root(page).getByRole('button', { name: /advanced editing/i }));
+  await sleep(3000);
+};
+const tab = (page, re) => root(page).locator('button, [role="tab"]').filter({ hasText: re }).first();
+const tabAt = async (page, re, text, pause = 4500) => {
+  await soft(String(re), async () => { await glide(page, tab(page, re)); await say(page, text); await sleep(pause); });
+};
+
 const scenes = {
   '02-modes': async (page, shot) => {
     await openStudio(page);
@@ -81,6 +93,51 @@ const scenes = {
     await sleep(3500); await shot('step3');
     await soft('scroll', async () => { for (const f of [0.3, 0.6, 1]) { await page.evaluate((fr) => { const el = [...document.querySelectorAll('#remix-personalization-root *')].find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible'); if (el) el.scrollTo({ top: el.scrollHeight * fr, behavior: 'smooth' }); }, f); await sleep(3500); } });
     await soft('suggest', async () => { await glide(page, root(page).getByRole('button', { name: /suggest wording/i })); await sleep(3500); await shot('suggest'); });
+  },
+  '09-advanced': async (page, shot) => {
+    await toAdvanced(page);
+    await tabAt(page, /^\s*(!|\d)?\s*Client/i, 'Advanced Editing: the Client tab. Find my brand again, for me, my business or a client.');
+    await soft('toggle', async () => { for (const re of [/^my business$/i, /^client$/i, /^me$/i]) { await glide(page, root(page).getByRole('button', { name: re })); await sleep(1800); } });
+    await shot('client');
+    await tabAt(page, /Assets/i, 'Assets: six cards. Drag an image between cards, set a primary.', 7000);
+    await shot('assets');
+    await soft('scroll', async () => { await page.evaluate(() => { const el = [...document.querySelectorAll('#remix-personalization-root *')].find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible'); if (el) el.scrollTo({ top: el.scrollHeight * 0.6, behavior: 'smooth' }); }); await sleep(4000); });
+  },
+  '10-create': async (page, shot) => {
+    await toAdvanced(page);
+    await tabAt(page, /Overlays & Create/i, 'Create: the overlay editor with a live preview.', 5000);
+    await shot('create');
+    await soft('scroll', async () => { await page.evaluate(() => { const el = [...document.querySelectorAll('#remix-personalization-root *')].find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible'); if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }); await sleep(3500); });
+    await say(page, 'Output and engine: Create without AI is free. Generate with AI uses credits. We only point.');
+    await soft('free', () => point(page, root(page).getByText(/create without ai|render branded video/i), { pause: 3500 }));
+    await soft('ai', () => point(page, root(page).getByText(/generate with ai/i), { pause: 3500 }));
+    await shot('output-engine');
+  },
+  '11-share': async (page, shot) => {
+    await toAdvanced(page);
+    await tabAt(page, /Overlays & Create/i, 'Download, email links and publishing live after the render.', 4000);
+    await soft('email', async () => { await glide(page, tab(page, /^\s*email/i)); await sleep(4000); await shot('email'); });
+    await soft('publish', () => point(page, root(page).getByText(/publish|connected accounts/i), { pause: 3500 }));
+    await shot('publish');
+  },
+  '13-ai': async (page, shot) => {
+    await toAdvanced(page);
+    await tabAt(page, /Full Body Recast/i, 'Recast is AI. It is labeled and shows its credit note. We do not run it.', 6000);
+    await shot('recast');
+    await soft('remove-branding', () => point(page, root(page).getByText(/remove branding/i), { pause: 3500 }));
+    await tabAt(page, /Overlays & Create/i, 'Generate with AI is labeled too. Only press it when you need new imagery.', 3000);
+    await soft('analyze', () => point(page, root(page).getByText(/analyze with vision/i), { pause: 3500 }));
+    await soft('gen', () => point(page, root(page).getByText(/generate with ai/i), { pause: 3500 }));
+    await shot('ai-buttons');
+  },
+  '03-hub': async (page, shot) => {
+    await page.goto(`${BASE}/studios/`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await sleep(6000);
+    await say(page, 'Every studio has a captioned walkthrough.');
+    await shot('hub-top');
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 600); await sleep(1800); }
+    await shot('hub-scrolled');
+    await page.mouse.wheel(0, -4000); await sleep(3500);
   },
   '08-render': async (page, shot) => {
     await openStudio(page); await openModal(page);
