@@ -238,7 +238,7 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
       }).catch(() => null))
     }
     // Per-listing reads only add detail (full-week hours) and only when plenty of time is left.
-    if (cardRows.length >= 1 && timeLeft() < 9000) {
+    if (cardRows.length >= 1 && timeLeft() < 5500) {
       return { ok: true, blocked: false, rows: cardRows, ...(debug ? { debug: debugOut, timings } : {}) }
     }
     hrefs = hrefs.slice(0, 3)
@@ -249,7 +249,7 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
       while (!blocked) {
         const index = next
         next += 1
-        if (index >= hrefs.length || timeLeft() < 4500) return
+        if (index >= hrefs.length || timeLeft() < 3500) return
         try {
           const read = await readListing(workerPage, hrefs[index], timeLeft)
           if (debug && index < 2) {

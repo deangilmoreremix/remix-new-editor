@@ -45,7 +45,7 @@ describe('maps worker handler', () => {
       },
     })
     const pending = handler(event('s3cret'))
-    await vi.advanceTimersByTimeAsync(22_100)
+    await vi.advanceTimersByTimeAsync(25_100)
     const res = await pending
     expect(JSON.parse(res.body)).toMatchObject({ ok: true, partial: true, rows: [{ name: 'Early' }] })
   })

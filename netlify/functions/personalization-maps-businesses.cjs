@@ -63,7 +63,7 @@ function createHandler(overrides = {}) {
     if (!keyword || !location) return json(400, { error: 'keyword and location are required' })
     // Netlify's gateway answers 504 after ~30s without a response, and Chromium's cold start is slow, so stop waiting
     // at a hard wall-clock limit and return whatever listings were read by then.
-    const HARD_LIMIT_MS = 22000
+    const HARD_LIMIT_MS = 25000
     const startedAt = Date.now()
     const sink = { rows: [] }
     let browser
