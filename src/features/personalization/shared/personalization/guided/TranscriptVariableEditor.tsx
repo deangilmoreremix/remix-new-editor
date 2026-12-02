@@ -52,8 +52,6 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const [warnings, setWarnings] = useState<string[]>([])
   const [built, setBuilt] = useState<{ url: string; blob: Blob; windows: CompareWindow[]; key: string } | null>(null)
   // the business details the built audio was spoken from; if they change, that audio no longer matches what the preview labels say
-  const profileKey = JSON.stringify(profile ?? null)
-  const stale = !!built && built.key !== profileKey
   const controller = useRef<AbortController | null>(null)
 
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
@@ -61,6 +59,9 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const selection = anchor === null ? null : [Math.min(anchor, focus ?? anchor), Math.max(anchor, focus ?? anchor)] as const
   const template = tokensToTemplate(tokens)
   const segments = useMemo(() => replacementSegments(tokens), [tokens])
+  // everything the built audio depends on; a build that finishes after any of these changed is out of date
+  const inputKey = JSON.stringify([profile ?? null, voice, segments])
+  const stale = !!built && built.key !== inputKey
   const valueFor = (key: string) => {
     const r = resolveTemplate(`{{${key}}}`, profile)
     return r.missing.length ? null : r.text
@@ -111,7 +112,7 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
 
   const build = () => run('build', async () => {
     controller.current = new AbortController()
-    const spokenFrom = profileKey
+    const spokenFrom = inputKey
     const voiceEngine = await ensure()
     if (!voiceEngine.modelState().consent) { setError('Download the voice model first.'); return }
     await voiceEngine.prepare()
