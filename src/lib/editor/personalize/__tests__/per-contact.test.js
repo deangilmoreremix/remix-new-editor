@@ -36,6 +36,17 @@ describe('per-contact personalization (Personalization Studio contacts)', () => 
     expect(progress).toEqual([1, 2, 3, 4]);
   });
 
+  it('Stop while the last contact is generating discards that result', async () => {
+    const ctl = new AbortController();
+    const generate = vi.fn(async (line) => { if (line === 'Hi Bob') ctl.abort(); return { url: `https://a/${line}.mp3`, duration: 1 }; });
+    await expect(voiceForContacts({ text: 'Hi {{firstName}}', contacts: [ann, bob], generate, signal: ctl.signal }))
+      .rejects.toMatchObject({ name: 'AbortError' });
+    // A single contact: the stop lands during its only request.
+    const solo = new AbortController();
+    await expect(voiceForContacts({ text: 'Hi {{firstName}}', contacts: [ann], generate: async () => { solo.abort(); return { url: 'u', duration: 1 }; }, signal: solo.signal }))
+      .rejects.toMatchObject({ name: 'AbortError' });
+  });
+
   it('the composition plays the rendered contact\'s own voice, else the fallback', () => {
     const clip = { id: 's1', type: 'audio', src: 'https://a/fallback.mp3', left: 0, width: 20, tts: { personalized: true, variants: { 'c-ann': { url: 'https://a/ann.mp3' } } } };
     const project = { timelineSeconds: 10, tracks: [{ id: 'vo', type: 'audio', name: 'Voiceover', items: [clip] }] };
