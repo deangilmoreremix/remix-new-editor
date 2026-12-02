@@ -17,7 +17,7 @@ beam secret list
 ```
 `BETTER_AUTH_SECRET`, `INTEGRATION_CREDENTIALS_KEY`, `UNSUBSCRIBE_SECRET`: each a random value (`openssl rand -hex 32`). **Back up `INTEGRATION_CREDENTIALS_KEY`**: it encrypts every user's saved Gmail / Unipile / enrichment keys, and losing it makes them unreadable.
 `APP_URL`: `https://agentsdr.smartvid.app` (no trailing slash).
-Only these four are listed in `beam/app.py`, because Beam requires every listed secret to exist. Optional extras: `RESEND_API_KEY` + `AUTH_EMAIL_FROM` (sign-up and reset emails; upstream requires them in production), `CRON_SECRET`, `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`. Create each with `beam secret create`, add its name to `SECRETS` in `beam/app.py`, and redeploy.
+Only these four are listed in `beam/app.py`, because Beam requires every listed secret to exist. **Email is required for a real team deployment, even though it is not in the four.** The first admin (created on the setup page) is verified automatically and can sign in without email, but every invited user must verify their email and password reset sends email, so set up Resend before inviting anyone: `RESEND_API_KEY` + `AUTH_EMAIL_FROM`. Other optional extras: `CRON_SECRET`, `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`. Create each with `beam secret create`, add its name to `SECRETS` in `beam/app.py`, and redeploy.
 Sign-up is `invite-only` (`AUTH_SIGNUP` in `beam/app.py`): the first-run page creates the admin, who invites everyone else.
 
 ## 2. Deploy
@@ -42,3 +42,6 @@ npm run agentsdr:typecheck
 npm run agentsdr:build
 ```
 Running it needs Bun 1.2+ and PostgreSQL 16+ (see `apps/agentsdr/README.md`).
+
+## Database
+On every start the pod runs `db:setup --if-empty` (creates the schema in an empty database) and then `beam/post-setup.sql` (idempotent fixes for upstream's lagging schema snapshot). A nightly `pg_dump` goes to `/data/backups` on the durable disk (newest 7 kept). Restore: `gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"`.

@@ -11,11 +11,12 @@ root install or build. See `docs/AGENTSDR_DEPLOYMENT.md`.
 ## Host layer (new files, not upstream)
 | File | Purpose |
 |---|---|
-| `Dockerfile.beam`, `beam/entrypoint.sh`, `beam/app.py` | One container: PostgreSQL 16 on a Beam durable disk + the Next.js standalone server. **Not tested** (no Docker in the build sandbox). |
+| `Dockerfile.beam`, `beam/entrypoint.sh`, `beam/app.py` | One container: PostgreSQL 16 on a Beam durable disk + the Next.js standalone server, with a nightly `pg_dump` to `/data/backups` (newest 7). **Not tested as an image** (no Docker daemon in the build sandbox). |
+| `beam/post-setup.sql` | Idempotent fixes run on every start after `db:setup --if-empty`. Upstream's `db/schema.sql` snapshot lags its code at `968a4c4`: it lacks `outreach_emails.attempts` (upstream's `scripts/add-outreach-email-attempts.ts`). Measured by comparing every Drizzle table and column to a fresh `db:setup` database: 1 missing column, 0 missing tables. Indexes, constraints and functions were not compared. |
 | `UPSTREAM.md` | This file |
 
 ## `[host patch]` edits to upstream files
-None.
+None. (The schema lag is handled by `beam/post-setup.sql`, not by editing `db/schema.sql`.)
 
 ## Not shipped
 `extensions/whatsapp-recorder` (Chrome extension) and `services/call-worker` are vendored but not built or deployed here.

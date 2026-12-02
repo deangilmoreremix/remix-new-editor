@@ -24,6 +24,7 @@ COPY --from=build /app/db ./db
 COPY --from=build /app/scripts/db/setup.ts ./scripts/db/setup.ts
 COPY --from=build /app/scripts/create-scheduled-job-runs.ts ./scripts/create-scheduled-job-runs.ts
 COPY apps/agentsdr/beam/entrypoint.sh /app/beam-entrypoint.sh
+COPY apps/agentsdr/beam/post-setup.sql /app/beam-post-setup.sql
 RUN chmod 755 /app/beam-entrypoint.sh
 EXPOSE 3000
 ENTRYPOINT ["tini", "--", "/app/beam-entrypoint.sh"]

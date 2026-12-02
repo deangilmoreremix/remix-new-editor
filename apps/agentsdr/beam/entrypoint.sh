@@ -27,6 +27,18 @@ APP_URL="${APP_URL%/}"
 export BETTER_AUTH_URL="${BETTER_AUTH_URL:-$APP_URL}" NEXT_PUBLIC_APP_URL="${NEXT_PUBLIC_APP_URL:-$APP_URL}" OPENROUTER_SITE_URL="${OPENROUTER_SITE_URL:-$APP_URL}"
 cd /app
 bun scripts/db/setup.ts --if-empty
+# upstream's schema snapshot lags its code: apply the idempotent fixes in beam/post-setup.sql (stops the pod if one fails)
+psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -f /app/beam-post-setup.sql
+
+# Nightly dump on the durable disk, newest 7 kept. Restore: gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"
+mkdir -p "$DATA/backups"
+( while true; do
+    sleep 86400
+    f="$DATA/backups/agentsdr-$(date -u +%Y%m%d-%H%M%S).sql.gz"
+    pg_dump "$DATABASE_URL" | gzip > "$f" || rm -f "$f"
+    ls -1t "$DATA"/backups/agentsdr-*.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm -f
+  done ) &
+
 bun server.js &
 app=$!
 wait "$app"; stop
