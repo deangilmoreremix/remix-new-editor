@@ -129,5 +129,8 @@ describe('translation pair registry', () => {
   })
   it('splits scripts into sentences', () => {
     expect(splitSentences('Hi there. How are you? Fine!')).toEqual(['Hi there.', 'How are you?', 'Fine!'])
+    // a decimal point is not a sentence end
+    expect(splitSentences('Only $99.99 today. Save 12.5% now.')).toEqual(['Only $99.99 today.', 'Save 12.5% now.'])
+    expect(splitSentences('Version 3.2 is out.')).toEqual(['Version 3.2 is out.'])
   })
 })

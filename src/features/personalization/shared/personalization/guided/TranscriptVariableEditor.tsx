@@ -18,11 +18,17 @@ import { transcribeVideo, WHISPER_CHOICES } from '../localAI/engine'
 /**
  * Pick spoken words from the video's own transcript and turn them into variables ("John" -> {{firstName}}, "ABC Roofing" -> {{businessName}}),
  * then build a soundtrack where only those words are re-spoken with a free local voice and everything else is the original audio.
- * Transcription (Whisper) and speech (Kokoro) run in the browser; the video and the audio never leave the device.
+ * Transcription (Whisper) and speech (Kokoro) run in the browser; the video and the audio stay on the device while you build and preview. Applying the result to the video saves a copy of the audio to the project's storage (after a prompt).
+ * Applying again replaces the soundtrack this editor added earlier.
  * The new voice is synthetic, so it will not sound like the original speaker, and music mixed into the track is replaced in those ranges too.
  */
+const SOUNDTRACK_NAME = 'Personalized soundtrack.wav'
+/** Ids of soundtracks this editor added earlier, so applying again replaces them instead of stacking a second copy. */
+export const staleSoundtrackIds = (tracks?: ReadonlyArray<{ id: string; name?: string }>): string[] => (tracks ?? []).filter((t) => t.name === SOUNDTRACK_NAME).map((t) => t.id)
+const UPLOAD_NOTICE = 'Using this audio in the video saves a copy of it (your original soundtrack with the new spoken words) to this project\'s storage, so the preview and export can use it. Nothing is saved until you agree. Continue?'
+
 export function TranscriptVariableEditor({ profile }: { profile: VariableProfile }): React.JSX.Element {
-  const { source, previewVideo, addAudioTrack, updatePreviewComposition } = useDemoPersonalize()
+  const { source, previewVideo, addAudioTrack, removeAudioTrack, previewSettings, updatePreviewComposition } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
   // A studio source carries the video as a plain URL string; older shapes used an object with a url.
   const media = source?.sourceMedia as unknown
@@ -119,7 +125,10 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
 
   const addToVideo = () => run('add', async () => {
     if (!built) return
-    await addAudioTrack(new File([built.blob], 'Personalized soundtrack.wav', { type: 'audio/wav' }), 'voiceover')
+    if (!globalThis.confirm?.(UPLOAD_NOTICE)) { setError('Not applied: the audio was kept in this browser only.'); return }
+    // applying twice (or after a rebuild) must replace the earlier soundtrack, not stack a second one on top of it
+    for (const id of staleSoundtrackIds(previewSettings?.audioTracks)) removeAudioTrack?.(id)
+    await addAudioTrack(new File([built.blob], SOUNDTRACK_NAME, { type: 'audio/wav' }), 'voiceover')
     // The new track already contains the original audio everywhere except the replaced words, so the video's own sound is muted (undo in the Audio mix).
     updatePreviewComposition({ videoMuted: true })
   })
@@ -211,7 +220,7 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
                 </div>
               )}
               {warnings.map((w) => <div key={w} role="status" style={{ color: '#fcd34d', fontSize: 11 }}>{w}</div>)}
-              <p style={{ ...hintStyle, margin: 0 }}>{MIXED_TRACK_WARNING} The new voice is synthetic: it will not sound like the original speaker.</p>
+              <p style={{ ...hintStyle, margin: 0 }}>Building and previewing stay in this browser; “Use this audio in the video” saves a copy to the project storage after you agree. {MIXED_TRACK_WARNING} The new voice is synthetic: it will not sound like the original speaker.</p>
             </div>
           )}
         </>

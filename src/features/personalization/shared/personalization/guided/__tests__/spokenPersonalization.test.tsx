@@ -37,11 +37,12 @@ vi.mock('../../localAI/voice/useLocalVoice', () => ({
 }))
 
 import { SpokenPersonalizationPanel, CURRENT_BUSINESS_ID } from '../SpokenPersonalizationPanel'
+import { staleSoundtrackIds } from '../TranscriptVariableEditor'
 
 const words = [['Hi', 0, 0.3], ['John,', 0.35, 0.8], ['welcome', 1, 1.5], ['to', 1.5, 1.6], ['ABC', 1.7, 2.1], ['Roofing.', 2.1, 2.6]]
   .map(([text, s, e]) => ({ text: text as string, startMs: (s as number) * 1000, endMs: (e as number) * 1000 }))
 
-beforeEach(() => { h.source = { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } }; h.services = null; h.consent = false; h.transcribe.mockResolvedValue({ text: 'x', captions: words }); vi.clearAllMocks(); h.transcribe.mockResolvedValue({ text: 'x', captions: words }) })
+beforeEach(() => { vi.stubGlobal('confirm', vi.fn(() => true)); h.source = { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } }; h.services = null; h.consent = false; h.transcribe.mockResolvedValue({ text: 'x', captions: words }); vi.clearAllMocks(); h.transcribe.mockResolvedValue({ text: 'x', captions: words }) })
 afterEach(cleanup)
 
 describe('SpokenPersonalizationPanel', () => {
@@ -184,5 +185,21 @@ describe('TranscriptVariableEditor (inside the panel)', () => {
     fireEvent.click(start)
     await waitFor(() => expect(h.transcribe).toHaveBeenCalled())
     expect(h.transcribe.mock.calls[0][0]).toBe('/media/demo.mp4')
+  })
+
+  it('asks before saving speech to the project, and keeps it in the browser when declined', async () => {
+    vi.stubGlobal('confirm', vi.fn(() => false))
+    globalThis.fetch = vi.fn(async () => ({ blob: async () => new Blob(['a'], { type: 'audio/wav' }) })) as unknown as typeof fetch
+    render(<SpokenPersonalizationPanel />)
+    fireEvent.click(screen.getByTestId('spoken-toggle')); fireEvent.click(screen.getByTestId('spoken-open'))
+    await h.services!.add({ url: 'blob:x', name: 'Speech', tts: {} })
+    expect(h.addAudioTrack).not.toHaveBeenCalled()
+    await waitFor(() => expect(screen.getByTestId('spoken-status').textContent).toMatch(/kept in this browser/))
+    expect((globalThis.confirm as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0]).toMatch(/saves a copy/)
+  })
+
+  it('finds the soundtrack added earlier so applying again replaces it', () => {
+    expect(staleSoundtrackIds([{ id: 'a', name: 'Personalized soundtrack.wav' }, { id: 'b', name: 'Music.mp3' }, { id: 'c', name: 'Personalized soundtrack.wav' }])).toEqual(['a', 'c'])
+    expect(staleSoundtrackIds(undefined)).toEqual([])
   })
 })

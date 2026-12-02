@@ -104,7 +104,11 @@ export function restoreVariables(translated: string, p: Protected): RestoreResul
 export const normalizeQuotes = (text: string): string => text.replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"')
 
 /** Translators handle about a paragraph at a time; sentence-sized pieces are safer and let long scripts be cancelled between pieces. */
-export const splitSentences = (text: string): string[] => text.replace(/\s+/g, ' ').trim().match(/[^.!?…]+[.!?…]*\s*/g)?.map((s) => s.trim()).filter(Boolean) ?? []
+export const splitSentences = (text: string): string[] => {
+  // a dot between digits ("$99.99", "3.5%") is a decimal point, not the end of a sentence
+  const DOT = '\u0001'
+  return text.replace(/\s+/g, ' ').trim().replace(/(\d)\.(?=\d)/g, `$1${DOT}`).match(/[^.!?…]+[.!?…]*\s*/g)?.map((s) => s.trim().split(DOT).join('.')).filter(Boolean) ?? []
+}
 
 export type TranslateFn = (text: string) => Promise<string>
 export interface TranslationLoader { load(pair: TranslationPair, onProgress?: (message: string, fraction?: number) => void): Promise<TranslateFn> }

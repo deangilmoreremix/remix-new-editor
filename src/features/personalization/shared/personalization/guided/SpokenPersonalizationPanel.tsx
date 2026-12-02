@@ -51,6 +51,7 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
       async add({ url, tts, name }: { url: string; tts: { variants?: Record<string, { url: string }> }; name: string }) {
         // A personalized line was voiced for this business: that variant is the one to add, not the generic fallback.
         const chosen = tts?.variants?.[CURRENT_BUSINESS_ID]?.url ?? url
+        if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) { setStatus('Not added: the speech was kept in this browser only.'); return }
         try {
           const blob = await (await fetch(chosen)).blob()
           await addAudioTrack(new File([blob], `${name.slice(0, 60) || 'Speech'}.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover')
@@ -69,7 +70,7 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
         <button type="button" data-testid="spoken-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>
           Spoken personalization
         </button>
-        <span style={badgeStyle('green')} title="The Local voice runs in your browser: no credits, nothing uploaded">Free local voice</span>
+        <span style={badgeStyle('green')} title="The Local voice runs in your browser: no credits. Audio is only saved to the project when you add it to the video.">Free local voice</span>
       </div>
 
       {open && (

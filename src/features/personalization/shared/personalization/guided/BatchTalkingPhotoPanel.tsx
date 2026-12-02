@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Film } from 'lucide-react'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { BatchPersonalizationQueue, idbQueueStore, type BatchJob, type BatchRecord } from '../localAI/batch/BatchPersonalizationQueue'
@@ -22,6 +22,8 @@ const STATUS: Record<BatchJob['status'], string> = { queued: 'Waiting', running:
  * uploaded). Each video is basic 2D mouth animation (not realistic lip sync), labelled "AI-generated". Recording runs in real time, so the tab must stay
  * visible; a 6-second video takes about as long to record as it plays, plus speech and animation time.
  */
+const BATCH_KEY = 'pz-batchvideo-id'
+
 export function BatchTalkingPhotoPanel(): React.JSX.Element {
   const { ensure, state } = useLocalVoice()
   const [open, setOpen] = useState(false)
@@ -36,6 +38,20 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
   const queue = useRef<BatchPersonalizationQueue<VideoJobResult> | null>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const tracker = useRef<FaceTrackingEngine | null>(null)
+  // After a reload (or turning the feature off and on) bring back the last batch: finished videos stay downloadable from this browser's storage.
+  // A video that was still being made cannot continue, so it reports that and the person starts a new batch.
+  useEffect(() => {
+    let id: string | null = null
+    try { id = localStorage.getItem(BATCH_KEY) } catch { /* not remembered */ }
+    if (!id || queue.current) return
+    const q = new BatchPersonalizationQueue<VideoJobResult>({
+      store: idbQueueStore<VideoJobResult>(id),
+      processor: async () => { throw new Error('This video was interrupted by a reload. Start a new batch to make it.') },
+      concurrency: 1, maxRetries: 0,
+    })
+    void q.restore().then((ok) => { if (ok && !queue.current) { queue.current = q; q.subscribe(() => tick((n) => n + 1)); tick((n) => n + 1) } })
+  }, [])
+
   const records = (): BatchRecord[] => (listProfiles() as Array<{ id: string; name?: string; variables?: Record<string, unknown> }>).filter((p) => p?.id).map((p) => ({ id: String(p.id), profile: p as never, label: String(p.name || p.variables?.businessName || p.id) }))
 
   const onPhoto = async (file: File | undefined) => {
@@ -62,6 +78,7 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
       if (!e.modelState().consent && !window.confirm('Speaking needs a one-time 93 MB voice model, downloaded to this browser. Download now?')) throw new Error('The voice model was not downloaded.')
       await e.prepare()
       const batchId = `video-${Date.now().toString(36)}`
+      try { localStorage.setItem(BATCH_KEY, batchId) } catch { /* not remembered */ }
       const q = new BatchPersonalizationQueue<VideoJobResult>({
         store: idbQueueStore<VideoJobResult>(batchId),
         processor: talkingVideoProcessor({
