@@ -166,3 +166,28 @@ describe('profileFromClient', () => {
     expect(profileFromClient(null).variables).toEqual({})
   })
 })
+
+describe('compare windows (for before/after playback)', () => {
+  const orig = makeOriginal([[1.0, 1.48], [1.5, 1.9], [1.92, 3.0], [4.5, 5.0]])
+  it('reports where each replacement sits in the original and in the personalized audio, including the shift from earlier insertions', async () => {
+    const r = await buildPersonalizedSoundtrack({
+      original: orig, sampleRate: SR, segments: [seg('firstName', 1.5, 1.9), seg('businessName', 4.5, 5.0)],
+      valueFor: () => 'x', speak: async () => clip(1.4), crossfadeMs: 0,
+    })
+    expect(r.windows).toHaveLength(2)
+    expect(r.windows[0].variable).toBe('firstName')
+    expect(r.windows[0].originalStart).toBeCloseTo(1.5, 1)
+    expect(r.windows[0].personalizedStart).toBeCloseTo(r.windows[0].originalStart, 5) // nothing before it moved
+    const shift0 = r.windows[0].personalizedEnd - r.windows[0].originalEnd
+    expect(shift0).toBeGreaterThan(0.9) // 1.4s name in a 0.4s slot with no room: everything after moves later
+    expect(r.windows[1].personalizedStart).toBeCloseTo(r.windows[1].originalStart + shift0, 3)
+    expect(r.driftSec).toBeGreaterThan(0.9)
+  })
+  it('has no shift when the new speech fits', async () => {
+    const r = await buildPersonalizedSoundtrack({
+      original: orig, sampleRate: SR, segments: [seg('businessName', 4.5, 5.0)], valueFor: () => 'x', speak: async () => clip(0.3), crossfadeMs: 0,
+    })
+    expect(r.windows[0].personalizedStart).toBeCloseTo(r.windows[0].originalStart, 5)
+    expect(r.driftSec).toBe(0)
+  })
+})

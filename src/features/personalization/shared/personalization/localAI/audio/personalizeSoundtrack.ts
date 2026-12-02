@@ -44,6 +44,18 @@ export interface BuildResult {
   skipped: string[]
   /** Total seconds the audio after the edits is later (+) or earlier (-) than the original; 0 means everything after stays in sync. */
   driftSec: number
+  /** Where each replacement sits in the ORIGINAL and in the PERSONALIZED audio (after snapping and growing into pauses), for before/after playback. */
+  windows: CompareWindow[]
+}
+
+export interface CompareWindow {
+  variable: string
+  /** Seconds in the original audio that were replaced. */
+  originalStart: number
+  originalEnd: number
+  /** Seconds in the personalized audio that hold the new speech. */
+  personalizedStart: number
+  personalizedEnd: number
 }
 
 export async function buildPersonalizedSoundtrack(inp: BuildInput): Promise<BuildResult> {
@@ -100,8 +112,19 @@ export async function buildPersonalizedSoundtrack(inp: BuildInput): Promise<Buil
   }
 
   const out = renderReplacements(inp.original, inp.sampleRate, edits)
+  let shift = 0
+  const windows: CompareWindow[] = edits.map((e, i) => {
+    const r = out.reports[i]
+    const w: CompareWindow = {
+      variable: e.id.replace(/-\d+$/, ''), originalStart: e.start, originalEnd: e.end,
+      personalizedStart: e.start + shift, personalizedEnd: e.start + shift + r.replacementSec,
+    }
+    shift += r.deltaSec
+    return w
+  })
   return {
     samples: out.samples, sampleRate: out.sampleRate, reports: out.reports, warnings: [...new Set(warnings)], skipped,
     driftSec: out.reports.reduce((a, r) => a + r.deltaSec, 0),
+    windows,
   }
 }

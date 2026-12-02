@@ -10,6 +10,8 @@ import { decodeToMono } from '../localAI/audio/decodeToMono'
 import { MIXED_TRACK_WARNING } from '../localAI/audio/audioReplacement'
 import { KOKORO_VOICES, VoiceError } from '../localAI/voice/LocalVoiceEngine'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
+import { SpeechCompare } from './SpeechCompare'
+import type { CompareWindow } from '../localAI/audio/personalizeSoundtrack'
 import { encodeWav } from '../../../../../cinegen/lib/local-ai/wav'
 import { transcribeVideo, WHISPER_CHOICES } from '../localAI/engine'
 
@@ -35,7 +37,7 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
-  const [built, setBuilt] = useState<{ url: string; blob: Blob } | null>(null)
+  const [built, setBuilt] = useState<{ url: string; blob: Blob; windows: CompareWindow[] } | null>(null)
   const controller = useRef<AbortController | null>(null)
 
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
@@ -109,7 +111,7 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
     setWarnings(out.warnings)
     if (built) URL.revokeObjectURL(built.url)
     const blob = encodeWav(out.samples, out.sampleRate)
-    setBuilt({ url: URL.createObjectURL(blob), blob })
+    setBuilt({ url: URL.createObjectURL(blob), blob, windows: out.windows })
   })
 
   const addToVideo = () => run('add', async () => {
@@ -201,7 +203,7 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
               {missingValues.length > 0 && <div role="alert" style={{ color: '#fca5a5', fontSize: 11 }}>Fill in {[...new Set(missingValues.map((m) => m.variable))].join(', ')} in the business details first.</div>}
               {built && (
                 <div data-testid="transcript-built" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  <audio controls src={built.url} style={{ width: '100%' }} />
+                  <SpeechCompare originalUrl={videoUrl} personalizedUrl={built.url} windows={built.windows} labels={built.windows.map((w, i) => `${variableIndexes[i] !== undefined ? (tokens[variableIndexes[i]] as VariableToken).originalText : w.variable} → ${valueFor(w.variable) ?? ''}`)} />
                   <button type="button" data-testid="transcript-add" disabled={busy !== null} onClick={() => void addToVideo()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 12px' }}>Use this audio in the video</button>
                 </div>
               )}

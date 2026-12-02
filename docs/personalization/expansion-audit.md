@@ -27,6 +27,9 @@ Sources: a read-only audit of this repo and of OpenHiggsBolt (SmartVideo GO), an
 | **Audio to face animation** (speech to 52 ARKit blendshapes, 30 fps; Apache-2.0 ONNX model) | Built, unit-tested and **verified in Chromium**; the model's channel order was measured, not assumed | `localAI/face/AudioToFaceEngine.ts` |
 | **Face tracking** for a photo (MediaPipe, 478 landmarks): face picker, too-small / cut-off / turned-away checks | Built, unit-tested and **verified in Chromium** (one still image; not tracking across video frames) | `localAI/face/FaceTrackingEngine.ts` |
 | **Talking photo (basic, experimental)**: authorized photo + typed or uploaded speech to a WebM with the mouth moving and an "AI-generated" label | Built, component-tested and **run end to end in Chromium**; the look is crude (see below) | `localAI/face/talkingPhoto.ts`, `guided/TalkingPhotoPanel.tsx` |
+| **Face tracking across video frames**: follows one face by continuity, per-frame confidence and flags (lost, jump, small, edge, turned, multiple faces), range check ("is it safe to process this part?"), box smoothing, cached analysis | Built, unit-tested and **verified in Chromium on three real face videos plus a no-face video** | `localAI/face/VideoFaceTracker.ts` |
+| **Speech before/after comparison**: A/B switch that keeps the same words, scrubber, "hear a replaced part: before then after" | Built, unit-tested and **verified in Chromium with real audio** | `guided/SpeechCompare.tsx`, `localAI/audio/compareMap.ts` |
+| **Batch talking-photo videos**: one authorized photo, one video per saved contact, same queue (pause, cancel, retry, duplicates), face model loaded once | Built, unit-tested and **verified in Chromium** (3 contacts, 2 videos + 1 clear failure; each video's audio transcribes to the right names). Experimental, same basic look | `localAI/batch/videoBatch.ts`, `guided/BatchTalkingPhotoPanel.tsx` |
 
 ## Existing features this change reuses (not rebuilt)
 
@@ -52,12 +55,11 @@ Sources: a read-only audit of this repo and of OpenHiggsBolt (SmartVideo GO), an
 | Requested capability | Classification | Notes |
 |---|---|---|
 | Free real-person lip sync (MuseTalk and others) | Researched, **blocked** | **Stays disabled.** Premium lip sync is untouched. Hugging Face search: MuseTalk has MIT-tagged builds only for Apple MLX (no ONNX or browser build); the Wav2Lip ONNX variants carry licence `other` or none; LatentSync is openrail++ and not browser-ready. The Apache-2.0 audio-to-face model generates no pixels, so it cannot re-render a real person's mouth. Original Wav2Lip weights are non-commercial and excluded. No candidate passes. |
-| Face tracking across video frames, partial lip sync pipeline | Not done | Face finding works on a still photo (above). Tracking a speaker through a video, with confidence flags per frame, is not built. |
+| Partial lip sync pipeline on existing video | Blocked | Face tracking across frames is built (above), but no model can re-render a real person's mouth (see free lip sync). |
 | Prepared 3D avatars (TalkingHead, HeadTTS, Avatarz), realistic photo animation | Not done | The basic talking photo is built; realistic animation and 3D avatars are not. The audio-to-face weights could drive a 3D avatar rig, but no rig, avatar or licence was assessed. Ampixa TalkingHead is a prototype and is not to be presented as production-ready. |
 | Voice cloning | **Researched, not integrated** | Licences read from Hugging Face: Chatterbox MIT; Pocket TTS CC-BY-4.0 (attribution) with an Apache-2.0 web port. Chatterbox's quantized ONNX is about 1 GB and targets WebGPU, which the sandbox lacks. Pocket TTS web is about 190 MB of INT8 ONNX on WebAssembly (a plausible CPU option) but needs a 1,300-line custom inference worker ported and its README does not say where the ONNX files are hosted. Cloned-voice similarity cannot be judged by transcription, so it needs a listening test. `VoiceAuthorizationService` is in place so cloning cannot be enabled without recorded consent. |
 | Spoken translation / multilingual dubbing | Researched, **blocked** | Text translation is done. Kokoro ships Spanish, French, Italian, Portuguese, Hindi, Japanese and Chinese voices (and no German one), but kokoro-js's `phonemizer` accepts English dialects only (`es` and `fr-fr` are rejected: valid ids are `en`, `en-gb`, `en-us` and variants), so those voices cannot be used. A multilingual phonemizer such as espeak-ng WASM is GPL-3.0 and would need your approval. |
-| Batch **video** rendering and publishing | Missing | The batch queue produces spoken audio only. Rendering and publishing stay with the existing per-contact export and link flows. |
-| Before/after comparison of speech and lip sync | Partial | Existing `BeforeAfterPreview` covers visuals only. |
+| Batch rendering of the full Remotion composition, and publishing | Not done | The batch produces spoken audio and talking-photo videos. Rendering a whole composition and publishing remain with the existing per-contact export and link flows. |
 | Persisting the picker selection in the saved project | Not done | Held in browser storage per source (it survives reloads); no schema change, so every existing saved project opens as before. |
 | OpenHiggsBolt (SmartVideo GO) | Not started | Needs its own `docs/features/` page and a port; its dependencies are older (no Kokoro). |
 
@@ -94,6 +96,10 @@ Environment: a cloud sandbox, headless Chromium, CPU/WASM. **Single runs, not be
 | Look of the talking photo | **Crude.** Mouth-flap, not realistic lip sync: the open mouth reads as a dark shape and the closed frame is the original photo. Only one small (132 px), broadly smiling portrait was tested. Frames were sent to the owner to judge |
 | MediaRecorder WebM | Has no duration header (browsers show no length until seeked); re-muxing, for example with mediabunny, would fix it and is not done |
 | Spoken Spanish / French through Kokoro | **Not possible with this stack** (English-only phonemizer, see the not-built table) |
+| **Video face tracking** on real footage (8 s at 5 fps each) | Selfie vlog (hand and food crossing the face), beauty close-up (duck and bottle in front) and a festival travel vlog: the face was found in 100% of frames, no jumps, about 26-33 ms per frame. A fox video with no face: 0% coverage, "lost for 7.6 s in a row", and the range check refuses it with plain reasons. A repeat run was served from the cache in 0 ms |
+| Video tracking with two faces, or a jump to another person | Covered by unit tests only; no real footage with two faces was tested |
+| **A/B speech comparison** with real audio | Switching from A at 3.01 s while playing landed B at 3.08 s (0.03 s shift plus switch latency), A paused and B kept playing; "before then after" played A about 1.5 s, a 0.3 s pause, then B about 1.5 s, never both at once. A real-browser run found and fixed a bug the jsdom tests missed (a deferred read of the audio event) |
+| **Batch talking-photo videos**, 3 contacts | 2 done and 1 failed (the contact missing a value) in 39 s wall clock including model downloads; stored WebMs were VP9+Opus, 3.88 s and 4.14 s; each audio transcribed to the right prospect's names; Save downloads `Samantha_Lee.webm` |
 | WebGPU in the sandbox | Not available (`navigator.gpu` is missing, even with software-rendering flags), so nothing GPU-only could be tested |
 
 ### The spoken-name replacement is experimental: what was measured
@@ -111,6 +117,7 @@ Consequences built into the product: the transcript editor defaults to the more 
 ### Not verified
 
 - The picker, speech, translate and batch panels inside the **full** Personalization Modal flow (they were mounted standalone and in jsdom; reaching the editor step needs a stubbed business and video).
+- A batch video run longer than three contacts, in a background tab (recording runs in real time and needs the tab visible), and resuming an unfinished video batch after a reload (finished videos are kept, the batch is not resumable).
 - Real recorded speech (all source audio so far is synthetic) and the spoken-name replacement on real footage.
 - The talking photo on other photos (only one small portrait was tested), on non-smiling faces, and with real recorded audio; and how it looks to a viewer.
 - WebGPU, and any browser other than Chromium.
