@@ -1,6 +1,10 @@
 import { renderStillOnWeb } from "@remotion/web-renderer";
 import type { ComponentType } from "react";
 
+const REMOTION_LICENSE_KEY: string =
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY ||
+  "free-license";
+
 interface CaptureConfig {
   width: number;
   height: number;
@@ -29,6 +33,7 @@ export async function captureFrame(
       frame,
       scale: 0.5, // 960x540 - good enough for AI context
       inputProps: {},
+      licenseKey: REMOTION_LICENSE_KEY,
     })
   ).blob({ format: "jpeg" });
 

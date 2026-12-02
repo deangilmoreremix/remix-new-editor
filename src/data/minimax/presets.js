@@ -115,7 +115,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "CharacterStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @BrentLynch (https://x.com/BrentLynch/status/2083020024340693185)."
   },
   {
@@ -267,7 +267,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "ImageStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @Kiber_Alla (https://x.com/Kiber_Alla/status/2083583963512062019)."
   },
   {
@@ -383,7 +383,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "CharacterStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @HBCoop_ (https://x.com/HBCoop_/status/2083553619413209379)."
   },
   {
@@ -421,7 +421,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "EditStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @Cia0_exe (https://x.com/Cia0_exe/status/2083525563491524882)."
   },
   {
@@ -463,7 +463,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "AvatarStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @Taaruk_ (https://x.com/Taaruk_/status/2083461207919612348)."
   },
   {
@@ -505,7 +505,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "AvatarStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @oggii_0 (https://x.com/oggii_0/status/2083436822085165289)."
   },
   {
@@ -582,7 +582,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "ImageStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @egeberkina (https://x.com/egeberkina/status/2083301476206588086)."
   },
   {
@@ -660,7 +660,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "AudioStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @LeoCreaIA (https://x.com/LeoCreaIA/status/2083240416166748313)."
   },
   {
@@ -738,7 +738,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "EditStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @magnific (https://x.com/magnific/status/2083217899540586917)."
   },
   {
@@ -776,7 +776,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "CharacterStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @alex_bagnuoli89 (https://x.com/alex_bagnuoli89/status/2083207597025354071)."
   },
   {
@@ -891,7 +891,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "AudioStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @imagineFERA (https://x.com/imagineFERA/status/2083172752790282615)."
   },
   {
@@ -971,7 +971,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "AvatarStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @AIwithJessica (https://x.com/AIwithJessica/status/2083136052638998714)."
   },
   {
@@ -1169,7 +1169,7 @@ export const minimaxPresets = [
       "sfx": "",
       "voiceover": false
     },
-    "targetStudio": "AvatarStudio",
+    "targetStudio": "VideoStudio",
     "rightsNote": "Gallery media is third-party and NOT relicensed for redistribution; derive style only, do not redistribute the clip. Prompt text CC-BY-4.0. Credit: @SimplyAnnisa (https://x.com/SimplyAnnisa/status/2083075282186256521)."
   }
 ];

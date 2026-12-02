@@ -249,6 +249,14 @@
     Access-Control-Allow-Origin = "*"
     Cache-Control = "public, max-age=604800"
 
+# The service worker (offline cache + Web Push + notification sync) must always be re-checked: a stale copy would keep an old push
+# handler alive. Browsers already bypass the HTTP cache for it after 24h; this makes an update reach people on their next visit.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
 # The public video player (/watch/<id>) can be embedded anywhere: its
 # framing headers are rewritten by netlify/edge-functions/watch-embed.js
 # (header rules below are merged, not overridden, so a rule can't do it).
