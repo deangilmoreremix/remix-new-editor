@@ -5,6 +5,7 @@ import '/src/style.css';
 import '/src/components/modals/modal-styles.css';
 import '/src/styles/outline-buttons.css';
 import '/src/styles/studio-tooltip.css';
+import '/src/styles/media-detail.css';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { PreviewMediaModal } from '/src/components/modals/PreviewMediaModal.jsx';
@@ -16,6 +17,22 @@ const mountReact = (el) => { root?.unmount(); root = createRoot(document.getElem
 
 window.h = {
   FIXTURE,
+
+  /** The detail popup the viral studio, Library, Effects Studio and example gallery use for a video. */
+  async openDetail(opts = {}) {
+    const { MediaDetailView } = await import('/src/components/MediaDetailView.js');
+    window.__detailCalls = [];
+    const { gallery, ...rest } = opts;
+    const d = new MediaDetailView({
+      mediaUrl: FIXTURE, mediaType: 'video', title: 'Viral clip', prompt: 'A cinematic shot of a skater at sunset', model: 'demo-model', category: 'Viral',
+      actions: [{ id: 'create-style', label: 'Create This Style', onClick: () => window.__detailCalls.push('create-style') }],
+      ...(gallery ? { galleryItems: [1, 2], galleryIndex: 0, onNavigate: (dir) => window.__detailCalls.push('nav:' + dir) } : null),
+      ...rest,
+    });
+    d.show();
+    window.detail = d;
+    return true;
+  },
 
   /** The modal viewer (also what the Video Player modal extends). */
   openModal(opts = {}) {

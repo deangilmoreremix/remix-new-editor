@@ -1,0 +1,90 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mounts = { mounted: 0, unmounted: 0, live: 0, fail: false };
+vi.mock('../modals/EmbeddedMediaViewer.jsx', () => ({
+  EmbeddedMediaViewer: class {
+    constructor(o) { this.options = o; }
+    mount(host) {
+      if (mounts.fail) throw new Error('viewer exploded');
+      mounts.mounted += 1; mounts.live += 1;
+      host.innerHTML = '<div class="pm-root"><video class="media-el"></video></div>';
+      this.host = host;
+    }
+    unmount() { mounts.unmounted += 1; mounts.live -= 1; if (this.host) this.host.innerHTML = ''; }
+  },
+}));
+vi.mock('../studio/landingPageAction.js', () => ({ canMakeLandingPage: () => false, openLandingPageFor: vi.fn() }));
+vi.mock('../studio/retargetAction.js', () => ({ canRetarget: () => false, retargetFor: vi.fn() }));
+vi.mock('../../lib/security.js', () => ({ createSafeImage: vi.fn(), createSafeVideo: vi.fn() }));
+
+import { MediaDetailView } from '../MediaDetailView.js';
+
+const open = (o = {}) => { const v = new MediaDetailView({ mediaUrl: 'https://cdn.example.com/a.mp4', mediaType: 'video', title: 'Clip', prompt: 'a prompt', ...o }); v.show(); return v; };
+const q = (s) => document.querySelector(s);
+
+beforeEach(() => { mounts.mounted = 0; mounts.unmounted = 0; mounts.live = 0; mounts.fail = false; document.body.innerHTML = ''; vi.useFakeTimers(); });
+afterEach(() => { MediaDetailView.closeActive(); vi.useRealTimers(); });
+
+describe('MediaDetailView plays videos in the shared viewer', () => {
+  it('mounts the shared viewer in place of the plain video', () => {
+    open();
+    expect(mounts.live).toBe(1);
+    expect(q('.mdv-shared-viewer .pm-root')).not.toBeNull();
+    expect(q('video.mdv-media-element')).toBeNull();
+    expect(q('.mdv-media-inner').classList.contains('mdv-has-viewer')).toBe(true);
+  });
+  it('leaves images alone', () => {
+    open({ mediaType: 'image', mediaUrl: 'https://cdn.example.com/a.png' });
+    expect(mounts.mounted).toBe(0);
+    expect(q('img.mdv-media-element')).not.toBeNull();
+  });
+  it('sharedViewer:false keeps the plain video', () => {
+    open({ sharedViewer: false });
+    expect(mounts.mounted).toBe(0);
+    expect(q('video.mdv-media-element')).not.toBeNull();
+  });
+  it('falls back to the plain video if the viewer cannot start (never a blank popup)', () => {
+    mounts.fail = true;
+    open();
+    expect(q('video.mdv-media-element')).not.toBeNull();
+    expect(q('.mdv-shared-viewer')).toBeNull();
+  });
+  it('releases the viewer on closeActive, destroy and hide', () => {
+    open(); MediaDetailView.closeActive();
+    expect(mounts.live).toBe(0);
+    const v = open(); v.destroy(); vi.advanceTimersByTime(500);
+    expect(mounts.live).toBe(0);
+    const w = open(); w.hide(); vi.advanceTimersByTime(500);
+    expect(mounts.live).toBe(0);
+  });
+  it('opening another popup never leaves two viewers behind', () => {
+    open(); open({ title: 'Second' });
+    vi.advanceTimersByTime(500);
+    expect(mounts.live).toBe(1);
+  });
+  it('keeps the existing actions, prompt and Escape', () => {
+    open();
+    expect(q('[data-action="copy-prompt"]')).not.toBeNull();
+    expect(q('[data-action="download"]')).not.toBeNull();
+    expect(q('.mdv-prompt-text').textContent).toBe('a prompt');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    vi.advanceTimersByTime(500);
+    expect(q('.mdv-container')).toBeNull();
+    expect(mounts.live).toBe(0);
+  });
+  it('arrows pressed inside the viewer do not move the gallery; outside they still do', () => {
+    const onNavigate = vi.fn();
+    open({ galleryItems: [1, 2], onNavigate });
+    q('.pm-root').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(onNavigate).not.toHaveBeenCalled();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    expect(onNavigate).toHaveBeenCalledWith('next');
+  });
+  it('setPrompt re-renders only the detail column, so the viewer is not restarted', () => {
+    const v = open({ prompt: '', promptLoading: true });
+    v.setPrompt('loaded');
+    expect(mounts.mounted).toBe(1);
+    expect(q('#mdv-prompt-text').textContent).toBe('loaded');
+  });
+});

@@ -914,3 +914,14 @@
   opacity: 0.6;
   font-style: italic;
 }
+
+/* The shared viewer hosted in a video popup (added; the plain-video rules above are unchanged). */
+.mdv-media-inner.mdv-has-viewer {
+  width: 100%;
+  align-items: stretch;
+  --pm-max-h: calc(46vh - 20px);
+}
+@media (min-width: 768px) {
+  .mdv-media-inner.mdv-has-viewer { --pm-max-h: calc(85vh - 120px); }
+}
+.mdv-shared-viewer { width: 100%; min-width: 0; }
