@@ -177,6 +177,29 @@ export function arrangeWorkbench({ leftPanel, rightPanel, tabs, storageKey = 'st
   grid.appendChild(rightPanel);
   setMode(mode);
 
+  // A field that fails validation must never sit hidden in another zone or tab:
+  // below xl only one zone shows at a time, but Generate stays in the action bar.
+  // When a field is flagged `aria-invalid="true"`, bring its zone/tab to the front
+  // and focus it (the studios' own validation focuses it too, but while hidden).
+  const revealField = (target) => {
+    const panel = target.closest('[data-ws-panel]');
+    if (panel) {
+      if (mode === 'quick') setMode('advanced');
+      select(panel.dataset.wsPanel);
+      mobileActive = 'advanced';
+    } else {
+      mobileActive = 'inputs';
+    }
+    applyMobile();
+    requestAnimationFrame(() => target.focus?.());
+  };
+  if (typeof MutationObserver !== 'undefined') {
+    new MutationObserver((records) => {
+      const hit = records.find((r) => r.target.getAttribute?.('aria-invalid') === 'true');
+      if (hit) revealField(hit.target);
+    }).observe(leftPanel, { subtree: true, attributes: true, attributeFilter: ['aria-invalid'] });
+  }
+
   /** Open an advanced tab (e.g. when an error points at a field inside it). */
   const openTab = (id) => {
     if (!panels.has(id)) return;

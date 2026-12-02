@@ -8,7 +8,10 @@
 
 import { WORKBENCH_THEME } from '../../lib/workbenchTheme.js';
 
-const valueDescriptor = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
+// Null outside a DOM (SSR / prerender / no-DOM test runners): segmentizeSelect then no-ops.
+const valueDescriptor = typeof window !== 'undefined' && window.HTMLSelectElement
+  ? Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value')
+  : null;
 
 /** Short lists only: <= maxOptions options, none longer than maxLabel characters. */
 export const isSegmentable = (select, { maxOptions = 5, maxLabel = 12 } = {}) => {
@@ -17,7 +20,7 @@ export const isSegmentable = (select, { maxOptions = 5, maxLabel = 12 } = {}) =>
 };
 
 export function segmentizeSelect(select, opts) {
-  if (!select || select.dataset.segmented || !isSegmentable(select, opts)) return false;
+  if (!valueDescriptor || !select || select.dataset.segmented || !isSegmentable(select, opts)) return false;
   select.dataset.segmented = 'true';
 
   const group = document.createElement('div');
@@ -41,10 +44,28 @@ export function segmentizeSelect(select, opts) {
     return btn;
   });
 
-  const sync = () => buttons.forEach((btn) => {
-    const active = btn.dataset.value === select.value;
-    btn.className = active ? WORKBENCH_THEME.segmentGroupBtnActive : WORKBENCH_THEME.segmentGroupBtn;
-    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  // Radiogroup keyboard pattern: one tab stop (the checked segment, or the first
+  // when nothing matches), arrow keys move + select, Home/End jump.
+  const sync = () => {
+    const activeIndex = buttons.findIndex((btn) => btn.dataset.value === select.value);
+    buttons.forEach((btn, i) => {
+      const active = i === activeIndex;
+      btn.className = active ? WORKBENCH_THEME.segmentGroupBtnActive : WORKBENCH_THEME.segmentGroupBtn;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      btn.tabIndex = active || (activeIndex === -1 && i === 0) ? 0 : -1;
+    });
+  };
+  group.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    const from = buttons.indexOf(e.target);
+    let next;
+    if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = buttons.length - 1;
+    else if (step && from !== -1) next = (from + step + buttons.length) % buttons.length;
+    else return;
+    e.preventDefault();
+    buttons[next].focus();
+    buttons[next].click();
   });
 
   // Keep the highlighted segment in step with programmatic `select.value = ...`.

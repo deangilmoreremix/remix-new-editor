@@ -997,7 +997,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
     if (incomingStoryboard) {
       const banner = document.createElement('div');
-      banner.className = 'mx-6 mt-4 mb-2 px-4 py-3 bg-primary/10 border border-primary/20 rounded-xl flex items-center justify-between';
+      banner.className = 'mb-4 px-4 py-3 bg-primary/10 border border-primary/20 rounded-xl flex items-center justify-between';
       banner.innerHTML = `
         <div class="flex items-center gap-3">
           <span class="text-lg">🎬</span>
@@ -1008,7 +1008,9 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         </div>
         <button id="clear-storyboard-btn" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-secondary text-xs font-bold rounded-lg transition-colors">Clear</button>
       `;
-      formPanel.insertBefore(banner, formPanel.firstChild);
+      // formPanel is a `display: contents` wrapper now, so the banner goes into
+      // the Inputs zone (inserting into formPanel would add a stray grid item).
+      workbench.inputsZone.insertBefore(banner, workbench.inputsZone.firstChild);
 
       banner.querySelector('#clear-storyboard-btn').onclick = () => {
         incomingStoryboard = null;

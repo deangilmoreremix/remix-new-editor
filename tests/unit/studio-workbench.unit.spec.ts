@@ -89,6 +89,48 @@ describe('arrangeWorkbench', () => {
     expect(fired).toBe(1);
   });
 
+  describe('reveals a field that fails validation', () => {
+    const tick = () => new Promise((r) => setTimeout(r, 0));
+    const showOutput = (wb: ReturnType<typeof build>['wb']) => {
+      const btn = [...wb.mobileNav.querySelectorAll('button')].find((b) => b.textContent === 'Output') as HTMLElement;
+      btn.click();
+    };
+
+    it('brings the Inputs zone back when a required Input is flagged (phones show one zone at a time)', async () => {
+      const { wb } = build();
+      const field = document.createElement('input');
+      wb.inputsZone.appendChild(field);
+      showOutput(wb);
+      expect(wb.inputsZone.classList.contains('hidden')).toBe(true);
+      field.setAttribute('aria-invalid', 'true');
+      await tick();
+      expect(wb.inputsZone.classList.contains('hidden')).toBe(false);
+    });
+
+    it('opens the right Advanced tab (and leaves Quick mode) when the flagged field lives in a tab', async () => {
+      const { wb } = build();
+      wb.setMode('quick');
+      showOutput(wb);
+      const field = wb.tabsZone.querySelector('#intel-input') as HTMLElement;
+      field.setAttribute('aria-invalid', 'true');
+      await tick();
+      expect(wb.getMode()).toBe('advanced');
+      expect(wb.tabsZone.style.display).toBe('');
+      expect(wb.tabsZone.classList.contains('hidden')).toBe(false);
+      expect(wb.tabsZone.querySelector('[data-ws-panel="intelligence"]')!.classList.contains('hidden')).toBe(false);
+    });
+
+    it('ignores aria-invalid="false"', async () => {
+      const { wb } = build();
+      const field = document.createElement('input');
+      wb.inputsZone.appendChild(field);
+      showOutput(wb);
+      field.setAttribute('aria-invalid', 'false');
+      await tick();
+      expect(wb.inputsZone.classList.contains('hidden')).toBe(true);
+    });
+  });
+
   it('the action bar is sticky (the studios add scroll padding so controls clear it)', () => {
     const { wb } = build();
     expect(wb.actionBar.className).toContain('sticky');
@@ -131,6 +173,38 @@ describe('segmentizeSelect', () => {
     segmentizeSelect(s);
     s.value = '16:9';
     expect(document.querySelector('[aria-checked="true"]')!.textContent).toBe('16:9');
+  });
+
+  it('follows the radiogroup keyboard pattern: one tab stop, arrows move + select, Home/End jump', () => {
+    const s = makeSelect(['9:16', '16:9', '1:1']);
+    segmentizeSelect(s);
+    const buttons = [...document.querySelectorAll('[role="radio"]')] as HTMLButtonElement[];
+    const press = (target: HTMLElement, key: string) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    // Single tab stop on the checked segment.
+    expect(buttons.map((b) => b.tabIndex)).toEqual([0, -1, -1]);
+    press(buttons[0], 'ArrowRight');
+    expect(s.value).toBe('16:9');
+    expect(document.activeElement).toBe(buttons[1]);
+    expect(buttons.map((b) => b.tabIndex)).toEqual([-1, 0, -1]);
+    press(buttons[1], 'ArrowDown');
+    expect(s.value).toBe('1:1');
+    press(buttons[2], 'ArrowRight'); // wraps
+    expect(s.value).toBe('9:16');
+    press(buttons[0], 'ArrowLeft'); // wraps back
+    expect(s.value).toBe('1:1');
+    press(buttons[2], 'Home');
+    expect(s.value).toBe('9:16');
+    press(buttons[0], 'End');
+    expect(s.value).toBe('1:1');
+  });
+
+  it('keeps the first segment reachable by keyboard when no option matches the value', () => {
+    const s = makeSelect(['a', 'b']);
+    segmentizeSelect(s);
+    s.selectedIndex = -1;
+    s.value = 'zzz'; // nothing matches
+    const buttons = [...document.querySelectorAll('[role="radio"]')] as HTMLButtonElement[];
+    expect(buttons.map((b) => b.tabIndex)).toEqual([0, -1]);
   });
 
   it('is idempotent and leaves long lists as native selects', () => {
