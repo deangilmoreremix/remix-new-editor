@@ -68,7 +68,7 @@ export function FinderFilterBar({ value, onChange, total, shown }: { value: Find
   const active = filtersActive(value)
   const field: CSSProperties = { background: 'transparent', color: 'inherit', border: '1px solid rgba(255,255,255,.18)', borderRadius: 6, fontSize: 11, minHeight: 28, padding: '0 6px' }
   return (
-    <div data-testid="pz-finder-filters" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', margin: '0 0 10px', fontSize: 11 }}>
+    <div data-testid="pz-finder-filters" style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', margin: '0 0 4px', fontSize: 11 }}>
       <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>Min rating
         <select aria-label="Minimum rating" value={value.minRating ?? 0} onChange={(e) => onChange({ ...value, minRating: Number(e.target.value) || undefined })} style={field}>
           <option value={0}>Any</option><option value={3}>3+</option><option value={4}>4+</option><option value={4.5}>4.5+</option>

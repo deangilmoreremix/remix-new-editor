@@ -267,28 +267,28 @@ export function StepFindBusiness({
         )}
 
         {businessSearchResults.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+          <div className="grid grid-cols-1 md:grid-cols-2" data-testid="pz-guided-results" style={{ gap: 6, marginTop: 10 }}>
             {businessSearchResults.slice(0, 8).map((business) => {
               const active = selectedBusiness?.id === business.id
               return (
-                <div key={business.id} style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div key={business.id} style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 12px' }}>
                   <div style={{ flex: 1, minWidth: 180 }}>
                     <div style={{ color: C.text, fontSize: 13, fontWeight: 700 }}>{businessLabel(business)}</div>
-                    <div style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>
-                      {[business.category, [business.city, business.region].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
+                    <div style={{ color: C.muted, fontSize: 11, marginTop: 1 }}>
+                      {[business.category, [business.city, business.region].filter(Boolean).join(', '), business.phone].filter(Boolean).join(' · ')}
                     </div>
-                    {business.phone && <div style={{ color: C.muted2, fontSize: 11 }}>{business.phone}</div>}
                     <BusinessEnrichmentDetail business={business} />
                     {!isOwnedWebsite(business.website) && (business.facebook || business.instagram || business.website) && (
                       <div style={{ color: C.muted2, fontSize: 11 }}>Social page only — we'll look for its website</div>
                     )}
                     {business.ownership && (
-                      <div style={{ marginTop: 4 }}>
+                      <div style={{ marginTop: 3 }}>
                         <span style={ownershipBadgeStyle(business.ownership)}>
                           {ownershipLabel(business.ownership)}
                         </span>
                       </div>
-                    )}                  </div>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => selectBusiness(business)}

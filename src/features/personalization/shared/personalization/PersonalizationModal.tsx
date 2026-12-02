@@ -2491,6 +2491,10 @@ function ConfigurationView(props: any) {
   const [showFlagged, setShowFlagged] = useState(false)
   const hiddenCount = useMemo(() => businessSearchResults.filter((b) => continuity.isFlagged(b)).length, [businessSearchResults, continuity.isFlagged])
   const [finderFilters, setFinderFilters] = useState<FinderFilters>({})
+  // Once results are on screen the Find My Brand box is tucked away (one click brings it back), so the list starts higher.
+  const [brandBoxOpen, setBrandBoxOpen] = useState(false)
+  const resultsOnScreen = clientForm.audience === 'customer' && (businessSearchMode === 'results' || businessSearchMode === 'selected') && businessSearchResults.length > 0
+  const brandCollapsed = resultsOnScreen && !brandBoxOpen
   const listedResults = useMemo(
     () => applyFinderFilters(showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b)), finderFilters),
     [businessSearchResults, continuity.isFlagged, showFlagged, finderFilters],
@@ -2864,10 +2868,23 @@ function ConfigurationView(props: any) {
               Available in every personalization modal (anonymous and
               authenticated alike). Discovery itself is free for all users —
               it is never behind a paid entitlement or plan check.            */}
+          {resultsOnScreen && (
+            <button
+              type="button"
+              data-testid="pz-brand-toggle"
+              aria-expanded={!brandCollapsed}
+              onClick={() => setBrandBoxOpen((v) => !v)}
+              className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
+              style={{ minHeight: 28, padding: '0 10px', marginBottom: 10, border: `1px solid ${C.border}`, background: 'transparent', color: C.cyan }}
+            >
+              {brandCollapsed ? 'Find My Brand ▸' : 'Hide Find My Brand ▾'}
+            </button>
+          )}
           <div
             id="pz-find-my-brand"
             data-testid="find-my-brand"
             style={{
+              display: brandCollapsed ? 'none' : undefined,
               marginBottom: 18,
               padding: 14,
               border: `1px solid ${C.cyan}`,
@@ -2955,7 +2972,7 @@ function ConfigurationView(props: any) {
             )}
           </div>
 
-          <div className="grid grid-cols-3" style={{ gap: 8, marginBottom: 18 }}>
+          <div className="grid grid-cols-3" style={{ gap: 8, marginBottom: resultsOnScreen ? 10 : 18 }}>
             {[
               { key: 'me', label: 'Me' },
               { key: 'my-business', label: 'My Business' },
@@ -3165,8 +3182,10 @@ function ConfigurationView(props: any) {
 
           {/* Business Search Results */}
           {clientForm.audience === 'customer' && businessSearchMode === 'results' && businessSearchResults.length > 0 && (
-            <div style={{ marginBottom: 18, padding: 16, border: `1px solid ${C.border}`, borderRadius: 10, background: C.panelSoft }}>
-               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <div style={{ marginBottom: 18, padding: '0 16px 12px', border: `1px solid ${C.border}`, borderRadius: 10, background: C.panelSoft }}>
+              {/* Header, status and filters stay pinned while the list scrolls under them. */}
+              <div data-testid="pz-results-sticky" style={{ position: 'sticky', top: 0, zIndex: 5, background: C.panelSoft, padding: '12px 0 6px' }}>
+               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
                 <div>
                   <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Search Results</div>
                   <div style={{ fontSize: 11, color: C.text }}>
@@ -3213,6 +3232,7 @@ function ConfigurationView(props: any) {
                   >
                     Export CSV
                   </button>
+                  <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
                   <button
                     type="button"
                     onClick={() => clearBusinessSearch()}
@@ -3230,10 +3250,8 @@ function ConfigurationView(props: any) {
                 </div>
               </div>
               <EnhancingNote enhancing={businessEnhancing} />
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-                <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
-              </div>
               <FinderFilterBar value={finderFilters} onChange={setFinderFilters} total={businessSearchResults.length} shown={listedResults.length} />
+              </div>
               {!isAnonymous && (
                 <HiddenBar
                   hiddenCount={hiddenCount}
@@ -3243,14 +3261,14 @@ function ConfigurationView(props: any) {
                 />
               )}
               {!savedLeadsOpen && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 {orderedResults.slice(0, shownResultCount).map((business) => {
                   const contacts = mergeCardContacts(business, enrichStates[business.id])
                   return (
                   <div
                     key={business.id}
                     style={{
-                      padding: 12,
+                      padding: '8px 12px',
                       border: `1px solid ${selectedBusiness?.id === business.id ? C.cyanBorder : C.border}`,
                       borderRadius: 10,
                       background: selectedBusiness?.id === business.id ? 'rgba(217,255,0,.06)' : '#121212',
@@ -3260,17 +3278,14 @@ function ConfigurationView(props: any) {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 4 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 2 }}>
                           {business.name}
                         </div>
-                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
-                          {business.category}
-                        </div>
-                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
-                          {[business.address, business.city, business.region].filter(Boolean).join(', ')}
+                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 1 }}>
+                          {[business.category, [business.address, business.city, business.region].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
                         </div>
                         <BusinessEnrichmentDetail business={business} />
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 3 }}>
                           {business.phone && (
                             <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', color: C.green }}>✓ Phone</span>
                           )}
@@ -3296,7 +3311,7 @@ function ConfigurationView(props: any) {
                         </div>
                         <LeadInsightChips business={business} enrichment={enrichmentOf(business.id)} seenBefore={seenIds.has(business.id)} />
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                      <div data-testid="pz-card-actions" style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 6, maxWidth: 400 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           {business.ownership && (
                             <span style={ownershipBadgeStyle(business.ownership)}>{ownershipLabel(business.ownership)}</span>
@@ -3322,8 +3337,8 @@ function ConfigurationView(props: any) {
                             onClick={(e) => { e.stopPropagation(); void handleSaveLead(business) }}
                             className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide disabled:opacity-50"
                             style={{
-                              minHeight: 32,
-                              padding: '0 12px',
+                              minHeight: 28,
+                              padding: '0 10px',
                               border: `1px solid ${leadSaveState[business.id] === 'saved' ? 'rgba(34,197,94,.45)' : leadSaveState[business.id] === 'error' ? C.danger : C.border}`,
                               background: leadSaveState[business.id] === 'saved' ? 'rgba(34,197,94,.12)' : C.panel,
                               color: leadSaveState[business.id] === 'saved' ? C.green : leadSaveState[business.id] === 'error' ? C.danger : 'white',
@@ -3337,8 +3352,8 @@ function ConfigurationView(props: any) {
                           onClick={(e) => { e.stopPropagation(); void handleSelectBusiness(business) }}
                           className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
                           style={{
-                            minHeight: 32,
-                            padding: '0 12px',
+                            minHeight: 28,
+                            padding: '0 10px',
                             border: `1px solid ${C.cyan}`,
                             background: 'transparent',
                             color: C.cyan,
