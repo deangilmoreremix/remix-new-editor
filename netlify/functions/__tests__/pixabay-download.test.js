@@ -16,6 +16,13 @@ describe('pixabay download proxy', () => {
     expect(Buffer.from(r.body, 'base64')).toEqual(Buffer.from([1, 2, 3]));
     expect(r.headers['Content-Type']).toBe('image/jpeg');
   });
+  it('copies photos linked as pixabay.com/get/ but no other pixabay.com path', async () => {
+    const f = vi.fn(async () => fakeRes([9]));
+    expect((await downloadFile('https://pixabay.com/get/abc_1280.jpg', f)).statusCode).toBe(200);
+    for (const u of ['https://pixabay.com/images/download/x.jpg', 'https://pixabay.com/api/?key=1', 'https://pixabay.com/getx/a.jpg']) {
+      expect((await downloadFile(u, f)).statusCode).toBe(400);
+    }
+  });
   it('refuses other hosts, http and junk (no open proxy)', async () => {
     const f = vi.fn();
     for (const u of ['https://evil.com/a.jpg', 'http://cdn.pixabay.com/a.jpg', 'https://cdn.pixabay.com.evil.com/a.jpg', 'nope', '']) {

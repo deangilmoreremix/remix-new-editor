@@ -32,15 +32,25 @@ const toFileList = (file: File): FileList => {
   return dt.files
 }
 
-/** Pixabay forbids hotlinking and its CDN sends no CORS headers, so the copy goes through our own proxy and becomes a normal upload. */
+/**
+ * Pixabay forbids hotlinking, so its files are downloaded and added as a normal upload. Pixabay's file servers allow
+ * cross-origin GETs, so the browser downloads directly (no size limit); our proxy is the fallback if that is blocked.
+ */
 const downloadAsFile = async (item: StockItem, kind: StockKind): Promise<File> => {
-  const tryFetch = async (url: string) => {
-    const res = await fetch(`/api/pixabay/download?url=${encodeURIComponent(url)}`)
+  const toBlob = async (res: Response) => {
     if (!res.ok) {
       const body = await res.json().catch(() => null)
       throw new Error(body?.error?.message || `HTTP ${res.status}`)
     }
-    const blob = await res.blob()
+    return res.blob()
+  }
+  const tryFetch = async (url: string) => {
+    let blob: Blob
+    try {
+      blob = await toBlob(await fetch(url))
+    } catch {
+      blob = await toBlob(await fetch(`/api/pixabay/download?url=${encodeURIComponent(url)}`))
+    }
     const wanted = kind === 'videos' ? 'video/' : 'image/'
     const type = blob.type.startsWith(wanted) ? blob.type : kind === 'videos' ? 'video/mp4' : 'image/jpeg'
     const ext = type.split('/')[1].replace(/\+.*/, '') || (kind === 'videos' ? 'mp4' : 'jpg')

@@ -66,12 +66,12 @@ describe('StockMediaPicker', () => {
     await waitFor(() => expect(onUrl).toHaveBeenCalledWith('https://videos.pexels.com/v.mp4'))
     expect(fetchMock).not.toHaveBeenCalled()
   })
-  it('Pixabay photo and video are copied through the proxy and added as files', async () => {
+  it('Pixabay photo and video are downloaded directly and added as files', async () => {
     fetchMock.mockResolvedValueOnce(okBlob('image/jpeg')).mockResolvedValueOnce(okBlob('binary/octet-stream'))
     open()
     fireEvent.click(screen.getByText('pixabay-image'))
     await waitFor(() => expect(onFiles).toHaveBeenCalledTimes(1))
-    expect(fetchMock.mock.calls[0][0]).toBe(`/api/pixabay/download?url=${encodeURIComponent('https://cdn.pixabay.com/photo/t.jpg')}`)
+    expect(fetchMock.mock.calls[0][0]).toBe('https://cdn.pixabay.com/photo/t.jpg') // direct: no size limit
     expect((onFiles.mock.calls[0][0] as FileList)[0].type).toBe('image/jpeg')
     fireEvent.click(screen.getByTestId('pz-stock-open'))
     fireEvent.click(screen.getByText('pixabay-video'))
@@ -79,8 +79,15 @@ describe('StockMediaPicker', () => {
     expect((onFiles.mock.calls[1][0] as FileList)[0].type).toBe('video/mp4') // octet-stream is corrected
     expect(onUrl).not.toHaveBeenCalled() // never hotlinked
   })
+  it('Pixabay falls back to the proxy when the direct download is blocked', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('blocked')).mockResolvedValueOnce(okBlob('image/jpeg'))
+    open()
+    fireEvent.click(screen.getByText('pixabay-image'))
+    await waitFor(() => expect(onFiles).toHaveBeenCalledTimes(1))
+    expect(fetchMock.mock.calls[1][0]).toBe(`/api/pixabay/download?url=${encodeURIComponent('https://cdn.pixabay.com/photo/t.jpg')}`)
+  })
   it('Pixabay copy failure shows an error and adds nothing', async () => {
-    fetchMock.mockResolvedValue({ ok: false, status: 413, json: async () => ({ error: { message: 'too large' } }) })
+    fetchMock.mockRejectedValueOnce(new TypeError('blocked')).mockResolvedValue({ ok: false, status: 413, json: async () => ({ error: { message: 'too large' } }) })
     open()
     fireEvent.click(screen.getByText('pixabay-video'))
     expect((await screen.findByRole('alert')).textContent).toMatch(/too large/)
