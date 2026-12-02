@@ -5,7 +5,7 @@ Production goes through OpenMontage pipelines (`AGENT_GUIDE.md`, Rule Zero). Cos
 | Gap | Pipeline | Needs | Status |
 |---|---|---|---|
 | Narrated walkthrough demo (~23 min, matches SuperPlug's: captions, chapter tags, use-case chapters, logo close) | `hybrid` or `screen-demo` (real_capture) | ElevenLabs voice, existing tours and landing clips, music plan | Planned, first priority |
-| Narrated studio tours (54) | existing `scripts/guide-videos` | `tts.mjs` (added), re-record with `FORCE=1`, `assemble:videos` | Tooling ready; needs voice choice and credits |
+| Narrated studio tours (54) | existing `scripts/guide-videos` | `tts.mjs` (added; pass `--force` when changing the voice, otherwise existing mp3s are skipped), re-record with `FORCE=1`, `assemble:videos` | Tooling ready; needs voice choice and credits |
 | Sales video (VSL, 8-12 min cut) | `hybrid` | Same footage as the walkthrough | Optional follow-up |
 | Webinar / launch replay | `clip-factory` (beta) | A real recording | Blocked on footage |
 | Promo / review-video kit for partners | `hybrid` | Thumbnails, banners, review footage | Not started |

@@ -23,8 +23,11 @@ const DEV_URL = process.env.PERSONALIZE_DEMO_URL || 'http://localhost:3100';
 const BUSINESS_URL = process.env.PERSONALIZE_DEMO_BUSINESS_URL || 'https://www.kreindler.com/practices/inflight-personal-injury';
 const BUSINESS_NAME = process.env.PERSONALIZE_DEMO_BUSINESS_NAME || '';
 const args = process.argv.slice(2);
-const out = args.find((a) => a.includes('/')) || path.join(os.tmpdir(), 'personalization-demo');
-const only = args.filter((a) => !a.includes('/'));
+// Scene names are matched by their number or a word of their name; any other argument is the output directory
+// (`recordings`, `./recordings` and absolute paths all work).
+const isScene = (a) => /^\d\d(-|$)/.test(a) || ['landing', 'cutouts', 'find-business'].some((k) => a.includes(k));
+const out = args.find((a) => !isScene(a)) || path.join(os.tmpdir(), 'personalization-demo');
+const only = args.filter(isScene);
 fs.mkdirSync(out, { recursive: true });
 
 // Caption at the top of the screen so it never covers the modal's lower half.

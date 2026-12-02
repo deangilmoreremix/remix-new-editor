@@ -4231,7 +4231,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         // route inside downloadImageBatch, so this free step never asks them to sign in.
         let batch: Awaited<ReturnType<typeof downloadImageBatch>>
         try {
-          batch = await downloadImageBatch(urls.slice(start, start + DOWNLOAD_BATCH_SIZE))
+          batch = await downloadImageBatch(urls.slice(start, start + DOWNLOAD_BATCH_SIZE), { anonymous: access === 'anonymous' })
         } catch (err) {
           setDiscoveryError(err instanceof Error ? err.message : 'Failed to reach download service')
           setDiscoveryStatus('reviewing')

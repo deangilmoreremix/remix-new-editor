@@ -1,6 +1,6 @@
 # Personalization modal launch video: plan and draft script
 
-One narrated video, about 10-12 minutes. Message: personalization is free and runs in your browser, and AI is
+One narrated video, about 14 minutes finished (about 11.8 minutes of narration at the 12% sped-up pace, plus footage-led chapters and pauses). Message: personalization is free and runs in your browser, and AI is
 used only when you choose it, on your own key or account. Source: code audit of
 `src/features/personalization/shared/personalization/` (read from code, not run). Items marked CHECK are
 unverified and stay off camera or get a soft wording until someone confirms them.
@@ -131,7 +131,7 @@ That is the personalization modal. Find the business and its social media. Remov
 ## Capture plan
 
 - Excerpts: the 12 featured studio tours (Video 2:29, Image 2:07, Cinema 1:52, Director 1:52, Character 1:53, Avatar 1:51, Lip Sync 1:54, AI VFX 1:43, Edit 3:10, Storyboard 2:09, Brand 2:11, Timeline 2:02) are silent captioned screen recordings hosted in the Supabase `tour-videos` bucket (URLs in `src/data/guideVideos.json`), not in the repo; trim about 9-10 seconds of each with ffmpeg and keep the on-screen captions. Retarget excerpts come from `public/landing-videos/retarget-journey.mp4` (6:21) and its five step clips (publish 0:52, alert level 0:20, viewer 1:16, analytics 0:37, alerts and audience 0:29); the footage is screen recording with sample media, so do not describe it as a customer's real data. CHECK: that this environment can download the tours.
-- Stock chapter: record only after the stock PR is merged and deployed; until then keep chapter 5 as a placeholder (the rest of the video does not depend on it).
+- Stock chapter: record only after the stock PR is merged and deployed; until then keep chapter 6 as a placeholder and keep chapter 5 for choosing a video (the rest of the video does not depend on it). The closing line of chapter 14 also mentions free stock from Pexels and Pixabay and its audio is already generated: if the stock tab is not live when the video ships, regenerate chapter 14 without that sentence (about 350 credits).
 - Record in a signed-out session through any studio Personalize button (`#v-contact-btn`) so the free claims are shown honestly; no API keys saved.
 - Stub the network for business search and discovery, as `tests/e2e/guide-targets/lead-finder.json` does, so the recording is repeatable.
 - New Playwright script needed for Simple Mode steps 1-4 and the branded render; the existing spec for the modal is probably stale because Simple Mode is now the default.

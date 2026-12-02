@@ -253,3 +253,12 @@ describe('downloadImageBatch (asset import)', () => {
     expect(await downloadImageBatch(urls(1))).toMatchObject({ ok: false, status: 503 })
   })
 })
+
+describe('downloadImageBatch in anonymous mode', () => {
+  it('goes straight to the public route and never tries the signed-in one', async () => {
+    const f = vi.fn(async () => new Response(JSON.stringify({ ok: true, results: [] }), { status: 200, headers: { 'content-type': 'application/json' } }))
+    vi.stubGlobal('fetch', f)
+    await downloadImageBatch(['https://shop.example/a.jpg'], { anonymous: true })
+    expect(f.mock.calls.map((c) => String(c[0]))).toEqual(['/api/demo/download-image'])
+  })
+})

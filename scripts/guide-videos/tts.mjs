@@ -32,7 +32,11 @@ const seconds = (f) => Number(execFileSync('ffprobe', ['-v', 'error', '-show_ent
 for (const slug of slugs) {
   const dir = path.join(ROOT, 'scripts/guide-videos/audio', slug);
   fs.mkdirSync(dir, { recursive: true });
-  const durations = {};
+  // Keep entries for files that are not regenerated, and write after every line so a failed request later in the run
+  // never leaves durations.json out of step with the mp3s on disk.
+  const durFile = path.join(dir, 'durations.json');
+  let durations = {};
+  try { durations = JSON.parse(fs.readFileSync(durFile, 'utf8')); } catch { /* none yet */ }
   for (const [id, text] of linesOf(loadNarration(slug))) {
     const file = path.join(dir, `${id}.mp3`);
     if (force || !fs.existsSync(file)) {
@@ -45,7 +49,7 @@ for (const slug of slugs) {
       fs.writeFileSync(file, Buffer.from(await res.arrayBuffer()));
     }
     durations[id] = Number(seconds(file).toFixed(2));
+    fs.writeFileSync(durFile, `${JSON.stringify(durations, null, 2)}\n`);
   }
-  fs.writeFileSync(path.join(dir, 'durations.json'), `${JSON.stringify(durations, null, 2)}\n`);
   console.log(`✓ ${slug}: ${Object.keys(durations).length} lines`);
 }
