@@ -104,8 +104,8 @@ describe('actions', () => {
     expect(s.mem.getItem('remix_open_projects')).toBe('1'); expect(s.navigate).toHaveBeenCalledWith('timeline'); expect(s.center.isOpen()).toBe(false);
   });
   it('an alert with a link opens that same-site link; an unsafe link is never followed', async () => {
-    const s = setup(); const clicked = []; const orig = HTMLAnchorElement.prototype.click;
-    HTMLAnchorElement.prototype.click = function () { clicked.push(this.getAttribute('href')); };
+    const s = setup(); const clicked = []; const orig = window.HTMLAnchorElement.prototype.click;
+    window.HTMLAnchorElement.prototype.click = function () { clicked.push(this.getAttribute('href')); };
     s.center.toggle(s.anchor); await flush(); click(q('[data-nc-open="a"]')); await flush();
     expect(s.store.markRead).toHaveBeenCalled();
     click([...document.querySelectorAll('button')].find((b) => b.textContent === 'Open'));
@@ -115,7 +115,7 @@ describe('actions', () => {
     evil.center.toggle(evil.anchor); await flush(); click(q('[data-nc-open="e"]')); await flush();
     click([...document.querySelectorAll('button')].find((b) => b.textContent === 'Open'));
     expect(clicked).toEqual([]); expect(evil.navigate).toHaveBeenCalledWith('timeline');
-    HTMLAnchorElement.prototype.click = orig;
+    window.HTMLAnchorElement.prototype.click = orig;
   });
 });
 
