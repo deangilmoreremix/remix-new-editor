@@ -14,7 +14,17 @@ declare -A saved; for v in "${keep[@]}"; do saved[$v]="${!v:-}"; done
 mkdir -p "$RUN/nats" "$DATA/pg" "$DATA/blobs" "$DATA/redis" "$DATA/state"
 chown -R postgres:postgres "$DATA/pg"
 as_pg() { runuser -u postgres -- "$@"; }
-stop() { as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -m fast stop 2>/dev/null || true; redis-cli -p 16379 shutdown save 2>/dev/null || true; for p in "${worker:-}" "${consumer:-}" "${backend:-}"; do [ -z "$p" ] || kill "$p" 2>/dev/null || true; done; }  # only PIDs that exist: `kill 0` would signal this whole process group
+# Shutdown order matters: the services may be mid-write, so signal them first, wait up to 30s for them to exit, and only then
+# stop Postgres and Redis. Only PIDs that exist are signalled (`kill 0` would signal this whole process group).
+stop() {
+  local p limit=$((SECONDS+30))
+  for p in "${worker:-}" "${consumer:-}" "${backend:-}"; do [ -z "$p" ] || kill "$p" 2>/dev/null || true; done
+  for p in "${worker:-}" "${consumer:-}" "${backend:-}"; do
+    while [ -n "$p" ] && kill -0 "$p" 2>/dev/null && [ "$SECONDS" -lt "$limit" ]; do sleep 0.5; done
+  done
+  as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -m fast stop 2>/dev/null || true
+  redis-cli -p 16379 shutdown save 2>/dev/null || true
+}
 trap 'stop; exit 0' TERM INT
 
 [ -f "$DATA/pg/PG_VERSION" ] || as_pg "$PGBIN/initdb" -D "$DATA/pg" -A trust >/dev/null
@@ -35,8 +45,12 @@ cd /app/src
 /app/bin/backend &
 backend=$!
 # The consumer and worker need the API up first: the worker fetches mailbox keys from it.
-api_ready=
-for _ in $(seq 1 90); do curl -fs --connect-timeout 2 --max-time 10 localhost:8080/health >/dev/null 2>&1 && { api_ready=1; break; }; sleep 1; done
+api_ready=; deadline=$((SECONDS+90))
+while [ "$SECONDS" -lt "$deadline" ]; do
+  left=$((deadline-SECONDS)); cap=$(( left < 10 ? left : 10 )); [ "$cap" -ge 1 ] || cap=1
+  curl -fs --connect-timeout 2 --max-time "$cap" localhost:8080/health >/dev/null 2>&1 && { api_ready=1; break; }
+  sleep 1
+done
 [ -n "$api_ready" ] || { echo "the API did not become healthy within 90s; stopping the pod so it restarts" >&2; stop; exit 1; }
 /app/bin/consumer &
 consumer=$!
@@ -49,6 +63,6 @@ consumer=$!
 worker=$!
 # Stop the whole pod if any of the three exits. Otherwise a crashed consumer or worker would leave /health answering
 # through the API while mailbox sync and sending have silently stopped; exiting lets Beam start a fresh pod.
-wait -n "$backend" "$consumer" "$worker" || true
+while kill -0 "$backend" 2>/dev/null && kill -0 "$consumer" 2>/dev/null && kill -0 "$worker" 2>/dev/null; do sleep 1; done
 echo "a SmartWarmupAI process exited; stopping the pod so it restarts" >&2
 stop; exit 1
