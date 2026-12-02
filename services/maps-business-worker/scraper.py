@@ -102,9 +102,13 @@ async def scrape(keyword: str, location: str, limit: int = 10, deadline_s: float
                 except Exception:
                     body = await page.evaluate("() => document.body ? document.body.innerText.slice(0, 2000) : ''")
                     return {"ok": True, "blocked": detect_block(page.url, body), "rows": []}
+                try:  # the feed container renders before its result links do
+                    await page.wait_for_selector('div[role="feed"] a[href*="/maps/place/"]', timeout=int(min(8, max(1, left() - 5)) * 1000))
+                except Exception:
+                    pass
                 hrefs: list[str] = []
                 for _ in range(5):
-                    if left() < 12 or len(hrefs) >= cap:
+                    if left() < 8 or len(hrefs) >= cap:
                         break
                     hrefs = await page.eval_on_selector_all('div[role="feed"] a[href*="/maps/place/"]', "as => Array.from(new Set(as.map(a => a.href)))")
                     if len(hrefs) >= cap:

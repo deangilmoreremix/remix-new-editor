@@ -146,8 +146,12 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
       return { ok: true, blocked: detectBlock(page.url(), t), rows: [] }
     }
 
+    // The feed container renders before its result links do, so wait for the links themselves.
+    try {
+      await page.waitForSelector('div[role="feed"] a[href*="/maps/place/"]', { timeout: Math.min(8000, Math.max(1000, timeLeft() - 5000)) })
+    } catch { /* fall through: the loop below reports zero listings */ }
     let hrefs = []
-    for (let i = 0; i < 4 && timeLeft() > 9000 && hrefs.length < max; i += 1) {
+    for (let i = 0; i < 4 && timeLeft() > 6000 && hrefs.length < max; i += 1) {
       hrefs = await page.$$eval('div[role="feed"] a[href*="/maps/place/"]', (as) => Array.from(new Set(as.map((a) => a.href))))
       if (hrefs.length >= max) break
       await page.evaluate(() => { const f = document.querySelector('div[role="feed"]'); if (f) f.scrollBy(0, 1500) })
