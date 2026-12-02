@@ -22,6 +22,8 @@ import { transcribeVideo, WHISPER_CHOICES } from '../localAI/engine'
  * Applying again replaces the soundtrack this editor added earlier.
  * The new voice is synthetic, so it will not sound like the original speaker, and music mixed into the track is replaced in those ranges too.
  */
+import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
+
 const SOUNDTRACK_NAME = 'Personalized soundtrack.wav'
 /** Ids of soundtracks this editor added earlier, so applying again replaces them instead of stacking a second copy. */
 export const staleSoundtrackIds = (tracks?: ReadonlyArray<{ id: string; name?: string }>): string[] => (tracks ?? []).filter((t) => t.name === SOUNDTRACK_NAME).map((t) => t.id)
@@ -46,7 +48,10 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [warnings, setWarnings] = useState<string[]>([])
-  const [built, setBuilt] = useState<{ url: string; blob: Blob; windows: CompareWindow[] } | null>(null)
+  const [built, setBuilt] = useState<{ url: string; blob: Blob; windows: CompareWindow[]; key: string } | null>(null)
+  // the business details the built audio was spoken from; if they change, that audio no longer matches what the preview labels say
+  const profileKey = JSON.stringify(profile ?? null)
+  const stale = !!built && built.key !== profileKey
   const controller = useRef<AbortController | null>(null)
 
   const variables = useMemo(() => listVariables().filter((v) => v.kind === 'text'), [])
@@ -104,6 +109,7 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
 
   const build = () => run('build', async () => {
     controller.current = new AbortController()
+    const spokenFrom = profileKey
     const voiceEngine = await ensure()
     if (!voiceEngine.modelState().consent) { setError('Download the voice model first.'); return }
     await voiceEngine.prepare()
@@ -120,11 +126,13 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
     setWarnings(out.warnings)
     if (built) URL.revokeObjectURL(built.url)
     const blob = encodeWav(out.samples, out.sampleRate)
-    setBuilt({ url: URL.createObjectURL(blob), blob, windows: out.windows })
+    setBuilt({ url: URL.createObjectURL(blob), blob, windows: out.windows, key: spokenFrom })
   })
 
   const addToVideo = () => run('add', async () => {
-    if (!built) return
+    if (!built || stale) return
+    const existing = previewSettings?.audioTracks ?? []
+    if (existing.length - staleSoundtrackIds(existing).length >= MAX_AUDIO_TRACKS) { setError(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first; the video's own sound was left on.`); return }
     if (!globalThis.confirm?.(UPLOAD_NOTICE)) { setError('Not applied: the audio was kept in this browser only.'); return }
     // applying twice (or after a rebuild) must replace the earlier soundtrack, not stack a second one on top of it
     for (const id of staleSoundtrackIds(previewSettings?.audioTracks)) removeAudioTrack?.(id)
@@ -213,7 +221,8 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
                 {busy && <button type="button" data-testid="transcript-cancel" onClick={() => { controller.current?.abort(); engine?.cancelAll() }} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11 }}>Cancel</button>}
               </div>
               {missingValues.length > 0 && <div role="alert" style={{ color: '#fca5a5', fontSize: 11 }}>Fill in {[...new Set(missingValues.map((m) => m.variable))].join(', ')} in the business details first.</div>}
-              {built && (
+              {built && stale && <div role="status" data-testid="transcript-stale" style={{ color: '#fcd34d', fontSize: 11 }}>The business details changed after this audio was built. Build it again to hear the new names.</div>}
+              {built && !stale && (
                 <div data-testid="transcript-built" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                   <SpeechCompare originalUrl={videoUrl} personalizedUrl={built.url} windows={built.windows} labels={built.windows.map((w, i) => `${variableIndexes[i] !== undefined ? (tokens[variableIndexes[i]] as VariableToken).originalText : w.variable} → ${valueFor(w.variable) ?? ''}`)} />
                   <button type="button" data-testid="transcript-add" disabled={busy !== null} onClick={() => void addToVideo()} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 12px' }}>Use this audio in the video</button>

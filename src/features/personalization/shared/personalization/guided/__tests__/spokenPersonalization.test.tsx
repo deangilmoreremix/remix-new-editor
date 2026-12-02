@@ -8,13 +8,18 @@ const h = vi.hoisted(() => ({
   updatePreviewComposition: vi.fn(),
   transcribe: vi.fn(),
   consent: false,
+  form: { name: 'Ada Lovelace', businessName: 'Analytical Engines', location: 'London' } as Record<string, unknown>,
+  tracks: [] as Array<{ id: string; name: string }>,
+  removeAudioTrack: vi.fn(),
   source: { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } } as Record<string, unknown>,
   prepare: vi.fn(async () => { h.consent = true }),
 }))
 
 vi.mock('../../DemoPersonalizeProvider', () => ({
   useDemoPersonalize: () => ({
-    clientForm: { name: 'Ada Lovelace', businessName: 'Analytical Engines', location: 'London' },
+    clientForm: h.form,
+    previewSettings: { audioTracks: h.tracks },
+    removeAudioTrack: h.removeAudioTrack,
     source: h.source,
     previewVideo: null,
     addAudioTrack: h.addAudioTrack,
@@ -28,6 +33,11 @@ vi.mock('../../localAI/engine', () => ({
   transcribeVideo: (...a: unknown[]) => h.transcribe(...a),
   WHISPER_CHOICES: [{ id: 'onnx-community/whisper-base_timestamped', label: 'Accurate timing (80 MB)' }, { id: 'onnx-community/whisper-tiny_timestamped', label: 'Fast (40 MB)' }],
 }))
+vi.mock('../../localAI/audio/decodeToMono', () => ({ decodeToMono: async () => ({ samples: new Float32Array(16000), sampleRate: 16000, durationSec: 1 }) }))
+vi.mock('../../localAI/audio/personalizeSoundtrack', async () => {
+  const real = await vi.importActual<typeof import('../../localAI/audio/personalizeSoundtrack')>('../../localAI/audio/personalizeSoundtrack')
+  return { ...real, buildPersonalizedSoundtrack: async () => ({ samples: new Float32Array(16000), sampleRate: 16000, warnings: [], windows: [], driftSec: 0 }) }
+})
 vi.mock('../../localAI/voice/useLocalVoice', () => ({
   useLocalVoice: () => ({
     engine: { cancelAll: vi.fn() },
@@ -42,7 +52,7 @@ import { staleSoundtrackIds } from '../TranscriptVariableEditor'
 const words = [['Hi', 0, 0.3], ['John,', 0.35, 0.8], ['welcome', 1, 1.5], ['to', 1.5, 1.6], ['ABC', 1.7, 2.1], ['Roofing.', 2.1, 2.6]]
   .map(([text, s, e]) => ({ text: text as string, startMs: (s as number) * 1000, endMs: (e as number) * 1000 }))
 
-beforeEach(() => { vi.stubGlobal('confirm', vi.fn(() => true)); h.source = { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } }; h.services = null; h.consent = false; h.transcribe.mockResolvedValue({ text: 'x', captions: words }); vi.clearAllMocks(); h.transcribe.mockResolvedValue({ text: 'x', captions: words }) })
+beforeEach(() => { h.form = { name: 'Ada Lovelace', businessName: 'Analytical Engines', location: 'London' }; h.tracks = []; vi.stubGlobal('confirm', vi.fn(() => true)); globalThis.URL.createObjectURL = vi.fn(() => 'blob:built'); globalThis.URL.revokeObjectURL = vi.fn(); h.source = { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } }; h.services = null; h.consent = false; h.transcribe.mockResolvedValue({ text: 'x', captions: words }); vi.clearAllMocks(); h.transcribe.mockResolvedValue({ text: 'x', captions: words }) })
 afterEach(cleanup)
 
 describe('SpokenPersonalizationPanel', () => {
@@ -201,5 +211,36 @@ describe('TranscriptVariableEditor (inside the panel)', () => {
   it('finds the soundtrack added earlier so applying again replaces it', () => {
     expect(staleSoundtrackIds([{ id: 'a', name: 'Personalized soundtrack.wav' }, { id: 'b', name: 'Music.mp3' }, { id: 'c', name: 'Personalized soundtrack.wav' }])).toEqual(['a', 'c'])
     expect(staleSoundtrackIds(undefined)).toEqual([])
+  })
+
+  const buildOnce = async () => {
+    h.consent = true
+    const view = render(<SpokenPersonalizationPanel />)
+    fireEvent.click(screen.getByTestId('spoken-toggle'))
+    fireEvent.click(screen.getByTestId('transcript-start'))
+    await waitFor(() => expect(screen.getAllByTestId('transcript-word').length).toBeGreaterThan(0))
+    fireEvent.click(screen.getAllByTestId('transcript-word').find((b) => b.textContent === 'John,')!)
+    fireEvent.click(screen.getByTestId('transcript-make'))
+    fireEvent.click(screen.getByTestId('transcript-build'))
+    await waitFor(() => expect(screen.getByTestId('transcript-built')).toBeTruthy())
+    return view
+  }
+
+  it('drops the built audio when the business details change, so old names are never applied', async () => {
+    const view = await buildOnce()
+    expect((screen.getByTestId('transcript-add') as HTMLButtonElement).disabled).toBe(false)
+    h.form = { ...h.form, name: 'Grace Hopper' }
+    view.rerender(<SpokenPersonalizationPanel />)
+    expect(screen.getByTestId('transcript-stale').textContent).toMatch(/Build it again/)
+    expect(screen.queryByTestId('transcript-add')).toBeNull()
+  })
+
+  it('does not mute the video when the audio mix is full', async () => {
+    h.tracks = Array.from({ length: 6 }, (_, i) => ({ id: `t${i}`, name: `Music ${i}.mp3` }))
+    await buildOnce()
+    fireEvent.click(screen.getByTestId('transcript-add'))
+    await waitFor(() => expect(screen.getByTestId('transcript-error').textContent).toMatch(/audio mix is full/))
+    expect(h.addAudioTrack).not.toHaveBeenCalled()
+    expect(h.updatePreviewComposition).not.toHaveBeenCalled()
   })
 })
