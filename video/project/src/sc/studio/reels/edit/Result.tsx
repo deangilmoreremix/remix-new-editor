@@ -21,10 +21,10 @@ const Stack: React.FC<{ clip: string; side: 'L' | 'R'; delay: number }> = ({ cli
   const popS = spring({ frame: f - (HOLD_END + MERGE_DUR), fps: FPS, config: { damping: 11, stiffness: 200, mass: 0.7 }, durationInFrames: 18 });
   const heroScale = f >= HOLD_END + MERGE_DUR ? 1 + 0.08 * Math.sin(popS * Math.PI) : 1;
   const enter = interpolate(f + delay, [0, 12], [0, 1], clamp);
-  const left = side === 'L' ? 50 : 1920 - 50 - CW;
+  const left = side === 'L' ? 104 : 1920 - 104 - CW;
   return (
     <div style={{ position: 'absolute', inset: 0, perspective: 1600, perspectiveOrigin: side === 'L' ? '58% 46%' : '42% 46%', opacity: enter }}>
-      <div style={{ position: 'absolute', left, top: 372, transformStyle: 'preserve-3d', transform: `rotateY(${sgn * 16}deg)` }}>
+      <div style={{ position: 'absolute', left, top: 372, width: CW, height: CH, transformOrigin: '50% 50%', transformStyle: 'preserve-3d', transform: `rotateY(${sgn * 16}deg)` }}>
         {Array.from({ length: N }, (_, k) => N - k).map((idx) => {
           const spread = spring({ frame: f - SPREAD_START - (idx - 1) * 1.6, fps: FPS, config: { damping: 14, stiffness: 160, mass: 0.8 }, durationInFrames: 16 });
           const p = spread * (1 - merge);

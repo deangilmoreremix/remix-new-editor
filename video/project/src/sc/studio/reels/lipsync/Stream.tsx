@@ -54,7 +54,7 @@ export const StreamResponse: React.FC<{ i: number }> = ({ i }) => {
         </div>
         <AbsoluteFill style={{ background: 'radial-gradient(circle at 50% 46%, rgba(5,7,11,.15) 10%, rgba(3,4,6,.9) 90%)' }} />
         {/* glass panel */}
-        <div style={{ position: 'absolute', left: OX - 96, top: ty(BANNER[0]) - 22, width: W * SC + 96 + 22, height: (600 - Y0) * SC + 44, borderRadius: 34, background: 'linear-gradient(145deg, rgba(25,29,32,.985), rgba(10,12,14,.99))', border: `1px solid ${LIME}${Math.round(pulse * 255).toString(16).padStart(2, '0')}`, boxShadow: `0 46px 100px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.06), 0 0 ${40 * (pulse - 0.25)}px ${LIME}66`, opacity: panelIn, transform: `translateY(${12 * (1 - panelIn)}px) scale(${0.985 + 0.015 * panelIn})` }} />
+        <div style={{ position: 'absolute', left: OX - 96, top: ty(BANNER[0]) - 22, width: W * SC + 96 + 22, height: (600 - Y0) * SC + 44, borderRadius: 34, background: 'linear-gradient(145deg, #0d0d0e, #090909)', border: `1px solid ${LIME}${Math.round(pulse * 255).toString(16).padStart(2, '0')}`, boxShadow: `0 46px 100px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.06), 0 0 ${40 * (pulse - 0.25)}px ${LIME}66`, opacity: panelIn, transform: `translateY(${12 * (1 - panelIn)}px) scale(${0.985 + 0.015 * panelIn})` }} />
         {/* summary: the banner wipes in first */}
         <div style={{ position: 'absolute', left: OX, top: ty(BANNER[0]), opacity: summary, transform: `translateY(${10 * (1 - summary)}px)`, clipPath: `inset(0 ${100 * (1 - summary)}% 0 0)`, borderRadius: 20, overflow: 'hidden' }}>
           <Crop file={file} x={X0} y={BANNER[0]} w={W} h={BANNER[1] - BANNER[0]} scale={SC} />

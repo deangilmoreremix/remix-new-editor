@@ -9,7 +9,7 @@ import { LineCarry, outroSfx } from './lipsync/Outro';
 
 // pill windows (source px of the 1440x900 screenshot): the typed line of each step
 const OVERVIEW_PILL = { x: 96, y: 140, w: 604, h: 85 };   // studio title + subtitle in the banner
-const INPUT_PILL = { x: 96, y: 312, w: 424, h: 128 };      // input toggle + media buttons row
+const INPUT_PILL = { x: 96, y: 312, w: 734, h: 128 };      // input toggle + media buttons row
 
 const B = [10, 8, 8, 8, 9, 9, 10, 10, 10, 10, 11];
 export const LIPSYNC_ITEMS: StudioItem[] = [

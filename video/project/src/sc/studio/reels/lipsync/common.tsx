@@ -51,7 +51,7 @@ export const Stage: React.FC<{ children: React.ReactNode; bg?: string }> = ({ ch
 // Rects are on the 1440x900 page: overview/portrait/prompt/resolution/history -> x118..279 y527..578; video-mode -> x118..290 y508..560.
 const HOLES: Record<string, { x: number; y: number; w: number; h: number; c: string }> = {
   'overview': { x: 118, y: 527, w: 161, h: 51, c: '#111111' },
-  'video-mode': { x: 118, y: 508, w: 172, h: 52, c: '#0c0c0c' },
+  'video-mode': { x: 118, y: 508, w: 172, h: 52, c: '#0a0a0a' },
   'portrait-image-mode': { x: 118, y: 527, w: 161, h: 51, c: '#0a0a0a' },
   'optional-prompt': { x: 118, y: 527, w: 161, h: 51, c: '#0a0a0a' },
   'resolution-picker': { x: 118, y: 527, w: 161, h: 51, c: '#0a0a0a' },
