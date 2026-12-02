@@ -413,6 +413,8 @@ export function CinemaStudio() {
       </button>
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
+        <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
+        <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
     const enhanceTrigger = enhanceMenu.querySelector('.overflow-menu__trigger');
@@ -452,6 +454,18 @@ export function CinemaStudio() {
               textarea.focus();
             }, { basePrompt: textarea.value });
           }).catch((err) => console.error('[CinemaStudio] GTM Boost failed:', err));
+        } else if (action === 'recipe') {
+          openRecipeModal({ studio: 'cinema', basePrompt: textarea.value.trim() })
+            .catch((err) => console.error('[CinemaStudio] Recipes failed:', err));
+        } else if (action === 'prompts') {
+          openPromptGallery({
+            appTheme: 'cinema-studio',
+            onSelect: (prompt) => {
+              textarea.value = prompt;
+              textarea.dispatchEvent(new Event('input', { bubbles: true }));
+              textarea.focus();
+            }
+          }).catch((err) => console.error('[CinemaStudio] Prompt gallery failed:', err));
         }
         enhanceMenu.classList.remove('is-open');
       });
