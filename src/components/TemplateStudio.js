@@ -188,10 +188,10 @@ export function TemplateStudio(templateId) {
   const container = document.createElement('div');
   // The studio fills whatever box its parent gives it (the app shell's content
   // area sits below a top bar, so viewport units like h-screen would overflow it
-  // and push the sticky Generate bar out of view). Below xl the container is the
-  // scroller (scroll-pb-28 keeps a control scrolled into view clear of the sticky
-  // bar); on xl each zone scrolls itself.
-  container.className = 'template-studio h-full min-h-0 bg-[#0a0a0b] text-white scroll-pb-28 overflow-y-auto xl:overflow-hidden';
+  // and push the sticky Generate bar out of view). The studio itself never
+  // scrolls: below xl the workbench column (centeredContainer, see below) is the
+  // scroller, on xl each zone scrolls itself.
+  container.className = 'template-studio h-full min-h-0 overflow-hidden bg-[#0a0a0b] text-white';
 
   // Create app shell row
   const appShell = document.createElement('div');
@@ -220,9 +220,13 @@ export function TemplateStudio(templateId) {
   backBtn.onclick = () => navigate('templates');
   const tipStrip = createTipStrip();
 
-  // Full-width workbench container
+  // Full-width workbench container. Below xl it is a plain block that scrolls
+  // (same structure as Cinema): the sticky Generate bar is its last child, so
+  // the bar's containing block spans all the content and it stays pinned to the
+  // bottom however long the zone is. scroll-pb-28 keeps a control scrolled into
+  // view clear of that bar. On xl it is a flex column and each zone scrolls itself.
   const centeredContainer = document.createElement('div');
-  centeredContainer.className = 'flex min-h-0 flex-1 flex-col';
+  centeredContainer.className = 'min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
   // Compact hero (thumbnail + title + pills) shown in the header bar
   const heroSection = document.createElement('div');

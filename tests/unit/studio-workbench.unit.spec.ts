@@ -156,6 +156,20 @@ describe('studios size to their parent, not the viewport', () => {
     expect(lines[0]).toContain('h-full');
     expect(lines[1]).toContain('h-full');
   });
+
+  it('Template Studio: the workbench column (not the studio) scrolls below xl, so the sticky Generate bar stays pinned', () => {
+    // The bar is the last child of the scrolling column, so its containing block
+    // spans all the content. If the studio container scrolled instead, the bar's
+    // column would stay one screen tall and the bar would scroll away with the form.
+    const src = read('src/components/TemplateStudio.js');
+    const line = (needle: string) => src.split('\n').find((l) => l.includes(needle)) || '';
+    const studio = line('container.className = \'template-studio');
+    const column = line('centeredContainer.className = ');
+    expect(studio).toContain('overflow-hidden');
+    expect(studio).not.toContain('overflow-y-auto');
+    expect(column).toContain('overflow-y-auto');
+    expect(column).toContain('scroll-pb-28');
+  });
 });
 
 describe('segmentizeSelect', () => {
