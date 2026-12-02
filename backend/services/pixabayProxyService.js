@@ -316,7 +316,8 @@ router.get('/download', async (req, res) => {
     res.set('Cache-Control', 'private, max-age=3600');
     return res.send(Buffer.from(upstream.data));
   } catch (e) {
-    if (/maxContentLength/i.test(e?.message || '')) return fail(413, 'This file is too large to copy. Try a smaller result.');
+    // axios aborts an oversized body with ERR_BAD_RESPONSE and no response; the message check covers older versions.
+    if ((e?.code === 'ERR_BAD_RESPONSE' && !e?.response) || /maxContentLength/i.test(e?.message || '')) return fail(413, 'This file is too large to copy. Try a smaller result.');
     return fail(502, e?.response?.status ? `Pixabay returned ${e.response.status}.` : 'Could not copy this file.');
   }
 });

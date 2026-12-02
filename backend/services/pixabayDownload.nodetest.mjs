@@ -44,6 +44,11 @@ test('reports a file over the size limit', async () => {
   assert.equal((await get('https://cdn.pixabay.com/v.mp4')).status, 413);
 });
 
+test('reports a file over the size limit by axios error code, whatever the message says', async () => {
+  stub(() => { const e = new Error('body too big'); e.code = 'ERR_BAD_RESPONSE'; throw e; });
+  assert.equal((await get('https://cdn.pixabay.com/v.mp4')).status, 413);
+});
+
 test('reports an upstream failure', async () => {
   stub(() => { const e = new Error('nope'); e.response = { status: 404 }; throw e; });
   assert.equal((await get('https://cdn.pixabay.com/a.jpg')).status, 502);
