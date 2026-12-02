@@ -542,7 +542,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     retryCount = 0;
 
     const header = document.createElement('div');
-    header.className = 'flex items-center justify-between p-4 border-b border-white/10 bg-black/50';
+    header.className = 'flex flex-wrap items-center justify-between gap-3 p-4 border-b border-white/10 bg-black/50';
     header.innerHTML = `
       <div class="flex items-center gap-4">
         <button id="back-btn" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
@@ -563,7 +563,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
           <span class="api-key-dot w-2 h-2 rounded-full bg-zinc-600"></span>
           <span class="api-key-text text-[10px] uppercase tracking-wider text-zinc-500">No API key</span>
         </div>
-        <div class="flex flex-wrap bg-white/5 rounded-lg p-1">
+        <div class="flex shrink-0 flex-nowrap bg-white/5 rounded-lg p-1">
           <button id="quick-mode-btn" class="px-4 py-1.5 ${currentMode === 'quick' ? 'bg-primary text-black' : 'text-white/70'} text-xs font-bold rounded-md transition-colors">
             Quick Mode
           </button>
