@@ -25,7 +25,7 @@ Your videos look decent but sound amateur. Royalty-free music never fits, a voic
 
 Choose Minimax Speech HD or Eleven v4 in the model selector, paste your script into Prompt, pick a Voice and click 'Generate Audio'.
 
-* *Example:* A 30 second narration script
+* *Example:* Welcome to Harbor Bakery. We open at seven every morning.
 * *You should see:* A waveform player shows your narration.
 
 ### Step 2: Fix pronunciation in the script
@@ -51,7 +51,7 @@ Choose Suno Generate Sounds, type a short description and toggle Loop if you nee
 
 ### Step 5: Name files and mix them
 
-Name each download by purpose and mix them in Timeline Studio, since the built-in Audio Editor is basic.
+Name each download by purpose and mix them in Timeline Studio. The built-in Audio Editor only does quick trim and fade, so keep it for small tweaks.
 
 * *Example:* vo-intro, bed-lofi, sfx-car
 * *You should see:* Three labelled files ready for your editor.

@@ -25,7 +25,7 @@ Last Tuesday you made a great product image, but you cannot remember the studio,
 Open Library from the left side menu and click a filter button. The counts after All, Images, Videos and Audio cover generations only, not Uploads.
 
 * *Example:* Click Images
-* *You should see:* The label shows a count such as "Images · 4" and the grid shows only images.
+* *You should see:* The Images button shows a count such as "Images · 4" and the grid shows only images.
 
 ### Step 2: Search by a word and change the sort
 
@@ -34,11 +34,11 @@ Type a word you remember into "Search by prompt or model...", then clear it and 
 * *Example:* perfume, then Oldest first
 * *You should see:* Only matching items show, and the order flips when you change the sort.
 
-### Step 3: Copy a prompt to rebuild a result
+### Step 3: Read a result and copy its prompt
 
-Hover a good result and press Copy prompt, which only appears if the item has a prompt. Paste it into Image Studio to recreate a similar image.
+Click an image to see its prompt, model and date. Close it, then hover the item and press Copy prompt, which only shows if it has a prompt. Paste it into Image Studio to rebuild a similar image.
 
-* *You should see:* The toast says "Prompt copied" and pasting shows the original text.
+* *You should see:* The detail view shows the prompt, the toast says "Prompt copied" and pasting shows the original text.
 
 ### Step 4: Save your best results to Content
 

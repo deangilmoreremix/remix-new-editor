@@ -25,7 +25,7 @@ You read half a lesson, got distracted, and a week later cannot remember where y
 From the hub click a track card, then click a lesson under "Lessons (N)". Opening a lesson marks it in-progress, and the Learn tab shows the concept.
 
 * *Example:* AI Video Ads & UGC, then How AI UGC Actually Works
-* *You should see:* The lesson opens with Learn, See and Create tabs and a blue in-progress dot.
+* *You should see:* The lesson opens with Learn, See and Create tabs, and its round status button shows a blue dot.
 
 ### Step 2: Read the full lesson on the Learn tab
 
@@ -35,8 +35,9 @@ Read The problem and The concept, then click "Read full lesson" for the complete
 
 ### Step 3: Preview an example on the See tab
 
-Click an example image or video to enlarge it, then click "Try this in <Studio>". It pre-fills a studio with the example text. Do not generate yet, since generation uses that studio's credits.
+Click an example image or video to enlarge it, then click "Try this in <Studio>". It sends the example text to the studio mapped to that track. Do not generate yet: generation uses that studio's own rules and credits.
 
+* *Example:* A track 01 example opens Video Studio
 * *You should see:* A studio opens with the example title and description as a prompt.
 
 ### Step 4: Fill a template on the Create tab
@@ -46,13 +47,19 @@ Click "Open template" on a linked template and press "Show example" to see a goo
 * *Example:* Ad Brief Checklist: your product and tone
 * *You should see:* The button shows "Copied!"; paste the text in a note, as template inputs are not saved.
 
-### Step 5: Mark progress and bookmark the next lesson
+### Step 5: Mark the lesson completed
 
-Click the round button to mark the lesson completed, then click the star ("Bookmark for later") on the next one. Both are stored in this browser only.
+Click the round button next to the lesson title to mark it completed. Click it again to clear it. Progress is stored in this browser only, not in your account.
 
-* *You should see:* The Progress bar moves and "Bookmarks (N)" appears on the hub.
+* *You should see:* The button turns into a green check and the track's "completed/total" counter goes up.
 
-### Step 6: Share a lesson with Copy link
+### Step 6: Bookmark a lesson for later
+
+Click the star ("Bookmark for later") on another lesson row. Bookmarks cover lessons only, not templates, and are stored in this browser only.
+
+* *You should see:* "Bookmarks (N)" appears on the hub with that lesson and a Remove button.
+
+### Step 7: Share a lesson with Copy link
 
 On the lesson page click "Copy link" and paste it into a new tab to test it. Whoever opens it sees the lesson but not your progress or bookmarks.
 
@@ -128,7 +135,7 @@ Shows "Track N", the track title and summary, a progress bar with "completed/tot
 
 ### Lesson page: Learn tab
 
-For the five Track 01 lessons the Learn tab shows cards titled "The problem", "The concept", "Do it", "Launch it (get paid)" and "Exercises". For other lessons it shows the lesson summary. Every lesson has a "Read full lesson" button (toggles to "Hide full lesson") that loads the full Markdown text. The header shows "Lesson N" plus an estimated time (for example "~45 minutes") when the lesson has one.
+Lessons show cards titled "The problem", "The concept", "Do it", "Launch it (get paid)" and "Exercises". In the studio lessons (tracks 17 to 23) "Do it" is a list of numbered steps. Each step has a title, a short explanation, an example you can copy, what you should see, a round box to tick it done and, where the studio has a matching part of its tour, a poster you can play to watch that step in the studio. A bar shows how many steps are done, and once every step is ticked a "Mark lesson complete" button appears. Ticked steps are saved in this browser only (localStorage key academy_steps). Every lesson has a "Read full lesson" button (toggles to "Hide full lesson") that loads the full Markdown text; in the studio lessons it lists the same steps and ends with the studio reference. The header shows "Lesson N" plus an estimated time (for example "~45 minutes") when the lesson has one.
 
 **Why use it:** Read the concept and the steps before you create.
 
@@ -138,7 +145,7 @@ For the five Track 01 lessons the Learn tab shows cards titled "The problem", "T
 
 ### Lesson page: See tab
 
-Says "Example media referenced in this lesson." and shows a gallery of example images/videos (shows "No example media for this item." if none). Click one to open a larger view with a "Try this in <Studio>" button. Below the gallery, some lessons show "Open <app name>" (tracks 07 and 08 open an in-app studio page), "View App Source" (an external GitHub link for lessons marked existing) or the note "App for this lesson is under development." (lessons marked needed).
+Studio lessons (tracks 17 to 23) show the studio tour video first (press play), then "Made with this studio" when the lesson has finished examples (six cards at first, a "Show more" button for the rest, up to twelve, and a "More examples in Explore" button), then a collapsed "Interface screenshots" list. Click an example to open it larger with a "Try this in <Studio>" button. The other lessons say "Example media referenced in this lesson." and show a gallery of example images/videos (or "No example media for this item."); click one to open a larger view with a "Try this in <Studio>" button. Below the gallery, some lessons show "Open <app name>" (tracks 07 and 08 open an in-app studio page, and studio lessons open their studio), "View App Source" (an external GitHub link for lessons marked existing) or the note "App for this lesson is under development." (lessons marked needed).
 
 **Why use it:** See real examples and jump to the right tool.
 
@@ -148,7 +155,7 @@ Says "Example media referenced in this lesson." and shows a gallery of example i
 
 ### Lesson page: Create tab
 
-Says "Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe." Each linked template is listed with an "Open template" button, and some also have a "Create With Smart Video" button that launches a linked recipe. Shows "No linked templates." if none.
+Says "Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe." Each linked template is listed with an "Open template" button, and some also have a "Create With Smart Video" button that launches a linked recipe. Studio lessons also have a "Try it in the studio" row with an "Open studio" button. Shows "No linked templates." if none.
 
 **Why use it:** Turn a lesson into a real deliverable.
 

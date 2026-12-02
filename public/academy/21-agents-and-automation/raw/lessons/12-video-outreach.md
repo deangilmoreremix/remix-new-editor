@@ -23,7 +23,7 @@ Your cold emails get ignored, recording 50 custom videos is impossible and a gen
 
 ### Step 1: Record your video with a pause
 
-Click + New dynamic video, open Record and choose Both. Start with a two-second pause because the greeting plays there, record about 45 seconds and click Use this take.
+Click + New dynamic video, name it and choose AI greeting, then open Record and choose Both. Start with a two-second pause because the greeting plays there, then click Use this take.
 
 * *You should see:* Your recording card shows its length and that it has sound.
 

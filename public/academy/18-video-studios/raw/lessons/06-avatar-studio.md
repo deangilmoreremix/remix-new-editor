@@ -44,7 +44,7 @@ Under 'Source Video/Image' upload a clear, front-facing, well-lit portrait under
 
 ### Step 4: Upload the audio and generate
 
-Under 'Audio (for lip sync)' upload the narration, confirm it is there, then click 'Generate Avatar Video'. Generate is not blocked without audio.
+Under 'Audio (for lip sync)' upload the narration (under 10 MB) and check it shows as added. Then click 'Generate Avatar Video'; the form does not block you if audio is missing.
 
 * *Example:* narration.mp3
 * *You should see:* 'Avatar generated successfully!' appears and the video plays.

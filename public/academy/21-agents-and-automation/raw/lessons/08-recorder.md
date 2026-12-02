@@ -61,7 +61,7 @@ Open Export and click Export video, then Download and Download captions (SRT). M
 
 - Offer branded tutorials and demos to software companies and coaches, with chapters, captions and an end card.
 - Deliver the SRT with the MP4 so clients can reuse captions on other platforms.
-- Use Recorder for the main take of a Video Outreach campaign; a clean, captioned take beats a raw capture.
+- From Video Outreach, open Full Recorder and use Use this video to send your captioned export back as the campaign video.
 
 ## Exercises
 

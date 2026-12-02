@@ -40,18 +40,18 @@ Ask for one change at a time in 'Tune your animation...'. To point at a problem,
 Open Settings and set Duration (frames) and FPS; length is frames divided by FPS. Close it, click Render & Download, keep the tab open and in front, then click Download video.
 
 * *Example:* 450 frames at 30 FPS is 15 seconds
-* *You should see:* The button becomes Download video and the status reads 'Saved to your library'.
+* *You should see:* The button becomes Download video and the status usually reads 'Saved to your library'.
 
 ### Step 4: Brief Motion Director with your site
 
-Path B, for when you have a website. Open #/motion-director, write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.
+Path B is an alternative to steps 1 to 3, for when you have a website. Type #/motion-director in the address bar (it is not in the side menu), write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.
 
 * *Example:* Make a 30 second launch film for https://your-product.com
 * *You should see:* The director starts reading your site and planning the film.
 
 ### Step 5: Answer the director and approve the storyboard
 
-Choose Use Ink Press, Let the director pick shots or Work it out together, then confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard. Type any changes you want.
+If the director asks which look to use, choose Use Ink Press, Let the director pick shots or Work it out together. In the guided flow confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard. Type any changes.
 
 * *Example:* Use Ink Press
 * *You should see:* A built film plays in the chat result card.
@@ -61,11 +61,11 @@ Choose Use Ink Press, Let the director pick shots or Work it out together, then 
 Click Open in Motion Workbench, fix text with the Edit agent, then click Export video. Tick Fast draft (720p) for a quick check or Without music if you want silence, and keep the tab open.
 
 * *Example:* make the headline bigger
-* *You should see:* The export shows 'Exported' and you can download the MP4 and play it start to end.
+* *You should see:* The export shows 'Exported' and offers the MP4 to show or download; it plays start to end.
 
 ## Launch It
 
-- Sell the outcome: a launch film or animated explainer delivered as an MP4 in the client's aspect ratio.
+- Sell the outcome: a launch film or animated explainer delivered as an MP4 (Motion Director offers 16:9, 9:16 and 1:1).
 - Ask clients for exact copy, colors and numbers up front so the first draft is usable.
 - Make a launch film or animated chart for each release of your own product to feed your channel.
 

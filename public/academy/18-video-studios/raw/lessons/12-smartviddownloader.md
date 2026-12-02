@@ -42,21 +42,28 @@ Follow progress in the queue, using 'Retry Download' or 'Troubleshoot' if it fai
 * *Example:* Open File, then save
 * *You should see:* A playable file is on your computer.
 
-### Step 4: Transcribe and fix speakers
+### Step 4: Transcribe the download
 
-Click 'Transcribe' and wait through the steps. Use 'Adjust speakers' if voices are mixed, and edit wrong words.
+Open the finished item and click 'Transcribe'. Wait through the steps: Preparing audio, Detecting speech and Identifying speakers. Then read the text next to the video.
+
+* *Example:* Transcribe the interview you just saved
+* *You should see:* A searchable transcript appears with speaker labels.
+
+### Step 5: Fix speaker labels and wrong words
+
+If voices are mixed up, click 'Adjust speakers', pick the real number and press 'Update speakers'. Then hover a line and click 'Edit' to correct wrong words.
 
 * *Example:* Adjust speakers: 2 speakers
-* *You should see:* A transcript with speaker labels you have checked.
+* *You should see:* The Speakers list shows the right people and the fixed words read correctly.
 
-### Step 5: Export subtitles
+### Step 6: Export subtitles
 
 Click 'Export', choose the Subtitles style in .srt or Video + Subs with Hard captions, and check the Export Preview before saving.
 
 * *Example:* Subtitles, .srt
 * *You should see:* A subtitle file or captioned video downloads.
 
-### Step 6: Turn it into an article
+### Step 7: Turn it into an article
 
 In the transcript sidebar run 'Overview', then 'Rewrite as an article', and use 'Export as Markdown'. Transcript text goes to OpenAI when you run an AI skill.
 

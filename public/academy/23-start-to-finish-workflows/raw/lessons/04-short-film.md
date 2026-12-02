@@ -14,7 +14,8 @@ You have a story: a runner climbs a misty ridge at dawn while the city wakes bel
 
 - The order is Storyboard Studio, Cinema Templates, optional Cinema Studio, Audio Studio, Timeline Editor.
 - Fill 'Characters, setting and look' so people and places stay the same in every frame; keep a first film to 3 to 6 frames.
-- 'Send to video studio' carries the text plan into Cinema Templates, not the frame pictures, so you add a start image per scene.
+- 'Send to video studio' sends the text plan, and frame pictures are not confirmed to come along, so add a start image per scene yourself.
+- An OpenAI key lets Storyboard Studio write a custom plan; without one it uses a generic story arc. Generation needs a MuAPI key.
 - A template's story length describes the story, not the clip, so generate scenes one at a time and join them in Timeline.
 - Saved storyboards live only in your browser; export a PDF, CSV or JSON copy and download each clip right away.
 
@@ -29,7 +30,7 @@ Type your story in 'Describe your storyboard'; a phrase like '30 second' sets th
 
 ### Step 2: Edit, draw and save the frames
 
-Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), then Save. Export a PDF, CSV or JSON copy, then click 'Send to video studio'.
+Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), type a Project name and Save. Boards live only in your browser, so Export a PDF, CSV or JSON copy, then click 'Send to video studio'.
 
 * *You should see:* A saved board whose frames tell your story in a sensible order.
 
@@ -38,11 +39,11 @@ Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (R
 Check the 'Storyboard Loaded' banner shows the right project name and frame count. Pick Cinematic Short Film, choose Quick Mode and fill Genre, Story Premise and Tone.
 
 * *Example:* Genre: adventure, Tone: hopeful
-* *You should see:* Your frames appear as scenes in the Scene Timeline.
+* *You should see:* The banner shows your project name and frame count, and your frames appear in the Scene Timeline.
 
 ### Step 4: Add a start image and generate each scene
 
-Add a start image under Media Sources, since most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat for each scene you want.
+Add a start image under Media Sources (a frame picture or any clear image); most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat steps 3 and 4 for each scene.
 
 * *You should see:* Each scene clip downloads and plays.
 
@@ -64,7 +65,7 @@ Click New project, open the Edit tab and import every clip and the music. Drag c
 Open the Export tab, pick a Preset and the Aspect ratio that matches your clips, such as 16:9. Try Draft first, then Standard or High Quality, and click Render.
 
 * *Example:* Standard, 30 fps, 16:9
-* *You should see:* Open Export on the latest job plays the MP4 from start to end.
+* *You should see:* Open Export on the latest job opens the MP4 in a new browser tab, and it plays start to end.
 
 ## Launch It
 

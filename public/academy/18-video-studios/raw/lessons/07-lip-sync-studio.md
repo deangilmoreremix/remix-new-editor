@@ -16,7 +16,7 @@ A client wants their promo in Spanish, or a script changed after the shoot and t
 - Switching mode resets the model to the first in that group, so choose mode first, then model.
 - You supply the audio from Audio Studio; the optional prompt only describes talking style and appears on some models.
 - Resolution shows only for models that offer it, such as Infinite Talk (480p, 720p) and LTX (up to 1080p).
-- Clear front-facing faces, clean audio and clips under about 60 seconds give the best results.
+- Clear front-facing faces and clean audio under about 60 seconds give the best results.
 - History keeps 30 entries in this browser only, so download what matters.
 
 ## Do It
@@ -37,28 +37,28 @@ Keep '🖼 Portrait Image' selected, upload a front-facing photo under 10 MB and
 
 ### Step 3: Generate and check the lips
 
-Click 'Generate ✨', then check the mouth is in time with the words and download.
+Click 'Generate ✨' and wait. If you reload mid-run, the studio resumes the job and adds it to History. Check the mouth is in time with the words, then download.
 
 * *Example:* Download lipsync-<id>.mp4
 * *You should see:* The canvas shows a talking video that follows your audio.
 
-### Step 4: Dub a clip in Video mode
+### Step 4: Raise the resolution
 
-Switch to '🎬 Video', upload a short clip under 50 MB and new audio, and pick a model from the Video group. Switching mode resets the model, so pick it afterwards.
-
-* *Example:* Sync Lipsync
-* *You should see:* The result shows the same clip with lips matched to the new audio.
-
-### Step 5: Raise the resolution
-
-On a model that offers resolution, such as Infinite Talk, rerun at 720p and compare sharpness against waiting time. Use '↻ Regenerate' to reuse inputs.
+Infinite Talk, the default Portrait Image model, offers 480p and 720p. Pick 720p, press '↻ Regenerate' to reuse your inputs, and compare sharpness against waiting time.
 
 * *Example:* 480p versus 720p
 * *You should see:* You can state the quality gain and time cost.
 
+### Step 5: Dub a clip in Video mode
+
+Switch to '🎬 Video' and upload a short clip under 50 MB and the new audio. The model resets to the first Video model, Sync Lipsync; pick another from the Video group if you prefer.
+
+* *Example:* Sync Lipsync
+* *You should see:* The result shows the same clip with lips matched to the new audio.
+
 ### Step 6: Caption and keep the result
 
-Click '💬 Add AI Captions' on the best result and download it, since History keeps only 30 entries in this browser.
+Click '💬 Add AI Captions' on the best result and download it. History keeps only 30 entries in this browser, so save what matters.
 
 * *Example:* Add AI Captions, then Download
 * *You should see:* A captioned preview and a downloaded file.
@@ -67,7 +67,7 @@ Click '💬 Add AI Captions' on the best result and download it, since History k
 
 - Offer language versions of a client's short ads: they send translated audio, you return a lip-synced cut.
 - Make personalised greeting videos from one approved portrait and a recorded message.
-- Fix script changes without a reshoot by replacing the speech and charge it as a revision.
+- Fix script changes without a reshoot by replacing the speech, and bill it as a revision.
 - Confirm the client owns the footage and has permission for any voice used.
 
 ## Exercises

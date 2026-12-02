@@ -13,7 +13,7 @@ You analysed a client's website in Brand Studio and the result is close but wron
 ## The Concept
 
 - The Brand DNA Editor (#/brand-dna) holds the brand record that Campaign Studio, Photo Studio and the Asset Editor all read.
-- The page uses no AI. It only edits the saved record in your browser, so you can iterate for free.
+- The page uses no AI. It only edits the saved record in your browser; nothing is generated here.
 - Text fields like Tagline, Value Proposition and Target Audience are written into every campaign concept, so vague fields give vague campaigns.
 - Chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) steer the copy; swap generic words for the client's own.
 - Nothing is stored until you click Save, and the header shortcuts do not save for you.

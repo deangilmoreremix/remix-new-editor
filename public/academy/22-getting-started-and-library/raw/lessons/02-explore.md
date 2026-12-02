@@ -8,7 +8,7 @@
 
 ## The Problem
 
-You need to post something today but have no idea what to make. You open Image Studio, type "nice picture of a city", get a generic result and burn credits fixing it. Steady creators keep a place that hands them a starting point.
+You need to post something today but have no idea what to make. You open Image Studio, type "nice picture of a city", get a generic result and waste attempts fixing it. Steady creators keep a place that hands them a starting point.
 
 ## The Concept
 
@@ -24,7 +24,7 @@ You need to post something today but have no idea what to make. You open Image S
 
 Open Explore from the left side menu and scroll through Your favorites, Trending Templates, Prompt Library, Browse by Category and All studios. Just look first and note anything you could use this week.
 
-* *You should see:* You have noted at least one prompt or template to try.
+* *You should see:* You have seen all five sections and noted one prompt and one template to try this week.
 
 ### Step 2: Send a curated prompt to Image Studio
 
@@ -35,9 +35,9 @@ In the Prompt Library choose a prompt and click "Try this prompt". It saves the 
 
 ### Step 3: Check the model, then generate
 
-The model label in the library is only informational, so look at the model selected in Image Studio before you press Generate. Then find the result in Library.
+The model name beside each prompt is only a label. Check which model Image Studio has selected, change it if you want, then press Generate. The result is also saved in Library.
 
-* *Example:* Match the label, for example flux-dev
+* *Example:* The cyberpunk prompt is labelled Sci-Fi / flux-dev
 * *You should see:* A generated image appears, and the same image is in Library.
 
 ### Step 4: Edit the prompt using the pattern
@@ -45,14 +45,14 @@ The model label in the library is only informational, so look at the model selec
 Keep the lighting and style words and swap only the subject, then generate again. This teaches you the subject, setting, lighting, style pattern instead of copying one prompt.
 
 * *Example:* Tokyo ramen street at night, neon signs, rain reflections, detailed
-* *You should see:* Two images share the same mood but show different subjects.
+* *You should see:* Two images share the same lighting and style but show different subjects.
 
 ### Step 5: Open a trending template and star two
 
-Go back to Explore and click a Trending Templates card. It opens the Template Studio and asks for its own inputs. Click the star on two cards to add them to Your favorites.
+Go back to Explore and click a Trending Templates card. It opens in the Template Studio and asks for its own inputs. Click the star on two template cards to add them to Your favorites.
 
 * *Example:* TikTok Video Creator
-* *You should see:* The studio asks for your photo and a description, and two stars show under Your favorites.
+* *You should see:* The studio asks for your photo and a description, and the two starred templates show under Your favorites.
 
 ## Launch It
 

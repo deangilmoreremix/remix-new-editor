@@ -23,7 +23,7 @@ Your AI clips look flat and generic. A client asks for a moody trailer shot with
 
 ### Step 1: Write the scene without camera words
 
-Describe only the subject, action and place, and let the controls handle camera language. Keep it to one shot.
+Type only the subject, action and place, and let the controls add the camera language. The Cinema Prompt Builder card shows the full compiled wording. Keep it to one shot.
 
 * *Example:* A detective lights a cigarette under a flickering streetlamp in the rain
 * *You should see:* The prompt box holds a short, single-shot scene description.

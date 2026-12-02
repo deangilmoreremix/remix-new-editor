@@ -17,7 +17,7 @@ A client sends a soft, low-resolution video and wants it sharp, captioned and in
 - Upscalers change quality, not content, so try Pro or Topaz if the result looks the same.
 - Recast makes one Character image perform a Motion video using Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate.
 - Motion control has Motion transfer and Objects swap; more reference images match better.
-- Videos are limited to 50 MB; do edits and captions first, then upscale last.
+- Videos are limited to 50 MB; if you also restyle a clip, edit first and upscale last.
 
 ## Do It
 
@@ -30,14 +30,14 @@ On the Tools tab keep AI Video Upscaler, upload a short clip under 50 MB and pre
 
 ### Step 2: Caption it with the free window
 
-Click 'Add AI Captions' on the result, press 'Generate captions — free', fix wrong words, pick a look and press 'Render video — free'.
+Click 'Add AI Captions' on the result and press 'Generate captions — free'. Fix wrong words in Script & Words, pick a look in Motion & Style, then press 'Render video — free'.
 
 * *Example:* Look: Hormozi
 * *You should see:* A video with burned-in captions that rendered in your browser.
 
 ### Step 3: Restyle a clip with a prompt
 
-Choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.
+Open the tool button at the top and choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.
 
 * *Example:* make it look like a watercolor painting
 * *You should see:* The processed clip shows the new style.

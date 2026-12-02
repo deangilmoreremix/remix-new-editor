@@ -8,7 +8,7 @@
 
 ## The Problem
 
-You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest loop in the app and the base for every video workflow.
+You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest video loop in the app, so learn it first.
 
 ## The Concept
 
@@ -17,44 +17,39 @@ You have an idea but no footage, and your first tries come back wrong: three sub
 - Only values the chosen model supports are listed; if 9:16 or 16:9 is missing, choose another model.
 - Attaching an image makes it 'Animate image', where your prompt only describes the motion.
 - Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists.
+- You need a MuAPI key in Settings -> API keys and a signed-in account; generation uses your own MuAPI credits.
 
 ## Do It
 
-### Step 1: Open Video Studio and pick your idea
+### Step 1: Open Video Studio and type one idea
 
-Open Video Studio from the side menu and leave the workflow on 'Text to video'. You need no file; decide one subject and one action first.
-
-* *You should see:* Video Studio is open and ready for a prompt.
-
-### Step 2: Type your description
-
-Click 'Describe the video you want to create' and type your idea. One subject and one clear action works best; with no prompt, Generate shows 'Please enter a prompt to generate a video.'
+Open Video Studio from the side menu and leave the workflow on 'Text to video'. Click 'Describe the video you want to create' and type one subject doing one action. With no prompt, Generate shows 'Please enter a prompt to generate a video.'
 
 * *Example:* A slow dolly in on a steaming coffee cup on a wooden table, morning light
-* *You should see:* Your description is in the prompt box.
+* *You should see:* Your one-sentence description is in the prompt box and no file is needed.
 
-### Step 3: Pick a model and video shape
+### Step 2: Pick a model and video shape
 
-Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. If 9:16 or 16:9 is missing, the model does not support it.
+Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. Only values the model supports are listed; if 9:16 or 16:9 is missing, choose another model.
 
-* *You should see:* A model, aspect ratio and duration are set.
+* *You should see:* A model, aspect ratio and duration are set and show on the settings buttons.
 
-### Step 4: Make a first frame (optional)
+### Step 3: Make a first frame (optional)
 
-Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run then becomes 'Animate image' and your prompt only describes motion.
+Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run becomes 'Animate image' and your prompt only describes motion.
 
 * *Example:* a steaming coffee cup on a wooden table
 * *You should see:* An image file saved on your device.
 
-### Step 5: Generate and review the clip
+### Step 4: Generate and review the clip
 
-Click Generate and wait for the progress overlay. Play the clip, click Regenerate for another take, or shorten the prompt to one subject and one action if it is off.
+Click Generate and wait for the progress overlay (it has a cancel option). If a sign-in box appears, sign in, check your MuAPI key is saved and click Generate again. Play the clip, then click Regenerate for another take or shorten the prompt.
 
-* *You should see:* A clip appears on the result screen and matches your idea.
+* *You should see:* A clip appears on the result screen and in the History strip.
 
-### Step 6: Download your finished video
+### Step 5: Download your finished video
 
-Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first.
+Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first, and play the downloaded file once to check it.
 
 * *You should see:* The downloaded file plays on your device.
 

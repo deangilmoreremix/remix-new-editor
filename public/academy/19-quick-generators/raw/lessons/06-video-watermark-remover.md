@@ -29,13 +29,13 @@ The Available Tools cards all open Video Studio with a model chosen for you. Use
 
 ### Step 2: Open Video Studio and sign in
 
-Click Remove Watermarks Free to open Video Studio. Removal needs an API key and credits; without them you see Please sign in and add api credits.
+Click Remove Watermarks Free to open Video Studio. Removal runs on your API key and upload needs credits; without a key the sign-in window opens first.
 
 * *You should see:* Video Studio is open and you are signed in with credits.
 
 ### Step 3: Prepare a short test clip
 
-Use a short clip under the 50MB upload limit first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.
+Trim a short test clip first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.
 
 * *You should see:* A short test clip plus a safe copy of the original.
 
@@ -47,14 +47,14 @@ Click the video button left of the prompt (tooltip Upload video to remove waterm
 
 ### Step 5: Generate and review the result
 
-Leave the prompt empty and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.
+Leave the prompt alone and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.
 
-* *You should see:* A clean video with no visible smear; if good, download it and run the full clip.
+* *You should see:* A clean video with no blur or ghosting where the mark was. If it looks good, download it.
 
 ## Launch It
 
 - Offer footage clean-up for clients' own branded clips, with their permission documented.
-- Refresh your older videos for a new platform where a previous logo no longer applies.
+- Clean up your own older clips before you repost them, and keep the original file.
 - Pair it with Upscale Suite when the clean video also needs more resolution, and deliver the original too.
 
 ## Exercises

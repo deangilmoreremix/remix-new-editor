@@ -13,7 +13,7 @@ You want to run cold email for a client, but a new mailbox sending 200 emails on
 ## The Concept
 
 - SmartWarmupAI (#/smartwarmupai) has Accounts, Campaigns, Inbox, Contacts, CRM, Deliverability and an Ask Remie assistant.
-- It may run in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.
+- The studio is built in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.
 - Warmup sets a ramp, sending window and days; the Help default starts at 10 a day rising by 1 to 40, with no placement guarantee.
 - Campaigns use a wizard with Email and logic steps and switches like Stop on reply and Unsubscribe header.
 - Check SPF, DKIM and DMARC, keep sends modest, run a Placement test and keep the Suppression list current.
@@ -47,17 +47,23 @@ In Campaigns click New campaign, add two Email steps and turn on Stop on reply a
 * *Example:* Step 2 follow-up after 3 days
 * *You should see:* Review and launch shows a Launch plan with both steps.
 
-### Step 5: Run a placement test and work replies
+### Step 5: Run a placement test before you launch
 
-Run a Placement test before a big send, launch, and handle prospect replies in the Inbox views such as Action required and Hot leads.
+Open Placement tests in the side menu and click New test to check where your email lands before a big send.
 
-* *You should see:* Test results show and replies appear in one inbox.
+* *You should see:* A test appears in Placement tests (sample data in demo mode).
 
-### Step 6: Review results and slow down if needed
+### Step 6: Launch and work replies in one inbox
 
-Open Analytics and Deliverability to review Emails sent, Reply rate, Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication before sending more.
+Click Review and launch, then open Inbox and work replies in views such as Action required and Hot leads. In demo mode these replies are samples.
 
-* *You should see:* You can read inbox and spam rates per mailbox.
+* *You should see:* Replies from all mailboxes appear in one Inbox list.
+
+### Step 7: Review results and slow down if needed
+
+Open Analytics for Emails sent, Open rate and Reply rate, then Deliverability for Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication.
+
+* *You should see:* You can read sent, reply, inbox and spam rates.
 
 ## Launch It
 

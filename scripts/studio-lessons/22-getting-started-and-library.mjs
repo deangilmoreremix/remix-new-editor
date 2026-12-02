@@ -1,7 +1,7 @@
 export default {
   apps: {
     title: 'Find the Right Studio in Seconds Instead of Hunting Through the Menu',
-    summary: 'Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.',
+    summary: 'Use the Apps hub to search all 26 tools, pick a studio by the output you want, and jump back to recent tools in one click.',
     time: '~15 minutes',
     problem:
       'A client brief needs a product photo, a 10-second clip and a voiceover. You scroll the side menu, click the wrong studio, back out, try another. Ten minutes later you have made nothing. A map of the tools fixes that.',
@@ -17,32 +17,31 @@ export default {
         title: 'Open the Apps hub from the logo',
         body: 'Click the logo at the top left (its label is "All apps") to reach the hub. It is the one place that lists every tool, so make it your starting point instead of the side menu.',
         expect: 'You see the three step cards (Choose an app, Create, Keep it) and four sections of cards.',
-        feature: 'section-groups',
       },
       {
         title: 'Search for a tool by name',
-        body: 'Type a word into the "Search apps..." box. Cards are matched on name and description, and sections with no match disappear while the counts update.',
+        body: 'Type a word into the "Search apps..." box. Cards match on name and description, so more than one tool can show; sections with no match disappear and the counts update.',
         example: 'Type "upscale", then clear it and type "lip"',
-        expect: 'Only Upscale Suite remains for "upscale", and Lip Sync Studio for "lip".',
+        expect: 'Upscale Suite shows for "upscale" and Lip Sync Studio for "lip", and sections with no match disappear.',
         feature: 'search-apps',
       },
       {
         title: 'Plan a brief using the sections',
         body: 'Start from the output you want rather than the tool name. Read Image apps for photos, Video apps for clips and audio, and note the studio for each part of the job before opening anything.',
         example: 'Product Shot Studio, Video Studio, Audio Studio',
-        expect: 'You have one studio named for the photo, the clip and the voiceover.',
+        expect: 'You can point to Product Shot Studio under Image apps, and Video Studio and Audio Studio under Video apps.',
         feature: 'section-groups',
       },
       {
         title: 'Open a tool and check Recently Used',
-        body: 'Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the row builds up.',
+        body: 'Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the Recently Used row builds up.',
         example: 'Video Studio card',
-        expect: 'A "Video Studio" chip now shows in Recently Used, most recent first.',
+        expect: 'A "Video Studio" chip shows in the Recently Used row, with the newest tool first.',
         feature: 'recently-used',
       },
       {
         title: 'Find your results in Library',
-        body: 'After you generate in any studio, open Library from the My Work section. The hub step card "Keep it" means results land there automatically.',
+        body: 'After you generate in any studio, open Library from the My Work section. The hub step card "Keep it" says results land in your Library.',
         expect: 'Your new result is listed in Library without you saving anything.',
       },
     ],
@@ -63,7 +62,7 @@ export default {
     summary: 'Use Explore to grab a proven prompt, open a popular template, and keep a favorites list so you never start a session from zero.',
     time: '~20 minutes',
     problem:
-      'You need to post something today but have no idea what to make. You open Image Studio, type "nice picture of a city", get a generic result and burn credits fixing it. Steady creators keep a place that hands them a starting point.',
+      'You need to post something today but have no idea what to make. You open Image Studio, type "nice picture of a city", get a generic result and waste attempts fixing it. Steady creators keep a place that hands them a starting point.',
     concept: [
       'Explore (#/explore) generates nothing; it opens templates or studios with something pre-filled.',
       'The Prompt Library has 12 curated prompts with a category and model label, and "Try this prompt" opens Image Studio pre-filled.',
@@ -75,7 +74,7 @@ export default {
       {
         title: 'Scan every section of Explore once',
         body: 'Open Explore from the left side menu and scroll through Your favorites, Trending Templates, Prompt Library, Browse by Category and All studios. Just look first and note anything you could use this week.',
-        expect: 'You have noted at least one prompt or template to try.',
+        expect: 'You have seen all five sections and noted one prompt and one template to try this week.',
       },
       {
         title: 'Send a curated prompt to Image Studio',
@@ -86,23 +85,21 @@ export default {
       },
       {
         title: 'Check the model, then generate',
-        body: 'The model label in the library is only informational, so look at the model selected in Image Studio before you press Generate. Then find the result in Library.',
-        example: 'Match the label, for example flux-dev',
+        body: 'The model name beside each prompt is only a label. Check which model Image Studio has selected, change it if you want, then press Generate. The result is also saved in Library.',
+        example: 'The cyberpunk prompt is labelled Sci-Fi / flux-dev',
         expect: 'A generated image appears, and the same image is in Library.',
-        feature: 'prompt-library',
       },
       {
         title: 'Edit the prompt using the pattern',
         body: 'Keep the lighting and style words and swap only the subject, then generate again. This teaches you the subject, setting, lighting, style pattern instead of copying one prompt.',
         example: 'Tokyo ramen street at night, neon signs, rain reflections, detailed',
-        expect: 'Two images share the same mood but show different subjects.',
-        feature: 'prompt-library',
+        expect: 'Two images share the same lighting and style but show different subjects.',
       },
       {
         title: 'Open a trending template and star two',
-        body: 'Go back to Explore and click a Trending Templates card. It opens the Template Studio and asks for its own inputs. Click the star on two cards to add them to Your favorites.',
+        body: 'Go back to Explore and click a Trending Templates card. It opens in the Template Studio and asks for its own inputs. Click the star on two template cards to add them to Your favorites.',
         example: 'TikTok Video Creator',
-        expect: 'The studio asks for your photo and a description, and two stars show under Your favorites.',
+        expect: 'The studio asks for your photo and a description, and the two starred templates show under Your favorites.',
         feature: 'trending-templates',
       },
     ],
@@ -119,7 +116,7 @@ export default {
   },
 
   templates: {
-    title: 'Ship Polished Videos and Images From a Template in Minutes',
+    title: 'Get a Branded Video or Image From a Template Without a Long Prompt',
     summary: 'Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.',
     time: '~25 minutes',
     problem:
@@ -141,15 +138,15 @@ export default {
       },
       {
         title: 'Add your photo and description, then generate',
-        body: 'Upload a clear, well-lit photo and describe it in a sentence or two, then press Generate. Image templates fail with "Please upload an image before generating." if no photo is attached.',
+        body: 'Upload a clear, well-lit photo, describe it in a sentence or two and press Generate. With no photo you see "Please upload an image before generating."; with no Muapi API key saved in Settings, a key prompt appears.',
         example: 'a barista smiling behind the counter, warm morning light',
         expect: 'A result appears in the preview and is saved to Library.',
         feature: 'template-studio-model-and-media-sources',
       },
       {
         title: 'Read the Enhanced Prompt and compare',
-        body: 'The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to see what was sent, then press Regenerate and Download the better version.',
-        expect: 'You can read the expanded prompt and have one downloaded file.',
+        body: 'The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to read what was sent, then switch the enhancer off, press Regenerate and Download the version you prefer.',
+        expect: 'You can read the expanded prompt, compare it with the raw-prompt result, and have one downloaded file.',
         feature: 'ai-enhancer',
       },
       {
@@ -161,9 +158,9 @@ export default {
       },
       {
         title: 'Steer it with Advanced controls',
-        body: 'Click Advanced and fill the optional fields to set the audience, tone and call to action. Generate again and open the Voiceover tab to borrow the suggested script.',
+        body: 'Click Advanced and fill the optional fields, such as Business Type, Audience, Visual Style and CTA. Generate again, then open the Voiceover tab to read the suggested script for video templates.',
         example: 'Business Type "neighborhood barbershop", CTA "Book your cut this week"',
-        expect: 'The video and the Voiceover script mention your business and call to action.',
+        expect: 'Your Advanced fields are filled in and the Voiceover tab shows a script you can copy.',
         feature: 'advanced-controls',
       },
     ],
@@ -197,7 +194,7 @@ export default {
         title: 'Open a track and a lesson',
         body: 'From the hub click a track card, then click a lesson under "Lessons (N)". Opening a lesson marks it in-progress, and the Learn tab shows the concept.',
         example: 'AI Video Ads & UGC, then How AI UGC Actually Works',
-        expect: 'The lesson opens with Learn, See and Create tabs and a blue in-progress dot.',
+        expect: 'The lesson opens with Learn, See and Create tabs, and its round status button shows a blue dot.',
         feature: 'track-page',
       },
       {
@@ -208,7 +205,8 @@ export default {
       },
       {
         title: 'Preview an example on the See tab',
-        body: 'Click an example image or video to enlarge it, then click "Try this in <Studio>". It pre-fills a studio with the example text. Do not generate yet, since generation uses that studio\'s credits.',
+        body: 'Click an example image or video to enlarge it, then click "Try this in <Studio>". It sends the example text to the studio mapped to that track. Do not generate yet: generation uses that studio\'s own rules and credits.',
+        example: 'A track 01 example opens Video Studio',
         expect: 'A studio opens with the example title and description as a prompt.',
         feature: 'lesson-page-see-tab',
       },
@@ -220,10 +218,16 @@ export default {
         feature: 'template-editor',
       },
       {
-        title: 'Mark progress and bookmark the next lesson',
-        body: 'Click the round button to mark the lesson completed, then click the star ("Bookmark for later") on the next one. Both are stored in this browser only.',
-        expect: 'The Progress bar moves and "Bookmarks (N)" appears on the hub.',
+        title: 'Mark the lesson completed',
+        body: 'Click the round button next to the lesson title to mark it completed. Click it again to clear it. Progress is stored in this browser only, not in your account.',
+        expect: 'The button turns into a green check and the track\'s "completed/total" counter goes up.',
         feature: 'progress-tracking',
+      },
+      {
+        title: 'Bookmark a lesson for later',
+        body: 'Click the star ("Bookmark for later") on another lesson row. Bookmarks cover lessons only, not templates, and are stored in this browser only.',
+        expect: '"Bookmarks (N)" appears on the hub with that lesson and a Remove button.',
+        feature: 'bookmarks',
       },
       {
         title: 'Share a lesson with Copy link',
@@ -262,7 +266,7 @@ export default {
         title: 'Filter by type and read the counts',
         body: 'Open Library from the left side menu and click a filter button. The counts after All, Images, Videos and Audio cover generations only, not Uploads.',
         example: 'Click Images',
-        expect: 'The label shows a count such as "Images · 4" and the grid shows only images.',
+        expect: 'The Images button shows a count such as "Images · 4" and the grid shows only images.',
         feature: 'filters-and-counts',
       },
       {
@@ -273,10 +277,10 @@ export default {
         feature: 'search-and-sort',
       },
       {
-        title: 'Copy a prompt to rebuild a result',
-        body: 'Hover a good result and press Copy prompt, which only appears if the item has a prompt. Paste it into Image Studio to recreate a similar image.',
-        expect: 'The toast says "Prompt copied" and pasting shows the original text.',
-        feature: 'quick-actions',
+        title: 'Read a result and copy its prompt',
+        body: 'Click an image to see its prompt, model and date. Close it, then hover the item and press Copy prompt, which only shows if it has a prompt. Paste it into Image Studio to rebuild a similar image.',
+        expect: 'The detail view shows the prompt, the toast says "Prompt copied" and pasting shows the original text.',
+        feature: 'preview',
       },
       {
         title: 'Save your best results to Content',
@@ -328,18 +332,17 @@ export default {
         title: 'Find it under the Saved tab',
         body: 'Open Content from the left side menu and click the Saved tab. The status line gives a count, and saved items are stored in this browser only.',
         expect: 'The item shows with its prompt and model, and the status line reads like "1 items in saved".',
-        feature: 'save-to-content',
       },
       {
         title: 'Add free stock with Browse Stock Media',
-        body: 'Press Browse Stock Media, search in the picker and choose clips. Each saves with the photographer credit, which you should keep when you publish.',
-        example: 'Search "coffee shop", pick two clips',
+        body: 'Press Browse Stock Media, search in the picker and choose a clip, then repeat for another. Each saves with the photographer credit, which you should keep when you publish.',
+        example: 'Search "coffee shop", choose two clips',
         expect: 'Both clips appear with a PEXELS badge and "Name on Pexels" credit.',
         feature: 'browse-stock-media',
       },
       {
         title: 'Upload a reference file',
-        body: 'Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files, and otherwise entries stay in this browser.',
+        body: 'Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files ("Only PDF and video files are allowed."); without the cloud setup, entries stay in this browser.',
         example: 'A client brief PDF',
         expect: 'The file shows under the matching tab, such as PDFs.',
         feature: 'upload',

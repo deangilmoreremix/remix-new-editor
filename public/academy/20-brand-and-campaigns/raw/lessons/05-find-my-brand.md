@@ -27,19 +27,19 @@ Go to #/find-my-brand. The discovery modal opens by itself on arrival; if it is 
 * *Example:* Open #/find-my-brand
 * *You should see:* The modal shows a field with the placeholder https://yourbusiness.com.
 
-### Step 2: Paste the website and run discovery
+### Step 2: Look the business up if you lack its website
 
-Paste the business home page, which usually holds the logo and best photos, then click Find My Brand. The button reads "Finding..." while it works.
-
-* *Example:* https://yourbusiness.com
-* *You should see:* Found logos, photos and products appear in the Discovered section.
-
-### Step 3: Search by name if you lack the website
-
-If you only know the business name and place, use the business search instead. If a result says no website is listed, find the site yourself and paste it in the Website field. Search data comes from OpenStreetMap and may be incomplete.
+If you only know the business name and place, search for the business first. If a result says no website is listed, find the site yourself and paste it in the Website field. Search data comes from OpenStreetMap and may be incomplete.
 
 * *Example:* A local bakery name and its town
 * *You should see:* You get a business result and its website, or a message to paste one yourself.
+
+### Step 3: Paste the website and run discovery
+
+Paste the business home page, which usually holds the logo and best photos, into the field, then click Find My Brand. The button reads "Finding..." while it works.
+
+* *Example:* https://yourbusiness.com
+* *You should see:* Found logos, photos and products appear in the Discovered section.
 
 ### Step 4: Sort the assets and drop the junk
 

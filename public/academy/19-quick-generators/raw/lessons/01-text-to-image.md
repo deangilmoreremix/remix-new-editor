@@ -24,7 +24,7 @@ You run a small coffee shop and need a hero image for tomorrow's promo post. You
 
 Open #/text-to-image and look at the Available Models grid. This page is a menu, so nothing generates here; you are only choosing two families that fit your job.
 
-* *Example:* Flux and Ideogram if you need text on the image
+* *Example:* Flux and Nano, one from each family badge
 * *You should see:* You have two model names noted and know the grid shows 27 of the 84 models.
 
 ### Step 2: Start from an example prompt

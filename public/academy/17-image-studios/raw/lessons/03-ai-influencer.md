@@ -42,10 +42,10 @@ Choose a Style Preset and an Output Format, add optional instructions, then clic
 
 ### Step 4: Compare Style Intensity
 
-Open Advanced and run the same setup with Style Intensity at 40% and then 90%. This shows how strongly the preset shapes the look.
+Open Advanced and run the same setup with Style Intensity at 40% and then 90%. The slider is 0-100% and starts at 70%, and some models may ignore it.
 
 * *Example:* Style Intensity 40% vs 90%
-* *You should see:* Two results in the History strip that differ in how strong the style looks.
+* *You should see:* Two results in the History strip you can compare for how strongly the preset shows.
 
 ### Step 5: Make a vertical story version
 

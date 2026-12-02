@@ -16,7 +16,7 @@ A shop owner has one decent photo of a candle on a kitchen table. Her store need
 - There are 30 presets in six categories, such as General, Beauty and Food & Beverage, each with a fixed ratio (1:1, 4:5 or 16:9).
 - Choosing a brand adds its logo, colors and imagery style, and saves results to that brand's photoshoots.
 - Direction is your own text on top of the preset, e.g. "keep the label exactly".
-- Resolution (1k, 2k default, 4k) applies to the whole batch, so start small to save cost.
+- Resolution (1k, 2k default, 4k) applies to the whole batch: higher for print or banners, lower for quick drafts.
 
 ## Do It
 
@@ -25,37 +25,44 @@ A shop owner has one decent photo of a candle on a kitchen table. Her store need
 Click the reference button at the top and choose Upload new, From URL or Library. Everything is staged from this one image, so a sharp, evenly lit photo gives the best results. Images only, up to 10MB.
 
 * *Example:* candle-kitchen-table.jpg
-* *You should see:* The product thumbnail appears next to the brand dropdown.
+* *You should see:* Your product photo is attached beside the brand dropdown, and Generate no longer asks for an image.
 
-### Step 2: Pick the brand and write a Direction
+### Step 2: Pick the brand whose look to use
 
-Choose a brand in the dropdown so its logo, colors and imagery style are used. Then add a Direction for details the preset does not cover. A PNG, JPG or WebP logo works best, since SVG logos are left out.
+Choose a brand in the dropdown so its logo, colors and imagery style are used, or choose No brand logo to keep it plain. A PNG, JPG or WebP logo works best, since SVG logos are left out.
+
+* *Example:* Brand: your client's saved brand
+* *You should see:* The dropdown shows the brand you picked, or No brand logo.
+
+### Step 3: Write a Direction for what the preset misses
+
+Type an optional Direction for the mood or details the presets do not cover. It is added on top of each preset's style, so name what must stay unchanged.
 
 * *Example:* Direction: warm autumn mood, keep the label exactly
-* *You should see:* The brand is selected and your Direction text is in the box.
+* *You should see:* Your Direction text is in the Direction box before you choose presets.
 
-### Step 3: Select three presets at 2k
+### Step 4: Select three presets at 2k
 
 Leave Resolution at 2k and hover over presets to read what each stages. Click to select; each one becomes one finished photo with its own fixed aspect ratio. Start with a few, since more presets cost more.
 
 * *Example:* Studio white, Lifestyle natural, Gradient modern
 * *You should see:* Three presets are highlighted, each showing its aspect ratio such as 1:1.
 
-### Step 4: Generate and check the results
+### Step 5: Generate and check the results
 
 Click Generate Product Photos. It makes one photo per preset, two at a time, and ends with "Generated N photos". Check for any red "Error generating photo" cards.
 
 * *Example:* Click Generate Product Photos
 * *You should see:* One result card per preset showing style, category, aspect and resolution.
 
-### Step 5: Inspect each photo for product changes
+### Step 6: Inspect each photo for product changes
 
-Open each result at full size and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.
+Look closely at each result card and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.
 
 * *Example:* Direction: keep the label and wax color exactly
 * *You should see:* Every keeper shows the same product shape, label and colors as your source.
 
-### Step 6: Download keepers or animate a favorite
+### Step 7: Download keepers or animate a favorite
 
 Click Download on the photos you want, since results on the page are cleared when you leave. Use "Animate →" on a favorite to open Animate Studio with that photo loaded.
 
@@ -73,7 +80,7 @@ Click Download on the photos you want, since results on the page are cleared whe
 
 - Easy: Generate one "Studio white" photo at 1k and download it. Success: the product shape matches your original.
 - Medium: Shoot three presets from different categories with a brand and Direction. Success: you can say which best keeps the label and colors.
-- Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus one Animate Studio project.
+- Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus your best photo loaded in Animate Studio.
 
 ---
 

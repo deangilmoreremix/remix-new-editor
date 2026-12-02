@@ -30,7 +30,7 @@ Write your idea with its length in the text, then open Customize to set type, to
 
 ### Step 2: Lock the character and look
 
-Fill 'Characters, setting and look' so the same text is repeated in every frame prompt. Then click 'Generate storyboard'.
+Fill 'Characters, setting and look' so the same text repeats in every frame prompt. Untick 'Also generate frame images' to plan first and draw later, then click 'Generate storyboard'.
 
 * *Example:* Mara, 30s, red jacket, short dark hair. Misty ridge at sunrise.
 * *You should see:* A board of about 6 frames appears with shot, camera and seconds.
@@ -44,7 +44,7 @@ Change 'What we see' to one clear visual per frame and vary the Shot list. Use '
 
 ### Step 4: Draw all frames with consistency
 
-Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'. Use 'Retry failed' if some frames fail.
+Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'; it needs an OpenAI or MuAPI key. Use 'Retry failed' if some frames fail.
 
 * *Example:* Progress shows like 3/6
 * *You should see:* 'All frames generated' appears, or failed frames are retried.
@@ -62,6 +62,13 @@ Check the timeline total against your target length, name the project and press 
 
 * *Example:* PDF shot sheet and JSON
 * *You should see:* Two files are exported and the project is saved.
+
+### Step 7: Send the approved plan on to video
+
+On a frame that has an image click '▶ Animate' to open Animate Studio, or click 'Send to video studio' to open Cinema Templates with the whole board loaded.
+
+* *Example:* Animate frame 1, or send all 6 frames
+* *You should see:* Animate opens with that frame's image, or Cinema Templates shows a 'Storyboard Loaded' banner.
 
 ## Launch It
 

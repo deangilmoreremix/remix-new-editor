@@ -34,14 +34,14 @@ Open Content from the left side menu and click the Saved tab. The status line gi
 
 ### Step 3: Add free stock with Browse Stock Media
 
-Press Browse Stock Media, search in the picker and choose clips. Each saves with the photographer credit, which you should keep when you publish.
+Press Browse Stock Media, search in the picker and choose a clip, then repeat for another. Each saves with the photographer credit, which you should keep when you publish.
 
-* *Example:* Search "coffee shop", pick two clips
+* *Example:* Search "coffee shop", choose two clips
 * *You should see:* Both clips appear with a PEXELS badge and "Name on Pexels" credit.
 
 ### Step 4: Upload a reference file
 
-Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files, and otherwise entries stay in this browser.
+Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files ("Only PDF and video files are allowed."); without the cloud setup, entries stay in this browser.
 
 * *Example:* A client brief PDF
 * *You should see:* The file shows under the matching tab, such as PDFs.

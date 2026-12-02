@@ -15,7 +15,7 @@ You have a clip that is almost right: it has an unwanted watermark, ends too ear
 - Video to Video is a starting page with two buttons: Get Started Free and GTM Boost, both opening Video Studio.
 - Attaching a video with the video button in Video Studio switches it to its video-to-video model list.
 - The list has 77 entries, starting with AI Video Watermark Remover, plus Edit video, Extend uploaded video and Motion transfer.
-- Some workflows need a prompt or a character image; watermark removal needs neither.
+- Some workflows need a prompt or a character image; watermark removal needs no prompt.
 - Video uploads are limited to 50MB, so trim long clips and keep the original safe.
 
 ## Do It
@@ -48,7 +48,7 @@ Click the video button in Video Studio and attach your clip. The studio switches
 
 ### Step 5: Add a prompt only if asked, then Generate
 
-Some workflows need a prompt or a character image; watermark removal needs neither. Fill what the workflow asks for, then click Generate.
+Some workflows need a prompt or a character image; watermark removal needs no prompt. Fill what the workflow asks for, then click Generate.
 
 * *Example:* Warm cinematic color grade, keep the action unchanged
 * *You should see:* A new clip is generated with the inputs the workflow required.
@@ -61,7 +61,7 @@ Play the result next to your original and check motion, faces and edges. Keep bo
 
 ## Launch It
 
-- Offer clip cleanup and restyling as a service, which can be cheaper for clients than a reshoot.
+- Offer clip cleanup and restyling as a service, for clients who want a fix instead of a reshoot.
 - Stretch limited footage into several variations of one clip for your channel.
 - Tell clients what you changed, and only work on footage you own or are licensed to edit.
 

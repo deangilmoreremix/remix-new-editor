@@ -1,4 +1,4 @@
-# Polish Campaign Creatives With Brand-Perfect Text Layouts
+# Make Campaign Creatives Readable With Your Brand Fonts and Colors
 
 > Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.
 

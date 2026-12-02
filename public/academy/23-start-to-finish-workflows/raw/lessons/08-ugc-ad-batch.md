@@ -44,15 +44,15 @@ Pick a speech model such as Minimax Speech Turbo, write the exact spoken words i
 
 ### Step 4: Make your creator say the script
 
-Choose Video or Portrait Image, upload the clip or portrait and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.
+Next to Input choose Video (clip up to 50 MB) or Portrait Image (up to 10 MB), upload it and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.
 
 * *You should see:* A talking video where the mouth matches the audio.
 
 ### Step 5: Collect the batch from Library
 
-Click Videos, search with 'Search by prompt or model...' and sort by Newest first. Download every clip and voice file you want, naming them by ad number and hook.
+Click Videos, search with 'Search by prompt or model...' and sort by Newest first; use the Audio filter for voice files. Hover each item you need and click Download, then name the files by ad number and hook.
 
-* *You should see:* Your clips and voice files are downloaded and named by ad.
+* *You should see:* Your clips and voice files are downloaded to your computer, ready to name by ad.
 
 ### Step 6: Assemble each ad on the timeline
 
@@ -62,10 +62,10 @@ Click New project, import your files and put the talking clip first. Use Add Tra
 
 ### Step 7: Export the ad, then repeat with a new hook
 
-In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, Render and click Open Export. Test with sound off and on, then change only the hook for the next ad.
+In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, click Render, then Open Export. Test with sound off and on, then change only the hook for the next ad.
 
 * *Example:* 9:16 if offered
-* *You should see:* An MP4 that plays with the right aspect ratio, with sound on and off.
+* *You should see:* The MP4 opens in a new browser tab and plays with the right aspect ratio, with sound on and off.
 
 ## Launch It
 

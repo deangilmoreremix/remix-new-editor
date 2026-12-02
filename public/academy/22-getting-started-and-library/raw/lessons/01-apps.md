@@ -1,6 +1,6 @@
 # Find the Right Studio in Seconds Instead of Hunting Through the Menu
 
-> Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.
+> Use the Apps hub to search all 26 tools, pick a studio by the output you want, and jump back to recent tools in one click.
 
 **Track:** Getting Started & Your Library  
 **Time:** ~15 minutes  
@@ -28,28 +28,28 @@ Click the logo at the top left (its label is "All apps") to reach the hub. It is
 
 ### Step 2: Search for a tool by name
 
-Type a word into the "Search apps..." box. Cards are matched on name and description, and sections with no match disappear while the counts update.
+Type a word into the "Search apps..." box. Cards match on name and description, so more than one tool can show; sections with no match disappear and the counts update.
 
 * *Example:* Type "upscale", then clear it and type "lip"
-* *You should see:* Only Upscale Suite remains for "upscale", and Lip Sync Studio for "lip".
+* *You should see:* Upscale Suite shows for "upscale" and Lip Sync Studio for "lip", and sections with no match disappear.
 
 ### Step 3: Plan a brief using the sections
 
 Start from the output you want rather than the tool name. Read Image apps for photos, Video apps for clips and audio, and note the studio for each part of the job before opening anything.
 
 * *Example:* Product Shot Studio, Video Studio, Audio Studio
-* *You should see:* You have one studio named for the photo, the clip and the voiceover.
+* *You should see:* You can point to Product Shot Studio under Image apps, and Video Studio and Audio Studio under Video apps.
 
 ### Step 4: Open a tool and check Recently Used
 
-Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the row builds up.
+Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the Recently Used row builds up.
 
 * *Example:* Video Studio card
-* *You should see:* A "Video Studio" chip now shows in Recently Used, most recent first.
+* *You should see:* A "Video Studio" chip shows in the Recently Used row, with the newest tool first.
 
 ### Step 5: Find your results in Library
 
-After you generate in any studio, open Library from the My Work section. The hub step card "Keep it" means results land there automatically.
+After you generate in any studio, open Library from the My Work section. The hub step card "Keep it" says results land in your Library.
 
 * *You should see:* Your new result is listed in Library without you saving anything.
 

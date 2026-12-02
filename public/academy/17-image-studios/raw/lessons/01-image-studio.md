@@ -35,26 +35,33 @@ Click Regenerate twice to get new variations with the same settings. Every resul
 
 ### Step 3: Change only the model
 
-Open the model button and pick a different model, for example Flux 2 Pro or Seedream 5.0, then rerun the same prompt. Change one thing at a time so you can tell what the model alone did.
+Open the model button and pick another model, for example Flux 2 Pro or Seedream 5.0. Picking a model resets the aspect ratio, so choose 4:5 again, then rerun the same prompt.
 
-* *Example:* Same prompt, model set to Flux 2 Pro
-* *You should see:* A second image of the same scene, and the aspect ratio still reads 4:5 after the model change.
+* *Example:* Same prompt, model set to Flux 2 Pro, ratio 4:5
+* *You should see:* A second 4:5 image of the same scene, so you can judge what the model alone changed.
 
 ### Step 4: Restyle your own photo
 
-Click the picker button at the left of the prompt bar and upload a photo under 10MB. Check which editing model the studio chose, then describe the change and open Advanced to try Reference Strength at 30 and at 70.
+Click the picker button at the left of the prompt bar and upload a photo under 10MB. The studio switches to an editing model, so check the model button, then describe the change and generate.
 
 * *Example:* turn this into a watercolor painting, soft pastel colors
-* *You should see:* The placeholder reads Describe how to transform this image, and the 70 version stays closer to your photo.
+* *You should see:* The placeholder reads Describe how to transform this image (optional), and your photo comes back restyled.
 
-### Step 5: Sketch a layout and follow it
+### Step 5: Tune how closely it follows your photo
+
+Open Advanced and find Reference Strength, a 0-100 slider that starts at 50. Run the same photo and prompt at 30, then at 70, and compare both against the original.
+
+* *Example:* Reference Strength 30, then 70
+* *You should see:* Two restyled versions of your photo that differ in how much of the original they keep.
+
+### Step 6: Sketch a layout and follow it
 
 Click Draw and sketch rough shapes, then finish so the sketch is added as a reference. Describe the scene in the prompt and generate, so the model follows your composition.
 
 * *Example:* Sketch a horizon, a tree and a house, then prompt: a cottage by an oak at sunset
 * *You should see:* You see Sketch added as reference, and the final image keeps your layout.
 
-### Step 6: Download the winner
+### Step 7: Download the winner
 
 Click Download on your best result to save the file, which is named like muapi-<id>.jpg. History lives in your browser, so downloading is how you keep it.
 
@@ -68,9 +75,9 @@ Click Download on your best result to save the file, which is named like muapi-<
 
 ## Exercises
 
-- Easy: Generate and download one 1:1 image whose prompt names subject, setting, lighting and style. Success: all four show.
-- Medium: Run one prompt on three models with the same ratio. Success: three images in History and one sentence on what each did best.
-- Hard: Restyle your own photo at two Reference Strength values, then make a sketch version. Success: you can show all three and justify your pick.
+- Easy: Generate and download one 1:1 image whose prompt names subject, setting, lighting and style. Success: the downloaded image shows the subject, setting, lighting and style you named.
+- Medium: Run one prompt on three models, resetting the same ratio each time. Success: three images in History and one sentence on what each did best.
+- Hard: Restyle your own photo at Reference Strength 30 and 70, then make a sketch version. Success: you can show all three and justify your pick.
 
 ---
 

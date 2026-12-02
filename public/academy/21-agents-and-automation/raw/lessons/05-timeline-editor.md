@@ -14,7 +14,7 @@ A client sent interview clips, AI b-roll, music and a voice-over, and wants a ti
 
 - Timeline Editor (#/timeline) is the full editor; the Edit tab has the media pool, viewers, tool sidebar and tracks.
 - Tools: Blade (B) splits, Ripple Trim (R) closes gaps, Roll Trim (N) moves a cut, Slip (Y) and Slide (U) shift content.
-- Fill Gap, Extend, Music and Mask are AI tools that take a prompt and may need a provider key in Settings.
+- Fill Gap, Extend, Music and Mask are AI tools in the sidebar; they may need a provider key in Settings.
 - Import media files from other studios first; there is no one-click send. Keep music and voice on separate tracks.
 - Export renders the active timeline at Draft 720p, Standard 1080p or High Quality 4K; Export FCPXML needs relinking after import.
 
@@ -42,14 +42,14 @@ Use Blade (B) to cut mistakes, then Ripple Trim (R) to shorten clips while later
 
 ### Step 4: Bridge a jump with Fill Gap
 
-Select the gap and open Fill Gap, then describe what should happen using the surrounding frames as context. Empty prompts are refused, and a provider key may be needed.
+Pick the Fill Gap tool (G) at the gap between two clips and describe what should happen; it uses the surrounding frames. Empty prompts are refused, and a provider key may be needed.
 
 * *Example:* Slow push-in on the product on the desk, same lighting
 * *You should see:* Generated footage fills the gap and plays naturally.
 
 ### Step 5: Balance audio on separate tracks
 
-Put the voice-over on its own track and lower the music in the clip properties. Use Solo and Mute on each track to check every layer alone.
+Put the voice-over on its own track and lower the music's volume in the clip properties. Use Solo and Mute on each track to check every layer alone.
 
 * *You should see:* The voice is clear over the music on each Solo check.
 
@@ -63,7 +63,7 @@ Open Export, choose a Preset, Frame Rate, aspect ratio and fit, then click Rende
 ## Launch It
 
 - Sell the finish: clients bring raw and AI clips, you deliver a clean edit priced per project with set revisions.
-- Use multiple timeline tabs to deliver 15, 30 and 60 second versions from one project.
+- Use timeline tabs to keep a short and a long cut in one project, and export each separately.
 - Offer a Draft 720p render for approvals, then the final export and FCPXML for studios finishing elsewhere.
 
 ## Exercises

@@ -35,7 +35,7 @@ Click Use result as new source, then use the Switch tool dropdown to open Remove
 
 ### Step 3: Place the product in a scene
 
-Use Switch tool again to open Product Shot and write a scene in the Scene description box. Apply the edit, then compare it with a plainer scene to see which suits the product.
+Use Switch tool again to open Product Shot and write a scene in the Scene description box. Apply the edit. To compare, switch the Model dropdown to AI Product Photography and run the same scene again.
 
 * *Example:* on a marble counter with soft morning light
 * *You should see:* Your product appears in the new scene with its shape and label intact.

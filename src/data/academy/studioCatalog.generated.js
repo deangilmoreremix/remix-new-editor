@@ -1241,7 +1241,7 @@ export const STUDIO_LESSONS = [
   "id": "20-brand-and-campaigns::03-asset-editor",
   "trackSlug": "20-brand-and-campaigns",
   "order": 3,
-  "title": "Polish Campaign Creatives With Brand-Perfect Text Layouts",
+  "title": "Make Campaign Creatives Readable With Your Brand Fonts and Colors",
   "summary": "Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.",
   "time": "~25 minutes",
   "prerequisites": "None",
@@ -1680,7 +1680,7 @@ export const STUDIO_LESSONS = [
   "trackSlug": "22-getting-started-and-library",
   "order": 1,
   "title": "Find the Right Studio in Seconds Instead of Hunting Through the Menu",
-  "summary": "Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.",
+  "summary": "Use the Apps hub to search all 26 tools, pick a studio by the output you want, and jump back to recent tools in one click.",
   "time": "~15 minutes",
   "prerequisites": "None",
   "rawPath": "/academy/22-getting-started-and-library/raw/lessons/01-apps.md",
@@ -1719,7 +1719,7 @@ export const STUDIO_LESSONS = [
   "id": "22-getting-started-and-library::03-templates",
   "trackSlug": "22-getting-started-and-library",
   "order": 3,
-  "title": "Ship Polished Videos and Images From a Template in Minutes",
+  "title": "Get a Branded Video or Image From a Template Without a Long Prompt",
   "summary": "Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.",
   "time": "~25 minutes",
   "prerequisites": "None",
@@ -1837,7 +1837,7 @@ export const STUDIO_LESSONS = [
   "id": "23-start-to-finish-workflows::02-photo-to-clip",
   "trackSlug": "23-start-to-finish-workflows",
   "order": 2,
-  "title": "Make Any Still Photo Move in a Clean Short Clip",
+  "title": "Make a Still Photo Move in a Clean Short Clip",
   "summary": "Take one photo from clean source to a downloaded animated clip, and learn when to use Animate Studio or Video Studio.",
   "time": "~30 minutes",
   "prerequisites": "None",
@@ -7957,7 +7957,7 @@ export const STUDIO_ASSETS = [
   "src": "/guides/smart-video-academy/lesson-page-learn-tab.webp",
   "thumbnail": "/guides/smart-video-academy/lesson-page-learn-tab.webp",
   "lesson": "22-getting-started-and-library::04-smart-video-academy",
-  "description": "For the five Track 01 lessons the Learn tab shows cards titled \"The problem\", \"The concept\", \"Do it\", \"Launch it (get paid)\" and \"Exercises\". For other lessons it shows the lesson…",
+  "description": "Lessons show cards titled \"The problem\", \"The concept\", \"Do it\", \"Launch it (get paid)\" and \"Exercises\". In the studio lessons (tracks 17 to 23) \"Do it\" is a list of numbered step…",
   "tags": [
    "22-getting-started-and-library",
    "screenshot"
@@ -7971,7 +7971,7 @@ export const STUDIO_ASSETS = [
   "src": "/guides/smart-video-academy/lesson-page-see-tab.webp",
   "thumbnail": "/guides/smart-video-academy/lesson-page-see-tab.webp",
   "lesson": "22-getting-started-and-library::04-smart-video-academy",
-  "description": "Says \"Example media referenced in this lesson.\" and shows a gallery of example images/videos (shows \"No example media for this item.\" if none). Click one to open a larger view wit…",
+  "description": "Studio lessons (tracks 17 to 23) show the studio tour video first (press play), then \"Made with this studio\" when the lesson has finished examples (six cards at first, a \"Show mor…",
   "tags": [
    "22-getting-started-and-library",
    "screenshot"

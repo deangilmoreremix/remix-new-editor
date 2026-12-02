@@ -22,39 +22,45 @@ You finished a client's video and must upload it, make a thumbnail and write cap
 
 ### Step 1: Open the scheduler and the Publish tab
 
-Open #/smart-video-scheduler. Calendar and Analytics are placeholders with no data, so go to the Publish tab and click Publish to Social.
+Open #/smart-video-scheduler. The Calendar tab loads first and Analytics sits beside it; both are placeholders with no data, so do not plan around them.
+
+* *You should see:* The Calendar tab says a calendar of your posts is not available yet.
+
+### Step 2: Open the Publish to Social window
+
+Click the Publish tab, then Publish to Social. The window walks you through Media, Thumbnail, Copy, Platform and Preview.
 
 * *You should see:* The tab shows 'Publish a video' and the Publish to Social window opens.
 
-### Step 2: Add the media link
+### Step 3: Add the media link
 
 On the Media step paste the public link to your finished video and confirm it plays. You also need a connected account and your muapi API key.
 
 * *Example:* Public link to your MP4
-* *You should see:* The video loads in the window.
+* *You should see:* The Media step shows the link you pasted.
 
-### Step 3: Create an AI thumbnail
+### Step 4: Create an AI thumbnail
 
 On the Thumbnail step describe the image you want. Instagram requires a thumbnail, and on YouTube it is applied after the upload.
 
 * *Example:* Bold title text, product on the left, bright background
 * *You should see:* A thumbnail is generated that you would actually use.
 
-### Step 4: Write and enhance the copy
+### Step 5: Write and enhance the copy
 
 On the Copy step write the title, description and caption, then click Enhance. Read the suggestion and edit it yourself before accepting.
 
 * *You should see:* Your final caption includes your own edits.
 
-### Step 5: Connect an account and publish
+### Step 6: Connect an account and publish
 
 On the Platform step use Connect YouTube, TikTok, Instagram or Facebook and check the account shows as connected. Review Preview, then publish; there is no date or time picker, so it posts now.
 
 * *You should see:* The post goes live immediately on the chosen account.
 
-### Step 6: Verify the live post
+### Step 7: Verify the live post
 
-Open the platform and confirm the post, caption and thumbnail are live. Note the steps for your client handoff.
+Open the platform and confirm the post, caption and thumbnail are live. Note what you did so you can repeat it for the next client.
 
 * *You should see:* The post is visible with its thumbnail on the platform.
 

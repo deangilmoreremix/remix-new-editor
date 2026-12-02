@@ -35,30 +35,37 @@ Click one of the six goal cards, then type an optional direction. The goal steer
 * *Example:* Product Launch + "Holiday gifting season"
 * *You should see:* The chosen goal card is highlighted and the direction box holds your text.
 
-### Step 3: Generate Concepts and choose one
+### Step 3: Generate four concepts to choose from
 
-Click Generate Concepts and wait for four cards with title, key message, CTA and tone notes. Click Select on the one that sounds most like the brand, before choosing platforms, because selecting clears platform chips.
+Click Generate Concepts and wait for four cards, each with a title, key message, CTA and tone notes. This needs a connected API key. Clicking it again for the same goal replaces the concepts.
+
+* *Example:* Click Generate Concepts
+* *You should see:* Four concept cards appear, each with title, key message, CTA and tone notes.
+
+### Step 4: Select one concept before choosing platforms
+
+Click Select on the concept that sounds most like the brand. Do this before the platform chips, because selecting a concept clears any platforms you had chosen.
 
 * *Example:* Select the concept whose tone notes fit the brand
-* *You should see:* One card is marked Selected and the Assets step opens.
+* *You should see:* One card is marked Selected and the Assets step opens below.
 
-### Step 4: Turn on two or three platform chips
+### Step 5: Turn on two or three platform chips
 
 Toggle the chips for the platforms you need, each with its own picture shape and word limits. Start with a few to check the style before generating the full set.
 
 * *Example:* Instagram Feed, Instagram Story, Email Header
 * *You should see:* The chosen chips are highlighted, at least one on.
 
-### Step 5: Generate Assets and review the copy
+### Step 6: Generate Assets and read every line of copy
 
-Click Generate Assets and watch the status rows for running, done or error. Read every headline and CTA on the cards, and click Edit to fix copy and layout in the Asset Editor.
+Click Generate Assets and watch the status rows for running, done or error. Pictures come without text on purpose; read each headline and CTA on the cards before you move on.
 
 * *Example:* Click Generate Assets
 * *You should see:* A toast says "Generated N assets" and each card shows picture, headline, body and CTA.
 
-### Step 6: View the campaign and animate the best asset
+### Step 7: Edit weak copy, view the campaign and animate
 
-Click View campaign to see goal, direction, concepts and all assets together on the campaign page. Use Animate on the strongest asset to send its picture to Animate Studio.
+Click Edit on a card to fix copy and layout in the Asset Editor. Click View campaign to see goal, direction, concepts and assets together, and Animate to send a picture to Animate Studio.
 
 * *Example:* View campaign, then Animate on the best asset
 * *You should see:* The campaign page lists the concepts and each generated asset with Edit and Animate.

@@ -8,14 +8,14 @@
 
 ## The Problem
 
-A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and most viewers watch muted. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.
+A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and many feeds autoplay silently. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.
 
 ## The Concept
 
 - The order is Viral Studio, Video Studio, optional AI Clipping, AI Captions, Timeline Editor.
 - Viral Studio only shows prompts; 'Create This Style' opens Video Studio with the prompt filled in.
 - Set 9:16 at generation time; if it is missing, the model does not support it, so choose another model.
-- Video Tools does not generate clips: AI Clipping cuts a long video (50 MB or less) and AI Captions (Vadoo) adds captions.
+- Video Tools generates nothing and needs full account access: AI Clipping cuts a long video (50 MB max), AI Captions (Vadoo) adds captions.
 - Nothing hands off to Timeline, so download each file and import it there.
 
 ## Do It
@@ -35,13 +35,13 @@ Keep the prompt to one subject and one action and set Aspect ratio to 9:16. Clic
 
 ### Step 3: Cut a long video into clips (optional)
 
-Only if you have a long video of your own, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.
+Only if you have a long video of your own, open Video Tools, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.
 
-* *You should see:* Short segments cut from your long video are downloaded.
+* *You should see:* The result player shows the processed video, and Download Video saves it to your device.
 
 ### Step 4: Add animated captions
 
-Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. Captions matter because many feeds autoplay silently.
+Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. The page has no language or caption-style settings. Captions matter because many feeds autoplay silently.
 
 * *You should see:* Captions are readable on the clip.
 
@@ -53,10 +53,10 @@ Click New project, open the Edit tab and import your downloaded files. Drag clip
 
 ### Step 6: Export the vertical video
 
-In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render and then Open Export on the latest job.
+In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render, then Open Export on the latest job to open the MP4 in a new browser tab.
 
 * *Example:* 9:16, Standard, 30 fps
-* *You should see:* The exported MP4 is vertical and plays with sound.
+* *You should see:* The exported MP4 opens in a new tab, is vertical and plays with sound.
 
 ## Launch It
 

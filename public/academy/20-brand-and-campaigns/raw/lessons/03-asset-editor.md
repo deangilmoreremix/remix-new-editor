@@ -1,4 +1,4 @@
-# Polish Campaign Creatives With Brand-Perfect Text Layouts
+# Make Campaign Creatives Readable With Your Brand Fonts and Colors
 
 > Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.
 
@@ -66,7 +66,7 @@ Click Save and look for the "Asset saved" toast, since there is no undo or auto-
 
 - Charge for finished creatives, not raw generations: brand fonts, colors and readable copy are what clients post.
 - Screenshot the canvas for approval previews, since there is no export button.
-- Use Animate → to send the picture on when a client wants motion.
+- Use Animate → when a client wants motion; it sends only the picture, not the text you placed.
 
 ## Exercises
 

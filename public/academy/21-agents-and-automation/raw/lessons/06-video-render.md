@@ -26,18 +26,18 @@ Open #/render and click the video the client approved in the library grid. Rende
 
 * *You should see:* The header shows the video's title and ID.
 
-### Step 2: Pick a preset and cut the trailer
+### Step 2: Pick a look preset
 
-Click the Film Trailer Punch preset, then click Trailer Cut to build a teaser. Download it after the success message.
+Click the Film Trailer Punch preset to set the finishing style. Each preset shows its Color Profile, Pacing and Export Profile, so you can compare before exporting.
 
 * *Example:* Preset: Film Trailer Punch
-* *You should see:* A toast says 'Trailer cut exported' and the teaser downloads.
+* *You should see:* A toast says 'Preset: Film Trailer Punch' and its profile details show.
 
-### Step 3: Make the social variants
+### Step 3: Cut the trailer and the social variants
 
-Click Social Resize to export 9:16, 1:1, 4:5 and 16:9 files. Open each one and check that the main subject is not cropped out.
+Click Trailer Cut for a teaser, then Social Resize for 9:16, 1:1, 4:5 and 16:9 versions. Open each file and check the main subject is not cropped out.
 
-* *You should see:* 'Social variants exported' appears and four files download.
+* *You should see:* Toasts say 'Trailer cut exported' and 'Social variants exported', and the files download.
 
 ### Step 4: Grab a thumbnail frame
 
@@ -45,14 +45,20 @@ Position the video on the best frame and click Download Frame to save a PNG stil
 
 * *You should see:* 'Frame downloaded' shows and the file name ends _frame.png.
 
-### Step 5: Set output and export the master
+### Step 5: Set the output for your master
 
-Choose the Output Format your browser offers, Frame Rate and Quality, then click Export Video, or Queue Render if you have several jobs. Quality 85 and above is labelled a high quality master.
+Choose an Output Format your browser offers, a Frame Rate (24, 30 or 60) and Quality. A Quality of 85 or more is labelled a high quality master export.
 
 * *Example:* MP4 (H.264), 30 FPS, Quality 85
+* *You should see:* The Quality slider label reads 'High quality master export'.
+
+### Step 6: Export the master or queue several renders
+
+Click Export Video for the master. With several jobs to run, click Queue Render instead and download each file when it finishes.
+
 * *You should see:* 'Video exported successfully' shows, or the queue offers Download render.
 
-### Step 6: Save the setup as a template
+### Step 7: Save the setup as a template
 
 Click Save as Template so Duplicate Render can reuse the settings on the next video. Templates and drafts are stored in this browser only.
 

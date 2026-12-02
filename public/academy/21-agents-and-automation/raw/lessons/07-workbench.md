@@ -34,26 +34,33 @@ In the Motion tab hover thumbnails to preview, then drag a title card to a top t
 * *Example:* Headline: Summer Sale
 * *You should see:* The preview shows your headline over the first clip.
 
-### Step 3: Upload music and lower it with AI
+### Step 3: Upload your music track
 
-Upload the audio file in the Media tab and put it on its own track. Then ask Edit with AI to lower it; this needs your OpenAI key.
+In the Media tab drop or choose the audio file (up to 10 MB) and drag it onto its own track. Video files can be up to 50 MB and images 10 MB.
+
+* *Example:* summer-beat.mp3
+* *You should see:* The status shows 'summer-beat.mp3 saved' and an audio clip sits on its own track.
+
+### Step 4: Lower the music with Edit with AI
+
+Open Edit with AI and describe the change. It needs your OpenAI key, applies only valid edits and can only use media already in the project.
 
 * *Example:* Fade the music to 40% volume
-* *You should see:* A note like '1 change applied - Ctrl/Cmd+Z to undo' appears.
+* *You should see:* A note like 'N changes applied - Ctrl/Cmd+Z to undo' appears.
 
-### Step 4: Trim to length
+### Step 5: Trim to length
 
 Use Split (S) and drag the side handles to bring the video to about 20 seconds. Click Fit to see the whole timeline and Hide track to check what is underneath.
 
 * *You should see:* Total length is about 20 seconds with no hidden overlaps.
 
-### Step 5: Add a caption strip and transition
+### Step 6: Add a caption strip and transition
 
 Place a caption strip and a transition card from the Motion tab, then adjust Start and Duration in Timing & speed. Press Space to preview and Ctrl or Cmd+Z to undo any bad edit.
 
 * *You should see:* The preview plays the transition and captions smoothly.
 
-### Step 6: Export and back up
+### Step 7: Export and back up
 
 Click Export video and keep the tab open, then click Export JSON for a project backup. The MP4 is also uploaded to your library.
 

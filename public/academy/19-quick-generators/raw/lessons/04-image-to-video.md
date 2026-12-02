@@ -20,45 +20,52 @@ You have a strong product photo, but feeds reward movement and a still gets scro
 
 ## Do It
 
-### Step 1: Choose a motion example
+### Step 1: Browse the model families first
 
-Open #/image-to-video and click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.
+Open #/image-to-video and scan the Available Models grid: 19 featured of 188. Clicking a card does not select it in Video Studio, so note one or two names to search for later.
+
+* *Example:* Kling I2V or Seedance I2V
+* *You should see:* You have one or two model names written down to pick after your image is attached.
+
+### Step 2: Choose a motion example
+
+Click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.
 
 * *Example:* Create a dynamic zoom out effect
 * *You should see:* Video Studio is open with the motion text in the prompt box.
 
-### Step 2: Attach your image first
+### Step 3: Attach your image first
 
 Click the image (start frame) button in Video Studio and attach your picture. This switches it to image-to-video; generating before this makes a text-to-video clip instead.
 
 * *Example:* Your product photo
 * *You should see:* The studio shows your image as the start frame in image-to-video mode.
 
-### Step 3: Pick an image-to-video model
+### Step 4: Pick an image-to-video model
 
-Open the model picker and search for a model name, because the launcher card you clicked was not carried over. Choose it only after the image is attached.
+Open the model picker and search for a model name from your list, because the card you clicked was not carried over. Choose it only after the image is attached.
 
 * *Example:* Kling I2V or Seedance I2V
 * *You should see:* The picker lists image-to-video models and yours is selected.
 
-### Step 4: Write motion only
+### Step 5: Write motion only
 
 The image already shows the scene, so describe movement and camera work, and say what must stay still.
 
 * *Example:* Slow zoom out revealing the full product, background stays still
 * *You should see:* The prompt names a movement and does not re-describe the picture.
 
-### Step 5: Generate and check the first frame
+### Step 6: Generate and check the first frame
 
 Click Generate in Video Studio. Check that the first frame matches your image and the subject does not warp.
 
 * *You should see:* The clip starts from your image and the subject keeps its shape.
 
-### Step 6: Tune the amount of motion
+### Step 7: Tune the amount of motion
 
 If the motion is too wild, soften the wording with words like gentle or slow. If it barely moves, name the camera move more directly.
 
-* *You should see:* A second take with more natural movement.
+* *You should see:* A second clip whose movement is calmer or clearer than the first one.
 
 ## Launch It
 

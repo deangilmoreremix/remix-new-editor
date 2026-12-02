@@ -24,7 +24,7 @@ A coach sends a 40 minute webinar and wants captions, a Spanish version and vert
 
 Director has no upload control and reads the video from the page link. Pick the webinar in Render, open Director from there, and confirm your VideoDB and OpenAI keys are saved in Settings.
 
-* *You should see:* The AI AGENTS panel is active and no 'No video loaded' notice shows.
+* *You should see:* The AI AGENTS panel shows its cards and no 'No video loaded' notice appears.
 
 ### Step 2: Summarize and detect scenes first
 

@@ -68,7 +68,7 @@ Switch the source to 'From Photo Studio', select a saved photoshoot and animate 
 - Offer photos-to-motion packs: each product photo becomes a 5 second clip for stories and listings.
 - Animate your own poster or cover art for a looping visual on your channel.
 - Turn approved storyboard frames into clips for a pitch reel.
-- Join several clips in Timeline, since each clip is one move.
+- Join several clips in Timeline for a longer piece, since each clip is one move.
 
 ## Exercises
 

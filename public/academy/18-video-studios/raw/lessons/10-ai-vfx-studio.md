@@ -54,7 +54,7 @@ On the VFX tab pick an effect that matches your image and paste an https link to
 On AI Effects pick a transformation with a clear half-body photo, keep 9:16 for short-form, and try Duration 10s on the best idea. Download keepers because the grid holds only this visit.
 
 * *Example:* Hulk Transformation, 9:16, 10s
-* *You should see:* A downloaded clip in the right shape.
+* *You should see:* A 10 second 9:16 clip shows the transformation and the file is downloaded.
 
 ## Launch It
 

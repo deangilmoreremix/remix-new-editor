@@ -16,7 +16,7 @@ You want scroll-stopping content: a figurine version of a client's portrait, a m
 - On video tabs the prompt fills the effect template, so name the subject, not the camera.
 - On Kontext Effects write a specific instruction like 'make the person look 20 years older'.
 - Video tabs always give a 720p, 5 second clip; use AI VFX Studio for 10 seconds.
-- Use clear, well-lit, front-facing photos (images 10 MB, videos 50 MB), then Compare results.
+- Use clear, well-lit, front-facing photos under 10 MB, then press Compare to judge the result.
 - Motion graphics mode makes animated titles and charts from text and can Remix saved results.
 
 ## Do It

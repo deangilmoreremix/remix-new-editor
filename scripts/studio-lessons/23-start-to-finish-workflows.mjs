@@ -36,13 +36,13 @@ export default {
         "studio": "video-agent",
         "body": "Open Settings and set Duration (frames) and FPS; length is frames divided by FPS. Close it, click Render & Download, keep the tab open and in front, then click Download video.",
         "example": "450 frames at 30 FPS is 15 seconds",
-        "expect": "The button becomes Download video and the status reads 'Saved to your library'.",
+        "expect": "The button becomes Download video and the status usually reads 'Saved to your library'.",
         "feature": "render-and-download"
       },
       {
         "title": "Brief Motion Director with your site",
         "studio": "motion-director",
-        "body": "Path B, for when you have a website. Open #/motion-director, write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.",
+        "body": "Path B is an alternative to steps 1 to 3, for when you have a website. Type #/motion-director in the address bar (it is not in the side menu), write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.",
         "example": "Make a 30 second launch film for https://your-product.com",
         "expect": "The director starts reading your site and planning the film.",
         "feature": "describe-your-motion-video-chat-composer"
@@ -50,7 +50,7 @@ export default {
       {
         "title": "Answer the director and approve the storyboard",
         "studio": "motion-director",
-        "body": "Choose Use Ink Press, Let the director pick shots or Work it out together, then confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard. Type any changes you want.",
+        "body": "If the director asks which look to use, choose Use Ink Press, Let the director pick shots or Work it out together. In the guided flow confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard. Type any changes.",
         "example": "Use Ink Press",
         "expect": "A built film plays in the chat result card.",
         "feature": "storyboard-planning-with-your-options"
@@ -60,12 +60,12 @@ export default {
         "studio": "motion-director",
         "body": "Click Open in Motion Workbench, fix text with the Edit agent, then click Export video. Tick Fast draft (720p) for a quick check or Without music if you want silence, and keep the tab open.",
         "example": "make the headline bigger",
-        "expect": "The export shows 'Exported' and you can download the MP4 and play it start to end.",
+        "expect": "The export shows 'Exported' and offers the MP4 to show or download; it plays start to end.",
         "feature": "export-video"
       }
     ],
     "launchIt": [
-      "Sell the outcome: a launch film or animated explainer delivered as an MP4 in the client's aspect ratio.",
+      "Sell the outcome: a launch film or animated explainer delivered as an MP4 (Motion Director offers 16:9, 9:16 and 1:1).",
       "Ask clients for exact copy, colors and numbers up front so the first draft is usable.",
       "Make a launch film or animated chart for each release of your own product to feed your channel."
     ],
@@ -76,7 +76,7 @@ export default {
     ]
   },
   "photo-to-clip": {
-    "title": "Make Any Still Photo Move in a Clean Short Clip",
+    "title": "Make a Still Photo Move in a Clean Short Clip",
     "summary": "Take one photo from clean source to a downloaded animated clip, and learn when to use Animate Studio or Video Studio.",
     "time": "~30 minutes",
     "problem": "A shop owner has one great product photo and a client wants it moving by tonight. Text-only prompts give random results, but a photo fixes the first frame. The skill is a clear image, one simple move and a cheap test before you spend on high resolution.",
@@ -85,6 +85,7 @@ export default {
       "Animate Studio is the simple route for one photo; Video Studio adds keyframes, more models, aspect ratio and Extend.",
       "Nothing hands off automatically: download the photo, then upload it in the animation studio.",
       "Describe the motion in one sentence, such as 'Slow orbit around the product, soft studio light'.",
+      "You need a MuAPI key in Settings -> API keys and a signed-in account; generation uses your own MuAPI credits.",
       "Test at 5 seconds and 480p first, then rerun at 720p or 1080p once the motion is right."
     ],
     "steps": [
@@ -109,7 +110,7 @@ export default {
         "studio": "animate",
         "body": "Choose the 'Upload image' tab, add a JPEG, PNG or WebP under 10MB, write a Motion Prompt or tap a suggestion chip, and pick 5 seconds and 480p for a fast first test. Leave the model on Seedance Lite and click Animate.",
         "example": "Slow orbit around the product, soft studio light",
-        "expect": "A video from 3 to 12 seconds appears in the result card, starting from your photo.",
+        "expect": "A 5 second clip appears in the result card, starting from your photo.",
         "feature": "motion-prompt-and-suggestion-chips"
       },
       {
@@ -123,9 +124,8 @@ export default {
       {
         "title": "Check the clip and try another take",
         "studio": "video",
-        "body": "Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate or shorten the prompt to one simple move; Extend only shows when the model has a continuation model.",
-        "expect": "The subject matches your photo and the motion matches what you asked for.",
-        "feature": "result-actions"
+        "body": "Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate, shorten the prompt to one simple move, or in Animate Studio run Animate again with a new Motion Prompt. Extend only shows when the model has a continuation model.",
+        "expect": "The subject matches your photo and the motion matches what you asked for."
       },
       {
         "title": "Download your finished clip",
@@ -156,7 +156,8 @@ export default {
       "No studio hands off to the next, so download each file and import it in the next one.",
       "Fix the shot first: show the whole product on a plain background, and try the 'Studio white background' scene.",
       "Test cheap: animate at 5 seconds and 480p, export a Draft, and spend on quality only for the final.",
-      "Keep music and voice on separate audio tracks so you can fix each one alone."
+      "Keep music and voice on separate audio tracks so you can fix each one alone.",
+      "Every generation uses your own MuAPI credits, so save a MuAPI key in Settings -> API keys first."
     ],
     "steps": [
       {
@@ -178,7 +179,7 @@ export default {
       {
         "title": "Create music or a voice-over",
         "studio": "audio",
-        "body": "For music choose Suno Create Music, describe it, pick a Style and Duration and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate, then click Download Audio.",
+        "body": "For music choose Suno Create Music, describe it, pick a Style and a Duration (15s to 120s) and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate. Click Download Audio.",
         "example": "Upbeat acoustic track, 30s",
         "expect": "You can play the music or voice and it is downloaded.",
         "feature": "prompt"
@@ -194,9 +195,9 @@ export default {
       {
         "title": "Export the ad as an MP4",
         "studio": "timeline",
-        "body": "Open the Export tab and pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16. Render a Draft first, then Standard for the final; Render is greyed out until a clip is on the timeline.",
+        "body": "Open the Export tab, pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16, then click Render. Do a Draft first and Standard for the final. Render stays grey until a clip is on the timeline.",
         "example": "Standard, 30 fps, 9:16",
-        "expect": "Click Open Export on the latest job and the finished MP4 plays with picture and sound.",
+        "expect": "Open Export on the latest job opens the finished MP4 in a new browser tab, with picture and sound.",
         "feature": "export-tab"
       }
     ],
@@ -208,7 +209,7 @@ export default {
     "exercises": [
       "Easy: Make a clean shot in Product Shot Studio. Success: the whole product is visible, not cropped or distorted, and it is downloaded.",
       "Medium: Animate the shot for 5 seconds and add a Suno track on its own audio track. Success: the clip plays with music audible.",
-      "Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays with picture and sound, no black bars."
+      "Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays vertically with picture and sound."
     ]
   },
   "short-film": {
@@ -219,7 +220,8 @@ export default {
     "concept": [
       "The order is Storyboard Studio, Cinema Templates, optional Cinema Studio, Audio Studio, Timeline Editor.",
       "Fill 'Characters, setting and look' so people and places stay the same in every frame; keep a first film to 3 to 6 frames.",
-      "'Send to video studio' carries the text plan into Cinema Templates, not the frame pictures, so you add a start image per scene.",
+      "'Send to video studio' sends the text plan, and frame pictures are not confirmed to come along, so add a start image per scene yourself.",
+      "An OpenAI key lets Storyboard Studio write a custom plan; without one it uses a generic story arc. Generation needs a MuAPI key.",
       "A template's story length describes the story, not the clip, so generate scenes one at a time and join them in Timeline.",
       "Saved storyboards live only in your browser; export a PDF, CSV or JSON copy and download each clip right away."
     ],
@@ -235,7 +237,7 @@ export default {
       {
         "title": "Edit, draw and save the frames",
         "studio": "storyboard",
-        "body": "Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), then Save. Export a PDF, CSV or JSON copy, then click 'Send to video studio'.",
+        "body": "Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), type a Project name and Save. Boards live only in your browser, so Export a PDF, CSV or JSON copy, then click 'Send to video studio'.",
         "expect": "A saved board whose frames tell your story in a sensible order.",
         "feature": "save-load-and-export"
       },
@@ -244,13 +246,13 @@ export default {
         "studio": "cinema-template",
         "body": "Check the 'Storyboard Loaded' banner shows the right project name and frame count. Pick Cinematic Short Film, choose Quick Mode and fill Genre, Story Premise and Tone.",
         "example": "Genre: adventure, Tone: hopeful",
-        "expect": "Your frames appear as scenes in the Scene Timeline.",
+        "expect": "The banner shows your project name and frame count, and your frames appear in the Scene Timeline.",
         "feature": "storyboard-hand-off"
       },
       {
         "title": "Add a start image and generate each scene",
         "studio": "cinema-template",
-        "body": "Add a start image under Media Sources, since most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat for each scene you want.",
+        "body": "Add a start image under Media Sources (a frame picture or any clear image); most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat steps 3 and 4 for each scene.",
         "expect": "Each scene clip downloads and plays.",
         "feature": "media-sources-and-routing"
       },
@@ -274,7 +276,7 @@ export default {
         "studio": "timeline",
         "body": "Open the Export tab, pick a Preset and the Aspect ratio that matches your clips, such as 16:9. Try Draft first, then Standard or High Quality, and click Render.",
         "example": "Standard, 30 fps, 16:9",
-        "expect": "Open Export on the latest job plays the MP4 from start to end.",
+        "expect": "Open Export on the latest job opens the MP4 in a new browser tab, and it plays start to end.",
         "feature": "export-tab"
       }
     ],
@@ -293,12 +295,12 @@ export default {
     "title": "Produce Captioned Vertical Shorts for TikTok and Reels",
     "summary": "Go from a trending prompt idea to a captioned, vertical MP4 short you can post, using Viral, Video, Video Tools and Timeline.",
     "time": "~40 minutes",
-    "problem": "A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and most viewers watch muted. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.",
+    "problem": "A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and many feeds autoplay silently. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.",
     "concept": [
       "The order is Viral Studio, Video Studio, optional AI Clipping, AI Captions, Timeline Editor.",
       "Viral Studio only shows prompts; 'Create This Style' opens Video Studio with the prompt filled in.",
       "Set 9:16 at generation time; if it is missing, the model does not support it, so choose another model.",
-      "Video Tools does not generate clips: AI Clipping cuts a long video (50 MB or less) and AI Captions (Vadoo) adds captions.",
+      "Video Tools generates nothing and needs full account access: AI Clipping cuts a long video (50 MB max), AI Captions (Vadoo) adds captions.",
       "Nothing hands off to Timeline, so download each file and import it there."
     ],
     "steps": [
@@ -320,14 +322,14 @@ export default {
       {
         "title": "Cut a long video into clips (optional)",
         "studio": "videotools",
-        "body": "Only if you have a long video of your own, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.",
-        "expect": "Short segments cut from your long video are downloaded.",
+        "body": "Only if you have a long video of your own, open Video Tools, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.",
+        "expect": "The result player shows the processed video, and Download Video saves it to your device.",
         "feature": "ai-clipping"
       },
       {
         "title": "Add animated captions",
         "studio": "videotools",
-        "body": "Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. Captions matter because many feeds autoplay silently.",
+        "body": "Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. The page has no language or caption-style settings. Captions matter because many feeds autoplay silently.",
         "expect": "Captions are readable on the clip.",
         "feature": "ai-captions-vadoo"
       },
@@ -341,9 +343,9 @@ export default {
       {
         "title": "Export the vertical video",
         "studio": "timeline",
-        "body": "In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render and then Open Export on the latest job.",
+        "body": "In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render, then Open Export on the latest job to open the MP4 in a new browser tab.",
         "example": "9:16, Standard, 30 fps",
-        "expect": "The exported MP4 is vertical and plays with sound.",
+        "expect": "The exported MP4 opens in a new tab, is vertical and plays with sound.",
         "feature": "export-tab"
       }
     ],
@@ -366,7 +368,7 @@ export default {
     "concept": [
       "The order is Image Studio, optional Character Studio, Audio Studio, then Lip Sync Studio or Avatar Studio.",
       "Lip Sync Studio and Avatar Studio are alternatives; Avatar Studio is a simpler single form with Kling Avatar models.",
-      "A clear, front-facing, well-lit portrait and clean speech affect mouth match more than any setting.",
+      "A clear, front-facing, well-lit portrait and clean speech help the mouth match the audio.",
       "Character Studio only keeps the same person in a new outfit or scene, so skip it for a one-off video.",
       "Keep audio under 60 seconds, test a short line first, and get permission for any face and voice."
     ],
@@ -413,7 +415,7 @@ export default {
       {
         "title": "Check the mouth match and download",
         "studio": "lipsync",
-        "body": "Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model, then click Download.",
+        "body": "Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model. Then click Download (Download Video in Avatar Studio).",
         "expect": "The finished video plays and the downloaded file plays on your device.",
         "feature": "result-actions"
       }
@@ -433,41 +435,34 @@ export default {
     "title": "Go From Idea to Video Clip With Just a Prompt",
     "summary": "Write one clear prompt, pick a model and shape in Video Studio, generate, review and download your first AI video clip.",
     "time": "~25 minutes",
-    "problem": "You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest loop in the app and the base for every video workflow.",
+    "problem": "You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest video loop in the app, so learn it first.",
     "concept": [
       "Everything happens in Video Studio; Image Studio is only an optional detour for a first frame.",
       "Write one subject and one action, like 'A slow dolly in on a steaming coffee cup on a wooden table, morning light'.",
       "Only values the chosen model supports are listed; if 9:16 or 16:9 is missing, choose another model.",
       "Attaching an image makes it 'Animate image', where your prompt only describes the motion.",
-      "Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists."
+      "Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists.",
+      "You need a MuAPI key in Settings -> API keys and a signed-in account; generation uses your own MuAPI credits."
     ],
     "steps": [
       {
-        "title": "Open Video Studio and pick your idea",
+        "title": "Open Video Studio and type one idea",
         "studio": "video",
-        "body": "Open Video Studio from the side menu and leave the workflow on 'Text to video'. You need no file; decide one subject and one action first.",
-        "expect": "Video Studio is open and ready for a prompt.",
-        "feature": "text-to-video"
-      },
-      {
-        "title": "Type your description",
-        "studio": "video",
-        "body": "Click 'Describe the video you want to create' and type your idea. One subject and one clear action works best; with no prompt, Generate shows 'Please enter a prompt to generate a video.'",
+        "body": "Open Video Studio from the side menu and leave the workflow on 'Text to video'. Click 'Describe the video you want to create' and type one subject doing one action. With no prompt, Generate shows 'Please enter a prompt to generate a video.'",
         "example": "A slow dolly in on a steaming coffee cup on a wooden table, morning light",
-        "expect": "Your description is in the prompt box.",
+        "expect": "Your one-sentence description is in the prompt box and no file is needed.",
         "feature": "text-to-video"
       },
       {
         "title": "Pick a model and video shape",
         "studio": "video",
-        "body": "Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. If 9:16 or 16:9 is missing, the model does not support it.",
-        "expect": "A model, aspect ratio and duration are set.",
-        "feature": "text-to-video"
+        "body": "Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. Only values the model supports are listed; if 9:16 or 16:9 is missing, choose another model.",
+        "expect": "A model, aspect ratio and duration are set and show on the settings buttons.",
       },
       {
         "title": "Make a first frame (optional)",
         "studio": "image",
-        "body": "Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run then becomes 'Animate image' and your prompt only describes motion.",
+        "body": "Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run becomes 'Animate image' and your prompt only describes motion.",
         "example": "a steaming coffee cup on a wooden table",
         "expect": "An image file saved on your device.",
         "feature": "text-to-image"
@@ -475,16 +470,15 @@ export default {
       {
         "title": "Generate and review the clip",
         "studio": "video",
-        "body": "Click Generate and wait for the progress overlay. Play the clip, click Regenerate for another take, or shorten the prompt to one subject and one action if it is off.",
-        "expect": "A clip appears on the result screen and matches your idea.",
+        "body": "Click Generate and wait for the progress overlay (it has a cancel option). If a sign-in box appears, sign in, check your MuAPI key is saved and click Generate again. Play the clip, then click Regenerate for another take or shorten the prompt.",
+        "expect": "A clip appears on the result screen and in the History strip.",
         "feature": "result-actions"
       },
       {
         "title": "Download your finished video",
         "studio": "video",
-        "body": "Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first.",
+        "body": "Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first, and play the downloaded file once to check it.",
         "expect": "The downloaded file plays on your device.",
-        "feature": "result-actions"
       }
     ],
     "launchIt": [
@@ -539,15 +533,15 @@ export default {
       {
         "title": "Make your creator say the script",
         "studio": "lipsync",
-        "body": "Choose Video or Portrait Image, upload the clip or portrait and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.",
+        "body": "Next to Input choose Video (clip up to 50 MB) or Portrait Image (up to 10 MB), upload it and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.",
         "expect": "A talking video where the mouth matches the audio.",
         "feature": "video-mode"
       },
       {
         "title": "Collect the batch from Library",
         "studio": "library",
-        "body": "Click Videos, search with 'Search by prompt or model...' and sort by Newest first. Download every clip and voice file you want, naming them by ad number and hook.",
-        "expect": "Your clips and voice files are downloaded and named by ad.",
+        "body": "Click Videos, search with 'Search by prompt or model...' and sort by Newest first; use the Audio filter for voice files. Hover each item you need and click Download, then name the files by ad number and hook.",
+        "expect": "Your clips and voice files are downloaded to your computer, ready to name by ad.",
         "feature": "search-and-sort"
       },
       {
@@ -560,9 +554,9 @@ export default {
       {
         "title": "Export the ad, then repeat with a new hook",
         "studio": "timeline",
-        "body": "In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, Render and click Open Export. Test with sound off and on, then change only the hook for the next ad.",
+        "body": "In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, click Render, then Open Export. Test with sound off and on, then change only the hook for the next ad.",
         "example": "9:16 if offered",
-        "expect": "An MP4 that plays with the right aspect ratio, with sound on and off.",
+        "expect": "The MP4 opens in a new browser tab and plays with the right aspect ratio, with sound on and off.",
         "feature": "export-tab"
       }
     ],

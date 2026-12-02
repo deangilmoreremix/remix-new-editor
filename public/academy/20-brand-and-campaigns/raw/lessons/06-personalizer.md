@@ -30,7 +30,7 @@ Pick a preset such as Landing Page, then click Heading in the element palette to
 
 ### Step 2: Write tokens into the heading and text
 
-Type the heading with a token, then add a Text element and use {{company}} and {{painPoint}}. Tokens are placeholders replaced with a contact's details when you preview or export.
+Select the heading and click a token chip or type the token yourself, then add a Text element and use {{company}} and {{painPoint}}. Tokens are replaced with a contact's details on preview or export.
 
 * *Example:* Hi {{firstName}}, a quick idea for {{company}}
 * *You should see:* The Properties panel lists the detected tokens in each element.
@@ -40,7 +40,7 @@ Type the heading with a token, then add a Text element and use {{company}} and {
 Add an Image element and use Upload image... for your logo, which is stored in your Asset Library. Add a Button with your offer in Link URL and style it in the Properties panel.
 
 * *Example:* Link URL: your booking page
-* *You should see:* The logo and a styled button are on the canvas, inside the allowed 0-95 percent range.
+* *You should see:* A logo image and a styled button sit on the canvas, and the Properties panel shows their Source URL and Link URL.
 
 ### Step 4: Create sample contacts in the hub
 
@@ -66,7 +66,7 @@ Click Save Canvas to keep your work in this browser, then Export HTML for a stan
 ## Launch It
 
 - Sell a personalized outreach pack: one branded template plus an exported page per prospect.
-- Use Discover from website to import a client's logo and photos so pages look like their own brand.
+- Use Discover from website (needs sign-in) to import a client's logo and photos so pages look like their brand.
 - Offer refreshes with new offers by editing the base text once and re-exporting.
 - Use only contact details people would expect you to have, and keep an HTML backup.
 

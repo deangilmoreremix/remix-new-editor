@@ -37,9 +37,9 @@ Click the Bar chart Prompt Examples chip and replace the sample with your client
 
 ### Step 3: Check labels and fix mistakes by chat
 
-Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text so the targeted edit can find it.
+Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text, or the edit may fail to find it.
 
-* *Example:* Change the March bar to 210
+* *Example:* Change the title text to Members per Month
 * *You should see:* The preview updates and no edit-failed message appears.
 
 ### Step 4: Add motion and point at problems

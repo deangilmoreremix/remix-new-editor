@@ -17,6 +17,7 @@ A seller has one photo of a candle on a messy desk and wants a short moving ad. 
 - Fix the shot first: show the whole product on a plain background, and try the 'Studio white background' scene.
 - Test cheap: animate at 5 seconds and 480p, export a Draft, and spend on quality only for the final.
 - Keep music and voice on separate audio tracks so you can fix each one alone.
+- Every generation uses your own MuAPI credits, so save a MuAPI key in Settings -> API keys first.
 
 ## Do It
 
@@ -36,7 +37,7 @@ Choose Upload image, add the shot and describe what moves in Motion Prompt. Use 
 
 ### Step 3: Create music or a voice-over
 
-For music choose Suno Create Music, describe it, pick a Style and Duration and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate, then click Download Audio.
+For music choose Suno Create Music, describe it, pick a Style and a Duration (15s to 120s) and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate. Click Download Audio.
 
 * *Example:* Upbeat acoustic track, 30s
 * *You should see:* You can play the music or voice and it is downloaded.
@@ -50,10 +51,10 @@ Click New project, name it and open the Edit tab. Import your clips and audio wi
 
 ### Step 5: Export the ad as an MP4
 
-Open the Export tab and pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16. Render a Draft first, then Standard for the final; Render is greyed out until a clip is on the timeline.
+Open the Export tab, pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16, then click Render. Do a Draft first and Standard for the final. Render stays grey until a clip is on the timeline.
 
 * *Example:* Standard, 30 fps, 9:16
-* *You should see:* Click Open Export on the latest job and the finished MP4 plays with picture and sound.
+* *You should see:* Open Export on the latest job opens the finished MP4 in a new browser tab, with picture and sound.
 
 ## Launch It
 
@@ -65,7 +66,7 @@ Open the Export tab and pick a Preset (Draft 720p, Standard 1080p, High Quality 
 
 - Easy: Make a clean shot in Product Shot Studio. Success: the whole product is visible, not cropped or distorted, and it is downloaded.
 - Medium: Animate the shot for 5 seconds and add a Suno track on its own audio track. Success: the clip plays with music audible.
-- Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays with picture and sound, no black bars.
+- Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays vertically with picture and sound.
 
 ---
 

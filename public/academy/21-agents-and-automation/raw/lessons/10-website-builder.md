@@ -51,13 +51,13 @@ Send single-change follow-ups so you can see what each does, and attach the clie
 
 Click Deploy, wait for the public URL and open it. Test every link and the contact form on the live site.
 
-* *You should see:* A public URL opens the site and the form works.
+* *You should see:* A public URL opens your site and you can click through its links and form.
 
-### Step 6: Download the code and star the project
+### Step 6: Download the code as a backup
 
-Download the ZIP as a backup, or to host it yourself, and Star the project so it is easy to find on the Dashboard.
+Download the ZIP as a backup, or to host the site yourself. Later, find the project again on the Dashboard with the search box and the sort menu.
 
-* *You should see:* A ZIP downloads and the project shows under Starred.
+* *You should see:* A ZIP downloads and the project is listed on the Dashboard.
 
 ## Launch It
 

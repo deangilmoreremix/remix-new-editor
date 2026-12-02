@@ -1,4 +1,4 @@
-# Make Any Still Photo Move in a Clean Short Clip
+# Make a Still Photo Move in a Clean Short Clip
 
 > Take one photo from clean source to a downloaded animated clip, and learn when to use Animate Studio or Video Studio.
 
@@ -16,6 +16,7 @@ A shop owner has one great product photo and a client wants it moving by tonight
 - Animate Studio is the simple route for one photo; Video Studio adds keyframes, more models, aspect ratio and Extend.
 - Nothing hands off automatically: download the photo, then upload it in the animation studio.
 - Describe the motion in one sentence, such as 'Slow orbit around the product, soft studio light'.
+- You need a MuAPI key in Settings -> API keys and a signed-in account; generation uses your own MuAPI credits.
 - Test at 5 seconds and 480p first, then rerun at 720p or 1080p once the motion is right.
 
 ## Do It
@@ -39,7 +40,7 @@ Click a tool card such as Remove Background, upload under 'Source image' (10MB m
 Choose the 'Upload image' tab, add a JPEG, PNG or WebP under 10MB, write a Motion Prompt or tap a suggestion chip, and pick 5 seconds and 480p for a fast first test. Leave the model on Seedance Lite and click Animate.
 
 * *Example:* Slow orbit around the product, soft studio light
-* *You should see:* A video from 3 to 12 seconds appears in the result card, starting from your photo.
+* *You should see:* A 5 second clip appears in the result card, starting from your photo.
 
 ### Step 4: Or animate it in Video Studio for more control
 
@@ -50,7 +51,7 @@ Attach the photo as the start frame so the workflow switches to 'Animate image'.
 
 ### Step 5: Check the clip and try another take
 
-Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate or shorten the prompt to one simple move; Extend only shows when the model has a continuation model.
+Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate, shorten the prompt to one simple move, or in Animate Studio run Animate again with a new Motion Prompt. Extend only shows when the model has a continuation model.
 
 * *You should see:* The subject matches your photo and the motion matches what you asked for.
 

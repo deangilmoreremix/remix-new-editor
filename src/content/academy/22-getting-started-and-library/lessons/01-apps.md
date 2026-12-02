@@ -1,6 +1,6 @@
 # Find the Right Studio in Seconds Instead of Hunting Through the Menu
 
-> Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.
+> Use the Apps hub to search all 26 tools, pick a studio by the output you want, and jump back to recent tools in one click.
 
 ## What this lesson covers
 

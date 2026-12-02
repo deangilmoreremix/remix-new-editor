@@ -38,7 +38,7 @@ In 'Describe your motion video' include the full https:// address, the length an
 
 Watch 'Capturing <address>', which takes about 2 minutes, then read the director's message. It lists the title, headline, calls to action and the pages, images and logo it captured.
 
-* *You should see:* A message listing captured pages and logo appears.
+* *You should see:* A message listing the captured pages and logo appears.
 
 ### Step 4: Review and revise the storyboard
 

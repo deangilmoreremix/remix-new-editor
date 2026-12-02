@@ -35,7 +35,7 @@ Type the outfit, place and mood in Character Description and click Generate Char
 
 ### Step 3: Switch model if the face drifts
 
-Change only the outfit and place, then open the model selector and try Subject Reference with the same text. Compare the two likenesses.
+Keep the same Character Description and reference photo, open the model selector and switch to Subject Reference. Generate again and compare the two likenesses.
 
 * *Example:* medieval knight armor, dramatic lighting
 * *You should see:* Two results you can compare, so you know which model keeps this face better.

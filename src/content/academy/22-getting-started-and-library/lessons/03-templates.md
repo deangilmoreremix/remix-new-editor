@@ -1,4 +1,4 @@
-# Ship Polished Videos and Images From a Template in Minutes
+# Get a Branded Video or Image From a Template Without a Long Prompt
 
 > Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.
 

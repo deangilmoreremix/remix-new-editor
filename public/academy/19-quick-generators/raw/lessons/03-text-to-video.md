@@ -36,7 +36,7 @@ Check the model button, because cards like Kling v2.5 or Hailuo 2.3 have no matc
 
 ### Step 3: Rewrite the prompt with a camera move
 
-Describe subject, camera move and light in one or two sentences. Video prompts work best when they say how the camera moves.
+Describe subject, camera move and light in one or two sentences. Say how the camera moves, as the example prompts do.
 
 * *Example:* Slow push-in on a steaming espresso cup, morning window light, soft background blur
 * *You should see:* The prompt names a subject, a camera move and the light.

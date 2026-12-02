@@ -1,4 +1,4 @@
-# Ship Polished Videos and Images From a Template in Minutes
+# Get a Branded Video or Image From a Template Without a Long Prompt
 
 > Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.
 
@@ -29,16 +29,16 @@ Type a look into "Search templates..." and click the matching card. It opens in 
 
 ### Step 2: Add your photo and description, then generate
 
-Upload a clear, well-lit photo and describe it in a sentence or two, then press Generate. Image templates fail with "Please upload an image before generating." if no photo is attached.
+Upload a clear, well-lit photo, describe it in a sentence or two and press Generate. With no photo you see "Please upload an image before generating."; with no Muapi API key saved in Settings, a key prompt appears.
 
 * *Example:* a barista smiling behind the counter, warm morning light
 * *You should see:* A result appears in the preview and is saved to Library.
 
 ### Step 3: Read the Enhanced Prompt and compare
 
-The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to see what was sent, then press Regenerate and Download the better version.
+The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to read what was sent, then switch the enhancer off, press Regenerate and Download the version you prefer.
 
-* *You should see:* You can read the expanded prompt and have one downloaded file.
+* *You should see:* You can read the expanded prompt, compare it with the raw-prompt result, and have one downloaded file.
 
 ### Step 4: Switch to an industry template
 
@@ -49,10 +49,10 @@ Use the industry chips after the "|" divider, because earlier chips can show an 
 
 ### Step 5: Steer it with Advanced controls
 
-Click Advanced and fill the optional fields to set the audience, tone and call to action. Generate again and open the Voiceover tab to borrow the suggested script.
+Click Advanced and fill the optional fields, such as Business Type, Audience, Visual Style and CTA. Generate again, then open the Voiceover tab to read the suggested script for video templates.
 
 * *Example:* Business Type "neighborhood barbershop", CTA "Book your cut this week"
-* *You should see:* The video and the Voiceover script mention your business and call to action.
+* *You should see:* Your Advanced fields are filled in and the Voiceover tab shows a script you can copy.
 
 ## Launch It
 

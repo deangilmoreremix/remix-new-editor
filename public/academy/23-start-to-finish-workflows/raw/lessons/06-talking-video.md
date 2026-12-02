@@ -14,7 +14,7 @@ A coach wants weekly tip videos but hates being on camera. A photo and a script 
 
 - The order is Image Studio, optional Character Studio, Audio Studio, then Lip Sync Studio or Avatar Studio.
 - Lip Sync Studio and Avatar Studio are alternatives; Avatar Studio is a simpler single form with Kling Avatar models.
-- A clear, front-facing, well-lit portrait and clean speech affect mouth match more than any setting.
+- A clear, front-facing, well-lit portrait and clean speech help the mouth match the audio.
 - Character Studio only keeps the same person in a new outfit or scene, so skip it for a one-off video.
 - Keep audio under 60 seconds, test a short line first, and get permission for any face and voice.
 
@@ -56,7 +56,7 @@ Choose a model at the top (default LTX LipSync), upload the portrait under 'Sour
 
 ### Step 6: Check the mouth match and download
 
-Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model, then click Download.
+Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model. Then click Download (Download Video in Avatar Studio).
 
 * *You should see:* The finished video plays and the downloaded file plays on your device.
 

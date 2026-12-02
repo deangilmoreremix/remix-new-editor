@@ -31,7 +31,7 @@ Open #/brand, enter your homepage URL starting with https:// and click Analyze. 
 
 Fix wrong colours, tone or key messages, and paste a PNG or JPG address into Logo URL if the logo is missing. Click Save, because edits are not kept until you do.
 
-* *You should see:* The button briefly reads Saved! and the brand appears under Recent Brands.
+* *You should see:* The button briefly reads Saved! and the brand is listed under Recent Brands on Brand Studio.
 
 ### Step 3: Generate campaign concepts
 

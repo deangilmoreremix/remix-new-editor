@@ -22,37 +22,43 @@ A sneaker client wants ad concepts in a style that is working right now, and you
 
 ### Step 1: Sort the feed by Most Popular videos
 
-Click Videos and set Sort to Most Popular, then scan the Trending rail. This shows what is getting engagement right now.
+Click Videos and set Sort to Most Popular, then scan the Trending rail. The most-engaged prompts come first.
 
 * *You should see:* Cards show only videos ordered by popularity.
 
 ### Step 2: Narrow to Product Ads and search
 
-Choose the Product Ads category and search for your client's subject. Open View Full Prompt on two or three cards to read how they describe subject, camera and lighting.
+Choose the Product Ads category and type your client's subject in the search box (press / to jump there). Only the loaded feed is searched.
 
 * *Example:* Category: Product Ads, search 'sneaker'
-* *You should see:* The list narrows and the full prompt text opens in the viewer.
+* *You should see:* The list narrows to Product Ads cards that match your search word.
 
-### Step 3: Note the recommended model and copy
+### Step 3: Read the full prompt and note the model
 
-Each card names a recommended model. Note it, then click Copy Prompt so you can paste the full prompt into a studio.
+Click View Full Prompt on two or three cards to read how they describe subject, camera and lighting. Note each card's recommended model and keep its Source link.
+
+* *You should see:* The full prompt opens in the viewer and you can name the model on each card.
+
+### Step 4: Copy the prompt you like best
+
+Click Copy Prompt on the best card so you can paste the full text into any studio and keep it in your notes.
 
 * *You should see:* The toast 'Prompt copied to clipboard!' appears.
 
-### Step 4: Open the style in a studio
+### Step 5: Open the style in a studio
 
 Click Create This Style; video prompts open Video Studio and image prompts open Image Studio, prefilled. Replace the sample subject with your client's exact product.
 
 * *Example:* Sneaker name and colorway of the client
 * *You should see:* A studio opens with the prompt prefilled and your product swapped in.
 
-### Step 5: Generate and refine one detail at a time
+### Step 6: Generate and refine one detail at a time
 
 Click Generate in the studio, which uses that studio's credits. Compare with the original preview and change one thing, such as camera move or lighting, per attempt.
 
 * *You should see:* You get a result you can compare with the original card.
 
-### Step 6: Export your research as JSON
+### Step 7: Export your research as JSON
 
 Use the export button to save the filtered prompts for later. Keep the Source link so you can credit the original author.
 

@@ -23,6 +23,7 @@ export const LESSONS_STUDIO = [
    "Regenerate and compare variations",
    "Change only the model",
    "Restyle your own photo",
+   "Tune how closely it follows your photo",
    "Sketch a layout and follow it",
    "Download the winner"
   ],
@@ -32,9 +33,9 @@ export const LESSONS_STUDIO = [
    "Use your own images for thumbnails and ads, and send finals through Upscale Suite when they need to be larger."
   ],
   "exercises": [
-   "Easy: Generate and download one 1:1 image whose prompt names subject, setting, lighting and style. Success: all four show.",
-   "Medium: Run one prompt on three models with the same ratio. Success: three images in History and one sentence on what each did best.",
-   "Hard: Restyle your own photo at two Reference Strength values, then make a sketch version. Success: you can show all three and justify your pick."
+   "Easy: Generate and download one 1:1 image whose prompt names subject, setting, lighting and style. Success: the downloaded image shows the subject, setting, lighting and style you named.",
+   "Medium: Run one prompt on three models, resetting the same ratio each time. Success: three images in History and one sentence on what each did best.",
+   "Hard: Restyle your own photo at Reference Strength 30 and 70, then make a sketch version. Success: you can show all three and justify your pick."
   ],
   "relatedTemplateIds": [
    "17-image-studios::image-studio-first-run"
@@ -83,9 +84,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Change only the model",
-    "body": "Open the model button and pick a different model, for example Flux 2 Pro or Seedream 5.0, then rerun the same prompt. Change one thing at a time so you can tell what the model alone did.",
-    "example": "Same prompt, model set to Flux 2 Pro",
-    "expect": "A second image of the same scene, and the aspect ratio still reads 4:5 after the model change.",
+    "body": "Open the model button and pick another model, for example Flux 2 Pro or Seedream 5.0. Picking a model resets the aspect ratio, so choose 4:5 again, then rerun the same prompt.",
+    "example": "Same prompt, model set to Flux 2 Pro, ratio 4:5",
+    "expect": "A second 4:5 image of the same scene, so you can judge what the model alone changed.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
@@ -99,9 +100,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Restyle your own photo",
-    "body": "Click the picker button at the left of the prompt bar and upload a photo under 10MB. Check which editing model the studio chose, then describe the change and open Advanced to try Reference Strength at 30 and at 70.",
+    "body": "Click the picker button at the left of the prompt bar and upload a photo under 10MB. The studio switches to an editing model, so check the model button, then describe the change and generate.",
     "example": "turn this into a watercolor painting, soft pastel colors",
-    "expect": "The placeholder reads Describe how to transform this image, and the 70 version stays closer to your photo.",
+    "expect": "The placeholder reads Describe how to transform this image (optional), and your photo comes back restyled.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
@@ -114,6 +115,22 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 5,
+    "title": "Tune how closely it follows your photo",
+    "body": "Open Advanced and find Reference Strength, a 0-100 slider that starts at 50. Run the same photo and prompt at 30, then at 70, and compare both against the original.",
+    "example": "Reference Strength 30, then 70",
+    "expect": "Two restyled versions of your photo that differ in how much of the original they keep.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
+     "poster": "/guides/image-studio/advanced-panel.webp",
+     "start": 68.7,
+     "end": 78.7,
+     "label": "Advanced panel"
+    }
+   },
+   {
+    "n": 6,
     "title": "Sketch a layout and follow it",
     "body": "Click Draw and sketch rough shapes, then finish so the sketch is added as a reference. Describe the scene in the prompt and generate, so the model follows your composition.",
     "example": "Sketch a horizon, a tree and a house, then prompt: a cottage by an oak at sunset",
@@ -129,19 +146,10 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Download the winner",
     "body": "Click Download on your best result to save the file, which is named like muapi-<id>.jpg. History lives in your browser, so downloading is how you keep it.",
-    "expect": "The image file is saved to your device and the result also appears in your Library.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-studio/captions.vtt",
-     "poster": "/guides/image-studio/result-canvas-history-and-publish.webp",
-     "start": 104.8,
-     "end": 116.4,
-     "label": "Result canvas, History and Publish"
-    }
+    "expect": "The image file is saved to your device and the result also appears in your Library."
    }
   ]
  },
@@ -226,7 +234,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Place the product in a scene",
-    "body": "Use Switch tool again to open Product Shot and write a scene in the Scene description box. Apply the edit, then compare it with a plainer scene to see which suits the product.",
+    "body": "Use Switch tool again to open Product Shot and write a scene in the Scene description box. Apply the edit. To compare, switch the Model dropdown to AI Product Photography and run the same scene again.",
     "example": "on a marble counter with soft morning light",
     "expect": "Your product appears in the new scene with its shape and label intact.",
     "media": {
@@ -382,9 +390,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Compare Style Intensity",
-    "body": "Open Advanced and run the same setup with Style Intensity at 40% and then 90%. This shows how strongly the preset shapes the look.",
+    "body": "Open Advanced and run the same setup with Style Intensity at 40% and then 90%. The slider is 0-100% and starts at 70%, and some models may ignore it.",
     "example": "Style Intensity 40% vs 90%",
-    "expect": "Two results in the History strip that differ in how strong the style looks.",
+    "expect": "Two results in the History strip you can compare for how strongly the preset shows.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-influencer/tour.mp4",
@@ -509,7 +517,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Switch model if the face drifts",
-    "body": "Change only the outfit and place, then open the model selector and try Subject Reference with the same text. Compare the two likenesses.",
+    "body": "Keep the same Character Description and reference photo, open the model selector and switch to Subject Reference. Generate again and compare the two likenesses.",
     "example": "medieval knight armor, dramatic lighting",
     "expect": "Two results you can compare, so you know which model keeps this face better.",
     "media": {
@@ -542,16 +550,7 @@ export const LESSONS_STUDIO = [
     "n": 5,
     "title": "Shorten ignored descriptions",
     "body": "If the model ignored your text, cut it to one scene, one outfit and one mood and regenerate. Long or conflicting prompts and stacked presets cause drift.",
-    "expect": "The shorter description is followed more closely and the face holds better.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/character-studio/captions.vtt",
-     "poster": "/guides/character-studio/character-description.webp",
-     "start": 49,
-     "end": 60.6,
-     "label": "Character Description"
-    }
+    "expect": "The shorter description is followed more closely and the face holds better."
    },
    {
     "n": 6,
@@ -633,7 +632,7 @@ export const LESSONS_STUDIO = [
     "n": 2,
     "title": "Correct the Brand DNA and Save",
     "body": "Fix wrong colours, tone or key messages, and paste a PNG or JPG address into Logo URL if the logo is missing. Click Save, because edits are not kept until you do.",
-    "expect": "The button briefly reads Saved! and the brand appears under Recent Brands.",
+    "expect": "The button briefly reads Saved! and the brand is listed under Recent Brands on Brand Studio.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
@@ -665,16 +664,7 @@ export const LESSONS_STUDIO = [
     "title": "Generate platform assets",
     "body": "Choose platform chips and click Generate Assets. Each row shows running, done or error, and you should read every headline and body before trusting it.",
     "example": "Instagram Feed and LinkedIn",
-    "expect": "Each platform shows a picture with headline, body and CTA.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/brand-studio/captions.vtt",
-     "poster": "/guides/brand-studio/campaign-studio.webp",
-     "start": 66.8,
-     "end": 80.1,
-     "label": "Campaign Studio"
-    }
+    "expect": "Each platform shows a picture with headline, body and CTA."
    },
    {
     "n": 5,
@@ -727,7 +717,7 @@ export const LESSONS_STUDIO = [
   ],
   "doIt": [
    "Upload a clean product photo",
-   "Choose a scene and format",
+   "Choose a scene preset",
    "Switch to Product Photography for exact shape",
    "Save marketplace and social versions",
    "Switch to Ad video and write a script",
@@ -735,7 +725,7 @@ export const LESSONS_STUDIO = [
   ],
   "launchIt": [
    "Sell listing packs: a white-background image plus two lifestyle scenes per product, with files named by SKU.",
-   "Offer seasonal social posts using scenes like Beach sand and waves in Social Post or Story shapes.",
+   "Offer seasonal social posts using scenes like Beach sand and waves, with Product Photography for Social Post or Story shapes.",
    "Provide UGC-style ad tests in different Video Format Presets, and check labels in every result before delivering."
   ],
   "exercises": [
@@ -760,7 +750,7 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Upload a clean product photo",
     "body": "Open #/commercial in Product shot mode and upload a well-lit product image under 10MB. Check the label is readable, because the product is the star of every result.",
-    "expect": "The upload shows your product centred and its label legible.",
+    "expect": "Your product image loads in the upload box and its label is easy to read.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
@@ -773,10 +763,10 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 2,
-    "title": "Choose a scene and format",
-    "body": "Pick a Scene Preset and an Output Format, then click Generate Product Shot. Check the product has not been altered.",
-    "example": "Luxury marble surface and Social Post (1:1)",
-    "expect": "A 1:1 marble scene with the product and its label intact.",
+    "title": "Choose a scene preset",
+    "body": "Keep the default Product Shot model, pick a Scene Preset and click Generate Product Shot. This model sends only the scene text, so the shape may not match your Output Format. Check the product is unaltered.",
+    "example": "Luxury marble surface",
+    "expect": "A marble scene with your product in it and its label still intact.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
@@ -790,7 +780,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Switch to Product Photography for exact shape",
-    "body": "Open the Model dropdown and choose Product Photography, since the aspect ratio is only sent with that model. Pick another scene and format and compare it with a Studio white version.",
+    "body": "Open the Model dropdown and choose Product Photography, the only model that receives your Output Format. Pick a scene and a format, generate, and compare the shape with step 2.",
     "example": "Neon tech showroom and Story (9:16)",
     "expect": "A 9:16 image that follows your chosen format.",
     "media": {
@@ -806,8 +796,8 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Save marketplace and social versions",
-    "body": "Run the Studio white background preset for a marketplace base image and a lifestyle preset for social. Download both and name the files by product and scene.",
-    "expect": "Two downloaded files, one clean white and one lifestyle.",
+    "body": "With Product Photography on, run Studio white background in Social Post (1:1) for a marketplace image and a lifestyle preset in Story (9:16) for social. Download both and name them by product and scene.",
+    "expect": "Two downloaded files, one clean white square and one lifestyle story image.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/product-shot-studio/tour.mp4",
@@ -821,7 +811,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Switch to Ad video and write a script",
-    "body": "Flip the toggle to Ad video, upload the product image and write a short script using @image1 for the product. Choose a format, ratio, resolution and duration, and test with cheap settings.",
+    "body": "Flip the toggle to Ad video, upload the product image and write a short script using @image1 for the product. Choose a Video Format Preset and ratio, and test at 720p and 5s, since the default is 1080p.",
     "example": "@image1 shown in a hand, simple morning routine; Unboxing, 9:16, 720p, 5s",
     "expect": "A short clip that follows your script and shows the product.",
     "media": {
@@ -837,7 +827,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 6,
     "title": "Re-run the winning ad at full quality",
-    "body": "Once the test follows your script, raise Resolution to 1080p and set your final duration between 4 and 15 seconds. Click Generate Ad Video again and download it.",
+    "body": "Once the test follows your script, raise Resolution to 1080p and set the final duration anywhere from 4 to 15 seconds. Click Generate Ad Video again and download it.",
     "example": "1080p, 15s",
     "expect": "A final video file at your chosen length and size.",
     "media": {
@@ -924,10 +914,10 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
-     "poster": "/guides/upscale-suite/scale-factor.webp",
-     "start": 43.9,
-     "end": 56.5,
-     "label": "Scale Factor"
+     "poster": "/guides/upscale-suite/upscale-image.webp",
+     "start": 56.8,
+     "end": 67.5,
+     "label": "Upscale Image"
     }
    },
    {
@@ -940,10 +930,10 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/upscale-suite/captions.vtt",
-     "poster": "/guides/upscale-suite/upscale-image.webp",
-     "start": 56.8,
-     "end": 67.5,
-     "label": "Upscale Image"
+     "poster": "/guides/upscale-suite/scale-factor.webp",
+     "start": 43.9,
+     "end": 56.5,
+     "label": "Scale Factor"
     }
    },
    {
@@ -1016,7 +1006,7 @@ export const LESSONS_STUDIO = [
   "exercises": [
    "Easy: Add your key and generate one image at batch 1. Success: you saw the price first and the file is downloaded.",
    "Medium: Run one prompt on three models with Reuse and label the best and worst. Success: three labelled results and a stated pick.",
-   "Hard: Animate your approved image in Video mode and compare with an app in Apps mode, noting prices. Success: a short quality and cost comparison."
+   "Hard: Animate your approved image in Video mode and compare with an app from the Models / Apps switch, noting prices. Success: a short quality and cost comparison."
   ],
   "relatedTemplateIds": [
    "17-image-studios::smartvid-studio-first-run"
@@ -1045,7 +1035,7 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Add your MuAPI key",
     "body": "Open SmartVid Studio from the Image group. If the API keys window opens, paste your MuAPI key and click Save, and the studio loads by itself.",
-    "expect": "The studio opens in Image mode with a left rail of modes.",
+    "expect": "The studio loads and shows a left rail of modes, from Image to Text and More.",
     "media": {
      "type": "image",
      "src": "/guides/smartvid-studio/your-own-muapi-key.webp",
@@ -1055,9 +1045,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Check the price before generating",
-    "body": "Set the batch to 1, pick a model and type a prompt. Read the price on the Generate button before you click it, since a click above $0.25 asks you to confirm.",
+    "body": "Set the batch to 1, pick a model and type a prompt. Read the price on the Generate button, then click it. A click above $0.25 asks you to confirm.",
     "example": "ceramic mug on a sunlit windowsill, soft shadows, photorealistic",
-    "expect": "The Generate button shows a price for your exact settings and batch.",
+    "expect": "The Generate button shows a price for your settings, and the result lands in My Generations.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
@@ -1101,7 +1091,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Animate your approved image",
-    "body": "Switch to Video mode and pick an image-to-image video model. Drop your approved image onto the image field, describe the motion, check the price and generate at batch 1.",
+    "body": "Download your approved image, then switch to Video mode and pick an image-to-video model. Drop the file onto its image field, describe the motion, check the price and generate at batch 1.",
     "example": "slow camera push-in, steam rising from the mug",
     "expect": "A short clip in My Generations and a price you saw beforehand.",
     "media": {
@@ -1118,16 +1108,7 @@ export const LESSONS_STUDIO = [
     "n": 6,
     "title": "Download what you want to keep",
     "body": "Download every result you need. Approve and Reject labels and recent uploads live only in this browser, so files are your backup.",
-    "expect": "Your chosen files are saved on your device.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartvid-studio/captions.vtt",
-     "poster": "/guides/smartvid-studio/my-generations.webp",
-     "start": 95.3,
-     "end": 109.6,
-     "label": "My Generations"
-    }
+    "expect": "Your chosen files are saved on your device."
    }
   ]
  },
@@ -1233,16 +1214,7 @@ export const LESSONS_STUDIO = [
     "title": "Compare two models on one photo",
     "body": "Run the same photo and prompt in two different models, changing only the model. Keep the one that preserves your product's shape and label best.",
     "example": "Same photo, same prompt, two models",
-    "expect": "You can name the model that kept the product recognisable.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/text-to-video.webp",
-     "start": 11,
-     "end": 25.1,
-     "label": "Text to video"
-    }
+    "expect": "You can name the model that kept the product recognisable."
    },
    {
     "n": 5,
@@ -1330,7 +1302,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 1,
     "title": "Write the scene without camera words",
-    "body": "Describe only the subject, action and place, and let the controls handle camera language. Keep it to one shot.",
+    "body": "Type only the subject, action and place, and let the controls add the camera language. The Cinema Prompt Builder card shows the full compiled wording. Keep it to one shot.",
     "example": "A detective lights a cigarette under a flickering streetlamp in the rain",
     "expect": "The prompt box holds a short, single-shot scene description.",
     "media": {
@@ -1582,7 +1554,8 @@ export const LESSONS_STUDIO = [
    "Edit each frame's shot and description",
    "Draw all frames with consistency",
    "Compare frames and fix drift",
-   "Save and export the shot sheet"
+   "Save and export the shot sheet",
+   "Send the approved plan on to video"
   ],
   "launchIt": [
    "Sell the storyboard as paid pre-production: client approves the PDF shot sheet before any video is made.",
@@ -1627,7 +1600,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Lock the character and look",
-    "body": "Fill 'Characters, setting and look' so the same text is repeated in every frame prompt. Then click 'Generate storyboard'.",
+    "body": "Fill 'Characters, setting and look' so the same text repeats in every frame prompt. Untick 'Also generate frame images' to plan first and draw later, then click 'Generate storyboard'.",
     "example": "Mara, 30s, red jacket, short dark hair. Misty ridge at sunrise.",
     "expect": "A board of about 6 frames appears with shot, camera and seconds.",
     "media": {
@@ -1659,7 +1632,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Draw all frames with consistency",
-    "body": "Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'. Use 'Retry failed' if some frames fail.",
+    "body": "Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'; it needs an OpenAI or MuAPI key. Use 'Retry failed' if some frames fail.",
     "example": "Progress shows like 3/6",
     "expect": "'All frames generated' appears, or failed frames are retried.",
     "media": {
@@ -1699,6 +1672,22 @@ export const LESSONS_STUDIO = [
      "end": 106,
      "label": "Save, Load and Export"
     }
+   },
+   {
+    "n": 7,
+    "title": "Send the approved plan on to video",
+    "body": "On a frame that has an image click '▶ Animate' to open Animate Studio, or click 'Send to video studio' to open Cinema Templates with the whole board loaded.",
+    "example": "Animate frame 1, or send all 6 frames",
+    "expect": "Animate opens with that frame's image, or Cinema Templates shows a 'Storyboard Loaded' banner.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/storyboard-studio/captions.vtt",
+     "poster": "/guides/storyboard-studio/send-to-video-studio-and-animate.webp",
+     "start": 106.4,
+     "end": 118.7,
+     "label": "Send to video studio and Animate"
+    }
    }
   ]
  },
@@ -1731,7 +1720,7 @@ export const LESSONS_STUDIO = [
    "Offer photos-to-motion packs: each product photo becomes a 5 second clip for stories and listings.",
    "Animate your own poster or cover art for a looping visual on your channel.",
    "Turn approved storyboard frames into clips for a pitch reel.",
-   "Join several clips in Timeline, since each clip is one move."
+   "Join several clips in Timeline for a longer piece, since each clip is one move."
   ],
   "exercises": [
    "Easy: animate one photo with a chip at 5s and 480p. Success: a downloaded clip where the subject does not warp.",
@@ -1903,16 +1892,7 @@ export const LESSONS_STUDIO = [
     "title": "Prepare the voice track",
     "body": "Avatar Studio needs your own audio, so generate the narration in Audio Studio first and download it. Keep it short and without background music.",
     "example": "Hi, I am Sam, and here are three tips for healthier gums",
-    "expect": "You have a clean audio file of about 20 seconds.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/avatar-studio/captions.vtt",
-     "poster": "/guides/avatar-studio/audio-for-lip-sync.webp",
-     "start": 43.5,
-     "end": 56.6,
-     "label": "Audio (for lip sync)"
-    }
+    "expect": "You have a clean audio file of about 20 seconds."
    },
    {
     "n": 2,
@@ -1949,7 +1929,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Upload the audio and generate",
-    "body": "Under 'Audio (for lip sync)' upload the narration, confirm it is there, then click 'Generate Avatar Video'. Generate is not blocked without audio.",
+    "body": "Under 'Audio (for lip sync)' upload the narration (under 10 MB) and check it shows as added. Then click 'Generate Avatar Video'; the form does not block you if audio is missing.",
     "example": "narration.mp3",
     "expect": "'Avatar generated successfully!' appears and the video plays.",
     "media": {
@@ -2010,21 +1990,21 @@ export const LESSONS_STUDIO = [
    "Switching mode resets the model to the first in that group, so choose mode first, then model.",
    "You supply the audio from Audio Studio; the optional prompt only describes talking style and appears on some models.",
    "Resolution shows only for models that offer it, such as Infinite Talk (480p, 720p) and LTX (up to 1080p).",
-   "Clear front-facing faces, clean audio and clips under about 60 seconds give the best results.",
+   "Clear front-facing faces and clean audio under about 60 seconds give the best results.",
    "History keeps 30 entries in this browser only, so download what matters."
   ],
   "doIt": [
    "Make the audio first",
    "Use Portrait Image mode",
    "Generate and check the lips",
-   "Dub a clip in Video mode",
    "Raise the resolution",
+   "Dub a clip in Video mode",
    "Caption and keep the result"
   ],
   "launchIt": [
    "Offer language versions of a client's short ads: they send translated audio, you return a lip-synced cut.",
    "Make personalised greeting videos from one approved portrait and a recorded message.",
-   "Fix script changes without a reshoot by replacing the speech and charge it as a revision.",
+   "Fix script changes without a reshoot by replacing the speech, and bill it as a revision.",
    "Confirm the client owns the footage and has permission for any voice used."
   ],
   "exercises": [
@@ -2071,39 +2051,23 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Generate and check the lips",
-    "body": "Click 'Generate ✨', then check the mouth is in time with the words and download.",
+    "body": "Click 'Generate ✨' and wait. If you reload mid-run, the studio resumes the job and adds it to History. Check the mouth is in time with the words, then download.",
     "example": "Download lipsync-<id>.mp4",
     "expect": "The canvas shows a talking video that follows your audio.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
-     "poster": "/guides/lip-sync-studio/result-actions.webp",
-     "start": 96.4,
-     "end": 105.8,
-     "label": "Result actions"
+     "poster": "/guides/lip-sync-studio/pending-job-recovery-and-history.webp",
+     "start": 83.2,
+     "end": 96.2,
+     "label": "Pending job recovery and History"
     }
    },
    {
     "n": 4,
-    "title": "Dub a clip in Video mode",
-    "body": "Switch to '🎬 Video', upload a short clip under 50 MB and new audio, and pick a model from the Video group. Switching mode resets the model, so pick it afterwards.",
-    "example": "Sync Lipsync",
-    "expect": "The result shows the same clip with lips matched to the new audio.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
-     "poster": "/guides/lip-sync-studio/video-mode.webp",
-     "start": 33,
-     "end": 48.1,
-     "label": "Video mode"
-    }
-   },
-   {
-    "n": 5,
     "title": "Raise the resolution",
-    "body": "On a model that offers resolution, such as Infinite Talk, rerun at 720p and compare sharpness against waiting time. Use '↻ Regenerate' to reuse inputs.",
+    "body": "Infinite Talk, the default Portrait Image model, offers 480p and 720p. Pick 720p, press '↻ Regenerate' to reuse your inputs, and compare sharpness against waiting time.",
     "example": "480p versus 720p",
     "expect": "You can state the quality gain and time cost.",
     "media": {
@@ -2117,19 +2081,35 @@ export const LESSONS_STUDIO = [
     }
    },
    {
+    "n": 5,
+    "title": "Dub a clip in Video mode",
+    "body": "Switch to '🎬 Video' and upload a short clip under 50 MB and the new audio. The model resets to the first Video model, Sync Lipsync; pick another from the Video group if you prefer.",
+    "example": "Sync Lipsync",
+    "expect": "The result shows the same clip with lips matched to the new audio.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
+     "poster": "/guides/lip-sync-studio/video-mode.webp",
+     "start": 33,
+     "end": 48.1,
+     "label": "Video mode"
+    }
+   },
+   {
     "n": 6,
     "title": "Caption and keep the result",
-    "body": "Click '💬 Add AI Captions' on the best result and download it, since History keeps only 30 entries in this browser.",
+    "body": "Click '💬 Add AI Captions' on the best result and download it. History keeps only 30 entries in this browser, so save what matters.",
     "example": "Add AI Captions, then Download",
     "expect": "A captioned preview and a downloaded file.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
-     "poster": "/guides/lip-sync-studio/pending-job-recovery-and-history.webp",
-     "start": 83.2,
-     "end": 96.2,
-     "label": "Pending job recovery and History"
+     "poster": "/guides/lip-sync-studio/result-actions.webp",
+     "start": 96.4,
+     "end": 105.8,
+     "label": "Result actions"
     }
    }
   ]
@@ -2186,7 +2166,7 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Pick a speech model and write the script",
     "body": "Choose Minimax Speech HD or Eleven v4 in the model selector, paste your script into Prompt, pick a Voice and click 'Generate Audio'.",
-    "example": "A 30 second narration script",
+    "example": "Welcome to Harbor Bakery. We open at seven every morning.",
     "expect": "A waveform player shows your narration.",
     "media": {
      "type": "clip",
@@ -2208,10 +2188,10 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/audio-studio/captions.vtt",
-     "poster": "/guides/audio-studio/voice-and-speed-speech.webp",
-     "start": 57,
-     "end": 66.8,
-     "label": "Voice and Speed (speech)"
+     "poster": "/guides/audio-studio/prompt.webp",
+     "start": 22.3,
+     "end": 32.4,
+     "label": "Prompt"
     }
    },
    {
@@ -2249,7 +2229,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Name files and mix them",
-    "body": "Name each download by purpose and mix them in Timeline Studio, since the built-in Audio Editor is basic.",
+    "body": "Name each download by purpose and mix them in Timeline Studio. The built-in Audio Editor only does quick trim and fade, so keep it for small tweaks.",
     "example": "vo-intro, bed-lofi, sfx-car",
     "expect": "Three labelled files ready for your editor.",
     "media": {
@@ -2278,7 +2258,7 @@ export const LESSONS_STUDIO = [
    "On video tabs the prompt fills the effect template, so name the subject, not the camera.",
    "On Kontext Effects write a specific instruction like 'make the person look 20 years older'.",
    "Video tabs always give a 720p, 5 second clip; use AI VFX Studio for 10 seconds.",
-   "Use clear, well-lit, front-facing photos (images 10 MB, videos 50 MB), then Compare results.",
+   "Use clear, well-lit, front-facing photos under 10 MB, then press Compare to judge the result.",
    "Motion graphics mode makes animated titles and charts from text and can Remix saved results."
   ],
   "doIt": [
@@ -2511,7 +2491,7 @@ export const LESSONS_STUDIO = [
     "title": "Try a transformation and a longer clip",
     "body": "On AI Effects pick a transformation with a clear half-body photo, keep 9:16 for short-form, and try Duration 10s on the best idea. Download keepers because the grid holds only this visit.",
     "example": "Hulk Transformation, 9:16, 10s",
-    "expect": "A downloaded clip in the right shape.",
+    "expect": "A 10 second 9:16 clip shows the transformation and the file is downloaded.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/ai-vfx-studio/tour.mp4",
@@ -2539,7 +2519,7 @@ export const LESSONS_STUDIO = [
    "Upscalers change quality, not content, so try Pro or Topaz if the result looks the same.",
    "Recast makes one Character image perform a Motion video using Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate.",
    "Motion control has Motion transfer and Objects swap; more reference images match better.",
-   "Videos are limited to 50 MB; do edits and captions first, then upscale last."
+   "Videos are limited to 50 MB; if you also restyle a clip, edit first and upscale last."
   ],
   "doIt": [
    "Upscale a soft clip",
@@ -2591,23 +2571,14 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Caption it with the free window",
-    "body": "Click 'Add AI Captions' on the result, press 'Generate captions — free', fix wrong words, pick a look and press 'Render video — free'.",
+    "body": "Click 'Add AI Captions' on the result and press 'Generate captions — free'. Fix wrong words in Script & Words, pick a look in Motion & Style, then press 'Render video — free'.",
     "example": "Look: Hormozi",
-    "expect": "A video with burned-in captions that rendered in your browser.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-tools/captions.vtt",
-     "poster": "/guides/video-tools/ai-captions-vadoo.webp",
-     "start": 87.1,
-     "end": 105.7,
-     "label": "AI Captions (Vadoo)"
-    }
+    "expect": "A video with burned-in captions that rendered in your browser."
    },
    {
     "n": 3,
     "title": "Restyle a clip with a prompt",
-    "body": "Choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.",
+    "body": "Open the tool button at the top and choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.",
     "example": "make it look like a watercolor painting",
     "expect": "The processed clip shows the new style.",
     "media": {
@@ -2675,7 +2646,8 @@ export const LESSONS_STUDIO = [
    "Fetch a link you may use",
    "Choose format and time range",
    "Watch the queue and save the file",
-   "Transcribe and fix speakers",
+   "Transcribe the download",
+   "Fix speaker labels and wrong words",
    "Export subtitles",
    "Turn it into an article"
   ],
@@ -2753,10 +2725,26 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 4,
-    "title": "Transcribe and fix speakers",
-    "body": "Click 'Transcribe' and wait through the steps. Use 'Adjust speakers' if voices are mixed, and edit wrong words.",
+    "title": "Transcribe the download",
+    "body": "Open the finished item and click 'Transcribe'. Wait through the steps: Preparing audio, Detecting speech and Identifying speakers. Then read the text next to the video.",
+    "example": "Transcribe the interview you just saved",
+    "expect": "A searchable transcript appears with speaker labels.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/captions.vtt",
+     "poster": "/guides/smartviddownloader/transcripts.webp",
+     "start": 70,
+     "end": 84,
+     "label": "Transcripts"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Fix speaker labels and wrong words",
+    "body": "If voices are mixed up, click 'Adjust speakers', pick the real number and press 'Update speakers'. Then hover a line and click 'Edit' to correct wrong words.",
     "example": "Adjust speakers: 2 speakers",
-    "expect": "A transcript with speaker labels you have checked.",
+    "expect": "The Speakers list shows the right people and the fixed words read correctly.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartviddownloader/tour.mp4",
@@ -2768,7 +2756,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 5,
+    "n": 6,
     "title": "Export subtitles",
     "body": "Click 'Export', choose the Subtitles style in .srt or Video + Subs with Hard captions, and check the Export Preview before saving.",
     "example": "Subtitles, .srt",
@@ -2784,7 +2772,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Turn it into an article",
     "body": "In the transcript sidebar run 'Overview', then 'Rewrite as an article', and use 'Export as Markdown'. Transcript text goes to OpenAI when you run an AI skill.",
     "example": "Rewrite as an article",
@@ -2852,7 +2840,7 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Scan the Available Models grid",
     "body": "Open #/text-to-image and look at the Available Models grid. This page is a menu, so nothing generates here; you are only choosing two families that fit your job.",
-    "example": "Flux and Ideogram if you need text on the image",
+    "example": "Flux and Nano, one from each family badge",
     "expect": "You have two model names noted and know the grid shows 27 of the 84 models.",
     "media": {
      "type": "clip",
@@ -3110,7 +3098,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Rewrite the prompt with a camera move",
-    "body": "Describe subject, camera move and light in one or two sentences. Video prompts work best when they say how the camera moves.",
+    "body": "Describe subject, camera move and light in one or two sentences. Say how the camera moves, as the example prompts do.",
     "example": "Slow push-in on a steaming espresso cup, morning window light, soft background blur",
     "expect": "The prompt names a subject, a camera move and the light."
    },
@@ -3152,6 +3140,7 @@ export const LESSONS_STUDIO = [
    "The grid shows 19 featured models out of 188 image-to-video models, so treat it as a map of families."
   ],
   "doIt": [
+   "Browse the model families first",
    "Choose a motion example",
    "Attach your image first",
    "Pick an image-to-video model",
@@ -3184,8 +3173,24 @@ export const LESSONS_STUDIO = [
   "steps": [
    {
     "n": 1,
+    "title": "Browse the model families first",
+    "body": "Open #/image-to-video and scan the Available Models grid: 19 featured of 188. Clicking a card does not select it in Video Studio, so note one or two names to search for later.",
+    "example": "Kling I2V or Seedance I2V",
+    "expect": "You have one or two model names written down to pick after your image is attached.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/captions.vtt",
+     "poster": "/guides/image-to-video/available-models.webp",
+     "start": 21.8,
+     "end": 30.5,
+     "label": "Available Models"
+    }
+   },
+   {
+    "n": 2,
     "title": "Choose a motion example",
-    "body": "Open #/image-to-video and click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.",
+    "body": "Click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.",
     "example": "Create a dynamic zoom out effect",
     "expect": "Video Studio is open with the motion text in the prompt box.",
     "media": {
@@ -3199,55 +3204,37 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 2,
+    "n": 3,
     "title": "Attach your image first",
     "body": "Click the image (start frame) button in Video Studio and attach your picture. This switches it to image-to-video; generating before this makes a text-to-video clip instead.",
     "example": "Your product photo",
-    "expect": "The studio shows your image as the start frame in image-to-video mode.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/captions.vtt",
-     "poster": "/guides/image-to-video/animate-your-images.webp",
-     "start": 56.8,
-     "end": 67.8,
-     "label": "Animate Your Images"
-    }
-   },
-   {
-    "n": 3,
-    "title": "Pick an image-to-video model",
-    "body": "Open the model picker and search for a model name, because the launcher card you clicked was not carried over. Choose it only after the image is attached.",
-    "example": "Kling I2V or Seedance I2V",
-    "expect": "The picker lists image-to-video models and yours is selected.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/image-to-video/captions.vtt",
-     "poster": "/guides/image-to-video/available-models.webp",
-     "start": 21.8,
-     "end": 30.5,
-     "label": "Available Models"
-    }
+    "expect": "The studio shows your image as the start frame in image-to-video mode."
    },
    {
     "n": 4,
+    "title": "Pick an image-to-video model",
+    "body": "Open the model picker and search for a model name from your list, because the card you clicked was not carried over. Choose it only after the image is attached.",
+    "example": "Kling I2V or Seedance I2V",
+    "expect": "The picker lists image-to-video models and yours is selected."
+   },
+   {
+    "n": 5,
     "title": "Write motion only",
     "body": "The image already shows the scene, so describe movement and camera work, and say what must stay still.",
     "example": "Slow zoom out revealing the full product, background stays still",
     "expect": "The prompt names a movement and does not re-describe the picture."
    },
    {
-    "n": 5,
+    "n": 6,
     "title": "Generate and check the first frame",
     "body": "Click Generate in Video Studio. Check that the first frame matches your image and the subject does not warp.",
     "expect": "The clip starts from your image and the subject keeps its shape."
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Tune the amount of motion",
     "body": "If the motion is too wild, soften the wording with words like gentle or slow. If it barely moves, name the camera move more directly.",
-    "expect": "A second take with more natural movement."
+    "expect": "A second clip whose movement is calmer or clearer than the first one."
    }
   ]
  },
@@ -3264,7 +3251,7 @@ export const LESSONS_STUDIO = [
    "Video to Video is a starting page with two buttons: Get Started Free and GTM Boost, both opening Video Studio.",
    "Attaching a video with the video button in Video Studio switches it to its video-to-video model list.",
    "The list has 77 entries, starting with AI Video Watermark Remover, plus Edit video, Extend uploaded video and Motion transfer.",
-   "Some workflows need a prompt or a character image; watermark removal needs neither.",
+   "Some workflows need a prompt or a character image; watermark removal needs no prompt.",
    "Video uploads are limited to 50MB, so trim long clips and keep the original safe."
   ],
   "doIt": [
@@ -3276,7 +3263,7 @@ export const LESSONS_STUDIO = [
    "Compare with the original"
   ],
   "launchIt": [
-   "Offer clip cleanup and restyling as a service, which can be cheaper for clients than a reshoot.",
+   "Offer clip cleanup and restyling as a service, for clients who want a fix instead of a reshoot.",
    "Stretch limited footage into several variations of one clip for your channel.",
    "Tell clients what you changed, and only work on footage you own or are licensed to edit."
   ],
@@ -3301,16 +3288,7 @@ export const LESSONS_STUDIO = [
     "title": "State the job in one sentence",
     "body": "Before clicking, decide what you want from the clip, because that picks the workflow. Options in Video Studio include watermark removal, Edit video, Extend uploaded video and Motion transfer.",
     "example": "Remove the logo, or extend the last scene",
-    "expect": "You have one sentence naming the job and the workflow.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-to-video/captions.vtt",
-     "poster": "/guides/video-to-video/title-banner.webp",
-     "start": 13.8,
-     "end": 25.5,
-     "label": "Title banner"
-    }
+    "expect": "You have one sentence naming the job and the workflow."
    },
    {
     "n": 2,
@@ -3352,7 +3330,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Add a prompt only if asked, then Generate",
-    "body": "Some workflows need a prompt or a character image; watermark removal needs neither. Fill what the workflow asks for, then click Generate.",
+    "body": "Some workflows need a prompt or a character image; watermark removal needs no prompt. Fill what the workflow asks for, then click Generate.",
     "example": "Warm cinematic color grade, keep the action unchanged",
     "expect": "A new clip is generated with the inputs the workflow required."
    },
@@ -3389,7 +3367,7 @@ export const LESSONS_STUDIO = [
   ],
   "launchIt": [
    "Offer footage clean-up for clients' own branded clips, with their permission documented.",
-   "Refresh your older videos for a new platform where a previous logo no longer applies.",
+   "Clean up your own older clips before you repost them, and keep the original file.",
    "Pair it with Upscale Suite when the clean video also needs more resolution, and deliver the original too."
   ],
   "exercises": [
@@ -3429,7 +3407,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Open Video Studio and sign in",
-    "body": "Click Remove Watermarks Free to open Video Studio. Removal needs an API key and credits; without them you see Please sign in and add api credits.",
+    "body": "Click Remove Watermarks Free to open Video Studio. Removal runs on your API key and upload needs credits; without a key the sign-in window opens first.",
     "expect": "Video Studio is open and you are signed in with credits.",
     "media": {
      "type": "clip",
@@ -3444,7 +3422,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Prepare a short test clip",
-    "body": "Use a short clip under the 50MB upload limit first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.",
+    "body": "Trim a short test clip first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.",
     "expect": "A short test clip plus a safe copy of the original."
    },
    {
@@ -3465,8 +3443,8 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Generate and review the result",
-    "body": "Leave the prompt empty and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.",
-    "expect": "A clean video with no visible smear; if good, download it and run the full clip."
+    "body": "Leave the prompt alone and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.",
+    "expect": "A clean video with no blur or ghosting where the mark was. If it looks good, download it."
    }
   ]
  },
@@ -3481,7 +3459,7 @@ export const LESSONS_STUDIO = [
   "problem": "You analysed a client's website in Brand Studio and the result is close but wrong: generic tone words, a stale tagline, a primary color taken from an ad banner, no logo. Generate now and every concept inherits those mistakes. Fix the source record first.",
   "concept": [
    "The Brand DNA Editor (#/brand-dna) holds the brand record that Campaign Studio, Photo Studio and the Asset Editor all read.",
-   "The page uses no AI. It only edits the saved record in your browser, so you can iterate for free.",
+   "The page uses no AI. It only edits the saved record in your browser; nothing is generated here.",
    "Text fields like Tagline, Value Proposition and Target Audience are written into every campaign concept, so vague fields give vague campaigns.",
    "Chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) steer the copy; swap generic words for the client's own.",
    "Nothing is stored until you click Save, and the header shortcuts do not save for you."
@@ -3630,11 +3608,12 @@ export const LESSONS_STUDIO = [
    "There are 30 presets in six categories, such as General, Beauty and Food & Beverage, each with a fixed ratio (1:1, 4:5 or 16:9).",
    "Choosing a brand adds its logo, colors and imagery style, and saves results to that brand's photoshoots.",
    "Direction is your own text on top of the preset, e.g. \"keep the label exactly\".",
-   "Resolution (1k, 2k default, 4k) applies to the whole batch, so start small to save cost."
+   "Resolution (1k, 2k default, 4k) applies to the whole batch: higher for print or banners, lower for quick drafts."
   ],
   "doIt": [
    "Add a sharp, evenly lit product photo",
-   "Pick the brand and write a Direction",
+   "Pick the brand whose look to use",
+   "Write a Direction for what the preset misses",
    "Select three presets at 2k",
    "Generate and check the results",
    "Inspect each photo for product changes",
@@ -3649,7 +3628,7 @@ export const LESSONS_STUDIO = [
   "exercises": [
    "Easy: Generate one \"Studio white\" photo at 1k and download it. Success: the product shape matches your original.",
    "Medium: Shoot three presets from different categories with a brand and Direction. Success: you can say which best keeps the label and colors.",
-   "Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus one Animate Studio project."
+   "Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus your best photo loaded in Animate Studio."
   ],
   "relatedTemplateIds": [
    "20-brand-and-campaigns::photo-studio-first-run"
@@ -3669,7 +3648,7 @@ export const LESSONS_STUDIO = [
     "title": "Add a sharp, evenly lit product photo",
     "body": "Click the reference button at the top and choose Upload new, From URL or Library. Everything is staged from this one image, so a sharp, evenly lit photo gives the best results. Images only, up to 10MB.",
     "example": "candle-kitchen-table.jpg",
-    "expect": "The product thumbnail appears next to the brand dropdown.",
+    "expect": "Your product photo is attached beside the brand dropdown, and Generate no longer asks for an image.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
@@ -3682,10 +3661,10 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 2,
-    "title": "Pick the brand and write a Direction",
-    "body": "Choose a brand in the dropdown so its logo, colors and imagery style are used. Then add a Direction for details the preset does not cover. A PNG, JPG or WebP logo works best, since SVG logos are left out.",
-    "example": "Direction: warm autumn mood, keep the label exactly",
-    "expect": "The brand is selected and your Direction text is in the box.",
+    "title": "Pick the brand whose look to use",
+    "body": "Choose a brand in the dropdown so its logo, colors and imagery style are used, or choose No brand logo to keep it plain. A PNG, JPG or WebP logo works best, since SVG logos are left out.",
+    "example": "Brand: your client's saved brand",
+    "expect": "The dropdown shows the brand you picked, or No brand logo.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
@@ -3698,6 +3677,22 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 3,
+    "title": "Write a Direction for what the preset misses",
+    "body": "Type an optional Direction for the mood or details the presets do not cover. It is added on top of each preset's style, so name what must stay unchanged.",
+    "example": "Direction: warm autumn mood, keep the label exactly",
+    "expect": "Your Direction text is in the Direction box before you choose presets.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/photo-studio/captions.vtt",
+     "poster": "/guides/photo-studio/direction.webp",
+     "start": 43.4,
+     "end": 53.4,
+     "label": "Direction"
+    }
+   },
+   {
+    "n": 4,
     "title": "Select three presets at 2k",
     "body": "Leave Resolution at 2k and hover over presets to read what each stages. Click to select; each one becomes one finished photo with its own fixed aspect ratio. Start with a few, since more presets cost more.",
     "example": "Studio white, Lifestyle natural, Gradient modern",
@@ -3713,7 +3708,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 4,
+    "n": 5,
     "title": "Generate and check the results",
     "body": "Click Generate Product Photos. It makes one photo per preset, two at a time, and ends with \"Generated N photos\". Check for any red \"Error generating photo\" cards.",
     "example": "Click Generate Product Photos",
@@ -3729,9 +3724,9 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 5,
+    "n": 6,
     "title": "Inspect each photo for product changes",
-    "body": "Open each result at full size and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.",
+    "body": "Look closely at each result card and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.",
     "example": "Direction: keep the label and wax color exactly",
     "expect": "Every keeper shows the same product shape, label and colors as your source.",
     "media": {
@@ -3741,7 +3736,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Download keepers or animate a favorite",
     "body": "Click Download on the photos you want, since results on the page are cleared when you leave. Use \"Animate →\" on a favorite to open Animate Studio with that photo loaded.",
     "example": "Animate → on a Golden hour 16:9 result",
@@ -3758,7 +3753,7 @@ export const LESSONS_STUDIO = [
   "id": "20-brand-and-campaigns::03-asset-editor",
   "slug": "20-brand-and-campaigns::03-asset-editor",
   "order": 3,
-  "title": "Polish Campaign Creatives With Brand-Perfect Text Layouts",
+  "title": "Make Campaign Creatives Readable With Your Brand Fonts and Colors",
   "summary": "Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.",
   "time": "~25 minutes",
   "prerequisites": [],
@@ -3781,7 +3776,7 @@ export const LESSONS_STUDIO = [
   "launchIt": [
    "Charge for finished creatives, not raw generations: brand fonts, colors and readable copy are what clients post.",
    "Screenshot the canvas for approval previews, since there is no export button.",
-   "Use Animate → to send the picture on when a client wants motion."
+   "Use Animate → when a client wants motion; it sends only the picture, not the text you placed."
   ],
   "exercises": [
    "Easy: Change a headline and its Position, click Save, and confirm \"Asset saved\". Success: the campaign page shows the new headline.",
@@ -3915,10 +3910,11 @@ export const LESSONS_STUDIO = [
   "doIt": [
    "Open Campaign Studio for the right brand",
    "Pick a goal and add a direction",
-   "Generate Concepts and choose one",
+   "Generate four concepts to choose from",
+   "Select one concept before choosing platforms",
    "Turn on two or three platform chips",
-   "Generate Assets and review the copy",
-   "View the campaign and animate the best asset"
+   "Generate Assets and read every line of copy",
+   "Edit weak copy, view the campaign and animate"
   ],
   "launchIt": [
    "Package a campaign-in-a-box: the chosen concept plus platform-sized creatives and copy.",
@@ -3949,16 +3945,7 @@ export const LESSONS_STUDIO = [
     "title": "Open Campaign Studio for the right brand",
     "body": "Start from the Brand DNA page with New campaign after saving a corrected brand. Campaign Studio uses that record, so confirm the header shows the right brand name and industry.",
     "example": "Brand DNA page, then New campaign",
-    "expect": "The header reads Campaign Studio with your brand name and industry.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
-     "poster": "/guides/campaign-studio/campaign-goal.webp",
-     "start": 11.5,
-     "end": 22.3,
-     "label": "Campaign Goal"
-    }
+    "expect": "The header reads Campaign Studio with your brand name and industry."
    },
    {
     "n": 2,
@@ -3970,18 +3957,34 @@ export const LESSONS_STUDIO = [
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
-     "poster": "/guides/campaign-studio/optional-direction-or-theme.webp",
-     "start": 22.8,
-     "end": 32.4,
-     "label": "Optional direction or theme"
+     "poster": "/guides/campaign-studio/campaign-goal.webp",
+     "start": 11.5,
+     "end": 22.3,
+     "label": "Campaign Goal"
     }
    },
    {
     "n": 3,
-    "title": "Generate Concepts and choose one",
-    "body": "Click Generate Concepts and wait for four cards with title, key message, CTA and tone notes. Click Select on the one that sounds most like the brand, before choosing platforms, because selecting clears platform chips.",
+    "title": "Generate four concepts to choose from",
+    "body": "Click Generate Concepts and wait for four cards, each with a title, key message, CTA and tone notes. This needs a connected API key. Clicking it again for the same goal replaces the concepts.",
+    "example": "Click Generate Concepts",
+    "expect": "Four concept cards appear, each with title, key message, CTA and tone notes.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/captions.vtt",
+     "poster": "/guides/campaign-studio/generate-concepts.webp",
+     "start": 32.8,
+     "end": 45.8,
+     "label": "Generate Concepts"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Select one concept before choosing platforms",
+    "body": "Click Select on the concept that sounds most like the brand. Do this before the platform chips, because selecting a concept clears any platforms you had chosen.",
     "example": "Select the concept whose tone notes fit the brand",
-    "expect": "One card is marked Selected and the Assets step opens.",
+    "expect": "One card is marked Selected and the Assets step opens below.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/campaign-studio/tour.mp4",
@@ -3993,7 +3996,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 4,
+    "n": 5,
     "title": "Turn on two or three platform chips",
     "body": "Toggle the chips for the platforms you need, each with its own picture shape and word limits. Start with a few to check the style before generating the full set.",
     "example": "Instagram Feed, Instagram Story, Email Header",
@@ -4009,9 +4012,9 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 5,
-    "title": "Generate Assets and review the copy",
-    "body": "Click Generate Assets and watch the status rows for running, done or error. Read every headline and CTA on the cards, and click Edit to fix copy and layout in the Asset Editor.",
+    "n": 6,
+    "title": "Generate Assets and read every line of copy",
+    "body": "Click Generate Assets and watch the status rows for running, done or error. Pictures come without text on purpose; read each headline and CTA on the cards before you move on.",
     "example": "Click Generate Assets",
     "expect": "A toast says \"Generated N assets\" and each card shows picture, headline, body and CTA.",
     "media": {
@@ -4025,9 +4028,9 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
-    "title": "View the campaign and animate the best asset",
-    "body": "Click View campaign to see goal, direction, concepts and all assets together on the campaign page. Use Animate on the strongest asset to send its picture to Animate Studio.",
+    "n": 7,
+    "title": "Edit weak copy, view the campaign and animate",
+    "body": "Click Edit on a card to fix copy and layout in the Asset Editor. Click View campaign to see goal, direction, concepts and assets together, and Animate to send a picture to Animate Studio.",
     "example": "View campaign, then Animate on the best asset",
     "expect": "The campaign page lists the concepts and each generated asset with Edit and Animate.",
     "media": {
@@ -4060,8 +4063,8 @@ export const LESSONS_STUDIO = [
   ],
   "doIt": [
    "Open Find My Brand",
+   "Look the business up if you lack its website",
    "Paste the website and run discovery",
-   "Search by name if you lack the website",
    "Sort the assets and drop the junk"
   ],
   "launchIt": [
@@ -4104,24 +4107,8 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 2,
-    "title": "Paste the website and run discovery",
-    "body": "Paste the business home page, which usually holds the logo and best photos, then click Find My Brand. The button reads \"Finding...\" while it works.",
-    "example": "https://yourbusiness.com",
-    "expect": "Found logos, photos and products appear in the Discovered section.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
-     "poster": "/guides/find-my-brand/website-url-discovery.webp",
-     "start": 25.1,
-     "end": 37.5,
-     "label": "Website URL discovery"
-    }
-   },
-   {
-    "n": 3,
-    "title": "Search by name if you lack the website",
-    "body": "If you only know the business name and place, use the business search instead. If a result says no website is listed, find the site yourself and paste it in the Website field. Search data comes from OpenStreetMap and may be incomplete.",
+    "title": "Look the business up if you lack its website",
+    "body": "If you only know the business name and place, search for the business first. If a result says no website is listed, find the site yourself and paste it in the Website field. Search data comes from OpenStreetMap and may be incomplete.",
     "example": "A local bakery name and its town",
     "expect": "You get a business result and its website, or a message to paste one yourself.",
     "media": {
@@ -4132,6 +4119,22 @@ export const LESSONS_STUDIO = [
      "start": 37.9,
      "end": 52,
      "label": "Search for a business instead"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Paste the website and run discovery",
+    "body": "Paste the business home page, which usually holds the logo and best photos, into the field, then click Find My Brand. The button reads \"Finding...\" while it works.",
+    "example": "https://yourbusiness.com",
+    "expect": "Found logos, photos and products appear in the Discovered section.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/find-my-brand/captions.vtt",
+     "poster": "/guides/find-my-brand/website-url-discovery.webp",
+     "start": 25.1,
+     "end": 37.5,
+     "label": "Website URL discovery"
     }
    },
    {
@@ -4179,7 +4182,7 @@ export const LESSONS_STUDIO = [
   ],
   "launchIt": [
    "Sell a personalized outreach pack: one branded template plus an exported page per prospect.",
-   "Use Discover from website to import a client's logo and photos so pages look like their own brand.",
+   "Use Discover from website (needs sign-in) to import a client's logo and photos so pages look like their brand.",
    "Offer refreshes with new offers by editing the base text once and re-exporting.",
    "Use only contact details people would expect you to have, and keep an HTML backup."
   ],
@@ -4220,7 +4223,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Write tokens into the heading and text",
-    "body": "Type the heading with a token, then add a Text element and use {{company}} and {{painPoint}}. Tokens are placeholders replaced with a contact's details when you preview or export.",
+    "body": "Select the heading and click a token chip or type the token yourself, then add a Text element and use {{company}} and {{painPoint}}. Tokens are replaced with a contact's details on preview or export.",
     "example": "Hi {{firstName}}, a quick idea for {{company}}",
     "expect": "The Properties panel lists the detected tokens in each element.",
     "media": {
@@ -4238,7 +4241,7 @@ export const LESSONS_STUDIO = [
     "title": "Add your logo and a button",
     "body": "Add an Image element and use Upload image... for your logo, which is stored in your Asset Library. Add a Button with your offer in Link URL and style it in the Properties panel.",
     "example": "Link URL: your booking page",
-    "expect": "The logo and a styled button are on the canvas, inside the allowed 0-95 percent range.",
+    "expect": "A logo image and a styled button sit on the canvas, and the Properties panel shows their Source URL and Link URL.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/personalizer/tour.mp4",
@@ -4373,8 +4376,8 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Check labels and fix mistakes by chat",
-    "body": "Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text so the targeted edit can find it.",
-    "example": "Change the March bar to 210",
+    "body": "Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text, or the edit may fail to find it.",
+    "example": "Change the title text to Members per Month",
     "expect": "The preview updates and no edit-failed message appears.",
     "media": {
      "type": "clip",
@@ -4486,16 +4489,7 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Open Director from the Render studio",
     "body": "Director has no upload control and reads the video from the page link. Pick the webinar in Render, open Director from there, and confirm your VideoDB and OpenAI keys are saved in Settings.",
-    "expect": "The AI AGENTS panel is active and no 'No video loaded' notice shows.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
-     "poster": "/guides/director/ai-agents-panel.webp",
-     "start": 24.7,
-     "end": 36.3,
-     "label": "AI AGENTS panel"
-    }
+    "expect": "The AI AGENTS panel shows its cards and no 'No video loaded' notice appears."
    },
    {
     "n": 2,
@@ -4659,16 +4653,7 @@ export const LESSONS_STUDIO = [
     "n": 3,
     "title": "Read what the director captured",
     "body": "Watch 'Capturing <address>', which takes about 2 minutes, then read the director's message. It lists the title, headline, calls to action and the pages, images and logo it captured.",
-    "expect": "A message listing captured pages and logo appears.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
-     "poster": "/guides/motion-director/describe-your-motion-video-chat-composer.webp",
-     "start": 13.8,
-     "end": 29,
-     "label": "Describe your motion video (chat composer)"
-    }
+    "expect": "A message listing the captured pages and logo appears."
    },
    {
     "n": 4,
@@ -4738,7 +4723,8 @@ export const LESSONS_STUDIO = [
   "doIt": [
    "Sort the feed by Most Popular videos",
    "Narrow to Product Ads and search",
-   "Note the recommended model and copy",
+   "Read the full prompt and note the model",
+   "Copy the prompt you like best",
    "Open the style in a studio",
    "Generate and refine one detail at a time",
    "Export your research as JSON"
@@ -4769,7 +4755,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 1,
     "title": "Sort the feed by Most Popular videos",
-    "body": "Click Videos and set Sort to Most Popular, then scan the Trending rail. This shows what is getting engagement right now.",
+    "body": "Click Videos and set Sort to Most Popular, then scan the Trending rail. The most-engaged prompts come first.",
     "expect": "Cards show only videos ordered by popularity.",
     "media": {
      "type": "clip",
@@ -4784,9 +4770,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Narrow to Product Ads and search",
-    "body": "Choose the Product Ads category and search for your client's subject. Open View Full Prompt on two or three cards to read how they describe subject, camera and lighting.",
+    "body": "Choose the Product Ads category and type your client's subject in the search box (press / to jump there). Only the loaded feed is searched.",
     "example": "Category: Product Ads, search 'sneaker'",
-    "expect": "The list narrows and the full prompt text opens in the viewer.",
+    "expect": "The list narrows to Product Ads cards that match your search word.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
@@ -4799,8 +4785,23 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 3,
-    "title": "Note the recommended model and copy",
-    "body": "Each card names a recommended model. Note it, then click Copy Prompt so you can paste the full prompt into a studio.",
+    "title": "Read the full prompt and note the model",
+    "body": "Click View Full Prompt on two or three cards to read how they describe subject, camera and lighting. Note each card's recommended model and keep its Source link.",
+    "expect": "The full prompt opens in the viewer and you can name the model on each card.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+     "poster": "/guides/smart-video-viral/source-and-view-full-prompt.webp",
+     "start": 84.9,
+     "end": 95.8,
+     "label": "Source and View Full Prompt"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Copy the prompt you like best",
+    "body": "Click Copy Prompt on the best card so you can paste the full text into any studio and keep it in your notes.",
     "expect": "The toast 'Prompt copied to clipboard!' appears.",
     "media": {
      "type": "clip",
@@ -4813,7 +4814,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 4,
+    "n": 5,
     "title": "Open the style in a studio",
     "body": "Click Create This Style; video prompts open Video Studio and image prompts open Image Studio, prefilled. Replace the sample subject with your client's exact product.",
     "example": "Sneaker name and colorway of the client",
@@ -4829,22 +4830,13 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 5,
+    "n": 6,
     "title": "Generate and refine one detail at a time",
     "body": "Click Generate in the studio, which uses that studio's credits. Compare with the original preview and change one thing, such as camera move or lighting, per attempt.",
-    "expect": "You get a result you can compare with the original card.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
-     "poster": "/guides/smart-video-viral/source-and-view-full-prompt.webp",
-     "start": 84.9,
-     "end": 95.8,
-     "label": "Source and View Full Prompt"
-    }
+    "expect": "You get a result you can compare with the original card."
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Export your research as JSON",
     "body": "Use the export button to save the filtered prompts for later. Keep the Source link so you can credit the original author.",
     "expect": "A viral-prompts-YYYY-MM-DD.json file downloads and 'Exported N prompts' shows.",
@@ -4868,7 +4860,7 @@ export const LESSONS_STUDIO = [
   "concept": [
    "Timeline Editor (#/timeline) is the full editor; the Edit tab has the media pool, viewers, tool sidebar and tracks.",
    "Tools: Blade (B) splits, Ripple Trim (R) closes gaps, Roll Trim (N) moves a cut, Slip (Y) and Slide (U) shift content.",
-   "Fill Gap, Extend, Music and Mask are AI tools that take a prompt and may need a provider key in Settings.",
+   "Fill Gap, Extend, Music and Mask are AI tools in the sidebar; they may need a provider key in Settings.",
    "Import media files from other studios first; there is no one-click send. Keep music and voice on separate tracks.",
    "Export renders the active timeline at Draft 720p, Standard 1080p or High Quality 4K; Export FCPXML needs relinking after import."
   ],
@@ -4882,7 +4874,7 @@ export const LESSONS_STUDIO = [
   ],
   "launchIt": [
    "Sell the finish: clients bring raw and AI clips, you deliver a clean edit priced per project with set revisions.",
-   "Use multiple timeline tabs to deliver 15, 30 and 60 second versions from one project.",
+   "Use timeline tabs to keep a short and a long cut in one project, and export each separately.",
    "Offer a Draft 720p render for approvals, then the final export and FCPXML for studios finishing elsewhere."
   ],
   "exercises": [
@@ -4963,7 +4955,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Bridge a jump with Fill Gap",
-    "body": "Select the gap and open Fill Gap, then describe what should happen using the surrounding frames as context. Empty prompts are refused, and a provider key may be needed.",
+    "body": "Pick the Fill Gap tool (G) at the gap between two clips and describe what should happen; it uses the surrounding frames. Empty prompts are refused, and a provider key may be needed.",
     "example": "Slow push-in on the product on the desk, same lighting",
     "expect": "Generated footage fills the gap and plays naturally.",
     "media": {
@@ -4979,7 +4971,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Balance audio on separate tracks",
-    "body": "Put the voice-over on its own track and lower the music in the clip properties. Use Solo and Mute on each track to check every layer alone.",
+    "body": "Put the voice-over on its own track and lower the music's volume in the clip properties. Use Solo and Mute on each track to check every layer alone.",
     "expect": "The voice is clear over the music on each Solo check.",
     "media": {
      "type": "clip",
@@ -5027,10 +5019,11 @@ export const LESSONS_STUDIO = [
   ],
   "doIt": [
    "Choose the approved video",
-   "Pick a preset and cut the trailer",
-   "Make the social variants",
+   "Pick a look preset",
+   "Cut the trailer and the social variants",
    "Grab a thumbnail frame",
-   "Set output and export the master",
+   "Set the output for your master",
+   "Export the master or queue several renders",
    "Save the setup as a template"
   ],
   "launchIt": [
@@ -5073,10 +5066,10 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 2,
-    "title": "Pick a preset and cut the trailer",
-    "body": "Click the Film Trailer Punch preset, then click Trailer Cut to build a teaser. Download it after the success message.",
+    "title": "Pick a look preset",
+    "body": "Click the Film Trailer Punch preset to set the finishing style. Each preset shows its Color Profile, Pacing and Export Profile, so you can compare before exporting.",
     "example": "Preset: Film Trailer Punch",
-    "expect": "A toast says 'Trailer cut exported' and the teaser downloads.",
+    "expect": "A toast says 'Preset: Film Trailer Punch' and its profile details show.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
@@ -5089,9 +5082,9 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 3,
-    "title": "Make the social variants",
-    "body": "Click Social Resize to export 9:16, 1:1, 4:5 and 16:9 files. Open each one and check that the main subject is not cropped out.",
-    "expect": "'Social variants exported' appears and four files download.",
+    "title": "Cut the trailer and the social variants",
+    "body": "Click Trailer Cut for a teaser, then Social Resize for 9:16, 1:1, 4:5 and 16:9 versions. Open each file and check the main subject is not cropped out.",
+    "expect": "Toasts say 'Trailer cut exported' and 'Social variants exported', and the files download.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
@@ -5119,10 +5112,10 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 5,
-    "title": "Set output and export the master",
-    "body": "Choose the Output Format your browser offers, Frame Rate and Quality, then click Export Video, or Queue Render if you have several jobs. Quality 85 and above is labelled a high quality master.",
+    "title": "Set the output for your master",
+    "body": "Choose an Output Format your browser offers, a Frame Rate (24, 30 or 60) and Quality. A Quality of 85 or more is labelled a high quality master export.",
     "example": "MP4 (H.264), 30 FPS, Quality 85",
-    "expect": "'Video exported successfully' shows, or the queue offers Download render.",
+    "expect": "The Quality slider label reads 'High quality master export'.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
@@ -5135,6 +5128,21 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 6,
+    "title": "Export the master or queue several renders",
+    "body": "Click Export Video for the master. With several jobs to run, click Queue Render instead and download each file when it finishes.",
+    "expect": "'Video exported successfully' shows, or the queue offers Download render.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+     "poster": "/guides/video-render/export-video.webp",
+     "start": 53.8,
+     "end": 67,
+     "label": "Export Video"
+    }
+   },
+   {
+    "n": 7,
     "title": "Save the setup as a template",
     "body": "Click Save as Template so Duplicate Render can reuse the settings on the next video. Templates and drafts are stored in this browser only.",
     "expect": "A toast says 'Saved as template'.",
@@ -5169,7 +5177,8 @@ export const LESSONS_STUDIO = [
   "doIt": [
    "Add your generations to the timeline",
    "Drag in a title card",
-   "Upload music and lower it with AI",
+   "Upload your music track",
+   "Lower the music with Edit with AI",
    "Trim to length",
    "Add a caption strip and transition",
    "Export and back up"
@@ -5231,10 +5240,26 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 3,
-    "title": "Upload music and lower it with AI",
-    "body": "Upload the audio file in the Media tab and put it on its own track. Then ask Edit with AI to lower it; this needs your OpenAI key.",
+    "title": "Upload your music track",
+    "body": "In the Media tab drop or choose the audio file (up to 10 MB) and drag it onto its own track. Video files can be up to 50 MB and images 10 MB.",
+    "example": "summer-beat.mp3",
+    "expect": "The status shows 'summer-beat.mp3 saved' and an audio clip sits on its own track.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+     "poster": "/guides/workbench/upload-from-computer.webp",
+     "start": 43.9,
+     "end": 57.1,
+     "label": "Upload from computer"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Lower the music with Edit with AI",
+    "body": "Open Edit with AI and describe the change. It needs your OpenAI key, applies only valid edits and can only use media already in the project.",
     "example": "Fade the music to 40% volume",
-    "expect": "A note like '1 change applied - Ctrl/Cmd+Z to undo' appears.",
+    "expect": "A note like 'N changes applied - Ctrl/Cmd+Z to undo' appears.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
@@ -5246,7 +5271,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 4,
+    "n": 5,
     "title": "Trim to length",
     "body": "Use Split (S) and drag the side handles to bring the video to about 20 seconds. Click Fit to see the whole timeline and Hide track to check what is underneath.",
     "expect": "Total length is about 20 seconds with no hidden overlaps.",
@@ -5261,7 +5286,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 5,
+    "n": 6,
     "title": "Add a caption strip and transition",
     "body": "Place a caption strip and a transition card from the Motion tab, then adjust Start and Duration in Timing & speed. Press Space to preview and Ctrl or Cmd+Z to undo any bad edit.",
     "expect": "The preview plays the transition and captions smoothly.",
@@ -5276,7 +5301,7 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Export and back up",
     "body": "Click Export video and keep the tab open, then click Export JSON for a project backup. The MP4 is also uploaded to your library.",
     "expect": "'Export saved to your library' appears and a JSON file downloads.",
@@ -5319,7 +5344,7 @@ export const LESSONS_STUDIO = [
   "launchIt": [
    "Offer branded tutorials and demos to software companies and coaches, with chapters, captions and an end card.",
    "Deliver the SRT with the MP4 so clients can reuse captions on other platforms.",
-   "Use Recorder for the main take of a Video Outreach campaign; a clean, captioned take beats a raw capture."
+   "From Video Outreach, open Full Recorder and use Use this video to send your captioned export back as the campaign video."
   ],
   "exercises": [
    "Easy: Record and save a 20 second webcam take. Success: it appears in your project with captions.",
@@ -5374,16 +5399,7 @@ export const LESSONS_STUDIO = [
     "n": 3,
     "title": "Record and save the take",
     "body": "Press R, pause a moment before speaking, walk through your product for about a minute, then stop and click Save to your project. Captions are made automatically.",
-    "expect": "The take is listed and captions are generated, with a first-run model download.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
-     "poster": "/guides/recorder/record.webp",
-     "start": 11.9,
-     "end": 23.5,
-     "label": "Record"
-    }
+    "expect": "The take is listed and captions are generated, with a first-run model download."
    },
    {
     "n": 4,
@@ -5487,16 +5503,7 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Start from a finished video",
     "body": "In Library choose Create landing page on the finished sales video, or press Video Pages in the top bar. If the video needs changes, edit it in the Timeline Editor first.",
-    "expect": "The page builder opens with your video loaded.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
-     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
-     "start": 14.3,
-     "end": 23.1,
-     "label": "Page design"
-    }
+    "expect": "The page builder opens with your video loaded."
    },
    {
     "n": 2,
@@ -5518,16 +5525,7 @@ export const LESSONS_STUDIO = [
     "title": "Write one headline and one call to action",
     "body": "Edit the sections with a single clear action. Try the AI rewrite and accept only copy that sounds like the business.",
     "example": "Book a free consultation",
-    "expect": "The page shows one headline and one call to action button.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
-     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
-     "start": 14.3,
-     "end": 23.1,
-     "label": "Page design"
-    }
+    "expect": "The page shows one headline and one call to action button."
    },
    {
     "n": 4,
@@ -5564,16 +5562,7 @@ export const LESSONS_STUDIO = [
     "n": 6,
     "title": "Publish and test the link",
     "body": "Publish, copy the /p/<slug> link and open it in a private window. Submit the form yourself, then check page statistics and contacts.",
-    "expect": "The page opens publicly and your test contact appears.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
-     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
-     "start": 37,
-     "end": 46.1,
-     "label": "Lead form"
-    }
+    "expect": "The page opens publicly and your test contact appears."
    }
   ]
  },
@@ -5599,7 +5588,7 @@ export const LESSONS_STUDIO = [
    "Check the live preview",
    "Refine one change at a time",
    "Deploy and test the public site",
-   "Download the code and star the project"
+   "Download the code as a backup"
   ],
   "launchIt": [
    "Offer one-page sites and campaign microsites, delivering the live link and the ZIP so the client owns the code.",
@@ -5654,16 +5643,7 @@ export const LESSONS_STUDIO = [
     "n": 3,
     "title": "Check the live preview",
     "body": "Review the preview in a phone-size window for missing sections or placeholder text before you refine anything.",
-    "expect": "All requested sections are present and readable on a narrow screen.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
-     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
-     "start": 54.3,
-     "end": 69,
-     "label": "Live preview and iteration"
-    }
+    "expect": "All requested sections are present and readable on a narrow screen."
    },
    {
     "n": 4,
@@ -5685,7 +5665,7 @@ export const LESSONS_STUDIO = [
     "n": 5,
     "title": "Deploy and test the public site",
     "body": "Click Deploy, wait for the public URL and open it. Test every link and the contact form on the live site.",
-    "expect": "A public URL opens the site and the form works.",
+    "expect": "A public URL opens your site and you can click through its links and form.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
@@ -5698,9 +5678,9 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 6,
-    "title": "Download the code and star the project",
-    "body": "Download the ZIP as a backup, or to host it yourself, and Star the project so it is easy to find on the Dashboard.",
-    "expect": "A ZIP downloads and the project shows under Starred.",
+    "title": "Download the code as a backup",
+    "body": "Download the ZIP as a backup, or to host the site yourself. Later, find the project again on the Dashboard with the search box and the sort menu.",
+    "expect": "A ZIP downloads and the project is listed on the Dashboard.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
@@ -5891,7 +5871,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 1,
     "title": "Record your video with a pause",
-    "body": "Click + New dynamic video, open Record and choose Both. Start with a two-second pause because the greeting plays there, record about 45 seconds and click Use this take.",
+    "body": "Click + New dynamic video, name it and choose AI greeting, then open Record and choose Both. Start with a two-second pause because the greeting plays there, then click Use this take.",
     "expect": "Your recording card shows its length and that it has sound.",
     "media": {
      "type": "clip",
@@ -6016,6 +5996,7 @@ export const LESSONS_STUDIO = [
   ],
   "doIt": [
    "Open the scheduler and the Publish tab",
+   "Open the Publish to Social window",
    "Add the media link",
    "Create an AI thumbnail",
    "Write and enhance the copy",
@@ -6045,7 +6026,22 @@ export const LESSONS_STUDIO = [
    {
     "n": 1,
     "title": "Open the scheduler and the Publish tab",
-    "body": "Open #/smart-video-scheduler. Calendar and Analytics are placeholders with no data, so go to the Publish tab and click Publish to Social.",
+    "body": "Open #/smart-video-scheduler. The Calendar tab loads first and Analytics sits beside it; both are placeholders with no data, so do not plan around them.",
+    "expect": "The Calendar tab says a calendar of your posts is not available yet.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+     "poster": "/guides/smart-video-scheduler/calendar-tab.webp",
+     "start": 13.3,
+     "end": 23,
+     "label": "Calendar tab"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Open the Publish to Social window",
+    "body": "Click the Publish tab, then Publish to Social. The window walks you through Media, Thumbnail, Copy, Platform and Preview.",
     "expect": "The tab shows 'Publish a video' and the Publish to Social window opens.",
     "media": {
      "type": "clip",
@@ -6058,54 +6054,27 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 2,
+    "n": 3,
     "title": "Add the media link",
     "body": "On the Media step paste the public link to your finished video and confirm it plays. You also need a connected account and your muapi API key.",
     "example": "Public link to your MP4",
-    "expect": "The video loads in the window.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
-     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
-     "start": 23.5,
-     "end": 38.7,
-     "label": "Publish tab"
-    }
-   },
-   {
-    "n": 3,
-    "title": "Create an AI thumbnail",
-    "body": "On the Thumbnail step describe the image you want. Instagram requires a thumbnail, and on YouTube it is applied after the upload.",
-    "example": "Bold title text, product on the left, bright background",
-    "expect": "A thumbnail is generated that you would actually use.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
-     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
-     "start": 23.5,
-     "end": 38.7,
-     "label": "Publish tab"
-    }
+    "expect": "The Media step shows the link you pasted."
    },
    {
     "n": 4,
-    "title": "Write and enhance the copy",
-    "body": "On the Copy step write the title, description and caption, then click Enhance. Read the suggestion and edit it yourself before accepting.",
-    "expect": "Your final caption includes your own edits.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
-     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
-     "start": 23.5,
-     "end": 38.7,
-     "label": "Publish tab"
-    }
+    "title": "Create an AI thumbnail",
+    "body": "On the Thumbnail step describe the image you want. Instagram requires a thumbnail, and on YouTube it is applied after the upload.",
+    "example": "Bold title text, product on the left, bright background",
+    "expect": "A thumbnail is generated that you would actually use."
    },
    {
     "n": 5,
+    "title": "Write and enhance the copy",
+    "body": "On the Copy step write the title, description and caption, then click Enhance. Read the suggestion and edit it yourself before accepting.",
+    "expect": "Your final caption includes your own edits."
+   },
+   {
+    "n": 6,
     "title": "Connect an account and publish",
     "body": "On the Platform step use Connect YouTube, TikTok, Instagram or Facebook and check the account shows as connected. Review Preview, then publish; there is no date or time picker, so it posts now.",
     "expect": "The post goes live immediately on the chosen account.",
@@ -6120,19 +6089,10 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Verify the live post",
-    "body": "Open the platform and confirm the post, caption and thumbnail are live. Note the steps for your client handoff.",
-    "expect": "The post is visible with its thumbnail on the platform.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
-     "poster": "/guides/smart-video-scheduler/calendar-tab.webp",
-     "start": 13.3,
-     "end": 23,
-     "label": "Calendar tab"
-    }
+    "body": "Open the platform and confirm the post, caption and thumbnail are live. Note what you did so you can repeat it for the next client.",
+    "expect": "The post is visible with its thumbnail on the platform."
    }
   ]
  },
@@ -6147,7 +6107,7 @@ export const LESSONS_STUDIO = [
   "problem": "You want to run cold email for a client, but a new mailbox sending 200 emails on day one lands in spam and replies scatter across inboxes. You need a process: warm up, send a short sequence that stops on reply, and check results before scaling.",
   "concept": [
    "SmartWarmupAI (#/smartwarmupai) has Accounts, Campaigns, Inbox, Contacts, CRM, Deliverability and an Ask Remie assistant.",
-   "It may run in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.",
+   "The studio is built in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.",
    "Warmup sets a ramp, sending window and days; the Help default starts at 10 a day rising by 1 to 40, with no placement guarantee.",
    "Campaigns use a wizard with Email and logic steps and switches like Stop on reply and Unsubscribe header.",
    "Check SPF, DKIM and DMARC, keep sends modest, run a Placement test and keep the Suppression list current."
@@ -6157,7 +6117,8 @@ export const LESSONS_STUDIO = [
    "Check authentication and start warmup",
    "Import properly sourced contacts",
    "Build a safe two-step campaign",
-   "Run a placement test and work replies",
+   "Run a placement test before you launch",
+   "Launch and work replies in one inbox",
    "Review results and slow down if needed"
   ],
   "launchIt": [
@@ -6248,9 +6209,24 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 5,
-    "title": "Run a placement test and work replies",
-    "body": "Run a Placement test before a big send, launch, and handle prospect replies in the Inbox views such as Action required and Hot leads.",
-    "expect": "Test results show and replies appear in one inbox.",
+    "title": "Run a placement test before you launch",
+    "body": "Open Placement tests in the side menu and click New test to check where your email lands before a big send.",
+    "expect": "A test appears in Placement tests (sample data in demo mode).",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+     "poster": "/guides/smartwarmupai/deliverability-and-placement-tests.webp",
+     "start": 101.9,
+     "end": 114.1,
+     "label": "Deliverability and Placement tests"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Launch and work replies in one inbox",
+    "body": "Click Review and launch, then open Inbox and work replies in views such as Action required and Hot leads. In demo mode these replies are samples.",
+    "expect": "Replies from all mailboxes appear in one Inbox list.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
@@ -6262,18 +6238,18 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
+    "n": 7,
     "title": "Review results and slow down if needed",
-    "body": "Open Analytics and Deliverability to review Emails sent, Reply rate, Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication before sending more.",
-    "expect": "You can read inbox and spam rates per mailbox.",
+    "body": "Open Analytics for Emails sent, Open rate and Reply rate, then Deliverability for Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication.",
+    "expect": "You can read sent, reply, inbox and spam rates.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
-     "poster": "/guides/smartwarmupai/deliverability-and-placement-tests.webp",
-     "start": 101.9,
-     "end": 114.1,
-     "label": "Deliverability and Placement tests"
+     "poster": "/guides/smartwarmupai/analytics-and-reports.webp",
+     "start": 89.1,
+     "end": 101.5,
+     "label": "Analytics and Reports"
     }
    }
   ]
@@ -6373,31 +6349,13 @@ export const LESSONS_STUDIO = [
     "n": 4,
     "title": "Generate characters and keyframes",
     "body": "Pick a Look and voice, then run Generate character sheets and Generate keyframes, confirming each cost. Use Redo only on an item that is wrong.",
-    "expect": "Sheets and keyframes appear and a failed one can be redone.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
-     "poster": "/guides/zack-d-studio/pipeline-button.webp",
-     "start": 28.5,
-     "end": 42.7,
-     "label": "Pipeline button"
-    }
+    "expect": "Sheets and keyframes appear and a failed one can be redone."
    },
    {
     "n": 5,
     "title": "Animate clips and render the final cut",
     "body": "Click Animate clips and confirm, then Render final cut, which assembles in your browser. Download the MP4 right away.",
-    "expect": "The final cut plays and Download MP4 is available.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
-     "poster": "/guides/zack-d-studio/pipeline-button.webp",
-     "start": 28.5,
-     "end": 42.7,
-     "label": "Pipeline button"
-    }
+    "expect": "The final cut plays and Download MP4 is available."
    },
    {
     "n": 6,
@@ -6421,7 +6379,7 @@ export const LESSONS_STUDIO = [
   "slug": "22-getting-started-and-library::01-apps",
   "order": 1,
   "title": "Find the Right Studio in Seconds Instead of Hunting Through the Menu",
-  "summary": "Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.",
+  "summary": "Use the Apps hub to search all 26 tools, pick a studio by the output you want, and jump back to recent tools in one click.",
   "time": "~15 minutes",
   "prerequisites": [],
   "problem": "A client brief needs a product photo, a 10-second clip and a voiceover. You scroll the side menu, click the wrong studio, back out, try another. Ten minutes later you have made nothing. A map of the tools fixes that.",
@@ -6463,23 +6421,14 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Open the Apps hub from the logo",
     "body": "Click the logo at the top left (its label is \"All apps\") to reach the hub. It is the one place that lists every tool, so make it your starting point instead of the side menu.",
-    "expect": "You see the three step cards (Choose an app, Create, Keep it) and four sections of cards.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/captions.vtt",
-     "poster": "/guides/apps/section-groups.webp",
-     "start": 24.3,
-     "end": 36.4,
-     "label": "Section groups"
-    }
+    "expect": "You see the three step cards (Choose an app, Create, Keep it) and four sections of cards."
    },
    {
     "n": 2,
     "title": "Search for a tool by name",
-    "body": "Type a word into the \"Search apps...\" box. Cards are matched on name and description, and sections with no match disappear while the counts update.",
+    "body": "Type a word into the \"Search apps...\" box. Cards match on name and description, so more than one tool can show; sections with no match disappear and the counts update.",
     "example": "Type \"upscale\", then clear it and type \"lip\"",
-    "expect": "Only Upscale Suite remains for \"upscale\", and Lip Sync Studio for \"lip\".",
+    "expect": "Upscale Suite shows for \"upscale\" and Lip Sync Studio for \"lip\", and sections with no match disappear.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
@@ -6495,7 +6444,7 @@ export const LESSONS_STUDIO = [
     "title": "Plan a brief using the sections",
     "body": "Start from the output you want rather than the tool name. Read Image apps for photos, Video apps for clips and audio, and note the studio for each part of the job before opening anything.",
     "example": "Product Shot Studio, Video Studio, Audio Studio",
-    "expect": "You have one studio named for the photo, the clip and the voiceover.",
+    "expect": "You can point to Product Shot Studio under Image apps, and Video Studio and Audio Studio under Video apps.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
@@ -6509,9 +6458,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Open a tool and check Recently Used",
-    "body": "Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the row builds up.",
+    "body": "Click the Video Studio card, then click the logo to come back. Only tools opened from hub cards are remembered, so this is how the Recently Used row builds up.",
     "example": "Video Studio card",
-    "expect": "A \"Video Studio\" chip now shows in Recently Used, most recent first.",
+    "expect": "A \"Video Studio\" chip shows in the Recently Used row, with the newest tool first.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/apps/tour.mp4",
@@ -6525,7 +6474,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Find your results in Library",
-    "body": "After you generate in any studio, open Library from the My Work section. The hub step card \"Keep it\" means results land there automatically.",
+    "body": "After you generate in any studio, open Library from the My Work section. The hub step card \"Keep it\" says results land in your Library.",
     "expect": "Your new result is listed in Library without you saving anything."
    }
   ]
@@ -6538,7 +6487,7 @@ export const LESSONS_STUDIO = [
   "summary": "Use Explore to grab a proven prompt, open a popular template, and keep a favorites list so you never start a session from zero.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "You need to post something today but have no idea what to make. You open Image Studio, type \"nice picture of a city\", get a generic result and burn credits fixing it. Steady creators keep a place that hands them a starting point.",
+  "problem": "You need to post something today but have no idea what to make. You open Image Studio, type \"nice picture of a city\", get a generic result and waste attempts fixing it. Steady creators keep a place that hands them a starting point.",
   "concept": [
    "Explore (#/explore) generates nothing; it opens templates or studios with something pre-filled.",
    "The Prompt Library has 12 curated prompts with a category and model label, and \"Try this prompt\" opens Image Studio pre-filled.",
@@ -6577,7 +6526,7 @@ export const LESSONS_STUDIO = [
     "n": 1,
     "title": "Scan every section of Explore once",
     "body": "Open Explore from the left side menu and scroll through Your favorites, Trending Templates, Prompt Library, Browse by Category and All studios. Just look first and note anything you could use this week.",
-    "expect": "You have noted at least one prompt or template to try."
+    "expect": "You have seen all five sections and noted one prompt and one template to try this week."
    },
    {
     "n": 2,
@@ -6598,41 +6547,23 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Check the model, then generate",
-    "body": "The model label in the library is only informational, so look at the model selected in Image Studio before you press Generate. Then find the result in Library.",
-    "example": "Match the label, for example flux-dev",
-    "expect": "A generated image appears, and the same image is in Library.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/captions.vtt",
-     "poster": "/guides/explore/prompt-library.webp",
-     "start": 28.1,
-     "end": 41.5,
-     "label": "Prompt Library"
-    }
+    "body": "The model name beside each prompt is only a label. Check which model Image Studio has selected, change it if you want, then press Generate. The result is also saved in Library.",
+    "example": "The cyberpunk prompt is labelled Sci-Fi / flux-dev",
+    "expect": "A generated image appears, and the same image is in Library."
    },
    {
     "n": 4,
     "title": "Edit the prompt using the pattern",
     "body": "Keep the lighting and style words and swap only the subject, then generate again. This teaches you the subject, setting, lighting, style pattern instead of copying one prompt.",
     "example": "Tokyo ramen street at night, neon signs, rain reflections, detailed",
-    "expect": "Two images share the same mood but show different subjects.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/captions.vtt",
-     "poster": "/guides/explore/prompt-library.webp",
-     "start": 28.1,
-     "end": 41.5,
-     "label": "Prompt Library"
-    }
+    "expect": "Two images share the same lighting and style but show different subjects."
    },
    {
     "n": 5,
     "title": "Open a trending template and star two",
-    "body": "Go back to Explore and click a Trending Templates card. It opens the Template Studio and asks for its own inputs. Click the star on two cards to add them to Your favorites.",
+    "body": "Go back to Explore and click a Trending Templates card. It opens in the Template Studio and asks for its own inputs. Click the star on two template cards to add them to Your favorites.",
     "example": "TikTok Video Creator",
-    "expect": "The studio asks for your photo and a description, and two stars show under Your favorites.",
+    "expect": "The studio asks for your photo and a description, and the two starred templates show under Your favorites.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/explore/tour.mp4",
@@ -6649,7 +6580,7 @@ export const LESSONS_STUDIO = [
   "id": "22-getting-started-and-library::03-templates",
   "slug": "22-getting-started-and-library::03-templates",
   "order": 3,
-  "title": "Ship Polished Videos and Images From a Template in Minutes",
+  "title": "Get a Branded Video or Image From a Template Without a Long Prompt",
   "summary": "Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.",
   "time": "~25 minutes",
   "prerequisites": [],
@@ -6710,7 +6641,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Add your photo and description, then generate",
-    "body": "Upload a clear, well-lit photo and describe it in a sentence or two, then press Generate. Image templates fail with \"Please upload an image before generating.\" if no photo is attached.",
+    "body": "Upload a clear, well-lit photo, describe it in a sentence or two and press Generate. With no photo you see \"Please upload an image before generating.\"; with no Muapi API key saved in Settings, a key prompt appears.",
     "example": "a barista smiling behind the counter, warm morning light",
     "expect": "A result appears in the preview and is saved to Library.",
     "media": {
@@ -6726,8 +6657,8 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Read the Enhanced Prompt and compare",
-    "body": "The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to see what was sent, then press Regenerate and Download the better version.",
-    "expect": "You can read the expanded prompt and have one downloaded file.",
+    "body": "The AI Enhancer is on by default and expands your short text. Open the Enhanced Prompt tab to read what was sent, then switch the enhancer off, press Regenerate and Download the version you prefer.",
+    "expect": "You can read the expanded prompt, compare it with the raw-prompt result, and have one downloaded file.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
@@ -6757,9 +6688,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Steer it with Advanced controls",
-    "body": "Click Advanced and fill the optional fields to set the audience, tone and call to action. Generate again and open the Voiceover tab to borrow the suggested script.",
+    "body": "Click Advanced and fill the optional fields, such as Business Type, Audience, Visual Style and CTA. Generate again, then open the Voiceover tab to read the suggested script for video templates.",
     "example": "Business Type \"neighborhood barbershop\", CTA \"Book your cut this week\"",
-    "expect": "The video and the Voiceover script mention your business and call to action.",
+    "expect": "Your Advanced fields are filled in and the Voiceover tab shows a script you can copy.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/templates/tour.mp4",
@@ -6793,7 +6724,8 @@ export const LESSONS_STUDIO = [
    "Read the full lesson on the Learn tab",
    "Preview an example on the See tab",
    "Fill a template on the Create tab",
-   "Mark progress and bookmark the next lesson",
+   "Mark the lesson completed",
+   "Bookmark a lesson for later",
    "Share a lesson with Copy link"
   ],
   "launchIt": [
@@ -6824,7 +6756,7 @@ export const LESSONS_STUDIO = [
     "title": "Open a track and a lesson",
     "body": "From the hub click a track card, then click a lesson under \"Lessons (N)\". Opening a lesson marks it in-progress, and the Learn tab shows the concept.",
     "example": "AI Video Ads & UGC, then How AI UGC Actually Works",
-    "expect": "The lesson opens with Learn, See and Create tabs and a blue in-progress dot.",
+    "expect": "The lesson opens with Learn, See and Create tabs, and its round status button shows a blue dot.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
@@ -6853,7 +6785,8 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Preview an example on the See tab",
-    "body": "Click an example image or video to enlarge it, then click \"Try this in <Studio>\". It pre-fills a studio with the example text. Do not generate yet, since generation uses that studio's credits.",
+    "body": "Click an example image or video to enlarge it, then click \"Try this in <Studio>\". It sends the example text to the studio mapped to that track. Do not generate yet: generation uses that studio's own rules and credits.",
+    "example": "A track 01 example opens Video Studio",
     "expect": "A studio opens with the example title and description as a prompt.",
     "media": {
      "type": "clip",
@@ -6883,9 +6816,9 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 5,
-    "title": "Mark progress and bookmark the next lesson",
-    "body": "Click the round button to mark the lesson completed, then click the star (\"Bookmark for later\") on the next one. Both are stored in this browser only.",
-    "expect": "The Progress bar moves and \"Bookmarks (N)\" appears on the hub.",
+    "title": "Mark the lesson completed",
+    "body": "Click the round button next to the lesson title to mark it completed. Click it again to clear it. Progress is stored in this browser only, not in your account.",
+    "expect": "The button turns into a green check and the track's \"completed/total\" counter goes up.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
@@ -6898,6 +6831,21 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 6,
+    "title": "Bookmark a lesson for later",
+    "body": "Click the star (\"Bookmark for later\") on another lesson row. Bookmarks cover lessons only, not templates, and are stored in this browser only.",
+    "expect": "\"Bookmarks (N)\" appears on the hub with that lesson and a Remove button.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-academy/captions.vtt",
+     "poster": "/guides/smart-video-academy/bookmarks.webp",
+     "start": 98.1,
+     "end": 110,
+     "label": "Bookmarks"
+    }
+   },
+   {
+    "n": 7,
     "title": "Share a lesson with Copy link",
     "body": "On the lesson page click \"Copy link\" and paste it into a new tab to test it. Whoever opens it sees the lesson but not your progress or bookmarks.",
     "expect": "The button shows \"Copied!\" and the pasted link opens the same lesson.",
@@ -6928,7 +6876,7 @@ export const LESSONS_STUDIO = [
   "doIt": [
    "Filter by type and read the counts",
    "Search by a word and change the sort",
-   "Copy a prompt to rebuild a result",
+   "Read a result and copy its prompt",
    "Save your best results to Content",
    "Reuse an upload with Use in studio"
   ],
@@ -6969,7 +6917,7 @@ export const LESSONS_STUDIO = [
     "title": "Filter by type and read the counts",
     "body": "Open Library from the left side menu and click a filter button. The counts after All, Images, Videos and Audio cover generations only, not Uploads.",
     "example": "Click Images",
-    "expect": "The label shows a count such as \"Images · 4\" and the grid shows only images.",
+    "expect": "The Images button shows a count such as \"Images · 4\" and the grid shows only images.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
@@ -6998,17 +6946,17 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 3,
-    "title": "Copy a prompt to rebuild a result",
-    "body": "Hover a good result and press Copy prompt, which only appears if the item has a prompt. Paste it into Image Studio to recreate a similar image.",
-    "expect": "The toast says \"Prompt copied\" and pasting shows the original text.",
+    "title": "Read a result and copy its prompt",
+    "body": "Click an image to see its prompt, model and date. Close it, then hover the item and press Copy prompt, which only shows if it has a prompt. Paste it into Image Studio to rebuild a similar image.",
+    "expect": "The detail view shows the prompt, the toast says \"Prompt copied\" and pasting shows the original text.",
     "media": {
      "type": "clip",
      "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/tour.mp4",
      "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/library/captions.vtt",
-     "poster": "/guides/library/quick-actions.webp",
-     "start": 39.2,
-     "end": 51.7,
-     "label": "Quick actions"
+     "poster": "/guides/library/preview.webp",
+     "start": 52.1,
+     "end": 64.9,
+     "label": "Preview"
     }
    },
    {
@@ -7108,22 +7056,13 @@ export const LESSONS_STUDIO = [
     "n": 2,
     "title": "Find it under the Saved tab",
     "body": "Open Content from the left side menu and click the Saved tab. The status line gives a count, and saved items are stored in this browser only.",
-    "expect": "The item shows with its prompt and model, and the status line reads like \"1 items in saved\".",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/content-library/captions.vtt",
-     "poster": "/guides/content-library/save-to-content.webp",
-     "start": 11.5,
-     "end": 26.3,
-     "label": "Save to Content"
-    }
+    "expect": "The item shows with its prompt and model, and the status line reads like \"1 items in saved\"."
    },
    {
     "n": 3,
     "title": "Add free stock with Browse Stock Media",
-    "body": "Press Browse Stock Media, search in the picker and choose clips. Each saves with the photographer credit, which you should keep when you publish.",
-    "example": "Search \"coffee shop\", pick two clips",
+    "body": "Press Browse Stock Media, search in the picker and choose a clip, then repeat for another. Each saves with the photographer credit, which you should keep when you publish.",
+    "example": "Search \"coffee shop\", choose two clips",
     "expect": "Both clips appear with a PEXELS badge and \"Name on Pexels\" credit.",
     "media": {
      "type": "clip",
@@ -7138,7 +7077,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Upload a reference file",
-    "body": "Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files, and otherwise entries stay in this browser.",
+    "body": "Use the upload button to add a short reference PDF or video. Cloud upload accepts only PDF and video files (\"Only PDF and video files are allowed.\"); without the cloud setup, entries stay in this browser.",
     "example": "A client brief PDF",
     "expect": "The file shows under the matching tab, such as PDFs.",
     "media": {
@@ -7194,7 +7133,7 @@ export const LESSONS_STUDIO = [
    "Edit and export the film"
   ],
   "launchIt": [
-   "Sell the outcome: a launch film or animated explainer delivered as an MP4 in the client's aspect ratio.",
+   "Sell the outcome: a launch film or animated explainer delivered as an MP4 (Motion Director offers 16:9, 9:16 and 1:1).",
    "Ask clients for exact copy, colors and numbers up front so the first draft is usable.",
    "Make a launch film or animated chart for each release of your own product to feed your channel."
   ],
@@ -7252,7 +7191,7 @@ export const LESSONS_STUDIO = [
     "title": "Set length and render the MP4",
     "body": "Open Settings and set Duration (frames) and FPS; length is frames divided by FPS. Close it, click Render & Download, keep the tab open and in front, then click Download video.",
     "example": "450 frames at 30 FPS is 15 seconds",
-    "expect": "The button becomes Download video and the status reads 'Saved to your library'.",
+    "expect": "The button becomes Download video and the status usually reads 'Saved to your library'.",
     "studio": "video-agent",
     "studioName": "Animation Agent",
     "media": {
@@ -7268,7 +7207,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Brief Motion Director with your site",
-    "body": "Path B, for when you have a website. Open #/motion-director, write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.",
+    "body": "Path B is an alternative to steps 1 to 3, for when you have a website. Type #/motion-director in the address bar (it is not in the side menu), write your full address and a length in 'Describe your motion video', pick an Aspect ratio and click Generate. A SmartVideo GO plan is required.",
     "example": "Make a 30 second launch film for https://your-product.com",
     "expect": "The director starts reading your site and planning the film.",
     "studio": "motion-director",
@@ -7286,7 +7225,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Answer the director and approve the storyboard",
-    "body": "Choose Use Ink Press, Let the director pick shots or Work it out together, then confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard. Type any changes you want.",
+    "body": "If the director asks which look to use, choose Use Ink Press, Let the director pick shots or Work it out together. In the guided flow confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard. Type any changes.",
     "example": "Use Ink Press",
     "expect": "A built film plays in the chat result card.",
     "studio": "motion-director",
@@ -7306,7 +7245,7 @@ export const LESSONS_STUDIO = [
     "title": "Edit and export the film",
     "body": "Click Open in Motion Workbench, fix text with the Edit agent, then click Export video. Tick Fast draft (720p) for a quick check or Without music if you want silence, and keep the tab open.",
     "example": "make the headline bigger",
-    "expect": "The export shows 'Exported' and you can download the MP4 and play it start to end.",
+    "expect": "The export shows 'Exported' and offers the MP4 to show or download; it plays start to end.",
     "studio": "motion-director",
     "studioName": "Motion Director",
     "media": {
@@ -7325,7 +7264,7 @@ export const LESSONS_STUDIO = [
   "id": "23-start-to-finish-workflows::02-photo-to-clip",
   "slug": "23-start-to-finish-workflows::02-photo-to-clip",
   "order": 2,
-  "title": "Make Any Still Photo Move in a Clean Short Clip",
+  "title": "Make a Still Photo Move in a Clean Short Clip",
   "summary": "Take one photo from clean source to a downloaded animated clip, and learn when to use Animate Studio or Video Studio.",
   "time": "~30 minutes",
   "prerequisites": [],
@@ -7335,6 +7274,7 @@ export const LESSONS_STUDIO = [
    "Animate Studio is the simple route for one photo; Video Studio adds keyframes, more models, aspect ratio and Extend.",
    "Nothing hands off automatically: download the photo, then upload it in the animation studio.",
    "Describe the motion in one sentence, such as 'Slow orbit around the product, soft studio light'.",
+   "You need a MuAPI key in Settings -> API keys and a signed-in account; generation uses your own MuAPI credits.",
    "Test at 5 seconds and 480p first, then rerun at 720p or 1080p once the motion is right."
   ],
   "doIt": [
@@ -7406,7 +7346,7 @@ export const LESSONS_STUDIO = [
     "title": "Animate the photo in Animate Studio",
     "body": "Choose the 'Upload image' tab, add a JPEG, PNG or WebP under 10MB, write a Motion Prompt or tap a suggestion chip, and pick 5 seconds and 480p for a fast first test. Leave the model on Seedance Lite and click Animate.",
     "example": "Slow orbit around the product, soft studio light",
-    "expect": "A video from 3 to 12 seconds appears in the result card, starting from your photo.",
+    "expect": "A 5 second clip appears in the result card, starting from your photo.",
     "studio": "animate",
     "studioName": "Animate Studio",
     "media": {
@@ -7440,19 +7380,10 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Check the clip and try another take",
-    "body": "Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate or shorten the prompt to one simple move; Extend only shows when the model has a continuation model.",
+    "body": "Play it and check the subject still looks like your photo. If the motion is wrong, click Regenerate, shorten the prompt to one simple move, or in Animate Studio run Animate again with a new Motion Prompt. Extend only shows when the model has a continuation model.",
     "expect": "The subject matches your photo and the motion matches what you asked for.",
     "studio": "video",
-    "studioName": "Video Studio",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/result-actions.webp",
-     "start": 129.3,
-     "end": 139.4,
-     "label": "Result actions"
-    }
+    "studioName": "Video Studio"
    },
    {
     "n": 6,
@@ -7487,7 +7418,8 @@ export const LESSONS_STUDIO = [
    "No studio hands off to the next, so download each file and import it in the next one.",
    "Fix the shot first: show the whole product on a plain background, and try the 'Studio white background' scene.",
    "Test cheap: animate at 5 seconds and 480p, export a Draft, and spend on quality only for the final.",
-   "Keep music and voice on separate audio tracks so you can fix each one alone."
+   "Keep music and voice on separate audio tracks so you can fix each one alone.",
+   "Every generation uses your own MuAPI credits, so save a MuAPI key in Settings -> API keys first."
   ],
   "doIt": [
    "Make a clean product shot",
@@ -7504,7 +7436,7 @@ export const LESSONS_STUDIO = [
   "exercises": [
    "Easy: Make a clean shot in Product Shot Studio. Success: the whole product is visible, not cropped or distorted, and it is downloaded.",
    "Medium: Animate the shot for 5 seconds and add a Suno track on its own audio track. Success: the clip plays with music audible.",
-   "Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays with picture and sound, no black bars."
+   "Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays vertically with picture and sound."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::product-ad-checklist"
@@ -7555,7 +7487,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Create music or a voice-over",
-    "body": "For music choose Suno Create Music, describe it, pick a Style and Duration and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate, then click Download Audio.",
+    "body": "For music choose Suno Create Music, describe it, pick a Style and a Duration (15s to 120s) and click Generate Audio. For speech keep Minimax Speech Turbo, type your sentence, choose a Voice and generate. Click Download Audio.",
     "example": "Upbeat acoustic track, 30s",
     "expect": "You can play the music or voice and it is downloaded.",
     "studio": "audio",
@@ -7591,9 +7523,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Export the ad as an MP4",
-    "body": "Open the Export tab and pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16. Render a Draft first, then Standard for the final; Render is greyed out until a clip is on the timeline.",
+    "body": "Open the Export tab, pick a Preset (Draft 720p, Standard 1080p, High Quality 4K), a Frame Rate and an Aspect ratio such as 9:16, then click Render. Do a Draft first and Standard for the final. Render stays grey until a clip is on the timeline.",
     "example": "Standard, 30 fps, 9:16",
-    "expect": "Click Open Export on the latest job and the finished MP4 plays with picture and sound.",
+    "expect": "Open Export on the latest job opens the finished MP4 in a new browser tab, with picture and sound.",
     "studio": "timeline",
     "studioName": "Timeline Editor",
     "media": {
@@ -7620,7 +7552,8 @@ export const LESSONS_STUDIO = [
   "concept": [
    "The order is Storyboard Studio, Cinema Templates, optional Cinema Studio, Audio Studio, Timeline Editor.",
    "Fill 'Characters, setting and look' so people and places stay the same in every frame; keep a first film to 3 to 6 frames.",
-   "'Send to video studio' carries the text plan into Cinema Templates, not the frame pictures, so you add a start image per scene.",
+   "'Send to video studio' sends the text plan, and frame pictures are not confirmed to come along, so add a start image per scene yourself.",
+   "An OpenAI key lets Storyboard Studio write a custom plan; without one it uses a generic story arc. Generation needs a MuAPI key.",
    "A template's story length describes the story, not the clip, so generate scenes one at a time and join them in Timeline.",
    "Saved storyboards live only in your browser; export a PDF, CSV or JSON copy and download each clip right away."
   ],
@@ -7675,7 +7608,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 2,
     "title": "Edit, draw and save the frames",
-    "body": "Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), then Save. Export a PDF, CSV or JSON copy, then click 'Send to video studio'.",
+    "body": "Fix each frame's 'What we see', Camera and Seconds, click Generate all frames (Retry failed if one fails), type a Project name and Save. Boards live only in your browser, so Export a PDF, CSV or JSON copy, then click 'Send to video studio'.",
     "expect": "A saved board whose frames tell your story in a sensible order.",
     "studio": "storyboard",
     "studioName": "Storyboard Studio",
@@ -7694,7 +7627,7 @@ export const LESSONS_STUDIO = [
     "title": "Open the board in Cinema Templates",
     "body": "Check the 'Storyboard Loaded' banner shows the right project name and frame count. Pick Cinematic Short Film, choose Quick Mode and fill Genre, Story Premise and Tone.",
     "example": "Genre: adventure, Tone: hopeful",
-    "expect": "Your frames appear as scenes in the Scene Timeline.",
+    "expect": "The banner shows your project name and frame count, and your frames appear in the Scene Timeline.",
     "studio": "cinema-template",
     "studioName": "Cinema Templates",
     "media": {
@@ -7710,7 +7643,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Add a start image and generate each scene",
-    "body": "Add a start image under Media Sources, since most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat for each scene you want.",
+    "body": "Add a start image under Media Sources (a frame picture or any clear image); most cinematic templates need one. Leave the AI Enhancer on, click Generate and Download, then repeat steps 3 and 4 for each scene.",
     "expect": "Each scene clip downloads and plays.",
     "studio": "cinema-template",
     "studioName": "Cinema Templates",
@@ -7764,7 +7697,7 @@ export const LESSONS_STUDIO = [
     "title": "Export the short film",
     "body": "Open the Export tab, pick a Preset and the Aspect ratio that matches your clips, such as 16:9. Try Draft first, then Standard or High Quality, and click Render.",
     "example": "Standard, 30 fps, 16:9",
-    "expect": "Open Export on the latest job plays the MP4 from start to end.",
+    "expect": "Open Export on the latest job opens the MP4 in a new browser tab, and it plays start to end.",
     "studio": "timeline",
     "studioName": "Timeline Editor",
     "media": {
@@ -7787,12 +7720,12 @@ export const LESSONS_STUDIO = [
   "summary": "Go from a trending prompt idea to a captioned, vertical MP4 short you can post, using Viral, Video, Video Tools and Timeline.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and most viewers watch muted. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.",
+  "problem": "A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and many feeds autoplay silently. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.",
   "concept": [
    "The order is Viral Studio, Video Studio, optional AI Clipping, AI Captions, Timeline Editor.",
    "Viral Studio only shows prompts; 'Create This Style' opens Video Studio with the prompt filled in.",
    "Set 9:16 at generation time; if it is missing, the model does not support it, so choose another model.",
-   "Video Tools does not generate clips: AI Clipping cuts a long video (50 MB or less) and AI Captions (Vadoo) adds captions.",
+   "Video Tools generates nothing and needs full account access: AI Clipping cuts a long video (50 MB max), AI Captions (Vadoo) adds captions.",
    "Nothing hands off to Timeline, so download each file and import it there."
   ],
   "doIt": [
@@ -7861,8 +7794,8 @@ export const LESSONS_STUDIO = [
    {
     "n": 3,
     "title": "Cut a long video into clips (optional)",
-    "body": "Only if you have a long video of your own, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.",
-    "expect": "Short segments cut from your long video are downloaded.",
+    "body": "Only if you have a long video of your own, open Video Tools, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.",
+    "expect": "The result player shows the processed video, and Download Video saves it to your device.",
     "studio": "videotools",
     "studioName": "Video Tools",
     "media": {
@@ -7874,7 +7807,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Add animated captions",
-    "body": "Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. Captions matter because many feeds autoplay silently.",
+    "body": "Choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and then Download Video. The page has no language or caption-style settings. Captions matter because many feeds autoplay silently.",
     "expect": "Captions are readable on the clip.",
     "studio": "videotools",
     "studioName": "Video Tools",
@@ -7908,9 +7841,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 6,
     "title": "Export the vertical video",
-    "body": "In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render and then Open Export on the latest job.",
+    "body": "In the Export tab set Aspect ratio to 9:16, Preset to Standard and Frame Rate to 30, then check the Contain or Cover fit so the picture fills the frame. Click Render, then Open Export on the latest job to open the MP4 in a new browser tab.",
     "example": "9:16, Standard, 30 fps",
-    "expect": "The exported MP4 is vertical and plays with sound.",
+    "expect": "The exported MP4 opens in a new tab, is vertical and plays with sound.",
     "studio": "timeline",
     "studioName": "Timeline Editor",
     "media": {
@@ -7937,7 +7870,7 @@ export const LESSONS_STUDIO = [
   "concept": [
    "The order is Image Studio, optional Character Studio, Audio Studio, then Lip Sync Studio or Avatar Studio.",
    "Lip Sync Studio and Avatar Studio are alternatives; Avatar Studio is a simpler single form with Kling Avatar models.",
-   "A clear, front-facing, well-lit portrait and clean speech affect mouth match more than any setting.",
+   "A clear, front-facing, well-lit portrait and clean speech help the mouth match the audio.",
    "Character Studio only keeps the same person in a new outfit or scene, so skip it for a one-off video.",
    "Keep audio under 60 seconds, test a short line first, and get permission for any face and voice."
   ],
@@ -8062,7 +7995,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 6,
     "title": "Check the mouth match and download",
-    "body": "Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model, then click Download.",
+    "body": "Play the video and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model. Then click Download (Download Video in Avatar Studio).",
     "expect": "The finished video plays and the downloaded file plays on your device.",
     "studio": "lipsync",
     "studioName": "Lip Sync Studio",
@@ -8086,17 +8019,17 @@ export const LESSONS_STUDIO = [
   "summary": "Write one clear prompt, pick a model and shape in Video Studio, generate, review and download your first AI video clip.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest loop in the app and the base for every video workflow.",
+  "problem": "You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest video loop in the app, so learn it first.",
   "concept": [
    "Everything happens in Video Studio; Image Studio is only an optional detour for a first frame.",
    "Write one subject and one action, like 'A slow dolly in on a steaming coffee cup on a wooden table, morning light'.",
    "Only values the chosen model supports are listed; if 9:16 or 16:9 is missing, choose another model.",
    "Attaching an image makes it 'Animate image', where your prompt only describes the motion.",
-   "Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists."
+   "Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists.",
+   "You need a MuAPI key in Settings -> API keys and a signed-in account; generation uses your own MuAPI credits."
   ],
   "doIt": [
-   "Open Video Studio and pick your idea",
-   "Type your description",
+   "Open Video Studio and type one idea",
    "Pick a model and video shape",
    "Make a first frame (optional)",
    "Generate and review the clip",
@@ -8122,9 +8055,10 @@ export const LESSONS_STUDIO = [
   "steps": [
    {
     "n": 1,
-    "title": "Open Video Studio and pick your idea",
-    "body": "Open Video Studio from the side menu and leave the workflow on 'Text to video'. You need no file; decide one subject and one action first.",
-    "expect": "Video Studio is open and ready for a prompt.",
+    "title": "Open Video Studio and type one idea",
+    "body": "Open Video Studio from the side menu and leave the workflow on 'Text to video'. Click 'Describe the video you want to create' and type one subject doing one action. With no prompt, Generate shows 'Please enter a prompt to generate a video.'",
+    "example": "A slow dolly in on a steaming coffee cup on a wooden table, morning light",
+    "expect": "Your one-sentence description is in the prompt box and no file is needed.",
     "studio": "video",
     "studioName": "Video Studio",
     "media": {
@@ -8139,43 +8073,16 @@ export const LESSONS_STUDIO = [
    },
    {
     "n": 2,
-    "title": "Type your description",
-    "body": "Click 'Describe the video you want to create' and type your idea. One subject and one clear action works best; with no prompt, Generate shows 'Please enter a prompt to generate a video.'",
-    "example": "A slow dolly in on a steaming coffee cup on a wooden table, morning light",
-    "expect": "Your description is in the prompt box.",
+    "title": "Pick a model and video shape",
+    "body": "Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. Only values the model supports are listed; if 9:16 or 16:9 is missing, choose another model.",
+    "expect": "A model, aspect ratio and duration are set and show on the settings buttons.",
     "studio": "video",
-    "studioName": "Video Studio",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/text-to-video.webp",
-     "start": 11,
-     "end": 25.1,
-     "label": "Text to video"
-    }
+    "studioName": "Video Studio"
    },
    {
     "n": 3,
-    "title": "Pick a model and video shape",
-    "body": "Keep the default model and aspect ratio on a first run, or click 'Select AI video model' and set aspect ratio, duration, resolution and quality. If 9:16 or 16:9 is missing, the model does not support it.",
-    "expect": "A model, aspect ratio and duration are set.",
-    "studio": "video",
-    "studioName": "Video Studio",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/text-to-video.webp",
-     "start": 11,
-     "end": 25.1,
-     "label": "Text to video"
-    }
-   },
-   {
-    "n": 4,
     "title": "Make a first frame (optional)",
-    "body": "Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run then becomes 'Animate image' and your prompt only describes motion.",
+    "body": "Type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The run becomes 'Animate image' and your prompt only describes motion.",
     "example": "a steaming coffee cup on a wooden table",
     "expect": "An image file saved on your device.",
     "studio": "image",
@@ -8191,10 +8098,10 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 5,
+    "n": 4,
     "title": "Generate and review the clip",
-    "body": "Click Generate and wait for the progress overlay. Play the clip, click Regenerate for another take, or shorten the prompt to one subject and one action if it is off.",
-    "expect": "A clip appears on the result screen and matches your idea.",
+    "body": "Click Generate and wait for the progress overlay (it has a cancel option). If a sign-in box appears, sign in, check your MuAPI key is saved and click Generate again. Play the clip, then click Regenerate for another take or shorten the prompt.",
+    "expect": "A clip appears on the result screen and in the History strip.",
     "studio": "video",
     "studioName": "Video Studio",
     "media": {
@@ -8208,21 +8115,12 @@ export const LESSONS_STUDIO = [
     }
    },
    {
-    "n": 6,
+    "n": 5,
     "title": "Download your finished video",
-    "body": "Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first.",
+    "body": "Click Download on the result screen to save the video. You can also click 'Add AI Captions' or 'Open in Render' first, and play the downloaded file once to check it.",
     "expect": "The downloaded file plays on your device.",
     "studio": "video",
-    "studioName": "Video Studio",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-studio/captions.vtt",
-     "poster": "/guides/video-studio/result-actions.webp",
-     "start": 129.3,
-     "end": 139.4,
-     "label": "Result actions"
-    }
+    "studioName": "Video Studio"
    }
   ]
  },
@@ -8331,7 +8229,7 @@ export const LESSONS_STUDIO = [
    {
     "n": 4,
     "title": "Make your creator say the script",
-    "body": "Choose Video or Portrait Image, upload the clip or portrait and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.",
+    "body": "Next to Input choose Video (clip up to 50 MB) or Portrait Image (up to 10 MB), upload it and your audio with Upload audio file, and wait for the check marks. Click Generate, check the mouth against the audio, then Download.",
     "expect": "A talking video where the mouth matches the audio.",
     "studio": "lipsync",
     "studioName": "Lip Sync Studio",
@@ -8348,8 +8246,8 @@ export const LESSONS_STUDIO = [
    {
     "n": 5,
     "title": "Collect the batch from Library",
-    "body": "Click Videos, search with 'Search by prompt or model...' and sort by Newest first. Download every clip and voice file you want, naming them by ad number and hook.",
-    "expect": "Your clips and voice files are downloaded and named by ad.",
+    "body": "Click Videos, search with 'Search by prompt or model...' and sort by Newest first; use the Audio filter for voice files. Hover each item you need and click Download, then name the files by ad number and hook.",
+    "expect": "Your clips and voice files are downloaded to your computer, ready to name by ad.",
     "studio": "library",
     "studioName": "Library",
     "media": {
@@ -8382,9 +8280,9 @@ export const LESSONS_STUDIO = [
    {
     "n": 7,
     "title": "Export the ad, then repeat with a new hook",
-    "body": "In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, Render and click Open Export. Test with sound off and on, then change only the hook for the next ad.",
+    "body": "In the Export tab choose a Preset, Frame Rate and Aspect ratio, fix bars with Contain or Cover, click Render, then Open Export. Test with sound off and on, then change only the hook for the next ad.",
     "example": "9:16 if offered",
-    "expect": "An MP4 that plays with the right aspect ratio, with sound on and off.",
+    "expect": "The MP4 opens in a new browser tab and plays with the right aspect ratio, with sound on and off.",
     "studio": "timeline",
     "studioName": "Timeline Editor",
     "media": {

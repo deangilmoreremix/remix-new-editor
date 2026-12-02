@@ -24,14 +24,14 @@ A new AI model appears every week and you cannot tell if it is worth using. Test
 
 Open SmartVid Studio from the Image group. If the API keys window opens, paste your MuAPI key and click Save, and the studio loads by itself.
 
-* *You should see:* The studio opens in Image mode with a left rail of modes.
+* *You should see:* The studio loads and shows a left rail of modes, from Image to Text and More.
 
 ### Step 2: Check the price before generating
 
-Set the batch to 1, pick a model and type a prompt. Read the price on the Generate button before you click it, since a click above $0.25 asks you to confirm.
+Set the batch to 1, pick a model and type a prompt. Read the price on the Generate button, then click it. A click above $0.25 asks you to confirm.
 
 * *Example:* ceramic mug on a sunlit windowsill, soft shadows, photorealistic
-* *You should see:* The Generate button shows a price for your exact settings and batch.
+* *You should see:* The Generate button shows a price for your settings, and the result lands in My Generations.
 
 ### Step 3: Compare models with Reuse
 
@@ -47,7 +47,7 @@ In My Generations click Approve on the best result and Reject on the weakest. Us
 
 ### Step 5: Animate your approved image
 
-Switch to Video mode and pick an image-to-image video model. Drop your approved image onto the image field, describe the motion, check the price and generate at batch 1.
+Download your approved image, then switch to Video mode and pick an image-to-video model. Drop the file onto its image field, describe the motion, check the price and generate at batch 1.
 
 * *Example:* slow camera push-in, steam rising from the mug
 * *You should see:* A short clip in My Generations and a price you saw beforehand.
@@ -68,7 +68,7 @@ Download every result you need. Approve and Reject labels and recent uploads liv
 
 - Easy: Add your key and generate one image at batch 1. Success: you saw the price first and the file is downloaded.
 - Medium: Run one prompt on three models with Reuse and label the best and worst. Success: three labelled results and a stated pick.
-- Hard: Animate your approved image in Video mode and compare with an app in Apps mode, noting prices. Success: a short quality and cost comparison.
+- Hard: Animate your approved image in Video mode and compare with an app from the Models / Apps switch, noting prices. Success: a short quality and cost comparison.
 
 ---
 
