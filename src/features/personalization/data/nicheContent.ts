@@ -15,7 +15,7 @@ export const NICHE_CONTENT: NicheConfig[] = [
     label: 'Ecommerce & Products',
     heading: 'Turn One Product Into an Entire Video Campaign',
     subtext:
-      'Start with a product photo or idea and turn it into attention-grabbing product demos, UGC-style ads, cinematic commercials, vertical social videos, promotional clips, and branded visuals. See a style you like? Use it as your starting point and create your own version with SmartVideo GO AI.',
+      'Start with a product photo or idea and turn it into attention-grabbing product demos, UGC-style ads, cinematic commercials, vertical social videos, promotional clips, and branded visuals. See a style you like? Use it as your starting point and create your own version with SmartVid AI.',
     ctaHeading: 'Personalize This AI Product Video Demo',
     ctaBody:
       'You’re looking at an <strong>AI ecommerce product video demo</strong>. Upload your photo, product image, or brand asset and see how this style can be transformed into a personalized product promotion for you, your business, or a client.',
@@ -159,7 +159,7 @@ export const NICHE_CONTENT: NicheConfig[] = [
     label: 'Business & More',
     heading: 'See an Idea. Make It Yours. Create the Video.',
     subtext:
-      'SmartVideo GO AI gives you more ways to start than a blank prompt. Explore business videos, service promotions, spokesperson content, social ads, product demos, explainers, personal-brand videos, client campaigns, and creative styles across industries. Find the example that matches what you want to create, then use it as the starting point for your own video.',
+      'SmartVid AI gives you more ways to start than a blank prompt. Explore business videos, service promotions, spokesperson content, social ads, product demos, explainers, personal-brand videos, client campaigns, and creative styles across industries. Find the example that matches what you want to create, then use it as the starting point for your own video.',
     ctaHeading: 'Personalize This AI Business Video Demo',
     ctaBody:
       'You’re watching an <strong>AI business and promotional video demo</strong>. Upload your image or brand asset and see how the example can be transformed into a personalized video for you, your company, your offer, or your client.',

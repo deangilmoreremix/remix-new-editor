@@ -489,7 +489,7 @@ export function StepChooseVideo(): React.JSX.Element {
         {DEMO_LIBRARY_REGISTRY.length > 0 && (
           <>
             <p style={{ ...hintStyle, marginTop: 0, marginBottom: 10 }}>
-              SmartVideo GO AI sample videos you can brand instead of your own.
+              SmartVid AI sample videos you can brand instead of your own.
             </p>
 
             {/* ── Category tabs ─────────────────────────────────────────── */}

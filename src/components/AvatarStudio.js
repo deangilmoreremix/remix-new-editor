@@ -171,6 +171,8 @@ const triggerBtn = document.createElement('button');
       accept: ['image', 'video'],
       title: 'Select Source Media',
       studioName: 'Avatar Studio',
+      button: pexelsVideoBtn,
+      onRemove: () => videoPicker.clear(),
       onSelect: (asset) => {
         const isVideo = asset.type === 'video' || !!asset.video_files;
         const url = isVideo

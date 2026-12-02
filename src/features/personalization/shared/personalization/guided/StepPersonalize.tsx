@@ -166,7 +166,7 @@ export function StepPersonalize({
       <div>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>Personalize automatically</h2>
         <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
-          SmartVideo GO AI places your real logo, photos and details on your video — edit anything you see.
+          SmartVid AI places your real logo, photos and details on your video — edit anything you see.
         </p>
       </div>
 

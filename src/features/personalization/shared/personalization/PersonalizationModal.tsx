@@ -3614,7 +3614,7 @@ function ConfigurationView(props: any) {
               </div>
               {businessResearch.status === 'researching' && (
                 <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>
-                  SmartVideo GO AI is verifying this business and finding available brand assets...
+                  SmartVid AI is verifying this business and finding available brand assets...
                 </div>
               )}
               {businessResearch.status === 'done' && businessResearch.result && (
@@ -4718,10 +4718,10 @@ function ConfigurationView(props: any) {
             >
               {visionStatus === 'analyzing' && <Loader2 size={12} className="mr-1.5 inline animate-spin" />}
               {visionError
-                ? 'SmartVideo GO Vision: ' + visionError
+                ? 'SmartVid Vision: ' + visionError
                 : visionStatus === 'complete'
-                  ? 'SmartVideo GO Vision analyzed the discovered assets, refined categories and scores, and identified preservation rules and recommended edits.'
-                  : 'SmartVideo GO Vision is analyzing business assets…'}
+                  ? 'SmartVid Vision analyzed the discovered assets, refined categories and scores, and identified preservation rules and recommended edits.'
+                  : 'SmartVid Vision is analyzing business assets…'}
             </div>
           )}
 

@@ -209,6 +209,9 @@ const pexelsBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Character Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-character-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
         const attrContainer = document.getElementById('pexels-character-attribution');

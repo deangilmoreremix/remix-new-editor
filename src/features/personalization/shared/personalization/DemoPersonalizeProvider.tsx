@@ -2831,7 +2831,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (normalized) {
       const label =
         normalized.sourceType === 'go-ai-viral-prompt' || normalized.sourceType === 'go-ai-viral-video'
-          ? 'SmartVideo GO AI'
+          ? 'SmartVid AI'
           : undefined
       setSourceTypeLabel(label)
       setAccess(opts.access || accessProp || 'authenticated')
@@ -4542,10 +4542,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         if (!res.ok) {
           const status = res.status
           if (status === 401) {
-            throw new Error('Authentication required. Please sign in to use SmartVideo GO Vision.')
+            throw new Error('Authentication required. Please sign in to use SmartVid Vision.')
           }
           if (status === 403) {
-            throw new Error('You do not have the SmartVideo GO entitlement. Contact your administrator.')
+            throw new Error('You do not have the SmartVid entitlement. Contact your administrator.')
           }
           throw new Error(typeof data?.message === 'string' ? data.message : typeof data?.error === 'string' ? data.error : `Vision analysis failed (HTTP ${status})`)
         }
