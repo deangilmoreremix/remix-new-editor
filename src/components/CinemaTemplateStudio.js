@@ -868,21 +868,25 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       render();
     };
 
-    container.querySelector('#quick-mode-btn').onclick = () => {
-      currentMode = 'quick';
-      currentInputs = new TemplateInputBuilder(currentTemplate, currentMode).getDefaults();
+    // Switching Quick / Advanced rebuilds the form for the new mode. Keep what
+    // the user already typed for every field both modes share; only fields that
+    // are new in this mode start from their defaults.
+    const switchMode = (nextMode) => {
+      const previous = currentInputs;
+      currentMode = nextMode;
+      const defaults = new TemplateInputBuilder(currentTemplate, currentMode).getDefaults();
+      const carried = {};
+      Object.keys(defaults).forEach((key) => {
+        const value = previous[key];
+        if (value !== undefined && value !== null && value !== '') carried[key] = value;
+      });
+      currentInputs = { ...defaults, ...carried };
       lastBuiltPrompt = '';
       promptManuallyEdited = false;
       render();
     };
-
-    container.querySelector('#advanced-mode-btn').onclick = () => {
-      currentMode = 'advanced';
-      currentInputs = new TemplateInputBuilder(currentTemplate, currentMode).getDefaults();
-      lastBuiltPrompt = '';
-      promptManuallyEdited = false;
-      render();
-    };
+    container.querySelector('#quick-mode-btn').onclick = () => switchMode('quick');
+    container.querySelector('#advanced-mode-btn').onclick = () => switchMode('advanced');
 
     container.querySelector('#refresh-scenes-btn')?.addEventListener('click', () => {
       if (currentTemplate.outputType === 'video') {
