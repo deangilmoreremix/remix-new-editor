@@ -69,7 +69,7 @@ describe('feature videos on guide pages', () => {
 describe('Studio Guides Academy track', () => {
   it('has the track, its lesson and one asset per video, all consistent', () => {
     const track = getTrack('studio-guides');
-    expect(track.order).toBe(ACADEMY_TRACKS.length);
+    expect(track.order).toBe(16); // tracks 17-23 (the studio course) come after it
     expect(track.lessonIds).toEqual([LESSON_ID]);
     const lesson = getLessonById(LESSON_ID);
     expect(lesson.trackSlug).toBe('studio-guides');

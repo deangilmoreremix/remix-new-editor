@@ -1,8 +1,12 @@
+import { STUDIO_APPS_DATA } from './academy/studioRefs.generated.js';
+
 const PRODUCT_SHOT = { app_id: 'product-shot-studio', app_name: 'Product Shot Studio', pageId: 'commercial' };
 const PHOTO_STUDIO = { app_id: 'photo-studio', app_name: 'Photo Studio', pageId: 'photo-studio' };
 const CHANGE_DRESS = { app_id: 'edit-change-dress', app_name: 'Edit Studio (Change Dress)', pageId: 'edit', params: { tool: 'change-dress' } };
 
 const APPS_DATA = {
+  // Tracks 17-23: one entry per studio lesson, opens the real studio (generated).
+  ...STUDIO_APPS_DATA,
   '01-ai-video-ads-ugc': {
     'how-ugc-works': { status: 'existing', repo_link: 'https://github.com/Anil-matcha/awesome-generative-ai-apps/tree/main/video_generation/Open-AI-UGC' },
     'character-consistency': { status: 'needed', repo_link: null },
