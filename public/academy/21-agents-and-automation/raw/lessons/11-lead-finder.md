@@ -1,6 +1,73 @@
-# Lead Finder
+# Build a Local Prospect List and Track It Through a Pipeline
 
-> Search local businesses by niche and location and save them as leads.
+> Search local businesses by niche and area, pull their real branding, save leads and move each one through a sales pipeline.
+
+**Track:** AI Agents & Automation  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You want to offer video services to local businesses but you are guessing who to contact and keeping a messy spreadsheet. You need real businesses in one niche and area, their branding before you pitch, and a record of who you contacted.
+
+## The Concept
+
+- Lead Finder (#/leadfinder) searches OpenStreetMap by niche, location and radius of 5, 10, 15, 25 or 50 miles.
+- There are 18 niches, such as Home Contractors, Beauty / Salon and Restaurants / Food; OpenStreetMap data can lack phones or websites.
+- Find My Brand is free: paste a business website to pull its real logo, photos and branding.
+- Saved leads need sign-in and move through eight stages, from New to Converted or Not Interested, with Notes and a star.
+- A lead is a prospect, not permission; review the website and only contact people you can reach legitimately.
+
+## Do It
+
+### Step 1: Open the search and choose a niche
+
+Open #/leadfinder and click Find businesses. Pick a Business Type / Niche from the supported list so the server accepts the search.
+
+* *Example:* Home Contractors
+* *You should see:* The Find Local Business step shows your niche selected.
+
+### Step 2: Enter a location and radius
+
+Type a city and click a Search Radius button, which runs the search at that distance. Results come from OpenStreetMap and may lack phones or websites.
+
+* *Example:* Tampa, Florida, 25 mi
+* *You should see:* Scored businesses appear under Search Results.
+
+### Step 3: Judge prospects by their websites
+
+Open the top results' websites and decide who would benefit from video. Select one business and run Find My Brand on its site to pull the logo and photos.
+
+* *You should see:* A summary shows the details found and a logo marked Found.
+
+### Step 4: Save the lead and set its stage
+
+Save the lead, set Lead stage to Qualified and add a Notes entry. Saving needs you to be signed in.
+
+* *Example:* Note: No video on homepage, strong reviews
+* *You should see:* The lead appears under Saved leads with its stage badge.
+
+### Step 5: Refresh and keep stages honest
+
+Click Refresh on Saved leads and check the count in the heading. Move stages as you work, such as Demo Created or Contacted, and star the best leads.
+
+* *You should see:* The list count and stage badges match your work.
+
+## Launch It
+
+- Run a weekly routine: 10 qualified leads in one niche, one demo each, tracked through the pipeline.
+- Lead with value: use the business's real logo and photos in a short demo with a specific offer.
+- Respect consent: honest relevant outreach, easy opt-out, and mark Not Interested leads so you never contact them again.
+
+## Exercises
+
+- Easy: Search one niche in your city and save two leads. Success: both appear in Saved leads with the right count.
+- Medium: Run Find My Brand on three websites and add a stage and note to each. Success: every lead has a stage and a useful note.
+- Hard: Build 10 reviewed leads in one niche with a one-line pitch each. Success: stages are accurate and each pitch cites something on that site.
+
+---
+
+## Reference
 
 ## What it is
 

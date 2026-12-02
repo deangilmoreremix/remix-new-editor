@@ -12,6 +12,9 @@ import { getAcademyStudioRoute } from '../data/academy/studioRoutes.ts';
 import { STUDIO_ACADEMY, academyLessonUrl } from '../data/askAcademyMap.js';
 import { ALL_GUIDES } from '../data/studioGuides.js';
 import { isKnownPage } from '../lib/router.js';
+import { LESSONS_STUDIO } from '../data/academy/studioRichLessons.generated.js';
+import featureTimes from '../data/guideFeatureTimes.json';
+import guideVideos from '../data/guideVideos.json';
 
 const ROOT = path.resolve(__dirname, '../..');
 const STUDIO_TRACK_SLUGS = ACADEMY_TRACKS.filter((t) => t.order >= 17).map((t) => t.slug);
@@ -92,5 +95,42 @@ describe('studio Academy tracks', () => {
     expect(academyLessonUrl('23-start-to-finish-workflows', '01-explainer-promo')).toBe('#/academy/track/23-start-to-finish-workflows/lesson/23-start-to-finish-workflows::01-explainer-promo');
     expect(getLessonById('23-start-to-finish-workflows::01-explainer-promo')).toBeTruthy();
     expect(Object.keys(STUDIO_LESSON_REFS).filter((k) => k.startsWith('journey:'))).toHaveLength(8);
+  });
+
+  it('every studio lesson is a guided step-by-step lesson with real, ordered steps', () => {
+    expect(LESSONS_STUDIO).toHaveLength(61);
+    for (const l of LESSONS_STUDIO) {
+      expect(l.steps?.length, `${l.id} has no steps`).toBeGreaterThanOrEqual(4);
+      expect(l.steps.map((s) => s.n), l.id).toEqual(l.steps.map((_, i) => i + 1));
+      expect(l.doIt, l.id).toEqual(l.steps.map((s) => s.title));
+      for (const s of l.steps) {
+        expect(s.title && s.body && s.expect, `${l.id} step ${s.n}`).toBeTruthy();
+        if (s.media?.type === 'clip') {
+          expect(s.media.start).toBeLessThan(s.media.end);
+          expect(s.media.src).toMatch(/\/tour\.mp4$/);
+        }
+      }
+      expect(l.steps.some((s) => s.media), `${l.id}: no step has media`).toBe(true);
+    }
+  });
+
+  it('full lessons use the earlier layout: Problem, Concept, Do It with numbered steps, Launch It, Exercises, then the reference', () => {
+    for (const l of ACADEMY_LESSONS.filter((x) => STUDIO_TRACK_SLUGS.includes(x.trackSlug))) {
+      const md = fs.readFileSync(path.join(ROOT, 'public', l.rawPath), 'utf8');
+      const at = ['## The Problem', '## The Concept', '## Do It', '### Step 1:', '## Launch It', '## Exercises', '## Reference'].map((h) => md.indexOf(h));
+      expect(at.every((i) => i >= 0), `${l.id}: ${at}`).toBe(true);
+      expect([...at].sort((a, b) => a - b), l.id).toEqual(at);
+    }
+  });
+
+  it('feature time ranges sit inside their tour video', () => {
+    for (const [slug, feats] of Object.entries(featureTimes)) {
+      const seconds = guideVideos.studios[slug]?.seconds;
+      expect(seconds, `${slug} has no tour`).toBeGreaterThan(0);
+      for (const [id, [start, end]] of Object.entries(feats)) {
+        expect(start, `${slug}/${id}`).toBeLessThan(end);
+        expect(end, `${slug}/${id}`).toBeLessThanOrEqual(seconds + 2);
+      }
+    }
   });
 });

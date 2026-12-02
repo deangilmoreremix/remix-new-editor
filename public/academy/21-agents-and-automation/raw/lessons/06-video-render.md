@@ -1,6 +1,78 @@
-# Video Render
+# Export One Video in Every Format and Size a Client Needs
 
-> Export and finish a generated video with presets and format options.
+> Pick a look preset, set format and quality, and produce trailers, shorts and social variants from a single library video.
+
+**Track:** AI Agents & Automation  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client approved one video and now wants it for Instagram, a square feed post, YouTube and a short teaser. Re-editing four versions eats your afternoon. You need a finishing step that works from the library video.
+
+## The Concept
+
+- Video Render (#/render) finishes videos already in your library; it is not in the side menu.
+- Presets are Luxury Brand Grade, Documentary Contrast, Film Trailer Punch and Emotional Story Tone.
+- Output Format lists only what your browser can encode; Frame Rate is 24, 30 or 60; Quality runs 1 to 100, default 82.
+- Social Resize makes 9:16, 1:1, 4:5 and 16:9 files; Trailer Cut, Download Frame and Publish / Deliver add more.
+- Exports run in your browser and need full access; the queue and saved drafts stay in this browser only.
+
+## Do It
+
+### Step 1: Choose the approved video
+
+Open #/render and click the video the client approved in the library grid. Render only edits videos that already exist, so generate one in Video Studio first if the grid is empty.
+
+* *You should see:* The header shows the video's title and ID.
+
+### Step 2: Pick a preset and cut the trailer
+
+Click the Film Trailer Punch preset, then click Trailer Cut to build a teaser. Download it after the success message.
+
+* *Example:* Preset: Film Trailer Punch
+* *You should see:* A toast says 'Trailer cut exported' and the teaser downloads.
+
+### Step 3: Make the social variants
+
+Click Social Resize to export 9:16, 1:1, 4:5 and 16:9 files. Open each one and check that the main subject is not cropped out.
+
+* *You should see:* 'Social variants exported' appears and four files download.
+
+### Step 4: Grab a thumbnail frame
+
+Position the video on the best frame and click Download Frame to save a PNG still you can use as a thumbnail.
+
+* *You should see:* 'Frame downloaded' shows and the file name ends _frame.png.
+
+### Step 5: Set output and export the master
+
+Choose the Output Format your browser offers, Frame Rate and Quality, then click Export Video, or Queue Render if you have several jobs. Quality 85 and above is labelled a high quality master.
+
+* *Example:* MP4 (H.264), 30 FPS, Quality 85
+* *You should see:* 'Video exported successfully' shows, or the queue offers Download render.
+
+### Step 6: Save the setup as a template
+
+Click Save as Template so Duplicate Render can reuse the settings on the next video. Templates and drafts are stored in this browser only.
+
+* *You should see:* A toast says 'Saved as template'.
+
+## Launch It
+
+- Sell a delivery package: master, platform variants, trailer cut and a thumbnail still.
+- Keep the original untouched; every export is a new file, so you can re-export any time.
+- Save a template per client and quote repeat deliveries lower, since only the source video changes.
+
+## Exercises
+
+- Easy: Download one frame as a PNG. Success: the file ends _frame.png and shows your chosen frame.
+- Medium: Run Social Resize and download all four variants. Success: none crops out the main subject.
+- Hard: Deliver a Film Trailer Punch trailer, a master at 85 or above and a Publish / Deliver set. Success: all files play and you list the master settings.
+
+---
+
+## Reference
 
 ## What it is
 

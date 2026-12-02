@@ -1,6 +1,78 @@
-# Director
+# Edit an Existing Video by Chatting with 48 AI Agents
 
-> AI agentic editor with 48 agents that analyse and edit an existing video through chat.
+> Run summaries, subtitles, dubs, shorts and quick fixes on a video you already have, and turn one long recording into several deliverables.
+
+**Track:** AI Agents & Automation  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A coach sends a 40 minute webinar and wants captions, a Spanish version and vertical clips for Reels. Cutting it by hand takes a day. You need to analyse it and pull clips and subtitles without a manual editor.
+
+## The Concept
+
+- Director is an AI chat with 48 agents in ten categories, from Analysis and Search to Social; you click a card or type a request.
+- A video must be loaded: open Director from the Render studio, since there is no upload control.
+- Most agents run as jobs on your own VideoDB and OpenAI keys and an active plan, with a 10 minute limit.
+- Commands match keywords like summarize, subtitle, dub, highlight, shorts, color or stabilize; no match gives suggestion chips.
+- Dub Video always sends 'dub to Spanish', and speed defaults to 1.5 unless you write 'speed 2'.
+
+## Do It
+
+### Step 1: Open Director from the Render studio
+
+Director has no upload control and reads the video from the page link. Pick the webinar in Render, open Director from there, and confirm your VideoDB and OpenAI keys are saved in Settings.
+
+* *You should see:* The AI AGENTS panel is active and no 'No video loaded' notice shows.
+
+### Step 2: Summarize and detect scenes first
+
+Click the Summarize Quick Action, then Detect Scenes. Understanding a 40 minute video first tells you where the good moments are before you cut anything.
+
+* *Example:* Summarize this video
+* *You should see:* The RESULT panel shows a summary and a scene count.
+
+### Step 3: Extract highlights and create shorts
+
+Click Extract Highlights, then Create Shorts. Play every clip in RESULT and reject any that starts mid-sentence before you download.
+
+* *You should see:* RESULT lists a count of shorts with playable clips and a Download link.
+
+### Step 4: Add subtitles and check the SRT
+
+Click Add Subtitles and watch the PROCESSING panel. Download the SRT and spot-check names and product terms, since AI captions can misspell them.
+
+* *You should see:* The SRT downloads and the sample lines match what is said.
+
+### Step 5: Dub into another language
+
+The Dub Video action always sends 'dub to Spanish', so type your own command in the box to pick a language. Play the dubbed video before you deliver it.
+
+* *Example:* dub to French
+* *You should see:* PROCESSING shows steps from extract audio to mix and a dubbed video plays.
+
+### Step 6: Cancel, clear and return to Render
+
+Click Cancel in the header if you picked the wrong agent, and Clear Chat to wipe the browser-saved history. Use the back arrow to return to Render with your video for export.
+
+* *You should see:* Cancel shows 'Job cancelled' and the back arrow reopens Render.
+
+## Launch It
+
+- Sell repurposing packages: summary, SRT, dubbed version and vertical clips from one long recording.
+- Review all AI output before delivery and tell the client what was machine generated.
+- Offer a retainer for weekly recorders: you run the same agents on each new recording.
+
+## Exercises
+
+- Easy: Run Summarize and Detect Scenes on a loaded video. Success: you can describe its structure from the RESULT panel.
+- Medium: Run Add Subtitles and Create Shorts. Success: you fixed or confirmed five SRT lines and one clip starts cleanly.
+- Hard: Deliver a summary, SRT, 'dub to French' version and two shorts from one video. Success: all play and you note one thing you verified.
+
+---
+
+## Reference
 
 ## What it is
 

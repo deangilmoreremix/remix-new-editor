@@ -1,6 +1,78 @@
-# Smart Video Viral
+# Find Trending AI Prompts and Recreate the Style Yourself
 
-> Continuously refreshed feed of trending AI prompts from X - copy any prompt into your studio and create.
+> Browse a live feed of proven image and video prompts, filter by model and category, and send one to a studio to generate your own version.
+
+**Track:** AI Agents & Automation  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A sneaker client wants ad concepts in a style that is working right now, and you stare at an empty prompt box while other creators go viral. You need proven prompts, the model they used, and a one-click way to start.
+
+## The Concept
+
+- Smart Video Viral is a prompt library of cards from X posts; browsing, copying and exporting cost no credits.
+- Filter with search (press /), All, Images, Videos, 15 categories, a Model list and sort by Newest, Most Popular or Most Likes.
+- Copy Prompt copies the text; Create This Style opens Video Studio or Image Studio with it prefilled.
+- Prompts can look different on other models, so start with the card's recommended model.
+- Chinese-language prompts are hidden by default; toggle Include Chinese, and credit the Source post when you recreate a style.
+
+## Do It
+
+### Step 1: Sort the feed by Most Popular videos
+
+Click Videos and set Sort to Most Popular, then scan the Trending rail. This shows what is getting engagement right now.
+
+* *You should see:* Cards show only videos ordered by popularity.
+
+### Step 2: Narrow to Product Ads and search
+
+Choose the Product Ads category and search for your client's subject. Open View Full Prompt on two or three cards to read how they describe subject, camera and lighting.
+
+* *Example:* Category: Product Ads, search 'sneaker'
+* *You should see:* The list narrows and the full prompt text opens in the viewer.
+
+### Step 3: Note the recommended model and copy
+
+Each card names a recommended model. Note it, then click Copy Prompt so you can paste the full prompt into a studio.
+
+* *You should see:* The toast 'Prompt copied to clipboard!' appears.
+
+### Step 4: Open the style in a studio
+
+Click Create This Style; video prompts open Video Studio and image prompts open Image Studio, prefilled. Replace the sample subject with your client's exact product.
+
+* *Example:* Sneaker name and colorway of the client
+* *You should see:* A studio opens with the prompt prefilled and your product swapped in.
+
+### Step 5: Generate and refine one detail at a time
+
+Click Generate in the studio, which uses that studio's credits. Compare with the original preview and change one thing, such as camera move or lighting, per attempt.
+
+* *You should see:* You get a result you can compare with the original card.
+
+### Step 6: Export your research as JSON
+
+Use the export button to save the filtered prompts for later. Keep the Source link so you can credit the original author.
+
+* *You should see:* A viral-prompts-YYYY-MM-DD.json file downloads and 'Exported N prompts' shows.
+
+## Launch It
+
+- Bring clients three style options with models and sample generations instead of asking for a look in words.
+- Keep a JSON export per niche and build your own prompt library to speed up every brief.
+- Credit original authors and change names and details so the work is yours, never passing off someone's post.
+
+## Exercises
+
+- Easy: Copy one top video prompt. Success: you see the copied toast and can paste the full text elsewhere.
+- Medium: Click Create This Style on a Product Ads prompt and generate with your product. Success: the studio opened prefilled and shows your product.
+- Hard: Filter a niche by model, export the JSON and note three prompts with changes. Success: the file exists and each note has a model and source link.
+
+---
+
+## Reference
 
 ## What it is
 

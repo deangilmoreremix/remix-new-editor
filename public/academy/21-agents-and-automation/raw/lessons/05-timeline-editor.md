@@ -1,6 +1,80 @@
-# Timeline Editor
+# Cut and Export a Finished Video on a Multi-Track Timeline
 
-> Multi-track timeline for editing and rendering your videos, with built-in AI tools.
+> Assemble clips, music and voice-over on tracks, use AI to bridge gaps, and export an MP4 or an FCPXML file for a client.
+
+**Track:** AI Agents & Automation  
+**Time:** ~45 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client sent interview clips, AI b-roll, music and a voice-over, and wants a tight 60 second video tomorrow. The clips come from different studios and there is a jump in the middle. You need a browser editor that trims precisely and exports.
+
+## The Concept
+
+- Timeline Editor (#/timeline) is the full editor; the Edit tab has the media pool, viewers, tool sidebar and tracks.
+- Tools: Blade (B) splits, Ripple Trim (R) closes gaps, Roll Trim (N) moves a cut, Slip (Y) and Slide (U) shift content.
+- Fill Gap, Extend, Music and Mask are AI tools that take a prompt and may need a provider key in Settings.
+- Import media files from other studios first; there is no one-click send. Keep music and voice on separate tracks.
+- Export renders the active timeline at Draft 720p, Standard 1080p or High Quality 4K; Export FCPXML needs relinking after import.
+
+## Do It
+
+### Step 1: Create a project
+
+Open #/timeline and click New project, type a name in the Project name box and open it. Then switch to the Edit tab, where the media pool and tracks are.
+
+* *Example:* Client interview cut
+* *You should see:* The workspace opens on the Edit tab with an empty timeline.
+
+### Step 2: Import clips and place them on tracks
+
+Use Import media files to bring in your clips, music and voice-over, since other studios cannot send directly. Drag the interview to track one and turn Snap on (S).
+
+* *Example:* interview.mp4, music.mp3, voice.wav
+* *You should see:* Clips sit on tracks with no accidental gaps.
+
+### Step 3: Cut and tighten with Blade and Ripple Trim
+
+Use Blade (B) to cut mistakes, then Ripple Trim (R) to shorten clips while later clips close the gap. Roll Trim (N) moves a cut point without changing total length.
+
+* *You should see:* Mistakes are gone and no holes remain between clips.
+
+### Step 4: Bridge a jump with Fill Gap
+
+Select the gap and open Fill Gap, then describe what should happen using the surrounding frames as context. Empty prompts are refused, and a provider key may be needed.
+
+* *Example:* Slow push-in on the product on the desk, same lighting
+* *You should see:* Generated footage fills the gap and plays naturally.
+
+### Step 5: Balance audio on separate tracks
+
+Put the voice-over on its own track and lower the music in the clip properties. Use Solo and Mute on each track to check every layer alone.
+
+* *You should see:* The voice is clear over the music on each Solo check.
+
+### Step 6: Export the MP4
+
+Open Export, choose a Preset, Frame Rate, aspect ratio and fit, then click Render. When it finishes click Open Export and save the file from the new tab.
+
+* *Example:* Standard 1080p, 30 fps
+* *You should see:* The progress shows a file size and an 'Open Export' button.
+
+## Launch It
+
+- Sell the finish: clients bring raw and AI clips, you deliver a clean edit priced per project with set revisions.
+- Use multiple timeline tabs to deliver 15, 30 and 60 second versions from one project.
+- Offer a Draft 720p render for approvals, then the final export and FCPXML for studios finishing elsewhere.
+
+## Exercises
+
+- Easy: Arrange three clips with Blade and Selection. Success: the timeline plays start to finish with no gaps.
+- Medium: Add music and voice-over on separate tracks and export 1080p at 30 fps. Success: both layers are audible and the voice is clear.
+- Hard: Make two versions in two timeline tabs, fix a jump with Fill Gap and export an MP4 and an FCPXML. Success: both export and the fill looks natural.
+
+---
+
+## Reference
 
 ## What it is
 

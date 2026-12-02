@@ -1,6 +1,86 @@
-# Video Outreach
+# Send Personal Videos That Greet Every Contact by Name
 
-> Record once, greet every contact by name in your own voice, and add a booking button.
+> Record once, clone your own voice, generate a greeting per contact, and share personal links with a booking button and view tracking.
+
+**Track:** AI Agents & Automation  
+**Time:** ~45 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+Your cold emails get ignored, recording 50 custom videos is impossible and a generic video feels like spam. You want each prospect to see one short video that says their name in your voice, with a booking button and view tracking.
+
+## The Concept
+
+- Video Outreach (#/outreach) runs a campaign: Record, AI intro, Page, Prospects, then Generate & share; only the greeting is personalized.
+- Leave a two-second pause at the start of your recording because the greeting plays there.
+- Clone only your own voice: 10+ seconds, your MuAPI key and the 'This is my own voice' tick; or use a stock voice.
+- Greetings use {{firstname}} or {{company}} up to 70 characters, with a fallback for missing names.
+- Each named greeting is a paid speech request on your MuAPI key; you confirm before generating.
+- The app does not send email itself, and links contain the contact's name and company, so contact only people you legitimately can.
+
+## Do It
+
+### Step 1: Record your video with a pause
+
+Click + New dynamic video, open Record and choose Both. Start with a two-second pause because the greeting plays there, record about 45 seconds and click Use this take.
+
+* *You should see:* Your recording card shows its length and that it has sound.
+
+### Step 2: Clone your own voice
+
+Choose My cloned voice, tick 'This is my own voice' and click Clone from my recording. This needs your MuAPI key and at least 10 seconds of speech; clone only your own voice.
+
+* *You should see:* 'Cloned voice ready' appears.
+
+### Step 3: Write the greeting and fallback
+
+Type the greeting with a token, pick there as the fallback and click Generate greeting. Each generate or preview is a paid speech request on your MuAPI key.
+
+* *Example:* Hi {{firstname}}!
+* *You should see:* Previewing with the name Mike plays the greeting in your voice.
+
+### Step 4: Set up the landing page
+
+Write a header and message with tokens and add a booking button with an https:// link. Test that link yourself before sharing.
+
+* *Example:* Header: A quick idea for {{company}}
+* *You should see:* The live preview shows a sample contact and a working booking button.
+
+### Step 5: Import your contacts
+
+Upload a .csv, match the columns and click Import. Rows without a name or email are skipped and repeated emails are added once; use only people you can legitimately contact.
+
+* *Example:* First name, Email, Company, Website
+* *You should see:* The contact list on the right shows everyone imported.
+
+### Step 6: Generate and share the links
+
+Confirm the cost prompt and click Generate campaign. Open two personal links to check the greeting, then use Copy link or Download the .csv of links to paste into your own email tool.
+
+* *You should see:* Each contact has a personal link and the app does not send email itself.
+
+### Step 7: Track who watched
+
+Open Campaigns to see videos, how many watched and button clicks, and per-contact views. Follow up with people who watched.
+
+* *You should see:* Your campaign row shows watched and click counts.
+
+## Launch It
+
+- Offer personalized video outreach to agencies and sales teams: you handle script, list prep and setup.
+- Start with 20 well-chosen prospects, read views and clicks and improve your first 10 seconds before scaling.
+- Only contact people with a legitimate reason, include an opt-out, honor stop requests and never clone another voice.
+
+## Exercises
+
+- Easy: Record 30 seconds and write a greeting with {{firstname}}. Success: the preview plays it and a blank name hears the fallback.
+- Medium: Import five contacts with an https booking link and generate. Success: each link shows the name and the button opens.
+- Hard: Run a campaign to 10 consenting contacts and review results after two days. Success: you read views and clicks and note one opening change.
+
+---
+
+## Reference
 
 ## What it is
 

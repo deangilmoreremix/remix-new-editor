@@ -1,6 +1,78 @@
-# Video Pages
+# Turn Any Video into a Landing Page That Collects Leads
 
-> Turn any video into a branded landing page with a CTA, lead form and analytics.
+> Wrap a video in a branded page with a call to action and lead form, personalize it for one customer, and track views and contacts.
+
+**Track:** AI Agents & Automation  
+**Time:** ~25 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You made a sales video for a local dentist but send it as a raw file, with no way for viewers to book or leave details and no idea if anyone watched. You need a shareable page with one clear action and basic analytics.
+
+## The Concept
+
+- Press Video Pages in the top bar or choose Create landing page on a video, then pick a page design with a live preview.
+- Add your brand, a call to action and a lead form; visitors' details land in your contacts list.
+- Attach a customer and tokens like first name and company are filled in for that prospect.
+- Pages publish at /p/<slug>, with a link, an embed code, statistics and AI copy rewrite you can accept or reject.
+- Videos over the size limit are rejected, and an unpublished page will not open, so publish and test the link.
+
+## Do It
+
+### Step 1: Start from a finished video
+
+In Library choose Create landing page on the finished sales video, or press Video Pages in the top bar. If the video needs changes, edit it in the Timeline Editor first.
+
+* *You should see:* The page builder opens with your video loaded.
+
+### Step 2: Pick a design and apply your brand
+
+Choose a page design and check the live preview, then apply a saved brand so colors and logo match the business.
+
+* *You should see:* The preview shows your video in the chosen layout with brand styling.
+
+### Step 3: Write one headline and one call to action
+
+Edit the sections with a single clear action. Try the AI rewrite and accept only copy that sounds like the business.
+
+* *Example:* Book a free consultation
+* *You should see:* The page shows one headline and one call to action button.
+
+### Step 4: Turn on the lead form
+
+Switch on the lead form so visitors can leave their name and email next to the video. Keep it short, since each submission lands in your contacts.
+
+* *You should see:* The form appears next to the video in the preview.
+
+### Step 5: Personalize for one customer
+
+Attach a customer in the customer panel and use tokens such as first name and company in the text. Preview the page as that customer.
+
+* *Example:* Hi {{firstname}}, here is a video for {{company}}
+* *You should see:* The preview replaces the tokens with the customer's details.
+
+### Step 6: Publish and test the link
+
+Publish, copy the /p/<slug> link and open it in a private window. Submit the form yourself, then check page statistics and contacts.
+
+* *You should see:* The page opens publicly and your test contact appears.
+
+## Launch It
+
+- Sell a video plus landing page package to local businesses, with a monthly report of views and leads.
+- Give each page one clear action; one booking button and a short form beat five asks.
+- Contact only people who submitted the form or consented, and tell the business to handle those contacts responsibly.
+
+## Exercises
+
+- Easy: Publish a page from any video. Success: the /p/<slug> link opens in a private window.
+- Medium: Add a call to action and lead form and submit a test email. Success: the contact appears in your list.
+- Hard: Build a personalized page with name and company tokens and test its embed code. Success: the live link shows the prospect's details.
+
+---
+
+## Reference
 
 ## What it is
 

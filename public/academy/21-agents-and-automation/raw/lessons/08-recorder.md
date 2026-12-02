@@ -1,6 +1,77 @@
-# Recorder
+# Record Webcam and Screen, Caption It, and Export a Polished Video
 
-> Record webcam and screen together, add captions and scenes, export a finished video.
+> Record yourself and your screen together, fix captions word by word, add a title and end card, and export a finished MP4 or WebM.
+
+**Track:** AI Agents & Automation  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A client needs a product walkthrough with you on camera and your screen. A normal screen recorder gives one flat file with no captions, title or end card. You want one browser tool that records, captions and finishes it.
+
+## The Concept
+
+- Recorder (#/recorder) has Record, Edit and Export tabs; each view (Webcam, Display and up to two more) records as its own file.
+- Save to your project converts the take in the browser and makes captions with Whisper (about 80 MB model on first run).
+- Edit builds scenes: Video, Title, Table of contents, End card and Recorder intro, in Landscape or Square.
+- Click any caption word in the preview to fix it; silence is trimmed to the first and last spoken word.
+- Export gives MP4 in Chrome or Edge, WebM elsewhere, plus an SRT; takes stay in this browser, so export to keep them.
+
+## Do It
+
+### Step 1: Choose devices for each view
+
+Open #/recorder. Under Webcam pick your camera and microphone, and under Display pick Screen capture; each view is recorded as its own file.
+
+* *You should see:* Both previews show and the volume meter moves when you speak.
+
+### Step 2: Load a script into the teleprompter
+
+Click the teleprompter button on the Webcam view, tick Show the teleprompter and paste a short script. It shows over the preview and is never recorded.
+
+* *Example:* Paste a 5 line product script
+* *You should see:* The script shows over the camera preview with the current line highlighted.
+
+### Step 3: Record and save the take
+
+Press R, pause a moment before speaking, walk through your product for about a minute, then stop and click Save to your project. Captions are made automatically.
+
+* *You should see:* The take is listed and captions are generated, with a first-run model download.
+
+### Step 4: Build scenes in Edit
+
+Open Edit, choose Landscape and add a Title scene and an End card with your handles and links. Record each topic as its own take so it becomes its own scene and chapter.
+
+* *You should see:* The preview shows your title first and the end card last.
+
+### Step 5: Fix caption words
+
+Click any wrong word in the preview to correct it, and delete invented words in silent stretches. Changes save at once.
+
+* *You should see:* Corrected words show in the preview captions.
+
+### Step 6: Export the video and SRT
+
+Open Export and click Export video, then Download and Download captions (SRT). MP4 needs Chrome or Edge; other browsers export WebM.
+
+* *You should see:* A progress bar finishes and both files download.
+
+## Launch It
+
+- Offer branded tutorials and demos to software companies and coaches, with chapters, captions and an end card.
+- Deliver the SRT with the MP4 so clients can reuse captions on other platforms.
+- Use Recorder for the main take of a Video Outreach campaign; a clean, captioned take beats a raw capture.
+
+## Exercises
+
+- Easy: Record and save a 20 second webcam take. Success: it appears in your project with captions.
+- Medium: Record webcam plus screen, add a Title and End card and fix three caption words. Success: the preview shows all three changes.
+- Hard: Build a 2 to 3 minute tutorial from three takes, each its own chapter, and export MP4 plus SRT. Success: chapters show and both files play.
+
+---
+
+## Reference
 
 ## What it is
 

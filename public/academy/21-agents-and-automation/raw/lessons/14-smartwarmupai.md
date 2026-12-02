@@ -1,6 +1,79 @@
-# SmartWarmupAI
+# Warm Up Mailboxes and Run a Safe Cold Email Sequence
 
-> Warm up mailboxes, send cold email sequences and handle replies.
+> Connect mailboxes, warm them up, launch a stop-on-reply sequence, manage replies in one inbox and check deliverability.
+
+**Track:** AI Agents & Automation  
+**Time:** ~45 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You want to run cold email for a client, but a new mailbox sending 200 emails on day one lands in spam and replies scatter across inboxes. You need a process: warm up, send a short sequence that stops on reply, and check results before scaling.
+
+## The Concept
+
+- SmartWarmupAI (#/smartwarmupai) has Accounts, Campaigns, Inbox, Contacts, CRM, Deliverability and an Ask Remie assistant.
+- It may run in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.
+- Warmup sets a ramp, sending window and days; the Help default starts at 10 a day rising by 1 to 40, with no placement guarantee.
+- Campaigns use a wizard with Email and logic steps and switches like Stop on reply and Unsubscribe header.
+- Check SPF, DKIM and DMARC, keep sends modest, run a Placement test and keep the Suppression list current.
+
+## Do It
+
+### Step 1: Open the dashboard and check the mode
+
+Open #/smartwarmupai and go to Accounts. In demo mode the numbers are samples, nothing is sent and edits vanish on reload, so treat it as practice; real use needs a real backend.
+
+* *You should see:* The Accounts list shows mailboxes with Warmup, Inbox and Health.
+
+### Step 2: Check authentication and start warmup
+
+Open a mailbox, check Domain authentication for SPF, DKIM and DMARC, then on the Warmup tab click Start warmup. The Help default is 10 emails a day rising by 1 to 40.
+
+* *Example:* Start 10, daily increase 1, max 40
+* *You should see:* The drawer shows Warmup today and Days warming.
+
+### Step 3: Import properly sourced contacts
+
+In Contacts click Import, upload a CSV, map the columns and review. Only import prospects you have a legitimate reason to email.
+
+* *Example:* prospects.csv
+* *You should see:* The imported people show on All contacts.
+
+### Step 4: Build a safe two-step campaign
+
+In Campaigns click New campaign, add two Email steps and turn on Stop on reply and Unsubscribe header. Set a low Maximum per mailbox per day.
+
+* *Example:* Step 2 follow-up after 3 days
+* *You should see:* Review and launch shows a Launch plan with both steps.
+
+### Step 5: Run a placement test and work replies
+
+Run a Placement test before a big send, launch, and handle prospect replies in the Inbox views such as Action required and Hot leads.
+
+* *You should see:* Test results show and replies appear in one inbox.
+
+### Step 6: Review results and slow down if needed
+
+Open Analytics and Deliverability to review Emails sent, Reply rate, Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication before sending more.
+
+* *You should see:* You can read inbox and spam rates per mailbox.
+
+## Launch It
+
+- Offer cold email setup for B2B clients: warm mailboxes, build the sequence, handle replies and share Reports.
+- Combine with video: import the Video Outreach links .csv and put each link in an Email step.
+- Send responsibly: relevant contacts, clear opt-out, honor unsubscribes and never buy or scrape lists to spam.
+
+## Exercises
+
+- Easy: Explore Inbox, Campaigns and Deliverability. Success: you explain how warmup mail differs from campaign mail.
+- Medium: Build a two-step practice campaign with Stop on reply and an unsubscribe header. Success: the Launch plan shows both settings.
+- Hard: Write a one-page launch plan with ramp, daily cap, authentication checklist and metrics. Success: it states numbers and what you change if spam rises.
+
+---
+
+## Reference
 
 ## What it is
 

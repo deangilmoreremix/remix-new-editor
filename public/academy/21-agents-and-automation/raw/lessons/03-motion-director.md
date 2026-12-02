@@ -1,6 +1,80 @@
-# Motion Director
+# Turn a Website into a Launch Film with an AI Director
 
-> Chat that plans a film from a prompt and your website using shot recipes, then lets you edit and export it.
+> Paste a site address, approve an AI storyboard of real page shots, then edit and export a promo film in 9:16, 1:1 or 16:9.
+
+**Track:** AI Agents & Automation  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A SaaS founder has a new landing page and wants a 30 second launch film but has no footage, only the live site. Building shots and titles by hand takes days. You need his real pages turned into an editable film he can approve first.
+
+## The Concept
+
+- Motion Director captures your real pages, proposes a storyboard from about 150 shot recipes and builds an editable film.
+- It lives at #/motion-director, not the side menu, and needs your OpenAI key and a plan including SmartVideo GO.
+- Put the full https:// address, length and goal in your first message; films run 5 to 90 seconds, 20 by default.
+- Choose Use Ink Press, Let the director pick shots or Work it out together, or hand-pick up to 12 shot cards in Templates.
+- Open in Motion Workbench for the Edit agent and timeline; Export video renders the MP4, with Fast draft (720p) for reviews.
+
+## Do It
+
+### Step 1: Open Motion Director and set the ratio
+
+Go to #/motion-director, since it is not in the side menu, and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.
+
+* *Example:* Aspect ratio: 9:16
+* *You should see:* The pill shows your chosen ratio before you write the prompt.
+
+### Step 2: Describe the film with your site address
+
+In 'Describe your motion video' include the full https:// address, the length and the goal, then click Generate. Without a length the film is 20 seconds.
+
+* *Example:* Make a 30 second launch film for https://your-product.com with the Ink Press template
+* *You should see:* The progress list starts and a plan check does not block you with an upgrade prompt.
+
+### Step 3: Read what the director captured
+
+Watch 'Capturing <address>', which takes about 2 minutes, then read the director's message. It lists the title, headline, calls to action and the pages, images and logo it captured.
+
+* *You should see:* A message listing captured pages and logo appears.
+
+### Step 4: Review and revise the storyboard
+
+Answer the director's question (Use Ink Press, Let the director pick shots or Work it out together) and ask for changes in chat before approving. Check it says it uses your captured pages.
+
+* *You should see:* The storyboard says 'using your captured pages' before the film is built.
+
+### Step 5: Fix missing pages with shot cards
+
+If the real page is missing, open Templates and pick shot cards tagged 'Shows your site's pages', or attach screenshots. You can pick up to 12 cards and they are used in order.
+
+* *Example:* Templates > cards tagged 'Shows your site's pages'
+* *You should see:* Picked cards appear as chips and the film shows your real page.
+
+### Step 6: Edit and export the MP4
+
+Click Open in Motion Workbench, change the headline with the Edit agent, then click Export video. Tick Fast draft (720p) for review versions and keep the tab open.
+
+* *Example:* Make the headline shorter
+* *You should see:* Export shows 'Exporting N%' then 'Exported' with a file to download.
+
+## Launch It
+
+- Offer launch films to founders and agencies: take their live URL and deliver MP4s in the ratios they need.
+- Show the storyboard to the client before building; changing it in chat is cheaper than fixing a finished film.
+- Sell a refresh retainer: re-run the director when the client ships a new page or feature.
+
+## Exercises
+
+- Easy: Run the example prompt on a site you may use. Success: you can name the pages and assets the director captured.
+- Medium: Make a 20 second 9:16 film, change the headline with the Edit agent and export at 720p. Success: the MP4 shows your headline.
+- Hard: Deliver a 30 second film with three hand-picked shot cards and one storyboard revision. Success: the picks appear in order and exports at full quality.
+
+---
+
+## Reference
 
 ## What it is
 

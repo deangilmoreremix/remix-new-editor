@@ -1392,16 +1392,7 @@ export const LESSONS_STUDIO = [
     "title": "Pick model, ratio and resolution, then generate",
     "body": "Choose 21:9 for a cinematic frame, pick your model, and only then pick the resolution, since it resets on model change. Press generate and wait for 'SHOOTING...' to finish.",
     "example": "21:9, 2K",
-    "expect": "The clip shows a visible push-in and a dark noir grade, even if loosely followed.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/cinema-studio/captions.vtt",
-     "poster": "/guides/cinema-studio/film-look.webp",
-     "start": 46.3,
-     "end": 56.8,
-     "label": "Film look"
-    }
+    "expect": "The clip shows a visible push-in and a dark noir grade, even if loosely followed."
    },
    {
     "n": 5,
@@ -2074,16 +2065,7 @@ export const LESSONS_STUDIO = [
     "title": "Make the audio first",
     "body": "Lip Sync Studio is driven by an audio file, not typed text. Create a short greeting in Audio Studio without music and download it.",
     "example": "Thanks for your order, here is how to get started",
-    "expect": "You have a clean audio file of about 20 seconds.",
-    "media": {
-     "type": "clip",
-     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/tour.mp4",
-     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lip-sync-studio/captions.vtt",
-     "poster": "/guides/lip-sync-studio/optional-prompt.webp",
-     "start": 72.4,
-     "end": 82.9,
-     "label": "Optional prompt"
-    }
+    "expect": "You have a clean audio file of about 20 seconds."
    },
    {
     "n": 2,
@@ -4356,12 +4338,12 @@ export const LESSONS_STUDIO = [
    "Length comes from Duration (1 to 1000 frames) and FPS (1 to 60) in Settings: 150 frames at 30 FPS is 5 seconds."
   ],
   "doIt": [
-   "Open Video Agent and confirm your OpenAI key is saved under Settings, API keys.",
-   "Click the Bar chart chip and prompt: 'Animated bar chart, dark background, green bars: Jan 120, Feb 150, Mar 210, Apr 260. Title Member Growth.'",
-   "Check every label and number in the preview, then fix with 'Change the March bar to 210'.",
-   "Ask 'Make the bars appear one after another with a bouncy spring'; use the current-frame button to point at a problem.",
-   "In Settings set Duration to 180 frames at 30 FPS for 6 seconds, then click Render & Download and keep the tab open.",
-   "Download the MP4, watch it fully once, and confirm 'Saved to your library' appeared."
+   "Add your OpenAI key in Settings",
+   "Describe a bar chart with your real numbers",
+   "Check labels and fix mistakes by chat",
+   "Add motion and point at problems",
+   "Set Duration and FPS",
+   "Render and download the MP4"
   ],
   "launchIt": [
    "Offer animated stat posts, kinetic titles and logo intros to local businesses, priced per piece.",
@@ -4384,6 +4366,94 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::video-agent-shot-4",
    "21-agents-and-automation::video-agent-shot-5",
    "21-agents-and-automation::video-agent-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Add your OpenAI key in Settings",
+    "body": "Video Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Video Agent from the Agents group.",
+    "example": "Settings > API keys > OpenAI API Key",
+    "expect": "No 'add your OpenAI key' message appears when you open the prompt box."
+   },
+   {
+    "n": 2,
+    "title": "Describe a bar chart with your real numbers",
+    "body": "Click the Bar chart Prompt Examples chip and replace the sample with your client's data. The agent invents numbers if you do not give any, so type them in the prompt and submit.",
+    "example": "Animated bar chart, dark background, green bars: Jan 120, Feb 150, Mar 210, Apr 260. Title Member Growth.",
+    "expect": "A live preview plays with four bars and the title.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/describe-your-animation.webp",
+     "start": 11.8,
+     "end": 23.4,
+     "label": "Describe your animation"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Check labels and fix mistakes by chat",
+    "body": "Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text so the targeted edit can find it.",
+    "example": "Change the March bar to 210",
+    "expect": "The preview updates and no edit-failed message appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/follow-up-chat-tune-your-animation.webp",
+     "start": 51.9,
+     "end": 62.4,
+     "label": "Follow-up chat (Tune your animation)"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Add motion and point at problems",
+    "body": "Ask for the feel you want in plain words. If something looks wrong, click the current-frame button so the agent sees exactly which frame you mean.",
+    "example": "Make the bars appear one after another with a bouncy spring",
+    "expect": "The bars animate in sequence, and an attached frame shows as an image in the chat.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/use-current-frame-as-image.webp",
+     "start": 61.6,
+     "end": 74,
+     "label": "Use current frame as image"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Set Duration and FPS",
+    "body": "Open Settings above the player and set Duration (frames) and FPS. Seconds equal frames divided by FPS, so choose numbers that give the length your post needs.",
+    "example": "Duration 180 frames, FPS 30",
+    "expect": "The dialog shows 'Video length: 6.00s (180 frames / 30 FPS)'.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/settings-duration-and-fps.webp",
+     "start": 74.2,
+     "end": 84.9,
+     "label": "Settings (Duration and FPS)"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Render and download the MP4",
+    "body": "Click Render & Download and keep the tab open, because rendering happens in your browser. When the button becomes Download video, download and watch the file once.",
+    "expect": "A progress bar finishes, the MP4 downloads and 'Saved to your library' appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-agent/captions.vtt",
+     "poster": "/guides/video-agent/render-and-download.webp",
+     "start": 85.4,
+     "end": 96,
+     "label": "Render & Download"
+    }
+   }
   ]
  },
  {
@@ -4403,12 +4473,12 @@ export const LESSONS_STUDIO = [
    "Dub Video always sends 'dub to Spanish', and speed defaults to 1.5 unless you write 'speed 2'."
   ],
   "doIt": [
-   "Open Director from the Render studio with the webinar loaded and your keys saved in Settings.",
-   "Click Summarize, then Detect Scenes, and read the RESULT panel before cutting anything.",
-   "Click Extract Highlights, then Create Shorts, and play each clip for a clean start before downloading.",
-   "Click Add Subtitles, download the SRT and spot-check names and product terms.",
-   "Type 'dub to French' and click Send; follow the PROCESSING steps and play the dub before delivering.",
-   "Use Cancel for a wrong job and the back arrow to return to Render for export."
+   "Open Director from the Render studio",
+   "Summarize and detect scenes first",
+   "Extract highlights and create shorts",
+   "Add subtitles and check the SRT",
+   "Dub into another language",
+   "Cancel, clear and return to Render"
   ],
   "launchIt": [
    "Sell repurposing packages: summary, SRT, dubbed version and vertical clips from one long recording.",
@@ -4431,6 +4501,100 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::director-shot-4",
    "21-agents-and-automation::director-shot-5",
    "21-agents-and-automation::director-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open Director from the Render studio",
+    "body": "Director has no upload control and reads the video from the page link. Pick the webinar in Render, open Director from there, and confirm your VideoDB and OpenAI keys are saved in Settings.",
+    "expect": "The AI AGENTS panel is active and no 'No video loaded' notice shows.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
+     "poster": "/guides/director/ai-agents-panel.webp",
+     "start": 24.7,
+     "end": 36.3,
+     "label": "AI AGENTS panel"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Summarize and detect scenes first",
+    "body": "Click the Summarize Quick Action, then Detect Scenes. Understanding a 40 minute video first tells you where the good moments are before you cut anything.",
+    "example": "Summarize this video",
+    "expect": "The RESULT panel shows a summary and a scene count.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
+     "poster": "/guides/director/quick-actions.webp",
+     "start": 36.8,
+     "end": 48.6,
+     "label": "QUICK ACTIONS"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Extract highlights and create shorts",
+    "body": "Click Extract Highlights, then Create Shorts. Play every clip in RESULT and reject any that starts mid-sentence before you download.",
+    "expect": "RESULT lists a count of shorts with playable clips and a Download link.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
+     "poster": "/guides/director/result-panel.webp",
+     "start": 83.4,
+     "end": 93,
+     "label": "RESULT panel"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Add subtitles and check the SRT",
+    "body": "Click Add Subtitles and watch the PROCESSING panel. Download the SRT and spot-check names and product terms, since AI captions can misspell them.",
+    "expect": "The SRT downloads and the sample lines match what is said.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
+     "poster": "/guides/director/processing-panel-and-cancel.webp",
+     "start": 60.5,
+     "end": 71.7,
+     "label": "Processing panel and Cancel"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Dub into another language",
+    "body": "The Dub Video action always sends 'dub to Spanish', so type your own command in the box to pick a language. Play the dubbed video before you deliver it.",
+    "example": "dub to French",
+    "expect": "PROCESSING shows steps from extract audio to mix and a dubbed video plays.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
+     "poster": "/guides/director/command-box-ai-chat.webp",
+     "start": 12.7,
+     "end": 24.3,
+     "label": "Command box (AI CHAT)"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Cancel, clear and return to Render",
+    "body": "Click Cancel in the header if you picked the wrong agent, and Clear Chat to wipe the browser-saved history. Use the back arrow to return to Render with your video for export.",
+    "expect": "Cancel shows 'Job cancelled' and the back arrow reopens Render.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/director/captions.vtt",
+     "poster": "/guides/director/clear-chat-and-back.webp",
+     "start": 93.4,
+     "end": 103.4,
+     "label": "Clear Chat and Back"
+    }
+   }
   ]
  },
  {
@@ -4450,12 +4614,12 @@ export const LESSONS_STUDIO = [
    "Open in Motion Workbench for the Edit agent and timeline; Export video renders the MP4, with Fast draft (720p) for reviews."
   ],
   "doIt": [
-   "Open #/motion-director, confirm your OpenAI key and set Aspect ratio, such as 9:16 for Reels.",
-   "Type 'Make a 30 second launch film for https://your-product.com with the Ink Press template' and click Generate.",
-   "Wait for 'Capturing <address>' (about 2 minutes) and read what the director says it captured.",
-   "Review the storyboard, confirm it uses your captured pages, and request changes before approving.",
-   "If pages are missing, pick shots tagged 'Shows your site's pages' or attach screenshots.",
-   "Click Open in Motion Workbench, edit the headline, then Export video and wait for Exported."
+   "Open Motion Director and set the ratio",
+   "Describe the film with your site address",
+   "Read what the director captured",
+   "Review and revise the storyboard",
+   "Fix missing pages with shot cards",
+   "Edit and export the MP4"
   ],
   "launchIt": [
    "Offer launch films to founders and agencies: take their live URL and deliver MP4s in the ratios they need.",
@@ -4478,6 +4642,102 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::motion-director-shot-4",
    "21-agents-and-automation::motion-director-shot-5",
    "21-agents-and-automation::motion-director-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open Motion Director and set the ratio",
+    "body": "Go to #/motion-director, since it is not in the side menu, and confirm your OpenAI key is saved. Set the Aspect ratio pill first: 9:16 for Reels, 1:1 for feeds, 16:9 for the web.",
+    "example": "Aspect ratio: 9:16",
+    "expect": "The pill shows your chosen ratio before you write the prompt.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/aspect-ratio.webp",
+     "start": 58.1,
+     "end": 69.7,
+     "label": "Aspect ratio"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Describe the film with your site address",
+    "body": "In 'Describe your motion video' include the full https:// address, the length and the goal, then click Generate. Without a length the film is 20 seconds.",
+    "example": "Make a 30 second launch film for https://your-product.com with the Ink Press template",
+    "expect": "The progress list starts and a plan check does not block you with an upgrade prompt.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/describe-your-motion-video-chat-composer.webp",
+     "start": 13.8,
+     "end": 29,
+     "label": "Describe your motion video (chat composer)"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Read what the director captured",
+    "body": "Watch 'Capturing <address>', which takes about 2 minutes, then read the director's message. It lists the title, headline, calls to action and the pages, images and logo it captured.",
+    "expect": "A message listing captured pages and logo appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/describe-your-motion-video-chat-composer.webp",
+     "start": 13.8,
+     "end": 29,
+     "label": "Describe your motion video (chat composer)"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Review and revise the storyboard",
+    "body": "Answer the director's question (Use Ink Press, Let the director pick shots or Work it out together) and ask for changes in chat before approving. Check it says it uses your captured pages.",
+    "expect": "The storyboard says 'using your captured pages' before the film is built.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/storyboard-planning-with-your-options.webp",
+     "start": 29.4,
+     "end": 39.7,
+     "label": "Storyboard planning with your options"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Fix missing pages with shot cards",
+    "body": "If the real page is missing, open Templates and pick shot cards tagged 'Shows your site's pages', or attach screenshots. You can pick up to 12 cards and they are used in order.",
+    "example": "Templates > cards tagged 'Shows your site's pages'",
+    "expect": "Picked cards appear as chips and the film shows your real page.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/templates-picker.webp",
+     "start": 40,
+     "end": 57.8,
+     "label": "Templates picker"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Edit and export the MP4",
+    "body": "Click Open in Motion Workbench, change the headline with the Edit agent, then click Export video. Tick Fast draft (720p) for review versions and keep the tab open.",
+    "example": "Make the headline shorter",
+    "expect": "Export shows 'Exporting N%' then 'Exported' with a file to download.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/motion-director/captions.vtt",
+     "poster": "/guides/motion-director/open-in-motion-workbench.webp",
+     "start": 92.2,
+     "end": 103.1,
+     "label": "Open in Motion Workbench"
+    }
+   }
   ]
  },
  {
@@ -4497,12 +4757,12 @@ export const LESSONS_STUDIO = [
    "Chinese-language prompts are hidden by default; toggle Include Chinese, and credit the Source post when you recreate a style."
   ],
   "doIt": [
-   "Click Videos, set Sort to Most Popular and scan the Trending rail.",
-   "Choose the Product Ads category, search 'sneaker', and open View Full Prompt on two or three cards.",
-   "Note each card's recommended model, then click Copy Prompt and look for the 'Prompt copied to clipboard!' toast.",
-   "Click Create This Style and replace the sample subject with your client's exact sneaker and colorway.",
-   "Click Generate in the studio and change one detail at a time, such as camera move or lighting.",
-   "Click the export button to save viral-prompts-YYYY-MM-DD.json for that category."
+   "Sort the feed by Most Popular videos",
+   "Narrow to Product Ads and search",
+   "Note the recommended model and copy",
+   "Open the style in a studio",
+   "Generate and refine one detail at a time",
+   "Export your research as JSON"
   ],
   "launchIt": [
    "Bring clients three style options with models and sample generations instead of asking for a look in words.",
@@ -4525,6 +4785,96 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::smart-video-viral-shot-4",
    "21-agents-and-automation::smart-video-viral-shot-5",
    "21-agents-and-automation::smart-video-viral-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Sort the feed by Most Popular videos",
+    "body": "Click Videos and set Sort to Most Popular, then scan the Trending rail. This shows what is getting engagement right now.",
+    "expect": "Cards show only videos ordered by popularity.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+     "poster": "/guides/smart-video-viral/filters-and-sorting.webp",
+     "start": 25.2,
+     "end": 38.8,
+     "label": "Filters and sorting"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Narrow to Product Ads and search",
+    "body": "Choose the Product Ads category and search for your client's subject. Open View Full Prompt on two or three cards to read how they describe subject, camera and lighting.",
+    "example": "Category: Product Ads, search 'sneaker'",
+    "expect": "The list narrows and the full prompt text opens in the viewer.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+     "poster": "/guides/smart-video-viral/categories.webp",
+     "start": 39.2,
+     "end": 51.7,
+     "label": "Categories"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Note the recommended model and copy",
+    "body": "Each card names a recommended model. Note it, then click Copy Prompt so you can paste the full prompt into a studio.",
+    "expect": "The toast 'Prompt copied to clipboard!' appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+     "poster": "/guides/smart-video-viral/copy-prompt.webp",
+     "start": 64.5,
+     "end": 72.7,
+     "label": "Copy Prompt"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Open the style in a studio",
+    "body": "Click Create This Style; video prompts open Video Studio and image prompts open Image Studio, prefilled. Replace the sample subject with your client's exact product.",
+    "example": "Sneaker name and colorway of the client",
+    "expect": "A studio opens with the prompt prefilled and your product swapped in.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+     "poster": "/guides/smart-video-viral/create-this-style.webp",
+     "start": 72.9,
+     "end": 84.6,
+     "label": "Create This Style"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Generate and refine one detail at a time",
+    "body": "Click Generate in the studio, which uses that studio's credits. Compare with the original preview and change one thing, such as camera move or lighting, per attempt.",
+    "expect": "You get a result you can compare with the original card.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-viral/captions.vtt",
+     "poster": "/guides/smart-video-viral/source-and-view-full-prompt.webp",
+     "start": 84.9,
+     "end": 95.8,
+     "label": "Source and View Full Prompt"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Export your research as JSON",
+    "body": "Use the export button to save the filtered prompts for later. Keep the Source link so you can credit the original author.",
+    "expect": "A viral-prompts-YYYY-MM-DD.json file downloads and 'Exported N prompts' shows.",
+    "media": {
+     "type": "image",
+     "src": "/guides/smart-video-viral/refresh-and-export.webp",
+     "label": "Refresh and Export"
+    }
+   }
   ]
  },
  {
@@ -4544,12 +4894,12 @@ export const LESSONS_STUDIO = [
    "Export renders the active timeline at Draft 720p, Standard 1080p or High Quality 4K; Export FCPXML needs relinking after import."
   ],
   "doIt": [
-   "Open #/timeline, click New project, name it 'Client interview cut' and open the Edit tab.",
-   "Import your clips, music and voice-over, drag the interview to track one and turn Snap on (S).",
-   "Use Blade (B) to cut mistakes, then Ripple Trim (R) to tighten without leaving holes.",
-   "At the jump, open Fill Gap and prompt 'Slow push-in on the product on the desk, same lighting'; check it plays naturally.",
-   "Put voice-over on its own track, lower the music and use Solo and Mute to check each layer.",
-   "In Export choose Standard 1080p at 30 fps, click Render, then Open Export to save the file."
+   "Create a project",
+   "Import clips and place them on tracks",
+   "Cut and tighten with Blade and Ripple Trim",
+   "Bridge a jump with Fill Gap",
+   "Balance audio on separate tracks",
+   "Export the MP4"
   ],
   "launchIt": [
    "Sell the finish: clients bring raw and AI clips, you deliver a clean edit priced per project with set revisions.",
@@ -4582,6 +4932,102 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::timeline-editor-shot-4",
    "21-agents-and-automation::timeline-editor-shot-5",
    "21-agents-and-automation::timeline-editor-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Create a project",
+    "body": "Open #/timeline and click New project, type a name in the Project name box and open it. Then switch to the Edit tab, where the media pool and tracks are.",
+    "example": "Client interview cut",
+    "expect": "The workspace opens on the Edit tab with an empty timeline.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/project-manager.webp",
+     "start": 11.8,
+     "end": 24.5,
+     "label": "Project Manager"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Import clips and place them on tracks",
+    "body": "Use Import media files to bring in your clips, music and voice-over, since other studios cannot send directly. Drag the interview to track one and turn Snap on (S).",
+    "example": "interview.mp4, music.mp3, voice.wav",
+    "expect": "Clips sit on tracks with no accidental gaps.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/import-media-files.webp",
+     "start": 24.6,
+     "end": 45.2,
+     "label": "Import media files"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Cut and tighten with Blade and Ripple Trim",
+    "body": "Use Blade (B) to cut mistakes, then Ripple Trim (R) to shorten clips while later clips close the gap. Roll Trim (N) moves a cut point without changing total length.",
+    "expect": "Mistakes are gone and no holes remain between clips.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/tool-sidebar-and-shortcuts.webp",
+     "start": 57.4,
+     "end": 68.2,
+     "label": "Tool sidebar and shortcuts"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Bridge a jump with Fill Gap",
+    "body": "Select the gap and open Fill Gap, then describe what should happen using the surrounding frames as context. Empty prompts are refused, and a provider key may be needed.",
+    "example": "Slow push-in on the product on the desk, same lighting",
+    "expect": "Generated footage fills the gap and plays naturally.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/fill-gap.webp",
+     "start": 89.9,
+     "end": 103.7,
+     "label": "Fill Gap"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Balance audio on separate tracks",
+    "body": "Put the voice-over on its own track and lower the music in the clip properties. Use Solo and Mute on each track to check every layer alone.",
+    "expect": "The voice is clear over the music on each Solo check.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/tracks.webp",
+     "start": 68.6,
+     "end": 80.9,
+     "label": "Tracks"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Export the MP4",
+    "body": "Open Export, choose a Preset, Frame Rate, aspect ratio and fit, then click Render. When it finishes click Open Export and save the file from the new tab.",
+    "example": "Standard 1080p, 30 fps",
+    "expect": "The progress shows a file size and an 'Open Export' button.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/timeline-editor/captions.vtt",
+     "poster": "/guides/timeline-editor/export-tab.webp",
+     "start": 103.9,
+     "end": 112.2,
+     "label": "Export tab"
+    }
+   }
   ]
  },
  {
@@ -4601,12 +5047,12 @@ export const LESSONS_STUDIO = [
    "Exports run in your browser and need full access; the queue and saved drafts stay in this browser only."
   ],
   "doIt": [
-   "Open #/render and click the approved video in the grid.",
-   "Click the Film Trailer Punch preset, then Trailer Cut, and download the teaser after 'Trailer cut exported'.",
-   "Click Social Resize, wait for 'Social variants exported' and check the framing of each file.",
-   "Click Download Frame on the best frame to save a PNG thumbnail.",
-   "Set MP4 (H.264), 30 fps and Quality 85 or higher, then click Export Video or Queue Render.",
-   "Click Save as Template so Duplicate Render can reuse the setup."
+   "Choose the approved video",
+   "Pick a preset and cut the trailer",
+   "Make the social variants",
+   "Grab a thumbnail frame",
+   "Set output and export the master",
+   "Save the setup as a template"
   ],
   "launchIt": [
    "Sell a delivery package: master, platform variants, trailer cut and a thumbnail still.",
@@ -4629,6 +5075,100 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::video-render-shot-4",
    "21-agents-and-automation::video-render-shot-5",
    "21-agents-and-automation::video-render-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Choose the approved video",
+    "body": "Open #/render and click the video the client approved in the library grid. Render only edits videos that already exist, so generate one in Video Studio first if the grid is empty.",
+    "expect": "The header shows the video's title and ID.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+     "poster": "/guides/video-render/choosing-a-video.webp",
+     "start": 14.2,
+     "end": 27.9,
+     "label": "Choosing a video"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Pick a preset and cut the trailer",
+    "body": "Click the Film Trailer Punch preset, then click Trailer Cut to build a teaser. Download it after the success message.",
+    "example": "Preset: Film Trailer Punch",
+    "expect": "A toast says 'Trailer cut exported' and the teaser downloads.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+     "poster": "/guides/video-render/presets.webp",
+     "start": 28.2,
+     "end": 40.7,
+     "label": "Presets"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Make the social variants",
+    "body": "Click Social Resize to export 9:16, 1:1, 4:5 and 16:9 files. Open each one and check that the main subject is not cropped out.",
+    "expect": "'Social variants exported' appears and four files download.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+     "poster": "/guides/video-render/trailer-cut-social-resize-remix-scene.webp",
+     "start": 92.7,
+     "end": 106,
+     "label": "Trailer Cut, Social Resize, Remix Scene"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Grab a thumbnail frame",
+    "body": "Position the video on the best frame and click Download Frame to save a PNG still you can use as a thumbnail.",
+    "expect": "'Frame downloaded' shows and the file name ends _frame.png.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+     "poster": "/guides/video-render/download-frame.webp",
+     "start": 81.5,
+     "end": 92.3,
+     "label": "Download Frame"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Set output and export the master",
+    "body": "Choose the Output Format your browser offers, Frame Rate and Quality, then click Export Video, or Queue Render if you have several jobs. Quality 85 and above is labelled a high quality master.",
+    "example": "MP4 (H.264), 30 FPS, Quality 85",
+    "expect": "'Video exported successfully' shows, or the queue offers Download render.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+     "poster": "/guides/video-render/output-settings.webp",
+     "start": 41,
+     "end": 53.5,
+     "label": "Output settings"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Save the setup as a template",
+    "body": "Click Save as Template so Duplicate Render can reuse the settings on the next video. Templates and drafts are stored in this browser only.",
+    "expect": "A toast says 'Saved as template'.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-render/captions.vtt",
+     "poster": "/guides/video-render/drafts-templates-and-saved-items.webp",
+     "start": 106.3,
+     "end": 118.8,
+     "label": "Drafts, templates and saved items"
+    }
+   }
   ]
  },
  {
@@ -4648,12 +5188,12 @@ export const LESSONS_STUDIO = [
    "Export video renders an MP4 in your browser and saves it to your library; Export JSON backs up the project."
   ],
   "doIt": [
-   "Click + Add your generations, select three video tiles and click 'Add 3 to timeline'; name the project.",
-   "In the Motion tab drag a title card to a top track and set its text in Properties, Content & style.",
-   "Upload your music in the Media tab, put it on its own track and ask the chat 'Fade the music to 40% volume'.",
-   "Trim clips to about 20 seconds with Split (S) and the side handles; use Fit and Hide track to check layers.",
-   "Add a caption strip and a transition card, then press Space to preview and Ctrl or Cmd+Z to undo any bad AI edit.",
-   "Click Export video, wait for 'Export saved to your library', then Export JSON."
+   "Add your generations to the timeline",
+   "Drag in a title card",
+   "Upload music and lower it with AI",
+   "Trim to length",
+   "Add a caption strip and transition",
+   "Export and back up"
   ],
   "launchIt": [
    "Pitch yourself as the person who turns piles of AI generations into one ready-to-post video.",
@@ -4676,6 +5216,101 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::workbench-shot-4",
    "21-agents-and-automation::workbench-shot-5",
    "21-agents-and-automation::workbench-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Add your generations to the timeline",
+    "body": "Click + Add your generations, select tiles, and click the Add to timeline button. Name the project at the top so exports are easy to find.",
+    "example": "Select 3 video tiles > Add 3 to timeline",
+    "expect": "Three clips appear on the timeline.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+     "poster": "/guides/workbench/add-your-generations.webp",
+     "start": 14.2,
+     "end": 30,
+     "label": "+ Add your generations"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Drag in a title card",
+    "body": "In the Motion tab hover thumbnails to preview, then drag a title card to a top track at the start. Select it and change its text in Properties under Content & style.",
+    "example": "Headline: Summer Sale",
+    "expect": "The preview shows your headline over the first clip.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+     "poster": "/guides/workbench/properties-inspector.webp",
+     "start": 70.8,
+     "end": 82.6,
+     "label": "Properties inspector"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Upload music and lower it with AI",
+    "body": "Upload the audio file in the Media tab and put it on its own track. Then ask Edit with AI to lower it; this needs your OpenAI key.",
+    "example": "Fade the music to 40% volume",
+    "expect": "A note like '1 change applied - Ctrl/Cmd+Z to undo' appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+     "poster": "/guides/workbench/edit-with-ai-chat.webp",
+     "start": 83,
+     "end": 97.7,
+     "label": "Edit with AI (chat)"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Trim to length",
+    "body": "Use Split (S) and drag the side handles to bring the video to about 20 seconds. Click Fit to see the whole timeline and Hide track to check what is underneath.",
+    "expect": "Total length is about 20 seconds with no hidden overlaps.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+     "poster": "/guides/workbench/timeline.webp",
+     "start": 57.5,
+     "end": 70.4,
+     "label": "Timeline"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Add a caption strip and transition",
+    "body": "Place a caption strip and a transition card from the Motion tab, then adjust Start and Duration in Timing & speed. Press Space to preview and Ctrl or Cmd+Z to undo any bad edit.",
+    "expect": "The preview plays the transition and captions smoothly.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+     "poster": "/guides/workbench/library-media-motion-sound-themes.webp",
+     "start": 30.4,
+     "end": 43.4,
+     "label": "Library: Media, Motion, Sound, Themes"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Export and back up",
+    "body": "Click Export video and keep the tab open, then click Export JSON for a project backup. The MP4 is also uploaded to your library.",
+    "expect": "'Export saved to your library' appears and a JSON file downloads.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/workbench/captions.vtt",
+     "poster": "/guides/workbench/export-video.webp",
+     "start": 98.2,
+     "end": 111.2,
+     "label": "Export video"
+    }
+   }
   ]
  },
  {
@@ -4695,12 +5330,12 @@ export const LESSONS_STUDIO = [
    "Export gives MP4 in Chrome or Edge, WebM elsewhere, plus an SRT; takes stay in this browser, so export to keep them."
   ],
   "doIt": [
-   "Open #/recorder, choose camera and microphone under Webcam and Screen capture under Display.",
-   "Open the teleprompter button, tick Show the teleprompter and paste a short script.",
-   "Press R, pause a moment, walk through your product for a minute, stop and click Save to your project.",
-   "In Edit set Landscape and add a Title scene and an End card with your handles and links.",
-   "Fix wrong caption words and delete invented words in silent stretches.",
-   "Open Export, click Export video, then Download and Download captions (SRT)."
+   "Choose devices for each view",
+   "Load a script into the teleprompter",
+   "Record and save the take",
+   "Build scenes in Edit",
+   "Fix caption words",
+   "Export the video and SRT"
   ],
   "launchIt": [
    "Offer branded tutorials and demos to software companies and coaches, with chapters, captions and an end card.",
@@ -4723,6 +5358,99 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::recorder-shot-4",
    "21-agents-and-automation::recorder-shot-5",
    "21-agents-and-automation::recorder-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Choose devices for each view",
+    "body": "Open #/recorder. Under Webcam pick your camera and microphone, and under Display pick Screen capture; each view is recorded as its own file.",
+    "expect": "Both previews show and the volume meter moves when you speak.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
+     "poster": "/guides/recorder/record.webp",
+     "start": 11.9,
+     "end": 23.5,
+     "label": "Record"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Load a script into the teleprompter",
+    "body": "Click the teleprompter button on the Webcam view, tick Show the teleprompter and paste a short script. It shows over the preview and is never recorded.",
+    "example": "Paste a 5 line product script",
+    "expect": "The script shows over the camera preview with the current line highlighted.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
+     "poster": "/guides/recorder/teleprompter.webp",
+     "start": 35.5,
+     "end": 46.7,
+     "label": "Teleprompter"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Record and save the take",
+    "body": "Press R, pause a moment before speaking, walk through your product for about a minute, then stop and click Save to your project. Captions are made automatically.",
+    "expect": "The take is listed and captions are generated, with a first-run model download.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
+     "poster": "/guides/recorder/record.webp",
+     "start": 11.9,
+     "end": 23.5,
+     "label": "Record"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Build scenes in Edit",
+    "body": "Open Edit, choose Landscape and add a Title scene and an End card with your handles and links. Record each topic as its own take so it becomes its own scene and chapter.",
+    "expect": "The preview shows your title first and the end card last.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
+     "poster": "/guides/recorder/scenes.webp",
+     "start": 47.2,
+     "end": 60.1,
+     "label": "Scenes"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Fix caption words",
+    "body": "Click any wrong word in the preview to correct it, and delete invented words in silent stretches. Changes save at once.",
+    "expect": "Corrected words show in the preview captions.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
+     "poster": "/guides/recorder/captions.webp",
+     "start": 60.2,
+     "end": 69.3,
+     "label": "Captions"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Export the video and SRT",
+    "body": "Open Export and click Export video, then Download and Download captions (SRT). MP4 needs Chrome or Edge; other browsers export WebM.",
+    "expect": "A progress bar finishes and both files download.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/recorder/captions.vtt",
+     "poster": "/guides/recorder/export.webp",
+     "start": 69.8,
+     "end": 80.5,
+     "label": "Export"
+    }
+   }
   ]
  },
  {
@@ -4742,12 +5470,12 @@ export const LESSONS_STUDIO = [
    "Videos over the size limit are rejected, and an unpublished page will not open, so publish and test the link."
   ],
   "doIt": [
-   "In Library choose Create landing page on the finished sales video.",
-   "Pick a design, check the live preview and apply your saved brand.",
-   "Write one headline and one call to action such as 'Book a free consultation'; accept AI rewrites only if they sound right.",
-   "Switch on the lead form and keep it short.",
-   "Attach a customer, use first name and company tokens, and preview the page.",
-   "Publish, open the /p/<slug> link in a private window, submit the form yourself and check statistics and contacts."
+   "Start from a finished video",
+   "Pick a design and apply your brand",
+   "Write one headline and one call to action",
+   "Turn on the lead form",
+   "Personalize for one customer",
+   "Publish and test the link"
   ],
   "launchIt": [
    "Sell a video plus landing page package to local businesses, with a monthly report of views and leads.",
@@ -4774,6 +5502,100 @@ export const LESSONS_STUDIO = [
    "studio-guides::retarget-viewer",
    "studio-guides::retarget-stats",
    "studio-guides::retarget-alert-audience"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Start from a finished video",
+    "body": "In Library choose Create landing page on the finished sales video, or press Video Pages in the top bar. If the video needs changes, edit it in the Timeline Editor first.",
+    "expect": "The page builder opens with your video loaded.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "start": 14.3,
+     "end": 23.1,
+     "label": "Page design"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Pick a design and apply your brand",
+    "body": "Choose a page design and check the live preview, then apply a saved brand so colors and logo match the business.",
+    "expect": "The preview shows your video in the chosen layout with brand styling.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "start": 14.3,
+     "end": 23.1,
+     "label": "Page design"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Write one headline and one call to action",
+    "body": "Edit the sections with a single clear action. Try the AI rewrite and accept only copy that sounds like the business.",
+    "example": "Book a free consultation",
+    "expect": "The page shows one headline and one call to action button.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "start": 14.3,
+     "end": 23.1,
+     "label": "Page design"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Turn on the lead form",
+    "body": "Switch on the lead form so visitors can leave their name and email next to the video. Keep it short, since each submission lands in your contacts.",
+    "expect": "The form appears next to the video in the preview.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "start": 37,
+     "end": 46.1,
+     "label": "Lead form"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Personalize for one customer",
+    "body": "Attach a customer in the customer panel and use tokens such as first name and company in the text. Preview the page as that customer.",
+    "example": "Hi {{firstname}}, here is a video for {{company}}",
+    "expect": "The preview replaces the tokens with the customer's details.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "start": 23.5,
+     "end": 36.5,
+     "label": "Customer personalisation"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Publish and test the link",
+    "body": "Publish, copy the /p/<slug> link and open it in a private window. Submit the form yourself, then check page statistics and contacts.",
+    "expect": "The page opens publicly and your test contact appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-pages/poster.webp",
+     "start": 37,
+     "end": 46.1,
+     "label": "Lead form"
+    }
+   }
   ]
  },
  {
@@ -4793,12 +5615,12 @@ export const LESSONS_STUDIO = [
    "Strong briefs name purpose, audience, sections, colors and tone; change one thing per follow-up message."
   ],
   "doIt": [
-   "Open Website Builder and add your provider key in Settings, Providers, picking a free tier or cheap model first.",
-   "Prompt: 'One-page portfolio for a wedding photographer: hero, 12 image gallery, about, three packages, contact form, white with sage green accents.'",
-   "Check the live preview in a phone-size window for missing sections or placeholder text.",
-   "Refine one change at a time, such as 'Make the hero headline larger', and attach her images with Upload files.",
-   "Click Deploy, open the public URL and test every link and the form.",
-   "Download the ZIP as a backup and Star the project."
+   "Open the builder and add a provider key",
+   "Write a concrete brief",
+   "Check the live preview",
+   "Refine one change at a time",
+   "Deploy and test the public site",
+   "Download the code and star the project"
   ],
   "launchIt": [
    "Offer one-page sites and campaign microsites, delivering the live link and the ZIP so the client owns the code.",
@@ -4815,6 +5637,101 @@ export const LESSONS_STUDIO = [
   ],
   "relatedAssetIds": [
    "21-agents-and-automation::website-builder-tour"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open the builder and add a provider key",
+    "body": "Open Website Builder and let it connect your SmartVid account. In Settings, Providers add your AI provider key, since the AI runs on your key and your provider bills you directly.",
+    "example": "Settings > Providers > API Keys & Model Providers",
+    "expect": "A model appears in the selector instead of \"Please select a model first.\"",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
+     "start": 39.8,
+     "end": 55.6,
+     "label": "Model and provider keys"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Write a concrete brief",
+    "body": "On the Dashboard describe purpose, sections, colors and tone, choose a model and send. Specific briefs give better first results than short ones.",
+    "example": "One-page portfolio for a wedding photographer: hero, 12 image gallery, about, three packages, contact form, white with sage green accents.",
+    "expect": "The agent starts building and a live preview appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
+     "start": 27,
+     "end": 40.6,
+     "label": "Prompt box"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Check the live preview",
+    "body": "Review the preview in a phone-size window for missing sections or placeholder text before you refine anything.",
+    "expect": "All requested sections are present and readable on a narrow screen.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
+     "start": 54.3,
+     "end": 69,
+     "label": "Live preview and iteration"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Refine one change at a time",
+    "body": "Send single-change follow-ups so you can see what each does, and attach the client's images with Upload files.",
+    "example": "Make the hero headline larger",
+    "expect": "The preview shows exactly that one change.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
+     "start": 54.3,
+     "end": 69,
+     "label": "Live preview and iteration"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Deploy and test the public site",
+    "body": "Click Deploy, wait for the public URL and open it. Test every link and the contact form on the live site.",
+    "expect": "A public URL opens the site and the form works.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
+     "start": 67.5,
+     "end": 79.4,
+     "label": "Deploy"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Download the code and star the project",
+    "body": "Download the ZIP as a backup, or to host it yourself, and Star the project so it is easy to find on the Dashboard.",
+    "expect": "A ZIP downloads and the project shows under Starred.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/captions.vtt",
+     "poster": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/website-builder/poster.webp",
+     "start": 78.8,
+     "end": 92.1,
+     "label": "Download code"
+    }
+   }
   ]
  },
  {
@@ -4834,11 +5751,11 @@ export const LESSONS_STUDIO = [
    "A lead is a prospect, not permission; review the website and only contact people you can reach legitimately."
   ],
   "doIt": [
-   "Open #/leadfinder, click Find businesses, choose Home Contractors, enter 'Tampa, Florida' and click 25 mi.",
-   "Click Find Businesses and open the top results' websites to judge who would benefit from video.",
-   "Select a business, run Find My Brand on its website, save the lead and set the stage to Qualified.",
-   "Add a Note such as 'No video on homepage, strong reviews' and star the best leads.",
-   "Click Refresh on Saved leads and move stages honestly, such as Demo Created or Contacted."
+   "Open the search and choose a niche",
+   "Enter a location and radius",
+   "Judge prospects by their websites",
+   "Save the lead and set its stage",
+   "Refresh and keep stages honest"
   ],
   "launchIt": [
    "Run a weekly routine: 10 qualified leads in one niche, one demo each, tracked through the pipeline.",
@@ -4861,6 +5778,86 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::lead-finder-shot-4",
    "21-agents-and-automation::lead-finder-shot-5",
    "21-agents-and-automation::lead-finder-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open the search and choose a niche",
+    "body": "Open #/leadfinder and click Find businesses. Pick a Business Type / Niche from the supported list so the server accepts the search.",
+    "example": "Home Contractors",
+    "expect": "The Find Local Business step shows your niche selected.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/captions.vtt",
+     "poster": "/guides/lead-finder/niches.webp",
+     "start": 32.3,
+     "end": 43.1,
+     "label": "Niches"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Enter a location and radius",
+    "body": "Type a city and click a Search Radius button, which runs the search at that distance. Results come from OpenStreetMap and may lack phones or websites.",
+    "example": "Tampa, Florida, 25 mi",
+    "expect": "Scored businesses appear under Search Results.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/captions.vtt",
+     "poster": "/guides/lead-finder/search-radius.webp",
+     "start": 43.4,
+     "end": 56.5,
+     "label": "Search Radius"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Judge prospects by their websites",
+    "body": "Open the top results' websites and decide who would benefit from video. Select one business and run Find My Brand on its site to pull the logo and photos.",
+    "expect": "A summary shows the details found and a logo marked Found.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/captions.vtt",
+     "poster": "/guides/lead-finder/find-my-brand-button.webp",
+     "start": 57,
+     "end": 71.7,
+     "label": "Find My Brand button"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Save the lead and set its stage",
+    "body": "Save the lead, set Lead stage to Qualified and add a Notes entry. Saving needs you to be signed in.",
+    "example": "Note: No video on homepage, strong reviews",
+    "expect": "The lead appears under Saved leads with its stage badge.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/captions.vtt",
+     "poster": "/guides/lead-finder/pipeline-stages.webp",
+     "start": 84.8,
+     "end": 96.3,
+     "label": "Pipeline stages"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Refresh and keep stages honest",
+    "body": "Click Refresh on Saved leads and check the count in the heading. Move stages as you work, such as Demo Created or Contacted, and star the best leads.",
+    "expect": "The list count and stage badges match your work.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/lead-finder/captions.vtt",
+     "poster": "/guides/lead-finder/saved-leads.webp",
+     "start": 72.1,
+     "end": 84.4,
+     "label": "Saved leads"
+    }
+   }
   ]
  },
  {
@@ -4881,12 +5878,13 @@ export const LESSONS_STUDIO = [
    "The app does not send email itself, and links contain the contact's name and company, so contact only people you legitimately can."
   ],
   "doIt": [
-   "Click + New dynamic video, choose Both, record about 45 seconds after a two-second pause and click Use this take.",
-   "Choose My cloned voice, tick 'This is my own voice', click Clone from my recording and wait for 'Cloned voice ready'.",
-   "Type 'Hi {{firstname}}!', pick there as fallback, click Generate greeting and preview with a name like Mike.",
-   "Set a header and message with {{firstname}} and a booking button with an https:// link, and test the link.",
-   "Import a CSV with First name, Email, Company and Website, then click Generate campaign after confirming the cost.",
-   "Open two personal links, then Copy link or Download the .csv, and check Campaigns for who watched and clicked."
+   "Record your video with a pause",
+   "Clone your own voice",
+   "Write the greeting and fallback",
+   "Set up the landing page",
+   "Import your contacts",
+   "Generate and share the links",
+   "Track who watched"
   ],
   "launchIt": [
    "Offer personalized video outreach to agencies and sales teams: you handle script, list prep and setup.",
@@ -4909,6 +5907,116 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::video-outreach-shot-4",
    "21-agents-and-automation::video-outreach-shot-5",
    "21-agents-and-automation::video-outreach-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Record your video with a pause",
+    "body": "Click + New dynamic video, open Record and choose Both. Start with a two-second pause because the greeting plays there, record about 45 seconds and click Use this take.",
+    "expect": "Your recording card shows its length and that it has sound.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+     "poster": "/guides/video-outreach/record.webp",
+     "start": 14.2,
+     "end": 26.5,
+     "label": "Record"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Clone your own voice",
+    "body": "Choose My cloned voice, tick 'This is my own voice' and click Clone from my recording. This needs your MuAPI key and at least 10 seconds of speech; clone only your own voice.",
+    "expect": "'Cloned voice ready' appears.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+     "poster": "/guides/video-outreach/clone-your-voice.webp",
+     "start": 37.7,
+     "end": 50.8,
+     "label": "Clone your voice"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Write the greeting and fallback",
+    "body": "Type the greeting with a token, pick there as the fallback and click Generate greeting. Each generate or preview is a paid speech request on your MuAPI key.",
+    "example": "Hi {{firstname}}!",
+    "expect": "Previewing with the name Mike plays the greeting in your voice.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+     "poster": "/guides/video-outreach/greeting-and-fallback.webp",
+     "start": 51.2,
+     "end": 63.9,
+     "label": "Greeting and fallback"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Set up the landing page",
+    "body": "Write a header and message with tokens and add a booking button with an https:// link. Test that link yourself before sharing.",
+    "example": "Header: A quick idea for {{company}}",
+    "expect": "The live preview shows a sample contact and a working booking button.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+     "poster": "/guides/video-outreach/customize-the-landing-page.webp",
+     "start": 63.9,
+     "end": 76.1,
+     "label": "Customize the landing page"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Import your contacts",
+    "body": "Upload a .csv, match the columns and click Import. Rows without a name or email are skipped and repeated emails are added once; use only people you can legitimately contact.",
+    "example": "First name, Email, Company, Website",
+    "expect": "The contact list on the right shows everyone imported.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+     "poster": "/guides/video-outreach/contacts.webp",
+     "start": 76.5,
+     "end": 97.5,
+     "label": "Contacts"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Generate and share the links",
+    "body": "Confirm the cost prompt and click Generate campaign. Open two personal links to check the greeting, then use Copy link or Download the .csv of links to paste into your own email tool.",
+    "expect": "Each contact has a personal link and the app does not send email itself.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+     "poster": "/guides/video-outreach/generate-campaign.webp",
+     "start": 97.9,
+     "end": 106.4,
+     "label": "Generate campaign"
+    }
+   },
+   {
+    "n": 7,
+    "title": "Track who watched",
+    "body": "Open Campaigns to see videos, how many watched and button clicks, and per-contact views. Follow up with people who watched.",
+    "expect": "Your campaign row shows watched and click counts.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/video-outreach/captions.vtt",
+     "poster": "/guides/video-outreach/campaigns.webp",
+     "start": 106.8,
+     "end": 116.1,
+     "label": "Campaigns"
+    }
+   }
   ]
  },
  {
@@ -4928,12 +6036,12 @@ export const LESSONS_STUDIO = [
    "Thumbnail creates an AI thumbnail (required on Instagram), and Copy has an Enhance button."
   ],
   "doIt": [
-   "Open #/smart-video-scheduler, click Publish, then Publish to Social.",
-   "On Media paste the public video link and confirm it plays.",
-   "On Thumbnail create an AI one such as 'Bold title text, product on the left, bright background'.",
-   "On Copy write title, description and caption, click Enhance and edit what it suggests.",
-   "On Platform connect your account, check it shows as connected, then review Preview and publish.",
-   "Open the platform and confirm the post and thumbnail are live."
+   "Open the scheduler and the Publish tab",
+   "Add the media link",
+   "Create an AI thumbnail",
+   "Write and enhance the copy",
+   "Connect an account and publish",
+   "Verify the live post"
   ],
   "launchIt": [
    "Use it as the last step of a content service: video, thumbnail and caption, published to the client's account with permission.",
@@ -4953,6 +6061,100 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::smart-video-scheduler-shot-1",
    "21-agents-and-automation::smart-video-scheduler-shot-2",
    "21-agents-and-automation::smart-video-scheduler-shot-3"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open the scheduler and the Publish tab",
+    "body": "Open #/smart-video-scheduler. Calendar and Analytics are placeholders with no data, so go to the Publish tab and click Publish to Social.",
+    "expect": "The tab shows 'Publish a video' and the Publish to Social window opens.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
+     "start": 23.5,
+     "end": 38.7,
+     "label": "Publish tab"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Add the media link",
+    "body": "On the Media step paste the public link to your finished video and confirm it plays. You also need a connected account and your muapi API key.",
+    "example": "Public link to your MP4",
+    "expect": "The video loads in the window.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
+     "start": 23.5,
+     "end": 38.7,
+     "label": "Publish tab"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Create an AI thumbnail",
+    "body": "On the Thumbnail step describe the image you want. Instagram requires a thumbnail, and on YouTube it is applied after the upload.",
+    "example": "Bold title text, product on the left, bright background",
+    "expect": "A thumbnail is generated that you would actually use.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
+     "start": 23.5,
+     "end": 38.7,
+     "label": "Publish tab"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Write and enhance the copy",
+    "body": "On the Copy step write the title, description and caption, then click Enhance. Read the suggestion and edit it yourself before accepting.",
+    "expect": "Your final caption includes your own edits.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
+     "start": 23.5,
+     "end": 38.7,
+     "label": "Publish tab"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Connect an account and publish",
+    "body": "On the Platform step use Connect YouTube, TikTok, Instagram or Facebook and check the account shows as connected. Review Preview, then publish; there is no date or time picker, so it posts now.",
+    "expect": "The post goes live immediately on the chosen account.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+     "poster": "/guides/smart-video-scheduler/publish-tab.webp",
+     "start": 23.5,
+     "end": 38.7,
+     "label": "Publish tab"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Verify the live post",
+    "body": "Open the platform and confirm the post, caption and thumbnail are live. Note the steps for your client handoff.",
+    "expect": "The post is visible with its thumbnail on the platform.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smart-video-scheduler/captions.vtt",
+     "poster": "/guides/smart-video-scheduler/calendar-tab.webp",
+     "start": 13.3,
+     "end": 23,
+     "label": "Calendar tab"
+    }
+   }
   ]
  },
  {
@@ -4972,12 +6174,12 @@ export const LESSONS_STUDIO = [
    "Check SPF, DKIM and DMARC, keep sends modest, run a Placement test and keep the Suppression list current."
   ],
   "doIt": [
-   "Open #/smartwarmupai and Accounts; in demo mode treat everything as practice, otherwise click Add account.",
-   "Open the mailbox, check Domain authentication for SPF, DKIM and DMARC and click Start warmup on the Warmup tab.",
-   "In Contacts click Import, upload a CSV of properly sourced prospects and map the columns.",
-   "In Campaigns click New campaign, add two Email steps, turn on Stop on reply and Unsubscribe header and set a low daily cap.",
-   "Run a Placement test, launch, and work replies in Inbox.",
-   "Review Analytics and Deliverability and slow down if the spam rate is high."
+   "Open the dashboard and check the mode",
+   "Check authentication and start warmup",
+   "Import properly sourced contacts",
+   "Build a safe two-step campaign",
+   "Run a placement test and work replies",
+   "Review results and slow down if needed"
   ],
   "launchIt": [
    "Offer cold email setup for B2B clients: warm mailboxes, build the sequence, handle replies and share Reports.",
@@ -5000,6 +6202,101 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::smartwarmupai-shot-4",
    "21-agents-and-automation::smartwarmupai-shot-5",
    "21-agents-and-automation::smartwarmupai-shot-6"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Open the dashboard and check the mode",
+    "body": "Open #/smartwarmupai and go to Accounts. In demo mode the numbers are samples, nothing is sent and edits vanish on reload, so treat it as practice; real use needs a real backend.",
+    "expect": "The Accounts list shows mailboxes with Warmup, Inbox and Health.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+     "poster": "/guides/smartwarmupai/connect-mailboxes-accounts.webp",
+     "start": 12.9,
+     "end": 25.8,
+     "label": "Connect mailboxes (Accounts)"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Check authentication and start warmup",
+    "body": "Open a mailbox, check Domain authentication for SPF, DKIM and DMARC, then on the Warmup tab click Start warmup. The Help default is 10 emails a day rising by 1 to 40.",
+    "example": "Start 10, daily increase 1, max 40",
+    "expect": "The drawer shows Warmup today and Days warming.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+     "poster": "/guides/smartwarmupai/warmup.webp",
+     "start": 26.1,
+     "end": 39.4,
+     "label": "Warmup"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Import properly sourced contacts",
+    "body": "In Contacts click Import, upload a CSV, map the columns and review. Only import prospects you have a legitimate reason to email.",
+    "example": "prospects.csv",
+    "expect": "The imported people show on All contacts.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+     "poster": "/guides/smartwarmupai/contacts.webp",
+     "start": 63.8,
+     "end": 76.3,
+     "label": "Contacts"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Build a safe two-step campaign",
+    "body": "In Campaigns click New campaign, add two Email steps and turn on Stop on reply and Unsubscribe header. Set a low Maximum per mailbox per day.",
+    "example": "Step 2 follow-up after 3 days",
+    "expect": "Review and launch shows a Launch plan with both steps.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+     "poster": "/guides/smartwarmupai/campaigns-and-sequences.webp",
+     "start": 39.7,
+     "end": 51.5,
+     "label": "Campaigns and sequences"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Run a placement test and work replies",
+    "body": "Run a Placement test before a big send, launch, and handle prospect replies in the Inbox views such as Action required and Hot leads.",
+    "expect": "Test results show and replies appear in one inbox.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+     "poster": "/guides/smartwarmupai/inbox.webp",
+     "start": 51.8,
+     "end": 63.4,
+     "label": "Inbox"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Review results and slow down if needed",
+    "body": "Open Analytics and Deliverability to review Emails sent, Reply rate, Inbox rate and Spam rate. If spam is high, lower daily sends and fix authentication before sending more.",
+    "expect": "You can read inbox and spam rates per mailbox.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai/captions.vtt",
+     "poster": "/guides/smartwarmupai/deliverability-and-placement-tests.webp",
+     "start": 101.9,
+     "end": 114.1,
+     "label": "Deliverability and Placement tests"
+    }
+   }
   ]
  },
  {
@@ -5019,12 +6316,12 @@ export const LESSONS_STUDIO = [
    "Free Captions transcribes on your device with Whisper; download the MP4 and .srt or Save captioned to library."
   ],
   "doIt": [
-   "Load a template first to see a finished project at no cost, then click New project.",
-   "Type 'Why does the moon look bigger near the horizon?' and click Write script.",
-   "Tighten the hook, cut repeated beats, then click Approve script.",
-   "Pick a Look and voice, generate character sheets and keyframes, and Redo only what is wrong.",
-   "Click Animate clips and confirm, then Render final cut and Download MP4.",
-   "Click Free Captions, fix words, render, then Save captioned to library and download the .srt."
+   "Explore a template for free",
+   "Write the script from a question",
+   "Tighten and approve the script",
+   "Generate characters and keyframes",
+   "Animate clips and render the final cut",
+   "Burn in free captions"
   ],
   "launchIt": [
    "Run a recurring short series of curiosity questions or explainers in one consistent style.",
@@ -5045,6 +6342,99 @@ export const LESSONS_STUDIO = [
    "21-agents-and-automation::zack-d-studio-shot-2",
    "21-agents-and-automation::zack-d-studio-shot-3",
    "21-agents-and-automation::zack-d-studio-shot-4"
+  ],
+  "steps": [
+   {
+    "n": 1,
+    "title": "Explore a template for free",
+    "body": "Load a template to see a finished project. Loading a template never calls a paid API, so you can learn the flow without spending credits; then click New project.",
+    "expect": "A script or finished project loads with no credit charge.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
+     "poster": "/guides/zack-d-studio/templates.webp",
+     "start": 14.3,
+     "end": 28.1,
+     "label": "Templates"
+    }
+   },
+   {
+    "n": 2,
+    "title": "Write the script from a question",
+    "body": "Type a question and click Write script. The script appears as editable beat cards.",
+    "example": "Why does the moon look bigger near the horizon?",
+    "expect": "Beat cards appear and the button now says Approve script.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
+     "poster": "/guides/zack-d-studio/pipeline-button.webp",
+     "start": 28.5,
+     "end": 42.7,
+     "label": "Pipeline button"
+    }
+   },
+   {
+    "n": 3,
+    "title": "Tighten and approve the script",
+    "body": "Sharpen the hook, cut repeated beats, then click Approve script. Approving locks the plan before any paid step runs.",
+    "expect": "The button changes to Generate character sheets.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
+     "poster": "/guides/zack-d-studio/approve-script.webp",
+     "start": 43.1,
+     "end": 56.4,
+     "label": "Approve script"
+    }
+   },
+   {
+    "n": 4,
+    "title": "Generate characters and keyframes",
+    "body": "Pick a Look and voice, then run Generate character sheets and Generate keyframes, confirming each cost. Use Redo only on an item that is wrong.",
+    "expect": "Sheets and keyframes appear and a failed one can be redone.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
+     "poster": "/guides/zack-d-studio/pipeline-button.webp",
+     "start": 28.5,
+     "end": 42.7,
+     "label": "Pipeline button"
+    }
+   },
+   {
+    "n": 5,
+    "title": "Animate clips and render the final cut",
+    "body": "Click Animate clips and confirm, then Render final cut, which assembles in your browser. Download the MP4 right away.",
+    "expect": "The final cut plays and Download MP4 is available.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
+     "poster": "/guides/zack-d-studio/pipeline-button.webp",
+     "start": 28.5,
+     "end": 42.7,
+     "label": "Pipeline button"
+    }
+   },
+   {
+    "n": 6,
+    "title": "Burn in free captions",
+    "body": "Under the final cut click Free Captions, fix wrong words, pick a look and render. Then use Save captioned to library and Download captions (.srt).",
+    "expect": "A captioned video plays and the .srt downloads.",
+    "media": {
+     "type": "clip",
+     "src": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/tour.mp4",
+     "captions": "https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/zack-d-studio/captions.vtt",
+     "poster": "/guides/zack-d-studio/burn-captions.webp",
+     "start": 56.9,
+     "end": 70.9,
+     "label": "Burn captions"
+    }
+   }
   ]
  },
  {

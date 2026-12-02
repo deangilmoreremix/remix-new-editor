@@ -1,6 +1,79 @@
-# Website Builder
+# Build and Publish a Website from a Written Brief
 
-> Build and publish a full website from a prompt using your own AI key.
+> Describe a landing page or portfolio, preview it live, refine it by chat, then deploy a public link or download the code.
+
+**Track:** AI Agents & Automation  
+**Time:** ~40 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A photographer wants a one-page portfolio with a gallery, about section and contact form live this week. A developer is too slow and templates feel generic. You need a real, shareable site from a written brief that you can refine and hand over.
+
+## The Concept
+
+- Website Builder (the OpenThorn builder) signs in with your SmartVideo account and builds websites, not videos.
+- It runs on your own AI provider key added under Settings, Providers; your provider bills you directly.
+- Describe the site in 'Describe your website idea', preview it live and keep chatting to change it.
+- Deploy returns a public URL, and you can download the source as a ZIP at any time.
+- Strong briefs name purpose, audience, sections, colors and tone; change one thing per follow-up message.
+
+## Do It
+
+### Step 1: Open the builder and add a provider key
+
+Open Website Builder and let it connect your SmartVid account. In Settings, Providers add your AI provider key, since the AI runs on your key and your provider bills you directly.
+
+* *Example:* Settings > Providers > API Keys & Model Providers
+* *You should see:* A model appears in the selector instead of "Please select a model first."
+
+### Step 2: Write a concrete brief
+
+On the Dashboard describe purpose, sections, colors and tone, choose a model and send. Specific briefs give better first results than short ones.
+
+* *Example:* One-page portfolio for a wedding photographer: hero, 12 image gallery, about, three packages, contact form, white with sage green accents.
+* *You should see:* The agent starts building and a live preview appears.
+
+### Step 3: Check the live preview
+
+Review the preview in a phone-size window for missing sections or placeholder text before you refine anything.
+
+* *You should see:* All requested sections are present and readable on a narrow screen.
+
+### Step 4: Refine one change at a time
+
+Send single-change follow-ups so you can see what each does, and attach the client's images with Upload files.
+
+* *Example:* Make the hero headline larger
+* *You should see:* The preview shows exactly that one change.
+
+### Step 5: Deploy and test the public site
+
+Click Deploy, wait for the public URL and open it. Test every link and the contact form on the live site.
+
+* *You should see:* A public URL opens the site and the form works.
+
+### Step 6: Download the code and star the project
+
+Download the ZIP as a backup, or to host it yourself, and Star the project so it is easy to find on the Dashboard.
+
+* *You should see:* A ZIP downloads and the project shows under Starred.
+
+## Launch It
+
+- Offer one-page sites and campaign microsites, delivering the live link and the ZIP so the client owns the code.
+- Charge for your brief, edits and testing, and be clear that provider costs on a client's own key are separate.
+- Link a launch microsite from your promo video, and keep provider keys private, rotating any exposed one.
+
+## Exercises
+
+- Easy: Build a one-page site from a three-sentence brief. Success: the preview shows a hero and three matching sections.
+- Medium: Make three single-change refinements and deploy. Success: the public URL shows all three changes.
+- Hard: Build, deploy and phone-test a portfolio with a client's own images. Success: the live link and the ZIP are ready to hand over.
+
+---
+
+## Reference
 
 ## What it is
 

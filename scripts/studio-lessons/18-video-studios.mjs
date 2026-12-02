@@ -107,8 +107,7 @@ export default {
         "title": "Pick model, ratio and resolution, then generate",
         "body": "Choose 21:9 for a cinematic frame, pick your model, and only then pick the resolution, since it resets on model change. Press generate and wait for 'SHOOTING...' to finish.",
         "example": "21:9, 2K",
-        "expect": "The clip shows a visible push-in and a dark noir grade, even if loosely followed.",
-        "feature": "film-look"
+        "expect": "The clip shows a visible push-in and a dark noir grade, even if loosely followed."
       },
       {
         "title": "Test the look as a still first",
@@ -431,8 +430,7 @@ export default {
         "title": "Make the audio first",
         "body": "Lip Sync Studio is driven by an audio file, not typed text. Create a short greeting in Audio Studio without music and download it.",
         "example": "Thanks for your order, here is how to get started",
-        "expect": "You have a clean audio file of about 20 seconds.",
-        "feature": "optional-prompt"
+        "expect": "You have a clean audio file of about 20 seconds."
       },
       {
         "title": "Use Portrait Image mode",

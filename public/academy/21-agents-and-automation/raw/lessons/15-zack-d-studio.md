@@ -1,6 +1,77 @@
-# Zack D Studio
+# Go from One Question to a Finished Short Video
 
-> One question to a finished short video: script, characters, keyframes, clips and final cut.
+> Type a question, approve the script, then run characters, keyframes, clips and final cut step by step, with free on-device captions.
+
+**Track:** AI Agents & Automation  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You want to post a short explainer every few days, but scripting, characters, shots and assembly take hours and you fear wasting credits. You need a guided pipeline from one question where you fix the story before the costly steps run.
+
+## The Concept
+
+- One pipeline button steps through Write script, Approve script, character sheets, keyframes, Animate clips and Render final cut.
+- The script is editable beat cards; approving locks the plan and unlocks the paid steps.
+- Character sheets, keyframes and clips use credits and ask for confirmation; captions are free.
+- Use Redo on one failed item instead of restarting, and load a Template to explore without any paid call.
+- Free Captions transcribes on your device with Whisper; download the MP4 and .srt or Save captioned to library.
+
+## Do It
+
+### Step 1: Explore a template for free
+
+Load a template to see a finished project. Loading a template never calls a paid API, so you can learn the flow without spending credits; then click New project.
+
+* *You should see:* A script or finished project loads with no credit charge.
+
+### Step 2: Write the script from a question
+
+Type a question and click Write script. The script appears as editable beat cards.
+
+* *Example:* Why does the moon look bigger near the horizon?
+* *You should see:* Beat cards appear and the button now says Approve script.
+
+### Step 3: Tighten and approve the script
+
+Sharpen the hook, cut repeated beats, then click Approve script. Approving locks the plan before any paid step runs.
+
+* *You should see:* The button changes to Generate character sheets.
+
+### Step 4: Generate characters and keyframes
+
+Pick a Look and voice, then run Generate character sheets and Generate keyframes, confirming each cost. Use Redo only on an item that is wrong.
+
+* *You should see:* Sheets and keyframes appear and a failed one can be redone.
+
+### Step 5: Animate clips and render the final cut
+
+Click Animate clips and confirm, then Render final cut, which assembles in your browser. Download the MP4 right away.
+
+* *You should see:* The final cut plays and Download MP4 is available.
+
+### Step 6: Burn in free captions
+
+Under the final cut click Free Captions, fix wrong words, pick a look and render. Then use Save captioned to library and Download captions (.srt).
+
+* *You should see:* A captioned video plays and the .srt downloads.
+
+## Launch It
+
+- Run a recurring short series of curiosity questions or explainers in one consistent style.
+- Sell the format to clients with a topic but no time: approve the script with them, deliver the captioned MP4 and SRT.
+- Download the final cut right away, keep the approved script and disclose AI content where platforms require it.
+
+## Exercises
+
+- Easy: Open a template and read its script. Success: you name each pipeline step and which ones cost credits.
+- Medium: Write and approve a script for your own question with two edited beats. Success: it is approved and you explain each change.
+- Hard: Produce one full short with at least one Redo and free captions. Success: the captioned MP4 and SRT download and you list what you redid.
+
+---
+
+## Reference
 
 ## What it is
 

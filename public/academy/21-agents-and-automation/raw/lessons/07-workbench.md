@@ -1,6 +1,79 @@
-# Workbench
+# Combine AI Clips, Titles and Sound into One Finished Video
 
-> Edit your generations with motion cards, sound and AI chat on a multi-track timeline.
+> Bring your generations onto a timeline, add motion cards and captions, use AI chat for quick edits, and export an MP4 to your library.
+
+**Track:** AI Agents & Automation  
+**Time:** ~35 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+You generated six AI clips, a product image and a music track in different studios, and a client wants one 20 second ad with a title card. Stitching the pieces elsewhere is slow. You need one place to arrange, retitle and export.
+
+## The Concept
+
+- Workbench has Media, Motion, Sound and Themes tabs, a preview, a Properties inspector and a multi-track timeline where upper tracks cover lower ones.
+- Add media with + Add your generations or Upload from computer (50 MB video, 10 MB images, 10 MB audio).
+- Director, Timeline and Video Agent results are not offered in the picker; download and upload them instead.
+- Edit with AI needs your OpenAI key, applies only valid edits and can be undone with Ctrl or Cmd+Z.
+- Export video renders an MP4 in your browser and saves it to your library; Export JSON backs up the project.
+
+## Do It
+
+### Step 1: Add your generations to the timeline
+
+Click + Add your generations, select tiles, and click the Add to timeline button. Name the project at the top so exports are easy to find.
+
+* *Example:* Select 3 video tiles > Add 3 to timeline
+* *You should see:* Three clips appear on the timeline.
+
+### Step 2: Drag in a title card
+
+In the Motion tab hover thumbnails to preview, then drag a title card to a top track at the start. Select it and change its text in Properties under Content & style.
+
+* *Example:* Headline: Summer Sale
+* *You should see:* The preview shows your headline over the first clip.
+
+### Step 3: Upload music and lower it with AI
+
+Upload the audio file in the Media tab and put it on its own track. Then ask Edit with AI to lower it; this needs your OpenAI key.
+
+* *Example:* Fade the music to 40% volume
+* *You should see:* A note like '1 change applied - Ctrl/Cmd+Z to undo' appears.
+
+### Step 4: Trim to length
+
+Use Split (S) and drag the side handles to bring the video to about 20 seconds. Click Fit to see the whole timeline and Hide track to check what is underneath.
+
+* *You should see:* Total length is about 20 seconds with no hidden overlaps.
+
+### Step 5: Add a caption strip and transition
+
+Place a caption strip and a transition card from the Motion tab, then adjust Start and Duration in Timing & speed. Press Space to preview and Ctrl or Cmd+Z to undo any bad edit.
+
+* *You should see:* The preview plays the transition and captions smoothly.
+
+### Step 6: Export and back up
+
+Click Export video and keep the tab open, then click Export JSON for a project backup. The MP4 is also uploaded to your library.
+
+* *You should see:* 'Export saved to your library' appears and a JSON file downloads.
+
+## Launch It
+
+- Pitch yourself as the person who turns piles of AI generations into one ready-to-post video.
+- Build a reusable social layout: title on top, footage below, caption strip and music; swap media per client.
+- Deliver the project JSON with the MP4 for retainer clients so revisions start from your edit.
+
+## Exercises
+
+- Easy: Add two generations and export a short MP4. Success: it plays and appears in your library.
+- Medium: Add a title card, caption strip and music on separate tracks. Success: your text sits over footage and the music is lowered.
+- Hard: Build a 20 second ad from four clips with a transition, using two AI edits and one manual fix. Success: it exports cleanly and you saved a JSON backup.
+
+---
+
+## Reference
 
 ## What it is
 

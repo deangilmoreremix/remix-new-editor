@@ -1,6 +1,82 @@
-# Animation Agent
+# Turn a Text Description into a Rendered Motion Graphic
 
-> Describe an animation and the agent writes, previews and renders it as an MP4.
+> Describe an animated title, chart or chat mockup, refine it by chatting, and render a finished MP4 you can post or hand to a client.
+
+**Track:** AI Agents & Automation  
+**Time:** ~30 minutes  
+**Prerequisites:** None
+
+## The Problem
+
+A gym owner wants an animated bar chart of member growth for Monday's post and a kinetic title for her next video. You do not code and want no After Effects job. You need plain English in, an MP4 with her real numbers out.
+
+## The Concept
+
+- Video Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.
+- It runs on your own OpenAI key, saved in Settings, API keys (OpenAI API Key); your OpenAI account pays for usage.
+- Prompts must describe something visual; questions and essays are rejected with 'No valid motion graphics prompt.'
+- Follow-up chat applies small edits to the code or a full rewrite; vague edits can fail, so name the exact text.
+- Type real numbers into the prompt, and give a public image URL if a logo must appear; attached images are reference only.
+- Length comes from Duration (1 to 1000 frames) and FPS (1 to 60) in Settings: 150 frames at 30 FPS is 5 seconds.
+
+## Do It
+
+### Step 1: Add your OpenAI key in Settings
+
+Video Agent runs on your own OpenAI key, so nothing generates without it. Open Settings, API keys, paste the OpenAI API Key and save, then open Video Agent from the Agents group.
+
+* *Example:* Settings > API keys > OpenAI API Key
+* *You should see:* No 'add your OpenAI key' message appears when you open the prompt box.
+
+### Step 2: Describe a bar chart with your real numbers
+
+Click the Bar chart Prompt Examples chip and replace the sample with your client's data. The agent invents numbers if you do not give any, so type them in the prompt and submit.
+
+* *Example:* Animated bar chart, dark background, green bars: Jan 120, Feb 150, Mar 210, Apr 260. Title Member Growth.
+* *You should see:* A live preview plays with four bars and the title.
+
+### Step 3: Check labels and fix mistakes by chat
+
+Compare every label and number in the preview with your data. Use the Tune your animation chat for small fixes; name the exact text so the targeted edit can find it.
+
+* *Example:* Change the March bar to 210
+* *You should see:* The preview updates and no edit-failed message appears.
+
+### Step 4: Add motion and point at problems
+
+Ask for the feel you want in plain words. If something looks wrong, click the current-frame button so the agent sees exactly which frame you mean.
+
+* *Example:* Make the bars appear one after another with a bouncy spring
+* *You should see:* The bars animate in sequence, and an attached frame shows as an image in the chat.
+
+### Step 5: Set Duration and FPS
+
+Open Settings above the player and set Duration (frames) and FPS. Seconds equal frames divided by FPS, so choose numbers that give the length your post needs.
+
+* *Example:* Duration 180 frames, FPS 30
+* *You should see:* The dialog shows 'Video length: 6.00s (180 frames / 30 FPS)'.
+
+### Step 6: Render and download the MP4
+
+Click Render & Download and keep the tab open, because rendering happens in your browser. When the button becomes Download video, download and watch the file once.
+
+* *You should see:* A progress bar finishes, the MP4 downloads and 'Saved to your library' appears.
+
+## Launch It
+
+- Offer animated stat posts, kinetic titles and logo intros to local businesses, priced per piece.
+- Collect real numbers, brand colors and a public logo URL first; the agent only knows what you type.
+- Save code you like with the copy button and reuse it by swapping text and colors for the next client.
+
+## Exercises
+
+- Easy: Render a 5 second typewriter title with your name. Success: the MP4 plays and the text is spelled right.
+- Medium: Build a bar chart from four real numbers and change its color with a follow-up. Success: bars and labels match your data.
+- Hard: Make a 6 second logo intro from a public logo URL plus tagline. Success: the logo really appears and you can state your Duration and FPS.
+
+---
+
+## Reference
 
 ## What it is
 

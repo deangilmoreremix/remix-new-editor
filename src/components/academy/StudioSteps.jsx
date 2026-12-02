@@ -58,7 +58,7 @@ export function SegmentPlayer({ media }) {
   }, [playing, media.start, media.end]);
   if (playing) {
     return (
-      // Cross-origin caption tracks are ignored unless the video itself opts in to CORS.
+      // The tour already has its captions burned in, so no caption track is added on top.
       <video
         ref={ref}
         className="w-full aspect-video rounded-xl bg-black"
@@ -67,10 +67,7 @@ export function SegmentPlayer({ media }) {
         controls
         autoPlay
         playsInline
-        crossOrigin={media.captions ? 'anonymous' : undefined}
-      >
-        {media.captions ? <track kind="captions" src={media.captions} srcLang="en" label="English" default /> : null}
-      </video>
+      />
     );
   }
   return (

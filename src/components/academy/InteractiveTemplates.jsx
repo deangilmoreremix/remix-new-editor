@@ -245,10 +245,8 @@ function TourPlayer({ asset }) {
     <div className="rounded-2xl overflow-hidden border border-white/10 bg-black">
       <div className="relative aspect-video bg-black">
         {playing ? (
-          // Cross-origin caption tracks are ignored unless the video itself opts in to CORS.
-          <video className="absolute inset-0 w-full h-full bg-black" src={asset.videoSrc} poster={asset.thumbnail} controls autoPlay playsInline crossOrigin={asset.captions ? 'anonymous' : undefined}>
-            {asset.captions ? <track kind="captions" src={asset.captions} srcLang="en" label="English" default /> : null}
-          </video>
+          // The tour has its captions burned in, so no caption track is added on top.
+          <video className="absolute inset-0 w-full h-full bg-black" src={asset.videoSrc} poster={asset.thumbnail} controls autoPlay playsInline />
         ) : (
           <button onClick={() => setPlaying(true)} aria-label={`Play ${asset.title}`} className="group absolute inset-0 w-full h-full">
             <img src={asset.thumbnail} alt="" className="absolute inset-0 w-full h-full object-cover" loading="lazy" decoding="async" />
