@@ -9,21 +9,7 @@ import {
 } from '../../lib/agent-thinking'
 import ModelSelector, { type SelectedModel } from '../ModelSelector/ModelSelector'
 import styles from './PromptInput.module.css'
-
-// Files the prompt box can send: text and code files, read in the browser and added to the end of the prompt.
-// (The agent takes text only, so images, PDFs and zips are not offered.)
-const TEXT_FILE = /\.(txt|md|csv|json|js|ts|jsx|tsx|py|html|css)$/i
-const MAX_FILE_BYTES = 100 * 1024
-const MAX_TOTAL_BYTES = 250 * 1024
-
-async function withAttachments(prompt: string, files: File[]): Promise<string> {
-  if (files.length === 0) return prompt
-  const blocks: string[] = []
-  for (const file of files) {
-    blocks.push(`--- ${file.name} ---\n${await file.text()}`)
-  }
-  return `${prompt}\n\nAttached files:\n${blocks.join('\n\n')}`
-}
+import { ACCEPT, composeWithAttachments, fitsTotals, modelReadsImages, prepareFile, type PreparedFile, type PromptAttachments } from '../../lib/attachments'
 
 interface PromptInputProps {
   size?: 'default' | 'small'
@@ -34,6 +20,7 @@ interface PromptInputProps {
     prompt: string,
     selectedModel: SelectedModel | null,
     thinkingLevel: AgentThinkingLevel,
+    attachments?: PromptAttachments,
   ) => void | boolean | Promise<void | boolean>
   onModelChange?: (model: SelectedModel | null) => void
   page?: 'landing' | 'dashboard'
@@ -134,7 +121,8 @@ export default function PromptInput({
   const [selectedModel, setSelectedModel] = useState<SelectedModel | null>(initialModel ?? null)
   const [thinkingLevel, setThinkingLevel] = useState<AgentThinkingLevel>(initialThinkingLevel)
   const [thinkingOpen, setThinkingOpen] = useState(false)
-  const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
+  const [uploadedFiles, setUploadedFiles] = useState<PreparedFile[]>([])
+  const [readingFiles, setReadingFiles] = useState(false)
   const [fileNote, setFileNote] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -197,14 +185,16 @@ export default function PromptInput({
     const prompt = internalValue.trim() || activeTyping || undefined
 
     if (onSubmit && prompt) {
-      let fullPrompt = prompt
-      try {
-        fullPrompt = await withAttachments(prompt, uploadedFiles)
-      } catch {
-        setFileNote('Could not read an attached file. Remove it and try again.')
+      if (readingFiles) {
+        setFileNote('Still reading the attached files. Try again in a moment.')
         return
       }
-      const result = await Promise.resolve(onSubmit(fullPrompt, selectedModel, thinkingLevel))
+      if (uploadedFiles.some((f) => f.images.length > 0) && !modelReadsImages(selectedModel)) {
+        setFileNote('The selected model cannot read pictures. Remove the picture, or choose an OpenAI, Anthropic or Gemini model.')
+        return
+      }
+      const { prompt: fullPrompt, attachments } = composeWithAttachments(prompt, uploadedFiles)
+      const result = await Promise.resolve(onSubmit(fullPrompt, selectedModel, thinkingLevel, attachments))
       if (result !== false) {
         setInternalValue('')
         setUploadedFiles([])
@@ -237,23 +227,31 @@ export default function PromptInput({
     fileInputRef.current?.click()
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const picked = Array.from(e.target.files)
-      const refused: string[] = []
-      const accepted: File[] = []
-      let total = uploadedFiles.reduce((n, f) => n + f.size, 0)
-      for (const file of picked) {
-        if (!TEXT_FILE.test(file.name)) refused.push(`${file.name} (only text and code files can be sent)`)
-        else if (file.size > MAX_FILE_BYTES) refused.push(`${file.name} (over 100 KB)`)
-        else if (total + file.size > MAX_TOTAL_BYTES) refused.push(`${file.name} (attachments are over 250 KB in total)`)
-        else { accepted.push(file); total += file.size }
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = e.target.files ? Array.from(e.target.files) : []
+    // Reset so the same file can be re-selected
+    e.target.value = ''
+    if (picked.length === 0) return
+    setReadingFiles(true)
+    setFileNote('Reading the attached files…')
+    const refused: string[] = []
+    const notes: string[] = []
+    const accepted: PreparedFile[] = []
+    for (const file of picked) {
+      const result = await prepareFile(file)
+      if (!result.ok) { refused.push(result.reason); continue }
+      if (result.file.images.length > 0 && !modelReadsImages(selectedModel)) {
+        refused.push(`${file.name}: the selected model cannot read pictures (choose an OpenAI, Anthropic or Gemini model)`)
+        continue
       }
-      if (accepted.length > 0) setUploadedFiles((prev) => [...prev, ...accepted])
-      setFileNote(refused.length > 0 ? `Not attached: ${refused.join(', ')}.` : '')
-      // Reset so the same file can be re-selected
-      e.target.value = ''
+      const tooMuch = fitsTotals([...uploadedFiles, ...accepted], result.file)
+      if (tooMuch) { refused.push(tooMuch); continue }
+      accepted.push(result.file)
+      if (result.file.note) notes.push(result.file.note)
     }
+    if (accepted.length > 0) setUploadedFiles((prev) => [...prev, ...accepted])
+    setFileNote([refused.length > 0 ? `Not attached: ${refused.join('; ')}.` : '', ...notes].filter(Boolean).join(' '))
+    setReadingFiles(false)
   }
 
   const handleModelSelect = (model: SelectedModel) => {
@@ -274,7 +272,7 @@ export default function PromptInput({
         multiple
         hidden
         onChange={handleFileChange}
-        accept=".txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.html,.css"
+        accept={ACCEPT}
       />
 
       {/* Uploaded files list */}
@@ -351,7 +349,7 @@ export default function PromptInput({
                 className={styles.uploadBtn}
                 onClick={handleUploadClick}
                 aria-label="Upload files"
-                disabled={disabled || isRunning}
+                disabled={disabled || isRunning || readingFiles}
               >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="M8 1v14M1 8h14" />
