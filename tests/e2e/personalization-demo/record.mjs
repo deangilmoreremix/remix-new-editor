@@ -6,7 +6,8 @@
 //                          demo, Personalize, enter a real business URL (PERSONALIZE_DEMO_BUSINESS_URL), find its assets
 //                          and watch the free on-device background removal run by itself. No stubs.
 //   01-find-business       STUBBED (fake data, runs against `npm run dev` on http://localhost:3100 via PERSONALIZE_DEMO_URL).
-// Env: PERSONALIZE_DEMO_URL, PERSONALIZE_DEMO_BUSINESS_URL, PERSONALIZE_DEMO_BUSINESS_NAME, PLAYWRIGHT_MODULE (see retarget-demo/config.mjs).
+// Env: PERSONALIZE_DEMO_API_FROM (serve the app from PERSONALIZE_DEMO_URL, e.g. a local `npm run dev`, but forward its /api calls
+//      to this origin, e.g. https://smartvid.app, to try unreleased app code against the real services), PERSONALIZE_DEMO_URL, PERSONALIZE_DEMO_BUSINESS_URL, PERSONALIZE_DEMO_BUSINESS_NAME, PLAYWRIGHT_MODULE (see retarget-demo/config.mjs).
 // Nothing is generated, saved or sent, and generate/recast/remove-branding are never clicked (the shared `glide`
 // helper refuses them). The remaining scenes (video choice, personalize, preview and render, advanced editing) are
 // listed in docs/video-audit/personalization-video-plan.md.
@@ -66,6 +67,15 @@ const openModal = async (page) => {
 
 
 const liveScene = async (page, shot) => {
+  const apiFrom = process.env.PERSONALIZE_DEMO_API_FROM;
+  if (apiFrom) {
+    await page.context().route(/\/api\//, async (route) => {
+      const u = new URL(route.request().url());
+      if (u.origin !== new URL(LIVE_URL).origin) return route.continue();
+      const r = await route.fetch({ url: `${apiFrom}${u.pathname}${u.search}` });
+      return route.fulfill({ response: r });
+    });
+  }
   await page.goto(LIVE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await sleep(5000);
   await say(page, 'Start on the landing page and find a demo video you like.');
@@ -81,7 +91,8 @@ const liveScene = async (page, shot) => {
   await shot('landing-demo');
   await say(page, 'Press Personalize This Demo to open the personalization modal.');
   await glide(page, cta);
-  await page.locator('#personalize-title').waitFor({ state: 'visible', timeout: 60000 });
+  // A dev server compiles the modal on its first open, which can take a while.
+  await page.locator('#personalize-title').waitFor({ state: 'visible', timeout: 180000 });
   await sleep(1500);
   await shot('modal-open');
   await say(page, 'Step 1: paste the business website. Free: nothing is generated and nothing is charged.');
