@@ -34,7 +34,7 @@ describe('createOverlayManager', () => {
       disconnect() {}
     };
     globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
-    document.body.innerHTML = '<div class="mmx-frame" data-mmx-slug="x"><video></video></div>';
+    document.body.innerHTML = '<article class="mmx-card"><div class="mmx-frame" data-mmx-slug="x"><video></video></div></article>';
     frame = document.querySelector('.mmx-frame');
     manager = createOverlayManager();
   });
@@ -73,11 +73,25 @@ describe('createOverlayManager', () => {
 
   it('picks up frames that mount later', async () => {
     manager.start(state());
-    const late = document.createElement('div');
-    late.className = 'landing-video';
-    document.body.appendChild(late);
+    const card = document.createElement('article');
+    card.className = 'mmx-card';
+    card.innerHTML = '<div class="mmx-frame"></div>';
+    document.body.appendChild(card);
     await vi.advanceTimersByTimeAsync(200);
-    expect(late.querySelector('[data-pz-overlay]')).not.toBeNull();
+    expect(card.querySelector('[data-pz-overlay]')).not.toBeNull();
+  });
+
+  it('skips opted-out (before/after) frames, hero frames and non-template videos', async () => {
+    document.body.insertAdjacentHTML('beforeend', `
+      <article class="mmx-card" data-no-personalize><div class="mmx-frame" id="a"></div></article>
+      <article class="mmx-card"><div class="mmx-frame" data-no-personalize id="b"></div></article>
+      <div class="mmx-frame" id="hero"></div>
+      <div class="landing-video" id="c"></div><div class="demo-player" id="d"></div>`);
+    manager.start(state());
+    await vi.advanceTimersByTimeAsync(200);
+    for (const id of ['a', 'b', 'hero', 'c', 'd']) {
+      expect(document.getElementById(id).querySelector('[data-pz-overlay]')).toBeNull();
+    }
   });
 
   it('stop removes every layer', () => {

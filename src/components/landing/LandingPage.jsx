@@ -214,11 +214,11 @@ export default async function LandingPage() {
     const { StudioGuidesSection } = await import('./sections/StudioGuidesSection.jsx');
     container.appendChild(StudioGuidesSection());
     container.appendChild(finalCTA);
-    // "Personalize" edge tab: opens a drawer that live-personalizes the demo videos above.
+    // Expandable personalize sidebar on every demo template card (additive; opt out with data-no-personalize).
     // Lazy and best-effort: the landing page works without it.
-    import('../demos/personalizeSidebarMount.js')
-      .then((m) => m.mountPersonalizeSidebar(container))
-      .catch((err) => console.warn('[Landing] Personalize sidebar failed to load:', err));
+    import('../demos/personalizeRails.js')
+      .then((m) => m.startPersonalizeRails())
+      .catch((err) => console.warn('[Landing] Personalize sidebars failed to load:', err));
   } catch (error) {
     console.error('Error rendering landing page:', error);
     container.innerHTML = `

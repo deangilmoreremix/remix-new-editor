@@ -203,6 +203,7 @@ function ensureVideo(frame, state) {
  * @param {boolean} [options.priority]   hero media: eager poster, metadata preload
  * @param {string}  [options.objectFit]  'cover' (default) or 'contain'
  * @param {Function} [options.onUnavailable] called when the poster 404s (media missing)
+ * @param {boolean} [options.noPersonalize]  true for before/after comparisons: no personalize sidebar
  * @returns {HTMLElement} frame element with a `cleanup()` method
  */
 export function createMediaFrame(demo, options = {}) {
@@ -214,6 +215,7 @@ export function createMediaFrame(demo, options = {}) {
     priority = false,
     objectFit = 'cover',
     onUnavailable = null,
+    noPersonalize = false,
   } = options;
 
   const reducedMotion = prefersReducedMotion();
@@ -221,6 +223,8 @@ export function createMediaFrame(demo, options = {}) {
   const frame = document.createElement('div');
   frame.className = `mmx-frame relative overflow-hidden bg-[#05070b] ${className}`.trim();
   frame.dataset.mmxSlug = demo.slug;
+  // Before/after comparisons opt out of the personalize sidebar (`demo.comparison` or the option).
+  if (noPersonalize || demo.comparison) frame.dataset.noPersonalize = '';
   if (ratio) frame.style.aspectRatio = String(ratio);
 
   // Poster first — reserves the box so media can never shift layout.

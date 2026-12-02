@@ -3,14 +3,13 @@
 // Draws the visitor's personalization on top of the demo videos that are
 // already on the page. Pure DOM, no React, no network.
 //
-// Every demo video on the landing and guide pages is built by one of three
-// factories, and each wraps its <video> in a `relative overflow-hidden` frame:
-//   .mmx-frame     landing/sections/minimax/mediaFrame.js
-//   .landing-video landing/common/landingVideo.js
-//   .demo-player   landing/common/demoPlayer.js
-// so one absolutely positioned layer per frame is enough. Frames that mount
-// lazily after the drawer opens are picked up by a MutationObserver, and only
-// frames near the viewport are rendered.
+// Only demo TEMPLATE cards are personalized: the `.mmx-frame` video frame inside
+// a `.mmx-card` (landing/sections/minimax/mediaFrame.js; every template section
+// and DemoCard use it). Hero, tours, screen captures and anything marked
+// `data-no-personalize` (before/after comparisons) are left alone. One
+// absolutely positioned layer per frame is enough. Frames that mount lazily
+// are picked up by a MutationObserver, and only frames near the viewport are
+// rendered.
 //
 // The layer is sized to the video's *picture* (not the frame), so a letterboxed
 // or vertical clip never gets text on the black bars.
@@ -18,7 +17,7 @@
 import { resolveRecipe } from './personalizeLiveRecipes.js';
 import { SHOWCASE_RECIPES } from '../../data/personalizationShowcase.js';
 
-export const FRAME_SELECTOR = '.mmx-frame, .landing-video, .demo-player';
+export const CARD_FRAME_SELECTOR = '.mmx-card:not([data-no-personalize]) .mmx-frame:not([data-no-personalize])';
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
@@ -38,9 +37,10 @@ export function computeContentBox(frameW, frameH, videoW, videoH, fit = 'contain
 
 const POSITION_STYLE = {
   'top-left': { top: '4%', left: '3%', alignItems: 'flex-start' },
-  'top-right': { top: '4%', right: '3%', alignItems: 'flex-end' },
+  // Right-hand groups clear the 26px sidebar tab that sits on the frame's right edge.
+  'top-right': { top: '4%', right: 'calc(3% + 28px)', alignItems: 'flex-end' },
   'bottom-left': { bottom: '5%', left: '3%', alignItems: 'flex-start' },
-  'bottom-right': { bottom: '5%', right: '3%', alignItems: 'flex-end' },
+  'bottom-right': { bottom: '5%', right: 'calc(3% + 28px)', alignItems: 'flex-end' },
 };
 
 function boxElement(box, accent) {
@@ -80,7 +80,8 @@ export function createOverlayManager({ root = document } = {}) {
   let mutationObs = null;
   let intersectionObs = null;
   let resizeObs = null;
-  let timer = 0;
+  let scanTimer = 0; // DOM scan for new frames
+  let renderTimer = 0; // debounced re-render after input
   const frames = new Set();
   const visible = new WeakSet();
 
@@ -93,8 +94,6 @@ export function createOverlayManager({ root = document } = {}) {
     Object.assign(layer.style, {
       left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`,
     });
-    // Native controls (guide tour player) own the bottom strip.
-    layer.dataset.pzInset = frame.classList.contains('demo-player') ? 'controls' : '';
   }
 
   function render(frame) {
@@ -105,7 +104,7 @@ export function createOverlayManager({ root = document } = {}) {
       layer = document.createElement('div');
       layer.setAttribute('data-pz-overlay', '');
       layer.setAttribute('aria-hidden', 'true');
-      Object.assign(layer.style, { position: 'absolute', pointerEvents: 'none', zIndex: '5', containerType: 'inline-size', overflow: 'hidden' });
+      Object.assign(layer.style, { position: 'absolute', pointerEvents: 'none', zIndex: '8', containerType: 'inline-size', overflow: 'hidden' });
       frame.appendChild(layer);
       const video = frame.querySelector('video');
       if (video) video.addEventListener('loadedmetadata', () => layout(frame, layer), { once: true });
@@ -115,14 +114,12 @@ export function createOverlayManager({ root = document } = {}) {
     const slug = frame.dataset.demoSlug || frame.dataset.mmxSlug;
     const boxes = resolveRecipe(SHOWCASE_RECIPES[slug] || null, state.inputs);
     layer.replaceChildren();
-    const lift = layer.dataset.pzInset === 'controls' ? '12%' : null;
     const byPosition = new Map();
     for (const b of boxes) byPosition.set(b.position, [...(byPosition.get(b.position) || []), b]);
     if (state.brand?.logo && !byPosition.has('top-left')) byPosition.set('top-left', []);
     for (const [position, items] of byPosition) {
       const group = document.createElement('div');
-      Object.assign(group.style, { position: 'absolute', display: 'flex', flexDirection: 'column', gap: '0.4em', maxWidth: '48%' }, POSITION_STYLE[position] || POSITION_STYLE['bottom-left']);
-      if (lift && position.startsWith('bottom')) group.style.bottom = lift;
+      Object.assign(group.style, { position: 'absolute', display: 'flex', flexDirection: 'column', gap: '0.4em', maxWidth: '42%' }, POSITION_STYLE[position] || POSITION_STYLE['bottom-left']);
       if (position === 'top-left' && state.brand?.logo) group.appendChild(logoElement(state.brand.logo));
       items.forEach((b) => group.appendChild(boxElement(b, state.brand?.accent)));
       layer.appendChild(group);
@@ -137,7 +134,7 @@ export function createOverlayManager({ root = document } = {}) {
   }
 
   function scan() {
-    root.querySelectorAll(FRAME_SELECTOR).forEach(track);
+    root.querySelectorAll(CARD_FRAME_SELECTOR).forEach(track);
     for (const f of [...frames]) if (!f.isConnected) { frames.delete(f); intersectionObs?.unobserve(f); resizeObs?.unobserve(f); }
   }
 
@@ -156,7 +153,7 @@ export function createOverlayManager({ root = document } = {}) {
       resizeObs = typeof window.ResizeObserver === 'function'
         ? new window.ResizeObserver((entries) => entries.forEach((e) => { const l = layerOf(e.target); if (l) layout(e.target, l); }))
         : null;
-      mutationObs = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(scan, 100); });
+      mutationObs = new MutationObserver(() => { clearTimeout(scanTimer); scanTimer = setTimeout(scan, 100); });
       mutationObs.observe(root.body || root, { childList: true, subtree: true });
     }
     scan();
@@ -166,13 +163,14 @@ export function createOverlayManager({ root = document } = {}) {
   /** Re-render with new input (call on every keystroke; debounced). */
   function update(next) {
     state = next;
-    clearTimeout(timer);
-    timer = setTimeout(renderVisible, 120);
+    clearTimeout(renderTimer);
+    renderTimer = setTimeout(renderVisible, 120);
   }
 
   function stop() {
     state = null;
-    clearTimeout(timer);
+    clearTimeout(scanTimer);
+    clearTimeout(renderTimer);
     mutationObs?.disconnect();
     intersectionObs?.disconnect();
     resizeObs?.disconnect();

@@ -14,6 +14,7 @@ import { createRoot } from 'react-dom/client';
 import { DemoCard } from './DemoCard.jsx';
 import { DemoDetailModal } from './DemoDetailModal.jsx';
 import { assetSlug } from './assetShape.js';
+import { startPersonalizeRails } from './personalizeRails.js';
 
 export function DemoRail({
   items = [],
@@ -88,6 +89,8 @@ export function createDemoRail(options = {}) {
 
   const root = createRoot(host);
   root.render(<DemoRail {...props} />);
+  // Expandable personalize sidebar on each DemoCard (additive, idempotent).
+  startPersonalizeRails();
 
   host.cleanup = () => {
     // Deferred: React refuses to unmount synchronously from inside a render or
