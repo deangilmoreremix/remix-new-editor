@@ -8,6 +8,7 @@ export const ID = 'avatar';
 export const CL = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 export const LIME = BRAND.lime;
 export const BG = BRAND.bg;
+export { BRAND };
 export const IMG_X = 240;
 export const IMG_Y = 120;
 export const stepLabel = (i: number) => STU.steps[i].label;
@@ -32,12 +33,12 @@ export const Pill: React.FC<{ step: number; f: number; a?: number; b?: number; c
 
 // Leftover model chip / "NN examples" areas (CSS px in the 1440x900 frame). Covered with the page's own near-black so they never show.
 const PATCH: Record<string, [number, number, number, number, string][]> = {
-  overview: [[660, 292, 200, 52, '#050505']],
-  'source-video-image-upload': [[660, 292, 200, 52, '#050505']],
-  'prompt-optional': [[660, 292, 200, 52, '#050505']],
-  'advanced-options': [[660, 292, 200, 52, '#050505']],
-  'audio-for-lip-sync': [[660, 198, 200, 52, '#050505'], [1300, 880, 140, 20, '#070707']],
-  'native-audio-toggle': [[660, 126, 200, 52, '#050505'], [1300, 780, 140, 26, '#070707']],
+  overview: [[664, 299, 180, 40, '#050505']],
+  'source-video-image-upload': [[664, 299, 180, 40, '#050505']],
+  'prompt-optional': [[664, 299, 180, 40, '#050505']],
+  'advanced-options': [[664, 299, 180, 40, '#050505']],
+  'audio-for-lip-sync': [[664, 206, 180, 38, '#050505'], [1300, 880, 140, 20, '#070707']],
+  'native-audio-toggle': [[664, 133, 180, 38, '#050505'], [1300, 780, 140, 26, '#070707']],
   'result-actions': [[1300, 855, 140, 26, '#070707']],
 };
 
