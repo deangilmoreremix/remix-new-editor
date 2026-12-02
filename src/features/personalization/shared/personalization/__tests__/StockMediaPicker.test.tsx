@@ -86,6 +86,13 @@ describe('StockMediaPicker', () => {
     await waitFor(() => expect(onFiles).toHaveBeenCalledTimes(1))
     expect(fetchMock.mock.calls[1][0]).toBe(`/api/pixabay/download?url=${encodeURIComponent('https://cdn.pixabay.com/photo/t.jpg')}`)
   })
+  it('every Pixabay download request carries a timeout signal', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('blocked')).mockResolvedValueOnce(okBlob('image/jpeg'))
+    open()
+    fireEvent.click(screen.getByText('pixabay-image'))
+    await waitFor(() => expect(onFiles).toHaveBeenCalledTimes(1))
+    for (const call of fetchMock.mock.calls) expect(call[1]?.signal).toBeInstanceOf(AbortSignal)
+  })
   it('Pixabay copy failure shows an error and adds nothing', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('blocked')).mockResolvedValue({ ok: false, status: 413, json: async () => ({ error: { message: 'too large' } }) })
     open()
