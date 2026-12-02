@@ -110,7 +110,7 @@ export const STUDIO_ROUTES = {
   timeline: { label: 'Timeline Editor', category: 'Agents' },
   workbench: { label: 'Workbench', category: 'Agents' },
   smartwarmupai: { label: 'SmartWarmupAI', category: 'Agents' },
-  agentsdr: { label: 'AgentSDR', category: 'Agents' },
+  agentsdr: { label: 'SmartAgentSDR', category: 'Agents' },
   viral: { label: 'Smart Video Viral', category: 'Agents' },
   personalizer: { label: 'Personalizer', category: 'Agents' },
   // Features of other apps, not menu entries: reached from Video Outreach / Library (see NAV_ALIASES).

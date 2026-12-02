@@ -1,4 +1,4 @@
-# Vendored: AgentSDR (https://github.com/Kandid-ai/AgentSDR)
+# Vendored: AgentSDR (https://github.com/Kandid-ai/AgentSDR), shown as SmartAgentSDR
 
 MIT-licensed upstream code (see `LICENSE`) from commit `968a4c4c19ebef9350fb2a830f3a3a8c9f4c88bc` (`main`), copied **unmodified**
 except for what is listed below. Upstream's `.git` and `.github` are not included (this project uses Netlify only, no GitHub Actions).
@@ -12,6 +12,7 @@ root install or build. See `docs/AGENTSDR_DEPLOYMENT.md`.
 | File | Purpose |
 |---|---|
 | `Dockerfile.beam`, `beam/entrypoint.sh`, `beam/app.py` | One container: PostgreSQL 16 on a Beam durable disk + the Next.js standalone server, with a nightly `pg_dump` to `/data/backups` (newest 7). **Not tested as an image** (no Docker daemon in the build sandbox). |
+| `brand/` (`rebrand.mjs`, `brand.json`, `README.md`) | Shows the app as **SmartAgentSDR**. Runs at Docker build time on the build copy only (`bun brand/rebrand.mjs --apply`, then `--check`), renaming user-visible text in an allowlist of files (titles, sidebar and logo, auth emails, Settings copy). The files in this repository stay exactly as upstream wrote them. External identifiers (OpenRouter `X-Title`, `X-AgentSDR-Send-Id`, MCP server identity, webhook and agent names in other products) and credit to upstream keep the name AgentSDR. |
 | `beam/post-setup.sql` | Idempotent fixes run on every start after `db:setup --if-empty`. Upstream's `db/schema.sql` snapshot lags its code at `968a4c4`: it lacks `outreach_emails.attempts` (upstream's `scripts/add-outreach-email-attempts.ts`). Measured by comparing every Drizzle table and column to a fresh `db:setup` database: 1 missing column, 0 missing tables. Indexes, constraints and functions were not compared. |
 | `UPSTREAM.md` | This file |
 

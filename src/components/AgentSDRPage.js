@@ -1,4 +1,4 @@
-// AgentSDR — AI sales development platform (lead database, enrichment, email / LinkedIn / WhatsApp outreach, AI CRM).
+// SmartAgentSDR (upstream: AgentSDR) — AI sales development platform (lead database, enrichment, email / LinkedIn / WhatsApp outreach, AI CRM).
 //
 // Hosts the vendored upstream app (apps/agentsdr, MIT) in an iframe. AgentSDR is a full Next.js + Postgres server with
 // root-relative URLs throughout, so it cannot live under a path of this site: it runs on its own origin (a subdomain of
@@ -40,24 +40,24 @@ export function AgentSDRPage() {
 
   const base = agentsdrUrl();
   if (!base) {
-    container.appendChild(notice('AgentSDR is not set up yet', 'The service address has not been configured on this deployment (VITE_AGENTSDR_URL).'));
+    container.appendChild(notice('SmartAgentSDR is not set up yet', 'The service address has not been configured on this deployment (VITE_AGENTSDR_URL).'));
     return container;
   }
 
   const clerk = typeof window !== 'undefined' ? window.Clerk : undefined;
   const access = builderAccess(clerk);
   if (access === 'signed_out') {
-    container.appendChild(notice('Sign in to use AgentSDR', 'AgentSDR is available to signed-in SmartVideo members.'));
+    container.appendChild(notice('Sign in to use SmartAgentSDR', 'SmartAgentSDR is available to signed-in SmartVideo members.'));
     return container;
   }
   if (access === 'unpaid') {
-    container.appendChild(notice('AgentSDR is a member feature', 'Upgrade your plan to use AgentSDR.'));
+    container.appendChild(notice('SmartAgentSDR is a member feature', 'Upgrade your plan to use SmartAgentSDR.'));
     return container;
   }
 
   const iframe = document.createElement('iframe');
   iframe.src = base;
-  iframe.title = 'AgentSDR';
+  iframe.title = 'SmartAgentSDR';
   iframe.style.cssText = 'flex:1;min-height:0;border:none;width:100%;background:#050505;display:block;';
   // Own origin; clipboard (copy buttons) and fullscreen are the only permissions the frame needs.
   iframe.setAttribute('allow', 'clipboard-write; fullscreen');

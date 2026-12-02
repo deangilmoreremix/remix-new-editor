@@ -10,6 +10,8 @@ WORKDIR /app
 COPY apps/agentsdr/package.json apps/agentsdr/bun.lock ./
 RUN bun install --frozen-lockfile
 COPY apps/agentsdr/ .
+# Show the app as SmartAgentSDR: rewrites this build copy only (see brand/README.md), then fails the build if any allowlisted file was missed.
+RUN bun brand/rebrand.mjs --apply && bun brand/rebrand.mjs --check
 RUN bun run build
 
 FROM postgres:16-bookworm

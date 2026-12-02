@@ -31,6 +31,7 @@ const ROUTE_MAP = {
   'Video Agent Studio': 'video-agent-studio',
   'Zack D Studio': 'zackd',
   'SmartWarmupAI': 'smartwarmupai',
+  'SmartAgentSDR': 'agentsdr',
   'AgentSDR': 'agentsdr',
   'AI VFX': 'ai-vfx',
   'Brand Studio': 'brand',
@@ -130,7 +131,7 @@ const pageLoaders = {
   workbench: () => import('../components/studios/WorkbenchStudio/WorkbenchStudio.js').then(m => m.WorkbenchStudio()),
   // SmartWarmupAI studio: email warmup, outreach, inbox, CRM and automations (apps/warmbly-web, rebranded at build time).
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
-  // AgentSDR: AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
+  // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),
   // Deep links into the studio: #/smartwarmupai/<view> and #/smartwarmupai/help[/<docs path>].
   ...Object.fromEntries(['dashboard', 'campaigns', 'inbox', 'contacts', 'pipeline', 'mailboxes', 'deliverability', 'automations', 'integrations', 'settings', 'help']
