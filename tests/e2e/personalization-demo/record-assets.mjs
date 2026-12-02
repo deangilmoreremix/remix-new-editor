@@ -22,7 +22,7 @@ const say = async (page, text) => {
   await page.evaluate(() => { const el = document.getElementById('__cap'); if (el) { el.style.bottom = 'auto'; el.style.top = '14px'; el.style.fontSize = '24px'; } }).catch(() => {});
 };
 const soft = async (label, fn) => { try { await fn(); } catch (e) { console.log(`  skipped "${label}": ${String(e).slice(0, 90)}`); } };
-const pointIfShown = async (page, loc, opts) => { await loc.filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 4000 }); await point(page, loc, opts); };
+const pointIfShown = async (page, loc, opts) => { const visibleLoc = loc.filter({ visible: true }).first(); await visibleLoc.waitFor({ state: 'visible', timeout: 4000 }); await point(page, visibleLoc, opts); };
 const root = (page) => page.locator('#remix-personalization-root');
 
 const openStudio = async (page, hash = '#/image') => {
