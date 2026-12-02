@@ -96,15 +96,16 @@ test.describe('App-wide onboarding', () => {
     await expect(page.locator('[data-redo-onboarding], [data-auth-modal]')).toHaveCount(0);
   });
 
-  test('step 1 is two large cards; the Academy button leaves to the Academy and onboarding does not come back', async ({ page }) => {
+  test('step 1 is two large cards; the Academy button leaves to the Academy, and the onboarding link shows it again (skipped is not finished)', async ({ page }) => {
     await open(page);
     await expect(page.locator('[data-onb-goal]')).toHaveCount(2);
     await page.click('[data-onb-academy]');
     await page.waitForFunction(() => location.hash === '#/academy', null, { timeout: 30_000 });
     await expect(page.locator('[data-onboarding]')).toHaveCount(0);
-    // going back to the onboarding link sends a skipped user straight on
+    // going back to the onboarding link shows it again: someone who skipped has not finished it
     await page.goto(OPEN, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => location.hash === '#/image', null, { timeout: 30_000 });
+    await page.waitForSelector('[data-onboarding]', { timeout: 30_000 });
+    await expect(stepText(page)).toHaveText('Step 1 of 6');
   });
 
   test('reloading resumes at the saved step with the saved answers', async ({ page }) => {
@@ -218,5 +219,53 @@ test.describe('App-wide onboarding', () => {
     await page.goto('/?dev#/admin/onboarding', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-admin-onboarding]')).toHaveText('This page is not available.', { timeout: 30_000 });
     expect(hits).toBe(0);
+  });
+
+  // The gate: anyone signed in who has not FINISHED the onboarding gets it on whatever page they open first (once per
+  // browser session). `onbgate=1` turns it on inside the ?dev bypass, where the guest copy stands in for an account.
+  const GATED = (route) => `/?dev&onbgate=1#/${route}`;
+  const noTours = async (page) => page.addInitScript(() => {
+    try { if (!localStorage.getItem('smartvideo-tours-v1:guest')) localStorage.setItem('smartvideo-tours-v1:guest', JSON.stringify({ __disabled__: { version: 1, seenAt: new Date().toISOString() } })); } catch { /* ignore */ }
+  });
+
+  test('anyone who has not finished it gets it on any page, once per session; leaving for the Academy brings it back next session', async ({ page }) => {
+    await noTours(page);
+    await page.goto(GATED('library'), { waitUntil: 'domcontentloaded' }); // not #/image or #/apps
+    await page.waitForSelector('[data-onboarding]', { timeout: 30_000 });
+    await page.click('[data-onb-academy]');
+    await page.waitForFunction(() => location.hash === '#/academy', null, { timeout: 30_000 });
+    await expect(page.locator('[data-onboarding]')).toHaveCount(0);
+    // same session: not nagged again, on any page
+    await page.goto(GATED('video'), { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1500);
+    await expect(page.locator('[data-onboarding]')).toHaveCount(0);
+    // a new session: it comes back (the skip did not count as finished)
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto(GATED('video'), { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-onboarding]', { timeout: 30_000 });
+  });
+
+  test('finishing it from a deep link returns to that page, and it never comes back after that', async ({ page }) => {
+    await noTours(page);
+    await page.goto(GATED('library'), { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[data-onboarding]', { timeout: 30_000 });
+    await answerUpToSource(page);
+    await page.click('[data-onb-heard="google"]');
+    await page.click('[data-onb-all-tools]'); // no studio picked
+    await page.click('[data-onb-start]');
+    await page.click('[data-onb-finish]');
+    await page.waitForFunction(() => location.hash === '#/library', null, { timeout: 30_000 });
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto(GATED('avatar'), { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1500);
+    await expect(page.locator('[data-onboarding]')).toHaveCount(0);
+    expect(await page.evaluate(() => location.hash)).toBe('#/avatar');
+  });
+
+  test('the gate is off by default under ?dev, so the existing flows are untouched', async ({ page }) => {
+    await noTours(page);
+    await page.goto('/?dev#/library', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1500);
+    await expect(page.locator('[data-onboarding]')).toHaveCount(0);
   });
 });

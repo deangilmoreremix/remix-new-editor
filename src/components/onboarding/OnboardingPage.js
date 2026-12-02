@@ -6,11 +6,12 @@ import { mountOnboarding } from './OnboardingFlow.js';
 import { stageBrandPrefill } from '../../lib/onboarding/brandPrefill.js';
 import { stageSamplePrompt } from '../../lib/onboarding/samplePrompt.js';
 import { telemetry } from '../../lib/onboarding/telemetry.js';
-import { isAppDone, isAppSkipped, loadBestAppOnboarding, persistAppOnboarding, saveLocalAppOnboarding, cleanAppOnboarding, seedOutreach } from '../../lib/onboarding/store.js';
+import { SHOWN_KEY, takeReturnRoute } from '../../lib/onboarding/gate.js';
+import { isAppDone, loadBestAppOnboarding, persistAppOnboarding, saveLocalAppOnboarding, cleanAppOnboarding, seedOutreach } from '../../lib/onboarding/store.js';
 
 export const ONBOARDING_ROUTE = 'onboarding';
 const SKIP_DEST = 'image'; // where the app used to open after sign-up
-const SESSION_KEY = 'smartvideo-onboarding-shown';
+const SESSION_KEY = SHOWN_KEY;
 
 const clerkUser = () => globalThis.window?.Clerk?.user || null;
 
@@ -46,9 +47,10 @@ export async function mountOnboardingPage(host, { redo = false } = {}) {
   const user = clerkUser();
   const uid = user?.id || '';
   let initial = await loadBestAppOnboarding(uid);
-  // Already finished or skipped (an old sign-up link, a bookmark): go straight to the app, unless redoing.
-  if (!redo && (isAppDone(initial) || isAppSkipped(initial))) {
-    leaveTo(isAppDone(initial) ? destinationFor(initial) : SKIP_DEST);
+  // Already finished (an old sign-up link, a bookmark): go straight to the app, unless redoing. Someone who only
+  // skipped it, or stopped half-way, is shown it again and resumes at their saved step.
+  if (!redo && isAppDone(initial)) {
+    leaveTo(destinationFor(initial));
     return { destroy() {} };
   }
   // Redo starts again at step 1 with the old answers as defaults. The earlier completion is kept until the new run
@@ -76,7 +78,9 @@ export async function mountOnboardingPage(host, { redo = false } = {}) {
       try { stageBrandPrefill(a.website); } catch { /* optional */ }
       try { stageSamplePrompt(destinationFor(a), a); } catch { /* a missing sample must never block leaving */ }
       await Promise.all([flush(a), flushEvents()]);
-      leaveTo(destinationFor(a));
+      // No studio picked: go to the page they were trying to open when the onboarding came up, else the Apps page.
+      const back = takeReturnRoute();
+      leaveTo(a.primaryTool ? destinationFor(a) : (back || destinationFor(a)));
     },
     // The person left early (the Academy button): remember it, then open where they asked to go.
     onDismiss: async (a, destination) => {

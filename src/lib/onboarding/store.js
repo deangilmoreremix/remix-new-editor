@@ -111,8 +111,8 @@ export function newerAppOnboarding(a, b) {
   return (b.step || 0) > (a.step || 0) ? b : a;
 }
 
-/** Whether to send this person to the onboarding: never finished, never skipped, not already open. */
-export const shouldPromptOnboarding = (best) => !isAppDone(best) && !isAppSkipped(best);
+/** Whether to send this person to the onboarding: they have not finished it (skipping does not count as finished). */
+export const shouldPromptOnboarding = (best) => !isAppDone(best); // skipped, in progress or never started: not finished yet
 
 /**
  * Pre-fills the Video Outreach welcome with what was already answered (never overwrites its own answers and
@@ -162,9 +162,9 @@ export async function persistAppOnboarding(userId, a) {
   } catch { return false; }
 }
 
-/** True when this signed-in user has neither finished nor skipped the onboarding (checks the browser copy first). */
-export async function needsOnboarding(userId) {
-  if (!userId) return false;
+/** True when this signed-in user has not finished the onboarding (checks the browser copy first). */
+export async function needsOnboarding(userId, { guest = false } = {}) {
+  if (!userId) return guest ? shouldPromptOnboarding(loadLocalAppOnboarding('')) : false; // signed-out: only for the ?dev test gate
   const local = loadLocalAppOnboarding(userId);
   if (local && !shouldPromptOnboarding(local)) return false;
   return shouldPromptOnboarding(await loadBestAppOnboarding(userId));

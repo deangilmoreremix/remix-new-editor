@@ -44,11 +44,14 @@ describe('app onboarding answers', () => {
     expect(newerAppOnboarding(null, prog)).toBe(prog);
     expect(isAppSkipped(skipped)).toBe(true);
   });
-  it('prompts only people who neither finished nor skipped', () => {
+  it('prompts everyone who has not finished: none, in progress and skipped all count', () => {
     expect(shouldPromptOnboarding(null)).toBe(true);
     expect(shouldPromptOnboarding(blankAppOnboarding())).toBe(true);
     expect(shouldPromptOnboarding(cleanAppOnboarding({ completedAt: '2026-11-19T10:00:00Z' }))).toBe(false);
-    expect(shouldPromptOnboarding(cleanAppOnboarding({ skippedAt: '2026-11-19T10:00:00Z' }))).toBe(false);
+    expect(shouldPromptOnboarding(cleanAppOnboarding({ skippedAt: '2026-11-19T10:00:00Z' }))).toBe(true); // skipped is not finished
+    expect(shouldPromptOnboarding(cleanAppOnboarding({ step: 4 }))).toBe(true);
+    // finishing after a skip clears the skip and ends the prompts
+    expect(shouldPromptOnboarding(cleanAppOnboarding({ skippedAt: '2026-11-19T10:00:00Z', completedAt: '2026-11-20T10:00:00Z' }))).toBe(false);
   });
   it('keeps one browser copy per user', () => {
     const s = mem();

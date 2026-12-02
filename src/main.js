@@ -202,19 +202,27 @@ try {
     return;
   }
 
-  // App-wide onboarding (#/onboarding): full page, no header or side menu. New sign-ups land here; people who
-  // reach the app's default pages without having finished or skipped it are sent here once per session.
-  // `#/onboarding?redo=1` (Settings > Redo onboarding) restarts it.
+  // App-wide onboarding (#/onboarding): full page, no header or side menu. New sign-ups land here, and so does anyone
+  // signed in who has not FINISHED it, on whatever page they open first (once per browser session; leaving it for
+  // the Academy only hides it until their next session). `#/onboarding?redo=1` (Settings > Redo onboarding) restarts it.
   const onboardingParams = new URLSearchParams(`${initialPage.split('?')[1] || ''}&${window.location.search.slice(1)}`);
   let onboardingPage = initialPage.split('?')[0];
-  if (!isDevBypass && ['image', 'apps'].includes(onboardingPage) && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY && !sessionStorage.getItem('smartvideo-onboarding-shown')) {
-    try {
-      await ensureClerkLoaded();
+  const onbForced = onboardingParams.get('onbgate') === '1'; // test hook: turns the gate on inside the ?dev bypass
+  try {
+    const { shouldOpenOnboarding, rememberReturnRoute, SHOWN_KEY } = await import('./lib/onboarding/gate.js');
+    if (shouldOpenOnboarding({
+      page: onboardingPage, isDev: isDevBypass, hasClerk: !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+      shownThisSession: !!sessionStorage.getItem(SHOWN_KEY), inIframe: window.top !== window.self, forced: onbForced,
+    })) {
+      if (!isDevBypass) await ensureClerkLoaded();
       const { needsOnboarding } = await import('./lib/onboarding/store.js');
-      if (await needsOnboarding(window.Clerk?.user?.id || '')) onboardingPage = 'onboarding';
-    } catch (err) {
-      console.warn('[App] Onboarding check failed, continuing to the app:', err.message);
+      if (await needsOnboarding(window.Clerk?.user?.id || '', { guest: isDevBypass && onbForced })) {
+        rememberReturnRoute(onboardingPage);
+        onboardingPage = 'onboarding';
+      }
     }
+  } catch (err) {
+    console.warn('[App] Onboarding check failed, continuing to the app:', err.message);
   }
   if (onboardingPage === 'onboarding') {
     if (!isDevBypass) {
