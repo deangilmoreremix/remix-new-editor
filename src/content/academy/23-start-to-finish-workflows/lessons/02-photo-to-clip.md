@@ -1,6 +1,6 @@
 # Turn a photo into an animated video clip
 
-> You end up with a finished short video clip that starts from your own photo and moves, which you can play and download.
+> Take one photo from clean source to a downloaded animated clip, and learn when to use Animate Studio or Video Studio.
 
 ## What this lesson covers
 

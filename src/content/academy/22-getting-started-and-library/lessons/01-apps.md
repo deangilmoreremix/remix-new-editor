@@ -1,6 +1,6 @@
-# Apps: Searchable grid of all 26 tools. Pick one to open it
+# Find the Right Studio in Seconds Instead of Hunting Through the Menu
 
-> Searchable grid of all 26 tools. Pick one to open it.
+> Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.
 
 ## What this lesson covers
 

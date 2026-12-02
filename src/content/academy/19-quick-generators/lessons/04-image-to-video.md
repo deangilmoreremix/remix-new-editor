@@ -1,6 +1,6 @@
-# Image to Video: Browse image-animation models and examples, then animate in Video Studio
+# Bring a still image to life with the right motion prompt
 
-> Browse image-animation models and examples, then animate in Video Studio.
+> Use the Image to Video launcher to find motion wording, then attach your own image in Video Studio and animate it with an image-to-video model.
 
 ## What this lesson covers
 

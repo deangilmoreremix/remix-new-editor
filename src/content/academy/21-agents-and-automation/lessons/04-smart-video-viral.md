@@ -1,6 +1,6 @@
-# Smart Video Viral: Continuously refreshed feed of trending AI prompts from X - copy any prompt int…
+# Find Trending AI Prompts and Recreate the Style Yourself
 
-> Continuously refreshed feed of trending AI prompts from X - copy any prompt into your studio and create.
+> Browse a live feed of proven image and video prompts, filter by model and category, and send one to a studio to generate your own version.
 
 ## What this lesson covers
 

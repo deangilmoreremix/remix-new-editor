@@ -1,6 +1,6 @@
-# Text to Video: Pick a video model or example prompt, then create the clip in Video Studio
+# Start a video clip from words with a model and prompt ready to go
 
-> Pick a video model or example prompt, then create the clip in Video Studio.
+> Use the Text to Video launcher to choose a video model or example prompt, then generate a clip in Video Studio with duration and ratio set properly.
 
 ## What this lesson covers
 

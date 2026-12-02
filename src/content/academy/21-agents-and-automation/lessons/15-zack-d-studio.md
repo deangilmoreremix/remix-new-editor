@@ -1,6 +1,6 @@
-# Zack D Studio: One question to a finished short video: script, characters, keyframes, clips an…
+# Go from One Question to a Finished Short Video
 
-> One question to a finished short video: script, characters, keyframes, clips and final cut.
+> Type a question, approve the script, then run characters, keyframes, clips and final cut step by step, with free on-device captions.
 
 ## What this lesson covers
 

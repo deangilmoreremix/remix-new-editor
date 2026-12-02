@@ -1,6 +1,6 @@
-# Video Outreach: Record once, greet every contact by name in your own voice, and add a booking b…
+# Send Personal Videos That Greet Every Contact by Name
 
-> Record once, greet every contact by name in your own voice, and add a booking button.
+> Record once, clone your own voice, generate a greeting per contact, and share personal links with a booking button and view tracking.
 
 ## What this lesson covers
 

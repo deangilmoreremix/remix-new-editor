@@ -1,6 +1,6 @@
-# Lip Sync Studio: Make a portrait talk or re-sync any video to new audio
+# Dub Any Clip or Make a Portrait Speak with Lip Sync
 
-> Make a portrait talk or re-sync any video to new audio.
+> Use Portrait Image mode to make a photo talk, or Video mode to re-sync a clip to new audio, and choose a resolution that fits.
 
 ## What this lesson covers
 

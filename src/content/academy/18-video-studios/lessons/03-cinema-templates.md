@@ -1,6 +1,6 @@
-# Cinema Templates: Ready-made cinematic templates: pick one, add your media and generate
+# Make a Brand Film or Promo from a Template and a Photo
 
-> Ready-made cinematic templates: pick one, add your media and generate.
+> Fill a few questions in a Cinema Template, add a start image, and let the studio write the full cinematic prompt, scene beats and voiceover.
 
 ## What this lesson covers
 

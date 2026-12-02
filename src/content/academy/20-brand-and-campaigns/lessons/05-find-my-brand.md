@@ -1,6 +1,6 @@
-# Find My Brand: Free: paste a website and pull its logo, photos and branding
+# Pull a Business's Real Logo and Photos From Its Website for Free
 
-> Free: paste a website and pull its logo, photos and branding.
+> Paste a website address, collect the logo, photos and products already on the page, and curate them before you make content.
 
 ## What this lesson covers
 

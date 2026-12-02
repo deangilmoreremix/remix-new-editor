@@ -1,6 +1,6 @@
 # Make short videos for TikTok, Reels and Shorts
 
-> You end up with a finished vertical short video (an MP4 exported from the Timeline Editor) with captions, ready to post on TikTok, Reels or YouTube Shorts.
+> Go from a trending prompt idea to a captioned, vertical MP4 short you can post, using Viral, Video, Video Tools and Timeline.
 
 ## What this lesson covers
 

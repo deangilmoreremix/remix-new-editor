@@ -1,6 +1,6 @@
-# Photo Studio: Turn one product photo into styled shots with 30 brand-aware presets
+# Turn One Product Photo Into a Full On-Brand Photoshoot
 
-> Turn one product photo into styled shots with 30 brand-aware presets.
+> Stage a single product shot in many settings using 30 style presets, with your brand's logo and colors, then download or animate the results.
 
 ## What this lesson covers
 

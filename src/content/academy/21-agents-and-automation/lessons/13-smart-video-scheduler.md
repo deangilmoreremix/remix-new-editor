@@ -1,6 +1,6 @@
-# Smart Video Scheduler: Page with Calendar, Publish and Analytics tabs (preview). The Publish tab opens…
+# Publish a Video to Social Accounts with an AI Thumbnail
 
-> Page with Calendar, Publish and Analytics tabs (preview). The Publish tab opens Publish to Social.
+> Use the Publish to Social window to add a video, create a thumbnail, write the copy and post to YouTube, TikTok, Instagram or Facebook.
 
 ## What this lesson covers
 

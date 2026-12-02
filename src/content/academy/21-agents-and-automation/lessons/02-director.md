@@ -1,6 +1,6 @@
-# Director: AI agentic editor with 48 agents that analyse and edit an existing video throug…
+# Edit an Existing Video by Chatting with 48 AI Agents
 
-> AI agentic editor with 48 agents that analyse and edit an existing video through chat.
+> Run summaries, subtitles, dubs, shorts and quick fixes on a video you already have, and turn one long recording into several deliverables.
 
 ## What this lesson covers
 

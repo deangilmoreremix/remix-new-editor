@@ -1,6 +1,6 @@
-# Video Watermark Remover: Intro page that sends you to Video Studio to remove video watermarks
+# Clean watermarks and logos off your own videos
 
-> Intro page that sends you to Video Studio to remove video watermarks.
+> Learn how to use the Video Studio watermark remover step by step, and which of the four tool cards fits your clip, for footage you own or are licensed to edit.
 
 ## What this lesson covers
 

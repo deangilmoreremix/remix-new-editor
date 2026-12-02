@@ -1,6 +1,6 @@
-# Animation Agent: Describe an animation and the agent writes, previews and renders it as an MP4
+# Turn a Text Description into a Rendered Motion Graphic
 
-> Describe an animation and the agent writes, previews and renders it as an MP4.
+> Describe an animated title, chart or chat mockup, refine it by chatting, and render a finished MP4 you can post or hand to a client.
 
 ## What this lesson covers
 

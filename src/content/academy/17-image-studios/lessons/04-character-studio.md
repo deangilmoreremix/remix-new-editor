@@ -1,6 +1,6 @@
-# Character Studio: Consistent characters with face ID preservation
+# Keep the Same Face Across Outfits, Scenes and Expressions
 
-> Consistent characters with face ID preservation.
+> Use one clear face photo to generate the same person in new settings, outfits and moods for thumbnails, ads and story art.
 
 ## What this lesson covers
 

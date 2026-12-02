@@ -1,6 +1,6 @@
-# Cinema Studio: Cinematic shots with real camera, lens and movement controls
+# Direct a Film-Look Shot with Real Camera and Lens Choices
 
-> Cinematic shots with real camera, lens and movement controls.
+> Choose a camera body, lens, focal length, movement and film look in Cinema Studio to get a shot that feels shot on location.
 
 ## What this lesson covers
 

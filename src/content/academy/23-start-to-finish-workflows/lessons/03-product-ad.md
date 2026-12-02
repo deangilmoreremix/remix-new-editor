@@ -1,6 +1,6 @@
 # Make a product ad video
 
-> You end up with a finished product ad video (an MP4 exported from the Timeline Editor) built from a product shot, an animated clip and a music or voice track.
+> Go from a single product photo to an exported MP4 ad with motion, music or voice-over, using four studios in the right order.
 
 ## What this lesson covers
 

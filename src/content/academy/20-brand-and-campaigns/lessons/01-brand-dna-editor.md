@@ -1,6 +1,6 @@
-# Brand DNA Editor: Review and fix your brand's name, voice, messages, fonts and colors
+# Fix Your Brand DNA Once So Every Campaign Sounds Right
 
-> Review and fix your brand's name, voice, messages, fonts and colors.
+> Correct a brand's name, tone, key messages, fonts, colors and logo after analysis, so every campaign and photo tool starts from accurate data.
 
 ## What this lesson covers
 

@@ -1,6 +1,6 @@
 # Make a short film from a story
 
-> You end up with a finished short film video (an MP4 exported from the Timeline Editor) made from your own story idea, planned as frames, generated as cinematic clips and joined with music.
+> Plan a story as frames, generate cinematic clips scene by scene, add music and cut it all into one exported short film.
 
 ## What this lesson covers
 

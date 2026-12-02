@@ -1,6 +1,6 @@
-# Templates: Ready-made templates: pick one, add your media, generate
+# Ship Polished Videos and Images From a Template in Minutes
 
-> Ready-made templates: pick one, add your media, generate.
+> Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.
 
 ## What this lesson covers
 

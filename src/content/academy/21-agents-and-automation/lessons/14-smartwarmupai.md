@@ -1,6 +1,6 @@
-# SmartWarmupAI: Warm up mailboxes, send cold email sequences and handle replies
+# Warm Up Mailboxes and Run a Safe Cold Email Sequence
 
-> Warm up mailboxes, send cold email sequences and handle replies.
+> Connect mailboxes, warm them up, launch a stop-on-reply sequence, manage replies in one inbox and check deliverability.
 
 ## What this lesson covers
 

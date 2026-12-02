@@ -1,6 +1,6 @@
-# Brand Studio: Paste any website URL - get your Brand DNA, on-brand campaigns, product photos…
+# Go from Website URL to On-Brand Campaigns and Product Photos
 
-> Paste any website URL - get your Brand DNA, on-brand campaigns, product photos and videos.
+> Paste a site address, fix the brand profile it builds, then generate multi-platform campaign creatives and batches of product photos.
 
 ## What this lesson covers
 

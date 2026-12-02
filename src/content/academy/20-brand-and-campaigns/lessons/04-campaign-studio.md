@@ -1,6 +1,6 @@
-# Campaign Studio: Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms
+# Launch a Multi-Platform Campaign From a Single Idea
 
-> Pick a goal, get 4 on-brand concepts and creatives for up to 8 platforms.
+> Pick a goal, choose one of four on-brand concepts and generate copy plus pictures sized for up to eight platforms in one run.
 
 ## What this lesson covers
 

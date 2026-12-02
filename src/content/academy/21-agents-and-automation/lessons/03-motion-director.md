@@ -1,6 +1,6 @@
-# Motion Director: Chat that plans a film from a prompt and your website using shot recipes, then…
+# Turn a Website into a Launch Film with an AI Director
 
-> Chat that plans a film from a prompt and your website using shot recipes, then lets you edit and export it.
+> Paste a site address, approve an AI storyboard of real page shots, then edit and export a promo film in 9:16, 1:1 or 16:9.
 
 ## What this lesson covers
 

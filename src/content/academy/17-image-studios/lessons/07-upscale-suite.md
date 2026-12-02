@@ -1,6 +1,6 @@
-# Upscale Suite: Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale)
+# Rescue Small or Blurry Images for Print and Large Screens
 
-> Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).
+> Enlarge a low-resolution image with the right method and scale factor, compare results, and avoid the plastic over-sharpened look.
 
 ## What this lesson covers
 

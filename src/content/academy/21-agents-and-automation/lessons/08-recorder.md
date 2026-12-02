@@ -1,6 +1,6 @@
-# Recorder: Record webcam and screen together, add captions and scenes, export a finished v…
+# Record Webcam and Screen, Caption It, and Export a Polished Video
 
-> Record webcam and screen together, add captions and scenes, export a finished video.
+> Record yourself and your screen together, fix captions word by word, add a title and end card, and export a finished MP4 or WebM.
 
 ## What this lesson covers
 

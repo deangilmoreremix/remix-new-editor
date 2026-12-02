@@ -1,6 +1,6 @@
 # Make a batch of UGC-style ad videos
 
-> You end with a finished UGC-style ad video (an MP4 you can play and download), and a repeatable way to make more variants of it.
+> Create one AI creator, give them a script and a voice, then repeat with new hooks to produce a testable batch of UGC-style ads.
 
 ## What this lesson covers
 

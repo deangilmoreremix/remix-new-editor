@@ -1,6 +1,6 @@
 # Make an explainer or promo video from a prompt or your website
 
-> You end with a finished MP4 explainer or promo video, rendered in your browser and ready to download.
+> Turn an idea or your website into a finished MP4 explainer or promo, rendered in your own browser, by choosing the right one of two studios.
 
 ## What this lesson covers
 

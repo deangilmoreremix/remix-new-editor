@@ -1,6 +1,6 @@
-# Text to Image: Pick an image model or example prompt, then create it in Image Studio
+# Go from a rough idea to a generated image in minutes
 
-> Pick an image model or example prompt, then create it in Image Studio.
+> Use the Text to Image launcher to pick a model or a proven example prompt, then open Image Studio with everything pre-filled and generate your first image.
 
 ## What this lesson covers
 

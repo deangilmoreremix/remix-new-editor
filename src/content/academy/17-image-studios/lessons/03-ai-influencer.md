@@ -1,6 +1,6 @@
-# AI Influencer: Design a consistent AI influencer and their content
+# Design a Stylised Virtual Influencer Look from Picture Options
 
-> Design a consistent AI influencer and their content.
+> Build a recognisable character portrait by choosing attributes, a style preset and an output format, without writing a long prompt.
 
 ## What this lesson covers
 

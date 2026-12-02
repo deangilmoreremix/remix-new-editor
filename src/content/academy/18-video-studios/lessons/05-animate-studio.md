@@ -1,6 +1,6 @@
-# Animate Studio: Turn any image or product shot into a 3-12s video with AI motion
+# Bring Any Still Image to Life with Controlled Motion
 
-> Turn any image or product shot into a 3-12s video with AI motion.
+> Write one motion prompt, choose duration and resolution, and turn a product photo, poster or illustration into a 3 to 12 second clip.
 
 ## What this lesson covers
 

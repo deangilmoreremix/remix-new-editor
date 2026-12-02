@@ -1,6 +1,6 @@
-# Video to Video: Starting page for video-to-video; the work happens in Video Studio
+# Transform footage you already have instead of shooting new clips
 
-> Starting page for video-to-video; the work happens in Video Studio.
+> Understand how video-to-video works: open Video Studio, attach your clip, and choose a workflow like watermark removal, editing, extending or motion transfer.
 
 ## What this lesson covers
 

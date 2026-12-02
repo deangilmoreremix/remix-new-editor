@@ -1,6 +1,6 @@
-# Asset Editor: Place, style and save the text on a campaign creative
+# Polish Campaign Creatives With Brand-Perfect Text Layouts
 
-> Place, style and save the text on a campaign creative.
+> Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.
 
 ## What this lesson covers
 

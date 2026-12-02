@@ -1,6 +1,6 @@
-# Lead Finder: Search local businesses by niche and location and save them as leads
+# Build a Local Prospect List and Track It Through a Pipeline
 
-> Search local businesses by niche and location and save them as leads.
+> Search local businesses by niche and area, pull their real branding, save leads and move each one through a sales pipeline.
 
 ## What this lesson covers
 

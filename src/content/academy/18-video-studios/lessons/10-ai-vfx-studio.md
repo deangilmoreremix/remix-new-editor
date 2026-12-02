@@ -1,6 +1,6 @@
-# AI VFX Studio: Hollywood camera moves, explosive VFX and AI effects from a single image
+# Add Explosions, Camera Moves and Transformations to a Single Image
 
-> Hollywood camera moves, explosive VFX and AI effects from a single image.
+> Use AI VFX Studio to apply a camera move, a VFX element or a viral transformation to one photo, with control of aspect, length and quality.
 
 ## What this lesson covers
 

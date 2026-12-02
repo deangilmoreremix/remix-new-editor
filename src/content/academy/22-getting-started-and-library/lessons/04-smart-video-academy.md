@@ -1,6 +1,6 @@
-# Academy: Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump…
+# Learn Faster With the Academy: Pick a Track, Track Progress, Share Lessons
 
-> Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to make things.
+> Use the Academy hub, Learn/See/Create tabs, progress marks, bookmarks and Copy link to turn lessons into finished work instead of passive reading.
 
 ## What this lesson covers
 

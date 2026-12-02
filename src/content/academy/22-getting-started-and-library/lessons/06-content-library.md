@@ -1,6 +1,6 @@
-# Content: Your saved content: saved generations, uploads, PDFs and stock media
+# Build a Personal Shelf of Keepers, References and Stock Footage
 
-> Your saved content: saved generations, uploads, PDFs and stock media.
+> Use Content to keep favorites, upload references and PDFs, and pull Pexels stock with credit so your best assets are one click away.
 
 ## What this lesson covers
 

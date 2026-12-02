@@ -1,6 +1,6 @@
-# SmartVid Studio: One workspace for hundreds of AI models across image, video, audio, avatar and…
+# Compare Hundreds of AI Models and Control Cost per Run
 
-> One workspace for hundreds of AI models across image, video, audio, avatar and 3D, using your own MuAPI key.
+> Use SmartVid Studio with your own MuAPI key to pick models, preview prices, run batches and compare results across image, video and audio.
 
 ## What this lesson covers
 

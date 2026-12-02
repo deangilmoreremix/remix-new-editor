@@ -1,6 +1,6 @@
-# SmartVidDownloader: Download videos and audio from links, then transcribe them and ask AI about the…
+# Save Source Videos, Transcribe Them and Turn Them into Notes
 
-> Download videos and audio from links, then transcribe them and ask AI about them.
+> Download videos or audio you have the right to use, get a transcript with speaker labels, and export subtitles, notes or an article.
 
 ## What this lesson covers
 

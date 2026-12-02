@@ -1,6 +1,6 @@
-# Edit Studio: 16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, refra…
+# Fix, Cut Out and Reshape Photos with One Clear Tool
 
-> 16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.
+> Remove objects, cut out backgrounds, reframe for vertical, add a logo or change an outfit using Edit Studio's focused tools and chain them together.
 
 ## What this lesson covers
 

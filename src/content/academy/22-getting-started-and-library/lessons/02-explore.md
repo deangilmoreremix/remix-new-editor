@@ -1,6 +1,6 @@
-# Explore: Inspiration: trending templates, 12 sample prompts, category cards
+# Turn Blank-Page Panic Into a Ready Prompt With the Explore Page
 
-> Inspiration: trending templates, 12 sample prompts, category cards.
+> Use Explore to grab a proven prompt, open a popular template, and keep a favorites list so you never start a session from zero.
 
 ## What this lesson covers
 

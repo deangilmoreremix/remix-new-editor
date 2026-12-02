@@ -1,6 +1,6 @@
-# Video Studio: Create AI videos from text, images or existing videos with a large catalog of m…
+# Turn a Prompt or One Photo into a Shareable Video Clip
 
-> Create AI videos from text, images or existing videos with a large catalog of models.
+> Pick the right Video Studio mode, generate a short clip from text, a photo or existing footage, then caption and publish it.
 
 ## What this lesson covers
 

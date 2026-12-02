@@ -1,6 +1,6 @@
 # Make a talking video from a photo
 
-> You end up with a finished video of a person from your portrait speaking your narration, which you can play and download.
+> Turn a portrait and a written script into a finished talking video by building the voice first and syncing it second.
 
 ## What this lesson covers
 

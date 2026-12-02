@@ -1,6 +1,6 @@
-# Image Studio: Generate images from text or reference photos with 80+ AI models
+# Turn a Sentence or a Photo into On-Brief Images
 
-> Generate images from text or reference photos with 80+ AI models.
+> Write a prompt, pick the right model and aspect ratio, and produce a post, banner or restyled photo you can actually publish.
 
 ## What this lesson covers
 

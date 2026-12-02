@@ -1,6 +1,6 @@
-# Personalizer: Build a page on a canvas and personalize it per contact with tokens
+# Personalize One Page for Every Contact With Tokens
 
-> Build a page on a canvas and personalize it per contact with tokens.
+> Build a landing page or creative on a canvas, insert tokens like {{firstName}} and {{company}}, preview per contact and export standalone HTML.
 
 ## What this lesson covers
 

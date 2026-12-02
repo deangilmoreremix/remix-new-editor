@@ -1,6 +1,6 @@
-# Storyboard Studio: Plan scenes as AI storyboard frames, then turn them into video
+# Plan Every Shot Before You Spend a Credit on Video
 
-> Plan scenes as AI storyboard frames, then turn them into video.
+> Turn a one-paragraph idea into a 3 to 12 frame storyboard with shot types, camera moves and narration, then export a client-ready shot sheet.
 
 ## What this lesson covers
 

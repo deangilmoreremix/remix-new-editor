@@ -1,6 +1,6 @@
-# Avatar Studio: Create talking avatars and lip sync videos
+# Build a Talking Spokesperson from One Photo and a Voice Track
 
-> Create talking avatars and lip sync videos.
+> Upload a face image and a voice recording in Avatar Studio, choose a model, and produce a captioned talking-presenter video.
 
 ## What this lesson covers
 

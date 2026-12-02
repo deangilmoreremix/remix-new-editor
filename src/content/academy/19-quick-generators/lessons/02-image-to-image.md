@@ -1,6 +1,6 @@
-# Image to Image: Browse image editing models and examples, then edit in Edit Studio or Image Stu…
+# Pick the right way to edit or restyle a photo you already have
 
-> Browse image editing models and examples, then edit in Edit Studio or Image Studio.
+> Learn which route to take for a photo edit: Edit Studio for focused tools, or Image Studio with a reference image for free-form restyling.
 
 ## What this lesson covers
 

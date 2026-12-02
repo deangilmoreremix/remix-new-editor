@@ -1,6 +1,6 @@
-# Product Shot Studio: Studio-quality product photos from a single image
+# Shoot Catalog Photos and Short Ads from One Product Image
 
-> Studio-quality product photos from a single image.
+> Place a plain product photo into nine ready scenes and four formats, or turn it into a short UGC-style ad video with a script.
 
 ## What this lesson covers
 

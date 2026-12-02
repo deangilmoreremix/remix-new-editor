@@ -1,6 +1,6 @@
-# Video Tools: Upscale, extend, translate, clean up and enhance videos, plus Recast and Motion…
+# Upgrade, Translate and Recast Videos You Already Have
 
-> Upscale, extend, translate, clean up and enhance videos, plus Recast and Motion control.
+> Use Video Tools to upscale, restyle, reframe, caption or translate existing footage, and make a character perform a real motion with Recast.
 
 ## What this lesson covers
 

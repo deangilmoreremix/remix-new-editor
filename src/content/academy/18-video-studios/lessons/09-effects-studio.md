@@ -1,6 +1,6 @@
-# Effects Studio: Pick a preset effect, upload a photo or clip, and generate a styled image or an…
+# Turn One Photo into a Viral Effect, Figurine or Camera Move
 
-> Pick a preset effect, upload a photo or clip, and generate a styled image or an effect video.
+> Pick a named preset in Effects Studio and get a styled image, a 5 second effect clip or an animated motion graphic without writing a long prompt.
 
 ## What this lesson covers
 

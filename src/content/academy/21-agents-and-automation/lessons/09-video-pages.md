@@ -1,6 +1,6 @@
-# Video Pages: Turn any video into a branded landing page with a CTA, lead form and analytics
+# Turn Any Video into a Landing Page That Collects Leads
 
-> Turn any video into a branded landing page with a CTA, lead form and analytics.
+> Wrap a video in a branded page with a call to action and lead form, personalize it for one customer, and track views and contacts.
 
 ## What this lesson covers
 

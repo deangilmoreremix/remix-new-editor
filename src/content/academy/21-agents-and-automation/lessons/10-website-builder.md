@@ -1,6 +1,6 @@
-# Website Builder: Build and publish a full website from a prompt using your own AI key
+# Build and Publish a Website from a Written Brief
 
-> Build and publish a full website from a prompt using your own AI key.
+> Describe a landing page or portfolio, preview it live, refine it by chat, then deploy a public link or download the code.
 
 ## What this lesson covers
 

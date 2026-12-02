@@ -1,6 +1,6 @@
 # Make a video from a text description
 
-> You end up with a finished AI video clip, made from a few words, that you can play and download as a video file.
+> Write one clear prompt, pick a model and shape in Video Studio, generate, review and download your first AI video clip.
 
 ## What this lesson covers
 

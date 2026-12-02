@@ -1,6 +1,6 @@
-# Timeline Editor: Multi-track timeline for editing and rendering your videos, with built-in AI to…
+# Cut and Export a Finished Video on a Multi-Track Timeline
 
-> Multi-track timeline for editing and rendering your videos, with built-in AI tools.
+> Assemble clips, music and voice-over on tracks, use AI to bridge gaps, and export an MP4 or an FCPXML file for a client.
 
 ## What this lesson covers
 

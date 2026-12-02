@@ -1,6 +1,6 @@
-# Library: Everything you generated and uploaded, in one place
+# Never Lose a Result Again: Find, Reuse and Keep Every Generation
 
-> Everything you generated and uploaded, in one place.
+> Use the Library to search past prompts, download and save keepers, and reuse uploads across studios without re-uploading.
 
 ## What this lesson covers
 

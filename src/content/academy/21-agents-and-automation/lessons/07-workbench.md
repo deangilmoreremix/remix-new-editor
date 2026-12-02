@@ -1,6 +1,6 @@
-# Workbench: Edit your generations with motion cards, sound and AI chat on a multi-track tim…
+# Combine AI Clips, Titles and Sound into One Finished Video
 
-> Edit your generations with motion cards, sound and AI chat on a multi-track timeline.
+> Bring your generations onto a timeline, add motion cards and captions, use AI chat for quick edits, and export an MP4 to your library.
 
 ## What this lesson covers
 

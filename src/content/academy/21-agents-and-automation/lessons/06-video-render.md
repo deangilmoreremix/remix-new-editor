@@ -1,6 +1,6 @@
-# Video Render: Export and finish a generated video with presets and format options
+# Export One Video in Every Format and Size a Client Needs
 
-> Export and finish a generated video with presets and format options.
+> Pick a look preset, set format and quality, and produce trailers, shorts and social variants from a single library video.
 
 ## What this lesson covers
 

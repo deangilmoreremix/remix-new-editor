@@ -1,6 +1,6 @@
-# Audio Studio: Generate music, speech and sound effects
+# Produce Voice-Overs, Music and Sound Effects for Your Videos
 
-> Generate music, speech and sound effects.
+> Choose the right model in Audio Studio to generate narration, a short jingle or sound effects, then download clean files for your edit.
 
 ## What this lesson covers
 
