@@ -52,7 +52,7 @@ export const Grid: React.FC<{ n: number; rect: Rect; k: number; seed?: number }>
       <div style={{ position: 'absolute', left: holeX, top: holeY, width: holeW, height: 320, opacity: tIn, transform: `scale(${lerp(tIn, 0.98, 1)})`, zIndex: 5 }}>
         <Crop file={stepFile(n)} rect={rect} k={k} radius={28} style={{ border: `4px solid ${BRAND.lime}`, boxShadow: `0 0 50px ${BRAND.lime}55, 0 30px 80px rgba(0,0,0,0.7)`, boxSizing: 'content-box' }} />
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: holeY + 320 + 34, display: 'flex', justifyContent: 'center', opacity: legend, transform: `translateY(${(1 - legend) * 14}px)`, zIndex: 6 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: holeY + 320 + 22, display: 'flex', justifyContent: 'center', opacity: legend, transform: `translateY(${(1 - legend) * 14}px)`, zIndex: 6 }}>
         <StepPill n={n} label={STEPS[n - 1].label} />
       </div>
     </AbsoluteFill>

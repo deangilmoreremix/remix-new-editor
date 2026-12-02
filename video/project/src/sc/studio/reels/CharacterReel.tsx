@@ -18,7 +18,7 @@ export const CHARACTER_ITEMS: StudioItem[] = [
   { id: 's1', beats: 10, render: () => <Carousel n={1} order={[0, 1, 2, 3]} />, sfx: swSfx },
   { id: 's2', beats: 10, render: () => <Carousel n={2} order={[4, 2, 0, 1]} />, sfx: swSfx },
   { id: 's3', beats: 10, render: () => <Carousel n={3} order={[3, 4, 1, 0]} />, sfx: swSfx },
-  { id: 's4', beats: 11, render: () => <Grid n={4} rect={{ x: 95, y: 440, w: 1205, h: 290 }} k={1334 / 1205} />, sfx: [{ at: 14, src: 'swoosh-quick', vol: 0.35 }, { at: 70, src: 'sparkle', vol: 0.3 }] },
+  { id: 's4', beats: 11, render: () => <Grid n={4} rect={{ x: 95, y: 455, w: 1205, h: 290 }} k={1334 / 1205} />, sfx: [{ at: 14, src: 'swoosh-quick', vol: 0.35 }, { at: 70, src: 'sparkle', vol: 0.3 }] },
   { id: 's5', beats: 11, render: () => <Grid n={5} rect={{ x: 100, y: 330, w: 1334, h: 320 }} k={1} />, sfx: [{ at: 14, src: 'swoosh-quick', vol: 0.35 }, { at: 70, src: 'sparkle', vol: 0.3 }] },
   { id: 's6', beats: 8, render: () => <Pills steps={[3, 4, 5, 6]} />, sfx: [{ at: 24, src: 'sweep-short', vol: 0.35 }, { at: 82, src: 'click-camera', vol: 0.3 }] },
   { id: 's7', beats: 8, render: () => <Pills steps={[4, 5, 6, 7]} />, sfx: [{ at: 24, src: 'sweep-short', vol: 0.35 }, { at: 82, src: 'click-camera', vol: 0.3 }] },

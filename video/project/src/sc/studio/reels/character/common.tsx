@@ -28,7 +28,7 @@ export const faceRect = (i: number): Rect => ({ x: FX[i % 5], y: 100, w: 88, h: 
 export const faceTile = (i: number): { file: string; rect: Rect } => ({ file: 'overview', rect: { x: FX[i % 5], y: i < 5 ? 112 : 240, w: 88, h: 47.5 } });
 export const galleryTile = (i: number): { file: string; rect: Rect } => ({ file: 'saved-characters', rect: { x: [113, 372, 631, 891, 1150][i % 5], y: 769, w: 245, h: 131 } });
 const IY = [98, 153, 209, 264, 364, 419, 475, 530];
-export const iconTile = (i: number): { file: string; rect: Rect } => ({ file: 'overview', rect: { x: 0, y: IY[i % 8] - 20, w: 68, h: 50 } });
+export const iconTile = (i: number): { file: string; rect: Rect } => ({ file: 'overview', rect: { x: 1, y: IY[i % 8] - 20, w: 66, h: 50 } });
 
 /** Step label pill, top centre over the (empty) app header band. */
 export const Pill: React.FC<{ n: number; op?: number; y?: number }> = ({ n, op = 1, y = 0 }) => (
