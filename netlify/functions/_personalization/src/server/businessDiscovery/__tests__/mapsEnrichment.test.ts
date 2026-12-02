@@ -114,6 +114,26 @@ describe('scraper helpers (no anti-detection layer)', () => {
     expect(scraper.parseCoordsFromUrl('https://x/@27.1,-82.2,15z')).toEqual({ latitude: 27.1, longitude: -82.2 })
     expect(scraper.parseCoordsFromUrl('https://x')).toBeNull()
   })
+  it.each([
+    ['<span aria-label="1.2K reviews">x</span>', 1200],
+    ['<span aria-label="3,456 reviews">x</span>', 3456],
+    ['<div role="main">Great place 2.5K reviews here</div>', 2500],
+    ['<div class="F7nice"><span aria-hidden="true">4.6</span></div>', null],
+  ])('review count from %s', (html, expected) => {
+    document.body.innerHTML = `<h1>X</h1>${html}`
+    expect(scraper.extractListingFromDocument(document).reviewCount).toBe(expected)
+  })
+  it('reads the count printed next to the rating', () => {
+    document.body.innerHTML = '<h1>X</h1><div><div class="F7nice"><span aria-hidden="true">4.6</span></div><span>(1,020)</span></div>'
+    expect(scraper.extractListingFromDocument(document).reviewCount).toBe(1020)
+  })
+  it('ignores "Write a review" and reads every day of the week from the hours table', () => {
+    document.body.innerHTML = `<h1>X</h1><button aria-label="Write a review">w</button>
+      <table><tr><td>Monday</td><td>9 AM-5 PM</td></tr><tr><td>Tuesday</td><td>Closed \ue14d</td></tr><tr><td>Wednesday</td><td>10 AM-4 PM</td></tr></table>`
+    const row = scraper.extractListingFromDocument(document)
+    expect(row.reviewCount).toBeNull()
+    expect(row.hours).toBe('Monday 9 AM-5 PM; Tuesday Closed; Wednesday 10 AM-4 PM')
+  })
   it('extracts a listing from a place page', () => {
     document.body.innerHTML = `
       <h1>Joe's Plumbing</h1>

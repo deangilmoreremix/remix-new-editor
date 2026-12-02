@@ -8,6 +8,7 @@ A consent wall, CAPTCHA or traffic block ends the scrape with blocked=True.
 """
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 from typing import Any
@@ -16,17 +17,26 @@ from urllib.parse import quote
 MAX_LISTINGS = 15
 
 EXTRACT_JS = """() => {
-  const text = (el) => (el && el.textContent ? el.textContent.replace(/\\s+/g, ' ').trim() : '');
-  const label = (el) => (el ? (el.getAttribute('aria-label') || '').replace(/^[^:]*:\\s*/, '').trim() : '');
+  const clean = (t) => String(t || '').replace(/[\\ue000-\\uf8ff]/g, '').replace(/\\s+/g, ' ').trim();
+  const text = (el) => (el && el.textContent ? clean(el.textContent) : '');
+  const label = (el) => (el ? clean((el.getAttribute('aria-label') || '').replace(/^[^:]*:\\s*/, '')) : '');
+  const toCount = (raw) => { const m = String(raw || '').match(/(\\d[\\d.,]*)\\s*([KkMm])?/); if (!m) return null;
+    let n = Number(m[1].replace(/,/g, '')); if (!Number.isFinite(n)) return null; if (m[2]) n *= /k/i.test(m[2]) ? 1000 : 1000000; return Math.round(n); };
   const q = (s) => document.querySelector(s);
   const addr = q('button[data-item-id="address"]'), phone = q('button[data-item-id^="phone:tel"]');
   const site = q('a[data-item-id="authority"]'), cat = q('button[jsaction*="category"]');
-  const rating = q('div.F7nice span[aria-hidden="true"]'), reviews = q('div.F7nice span[aria-label*="review"]');
-  const hours = Array.from(document.querySelectorAll('table tr')).map((tr) => text(tr)).filter(Boolean).slice(0, 7).join('; ');
-  const rv = (reviews ? reviews.getAttribute('aria-label') || text(reviews) : '').replace(/[^\\d]/g, '');
+  const block = q('div.F7nice'), ratingEl = block ? block.querySelector('span[aria-hidden="true"]') : null;
+  const main = q('[role="main"]') || document.body;
+  let raw = '';
+  const labelled = Array.from(document.querySelectorAll('[aria-label]')).map((e) => e.getAttribute('aria-label') || '')
+    .find((l) => /\\d[\\d.,]*\\s*[KkMm]?\\s+reviews?\\b/i.test(l) && !/write|add/i.test(l));
+  if (labelled) raw = (labelled.match(/\\d[\\d.,]*\\s*[KkMm]?(?=\\s+reviews?\\b)/i) || [''])[0];
+  if (!raw) { const m = String(main.textContent || '').replace(/\\s+/g, ' ').match(/(\\d[\\d.,]*\\s*[KkMm]?)\\s+reviews?\\b/i); if (m) raw = m[1]; }
+  if (!raw && block) { const m = text(block.parentElement || block).match(/\\(\\s*(\\d[\\d.,]*\\s*[KkMm]?)\\s*\\)/); if (m) raw = m[1]; }
+  const hours = Array.from(document.querySelectorAll('table tr')).map((tr) => Array.from(tr.children).map((c) => text(c)).filter(Boolean).join(' ')).filter(Boolean).slice(0, 7).join('; ');
+  const rt = text(ratingEl);
   return { name: text(q('h1')), category: text(cat), address: label(addr) || text(addr), phone: label(phone) || text(phone),
-           website: site ? site.getAttribute('href') || '' : '', rating: rating ? Number(text(rating).replace(',', '.')) : null,
-           reviewCount: rv ? Number(rv) : null, hours };
+           website: site ? site.getAttribute('href') || '' : '', rating: rt ? Number(rt.replace(',', '.')) : null, reviewCount: toCount(raw), hours };
 }"""
 
 
@@ -48,13 +58,35 @@ def parse_coords(url: str) -> dict[str, float] | None:
     return {"latitude": float(m.group(1)), "longitude": float(m.group(2))} if m else None
 
 
-async def scrape(keyword: str, location: str, limit: int = 10, deadline_s: float = 40.0) -> dict[str, Any]:
+async def read_listing(page, href: str, left) -> dict[str, Any] | None:
+    await page.goto(href, wait_until="domcontentloaded", timeout=int(min(8, max(1.5, left())) * 1000))
+    await page.wait_for_selector("h1", timeout=int(min(4, max(0.5, left())) * 1000))
+    try:  # expand the weekly hours (collapsed by default) and give the review count a moment to render
+        expander = await page.query_selector('[aria-expanded="false"][jsaction*="openhours"]')
+        if expander:
+            await expander.click(timeout=800)
+            await page.wait_for_function("() => document.querySelectorAll('table tr').length >= 2", timeout=1200)
+    except Exception:
+        pass
+    try:
+        await page.wait_for_function(
+            "() => /\\d[\\d.,]*\\s*[KkMm]?\\s+reviews?\\b/i.test((document.querySelector('[role=\"main\"]') || document.body).textContent || '')",
+            timeout=1500,
+        )
+    except Exception:
+        pass
+    data = await page.evaluate(EXTRACT_JS)
+    if data and data.get("name"):
+        return {**data, **(parse_coords(page.url) or {}), "placeUrl": page.url}
+    return None
+
+
+async def scrape(keyword: str, location: str, limit: int = 10, deadline_s: float = 40.0, concurrency: int = 3) -> dict[str, Any]:
     from playwright.async_api import async_playwright
 
     started = time.monotonic()
     left = lambda: deadline_s - (time.monotonic() - started)  # noqa: E731
     cap = max(1, min(MAX_LISTINGS, int(limit or 10)))
-    rows: list[dict[str, Any]] = []
     try:
         async with async_playwright() as pw:
             browser = await pw.chromium.launch(headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
@@ -78,22 +110,28 @@ async def scrape(keyword: str, location: str, limit: int = 10, deadline_s: float
                     if len(hrefs) >= cap:
                         break
                     await page.evaluate("() => { const f = document.querySelector('div[role=\"feed\"]'); if (f) f.scrollBy(0, 1500); }")
-                    await page.wait_for_timeout(700)
-                for href in hrefs[:cap]:
-                    if left() < 4:
-                        break
-                    try:
-                        await page.goto(href, wait_until="domcontentloaded", timeout=9000)
-                        await page.wait_for_selector("h1", timeout=5000)
-                        data = await page.evaluate(EXTRACT_JS)
-                        if data and data.get("name"):
-                            rows.append({**data, **(parse_coords(page.url) or {}), "placeUrl": page.url})
-                    except Exception:
-                        body = await page.evaluate("() => document.body ? document.body.innerText.slice(0, 1500) : ''")
-                        if detect_block(page.url, body):
-                            return {"ok": True, "blocked": True, "rows": rows}
+                    await page.wait_for_timeout(500)
+                hrefs = hrefs[:cap]
+                results: list[dict[str, Any] | None] = [None] * len(hrefs)
+                state = {"next": 0, "blocked": False}
+
+                async def worker(p) -> None:
+                    while not state["blocked"]:
+                        i = state["next"]
+                        state["next"] += 1
+                        if i >= len(hrefs) or left() < 4.5:
+                            return
+                        try:
+                            results[i] = await read_listing(p, hrefs[i], left)
+                        except Exception:
+                            body = await p.evaluate("() => document.body ? document.body.innerText.slice(0, 1500) : ''")
+                            if detect_block(p.url, body):
+                                state["blocked"] = True
+
+                pages = [page] + [await ctx.new_page() for _ in range(max(0, min(concurrency, len(hrefs)) - 1))]
+                await asyncio.gather(*(worker(p) for p in pages))
+                return {"ok": True, "blocked": state["blocked"], "rows": [r for r in results if r]}
             finally:
                 await browser.close()
-        return {"ok": True, "blocked": False, "rows": rows}
     except Exception as exc:  # never raise to the caller
-        return {"ok": False, "blocked": False, "rows": rows, "error": str(exc)[:200]}
+        return {"ok": False, "blocked": False, "rows": [], "error": str(exc)[:200]}
