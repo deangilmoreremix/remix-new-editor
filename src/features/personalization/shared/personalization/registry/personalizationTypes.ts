@@ -134,7 +134,7 @@ export const PERSONALIZATION_CATEGORIES: readonly PersonalizationCategory[] = [
   {
     id: 'talking', label: 'Talking Photo & Spokesperson', icon: 'Smile', summary: 'Photo animation and avatars. Likeness and voice permission required.',
     features: [
-      f('talking-photo', 'Talking photograph (basic)', 'Animate an authorized photo with speech: simple 2D mouth movement, free in your browser. Experimental: not realistic lip sync, and not lip sync of an existing video.', 'local', 'experimental', { requires: ['talking-photo'], existing: 'localAI/face/*' }),
+      f('talking-photo', 'Talking photograph (practice preview)', 'Free practice preview in your browser: a simple 2D cartoon-style mouth moves with the speech. Good for trying scripts and timing; not realistic lip sync, not lip sync of an existing video, and not meant for sending to clients.', 'local', 'experimental', { requires: ['talking-photo'], existing: 'localAI/face/*' }),
       f('avatar', 'Prepared avatar spokesperson', 'Planned (3D avatar).', 'local', 'planned', { requires: ['avatar-3d'] }),
       f('avatar-premium', 'AI influencer / avatar (premium)', 'Existing AI Influencer Studio.', 'premium', 'ready', { existing: 'src/components/InfluencerStudio.js' }),
     ],
@@ -152,7 +152,7 @@ export const PERSONALIZATION_CATEGORIES: readonly PersonalizationCategory[] = [
     features: [
       f('batch-links', 'Per-contact personalized links', 'Existing per-recipient links and outputs.', 'local', 'ready', { existing: 'lib/editor/personalize/perContact.js' }),
       f('batch-queue', 'Batch spoken lines (pause, resume, retry, recovery)', 'Speak a personalized line for every saved contact with the free local voice, one at a time. Duplicates are skipped; an interrupted batch can be resumed. Spoken audio only: batch video rendering is not included.', 'local', 'ready', { requires: ['tts'], existing: 'localAI/batch/BatchPersonalizationQueue' }),
-      f('batch-video', 'Batch talking-photo videos', 'One authorized photo, one personalized video per saved contact, rendered one after another in your browser. Experimental: basic 2D mouth animation, recorded in real time.', 'local', 'experimental', { requires: ['talking-photo'], existing: 'localAI/batch/videoBatch' }),
+      f('batch-video', 'Batch talking-photo videos', 'One authorized photo, one personalized video per saved contact, rendered one after another in your browser. Practice previews: basic 2D mouth animation, recorded in real time, not meant for sending to clients.', 'local', 'experimental', { requires: ['talking-photo'], existing: 'localAI/batch/videoBatch' }),
     ],
   },
 ] as const

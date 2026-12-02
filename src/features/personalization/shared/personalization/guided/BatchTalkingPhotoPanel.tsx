@@ -92,7 +92,7 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Film size={14} color={C.cyan} aria-hidden />
         <button type="button" data-testid="batchvideo-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>Batch talking-photo videos</button>
-        <span style={badgeStyle('muted')}>Experimental</span>
+        <span style={badgeStyle('muted')}>Practice</span>
       </div>
       {open && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -139,7 +139,7 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
           )}
           {error && <div role="alert" data-testid="batchvideo-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p style={{ ...hintStyle, margin: 0 }}>
-            Free, in your browser, one video at a time. Keep this tab visible while it renders: recording runs in real time. Basic 2D mouth animation, not realistic lip sync; every video is labelled “AI-generated”.
+            Free, in your browser, one video at a time. Keep this tab visible while it renders: recording runs in real time. Practice previews with simple cartoon-style mouth movement, not realistic lip sync and not meant for sending to clients; every video is labelled “AI-generated”.
             Models: face animation {AUDIO2FACE.sizeMB} MB (Apache-2.0), voice 93 MB, face finder 3.8 MB, each downloaded after you agree. {state?.consent ? '' : 'The voice model downloads when you start.'} A reload keeps finished videos in this browser but does not resume an unfinished batch.
           </p>
         </div>

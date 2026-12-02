@@ -93,8 +93,8 @@ export function TalkingPhotoPanel(): React.JSX.Element {
     <div data-testid="talking-panel" style={{ ...panelStyle, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Smile size={14} color={C.cyan} aria-hidden />
-        <button type="button" data-testid="talking-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>Talking photo (basic)</button>
-        <span style={badgeStyle('muted')}>Experimental</span>
+        <button type="button" data-testid="talking-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)} style={{ ...secondaryButtonStyle, minHeight: 28, fontSize: 11, padding: '0 10px', flex: 1, textAlign: 'left' }}>Talking photo (practice preview)</button>
+        <span style={badgeStyle('muted')}>Practice</span>
       </div>
       {open && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -131,7 +131,7 @@ export function TalkingPhotoPanel(): React.JSX.Element {
           )}
           {error && <div role="alert" data-testid="talking-error" style={{ color: '#fca5a5', fontSize: 11 }}>{error}</div>}
           <p style={{ ...hintStyle, margin: 0 }}>
-            Basic 2D mouth animation, free and in your browser, not realistic lip sync. Works best with a front-facing photo and a closed or neutral mouth. The video is labelled “AI-generated”.
+            A free practice preview in your browser: simple cartoon-style mouth movement, not realistic lip sync and not meant for sending to clients. Use it to try scripts and timing. Works best with a front-facing photo and a closed or neutral mouth. The video is labelled “AI-generated”.
             Face animation: LAM Audio2Expression via enconvo/avatar-lipsync-1-onnx (Apache-2.0); face finding: MediaPipe. {state?.consent ? '' : 'The voice model downloads only if you use the typed script.'}
           </p>
         </div>
