@@ -183,6 +183,13 @@ try {
     return;
   }
 
+  // Public JVZoo funnel pages (/offer/<slug>): no app shell, no sign-in.
+  if (guidePath === 'offer' || /^offer\/[a-z0-9-]+$/.test(guidePath)) {
+    const { mountOfferPage } = await import('./pages/OfferPage.js');
+    mountOfferPage(app, guidePath.slice('offer/'.length));
+    return;
+  }
+
   // Public interactive video player (/watch/<id>): no app shell, no sign-in.
   if (initialPage.startsWith('watch/')) {
     const { mountWatchPage } = await import('./pages/WatchPage.jsx');
