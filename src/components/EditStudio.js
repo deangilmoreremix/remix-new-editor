@@ -275,17 +275,29 @@ export function getEditToolBySlug(slug) {
 export const FREE_STUDIO_TOOLS = FREE_ENGINE_TOOLS.map(t => ({
   id: t.slug, slug: t.slug, name: t.name, description: t.description, howTo: t.howTo, controls: t.controls,
   local: true, free: true, group: t.group, iconSvg: t.icon, hasPrompt: false,
+  // A second picture some free tools need (e.g. Background Studio's own background); `showWhen` limits it to the modes that use it.
+  ...(t.secondary ? { secondary: { key: 'secondary', hint: t.secondary.hint || '', ...t.secondary } } : {}),
 }));
 export function getFreeToolBySlug(slug) {
   return FREE_STUDIO_TOOLS.find(tool => tool.slug === slug) || null;
 }
 
 /** First missing input for a tool, or null when it can run. */
-export function validateEditInputs(tool, { sourceUrl, secondaryUrl, hasPaintedMask, prompt, modelId }) {
+/** Does a `showWhen: { key, in | notIn }` rule hold for these control values? (No rule = always.) */
+export function showWhenHolds(rule, values = {}) {
+  if (!rule) return true;
+  const v = values[rule.key];
+  const has = (list) => list.some((x) => x === v || String(x) === String(v));
+  if (Array.isArray(rule.in)) return has(rule.in);
+  if (Array.isArray(rule.notIn)) return !has(rule.notIn);
+  return true;
+}
+
+export function validateEditInputs(tool, { sourceUrl, secondaryUrl, hasPaintedMask, prompt, modelId, values }) {
   if (!sourceUrl) return 'Upload a source image first.';
   if (tool.id === 'ai-object-eraser') {
     if (!hasPaintedMask && !secondaryUrl) return 'Paint over the object you want removed (or upload a mask).';
-  } else if (tool.secondary && !tool.secondary.optional && !secondaryUrl) {
+  } else if (tool.secondary && !tool.secondary.optional && !secondaryUrl && showWhenHolds(tool.secondary.showWhen, values)) {
     return `Upload the ${tool.secondary.label.toLowerCase()}.`;
   }
   const promptKey = getModelSpec(modelId || tool.id)?.promptKey;
@@ -1374,7 +1386,12 @@ export function EditStudio({ embed = false } = {}) {
       w.classList.toggle('hidden', !visible);
     });
   }
-  function refreshShowWhen() { refreshShowWhenIn(controlsContainer); }
+  function refreshShowWhen() {
+    refreshShowWhenIn(controlsContainer);
+    // a second picture that only some modes need (Background Studio's "Your image")
+    const rule = activeTool?.secondary?.showWhen;
+    if (rule) secondaryPanel.classList.toggle('hidden', !showWhenHolds(rule, readValuesFrom(controlsContainer)));
+  }
   ['input', 'change'].forEach(evt => controlsContainer.addEventListener(evt, refreshShowWhen));
   controlsContainer.addEventListener('click', () => setTimeout(refreshShowWhen, 0));
 
@@ -1683,6 +1700,7 @@ export function EditStudio({ embed = false } = {}) {
       hasPaintedMask: maskPainter.hasMask(),
       prompt: promptField.value,
       modelId: activeModelId,
+      values: readValuesFrom(controlsContainer),
     });
     if (problem) { showError(problem); return; }
 

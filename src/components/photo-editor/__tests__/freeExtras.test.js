@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { renderControls } from '../controls.js';
 import { EFFECT_TOOLS, getEffectTool, effectDefaults, effectsKey, scaleForProxy } from '../effectsRunner.js';
 import { shadowExtent } from '../geometry.js';
+import { makeRasterMapper } from '../rasterMap.js';
 import { TOOLS } from '../toolbar.js';
 import { IMAGE_ACCEPT } from '../actions.js';
 
@@ -73,5 +74,14 @@ describe('Photo Editor extras', () => {
     expect(shadowExtent({ shadow: { enabled: false, blur: 30, offsetX: 5, offsetY: 5 } })).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
     expect(shadowExtent({ shadow: { enabled: true, blur: 10, offsetX: 40, offsetY: 0 } })).toEqual({ left: 0, right: 50, top: 10, bottom: 10 });
     expect(shadowExtent({})).toEqual({ left: 0, right: 0, top: 0, bottom: 0 });
+  });
+
+  it('maps a click through the layer crop (collage cells show part of the photo)', () => {
+    const layer = { x: 200, y: 100, w: 200, h: 100, rotation: 0, flipX: false, flipY: false, crop: { x: 0.25, y: 0, w: 0.5, h: 1 } };
+    // a quarter of the way across the visible box (x = 150..250 is the left quarter of 100..300... box spans 100..300)
+    const left = layer.x - layer.w / 2;
+    const pt = makeRasterMapper(layer, 400, 200).toRaster(left + layer.w * 0.25, layer.y);
+    expect(Math.round(pt.x)).toBe(150); // 0.25 + 0.25 * 0.5 = 0.375 of 400
+    expect(Math.round(pt.y)).toBe(100);
   });
 });

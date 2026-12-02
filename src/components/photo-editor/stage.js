@@ -9,6 +9,7 @@ import { newCanvas } from './assets.js';
 import { rasterSizeFor } from './masks.js';
 import { RasterStroke } from './brush.js';
 import { canvasToRasterPx } from './geometry.js';
+import { makeRasterMapper } from './rasterMap.js';
 import { boxToSourceFraction } from './retouch.js';
 
 const MIN_ZOOM = 0.02; const MAX_ZOOM = 32;
@@ -435,7 +436,8 @@ export function createStage(editor, ui) {
     if (l.locked) { editor.toast('This layer is locked.'); return null; }
     const sz = editor.sourceSize(l.id);
     if (!sz) return null;
-    const r = canvasToRasterPx(l, p.x, p.y, sz.width, sz.height);
+    // crop-aware (a collage cell shows only part of the photo)
+    const r = makeRasterMapper(l, sz.width, sz.height).toRaster(p.x, p.y);
     if (r.x < 0 || r.y < 0 || r.x >= sz.width || r.y >= sz.height) { editor.toast('Click on the photo itself.'); return null; }
     const round1 = (v) => Math.round(v * 10) / 10;
     editor.addEffect(l.id, 'select-object', { x: round1((r.x / sz.width) * 100), y: round1((r.y / sz.height) * 100) });
