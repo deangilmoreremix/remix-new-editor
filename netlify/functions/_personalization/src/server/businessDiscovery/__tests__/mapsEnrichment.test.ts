@@ -146,3 +146,26 @@ describe('scraper helpers (no anti-detection layer)', () => {
     expect(scraper.extractListingFromDocument(document)).toMatchObject({ name: "Joe's Plumbing", category: 'Plumber', address: '1 Main St, Tampa, FL', phone: '(813) 555-0100', website: 'https://joes.com', rating: 4.6, reviewCount: 1234 })
   })
 })
+
+describe('feed card extraction (one page load for the whole result list)', () => {
+  const card = (name: string, href: string, extra = '') => `
+    <div class="Nv2PK"><a class="hfpxzc" aria-label="${name}" href="${href}"></a>
+      <div><span role="img" aria-label="4.7 stars 5,231 Reviews"></span>
+      <div>${name}</div><div>4.7(5,231)</div><div>Pizza restaurant · $$ · 1415 S Congress Ave</div>
+      <div>Open ⋅ Closes 11 PM</div><div>(512) 555-0100</div>
+      <a aria-label="Website" href="https://homeslice.com">Website</a>${extra}</div></div>`
+  it('reads name, rating, reviews, category, address, phone, website and coordinates from each card', () => {
+    document.body.innerHTML = `<div role="feed">${card('Home Slice Pizza', 'https://www.google.com/maps/place/Home+Slice/data=!3d30.25!4d-97.75')}${card('Second Pie', 'https://www.google.com/maps/place/Second+Pie/@30.2,-97.7,17z')}</div>`
+    const rows = scraper.extractFeedCards(document)
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toMatchObject({ name: 'Home Slice Pizza', rating: 4.7, reviewCount: 5231, category: 'Pizza restaurant', address: '1415 S Congress Ave', phone: '(512) 555-0100', website: 'https://homeslice.com/', latitude: 30.25, longitude: -97.75 })
+    expect(rows[0].hours).toMatch(/^Open/)
+    expect(rows[1]).toMatchObject({ name: 'Second Pie', latitude: 30.2, longitude: -97.7 })
+  })
+  it('skips duplicates and returns nothing without a feed', () => {
+    document.body.innerHTML = `<div role="feed">${card('A', 'https://www.google.com/maps/place/A')}${card('A', 'https://www.google.com/maps/place/A')}</div>`
+    expect(scraper.extractFeedCards(document)).toHaveLength(1)
+    document.body.innerHTML = '<div>nothing</div>'
+    expect(scraper.extractFeedCards(document)).toEqual([])
+  })
+})

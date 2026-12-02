@@ -96,6 +96,65 @@ function extractListingFromDocument(doc) {
   }
 }
 
+/**
+ * Reads every result card in the search feed (self-contained: serialised into the page). One page load yields name,
+ * rating, review count, category, address, phone, website and coordinates for each card, with no per-listing navigation.
+ */
+function extractFeedCards(doc) {
+  const clean = (t) => String(t || '').replace(/[-]/g, '').replace(/\s+/g, ' ').trim()
+  const toCount = (raw) => {
+    const m = String(raw || '').match(/(\d[\d.,]*)\s*([KkMm])?/)
+    if (!m) return null
+    let n = Number(m[1].replace(/,/g, ''))
+    if (!Number.isFinite(n)) return null
+    if (m[2]) n *= /k/i.test(m[2]) ? 1000 : 1000000
+    return Math.round(n)
+  }
+  const feed = doc.querySelector('div[role="feed"]')
+  if (!feed) return []
+  const out = []
+  const seen = new Set()
+  for (const link of Array.from(feed.querySelectorAll('a[href*="/maps/place/"]'))) {
+    const href = link.href
+    if (seen.has(href)) continue
+    seen.add(href)
+    // The card is the nearest ancestor that also holds the rating/lines, a few levels above the link.
+    let card = link.parentElement
+    for (let i = 0; i < 4 && card && card.parentElement && card.parentElement !== feed && !card.querySelector('span[role="img"]'); i += 1) card = card.parentElement
+    if (!card) continue
+    const name = clean(link.getAttribute('aria-label')) || clean((card.querySelector('.qBF1Pd') || {}).textContent)
+    if (!name) continue
+    // Text lines: innerText in a real browser; otherwise the text of the card's leaf elements.
+    const rawLines = card.innerText
+      ? card.innerText.split('\n')
+      : Array.from(card.querySelectorAll('*')).filter((e) => e.children.length === 0).map((e) => e.textContent)
+    const lines = rawLines.map(clean).filter(Boolean)
+    const img = Array.from(card.querySelectorAll('span[role="img"][aria-label]')).map((e) => e.getAttribute('aria-label') || '').find((l) => /star/i.test(l)) || ''
+    const ratingM = img.match(/(\d[.,]\d)\s*star/i) || lines.join(' ').match(/(\d[.,]\d)\s*\(/)
+    const countM = img.match(/star[s]?\s+([\d.,]+\s*[KkMm]?)/i) || lines.join(' ').match(/\d[.,]\d\s*\(\s*([\d.,]+\s*[KkMm]?)\s*\)/)
+    const text = lines.join(' | ')
+    const phone = (text.match(/\(?\+?\d{0,2}[\s.-]?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/) || [''])[0]
+    const siteEl = Array.from(card.querySelectorAll('a[href^="http"]')).find((a) => !/google\./i.test(a.href) && (/website/i.test(a.getAttribute('aria-label') || a.textContent || '') || a.getAttribute('data-value') === 'Website'))
+    const detail = lines.find((l) => /·|⋅/.test(l) && !/^(open|closed|opens|closes)/i.test(l) && !/^\d[.,]\d/.test(l)) || ''
+    const parts = detail.split(/\s*[·⋅]\s*/).filter(Boolean)
+    const hoursLine = lines.find((l) => /^(open|closed|opens|closes|temporarily|permanently)/i.test(l)) || ''
+    const coords = href.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || href.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+    out.push({
+      name,
+      category: parts[0] || '',
+      address: parts.length > 1 ? parts[parts.length - 1] : '',
+      phone: clean(phone),
+      website: siteEl ? siteEl.href : '',
+      rating: ratingM ? Number(ratingM[1].replace(',', '.')) : null,
+      reviewCount: countM ? toCount(countM[1]) : null,
+      hours: clean(hoursLine),
+      ...(coords ? { latitude: Number(coords[1]), longitude: Number(coords[2]) } : {}),
+      placeUrl: href,
+    })
+  }
+  return out
+}
+
 /** Opens one listing page and reads it. Never throws; returns null when the page is not a readable listing. */
 async function readListing(page, href, timeLeft) {
   await page.goto(href, { waitUntil: 'domcontentloaded', timeout: Math.min(8000, Math.max(1500, timeLeft())) })
@@ -161,6 +220,28 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
     mark('hrefs')
     timings.hrefCount = hrefs.length
 
+    // One page load: read every result card. Rows are available immediately, before any per-listing navigation.
+    let cardRows = []
+    try {
+      cardRows = await page.evaluate(`(${extractFeedCards.toString()})(document)`)
+    } catch { /* fall back to per-listing reads */ }
+    cardRows = (Array.isArray(cardRows) ? cardRows : []).slice(0, max)
+    mark('cards')
+    timings.cardCount = cardRows.length
+    if (sink) for (const c of cardRows) sink.rows.push({ ...c })
+    if (debug) {
+      debugOut.push(await page.evaluate(() => {
+        const a = document.querySelector('div[role="feed"] a[href*="/maps/place/"]')
+        let card = a
+        for (let i = 0; i < 4 && card && card.parentElement && card.parentElement.getAttribute('role') !== 'feed' && !card.querySelector('span[role="img"]'); i += 1) card = card.parentElement
+        return { card: card ? card.outerHTML.replace(/<(script|style|svg)[\s\S]*?<\/\1>/gi, '').replace(/\s+/g, ' ').slice(0, 2500) : null, cardText: card ? card.innerText.slice(0, 400) : null }
+      }).catch(() => null))
+    }
+    // Per-listing reads only add detail (full-week hours) and only when plenty of time is left.
+    if (cardRows.length >= 1 && timeLeft() < 9000) {
+      return { ok: true, blocked: false, rows: cardRows, ...(debug ? { debug: debugOut, timings } : {}) }
+    }
+    hrefs = hrefs.slice(0, 3)
     const results = new Array(hrefs.length).fill(null)
     let blocked = false
     let next = 0
@@ -180,8 +261,6 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
           }
           if (read.data && read.data.name) {
             results[index] = { ...read.data, ...(read.coords || {}), placeUrl: read.url }
-            // Lets the caller return what was gathered so far if it has to stop waiting.
-            if (sink) sink.rows.push(results[index])
           }
         } catch (e) {
           const t = await workerPage.evaluate(() => (document.body ? document.body.innerText.slice(0, 1500) : '')).catch(() => '')
@@ -192,7 +271,19 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
     const pages = [page]
     for (let i = 1; i < Math.min(concurrency, hrefs.length); i += 1) pages.push(await context.newPage())
     await Promise.all(pages.map((p) => worker(p)))
-    const rows = results.filter(Boolean)
+    // Overlay the detailed reads on the card rows: detail wins only where it has a value (full-week hours etc.).
+    const detailed = results.filter(Boolean)
+    const key = (r) => String(r.name || '').toLowerCase()
+    const byName = new Map(detailed.map((r) => [key(r), r]))
+    const rows = cardRows.length
+      ? cardRows.map((c) => {
+          const d = byName.get(key(c))
+          if (!d) return c
+          const merged = { ...c }
+          for (const [k, v] of Object.entries(d)) if (v !== null && v !== undefined && v !== '') merged[k] = v
+          return merged
+        })
+      : detailed
     mark('done')
     return { ok: true, blocked, rows, ...(debug ? { debug: debugOut, timings } : {}) }
   } catch (e) {
@@ -202,4 +293,4 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
   }
 }
 
-module.exports = { MAX_LISTINGS_HARD_CAP, buildSearchUrl, detectBlock, parseCoordsFromUrl, extractListingFromDocument, scrapeMapsListings }
+module.exports = { extractFeedCards, MAX_LISTINGS_HARD_CAP, buildSearchUrl, detectBlock, parseCoordsFromUrl, extractListingFromDocument, scrapeMapsListings }
