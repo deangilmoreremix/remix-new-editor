@@ -141,13 +141,20 @@ function renderLayer(l, env, s, pw, ph) {
 function drawLevel(g, state, parentId, env, sx, pw, ph, skipId) {
   let base = null; // the last non-clipped layer's content, for clipping masks
   const freeBase = () => { if (base) { release(base.content); if (base.final !== base.content) release(base.final); base = null; } };
+  const siblings = state.layers.filter((q) => (q.parentId || null) === (parentId || null));
   state.layers.forEach((l) => {
     if ((l.parentId || null) !== (parentId || null)) return;
     const hidden = !l.visible || l.id === skipId;
     if (!l.clip) { freeBase(); if (hidden) return; } else if (hidden || !base) return;
     if (l.type === 'group') {
       if (l.opacity >= 0.999 && (l.blend === 'pass' || !l.blend)) {
-        drawLevel(g, state, l.id, env, sx, pw, ph, skipId);
+        // A layer clipped to this group needs the group's combined shape, so draw it as one unit in that case.
+        const next = siblings[siblings.indexOf(l) + 1];
+        if (!(next && next.clip)) { drawLevel(g, state, l.id, env, sx, pw, ph, skipId); return; }
+        const flat = scratch(pw, ph);
+        drawLevel(flat.getContext('2d'), state, l.id, env, sx, pw, ph, skipId);
+        g.drawImage(flat, 0, 0);
+        base = { content: flat, final: flat };
         return;
       }
       const tmp = scratch(pw, ph);

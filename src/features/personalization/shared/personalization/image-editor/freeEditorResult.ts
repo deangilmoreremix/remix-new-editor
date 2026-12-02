@@ -11,6 +11,12 @@ export const APPLY_LIMIT_BYTES = 10 * 1024 * 1024
 /** Stay clearly under the host's 10 MB limit (data URLs are encoded from the Blob, so the Blob size is what counts). */
 export const TARGET_BYTES = 9 * 1024 * 1024
 
+/** True when any pixel of an RGBA buffer is not fully opaque (every pixel is checked, not a sample). */
+export function hasTransparentPixel(data: ArrayLike<number>): boolean {
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 255) return true
+  return false
+}
+
 export type EncodedResult = { dataUrl: string; transparent: boolean; width: number; height: number; shrunk: boolean }
 
 /** Browser pieces injected so the logic can be tested without a real canvas. */
@@ -83,12 +89,9 @@ export function browserEncodeDeps(): EncodeDeps {
       const canvas = await toCanvas(blob, 1)
       const ctx = canvas.getContext('2d', { willReadFrequently: true })
       if (!ctx) return false
-      // Sample a coarse grid; a cut-out always has see-through pixels at its edges/corners.
+      // Every pixel: a small erased area or a thin transparent border must not be mistaken for an opaque picture.
       const { width, height } = canvas
-      const step = Math.max(1, Math.floor(Math.max(width, height) / 96))
-      const data = ctx.getImageData(0, 0, width, height).data
-      for (let y = 0; y < height; y += step) for (let x = 0; x < width; x += step) if (data[(y * width + x) * 4 + 3] < 250) return true
-      return false
+      return hasTransparentPixel(ctx.getImageData(0, 0, width, height).data)
     },
     async reencode(blob, scale, type, quality) {
       const canvas = await toCanvas(blob, scale)

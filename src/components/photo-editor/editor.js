@@ -612,8 +612,16 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
         if (l.type !== 'image' || !l.visible) continue;
         full.set(l.id, await runner.renderFull(l));
       }
+      // The preview may not have caught up with a size-changing effect that was just added. Size each photo's box from
+      // the full-resolution result (as the preview does once it finishes), so the export is right either way.
+      const fixed = { ...s, layers: s.layers.map((l) => {
+        const r = full.get(l.id);
+        if (!r || !l.nat || !(r.width > 0) || !(r.height > 0)) return l;
+        if (Math.abs(r.width - l.nat.w) <= 1 && Math.abs(r.height - l.nat.h) <= 1) return l;
+        return { ...l, nat: { w: r.width, h: r.height }, w: l.w * (r.width / l.nat.w), h: l.h * (r.height / l.nat.h) };
+      }) };
       const c = document.createElement('canvas');
-      renderScene(c, s, { getSource: (l) => full.get(l.id) || null, getMask: (l) => (l.mask ? assets.get(l.mask.assetId)?.source || null : null), measure: measureText }, { scale });
+      renderScene(c, fixed, { getSource: (l) => full.get(l.id) || null, getMask: (l) => (l.mask ? assets.get(l.mask.assetId)?.source || null : null), measure: measureText }, { scale });
       return c;
     },
 

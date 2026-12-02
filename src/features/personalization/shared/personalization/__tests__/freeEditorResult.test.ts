@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { planShrinkScale, encodeFreeEditorResult, APPLY_LIMIT_BYTES, TARGET_BYTES, type EncodeDeps } from '../image-editor/freeEditorResult'
+import { planShrinkScale, encodeFreeEditorResult, hasTransparentPixel, APPLY_LIMIT_BYTES, TARGET_BYTES, type EncodeDeps } from '../image-editor/freeEditorResult'
 
 describe('encodeFreeEditorResult', () => {
   const mk = (over: Partial<EncodeDeps> = {}): EncodeDeps => ({
@@ -38,5 +38,20 @@ describe('encodeFreeEditorResult', () => {
 
   it('gives up with a clear message when it cannot get under the limit', async () => {
     await expect(encodeFreeEditorResult(blob(APPLY_LIMIT_BYTES * 3, 'image/png'), mk({ hasAlpha: async () => true, reencode: async (_b, _s, type) => blob(APPLY_LIMIT_BYTES + 10, type) }), { maxAttempts: 2 })).rejects.toThrow(/over 10 MB/)
+  })
+})
+
+describe('hasTransparentPixel', () => {
+  it('finds a single see-through pixel anywhere, not just on a sampled grid', () => {
+    const w = 300; const h = 300
+    const data = new Uint8ClampedArray(w * h * 4).fill(255)
+    expect(hasTransparentPixel(data)).toBe(false)
+    data[(173 * w + 211) * 4 + 3] = 0 // one erased pixel, off any coarse sampling grid
+    expect(hasTransparentPixel(data)).toBe(true)
+  })
+
+  it('treats partial transparency as transparent', () => {
+    expect(hasTransparentPixel(new Uint8ClampedArray([10, 20, 30, 254]))).toBe(true)
+    expect(hasTransparentPixel(new Uint8ClampedArray([]))).toBe(false)
   })
 })
