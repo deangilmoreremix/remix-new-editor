@@ -191,6 +191,7 @@ describe('openStockMediaBrowser', () => {
       expect(tile.getAttribute('data-type')).toBe('collection');
       tile.click(); await flush();
       expect(px.getCollectionMedia.mock.calls[0][0]).toBe('c1');
+      expect(px.getCollectionMedia.mock.calls[0][1].type).toBe('photos'); // an image-only picker asks Pexels for photos only
       expect([...document.querySelectorAll('.stock-media-item')].map(e => e.getAttribute('data-type'))).toEqual(['image']); // video not accepted here
       document.querySelector('.collection-back').click(); await flush();
       expect(document.querySelector('.stock-media-item').getAttribute('data-type')).toBe('collection');

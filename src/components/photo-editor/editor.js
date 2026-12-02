@@ -579,15 +579,23 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       const sc = r.width / rw;
       const full = new Map();
       for (const l of [below, top]) if (l.type === 'image') full.set(l.id, await runner.renderFull(l));
+      // Clipping: when the lower layer is itself clipped to a base beneath it, neither layer can clip to the other
+      // while rasterising (that would hide pixels); the merged layer then keeps clipping to that same base.
+      const keepClip = !!below.clip;
       const tmpState = {
         canvas: { width: rw, height: rh, background: '#000', transparent: true },
-        layers: [{ ...below, parentId: null, clip: false, x: below.x - x0, y: below.y - y0 }, { ...top, parentId: null, x: top.x - x0, y: top.y - y0 }],
+        layers: [{ ...below, parentId: null, clip: false, x: below.x - x0, y: below.y - y0 }, { ...top, parentId: null, clip: keepClip ? false : top.clip, x: top.x - x0, y: top.y - y0 }],
       };
       const out = newCanvas(r.width, r.height);
       renderScene(out, tmpState, { getSource: (l) => full.get(l.id) || null, getMask: maskFor, measure: measureText }, { scale: sc });
       const assetId = assets.put({ kind: 'raster', source: out, width: out.width, height: out.height });
-      const merged = M.createImageLayer({ name: below.name, kind: 'merged', assetId, nat: { w: out.width, h: out.height }, x: x0 + rw / 2, y: y0 + rh / 2, w: rw, h: rh });
-      commit(M.mergeDown(s, id, merged));
+      const merged = M.createImageLayer({ name: below.name, kind: 'merged', assetId, nat: { w: out.width, h: out.height }, x: x0 + rw / 2, y: y0 + rh / 2, w: rw, h: rh, clip: keepClip });
+      // Rendering can take a while (effect stacks, AI effects) and the editor stays usable meanwhile: apply the merge to the
+      // document as it is now, and only if the two layers are still the ones that were rendered.
+      const now = history.present;
+      const same = (a, b) => !!b && JSON.stringify({ ...a, nat: 0 }) === JSON.stringify({ ...b, nat: 0 });
+      if (!same(top, M.findLayer(now, top.id)) || !same(below, M.findLayer(now, below.id))) { api.toast('The layers changed while merging. Nothing was merged; try again.'); return false; }
+      commit(M.mergeDown(now, id, merged));
       return true;
     },
 

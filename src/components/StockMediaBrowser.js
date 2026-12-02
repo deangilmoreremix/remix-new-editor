@@ -267,7 +267,11 @@ export function openStockMediaBrowser({
         } else if (tab === 'collections' || tab === 'my-collections') {
           if (collectionView) {
             // Inside a collection: show its photos/videos (only the kinds the caller accepts).
-            const data = await getCollectionMedia(collectionView.id, { page: currentPage, per_page: 20 });
+            // Ask Pexels for only the kind that can be used here, so later pages of a mixed collection are not hidden behind videos.
+            const wantsImages = accept.some(k => k === 'image' || k === 'gif') && filterType !== 'video';
+            const wantsVideos = accept.includes('video') && filterType !== 'image';
+            const kindOnly = wantsImages && !wantsVideos ? 'photos' : wantsVideos && !wantsImages ? 'videos' : undefined;
+            const data = await getCollectionMedia(collectionView.id, { type: kindOnly, page: currentPage, per_page: 20 });
             const media = data.media || [];
             items = media
               .map(m => (String(m.type).toLowerCase() === 'video' ? normalizePexelsVideo(m) : normalizePexelsPhoto(m)))

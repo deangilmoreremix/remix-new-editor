@@ -18,10 +18,12 @@ export function createEffectsPanel(editor, ui) {
   let sig = '';
   let status = null;
   const open = new Set();
+  const controlsById = new Map(); // effect id -> { ctl, json } so undo/redo can move the sliders back
   let pick = EFFECT_TOOLS[0].slug;
 
   function build(l) {
     clear(el);
+    controlsById.clear();
     el.append(chips);
     const sel = h('select', { class: 'pe-input', 'aria-label': 'Choose an effect' }, groups().map(([g, tools]) => h('optgroup', { label: g }, tools.map((t) => h('option', { value: t.slug, selected: t.slug === pick }, t.name)))));
     sel.addEventListener('change', () => { pick = sel.value; });
@@ -42,6 +44,7 @@ export function createEffectsPanel(editor, ui) {
       const body = h('div', { class: 'pe-fxbody' });
       if (tool.controls?.length) {
         const ctl = renderControls(tool.controls, { ...effectDefaults(e.slug), ...e.values }, (key, value, final) => editor.updateEffect(l.id, e.id, { [key]: value }, final));
+        controlsById.set(e.id, { ctl, json: JSON.stringify(e.values || {}) });
         body.append(ctl);
       } else body.append(h('p', { class: 'pe-note' }, tool.description || 'No settings.'));
       body.append(button('Reset to defaults', () => { editor.updateEffect(l.id, e.id, effectDefaults(e.slug), true); sig = ''; refresh(); }, { cls: 'pe-sm' }));
@@ -66,7 +69,14 @@ export function createEffectsPanel(editor, ui) {
       return;
     }
     const s = `${l.id}|${(l.effects || []).map((e) => `${e.id}:${e.slug}:${e.enabled !== false}`).join(',')}`;
-    if (s !== sig) { sig = s; build(l); }
+    if (s !== sig) { sig = s; build(l); } else {
+      // same effects, but a value may have changed through undo / redo: bring the controls (and their conditional rows) back in line
+      (l.effects || []).forEach((e) => {
+        const c = controlsById.get(e.id);
+        const json = JSON.stringify(e.values || {});
+        if (c && c.json !== json) { c.json = json; c.ctl.update({ ...effectDefaults(e.slug), ...e.values }); }
+      });
+    }
     if (status) {
       const st = editor.effectState(l);
       status.textContent = st.error ? `⚠ ${st.error}` : st.pending ? 'Processing…' : (l.effects || []).length ? 'Up to date.' : '';
