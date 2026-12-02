@@ -17,7 +17,7 @@ import { addonOptions } from '../addons/registry.js';
 import { timelineToComposition } from '../remotion/timelineToComposition.js';
 import { showLeadForm, ctaElement, linkBoxElement, hotspotElement, pathChoiceElement } from './viewerOverlays.js';
 import { ctaTarget } from '../addons/ctaLink.js';
-import { profileWithAnswers } from '../personalize/perContact.js';
+import { profileWithAnswers, resolveLineFor } from '../personalize/perContact.js';
 
 const TEXT_KEYS = new Set(['text', 'name', 'title', 'heading', 'body']);
 
@@ -76,16 +76,29 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
   const layer = ensureOverlayLayer(frame);
   layer.classList.add('wf-layer');
   let currentProfile = profile;
+  const baseline = profile; // the details the link was prevoiced for
   const voices = new Map(); // clip id → personalized audio URL
+  const voiceKeys = new Map(); // clip id → the details that audio was generated for
+  const voiceKey = (clip) => `${clip.id}|${JSON.stringify(currentProfile?.variables || {})}`;
+  // A prevoiced variant is only right while the line it says is unchanged. If
+  // the viewer's own details change what the line says, the old voice is stale.
+  const variantStale = (clip) => !!clip?.tts?.variants
+    && resolveLineFor(clip.tts.text, currentProfile) !== resolveLineFor(clip.tts.text, baseline);
+  const voiced = (c) => {
+    let out = c;
+    if (variantStale(c)) out = { ...out, tts: { ...out.tts, variants: undefined } };
+    if (voices.has(String(c.id))) out = { ...out, src: voices.get(String(c.id)) };
+    return out;
+  };
   // The project with personalized Smart Speech audio swapped in.
-  const voicedProject = () => (voices.size ? {
+  const voicedProject = () => ({
     ...project,
     tracks: (project.tracks || []).map((t) => ({
       ...t,
-      ...(t.items ? { items: t.items.map((c) => (voices.has(String(c.id)) ? { ...c, src: voices.get(String(c.id)) } : c)) } : {}),
-      ...(t.clips ? { clips: t.clips.map((c) => (voices.has(String(c.id)) ? { ...c, src: voices.get(String(c.id)) } : c)) } : {}),
+      ...(t.items ? { items: t.items.map(voiced) } : {}),
+      ...(t.clips ? { clips: t.clips.map(voiced) } : {}),
     })),
-  } : project);
+  });
   let model = buildViewerModel(voicedProject(), currentProfile, { fps });
   let playing = false;
   let time = 0;
@@ -240,6 +253,10 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
   /** Put what the viewer typed into the video: {{tokens}} fill in at once. */
   function applyAnswers(data) {
     currentProfile = profileWithAnswers(currentProfile, data);
+    // Drop audio made for the previous details; the fallback plays until the new voice arrives.
+    for (const [id, k] of [...voiceKeys]) {
+      if (k !== voiceKey({ id })) { voices.delete(id); voiceKeys.delete(id); }
+    }
     model = buildViewerModel(voicedProject(), currentProfile, { fps });
     engine?.update(model);
     loadVoices();
@@ -335,14 +352,17 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
   const requested = new Set();
   function loadVoices() {
     if (!voiceFor) return;
-    // Clips already voiced for this contact (personal links) need no request.
-    clips.filter((c) => c.tts?.personalized && !c.tts?.variants?.[String(currentProfile?.id)]).forEach((clip) => {
-      const key = `${clip.id}|${JSON.stringify(currentProfile?.variables || {})}`;
+    // Clips already voiced for this contact (personal links) need no request,
+    // unless the viewer's own details changed what the line says.
+    clips.filter((c) => c.tts?.personalized && (!c.tts?.variants?.[String(currentProfile?.id)] || variantStale(c))).forEach((clip) => {
+      const key = voiceKey(clip);
       if (requested.has(key)) return;
       requested.add(key);
       Promise.resolve(voiceFor(clip, currentProfile)).then((url) => {
-        if (!url || destroyed) return;
+        // Ignore a late answer for details the viewer has since changed.
+        if (!url || destroyed || key !== voiceKey(clip)) return;
         voices.set(String(clip.id), url);
+        voiceKeys.set(String(clip.id), key);
         model = buildViewerModel(voicedProject(), currentProfile, { fps });
         engine?.update(model);
       }).catch(() => {});
