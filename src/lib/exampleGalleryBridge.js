@@ -140,7 +140,9 @@ export async function handleCreateThisStyle(asset) {
     stageStudioPrefill({
       route: target.route,
       prompt,
-      params: target.params || {},
+      // Product Shot needs to know a video demo from an image one (video opens
+      // Ad video mode). Staged only, not put in the URL.
+      params: { ...(target.params || {}), ...(target.route === 'commercial' ? { mediaType: asset.mediaType } : {}) },
       ref: target.params?.ref || asset.source || 'example-gallery',
     });
     await navigate(target.route, target.params || {});

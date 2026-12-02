@@ -554,7 +554,7 @@ const triggerBtn = document.createElement('button');
   };
 
   updateFormVisibility();
-    const galleryAssets = getAssetsForStudio('avatar');
+    const galleryAssets = getAssetsForStudio('avatar', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'avatar', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

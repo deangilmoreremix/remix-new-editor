@@ -212,7 +212,12 @@ export function getAssetsForStudio(studioId, { limit = MAX_EXAMPLES_PER_STUDIO }
     seen.add(asset.id);
     seenTitles.add(titleKey);
     return true;
-  });
+  }).map((asset) => (
+    // Items borrowed from the image library are shown in this studio, so mark
+    // them as its own: ExampleGallery filters by studio again, and
+    // "Create This Style" should open the studio the card is in.
+    asset.studio === studioId ? asset : { ...asset, studio: studioId }
+  ));
   return interleave(matches, spec.types).slice(0, limit);
 }
 

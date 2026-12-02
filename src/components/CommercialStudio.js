@@ -282,24 +282,43 @@ const COMMERCIAL_MODELS = [
   adScript.placeholder = 'Describe your ad script... Use @image1 for product, @image2 for avatar.';
   adScript.className = 'hidden w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-y';
   adScript.setAttribute('aria-label', 'Ad script');
+
+  // Product shot mode: optional style notes, added to the scene description on
+  // generate. Shows what a gallery template (or the Prompts menu) staged.
+  const shotNotes = document.createElement('textarea');
+  shotNotes.rows = 2;
+  shotNotes.placeholder = 'Style notes (optional) — added to the scene description.';
+  shotNotes.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-primary/50 resize-y';
+  shotNotes.setAttribute('aria-label', 'Style notes');
+  shotNotes.addEventListener('input', () => { commercialPrompt = shotNotes.value.trim() ? shotNotes.value : null; });
+
   const shotOnly = [modelLabel, modelWrapper, sceneLabel, sceneGrid, formatLabel, formatRow];
   let mode = 'shot';
   const SHOT_LABEL = 'Generate Product Shot';
   const AD_LABEL = 'Generate Ad Video';
-  const modeToggle = createSegmented([{ value: 'shot', label: 'Product shot' }, { value: 'ad', label: 'Ad video' }], 'shot', (v) => {
+  const applyMode = (v) => {
     mode = v;
     shotOnly.forEach((el) => el.classList.toggle('hidden', v === 'ad'));
     adScript.classList.toggle('hidden', v !== 'ad');
+    shotNotes.classList.toggle('hidden', v === 'ad');
+    // The example gallery fills whichever prompt box is showing.
+    const visible = v === 'ad' ? adScript : shotNotes;
+    const hidden = v === 'ad' ? shotNotes : adScript;
+    hidden.removeAttribute('data-studio-prompt');
+    visible.setAttribute('data-studio-prompt', '');
     adMode.setActive(v === 'ad');
     picker.trigger.title = v === 'ad' ? 'Product image — shows up as @image1' : 'Upload product image or video';
     genBtn.textContent = v === 'ad' ? AD_LABEL : SHOT_LABEL;
     genBtn.setAttribute('aria-label', v === 'ad' ? 'Generate ad video' : 'Generate product shot');
     uploadHint.textContent = v === 'ad' ? 'Upload a product image' : 'Upload product image or video';
-  });
+  };
+  const modeToggle = createSegmented([{ value: 'shot', label: 'Product shot' }, { value: 'ad', label: 'Ad video' }], 'shot', applyMode);
   modeToggle.dataset.commercialMode = '';
   modeToggle.classList.add('self-start');
   formCard.insertBefore(modeToggle, formCard.firstChild);
+  shotNotes.setAttribute('data-studio-prompt', '');
   formCard.appendChild(adScript);
+  formCard.appendChild(shotNotes);
   formCard.appendChild(adMode.el);
 
   // Action row — unified Image Studio layout (Advanced)
@@ -355,6 +374,7 @@ const COMMERCIAL_MODELS = [
           appTheme: 'commercial-studio',
           onSelect: (prompt) => {
             commercialPrompt = prompt;
+            shotNotes.value = prompt || '';
           }
         }).catch(() => {});
       }
@@ -381,7 +401,16 @@ const COMMERCIAL_MODELS = [
     const { consumeAndApply } = await import('../lib/examplesRail.js');
     consumeAndApply('commercial', (staged) => {
       if (staged.model) selectedModel = staged.model;
-      if (staged.prompt) commercialPrompt = staged.prompt;
+      if (!staged.prompt) return;
+      if (staged.params?.mediaType === 'video') {
+        // A video demo is an ad: open Ad video mode and fill the script.
+        modeToggle.setValue('ad');
+        applyMode('ad');
+        adScript.value = staged.prompt;
+      } else {
+        commercialPrompt = staged.prompt;
+        shotNotes.value = staged.prompt;
+      }
     });
   } catch { /* deep links are optional */ }
 
@@ -530,7 +559,7 @@ const COMMERCIAL_MODELS = [
     }
   };
 
-    const galleryAssets = getAssetsForStudio('commercial');
+    const galleryAssets = getAssetsForStudio('commercial', { limit: Infinity });
     if (galleryAssets.length > 0) {
       container.appendChild(ExampleGallery({ studioId: 'commercial', assets: galleryAssets, maxCards: 28 }));
     }

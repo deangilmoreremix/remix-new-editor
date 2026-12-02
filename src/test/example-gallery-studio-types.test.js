@@ -24,6 +24,13 @@ describe('studio demo galleries match studio type', () => {
       expect(assets.filter((a) => !spec.types.includes(a.mediaType))).toEqual([]);
     });
 
+    // ExampleGallery filters by `asset.studio === studioId` again, so anything
+    // that fails this is silently dropped from the page.
+    it(`${studio} gallery keeps every demo it is given`, () => {
+      const assets = getAssetsForStudio(studio, { limit: Infinity });
+      expect(assets.filter((a) => a.studio !== studio).map((a) => a.id)).toEqual([]);
+    });
+
     it(`${studio} shows no duplicate ids or titles`, () => {
       const assets = getAssetsForStudio(studio, { limit: Infinity });
       const ids = assets.map((a) => a.id);

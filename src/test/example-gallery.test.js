@@ -462,6 +462,45 @@ describe('ExampleGallery', () => {
     expect(cards.length).toBe(2);
   });
 
+  describe('show all', () => {
+    const make = (n) => Array.from({ length: n }, (_, i) => ({
+      studio: 'video', id: `v${i}`, title: `Clip ${i}`, posterSrc: `/${i}.webp`,
+      category: i % 2 ? 'Cinema' : 'Social', tags: [i >= 30 ? 'late' : 'early'],
+    }));
+
+    it('shows maxCards first, counts every demo, and offers "Show all"', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(40), maxCards: 28 });
+      expect(el.querySelectorAll('.eg-card').length).toBe(28);
+      expect(el.querySelector('.eg-count').textContent).toBe('40 examples');
+      const btn = el.querySelector('.eg-show-more');
+      expect(btn.hidden).toBe(false);
+      expect(btn.textContent).toBe('Show all 40 examples');
+    });
+
+    it('reveals every demo on "Show all" and collapses on "Show less"', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(40), maxCards: 28 });
+      const btn = el.querySelector('.eg-show-more');
+      btn.click();
+      expect(el.querySelectorAll('.eg-card').length).toBe(40);
+      expect(btn.textContent).toBe('Show less');
+      btn.click();
+      expect(el.querySelectorAll('.eg-card').length).toBe(28);
+    });
+
+    it('has no "Show all" button when everything already fits', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(10), maxCards: 28 });
+      expect(el.querySelector('.eg-show-more').hidden).toBe(true);
+    });
+
+    it('chips filter the whole list, including demos past the first page', () => {
+      const el = ExampleGallery({ studioId: 'video', assets: make(40), maxCards: 28 });
+      const chip = Array.from(el.querySelectorAll('.eg-filter-chip')).find((c) => c.textContent === 'late');
+      expect(chip).toBeTruthy();
+      chip.click();
+      expect(el.querySelectorAll('.eg-card').length).toBe(10);
+    });
+  });
+
   it('renders tags on each card', () => {
     const assets = [
       { studio: 'video', title: 'A', posterSrc: '/a.webp', category: 'Social', tags: ['ugc', 'social'] },

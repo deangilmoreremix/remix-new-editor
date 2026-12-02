@@ -526,7 +526,7 @@ const pexelsBtn = document.createElement('button');
   };
 
 
-    const galleryAssets = getAssetsForStudio('character');
+    const galleryAssets = getAssetsForStudio('character', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'character', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

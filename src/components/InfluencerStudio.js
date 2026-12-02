@@ -1204,7 +1204,7 @@ export async function InfluencerStudio() {
     }
   };
 
-    const galleryAssets = getAssetsForStudio('influencer');
+    const galleryAssets = getAssetsForStudio('influencer', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'influencer', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

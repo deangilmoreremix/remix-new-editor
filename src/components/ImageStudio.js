@@ -1601,34 +1601,8 @@ generateBtn.type = 'button';
 
     const galleryAssets = getAssetsForStudio('image', { limit: Infinity });
     if (galleryAssets.length > 0) {
-      const INITIAL_CARDS = 28;
-      let expanded = false;
-
-      const renderGallery = (maxCards) => {
-        const existing = container.querySelector('.eg-section');
-        if (existing) existing.remove();
-
-        const gallery = ExampleGallery({ studioId: 'image', assets: galleryAssets, maxCards });
-        container.appendChild(gallery);
-      };
-
-      renderGallery(INITIAL_CARDS);
-
-      const showMoreBtn = document.createElement('button');
-      showMoreBtn.type = 'button';
-      showMoreBtn.textContent = `Show all ${galleryAssets.length} image prompts`;
-      showMoreBtn.className = 'eg-show-more mt-4 mb-8 px-6 py-3 rounded-xl text-sm font-bold bg-white/5 text-secondary hover:bg-white/10 hover:text-primary transition-all border border-white/5 hover:border-primary/30';
-      showMoreBtn.addEventListener('click', () => {
-        expanded = !expanded;
-        if (expanded) {
-          renderGallery(galleryAssets.length);
-          showMoreBtn.textContent = 'Show Less';
-        } else {
-          renderGallery(INITIAL_CARDS);
-          showMoreBtn.textContent = `Show all ${galleryAssets.length} image prompts`;
-        }
-      });
-      container.appendChild(showMoreBtn);
+      // The gallery shows 28 first and has its own "Show all" button.
+      container.appendChild(ExampleGallery({ studioId: 'image', assets: galleryAssets, maxCards: 28 }));
     }
 
     return container;

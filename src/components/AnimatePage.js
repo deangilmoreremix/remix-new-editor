@@ -660,7 +660,7 @@ export function AnimatePage() {
 
   render();
 
-  const galleryAssets = getAssetsForStudio('animate');
+  const galleryAssets = getAssetsForStudio('animate', { limit: Infinity });
   if (galleryAssets.length > 0) {
     container.appendChild(ExampleGallery({ studioId: 'animate', assets: galleryAssets, maxCards: 28 }));
   }
