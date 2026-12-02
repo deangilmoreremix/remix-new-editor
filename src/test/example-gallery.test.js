@@ -191,7 +191,11 @@ describe('exampleGalleryBridge', () => {
         source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial',
         mediaType: 'video', studio: 'video',
       });
-      expect(navigate).toHaveBeenCalledWith('video', {});
+      // Same studio as the gallery, with the clip's own template settings kept.
+      expect(navigate).toHaveBeenCalledWith('video', {
+        template: 'minimax-h3-luxury-perfume-commercial',
+        ref: 'minimax-h3',
+      });
     });
 
     it('does the same in the Cinema gallery', async () => {
@@ -200,7 +204,10 @@ describe('exampleGalleryBridge', () => {
         source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial',
         mediaType: 'video', studio: 'cinema',
       });
-      expect(navigate).toHaveBeenCalledWith('cinema', {});
+      expect(navigate).toHaveBeenCalledWith('cinema', {
+        template: 'minimax-h3-luxury-perfume-commercial',
+        ref: 'minimax-h3',
+      });
     });
 
     it('opens an image preview, not a video, for an image that keeps its URL in videoSrc', async () => {

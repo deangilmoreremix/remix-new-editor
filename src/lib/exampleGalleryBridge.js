@@ -112,8 +112,9 @@ function resolveCreateTarget(asset) {
     && !VIDEO_STUDIOS.has(target.route)
   ) {
     // The source's category route is not a video studio: stay in the gallery's
-    // studio. Routes that already are video studios keep their template settings.
-    return { route: asset.studio, params: {} };
+    // studio, but keep the template parameters (`template`, `ref`) so the clip's
+    // model and aspect ratio still apply. Video and Cinema both read `template`.
+    return { route: asset.studio, params: target.params || {} };
   }
   return target;
 }
