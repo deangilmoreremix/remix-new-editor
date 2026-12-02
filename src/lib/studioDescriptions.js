@@ -50,7 +50,7 @@ export const STUDIO_DESCRIPTIONS = {
   outreach: { name: 'Video Outreach', text: 'Send personalized video outreach campaigns' },
   recorder: { name: 'Recorder', text: 'Record your screen and camera' },
   'find-my-brand': { name: 'Find My Brand', text: 'Discover and capture your brand style' },
-  agentsdr: { name: 'AgentSDR', text: 'AI sales development: lead database, enrichment, email and LinkedIn outreach, and an AI CRM' },
+  agentsdr: { name: 'AgentSDR', text: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM' },
   smartwarmupai: { name: 'SmartWarmupAI', text: 'Email warmup, cold outreach, inbox, CRM and reply automations' },
   'muapi-studio': { name: 'SmartVid Studio', text: 'Every model in one studio: pick a model or app, fill the form and generate' },
   'media-hub': { name: 'SmartVidDownloader', text: 'Download videos and audio from links, with transcripts and AI tools' },

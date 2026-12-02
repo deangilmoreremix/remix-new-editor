@@ -8,7 +8,10 @@ import { getStudioThumbnail } from '../lib/thumbnails.js';
 import { isKnownPage } from '../lib/router.js';
 
 const menuApps = NAV_GROUPS.slice(1).flatMap((g) => g.items.map((i) => i.id));
-const EXPECTED = [...new Set(['templates', 'academy', ...menuApps, 'render'])];
+// Members-only embedded tools: a card on the Apps and Explore pages, but not in the side menu or on the landing page
+// (the landing page lists every menu app and needs a public guide for each).
+const HUB_ONLY = ['agentsdr'];
+const EXPECTED = [...new Set(['templates', 'academy', ...menuApps, 'render', ...HUB_ONLY])];
 
 describe('studio guides data', () => {
   it('every Apps-guide slug has screenshots', () => {
