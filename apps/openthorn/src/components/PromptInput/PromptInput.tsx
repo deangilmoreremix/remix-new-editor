@@ -10,6 +10,21 @@ import {
 import ModelSelector, { type SelectedModel } from '../ModelSelector/ModelSelector'
 import styles from './PromptInput.module.css'
 
+// Files the prompt box can send: text and code files, read in the browser and added to the end of the prompt.
+// (The agent takes text only, so images, PDFs and zips are not offered.)
+const TEXT_FILE = /\.(txt|md|csv|json|js|ts|jsx|tsx|py|html|css)$/i
+const MAX_FILE_BYTES = 100 * 1024
+const MAX_TOTAL_BYTES = 250 * 1024
+
+async function withAttachments(prompt: string, files: File[]): Promise<string> {
+  if (files.length === 0) return prompt
+  const blocks: string[] = []
+  for (const file of files) {
+    blocks.push(`--- ${file.name} ---\n${await file.text()}`)
+  }
+  return `${prompt}\n\nAttached files:\n${blocks.join('\n\n')}`
+}
+
 interface PromptInputProps {
   size?: 'default' | 'small'
   defaultValue?: string
@@ -120,6 +135,7 @@ export default function PromptInput({
   const [thinkingLevel, setThinkingLevel] = useState<AgentThinkingLevel>(initialThinkingLevel)
   const [thinkingOpen, setThinkingOpen] = useState(false)
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
+  const [fileNote, setFileNote] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const thinkingRef = useRef<HTMLDivElement>(null)
@@ -181,9 +197,18 @@ export default function PromptInput({
     const prompt = internalValue.trim() || activeTyping || undefined
 
     if (onSubmit && prompt) {
-      const result = await Promise.resolve(onSubmit(prompt, selectedModel, thinkingLevel))
+      let fullPrompt = prompt
+      try {
+        fullPrompt = await withAttachments(prompt, uploadedFiles)
+      } catch {
+        setFileNote('Could not read an attached file. Remove it and try again.')
+        return
+      }
+      const result = await Promise.resolve(onSubmit(fullPrompt, selectedModel, thinkingLevel))
       if (result !== false) {
         setInternalValue('')
+        setUploadedFiles([])
+        setFileNote('')
       }
       return
     }
@@ -214,7 +239,18 @@ export default function PromptInput({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setUploadedFiles((prev) => [...prev, ...Array.from(e.target.files!)])
+      const picked = Array.from(e.target.files)
+      const refused: string[] = []
+      const accepted: File[] = []
+      let total = uploadedFiles.reduce((n, f) => n + f.size, 0)
+      for (const file of picked) {
+        if (!TEXT_FILE.test(file.name)) refused.push(`${file.name} (only text and code files can be sent)`)
+        else if (file.size > MAX_FILE_BYTES) refused.push(`${file.name} (over 100 KB)`)
+        else if (total + file.size > MAX_TOTAL_BYTES) refused.push(`${file.name} (attachments are over 250 KB in total)`)
+        else { accepted.push(file); total += file.size }
+      }
+      if (accepted.length > 0) setUploadedFiles((prev) => [...prev, ...accepted])
+      setFileNote(refused.length > 0 ? `Not attached: ${refused.join(', ')}.` : '')
       // Reset so the same file can be re-selected
       e.target.value = ''
     }
@@ -238,7 +274,7 @@ export default function PromptInput({
         multiple
         hidden
         onChange={handleFileChange}
-        accept="image/*,.pdf,.txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.html,.css,.zip"
+        accept=".txt,.md,.csv,.json,.js,.ts,.jsx,.tsx,.py,.html,.css"
       />
 
       {/* Uploaded files list */}
@@ -273,6 +309,7 @@ export default function PromptInput({
           </motion.div>
         )}
       </AnimatePresence>
+      {fileNote && <p role="alert" className={styles.fileChipName}>{fileNote}</p>}
 
       {/* Card */}
       <form
