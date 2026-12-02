@@ -6,7 +6,7 @@ export default {
     "problem": "You analysed a client's website in Brand Studio and the result is close but wrong: generic tone words, a stale tagline, a primary color taken from an ad banner, no logo. Generate now and every concept inherits those mistakes. Fix the source record first.",
     "concept": [
       "The Brand DNA Editor (#/brand-dna) holds the brand record that Campaign Studio, Photo Studio and the Asset Editor all read.",
-      "The page uses no AI. It only edits the saved record in your browser, so you can iterate for free.",
+      "The page uses no AI. It only edits the saved record in your browser; nothing is generated here.",
       "Text fields like Tagline, Value Proposition and Target Audience are written into every campaign concept, so vague fields give vague campaigns.",
       "Chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) steer the copy; swap generic words for the client's own.",
       "Nothing is stored until you click Save, and the header shortcuts do not save for you."
@@ -77,22 +77,29 @@ export default {
       "There are 30 presets in six categories, such as General, Beauty and Food & Beverage, each with a fixed ratio (1:1, 4:5 or 16:9).",
       "Choosing a brand adds its logo, colors and imagery style, and saves results to that brand's photoshoots.",
       "Direction is your own text on top of the preset, e.g. \"keep the label exactly\".",
-      "Resolution (1k, 2k default, 4k) applies to the whole batch, so start small to save cost."
+      "Resolution (1k, 2k default, 4k) applies to the whole batch: higher for print or banners, lower for quick drafts."
     ],
     "steps": [
       {
         "title": "Add a sharp, evenly lit product photo",
         "body": "Click the reference button at the top and choose Upload new, From URL or Library. Everything is staged from this one image, so a sharp, evenly lit photo gives the best results. Images only, up to 10MB.",
         "example": "candle-kitchen-table.jpg",
-        "expect": "The product thumbnail appears next to the brand dropdown.",
+        "expect": "Your product photo is attached beside the brand dropdown, and Generate no longer asks for an image.",
         "feature": "product-image"
       },
       {
-        "title": "Pick the brand and write a Direction",
-        "body": "Choose a brand in the dropdown so its logo, colors and imagery style are used. Then add a Direction for details the preset does not cover. A PNG, JPG or WebP logo works best, since SVG logos are left out.",
-        "example": "Direction: warm autumn mood, keep the label exactly",
-        "expect": "The brand is selected and your Direction text is in the box.",
+        "title": "Pick the brand whose look to use",
+        "body": "Choose a brand in the dropdown so its logo, colors and imagery style are used, or choose No brand logo to keep it plain. A PNG, JPG or WebP logo works best, since SVG logos are left out.",
+        "example": "Brand: your client's saved brand",
+        "expect": "The dropdown shows the brand you picked, or No brand logo.",
         "feature": "brand-selector"
+      },
+      {
+        "title": "Write a Direction for what the preset misses",
+        "body": "Type an optional Direction for the mood or details the presets do not cover. It is added on top of each preset's style, so name what must stay unchanged.",
+        "example": "Direction: warm autumn mood, keep the label exactly",
+        "expect": "Your Direction text is in the Direction box before you choose presets.",
+        "feature": "direction"
       },
       {
         "title": "Select three presets at 2k",
@@ -110,7 +117,7 @@ export default {
       },
       {
         "title": "Inspect each photo for product changes",
-        "body": "Open each result at full size and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.",
+        "body": "Look closely at each result card and check the label, shape and colors against your original. AI editing can alter details, so if the product changed, tighten the Direction or use a sharper source photo and generate again.",
         "example": "Direction: keep the label and wax color exactly",
         "expect": "Every keeper shows the same product shape, label and colors as your source.",
         "feature": "result-cards-and-download"
@@ -132,11 +139,11 @@ export default {
     "exercises": [
       "Easy: Generate one \"Studio white\" photo at 1k and download it. Success: the product shape matches your original.",
       "Medium: Shoot three presets from different categories with a brand and Direction. Success: you can say which best keeps the label and colors.",
-      "Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus one Animate Studio project."
+      "Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus your best photo loaded in Animate Studio."
     ]
   },
   "asset-edit": {
-    "title": "Polish Campaign Creatives With Brand-Perfect Text Layouts",
+    "title": "Make Campaign Creatives Readable With Your Brand Fonts and Colors",
     "summary": "Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.",
     "time": "~25 minutes",
     "problem": "Campaign Studio gave you a great Instagram Feed picture, but the headline sits over the product and the CTA is hard to read. Pictures come without text on purpose, so the final look depends on how you lay the words over it. That pass makes it client-ready.",
@@ -194,7 +201,7 @@ export default {
     "launchIt": [
       "Charge for finished creatives, not raw generations: brand fonts, colors and readable copy are what clients post.",
       "Screenshot the canvas for approval previews, since there is no export button.",
-      "Use Animate → to send the picture on when a client wants motion."
+      "Use Animate → when a client wants motion; it sends only the picture, not the text you placed."
     ],
     "exercises": [
       "Easy: Change a headline and its Position, click Save, and confirm \"Asset saved\". Success: the campaign page shows the new headline.",
@@ -220,21 +227,27 @@ export default {
         "title": "Open Campaign Studio for the right brand",
         "body": "Start from the Brand DNA page with New campaign after saving a corrected brand. Campaign Studio uses that record, so confirm the header shows the right brand name and industry.",
         "example": "Brand DNA page, then New campaign",
-        "expect": "The header reads Campaign Studio with your brand name and industry.",
-        "feature": "campaign-goal"
+        "expect": "The header reads Campaign Studio with your brand name and industry."
       },
       {
         "title": "Pick a goal and add a direction",
         "body": "Click one of the six goal cards, then type an optional direction. The goal steers the four concepts and the direction narrows them to a season or offer.",
         "example": "Product Launch + \"Holiday gifting season\"",
         "expect": "The chosen goal card is highlighted and the direction box holds your text.",
-        "feature": "optional-direction-or-theme"
+        "feature": "campaign-goal"
       },
       {
-        "title": "Generate Concepts and choose one",
-        "body": "Click Generate Concepts and wait for four cards with title, key message, CTA and tone notes. Click Select on the one that sounds most like the brand, before choosing platforms, because selecting clears platform chips.",
+        "title": "Generate four concepts to choose from",
+        "body": "Click Generate Concepts and wait for four cards, each with a title, key message, CTA and tone notes. This needs a connected API key. Clicking it again for the same goal replaces the concepts.",
+        "example": "Click Generate Concepts",
+        "expect": "Four concept cards appear, each with title, key message, CTA and tone notes.",
+        "feature": "generate-concepts"
+      },
+      {
+        "title": "Select one concept before choosing platforms",
+        "body": "Click Select on the concept that sounds most like the brand. Do this before the platform chips, because selecting a concept clears any platforms you had chosen.",
         "example": "Select the concept whose tone notes fit the brand",
-        "expect": "One card is marked Selected and the Assets step opens.",
+        "expect": "One card is marked Selected and the Assets step opens below.",
         "feature": "select-a-concept"
       },
       {
@@ -245,15 +258,15 @@ export default {
         "feature": "platform-chips"
       },
       {
-        "title": "Generate Assets and review the copy",
-        "body": "Click Generate Assets and watch the status rows for running, done or error. Read every headline and CTA on the cards, and click Edit to fix copy and layout in the Asset Editor.",
+        "title": "Generate Assets and read every line of copy",
+        "body": "Click Generate Assets and watch the status rows for running, done or error. Pictures come without text on purpose; read each headline and CTA on the cards before you move on.",
         "example": "Click Generate Assets",
         "expect": "A toast says \"Generated N assets\" and each card shows picture, headline, body and CTA.",
         "feature": "generate-assets"
       },
       {
-        "title": "View the campaign and animate the best asset",
-        "body": "Click View campaign to see goal, direction, concepts and all assets together on the campaign page. Use Animate on the strongest asset to send its picture to Animate Studio.",
+        "title": "Edit weak copy, view the campaign and animate",
+        "body": "Click Edit on a card to fix copy and layout in the Asset Editor. Click View campaign to see goal, direction, concepts and assets together, and Animate to send a picture to Animate Studio.",
         "example": "View campaign, then Animate on the best asset",
         "expect": "The campaign page lists the concepts and each generated asset with Edit and Animate.",
         "feature": "view-campaign"
@@ -292,18 +305,18 @@ export default {
         "feature": "find-my-brand-button"
       },
       {
-        "title": "Paste the website and run discovery",
-        "body": "Paste the business home page, which usually holds the logo and best photos, then click Find My Brand. The button reads \"Finding...\" while it works.",
-        "example": "https://yourbusiness.com",
-        "expect": "Found logos, photos and products appear in the Discovered section.",
-        "feature": "website-url-discovery"
-      },
-      {
-        "title": "Search by name if you lack the website",
-        "body": "If you only know the business name and place, use the business search instead. If a result says no website is listed, find the site yourself and paste it in the Website field. Search data comes from OpenStreetMap and may be incomplete.",
+        "title": "Look the business up if you lack its website",
+        "body": "If you only know the business name and place, search for the business first. If a result says no website is listed, find the site yourself and paste it in the Website field. Search data comes from OpenStreetMap and may be incomplete.",
         "example": "A local bakery name and its town",
         "expect": "You get a business result and its website, or a message to paste one yourself.",
         "feature": "search-for-a-business-instead"
+      },
+      {
+        "title": "Paste the website and run discovery",
+        "body": "Paste the business home page, which usually holds the logo and best photos, into the field, then click Find My Brand. The button reads \"Finding...\" while it works.",
+        "example": "https://yourbusiness.com",
+        "expect": "Found logos, photos and products appear in the Discovered section.",
+        "feature": "website-url-discovery"
       },
       {
         "title": "Sort the assets and drop the junk",
@@ -348,7 +361,7 @@ export default {
       },
       {
         "title": "Write tokens into the heading and text",
-        "body": "Type the heading with a token, then add a Text element and use {{company}} and {{painPoint}}. Tokens are placeholders replaced with a contact's details when you preview or export.",
+        "body": "Select the heading and click a token chip or type the token yourself, then add a Text element and use {{company}} and {{painPoint}}. Tokens are replaced with a contact's details on preview or export.",
         "example": "Hi {{firstName}}, a quick idea for {{company}}",
         "expect": "The Properties panel lists the detected tokens in each element.",
         "feature": "tokens"
@@ -357,7 +370,7 @@ export default {
         "title": "Add your logo and a button",
         "body": "Add an Image element and use Upload image... for your logo, which is stored in your Asset Library. Add a Button with your offer in Link URL and style it in the Properties panel.",
         "example": "Link URL: your booking page",
-        "expect": "The logo and a styled button are on the canvas, inside the allowed 0-95 percent range.",
+        "expect": "A logo image and a styled button sit on the canvas, and the Properties panel shows their Source URL and Link URL.",
         "feature": "properties-panel"
       },
       {
@@ -384,7 +397,7 @@ export default {
     ],
     "launchIt": [
       "Sell a personalized outreach pack: one branded template plus an exported page per prospect.",
-      "Use Discover from website to import a client's logo and photos so pages look like their own brand.",
+      "Use Discover from website (needs sign-in) to import a client's logo and photos so pages look like their brand.",
       "Offer refreshes with new offers by editing the base text once and re-exporting.",
       "Use only contact details people would expect you to have, and keep an HTML backup."
     ],

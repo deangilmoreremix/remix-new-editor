@@ -38,8 +38,7 @@ export default {
         "title": "Compare two models on one photo",
         "body": "Run the same photo and prompt in two different models, changing only the model. Keep the one that preserves your product's shape and label best.",
         "example": "Same photo, same prompt, two models",
-        "expect": "You can name the model that kept the product recognisable.",
-        "feature": "text-to-video"
+        "expect": "You can name the model that kept the product recognisable."
       },
       {
         "title": "Try Keyframes between two pictures",
@@ -84,7 +83,7 @@ export default {
     "steps": [
       {
         "title": "Write the scene without camera words",
-        "body": "Describe only the subject, action and place, and let the controls handle camera language. Keep it to one shot.",
+        "body": "Type only the subject, action and place, and let the controls add the camera language. The Cinema Prompt Builder card shows the full compiled wording. Keep it to one shot.",
         "example": "A detective lights a cigarette under a flickering streetlamp in the rain",
         "expect": "The prompt box holds a short, single-shot scene description.",
         "feature": "cinema-prompt-builder"
@@ -228,7 +227,7 @@ export default {
       },
       {
         "title": "Lock the character and look",
-        "body": "Fill 'Characters, setting and look' so the same text is repeated in every frame prompt. Then click 'Generate storyboard'.",
+        "body": "Fill 'Characters, setting and look' so the same text repeats in every frame prompt. Untick 'Also generate frame images' to plan first and draw later, then click 'Generate storyboard'.",
         "example": "Mara, 30s, red jacket, short dark hair. Misty ridge at sunrise.",
         "expect": "A board of about 6 frames appears with shot, camera and seconds.",
         "feature": "describe-and-generate-a-storyboard"
@@ -242,7 +241,7 @@ export default {
       },
       {
         "title": "Draw all frames with consistency",
-        "body": "Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'. Use 'Retry failed' if some frames fail.",
+        "body": "Tick 'Use the previous frame as a reference' in Generation settings, then click 'Generate all frames'; it needs an OpenAI or MuAPI key. Use 'Retry failed' if some frames fail.",
         "example": "Progress shows like 3/6",
         "expect": "'All frames generated' appears, or failed frames are retried.",
         "feature": "generate-all-frames-retry-failed"
@@ -260,6 +259,13 @@ export default {
         "example": "PDF shot sheet and JSON",
         "expect": "Two files are exported and the project is saved.",
         "feature": "save-load-and-export"
+      },
+      {
+        "title": "Send the approved plan on to video",
+        "body": "On a frame that has an image click '▶ Animate' to open Animate Studio, or click 'Send to video studio' to open Cinema Templates with the whole board loaded.",
+        "example": "Animate frame 1, or send all 6 frames",
+        "expect": "Animate opens with that frame's image, or Cinema Templates shows a 'Storyboard Loaded' banner.",
+        "feature": "send-to-video-studio-and-animate"
       }
     ],
     "launchIt": [
@@ -335,7 +341,7 @@ export default {
       "Offer photos-to-motion packs: each product photo becomes a 5 second clip for stories and listings.",
       "Animate your own poster or cover art for a looping visual on your channel.",
       "Turn approved storyboard frames into clips for a pitch reel.",
-      "Join several clips in Timeline, since each clip is one move."
+      "Join several clips in Timeline for a longer piece, since each clip is one move."
     ],
     "exercises": [
       "Easy: animate one photo with a chip at 5s and 480p. Success: a downloaded clip where the subject does not warp.",
@@ -361,8 +367,7 @@ export default {
         "title": "Prepare the voice track",
         "body": "Avatar Studio needs your own audio, so generate the narration in Audio Studio first and download it. Keep it short and without background music.",
         "example": "Hi, I am Sam, and here are three tips for healthier gums",
-        "expect": "You have a clean audio file of about 20 seconds.",
-        "feature": "audio-for-lip-sync"
+        "expect": "You have a clean audio file of about 20 seconds."
       },
       {
         "title": "Choose a model",
@@ -380,7 +385,7 @@ export default {
       },
       {
         "title": "Upload the audio and generate",
-        "body": "Under 'Audio (for lip sync)' upload the narration, confirm it is there, then click 'Generate Avatar Video'. Generate is not blocked without audio.",
+        "body": "Under 'Audio (for lip sync)' upload the narration (under 10 MB) and check it shows as added. Then click 'Generate Avatar Video'; the form does not block you if audio is missing.",
         "example": "narration.mp3",
         "expect": "'Avatar generated successfully!' appears and the video plays.",
         "feature": "audio-for-lip-sync"
@@ -422,7 +427,7 @@ export default {
       "Switching mode resets the model to the first in that group, so choose mode first, then model.",
       "You supply the audio from Audio Studio; the optional prompt only describes talking style and appears on some models.",
       "Resolution shows only for models that offer it, such as Infinite Talk (480p, 720p) and LTX (up to 1080p).",
-      "Clear front-facing faces, clean audio and clips under about 60 seconds give the best results.",
+      "Clear front-facing faces and clean audio under about 60 seconds give the best results.",
       "History keeps 30 entries in this browser only, so download what matters."
     ],
     "steps": [
@@ -441,37 +446,37 @@ export default {
       },
       {
         "title": "Generate and check the lips",
-        "body": "Click 'Generate ✨', then check the mouth is in time with the words and download.",
+        "body": "Click 'Generate ✨' and wait. If you reload mid-run, the studio resumes the job and adds it to History. Check the mouth is in time with the words, then download.",
         "example": "Download lipsync-<id>.mp4",
         "expect": "The canvas shows a talking video that follows your audio.",
-        "feature": "result-actions"
-      },
-      {
-        "title": "Dub a clip in Video mode",
-        "body": "Switch to '🎬 Video', upload a short clip under 50 MB and new audio, and pick a model from the Video group. Switching mode resets the model, so pick it afterwards.",
-        "example": "Sync Lipsync",
-        "expect": "The result shows the same clip with lips matched to the new audio.",
-        "feature": "video-mode"
+        "feature": "pending-job-recovery-and-history"
       },
       {
         "title": "Raise the resolution",
-        "body": "On a model that offers resolution, such as Infinite Talk, rerun at 720p and compare sharpness against waiting time. Use '↻ Regenerate' to reuse inputs.",
+        "body": "Infinite Talk, the default Portrait Image model, offers 480p and 720p. Pick 720p, press '↻ Regenerate' to reuse your inputs, and compare sharpness against waiting time.",
         "example": "480p versus 720p",
         "expect": "You can state the quality gain and time cost.",
         "feature": "resolution-picker"
       },
       {
+        "title": "Dub a clip in Video mode",
+        "body": "Switch to '🎬 Video' and upload a short clip under 50 MB and the new audio. The model resets to the first Video model, Sync Lipsync; pick another from the Video group if you prefer.",
+        "example": "Sync Lipsync",
+        "expect": "The result shows the same clip with lips matched to the new audio.",
+        "feature": "video-mode"
+      },
+      {
         "title": "Caption and keep the result",
-        "body": "Click '💬 Add AI Captions' on the best result and download it, since History keeps only 30 entries in this browser.",
+        "body": "Click '💬 Add AI Captions' on the best result and download it. History keeps only 30 entries in this browser, so save what matters.",
         "example": "Add AI Captions, then Download",
         "expect": "A captioned preview and a downloaded file.",
-        "feature": "pending-job-recovery-and-history"
+        "feature": "result-actions"
       }
     ],
     "launchIt": [
       "Offer language versions of a client's short ads: they send translated audio, you return a lip-synced cut.",
       "Make personalised greeting videos from one approved portrait and a recorded message.",
-      "Fix script changes without a reshoot by replacing the speech and charge it as a revision.",
+      "Fix script changes without a reshoot by replacing the speech, and bill it as a revision.",
       "Confirm the client owns the footage and has permission for any voice used."
     ],
     "exercises": [
@@ -497,7 +502,7 @@ export default {
       {
         "title": "Pick a speech model and write the script",
         "body": "Choose Minimax Speech HD or Eleven v4 in the model selector, paste your script into Prompt, pick a Voice and click 'Generate Audio'.",
-        "example": "A 30 second narration script",
+        "example": "Welcome to Harbor Bakery. We open at seven every morning.",
         "expect": "A waveform player shows your narration.",
         "feature": "model-selector"
       },
@@ -506,7 +511,7 @@ export default {
         "body": "Listen for mispronounced names or numbers, respell them the way they should sound, regenerate and press 'Download Audio'.",
         "example": "Write numbers and acronyms as spoken",
         "expect": "You have a clean take downloaded.",
-        "feature": "voice-and-speed-speech"
+        "feature": "prompt"
       },
       {
         "title": "Generate a music bed",
@@ -524,7 +529,7 @@ export default {
       },
       {
         "title": "Name files and mix them",
-        "body": "Name each download by purpose and mix them in Timeline Studio, since the built-in Audio Editor is basic.",
+        "body": "Name each download by purpose and mix them in Timeline Studio. The built-in Audio Editor only does quick trim and fade, so keep it for small tweaks.",
         "example": "vo-intro, bed-lofi, sfx-car",
         "expect": "Three labelled files ready for your editor.",
         "feature": "waveform-player-and-audio-editor"
@@ -552,7 +557,7 @@ export default {
       "On video tabs the prompt fills the effect template, so name the subject, not the camera.",
       "On Kontext Effects write a specific instruction like 'make the person look 20 years older'.",
       "Video tabs always give a 720p, 5 second clip; use AI VFX Studio for 10 seconds.",
-      "Use clear, well-lit, front-facing photos (images 10 MB, videos 50 MB), then Compare results.",
+      "Use clear, well-lit, front-facing photos under 10 MB, then press Compare to judge the result.",
       "Motion graphics mode makes animated titles and charts from text and can Remix saved results."
     ],
     "steps": [
@@ -650,7 +655,7 @@ export default {
         "title": "Try a transformation and a longer clip",
         "body": "On AI Effects pick a transformation with a clear half-body photo, keep 9:16 for short-form, and try Duration 10s on the best idea. Download keepers because the grid holds only this visit.",
         "example": "Hulk Transformation, 9:16, 10s",
-        "expect": "A downloaded clip in the right shape.",
+        "expect": "A 10 second 9:16 clip shows the transformation and the file is downloaded.",
         "feature": "ai-effects-tab"
       }
     ],
@@ -677,7 +682,7 @@ export default {
       "Upscalers change quality, not content, so try Pro or Topaz if the result looks the same.",
       "Recast makes one Character image perform a Motion video using Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate.",
       "Motion control has Motion transfer and Objects swap; more reference images match better.",
-      "Videos are limited to 50 MB; do edits and captions first, then upscale last."
+      "Videos are limited to 50 MB; if you also restyle a clip, edit first and upscale last."
     ],
     "steps": [
       {
@@ -689,14 +694,13 @@ export default {
       },
       {
         "title": "Caption it with the free window",
-        "body": "Click 'Add AI Captions' on the result, press 'Generate captions — free', fix wrong words, pick a look and press 'Render video — free'.",
+        "body": "Click 'Add AI Captions' on the result and press 'Generate captions — free'. Fix wrong words in Script & Words, pick a look in Motion & Style, then press 'Render video — free'.",
         "example": "Look: Hormozi",
-        "expect": "A video with burned-in captions that rendered in your browser.",
-        "feature": "ai-captions-vadoo"
+        "expect": "A video with burned-in captions that rendered in your browser."
       },
       {
         "title": "Restyle a clip with a prompt",
-        "body": "Choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.",
+        "body": "Open the tool button at the top and choose WAN 2.2 Edit Video, upload a clip and write the change you want, then Process Video. Results depend on clip length and prompt clarity.",
         "example": "make it look like a watercolor painting",
         "expect": "The processed clip shows the new style.",
         "feature": "wan-2-2-edit-video-and-luma-modify-video"
@@ -764,10 +768,17 @@ export default {
         "feature": "download-queue"
       },
       {
-        "title": "Transcribe and fix speakers",
-        "body": "Click 'Transcribe' and wait through the steps. Use 'Adjust speakers' if voices are mixed, and edit wrong words.",
+        "title": "Transcribe the download",
+        "body": "Open the finished item and click 'Transcribe'. Wait through the steps: Preparing audio, Detecting speech and Identifying speakers. Then read the text next to the video.",
+        "example": "Transcribe the interview you just saved",
+        "expect": "A searchable transcript appears with speaker labels.",
+        "feature": "transcripts"
+      },
+      {
+        "title": "Fix speaker labels and wrong words",
+        "body": "If voices are mixed up, click 'Adjust speakers', pick the real number and press 'Update speakers'. Then hover a line and click 'Edit' to correct wrong words.",
         "example": "Adjust speakers: 2 speakers",
-        "expect": "A transcript with speaker labels you have checked.",
+        "expect": "The Speakers list shows the right people and the fixed words read correctly.",
         "feature": "speaker-labels"
       },
       {

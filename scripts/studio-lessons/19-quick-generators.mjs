@@ -15,7 +15,7 @@ export default {
       {
         "title": "Scan the Available Models grid",
         "body": "Open #/text-to-image and look at the Available Models grid. This page is a menu, so nothing generates here; you are only choosing two families that fit your job.",
-        "example": "Flux and Ideogram if you need text on the image",
+        "example": "Flux and Nano, one from each family badge",
         "expect": "You have two model names noted and know the grid shows 27 of the 84 models.",
         "feature": "available-models"
       },
@@ -151,7 +151,7 @@ export default {
       },
       {
         "title": "Rewrite the prompt with a camera move",
-        "body": "Describe subject, camera move and light in one or two sentences. Video prompts work best when they say how the camera moves.",
+        "body": "Describe subject, camera move and light in one or two sentences. Say how the camera moves, as the example prompts do.",
         "example": "Slow push-in on a steaming espresso cup, morning window light, soft background blur",
         "expect": "The prompt names a subject, a camera move and the light."
       },
@@ -198,8 +198,15 @@ export default {
     ],
     steps: [
       {
+        "title": "Browse the model families first",
+        "body": "Open #/image-to-video and scan the Available Models grid: 19 featured of 188. Clicking a card does not select it in Video Studio, so note one or two names to search for later.",
+        "example": "Kling I2V or Seedance I2V",
+        "expect": "You have one or two model names written down to pick after your image is attached.",
+        "feature": "available-models"
+      },
+      {
         "title": "Choose a motion example",
-        "body": "Open #/image-to-video and click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.",
+        "body": "Click Try this on an example. It opens Video Studio with only the motion prompt filled in; no image or model is passed.",
         "example": "Create a dynamic zoom out effect",
         "expect": "Video Studio is open with the motion text in the prompt box.",
         "feature": "example-animations"
@@ -208,15 +215,13 @@ export default {
         "title": "Attach your image first",
         "body": "Click the image (start frame) button in Video Studio and attach your picture. This switches it to image-to-video; generating before this makes a text-to-video clip instead.",
         "example": "Your product photo",
-        "expect": "The studio shows your image as the start frame in image-to-video mode.",
-        "feature": "animate-your-images"
+        "expect": "The studio shows your image as the start frame in image-to-video mode."
       },
       {
         "title": "Pick an image-to-video model",
-        "body": "Open the model picker and search for a model name, because the launcher card you clicked was not carried over. Choose it only after the image is attached.",
+        "body": "Open the model picker and search for a model name from your list, because the card you clicked was not carried over. Choose it only after the image is attached.",
         "example": "Kling I2V or Seedance I2V",
-        "expect": "The picker lists image-to-video models and yours is selected.",
-        "feature": "available-models"
+        "expect": "The picker lists image-to-video models and yours is selected."
       },
       {
         "title": "Write motion only",
@@ -232,7 +237,7 @@ export default {
       {
         "title": "Tune the amount of motion",
         "body": "If the motion is too wild, soften the wording with words like gentle or slow. If it barely moves, name the camera move more directly.",
-        "expect": "A second take with more natural movement."
+        "expect": "A second clip whose movement is calmer or clearer than the first one."
       }
     ],
     launchIt: [
@@ -256,7 +261,7 @@ export default {
       'Video to Video is a starting page with two buttons: Get Started Free and GTM Boost, both opening Video Studio.',
       'Attaching a video with the video button in Video Studio switches it to its video-to-video model list.',
       'The list has 77 entries, starting with AI Video Watermark Remover, plus Edit video, Extend uploaded video and Motion transfer.',
-      'Some workflows need a prompt or a character image; watermark removal needs neither.',
+      'Some workflows need a prompt or a character image; watermark removal needs no prompt.',
       'Video uploads are limited to 50MB, so trim long clips and keep the original safe.',
     ],
     steps: [
@@ -264,8 +269,7 @@ export default {
         "title": "State the job in one sentence",
         "body": "Before clicking, decide what you want from the clip, because that picks the workflow. Options in Video Studio include watermark removal, Edit video, Extend uploaded video and Motion transfer.",
         "example": "Remove the logo, or extend the last scene",
-        "expect": "You have one sentence naming the job and the workflow.",
-        "feature": "title-banner"
+        "expect": "You have one sentence naming the job and the workflow."
       },
       {
         "title": "Check the file before you upload",
@@ -287,7 +291,7 @@ export default {
       },
       {
         "title": "Add a prompt only if asked, then Generate",
-        "body": "Some workflows need a prompt or a character image; watermark removal needs neither. Fill what the workflow asks for, then click Generate.",
+        "body": "Some workflows need a prompt or a character image; watermark removal needs no prompt. Fill what the workflow asks for, then click Generate.",
         "example": "Warm cinematic color grade, keep the action unchanged",
         "expect": "A new clip is generated with the inputs the workflow required."
       },
@@ -298,7 +302,7 @@ export default {
       }
     ],
     launchIt: [
-      'Offer clip cleanup and restyling as a service, which can be cheaper for clients than a reshoot.',
+      'Offer clip cleanup and restyling as a service, for clients who want a fix instead of a reshoot.',
       'Stretch limited footage into several variations of one clip for your channel.',
       'Tell clients what you changed, and only work on footage you own or are licensed to edit.',
     ],
@@ -331,13 +335,13 @@ export default {
       },
       {
         "title": "Open Video Studio and sign in",
-        "body": "Click Remove Watermarks Free to open Video Studio. Removal needs an API key and credits; without them you see Please sign in and add api credits.",
+        "body": "Click Remove Watermarks Free to open Video Studio. Removal runs on your API key and upload needs credits; without a key the sign-in window opens first.",
         "expect": "Video Studio is open and you are signed in with credits.",
         "feature": "remove-watermarks-free-button"
       },
       {
         "title": "Prepare a short test clip",
-        "body": "Use a short clip under the 50MB upload limit first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.",
+        "body": "Trim a short test clip first, and keep the original untouched in another folder. Only use footage you own or are licensed to edit.",
         "expect": "A short test clip plus a safe copy of the original."
       },
       {
@@ -348,13 +352,13 @@ export default {
       },
       {
         "title": "Generate and review the result",
-        "body": "Leave the prompt empty and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.",
-        "expect": "A clean video with no visible smear; if good, download it and run the full clip."
+        "body": "Leave the prompt alone and click Generate. Play the output all the way through, looking at the area where the watermark was for blur or ghosting.",
+        "expect": "A clean video with no blur or ghosting where the mark was. If it looks good, download it."
       }
     ],
     launchIt: [
       'Offer footage clean-up for clients\' own branded clips, with their permission documented.',
-      'Refresh your older videos for a new platform where a previous logo no longer applies.',
+      'Clean up your own older clips before you repost them, and keep the original file.',
       'Pair it with Upscale Suite when the clean video also needs more resolution, and deliver the original too.',
     ],
     exercises: [
