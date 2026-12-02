@@ -2861,8 +2861,8 @@ function ConfigurationView(props: any) {
       <section id="pz-overview" style={{ padding: '14px 0', scrollMarginTop: 64, borderBottom: `1px solid ${C.border}` }}>
         {/* Client: "Find business" and "Profile" sections */}
         <AdvancedSectionPanel tab="client" section="find" sections={advancedSections}>
-        <div id="pz-find-business" className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18 }}>
-          <h2 style={{ margin: '0 0 13px', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>WHO IS THIS FOR?</h2>
+        <div id="pz-find-business" className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: resultsOnScreen ? 12 : 18 }}>
+          <h2 style={{ margin: resultsOnScreen ? '0 0 8px' : '0 0 13px', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>WHO IS THIS FOR?</h2>
 
           {/* ── FIND MY BRAND — the single primary starting action ───────────
               Available in every personalization modal (anonymous and
@@ -2985,7 +2985,7 @@ function ConfigurationView(props: any) {
                 data-help-text={key === 'me' ? 'This video is for you.' : key === 'my-business' ? 'This video is for your own business.' : 'This video is for one of your clients.'}
                 className="rounded-lg text-[11px] font-extrabold uppercase tracking-wide"
                 style={{
-                  minHeight: 38,
+                  minHeight: resultsOnScreen ? 28 : 38,
                   border: `1px solid ${clientForm.audience === key ? C.cyan : C.border}`,
                   background: 'transparent',
                   color: clientForm.audience === key ? C.cyan : C.text,
