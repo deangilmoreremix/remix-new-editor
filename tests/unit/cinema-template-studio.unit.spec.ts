@@ -1225,6 +1225,18 @@ describe('CinemaTemplateStudio feature tests', () => {
     });
   });
 
+  describe('workbench layout vs. the app shell CSS', () => {
+    it('does not use studio-short-body (it pins the height to 85vh and pushes the Generate bar out of view)', async () => {
+      mount();
+      await new Promise(r => setTimeout(r, 60));
+      (container.querySelector('.group') as HTMLElement).click();
+      await new Promise(r => setTimeout(r, 60));
+      const bar = container.querySelector('[data-ws-action-bar]') as HTMLElement;
+      expect(bar).not.toBeNull();
+      expect(bar.parentElement!.classList.contains('studio-short-body')).toBe(false);
+    });
+  });
+
   describe('Quick / Advanced mode switch', () => {
     const wait = (ms = 60) => new Promise(r => setTimeout(r, ms));
 
