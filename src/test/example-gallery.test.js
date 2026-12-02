@@ -169,6 +169,44 @@ describe('exampleGalleryBridge', () => {
       expect(staged.prompt).toBe('Mocked prompt for luxury-perfume-commercial');
     });
 
+    it('keeps the gallery studio for an academy item borrowed into another studio', async () => {
+      const { navigate } = await import('../lib/router.js');
+      const asset = { source: 'academy', id: 'gripmount-ad2-problem-first', studio: 'character', pooledFrom: 'image' };
+      await handleCreateThisStyle(asset);
+      // The destination is the studio the card was shown in; the template's own
+      // parameters (style, aspect ratio, duration) are kept.
+      expect(navigate).toHaveBeenCalledWith('character', {
+        prompt: 'UGC commercial ad opening',
+        style: 'UGC',
+        aspect_ratio: '9:16',
+        duration: 15,
+        'academy-template': 'gripmount-ad2-problem-first',
+      });
+    });
+
+    it('opens an image preview, not a video, for an image that keeps its URL in videoSrc', async () => {
+      const { openAssetDetail } = await import('../lib/exampleGalleryBridge.js');
+      const image = {
+        source: 'academy', id: 'academy:perfume', title: 'Perfume Bottle Studio', prompt: 'p',
+        mediaType: 'image', videoSrc: '/img/perfume.jpg', thumbnail: '/img/perfume.jpg',
+      };
+      const view = openAssetDetail(image);
+      await view.ready;
+      expect(document.body.querySelector('.mdv-overlay')).toBeTruthy();
+      expect(document.body.querySelector('.mdv-overlay video')).toBeNull();
+    });
+
+    it('still opens a video preview for a video asset', async () => {
+      const { openAssetDetail } = await import('../lib/exampleGalleryBridge.js');
+      const clip = {
+        source: 'minimax', slug: 'luxury-perfume-commercial', title: 'Luxury perfume commercial', prompt: 'p',
+        mediaType: 'video', videoSrc: '/clips/perfume.webm', thumbnail: '/clips/perfume.webp',
+      };
+      const view = openAssetDetail(clip);
+      await view.ready;
+      expect(document.body.querySelector('.mdv-overlay video')).toBeTruthy();
+    });
+
     it('fills the destination studio prompt field', async () => {
       const { navigate } = await import('../lib/router.js');
       navigate.mockImplementationOnce(async () => {

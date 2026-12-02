@@ -55,6 +55,12 @@ export async function resolveAssetPrompt(asset) {
 
 /* ------------------------------------------------------------ create target */
 
+// Use the media type the gallery classified. `videoSrc` alone is not enough:
+// some Academy images keep their image URL there.
+function isVideoAsset(asset) {
+  return asset.mediaType ? asset.mediaType === 'video' : Boolean(asset.videoSrc);
+}
+
 function resolveCreateTarget(asset) {
   if (asset.source !== 'academy' && STAY_IN_STUDIO.has(asset.studio)) {
     return { route: asset.studio, params: {} };
@@ -69,7 +75,9 @@ function resolveCreateTarget(asset) {
   if (asset.source === 'academy') {
     const rawId = String(asset.id || '').startsWith('academy:') ? asset.id.slice(8) : asset.id;
     const result = getAcademyCreateTarget(rawId);
-    if (result) return result;
+    // An item borrowed into another studio's gallery opens that studio, keeping
+    // the template's own parameters (style, aspect ratio, duration, ...).
+    if (result) return asset.pooledFrom ? { ...result, route: asset.studio } : result;
     return { route: 'video', params: { prompt: '' } };
   }
 
@@ -179,7 +187,7 @@ export async function handlePersonalizeDemo(asset, { trigger = null } = {}) {
   if (!asset) return;
   const prompt = await resolveAssetPrompt(asset);
   const { openDemoPersonalization, openPersonalization } = await import('../features/personalization/mount.jsx');
-  if (asset.videoSrc) {
+  if (isVideoAsset(asset) && asset.videoSrc) {
     openDemoPersonalization(
       {
         slug: asset.slug || asset.id,
@@ -216,11 +224,11 @@ export async function handlePersonalizeDemo(asset, { trigger = null } = {}) {
 export function openAssetDetail(asset, { focusPrompt = false } = {}) {
   if (!asset) return null;
   const related = getRelatedAssets(asset, 8);
-  const isVideo = Boolean(asset.videoSrc);
+  const isVideo = isVideoAsset(asset) && Boolean(asset.videoSrc);
   const hasInlinePrompt = Boolean(asset.prompt);
 
   const detailView = new MediaDetailView({
-    mediaUrl: isVideo ? asset.videoSrc : (asset.thumbnail || asset.posterSrc || ''),
+    mediaUrl: isVideo ? asset.videoSrc : (asset.thumbnail || asset.posterSrc || asset.videoSrc || ''),
     mediaType: isVideo ? 'video' : 'image',
     title: asset.title || '',
     prompt: asset.prompt || '',

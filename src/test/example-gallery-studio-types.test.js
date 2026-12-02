@@ -31,6 +31,25 @@ describe('studio demo galleries match studio type', () => {
       expect(assets.filter((a) => a.studio !== studio).map((a) => a.id)).toEqual([]);
     });
 
+    // Borrowed items must say where they came from, so "Create This Style" can
+    // keep the studio they are shown in (academy items would otherwise go back to
+    // their own studio).
+    it(`${studio} marks items borrowed from another studio`, () => {
+      const assets = getAssetsForStudio(studio, { limit: Infinity });
+      const original = new Map(EXAMPLE_ASSETS.map((a) => [`${a.id}|${a.studio}`, a]));
+      for (const a of assets) {
+        const own = original.get(`${a.id}|${a.studio}`);
+        if (own) expect(a.pooledFrom, a.id).toBeUndefined();
+        else expect(a.pooledFrom, a.id).toBeTruthy();
+      }
+    });
+
+    it(`${studio} gives academy images the image media type`, () => {
+      const bad = getAssetsForStudio(studio, { limit: Infinity })
+        .filter((a) => a.source === 'academy' && /\.(jpe?g|png|webp)(\?|$)/i.test(a.videoSrc || '') && a.mediaType !== 'image');
+      expect(bad.map((a) => a.id)).toEqual([]);
+    });
+
     it(`${studio} shows no duplicate ids or titles`, () => {
       const assets = getAssetsForStudio(studio, { limit: Infinity });
       const ids = assets.map((a) => a.id);
