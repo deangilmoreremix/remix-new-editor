@@ -32,7 +32,7 @@ export const Result: React.FC = () => {
   const nk = seg(t, F(26), F(26) + 0.12);
   const X0 = 537;
   const tags: R[] = [[184, 980, 263, 1014], [268, 980, 349, 1014], [356, 980, 434, 1014]];
-  const thumbs: R[] = [[1881, 88, 1988, 196], [1881, 211, 1988, 316], [1881, 333, 1988, 437]];
+  const thumbs: R[] = [[1881, 88, 1988, 196], [1881, 211, 1988, 316], [1881, 453, 1988, 557]];
   const mark = seg(t, F(34), F(34) + 0.085, E.outCubic);
   return (
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
