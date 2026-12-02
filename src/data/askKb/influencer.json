@@ -2,7 +2,7 @@
   "id": "influencer",
   "name": "AI Influencer",
   "route": "#/influencer",
-  "description": "AI Influencer Studio lets you design a consistent-looking AI character by picking visual attributes (face, body, style), a style preset and an output format, then generates a portrait from your reference photo. It is reachable at #/influencer but is not shown in the side menu.",
+  "description": "AI Influencer Studio lets you design a consistent-looking AI character by picking visual attributes (face, body, style), a style preset and an output format, then generates a portrait from your reference photo. It is listed as AI Influencer in the Audio & Avatars group of the side menu (#/influencer).",
   "shortDescription": "Design a consistent AI influencer and their content",
   "fullDescription": "AI Influencer Studio (route #/influencer; the page title is 'AI Influencer Studio' and the app's route list calls it 'AI Influencer' in the Image category) is an image-to-image character builder. You upload a reference photo (or video, or a Pexels stock photo), then build the character with a 'Visual Attributes' panel split into Face, Body and Style tabs, each with picture-card options (character type, gender, ethnicity/origin, eye color and type, mouth, ears, horns, skin conditions, skin material and pattern, body type, arms and legs, hair, accessories and rendering style). Shuffle randomises all attributes and Reset clears them. You also choose one of 20 Style Presets and one of four Output Formats, optionally add instructions, and click Generate Content. Results appear in a 3:4 preview with a Save button and a History strip of your last 50 images. It makes still images only: there is no voice, script or video in this studio.",
   "bestFor": "Creators and brands who want to invent a stylised virtual influencer or character look (realistic, anime, cartoon or 2D) and produce social-ready portraits, and who like building a character from picture options rather than writing long prompts.",
@@ -147,7 +147,7 @@
       "restrictions": "Only shown when sample assets exist for this studio."
     }
   ],
-  "howToUse": "1. Go to #/influencer (it is not in the side menu). 2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button). 3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want; click Shuffle for random choices or Reset to clear them. 4. Under Style Preset pick a look such as Realistic or Quiet luxury. 5. Under Output Format pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3). 6. Optionally open Advanced to set Style Intensity or turn on the seed lock. 7. Optionally type extra instructions in 'Additional instructions (optional)'. 8. Click Generate Content (or the Generate button above the preview). 9. Click Save to download, or use the History strip to review past results.",
+  "howToUse": "1. Open AI Influencer from the Audio & Avatars group of the side menu (#/influencer). 2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button). 3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want; click Shuffle for random choices or Reset to clear them. 4. Under Style Preset pick a look such as Realistic or Quiet luxury. 5. Under Output Format pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3). 6. Optionally open Advanced to set Style Intensity or turn on the seed lock. 7. Optionally type extra instructions in 'Additional instructions (optional)'. 8. Click Generate Content (or the Generate button above the preview). 9. Click Save to download, or use the History strip to review past results.",
   "howToSteps": [
     "Open #/influencer.",
     "Upload a reference photo.",
@@ -252,7 +252,7 @@
     "Seed and intensity may not be honoured by every model.",
     "History is stored in this browser only.",
     "No batch generation; one image per click.",
-    "Not shown in the side menu."
+    "Sits in the Audio & Avatars group of the side menu, not the Image group."
   ],
   "limitationDetails": [
     {
@@ -388,8 +388,8 @@
       "answer": "No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylised character from attribute options and style presets."
     },
     {
-      "question": "Why is it not in the side menu?",
-      "answer": "It is reachable at #/influencer; the menu does not list it."
+      "question": "Where is it in the side menu?",
+      "answer": "Under Audio & Avatars, labelled AI Influencer. It opens at #/influencer."
     },
     {
       "question": "Can it clone a voice or make videos?",

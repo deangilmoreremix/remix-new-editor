@@ -4,7 +4,7 @@
   "route": "#/muapi-studio",
   "description": "SmartVid Studio is one workspace for generating images, video, audio, avatars, 3D models and more with hundreds of AI models. Pick a model, fill in the form that model needs, see the price, and generate. You use your own MuAPI key.",
   "shortDescription": "One workspace for hundreds of AI models across image, video, audio, avatar and 3D, using your own MuAPI key.",
-  "fullDescription": "SmartVid Studio (in the Image group of the side menu; address #/muapi-studio) is opened from the side menu. It has a left rail of eight modes: Image, Video, Audio, Avatar, 3D, Tools, Text and More. Each mode lists the models of that kind from the live MuAPI catalog (more than 800 in total, and the list changes as models are added). Choose a model and the studio builds the form that model needs: a prompt, reference images or videos, aspect ratio, resolution, duration and other options. The price for your exact settings is shown on the Generate button before you spend anything, and a batch of 1, 2, 4, 6 or 8 can be run in one click. In Image and Video modes a Models / Apps switch lets you pick one of 76 ready-made apps (such as camera angles, face swap, product shots and transitions) instead of a raw model. Results appear in My Generations on the right with download, approve, reject, reuse, re-run and copy-link actions. Everything runs with your own MuAPI API key, which you add in Settings; the studio asks for it the first time you open it.",
+  "fullDescription": "SmartVid Studio (address #/muapi-studio) is not a separate side-menu entry: the menu's top group has Smart Video Studio (#/smart-video-studio), and this page is reached by its address or a link. It has a left rail of eight modes: Image, Video, Audio, Avatar, 3D, Tools, Text and More. Each mode lists the models of that kind from the live MuAPI catalog (more than 800 in total, and the list changes as models are added). Choose a model and the studio builds the form that model needs: a prompt, reference images or videos, aspect ratio, resolution, duration and other options. The price for your exact settings is shown on the Generate button before you spend anything, and a batch of 1, 2, 4, 6 or 8 can be run in one click. In Image and Video modes a Models / Apps switch lets you pick one of 76 ready-made apps (such as camera angles, face swap, product shots and transitions) instead of a raw model. Results appear in My Generations on the right with download, approve, reject, reuse, re-run and copy-link actions. Everything runs with your own MuAPI API key, which you add in Settings; the studio asks for it the first time you open it.",
   "bestFor": "Creators and teams who want to try many different AI models in one place, compare results side by side, and pay per generation with their own MuAPI account.",
   "whenToUse": [
     "You want to try or compare many AI models (image, video, audio, avatar, 3D) from one screen.",
@@ -140,9 +140,9 @@
       "restrictions": "Delete is permanent and only appears on completed results. If a run is interrupted before it is sent you see 'Interrupted before it was sent. Check your account activity, then run it again.' The media library button from the original studio is hidden in this app."
     }
   ],
-  "howToUse": "Open SmartVid Studio from the Image group in the side menu. If asked, add your MuAPI key in Settings. Pick a mode in the left rail, choose a model, fill in the form, check the price on the Generate button, and click Generate. Your results appear in My Generations on the right.",
+  "howToUse": "Open #/muapi-studio by its address or a link (the side menu's Smart Video Studio entry opens #/smart-video-studio). If asked, add your MuAPI key in Settings. Pick a mode in the left rail, choose a model, fill in the form, check the price on the Generate button, and click Generate. Your results appear in My Generations on the right.",
   "howToSteps": [
-    "Open 'SmartVid Studio' in the Image group of the side menu (#/muapi-studio).",
+    "Open #/muapi-studio by its address or a link (it is not a side-menu entry; the menu's Smart Video Studio opens #/smart-video-studio).",
     "If the API keys window opens, paste your MuAPI key and click Save; the studio then loads by itself. If you closed it, click Open API keys.",
     "Pick a mode in the left rail (Image, Video, Audio, Avatar, 3D, Tools, Text or More).",
     "Choose a model with the model button, or in Image / Video switch to Apps to pick a ready-made app.",
@@ -401,7 +401,7 @@
   "faqs": [
     {
       "question": "Where do I find it?",
-      "answer": "In the side menu under Image, labelled 'SmartVid Studio'. It opens at #/muapi-studio."
+      "answer": "It is not in the side menu: it opens at #/muapi-studio by address or link. The menu's Smart Video Studio entry (top group) opens a different page, #/smart-video-studio."
     },
     {
       "question": "Do I need an account or key?",

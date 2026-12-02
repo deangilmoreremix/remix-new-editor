@@ -152,7 +152,7 @@
         "name": "Storyboard Studio",
         "route": "storyboard",
         "shortDescription": "Plan scenes as AI storyboard frames, then turn them into video.",
-        "features": 21,
+        "features": 22,
         "thumbnail": "/guides/storyboard-studio/overview.webp"
       },
       {
@@ -277,7 +277,7 @@
         "name": "Animation Agent",
         "route": "video-agent",
         "shortDescription": "Describe an animation and the agent writes, previews and renders it as an MP4.",
-        "features": 14,
+        "features": 16,
         "thumbnail": "/guides/video-agent/overview.webp"
       },
       {
@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-        "features": 14,
+        "features": 19,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -325,7 +325,7 @@
         "name": "Recorder",
         "route": "recorder",
         "shortDescription": "Record webcam and screen together, add captions and scenes, export a finished video.",
-        "features": 13,
+        "features": 14,
         "thumbnail": "/guides/recorder/overview.webp"
       },
       {
@@ -357,7 +357,7 @@
         "name": "Timeline Editor",
         "route": "timeline",
         "shortDescription": "Multi-track timeline for editing and rendering your videos, with built-in AI tools.",
-        "features": 31,
+        "features": 40,
         "thumbnail": "/guides/timeline-editor/overview.webp"
       },
       {
@@ -365,7 +365,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 37,
+        "features": 57,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {
@@ -475,7 +475,7 @@
         "name": "Video Analytics & Retarget",
         "route": "video-analytics-retarget",
         "shortDescription": "See who watched your published videos, what they cared about, and what to follow up on.",
-        "features": 8,
+        "features": 9,
         "thumbnail": "/guides/video-analytics-retarget/overview.webp"
       }
     ]

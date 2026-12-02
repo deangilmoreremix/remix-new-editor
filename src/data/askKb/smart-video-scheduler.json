@@ -2,10 +2,10 @@
   "id": "smart-video-scheduler",
   "name": "Smart Video Scheduler",
   "route": "#/smart-video-scheduler",
-  "description": "An early page with Calendar, Publish and Analytics tabs. The Publish tab opens the Publish to Social window, which posts right away.",
+  "description": "An early page with Calendar, Publish and Analytics tabs. The Publish tab opens the Publish to Social window, which posts right away or, from its Plan tab, schedules an automatic post for later.",
   "shortDescription": "Page with Calendar, Publish and Analytics tabs (preview). The Publish tab opens Publish to Social.",
-  "fullDescription": "Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) is an early page with three tabs. The page title reads 'Smart Video Scheduler'. Calendar shows 'Content Calendar - A calendar of your posts is not available yet. To post a video now, open the Publish tab.' Publish shows 'Publish a video - Choose a video, write the caption, make an AI thumbnail and publish it to your connected accounts right away.' with a 'Publish to Social' button that opens the Publish to Social window (steps: Media, Thumbnail, Copy, Platform, Preview) for YouTube, TikTok, Instagram or Facebook. Analytics shows 'Analytics - Track your post performance across all platforms.' Calendar and Analytics are placeholder messages with no data. Posts are published at the moment you create them: there is no date or time picker.",
-  "bestFor": "People who want to publish a video to YouTube, TikTok, Instagram or Facebook, with an AI thumbnail, from the scheduler page. Posts go out right away.",
+  "fullDescription": "Smart Video Scheduler (#/smart-video-scheduler, also opened by #/brightbean) is an early page with three tabs. The page title reads 'Smart Video Scheduler'. Calendar shows 'Content Calendar - A calendar of your posts is not available yet. To post a video now, open the Publish tab.' Publish shows 'Publish a video - Choose a video, write the caption, make an AI thumbnail and publish it to your connected accounts right away.' with a 'Publish to Social' button that opens the Publish to Social window (steps: Write, Thumbnail, Destinations, Review & Publish) for YouTube, TikTok, Instagram, Facebook, LinkedIn, Pinterest, Threads or X (pictures cannot go to YouTube or TikTok). Analytics shows 'Analytics - Track your post performance across all platforms.' Calendar and Analytics are placeholder messages with no data. This page has no date or time picker, but the Publish to Social window has a Plan tab where you pick a date and time and can turn on Automatic publishing (you must be signed in, and the server must have it set up).",
+  "bestFor": "People who want to publish a video to YouTube, TikTok, Instagram, Facebook, LinkedIn, Pinterest, Threads or X, with an AI thumbnail, from the scheduler page. Posts go out right away, or at a time chosen in the window's Plan tab.",
   "whenToUse": [
     "You want to publish a video to your social accounts with an AI-generated thumbnail.",
     "You were sent a link to #/smart-video-scheduler or #/brightbean and want to know what it is."
@@ -17,7 +17,7 @@
   ],
   "keyFeatures": [
     "Calendar tab: 'Content Calendar' placeholder",
-    "Publish tab: 'Publish to Social' button that opens the Publish to Social window (posts right away)",
+    "Publish tab: 'Publish to Social' button that opens the Publish to Social window (posts right away, or schedule from its Plan tab)",
     "Analytics tab: 'Analytics' placeholder"
   ],
   "featureExplanations": [
@@ -33,7 +33,7 @@
       "explanation": "Click 'Publish' to see 'Publish a video' and a 'Publish to Social' button. The button opens the Publish to Social window, where you choose the media, create or pick a thumbnail (including an AI-generated one), write the copy, pick a connected account and publish.",
       "whyToUse": "To publish a video with a thumbnail without leaving the scheduler.",
       "inputRequired": "A public link to the video, a connected account and your muapi API key.",
-      "restrictions": "Publishes immediately: there is no date or time picker."
+      "restrictions": "The page itself has no date or time picker; scheduling is in the window's Plan tab (Automatic publishing needs sign-in)."
     },
     {
       "feature": "Analytics tab",
@@ -43,11 +43,11 @@
       "restrictions": "Placeholder only: no numbers or charts are shown."
     }
   ],
-  "howToUse": "1. Open #/smart-video-scheduler (or #/brightbean). 2. Click Publish. 3. Click Publish to Social and follow the steps: Media, Thumbnail, Copy, Platform, Preview. 4. The Calendar and Analytics tabs show a short message only.",
+  "howToUse": "1. Open #/smart-video-scheduler (or #/brightbean). 2. Click Publish. 3. Click Publish to Social and follow the steps: Write, Thumbnail, Destinations, Review & Publish (the Plan tab beside the preview sets a date and time). 4. The Calendar and Analytics tabs show a short message only.",
   "howToSteps": [
     "Open #/smart-video-scheduler.",
     "Click Publish, then Publish to Social.",
-    "Add the media, a thumbnail and the copy, choose an account and publish."
+    "Write the copy, add a thumbnail, choose a connected account under Destinations, then Review & Publish."
   ],
   "gettingStarted": [
     "Use the Publish tab's Publish to Social button to post right away.",
@@ -63,14 +63,14 @@
   "outputs": [],
   "limitations": [
     "Calendar and Analytics are placeholder messages with no data.",
-    "Posts are published immediately; there is no date or time picker.",
+    "The scheduler page has no date or time picker; to post later use the Plan tab inside the Publish to Social window.",
     "The selected tab is not remembered; the page always opens on Calendar."
   ],
   "limitationDetails": [
     {
-      "limitation": "Posts go out immediately",
-      "impact": "You cannot choose a future date or time for a post; Publish to Social posts right away.",
-      "workaround": "Open Publish to Social when you want the post live."
+      "limitation": "The page itself does not schedule",
+      "impact": "You cannot choose a date or time on this page; the Publish button posts right away.",
+      "workaround": "Open the Publish to Social window and use its Plan tab (Date & time, then Automatic publishing) to post later."
     }
   ],
   "troubleshooting": [
@@ -80,9 +80,9 @@
   "troubleshootingSteps": [],
   "commonProblems": [
     {
-      "problem": "Cannot find a way to post at a later time",
+      "problem": "Cannot find a way to post at a later time on this page",
       "whyItHappens": "Posts are published at the moment you create them; there is no date or time picker.",
-      "howToFix": "Use Publish to Social when you want the post live."
+      "howToFix": "Open Publish to Social and use its Plan tab to pick a date and time; Automatic publishing there needs you to be signed in."
     }
   ],
   "exampleWorkflows": [
@@ -110,15 +110,15 @@
   "faqs": [
     {
       "question": "Can I choose a later date or time for a post?",
-      "answer": "No. The Publish tab has a 'Publish to Social' button that posts right away; there are no date or time controls."
+      "answer": "Not on the scheduler page, but yes in the Publish to Social window: its Plan tab has a 'Date & time' field. Saving a draft only reminds you; to have SmartVideo publish for you, turn on Automatic publishing there (sign in and a MuAPI key are needed)."
     },
     {
       "question": "How do I connect my social accounts?",
-      "answer": "Inside the Publish to Social window, on the Platform step, use the Connect YouTube, Connect TikTok, Connect Instagram or Connect Facebook buttons. The scheduler page itself has no connect button."
+      "answer": "Inside the Publish to Social window, on the Destinations step, use the 'Connect <platform> account' button for each network (YouTube, Instagram, TikTok, Facebook, LinkedIn, Pinterest, Threads, X). The scheduler page itself has no connect button."
     },
     {
       "question": "Can the scheduler write captions with AI?",
-      "answer": "The Publish to Social window has a Copy step with an Enhance button for the title, description and caption, and a Thumbnail step that creates an AI thumbnail. The scheduler page itself has no caption helper."
+      "answer": "The Publish to Social window has a Write step with AI writing tools (tone and length) for the title, description and caption, and a Thumbnail step that makes an AI thumbnail (its prompt box has an 'AI enhance prompt' button). The scheduler page itself has no caption helper."
     },
     {
       "question": "What is #/brightbean?",
@@ -129,11 +129,11 @@
     "Content calendar": "A plan of which posts go out on which days."
   },
   "tips": [
-    "Use Publish to Social on the Publish tab to post right away.",
-    "Add a thumbnail before publishing to Instagram; it is required."
+    "Use Publish to Social on the Publish tab to post right away, or its Plan tab to post later.",
+    "A thumbnail is optional for Instagram videos (it becomes the cover), but YouTube posts get a warning without one."
   ],
   "bestPractices": [
-    "Check the Platform step shows your connected account before you publish."
+    "Check the Destinations step shows your connected account before you publish."
   ],
   "relatedStudios": [
     "video",
@@ -170,7 +170,7 @@
   "notConfirmed": [
     "Whether a calendar of published posts will be added to the Calendar tab.",
     "Whether the hero image for this page exists: the page asks for a 'smart-video-scheduler' hero, which did not render in testing.",
-    "Posting at a later time is not offered: muapi's social API publishes immediately only."
+    "Scheduling lives in the Publish to Social window's Plan tab; Automatic publishing there is stored on the server and needs sign-in."
   ],
   "sourceFiles": [
     "src/components/SmartVideoScheduler.js",

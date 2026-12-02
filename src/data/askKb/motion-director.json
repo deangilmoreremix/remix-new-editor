@@ -4,7 +4,7 @@
   "route": "#/motion-director",
   "description": "Motion Director is a chat that plans a short promotional film from your prompt and your website, builds it from a library of about 150 motion shot recipes, and opens it in an editable Motion Workbench where you can adjust and export an MP4.",
   "shortDescription": "Chat that plans a film from a prompt and your website using shot recipes, then lets you edit and export it.",
-  "fullDescription": "Motion Director is an AI film director for product and launch videos. You describe the film (and usually give your website address); the director captures your real web pages, proposes a storyboard built from motion shot recipes (title cards, product-page shots, camera moves, data shots, transitions, outros), builds an editable film, and lets you play it in the chat. You can then click Open in Motion Workbench to fine-tune the timeline, text, colors and music with an Edit agent, and export an MP4. It has two views on the same route family: the chat at #/motion-director and the editor (Motion Workbench) at #/motion-director/workbench. It is not listed in the side menu; you reach it by its address. It needs your own OpenAI key for the director AI and a plan that includes SmartVideo GO to start a film.",
+  "fullDescription": "Motion Director is an AI film director for product and launch videos. You describe the film (and usually give your website address); the director captures your real web pages, proposes a storyboard built from motion shot recipes (title cards, product-page shots, camera moves, data shots, transitions, outros), builds an editable film, and lets you play it in the chat. You can then click Open in Motion Workbench to fine-tune the timeline, text, colors and music with an Edit agent, and export an MP4. It has two views on the same route family: the chat at #/motion-director and the editor (Motion Workbench) at #/motion-director/workbench. It is in the AI Agents group of the side menu, and also opens by its address. It needs your own OpenAI key for the director AI and a plan that includes SmartVideo GO to start a film.",
   "bestFor": "Founders, marketers and agencies who want a polished launch or promo film made from their own website pages without building a timeline by hand, and who want to edit the result afterwards.",
   "whenToUse": [
     "You want a promo or launch film made from your website's real pages.",
@@ -155,7 +155,7 @@
       "restrictions": "Speed is a constant change (no curves). The Film theme tab only has presets when the film provides themes."
     }
   ],
-  "howToUse": "1. Open #/motion-director (it is not in the side menu, so type the address or follow a link). 2. Make sure your OpenAI key is saved in Settings. 3. In the box labelled 'Describe your motion video' write what you want and include your website address and length, for example 'Make a 30 second launch film for https://your-product.com'. 4. Optionally choose an Aspect ratio (16:9, 9:16, 1:1), click Templates to pick shot cards, attach files, or use Use My Brand. 5. Click Generate (the button is named Send while you are answering the director). 6. Answer the director's questions, for example choose Use Ink Press, Let the director pick shots or Work it out together, and confirm each step with the buttons such as 'Looks right - next'. 7. Review the storyboard and ask for changes in the chat. 8. When the film appears, play it in the result card. 9. Click Open in Motion Workbench to edit, using the Edit agent, the library, Properties and the timeline. 10. Click Export video to render an MP4 in your browser.",
+  "howToUse": "1. Open Motion Director from the AI Agents group of the side menu (#/motion-director). 2. Make sure your OpenAI key is saved in Settings. 3. In the box labelled 'Describe your motion video' write what you want and include your website address and length, for example 'Make a 30 second launch film for https://your-product.com'. 4. Optionally choose an Aspect ratio (16:9, 9:16, 1:1), click Templates to pick shot cards, attach files, or use Use My Brand. 5. Click Generate (the button is named Send while you are answering the director). 6. Answer the director's questions, for example choose Use Ink Press, Let the director pick shots or Work it out together, and confirm each step with the buttons such as 'Looks right - next'. 7. Review the storyboard and ask for changes in the chat. 8. When the film appears, play it in the result card. 9. Click Open in Motion Workbench to edit, using the Edit agent, the library, Properties and the timeline. 10. Click Export video to render an MP4 in your browser.",
   "howToSteps": [
     "Go to #/motion-director.",
     "Check that your OpenAI key is saved in Settings.",
@@ -284,7 +284,7 @@
     "A project JSON file (Export JSON)"
   ],
   "limitations": [
-    "Not listed in the side menu; reach it at #/motion-director.",
+    "Found in the AI Agents group of the side menu, or at #/motion-director.",
     "Starting a film requires an active plan that includes SmartVideo GO; otherwise an upgrade prompt appears.",
     "Requires your own OpenAI key; there is no fallback platform key.",
     "Film length is limited to 5 to 90 seconds, 2 to 14 scenes, each scene 1.5 to 12 seconds; headlines about 70 characters and captions about 90.",
@@ -440,7 +440,7 @@
     },
     {
       "question": "Where is Motion Director in the menu?",
-      "answer": "It is not in the side menu. Open it at #/motion-director. The editor is at #/motion-director/workbench."
+      "answer": "It is in the AI Agents group of the side menu. Open it there or at #/motion-director. The editor is at #/motion-director/workbench."
     },
     {
       "question": "Do I need an OpenAI key?",
