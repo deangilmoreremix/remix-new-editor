@@ -8,7 +8,7 @@
  * so an overlapping run may send a duplicate summary but a summary is never lost.
  * Never logs endpoints, keys or payload bodies.
  */
-import { inQuietHours } from './emailAdapter.js';
+import { inQuietHours, inDnd } from './emailAdapter.js';
 import {
   CATEGORY_BY_TYPE, DEEP_LINK, vapidFrom, prepareWebPush, pushTypeBlock, loadSubscriptions, sendToSubscriptions,
 } from './pushAdapter.js';
@@ -75,7 +75,9 @@ async function deleteRows(call, ids) {
 /** What to do with one owner's deferred rows: { action: 'hold' | 'drop' | 'send', counts? } */
 export function planFlush(prefs, types, now) {
   if (!prefs) return { action: 'drop', why: 'no_preferences' };
-  if (inQuietHours(prefs.quiet_hours, now)) return { action: 'hold' };
+  // Do Not Disturb pauses this summary push too. These rows were deferred earlier by quiet hours, so they are kept (not
+  // dropped) and sent as one summary once Do Not Disturb and quiet hours are both over.
+  if (inDnd(prefs, now) || inQuietHours(prefs.quiet_hours, now)) return { action: 'hold' };
   if (prefs.push !== true) return { action: 'drop', why: 'push_disabled' };
   if (prefs.quiet_hours?.summary === false) return { action: 'drop', why: 'summary_off' };
   const counts = summaryCounts(types.filter((t) => !pushTypeBlock(prefs, t)));

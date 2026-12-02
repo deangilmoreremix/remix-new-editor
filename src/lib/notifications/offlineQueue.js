@@ -13,7 +13,11 @@ const withTimeout = (p, ms = 4000) => Promise.race([p, new Promise((_, rej) => s
 
 async function defaultKv() {
   const m = await import('idb-keyval');
-  return { get: (k) => withTimeout(m.get(k)), set: (k, v) => withTimeout(m.set(k, v)), del: (k) => withTimeout(m.del(k)) };
+  return {
+    get: (k) => withTimeout(m.get(k)), set: (k, v) => withTimeout(m.set(k, v)), del: (k) => withTimeout(m.del(k)),
+    // idb-keyval's update() reads and writes inside ONE IndexedDB transaction, so tabs cannot overwrite each other's changes.
+    update: (k, fn) => withTimeout(m.update(k, fn)),
+  };
 }
 
 export function createOfflineQueue({ kv = null, onQueued = null } = {}) {
@@ -21,33 +25,54 @@ export function createOfflineQueue({ kv = null, onQueued = null } = {}) {
   const kvp = async () => { store = store || await defaultKv(); return store; };
   const key = (userId) => `${PREFIX}${userId}`;
   const read = async (userId) => { try { const s = await kvp(); const v = await s.get(key(userId)); return Array.isArray(v) ? v : []; } catch { return []; } };
-  const write = async (userId, ops) => { try { const s = await kvp(); await s.set(key(userId), ops.slice(-MAX_OPS)); return true; } catch { return false; } };
+
+  // Every change to the stored list goes through here as ONE read-modify-write, never get() then set() with a gap between them:
+  // two changes queued together, or one queued while a replay is running, can no longer overwrite each other. A store with an
+  // atomic update() (IndexedDB) is safe across tabs too; any other store is serialised within this tab.
+  let chain = Promise.resolve();
+  async function atomic(userId, fn) {
+    const s = await kvp(); const k = key(userId);
+    const apply = (v) => fn(Array.isArray(v) ? v : []);
+    if (typeof s.update === 'function') { await s.update(k, apply); return; }
+    const run = chain.then(async () => { await s.set(k, apply(await s.get(k))); });
+    chain = run.catch(() => {});
+    await run;
+  }
+
   return {
     /** op: { id, kind: 'read'|'unread'|'archive'|'restore'|'delete'|'emit', ids?, payload? } */
     async enqueue(userId, op) {
       if (!userId || !op?.id) return false;
-      const ops = await read(userId);
-      if (ops.some((o) => o.id === op.id)) return true;
-      ops.push({ ...op, at: Date.now() });
-      const ok = await write(userId, ops);
-      if (ok) { try { onQueued?.(); } catch { /* ignore */ } }
-      return ok;
+      let added = false;
+      try {
+        await atomic(userId, (ops) => {
+          if (ops.some((o) => o.id === op.id)) return ops;
+          added = true;
+          return [...ops, { ...op, at: Date.now() }].slice(-MAX_OPS);
+        });
+      } catch { return false; }
+      if (added) { try { onQueued?.(); } catch { /* ignore */ } }
+      return true;
     },
     async size(userId) { return userId ? (await read(userId)).length : 0; },
     /**
      * Run each queued op through `run(op)` in order. An op that throws stops the drain and stays queued (with everything after it).
-     * Returns { done, left }.
+     * Only the ops that actually finished are removed (by id), so anything queued while the replay was running is kept.
+     * Replays are idempotent (read/archive/delete repeat harmlessly, emitted events carry a dedupe key), so two tabs
+     * replaying the same op is safe. Returns { done, left }.
      */
     async drain(userId, run) {
       if (!userId) return { done: 0, left: 0 };
-      const ops = await read(userId);
-      let done = 0;
-      for (const op of ops) {
-        try { await run(op); done += 1; } catch { break; }
+      const snapshot = await read(userId);
+      const finished = new Set();
+      for (const op of snapshot) {
+        try { await run(op); finished.add(op.id); } catch { break; }
       }
-      const rest = ops.slice(done);
-      await write(userId, rest);
-      return { done, left: rest.length };
+      let left = snapshot.length - finished.size;
+      if (finished.size) {
+        try { await atomic(userId, (ops) => { const rest = ops.filter((o) => !finished.has(o.id)); left = rest.length; return rest; }); } catch { /* they stay queued and replay harmlessly */ }
+      }
+      return { done: finished.size, left };
     },
     async clear(userId) { try { const s = await kvp(); await s.del(key(userId)); } catch { /* ignore */ } },
   };

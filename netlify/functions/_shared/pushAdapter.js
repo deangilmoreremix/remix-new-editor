@@ -7,7 +7,7 @@
  * Never logs endpoints, keys, addresses or payload bodies.
  */
 import { timingSafeEqual, createHash } from 'node:crypto';
-import { inQuietHours, getEmailAdapter, alertsUrl } from './emailAdapter.js';
+import { inQuietHours, inDnd, getEmailAdapter, alertsUrl } from './emailAdapter.js';
 import { sendAlertEmailNow } from './ownerEmail.js';
 import { rest, supabaseConfig } from './supabaseRest.js';
 import { CATEGORY_BY_TYPE, CATEGORY_LABELS, RETARGET_TYPES, safeActionUrl } from './alertTypes.js';
@@ -181,7 +181,7 @@ async function pushPart({ note, prefs, vapid, call, webpush, now }) {
   if (prefs.push !== true) return { sent: 0, reason: 'push_disabled' };
   const blocked = pushTypeBlock(prefs, note.type);
   if (blocked) return { sent: 0, reason: blocked };
-  if (prefs.dnd_until && new Date(prefs.dnd_until) > now) return { sent: 0, reason: 'dnd' }; // Do Not Disturb: nothing is held for later
+  if (inDnd(prefs, now)) return { sent: 0, reason: 'dnd' }; // Do Not Disturb: nothing is held for later
   if (inQuietHours(prefs.quiet_hours, now)) {
     const held = prefs.quiet_hours?.summary !== false && await deferQuietPush(call, note);
     return { sent: 0, reason: held ? 'quiet_hours_deferred' : 'quiet_hours' };

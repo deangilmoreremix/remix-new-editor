@@ -33,7 +33,7 @@ notification center (bell)  ◄── Supabase Realtime ◄── owner_notifica
 | Permissions | permission state and change detection (`permission.js`) | `Notification.permission` |
 | Background Sync | wakes an open tab to replay the offline queue (`sw.js` `sync`) | replay on reconnect / focus |
 | Periodic Background Sync | optional count refresh for installed apps | refresh on focus |
-| IndexedDB (`idb-keyval`) | offline queue of read/archive/delete and unsent events (`offlineQueue.js`) | changes wait in memory only until reload |
+| IndexedDB (`idb-keyval`) | offline queue of read/archive/delete and unsent events (`offlineQueue.js`); each change is one atomic update, so changes queued together, mid-replay or from another tab are never overwritten | changes wait in memory only until reload |
 | Page Visibility | toast when visible, native when hidden | treat as visible |
 | Web Audio | generated tones, no audio files (`sound.js`) | silent |
 | Vibration | patterns by kind (`vibrate.js`) | silent |
@@ -68,7 +68,9 @@ service-role only. Public landing pages cannot create notifications; their leads
 * **This device** (bell → Settings): toasts, desktop notifications, badge, sound (volume, silent mode, per category), vibration,
   high-priority-only, test notification. Stored in `localStorage`.
 * **Account** (alert types, push, e-mail, quiet hours, digest, Do Not Disturb): `retarget_preferences`, enforced by the server.
-  Do Not Disturb pauses push and e-mail (nothing is held for later); alerts still appear in the center.
+  Do Not Disturb pauses push AND e-mail (live pushes, queued e-mails, and the recovery sweep); nothing raised during it is sent
+  later, and alerts still appear in the center. A "While you were away" summary that quiet hours had already deferred is kept and
+  sent after Do Not Disturb ends.
 
 ## Limits (read before promising anything to users)
 
