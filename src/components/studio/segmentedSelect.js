@@ -1,0 +1,73 @@
+// Turns a <select> with a short option list into a segmented control.
+//
+// The <select> stays in the DOM as the source of truth (same id / name / value /
+// change events), so existing handlers, saved presets, "Try an example" and
+// tests keep working; it is only visually hidden. Selecting a segment sets the
+// select's value and dispatches `input` + `change`; setting `select.value`
+// from code (presets, share links, examples) updates the highlighted segment.
+
+import { WORKBENCH_THEME } from '../../lib/workbenchTheme.js';
+
+const valueDescriptor = Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value');
+
+/** Short lists only: <= maxOptions options, none longer than maxLabel characters. */
+export const isSegmentable = (select, { maxOptions = 5, maxLabel = 12 } = {}) => {
+  const options = Array.from(select.options);
+  return options.length >= 2 && options.length <= maxOptions && options.every((o) => (o.textContent || '').trim().length <= maxLabel);
+};
+
+export function segmentizeSelect(select, opts) {
+  if (!select || select.dataset.segmented || !isSegmentable(select, opts)) return false;
+  select.dataset.segmented = 'true';
+
+  const group = document.createElement('div');
+  group.className = WORKBENCH_THEME.segmentGroup;
+  group.setAttribute('role', 'radiogroup');
+  if (select.id) group.setAttribute('aria-label', select.id);
+
+  const buttons = Array.from(select.options).map((option) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'radio');
+    btn.dataset.value = option.value;
+    btn.textContent = (option.textContent || option.value).trim();
+    btn.onclick = () => {
+      if (select.value === option.value) return;
+      select.value = option.value;
+      select.dispatchEvent(new Event('input', { bubbles: true }));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    group.appendChild(btn);
+    return btn;
+  });
+
+  const sync = () => buttons.forEach((btn) => {
+    const active = btn.dataset.value === select.value;
+    btn.className = active ? WORKBENCH_THEME.segmentGroupBtnActive : WORKBENCH_THEME.segmentGroupBtn;
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+
+  // Keep the highlighted segment in step with programmatic `select.value = ...`.
+  Object.defineProperty(select, 'value', {
+    configurable: true,
+    get() { return valueDescriptor.get.call(this); },
+    set(v) { valueDescriptor.set.call(this, v); sync(); },
+  });
+  select.addEventListener('change', sync);
+  select.addEventListener('input', sync);
+
+  // Visually hidden but still present, sized and focusable-by-script (tests, forms).
+  Object.assign(select.style, { position: 'absolute', width: '1px', height: '1px', opacity: '0', pointerEvents: 'none', overflow: 'hidden' });
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  select.parentNode.insertBefore(group, select);
+  sync();
+  return true;
+}
+
+/** Segmentize every matching short select under `root` (safe to call repeatedly). */
+export function segmentizeAll(root, selector, opts) {
+  let count = 0;
+  root.querySelectorAll(selector).forEach((select) => { if (segmentizeSelect(select, opts)) count++; });
+  return count;
+}

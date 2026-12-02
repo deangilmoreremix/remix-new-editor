@@ -22,6 +22,8 @@ import { sanitizeUrl } from '../lib/security.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
 import { arrangeWorkbench } from './studio/studioWorkbench.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
+import { segmentizeAll } from './studio/segmentedSelect.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
@@ -173,7 +175,6 @@ export function TemplateStudio(templateId) {
   const tileState = defaultCreativeTiles(template.outputType === 'image' ? 'image' : 'video', specs);
   if (!tileState.niche) tileState.niche = detectTemplateNiche({ template });
   const tileEdited = {};
-  const escapeAttr = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   // Listeners on document / window, removed by container.cleanup() (called by
   // the router when leaving the page) so a closed studio is not kept alive.
@@ -410,6 +411,9 @@ export function TemplateStudio(templateId) {
   });
 
   // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
+  // Short option lists (aspect ratio, etc.) render as segmented controls; the
+  // hidden <select> stays the source of truth.
+  segmentizeAll(leftPanel, 'select[id^="ts-field-"]');
   const enhanceMenu = leftPanel.querySelector('.overflow-menu');
   if (enhanceMenu && promptEl && promptFieldName) {
     const enhanceTrigger = enhanceMenu.querySelector('.overflow-menu__trigger');
@@ -815,23 +819,9 @@ export function TemplateStudio(templateId) {
     // _modelSelectorOutsideClickHandler to avoid listener leaks.
   }
 
-  // AI Enhancer section
-  const enhancerSection = document.createElement('div');
-  enhancerSection.className = 'mt-6 rounded-[24px] border border-primary/15 bg-[linear-gradient(180deg,rgba(217,255,0,0.06),rgba(255,255,255,0.02))] p-4';
-  enhancerSection.innerHTML = `
-    <div class="flex items-center justify-between gap-4">
-      <div>
-        <div class="text-sm font-semibold text-white">AI Enhancer</div>
-        <div class="mt-1 text-xs leading-6 text-zinc-400">
-          Keeps the simple template flow, but auto-detects niche, applies cinematic prompt expansion, scene logic, and cleanup in the background.
-        </div>
-      </div>
-      <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition bg-primary">
-        <span class="absolute top-1 h-5 w-5 rounded-full bg-black transition left-6" id="enhancerToggleKnob"></span>
-      </button>
-    </div>
-    <div id="advancedControls" class="mt-5 grid gap-4 md:grid-cols-2 hidden"></div>
-  `;
+  // AI Enhancer section (shared markup; wiring stays here)
+  const isImageTemplate = template.outputType === 'image';
+  const { element: enhancerSection, advancedControls } = buildAiEnhancerSection({ enabled: aiEnhancer, isImage: isImageTemplate });
   enhancerSection.dataset.wsTab = 'enhancer';
   leftPanel.appendChild(enhancerSection);
 
@@ -841,57 +831,6 @@ export function TemplateStudio(templateId) {
   function renderGtmBoost(leftPanel) {
     // GTM Boost moved to overflow menu in primary prompt field
   }
-
-  // Advanced controls content
-  const advancedControls = enhancerSection.querySelector('#advancedControls');
-  const advancedFields = [
-    { name: 'templateType', label: 'Template Type', type: 'select', options: ['cinematic-short-film', 'dramatic-trailer', 'founder-story-film', 'testimonial-film', 'case-study-film', 'promo-film', 'cinematic-commercial', 'documentary-style-film'] },
-    { name: 'niche', label: 'Niche', type: 'select', options: ['auto-detect', 'restaurant', 'med-spa', 'salon', 'barbershop', 'fitness', 'real-estate', 'dental', 'chiropractic', 'legal', 'automotive', 'fashion', 'event', 'luxury-brand', 'local-business', 'saas', 'agency', 'general-business'] },
-    { name: 'businessType', label: 'Business Type', type: 'text', placeholder: 'optional' },
-    { name: 'audience', label: 'Audience', type: 'text', placeholder: 'optional' },
-    { name: 'subject', label: 'Subject', type: 'text', placeholder: 'optional' },
-    { name: 'setting', label: 'Setting', type: 'text', placeholder: 'optional' },
-    { name: 'visualStyle', label: 'Visual Style', type: 'select', options: ['luxury', 'dramatic', 'documentary', 'commercial'] },
-    { name: 'cta', label: 'CTA', type: 'text', placeholder: 'optional' }
-  ];
-
-  const isImageTemplate = template.outputType === 'image';
-  advancedFields.forEach(field => {
-    // Film formats only apply to video templates.
-    if (isImageTemplate && field.name === 'templateType') return;
-    const wrapper = document.createElement('div');
-    if (field.type === 'select') {
-      wrapper.innerHTML = `
-        <div class="mb-3 flex items-center justify-between gap-3">
-          <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-        </div>
-        <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
-          ${field.options.map(opt => `<option value="${opt}" class="bg-zinc-950 text-white">${opt}</option>`).join('')}
-        </select>
-      `;
-    } else {
-      wrapper.innerHTML = `
-        <div class="mb-3 flex items-center justify-between gap-3">
-          <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-          <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="${field.name}">Enhance</button>
-        </div>
-        <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50" placeholder="${field.placeholder}" data-advanced-field="${field.name}" />
-      `;
-    }
-    advancedControls.appendChild(wrapper);
-  });
-
-  // Extra instructions textarea
-  const extraWrapper = document.createElement('div');
-  extraWrapper.className = 'md:col-span-2';
-  extraWrapper.innerHTML = `
-    <div class="mb-3 flex items-center justify-between gap-3">
-      <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Extra Instructions</div>
-      <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="extraInstructions">Enhance</button>
-    </div>
-    <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none" rows="4" placeholder="${isImageTemplate ? 'optional instructions (text overlay, colors, layout…)' : 'optional cinematic instructions'}" data-advanced-field="extraInstructions"></textarea>
-  `;
-  advancedControls.appendChild(extraWrapper);
 
   // Every Advanced Control feeds the prompt: keep formState in sync (selects
   // start with their shown value).
@@ -1041,40 +980,11 @@ export function TemplateStudio(templateId) {
     leftPanel.appendChild(captionBtn);
   }
 
-  // Creative Intelligence section
-  const intelligenceSection = document.createElement('div');
-  intelligenceSection.className = 'mt-6 rounded-[28px] border border-white/10 bg-white/[0.03] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.35)]';
-  intelligenceSection.innerHTML = `
-    <h2 class="text-xl font-bold text-white">Creative Intelligence</h2>
-    <p class="mt-2 mb-5 text-sm text-zinc-400">These tiles show the structure, creative direction, and visual strategy this template will use to build your final ${template.outputType === 'image' ? 'image' : 'video'}. Edit any of them — Generate uses what you see here.</p>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-blue-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">🏷️</div>
-        <h3 class="text-lg font-bold text-white mb-2">Auto-Detected Niche</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="niche">${escapeAttr(tileState.niche)}</textarea>
-      </div>
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-violet-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">🎬</div>
-        <h3 class="text-lg font-bold text-white mb-2">Scene Structure</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="scene">${escapeAttr(tileState.scene)}</textarea>
-      </div>
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-emerald-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">🎥</div>
-        <h3 class="text-lg font-bold text-white mb-2">Cinematic Enrichment</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="cinematic">${escapeAttr(tileState.cinematic)}</textarea>
-      </div>
-      <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-amber-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">⚙️</div>
-        <h3 class="text-lg font-bold text-white mb-2">Visual Style</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="style">${escapeAttr(tileState.style)}</textarea>
-      </div>
-      <div class="md:col-span-2 rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-rose-400/20 transition cursor-pointer">
-        <div class="mb-3 text-3xl">✨</div>
-        <h3 class="text-lg font-bold text-white mb-2">Enhancer Keywords</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="4" data-tile="keywords">${escapeAttr(tileState.keywords)}</textarea>
-      </div>
-    </div>
-  `;
+  // Creative Intelligence section (shared collapsible chips; wiring stays here)
+  const { element: intelligenceSection } = buildCreativeIntelligenceSection({
+    intro: `These tiles show the structure, creative direction, and visual strategy this template will use to build your final ${template.outputType === 'image' ? 'image' : 'video'}. Edit any of them — Generate uses what you see here.`,
+    values: tileState,
+  });
   intelligenceSection.dataset.wsTab = 'intelligence';
   leftPanel.appendChild(intelligenceSection);
   intelligenceSection.querySelectorAll('[data-tile]').forEach((ta) => {

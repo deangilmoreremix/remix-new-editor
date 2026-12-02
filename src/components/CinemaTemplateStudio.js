@@ -13,6 +13,8 @@ import { resolveTemplate } from '../lib/showcaseTemplateResolver.js';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
 import { arrangeWorkbench } from './studio/studioWorkbench.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
+import { segmentizeAll } from './studio/segmentedSelect.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { muapi } from '../lib/muapi.js';
 import { navigate } from '../lib/router.js';
@@ -815,6 +817,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
     renderFormInputs();
     renderVideoIntentForm();
+    segmentizeShortSelects();
     renderSceneTimeline();
     renderSceneBuilder();
     updatePreviewThumbnail();
@@ -1162,6 +1165,12 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     }
   }
 
+  // Short option lists (aspect ratio, ending, pacing, ...) render as segmented
+  // controls; the hidden <select> stays the source of truth (same ids/events).
+  function segmentizeShortSelects() {
+    segmentizeAll(container, '#inputs-form select, #video-intent-section select');
+  }
+
   function renderVideoIntentForm() {
     const section = container.querySelector('#video-intent-section');
     if (!section) return;
@@ -1280,6 +1289,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     section.querySelector('#vi-reset-btn')?.addEventListener('click', () => {
       resetVideoIntent();
       renderVideoIntentForm();
+      segmentizeShortSelects();
       showToast('Video intent reset', 'success');
     });
 
@@ -2257,69 +2267,8 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
   // AI ENHANCER SECTION
   // ================================
   function renderAiEnhancer(formPanel) {
-    const enhancerSection = document.createElement('div');
-    enhancerSection.className = 'mt-6 rounded-[24px] border border-primary/15 bg-[linear-gradient(180deg,rgba(217,255,0,0.06),rgba(255,255,255,0.02))] p-4';
-    enhancerSection.innerHTML = `
-      <div class="flex items-center justify-between gap-4">
-        <div>
-          <div class="text-sm font-semibold text-white">AI Enhancer</div>
-          <div class="mt-1 text-xs leading-6 text-zinc-400">
-            Keeps the simple template flow, but auto-detects niche, applies cinematic prompt expansion, scene logic, and cleanup in the background.
-          </div>
-        </div>
-        <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-primary' : 'bg-white/10'}">
-          <span class="absolute top-1 h-5 w-5 rounded-full bg-black transition ${isAiEnhancer ? 'left-6' : 'left-1'}" id="enhancerToggleKnob"></span>
-        </button>
-      </div>
-      <div id="advancedControls" class="mt-5 grid gap-4 md:grid-cols-2 hidden"></div>
-    `;
+    const { element: enhancerSection, advancedControls } = buildAiEnhancerSection({ enabled: isAiEnhancer, isImage: false });
     formPanel.appendChild(enhancerSection);
-
-    const advancedControls = enhancerSection.querySelector('#advancedControls');
-    const advancedFields = [
-      { name: 'templateType', label: 'Template Type', type: 'select', options: ['cinematic-short-film', 'dramatic-trailer', 'founder-story-film', 'testimonial-film', 'case-study-film', 'promo-film', 'cinematic-commercial', 'documentary-style-film'] },
-      { name: 'niche', label: 'Niche', type: 'select', options: ['auto-detect', 'restaurant', 'med-spa', 'salon', 'barbershop', 'fitness', 'real-estate', 'dental', 'chiropractic', 'legal', 'automotive', 'fashion', 'event', 'luxury-brand', 'local-business', 'saas', 'agency', 'general-business'] },
-      { name: 'businessType', label: 'Business Type', type: 'text', placeholder: 'optional' },
-      { name: 'audience', label: 'Audience', type: 'text', placeholder: 'optional' },
-      { name: 'subject', label: 'Subject', type: 'text', placeholder: 'optional' },
-      { name: 'setting', label: 'Setting', type: 'text', placeholder: 'optional' },
-      { name: 'visualStyle', label: 'Visual Style', type: 'select', options: ['luxury', 'dramatic', 'documentary', 'commercial'] },
-      { name: 'cta', label: 'CTA', type: 'text', placeholder: 'optional' }
-    ];
-
-    advancedFields.forEach(field => {
-      const wrapper = document.createElement('div');
-      if (field.type === 'select') {
-        wrapper.innerHTML = `
-          <div class="mb-3 flex items-center justify-between gap-3">
-            <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-            <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
-              ${field.options.map(opt => `<option value="${opt}" class="bg-zinc-950 text-white">${opt}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      } else {
-        wrapper.innerHTML = `
-          <div class="mb-3 flex items-center justify-between gap-3">
-            <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-            <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="${field.name}">Enhance</button>
-          </div>
-          <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50" placeholder="${field.placeholder || ''}" data-advanced-field="${field.name}" />
-        `;
-      }
-      advancedControls.appendChild(wrapper);
-    });
-
-    const extraWrapper = document.createElement('div');
-    extraWrapper.className = 'md:col-span-2';
-    extraWrapper.innerHTML = `
-      <div class="mb-3 flex items-center justify-between gap-3">
-        <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Extra Instructions</div>
-        <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="extraInstructions">Enhance</button>
-      </div>
-      <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none" rows="4" placeholder="optional cinematic instructions" data-advanced-field="extraInstructions"></textarea>
-    `;
-    advancedControls.appendChild(extraWrapper);
 
     // Wire enhancer buttons (handled by renderGenerateButton setTimeout)
     // Wire advanced field change listeners
@@ -2354,39 +2303,16 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
   // CREATIVE INTELLIGENCE SECTION
   // ================================
   function renderCreativeIntelligence(formPanel) {
-    const intelligenceSection = document.createElement('div');
-     intelligenceSection.className = 'mt-6 rounded-[28px] border border-white/10 bg-white/[0.03] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.35)]';
-    intelligenceSection.innerHTML = `
-      <h2 class="text-xl font-bold text-white">Creative Intelligence</h2>
-       <p class="mt-2 mb-5 text-sm text-zinc-400">These tiles show the cinematic structure, creative direction, and visual strategy this template will use to build your final video.</p>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-blue-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">🏷️</div>
-          <h3 class="text-lg font-bold text-white mb-2">Auto-Detected Niche</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="niche">${escapeHtml(currentTiles.niche || (currentInputs.niche && currentInputs.niche !== 'auto-detect' ? currentInputs.niche : detectTemplateNiche({ template: currentTemplate, advanced: currentInputs })) || '')}</textarea>
-        </div>
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-violet-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">🎬</div>
-          <h3 class="text-lg font-bold text-white mb-2">Scene Structure</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="scene">${getSceneBeats(currentTemplate).join(' → ')}</textarea>
-        </div>
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-emerald-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">🎥</div>
-          <h3 class="text-lg font-bold text-white mb-2">Cinematic Enrichment</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="cinematic">Dynamic camera movement, shallow depth of field, professional lighting</textarea>
-        </div>
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-amber-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">⚙️</div>
-          <h3 class="text-lg font-bold text-white mb-2">Visual Style</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="style">Polished, cinematic, high-contrast, premium aesthetic</textarea>
-        </div>
-        <div class="md:col-span-2 rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-rose-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">✨</div>
-          <h3 class="text-lg font-bold text-white mb-2">Enhancer Keywords</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="4" data-tile="keywords">cinematic, professional, 4K, high quality, premium</textarea>
-        </div>
-      </div>
-    `;
+    const { element: intelligenceSection } = buildCreativeIntelligenceSection({
+      intro: 'These tiles show the cinematic structure, creative direction, and visual strategy this template will use to build your final video.',
+      values: {
+        niche: currentTiles.niche || (currentInputs.niche && currentInputs.niche !== 'auto-detect' ? currentInputs.niche : detectTemplateNiche({ template: currentTemplate, advanced: currentInputs })) || '',
+        scene: getSceneBeats(currentTemplate).join(' → '),
+        cinematic: 'Dynamic camera movement, shallow depth of field, professional lighting',
+        style: 'Polished, cinematic, high-contrast, premium aesthetic',
+        keywords: 'cinematic, professional, 4K, high quality, premium',
+      },
+    });
     formPanel.appendChild(intelligenceSection);
 
     setTimeout(() => {

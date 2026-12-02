@@ -82,6 +82,9 @@ export function arrangeWorkbench({ leftPanel, rightPanel, tabs, storageKey = 'st
       btn.className = pid === id ? WB.tabActive : WB.tab;
       btn.setAttribute('aria-selected', pid === id ? 'true' : 'false');
     });
+    // Sections that mirror values set from code (e.g. Creative Intelligence
+    // previews) re-read them whenever their tab is shown.
+    panels.get(id)?.querySelectorAll('[data-refresh-on-show]').forEach((n) => n.dispatchEvent(new Event('ws:refresh')));
   };
   activeTabs.forEach((t) => {
     const btn = el('button', WB.tab, t.label);
