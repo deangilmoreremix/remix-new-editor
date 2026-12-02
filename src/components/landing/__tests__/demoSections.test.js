@@ -90,7 +90,7 @@ describe('landing demo sections', () => {
     expect(s.querySelector('#features-heading').textContent).toMatch(/60\+ AI Features/);
     expect(s.querySelectorAll('a[href^="/studios/"]').length).toBeGreaterThan(40);
     expect(s.textContent).toMatch(/▶\s*\d+:\d\d/);
-    expect(s.textContent).toMatch(/Browse all \d+ studio guides/);
+    expect(s.textContent).toMatch(/Browse all \d+ guides/);
   });
 
   it('Features cards are never left hidden: the hidden state is only armed with a reveal observer', () => {

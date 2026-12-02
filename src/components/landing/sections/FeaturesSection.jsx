@@ -1,6 +1,6 @@
 // Features Section: the "60+ AI Features" headline over the studio feature-guide grid.
 //
-// Every studio links to its /studios/<slug>/ guide. Data is the small generated index
+// Every entry links to its /studios/<slug>/ guide page. Data is the small generated index
 // (scripts/build-studio-guides.mjs --index-only), not the full guide content.
 // Mounted directly by LandingPage (not lazy) so the guide links are in the page from the
 // start, for crawlers.
@@ -44,7 +44,7 @@ function categoryCard(c) {
         <div class="w-11 h-11 shrink-0 bg-gradient-to-br ${theme.chip} rounded-xl flex items-center justify-center shadow-lg text-xl" aria-hidden="true">${theme.icon}</div>
         <div class="min-w-0">
           <h3 class="text-lg font-bold text-white leading-tight">${esc(c.title)}</h3>
-          <p class="text-xs text-gray-400 mt-1">${c.guides.length} studios · ${featureCount} features</p>
+          <p class="text-xs text-gray-400 mt-1">${c.guides.length} guides · ${featureCount} features</p>
         </div>
       </header>
       <p class="text-sm text-gray-300 mb-3">${esc(c.blurb)}</p>
@@ -55,7 +55,7 @@ function categoryCard(c) {
 }
 
 export function FeaturesSection() {
-  const studios = GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0);
+  const guides = GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0);
   const features = GUIDE_INDEX.reduce((n, c) => n + c.guides.reduce((m, g) => m + g.features, 0), 0);
   const tours = GUIDE_INDEX.reduce((n, c) => n + c.guides.filter((g) => tourFor(g.slug)).length, 0);
 
@@ -79,8 +79,8 @@ export function FeaturesSection() {
 
       <dl class="grid grid-cols-3 gap-3 max-w-2xl mx-auto mb-12 text-center">
         <div class="rounded-xl border border-white/10 bg-white/[0.03] py-4 px-2">
-          <dd class="text-2xl md:text-3xl font-black text-cyan-400">${studios}</dd>
-          <dt class="text-xs md:text-sm text-gray-400">studios</dt>
+          <dd class="text-2xl md:text-3xl font-black text-cyan-400">${guides}</dd>
+          <dt class="text-xs md:text-sm text-gray-400">feature guides</dt>
         </div>
         <div class="rounded-xl border border-white/10 bg-white/[0.03] py-4 px-2">
           <dd class="text-2xl md:text-3xl font-black text-cyan-400">${features}</dd>
@@ -97,7 +97,7 @@ export function FeaturesSection() {
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mt-6">
-        <a href="/studios/" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-400 to-cyan-300 text-[#020205] font-bold text-lg rounded-lg hover:from-cyan-300 hover:to-cyan-200 transition-all duration-300 shadow-2xl shadow-cyan-400/30 hover:shadow-cyan-300/50">Browse all ${studios} studio guides →</a>
+        <a href="/studios/" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-400 to-cyan-300 text-[#020205] font-bold text-lg rounded-lg hover:from-cyan-300 hover:to-cyan-200 transition-all duration-300 shadow-2xl shadow-cyan-400/30 hover:shadow-cyan-300/50">Browse all ${guides} guides →</a>
         <button type="button" class="px-8 py-4 border border-cyan-400/40 text-cyan-300 font-bold text-lg rounded-lg hover:bg-cyan-400/10 transition-colors">Unlock The 60+ AI Creative Tools →</button>
       </div>
     </div>
