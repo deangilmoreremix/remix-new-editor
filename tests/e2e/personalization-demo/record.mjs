@@ -94,16 +94,31 @@ const liveScene = async (page, shot) => {
   await page.getByText(/what we found/i).waitFor({ state: 'visible', timeout: 120000 });
   await sleep(1500);
   await shot('found');
-  await say(page, 'Background removal starts by itself, on your own device. No AI credits.');
-  // The cutouts run on their own once the assets are found: wait until the "Removing backgrounds" line has come and gone.
-  const busy = page.getByText(/removing backgrounds? \d+\/\d+|cutting out/i).first();
-  await busy.waitFor({ state: 'visible', timeout: 90000 }).catch(() => {});
-  await shot('cutting-out');
-  await busy.waitFor({ state: 'hidden', timeout: 240000 }).catch(() => {});
+  await say(page, 'Social media found, and background removal starts by itself. No AI credits.');
+  const root = page.locator('#remix-personalization-root');
+  const scrollModal = (frac) => page.evaluate((f) => {
+    const el = [...document.querySelectorAll('#remix-personalization-root *')].find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible');
+    if (el) el.scrollTo({ top: el.scrollHeight * f, behavior: 'smooth' });
+  }, frac);
   await sleep(2500);
-  await say(page, 'Backgrounds removed automatically. Drag any image into the section it belongs in.');
+  await scrollModal(0.55);
+  // The cutouts run on their own once the assets are found. Do not swallow a timeout: if the counter never appears
+  // or never finishes, this scene must fail rather than caption something that did not happen.
+  const busy = root.getByText(/removing backgrounds? \d+\/\d+/i).first();
+  await busy.waitFor({ state: 'visible', timeout: 90000 });
+  await shot('cutting-out');
+  await sleep(6000);
+  await busy.waitFor({ state: 'hidden', timeout: 240000 });
+  await sleep(2000);
+  // Count what actually came out. A tile that has a background-removed version shows an "Original" toggle
+  // (aria-label "Show original"); "Transparent" means it already had no background; "Unsupported" is a format it skips.
+  const cut = await root.locator('button[aria-label="Show original"], button[aria-label="Show cutout"]').count();
+  const tiles = await root.getByText(/^(original|cutout|transparent|unsupported|retry bg)$/i).count();
+  console.log(`  cutouts: ${cut} images cut out, ${tiles} tiles labelled`);
+  if (!cut) throw new Error('background removal finished but no image has a cutout; do not caption it as done');
+  await say(page, `Backgrounds removed on your device: ${cut} images cut out automatically.`);
   await shot('cutouts-done');
-  await sleep(3500);
+  await sleep(4000);
 };
 
 const scenes = {
