@@ -60,7 +60,7 @@ async function waitForServer() {
       const v = streams.find((s) => s.codec_type === 'video')
       check(r.mime === 'video/mp4' && v?.codec_name === 'h264', `${aspect}: mp4 / h264`)
       check(v?.width === w && v?.height === h, `${aspect}: ${w}x${h} (got ${v?.width}x${v?.height})`)
-      check(Number(v?.nb_read_frames) > 60, `${aspect}: more than 60 frames incl. end card (got ${v?.nb_read_frames})`)
+      check(Number(v?.nb_read_frames) === 60, `${aspect}: 60 frames, as composed (got ${v?.nb_read_frames})`)
       check(streams.some((s) => s.codec_type === 'audio'), `${aspect}: has an audio track`)
       check(meanLuma(file, 15) > 20, `${aspect}: frame 15 is not black`)
     }
