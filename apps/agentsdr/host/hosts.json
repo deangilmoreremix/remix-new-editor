@@ -1,3 +1,4 @@
 {
-  "frameAncestors": ["https://smartvid.app", "https://www.smartvid.app", "https://go.smartvid.app"]
+  "frameAncestors": ["https://smartvid.app", "https://www.smartvid.app", "https://go.smartvid.app"],
+  "appOrigins": ["https://agentsdr.smartvid.app"]
 }

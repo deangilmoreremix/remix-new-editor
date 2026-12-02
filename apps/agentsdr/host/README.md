@@ -9,7 +9,7 @@ as upstream wrote them. `--check` fails the build if any patch is missing, so a 
 bun host/apply.mjs            # dry run (default): reports, writes nothing
 bun host/apply.mjs --apply    # patches in place; only run it on a build copy
 bun host/apply.mjs --check    # exits 1 unless login is disabled, setup is closed and the SSO entry is in place
-bun test host/ssoToken.test.ts
+bun test host/
 ```
 
 ## How a customer gets in
@@ -26,6 +26,11 @@ bun test host/ssoToken.test.ts
 Email + password (so no sign-in, sign-up, verification or password-reset endpoints), Google sign-in, and first-run `/setup`
 (which would let whoever arrived first create the admin of an empty instance). The pages for them show "Open SmartAgentSDR from
 SmartVideo". Only the SmartVideo origins in `hosts.json` may frame the app (`Content-Security-Policy: frame-ancestors`).
+
+## Running inside the SmartVideo frame
+Two upstream behaviours assume the app is a full page on its own address, so the same layer fixes them:
+- **Connecting LinkedIn / WhatsApp** sends the whole window to Unipile's wizard, which does not work in a frame. When framed it opens in a new tab (it returns to the app there; refresh the SmartVideo tab afterwards), and only takes over the page if the browser blocks the tab.
+- **The WhatsApp call recorder extension** only knew `app.agentsdr.ai` and injected its bridge into top-level pages only. It is rebuilt with this app's address (`hosts.json` `appOrigins`) and `all_frames`, both in the app image and in the optional call-worker image (`--only=extension`).
 
 ## Operator
 Upstream lets the *operator organization* see platform-wide system job logs. `beam/post-setup.sql` creates one at boot, flagged
