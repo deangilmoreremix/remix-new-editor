@@ -58,7 +58,7 @@ export type PersonalizationAccessMode = 'anonymous' | 'authenticated'
 
 export interface BusinessDiscoveryRecord {
   id: string
-  source: 'OPENSTREETMAP'
+  source: 'OPENSTREETMAP' | 'GOOGLE_MAPS' | 'CSV_IMPORT'
   osmType?: 'node' | 'way' | 'relation'
   osmId?: string
   name: string
@@ -100,6 +100,14 @@ export interface BusinessDiscoveryRecord {
   videoOpportunity?: { hasPromoVideo: boolean | 'unknown'; signals: string[] }
   websiteStatus: 'confirmed' | 'unknown' | 'not_found_after_research'
   verificationStatus: 'unverified' | 'researching' | 'verified'
+  /** Google Maps / CSV enrichment (all optional, additive). */
+  rating?: number
+  reviewCount?: number
+  placeUrl?: string
+  /** How the business's listed website presents: a real site, a social page, a directory listing, or none. */
+  websiteType?: 'legit_website' | 'social_media' | 'directory_listing' | 'no_website'
+  /** Every source that contributed to this record after merging. */
+  sources?: Array<'OPENSTREETMAP' | 'GOOGLE_MAPS' | 'CSV_IMPORT'>
   rawSource?: Record<string, unknown>
 }
 

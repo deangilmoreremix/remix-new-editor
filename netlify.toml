@@ -76,6 +76,10 @@
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core"]
 
+[functions."personalization-maps-businesses"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+
 # Serve the model catalog as a static file in production.
 # The vite build plugin emits dist/api/model-catalog.json containing all
 # three pools (t2i / i2i / i2v); the frontend filters by modelType client-side.

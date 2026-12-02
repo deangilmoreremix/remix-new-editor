@@ -1,0 +1,70 @@
+'use strict'
+/**
+ * Maps business enrichment worker (opt-in: ENABLE_MAPS_BUSINESS_SOURCE=true).
+ * Internal only: requires the same x-internal-service-token as personalization-browser-discovery.
+ * Uses the same serverless Chromium stack. No anti-detection: a consent wall/CAPTCHA returns { blocked: true }.
+ */
+const { scrapeMapsListings } = require('./_mapsBusinessScraper.cjs')
+
+const INTERNAL_FUNCTION_SECRET =
+  process.env.INTERNAL_FUNCTION_SECRET || process.env.PERSONALIZATION_DISCOVERY_SECRET || ''
+
+function json(statusCode, payload) {
+  return { statusCode, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }
+}
+
+function secretOk(event) {
+  if (!INTERNAL_FUNCTION_SECRET) return false
+  const provided = (event.headers || {})['x-internal-service-token']
+  if (!provided) return false
+  const a = Buffer.from(String(provided), 'utf8')
+  const b = Buffer.from(INTERNAL_FUNCTION_SECRET, 'utf8')
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i += 1) diff |= a[i] ^ b[i]
+  return diff === 0
+}
+
+async function launchBrowser() {
+  const { chromium } = require('playwright-core')
+  let executablePath
+  let args = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu']
+  try {
+    const { default: Chromium } = await import('@sparticuz/chromium')
+    if (typeof Chromium.setupLambdaEnvironment === 'function') {
+      const { tmpdir } = require('node:os')
+      const { join } = require('node:path')
+      Chromium.setupLambdaEnvironment(join(tmpdir(), 'al2023', 'lib'))
+    }
+    if (process.platform !== 'darwin') executablePath = await Chromium.executablePath()
+    if (Array.isArray(Chromium.args)) args = Chromium.args
+  } catch { /* fall back to a playwright-managed browser */ }
+  return chromium.launch({ headless: true, executablePath, args })
+}
+
+function createHandler(overrides = {}) {
+  const deps = { launchBrowser, scrapeMapsListings, ...overrides }
+  return async function handler(event) {
+    if (event.httpMethod !== 'POST') return json(405, { error: 'Method not allowed' })
+    if (process.env.ENABLE_MAPS_BUSINESS_SOURCE !== 'true') return json(404, { ok: false, enabled: false, rows: [] })
+    if (!INTERNAL_FUNCTION_SECRET) return json(503, { error: 'Worker is not configured' })
+    if (!secretOk(event)) return json(401, { error: 'Internal dispatch secret required' })
+    let body
+    try { body = JSON.parse(event.body || '{}') } catch { return json(400, { error: 'Body must be JSON' }) }
+    const keyword = String(body.keyword || '').trim().slice(0, 120)
+    const location = String(body.location || '').trim().slice(0, 200)
+    if (!keyword || !location) return json(400, { error: 'keyword and location are required' })
+    let browser
+    try {
+      browser = await deps.launchBrowser()
+      const result = await deps.scrapeMapsListings(browser, { keyword, location, limit: body.limit, deadlineMs: 22000 })
+      return json(200, result)
+    } catch (e) {
+      return json(200, { ok: false, blocked: false, rows: [], error: e && e.message ? String(e.message).slice(0, 200) : 'launch failed' })
+    } finally {
+      try { if (browser) await browser.close() } catch { /* ignore */ }
+    }
+  }
+}
+
+module.exports = { createHandler, handler: createHandler() }

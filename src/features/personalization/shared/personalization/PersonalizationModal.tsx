@@ -95,6 +95,9 @@ import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
 import { StockMediaPicker } from './StockMediaPicker'
+import { BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
+import { applyFinderFilters } from './finderEnhancement'
+import type { FinderFilters } from './finderEnhancement'
 
 // ── Design tokens: shared remix palette (see guided/tokens.ts) ──────────────
 
@@ -2238,6 +2241,8 @@ function ConfigurationView(props: any) {
     selectedBusiness,
     businessResearch,
     findBusinesses,
+    businessEnhancing,
+    importBusinessRecords,
     selectBusiness,
     resolveBusinessWebsite,
     websiteLookup,
@@ -2485,9 +2490,10 @@ function ConfigurationView(props: any) {
   const continuity = useFinderContinuity(!isAnonymous)
   const [showFlagged, setShowFlagged] = useState(false)
   const hiddenCount = useMemo(() => businessSearchResults.filter((b) => continuity.isFlagged(b)).length, [businessSearchResults, continuity.isFlagged])
+  const [finderFilters, setFinderFilters] = useState<FinderFilters>({})
   const listedResults = useMemo(
-    () => (showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b))),
-    [businessSearchResults, continuity.isFlagged, showFlagged],
+    () => applyFinderFilters(showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b)), finderFilters),
+    [businessSearchResults, continuity.isFlagged, showFlagged, finderFilters],
   )
   const orderedResults = useMemo(() => {
     if (!openFirst) return listedResults
@@ -3223,6 +3229,11 @@ function ConfigurationView(props: any) {
                   </button>
                 </div>
               </div>
+              <EnhancingNote enhancing={businessEnhancing} />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+                <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
+              </div>
+              <FinderFilterBar value={finderFilters} onChange={setFinderFilters} total={businessSearchResults.length} shown={listedResults.length} />
               {!isAnonymous && (
                 <HiddenBar
                   hiddenCount={hiddenCount}
@@ -3258,6 +3269,7 @@ function ConfigurationView(props: any) {
                         <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
                           {[business.address, business.city, business.region].filter(Boolean).join(', ')}
                         </div>
+                        <BusinessEnrichmentDetail business={business} />
                         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
                           {business.phone && (
                             <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', color: C.green }}>✓ Phone</span>
