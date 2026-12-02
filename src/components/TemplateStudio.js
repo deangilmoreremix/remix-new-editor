@@ -358,9 +358,9 @@ export function TemplateStudio(templateId) {
                 mediaFields[input.type]?.push(mediaField);
             } else if (input.type === 'text' || input.type === 'textarea') {
       const el = document.createElement(input.type === 'textarea' ? 'textarea' : 'input');
-      el.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50';
+      el.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50';
       if (input.type === 'textarea') {
-        el.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none';
+        el.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none';
         el.rows = 3;
       }
       el.placeholder = input.placeholder || '';
@@ -382,7 +382,7 @@ export function TemplateStudio(templateId) {
       fieldWrapper.appendChild(el);
     } else if (input.type === 'select') {
       const select = document.createElement('select');
-      select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer';
+      select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer';
       (input.options || []).forEach(opt => {
         const option = document.createElement('option');
         option.value = opt;
@@ -817,7 +817,7 @@ export function TemplateStudio(templateId) {
 
   // AI Enhancer section
   const enhancerSection = document.createElement('div');
-  enhancerSection.className = 'mt-6 rounded-[24px] border border-emerald-400/15 bg-[linear-gradient(180deg,rgba(16,185,129,0.10),rgba(99,102,241,0.05))] p-4';
+  enhancerSection.className = 'mt-6 rounded-[24px] border border-primary/15 bg-[linear-gradient(180deg,rgba(217,255,0,0.06),rgba(255,255,255,0.02))] p-4';
   enhancerSection.innerHTML = `
     <div class="flex items-center justify-between gap-4">
       <div>
@@ -826,7 +826,7 @@ export function TemplateStudio(templateId) {
           Keeps the simple template flow, but auto-detects niche, applies cinematic prompt expansion, scene logic, and cleanup in the background.
         </div>
       </div>
-      <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition bg-emerald-400">
+      <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition bg-primary">
         <span class="absolute top-1 h-5 w-5 rounded-full bg-black transition left-6" id="enhancerToggleKnob"></span>
       </button>
     </div>
@@ -865,7 +865,7 @@ export function TemplateStudio(templateId) {
         <div class="mb-3 flex items-center justify-between gap-3">
           <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
         </div>
-        <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
+        <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
           ${field.options.map(opt => `<option value="${opt}" class="bg-zinc-950 text-white">${opt}</option>`).join('')}
         </select>
       `;
@@ -875,7 +875,7 @@ export function TemplateStudio(templateId) {
           <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
           <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="${field.name}">Enhance</button>
         </div>
-        <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50" placeholder="${field.placeholder}" data-advanced-field="${field.name}" />
+        <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50" placeholder="${field.placeholder}" data-advanced-field="${field.name}" />
       `;
     }
     advancedControls.appendChild(wrapper);
@@ -889,7 +889,7 @@ export function TemplateStudio(templateId) {
       <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Extra Instructions</div>
       <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="extraInstructions">Enhance</button>
     </div>
-    <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none" rows="4" placeholder="${isImageTemplate ? 'optional instructions (text overlay, colors, layout…)' : 'optional cinematic instructions'}" data-advanced-field="extraInstructions"></textarea>
+    <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none" rows="4" placeholder="${isImageTemplate ? 'optional instructions (text overlay, colors, layout…)' : 'optional cinematic instructions'}" data-advanced-field="extraInstructions"></textarea>
   `;
   advancedControls.appendChild(extraWrapper);
 
@@ -1051,27 +1051,27 @@ export function TemplateStudio(templateId) {
       <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-blue-400/20 transition cursor-pointer">
         <div class="mb-3 text-3xl">🏷️</div>
         <h3 class="text-lg font-bold text-white mb-2">Auto-Detected Niche</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="niche">${escapeAttr(tileState.niche)}</textarea>
+        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="niche">${escapeAttr(tileState.niche)}</textarea>
       </div>
       <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-violet-400/20 transition cursor-pointer">
         <div class="mb-3 text-3xl">🎬</div>
         <h3 class="text-lg font-bold text-white mb-2">Scene Structure</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="scene">${escapeAttr(tileState.scene)}</textarea>
+        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="scene">${escapeAttr(tileState.scene)}</textarea>
       </div>
       <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-emerald-400/20 transition cursor-pointer">
         <div class="mb-3 text-3xl">🎥</div>
         <h3 class="text-lg font-bold text-white mb-2">Cinematic Enrichment</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="cinematic">${escapeAttr(tileState.cinematic)}</textarea>
+        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="cinematic">${escapeAttr(tileState.cinematic)}</textarea>
       </div>
       <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-amber-400/20 transition cursor-pointer">
         <div class="mb-3 text-3xl">⚙️</div>
         <h3 class="text-lg font-bold text-white mb-2">Visual Style</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="style">${escapeAttr(tileState.style)}</textarea>
+        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="style">${escapeAttr(tileState.style)}</textarea>
       </div>
       <div class="md:col-span-2 rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-rose-400/20 transition cursor-pointer">
         <div class="mb-3 text-3xl">✨</div>
         <h3 class="text-lg font-bold text-white mb-2">Enhancer Keywords</h3>
-        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="4" data-tile="keywords">${escapeAttr(tileState.keywords)}</textarea>
+        <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="4" data-tile="keywords">${escapeAttr(tileState.keywords)}</textarea>
       </div>
     </div>
   `;
@@ -1095,13 +1095,13 @@ export function TemplateStudio(templateId) {
   previewSection.className = 'rounded-[30px] border border-white/10 bg-white/[0.03] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.45)]';
   previewSection.innerHTML = `
     <div class="mb-4 flex flex-wrap items-center gap-2">
-      <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
+      <span class="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">${template.outputType === 'video' ? 'Video' : 'Image'}</span>
       <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${template.category}</span>
       <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${template.aspectRatio || '16:9'}</span>
     </div>
-    <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(16,185,129,0.14),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
+    <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(217,255,0,0.07),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
       <div class="aspect-[16/10] rounded-[22px] border border-white/10 bg-black/50 p-4">
-        <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.10),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
+        <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(217,255,0,0.05),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
           <div class="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-zinc-500">
             <span>Preview / Output Panel</span>
             <span>Standby State</span>
@@ -1141,12 +1141,12 @@ export function TemplateStudio(templateId) {
   tabRow.id = 'outputTabs';
   outputTabs.forEach(tab => {
     const tabBtn = document.createElement('button');
-    tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+    tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
     tabBtn.textContent = tab;
     tabBtn.onclick = () => {
       activeTab = tab;
       document.querySelectorAll('#outputTabs button').forEach(b => {
-        b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+        b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
       });
       updateOutputContent();
     };
@@ -1160,9 +1160,9 @@ export function TemplateStudio(templateId) {
   outputContent.innerHTML = `
     <div class="mb-3 flex items-center justify-between gap-3">
       <div class="text-xs uppercase tracking-[0.18em] text-zinc-500">Editable Output</div>
-      <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/12 text-emerald-200 transition hover:bg-emerald-500/18" title="Enhance with AI">✨</button>
+      <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition hover:bg-primary/20" title="Enhance with AI">✨</button>
     </div>
-    <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-emerald-400/50 resize-none" rows="12">${specs.enhancerKeywords || 'Click Generate to create an enhanced prompt...'}</textarea>
+    <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-primary/50 resize-none" rows="12">${specs.enhancerKeywords || 'Click Generate to create an enhanced prompt...'}</textarea>
   `;
 
   const outputTextarea = outputContent.querySelector('#outputTextarea');
@@ -1252,7 +1252,7 @@ export function TemplateStudio(templateId) {
     if (toggleBtn) {
       toggleBtn.onclick = () => {
         aiEnhancer = !aiEnhancer;
-        toggleBtn.className = `relative h-7 w-12 rounded-full transition ${aiEnhancer ? 'bg-emerald-400' : 'bg-white/10'}`;
+        toggleBtn.className = `relative h-7 w-12 rounded-full transition ${aiEnhancer ? 'bg-primary' : 'bg-white/10'}`;
         toggleKnob.className = `absolute top-1 h-5 w-5 rounded-full bg-black transition ${aiEnhancer ? 'left-6' : 'left-1'}`;
       };
     }
@@ -1284,8 +1284,8 @@ export function TemplateStudio(templateId) {
         promptManuallyEdited = true;
         outputTabValues['Enhanced Prompt'] = enhanced;
         if (activeTab === 'Enhanced Prompt') textarea.value = enhanced;
-        textarea.classList.add('border-emerald-400/50');
-        setTimeout(() => textarea.classList.remove('border-emerald-400/50'), 1000);
+        textarea.classList.add('border-primary/50');
+        setTimeout(() => textarea.classList.remove('border-primary/50'), 1000);
       };
     }
 
@@ -1302,10 +1302,10 @@ export function TemplateStudio(templateId) {
           formState[fieldName] = enhancedValue;
           // Rebuild the prompt with the enhanced field.
           promptManuallyEdited = false;
-          btn.classList.add('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+          btn.classList.add('border-primary/40', 'bg-primary/15', 'text-primary');
           btn.textContent = 'Enhanced ✓';
           setTimeout(() => {
-            btn.classList.remove('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+            btn.classList.remove('border-primary/40', 'bg-primary/15', 'text-primary');
             btn.textContent = 'Enhance';
           }, 2000);
         }

@@ -764,13 +764,13 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
          <div class="rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.018))] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.45)]">
            <div class="mb-4 flex flex-wrap items-center gap-2">
-             <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${currentTemplate.outputType === 'video' ? 'Video' : 'Image'}</span>
+             <span class="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">${currentTemplate.outputType === 'video' ? 'Video' : 'Image'}</span>
              <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentTemplate.category}</span>
              <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentInputs.aspectRatio || currentTemplate.aspectRatio || '16:9'}</span>
            </div>
-           <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(16,185,129,0.14),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
+           <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(217,255,0,0.07),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
              <div class="aspect-[16/10] rounded-[22px] border border-white/10 bg-black/50 p-4">
-               <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.10),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
+               <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(217,255,0,0.05),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
                  <div class="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-zinc-500">
                    <span>Preview / Output Panel</span>
                    <span>Standby State</span>
@@ -1729,7 +1729,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         textInput.type = input.type;
         textInput.name = input.name;
         textInput.id = `cin-field-${input.name}`;
-        textInput.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50';
+        textInput.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50';
         textInput.placeholder = input.placeholder || '';
         textInput.value = currentInputs[input.name] || '';
         textInput.min = input.min;
@@ -1745,7 +1745,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         const textarea = document.createElement('textarea');
         textarea.name = input.name;
         textarea.id = `cin-field-${input.name}`;
-        textarea.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none';
+        textarea.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none';
         textarea.placeholder = input.placeholder || '';
         textarea.rows = 3;
         textarea.value = currentInputs[input.name] || '';
@@ -1760,7 +1760,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         const select = document.createElement('select');
         select.name = input.name;
         select.id = `cin-field-${input.name}`;
-        select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer';
+        select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer';
 
         if (input.options && input.options.length > 0) {
           input.options.forEach(opt => {
@@ -1838,10 +1838,10 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
              el.dispatchEvent(new Event('change', { bubbles: true }));
              currentInputs[input.name] = enhancedValue;
             enhanceBtn.textContent = 'Enhanced ✓';
-            enhanceBtn.classList.add('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+            enhanceBtn.classList.add('border-primary/40', 'bg-primary/15', 'text-primary');
             setTimeout(() => {
               enhanceBtn.textContent = 'Enhance';
-              enhanceBtn.classList.remove('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+              enhanceBtn.classList.remove('border-primary/40', 'bg-primary/15', 'text-primary');
             }, 2000);
           }
         };
@@ -2258,7 +2258,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
   // ================================
   function renderAiEnhancer(formPanel) {
     const enhancerSection = document.createElement('div');
-    enhancerSection.className = 'mt-6 rounded-[24px] border border-emerald-400/15 bg-[linear-gradient(180deg,rgba(16,185,129,0.10),rgba(99,102,241,0.05))] p-4';
+    enhancerSection.className = 'mt-6 rounded-[24px] border border-primary/15 bg-[linear-gradient(180deg,rgba(217,255,0,0.06),rgba(255,255,255,0.02))] p-4';
     enhancerSection.innerHTML = `
       <div class="flex items-center justify-between gap-4">
         <div>
@@ -2267,7 +2267,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
             Keeps the simple template flow, but auto-detects niche, applies cinematic prompt expansion, scene logic, and cleanup in the background.
           </div>
         </div>
-        <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-emerald-400' : 'bg-white/10'}">
+        <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-primary' : 'bg-white/10'}">
           <span class="absolute top-1 h-5 w-5 rounded-full bg-black transition ${isAiEnhancer ? 'left-6' : 'left-1'}" id="enhancerToggleKnob"></span>
         </button>
       </div>
@@ -2293,7 +2293,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         wrapper.innerHTML = `
           <div class="mb-3 flex items-center justify-between gap-3">
             <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-            <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
+            <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
               ${field.options.map(opt => `<option value="${opt}" class="bg-zinc-950 text-white">${opt}</option>`).join('')}
             </select>
           </div>
@@ -2304,7 +2304,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
             <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
             <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="${field.name}">Enhance</button>
           </div>
-          <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50" placeholder="${field.placeholder || ''}" data-advanced-field="${field.name}" />
+          <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50" placeholder="${field.placeholder || ''}" data-advanced-field="${field.name}" />
         `;
       }
       advancedControls.appendChild(wrapper);
@@ -2317,7 +2317,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Extra Instructions</div>
         <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="extraInstructions">Enhance</button>
       </div>
-      <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none" rows="4" placeholder="optional cinematic instructions" data-advanced-field="extraInstructions"></textarea>
+      <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none" rows="4" placeholder="optional cinematic instructions" data-advanced-field="extraInstructions"></textarea>
     `;
     advancedControls.appendChild(extraWrapper);
 
@@ -2363,27 +2363,27 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-blue-400/20 transition cursor-pointer">
           <div class="mb-3 text-3xl">🏷️</div>
           <h3 class="text-lg font-bold text-white mb-2">Auto-Detected Niche</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="niche">${escapeHtml(currentTiles.niche || (currentInputs.niche && currentInputs.niche !== 'auto-detect' ? currentInputs.niche : detectTemplateNiche({ template: currentTemplate, advanced: currentInputs })) || '')}</textarea>
+          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="niche">${escapeHtml(currentTiles.niche || (currentInputs.niche && currentInputs.niche !== 'auto-detect' ? currentInputs.niche : detectTemplateNiche({ template: currentTemplate, advanced: currentInputs })) || '')}</textarea>
         </div>
         <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-violet-400/20 transition cursor-pointer">
           <div class="mb-3 text-3xl">🎬</div>
           <h3 class="text-lg font-bold text-white mb-2">Scene Structure</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="scene">${getSceneBeats(currentTemplate).join(' → ')}</textarea>
+          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="scene">${getSceneBeats(currentTemplate).join(' → ')}</textarea>
         </div>
         <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-emerald-400/20 transition cursor-pointer">
           <div class="mb-3 text-3xl">🎥</div>
           <h3 class="text-lg font-bold text-white mb-2">Cinematic Enrichment</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="cinematic">Dynamic camera movement, shallow depth of field, professional lighting</textarea>
+          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="cinematic">Dynamic camera movement, shallow depth of field, professional lighting</textarea>
         </div>
         <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-amber-400/20 transition cursor-pointer">
           <div class="mb-3 text-3xl">⚙️</div>
           <h3 class="text-lg font-bold text-white mb-2">Visual Style</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="style">Polished, cinematic, high-contrast, premium aesthetic</textarea>
+          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="3" data-tile="style">Polished, cinematic, high-contrast, premium aesthetic</textarea>
         </div>
         <div class="md:col-span-2 rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-rose-400/20 transition cursor-pointer">
           <div class="mb-3 text-3xl">✨</div>
           <h3 class="text-lg font-bold text-white mb-2">Enhancer Keywords</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="4" data-tile="keywords">cinematic, professional, 4K, high quality, premium</textarea>
+          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-primary/50 resize-none" rows="4" data-tile="keywords">cinematic, professional, 4K, high quality, premium</textarea>
         </div>
       </div>
     `;
@@ -2418,12 +2418,12 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     tabRow.id = 'outputTabs';
     outputTabs.forEach(tab => {
       const tabBtn = document.createElement('button');
-      tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+      tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
       tabBtn.textContent = tab;
       tabBtn.onclick = () => {
         activeTab = tab;
         document.querySelectorAll('#outputTabs button').forEach(b => {
-          b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+          b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
         });
         updateOutputContent();
         if (activeTab === 'Enhanced Prompt') {
@@ -2443,9 +2443,9 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     outputContent.innerHTML = `
       <div class="mb-3 flex items-center justify-between gap-3">
         <div class="text-xs uppercase tracking-[0.18em] text-zinc-500">Editable Output</div>
-        <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/12 text-emerald-200 transition hover:bg-emerald-500/18" title="Enhance with AI">✨</button>
+        <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition hover:bg-primary/20" title="Enhance with AI">✨</button>
       </div>
-      <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-emerald-400/50 resize-none" rows="12">Click Generate to create an enhanced prompt...</textarea>
+      <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-primary/50 resize-none" rows="12">Click Generate to create an enhanced prompt...</textarea>
       <div id="promptLengthCounter" class="mt-2 text-[11px] text-zinc-500 flex items-center justify-between"></div>
       <button id="resetPromptBtn" class="mt-2 hidden w-full py-2 text-xs font-semibold text-zinc-400 border border-white/10 rounded-[20px] hover:bg-white/5 hover:text-white transition-colors" title="Reset to auto-generated prompt">↩ Reset to auto-generated prompt</button>
     `;
@@ -2486,8 +2486,8 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
           textarea.value = enhanced;
           textarea.dispatchEvent(new Event('input', { bubbles: true }));
           textarea.dispatchEvent(new Event('change', { bubbles: true }));
-          textarea.classList.add('border-emerald-400/50');
-          setTimeout(() => textarea.classList.remove('border-emerald-400/50'), 1000);
+          textarea.classList.add('border-primary/50');
+          setTimeout(() => textarea.classList.remove('border-primary/50'), 1000);
           updatePromptLengthCounter(enhanced);
           updateResetButtonVisibility();
           // Sent as-is until an input changes (the form fields keep the
@@ -2661,10 +2661,10 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
               userEditedFields.add(fieldName);
               // Rebuild the prompt with the enhanced field.
               promptManuallyEdited = false;
-              btn.classList.add('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+              btn.classList.add('border-primary/40', 'bg-primary/15', 'text-primary');
               btn.textContent = 'Enhanced ✓';
               setTimeout(() => {
-                btn.classList.remove('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+                btn.classList.remove('border-primary/40', 'bg-primary/15', 'text-primary');
                  btn.textContent = 'Enhance';
               }, 2000);
             }
@@ -2678,7 +2678,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       if (toggleBtn) {
         toggleBtn.onclick = () => {
           isAiEnhancer = !isAiEnhancer;
-          toggleBtn.className = `relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-emerald-400' : 'bg-white/10'}`;
+          toggleBtn.className = `relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-primary' : 'bg-white/10'}`;
           toggleKnob.className = `absolute top-1 h-5 w-5 rounded-full bg-black transition ${isAiEnhancer ? 'left-6' : 'left-1'}`;
         };
       }
