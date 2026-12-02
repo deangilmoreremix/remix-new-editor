@@ -27,7 +27,7 @@ export const CloseTitle: React.FC = () => {
   const f = useCurrentFrame();
   const id = `mk-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [w1, w2] = STUDIO_NAME.split(' ');
-  const LEN = 520;
+  const LEN = 505;
   const enter = interpolate(f, [0, 22], [0, 1], CL);
   const eo = 1 - Math.pow(1 - enter, 3);
   const draw = interpolate(f, [CLOSE_UNDERLINE, CLOSE_UNDERLINE + 10], [0, 1], CL);
@@ -42,7 +42,7 @@ export const CloseTitle: React.FC = () => {
           {w1}{' '}
           <span style={{ fontStyle: 'italic', position: 'relative', display: 'inline-block' }}>
             {w2}
-            <svg width={LEN} height={64} viewBox={`0 0 ${LEN} 64`} style={{ position: 'absolute', left: -14, bottom: -34, overflow: 'visible' }}>
+            <svg width={LEN} height={64} viewBox={`0 0 ${LEN} 64`} style={{ position: 'absolute', left: -10, bottom: -34, overflow: 'visible' }}>
               <defs><clipPath id={id}><rect x={0} y={-30} width={drawE * (LEN + 8)} height={110} /></clipPath></defs>
               {draw > 0 && <path d={buildStroke(LEN, 77)} fill={LIME} clipPath={`url(#${id})`} />}
             </svg>

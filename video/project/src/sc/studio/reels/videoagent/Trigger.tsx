@@ -39,14 +39,14 @@ export const CursorAttach: React.FC<{ i: number }> = ({ i }) => {
         <PageGroup {...c}>
           <GuideImg studio={STUDIO_ID} file={F.overview} style={{ position: 'absolute', left: 0, top: 0 }} />
           {/* the attach control: lights up (ring from the guide frame), +5% on hover, 0.94 on press */}
-          <div style={{ position: 'absolute', left: 1040, top: 620, width: 58, height: 58, opacity: lift, transform: `scale(${(1 + 0.05 * lift) * press})`, transformOrigin: 'center' }}>
+          <div style={{ position: 'absolute', left: 1040, top: 620, width: 58, height: 58, opacity: lift, transform: `scale(${(1 + 0.05 * lift) * press})`, transformOrigin: 'center', mixBlendMode: 'lighten' }}>
             <At file={F.attach} x={1040} y={620} w={58} h={58} style={{ left: 0, top: 0 }} inner={{ left: -1040, top: -620 }} />
           </div>
         </PageGroup>
         {rippleAlive && <div style={{ position: 'absolute', left: CLICK.x - rd / 2, top: CLICK.y - rd / 2, width: rd, height: rd, borderRadius: '50%', border: `${rb}px solid ${LIME}`, opacity: ro }} />}
         <Cursor x={cur.x} y={cur.y + dip} />
       </div>
-      <Pill i={i} vis={1 - clamp((zoom - 1) * 8)} />
+      <Pill i={i} vis={1 - clamp((zoom - 1) * 40)} />
     </AbsoluteFill>
   );
 };
@@ -59,7 +59,7 @@ export const cursorSfx = () => [{ at: 4, src: 'air-woosh-quick', vol: 0.2 }, { a
 const C = { press: 25, pressEnd: 28, ringGrowEnd: 46, ringFadeEnd: 52, cut: 58 };
 const Keycap: React.FC<{ thick: number; bright: number }> = ({ thick, bright }) => (
   <div style={{ width: 560, height: 210, borderRadius: 36, background: 'linear-gradient(165deg, #2b303b 0%, #191c24 55%, #11141b 100%)', border: '2px solid #3a404d', boxSizing: 'border-box', boxShadow: [`0 ${thick}px 0 #4c5e00`, `0 ${thick + 4}px 2px #2a3300`, `0 ${thick * 2 + 10}px ${thick * 2 + 14}px rgba(0,0,0,0.55)`, 'inset 0 3px 0 rgba(255,255,255,0.14)', 'inset 0 -6px 10px rgba(0,0,0,0.25)'].join(', '), filter: `brightness(${bright})`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-    <Crop file={F.render} x={578} y={793} w={222} h={62} scale={1.85} style={{ borderRadius: 14 }} />
+    <Crop file={F.render} x={578} y={793} w={222} h={62} scale={1.85} style={{ borderRadius: 14, mixBlendMode: 'lighten' }} />
   </div>
 );
 type Fly = { from: [number, number]; to: [number, number]; rot: [number, number]; w: number; file: string; panel?: boolean };

@@ -33,11 +33,13 @@ const Pill: React.FC<{ bg: string; ic: string; tc: string }> = ({ bg, ic, tc }) 
 );
 
 const PREVIEW = { x: PX + 1.2 * 618, y: 1.2 * 368, w: 1.2 * 744, h: 1.2 * 419 }; // the page's own preview window (px measured on the guide frame)
+// micro-tool clip: its generated dropdown lists model names; cover that block (near-black sampled from the clip's panel) in page-relative %.
+const COVER: Record<string, { l: number; t: number; w: number; h: number }> = { 'micro-tool-app-motion': { l: 67, t: 28, w: 22, h: 21 } };
 const ResultPage: React.FC<{ clip: string; clipFrom: number }> = ({ clip, clipFrom }) => (
   <>
     <GuideImg studio={STUDIO_ID} file={F.saved} style={{ position: 'absolute', left: PX, top: 0, width: 1728, height: 1080 }} />
     <Sequence from={clipFrom}>
-      <div style={{ position: 'absolute', left: PREVIEW.x, top: PREVIEW.y, width: PREVIEW.w, height: PREVIEW.h, borderRadius: 6, overflow: 'hidden', boxShadow: `0 0 0 2px ${LIME}, 0 0 34px ${LIME}55` }}><ResultClip name={clip} style={{ width: '100%', height: '100%' }} /></div>
+      <div style={{ position: 'absolute', left: PREVIEW.x, top: PREVIEW.y, width: PREVIEW.w, height: PREVIEW.h, borderRadius: 6, overflow: 'hidden', boxShadow: `0 0 0 2px ${LIME}, 0 0 34px ${LIME}55` }}><ResultClip name={clip} style={{ width: '100%', height: '100%' }} />{COVER[clip] ? <div style={{ position: 'absolute', left: `${COVER[clip].l}%`, top: `${COVER[clip].t}%`, width: `${COVER[clip].w}%`, height: `${COVER[clip].h}%`, background: '#11131b', borderRadius: 4 }} /> : null}</div>
     </Sequence>
   </>
 );

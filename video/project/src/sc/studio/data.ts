@@ -35,7 +35,7 @@ export const STUDIOS: StudioDef[] = [
     S('overview', 'Open the editor'), S('library-media-motion-sound-themes', 'Media library'), S('upload-from-computer', 'Upload'), S('add-your-generations', 'Add your generations'), S('timeline', 'Timeline'), S('properties-inspector', 'Properties'), S('edit-with-ai-chat', 'Edit with AI chat'), S('export-video', 'Export')] },
   { id: 'templates', dir: 'templates', name: 'Templates', results: ['merch-design-motion', 'vintage-botanical-mug-motion'], steps: [
     S('overview', 'Open the library'), S('template-categories-standard', 'Categories'), S('industry-niche-templates', 'Industry templates'), S('advanced-controls', 'Advanced controls'), S('ai-enhancer', 'AI enhancer'), S('output-tabs', 'Output')] },
-  { id: 'videoagent', dir: 'video-agent', name: 'Video Agent', results: ['vibe-coding-workspace-motion', 'micro-tool-app-motion'], steps: [
+  { id: 'videoagent', dir: 'video-agent', name: 'Video Agent', results: ['vibe-coding-workspace-motion', 'bedroom-staging-motion'], steps: [
     S('overview', 'Open the agent'), S('describe-your-animation', 'Describe your animation'), S('attach-reference-images', 'Attach references'), S('settings-duration-and-fps', 'Duration and fps'), S('follow-up-chat-tune-your-animation', 'Tune with chat'), S('render-and-download', 'Render and download'), S('auto-save-to-library', 'Saved to library')] },
 ];
 export const studioById = (id: string) => STUDIOS.find((s) => s.id === id)!;

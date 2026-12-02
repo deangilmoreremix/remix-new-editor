@@ -70,7 +70,7 @@ const ARROW = { x: 512, y: 820 };
 export const TuneTF: React.FC<{ i: number }> = ({ i }) => {
   const f = useCurrentFrame();
   const t = push(f, U.PUSH0, U.PUSH1);
-  const c0 = cam(720, 450, 1), c1 = cam(870, 570, 1.42);
+  const c0 = cam(720, 450, 1), c1 = cam(700, 540, 1.25);
   const c = { k: c0.k + (c1.k - c0.k) * t, tx: c0.tx + (c1.tx - c0.tx) * t, ty: c0.ty + (c1.ty - c0.ty) * t };
   const typedN = f < U.TYPE ? 0 : Math.min(U.N, Math.floor((f - U.TYPE) / 3) + 1);
   const caretOn = f >= U.TYPE - 2 && f <= U.CLICK + 9 && (f <= U.TYPE + 30 || Math.floor((f - (U.TYPE + 30)) / 8) % 2 === 0);

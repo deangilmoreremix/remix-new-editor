@@ -101,7 +101,7 @@ export const PaletteSettings: React.FC<{ i: number }> = ({ i }) => {
             if (f < s) return null;
             return <At key={b} file={F.settings} x={DLG.x} y={y0} w={DLG.w} h={y1 - y0} style={{ opacity: o, transform: `translateY(${y}px)` }} />;
           })}
-          <Ripples x={606} y={569} s={T4.POP} r1={46} r2={64} />
+          <Ripples x={656} y={570} s={T4.POP} r1={60} r2={84} />
         </PageGroup>
       )}
       <Pill i={i} />
@@ -125,7 +125,8 @@ export const PaletteSaved: React.FC<{ i: number }> = ({ i }) => {
       <div style={{ position: 'absolute', inset: 0, filter: blurOf(f, T7.DIM0, T7.DIM1) }}>
         <PageGroup {...c}>
           <GuideImg studio={STUDIO_ID} file={F.saved} style={{ position: 'absolute', left: 0, top: 0 }} />
-          <Patch x={1278} y={168} w={150} h={36} c="#070707" />
+          <Patch x={1262} y={164} w={180} h={40} c="#010101" />
+          <div style={{ position: 'absolute', left: 1262, top: 206, width: 180, height: 12, background: 'linear-gradient(180deg, #030303, #060606)' }} />
         </PageGroup>
       </div>
       <Dim d0={T7.DIM0} d1={T7.DIM1} />
@@ -142,7 +143,7 @@ export const PaletteSaved: React.FC<{ i: number }> = ({ i }) => {
       )}
       {f >= T7.CHIP && (
         <PageGroup {...c} style={{ zIndex: 6, opacity: chipOp, transform: `translate(${c.tx}px, ${c.ty + dropY(f, T7.CHIP)}px) scale(${c.k})` }}>
-          <At file={F.saved} x={1284} y={170} w={140} h={32} />
+          <At file={F.saved} x={1286} y={167} w={136} h={34} style={{ borderRadius: 17 }} />
         </PageGroup>
       )}
       <Pill i={i} />
