@@ -128,11 +128,14 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
   const timeLeft = () => deadlineMs - (Date.now() - startedAt)
   const max = Math.max(1, Math.min(MAX_LISTINGS_HARD_CAP, Number(limit) || 10))
   const debugOut = []
+  const timings = {}
+  const mark = (k) => { timings[k] = Date.now() - startedAt }
   let context
   try {
     context = await browser.newContext({ locale: 'en-US', viewport: { width: 1280, height: 900 } })
     const page = await context.newPage()
     await page.goto(buildSearchUrl(keyword, location), { waitUntil: 'domcontentloaded', timeout: Math.min(12000, timeLeft()) })
+    mark('searchLoaded')
     const bodyText = await page.evaluate(() => (document.body ? document.body.innerText.slice(0, 2000) : ''))
     if (detectBlock(page.url(), bodyText)) return { ok: true, blocked: true, rows: [] }
 
@@ -151,6 +154,8 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
       await page.waitForTimeout(500)
     }
     hrefs = hrefs.slice(0, max)
+    mark('hrefs')
+    timings.hrefCount = hrefs.length
 
     const results = new Array(hrefs.length).fill(null)
     let blocked = false
@@ -180,7 +185,8 @@ async function scrapeMapsListings(browser, { keyword, location, limit = 10, dead
     for (let i = 1; i < Math.min(concurrency, hrefs.length); i += 1) pages.push(await context.newPage())
     await Promise.all(pages.map((p) => worker(p)))
     const rows = results.filter(Boolean)
-    return { ok: true, blocked, rows, ...(debug ? { debug: debugOut } : {}) }
+    mark('done')
+    return { ok: true, blocked, rows, ...(debug ? { debug: debugOut, timings } : {}) }
   } catch (e) {
     return { ok: false, blocked: false, rows: [], error: e && e.message ? String(e.message).slice(0, 200) : 'scrape failed' }
   } finally {
