@@ -139,7 +139,8 @@ function AssetCard({ asset, onOpen }) {
 // the MiniMax examples rail relies on.
 function TryInStudioButton({ asset }) {
   const target = getAcademyStudioRoute(asset.category);
-  const route = target?.route || 'image';
+  // Studio lessons pass the lesson's own studio (e.g. lipsync); older assets fall back to their track's studio.
+  const route = asset.studioRoute || target?.route || 'image';
   const studioName = target?.studio || 'Studio';
   const onClick = () => {
     openStyleInStudio({
@@ -280,7 +281,7 @@ const loadDemos = () => {
 };
 const PAGE = 6;
 
-function DemoShowcase({ lessonId, trackSlug, onOpen }) {
+function DemoShowcase({ lessonId, trackSlug, studioRoute, onOpen }) {
   const [items, setItems] = useState(null);
   const [shown, setShown] = useState(PAGE);
   useEffect(() => {
@@ -291,7 +292,7 @@ function DemoShowcase({ lessonId, trackSlug, onOpen }) {
   if (!items || !items.length) return null;
   const asAsset = (d) => ({
     id: d.id, title: d.title, type: d.kind === 'clip' ? 'video' : 'image', src: d.poster, thumbnail: d.poster, videoSrc: d.video || '',
-    description: d.kind === 'clip' ? 'A finished example clip' : 'A finished example image', category: trackSlug, seconds: d.seconds,
+    description: d.kind === 'clip' ? 'A finished example clip' : 'A finished example image', category: trackSlug, studioRoute, seconds: d.seconds,
   });
   return (
     <div>
@@ -311,7 +312,7 @@ function DemoShowcase({ lessonId, trackSlug, onOpen }) {
   );
 }
 
-function StudioSeeTab({ assetIds, lessonId, trackSlug }) {
+function StudioSeeTab({ assetIds, lessonId, trackSlug, studioRoute }) {
   const [active, setActive] = useState(null);
   const [showShots, setShowShots] = useState(false);
   const assets = useMemo(() => (assetIds || []).map(getAssetById).filter(Boolean), [assetIds]);
@@ -330,7 +331,7 @@ function StudioSeeTab({ assetIds, lessonId, trackSlug }) {
           </div>
         </div>
       ) : null}
-      <DemoShowcase lessonId={lessonId} trackSlug={trackSlug} onOpen={setActive} />
+      <DemoShowcase lessonId={lessonId} trackSlug={trackSlug} studioRoute={studioRoute} onOpen={setActive} />
       {other.length ? (
         <div>
           <p className="text-sm font-semibold text-white mb-3">More walkthroughs</p>

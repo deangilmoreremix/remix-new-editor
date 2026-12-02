@@ -20,7 +20,7 @@ import { getAppForLesson, getTrackAppName } from '../../data/academyApps.js';
 import { executeRecipe } from '../../lib/recipes/executor.js';
 import { getTemplateRecipeId } from '../../data/academy/template-recipes/index.js';
 import { TemplateEditor, AssetGallery, StudioSeeTab, isStudioMedia } from './InteractiveTemplates.jsx';
-import { StepList } from './StudioSteps.jsx';
+import { StepList, clearStepProgress } from './StudioSteps.jsx';
 import { cardCls, GhostBtn, ProgressBar } from './ui.jsx';
 import { Markdown } from './Markdown.jsx';
 import { Icon } from './icons.jsx';
@@ -89,6 +89,7 @@ function useAcademyProgress() {
 
   const resetProgress = useCallback(() => {
     save({});
+    clearStepProgress(); // ticked steps in the studio lessons are part of the same progress
   }, [save]);
 
   const getStatus = useCallback(
@@ -378,7 +379,7 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
     <div>
       <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
       {lesson.relatedAssetIds.some((id) => { const a = getAssetById(id); return a && isStudioMedia(a); })
-        ? <StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} />
+        ? <StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} studioRoute={lesson.openRoute} />
         : <AssetGallery assetIds={lesson.relatedAssetIds} />}
       {(() => {
         const appInfo = lesson.trackSlug ? getAppForLesson(lesson.trackSlug, lesson.id) : null;

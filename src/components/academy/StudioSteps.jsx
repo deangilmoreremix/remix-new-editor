@@ -18,9 +18,14 @@ function readAll() {
   }
 }
 
+/** Forget every ticked step (the hub's "Reset progress"). */
+export function clearStepProgress() {
+  try { localStorage.removeItem(STEPS_KEY); } catch { /* storage unavailable */ }
+}
+
 // Which steps of a lesson are ticked, kept in this browser only. Storage can be missing or blocked, so every access is guarded.
 export function useStepProgress(lessonId) {
-  const [done, setDone] = useState(() => (Array.isArray(readAll()[lessonId]) ? readAll()[lessonId] : []));
+  const [done, setDone] = useState(() => { const saved = readAll()[lessonId]; return Array.isArray(saved) ? saved : []; });
   useEffect(() => {
     const saved = readAll()[lessonId];
     setDone(Array.isArray(saved) ? saved : []);

@@ -92,4 +92,13 @@ describe('Academy page: no interactive element nested in a button', () => {
     expect(container.textContent).not.toMatch(/Back to track/);
     expect(before).toMatch(/Lessons \(/);
   });
+
+  it('the hub\'s Reset progress also clears ticked steps in the studio lessons', async () => {
+    localStorage.setItem('academy_steps', JSON.stringify({ 'x::lesson': [1, 2] }));
+    await mount();
+    const reset = [...container.querySelectorAll('button')].find((b) => /Reset progress/.test(b.textContent));
+    expect(reset).toBeTruthy();
+    await act(async () => { reset.click(); });
+    expect(localStorage.getItem('academy_steps')).toBeNull();
+  });
 });

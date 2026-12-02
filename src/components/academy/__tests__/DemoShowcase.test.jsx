@@ -3,7 +3,9 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const navigate = vi.fn();
+const openStyleInStudio = vi.fn();
 vi.mock('../../../lib/router.js', () => ({ navigate: (...a) => navigate(...a) }));
+vi.mock('../../../lib/examplesRail.js', () => ({ openStyleInStudio: (...a) => openStyleInStudio(...a) }));
 
 import { StudioSeeTab } from '../InteractiveTemplates.jsx';
 import { getLessonById } from '../../../data/academy/catalog.js';
@@ -22,10 +24,10 @@ describe('See tab: Made with this studio', () => {
     host = document.createElement('div');
     document.body.appendChild(host);
     root = createRoot(host);
-    await act(async () => { root.render(<StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} />); });
+    await act(async () => { root.render(<StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} studioRoute={lesson.openRoute} />); });
     await flush();
   };
-  beforeEach(() => navigate.mockClear());
+  beforeEach(() => { navigate.mockClear(); openStyleInStudio.mockClear(); });
   afterEach(async () => { await act(async () => root.unmount()); host.remove(); });
 
   it('shows 6 poster cards first, with no video element, and reveals the rest on request', async () => {
@@ -57,5 +59,16 @@ describe('See tab: Made with this studio', () => {
   it('shows nothing extra for a lesson with no curated examples', async () => {
     await mount('21-agents-and-automation::13-smart-video-scheduler');
     expect(host.textContent).not.toContain('Made with this studio');
+  });
+
+  it('sends "Try this" to the lesson\'s own studio, not the track default', async () => {
+    const id = '18-video-studios::07-lip-sync-studio'; // the Video Studios track defaults to video, this lesson is lipsync
+    await mount(id);
+    const demoGrid = [...host.querySelectorAll('.grid')].find((g) => g.previousElementSibling?.textContent === 'Made with this studio');
+    await act(async () => { demoGrid.children[demos[id].findIndex((d) => d.kind === 'clip')].click(); });
+    const tryBtn = [...document.body.querySelectorAll('button')].find((b) => /^Try this in/.test(b.textContent.trim()));
+    await act(async () => { tryBtn.click(); });
+    expect(openStyleInStudio).toHaveBeenCalledTimes(1);
+    expect(openStyleInStudio.mock.calls[0][0].route).toBe('lipsync');
   });
 });

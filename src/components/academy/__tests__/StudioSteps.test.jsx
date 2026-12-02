@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 const navigate = vi.fn();
 vi.mock('../../../lib/router.js', () => ({ navigate: (...a) => navigate(...a) }));
 
-import { StepList } from '../StudioSteps.jsx';
+import { StepList, clearStepProgress } from '../StudioSteps.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -76,5 +76,16 @@ describe('StepList', () => {
     await mount();
     expect(host.textContent).toContain('0 of 3 done');
     spy.mockRestore();
+  });
+
+  it('forgets ticked steps when the hub resets progress', async () => {
+    await mount();
+    await act(async () => { host.querySelector('button[aria-label="Step 1 done"]').click(); });
+    expect(JSON.parse(localStorage.getItem('academy_steps'))['t::lesson']).toEqual([1]);
+    clearStepProgress();
+    expect(localStorage.getItem('academy_steps')).toBeNull();
+    await act(async () => root.unmount());
+    await mount();
+    expect(host.textContent).toContain('0 of 3 done');
   });
 });
