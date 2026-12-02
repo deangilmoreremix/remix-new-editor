@@ -24,7 +24,10 @@ import { transcribeVideo, WHISPER_CHOICES } from '../localAI/engine'
 export function TranscriptVariableEditor({ profile }: { profile: VariableProfile }): React.JSX.Element {
   const { source, previewVideo, addAudioTrack, updatePreviewComposition } = useDemoPersonalize()
   const { engine, state, ensure } = useLocalVoice()
-  const videoUrl = source?.sourceMedia?.url || previewVideo?.url || ''
+  // A studio source carries the video as a plain URL string; older shapes used an object with a url.
+  const media = source?.sourceMedia as unknown
+  const sourceUrl = typeof media === 'string' ? media : (media as { url?: string } | null | undefined)?.url
+  const videoUrl = sourceUrl || previewVideo?.url || ''
   const [tokens, setTokens] = useState<ScriptToken[]>([])
   const [anchor, setAnchor] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)

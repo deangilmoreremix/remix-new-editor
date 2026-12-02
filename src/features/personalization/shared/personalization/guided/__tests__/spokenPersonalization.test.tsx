@@ -8,13 +8,14 @@ const h = vi.hoisted(() => ({
   updatePreviewComposition: vi.fn(),
   transcribe: vi.fn(),
   consent: false,
+  source: { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } } as Record<string, unknown>,
   prepare: vi.fn(async () => { h.consent = true }),
 }))
 
 vi.mock('../../DemoPersonalizeProvider', () => ({
   useDemoPersonalize: () => ({
     clientForm: { name: 'Ada Lovelace', businessName: 'Analytical Engines', location: 'London' },
-    source: { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } },
+    source: h.source,
     previewVideo: null,
     addAudioTrack: h.addAudioTrack,
     updatePreviewComposition: h.updatePreviewComposition,
@@ -40,7 +41,7 @@ import { SpokenPersonalizationPanel, CURRENT_BUSINESS_ID } from '../SpokenPerson
 const words = [['Hi', 0, 0.3], ['John,', 0.35, 0.8], ['welcome', 1, 1.5], ['to', 1.5, 1.6], ['ABC', 1.7, 2.1], ['Roofing.', 2.1, 2.6]]
   .map(([text, s, e]) => ({ text: text as string, startMs: (s as number) * 1000, endMs: (e as number) * 1000 }))
 
-beforeEach(() => { h.services = null; h.consent = false; h.transcribe.mockResolvedValue({ text: 'x', captions: words }); vi.clearAllMocks(); h.transcribe.mockResolvedValue({ text: 'x', captions: words }) })
+beforeEach(() => { h.source = { id: 's1', sourceMedia: { url: 'https://cdn.test/v.mp4' } }; h.services = null; h.consent = false; h.transcribe.mockResolvedValue({ text: 'x', captions: words }); vi.clearAllMocks(); h.transcribe.mockResolvedValue({ text: 'x', captions: words }) })
 afterEach(cleanup)
 
 describe('SpokenPersonalizationPanel', () => {
@@ -172,5 +173,16 @@ describe('TranscriptVariableEditor (inside the panel)', () => {
     render(<SpokenPersonalizationPanel />)
     fireEvent.click(screen.getByTestId('spoken-toggle')); fireEvent.click(screen.getByTestId('transcript-start'))
     await waitFor(() => expect(screen.getByTestId('transcript-error').textContent).toMatch(/No speech/))
+  })
+
+  it('transcribes a studio video whose sourceMedia is a plain URL string (the real modal shape)', async () => {
+    h.source = { id: 's2', sourceMedia: '/media/demo.mp4' }
+    render(<SpokenPersonalizationPanel />)
+    fireEvent.click(screen.getByTestId('spoken-toggle'))
+    const start = screen.getByTestId('transcript-start') as HTMLButtonElement
+    expect(start.disabled).toBe(false)
+    fireEvent.click(start)
+    await waitFor(() => expect(h.transcribe).toHaveBeenCalled())
+    expect(h.transcribe.mock.calls[0][0]).toBe('/media/demo.mp4')
   })
 })
