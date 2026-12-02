@@ -19,7 +19,7 @@ export const stepFile = (n: number) => STEPS[n - 1].file;
 const PATCHES: { file?: string; x: number; y: number; w: number; h: number; c: string }[] = [
   { x: 74, y: 551, w: 216, h: 74, c: LIB }, // "154 motion cards (4 tunable) ..." footer text, every frame
   { file: 'library-media-motion-sound-themes', x: 262, y: 343, w: 26, h: 20, c: LIB }, // "4" count next to the Workbench group
-  { file: 'edit-with-ai-chat', x: 1144, y: 380, w: 296, h: 24, c: CHAT }, // partial error line in the chat panel
+  { file: 'edit-with-ai-chat', x: 1144, y: 362, w: 296, h: 44, c: CHAT }, // partial error line in the chat panel
 ];
 
 export const Shot: React.FC<{ file: string; dim?: number; style?: React.CSSProperties }> = ({ file, dim = 1, style }) => (

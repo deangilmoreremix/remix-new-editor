@@ -16,7 +16,7 @@ const SETS: Record<number, { rows: R[]; keys: Key[] }> = {
       { x: 1150, y: 496, w: 282, h: 32, c: CHAT }, { x: 1150, y: 531, w: 282, h: 32, c: CHAT },
       { x: 1146, y: 578, w: 294, h: 52, c: CHAT },
     ],
-    keys: [{ f: 0, cx: 1020, cy: 360, z: 1.25 }, { f: 75, cx: 1020, cy: 470, z: 1.2 }, { f: 400, cx: 1020, cy: 480, z: 1.18 }],
+    keys: [{ f: 0, cx: 769, cy: 420, z: 1.3 }, { f: 75, cx: 769, cy: 470, z: 1.3 }, { f: 400, cx: 769, cy: 475, z: 1.28 }],
   },
   8: {
     rows: [
