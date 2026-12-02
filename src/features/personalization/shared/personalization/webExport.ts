@@ -41,6 +41,9 @@ import {
   type WebRenderCodecSupport,
 } from './finalOutput'
 
+const REMOTION_LICENSE_KEY: string =
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY || 'free-license'
+
 /** Video codecs the export engine can ask the renderer for. */
 export type WebExportVideoCodec = 'h264' | 'vp9' | 'vp8'
 
@@ -127,6 +130,7 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
   }) => Promise<RendererResult>
@@ -470,6 +474,9 @@ export async function exportPersonalizedVideo(
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
+      // VITE_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the recorder and export runner).
+      licenseKey: REMOTION_LICENSE_KEY,
       signal: controller.signal,
       onProgress: (progress) => {
         onProgress?.(clampProgress(progress.progress))
