@@ -26,7 +26,7 @@
     "Follow-up chat to change the site.",
     "Model selector: you choose a provider and model you have a key for.",
     "Agent thinking level control in the prompt box.",
-    "Upload files (+) button in the prompt box: text and code files (up to 100 KB each, 250 KB in total) are added to the end of your prompt when you send it.",
+    "Upload files (+) button in the prompt box: text and code files, PDFs, zips and pictures are read in your browser and sent with your prompt (limits below).",
     "Deploy button that publishes the site to your own Cloudflare Pages account (connect it in Settings, Hosting).",
     "Download code as a ZIP.",
     "Dashboard with your projects, search and sort (Recent, Starred).",
@@ -58,7 +58,7 @@
       "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labelled 'Describe your website idea'. Press Enter to send (Shift+Enter adds a new line). Below it are a + button ('Upload files'), a model selector, an 'Agent thinking level' control and a send button (it becomes 'Cancel message' while the agent is running). When empty and not focused, the box shows rotating typed example ideas.",
       "whyToUse": "This is where you start every project.",
       "inputRequired": "A description and a selected model.",
-      "restrictions": "If no model is selected you see 'Please select a model first.' Models are only available for providers whose key you have added. Files you add with + appear as removable chips and a count badge, and the text of each is added to the end of your prompt when you send it. Only text and code files are accepted (.txt, .md, .csv, .json, .js, .ts, .jsx, .tsx, .py, .html, .css), up to 100 KB each and 250 KB in total; anything else is refused with a message under the chips. The chips are cleared after a successful send."
+      "restrictions": "If no model is selected you see 'Please select a model first.' Models are only available for providers whose key you have added. Files you add with + appear as removable chips and a count badge, and each file is read in your browser and sent with your prompt. Accepted: text and code files (.txt, .md, .csv, .json, .js, .ts, .jsx, .tsx, .py, .html, .css, up to 100 KB each); PDFs (up to 10 MB, the text of the first 30 pages; a scanned PDF with no selectable text is refused); zips (up to 10 MB; the text and code files inside are added, other files, hidden files and node_modules are skipped); and pictures (.png, .jpg, .jpeg, .gif, .webp, shrunk to at most 1600 px and sent as pictures, up to 4). Attached text in total is limited to 250 KB. Pictures are only accepted when the selected model can read them (OpenAI, Anthropic, Gemini, or DeepSeek's vision model); otherwise you are told to pick another model. Anything refused is listed under the chips with the reason. The chat shows your prompt and the names of the files, and the chips clear after a successful send."
     },
     {
       "feature": "Model and provider keys",
