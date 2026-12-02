@@ -32,11 +32,11 @@ type Variant = {
 };
 const GEN = { kind: 'crop', file: 'overview', x: 1296, y: 530, w: 96, h: 46, ks: 0.5 } as const;
 export const VARIANTS: Variant[] = [
-  { file: 'pending-job-recovery-and-history', sx: 1235, sy: 0, kd: 0.575, dw: 118, dh: 250, scroll: 60, push: 1,
-    chipL: { kind: 'text', text: 'Job history' }, chipR: GEN,
-    posL: { top: '38%', right: 'calc(50% + 86px)' }, posR: { top: '56%', left: 'calc(50% + 86px)' } },
+  { file: 'pending-job-recovery-and-history', sx: 1273, sy: 0, kd: 0.575, dw: 96, dh: 250, scroll: 60, push: 1,
+    chipL: { kind: 'crop', file: 'overview', x: 655, y: 534, w: 118, h: 40, ks: 0.5 }, chipR: GEN,
+    posL: { top: '38%', right: 'calc(50% + 72px)' }, posR: { top: '56%', left: 'calc(50% + 72px)' } },
   { file: 'result-actions', sx: 275, sy: 175, kd: 0.3, dw: 286.5, dh: 162.3, scroll: 0, push: 1.06,
-    chipL: { kind: 'crop', file: 'result-actions', x: 420, y: 735, w: 135, h: 55, ks: 0.5 }, chipR: { kind: 'crop', file: 'result-actions', x: 764, y: 735, w: 151, h: 55, ks: 0.5 },
+    chipL: { kind: 'crop', file: 'result-actions', x: 427, y: 745, w: 122, h: 34, ks: 0.5 }, chipR: { kind: 'crop', file: 'result-actions', x: 767, y: 745, w: 144, h: 34, ks: 0.5 },
     posL: { top: '16%', left: 'calc(50% - 215px)' }, posR: { top: '76%', right: 'calc(50% - 215px)' } },
 ];
 
@@ -78,7 +78,7 @@ export const RadialRipple: React.FC<{ i: number; v: 0 | 1 }> = ({ i, v }) => {
           <div style={{ ...chipBase(V.chipR), ...V.posR, ...chipStyle(0.4, 1.8) }}><ChipView c={V.chipR} /></div>
         </div>
       </DesignStage>
-      <Pill i={i} from={4} />
+      <Pill i={i} from={4} left />
     </>
   );
 };

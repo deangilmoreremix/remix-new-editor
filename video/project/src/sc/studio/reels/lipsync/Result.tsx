@@ -40,9 +40,10 @@ export const ResultSpectrum: React.FC<{ startBeat: number }> = ({ startBeat }) =
   if (audio && barsActive) {
     const vis = visualizeAudio({ audioData: audio, frame: bgmStartFrame(0) + beatF(startBeat) + f, fps: 30, numberOfSamples: 128, optimizeFor: 'speed' });
     mags = Array.from({ length: N_BARS }, (_, i) => {
-      const a = Math.floor(Math.pow(i / N_BARS, 1.7) * 70), b = Math.max(a + 1, Math.floor(Math.pow((i + 1) / N_BARS, 1.7) * 70));
+      const a = Math.floor(Math.pow(i / N_BARS, 1.5) * 60), b = Math.max(a + 1, Math.floor(Math.pow((i + 1) / N_BARS, 1.5) * 60));
       let m = 0; for (let k = a; k < b; k++) m = Math.max(m, vis[k] ?? 0);
-      return Math.min(1, Math.pow(m * 3.2, 0.7));
+      const tilt = 5 + 34 * Math.pow(i / N_BARS, 1.1); // whiten the bass-heavy spectrum so all 28 bars move
+      return Math.min(1, Math.pow(m * tilt, 0.75) * (1.05 - 0.3 * (i / N_BARS)));
     });
   }
   return (

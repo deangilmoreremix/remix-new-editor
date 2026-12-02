@@ -24,12 +24,12 @@ export const Crop: React.FC<{ file: string; x: number; y: number; w: number; h: 
 );
 
 /** Step label pill, top centre (clear of the app logo / title in every layout), drops in at shot-local frame `from`. */
-export const Pill: React.FC<{ i: number; from?: number; top?: number }> = ({ i, from = 4, top = 22 }) => {
+export const Pill: React.FC<{ i: number; from?: number; top?: number; left?: boolean }> = ({ i, from = 4, top = 22, left = false }) => {
   const f = useCurrentFrame();
   const p = interpolate(f, [from, from + 8], [0, 1], { ...cl, easing: outCubic });
   const s = stepOf(i);
   if (f < from) return null;
-  return <div style={{ position: 'absolute', left: 0, right: 0, top, zIndex: 50, display: 'flex', justifyContent: 'center', opacity: p, transform: `translateY(${(1 - p) * -14}px)` }}><StepPill n={s.n} label={s.label} /></div>;
+  return <div style={{ position: 'absolute', left: left ? 60 : 0, right: left ? undefined : 0, top, zIndex: 50, display: 'flex', justifyContent: 'center', opacity: p, transform: `translateY(${(1 - p) * -14}px)` }}><StepPill n={s.n} label={s.label} /></div>;
 };
 
 export const ResultPill: React.FC<{ from?: number; top?: number }> = ({ from = 0, top = 22 }) => {
