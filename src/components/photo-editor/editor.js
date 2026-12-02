@@ -4,7 +4,7 @@
  */
 import * as M from './model.js';
 import { createHistory } from './history.js';
-import { createAssetStore, decodeImageBlob, newCanvas, cloneCanvas, assetToPayload, dataUrlToBlob } from './assets.js';
+import { createAssetStore, decodeImageBlob, newCanvas, cloneCanvas, assetToPayload, dataUrlToBlob, sourceHasAlpha } from './assets.js';
 import { createEffectsRunner, effectsKey, effectDefaults } from './effectsRunner.js';
 import { renderScene, measureText } from './compositor.js';
 import { layoutText } from './textLayout.js';
@@ -34,6 +34,7 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
   let live = null; // { layerId, kind: 'mask'|'paint', canvas }
   let autosaveTimer = null;
   let firstImageSize = null;
+  let explicitCanvas = false; // the user chose a canvas size; a first photo then fits into it instead of resizing it
   let disposed = false;
 
   const runner = createEffectsRunner({
@@ -186,8 +187,10 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       const assetId = assets.put(a);
       let s = history.present;
       const first = s.layers.length === 0 && !logo;
-      if (first) {
-        s = M.setCanvas(s, { width: a.width, height: a.height });
+      if (first && !explicitCanvas) {
+        // a picture with see-through pixels keeps them: start a transparent document instead of an opaque white one
+        const alpha = blob.type !== 'image/jpeg' && sourceHasAlpha(a.source);
+        s = M.setCanvas(s, { width: a.width, height: a.height, ...(alpha ? { transparent: true } : {}) });
         firstImageSize = { width: s.canvas.width, height: s.canvas.height };
       }
       const { width: W, height: H } = s.canvas;
@@ -541,7 +544,7 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
     moveGroup(id, dx, dy, opts = {}) { commit(M.moveGroup(history.present, id, dx, dy), opts); },
 
     // ── canvas ───────────────────────────────────────────────────────────
-    setCanvas(patch, opts) { commit(M.setCanvas(history.present, patch), opts); },
+    setCanvas(patch, opts) { if (patch && (patch.width !== undefined || patch.height !== undefined)) explicitCanvas = true; commit(M.setCanvas(history.present, patch), opts); },
     resizeCanvas(w, h, mode) { commit(M.resizeCanvas(history.present, w, h, mode)); },
     cropCanvas(rect) { commit(M.cropCanvas(history.present, rect)); },
     rotateCanvas(dir) { commit(M.rotateCanvas90(history.present, dir)); },
@@ -658,6 +661,7 @@ export function createEditor({ title = 'Photo', autosave = true } = {}) {
       history.clear(state);
       baseline = state;
       firstImageSize = { width: state.canvas.width, height: state.canvas.height };
+      explicitCanvas = false;
       state.layers.forEach((l) => runner.drop(l.id));
       afterChange();
     },

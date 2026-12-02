@@ -38,6 +38,12 @@ export const UPSCALE_METHODS = { fast: 'Fast (sharp resize, instant)', ai: 'AI d
 
 /** Effects that change geometry, so a mask painted on the preview may not line up with the source. */
 export const GEOMETRY_EFFECTS = ['crop-rotate', 'resize', 'skew-perspective', 'distort-warp', 'frames-corners'];
+/** Why retouching must wait, or null. Retouch paints the original photo, so effects that move pixels around (flip, rotate, resize, skew, warp, frames) would put the stroke in the wrong place. */
+export function retouchBlockedReason(layer) {
+  return hasGeometryEffects(layer)
+    ? 'This photo has effects that change its shape (crop & rotate, resize, skew, warp or frames). Retouch paints the original photo, so turn those effects off or merge them first.'
+    : null;
+}
 export const hasGeometryEffects = (layer) => (layer.effects || []).some((e) => e.enabled !== false && GEOMETRY_EFFECTS.includes(e.slug));
 
 /** Run an async job with progress text, cancel and visible errors. Only one at a time. */

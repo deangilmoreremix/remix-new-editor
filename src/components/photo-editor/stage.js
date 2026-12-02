@@ -10,7 +10,7 @@ import { rasterSizeFor } from './masks.js';
 import { RasterStroke } from './brush.js';
 import { canvasToRasterPx } from './geometry.js';
 import { makeRasterMapper } from './rasterMap.js';
-import { boxToSourceFraction } from './retouch.js';
+import { boxToSourceFraction, retouchBlockedReason } from './retouch.js';
 
 const MIN_ZOOM = 0.02; const MAX_ZOOM = 32;
 
@@ -365,6 +365,8 @@ export function createStage(editor, ui) {
     }
     if (needsSource && !r.source) { editor.toast('Alt/Option-click to set the source point first (or press "Set source" and click).'); return null; }
     const layer = editor.retouchTarget(); if (!layer) return null;
+    const blocked = retouchBlockedReason(layer);
+    if (blocked) { editor.toast(blocked); return null; }
     const stroke = editor.beginRetouch(layer.id, {
       tool: r.mode, size: r.size, hardness: r.hardness, opacity: r.opacity, strength: r.strength, range: r.range, color: r.color, tolerance: r.tolerance,
       source: needsSource ? r.source : null, offset: needsSource && r.aligned ? r.offset : null,

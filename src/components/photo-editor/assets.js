@@ -4,6 +4,22 @@ import { makeId } from './model.js';
 export const PROXY_EDGE = 2400;
 export const MAX_IMPORT_EDGE = 8192;
 
+/** True when any pixel of an RGBA buffer is not fully opaque (every pixel is checked, not a sample). */
+export function dataHasAlpha(rgba) {
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 255) return true;
+  return false;
+}
+
+/** Does this decoded picture (ImageBitmap / canvas) have see-through pixels? */
+export function sourceHasAlpha(source) {
+  try {
+    const c = document.createElement('canvas'); c.width = source.width; c.height = source.height;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(source, 0, 0);
+    return dataHasAlpha(g.getImageData(0, 0, c.width, c.height).data);
+  } catch { return false; }
+}
+
 export const newCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 
 export function cloneCanvas(src) {

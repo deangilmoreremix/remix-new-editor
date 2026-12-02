@@ -4,6 +4,8 @@ import { renderControls } from '../controls.js';
 import { EFFECT_TOOLS, getEffectTool, effectDefaults, effectsKey, scaleForProxy } from '../effectsRunner.js';
 import { shadowExtent } from '../geometry.js';
 import { makeRasterMapper } from '../rasterMap.js';
+import { dataHasAlpha } from '../assets.js';
+import { retouchBlockedReason } from '../retouch.js';
 import { TOOLS } from '../toolbar.js';
 import { IMAGE_ACCEPT } from '../actions.js';
 
@@ -83,5 +85,20 @@ describe('Photo Editor extras', () => {
     const pt = makeRasterMapper(layer, 400, 200).toRaster(left + layer.w * 0.25, layer.y);
     expect(Math.round(pt.x)).toBe(150); // 0.25 + 0.25 * 0.5 = 0.375 of 400
     expect(Math.round(pt.y)).toBe(100);
+  });
+
+  it('finds a single see-through pixel when deciding whether an opened photo is transparent', () => {
+    const d = new Uint8ClampedArray(200 * 200 * 4).fill(255);
+    expect(dataHasAlpha(d)).toBe(false);
+    d[(133 * 200 + 77) * 4 + 3] = 0;
+    expect(dataHasAlpha(d)).toBe(true);
+  });
+
+  it('refuses to retouch a photo whose effects move pixels around, but not other effects', () => {
+    expect(retouchBlockedReason({ effects: [{ slug: 'crop-rotate', enabled: true }] })).toMatch(/change its shape/);
+    expect(retouchBlockedReason({ effects: [{ slug: 'resize' }] })).toBeTruthy();
+    expect(retouchBlockedReason({ effects: [{ slug: 'crop-rotate', enabled: false }] })).toBeNull();
+    expect(retouchBlockedReason({ effects: [{ slug: 'blur-sharpen' }] })).toBeNull();
+    expect(retouchBlockedReason({})).toBeNull();
   });
 });
