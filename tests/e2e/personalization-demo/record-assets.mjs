@@ -22,6 +22,7 @@ const say = async (page, text) => {
   await page.evaluate(() => { const el = document.getElementById('__cap'); if (el) { el.style.bottom = 'auto'; el.style.top = '14px'; el.style.fontSize = '24px'; } }).catch(() => {});
 };
 const soft = async (label, fn) => { try { await fn(); } catch (e) { console.log(`  skipped "${label}": ${String(e).slice(0, 90)}`); } };
+const pointIfShown = async (page, loc, opts) => { await loc.filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 4000 }); await point(page, loc, opts); };
 const root = (page) => page.locator('#remix-personalization-root');
 
 const openStudio = async (page, hash = '#/image') => {
@@ -107,27 +108,21 @@ const scenes = {
     await toAdvanced(page);
     await tabAt(page, /Overlays & Create/i, 'Create: the overlay editor with a live preview.', 5000);
     await shot('create');
-    await soft('scroll', async () => { await page.evaluate(() => { const el = [...document.querySelectorAll('#remix-personalization-root *')].find((e) => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY !== 'visible'); if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }); }); await sleep(3500); });
-    await say(page, 'Output and engine: Create without AI is free. Generate with AI uses credits. We only point.');
-    await soft('free', () => point(page, root(page).getByText(/create without ai|render branded video/i), { pause: 3500 }));
-    await soft('ai', () => point(page, root(page).getByText(/generate with ai/i), { pause: 3500 }));
+    await tabAt(page, /Output & engine|Output and engine/i, 'Output and engine: pick how the video is made.', 4000);
     await shot('output-engine');
-  },
-  '11-share': async (page, shot) => {
-    await toAdvanced(page);
-    await tabAt(page, /Overlays & Create/i, 'Download, email links and publishing live after the render.', 4000);
-    await soft('email', async () => { await glide(page, tab(page, /^\s*email/i)); await sleep(4000); await shot('email'); });
-    await soft('publish', () => point(page, root(page).getByText(/publish|connected accounts/i), { pause: 3500 }));
-    await shot('publish');
+    await soft('free', () => pointIfShown(page, root(page).getByText(/create without ai|render branded video/i), { pause: 3500 }));
+    await soft('ai', () => pointIfShown(page, root(page).getByText(/generate with ai/i), { pause: 3500 }));
+    await shot('output-engine-points');
   },
   '13-ai': async (page, shot) => {
     await toAdvanced(page);
     await tabAt(page, /Full Body Recast/i, 'Recast is AI. It is labeled and shows its credit note. We do not run it.', 6000);
     await shot('recast');
-    await soft('remove-branding', () => point(page, root(page).getByText(/remove branding/i), { pause: 3500 }));
+    await soft('remove-branding', () => pointIfShown(page, root(page).getByText(/remove branding/i), { pause: 3500 }));
     await tabAt(page, /Overlays & Create/i, 'Generate with AI is labeled too. Only press it when you need new imagery.', 3000);
-    await soft('analyze', () => point(page, root(page).getByText(/analyze with vision/i), { pause: 3500 }));
-    await soft('gen', () => point(page, root(page).getByText(/generate with ai/i), { pause: 3500 }));
+    await tabAt(page, /Output & engine|Output and engine/i, 'Output and engine.', 3000);
+    await soft('analyze', () => pointIfShown(page, root(page).getByText(/analyze with vision/i), { pause: 3500 }));
+    await soft('gen', () => pointIfShown(page, root(page).getByText(/generate with ai/i), { pause: 3500 }));
     await shot('ai-buttons');
   },
   '03-hub': async (page, shot) => {
