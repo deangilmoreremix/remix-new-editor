@@ -26,7 +26,7 @@
     "Follow-up chat to change the site.",
     "Model selector: you choose a provider and model you have a key for.",
     "Agent thinking level control in the prompt box.",
-    "Upload files (+) button in the prompt box (files are listed but not confirmed to be sent to the agent).",
+    "Upload files (+) button in the prompt box (files are listed but are not sent to the agent).",
     "Deploy button that publishes the site to your own Cloudflare Pages account (connect it in Settings, Hosting).",
     "Download code as a ZIP.",
     "Dashboard with your projects, search and sort (Recent, Starred).",
@@ -58,7 +58,7 @@
       "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labelled 'Describe your website idea'. Press Enter to send (Shift+Enter adds a new line). Below it are a + button ('Upload files'), a model selector, an 'Agent thinking level' control and a send button (it becomes 'Cancel message' while the agent is running). When empty and not focused, the box shows rotating typed example ideas.",
       "whyToUse": "This is where you start every project.",
       "inputRequired": "A description and a selected model.",
-      "restrictions": "If no model is selected you see 'Please select a model first.' Models are only available for providers whose key you have added. Files you add with + appear as removable chips and a count badge (accepted types: images, PDF, TXT, MD, CSV, JSON, JS, TS, JSX, TSX, PY, HTML, CSS, ZIP), but the code does not pass them along when you send the prompt, so whether the agent sees them is not confirmed."
+      "restrictions": "If no model is selected you see 'Please select a model first.' Models are only available for providers whose key you have added. Files you add with + appear as removable chips and a count badge (accepted types: images, PDF, TXT, MD, CSV, JSON, JS, TS, JSX, TSX, PY, HTML, CSS, ZIP), but they are not sent: the prompt box passes only the prompt text, the model and the thinking level when you send, so the agent never sees the files."
     },
     {
       "feature": "Model and provider keys",

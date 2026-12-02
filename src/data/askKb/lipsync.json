@@ -33,7 +33,7 @@
     "Upload slots with percentage progress, READY state, drag and drop, and click-to-clear.",
     "Play/pause preview of the uploaded audio.",
     "Advanced Options panel with the selected model's extra settings.",
-    "Native Audio toggle for models that support it.",
+    "Native Audio switch for models that list it (recorded with the generation but not sent with the request, so it does not change the result yet).",
     "Create landing page and Retarget buttons on the result.",
     "History strip: click to reopen, hover to download or delete.",
     "Generate button checks and error messages, plus Pexels attribution chip."
@@ -111,10 +111,10 @@
     },
     {
       "feature": "Native Audio toggle",
-      "explanation": "A 'Native Audio' on/off switch appears only for models that support native audio, and is hidden (and reset to off) for the others. Switching input mode resets it according to the first model of that mode.",
-      "whyToUse": "Use it with models that can produce their own sound along with the picture.",
+      "explanation": "A 'Native Audio' on/off switch appears only for models that list native audio support, and is hidden (and reset to off) for the others. Switching input mode resets it according to the first model of that mode. The switch is only recorded in the saved generation's details: the page does not send it with the request, so turning it on does not change the result.",
+      "whyToUse": "Nothing yet: it has no effect on the generated video today.",
       "inputRequired": "None.",
-      "restrictions": "Hidden for most models."
+      "restrictions": "Hidden for most models. Not sent with the request."
     },
     {
       "feature": "Create landing page and Retarget",
