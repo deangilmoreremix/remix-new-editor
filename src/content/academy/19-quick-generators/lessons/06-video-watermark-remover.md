@@ -1,6 +1,6 @@
 # Clean watermarks and logos off your own videos
 
-> Learn how to use the Video Studio watermark remover step by step, and which of the four tool cards fits your clip, for footage you own or are licensed to edit.
+> Learn the Video Studio watermark remover step by step, and which of the four tool cards fits your clip, for footage you own or are licensed to edit.
 
 ## What this lesson covers
 

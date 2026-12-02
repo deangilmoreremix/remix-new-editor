@@ -10,32 +10,31 @@ export const LESSONS_STUDIO = [
   "summary": "Write a prompt, pick the right model and aspect ratio, and produce a post, banner or restyled photo you can actually publish.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You run a small coffee shop account and need a fresh image every day. Stock photos look like everyone else's, a photographer is too slow, and when you type a vague line into an AI tool you get something random in the wrong shape. You end up cropping, retrying and wasting an hour per post. You need a repeatable way to go from an idea to a correctly shaped, usable image.",
+  "problem": "You run a coffee shop account and need a fresh image every day. Stock photos look generic, and vague AI prompts give random results in the wrong shape. You lose an hour per post cropping and retrying.",
   "concept": [
-   "Image Studio is one prompt bar with a model button, an aspect-ratio button, an optional resolution button and Generate. With no reference image it works as text-to-image. The moment you add a reference photo it switches to image-to-image and lists editing models instead.",
-   "The model is a creative decision, not a detail. The default is Nano Banana, which is fast. For production-style quality try models such as Flux 2 Pro, Seedream 5.0 or Google Imagen 4, and for very quick drafts Flux Schnell. Draft on a fast model, then switch to a better one for the final.",
-   "Choose the aspect ratio before you generate, because it is part of the request: 9:16 for stories, 16:9 for banners, 1:1 or 4:5 for posts. Each model offers its own list, and changing the model resets the ratio to that model's first option, so re-check it every time.",
-   "A good prompt names subject, setting, lighting, style and camera angle. The Advanced panel adds Style Preset (such as Photorealistic or Cinematic), Batch Count 1 to 4 and, in image-to-image mode, Reference Strength from 0 to 100, which controls how closely the result follows your photo.",
-   "The classic trap is the silent model swap. Adding a reference image changes your model to an image-to-image version, and clearing it jumps back to the first text model. Always glance at the model button after adding or removing a reference. For text inside an image, use models known for it, such as Ideogram or GPT Image, and keep the words short and in quotes."
+   "One prompt bar does two jobs: with no reference it is text-to-image, and adding a photo switches it to image-to-image.",
+   "The default model, Nano Banana, is fast; try Flux 2 Pro, Seedream 5.0 or Imagen 4 for finals, and draft on a fast model first.",
+   "Pick the aspect ratio before you generate (9:16 stories, 16:9 banners, 4:5 posts), and re-check it after every model change.",
+   "A strong prompt names subject, setting, lighting, style and camera angle; Advanced adds Style Preset, Batch Count 1-4 and Reference Strength.",
+   "The trap is the silent model swap: adding or clearing a reference changes your model, so glance at the model button each time."
   ],
   "doIt": [
-   "Open Image Studio and keep the default model. Type: flat-lay of a coffee cup and notebook on a wooden desk, soft window light, minimal. Open Aspect Ratio and choose 4:5, then click Generate. Check that the canvas shows the shape you chose and the subject you named.",
-   "Click Regenerate twice for variations with the same settings. Open the History strip on the right and compare the three thumbnails. Note which one has the cleanest composition, since you will use that as your winner.",
-   "Change only the model (for example to Flux 2 Pro or Seedream 5.0) and run the same prompt again. Change one thing at a time so you can tell what caused the difference. Compare skin, texture and lighting against the first result.",
-   "Click the picker button at the left of the prompt bar and upload a photo under 10MB. Look at the model button to see which editing model the studio chose. Type: turn this into a watercolor painting, soft pastel colors, then open Advanced and move Reference Strength to compare 30 and 70.",
-   "Click Draw, sketch a horizon, a tree and a house, and finish so it shows Sketch added as reference. Describe the scene in the prompt and generate. Check that the layout of your sketch survived in the final image.",
-   "Open Tools, type a base idea under Enter base prompt, click a few Enhancement Tags and press Use in Generator. Generate and compare it with your hand-written prompt to see what the extra tags added.",
-   "Click Download on your best result. The file is named like muapi-<id>.jpg. Remember that History lives in your browser, so downloading is how you keep it."
+   "Type: flat-lay of a coffee cup and notebook on a wooden desk, soft window light, minimal. Set 4:5, click Generate, and check the shape and subject.",
+   "Click Regenerate twice and compare the three thumbnails in the History strip to pick a winner.",
+   "Change only the model (for example Flux 2 Pro) and rerun the same prompt, so you can see what the model alone changed.",
+   "Upload a photo under 10MB with the picker, type turn this into a watercolor painting, and compare Reference Strength at 30 and 70.",
+   "Click Draw, sketch a horizon, tree and house, add it as a reference, describe the scene and check your layout survived.",
+   "Click Download on the best result; History lives in your browser, so downloading is how you keep it."
   ],
   "launchIt": [
-   "Sell a content pack: agree a theme with a local business, generate a week of images in the right ratio for each platform (4:5 or 1:1 for feed, 9:16 for stories), and deliver them as one folder named by day.",
-   "Offer fast concept boards. Before a client spends money on a shoot, show three or four directions from different models and let them pick. Keep the prompts you used so the winning look can be repeated.",
-   "Use your own images as thumbnails, blog headers and ad creative for your channel. Use Publish to Social from the result canvas when you want to post straight away, and send finals through Upscale Suite if they need to be larger."
+   "Sell a weekly content pack: images for a local business in the right ratio per platform, delivered in one folder named by day.",
+   "Offer fast concept boards: three or four directions from different models before a client pays for a shoot.",
+   "Use your own images for thumbnails and ads, and send finals through Upscale Suite when they need to be larger."
   ],
   "exercises": [
-   "Easy: Generate one 1:1 image from a prompt that names subject, setting, lighting and style, then download it. Success: the file is saved and the image clearly shows all four things you named.",
-   "Medium: Run the same prompt on three different models with the same aspect ratio, changing nothing else. Success: you have three images in History and can write one sentence on what each model did best.",
-   "Hard: Upload your own photo, restyle it at two different Reference Strength values, then make a sketch-to-image version of the same scene. Success: you can show the original, both restyles and the sketch result side by side and explain which setting you would use for a client."
+   "Easy: Generate and download one 1:1 image whose prompt names subject, setting, lighting and style. Success: all four show.",
+   "Medium: Run one prompt on three models with the same ratio. Success: three images in History and one sentence on what each did best.",
+   "Hard: Restyle your own photo at two Reference Strength values, then make a sketch version. Success: you can show all three and justify your pick."
   ],
   "relatedTemplateIds": [
    "17-image-studios::image-studio-first-run"
@@ -58,32 +57,31 @@ export const LESSONS_STUDIO = [
   "summary": "Remove objects, cut out backgrounds, reframe for vertical, add a logo or change an outfit using Edit Studio's focused tools and chain them together.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "You sell handmade candles online. Your best photo has a stray cable in the corner, the background is messy, and Instagram wants a vertical version while your shop wants a clean white cut-out. Reshooting costs a day, and general AI prompts keep changing parts of the photo you wanted left alone. You need small, predictable edits that each do one job.",
+  "problem": "You sell handmade candles. Your best photo has a stray cable, the background is messy, and Instagram wants vertical while your shop wants a white cut-out. A reshoot costs a day, and free prompts change parts you wanted untouched.",
   "concept": [
-   "Edit Studio opens on a grid of 16 tool cards, such as Remove Object, Remove Background, Extend Image, AI Edit, Reframe, Change Dress, Colorize, Add Watermark, Upscale, Face Swap, Product Shot and Photo Effects. Each tool is its own mini-studio: a Source image, any extra input it needs, an optional prompt, Settings and an Apply Edit button.",
-   "Pick the narrowest tool that does the job. A narrow tool changes less of your photo than a free-form prompt. Use AI Edit only when no dedicated tool fits, and write one short change at a time, such as make it night time.",
-   "The Preview shows a Before and After comparison slider with Download, Generate Again and Use result as new source. That last button is the key idea: chain small edits, for example Remove Background then Product Shot, instead of one giant instruction.",
-   "Remove Object needs a mask. Paint over everything you want gone with the Brush, using a larger brush size than feels necessary so the AI sees surrounding context. Face Swap, Change Dress and Add Watermark each need a second image: the new face, the outfit or the logo.",
-   "Five tools have a Model dropdown (AI Edit, Upscale, Product Shot, Photo Effects, Character and Reference). If a result changes too much of the photo, try another model or Generate Again before you rewrite your whole approach. Below the tools sits an Apps section of 72 one-click apps with the price shown on each Generate button."
+   "Edit Studio is a grid of 16 tools, each with a Source image, extra inputs, Settings and an Apply Edit button.",
+   "Pick the narrowest tool that does the job; use AI Edit only when nothing fits, and ask for one change at a time.",
+   "Use result as new source lets you chain small edits, such as Remove Background then Product Shot, instead of one giant instruction.",
+   "Remove Object needs a mask: paint over everything to remove, a bit beyond the edges, so the AI sees context.",
+   "Five tools have a Model dropdown; if a result changes too much, try another model or Generate Again."
   ],
   "doIt": [
-   "Open Remove Object and upload a photo with something unwanted in it. Paint over the object with the Brush, going a little beyond its edges, then click Apply Edit. Use the Compare slider to check the area where it used to be.",
-   "Click Use result as new source, then use the Switch tool dropdown to open Remove Background. Click Apply Edit. Check the cut-out edges at full zoom, since rough edges mean the subject and background were too similar.",
-   "Use Switch tool again to open Product Shot. Type a scene such as on a marble counter with soft morning light and click Apply Edit. Compare it with a plainer scene like a wooden table to see which suits the product.",
-   "Open Reframe on a landscape photo. Set Aspect Ratio to 9:16 and Render Speed to Quality, then Apply Edit. Check that the new space on the edges is filled naturally and the subject is not distorted.",
-   "Open Add Watermark, upload a photo, then upload a transparent PNG as the Watermark / logo image. Lower Opacity from 70% to about 40% and Size from 20% to 12% so it is visible but not shouting. Apply Edit and check the corner position.",
-   "Open AI Edit and try one instruction, such as make it night time. Then try the same with a different model from the dropdown and compare how much of the rest of the photo stayed untouched. Download your favourite.",
-   "Scroll to the Apps section and use the search box to find an app. Look at the price on its Generate button before you run it, and note whether the card has an Image or Video badge."
+   "Open Remove Object, paint over the unwanted item with the Brush, click Apply Edit and check the spot with the Compare slider.",
+   "Click Use result as new source, switch to Remove Background, apply, and check the cut-out edges.",
+   "Switch to Product Shot and type on a marble counter with soft morning light, then apply and compare with a plainer scene.",
+   "Open Reframe, set 9:16 and Render Speed Quality, apply, and check the filled edges look natural.",
+   "Open Add Watermark, upload a transparent PNG logo, and lower Opacity to about 40% and Size to 12% before applying.",
+   "Try AI Edit with one instruction like make it night time, then download your favourite result."
   ],
   "launchIt": [
-   "Sell a photo cleanup package for small shops: remove clutter, cut out the background, and deliver each product as a clean cut-out plus a lifestyle version. Each step is a tool you can name to the client.",
-   "Offer a resize service. Take one hero image and deliver it reframed for story, post and banner shapes, so a client gets a full set from one shot.",
-   "Add branded watermarks for photographers and creators who share previews. Keep the logo PNG and your settings so you can repeat the same position, opacity and size for every image in a batch."
+   "Sell a photo cleanup package: remove clutter, cut out the background, and deliver a clean cut-out plus a lifestyle version.",
+   "Offer a resize service: one hero image reframed into story, post and banner shapes.",
+   "Add branded watermarks for creators who share previews, reusing the same logo, position, opacity and size."
   ],
   "exercises": [
-   "Easy: Remove one unwanted object from a photo with Remove Object and download the result. Success: using the Compare slider, the object is gone and nothing else looks smeared.",
-   "Medium: Take a product photo through Remove Background and then Product Shot using Use result as new source, with a one-line scene. Success: you download a product image in a new scene with clean edges and no leftover background.",
-   "Hard: Build a three-image set from one photo: a clean cut-out, a 9:16 reframed version and a watermarked version with your logo. Success: all three are downloaded, the watermark is readable but subtle, and you can name the tool and setting used for each."
+   "Easy: Remove one unwanted object with Remove Object and download it. Success: the Compare slider shows it gone with no smearing.",
+   "Medium: Chain Remove Background into Product Shot with a one-line scene. Success: a downloaded image with clean edges and a new scene.",
+   "Hard: Make a cut-out, a 9:16 reframe and a watermarked version of one photo. Success: three downloads and you can name the tool for each."
   ],
   "relatedTemplateIds": [
    "17-image-studios::edit-studio-first-run"
@@ -106,32 +104,31 @@ export const LESSONS_STUDIO = [
   "summary": "Build a recognisable character portrait by choosing attributes, a style preset and an output format, without writing a long prompt.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You want to launch a fashion page fronted by a virtual character, but writing long prompts gives you a different face every time and you never know which words changed what. You also keep getting features you did not ask for. You need a way to design a character deliberately and then produce a consistent run of portraits for a feed.",
+  "problem": "You want a fashion page fronted by a virtual character, but long prompts give a different face each time and you cannot tell which words changed what. You also get features you never asked for.",
   "concept": [
-   "AI Influencer Studio is an image-to-image character builder. You upload a reference photo, then shape the character with a Visual Attributes panel split into Face, Body and Style tabs. You click picture cards instead of writing words, then press Generate Content. It makes still images only, with no voice, script or video.",
-   "The big trap is defaults. Every sub-category starts with its first option selected, such as Human, Female, African and Blue eyes, and those are sent to the model unless you change them. If your result has features you never chose, click Reset first, then pick only what you want.",
-   "Style Preset is the overall look. There are 20 chips, for example Realistic, Quiet luxury, Y2K Posters, Tokyo Streetstyle and Fairycore. The chosen name is added to the prompt as a style line. Rendering Style on the Style tab (Hyper-Realistic, Anime, Cartoon, 2D Illustration) is a separate choice and defaults to Hyper-Realistic.",
-   "Output Format matches the platform: Instagram Post 1:1, Story / Reel 9:16, YouTube Thumb 16:9 and Pinterest Pin 2:3. In Advanced, Style Intensity runs from 0 to 100 percent (default 70) and Seed lock sends a fixed seed. A fixed seed helps, but it does not guarantee identical results because that depends on the model.",
-   "Consistency comes from discipline: use the same reference photo, the same preset and the same attribute choices across a series, and change one thing at a time. Use Shuffle only for idea hunting, because it changes every sub-category at once."
+   "AI Influencer is an image-to-image builder: upload a reference photo, click picture cards on the Face, Body and Style tabs, then Generate Content.",
+   "Every sub-category starts with its first option selected and is sent to the model, so click Reset before choosing your own.",
+   "Style Preset sets the overall look, with 20 chips such as Quiet luxury or Y2K Posters; Rendering Style is a separate choice.",
+   "Output Format matches the platform: Instagram Post 1:1, Story / Reel 9:16, YouTube Thumb 16:9 or Pinterest Pin 2:3.",
+   "For a consistent series, reuse the same photo, preset and attributes; Seed lock helps but does not guarantee identical results."
   ],
   "doIt": [
-   "Open the studio at #/influencer and upload a reference photo (images up to 10MB). Click Reset so no default attribute words are sent. Check that the tag bar below is empty.",
-   "On the Face tab choose Character Type, Gender and Eye Color. On the Body tab pick Body Type. On the Style tab pick Hair and a Rendering Style. Keep your choices consistent with each other, for example do not mix an anime rendering with hyper-real skin material.",
-   "Pick Style Preset Quiet luxury and Output Format Instagram Post (1:1). In Additional instructions write: seated in a sunlit cafe, cream blazer, calm expression. Click Generate Content and look at the 3:4 preview.",
-   "Click Save on a result you like. Then generate again with the same settings and compare the two in the History strip, which keeps up to 50 images in your browser.",
-   "Open Advanced and try Style Intensity at 40% then 90% on the same setup. Turn Seed lock on and repeat a run. Note whether your chosen model gave similar results or not.",
-   "Switch the Output Format to Story / Reel (9:16) and add the instruction standing on a sunset beach. Generate and Save, then confirm the file uses your chosen ratio even if the preview box looks cropped.",
-   "Use Shuffle five times, generating each time, to find an unexpected direction. Reset and rebuild the best one by hand so you control every attribute."
+   "Open #/influencer, upload a reference photo, click Reset, and check the tag bar is empty.",
+   "Choose Gender, Eye Color, Body Type, Hair and a Rendering Style across the Face, Body and Style tabs, keeping them consistent.",
+   "Pick Quiet luxury and Instagram Post (1:1), add seated in a sunlit cafe, cream blazer, then Generate Content and Save.",
+   "Open Advanced and compare Style Intensity at 40% and 90% on the same setup.",
+   "Switch to Story / Reel (9:16), add standing on a sunset beach, generate, and confirm the file keeps your ratio.",
+   "Use Shuffle a few times for ideas, then Reset and rebuild the best one by hand."
   ],
   "launchIt": [
-   "Pitch a virtual brand ambassador to a small fashion or beauty brand: deliver a character sheet of portraits in one preset, with feed, story and thumbnail versions of the same look.",
-   "Start your own character page. Post a consistent series built from one reference photo and preset, and use the History strip to pick the strongest weekly set.",
-   "Sell character concepts to game, comic or video creators using Character Type, Horns, Ears and Rendering Style. Remember this studio gives stills only, so send portraits to Avatar, Lip Sync or Video studios if the client needs speech or motion. Check outputs before you present them, and use only photos you have the right to use."
+   "Pitch a virtual brand ambassador: a character sheet in one preset with feed, story and thumbnail versions.",
+   "Start your own character page with a consistent series, picking the strongest set from the History strip.",
+   "Sell character concepts to game or comic creators, and use only photos you have the right to use."
   ],
   "exercises": [
-   "Easy: Click Reset, choose three attributes, pick one Style Preset and generate one portrait. Success: the tag bar shows only your three choices and the saved image matches them.",
-   "Medium: Generate the same character in two different Style Presets and two Output Formats. Success: you have four saved images and can say which preset suits a luxury brand and which suits a street brand.",
-   "Hard: Produce a series of five portraits that clearly look like the same character, using one reference photo, one preset and a written list of your attribute choices. Success: a stranger could pick them out as one set, and your list lets you repeat the look next week."
+   "Easy: Reset, choose three attributes and one preset, then generate one portrait. Success: the tag bar shows only your three choices.",
+   "Medium: Generate one character in two presets and two formats. Success: four saved images and a note on which preset suits which brand.",
+   "Hard: Make five portraits that read as one character from one photo and preset. Success: a stranger groups them and your attribute list repeats it."
   ],
   "relatedTemplateIds": [
    "17-image-studios::ai-influencer-first-run"
@@ -157,32 +154,31 @@ export const LESSONS_STUDIO = [
   "summary": "Use one clear face photo to generate the same person in new settings, outfits and moods for thumbnails, ads and story art.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You make a YouTube channel and a spokesperson-led ad series, but every new image of your character comes out as a slightly different person. Reshooting the face in every outfit and setting is expensive. Viewers and clients notice when the face drifts. You need new scenes that still look like the same person.",
+  "problem": "You run a YouTube channel and ad series, but every new image of your character looks like a slightly different person. Reshooting each outfit and setting is expensive, and viewers notice when the face drifts.",
   "concept": [
-   "Character Studio is built around one reference face. You upload a clear face photo or short video clip, choose a model, describe the new look and click Generate Character. It makes one image at a time, with no training step, no multi-photo reference and no seed lock.",
-   "There are two face-preserving models. Flux PuLID is the default, described as face ID preservation with a text prompt. Subject Reference aims to keep the subject consistent across images. If the likeness is weak on one, try the other.",
-   "The reference photo is the most important input. Use a sharp, front-facing, evenly lit face with no sunglasses or heavy filters. In the Character Description, describe clothes, place, lighting and mood, and leave the face itself to the reference.",
-   "Expression Presets (Happy, Sad, Angry, Surprised, Neutral) only add wording to your description, and clicking again does not remove it. Stacking several adds conflicting phrases. Edit the text box by hand to remove one. Keep each description to one scene, one outfit and one mood.",
-   "Consistency is a habit: reuse the same reference and a similar description pattern, change one thing per run, and keep your own folder of approved references and favourite descriptions. The Saved Characters list is normally empty because the studio has no Save button. Use only faces you have permission to use."
+   "Character Studio is built on one reference face and makes one image per click, with no training step.",
+   "Flux PuLID is the default face-preserving model; if the likeness is weak, try Subject Reference.",
+   "Use a sharp, front-facing, evenly lit photo, and describe clothes, place and mood in Character Description, not the face.",
+   "Expression Presets only add words and cannot be toggled off, so edit the text box by hand to remove one.",
+   "Keep each description to one scene, one outfit and one mood, and keep your own folder of approved references."
   ],
   "doIt": [
-   "Open Character Studio at #/character and keep Flux PuLID selected. Upload a front-facing photo under Reference Face. Check the preview shows one clear face before you go on.",
-   "In Character Description type: wearing a leather jacket, standing in a neon-lit alley, cyberpunk style. Click Generate Character. Check whether the face is recognisably the same person as your reference.",
-   "Keep the reference but change only the outfit and place: medieval knight armor, dramatic lighting. Generate and compare. If the face drifts, switch the model to Subject Reference and run it again with the same text.",
-   "Write: studio background, soft light, close-up portrait. Click Surprised, generate, then edit the text to replace the surprised phrase with the Happy wording and use Generate Again. Compare the two expressions for a thumbnail.",
-   "Shorten any description that was ignored. Cut it to one scene, one outfit and one mood, then regenerate. Notice whether a shorter description holds the face better.",
-   "Click Download on your best three images. Name each file with the scene and model used, and keep the reference photo with them for next time.",
-   "Optional: open the Thumbnail button to see how a custom cover image is set for your history entry, which does not change the generated picture itself."
+   "Open #/character, keep Flux PuLID, and upload a front-facing photo under Reference Face.",
+   "Type wearing a leather jacket, standing in a neon-lit alley, cyberpunk style, click Generate Character, and check the face.",
+   "Change only the outfit and place (medieval knight armor, dramatic lighting) and switch to Subject Reference if the face drifts.",
+   "Write studio background, soft light, close-up portrait, click Surprised, then edit in Happy wording and Generate Again.",
+   "Shorten any ignored description to one scene, one outfit and one mood, and regenerate.",
+   "Download your best images and keep the reference photo with them for next time."
   ],
   "launchIt": [
-   "Offer creators a thumbnail pack: their own face (with their permission) in several outfits, backgrounds and expressions, delivered at a consistent style.",
-   "Make ad stills with a licensed spokesperson photo in different settings and wardrobe, ready for A/B testing. Confirm you hold the rights to the face before you deliver.",
-   "Deliver story-character frames for a pitch deck or storyboard. Download portraits, send them to Animate, Video or Lip Sync studios for motion and voice, and use Upscale Suite on finals that need print or large-screen size."
+   "Offer creators a thumbnail pack: their own face, with permission, in several outfits, backgrounds and expressions.",
+   "Make ad stills with a licensed spokesperson photo in different settings, after confirming you hold the rights.",
+   "Deliver story-character frames, then send portraits to Animate or Lip Sync studios for motion and voice."
   ],
   "exercises": [
-   "Easy: Generate one new-outfit image from a single reference face with Flux PuLID. Success: someone who knows the person can recognise them in the result.",
-   "Medium: Run the same description on Flux PuLID and Subject Reference. Success: you have both outputs side by side and can state which kept the face better and why you would pick it.",
-   "Hard: Build a set of four images of one person in four different outfits and settings, including two different expressions, using one reference and a consistent description pattern. Success: all four read as the same person and you keep a note of the exact descriptions."
+   "Easy: Generate one new-outfit image from a single face with Flux PuLID. Success: someone who knows the person recognises them.",
+   "Medium: Run one description on Flux PuLID and Subject Reference. Success: both outputs side by side and a reason for your pick.",
+   "Hard: Make four images in different outfits with two expressions from one reference. Success: all read as the same person, descriptions noted."
   ],
   "relatedTemplateIds": [
    "17-image-studios::character-studio-first-run"
@@ -208,32 +204,31 @@ export const LESSONS_STUDIO = [
   "summary": "Paste a site address, fix the brand profile it builds, then generate multi-platform campaign creatives and batches of product photos.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "You freelance for small businesses, and every new client means hours of reading their site, guessing their tone and colours, and then producing matching posts, banners and product photos. Visuals come out off-brand, copy runs long, and a revision round wastes more time. You need to capture a brand once and reuse it across everything you make.",
+  "problem": "You freelance for small businesses, and each client means hours reading their site and guessing tone and colours. Visuals come out off-brand, copy runs long, and revision rounds eat your time.",
   "concept": [
-   "Brand Studio is a home page for five connected tools. You paste a website URL and click Analyze, and the app builds a Brand DNA record covering name, industry, tagline, value proposition, tone, audience, key messages, colours, fonts and logo. It is saved in your browser, and the other tools all read from it.",
-   "Always review Brand DNA before generating anything. The analysis can be a guess when a site cannot be read, so colours, logo and text may be generic. Edit the fields, remove wrong swatches and click Save, because edits are not kept until you do.",
-   "Campaign Studio works in two steps. Pick a Campaign Goal (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales), click Generate Concepts to get four ideas, select one, choose platform chips and click Generate Assets. Copy is trimmed to per-platform word limits and pictures contain no text.",
-   "The Asset Editor is where the finish happens. The headline, body and CTA sit on top of the picture, and you set their Text, Position, Size, Align, Color, Background and Font. It has no export, so treat it as a layout check and note that the picture alone is saved to history without text.",
-   "Photo Studio makes product photos from one image with 30 presets in six categories, at 1k, 2k (default) or 4k. Brand API mode uses a preset brand-photo recipe with your logo. Direct MuAPI mode lets you pick a model and tune it, but then only your Direction text is sent, not the preset wording. The logo must be PNG, JPG or WebP to be used."
+   "Paste a URL and click Analyze to build a saved Brand DNA (tone, audience, colours, fonts, logo) that every other tool reads.",
+   "Review Brand DNA before generating, since the analysis can be a guess; edit fields and click Save, because edits are not kept otherwise.",
+   "Campaign Studio runs in two steps: pick a goal and Generate Concepts for four ideas, then select one and Generate Assets for chosen platforms.",
+   "The Asset Editor places the headline, body and CTA on the picture, but it cannot export, so use it as a layout check.",
+   "Photo Studio makes product photos from 30 presets at 1k, 2k or 4k; the logo must be PNG, JPG or WebP to be used."
   ],
   "doIt": [
-   "Open #/brand, type your homepage URL (starting with https://) into the box and click Analyze. Wait for the Extracting brand DNA overlay to finish and the Brand DNA page to open.",
-   "Check Brand Name, Tagline, Tone of Voice and Key Messages. Fix any wrong colour swatches (change, remove with the cross or add with the plus). Paste a PNG or JPG address into Logo URL if the logo was missing, then click Save and wait for the Saved confirmation.",
-   "Click New campaign. Choose Product Launch, type a short direction such as spring collection, and click Generate Concepts. Read all four concepts, then click Select on the one whose key message and CTA fit the brand best.",
-   "Choose Instagram Feed and LinkedIn as platforms and click Generate Assets. Watch each platform row move to done. Read every headline and body copy before you trust it.",
-   "Click Edit on an asset. Set the Headline Position and Size so it sits where the picture has space. If it is hard to read, give the block a Background colour or click Clean background, then Save.",
-   "Open Photo Studio, upload a product image, choose your brand from the dropdown and set Resolution to 1k for testing. Select Studio white and Lifestyle natural under General and Golden hour under Fashion, then click Generate Product Photos.",
-   "Download the best results. Re-run the finalists at 4k, and use the Animate button on one photo if the client wants motion."
+   "Open #/brand, enter your homepage URL and click Analyze, then wait for the Brand DNA page.",
+   "Fix wrong colours, add a PNG address in Logo URL if the logo is missing, and click Save.",
+   "Click New campaign, choose Product Launch, add spring collection as direction, Generate Concepts, and Select the best fit.",
+   "Choose Instagram Feed and LinkedIn, click Generate Assets, and read every headline before trusting it.",
+   "Click Edit on an asset, set Position and Size, and add a Background colour if the text is hard to read, then Save.",
+   "In Photo Studio upload a product, pick Studio white and Lifestyle natural at 1k, then re-run finalists at 4k."
   ],
   "launchIt": [
-   "Sell a brand starter kit: an analysed and corrected Brand DNA, one campaign concept, assets for three platforms and a batch of product photos, delivered as a folder with a short note on the tone and colours used.",
-   "Offer monthly campaign refreshes. Keep the saved Brand DNA, change the goal each month and deliver new concepts and sizes for the same platforms.",
-   "Package product photo batches for marketplace sellers: one product image becomes several looks in 1:1, 4:5 and 16:9. Because brand data lives only in your browser, keep a note of each client's edits and re-run Analyze if you switch devices. Since the Asset Editor cannot export, screenshot the canvas for client previews."
+   "Sell a brand starter kit: corrected Brand DNA, one campaign for three platforms and a batch of product photos.",
+   "Offer monthly campaign refreshes by changing the goal and delivering new concepts for the same brand.",
+   "Package product photo batches for marketplace sellers, and note each client's edits since brand data is stored only in your browser."
   ],
   "exercises": [
-   "Easy: Analyze one website, correct at least three Brand DNA fields and Save. Success: reopening the brand from Recent Brands shows your corrected values.",
-   "Medium: Generate a Product Launch campaign with one selected concept for two platforms and polish one asset in the Asset Editor. Success: the headline is readable on the picture and the copy fits the brand tone you recorded.",
-   "Hard: For one product, generate at least five Photo Studio presets across two categories at 1k, then re-run your best two at 4k. Success: you deliver two final images and can explain why you chose those presets for this brand."
+   "Easy: Analyze one site, correct three Brand DNA fields and Save. Success: Recent Brands reopens with your corrections.",
+   "Medium: Generate a campaign for two platforms and polish one asset. Success: the headline is readable and fits the recorded tone.",
+   "Hard: Generate five Photo Studio presets at 1k, then re-run your best two at 4k. Success: two finals and a reason for each preset."
   ],
   "relatedTemplateIds": [
    "17-image-studios::brand-studio-first-run"
@@ -256,32 +251,31 @@ export const LESSONS_STUDIO = [
   "summary": "Place a plain product photo into nine ready scenes and four formats, or turn it into a short UGC-style ad video with a script.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You sell skincare bottles on your own store. Your phone photos are fine but flat, your marketplace needs white backgrounds, your ads need vertical lifestyle scenes, and a studio shoot plus a presenter for a promo video is out of budget. You want several believable placements and a short ad from the one photo you already have.",
+  "problem": "You sell skincare online. Your phone photos are flat, marketplaces want white backgrounds, ads want vertical lifestyle scenes, and a studio shoot plus presenter is out of budget. You have one photo to work from.",
   "concept": [
-   "Product Shot Studio has two modes, switched by the toggle at the top: Product shot for still images, and Ad video for a short promo clip. The main button changes between Generate Product Shot and Generate Ad Video, and the form changes with it.",
-   "In Product shot mode you choose a Model, a Scene Preset and an Output Format. The two models are Product Shot, for quick catalog images, and Product Photography, described as professional lighting. There are nine Scene Presets, such as Studio white background, Luxury marble surface and Lifestyle kitchen counter.",
-   "Know the shape trap. In this studio the aspect ratio is sent only when the Product Photography model is selected. If you need a precise 9:16 or 16:9 and your result ignores it, switch the Model to Product Photography or crop afterwards.",
-   "There is no free-text scene box. Scenes are presets, so pick the nearest one. For more custom backdrops, use Image Studio or Edit Studio instead.",
-   "Ad video works from a script. Use @image1 for the product and @image2 for an optional avatar. Write short, concrete sentences, choose a Video Format Preset (UGC, Tutorial, Unboxing, Hyper Motion, Product Review, TV Spot), a ratio, 720p or 1080p, and a 4 to 15 second duration. The product must be an image, not a video."
+   "A toggle switches between Product shot for stills and Ad video for short promo clips.",
+   "Pick Product Shot for quick catalog images or Product Photography for professional lighting, plus one of nine Scene Presets.",
+   "The aspect ratio is sent only with Product Photography, so switch to it if your 9:16 or 16:9 is ignored.",
+   "There is no free-text scene box, so choose the nearest preset or use Image Studio for custom backdrops.",
+   "Ad video works from a script: @image1 is the product and @image2 an optional avatar, and the product must be an image."
   ],
   "doIt": [
-   "Open #/commercial and keep the Product shot mode. Upload a clean, well-lit product photo (up to 10MB). Check the product is centred and the label is readable before you generate.",
-   "Keep the Product Shot model, click the Luxury marble surface preset and the Social Post (1:1) format, then click Generate Product Shot. Check that the product is intact and the logo or label has not changed.",
-   "Switch the Model to Product Photography, pick Neon tech showroom and Story (9:16), and generate. Compare with a Studio white background version to see which gives the cleanest listing photo.",
-   "Run the Studio white background preset as your marketplace base image and Download it. Run Lifestyle kitchen counter for a social post and Download it. Name the files by product and scene.",
-   "Switch the toggle to Ad video. Upload the product image and write a script such as: @image1 shown in a hand, simple morning routine, calm voice, end with the product on the counter. Choose Unboxing, 9:16, 720p and 5s for a cheap test.",
-   "Click Generate Ad Video and check that the clip follows your script. If it does not, make the sentences shorter and more concrete, and name @image1 explicitly.",
-   "When the test works, re-run at 1080p with the duration you need, up to 15 seconds, and Download. Use Generate Again for a variation to A/B test."
+   "Open #/commercial and upload a clean, well-lit product photo; check the label is readable.",
+   "Pick Luxury marble surface and Social Post (1:1), click Generate Product Shot, and check the product is intact.",
+   "Switch the Model to Product Photography, pick Neon tech showroom and Story (9:16), and compare with a Studio white version.",
+   "Download a Studio white background image for marketplaces and a lifestyle one for social, naming files by product and scene.",
+   "Switch to Ad video, upload the image, write @image1 shown in a hand, simple morning routine, choose Unboxing, 9:16, 720p, 5s.",
+   "Re-run at 1080p and your final duration (4 to 15 seconds) once the test follows your script."
   ],
   "launchIt": [
-   "Sell listing packs to small online sellers: each product gets a white-background image plus two lifestyle scenes, with files named by SKU.",
-   "Offer seasonal social posts. Use scenes such as Beach sand and waves or Lifestyle kitchen counter in Social Post or Story shapes, and use Publish to Social for approved posts.",
-   "Provide UGC-style ad tests: two or three short scripts in different Video Format Presets for the same product, so the client can test what works. Always check labels and logos in every result before you deliver, and run finals through Upscale Suite if needed."
+   "Sell listing packs: a white-background image plus two lifestyle scenes per product, with files named by SKU.",
+   "Offer seasonal social posts using scenes like Beach sand and waves in Social Post or Story shapes.",
+   "Provide UGC-style ad tests in different Video Format Presets, and check labels in every result before delivering."
   ],
   "exercises": [
-   "Easy: Make one white-background product image from your own product photo. Success: the product is intact, the label is readable and the background is clean.",
-   "Medium: Make three different scenes in two formats using both models. Success: you can show six images and say which model respected the format you chose.",
-   "Hard: Produce one 9:16 ad video of 5 to 15 seconds with a script using @image1, then a second version with a different Video Format Preset. Success: both clips follow the script and you can explain which one you would run first."
+   "Easy: Make one white-background product image from your photo. Success: the product is intact and the label readable.",
+   "Medium: Make three scenes in two formats using both models. Success: six images and a note on which model respected the format.",
+   "Hard: Make a 5 to 15 second 9:16 ad with an @image1 script, then a second with another format preset. Success: both follow the script."
   ],
   "relatedTemplateIds": [
    "17-image-studios::product-shot-studio-first-run"
@@ -304,31 +298,31 @@ export const LESSONS_STUDIO = [
   "summary": "Enlarge a low-resolution image with the right method and scale factor, compare results, and avoid the plastic over-sharpened look.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "A client sends you a logo photo that is tiny, you generated a great AI image at a small size, or an old family scan looks soft when stretched to poster size. Zooming in just makes it blocky, and redoing the image would lose the exact look the client approved. You need more pixels without ruining the picture.",
+  "problem": "A client sends a tiny logo photo, or your AI image came out small, or an old scan goes soft at poster size. Zooming just makes it blocky, and redoing it would lose the approved look.",
   "concept": [
-   "Upscale Suite is a single-purpose studio. You choose a method, upload one image, click Upscale Image and get an enlarged result with Download and Publish to Social. There is no prompt box, since upscaling needs only the image and, for one method, a factor.",
-   "There are three methods. AI Upscaler is the quick everyday default with a 2x or 4x factor. Topaz Upscale is described as premium detail enhancement. Seed Upscale (SeedVR2) is described as high-fidelity upscaling and restoration. The studio does not rank them, so test them on your own image.",
-   "Only AI Upscaler shows a Scale Factor, and it sits in the Advanced panel with 2x as default. Topaz and Seed Upscale send no factor here. If you need a Topaz factor of 1, 2, 4 or 8 or a SeedVR2 resolution of 2k, 4k or 8k, use the Upscale tool in Edit Studio, which also has a Before / After slider.",
-   "AI upscalers add detail that was not in the original. Bigger is not always cleaner, and 4x can look over-sharpened or plastic. Try 2x first, and switch method if the result looks wrong.",
-   "Upscale is the last step. Edit, clean up and generate first, then enlarge. Keep a copy of the original, and download the result straight away because only the latest result is shown on the page. It handles still images, not video."
+   "Upscale Suite is single-purpose: choose a method, upload one image, click Upscale Image, and there is no prompt box.",
+   "AI Upscaler is the everyday default, Topaz Upscale is described as premium, and Seed Upscale as high-fidelity restoration.",
+   "Only AI Upscaler shows a 2x or 4x Scale Factor, in Advanced; use Edit Studio's Upscale tool for Topaz factors or SeedVR2 resolutions.",
+   "AI adds detail that was not there, so 4x can look plastic; try 2x first and switch method if it looks wrong.",
+   "Upscale last, keep the original, and download at once because only the latest result stays on the page."
   ],
   "doIt": [
-   "Pick a small or soft image under 10MB, ideally an AI image from Image Studio or an old scan. Open Upscale Suite and upload it with the picker button. Note its original pixel size from your file info.",
-   "Keep AI Upscaler, click Advanced and choose 2x. Click Upscale Image and wait for the button to return from Upscaling. Download the result and name it with 2x.",
-   "Run the same image again at 4x and download it. Open both files at 100 percent and compare edges, skin and text for over-sharpening.",
-   "Click the method button, choose Topaz Upscale and run the same image. Download it. Then choose Seed Upscale, run it and download that too.",
-   "Open all three or four files side by side. Pick the one that looks most natural for your purpose, such as print or a web banner, and write down which method and setting you chose.",
-   "For finer control on your winning image, open Edit Studio, choose the Upscale tool and try the Topaz factor or SeedVR2 resolution. Use the Before / After slider to judge the change."
+   "Upload a small image under 10MB, such as an Image Studio result or an old scan.",
+   "Keep AI Upscaler, open Advanced, choose 2x, click Upscale Image, and download the result.",
+   "Run the same image at 4x and compare both files at 100 percent for over-sharpening.",
+   "Switch the method to Topaz Upscale, then Seed Upscale, running and downloading each.",
+   "Compare all files side by side and note the method and setting that looks most natural.",
+   "For finer control, try Edit Studio's Upscale tool and use its Before / After slider."
   ],
   "launchIt": [
-   "Offer a print-ready rescue service: take clients' small web images or scans and deliver an enlarged, checked version, with the original kept intact.",
-   "Add upscaling as the last step of your own image deliveries, so product shots, thumbnails and posters from other studios arrive large enough for print or big screens.",
-   "Sell old-photo restoration as a gift service. Clean the scan first (for example Remove Object or Enhance Skin in Edit Studio), then upscale, and deliver the before and after pair. Tell clients honestly that AI adds detail, so check the result with them before final delivery."
+   "Offer print-ready rescue: enlarge clients' small images and deliver a checked version with the original kept.",
+   "Make upscaling the last step of your own deliveries so posters and thumbnails arrive large enough.",
+   "Sell old-photo restoration: clean the scan first, upscale it, and show the before and after pair, noting AI adds detail."
   ],
   "exercises": [
-   "Easy: Upscale one image with AI Upscaler at 2x and download it. Success: the downloaded file is larger than the original and looks clean at 100 percent.",
-   "Medium: Run one image through AI Upscaler at 2x and 4x, Topaz Upscale and Seed Upscale. Success: you have four downloads and can say which looks most natural and which is over-sharpened.",
-   "Hard: Take a soft scan, clean it in Edit Studio first, then upscale it with your best method and compare with Edit Studio's Upscale tool using Before / After. Success: you deliver one final file plus a short note on the method, setting and why you chose it."
+   "Easy: Upscale one image with AI Upscaler at 2x. Success: the download is larger and clean at 100 percent.",
+   "Medium: Run one image through 2x, 4x, Topaz and Seed Upscale. Success: four files and a note on the most natural one.",
+   "Hard: Clean a soft scan in Edit Studio, upscale it, and compare using Before / After. Success: one final file plus method and reason."
   ],
   "relatedTemplateIds": [
    "17-image-studios::upscale-suite-first-run"
@@ -351,32 +345,31 @@ export const LESSONS_STUDIO = [
   "summary": "Use SmartVid Studio with your own MuAPI key to pick models, preview prices, run batches and compare results across image, video and audio.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "You hear about a new image or video model every week and cannot tell if it is worth using. Testing each one on a different website means separate accounts, different forms and surprise bills. You want one place to try models side by side, see the price before you click, and keep the good results.",
+  "problem": "A new AI model appears every week and you cannot tell if it is worth using. Testing each on a separate site means different accounts, forms and surprise bills. You want one place to compare and see prices first.",
   "concept": [
-   "SmartVid Studio is one workspace for hundreds of AI models across Image, Video, Audio, Avatar, 3D, Tools, Text and More, using your own MuAPI API key. You pick a mode in the left rail, pick a model, and the studio builds the form that model needs.",
-   "Price is visible before you spend. The Generate button shows the cost for your exact settings and batch size, for example Generate x4. If one click would cost more than $0.25 in total, the studio asks you to confirm. If it cannot check the exact price, it always asks.",
-   "Batch size is 1, 2, 4, 6 or 8, with a default of 4. Start with a batch of 1 until you know what a model costs. Duration, resolution and batch size are the main drivers of price, so lower those first when a run looks expensive.",
-   "The catalog is live, so models appear and disappear. Search by name, and if a model you used before is gone, pick a similar one. Optional fields have an Auto choice that leaves them out so the model decides, and a Form / JSON switch lets you copy exact settings or set a field the form does not show.",
-   "In Image and Video modes a Models / Apps switch gives you 76 ready-made apps for tasks such as camera angles, face swap, product shots and transitions. My Generations keeps results with Download, Approve, Reject, Reuse, Re-run, Copy link and Hide. Reuse loads a result's model and settings back into the form, which is the best way to compare models fairly."
+   "SmartVid Studio covers Image, Video, Audio, Avatar, 3D, Tools, Text and More, and builds a form for each model you pick.",
+   "The Generate button shows the price for your exact settings, and a click over $0.25 total asks you to confirm.",
+   "Batch size is 1, 2, 4, 6 or 8 with a default of 4, so start with 1; duration, resolution and batch drive the price.",
+   "The catalog is live and models change; optional fields have an Auto choice and a Form / JSON switch copies exact settings.",
+   "Reuse in My Generations reloads a result's model and settings, which makes fair model comparisons easy."
   ],
   "doIt": [
-   "Open SmartVid Studio from the Image group of the side menu. If the API keys window opens, paste your MuAPI key, click Save and wait for the studio to load. Check that it opens in Image mode.",
-   "Set the batch to 1. Pick a model with the model button, type a prompt such as: ceramic mug on a sunlit windowsill, soft shadows, photorealistic, and read the price on the Generate button before you click Generate.",
-   "Click Reuse on the result, switch to a different model, and Generate again with the same prompt. Repeat once more with a third model so you have three results for one prompt.",
-   "Compare the three in My Generations and click Approve on the best and Reject on the weakest. Use the filters (Approved, Rejected, Unlabeled) to see your shortlist.",
-   "Switch to Video mode and pick an image-to-image video model. Drop your approved image onto the image field, describe the motion, check the price, and Generate with a batch of 1. Lower duration or resolution if the price is higher than you want.",
-   "Go back to Image mode, switch from Models to Apps, search for a product shot or camera angle app, drop in a source image and choose a preset. Generate and compare it with the manual model result.",
-   "Download everything you want to keep. Approve and Reject labels and recent uploads live only in this browser, so downloaded files are your backup."
+   "Open SmartVid Studio, paste your MuAPI key in the API keys window, click Save, and check it opens in Image mode.",
+   "Set batch 1, type ceramic mug on a sunlit windowsill, soft shadows, photorealistic, and read the price before clicking Generate.",
+   "Click Reuse, switch to a different model, and generate again; repeat once more for a third model.",
+   "Approve the best result and Reject the weakest, then use the filters to see your shortlist.",
+   "In Video mode pick an image-to-video model, drop in your approved image, describe the motion, check the price and generate at batch 1.",
+   "Download everything you want to keep, since labels and recent uploads live only in this browser."
   ],
   "launchIt": [
-   "Sell a model comparison to a client who is choosing an AI workflow: show the same prompt across several models with prices, and recommend one with reasons.",
-   "Build a one-workspace campaign: create the image, animate it in Video mode and add a voiceover in Audio mode, all under your own key, then deliver the files with a note of the model and settings used.",
-   "Keep a personal cost log. Record the model, settings, batch size and price of every winning result so you can quote clients accurately and repeat a good setup. Pay-per-generation means you should price your service above your own generation costs plus your time."
+   "Sell a model comparison to a client: one prompt across several models with prices and a reasoned recommendation.",
+   "Build a one-workspace campaign: image, animate it in Video mode, add a voiceover in Audio mode, and deliver with the settings used.",
+   "Keep a cost log of model, settings and price per winner, and price your service above your generation costs plus time."
   ],
   "exercises": [
-   "Easy: Add your key, generate one image with batch 1 and download it. Success: you saw the price on the Generate button before running, and the file is saved.",
-   "Medium: Run one prompt on three models using Reuse, then Approve the best and Reject the worst. Success: My Generations shows the three results labelled and you can say which model you would use and why.",
-   "Hard: Take your approved image into Video mode, run an image-to-video generation and compare it with a ready-made app in Apps mode, noting the price of each. Success: you deliver a short written comparison of quality and cost, with the downloaded files."
+   "Easy: Add your key and generate one image at batch 1. Success: you saw the price first and the file is downloaded.",
+   "Medium: Run one prompt on three models with Reuse and label the best and worst. Success: three labelled results and a stated pick.",
+   "Hard: Animate your approved image in Video mode and compare with an app in Apps mode, noting prices. Success: a short quality and cost comparison."
   ],
   "relatedTemplateIds": [
    "17-image-studios::smartvid-studio-first-run"
@@ -409,33 +402,33 @@ export const LESSONS_STUDIO = [
   "summary": "Pick the right Video Studio mode, generate a short clip from text, a photo or existing footage, then caption and publish it.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "You run a small shop or a channel and you need a fresh 6-second clip every day, but you have no footage, no editor and no budget for a shoot. You paste prompts into random tools, get clips that do not look like your product, and lose an hour comparing models. You need one screen where a prompt, a product photo or an old video can each become a usable clip.",
+  "problem": "You run a small shop or channel and need a fresh 6-second clip every day, but you have no footage, no editor and no shoot budget. You lose an hour comparing models and get clips that do not look like your product.",
   "concept": [
-   "Video Studio reads what you attach and picks the mode for you. Prompt only runs text-to-video, a start-frame image runs image-to-video, an uploaded video runs video-to-video. Attaching or clearing media also resets the model to the first one in that list, so always pick your model again after attaching.",
-   "Use image-to-video whenever the subject has to look exactly like your picture, such as a product, a mascot or a portrait. Text-to-video builds from words alone, so the subject can drift. With an image attached, the prompt only needs to describe the motion.",
-   "The workflow menu holds the special jobs: 'Keyframes (start + end)' for a controlled transformation between two pictures, 'References' to follow the look of reference images, 'Edit video', 'Extend uploaded video' and 'Motion transfer' for footage you already own.",
-   "Controls change with the model. Aspect ratio, duration, resolution and quality only offer what the selected model supports, so a missing button usually means a different model, not a bug. Choose the aspect ratio for where the clip will be posted before you generate.",
-   "The Style Preset (Cinematic, Anime, Realistic, Watercolor, Noir) only appends a phrase like 'cinematic style' to your prompt. It is a hint, not a guarantee. If it fights your prompt, set it to None and describe the look in your own words.",
-   "The common trap is one prompt with three subjects and four actions. Keep one subject and one action, and name the camera move in words such as 'slow dolly in' or 'static shot'."
+   "Video Studio picks the mode for you: prompt only is text-to-video, a start image is image-to-video, an uploaded video is video-to-video.",
+   "Attaching or clearing media resets the model to the first in that list, so pick your model again afterwards.",
+   "Use image-to-video when the subject must look exactly like your picture; the prompt then only describes motion.",
+   "The workflow menu holds special jobs: 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' and 'Motion transfer'.",
+   "Style Preset only appends a phrase like 'cinematic style' to your prompt, so set it to None if it fights your wording.",
+   "Keep one subject and one action per prompt, and name the camera move, such as 'slow dolly in'."
   ],
   "doIt": [
-   "Open Video Studio from the side menu. With nothing attached, type 'A barista pours latte art into a white cup, slow dolly in, warm morning light' and choose 9:16 and a 5s duration. Press Generate and check that the progress overlay finishes and the result screen shows the clip.",
-   "Click Regenerate once for a second take with the same settings. Compare the two takes for the cup shape and the camera move, and keep the better one. Download it right away, because the History strip should not be your only copy.",
-   "Now attach a real product photo as the start frame. Confirm the prompt placeholder changes to 'Describe the motion or effect (optional)', then type 'Slow orbit around the product, soft studio light'. Re-pick your model, since attaching an image switched it.",
-   "Test the same photo and prompt in two different models, changing only the model. Note which one keeps the label and shape of your product intact. That is the model you use for this client.",
-   "Open the workflow menu, choose 'Keyframes (start + end)', attach a start frame and an end frame (for example a plain room and the same room furnished) and describe the transition. Check the clip begins and ends on your two pictures.",
-   "On the result screen click 'Add AI Captions' and wait for the toast 'Preview updated with captions'. Then use 'Open in Render' to continue editing, or 'Publish to Social' to post."
+   "With nothing attached, type 'A barista pours latte art into a white cup, slow dolly in', choose 9:16 and 5s, then press Generate.",
+   "Click Regenerate for a second take, keep the better one and Download it right away.",
+   "Attach a product photo as the start frame, type 'Slow orbit around the product, soft studio light', and re-pick your model.",
+   "Run the same photo and prompt in two models and keep the one that preserves your product's shape.",
+   "In the workflow menu choose 'Keyframes (start + end)', attach two frames, and check the clip starts and ends on them.",
+   "On the result click 'Add AI Captions', then 'Open in Render' or 'Publish to Social'."
   ],
   "launchIt": [
-   "Sell a small pack of vertical product clips: each client sends three product photos, you animate them with image-to-video, caption them and deliver the downloaded files plus one alternate take each.",
-   "Use text-to-video for b-roll on your own channel, such as atmospheric cutaways behind a voice-over, so you spend less time hunting stock footage.",
-   "Offer a clean-up add-on for clients who already have footage: run the video-to-video tools, such as watermark removal on clips they have the rights to, and deliver the cleaned copy.",
-   "Keep a simple log of which model worked best for which type of product so your second delivery to the same client is faster than the first."
+   "Sell a pack of vertical product clips: three client photos animated, captioned and delivered as downloads.",
+   "Use text-to-video for b-roll cutaways on your own channel instead of hunting stock footage.",
+   "Offer clean-up for footage clients own: run watermark removal and deliver the cleaned copy.",
+   "Log which model works best per product type so repeat jobs go faster."
   ],
   "exercises": [
-   "Easy: generate one 5 second text-to-video clip at 9:16 from a one-action prompt, then click Regenerate. Success: you have two downloaded files and can say which take is better and why.",
-   "Medium: animate a product photo in two different models using the same prompt, changing only the model. Success: you can name the model that kept the product shape and explain the difference in one sentence.",
-   "Hard: build a 3 clip captioned vertical mini-campaign for one product (photo animation, keyframes transition and a text-to-video b-roll), each with AI captions added. Success: three captioned downloads that share one look and one aspect ratio."
+   "Easy: generate one 5 second text-to-video clip at 9:16, then Regenerate. Success: two downloads and a reason you prefer one.",
+   "Medium: animate one product photo in two models with the same prompt. Success: you name the model that kept the product shape.",
+   "Hard: make a 3 clip captioned vertical mini-campaign (photo animation, keyframes, b-roll). Success: three captioned downloads in one look and ratio."
   ],
   "relatedTemplateIds": [
    "18-video-studios::video-studio-first-run"
@@ -461,33 +454,33 @@ export const LESSONS_STUDIO = [
   "summary": "Choose a camera body, lens, focal length, movement and film look in Cinema Studio to get a shot that feels shot on location.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "Your AI clips look flat and generic, like stock footage with nothing behind it. Clients who want a moody trailer shot or a luxury product hero ask for anamorphic lenses and a slow push-in, and you do not know how to write that into a prompt. You waste credits on vague prompts that never produce a cinematic frame.",
+  "problem": "Your AI clips look flat and generic. A client asks for a moody trailer shot with anamorphic lenses and a slow push-in, and you do not know how to write that into a prompt, so you burn credits on vague tries.",
   "concept": [
-   "Cinema Studio turns choices into prompt words. When you press generate it writes your camera, lens, focal length, aperture, movement and film look into one long cinematic prompt and sends that to the video model you picked. You choose from lists instead of memorizing technical phrases.",
-   "Camera bodies (such as Grand Format 70mm Film or Classic 16mm Film) and lenses (such as Classic Anamorphic or Extreme Macro) set the overall look. Focal length and aperture set the framing: wide 14 to 24mm feels immersive, 85mm at f/1.4 suits portraits, f/11 keeps everything in focus.",
-   "Movement and Film Look live in the Quick camera builder. Movements include Dolly In, Crane Up, Orbit, FPV Drone, Handheld and Dolly Zoom. Film looks include Anamorphic, Teal & Orange, Moody Noir, Documentary and Golden Hour. Press 'Use This Setup' or the choice is not saved.",
-   "Everything here is wording added to the prompt. It does not change the model's real optics, and two models can render the same camera words differently. If a lens does not show, repeat the look in your scene description or try another model.",
-   "The Video / Image switch is your cheap test bench. Image mode renders a cinematic still, so you can check the look before spending on a video, then use that still as the start frame.",
-   "The common trap is changing five settings at once. Change one cinematography setting at a time so you can see what it actually does, and keep the scene description to one shot."
+   "Cinema Studio writes your camera, lens, focal length, aperture, movement and film look into one long prompt for the model you picked.",
+   "Wide 14 to 24mm feels immersive, 85mm at f/1.4 suits portraits, and f/11 keeps everything in focus.",
+   "Movement (Dolly In, Orbit, FPV Drone, Dolly Zoom) and Film Look (Moody Noir, Golden Hour) live in the Quick camera builder; press 'Use This Setup'.",
+   "These are prompt words only, so models can render the same lens differently; repeat the look in your scene text if needed.",
+   "The Video / Image switch lets you test a look as a cheap still before spending on video.",
+   "Change one cinematography setting at a time and keep the scene to one shot."
   ],
   "doIt": [
-   "Open Cinema Studio and write the scene only: 'A detective lights a cigarette under a flickering streetlamp in the rain'. Do not describe the camera in the prompt yet.",
-   "Click the summary card to open the camera settings. Choose Studio Digital S35, Vintage Prime, 35mm and f/1.4. Check the summary card now shows those choices.",
-   "Open the Quick camera builder, set Movement to Dolly In and Film Look to Moody Noir, then press 'Use This Setup'. Confirm the summary card shows your movement and look.",
-   "Set the aspect ratio to 21:9, pick a model and resolution (pick the resolution after the model, since it resets on model change) and generate. Wait for 'SHOOTING...' to finish and judge whether the push-in and noir grade are visible.",
-   "Switch to Image mode and generate a still of the same scene. Pick a still you like, switch back to Video and attach it as the Start frame to animate that exact look.",
-   "Use Copy Prompt on the result and paste it into your notes under a name like 'noir street, S35, vintage prime, dolly in'. This is your reusable recipe."
+   "Write the scene only: 'A detective lights a cigarette under a flickering streetlamp in the rain'.",
+   "Open camera settings and choose Studio Digital S35, Vintage Prime, 35mm and f/1.4; check the summary card.",
+   "In the Quick camera builder set Movement Dolly In and Film Look Moody Noir, then press 'Use This Setup'.",
+   "Set 21:9, pick the model, then the resolution, and generate; wait for 'SHOOTING...' to finish.",
+   "Switch to Image, make a still you like, then attach it as the Start frame in Video mode.",
+   "Use Copy Prompt and save it as your reusable recipe."
   ],
   "launchIt": [
-   "Package a 'hero shot' service for local brands: one cinematic product or location shot at 21:9 and a vertical 9:16 cut, with the look recipe documented so the client can request the same style again.",
-   "Sell atmospheric b-roll sets for YouTubers and filmmakers: five shots in one film look, delivered as downloaded clips with the matching prompt recipes.",
-   "Use Image mode as a look-development pitch: show a client three stills in different film looks, let them choose, then animate only the winner so you do not burn credits on rejected directions.",
-   "Remember the studio has no extend or edit tools: deliver clips as generated, or download them and use Video Studio for edits."
+   "Package a hero-shot service: one 21:9 cinematic shot plus a 9:16 cut, with the look recipe documented.",
+   "Sell atmospheric b-roll sets in one film look for YouTubers and filmmakers.",
+   "Pitch looks as stills first, then animate only the one the client picks.",
+   "Download clips as generated; this studio has no extend or edit tools."
   ],
   "exercises": [
-   "Easy: generate one shot with Film Look set to Golden Hour and Movement set to Orbit. Success: the summary card shows both settings before you generate and you can point to the warm light in the result.",
-   "Medium: render the same scene twice, once with Classic Anamorphic and once with Warm Cinema Prime, changing nothing else. Success: you can describe one visible difference or honestly note that the model ignored the lens.",
-   "Hard: create a still in Image mode, animate it as a Start frame with a Dolly Zoom, then save the prompt recipe. Success: a downloaded clip, a copied prompt and a one-line note on what you would change next."
+   "Easy: generate one shot with Golden Hour and Orbit. Success: both appear on the summary card and the warm light is visible.",
+   "Medium: render one scene with Classic Anamorphic and again with Warm Cinema Prime. Success: you describe one difference or note the model ignored it.",
+   "Hard: make a still, animate it as a Start frame with Dolly Zoom, and save the recipe. Success: a clip, a copied prompt and one improvement note."
   ],
   "relatedTemplateIds": [
    "18-video-studios::cinema-studio-first-run"
@@ -513,33 +506,33 @@ export const LESSONS_STUDIO = [
   "summary": "Fill a few questions in a Cinema Template, add a start image, and let the studio write the full cinematic prompt, scene beats and voiceover.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A restaurant owner, a realtor or a gym wants a polished promo, but you are not a prompt engineer and writing a full cinematic prompt, scene structure and voice-over for every client takes longer than the job is worth. You need a repeatable structure that turns a client interview and one good photo into a finished clip.",
+  "problem": "A restaurant, realtor or gym wants a polished promo, but writing a full cinematic prompt, scene structure and voice-over for every client takes longer than the job is worth. You need a repeatable structure from one interview and one photo.",
   "concept": [
-   "Cinema Templates is guided. You pick a card from the grid (46 templates, 45 video and 1 movie poster), answer the template's own questions, and the AI Enhancer expands them into an Enhanced Prompt, Scene Beats, a Voiceover and a Negative Prompt.",
-   "Quick Mode asks only the essentials, such as Brand Name, Brand Story and Core Values for a Brand Film. Advanced adds fields like Main Character or Central Conflict. Switching mode resets the form, so choose the mode first and fill the fields after.",
-   "The route depends on the media. Text only goes to text-to-video, an image goes to image-to-video, a video goes to video-to-video, and a badge shows which one will run. Most cinematic templates are image-driven, so a good, well-lit start image is not optional.",
-   "The Video Intent panel (Video Type, Aspect Ratio, Tone, Lighting Preset, Color Grade and more) sets creative direction once and is saved automatically and shared with Storyboard Studio. It is the quickest way to change the feel of a result without rewriting anything.",
-   "A template does not guarantee the duration it describes. A 90 second template does not mean a 90 second clip, so for longer stories you generate scenes separately and assemble them.",
-   "The common trap is editing the prompt first and then changing fields, which rebuilds it and wipes your edit. Fill the fields, set Video Intent, and edit the Enhanced Prompt last, just before Generate."
+   "You pick a card (46 templates), answer its questions, and the AI Enhancer builds the Enhanced Prompt, Scene Beats, Voiceover and Negative Prompt.",
+   "Quick Mode asks the essentials, Advanced adds fields; switching mode resets the form, so choose it first.",
+   "Media decides the route: text is text-to-video, an image is image-to-video, a video is video-to-video, shown by a badge.",
+   "Most cinematic templates need a good, well-lit start image.",
+   "Video Intent (Tone, Lighting Preset, Color Grade) is saved automatically and is the fastest way to change the feel.",
+   "A 90 second template does not mean a 90 second clip; generate scenes separately for long stories."
   ],
   "doIt": [
-   "Open Cinema Templates, find the Brand Film card and click it (heart it to add it to Favorites). Stay in Quick Mode.",
-   "Fill Brand Name 'Harbor Bakery', Brand Story 'A family bakery that has fed the same street since 1998, one loaf at a time', and Core Values 'warmth, patience, craft'. If you skip a required field Generate will say 'Please fill in required fields'.",
-   "Under Media Sources add a bright photo of the shopfront or a fresh loaf as the start image. Check the route badge reads Image -> Video.",
-   "In Video Intent set Tone to luxury or emotional, Lighting Preset to Golden Hour and the Aspect Ratio you will post in. Look for the note 'Video intent is saved automatically'.",
-   "Open the Output panel and read the Enhanced Prompt and Scene Beats. Trim anything that does not match the client's brand, and watch the length counter for the too-long warning.",
-   "Click Generate, review the preview, then Download. Press Save so you can reopen the project for the next revision."
+   "Open the Brand Film card in Quick Mode (heart it for Favorites).",
+   "Fill Brand Name 'Harbor Bakery', a one-line Brand Story and Core Values 'warmth, patience, craft'.",
+   "Under Media Sources add a bright shopfront photo and check the badge reads Image -> Video.",
+   "In Video Intent set Tone, Lighting Preset Golden Hour and your Aspect Ratio.",
+   "Read the Enhanced Prompt and Scene Beats, trim what does not fit, and edit last because changes elsewhere rebuild it.",
+   "Click Generate, Download, and press Save to reopen the project later."
   ],
   "launchIt": [
-   "Offer a 'local business promo' package: one client questionnaire, one photo, one Brand Film or Industry Specific template, delivered as a downloaded clip plus the voiceover text the studio drafted.",
-   "Reuse the same template for several clients in one niche (restaurants, salons, real estate) and change only the fields and start image, so your time per project drops.",
-   "For longer pieces, generate each scene template separately and assemble them in Render or Timeline, delivering them as a short film or a multi-scene ad.",
-   "Use the Movie Poster template to add a key-art deliverable (poster ratios are 2:3 or 1:1) to a film or event project."
+   "Offer a local business promo package: questionnaire, one photo, one template, a clip plus the drafted voiceover text.",
+   "Reuse one template across clients in a niche, changing only fields and start image.",
+   "For longer pieces, generate scenes separately and assemble them in Render or Timeline.",
+   "Add a Movie Poster key-art deliverable (2:3 or 1:1) to film or event projects."
   ],
   "exercises": [
-   "Easy: open a template, fill Quick Mode with a made-up brand and generate with a start image. Success: a downloaded clip and a route badge you can explain.",
-   "Medium: generate the same template twice with two different Tone and Lighting Preset combinations. Success: you can show a client both looks and say which one fits better.",
-   "Hard: pick a Narrative & Story or Scene Construction template, generate three separate scenes, and assemble them in Render or Timeline. Success: one exported clip with three connected scenes."
+   "Easy: fill a Quick Mode template for a made-up brand and generate. Success: a downloaded clip and you can explain the route badge.",
+   "Medium: generate one template with two Tone and Lighting combinations. Success: you can show both looks and pick one.",
+   "Hard: generate three scenes from Narrative & Story templates and assemble them in Render. Success: one exported clip with three scenes."
   ],
   "relatedTemplateIds": [
    "18-video-studios::cinema-templates-first-run"
@@ -562,33 +555,33 @@ export const LESSONS_STUDIO = [
   "summary": "Turn a one-paragraph idea into a 3 to 12 frame storyboard with shot types, camera moves and narration, then export a client-ready shot sheet.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "You pitch a 30-second ad concept in an email and the client replies 'I cannot picture it'. Or you generate video clips one by one, then discover the story does not flow and the character changes face between shots. You need a cheap way to show and fix the plan before any expensive video generation.",
+  "problem": "You pitch a 30-second ad concept and the client replies 'I cannot picture it'. Or you generate clips one by one and the story does not flow and the character changes face. You need to fix the plan before paying for video.",
   "concept": [
-   "Storyboard Studio has two stages. First you describe the story and press 'Generate storyboard', and the studio plans the shots. Then you work on the board, one card per frame with Shot, Camera, Seconds, 'What we see', narration and director notes.",
-   "It plans 3 to 12 frames. With an OpenAI key the story is written for your idea. Without one the studio uses a built-in story arc (Hook, Setup, Problem, Turn, Detail, Action, Experience, Scale, Payoff) and says so, so the result is generic until you edit the frames.",
-   "Put the length in your description ('a 30-second launch ad') and the studio sets the total length. Use Customize for Video type, Tone, Total length, Frames, Audience and Call to action. The planner follows about one frame per 5 seconds.",
-   "The box 'Characters, setting and look (kept the same in every frame)' is repeated in every frame prompt. Combine it with 'Use the previous frame as a reference' in Generation settings, and use Compare frames to check consistency.",
-   "This studio makes still frames, not video. The plan becomes video through '▶ Animate' on a single frame, or 'Send to video studio' which opens Cinema Templates with a 'Storyboard Loaded' banner.",
-   "The common trap is relying on browser saving. Projects live in this browser only, so export JSON or a PDF shot sheet as a backup."
+   "Stage one is the brief and 'Generate storyboard'; stage two is the board with Shot, Camera, Seconds and 'What we see' per frame.",
+   "With an OpenAI key the story is custom; without one a generic story arc is used, so edit the frames.",
+   "Write the length in the idea ('a 30-second launch ad') and use Customize for type, tone, frames and call to action.",
+   "'Characters, setting and look' repeats in every frame; add 'Use the previous frame as a reference' for consistency.",
+   "Frames are stills; '▶ Animate' or 'Send to video studio' turns them into video.",
+   "Projects save in this browser only, so export JSON or a PDF shot sheet."
   ],
   "doIt": [
-   "Open Storyboard Studio and type 'A 30-second launch ad for a trail-running shoe, a runner at dawn on a mountain ridge'. Open Customize and set Video type Commercial, Tone Upbeat, Frames 6 and add a Call to action.",
-   "In 'Characters, setting and look' write 'Mara, 30s, red jacket, short dark hair. Misty mountain ridge at sunrise.' Untick 'Also generate frame images' if you want to edit the plan first, then click 'Generate storyboard'.",
-   "Read each card. Change one 'What we see' to a single clear visual, set shot types for variety (Wide Shot, Close-Up, Low Angle) and use '✨ Start from shot preset' on any blank description.",
-   "Open Generation settings, tick 'Use the previous frame as a reference', then click 'Generate all frames'. Watch the progress count and use 'Retry failed' if any frame fails.",
-   "Open the tools menu and choose 'Compare frames' to put two frames side by side. Check Mara's jacket and hair match, and regenerate the frame that drifts.",
-   "Check the timeline strip total against your target length, name the project and press Save, then use Export and choose 'PDF shot sheet' and 'JSON' for the client and for backup."
+   "Type 'A 30-second launch ad for a trail-running shoe'; in Customize set Commercial, Upbeat, 6 frames and a call to action.",
+   "In 'Characters, setting and look' write 'Mara, 30s, red jacket, short dark hair. Misty ridge at sunrise.' then Generate storyboard.",
+   "Edit each 'What we see' to one clear visual and vary shots; use '✨ Start from shot preset' on blanks.",
+   "Tick 'Use the previous frame as a reference', click 'Generate all frames', and 'Retry failed' if needed.",
+   "Open Compare frames to check Mara matches, and regenerate any frame that drifts.",
+   "Check the timeline total, then Save and Export 'PDF shot sheet' and 'JSON'."
   ],
   "launchIt": [
-   "Sell the storyboard as a paid pre-production step: send the client the PDF shot sheet for approval before you generate any video, and only then quote the production.",
-   "Package a 'concept pitch' for agencies and small brands: three storyboards in different tones (Upbeat, Luxury, Humorous) so the client chooses a direction.",
-   "Use the CSV shot list as a working document for a freelance team, with one row per shot with camera and seconds.",
-   "Turn approved frames into video with '▶ Animate' on key frames, or 'Send to video studio' to continue in Cinema Templates."
+   "Sell the storyboard as paid pre-production: client approves the PDF shot sheet before any video is made.",
+   "Pitch three boards in different tones (Upbeat, Luxury, Humorous) so the client picks a direction.",
+   "Give freelancers the CSV shot list with camera and seconds per shot.",
+   "Animate approved key frames or send the board to Cinema Templates."
   ],
   "exercises": [
-   "Easy: generate a 4 frame storyboard from a one-line idea and edit the 'What we see' text on two frames. Success: the timeline total is within a few seconds of your target length.",
-   "Medium: write a Characters, setting and look note, generate all frames with the previous-frame reference on, and use Compare frames. Success: you can name one frame that drifted and fix it with Regenerate.",
-   "Hard: create a 6 frame board, export the PDF shot sheet and JSON, then animate one frame with '▶ Animate'. Success: two exported files and one animated clip that matches its frame."
+   "Easy: generate a 4 frame board from one line and edit two descriptions. Success: the timeline total is near your target length.",
+   "Medium: add a character note, generate all frames with the previous-frame reference, and Compare. Success: you fix one drifting frame.",
+   "Hard: make a 6 frame board, export the PDF and JSON, and animate one frame. Success: two files and one clip matching its frame."
   ],
   "relatedTemplateIds": [
    "18-video-studios::storyboard-studio-first-run"
@@ -611,33 +604,33 @@ export const LESSONS_STUDIO = [
   "summary": "Write one motion prompt, choose duration and resolution, and turn a product photo, poster or illustration into a 3 to 12 second clip.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You have great photos of a product, a poster or artwork, but social platforms reward motion and you have no video. Hiring an editor for a slow pan on every image is overkill, and the tools you tried either warp the subject or ignore what you asked for. You need a simple way to add one controlled move to a still.",
+  "problem": "You have strong product photos and posters but platforms reward motion and you have no video. Hiring an editor for a slow pan on every image is overkill, and other tools warp the subject or ignore your prompt.",
   "concept": [
-   "Animate Studio is image-to-video in its simplest form. You supply one image (an upload, a photoshoot from Photo Studio, or a frame sent from Storyboard Studio), write a Motion Prompt, pick Duration (3, 5, 10 or 12 seconds) and Resolution (480p, 720p or 1080p) and press Animate.",
-   "By default it uses Seedance Lite. Press the Model button until it reads 'Choose a model' to pick another image-to-video model and reveal advanced fields such as Negative Prompt, Seed and Guidance Scale. If you switch but do not pick a model, it silently uses the default.",
-   "The motion prompt should name one motion. The five suggestion chips are good starts: slow pan, zoom with focus pull, drift with parallax, fade in with light bloom, floating dust. A chip fills the box only when you click it, and in default mode an empty prompt uses the slow pan.",
-   "Test cheap, finish high. The page offers all durations and resolutions to every model and does not check support, so start at 5s and 480p, and raise them for the keeper. If a model rejects a setting, step back.",
-   "Large moves on complex images cause morphing. The fix is a gentler prompt, a shorter duration, a different model or a Negative Prompt such as distortion or flicker.",
-   "Models named Reference, First Last Frame or Omni Reference need extra inputs this page does not collect. For those, go to Video Studio."
+   "Animate is image-to-video: one image, a Motion Prompt, Duration (3, 5, 10, 12s) and Resolution (480p, 720p, 1080p), then Animate.",
+   "The default is Seedance Lite; press the Model button to 'Choose a model', and actually pick one or it falls back silently.",
+   "Describe one motion; a chip fills the box only when clicked, and an empty prompt in default mode uses the slow pan.",
+   "Test at 5s and 480p first, since the page does not check what each model supports.",
+   "Morphing comes from big moves on complex images; use a gentler prompt, shorter length or a Negative Prompt.",
+   "Reference, First Last Frame and Omni Reference models need extra inputs, so use Video Studio."
   ],
   "doIt": [
-   "Open Animate Studio, choose Upload image and add a clean, high-contrast product photo of 10 MB or less. Check a small preview appears under the picker.",
-   "Click the chip 'Zoom into the subject with gentle focus pull' so the Motion Prompt box fills in. Keep Duration at 5 seconds and Resolution at 480p, then press Animate.",
-   "Watch the result card. Look for the subject staying stable and the length and resolution shown in the details line. If the subject distorts, shorten the prompt to a subtler move and run again.",
-   "Press the Model button to 'Choose a model', pick one other image-to-video model, keep the same image and prompt, and press Animate again. Compare both clips in your generation history.",
-   "Pick your preferred model, add a Negative Prompt 'distortion, flicker', raise Resolution to 1080p (or 720p if it errors) and animate the final version. Press Download straight away.",
-   "If you have a photoshoot made in Photo Studio, switch the source to 'From Photo Studio', choose it from the drop-down and animate it with 'Particle dust floating in light beams'."
+   "Choose Upload image and add a clean product photo under 10 MB; check the preview appears.",
+   "Click the chip 'Zoom into the subject with gentle focus pull', keep 5s and 480p, and press Animate.",
+   "Check the subject stays stable; if it warps, use a subtler move and run again.",
+   "Press Model to 'Choose a model', pick another, and compare both clips with the same image and prompt.",
+   "Add Negative Prompt 'distortion, flicker', raise to 720p or 1080p for the final, and Download.",
+   "Try 'From Photo Studio' with a saved photoshoot and 'Particle dust floating in light beams'."
   ],
   "launchIt": [
-   "Offer a 'photos to motion' pack to small shops: each product photo becomes a 5 second looping clip for stories and listings, delivered as downloads.",
-   "Animate your own poster, artwork or album cover to make a looping visual for your channel or a streaming audio post.",
-   "Turn approved storyboard frames into clips for a pitch reel, keeping the camera move from the frame's own notes.",
-   "Join several short clips into one piece in Timeline, since each Animate clip is a single move."
+   "Offer photos-to-motion packs: each product photo becomes a 5 second clip for stories and listings.",
+   "Animate your own poster or cover art for a looping visual on your channel.",
+   "Turn approved storyboard frames into clips for a pitch reel.",
+   "Join several clips in Timeline, since each clip is one move."
   ],
   "exercises": [
-   "Easy: animate one photo with a suggestion chip at 5s and 480p. Success: a downloaded clip where the subject does not visibly warp.",
-   "Medium: run the same photo and prompt in the default model and one chosen model. Success: you can state which model kept the subject truer and by how much you raised the resolution for the final.",
-   "Hard: animate three product photos with three different single motions and a shared Negative Prompt, then join them in Timeline. Success: one 15 second sequence with no distorted frames."
+   "Easy: animate one photo with a chip at 5s and 480p. Success: a downloaded clip where the subject does not warp.",
+   "Medium: run one photo and prompt in two models. Success: you name the truer model and raise its resolution for the final.",
+   "Hard: animate three product photos with three single motions and join them in Timeline. Success: a 15 second sequence with no distortion."
   ],
   "relatedTemplateIds": [
    "18-video-studios::animate-studio-first-run"
@@ -660,33 +653,33 @@ export const LESSONS_STUDIO = [
   "summary": "Upload a face image and a voice recording in Avatar Studio, choose a model, and produce a captioned talking-presenter video.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You need a presenter for explainers, product intros or course lessons, but you do not want to film yourself every time, and a single retake costs an afternoon. You have a good portrait and a script, and want a recurring on-screen presenter who delivers the lines without a camera.",
+  "problem": "You need a presenter for explainers, product intros or lessons, but you do not want to film yourself every time and each retake costs an afternoon. You have a good portrait and a script and want it delivered without a camera.",
   "concept": [
-   "Avatar Studio is one form: choose a model, upload a Source Video/Image, upload Audio (for lip sync) and click 'Generate Avatar Video'. It animates the face you supply. It does not design avatars and has no avatar library.",
-   "There are two kinds of models. Image-driven models such as Kling Avatar, Infinite Talk Image to Video and WAN 2.2 Speech to Video animate a still photo from audio. Video lip sync models such as VEED LipSync, Creatify LipSync, LatentSync and InfiniteTalk Video to Video re-sync an existing clip to new audio.",
-   "The audio drives the mouth, and you must bring your own. Text cannot be typed to be spoken here, so create the voice in Audio Studio first. Clean audio without background music gives better lip matching.",
-   "The form shows only what the selected model needs. The prompt box appears with FLUX 3 Avatar, the Native Audio toggle only for supporting models, and the Advanced panel may be empty. If a control is missing, check the model.",
-   "Generate is not blocked when audio is missing. You can spend a generation on a silent result, so always check the audio is uploaded before you click.",
-   "To change how the avatar looks, make or edit the face in Character Studio or Image Studio first. Well-lit, front-facing photos work best."
+   "One form: choose a model, upload 'Source Video/Image' and 'Audio (for lip sync)', then 'Generate Avatar Video'.",
+   "Image models (Kling Avatar, Infinite Talk) animate a photo; video models (VEED, Creatify, LatentSync) re-sync a clip.",
+   "You bring the audio; text cannot be typed to be spoken, so make the voice in Audio Studio first.",
+   "The form shows only what the model needs, so a missing prompt or Native Audio control means a different model.",
+   "Generate is not blocked without audio, so check the upload to avoid a wasted run.",
+   "To change the look, edit the face in Character Studio or Image Studio first."
   ],
   "doIt": [
-   "In Audio Studio, generate a 20 second narration of your script, for example 'Hi, I am Sam from Brightside Dental, and here are three tips for healthier gums', and download it.",
-   "Open Avatar Studio and click the model button. Choose Kling Avatar v2 Standard (or keep the default LTX LipSync for a first test) and note the form that appears.",
-   "Upload a clear, front-facing, well-lit portrait under 'Source Video/Image', then upload the narration under 'Audio (for lip sync)'. Confirm both uploads show before continuing.",
-   "Click 'Generate Avatar Video' and wait for 'Avatar generated successfully!'. Play the result and check the mouth matches the words and the face stays stable.",
-   "Click '💬 Add AI Captions', wait for the preview to update, then press Download Video or Publish to Social.",
-   "Test a second model with the same photo and audio and keep the cleaner one. Always use a short audio clip first before a long script."
+   "In Audio Studio generate a 20 second narration of your script and download it.",
+   "Open Avatar Studio and choose Kling Avatar v2 Standard, or keep the default LTX LipSync for a first test.",
+   "Upload a front-facing, well-lit portrait and then the narration; confirm both show.",
+   "Click 'Generate Avatar Video', wait for 'Avatar generated successfully!', and check lips and face.",
+   "Click '💬 Add AI Captions', wait for the preview, then Download Video or Publish to Social.",
+   "Repeat with a second model on the same inputs and keep the cleaner one."
   ],
   "launchIt": [
-   "Offer a recurring presenter service: a client gives you a headshot and approved script, you produce a weekly 20 to 40 second captioned update video without anyone filming.",
-   "Create course or tutorial intros with one consistent presenter, delivering the video and the caption file so the client can reuse them.",
-   "Build a re-voice service with a video lip sync model: replace the speech in an existing clip when a script changes, rather than re-shooting.",
-   "Get explicit permission to use anyone's face or voice, and state in your offer that the presenter is AI-generated if the client needs that disclosure."
+   "Offer a recurring presenter: a client headshot and script become a weekly captioned update.",
+   "Create course or tutorial intros with one consistent presenter.",
+   "Re-voice existing clips with a video lip sync model when a script changes.",
+   "Get permission to use any face or voice, and disclose AI presenters where needed."
   ],
   "exercises": [
-   "Easy: make a 10 second talking portrait with the default model. Success: the downloaded video shows lips moving with the audio.",
-   "Medium: generate the same photo and audio in two models and add AI Captions to the better one. Success: you can name which model matched lips best and the captioned preview updates.",
-   "Hard: produce a 30 second spokesperson clip with a script written, voiced in Audio Studio and captioned here. Success: a downloaded captioned video where the audio is clean and the face is stable throughout."
+   "Easy: make a 10 second talking portrait with the default model. Success: the lips follow the audio.",
+   "Medium: run the same photo and audio in two models and caption the better. Success: you name the better match and captions update.",
+   "Hard: produce a 30 second voiced, captioned spokesperson clip. Success: a download with clean audio and a stable face."
   ],
   "relatedTemplateIds": [
    "18-video-studios::avatar-studio-first-run"
@@ -712,33 +705,33 @@ export const LESSONS_STUDIO = [
   "summary": "Use Portrait Image mode to make a photo talk, or Video mode to re-sync a clip to new audio, and choose a resolution that fits.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "A client wants their promo in Spanish, or you fixed a script after the shoot, and now the voice no longer matches the speaker's mouth. Re-filming is expensive and subtitles alone feel cheap. Or you only have one headshot and need it to deliver a greeting. You need the lips to match the new sound.",
+  "problem": "A client wants their promo in Spanish, or a script changed after the shoot and the voice no longer matches the mouth. Re-filming is costly and subtitles alone feel cheap. Or you only have a headshot that needs to deliver a greeting.",
   "concept": [
-   "Lip Sync Studio has two input modes. Portrait Image takes one face photo plus audio and makes a talking video. Video takes an existing video plus new audio and changes the mouth movement to match it. The toggle at the top decides which models you see.",
-   "Switching mode resets the model to the first in that group, so choose your mode first and your model second. Models are grouped as Portrait Image models and Video models, and a video-only model cannot be used with a photo.",
-   "You must supply the audio. Create speech from text or a cloned voice in Audio Studio, download it, and upload it here. The optional prompt only describes talking style or motion and appears only for models that accept it.",
-   "Resolution appears only for models that offer it. Infinite Talk and Wan 2.2 give 480p and 720p, LTX gives 480p, 720p and 1080p. Higher resolution looks sharper but takes longer, so test at the default and raise it for the final.",
-   "Input quality decides the result. Clear, front-facing portraits with the face uncovered and large in frame, clean audio with little noise, and clips kept under about 60 seconds are the studio's own recommendations.",
-   "Jobs are remembered if you refresh ('Resuming N pending generation(s)...'), but History only holds 30 entries in this browser. Download anything important."
+   "Portrait Image mode turns one photo plus audio into a talking video; Video mode re-syncs the mouth in a clip to new audio.",
+   "Switching mode resets the model to the first in that group, so choose mode first, then model.",
+   "You supply the audio from Audio Studio; the optional prompt only describes talking style and appears on some models.",
+   "Resolution shows only for models that offer it, such as Infinite Talk (480p, 720p) and LTX (up to 1080p).",
+   "Clear front-facing faces, clean audio and clips under about 60 seconds give the best results.",
+   "History keeps 30 entries in this browser only, so download what matters."
   ],
   "doIt": [
-   "In Audio Studio, create a 20 second greeting such as 'Thanks for your order, here is how to get started', and download it. Keep it free of music.",
-   "Open Lip Sync Studio, keep '🖼 Portrait Image' selected, upload a front-facing photo (10 MB or less) and the audio file. Keep the default model and resolution.",
-   "Click 'Generate ✨', wait for the canvas to fill, and check the mouth is in time with the words. Press '↓ Download' (the file is named like lipsync-<id>.mp4).",
-   "Switch to '🎬 Video' and upload a short clip of someone speaking (50 MB or less) and a translated or re-recorded audio file. Pick a Video-group model such as Sync Lipsync and generate.",
-   "Raise the resolution on a model that offers it, for example Infinite Talk from 480p to 720p, and regenerate with '↻ Regenerate' to compare sharpness against time taken.",
-   "Use '💬 Add AI Captions' on the best result, then download."
+   "In Audio Studio create a 20 second greeting without music and download it.",
+   "Keep '🖼 Portrait Image', upload a front-facing photo and the audio, and use the default model.",
+   "Click 'Generate ✨', check the lips match, and '↓ Download'.",
+   "Switch to '🎬 Video', upload a short clip and new audio, pick a Video-group model like Sync Lipsync, and generate.",
+   "On a model with resolution, such as Infinite Talk, rerun at 720p with '↻ Regenerate' and compare.",
+   "Add '💬 Add AI Captions' to the best result and download."
   ],
   "launchIt": [
-   "Offer language versions of a client's short ads: they supply the video and the translated audio, you deliver a lip-synced version per language.",
-   "Create personalised greeting or onboarding videos from one approved portrait and a recorded message for each customer segment.",
-   "Fix post-production script changes without a reshoot by replacing the speech in the original clip, and charge it as a revision service.",
-   "Always confirm the client owns the footage and has permission for any voice used, and keep the original audio file with your delivery."
+   "Offer language versions of a client's short ads: they send translated audio, you return a lip-synced cut.",
+   "Make personalised greeting videos from one approved portrait and a recorded message.",
+   "Fix script changes without a reshoot by replacing the speech and charge it as a revision.",
+   "Confirm the client owns the footage and has permission for any voice used."
   ],
   "exercises": [
-   "Easy: make a portrait speak a 10 second audio clip at the default settings. Success: a downloaded MP4 where the lips follow the audio.",
-   "Medium: re-sync a 15 second clip to new audio in Video mode, using one model. Success: the downloaded clip shows lip movement matching the new audio and the original background intact.",
-   "Hard: make the same portrait video at two resolutions and add captions to the better one. Success: two downloads, a note on the time difference and one captioned final."
+   "Easy: make a portrait speak a 10 second clip on defaults. Success: a downloaded MP4 where the lips follow the audio.",
+   "Medium: re-sync a 15 second clip to new audio in Video mode. Success: matching lips with the background intact.",
+   "Hard: render one portrait at two resolutions and caption the better one. Success: two downloads, a time note and one captioned final."
   ],
   "relatedTemplateIds": [
    "18-video-studios::lip-sync-studio-first-run"
@@ -761,33 +754,32 @@ export const LESSONS_STUDIO = [
   "summary": "Choose the right model in Audio Studio to generate narration, a short jingle or sound effects, then download clean files for your edit.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "Your videos look decent but sound amateur. Royalty-free music never quite fits, hiring a voice artist for every revision is slow, and sound effects are scattered across sites. You need narration, a music bed and a few effects in the same afternoon, from one place.",
+  "problem": "Your videos look decent but sound amateur. Royalty-free music never fits, a voice artist for every revision is slow, and effects are scattered across sites. You need narration, a music bed and a few effects in one afternoon.",
   "concept": [
-   "Audio Studio is one form that changes with the model. Music models (such as Suno Create Music, MiniMax Music, Lyria) show Style and Duration. Speech models (MiniMax, ElevenLabs, Gemini, Fish Audio) show voices. Sound effect models (Suno Generate Sounds, MM Audio V2) take short descriptions. Switching model resets the model-specific options.",
-   "For speech, the prompt is the actual words to be spoken. Write numbers and acronyms the way you want them said and keep the script short for clearer speech. For music, the prompt is a description: put genre, mood, tempo and instruments in it.",
-   "There are no tone, emotion or pitch controls on current models, and the studio shows a hint instead. Put the delivery in the prompt (for example 'in a warm, slow, cheerful voice') or choose a model with its own expressive settings such as Eleven v4 or Gemini TTS.",
-   "Duration buttons are fixed at 15s, 30s, 60s and 120s, and each model decides what it can really make. Lyria 3, for example, is described as producing clips up to 30 seconds. Generate the nearest length and trim later.",
-   "Edit tools such as Add Vocals, Add Instrumental, Voice Cloning and Mashup need an input track ('MP3, WAV, M4A up to 20MB'). If you only have text, first generate a track with Suno Create Music, download it, then upload it.",
-   "The built-in Audio Editor is a simple trim and fade preview. For real mixing, download and use Timeline Studio or Workbench. History is kept only in this browser, so download what you like."
+   "The form changes with the model: music models show Style and Duration, speech models show voices, effect models take short descriptions.",
+   "For speech the prompt is the words spoken, so write numbers and acronyms the way you want them said.",
+   "For music, put genre, mood, tempo and instruments in the prompt.",
+   "There are no tone, emotion or pitch controls, so write delivery into the prompt or use Eleven v4 or Gemini TTS.",
+   "Edit tools like Add Vocals or Voice Cloning need an input track (MP3, WAV, M4A up to 20MB).",
+   "The built-in Audio Editor is basic; download and mix in Timeline Studio, since history is browser-only."
   ],
   "doIt": [
-   "Choose a speech model such as Minimax Speech HD or Eleven v4, paste a 30 second script in the Prompt and pick a Voice. Click 'Generate Audio', then listen and note any mispronounced words.",
-   "Fix the script, not the model: respell the problem names or numbers the way they should sound, regenerate, and press 'Download Audio' on the good take.",
-   "Switch to Suno Create Music and enter 'calm lo-fi beat with soft piano, 80 bpm, warm and gentle' as the prompt. Pick Style Ambient and Duration 60s, generate and download.",
-   "Choose Suno Generate Sounds and type 'A car passing by'. Toggle Loop if you need a loopable effect, generate and download. Do the same for two more effects such as a door closing and room ambience.",
-   "Take the narration into Lip Sync Studio or Avatar Studio if you need a talking presenter, or into Timeline Studio to mix it with the music bed and effects.",
-   "Name each download by purpose (vo-intro, bed-lofi, sfx-car) so you can find it later."
+   "Choose Minimax Speech HD or Eleven v4, paste a 30 second script, pick a Voice and click 'Generate Audio'.",
+   "Respell any mispronounced names in the script, regenerate, and 'Download Audio'.",
+   "Switch to Suno Create Music, prompt 'calm lo-fi beat with soft piano, 80 bpm', Style Ambient, Duration 60s, and generate.",
+   "Choose Suno Generate Sounds, type 'A car passing by', toggle Loop if needed, and download.",
+   "Name files by purpose (vo-intro, bed-lofi, sfx-car) and mix them in Timeline Studio."
   ],
   "launchIt": [
-   "Sell a narration-and-music bundle: a client sends a script, you deliver the voice-over, a matching music bed and two or three effects as separate files for their editor.",
-   "Create short intros, outros and jingles (15 to 30 seconds) for podcasts and channels, with two style options for the client to choose from.",
-   "Produce consistent voice tracks for a talking avatar series, so every episode uses the same narrator and a repeatable process.",
-   "If you clone a voice, only do it with the owner's clear permission, and keep that permission on record."
+   "Sell a bundle: voice-over, music bed and two or three effects as separate files.",
+   "Create 15 to 30 second intros and jingles for podcasts and channels, with two style options.",
+   "Produce consistent narration for a talking avatar series.",
+   "Clone a voice only with the owner's clear permission, on record."
   ],
   "exercises": [
-   "Easy: generate a 15 second voice-over from a 3 sentence script and download it. Success: a clear file with every word pronounced correctly.",
-   "Medium: generate a 30 second music bed from a prompt that names genre, mood, tempo and instruments. Success: a downloaded file and one sentence about how the Style choice changed the feel.",
-   "Hard: produce a voice-over, a 30 second music bed and two sound effects for one 30 second video, and mix them in Timeline Studio. Success: one exported video where the voice stays clearly audible over the music."
+   "Easy: generate a 15 second voice-over from a 3 sentence script. Success: a clear file with every word pronounced correctly.",
+   "Medium: generate a 30 second music bed naming genre, mood, tempo and instruments. Success: a download and one note on how Style changed it.",
+   "Hard: make a voice-over, music bed and two effects for a 30 second video and mix them in Timeline Studio. Success: the voice stays clear over the music."
   ],
   "relatedTemplateIds": [
    "18-video-studios::audio-studio-first-run"
@@ -813,33 +805,32 @@ export const LESSONS_STUDIO = [
   "summary": "Pick a named preset in Effects Studio and get a styled image, a 5 second effect clip or an animated motion graphic without writing a long prompt.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "You want scroll-stopping content, a figurine version of a client's portrait, a melting-cake product teaser, a Dolly In on a still, but writing prompts for each style is slow and inconsistent. You need a catalogue of ready effects you can try on one photo in minutes.",
+  "problem": "You want scroll-stopping content: a figurine version of a client's portrait, a melting-cake teaser, a Dolly In on a still. But writing a prompt for each style is slow and inconsistent. You need ready effects to try on one photo in minutes.",
   "concept": [
-   "Effects Studio is preset-driven: you click a named effect, upload one image, optionally add a short prompt and press Generate. There are six tabs: Image Effects, Nano Banana and Kontext Effects give still images, and Video Effects, Motion Controls and Video FX v2 give videos. Choose the tab by output type first.",
-   "On the video tabs the optional prompt is dropped into the effect's template, so describe the subject (a ceramic coffee mug), not the camera. On Kontext Effects the prompt is the instruction, so write it specifically, such as 'make the person look 20 years older'; an empty prompt sends only the effect name.",
-   "Video tabs always return a 720p, 5 second clip. If you need 10 seconds or a choice of resolution, use AI VFX Studio. Each effect can time out after about 3 minutes, so retry with a simpler photo if it fails.",
-   "Input photo quality matters most for face effects: clear, well lit, front-facing and high resolution. Images are limited to 10 MB and videos to 50 MB.",
-   "Compare shows input and output side by side for the latest result, so try several effects on the same photo and decide with Compare. The Advanced panel (Guidance, Steps, Seed, Negative Prompt, Effect Strength) is saved in your browser, and a fixed Seed helps repeat a look.",
-   "A top toggle switches to Motion graphics mode, where you describe an animated title, chart or logo reveal and can Remix a previous result. You can only remix results whose animation code was saved."
+   "Click an effect, upload one image, add an optional prompt and Generate; the first three tabs give images, the last three videos.",
+   "On video tabs the prompt fills the effect template, so name the subject, not the camera.",
+   "On Kontext Effects write a specific instruction like 'make the person look 20 years older'.",
+   "Video tabs always give a 720p, 5 second clip; use AI VFX Studio for 10 seconds.",
+   "Use clear, well-lit, front-facing photos (images 10 MB, videos 50 MB), then Compare results.",
+   "Motion graphics mode makes animated titles and charts from text and can Remix saved results."
   ],
   "doIt": [
-   "Open Effects Studio and the Nano Banana tab. Use Search effects... to find '3D Figurine', click the card, upload a clear portrait and press Generate. Press Compare to judge how strongly it changed the photo.",
-   "Press Add to Library or Download on the best result so you do not lose it.",
-   "Switch to the Video Effects tab, search 'cake', pick Cakeify, upload a photo of an everyday object and type the subject in 'Optional prompt...'. Generate and wait up to 3 minutes.",
-   "Open Motion Controls, click Dolly In, upload a product photo and prompt 'a ceramic coffee mug'. Review the 5 second clip, then use 'Insert into Timeline' to keep editing.",
-   "Try Kontext Effects with Time of Day or Background Change and a specific prompt, for example 'change the background to a sunset beach'.",
-   "Switch the top toggle to Motion graphics, choose 16:9 and 8s, type 'Animated sales dashboard with glowing bar charts and rising numbers' and press Generate. Then switch to Edit, pick the result and ask 'make bars gold'."
+   "On Nano Banana search '3D Figurine', upload a clear portrait, Generate, then Compare and Download.",
+   "On Video Effects pick Cakeify, upload an object photo, type the subject, and allow up to 3 minutes.",
+   "On Motion Controls click Dolly In, upload a product photo, prompt 'a ceramic coffee mug', then 'Insert into Timeline'.",
+   "On Kontext Effects choose Background Change and prompt 'change the background to a sunset beach'.",
+   "Switch to Motion graphics, 16:9 and 8s, prompt 'Animated sales dashboard with glowing bar charts', then Edit to 'make bars gold'."
   ],
   "launchIt": [
-   "Sell social-profile makeovers: figurine, comic and decade looks for creators and small teams, delivered as a set of styled stills from one portrait.",
-   "Create short effect-clip teasers for products and pets using the video tabs, and caption and publish them as content for a client or your own channel.",
-   "Offer animated chart intros and logo reveals from Motion graphics mode as a quick add-on for presentations and videos.",
-   "Keep a list of your best effect and photo pairings, and use Add to Library so repeat jobs start from known results."
+   "Sell social-profile makeovers: figurine, comic and decade looks from one portrait.",
+   "Make short effect-clip teasers for products and pets, then caption and publish them.",
+   "Offer animated chart intros and logo reveals as a quick add-on.",
+   "Use Add to Library for your best effect and photo pairings."
   ],
   "exercises": [
-   "Easy: apply one still effect to one portrait and press Compare. Success: a downloaded styled image and a sentence on what changed.",
-   "Medium: apply three different video effects to the same photo and pick the best with a one-line reason. Success: three clips, one chosen, all saved or downloaded.",
-   "Hard: build a 3 clip teaser from one product photo using a Motion Controls move, a Video Effects preset and a Motion graphics title, assembled in Timeline. Success: one exported video with all three parts."
+   "Easy: apply one still effect to a portrait and Compare. Success: a downloaded image and a note on what changed.",
+   "Medium: apply three video effects to one photo and choose the best. Success: three clips, one chosen with a reason.",
+   "Hard: build a 3 part teaser (Motion Controls move, Video Effects preset, Motion graphics title) in Timeline. Success: one exported video."
   ],
   "relatedTemplateIds": [
    "18-video-studios::effects-studio-first-run"
@@ -865,33 +856,32 @@ export const LESSONS_STUDIO = [
   "summary": "Use AI VFX Studio to apply a camera move, a VFX element or a viral transformation to one photo, with control of aspect, length and quality.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You make short promos and action-style content, and a still image of a car, a building or a person is not exciting enough. Real VFX or even a basic camera move would need software and hours you do not have. You want a Dolly In, an explosion or a transformation on a photo you already own, in the platform shape you need.",
+  "problem": "You make promos and action-style content, and a still of a car, a building or a person is not exciting enough. Real VFX or even a camera move would need software and hours you do not have, in the platform shape you need.",
   "concept": [
-   "AI VFX Studio has an input bar at the top and a gallery of effect cards in three tabs: AI Effects (64 transformations such as Hulk Transformation or Cakeify), Motion Controls (47 camera moves such as Dolly In, 360 Orbit, FPV Drone Cam) and VFX (9 elements such as Building Explosion, Tornado, Levitate).",
-   "The flow is always the same: click an effect card, add one image by upload or https link, optionally name the subject and press Generate. Without a card or an image it shows 'Select an effect first' or 'Add an image (upload or https URL) first'. You cannot type a custom effect.",
-   "The prompt box is not a scene description. It is dropped into the effect's template, so give it a short noun phrase such as 'a red sports car'. If an effect ignores your prompt, reword it that way.",
-   "Match the image to the effect. Car Explosion works best when the image clearly shows a car, building effects need a building, and transformations need a clear person. A sharp, well-lit image with a clear subject matters most.",
-   "Controls are Aspect (9:16 default, 16:9, 1:1), Duration (5s or 10s), Size (480p default or 720p) and Quality (Medium default or High). Defaults are quick for testing. Choose Aspect first, test on defaults, then rerender the keeper at 720p and High.",
-   "Output is 480p or 720p, not full HD, and one image at a time. To enlarge a finished clip, use an upscaler in Video Tools."
+   "Three tabs: AI Effects (64), Motion Controls (47) and VFX (9, such as Building Explosion and Tornado).",
+   "Click a card, add one image by upload or https link, optionally name the subject, and Generate.",
+   "The prompt fills the effect template, so use a short noun phrase like 'a red sports car'.",
+   "Match the image to the effect: a car for Car Explosion, a clear person for transformations.",
+   "Aspect (9:16, 16:9, 1:1), Duration (5s, 10s), Size (480p, 720p) and Quality (Medium, High) default to quick tests.",
+   "Output is 480p or 720p, so upscale finished clips in Video Tools."
   ],
   "doIt": [
-   "Open AI VFX Studio and the Motion Controls tab. Click Dolly In, upload a clean photo of a watch, type 'a black leather watch' as the prompt and set Aspect to 16:9 Landscape.",
-   "Keep 5s, 480p and Medium for a first test and press Generate. Wait for Video ready and judge whether the move is smooth and the product holds its shape.",
-   "If it is good, regenerate with Size 720p and Quality High, then press Download on the result card.",
-   "Open the VFX tab and click Car Explosion. Paste an https link to a clear car photo instead of uploading it, test on defaults, then repeat at 720p High if you like it.",
-   "Open the AI Effects tab, pick Hulk Transformation or Kamehameha, upload a clear half-body photo and keep 9:16 Portrait for short-form platforms.",
-   "Set Duration to 10s on the best idea to see if a longer clip works, and download all keepers because the results grid only holds this visit."
+   "On Motion Controls click Dolly In, upload a watch photo, prompt 'a black leather watch', and set 16:9 Landscape.",
+   "Test on 5s, 480p, Medium, then rerun the keeper at 720p and High and Download.",
+   "On the VFX tab pick Car Explosion, paste an https link to a clear car photo, and test on defaults.",
+   "On AI Effects pick Hulk Transformation, upload a half-body photo, and keep 9:16 Portrait.",
+   "Try Duration 10s on the best idea and download keepers, since the grid holds only this visit."
   ],
   "launchIt": [
-   "Offer a 'hero teaser' product package: one photo becomes a camera-move clip at 720p High in the client's aspect ratio, delivered as a download.",
-   "Create action-style intros and openers for gaming, car and event channels using VFX tab effects on scene photos you have the rights to use.",
-   "Make quick meme or fan-style clips for your own channel from AI Effects and test which transformations earn the most attention.",
-   "Upscale or caption the final in Video Tools, and combine several VFX clips in Timeline for a longer sequence."
+   "Offer a hero teaser: one product photo becomes a 720p High camera-move clip in the client's ratio.",
+   "Make action-style intros for gaming, car and event channels from photos you have rights to.",
+   "Test which transformations earn the most attention for your own channel.",
+   "Upscale or caption in Video Tools and join clips in Timeline."
   ],
   "exercises": [
-   "Easy: generate a Zoom In or Dolly In clip from a product photo on default settings. Success: a downloaded clip where the product stays recognisable.",
-   "Medium: render the same image and effect on the defaults and at 720p High. Success: a short written comparison of sharpness against waiting time.",
-   "Hard: create three clips (one camera move, one VFX, one AI Effect) in a single aspect ratio and assemble them in Timeline. Success: one exported sequence with a consistent shape and no unusable shot."
+   "Easy: generate a Dolly In clip from a product photo on defaults. Success: a downloaded clip where the product stays recognisable.",
+   "Medium: render one image and effect on defaults and at 720p High. Success: a short note comparing sharpness and waiting time.",
+   "Hard: make three clips (camera move, VFX, AI Effect) in one aspect ratio and join them in Timeline. Success: one consistent sequence."
   ],
   "relatedTemplateIds": [
    "18-video-studios::ai-vfx-studio-first-run"
@@ -914,33 +904,32 @@ export const LESSONS_STUDIO = [
   "summary": "Use Video Tools to upscale, restyle, reframe, caption or translate existing footage, and make a character perform a real motion with Recast.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A client sends a soft, low-resolution video and wants it sharp, captioned and in another shape for a new platform. Or you want your mascot to perform a dance that someone already filmed. Re-shooting is not an option, and bouncing between several tools eats the budget. You need to improve and transform footage that already exists.",
+  "problem": "A client sends a soft, low-resolution video and wants it sharp, captioned and in a new shape for another platform. Or you want your mascot to perform a dance someone already filmed. Re-shooting is out of the question.",
   "concept": [
-   "Video Tools opens on the Tools tab, where a model button chooses one of 13 tools: upscalers (AI Video Upscaler, Pro, Topaz Video Upscale, Wan 3.0 Upscale), editors (WAN 2.2 Edit Video, Luma Modify Video), Luma Flash Reframe, AI Clipping, Remix Video, HeyGen Video Translate, Seedance Watermark Remover and AI Captions (Vadoo). Upload a Source Video and press Process Video.",
-   "Most tools show very few options and run with defaults, and the Prompt box appears only on tools that take one, such as WAN 2.2 Edit Video and Luma Modify Video. Upscalers change quality, not content, so a result that looks the same as the input is normal; try the Pro or Topaz tool.",
-   "Recast drives one Character image with the motion of a Motion video. Choose Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate. Orientation video follows the video, Orientation image follows the image, and Runway Act Two takes no prompt.",
-   "Motion control rebuilds a performance with one or more character images. Motion transfer recreates the choreography and camera movement with new characters. Objects swap keeps the scene as filmed and swaps characters, products or clothes. The Seedance models allow 4 to 15 or 4 to 30 seconds, and more reference images give a better match.",
-   "Plan the order of work: do edits and captions first and upscale last, so you do not repeat expensive steps. Download each result before the next step.",
-   "Video files are limited to 50 MB, so trim or compress large clips. The Free AI Captions window, also behind the 'Add AI Captions' button in other studios, runs Whisper in your browser, so nothing is uploaded and no credits are used."
+   "The Tools tab has 13 tools, from upscalers and WAN 2.2 Edit Video to Luma Flash Reframe, HeyGen Video Translate and AI Captions (Vadoo).",
+   "Most tools run on defaults, and the Prompt box shows only for WAN 2.2 Edit Video and Luma Modify Video.",
+   "Upscalers change quality, not content, so try Pro or Topaz if the result looks the same.",
+   "Recast makes one Character image perform a Motion video using Kling 3.0 Pro Motion Control, Runway Act Two or Wan2.2 Animate.",
+   "Motion control has Motion transfer and Objects swap; more reference images match better.",
+   "Videos are limited to 50 MB; do edits and captions first, then upscale last."
   ],
   "doIt": [
-   "Open Video Tools, keep AI Video Upscaler, upload a short low-resolution clip under 50 MB and press Process Video. Compare the result at full size and download it.",
-   "On the result, click 'Add AI Captions'. In the window pick your video, press 'Generate captions — free', fix any wrong words in Script & Words, choose a look in Motion & Style such as Hormozi, and press 'Render video — free'.",
-   "Choose WAN 2.2 Edit Video or Luma Modify Video, upload a clip and write 'make it look like a watercolor painting' in the prompt. Process and judge how well the style holds.",
-   "Open the Recast tab, upload a dance clip as Motion video and a sharp, well-lit mascot image as Character image, keep Kling 3.0 Pro Motion Control and set Orientation to follow the video. Generate and review.",
-   "Open Motion control, select Objects swap, upload a clip as Motion video and product reference images as Character images, choose Seedance 2.5 Motion Control and a duration that fits your clip. Generate.",
-   "Remove or request permission before you use anything with a watermark, and only process footage you have the right to modify."
+   "Keep AI Video Upscaler, upload a short clip under 50 MB, press Process Video, and compare at full size.",
+   "On the result click 'Add AI Captions', press 'Generate captions — free', fix words, pick Hormozi, and 'Render video — free'.",
+   "Choose WAN 2.2 Edit Video, upload a clip, prompt 'make it look like a watercolor painting', and Process.",
+   "On Recast upload a dance clip and a sharp mascot image, keep Kling 3.0 Pro Motion Control, set Orientation follow the video, and Generate.",
+   "On Motion control pick Objects swap, upload a clip and product images, choose Seedance 2.5 Motion Control, and Generate."
   ],
   "launchIt": [
-   "Offer a footage rescue service: upscale, caption and deliver a client's old videos in a clean file, with the captions also exported as SRT or VTT.",
-   "Sell recast videos for brands with a mascot: you use a real performance as the motion source and deliver the mascot version for social media.",
-   "Create product-swap variants of one filmed clip with Objects swap, so a brand can test several products in the same scene.",
-   "Translate and caption videos for other language audiences, and agree on checks for accuracy with the client before publishing."
+   "Offer footage rescue: upscale and caption old videos, with SRT or VTT files included.",
+   "Sell recast videos for brands with a mascot, driven by a real performance.",
+   "Create product-swap variants of one clip with Objects swap.",
+   "Only process footage you have the right to modify, and check translations with the client."
   ],
   "exercises": [
-   "Easy: upscale one short clip and caption it with the free AI Captions window. Success: one downloaded captioned video that is visibly sharper.",
-   "Medium: run a Recast with a mascot image and a short motion clip, trying both Orientation options. Success: you can say which orientation gave the better match.",
-   "Hard: use Motion control Objects swap on a 5 to 10 second clip with several reference images, then upscale and caption the result. Success: one finished video with the swapped product and captions."
+   "Easy: upscale one short clip and caption it with the free AI Captions window. Success: a captioned download that is visibly sharper.",
+   "Medium: run Recast with a mascot and a motion clip using both Orientation options. Success: you say which matched better.",
+   "Hard: run Motion control Objects swap on a 5 to 10 second clip, then upscale and caption it. Success: one video with the swapped product and captions."
   ],
   "relatedTemplateIds": [
    "18-video-studios::video-tools-first-run"
@@ -963,33 +952,33 @@ export const LESSONS_STUDIO = [
   "summary": "Download videos or audio you have the right to use, get a transcript with speaker labels, and export subtitles, notes or an article.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "You collect interviews, podcasts and your own platform uploads to repurpose, but they live at links. You copy text by hand, retype subtitles and lose time hunting for the right moment. You need the file, a searchable transcript with who said what, and subtitles or notes, all in one place.",
+  "problem": "You repurpose interviews, podcasts and your own uploads, but they live at links. You retype subtitles, copy text by hand and lose time hunting for the right moment. You need the file, a searchable transcript and subtitles in one place.",
   "concept": [
-   "SmartVidDownloader runs on the SmartVidDownloader server, not on your computer. Downloads, transcripts and speech models live on the server, and 'Open File' opens a file in a new browser tab so you can save it. You must be signed in and on the allowlist, and the session lasts 8 hours.",
-   "Everyone with access shares one app: the same history, subscriptions, settings and cookies. A deleted file ('Also delete files') is removed for everyone with no recycle bin, so use Remove without that option unless the whole team agrees.",
-   "The download flow is Add URL, Fetch, choose Download Video or Download Audio, then Start Download. After Fetch you see the formats the site really offers, a Time range under Advanced Options, and subtitles. If the chosen quality is not delivered the app falls back to the best available.",
-   "One-Click Download uses your default type, quality and container and is needed to paste several links at once. Playlists must be previewed first, then you tick videos or set a Range. Subscriptions queue new uploads from a channel or feed, with filters and 'Download only the latest video'.",
-   "A transcript turns speech into text with speaker labels. 'Adjust speakers' changes only the labels, the words stay the same. Check labels before exporting, since similar or overlapping voices can be wrong. Export gives .txt, .md or .srt, or Video + Subs with Soft or Hard (burned-in) captions.",
-   "AI skills (Overview, Bullet Points, Generate FAQ, Create a mindmap, Translate, Rewrite as an article) run on the built-in AI, so transcript text is sent to OpenAI when you run one. Only download and reuse content you have the right to use, and use Manual approval for the agent on a shared server."
+   "It runs on the SmartVidDownloader server, so files live there and 'Open File' lets you save them from a browser tab.",
+   "Everyone allowed in shares one app (history, settings, cookies), and 'Also delete files' removes files for everyone.",
+   "The flow is Add URL, Fetch, Download Video or Audio, Start Download; if the format is unavailable it uses the best available.",
+   "One-Click Download allows several links; playlists need a preview; Subscribe queues new uploads from a channel.",
+   "Transcripts add speaker labels; 'Adjust speakers' changes labels only, and export gives .txt, .md, .srt or Video + Subs.",
+   "AI skills run on built-in OpenAI, so only use content you have the right to use."
   ],
   "doIt": [
-   "Open SmartVidDownloader from the side menu and wait for the app to load. Click 'Add URL', paste the link to a video you own or are licensed to use, and click 'Fetch'.",
-   "Pick Download Video, open Advanced Options, and set a Time range such as 00:00 to 05:00 if you only need part of it. Click 'Start Download' and follow progress in the queue. Use 'Retry Download' or 'Troubleshoot' if it fails.",
-   "When it finishes, click 'Open File' and save it from the browser tab, since the file is on the server and not on your computer.",
-   "Open the finished item and click 'Transcribe'. Wait through the steps Preparing audio, Detecting speech and Identifying speakers. Use 'Adjust speakers' if two voices are mixed up, and edit wrong words in the transcript.",
-   "Click 'Export', pick the Subtitles style and the .srt format, or pick Video + Subs with Hard captions for a burned-in version. Check the Export Preview before saving.",
-   "In the transcript sidebar run 'Overview' and then 'Rewrite as an article', and use 'Export as Markdown'. Optionally, add a channel under 'Subscribe' with 'Download only the latest video'."
+   "Open SmartVidDownloader, click 'Add URL', paste a link to a video you own, and click 'Fetch'.",
+   "Pick Download Video, set a Time range like 00:00 to 05:00 in Advanced Options, and 'Start Download'.",
+   "When finished, click 'Open File' and save it from the browser tab.",
+   "Click 'Transcribe', use 'Adjust speakers' if voices are mixed, and fix wrong words.",
+   "Click 'Export', choose Subtitles in .srt, or Video + Subs with Hard captions, and check the preview.",
+   "Run 'Overview' then 'Rewrite as an article' in the sidebar and 'Export as Markdown'."
   ],
   "launchIt": [
-   "Offer a transcript and notes service for creators and podcasters: you deliver a cleaned transcript, SRT subtitles and an article or bullet-point summary of each episode.",
-   "Provide captioned versions of a client's own long videos, with soft captions for platforms that support them and burned-in captions for social media.",
-   "Build a research pack for a team: source footage downloaded within the rules, searchable transcripts and FAQ or mind map summaries.",
-   "Respect rights and privacy: work only with content you own or are licensed to use, keep cookies files limited to accounts your team may share, and export deliverables in the formats the client asked for."
+   "Offer transcript and notes for podcasters: cleaned transcript, SRT subtitles and a summary per episode.",
+   "Deliver captioned versions of a client's long videos, soft for platforms and hard for social.",
+   "Build research packs: licensed source footage, searchable transcripts and FAQ or mind map summaries.",
+   "Work only with content you own or are licensed to use."
   ],
   "exercises": [
-   "Easy: download one short video you are allowed to use and save it from 'Open File'. Success: a playable file on your computer.",
-   "Medium: transcribe the video, fix two wrong words and one speaker label, and export an .srt. Success: a subtitle file that plays correctly with the video.",
-   "Hard: turn a 10 minute talk into a package of an .srt, a Markdown article and an FAQ. Success: three files, with the article checked against the transcript for accuracy."
+   "Easy: download one short video you may use and save it with 'Open File'. Success: a playable file on your computer.",
+   "Medium: transcribe it, fix two words and one speaker label, and export an .srt. Success: the subtitles play correctly with the video.",
+   "Hard: turn a 10 minute talk into an .srt, a Markdown article and an FAQ. Success: three files with the article checked against the transcript."
   ],
   "relatedTemplateIds": [
    "18-video-studios::smartviddownloader-first-run"
@@ -1009,34 +998,34 @@ export const LESSONS_STUDIO = [
   "slug": "19-quick-generators::01-text-to-image",
   "order": 1,
   "title": "Go from a rough idea to a generated image in minutes",
-  "summary": "Use the Text to Image launcher to pick a model or a proven example prompt, then open Image Studio with everything pre-filled and generate your first image.",
+  "summary": "Use the Text to Image launcher to pick a model or a proven example prompt, then open Image Studio pre-filled and generate your first image.",
   "time": "~15 minutes",
   "prerequisites": [],
-  "problem": "You run a small coffee shop and need a hero image for tomorrow's promo post. You have a vague idea (\"cozy cafe, morning light\") but you do not know which of dozens of image models to pick, and a blank prompt box makes you freeze. You need a fast way to start from something that already works, instead of guessing at model names.",
+  "problem": "You run a small coffee shop and need a hero image for tomorrow's promo post. You have a vague idea (\"cozy cafe, morning light\") but dozens of model names and a blank prompt box leave you stuck. You need a starting point that already works.",
   "concept": [
-   "Text to Image is a menu, not a generator. It has no prompt box, no ratio and no Generate button. Every card and button opens Image Studio, where the real generation happens. Knowing this saves you from hunting for controls that are not there.",
-   "The Available Models grid shows 27 featured models out of the 84 text-to-image models in Image Studio. Cards carry a family badge (Flux, Nano, Seedream, Midjourney, OpenAI, Ideogram, Google and others), so you can compare families by name before committing.",
-   "Example Prompts are templates, not finished work. Clicking Try this puts the prompt text and the badge model into Image Studio. Treat the wording as a pattern and swap the subject for your own.",
-   "Model pre-selection only works when Image Studio has a text-to-image model with the exact same name. Some cards (for example SDXL, GPT-4o, Ideogram v3, Sora, Veo 3) have no match, so Image Studio opens on your last-used or default model. Always glance at the model button before you generate.",
-   "GTM Boost is the marketing shortcut: you describe an idea, pick an angle, audience and goal, click Boost, and Apply sends a conversion-focused prompt to Image Studio. Without an OpenAI key it uses a built-in template instead of AI-written text."
+   "Text to Image is a menu, not a generator: it has no prompt box or Generate button, and every card opens Image Studio.",
+   "The Available Models grid shows 27 featured models out of the 84 text-to-image models in Image Studio, tagged by family.",
+   "Example Prompts are templates: Try this puts the prompt and the badge model into Image Studio, and you swap in your own subject.",
+   "A model is pre-selected only if Image Studio has the same name; cards like SDXL or Ideogram v3 open on your last-used model instead.",
+   "GTM Boost turns a rough marketing idea into a prompt and sends it to Image Studio when you click Apply."
   ],
   "doIt": [
-   "Open #/text-to-image and scan the Available Models grid. Note two or three families that sound right for your job, for example one Flux model and one Ideogram model if you need text on the image.",
-   "Click Try this on an Example Prompts card that is closest to your idea (a cityscape example is fine for a cafe street scene). Image Studio opens with the prompt in the box and the model selected when the name matches.",
-   "Rewrite the prompt for your subject. Example: \"Cozy neighborhood cafe interior, warm morning light through the window, steaming latte on a wooden table, shallow depth of field, photographic\". Keep it one scene, not five.",
-   "Check the model button in Image Studio. If it shows a different model than the card you clicked, re-pick the model there. Then set the aspect ratio for where the image will live (square for a feed post, tall for a story).",
-   "Click Generate in Image Studio. Check the result for the subject, the light and any garbled details. If it is close but not right, change one thing in the prompt and generate again rather than rewriting everything.",
-   "For a marketing angle, go back and try GTM Boost: type \"Spring latte promo for local commuters\", pick an angle and goal, click Boost, then Apply. Compare that prompt's result against your hand-written one."
+   "Open #/text-to-image and scan the Available Models grid for two families that fit your job.",
+   "Click Try this on the example closest to your idea; Image Studio opens with the prompt filled in.",
+   "Rewrite it for your subject, e.g. \"Cozy cafe interior, warm morning light, steaming latte on a wooden table\".",
+   "Check the model button in Image Studio, then set the aspect ratio for where the image will be used.",
+   "Click Generate and check the subject, light and any garbled details; change one thing at a time to refine.",
+   "Try GTM Boost with \"Spring latte promo for commuters\", click Boost, Apply, and compare results."
   ],
   "launchIt": [
-   "Use the winning image as the visual for a promo post, a menu banner or a thumbnail. Always generate at the ratio of the final placement so you do not crop later.",
-   "Package it as a small service: for each local business, deliver three on-brand image options from three different models so the client can pick. Showing a comparison is easier to sell than showing one image.",
-   "Keep a note of the prompts that worked. A personal library of reusable prompt patterns lets you turn around the next client request in minutes."
+   "Use the winning image as a promo post, menu banner or thumbnail, generated at the final ratio.",
+   "Sell local businesses three image options from three models so they can choose from a comparison.",
+   "Save the prompts that worked as a personal library for faster client turnarounds."
   ],
   "exercises": [
-   "Easy: Open #/text-to-image, click Try this on any example, and confirm Image Studio opens with the prompt filled in. Success: you generate one image there and can name the model that made it.",
-   "Medium: Click three different model cards and check Image Studio's model button each time. Success: you list which cards pre-selected correctly and which opened on a different model, and you generate the same prompt on two models to compare them.",
-   "Hard: Use GTM Boost to write a prompt for a real product or business you know, Apply it, then generate three variations at the aspect ratio of a real placement. Success: you pick one final image, and can explain in one line why it beat the other two."
+   "Easy: Click Try this on any example and generate in Image Studio. Success: one image exists and you can name its model.",
+   "Medium: Click three model cards and check the model button each time. Success: you note which pre-selected correctly.",
+   "Hard: Use GTM Boost for a real business and generate three variations at a real ratio. Success: you pick one and justify it."
   ],
   "relatedTemplateIds": [
    "19-quick-generators::text-to-image-first-run"
@@ -1056,34 +1045,33 @@ export const LESSONS_STUDIO = [
   "slug": "19-quick-generators::02-image-to-image",
   "order": 2,
   "title": "Pick the right way to edit or restyle a photo you already have",
-  "summary": "Learn which route to take for a photo edit: Edit Studio for focused tools, or Image Studio with a reference image for free-form restyling.",
+  "summary": "Learn which route fits a photo edit: Edit Studio for focused tools, or Image Studio with a reference image for free-form restyling.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "A client sends you a plain product photo and asks for three things: remove the messy background, make a watercolor version for a poster, and a cleaner look for the website. You could try one tool for everything and fight it, or you could know which of the two editing routes fits each request before you start.",
+  "problem": "A client sends a plain product photo and wants the messy background removed, a watercolor poster version, and a cleaner web look. One tool will not do all of it. You need to know which of the two editing routes fits each request.",
   "concept": [
-   "Image to Image is a launcher, not an editor. It has no upload, prompt box or Generate button. Its job is to show you what edits exist and send you to the studio where they run.",
-   "There are two destinations. Get Started Free and Start Editing open Edit Studio, which holds focused photo tools. Model cards, Example Transformations and GTM Boost open Image Studio, where you restyle a photo with a free-form prompt.",
-   "The Available Models grid mixes editing models (Nano Banana Edit, Flux Kontext, GPT Image Edit, Seededit, Qwen Image Edit and more) with ready-made AI tools: AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot. The tools map to Edit Studio's Remove Background, Face Swap, Change Dress, Enhance Skin and Product Shot.",
-   "Image Studio opens in text-to-image mode. It switches to image-to-image models only when you add a reference image. An example prompt arrives with no photo attached, so you must add your photo before generating or you will just make a brand-new image.",
-   "Clicked models are usually not pre-selected. Of the editing cards, only Flux Redux and Flux Pulid match Image Studio's starting list. For the rest, add your reference image first, then choose the editing model with the model button."
+   "Image to Image is a launcher: it has no upload, prompt box or Generate button, only links to the studios.",
+   "Get Started Free and Start Editing open Edit Studio; model cards, examples and GTM Boost open Image Studio.",
+   "The grid mixes editing models (Nano Banana Edit, Flux Kontext, Seededit) with tools like AI Background Remover and AI Face Swap.",
+   "Image Studio switches to image-to-image models only after you add a reference image; examples arrive with no photo attached.",
+   "Most clicked models are not pre-selected, so add your image first, then pick the editing model with the model button."
   ],
   "doIt": [
-   "Sort your request into one of two buckets. A defined job like \"remove the background\" or \"swap the dress\" belongs in Edit Studio. A style change like \"make this a watercolor painting\" belongs in Image Studio with a reference image.",
-   "For the defined job, open #/image-to-image and click Start Editing. In Edit Studio choose the matching tool, for example Remove Background, upload the product photo and run it. Check the edges around the product at full size.",
-   "For the style change, click the example \"Convert to watercolor painting style with soft colors\". Image Studio opens with that text in the prompt box.",
-   "Add your photo as a reference image in Image Studio. Confirm the model list has switched to image-to-image models, then choose an editing model with the model button, for example Nano Banana Edit or a Flux Kontext model.",
-   "Edit the prompt to name what must stay. Example: \"Watercolor painting style with soft colors, keep the product shape and the label text readable\". Click Generate and check that the product is still recognizable.",
-   "Remember the example prompt is read once and then cleared, so copy any wording you like into your own notes before you leave the page."
+   "Sort the request: a defined job like Remove Background goes to Edit Studio, a style change goes to Image Studio.",
+   "For the defined job, click Start Editing, choose Remove Background, upload the photo and check the edges at full size.",
+   "For the style change, click the example \"Convert to watercolor painting style with soft colors\".",
+   "In Image Studio add your photo as a reference image and pick an editing model such as Nano Banana Edit.",
+   "Add what must stay, e.g. \"keep the product shape and label text readable\", click Generate, and check the product is recognizable."
   ],
   "launchIt": [
-   "Offer a \"photo refresh\" package: clean cutout from Edit Studio plus one stylized version from Image Studio, delivered as a matched set the client can use on a website and a poster.",
-   "Use restyled versions as content for your own channel: a before and after of the same photo in two styles is an easy, honest post.",
-   "Always keep the original photo and show clients the result next to it. If the edit is small, offer an Upscale Suite pass so the final file is big enough for print."
+   "Offer a photo refresh package: a clean cutout from Edit Studio plus a stylized version from Image Studio.",
+   "Post a before and after of one photo in two styles as honest content for your channel.",
+   "Keep the original, and add an Upscale Suite pass when the final file needs to be bigger for print."
   ],
   "exercises": [
-   "Easy: Open #/image-to-image and click Start Editing. Success: you reach Edit Studio, upload one photo and run Remove Background on it.",
-   "Medium: Click the watercolor example, add your own photo as a reference image in Image Studio, and choose an editing model. Success: the generated image keeps your subject but changes the style, and you can say which model you used.",
-   "Hard: Take one photo and produce two deliverables, a clean cutout in Edit Studio and a restyled poster version in Image Studio. Success: both come from the same source photo, the subject is intact in each, and you write one line explaining why each job went to a different studio."
+   "Easy: Click Start Editing and run Remove Background on one photo in Edit Studio. Success: you get a clean cutout.",
+   "Medium: Use the watercolor example with your own reference photo in Image Studio. Success: subject kept, style changed, model named.",
+   "Hard: Make a cutout in Edit Studio and a restyled poster in Image Studio from one photo. Success: both intact, with a line on why each studio."
   ],
   "relatedTemplateIds": [
    "19-quick-generators::image-to-image-first-run"
@@ -1103,34 +1091,34 @@ export const LESSONS_STUDIO = [
   "slug": "19-quick-generators::03-text-to-video",
   "order": 3,
   "title": "Start a video clip from words with a model and prompt ready to go",
-  "summary": "Use the Text to Video launcher to choose a video model or example prompt, then generate a clip in Video Studio with duration and ratio set properly.",
+  "summary": "Use the Text to Video launcher to choose a video model or example prompt, then generate a clip in Video Studio with duration and ratio set.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "You need a five-second background clip for a promo video, but you have no footage and no budget for a shoot. There are over a hundred text-to-video models, each with different names and strengths, and you do not know where to begin or how to describe a moving shot so it comes out usable.",
+  "problem": "You need a five-second background clip for a promo video, but you have no footage and no budget for a shoot. With over a hundred models and no idea how to describe motion, you do not know where to begin.",
   "concept": [
-   "Text to Video is a starting page, not a generator. It has no prompt box, duration, ratio or Generate button. Every control opens Video Studio, where the clip is actually made.",
-   "The page shows 28 featured models out of the 115 text-to-video models in Video Studio, tagged by family (Kling, Sora, Veo, Seedance, Wan, Hailuo, Runway, Pixverse and others). Durations and resolutions depend on the model, so you decide those in Video Studio, not here.",
-   "Five Example Prompts show how to write for video. A good one describes a camera move and a scene, such as a drone shot flying over a futuristic city at sunset, not just a still picture.",
-   "Pre-selection is partial. A card opens Video Studio with that model only if the name matches. Several cards (Kling v2.1 to v3.0, Seedance v1.5 and v2.0, Hailuo 02 and 2.3) have no match, so Video Studio falls back to its default, Seedance Lite. Check the model button every time.",
-   "Pick this launcher when you start from words. If you already have a picture, use Image to Video. If you already have footage, use Video to Video. Choosing the right entry point avoids wasted generations."
+   "Text to Video is a starting page: no prompt box, duration, ratio or Generate button, and every control opens Video Studio.",
+   "It shows 28 featured models out of the 115 text-to-video models in Video Studio; durations and resolutions depend on the model.",
+   "Example Prompts show how to write for video, like a drone shot flying over a futuristic city at sunset.",
+   "Some cards (Kling v2.5, Seedance v2.0, Hailuo 2.3) have no match, so Video Studio opens on Seedance Lite; check the model button.",
+   "Use this launcher when you start from words; pick Image to Video for a picture and Video to Video for footage."
   ],
   "doIt": [
-   "Open #/text-to-video and read the five Example Prompts. Pick the one whose camera movement is closest to what you need, then click Try this.",
-   "In Video Studio, confirm the model button. If it opened on Seedance Lite when you wanted another model, search for and pick the model you want.",
-   "Rewrite the prompt for your clip. Example: \"Slow push-in on a steaming espresso cup on a wooden counter, morning window light, soft background blur\". Describe subject, camera move and light in one or two sentences.",
-   "Set the aspect ratio and duration in Video Studio for the final placement, for example vertical for a Reel or Short, widescreen for a website header.",
-   "Click Generate and watch the first result. Check for the camera move you asked for, any warping on the subject and whether the ending frame is usable.",
-   "If it misses, change one thing only: the camera move, or the subject, or the model. Generating with several changes at once makes it impossible to learn what helped."
+   "Open #/text-to-video and click Try this on the example whose camera movement is closest to your need.",
+   "In Video Studio, confirm the model button and re-pick the model if it opened on Seedance Lite.",
+   "Rewrite the prompt, e.g. \"Slow push-in on a steaming espresso cup, morning window light, soft background blur\".",
+   "Set aspect ratio and duration in Video Studio for the placement, such as vertical for a Reel.",
+   "Click Generate and check the camera move, any warping on the subject and the last frame.",
+   "If it misses, change only one thing: camera move, subject or model."
   ],
   "launchIt": [
-   "Use the clip as a B-roll layer, a looping background or a short ad opener. Download it and bring it into your editor with your voiceover and text.",
-   "Offer \"motion options\" to clients: three short clips from different models for the same brief, so they choose a look before you build the full video.",
-   "Collect your best camera-move phrases (push-in, drone flyover, slow pan) in a personal list. That vocabulary is the real skill that makes each future prompt faster."
+   "Use the clip as B-roll, a looping background or an ad opener in your editor.",
+   "Offer clients three short clips from different models for one brief so they choose a look first.",
+   "Keep a personal list of camera-move phrases like push-in and drone flyover for faster prompts."
   ],
   "exercises": [
-   "Easy: Click Try this on any example prompt and generate it in Video Studio. Success: you get a finished clip and can name the model that produced it.",
-   "Medium: Click a model card with no exact match (for example a Kling v2.5 card) and check what Video Studio selected. Success: you correct the model with the model button and generate a clip on the model you intended.",
-   "Hard: Write a prompt for a real product or place, generate it at the ratio of a real placement, then regenerate once with only the camera move changed. Success: you have two clips that differ mainly in camera movement and you can say which works better and why."
+   "Easy: Click Try this and generate in Video Studio. Success: you have a finished clip and can name its model.",
+   "Medium: Click a model card with no exact match and fix the model in Video Studio. Success: the clip uses the model you intended.",
+   "Hard: Prompt a real product, generate at a real ratio, then regenerate changing only the camera move. Success: you explain which clip is better."
   ],
   "relatedTemplateIds": [
    "19-quick-generators::text-to-video-first-run"
@@ -1153,31 +1141,31 @@ export const LESSONS_STUDIO = [
   "summary": "Use the Image to Video launcher to find motion wording, then attach your own image in Video Studio and animate it with an image-to-video model.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "You have a strong product photo or illustration, but social feeds reward movement and a still image gets scrolled past. You want a short animated version without reshooting anything. The trap is that generating straight away makes a brand-new clip from text instead of animating your picture.",
+  "problem": "You have a strong product photo, but feeds reward movement and a still gets scrolled past. You want a short animated version without reshooting. The trap: generating right away makes a new clip from text instead of animating your picture.",
   "concept": [
-   "Image to Video is a launcher. It has no upload and no Generate button. Every control opens Video Studio, and the example you click only supplies a motion prompt.",
-   "The page does not pass a model or an image. Video Studio opens on its text-to-video list (default Seedance Lite). Your image and your model choice both happen inside Video Studio, so the order of your steps matters.",
-   "Attaching a start image in Video Studio is what switches it to image-to-video. Only after that should you pick a model from the image-to-video families, such as Kling I2V, Veo3 I2V, Runway I2V, Seedance I2V, Hailuo I2V or Sora 2 I2V.",
-   "Write motion, not content. The image already shows what is in the scene, so your prompt should describe the movement: a smooth camera pan left, a gentle breathing animation, a dynamic zoom out. Repeating the picture description adds nothing.",
-   "The page lists 19 featured models out of 188 image-to-video models in Video Studio. Use the grid as a map of families, then do the actual picking in Video Studio after the image is attached."
+   "Image to Video is a launcher with no upload or Generate button; an example only supplies a motion prompt to Video Studio.",
+   "The page passes no model and no image, so Video Studio opens on its text-to-video list (default Seedance Lite).",
+   "Attaching a start image in Video Studio switches it to image-to-video; only then pick a model like Kling I2V or Seedance I2V.",
+   "Write motion, not content: a smooth camera pan left or a gentle breathing animation, since the image already shows the scene.",
+   "The grid shows 19 featured models out of 188 image-to-video models, so treat it as a map of families."
   ],
   "doIt": [
-   "Open #/image-to-video and click Try this on an example that matches the move you want, for example \"Create a dynamic zoom out effect\" for a product reveal. Video Studio opens with that text in the prompt box.",
-   "Before anything else, click the image (start frame) button in Video Studio and attach your picture. Confirm the studio has switched to image-to-video models.",
-   "Open the model picker and choose an image-to-video model. Search by name, for example Kling I2V or Seedance I2V. Do not rely on the card you clicked on the launcher, since it was not carried over.",
-   "Rewrite the prompt as motion only. Example: \"Slow zoom out revealing the full product on the table, soft light shimmer, background stays still\". Mention anything that must not move.",
-   "Click Generate. Check that the first frame matches your image, that the subject does not warp, and that the movement is subtle enough to look natural.",
-   "If the motion is too wild, shorten and soften the wording (\"gentle\", \"slow\", \"subtle\"). If it barely moves, name the camera move more directly."
+   "Open #/image-to-video and click Try this on an example like \"Create a dynamic zoom out effect\".",
+   "Click the image (start frame) button in Video Studio and attach your picture first.",
+   "Open the model picker and choose an image-to-video model such as Kling I2V; the launcher card was not carried over.",
+   "Make the prompt motion only, e.g. \"Slow zoom out revealing the full product, background stays still\".",
+   "Click Generate; check the first frame matches your image and the subject does not warp.",
+   "If motion is too wild, soften with \"gentle\" or \"slow\"; if too still, name the camera move."
   ],
   "launchIt": [
-   "Turn product photos into short animated ads for a shop, with the animated clip leading and the original still kept as the poster frame.",
-   "Create looping social content: animate one illustration or portrait into a few seconds of motion and post it as a Reel or Short. The same image can give several clips with different moves.",
-   "If you do not have an image yet, make one first in Image Studio, then animate it. Selling \"still plus motion\" as a bundle gives clients two assets from one idea."
+   "Turn product photos into short animated ads, keeping the still as the poster frame.",
+   "Post one animated illustration or portrait as a Reel or Short, with several moves from one image.",
+   "Make the still in Image Studio first and sell still plus motion as a bundle."
   ],
   "exercises": [
-   "Easy: Click an example, attach any photo in Video Studio and generate. Success: the clip starts from your photo, not from a new generated scene.",
-   "Medium: Animate the same image with two different motion prompts (a camera pan and a zoom out). Success: you have two clips and can say which suited the image better.",
-   "Hard: Make a product photo in Image Studio, animate it in Video Studio with a model you picked after attaching the image, and describe only motion in the prompt. Success: the final clip keeps the product shape and label intact, ready to post."
+   "Easy: Click an example, attach a photo in Video Studio and generate. Success: the clip starts from your photo.",
+   "Medium: Animate one image with a camera pan and a zoom out. Success: two clips and a note on which suits the image.",
+   "Hard: Make a product image, then animate it with a model chosen after attaching it. Success: product shape and label stay intact."
   ],
   "relatedTemplateIds": [
    "19-quick-generators::image-to-video-first-run"
@@ -1200,31 +1188,31 @@ export const LESSONS_STUDIO = [
   "summary": "Understand how video-to-video works: open Video Studio, attach your clip, and choose a workflow like watermark removal, editing, extending or motion transfer.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "You have a clip that is almost right: it has an unwanted watermark, it ends too early, or you want a different look without reshooting. Searching around for tools wastes time. You need to know where video-to-video jobs actually start and what a clip must satisfy before you upload it.",
+  "problem": "You have a clip that is almost right: it has an unwanted watermark, ends too early, or needs a different look without a reshoot. You need to know where video-to-video jobs actually start and what the clip must satisfy first.",
   "concept": [
-   "Video to Video is a starting page, not an editor. It has just two buttons: Get Started Free, which opens Video Studio, and GTM Boost, which writes a marketing-style prompt and opens Video Studio with it. No upload, prompt box or Generate button lives here.",
-   "The mode switch happens in Video Studio. It opens in text-to-video, and attaching a video with the video button (tooltip Upload video to remove watermark) switches it to its video-to-video model list.",
-   "That list has 77 entries and the first is AI Video Watermark Remover. Other workflows include Edit video, Extend uploaded video and Motion transfer. Pick the workflow by the result you want, not by model name alone.",
-   "Some workflows need a prompt or a character image. Watermark removal needs neither. Read what the studio asks for after you choose the model, so you do not generate with missing inputs.",
-   "Video uploads are limited to 50MB. Trim or compress long clips before attaching, and keep the original file safe until you are happy with the result."
+   "Video to Video is a starting page with two buttons: Get Started Free and GTM Boost, both opening Video Studio.",
+   "Attaching a video with the video button in Video Studio switches it to its video-to-video model list.",
+   "The list has 77 entries, starting with AI Video Watermark Remover, plus Edit video, Extend uploaded video and Motion transfer.",
+   "Some workflows need a prompt or a character image; watermark removal needs neither.",
+   "Video uploads are limited to 50MB, so trim long clips and keep the original safe."
   ],
   "doIt": [
-   "Decide the job in one sentence before you click anything. Examples: \"remove the logo\", \"restyle this clip as cinematic\", \"extend the last scene\". That sentence tells you which workflow to pick.",
-   "Check the file. Keep the clip under 50MB, short, and one you have the right to edit. Test on a short segment first if the full clip is large.",
-   "Open #/video-to-video and click Get Started Free. If you want help wording an edit prompt, use GTM Boost first: describe the video, click Boost, then Apply.",
-   "In Video Studio, click the video button and attach your clip. Confirm the studio switched to video-to-video models and choose the workflow that matches your sentence.",
-   "Add a prompt only if the workflow asks for one. Example for an edit: \"Same scene with a warm cinematic color grade, keep the action unchanged\". Then click Generate.",
-   "Compare the result against the original. Check the motion, any faces, and the edges where the change was applied. Keep both versions until you have reviewed it."
+   "State the job in one sentence first, e.g. \"remove the logo\" or \"extend the last scene\".",
+   "Check the file: under 50MB, short, and footage you have the right to edit.",
+   "Open #/video-to-video and click Get Started Free, or use GTM Boost, click Boost, then Apply for prompt help.",
+   "In Video Studio click the video button, attach the clip and pick the workflow that matches your sentence.",
+   "Add a prompt only if asked, e.g. \"warm cinematic color grade, keep the action unchanged\", then click Generate.",
+   "Compare with the original, checking motion, faces and edges, and keep both versions."
   ],
   "launchIt": [
-   "Offer clip cleanup and restyling as a service: clients send existing footage and you return a refreshed version, which is often cheaper for them than a reshoot.",
-   "Use extending and restyling to stretch limited footage into a longer content piece for your channel, such as turning one clip into several variations.",
-   "Be clear with clients about what you changed and about rights. Only work on footage you own or are licensed to edit."
+   "Offer clip cleanup and restyling as a service, which can be cheaper for clients than a reshoot.",
+   "Stretch limited footage into several variations of one clip for your channel.",
+   "Tell clients what you changed, and only work on footage you own or are licensed to edit."
   ],
   "exercises": [
-   "Easy: Open #/video-to-video, click Get Started Free, and attach a short clip in Video Studio. Success: the model list switches and AI Video Watermark Remover appears first.",
-   "Medium: Use GTM Boost to write an edit prompt, Apply it, attach a clip and run an edit workflow. Success: you can describe in one sentence what changed between the original and the result.",
-   "Hard: Take one clip and try two different workflows from the list (for example an edit and an extend). Success: you keep the better version, and note which inputs each workflow needed."
+   "Easy: Click Get Started Free and attach a short clip in Video Studio. Success: AI Video Watermark Remover appears first.",
+   "Medium: Write a prompt with GTM Boost, Apply it, and run an edit workflow. Success: you describe what changed in one sentence.",
+   "Hard: Run two workflows (for example edit and extend) on one clip. Success: you keep the better one and note each input needed."
   ],
   "relatedTemplateIds": [
    "19-quick-generators::video-to-video-first-run"
@@ -1242,34 +1230,34 @@ export const LESSONS_STUDIO = [
   "slug": "19-quick-generators::06-video-watermark-remover",
   "order": 6,
   "title": "Clean watermarks and logos off your own videos",
-  "summary": "Learn how to use the Video Studio watermark remover step by step, and which of the four tool cards fits your clip, for footage you own or are licensed to edit.",
+  "summary": "Learn the Video Studio watermark remover step by step, and which of the four tool cards fits your clip, for footage you own or are licensed to edit.",
   "time": "~15 minutes",
   "prerequisites": [],
-  "problem": "You edit short videos for clients and your own channel, and a recording has a leftover logo, a channel watermark or some overlaid caption text. You need a clean version fast. The page looks like a tool, but nothing is uploaded there, which is easy to miss and leaves people clicking around with no result.",
+  "problem": "A recording has a leftover logo, channel watermark or overlaid caption and you need a clean version fast. The page looks like a tool, but nothing is uploaded there, so people click around and get no result.",
   "concept": [
-   "The Video Watermark Remover page is an information page. Its buttons and cards all open Video Studio. The removal itself happens in Video Studio, not on this page.",
-   "There are four cards in Available Tools: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover and Video Background Remover. Each opens Video Studio in video-to-video mode with a model picked for you.",
-   "The Logo Remover card uses the same AI Video Watermark Remover model, which is described as removing watermarks, logos, captions and unwanted text. There is no separate object-remover for video; for objects in still photos use Image Studio's AI Object Eraser.",
-   "No prompt is needed. After you upload a video with the video button, the prompt is greyed out and reads Video ready, click Generate to remove watermark. Your only inputs are the video and a working API key with credits.",
-   "Rights come first. Only remove watermarks from footage you own or are licensed to edit. The buttons say Free, but the removal runs on your API key and upload needs credits, so the exact cost is not stated on the page."
+   "The Video Watermark Remover page is an information page; all buttons and cards open Video Studio, where removal happens.",
+   "Four cards: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover and Video Background Remover.",
+   "The Logo Remover card uses the same model, which also removes captions; for still-photo objects use Image Studio's AI Object Eraser.",
+   "No prompt is needed: after upload the prompt reads Video ready, click Generate to remove watermark.",
+   "Only edit footage you own or are licensed to edit; removal runs on your API key and upload needs credits."
   ],
   "doIt": [
-   "Choose the card by problem. Standard watermark, caption or logo: AI Video Watermark Remover. Seedance 2.0 watermark: Seedance 2 Watermark Remover. Cut out the subject: Video Background Remover.",
-   "Open #/video-watermark and click Remove Watermarks Free (or your chosen card). Video Studio opens. Sign in and make sure you have credits, otherwise you will see Please sign in and add api credits.",
-   "Test on a short clip first. Keep the original untouched in another folder, and keep the file under the 50MB upload limit.",
-   "Click the video button left of the prompt (tooltip Upload video to remove watermark) and choose the clip. The model switches to AI Video Watermark Remover and the button turns green with a tick.",
-   "Do not type a prompt. Click Generate, wait for the result, then play the output all the way through.",
-   "Check the area where the watermark was: look for blur, ghosting or smearing, especially when the background moves. If the result is good, download it and run the full-length clip."
+   "Pick the card by problem: standard watermark or logo, Seedance 2.0 watermark, or subject cutout.",
+   "Click Remove Watermarks Free; sign in and add credits if you see Please sign in and add api credits.",
+   "Test a short clip under 50MB and keep the original untouched in another folder.",
+   "Click the video button left of the prompt and choose the clip; the model switches to AI Video Watermark Remover.",
+   "Leave the prompt empty, click Generate, and play the output all the way through.",
+   "Check where the watermark was for blur or ghosting, then download and run the full clip."
   ],
   "launchIt": [
-   "Offer a footage clean-up service for clients with their own branded or captioned clips that they want reused without the old overlay, with their permission documented.",
-   "Use it on your own older videos to refresh them for a new channel or platform where a previous logo no longer applies.",
-   "Pair it with Upscale Suite when the cleaned video also needs more resolution, and deliver the clean file alongside the untouched original."
+   "Offer footage clean-up for clients' own branded clips, with their permission documented.",
+   "Refresh your older videos for a new platform where a previous logo no longer applies.",
+   "Pair it with Upscale Suite when the clean video also needs more resolution, and deliver the original too."
   ],
   "exercises": [
-   "Easy: Open #/video-watermark, click Remove Watermarks Free, and attach a clip with the video button. Success: the prompt greys out with the Video ready message.",
-   "Medium: Run the remover on a short clip you own that has a logo. Success: you download the result and describe in one line whether any ghosting or blur remains.",
-   "Hard: Process a clip with moving background behind the watermark, compare original and output side by side, and write a short client-ready note listing what was removed and what you kept. Success: the original is preserved and the note states the footage rights."
+   "Easy: Click Remove Watermarks Free and attach a clip with the video button. Success: the prompt greys out with the Video ready message.",
+   "Medium: Run the remover on a short clip you own with a logo. Success: you download it and note any ghosting or blur.",
+   "Hard: Process a clip with moving background behind the mark and compare side by side. Success: original kept, with a client note on rights."
   ],
   "relatedTemplateIds": [
    "19-quick-generators::video-watermark-remover-first-run"
@@ -1292,33 +1280,32 @@ export const LESSONS_STUDIO = [
   "summary": "Correct a brand's name, tone, key messages, fonts, colors and logo after analysis, so every campaign and photo tool starts from accurate data.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "You analysed a client's website in Brand Studio and the result is close but wrong: the tone words are generic, the tagline is stale, the primary color came from a banner ad, and the logo is missing. If you generate campaigns now, every concept inherits those mistakes and you waste credits fixing them one asset at a time. Fix the source record first.",
+  "problem": "You analysed a client's website in Brand Studio and the result is close but wrong: generic tone words, a stale tagline, a primary color taken from an ad banner, no logo. Generate now and every concept inherits those mistakes. Fix the source record first.",
   "concept": [
-   "The Brand DNA Editor (#/brand-dna) is the one place that holds the brand record every other brand tool reads. Campaign Studio, Photo Studio and the Asset Editor all pull from it, so one correction here improves everything downstream.",
-   "The page uses no AI. It only edits the saved brand record in your browser, which means it costs nothing and you can iterate freely until the record is right.",
-   "The text fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL) are written into every campaign concept and creative. Vague fields produce vague campaigns.",
-   "Chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) steer the copy. Remove generic words and add the exact phrases the client actually uses.",
-   "Nothing is stored until you click Save. The header shortcuts (New campaign, Photo Studio, Animate) do not save for you, so unsaved edits are lost when you leave."
+   "The Brand DNA Editor (#/brand-dna) holds the brand record that Campaign Studio, Photo Studio and the Asset Editor all read.",
+   "The page uses no AI. It only edits the saved record in your browser, so you can iterate for free.",
+   "Text fields like Tagline, Value Proposition and Target Audience are written into every campaign concept, so vague fields give vague campaigns.",
+   "Chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) steer the copy; swap generic words for the client's own.",
+   "Nothing is stored until you click Save, and the header shortcuts do not save for you."
   ],
   "doIt": [
-   "Open the brand from Brand Studio (or the Recent Brands list) and compare the website screenshot and logo preview against the real site. If the logo is wrong, paste a PNG, JPG or WebP address into Logo URL, because Campaign Studio only uses those formats as a reference image.",
-   "Rewrite the text fields: set Brand Name to the real name, tighten the Tagline, and write a Value Proposition and Target Audience in one or two plain sentences, for example \"Busy dentists who want more booked appointments without hiring an agency\".",
-   "In Tone of Voice and Brand Personality, click the x on every generic chip such as \"professional\", then type your own words (\"warm\", \"plain-spoken\") and press Enter to add each one.",
-   "Add three Key Messages in the box and press Enter after each, for example \"Same-week appointments\", \"No hidden fees\", \"Family owned since 2009\". Check that they read like the brand, not like ad copy.",
-   "Open Colors and click each Primary and Secondary swatch to correct it with the color picker, remove stray swatches with their x, and use + to add a missing brand color. Check each swatch against the client's style guide.",
-   "Review Detected Fonts. Keep the real brand typeface first, because it appears first in the Asset Editor font list marked (brand) and becomes the default for new campaign assets.",
-   "Click Save and wait until the button reads \"Saved!\". Only then use New campaign, Photo Studio or Animate. Reload the page and confirm your edits are still there."
+   "Open the brand and check the screenshot and logo; if the logo is wrong, paste a PNG, JPG or WebP address into Logo URL.",
+   "Rewrite Brand Name, Tagline, Value Proposition and Target Audience, e.g. \"Busy dentists who want more booked appointments\".",
+   "Click the x on generic tone chips, then type your own words like \"warm\" or \"plain-spoken\" and press Enter.",
+   "Add three Key Messages, e.g. \"Same-week appointments\", and correct the Primary and Secondary swatches with the color picker.",
+   "Keep the real brand typeface first in Detected Fonts, since it shows as (brand) in the Asset Editor.",
+   "Click Save, wait for \"Saved!\", reload to confirm the edits stuck, then open New campaign or Photo Studio."
   ],
   "launchIt": [
-   "Make brand setup a paid first step for every client: a corrected Brand DNA record is your proof that you understood their voice before producing anything.",
-   "Screenshot the finished page (voice words, key messages, palette) and send it for client approval. Approved DNA prevents later rounds of \"that does not sound like us\".",
-   "Reuse the same record for every deliverable you sell after it: campaign sets, product photos and animated creatives all stay consistent because they share it.",
-   "Remember brand data lives in this browser only. Keep a short text copy of the approved tone words, key messages and hex colors in your client folder."
+   "Make brand setup a paid first step for every client project.",
+   "Screenshot the finished voice words, key messages and palette for client approval before producing anything.",
+   "Reuse the same record for campaigns, product photos and animated creatives so all deliverables match.",
+   "Brand data lives in this browser only, so keep a text copy of tone words and hex colors in the client folder."
   ],
   "exercises": [
-   "Easy: Open any analysed brand, change the Tagline and add one Key Message, click Save, reload the page and confirm both changes are still there.",
-   "Medium: Replace all generic tone words with four words that match a real business you know, correct the Primary palette to its true hex colors, then start a New campaign and check the concepts reflect your wording.",
-   "Hard: Build a complete client-ready Brand DNA (name, value proposition, audience, 3 key messages, tone, palette, logo URL that is PNG, JPG or WebP, and brand font), save it, then open Past campaigns to confirm a campaign made afterwards uses it."
+   "Easy: Change the Tagline and add one Key Message, click Save, reload, and confirm both are still there.",
+   "Medium: Replace all tone words with four of your own and fix the Primary palette to real hex colors, then start a New campaign and check the concepts reflect them.",
+   "Hard: Build a full client-ready DNA (value proposition, 3 messages, palette, PNG/JPG logo URL, brand font), save it, and confirm a new campaign uses it."
   ],
   "relatedTemplateIds": [
    "20-brand-and-campaigns::brand-dna-editor-first-run"
@@ -1341,33 +1328,32 @@ export const LESSONS_STUDIO = [
   "summary": "Stage a single product shot in many settings using 30 style presets, with your brand's logo and colors, then download or animate the results.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "A small shop owner has one decent photo of a candle on a kitchen table. Her store needs a clean white version, a cozy lifestyle shot and a banner image, and a real photoshoot is out of budget. You can stage the same product in many settings from that one photo, as long as you pick presets deliberately and keep the product itself from changing.",
+  "problem": "A shop owner has one decent photo of a candle on a kitchen table. Her store needs a clean white version, a cozy lifestyle shot and a banner image, and a real photoshoot is out of budget. Stage the same product in many settings from that one photo.",
   "concept": [
-   "Photo Studio (#/photo-studio) is AI product photography with brand-aware styling. You give it one product image and it makes one finished photo per preset you select.",
-   "There are 30 presets in six categories: General, Beauty, Fashion, Food & Beverage, Home & Living and Tech & Hardware. Each preset has a fixed aspect ratio (1:1, 4:5 or 16:9), shown on its button, so choose the preset that matches where the photo will be used.",
-   "Selecting a brand adds its logo as a second reference and its colors and imagery style to the prompt, and saves results to that brand's photoshoots. The product's shape, color and materials are meant to stay intact.",
-   "Direction is your own text on top of the preset. Use it for details the preset does not cover, such as \"keep the label exactly\" or \"morning window light\".",
-   "Resolution applies to the whole batch: 1k for quick drafts, 2k as the default, 4k for print or large banners. More presets and higher resolution mean more cost, so start small."
+   "Photo Studio (#/photo-studio) makes one finished photo per preset you select, from a single product image.",
+   "There are 30 presets in six categories, such as General, Beauty and Food & Beverage, each with a fixed ratio (1:1, 4:5 or 16:9).",
+   "Choosing a brand adds its logo, colors and imagery style, and saves results to that brand's photoshoots.",
+   "Direction is your own text on top of the preset, e.g. \"keep the label exactly\".",
+   "Resolution (1k, 2k default, 4k) applies to the whole batch, so start small to save cost."
   ],
   "doIt": [
-   "Pick a sharp, evenly lit product photo and add it with the reference button using Upload new, From URL or Library. Images only, up to 10MB.",
-   "Choose the brand in the dropdown next to it, for example your candle shop. Use a brand with a PNG, JPG or WebP logo, since SVG and similar logos are left out.",
-   "Type a Direction such as \"warm autumn mood, keep the label and wax color exactly as in the photo\".",
-   "Leave Resolution at 2k for the first run. Hover over presets to read what each stages, then select three: \"Studio white\" (1:1), \"Lifestyle natural\" and \"Gradient modern\". Use Select all on one category only when you want to compare looks.",
-   "Click Generate Product Photos. It makes one photo per preset, two at a time. When it finishes, check the message \"Generated N photos\" and look for any red \"Error generating photo\" cards.",
-   "Inspect each result card at full size for changed labels, warped shapes or wrong colors. If the product changed, add stricter Direction or use a sharper source photo and generate again.",
-   "Click Download on the keepers, or use \"Animate →\" on a favorite to start a short video. Results on the page are cleared when you leave, but they stay in your generation history and the brand's photoshoots."
+   "Add a sharp, evenly lit product photo with the reference button (Upload new, From URL or Library, up to 10MB).",
+   "Pick the brand in the dropdown, ideally one with a PNG, JPG or WebP logo, and type a Direction like \"warm autumn mood, keep the label\".",
+   "Leave Resolution at 2k and select three presets, e.g. \"Studio white\", \"Lifestyle natural\" and \"Gradient modern\".",
+   "Click Generate Product Photos and check for \"Generated N photos\" and any red error cards.",
+   "Inspect each result at full size for a changed label, shape or color; if altered, tighten the Direction and try again.",
+   "Click Download on the keepers, or \"Animate →\" on a favorite to start a short video."
   ],
   "launchIt": [
-   "Sell a product photo pack to small online stores: one source photo in, a set of consistent white-background, lifestyle and banner images out.",
-   "Use the same brand for every product in a catalog so the whole shop looks like one photoshoot instead of random AI images.",
-   "Offer a photo-to-video upgrade: take the best 16:9 result into Animate Studio and deliver a short motion clip for ads or product pages.",
-   "Use it for your own business too: product photos for your store listings, social posts and email headers without booking a studio."
+   "Sell a product photo pack to small stores: one source photo in, white, lifestyle and banner images out.",
+   "Use the same brand for every product so the whole catalog looks like one photoshoot.",
+   "Upsell photo-to-video by taking the best 16:9 result into Animate Studio.",
+   "Use it for your own store listings, social posts and email headers."
   ],
   "exercises": [
-   "Easy: Upload one product photo, select a single preset such as \"Studio white\" at 1k, generate, and download the result. Success: you have one PNG that still shows the original product shape.",
-   "Medium: Shoot three presets from different categories with a brand selected and a Direction. Success: you can name which result best keeps the product's label and colors, and why.",
-   "Hard: Build an e-commerce set for one product (1:1 white, 4:5 lifestyle, 16:9 banner) at 2k, download all three, then animate the best one. Success: three files with matching brand look plus one Animate Studio project."
+   "Easy: Generate one \"Studio white\" photo at 1k and download it. Success: the product shape matches your original.",
+   "Medium: Shoot three presets from different categories with a brand and Direction. Success: you can say which best keeps the label and colors.",
+   "Hard: Make a 1:1, 4:5 and 16:9 set at 2k, download all three, and animate the best. Success: three matching files plus one Animate Studio project."
   ],
   "relatedTemplateIds": [
    "20-brand-and-campaigns::photo-studio-first-run"
@@ -1390,32 +1376,31 @@ export const LESSONS_STUDIO = [
   "summary": "Open any campaign asset and place, size and color the headline, body and CTA over the picture using your brand fonts and colors.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "Campaign Studio gave you a great Instagram Feed picture, but the headline sits over the product, the CTA is hard to read and the copy is one word too clever for the client. The picture is made without text on purpose, so the final look depends on how you lay the words over it. That finishing pass is where a generic AI creative becomes a client-ready one.",
+  "problem": "Campaign Studio gave you a great Instagram Feed picture, but the headline sits over the product and the CTA is hard to read. Pictures come without text on purpose, so the final look depends on how you lay the words over it. That pass makes it client-ready.",
   "concept": [
-   "The Asset Editor (#/asset-edit) opens one campaign asset on a canvas in its platform shape (1:1 for Instagram Feed, 9:16 for Instagram Story, 16:9 for Web Banner) with the headline, body and CTA drawn live over the picture.",
-   "Each text block is edited separately through the Headline, Body and CTA tabs, or by clicking the block on the canvas. Controls are Text, Position, Size, Align, Color, Background and Font.",
-   "Position is a nine-spot grid and Size has four steps (small, medium, large, huge). That keeps layouts quick and consistent: there is no free dragging and no exact point size, so you work with hierarchy instead.",
-   "Your brand supplies the choices: Primary and Secondary colors appear as swatches next to white and black, and Detected Fonts appear in the Font list marked (brand). That is why you fix Brand DNA first.",
-   "Nothing is kept until you click Save, and there is no undo or export button. Save often, and treat the editor as a finishing pass, not a place to experiment endlessly."
+   "The Asset Editor (#/asset-edit) shows one asset in its platform shape with headline, body and CTA drawn over the picture.",
+   "Edit each block through the Headline, Body and CTA tabs: Text, Position, Size, Align, Color, Background and Font.",
+   "Position is a nine-spot grid and Size has four steps, so you work with hierarchy, not free dragging.",
+   "Your brand colors and Detected Fonts (marked (brand)) appear as choices, so fix Brand DNA first.",
+   "Nothing is kept until you click Save, and there is no undo or export button."
   ],
   "doIt": [
-   "In Campaign Studio or on a campaign page, click Edit on an asset. If you open #/asset-edit directly you will see \"Asset not found\".",
-   "Select the Headline tab and rewrite it shorter, for example \"Gift the glow\". Set Position to a spot where the picture has empty space and Size to large or huge.",
-   "Pick the text Color for contrast. Use white or black, or a brand swatch, and check it against the busiest part of the picture.",
-   "On the Body tab, set Size to small and Align to match the block's position. Then select the CTA tab, set a Color from the brand palette and a Background so it looks like a button, for example a brand color pill behind \"Shop now\".",
-   "Choose the Font from the list. Pick the (brand) font if it looks right in your browser, otherwise use a system font such as Georgia or Helvetica.",
-   "If the picture is wrong, use Clean background (a new picture with no text) rather than Swap image, which draws the headline into the image and can make it appear twice. Or use Upload image for your own photo.",
-   "Click Save and confirm the toast \"Asset saved\". Then use Back to campaign to check the card shows the new text."
+   "Click Edit on an asset in Campaign Studio or a campaign page, since opening #/asset-edit directly shows \"Asset not found\".",
+   "On the Headline tab, shorten the text, e.g. \"Gift the glow\", then set Position to empty space and Size to large or huge.",
+   "Set text Color for contrast, then give the CTA a brand-color Background so it looks like a button.",
+   "Choose the Font, using the (brand) one if it displays right, otherwise a system font like Georgia.",
+   "If the picture is wrong, use Clean background (no text) rather than Swap image, which can duplicate the headline.",
+   "Click Save, confirm \"Asset saved\", then use Back to campaign to check the card."
   ],
   "launchIt": [
-   "Charge for finished creatives, not raw generations: a set of assets with brand fonts, colors and readable copy is what a client actually posts.",
-   "Because there is no export button, take a screenshot of the canvas for approval previews, and use Animate → to send the picture on when a client wants motion.",
-   "Offer a revision round priced into the package. Copy changes are quick here because you only edit the text and click Save."
+   "Charge for finished creatives, not raw generations: brand fonts, colors and readable copy are what clients post.",
+   "Screenshot the canvas for approval previews, since there is no export button.",
+   "Use Animate → to send the picture on when a client wants motion."
   ],
   "exercises": [
-   "Easy: Open one asset, change the headline text and its Position, click Save, and confirm \"Asset saved\" appears. Success: the campaign page card shows your new headline.",
-   "Medium: Restyle an asset so the headline is huge and white in a top position, the body is small, and the CTA has a brand-color Background. Success: all three blocks are readable over the picture at a glance.",
-   "Hard: Take one asset through the full pass: Clean background for a text-free picture, brand font, brand colors, contrast check, Save, then Animate →. Success: a saved asset with no duplicate headline and a picture waiting in Animate Studio."
+   "Easy: Change a headline and its Position, click Save, and confirm \"Asset saved\". Success: the campaign page shows the new headline.",
+   "Medium: Make the headline huge and white at the top and the CTA a brand-color pill. Success: all three blocks are readable at a glance.",
+   "Hard: Run the full pass: Clean background, brand font and colors, contrast check, Save, Animate →. Success: no duplicate headline and the picture is in Animate Studio."
   ],
   "relatedTemplateIds": [
    "20-brand-and-campaigns::asset-editor-first-run"
@@ -1438,34 +1423,33 @@ export const LESSONS_STUDIO = [
   "summary": "Pick a goal, choose one of four on-brand concepts and generate copy plus pictures sized for up to eight platforms in one run.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "A founder is launching a new product and needs an Instagram post, a story, a LinkedIn post, a banner and an email header, all saying the same thing in the right shape and word count. Doing that by hand takes days and the pieces rarely feel like one campaign. Campaign Studio turns one idea into the whole set, written in the brand's voice.",
+  "problem": "A founder is launching a product and needs an Instagram post, a story, a LinkedIn post, a banner and an email header, all saying the same thing in the right shape and word count. By hand that takes days. Campaign Studio builds the set from one idea in the brand's voice.",
   "concept": [
-   "Campaign Studio (#/campaign) works from a saved brand and runs in two steps: Concepts, then Assets. It uses the Brand DNA (tone, key messages, colors, imagery style), so an accurate Brand DNA decides how good the output is.",
-   "You choose one of six goals: Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership or Direct Sales. The goal steers what the four generated concepts are about, and an optional direction (for example \"Holiday gifting season\") narrows them further.",
-   "Each concept has a title, key message, CTA and tone notes. You select one concept and the assets are built from it, so you are committing to one idea across every platform.",
-   "Eight platform chips each carry their own picture shape and copy word limits, for example Instagram Feed headline 8, body 30, CTA 3 words, or YouTube Thumbnail headline 5 words, no body, CTA 2 words.",
-   "Pictures are text-free on purpose. The headline, body and CTA are placed over them later in the Asset Editor, which is why every asset card has an Edit button.",
-   "Each goal's run is saved as a campaign in your browser. Generating concepts again for the same goal updates that campaign, while a different goal starts a new one."
+   "Campaign Studio (#/campaign) reads your Brand DNA, so an accurate record decides how good the output is.",
+   "Six goals steer the four concepts (Product Launch, Lead Generation, Brand Awareness, Engagement, Thought Leadership, Direct Sales).",
+   "Select one concept and every platform asset is built from it, so one idea runs across all channels.",
+   "Eight platform chips carry their own shape and word limits, e.g. YouTube Thumbnail: 5-word headline, no body.",
+   "Pictures are text-free on purpose; you place the copy later in the Asset Editor.",
+   "Each goal's run is saved as a campaign in your browser; a different goal starts a new one."
   ],
   "doIt": [
-   "Open Campaign Studio from the Brand DNA page with New campaign, after saving a corrected brand. Confirm the header shows the right brand name and industry.",
-   "Click a Campaign Goal card, for example Product Launch. Type a direction such as \"Holiday gifting season, focus on the new gift box\" in the optional box.",
-   "Click Generate Concepts and wait for the four cards. Read each title, key message and tone notes, and choose the one that sounds most like the brand.",
-   "Click Select on that concept first, because selecting a concept clears any platform chips you had already turned on.",
-   "Turn on two or three platform chips to test the look, for example Instagram Feed, Instagram Story and Email Header. Click Generate Assets and watch the status rows for running, done or error.",
-   "Review every headline and CTA on the asset cards for accuracy and word choice. Click Edit on any card to fix the copy and layout in the Asset Editor.",
-   "Click View campaign to see goal, direction, concepts and all assets on one page. Use Animate on the strongest asset if you want a video version."
+   "Open Campaign Studio from the Brand DNA page with New campaign, and confirm the brand name in the header.",
+   "Click a goal like Product Launch and type a direction such as \"Holiday gifting season\", then click Generate Concepts.",
+   "Read the four cards and click Select on the one that sounds most like the brand, before choosing platforms.",
+   "Turn on two or three chips, e.g. Instagram Feed, Instagram Story and Email Header, then click Generate Assets.",
+   "Review every headline and CTA on the cards, and click Edit to fix copy and layout in the Asset Editor.",
+   "Click View campaign to see goal, concepts and assets together, and Animate the strongest picture if needed."
   ],
   "launchIt": [
-   "Package it as a campaign-in-a-box: one strategy slide (goal and chosen concept) plus a set of platform-sized creatives and copy for each channel.",
-   "Offer variations for the same brand by changing the goal or direction, for example a launch set now and an engagement set the next month, as an ongoing retainer.",
-   "Keep the first run small. Show the client two or three platforms, get approval on the concept, then generate the rest.",
-   "Review all copy before it goes out. The AI drafts in the brand voice, but you are accountable for claims and tone in what you deliver."
+   "Package a campaign-in-a-box: the chosen concept plus platform-sized creatives and copy.",
+   "Offer new sets for the same brand by changing the goal, as a monthly retainer.",
+   "Start with two or three platforms, get concept approval, then generate the rest.",
+   "Review all copy before it goes out; you are accountable for claims and tone."
   ],
   "exercises": [
-   "Easy: Pick a goal, generate concepts with no direction, and select one concept. Success: you can state in one sentence why you chose it.",
-   "Medium: Generate assets for Instagram Feed and Instagram Story from one concept. Success: both assets show matching copy in 1:1 and 9:16 shapes, and you have edited one headline in the Asset Editor.",
-   "Hard: Run a full Product Launch with a direction, four platforms and review pass, then open View campaign. Success: a saved campaign page listing the concept and four edited assets that all tell the same story."
+   "Easy: Pick a goal, generate concepts, and select one. Success: you can say in one sentence why you chose it.",
+   "Medium: Generate Instagram Feed and Instagram Story assets from one concept. Success: matching copy in 1:1 and 9:16, with one headline edited.",
+   "Hard: Run a full Product Launch with direction and four platforms, then open View campaign. Success: four edited assets telling one story."
   ],
   "relatedTemplateIds": [
    "20-brand-and-campaigns::campaign-studio-first-run"
@@ -1488,32 +1472,31 @@ export const LESSONS_STUDIO = [
   "summary": "Paste a website address, collect the logo, photos and products already on the page, and curate them before you make content.",
   "time": "~15 minutes",
   "prerequisites": [],
-  "problem": "You are about to build a video or page for a local business, and the owner sends you a blurry logo in a text message and nothing else. Their website has the real logo, product photos and brand look, but downloading and sorting them by hand is slow. Find My Brand reads the site for you, and it is free and needs no sign-in, so you can check a prospect before spending time.",
+  "problem": "You are about to build a video for a local business and the owner texts you a blurry logo. Their website has the real logo and photos, but saving and sorting them by hand is slow. Find My Brand reads the site for you, free and without signing in.",
   "concept": [
-   "Find My Brand (#/find-my-brand) is a free discovery page. You paste a website, or search for a business, and it surfaces the logos, photos, products and branding already on the page.",
-   "It opens the shared personalization modal in anonymous mode, and the modal opens automatically when you arrive. The page text says nothing is generated, nothing is charged and nothing is saved.",
-   "Discovery only finds what the page contains. A sparse site gives few results, so the quality of what you get depends on the source, and you should always judge whether an image is actually usable.",
-   "Review means curating: drag images from the Discovered section into sections such as logos, products, brand references or other images, remove the ones you do not want, and open the viewer with Previous and Next.",
-   "Because nothing is saved while signed out, importing assets into a library needs sign-in. Download what you need or sign in to import it before you leave."
+   "Find My Brand (#/find-my-brand) is a free discovery page that surfaces logos, photos, products and branding on a site.",
+   "It opens the personalization modal in anonymous mode; nothing is generated, charged or saved.",
+   "It only finds what the page contains, so a sparse site gives few results.",
+   "Review means curating: drag images into sections like logos or products and remove the ones you do not want.",
+   "Importing assets into a library needs sign-in, so download or import what you need before leaving."
   ],
   "doIt": [
-   "Open #/find-my-brand. If the modal does not appear, click the Find My Brand button to reopen it.",
-   "Paste the business home page, for example https://yourbusiness.com, into the website field. The home page usually holds the logo and best photos.",
-   "If you only know the business name and place, use the business search instead. If the result says no website is listed, find the site yourself and paste it in the Website field. The search data comes from OpenStreetMap and may be incomplete.",
-   "Click Find My Brand and wait while the button reads \"Finding...\". Then check the Discovered section for the logo, product photos and any branding found.",
-   "Drag the logo into the logos section and the strongest product photos into products. Remove blurry, tiny or irrelevant images, and use the viewer to check each one at a larger size.",
-   "If the logo is wrong or missing, choose a different image or plan to upload your own later in Personalizer. Sign in and import the assets you want to keep, or download what you need."
+   "Open #/find-my-brand, and click Find My Brand if the modal does not appear.",
+   "Paste the home page, e.g. https://yourbusiness.com, or search by business name if you lack the site.",
+   "Click Find My Brand and wait while it reads \"Finding...\", then check the Discovered section.",
+   "Drag the logo and best product photos into their sections and remove blurry or irrelevant images.",
+   "If the logo is wrong or missing, pick another image or plan to upload your own in Personalizer."
   ],
   "launchIt": [
-   "Use it as a free first look on every prospect: show what is on their site, then pitch what you would do with it.",
-   "Start client projects with a reviewed asset set so you build from real logos and photos instead of stock images.",
-   "Pair it with Lead Finder for outreach: find a business, discover its assets, then move on to Personalizer or Video to create a tailored demo.",
-   "Only use what you have the right to use. Check permission for photos and logos before publishing anything for a client, and keep your own copies of important images."
+   "Use it as a free first look at every prospect before you pitch.",
+   "Start client projects from a reviewed asset set instead of stock images.",
+   "Pair it with Lead Finder, then move on to Personalizer or Video for a tailored demo.",
+   "Check you have the right to use the images, and keep your own copies."
   ],
   "exercises": [
-   "Easy: Run Find My Brand on your own website or a site you know and write down which assets it found. Success: you can list the logo, at least one photo and anything it missed.",
-   "Medium: Run it on a small local business, remove at least three unusable images, and sort the rest into sections. Success: a short, clean set with the correct logo.",
-   "Hard: Run it on three different businesses and compare. Success: a short note on which site gave the best assets, which gave the worst, and what you would do differently for the weak one (another page, or uploading your own images)."
+   "Easy: Run it on a site you know and list what it found. Success: you can name the logo, one photo and anything missed.",
+   "Medium: Run it on a local business and remove three unusable images. Success: a clean set with the correct logo.",
+   "Hard: Run it on three businesses and compare. Success: a short note on the best and worst site and how you would fix the weak one."
   ],
   "relatedTemplateIds": [
    "20-brand-and-campaigns::find-my-brand-first-run"
@@ -1534,34 +1517,33 @@ export const LESSONS_STUDIO = [
   "summary": "Build a landing page or creative on a canvas, insert tokens like {{firstName}} and {{company}}, preview per contact and export standalone HTML.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "You are doing outreach to 30 local businesses. The same generic page for everyone gets ignored, but building 30 custom pages is impossible by hand. A single page with tokens for name, company and offer can show each prospect their own details. You design once, then preview and export a version for each contact.",
+  "problem": "You are doing outreach to 30 local businesses. A generic page gets ignored, but building 30 custom pages by hand is impossible. One page with tokens for name, company and offer can show each prospect their own details.",
   "concept": [
-   "Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container), position them freely and write tokens into text and link fields.",
-   "Tokens are placeholders in double curly braces, such as {{firstName}}, {{company}}, {{painPoint}}, {{offer}} or {{logoUrl}}. They are replaced with a contact's real details when you preview or export, which is how one design becomes many personalized pages.",
-   "The Active Contact dropdown chooses whose data fills the tokens. With no contact selected the canvas shows the base content, and an empty field in a profile may stay blank, so fill in the profiles before judging the result.",
-   "Canvas size presets match where the page will live: Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920 and Banner 728x90, plus custom width and height with Apply Size.",
-   "The Personalization hub stores client profiles, an asset library and Discover from website, so you set up a client's logo and details once and reuse them. The same system powers the Personalize buttons in other studios.",
-   "Save Canvas keeps your work only in this browser. Export HTML gives you a standalone page, which is also your backup."
+   "Personalizer is a canvas editor with elements: Heading, Text, Image, Button, Form, Video, Spacer and Container.",
+   "Tokens like {{firstName}}, {{company}} and {{painPoint}} are replaced with a contact's details on preview or export.",
+   "The Active Contact dropdown picks whose data fills the tokens; with none selected you see the base content.",
+   "Canvas presets match the destination: Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story and Banner.",
+   "The Personalization hub stores client profiles and an Asset Library you can reuse across studios.",
+   "Save Canvas works only in this browser, so Export HTML doubles as your backup."
   ],
   "doIt": [
-   "Choose the Landing Page preset. Click Heading and type \"Hi {{firstName}}, a quick idea for {{company}}\".",
-   "Click Text and write a short paragraph that uses {{company}} and {{painPoint}}, for example \"Many {{industry}} teams struggle with {{painPoint}}. Here is a simple fix.\"",
-   "Add an Image element and use Upload image... for your logo or a product photo. It is stored in your Asset Library so you can reuse it in other studios.",
-   "Add a Button, set its Link URL to your offer or booking page, and use the Properties panel to set Background, Color and Font Size so it stands out. Remember X and Y are limited to 0-95 percent.",
-   "Create two or three sample contacts in the Personalization hub with different names, companies and pain points. Choose one in Active Contact and click Preview Personalized, then switch to another.",
-   "Check that every token fills in for each contact and that the text still fits. If something is blank, add the missing field to that profile.",
-   "Click Save Canvas, then Export HTML for each contact you want a page for. If the window is blocked, allow popups for the site and click again."
+   "Choose the Landing Page preset, add a Heading and type \"Hi {{firstName}}, a quick idea for {{company}}\".",
+   "Add a Text element using {{company}} and {{painPoint}}, then an Image via Upload image... for your logo.",
+   "Add a Button with your offer in Link URL, and style it in the Properties panel.",
+   "Create two or three sample contacts in the hub, pick one in Active Contact, and click Preview Personalized.",
+   "Switch contacts and check every token fills in; add any missing field to that profile.",
+   "Click Save Canvas, then Export HTML, allowing popups if the window is blocked."
   ],
   "launchIt": [
-   "Sell a personalized outreach pack: a branded landing page template plus one exported page per prospect, each showing their company and pain point.",
-   "Use Discover from website in the hub to import a client's logo and photos, so each page looks like their own brand and not a template.",
-   "Offer ongoing refreshes: new offers or seasonal pages for the same contact list by editing the base text once and re-exporting.",
-   "Be honest and careful with personal data. Use only details a contact would expect you to have, and always keep an exported HTML copy as your backup."
+   "Sell a personalized outreach pack: one branded template plus an exported page per prospect.",
+   "Use Discover from website to import a client's logo and photos so pages look like their own brand.",
+   "Offer refreshes with new offers by editing the base text once and re-exporting.",
+   "Use only contact details people would expect you to have, and keep an HTML backup."
   ],
   "exercises": [
-   "Easy: Build a Heading and Text using {{firstName}} and {{company}}, choose one contact, and click Preview Personalized. Success: the canvas shows that contact's real name and company.",
-   "Medium: Build a Landing Page with heading, text, image and button, preview it with two different contacts, and Export HTML for one. Success: the exported page opens in a new window with the correct personal details.",
-   "Hard: Create three contact profiles with different pain points, design one page that uses at least four tokens, preview all three, Save Canvas, and export all three pages. Success: three standalone HTML pages that each read as written for that person."
+   "Easy: Build a Heading and Text with {{firstName}} and {{company}} and preview one contact. Success: the canvas shows their real name and company.",
+   "Medium: Build a Landing Page and preview it with two contacts, then Export HTML for one. Success: the exported page shows correct details.",
+   "Hard: Make three contacts with different pain points, a page using four tokens, and export all three. Success: three pages that each read as written for that person."
   ],
   "relatedTemplateIds": [
    "20-brand-and-campaigns::personalizer-first-run"
@@ -1584,33 +1566,32 @@ export const LESSONS_STUDIO = [
   "summary": "Describe an animated title, chart or chat mockup, refine it by chatting, and render a finished MP4 you can post or hand to a client.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "A local gym owner asks you for an animated bar chart showing member growth for a Monday social post, and a kinetic title for the intro of her next video. You do not code and you do not want to learn After Effects for a two-day job. You need a way to go from a plain-English description to an MP4 she can post, with her real numbers on it.",
+  "problem": "A gym owner wants an animated bar chart of member growth for Monday's post and a kinetic title for her next video. You do not code and want no After Effects job. You need plain English in, an MP4 with her real numbers out.",
   "concept": [
-   "Video Agent is a prompt-to-animation studio. You describe a visual (animated text, a bar chart, chat bubbles, a logo intro) and the agent writes the animation code, plays it in a live preview, and renders an MP4 in your own browser tab. It makes designed motion graphics, not photorealistic AI video and not edits of your footage.",
-   "It runs on your own OpenAI key. Add it in Settings, API keys (OpenAI API Key) before you start. Your OpenAI account pays for the usage, so pick a lower reasoning level for simple jobs and a higher one only for 3D or very detailed scenes.",
-   "The prompt must describe something visual. Questions, essays and chat get rejected with 'No valid motion graphics prompt.' Rephrase 'what is a bounce?' as 'animated title that says Hello with a bounce'.",
-   "After the first generation you refine in the chat sidebar. Small changes (colors, text, numbers, timing) are applied as targeted edits to the code; big restructures or 'start fresh' trigger a full rewrite. If an edit says it could not find the text or found several matches, be more specific or ask for a rewrite.",
-   "The agent invents data when you do not give it any, and attached reference images are reference only, they do not appear in the video. Type exact numbers into the prompt, and if a logo must appear, put its public image URL in the prompt instead.",
-   "Length is set by Duration (frames, 1 to 1000) and FPS (1 to 60) in Settings, not by the prompt. Seconds equal frames divided by FPS, so 150 frames at 30 FPS is 5 seconds."
+   "Video Agent writes animation code from your description, plays it live and renders an MP4 in your browser tab.",
+   "It runs on your own OpenAI key, saved in Settings, API keys (OpenAI API Key); your OpenAI account pays for usage.",
+   "Prompts must describe something visual; questions and essays are rejected with 'No valid motion graphics prompt.'",
+   "Follow-up chat applies small edits to the code or a full rewrite; vague edits can fail, so name the exact text.",
+   "Type real numbers into the prompt, and give a public image URL if a logo must appear; attached images are reference only.",
+   "Length comes from Duration (1 to 1000 frames) and FPS (1 to 60) in Settings: 150 frames at 30 FPS is 5 seconds."
   ],
   "doIt": [
-   "Open Video Agent from the Agents group and confirm your OpenAI key is saved under Settings, API keys. Without it nothing generates.",
-   "Click the Bar chart Prompt Examples chip, then replace the sample with your client's real data: 'Animated bar chart, dark background, bars in green: Jan 120 members, Feb 150, Mar 210, Apr 260. Labels white, title Member Growth.' Submit and wait for the preview.",
-   "Check the preview against your data: every label and number must match what you typed. If a number is wrong, correct it in a follow-up: 'Change the March bar to 210 and the label to Mar'.",
-   "Ask for motion in the chat sidebar: 'Make the bars appear one after another with a bouncy spring'. Use the current-frame button to attach the exact frame when you want to point at something, such as 'make the title in this frame bigger'.",
-   "Open Settings and set Duration (frames) and FPS. For a 6 second post at 30 FPS enter 180 frames; the dialog shows the resulting video length so you can confirm.",
-   "Click Render & Download and keep the tab open until the button becomes Download video. Download the MP4 and watch it fully once; the file is also saved to your library ('Saved to your library').",
-   "For a logo intro, host the logo somewhere public and prompt: 'A 5 second logo intro on a dark background, the logo fades and scales in, using this image <URL>', then ask for a tagline to appear below."
+   "Open Video Agent and confirm your OpenAI key is saved under Settings, API keys.",
+   "Click the Bar chart chip and prompt: 'Animated bar chart, dark background, green bars: Jan 120, Feb 150, Mar 210, Apr 260. Title Member Growth.'",
+   "Check every label and number in the preview, then fix with 'Change the March bar to 210'.",
+   "Ask 'Make the bars appear one after another with a bouncy spring'; use the current-frame button to point at a problem.",
+   "In Settings set Duration to 180 frames at 30 FPS for 6 seconds, then click Render & Download and keep the tab open.",
+   "Download the MP4, watch it fully once, and confirm 'Saved to your library' appeared."
   ],
   "launchIt": [
-   "Package a small motion-graphics offer for local businesses: animated stat posts, kinetic titles and logo intros priced per piece. You write one prompt, refine twice and render, so a turnaround of a few hours is realistic.",
-   "Always collect the real numbers, brand colors and a public logo URL before you start. The agent only knows what you tell it, and a wrong figure on a client's chart costs you the relationship.",
-   "Keep the code of animations your clients like using the copy button, then reuse them as a library: swap the text and colors for the next client instead of starting from zero."
+   "Offer animated stat posts, kinetic titles and logo intros to local businesses, priced per piece.",
+   "Collect real numbers, brand colors and a public logo URL first; the agent only knows what you type.",
+   "Save code you like with the copy button and reuse it by swapping text and colors for the next client."
   ],
   "exercises": [
-   "Easy: Generate a 5 second typewriter title with your own name and render it. Success: the downloaded MP4 plays, the text is spelled correctly and the length matches 5 seconds at your FPS.",
-   "Medium: Build an animated bar chart with four of your own real numbers, then use two follow-up chat edits to change a color and the timing. Success: every bar and label matches your data and both edits are visible in the render.",
-   "Hard: Make a 6 second logo intro from a public logo URL with a tagline, in 9:16 style for stories, and deliver it as a client-ready MP4. Success: the logo actually appears (not just referenced), the tagline is readable and you can explain which Duration and FPS you chose."
+   "Easy: Render a 5 second typewriter title with your name. Success: the MP4 plays and the text is spelled right.",
+   "Medium: Build a bar chart from four real numbers and change its color with a follow-up. Success: bars and labels match your data.",
+   "Hard: Make a 6 second logo intro from a public logo URL plus tagline. Success: the logo really appears and you can state your Duration and FPS."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::video-agent-first-run"
@@ -1633,32 +1614,31 @@ export const LESSONS_STUDIO = [
   "summary": "Run summaries, subtitles, dubs, shorts and quick fixes on a video you already have, and turn one long recording into several deliverables.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "A coach sends you a 40 minute webinar recording and wants captions, a Spanish version and a handful of vertical clips for Reels. Cutting that by hand would take a full day. You need a way to analyse the video, pull the best moments and produce subtitles and short clips without opening a manual editor.",
+  "problem": "A coach sends a 40 minute webinar and wants captions, a Spanish version and vertical clips for Reels. Cutting it by hand takes a day. You need to analyse it and pull clips and subtitles without a manual editor.",
   "concept": [
-   "Director works on a video you already have. It is an AI chat with 48 agents in ten categories: Analysis, Search, Extract, Translate, Accessibility, Enhance, Audio, Edit, Create and Social. You type a sentence or click an agent card and the matching agent runs.",
-   "A video must be loaded first. There is no upload control; Director reads the video from the page link, which the Render studio sets when you open Director from it. Without a video, cards say 'No video loaded'.",
-   "Most agents run as backend jobs using your own VideoDB and OpenAI keys saved in Settings, and an active plan. Jobs are polled until they finish, fail or are cancelled, with a 10 minute limit. A few fast fixes (B-roll, shorts, color correction, upscaling, stabilization, speed, reverse) use FFmpeg actions and return directly.",
-   "Director matches your words to an agent by keywords such as summarize, subtitle, dub, highlight, scene, shorts, color, stabilize, speed and reverse. If nothing matches you get 'I couldn't match that to a specific agent' and suggestion chips, so use keywords or click a card.",
-   "Details matter in commands. The Dub Video quick action always sends 'dub to Spanish', so type 'dub to French' for another language. Speed defaults to 1.5 unless you include a number, such as 'speed 2'. Run one agent at a time and read the RESULT panel before the next."
+   "Director is an AI chat with 48 agents in ten categories, from Analysis and Search to Social; you click a card or type a request.",
+   "A video must be loaded: open Director from the Render studio, since there is no upload control.",
+   "Most agents run as jobs on your own VideoDB and OpenAI keys and an active plan, with a 10 minute limit.",
+   "Commands match keywords like summarize, subtitle, dub, highlight, shorts, color or stabilize; no match gives suggestion chips.",
+   "Dub Video always sends 'dub to Spanish', and speed defaults to 1.5 unless you write 'speed 2'."
   ],
   "doIt": [
-   "Open the Render studio, pick the webinar video, and open Director from there so the video is loaded. Check that your VideoDB and OpenAI keys are saved in Settings.",
-   "Click the Summarize Quick Action first and read the summary in the RESULT panel. Then click Detect Scenes so you know the structure of the 40 minutes before you cut anything.",
-   "Click Extract Highlights, then Create Shorts. Check the result count in RESULT and play the clips. Reject any clip that starts mid-sentence before you download it.",
-   "Click Add Subtitles and wait for the PROCESSING panel to finish. Download the SRT from the Download link and open it to spot-check names and product terms.",
-   "Type 'dub to French' in the command box and click Send. Follow the steps in the PROCESSING panel (extract audio, transcribe, translate, synthesize, mix), then play the dubbed video before delivering it.",
-   "If a job runs too long or you chose the wrong agent, click Cancel in the header. Use Clear Chat when you want a clean history, since chat is saved in this browser only.",
-   "Use the back arrow to return to Render with your video when you are ready to export finished deliverables."
+   "Open Director from the Render studio with the webinar loaded and your keys saved in Settings.",
+   "Click Summarize, then Detect Scenes, and read the RESULT panel before cutting anything.",
+   "Click Extract Highlights, then Create Shorts, and play each clip for a clean start before downloading.",
+   "Click Add Subtitles, download the SRT and spot-check names and product terms.",
+   "Type 'dub to French' and click Send; follow the PROCESSING steps and play the dub before delivering.",
+   "Use Cancel for a wrong job and the back arrow to return to Render for export."
   ],
   "launchIt": [
-   "Sell repurposing: one long webinar, podcast or training video becomes a summary, an SRT file, a dubbed version and a batch of vertical clips. Quote it as a package per source video.",
-   "Always review AI output before delivery. Check subtitle spelling, play every dubbed minute at least at spot-check level, and tell the client what was machine generated.",
-   "Offer a monthly retainer for creators who record weekly: you run the same agents on each new recording and deliver clips and captions on a fixed schedule."
+   "Sell repurposing packages: summary, SRT, dubbed version and vertical clips from one long recording.",
+   "Review all AI output before delivery and tell the client what was machine generated.",
+   "Offer a retainer for weekly recorders: you run the same agents on each new recording."
   ],
   "exercises": [
-   "Easy: Load any short video via Render, run Summarize and Detect Scenes. Success: you can read a summary and a scene count in the RESULT panel and describe the video's structure in two sentences.",
-   "Medium: Run Add Subtitles and download the SRT, then run Create Shorts and download one clip. Success: you open the SRT and fix or confirm at least five lines against what is said, and the clip plays from a clean start.",
-   "Hard: Produce a mini package from one video: summary, SRT, a 'dub to French' version and two shorts, with a one-paragraph note of what you checked. Success: all four outputs download and play, and your note names at least one thing you corrected or verified."
+   "Easy: Run Summarize and Detect Scenes on a loaded video. Success: you can describe its structure from the RESULT panel.",
+   "Medium: Run Add Subtitles and Create Shorts. Success: you fixed or confirmed five SRT lines and one clip starts cleanly.",
+   "Hard: Deliver a summary, SRT, 'dub to French' version and two shorts from one video. Success: all play and you note one thing you verified."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::director-first-run"
@@ -1681,32 +1661,31 @@ export const LESSONS_STUDIO = [
   "summary": "Paste a site address, approve an AI storyboard of real page shots, then edit and export a promo film in 9:16, 1:1 or 16:9.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A SaaS founder has a new landing page and wants a 30 second launch film for social and for the site's hero. He has no footage, only the live website. Building product-page shots, titles and transitions on a timeline would take days. You need a way to turn his real pages into a polished, editable film he can approve before you export.",
+  "problem": "A SaaS founder has a new landing page and wants a 30 second launch film but has no footage, only the live site. Building shots and titles by hand takes days. You need his real pages turned into an editable film he can approve first.",
   "concept": [
-   "Motion Director is a chat that plans a film from your prompt and your website. It captures your real web pages, proposes a storyboard built from motion shot recipes (about 150 in ten categories: opening, typography, ui-entrance, camera, data, interaction, transition, rhythm, effects, outro), builds an editable film and plays it in the chat.",
-   "It is not in the side menu. Open it at #/motion-director. It needs your own OpenAI key in Settings and a plan that includes SmartVideo GO, otherwise Generate can open an upgrade prompt.",
-   "Your first message sets everything: include the full https:// address, the length and the goal. If you give no length the film is 20 seconds. Films stay between 5 and 90 seconds, with 2 to 14 scenes of 1.5 to 12 seconds each.",
-   "You choose how much control you want: Use Ink Press (a validated paper-and-ink launch structure), Let the director pick shots, or Work it out together (a product check, a visual direction A, B or C, then a shot plan you confirm step by step). You can also pick up to 12 shot cards by hand in Templates.",
-   "The film stays editable. Open in Motion Workbench gives you an Edit agent, a Properties inspector and a multi-track timeline, and Export video renders the MP4 in your browser. Use Fast draft (720p) while iterating and Export JSON to back up the project."
+   "Motion Director captures your real pages, proposes a storyboard from about 150 shot recipes and builds an editable film.",
+   "It lives at #/motion-director, not the side menu, and needs your OpenAI key and a plan including SmartVideo GO.",
+   "Put the full https:// address, length and goal in your first message; films run 5 to 90 seconds, 20 by default.",
+   "Choose Use Ink Press, Let the director pick shots or Work it out together, or hand-pick up to 12 shot cards in Templates.",
+   "Open in Motion Workbench for the Edit agent and timeline; Export video renders the MP4, with Fast draft (720p) for reviews."
   ],
   "doIt": [
-   "Open #/motion-director and confirm your OpenAI key is saved in Settings. Set the Aspect ratio pill first: 9:16 for Reels and Shorts, 1:1 for feeds, 16:9 for the website.",
-   "In 'Describe your motion video' type: 'Make a 30 second launch film for https://your-product.com with the Ink Press template'. Add the goal, such as driving sign-ups. Click Generate.",
-   "Watch the progress list show 'Capturing <address>' with a seconds counter; this usually takes about 2 minutes. Read the director's message: it tells you what it read (title, headline, calls to action) and what it captured (pages, logo, images).",
-   "Answer the director's question (Use Ink Press, Let the director pick shots or Work it out together) and review the storyboard. Confirm it says it is using your captured pages, and ask for changes in plain language before approving.",
-   "If the real page does not appear, check that the full address was in your message, pick shot cards tagged 'Shows your site's pages' in Templates, or attach screenshots with 'Attach image / video / audio'.",
-   "Play the finished film, then click Open in Motion Workbench. Use the Edit agent for changes like a shorter headline, keep headlines near 70 characters, and hold key moments at least one second.",
-   "Click Export video, tick Fast draft (720p) for review versions, then export the final and keep the tab open until it says Exported."
+   "Open #/motion-director, confirm your OpenAI key and set Aspect ratio, such as 9:16 for Reels.",
+   "Type 'Make a 30 second launch film for https://your-product.com with the Ink Press template' and click Generate.",
+   "Wait for 'Capturing <address>' (about 2 minutes) and read what the director says it captured.",
+   "Review the storyboard, confirm it uses your captured pages, and request changes before approving.",
+   "If pages are missing, pick shots tagged 'Shows your site's pages' or attach screenshots.",
+   "Click Open in Motion Workbench, edit the headline, then Export video and wait for Exported."
   ],
   "launchIt": [
-   "Offer launch films to founders and small agencies: you take their live URL, run the director, edit in the Workbench and deliver MP4s in the aspect ratios they need for site, feed and stories.",
-   "Show the storyboard to the client before you build. Approving the storyboard in chat is a cheap revision step; fixing a finished film is not.",
-   "Sell a refresh retainer: when the client ships a new feature or page, you re-run the director on the new address and deliver an updated cut."
+   "Offer launch films to founders and agencies: take their live URL and deliver MP4s in the ratios they need.",
+   "Show the storyboard to the client before building; changing it in chat is cheaper than fixing a finished film.",
+   "Sell a refresh retainer: re-run the director when the client ships a new page or feature."
   ],
   "exercises": [
-   "Easy: Run the example prompt for a site you own or have permission to use and read the director's capture message. Success: you can name which pages and assets it captured.",
-   "Medium: Generate a 20 second 9:16 film, change the headline with the Edit agent and export with Fast draft (720p). Success: the exported MP4 shows your new headline and a real page screenshot.",
-   "Hard: Deliver a 30 second launch film for a real or practice site using hand-picked shot cards plus one storyboard revision. Success: the film uses at least three picked shots in order, the changes you requested are visible and you can export it at full quality."
+   "Easy: Run the example prompt on a site you may use. Success: you can name the pages and assets the director captured.",
+   "Medium: Make a 20 second 9:16 film, change the headline with the Edit agent and export at 720p. Success: the MP4 shows your headline.",
+   "Hard: Deliver a 30 second film with three hand-picked shot cards and one storyboard revision. Success: the picks appear in order and exports at full quality."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::motion-director-first-run"
@@ -1729,31 +1708,31 @@ export const LESSONS_STUDIO = [
   "summary": "Browse a live feed of proven image and video prompts, filter by model and category, and send one to a studio to generate your own version.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "You keep staring at an empty prompt box while other creators post AI videos that get thousands of likes. A client in the sneaker business wants ad concepts in a style that is working right now, but you do not know what to write or which model to use. You need a faster way to learn what good prompts look like and start from something proven.",
+  "problem": "A sneaker client wants ad concepts in a style that is working right now, and you stare at an empty prompt box while other creators go viral. You need proven prompts, the model they used, and a one-click way to start.",
   "concept": [
-   "Smart Video Viral does not generate anything itself. It is a prompt-inspiration library: cards from posts on X with a preview image or video, tags, a recommended model, and a link to the original post. Browsing, copying and exporting cost no credits.",
-   "Narrow the feed with the search box (press / to jump to it), the All, Images and Videos buttons, the Category dropdown (15 categories including Product Ads, Cinematic, UGC and Camera Moves), the Model dropdown and the sort options Newest First, Most Popular and Most Likes.",
-   "Each card gives you choices. Copy Prompt puts the text on your clipboard, Create This Style opens a studio with the prompt prefilled (video prompts open Video Studio, image prompts open Image Studio), and Personalize This Demo adapts a demo for a business. Source opens the original post so you can credit the author.",
-   "A prompt can look different on another model, so start with the card's recommended model and only then experiment. Long prompts are shortened on the card, so click View Full Prompt before copying.",
-   "Chinese-language prompts are hidden by default through the Exclude Chinese toggle. If your results look thin, switch to Include Chinese for more ideas. You still click Generate and spend credits in the studio you land in."
+   "Smart Video Viral is a prompt library of cards from X posts; browsing, copying and exporting cost no credits.",
+   "Filter with search (press /), All, Images, Videos, 15 categories, a Model list and sort by Newest, Most Popular or Most Likes.",
+   "Copy Prompt copies the text; Create This Style opens Video Studio or Image Studio with it prefilled.",
+   "Prompts can look different on other models, so start with the card's recommended model.",
+   "Chinese-language prompts are hidden by default; toggle Include Chinese, and credit the Source post when you recreate a style."
   ],
   "doIt": [
-   "Open Smart Video Viral and click Videos, then set Sort to Most Popular. Scroll the Trending rail to see what is getting engagement right now.",
-   "Choose the Category 'Product Ads' and search 'sneaker'. Open two or three cards, click View Full Prompt and read how the prompt describes subject, camera and lighting.",
-   "Check each card's recommended model and note it. Pick one card and click Copy Prompt, then confirm the toast 'Prompt copied to clipboard!'.",
-   "Click Create This Style on the card. In the studio that opens, replace the sample subject with your client's product, for example the exact sneaker name and colorway, and keep the structure of the original prompt.",
-   "Click Generate in the studio, compare the result with the original preview, and adjust one detail at a time such as camera move or lighting.",
-   "Back in Viral, use the export button to download viral-prompts-YYYY-MM-DD.json for the filtered category so you keep your research."
+   "Click Videos, set Sort to Most Popular and scan the Trending rail.",
+   "Choose the Product Ads category, search 'sneaker', and open View Full Prompt on two or three cards.",
+   "Note each card's recommended model, then click Copy Prompt and look for the 'Prompt copied to clipboard!' toast.",
+   "Click Create This Style and replace the sample subject with your client's exact sneaker and colorway.",
+   "Click Generate in the studio and change one detail at a time, such as camera move or lighting.",
+   "Click the export button to save viral-prompts-YYYY-MM-DD.json for that category."
   ],
   "launchIt": [
-   "Use the feed as a research step for client work: bring a client three style options with their model and a sample generation, instead of asking them to describe a look in words.",
-   "Keep a JSON export per niche (product ads, food, travel) and build your own prompt library to speed up every future brief.",
-   "Credit original authors when you share a recreated style, change names, products and details so the result is your own work, and never present someone else's post as your own."
+   "Bring clients three style options with models and sample generations instead of asking for a look in words.",
+   "Keep a JSON export per niche and build your own prompt library to speed up every brief.",
+   "Credit original authors and change names and details so the work is yours, never passing off someone's post."
   ],
   "exercises": [
-   "Easy: Filter to Videos, sort by Most Popular and copy one prompt. Success: you see the 'Prompt copied to clipboard!' toast and can paste the full text elsewhere.",
-   "Medium: Pick a Product Ads prompt, click Create This Style and generate a version with your own product details. Success: the studio opened with the prompt prefilled and your product replaced the original subject.",
-   "Hard: Build a style board for one niche: filter by category and model, export the JSON and write a one-page note with three prompts, their recommended models and what you would change. Success: the JSON file exists and each of the three prompts has a model, a source link and a change you tested."
+   "Easy: Copy one top video prompt. Success: you see the copied toast and can paste the full text elsewhere.",
+   "Medium: Click Create This Style on a Product Ads prompt and generate with your product. Success: the studio opened prefilled and shows your product.",
+   "Hard: Filter a niche by model, export the JSON and note three prompts with changes. Success: the file exists and each note has a model and source link."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::smart-video-viral-first-run"
@@ -1776,32 +1755,31 @@ export const LESSONS_STUDIO = [
   "summary": "Assemble clips, music and voice-over on tracks, use AI to bridge gaps, and export an MP4 or an FCPXML file for a client.",
   "time": "~45 minutes",
   "prerequisites": [],
-  "problem": "You have a client's interview clips, some AI-generated b-roll, a music bed and a voice-over, and you need to deliver a tight 60 second video by tomorrow. Your clips come from different studios, the cuts are rough, and there is a jump in the middle. You need a real editor in the browser that can trim precisely, layer tracks and export in the right quality.",
+  "problem": "A client sent interview clips, AI b-roll, music and a voice-over, and wants a tight 60 second video tomorrow. The clips come from different studios and there is a jump in the middle. You need a browser editor that trims precisely and exports.",
   "concept": [
-   "Timeline Editor (#/timeline) is the full non-linear editor. You create a project in the Project Manager, then work in tabs: Elements, Spaces, Director, Edit, LLM, Export and Leads. The Edit tab holds the media pool, the source and timeline viewers, the tool sidebar and the tracks.",
-   "Tools change how an edit behaves: Selection (V) arranges clips, Blade (B) splits, Ripple Trim (R) shortens and closes the gap, Roll Trim (N) moves the cut between two clips without changing total length, Slip (Y) changes which part shows without moving the clip, and Slide (U) moves a clip between its neighbours.",
-   "AI tools live inside the editor. Fill Gap generates footage to bridge a gap using the surrounding frames, Extend lengthens a clip, the Music Tool generates a soundtrack, and Mask isolates a subject. Each needs a text prompt and may need a provider key configured in Settings.",
-   "Media comes in through the media pool's Import media files button. There is no one-click send from other studios, so download your clips first. Tracks have Mute, Solo and Lock, so keep music and voice on separate audio tracks and lock what you are done with.",
-   "Export renders the active timeline. Choose a Preset (Draft 720p, Standard 1080p, High Quality 4K), Frame Rate (24, 30 or 60), aspect ratio and fit, then Render and use Open Export to save the file. Export FCPXML hands the edit to Final Cut Pro, Premiere or DaVinci Resolve, where you must relink the media."
+   "Timeline Editor (#/timeline) is the full editor; the Edit tab has the media pool, viewers, tool sidebar and tracks.",
+   "Tools: Blade (B) splits, Ripple Trim (R) closes gaps, Roll Trim (N) moves a cut, Slip (Y) and Slide (U) shift content.",
+   "Fill Gap, Extend, Music and Mask are AI tools that take a prompt and may need a provider key in Settings.",
+   "Import media files from other studios first; there is no one-click send. Keep music and voice on separate tracks.",
+   "Export renders the active timeline at Draft 720p, Standard 1080p or High Quality 4K; Export FCPXML needs relinking after import."
   ],
   "doIt": [
-   "Open #/timeline, click New project, type 'Client interview cut' in the Project name box and open it. Switch to the Edit tab.",
-   "Import your clips, music and voice-over with Import media files, then drag the interview onto the first video track and the music onto an audio track. Turn Snap on (S) so clips stay aligned.",
-   "Use Blade (B) to cut out mistakes, then Ripple Trim (R) to tighten each clip without leaving holes. Use Roll Trim (N) where you only want to move the handover point between two shots.",
-   "Where two clips jump, select the gap, open Fill Gap and describe it, for example 'Slow push-in on the product on the desk, same lighting'. Check the result plays naturally; if the prompt is empty you will get a reminder to describe the gap.",
-   "Record or place the voice-over on its own track, lower the music with the clip properties, and use Solo and Mute to check each track alone. Add a marker (M) on the key beat.",
-   "Open Export, choose Standard 1080p at 30 fps, set aspect ratio and Contain or Cover fit, then click Render. When it finishes, click Open Export and save the file from the new tab.",
-   "If the client uses a desktop editor, click Export FCPXML as well and remember to relink the media after importing."
+   "Open #/timeline, click New project, name it 'Client interview cut' and open the Edit tab.",
+   "Import your clips, music and voice-over, drag the interview to track one and turn Snap on (S).",
+   "Use Blade (B) to cut mistakes, then Ripple Trim (R) to tighten without leaving holes.",
+   "At the jump, open Fill Gap and prompt 'Slow push-in on the product on the desk, same lighting'; check it plays naturally.",
+   "Put voice-over on its own track, lower the music and use Solo and Mute to check each layer.",
+   "In Export choose Standard 1080p at 30 fps, click Render, then Open Export to save the file."
   ],
   "launchIt": [
-   "Position yourself as the finisher: clients bring raw clips and AI-generated shots, you deliver a clean edit with music and voice-over. Price per finished minute or per project, and agree on revision rounds up front.",
-   "Use multiple timeline tabs in one project to deliver a 15 second, 30 second and 60 second version without duplicating the project.",
-   "Offer FCPXML handoff for studios that finish elsewhere, and a Draft 720p render for quick approvals before the final 1080p or 4K export."
+   "Sell the finish: clients bring raw and AI clips, you deliver a clean edit priced per project with set revisions.",
+   "Use multiple timeline tabs to deliver 15, 30 and 60 second versions from one project.",
+   "Offer a Draft 720p render for approvals, then the final export and FCPXML for studios finishing elsewhere."
   ],
   "exercises": [
-   "Easy: Create a project, import three clips and arrange them in order with Blade and Selection. Success: the timeline plays start to finish with no accidental gaps.",
-   "Medium: Add a music track and a voice-over on separate tracks, balance them, and export Standard 1080p at 30 fps. Success: the exported file plays with both audio layers audible and the voice clear.",
-   "Hard: Deliver two versions from one project using two timeline tabs, fix one jump with Fill Gap, and export one MP4 and one FCPXML. Success: both versions export, the Fill Gap section plays naturally and you can name the preset and frame rate used."
+   "Easy: Arrange three clips with Blade and Selection. Success: the timeline plays start to finish with no gaps.",
+   "Medium: Add music and voice-over on separate tracks and export 1080p at 30 fps. Success: both layers are audible and the voice is clear.",
+   "Hard: Make two versions in two timeline tabs, fix a jump with Fill Gap and export an MP4 and an FCPXML. Success: both export and the fill looks natural."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::timeline-editor-first-run"
@@ -1834,31 +1812,31 @@ export const LESSONS_STUDIO = [
   "summary": "Pick a look preset, set format and quality, and produce trailers, shorts and social variants from a single library video.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "A client approved one video and now wants it for Instagram, a square feed post, YouTube and a short teaser. Re-editing four versions by hand would eat your afternoon. You need a quick finishing step that takes a video already in your library and turns it into the sizes and formats each platform expects.",
+  "problem": "A client approved one video and now wants it for Instagram, a square feed post, YouTube and a short teaser. Re-editing four versions eats your afternoon. You need a finishing step that works from the library video.",
   "concept": [
-   "Video Render (#/render) finishes videos made in other studios. It is not in the side menu. If no video is selected it shows 'Choose a video to render' with your library; if the library is empty, generate one in Video Studio first.",
-   "Four looks are available as presets: Luxury Brand Grade, Documentary Contrast, Film Trailer Punch and Emotional Story Tone. Clicking one sets the color profile, pacing and export profile and shows a toast such as 'Preset: Film Trailer Punch'.",
-   "Output settings control the file. Output Format lists only what your browser can encode (WebM VP9, MP4 H.264, MP4 H.265), Frame Rate offers 24, 30 and 60, and the Quality slider runs 1 to 100 with a default of 82. Labels show 85 and above as a high quality master and below 60 as a low quality draft.",
-   "Action buttons produce deliverables: Export Video, Download Frame (a PNG still), Queue Render, Trailer Cut, Social Resize (9:16 at 1080x1920, 1:1 at 1080x1080, 4:5 at 1080x1350, 16:9 at 1920x1080), Remix Scene and Publish / Deliver for several formats at once. AI tiles add Create Shorts, Generate Highlights, Add Subtitles and Dub / Voiceover.",
-   "Exports happen in your browser, so the formats you get depend on it. If MP4 is missing, use WebM or a current Chrome. Actions require full access and show an upgrade prompt otherwise, and the queue and saved drafts live in this browser only."
+   "Video Render (#/render) finishes videos already in your library; it is not in the side menu.",
+   "Presets are Luxury Brand Grade, Documentary Contrast, Film Trailer Punch and Emotional Story Tone.",
+   "Output Format lists only what your browser can encode; Frame Rate is 24, 30 or 60; Quality runs 1 to 100, default 82.",
+   "Social Resize makes 9:16, 1:1, 4:5 and 16:9 files; Trailer Cut, Download Frame and Publish / Deliver add more.",
+   "Exports run in your browser and need full access; the queue and saved drafts stay in this browser only."
   ],
   "doIt": [
-   "Open #/render and click the video the client approved. Confirm the header shows its title and ID.",
-   "Click the Film Trailer Punch preset, then click Trailer Cut. Wait for 'Trailer cut exported' and download the teaser.",
-   "Click Social Resize and wait for 'Social variants exported'. Download the 9:16, 1:1, 4:5 and 16:9 files and open each one to check the framing of the subject.",
-   "Position the video on the best frame and click Download Frame to save a PNG (the file ends _frame.png) for a thumbnail.",
-   "Set Output Format to MP4 (H.264), Frame Rate to 30 and Quality to 85 or higher for the final master, then click Export Video. If you have several jobs, click Queue Render and download each from the queue with Download render.",
-   "Click Save as Template once you like the settings, so Duplicate Render can reuse them on the next video. Click Publish / Deliver when a client wants a package of MP4 and WebM files."
+   "Open #/render and click the approved video in the grid.",
+   "Click the Film Trailer Punch preset, then Trailer Cut, and download the teaser after 'Trailer cut exported'.",
+   "Click Social Resize, wait for 'Social variants exported' and check the framing of each file.",
+   "Click Download Frame on the best frame to save a PNG thumbnail.",
+   "Set MP4 (H.264), 30 fps and Quality 85 or higher, then click Export Video or Queue Render.",
+   "Click Save as Template so Duplicate Render can reuse the setup."
   ],
   "launchIt": [
-   "Sell a delivery package: one master plus platform variants, a trailer cut and a thumbnail still. Clients pay for the sizes they would otherwise have to ask for one at a time.",
-   "Keep your original video untouched. Every export creates a new file, so you can always go back and re-export with a different preset.",
-   "Use Save as Template to build a repeatable setup per client, and quote a lower price for repeat deliveries where you only swap the source video."
+   "Sell a delivery package: master, platform variants, trailer cut and a thumbnail still.",
+   "Keep the original untouched; every export is a new file, so you can re-export any time.",
+   "Save a template per client and quote repeat deliveries lower, since only the source video changes."
   ],
   "exercises": [
-   "Easy: Load a library video and download a frame as a PNG. Success: the saved file ends _frame.png and shows the frame you chose.",
-   "Medium: Run Social Resize on one video and download all four variants. Success: you have 9:16, 1:1, 4:5 and 16:9 files and none crops out the main subject.",
-   "Hard: Create a client delivery package: a Trailer Cut with Film Trailer Punch, a high quality master at 85 or above and a Publish / Deliver set, with a short note of the settings. Success: all files play and your note lists the format, frame rate and quality of the master."
+   "Easy: Download one frame as a PNG. Success: the file ends _frame.png and shows your chosen frame.",
+   "Medium: Run Social Resize and download all four variants. Success: none crops out the main subject.",
+   "Hard: Deliver a Film Trailer Punch trailer, a master at 85 or above and a Publish / Deliver set. Success: all files play and you list the master settings."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::video-render-first-run"
@@ -1881,32 +1859,31 @@ export const LESSONS_STUDIO = [
   "summary": "Bring your generations onto a timeline, add motion cards and captions, use AI chat for quick edits, and export an MP4 to your library.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "You generated six AI clips, a product image and a music track in different studios, and your client wants them as one 20 second ad with a title card and a caption. Exporting each piece and stitching it elsewhere is slow. You need one place to arrange everything, change the text, and export a single MP4.",
+  "problem": "You generated six AI clips, a product image and a music track in different studios, and a client wants one 20 second ad with a title card. Stitching the pieces elsewhere is slow. You need one place to arrange, retitle and export.",
   "concept": [
-   "Workbench (the Motion Workbench) is a post-production editor inside SmartVideo. The library on the left has Media, Motion, Sound and Themes tabs, the preview is in the middle, the Properties inspector is on the right and the multi-track timeline is at the bottom. Upper tracks cover lower ones.",
-   "Bring material in with + Add your generations (up to your 120 most recent), the Edit in Workbench option after a generation, or Upload from computer (up to 50 MB for video, 10 MB for images, 10 MB for audio). Director, Timeline and Video Agent results are not offered in the picker, so download those files and upload them.",
-   "Motion cards are title cards, caption strips, transitions and about 150 demo animation cards. Cards marked tunable have editable text and style; other demo cards can be trimmed, sped up (0.25x to 4x), frozen and transformed but not re-worded.",
-   "Edit with AI takes plain-language requests like 'Trim the first clip to 3 seconds' or 'Add a title card that says Hello'. The app validates every operation, applies only valid ones, tells you how many changes were applied, and you can undo with Ctrl or Cmd+Z. It needs your own OpenAI key and can only reuse media already in the project.",
-   "Export video renders an MP4 in your browser, offers a download and uploads it to your library. Keep the tab open. Work autosaves in your browser, so use Export JSON for a backup file before big experiments."
+   "Workbench has Media, Motion, Sound and Themes tabs, a preview, a Properties inspector and a multi-track timeline where upper tracks cover lower ones.",
+   "Add media with + Add your generations or Upload from computer (50 MB video, 10 MB images, 10 MB audio).",
+   "Director, Timeline and Video Agent results are not offered in the picker; download and upload them instead.",
+   "Edit with AI needs your OpenAI key, applies only valid edits and can be undone with Ctrl or Cmd+Z.",
+   "Export video renders an MP4 in your browser and saves it to your library; Export JSON backs up the project."
   ],
   "doIt": [
-   "Open Workbench, click + Add your generations, select three video tiles and click 'Add 3 to timeline'. Name the project at the top so exports are easy to find.",
-   "Open the Motion tab, hover to preview a title card, and drag it to a top track at the start. Select it, and in Properties under Content & style change the text to your client's headline.",
-   "Upload the music file in the Media tab, drag it to its own track, and set its level with the AI chat: 'Fade the music to 40% volume'. Check the note that says how many changes were applied.",
-   "Trim the clips so the whole video is about 20 seconds. Use Split (S) and the side handles, then Fit to see the full timeline and Hide track to check what is underneath.",
-   "Add a caption strip from the Motion tab and place a transition card between two clips. Adjust Start and Duration in Timing & speed.",
-   "Press Space to preview the whole edit. If an AI edit went wrong, press Ctrl or Cmd+Z, then rephrase or do it manually.",
-   "Click Export video, wait for 'Exported - Download again' and 'Export saved to your library', then click Export JSON to back up the project."
+   "Click + Add your generations, select three video tiles and click 'Add 3 to timeline'; name the project.",
+   "In the Motion tab drag a title card to a top track and set its text in Properties, Content & style.",
+   "Upload your music in the Media tab, put it on its own track and ask the chat 'Fade the music to 40% volume'.",
+   "Trim clips to about 20 seconds with Split (S) and the side handles; use Fit and Hide track to check layers.",
+   "Add a caption strip and a transition card, then press Space to preview and Ctrl or Cmd+Z to undo any bad AI edit.",
+   "Click Export video, wait for 'Export saved to your library', then Export JSON."
   ],
   "launchIt": [
-   "Pitch yourself as the person who turns a pile of AI generations into one ready-to-post video. Charge for the finished edit, not for each generation.",
-   "Build a reusable social template: title card on top, footage underneath, caption strip and music. Swap the media and text for each client in minutes.",
-   "Always deliver the project JSON along with the MP4 for retainer clients, so a later revision starts from your edit instead of from scratch."
+   "Pitch yourself as the person who turns piles of AI generations into one ready-to-post video.",
+   "Build a reusable social layout: title on top, footage below, caption strip and music; swap media per client.",
+   "Deliver the project JSON with the MP4 for retainer clients so revisions start from your edit."
   ],
   "exercises": [
-   "Easy: Add two generations to the timeline and export a short MP4. Success: the exported video plays and also appears in your library.",
-   "Medium: Add a title card with custom text, a caption strip and a music track on separate tracks. Success: the preview shows your text on top of the footage and the music is audible and lowered.",
-   "Hard: Build a 20 second ad from at least four clips, one transition, a title and music, using at least two Edit with AI instructions and one manual fix. Success: the final export plays cleanly, you can point to which edits were AI and which were manual, and you saved an Export JSON backup."
+   "Easy: Add two generations and export a short MP4. Success: it plays and appears in your library.",
+   "Medium: Add a title card, caption strip and music on separate tracks. Success: your text sits over footage and the music is lowered.",
+   "Hard: Build a 20 second ad from four clips with a transition, using two AI edits and one manual fix. Success: it exports cleanly and you saved a JSON backup."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::workbench-first-run"
@@ -1929,32 +1906,31 @@ export const LESSONS_STUDIO = [
   "summary": "Record yourself and your screen together, fix captions word by word, add a title and end card, and export a finished MP4 or WebM.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "You need to send a client a product walkthrough where you appear on camera and also show your screen. A normal screen recorder gives you one flat file with no captions, no title and no end card. Cleaning that up in an editor takes longer than the recording. You want one browser tool that records, captions and finishes it.",
+  "problem": "A client needs a product walkthrough with you on camera and your screen. A normal screen recorder gives one flat file with no captions, title or end card. You want one browser tool that records, captions and finishes it.",
   "concept": [
-   "Recorder (#/recorder, under Agents) has three tabs: Record, Edit and Export. In Record you pick a camera and microphone for Webcam, a screen or second camera for Display, and up to two more views with Show more views. Every view is recorded as its own file so the editor can lay them out for you.",
-   "Start recording (or press R), stop, then Save to your project. The take is converted in the browser and captions are made automatically with Whisper. The first run downloads a speech model of about 80 MB. Takes stay in this browser, so export to keep a copy.",
-   "In Edit, the Scenes list defines the video. Scene types are Video (a take), Title, Table of contents, End card and Recorder intro. You choose Landscape (1920x1080) or Square (1080x1080), a light or dark theme, webcam position, chapter titles, trims, B-roll, music and transitions.",
-   "Captions are editable word by word. Click any word in the preview to fix it, and changes save at once. Recorder trims the silence to the first and last spoken word, so start talking a moment after you press record.",
-   "Export renders the whole video in the browser: MP4 in Chrome and Edge, WebM elsewhere, with Download and Download captions (SRT). Optional extras are camera effects on the webcam view (Blur, Office, Studio, Gradient, Upload) and a Teleprompter that shows your script over the preview but is never recorded."
+   "Recorder (#/recorder) has Record, Edit and Export tabs; each view (Webcam, Display and up to two more) records as its own file.",
+   "Save to your project converts the take in the browser and makes captions with Whisper (about 80 MB model on first run).",
+   "Edit builds scenes: Video, Title, Table of contents, End card and Recorder intro, in Landscape or Square.",
+   "Click any caption word in the preview to fix it; silence is trimmed to the first and last spoken word.",
+   "Export gives MP4 in Chrome or Edge, WebM elsewhere, plus an SRT; takes stay in this browser, so export to keep them."
   ],
   "doIt": [
-   "Open #/recorder. Under Webcam pick your camera and microphone, under Display pick Screen capture, and click the sparkle button on the Webcam view to try Blur if your room is messy.",
-   "Click the scroll button, tick Show the teleprompter and paste a short script. Use Follow my voice if you want it to scroll as you speak.",
-   "Click Start recording (or press R), pause a moment, then walk through your product for about a minute. Click Stop recording and then Save to your project.",
-   "Wait for captions, then open Edit. Set Landscape layout, add a Title scene with the video name and an End card scene with your avatar, handles and links.",
-   "Click wrong caption words in the preview and fix them. Delete invented words in silent stretches or adjust the start and end offsets.",
-   "Record each topic as its own take so each becomes its own scene and chapter. Reorder with the arrows and use the play button to jump the preview to a scene.",
-   "Open Export, click Export video, wait for the progress bar, then Download and Download captions (SRT)."
+   "Open #/recorder, choose camera and microphone under Webcam and Screen capture under Display.",
+   "Open the teleprompter button, tick Show the teleprompter and paste a short script.",
+   "Press R, pause a moment, walk through your product for a minute, stop and click Save to your project.",
+   "In Edit set Landscape and add a Title scene and an End card with your handles and links.",
+   "Fix wrong caption words and delete invented words in silent stretches.",
+   "Open Export, click Export video, then Download and Download captions (SRT)."
   ],
   "launchIt": [
-   "Offer branded tutorial and demo videos to software companies and coaches: you record or coach them to record, then deliver an MP4 with chapters, captions and an end card.",
-   "Deliver the SRT file along with the MP4. Clients can reuse captions on other platforms and you look more thorough than competitors who send one flat file.",
-   "Use Recorder to make the main video for Video Outreach campaigns. A well-captioned, well-lit take converts better than a raw screen capture."
+   "Offer branded tutorials and demos to software companies and coaches, with chapters, captions and an end card.",
+   "Deliver the SRT with the MP4 so clients can reuse captions on other platforms.",
+   "Use Recorder for the main take of a Video Outreach campaign; a clean, captioned take beats a raw capture."
   ],
   "exercises": [
-   "Easy: Record a 20 second webcam take and save it. Success: the take appears in your project with captions generated.",
-   "Medium: Record a webcam plus screen take, add a Title and an End card, and fix at least three caption words. Success: the preview shows the title, your corrected words and the end card at the finish.",
-   "Hard: Produce a 2 to 3 minute tutorial from three separate takes, each its own scene and chapter, with music and an exported MP4 plus SRT. Success: chapters appear for each take, captions are corrected and both files download and play."
+   "Easy: Record and save a 20 second webcam take. Success: it appears in your project with captions.",
+   "Medium: Record webcam plus screen, add a Title and End card and fix three caption words. Success: the preview shows all three changes.",
+   "Hard: Build a 2 to 3 minute tutorial from three takes, each its own chapter, and export MP4 plus SRT. Success: chapters show and both files play."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::recorder-first-run"
@@ -1977,31 +1953,31 @@ export const LESSONS_STUDIO = [
   "summary": "Wrap a video in a branded page with a call to action and lead form, personalize it for one customer, and track views and contacts.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "You made a strong sales video for a local dentist but you are sending it as a raw file or a plain link, with no way for viewers to book or leave their details, and no idea if anyone watched. You need a shareable page around the video that has one clear action and shows you how it performs.",
+  "problem": "You made a sales video for a local dentist but send it as a raw file, with no way for viewers to book or leave details and no idea if anyone watched. You need a shareable page with one clear action and basic analytics.",
   "concept": [
-   "Video Pages turns a video or picture from any studio into a landing page. Press the Video Pages button in the top bar, or choose Create landing page on a video in Library, a finished generation or the timeline, then pick a page design. My Video Pages, opened from Library, lists and manages your pages.",
-   "A page is built from a design (template) with a live preview, your video, your brand styling from saved brands, and sections you can edit. You add a call to action and a lead form so visitors can leave their name and email next to the video; those contacts show up in your contacts list.",
-   "Personalization works with a customer panel. Attach a customer and tokens in the page text such as first name and company are replaced with that customer's details, so one page can be tailored for one prospect.",
-   "Pages publish at /p/<slug>. You can copy the link or an embed code, view page statistics and manage contacts, including CSV import. An AI rewrite proposes new copy for sections and you accept or reject it. Files over the video size limit are rejected, so compress or trim first.",
-   "If your link does not open, the page is probably not published yet. Always publish, then test the public link yourself before you send it to anyone."
+   "Press Video Pages in the top bar or choose Create landing page on a video, then pick a page design with a live preview.",
+   "Add your brand, a call to action and a lead form; visitors' details land in your contacts list.",
+   "Attach a customer and tokens like first name and company are filled in for that prospect.",
+   "Pages publish at /p/<slug>, with a link, an embed code, statistics and AI copy rewrite you can accept or reject.",
+   "Videos over the size limit are rejected, and an unpublished page will not open, so publish and test the link."
   ],
   "doIt": [
-   "Open Library, find the finished sales video and choose Create landing page. If the video needs changes, fix it in the Timeline Editor first.",
-   "Pick a page design and check the live preview. Open your saved brand so colors and logo match the dentist.",
-   "Edit the sections: write one headline, a short benefit line and a single call to action such as 'Book a free consultation'. Try the AI rewrite and accept only copy that sounds like the business.",
-   "Switch on the lead form so visitors can leave name and email. Keep the form short.",
-   "Attach a customer in the customer panel and use tokens such as the first name and company in the headline. Preview the page as that customer.",
-   "Publish the page, copy the link at /p/<slug>, open it in a private window and submit the form yourself. Then check the page statistics and contacts list."
+   "In Library choose Create landing page on the finished sales video.",
+   "Pick a design, check the live preview and apply your saved brand.",
+   "Write one headline and one call to action such as 'Book a free consultation'; accept AI rewrites only if they sound right.",
+   "Switch on the lead form and keep it short.",
+   "Attach a customer, use first name and company tokens, and preview the page.",
+   "Publish, open the /p/<slug> link in a private window, submit the form yourself and check statistics and contacts."
   ],
   "launchIt": [
-   "Sell a video plus landing page package to local businesses: one sales video, one branded page with a lead form and a report of views and leads each month.",
-   "Use one clear action per page. A page with a single booking button and a short form outperforms a page that asks for five things.",
-   "Only collect and contact leads who submitted the form or otherwise gave consent. Tell the business to store and use those contacts responsibly and follow the rules for their region."
+   "Sell a video plus landing page package to local businesses, with a monthly report of views and leads.",
+   "Give each page one clear action; one booking button and a short form beat five asks.",
+   "Contact only people who submitted the form or consented, and tell the business to handle those contacts responsibly."
   ],
   "exercises": [
-   "Easy: Create a page from any video with a design and publish it. Success: the /p/<slug> link opens in a private window.",
-   "Medium: Add a call to action and a lead form, submit the form with a test email, and find that contact in your list. Success: the test contact appears and the page statistics show at least one view.",
-   "Hard: Build a personalized page for one prospect using first name and company tokens, with brand styling and an embed code tested on a separate page. Success: the live link shows the prospect's name and company and the embed plays the video."
+   "Easy: Publish a page from any video. Success: the /p/<slug> link opens in a private window.",
+   "Medium: Add a call to action and lead form and submit a test email. Success: the contact appears in your list.",
+   "Hard: Build a personalized page with name and company tokens and test its embed code. Success: the live link shows the prospect's details."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::video-pages-first-run"
@@ -2028,31 +2004,31 @@ export const LESSONS_STUDIO = [
   "summary": "Describe a landing page or portfolio, preview it live, refine it by chat, then deploy a public link or download the code.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A photographer asks you for a simple one-page portfolio with a gallery, an about section and a contact form, and she wants it live this week. Hiring a developer is too slow and templates feel generic. You need a way to go from a written brief to a real, shareable website you can refine and hand over.",
+  "problem": "A photographer wants a one-page portfolio with a gallery, about section and contact form live this week. A developer is too slow and templates feel generic. You need a real, shareable site from a written brief that you can refine and hand over.",
   "concept": [
-   "Website Builder is an embedded app (the OpenThorn builder, shown as Smart Website Builder). It uses your SmartVideo account automatically with no separate sign-in, works on free and paid accounts, and lands on a Dashboard. It builds websites, not videos.",
-   "It runs on your own AI provider key. In the builder open Settings, then Providers (API Keys and Model Providers), add a key and pick a model. Your provider bills you directly. Without a key no models are listed and you will see 'Please select a model first.'",
-   "You describe the site in the prompt box ('Describe your website idea'), the agent writes it, and a live in-browser preview appears. You keep chatting to change layout, text, colors and features. You can attach files with Upload files and control the Agent thinking level.",
-   "Publishing is one click. The Deploy button opens a 'Deploy project' dialog and returns a public URL, and you can download the source as a ZIP at any time, with no paywall on code export. Projects are stored in the builder under your email.",
-   "Quality comes from the brief. A vague prompt gives a vague site. Include purpose, audience, sections, colors and tone, then change one thing per follow-up. Sites that rely on packages outside the allow-list may not preview, so ask for plain HTML, CSS and common libraries if it fails."
+   "Website Builder (the OpenThorn builder) signs in with your SmartVideo account and builds websites, not videos.",
+   "It runs on your own AI provider key added under Settings, Providers; your provider bills you directly.",
+   "Describe the site in 'Describe your website idea', preview it live and keep chatting to change it.",
+   "Deploy returns a public URL, and you can download the source as a ZIP at any time.",
+   "Strong briefs name purpose, audience, sections, colors and tone; change one thing per follow-up message."
   ],
   "doIt": [
-   "Open Website Builder and wait for it to connect your account. Go to Settings, Providers and add your AI provider key, choosing a free tier or a cheaper model while you learn.",
-   "On the Dashboard type a concrete brief: 'A one-page portfolio for a wedding photographer: hero with her best photo, a 12 image gallery, an about section, three packages and a contact form, clean white style with sage green accents.' Choose a model and send.",
-   "Review the live preview. Check it on a phone-size window and look for missing sections or placeholder text.",
-   "Refine with single changes: 'Make the hero headline larger', then 'Change the accent color to deep green', then 'Add a testimonials section'. Attach her real images with Upload files.",
-   "When you are happy, click Deploy, wait for the public URL and open it to test every link and the form.",
-   "Download the ZIP as a backup, and use Starred to keep the project easy to find on the Dashboard."
+   "Open Website Builder and add your provider key in Settings, Providers, picking a free tier or cheap model first.",
+   "Prompt: 'One-page portfolio for a wedding photographer: hero, 12 image gallery, about, three packages, contact form, white with sage green accents.'",
+   "Check the live preview in a phone-size window for missing sections or placeholder text.",
+   "Refine one change at a time, such as 'Make the hero headline larger', and attach her images with Upload files.",
+   "Click Deploy, open the public URL and test every link and the form.",
+   "Download the ZIP as a backup and Star the project."
   ],
   "launchIt": [
-   "Offer one-page sites and campaign microsites to small businesses, creators and event organizers. You deliver the live link and the ZIP so the client owns the code.",
-   "Charge for your brief, edits and testing rather than the AI. Be clear that the client's own provider costs, if they use their own key, are separate.",
-   "Pair it with video: build a microsite for a launch, then link it from your promo video. Keep provider keys private and rotate any key you suspect is exposed."
+   "Offer one-page sites and campaign microsites, delivering the live link and the ZIP so the client owns the code.",
+   "Charge for your brief, edits and testing, and be clear that provider costs on a client's own key are separate.",
+   "Link a launch microsite from your promo video, and keep provider keys private, rotating any exposed one."
   ],
   "exercises": [
-   "Easy: Build a one-page site for an imaginary business from a three-sentence brief and view the live preview. Success: the preview shows a hero and at least three sections matching your brief.",
-   "Medium: Refine the site with three separate single-change messages and deploy it. Success: the public URL opens and shows all three changes.",
-   "Hard: Build a portfolio for a real or practice client with their own images, deploy it, download the ZIP and test it on a phone-size window. Success: the live site, the ZIP and a short checklist of what you tested are ready to hand over."
+   "Easy: Build a one-page site from a three-sentence brief. Success: the preview shows a hero and three matching sections.",
+   "Medium: Make three single-change refinements and deploy. Success: the public URL shows all three changes.",
+   "Hard: Build, deploy and phone-test a portfolio with a client's own images. Success: the live link and the ZIP are ready to hand over."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::website-builder-first-run"
@@ -2069,31 +2045,30 @@ export const LESSONS_STUDIO = [
   "summary": "Search local businesses by niche and area, pull their real branding, save leads and move each one through a sales pipeline.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "You want to offer video services to local businesses, but you are guessing who to contact and keeping a messy spreadsheet. You need a list of real businesses in one niche and area, a way to see their website and branding before you pitch, and a simple record of who you have contacted.",
+  "problem": "You want to offer video services to local businesses but you are guessing who to contact and keeping a messy spreadsheet. You need real businesses in one niche and area, their branding before you pitch, and a record of who you contacted.",
   "concept": [
-   "Lead Finder (#/leadfinder, not in the side menu) opens a search modal titled 'Find local businesses that need video'. You choose a niche, a location and a radius, and it returns scored businesses. Data comes from OpenStreetMap, so coverage varies and phone, address or website can be missing.",
-   "There are 18 niches, including Home Contractors, Beauty / Salon, Restaurants / Food, Real Estate, Healthcare / Medical, Pet Services and Professional Services. Radius buttons are 5, 10, 15, 25 and 50 miles. The niche must be one of the supported options.",
-   "Find My Brand is the free discovery step: paste a business website to pull its real logo, photos and branding. Use it when a result has no website, then paste one by hand. It gives you real assets for a personalized demo.",
-   "Saved leads live in your account and need you to be signed in. Each lead has a pipeline stage: New, Qualified, Shortlisted, Demo Created, Contacted, Responded, Converted or Not Interested. There is a Lead stage selector and a Notes field in the modal, and a star for leads you want to return to.",
-   "A lead is a prospect, not permission. Review each business website before you pitch, record context in Notes, and only contact people you can reach legitimately and who can say no."
+   "Lead Finder (#/leadfinder) searches OpenStreetMap by niche, location and radius of 5, 10, 15, 25 or 50 miles.",
+   "There are 18 niches, such as Home Contractors, Beauty / Salon and Restaurants / Food; OpenStreetMap data can lack phones or websites.",
+   "Find My Brand is free: paste a business website to pull its real logo, photos and branding.",
+   "Saved leads need sign-in and move through eight stages, from New to Converted or Not Interested, with Notes and a star.",
+   "A lead is a prospect, not permission; review the website and only contact people you can reach legitimately."
   ],
   "doIt": [
-   "Open #/leadfinder and click Find businesses. Choose Home Contractors under Business Type / Niche, type 'Tampa, Florida' as the Location and click the 25 mi radius button.",
-   "Click Find Businesses and review the Search Results. Open the websites of the top results and decide which ones look like they would benefit from video.",
-   "Select a business and run Find My Brand on its website to pull the logo and photos. If the website is missing, paste it into the Website field first.",
-   "Save the lead, set the Lead stage to Qualified, and write a Note such as 'No video on homepage, strong reviews'. Star the best ones.",
-   "Repeat with a second niche rather than widening the first one. Then click Refresh on the Saved leads list and check the count in the heading.",
-   "As you work, move stages honestly: Demo Created after you make a demo, Contacted after you reach out, and Responded or Not Interested after they reply."
+   "Open #/leadfinder, click Find businesses, choose Home Contractors, enter 'Tampa, Florida' and click 25 mi.",
+   "Click Find Businesses and open the top results' websites to judge who would benefit from video.",
+   "Select a business, run Find My Brand on its website, save the lead and set the stage to Qualified.",
+   "Add a Note such as 'No video on homepage, strong reviews' and star the best leads.",
+   "Click Refresh on Saved leads and move stages honestly, such as Demo Created or Contacted."
   ],
   "launchIt": [
-   "Run a weekly prospecting routine: 10 qualified leads in one niche, one demo each, tracked through the pipeline. Consistent small batches beat one huge list.",
-   "Lead with value. Use the business's real logo and photos in a short demo, and offer something specific rather than a generic pitch.",
-   "Respect consent. Use public business contact details only for relevant, honest outreach, make opting out easy, and mark Not Interested leads so you never contact them again."
+   "Run a weekly routine: 10 qualified leads in one niche, one demo each, tracked through the pipeline.",
+   "Lead with value: use the business's real logo and photos in a short demo with a specific offer.",
+   "Respect consent: honest relevant outreach, easy opt-out, and mark Not Interested leads so you never contact them again."
   ],
   "exercises": [
-   "Easy: Search one niche in your own city and save two leads. Success: both appear in Saved leads with the correct count in the heading.",
-   "Medium: Run Find My Brand on three prospect websites and record the stage and a note for each. Success: each lead has a logo found where available, a stage and a useful note.",
-   "Hard: Build a list of 10 leads in one niche, review each website, move at least three to a later stage and write a one-line pitch idea per lead. Success: the Saved leads list shows 10 entries with accurate stages and every pitch idea refers to something specific on that business's site."
+   "Easy: Search one niche in your city and save two leads. Success: both appear in Saved leads with the right count.",
+   "Medium: Run Find My Brand on three websites and add a stage and note to each. Success: every lead has a stage and a useful note.",
+   "Hard: Build 10 reviewed leads in one niche with a one-line pitch each. Success: stages are accurate and each pitch cites something on that site."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::lead-finder-first-run"
@@ -2116,33 +2091,32 @@ export const LESSONS_STUDIO = [
   "summary": "Record once, clone your own voice, generate a greeting per contact, and share personal links with a booking button and view tracking.",
   "time": "~45 minutes",
   "prerequisites": [],
-  "problem": "You sell a service to local businesses and your emails get ignored. Recording 50 custom videos by hand is impossible, and a generic video feels like spam. You want each prospect to see a short video that says their name in your voice, with a booking button, and you want to know who watched.",
+  "problem": "Your cold emails get ignored, recording 50 custom videos is impossible and a generic video feels like spam. You want each prospect to see one short video that says their name in your voice, with a booking button and view tracking.",
   "concept": [
-   "Video Outreach (#/outreach, under Agents) runs a whole campaign: Record, AI intro (voice and greeting), Page, Prospects and Generate & share. Start from Videos with + New dynamic video. You record once, and only the greeting at the start is personalized per contact.",
-   "Record offers Screen, Camera, Both (a face bubble over your screen) and Audio, or an uploaded video; Full Recorder opens the Recorder studio and Use this video sends its export back. Leave a two-second pause at the start because the personalized greeting plays there.",
-   "Voice can be a stock voice or your cloned voice. Cloning needs at least 10 seconds of your speech, your MuAPI key in Settings, and you must tick 'This is my own voice'. Only clone your own voice. The greeting uses tokens such as {{firstname}} or {{company}}, up to 70 characters, with a fallback (there or friend) for missing names.",
-   "Prospects come from a CSV (with a column-matching table and a template), contacts added one at a time, or Lead Finder leads, up to 500. Each personalized greeting is a paid speech request on your MuAPI key, repeated names are voiced once, and you confirm before generating. Lip-sync is optional and also paid.",
-   "After you generate, every prospect gets a personal link to a video page with your header, message and booking button. You get Copy link, a .csv of links, per-contact MP4, an Email card with thumbnails, and live views, plays and clicks with alerts. The app does not send email itself.",
-   "The link carries the contact's details, so anyone with the link can read the name and company in it. Treat that data with care and only email people you have a legitimate reason to contact."
+   "Video Outreach (#/outreach) runs a campaign: Record, AI intro, Page, Prospects, then Generate & share; only the greeting is personalized.",
+   "Leave a two-second pause at the start of your recording because the greeting plays there.",
+   "Clone only your own voice: 10+ seconds, your MuAPI key and the 'This is my own voice' tick; or use a stock voice.",
+   "Greetings use {{firstname}} or {{company}} up to 70 characters, with a fallback for missing names.",
+   "Each named greeting is a paid speech request on your MuAPI key; you confirm before generating.",
+   "The app does not send email itself, and links contain the contact's name and company, so contact only people you legitimately can."
   ],
   "doIt": [
-   "Open #/outreach, click + New dynamic video, and in Record choose Both. Write a short script in the Script card, record about 45 seconds starting with a two-second pause, then trim and click Use this take.",
-   "In the voice step choose My cloned voice, tick 'This is my own voice' and click Clone from my recording, or choose a stock voice. Wait for 'Cloned voice ready'.",
-   "Type the greeting 'Hi {{firstname}}!', choose there as the fallback, click Generate greeting, and preview with a test name such as Mike.",
-   "In the Page step set a header and message with {{firstname}} and {{company}}, and add a booking button with an https:// link. Test that link yourself.",
-   "In Prospects upload a CSV with First name, Email, Company and Website, match the columns and click Import. Check that rows without a name or email were skipped.",
-   "On Generate & share confirm the cost prompt and click Generate campaign. Open two of the personal links, check the greeting and page, then Copy link or Download the .csv of links.",
-   "Send each link from your own email tool. Return to Campaigns to see who watched and who clicked, and follow up on watched contacts."
+   "Click + New dynamic video, choose Both, record about 45 seconds after a two-second pause and click Use this take.",
+   "Choose My cloned voice, tick 'This is my own voice', click Clone from my recording and wait for 'Cloned voice ready'.",
+   "Type 'Hi {{firstname}}!', pick there as fallback, click Generate greeting and preview with a name like Mike.",
+   "Set a header and message with {{firstname}} and a booking button with an https:// link, and test the link.",
+   "Import a CSV with First name, Email, Company and Website, then click Generate campaign after confirming the cost.",
+   "Open two personal links, then Copy link or Download the .csv, and check Campaigns for who watched and clicked."
   ],
   "launchIt": [
-   "Offer personalized video outreach as a service to agencies and sales teams. You handle recording, script, list prep and campaign setup, and the client keeps the booking calendar.",
-   "Start small. Send to 20 well-chosen prospects first, read the views and clicks, and improve your first 10 seconds before scaling to larger lists.",
-   "Outreach rules: only contact people with a legitimate reason, include a clear way to opt out, honor requests to stop, and never clone anyone's voice but your own."
+   "Offer personalized video outreach to agencies and sales teams: you handle script, list prep and setup.",
+   "Start with 20 well-chosen prospects, read views and clicks and improve your first 10 seconds before scaling.",
+   "Only contact people with a legitimate reason, include an opt-out, honor stop requests and never clone another voice."
   ],
   "exercises": [
-   "Easy: Record a 30 second video and write a greeting with {{firstname}}. Success: the preview plays your greeting with a test name and the fallback works for a blank name.",
-   "Medium: Import a CSV of five contacts, set a booking button with an https link and generate the campaign. Success: each contact has a working personal link that shows their name and a booking button that opens.",
-   "Hard: Run a real campaign to 10 consented contacts, with a thumbnail email, and review views and clicks after two days. Success: the Campaigns table shows watched and click counts and you write down one change you will make to the opening based on the results."
+   "Easy: Record 30 seconds and write a greeting with {{firstname}}. Success: the preview plays it and a blank name hears the fallback.",
+   "Medium: Import five contacts with an https booking link and generate. Success: each link shows the name and the button opens.",
+   "Hard: Run a campaign to 10 consenting contacts and review results after two days. Success: you read views and clicks and note one opening change."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::video-outreach-first-run"
@@ -2165,31 +2139,31 @@ export const LESSONS_STUDIO = [
   "summary": "Use the Publish to Social window to add a video, create a thumbnail, write the copy and post to YouTube, TikTok, Instagram or Facebook.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "You finished a client's video and now have to log into each platform, upload it, make a thumbnail and write captions three times. You also keep expecting the page to schedule posts for next week. You need to know what this page really does, so you can publish quickly and not promise a calendar that does not exist yet.",
+  "problem": "You finished a client's video and must upload it, make a thumbnail and write captions on each platform, and you expect this page to schedule posts for next week. You need to know what it really does so you do not promise a calendar that does not exist.",
   "concept": [
-   "Smart Video Scheduler (#/smart-video-scheduler, also #/brightbean) is an early page with three tabs: Calendar, Publish and Analytics. Calendar and Analytics are placeholders with no data. The part that works is Publish.",
-   "The Publish tab shows 'Publish a video' and a Publish to Social button. It opens the Publish to Social window with five steps: Media, Thumbnail, Copy, Platform and Preview, for YouTube, TikTok, Instagram or Facebook.",
-   "Posts go out immediately. There is no date or time picker, so do not promise scheduled posts to a client. Publish when you want the post live.",
-   "You need a public link to the video, a connected account and your muapi API key. Accounts are connected inside the window on the Platform step (Connect YouTube, TikTok, Instagram or Facebook); the scheduler page itself has no connect button.",
-   "The Thumbnail step creates an AI thumbnail, and on YouTube the thumbnail is applied after the upload. Instagram requires a thumbnail. The Copy step has an Enhance button for the title, description and caption."
+   "Smart Video Scheduler (#/smart-video-scheduler) has Calendar, Publish and Analytics tabs; Calendar and Analytics are placeholders with no data.",
+   "Publish to Social opens a window with Media, Thumbnail, Copy, Platform and Preview steps.",
+   "Posts go out immediately; there is no date or time picker, so do not promise scheduled posts.",
+   "You need a public video link, a connected account and your muapi API key; connect accounts on the Platform step.",
+   "Thumbnail creates an AI thumbnail (required on Instagram), and Copy has an Enhance button."
   ],
   "doIt": [
-   "Open #/smart-video-scheduler and click the Publish tab, then Publish to Social.",
-   "On the Media step paste the public link to your finished video. Confirm it plays before moving on.",
-   "On the Thumbnail step create an AI thumbnail from a short description of the video, such as 'Bold title text, product on the left, bright background'. Add one for Instagram, since it is required there.",
-   "On the Copy step write the title, description and caption, then click Enhance and read the suggestion carefully before you accept it.",
-   "On the Platform step connect the account you need and check that it shows as connected. Choose the platform.",
-   "On Preview, check the thumbnail, caption and account, then publish. Open the platform and confirm the post is live and the thumbnail shows (on YouTube it is applied after upload)."
+   "Open #/smart-video-scheduler, click Publish, then Publish to Social.",
+   "On Media paste the public video link and confirm it plays.",
+   "On Thumbnail create an AI one such as 'Bold title text, product on the left, bright background'.",
+   "On Copy write title, description and caption, click Enhance and edit what it suggests.",
+   "On Platform connect your account, check it shows as connected, then review Preview and publish.",
+   "Open the platform and confirm the post and thumbnail are live."
   ],
   "launchIt": [
-   "Use this as the last step of a content service: you make the video, the thumbnail and the caption, and publish to the client's connected account with their permission.",
-   "Be honest about timing. Tell clients posts publish when you click, so agree a posting time with them and do the publish yourself at that time.",
-   "Only publish to accounts you are authorized to use, and keep a short checklist per post: link plays, thumbnail added, caption reviewed, correct account selected."
+   "Use it as the last step of a content service: video, thumbnail and caption, published to the client's account with permission.",
+   "Be honest about timing: posts publish when you click, so agree a time and publish at that time.",
+   "Publish only to accounts you are authorized to use, with a checklist: link plays, thumbnail, caption reviewed, right account."
   ],
   "exercises": [
-   "Easy: Open the Publish tab and walk to the Preview step with a test video without publishing. Success: you can name all five steps and which one needs a connected account.",
-   "Medium: Create an AI thumbnail and enhanced caption for a video, then review them. Success: you have a thumbnail you would actually use and a caption you edited yourself after Enhance.",
-   "Hard: Publish one real video to an account you own and verify it live. Success: the post is visible on the platform, the thumbnail is applied and you write down the exact steps and timing for a client handoff."
+   "Easy: Walk to the Preview step without publishing. Success: you name all five steps and which needs a connected account.",
+   "Medium: Create a thumbnail and enhanced caption, then edit the caption yourself. Success: you have a thumbnail you would use and your own caption edits.",
+   "Hard: Publish one real video to your own account. Success: the post is live with its thumbnail and you document the client handoff steps."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::smart-video-scheduler-first-run"
@@ -2209,31 +2183,31 @@ export const LESSONS_STUDIO = [
   "summary": "Connect mailboxes, warm them up, launch a stop-on-reply sequence, manage replies in one inbox and check deliverability.",
   "time": "~45 minutes",
   "prerequisites": [],
-  "problem": "You want to run cold email for a client, but a brand new mailbox that sends 200 emails on day one lands in spam, and replies get scattered across several inboxes. You need a process: warm up the mailbox, send a short sequence that stops when someone replies, and read the results before you scale.",
+  "problem": "You want to run cold email for a client, but a new mailbox sending 200 emails on day one lands in spam and replies scatter across inboxes. You need a process: warm up, send a short sequence that stops on reply, and check results before scaling.",
   "concept": [
-   "SmartWarmupAI (#/smartwarmupai, under Agents) embeds a full outreach dashboard with Dashboard and Help tabs. The side menu has Inbox, an Email group (Accounts, Campaigns, Contacts, Lead finder, Forms, Analytics, Reports, Deliverability, Placement tests), a CRM group (Pipelines, Deals, Tasks, Meetings), Resources and Settings, plus the Ask Remie assistant.",
-   "It may run in demo mode. In demo mode the numbers are recorded samples, nothing is sent, you cannot connect real mailboxes and edits disappear on reload. Use it to learn the dashboard; real sending needs a real backend set up by whoever runs the app.",
-   "Warmup sends natural-looking emails between participating mailboxes and records where they land. On a mailbox's Warmup tab you set a ramp (Starting volume, Daily increase, Maximum volume, Reply rate), a sending window and sending days. The Help guide's default starts at 10 emails a day and rises by 1 a day to 40. Warmup does not guarantee inbox placement.",
-   "Campaigns are step-by-step. The New campaign wizard asks who gets it, what they receive (Email, If / else, If they reply, Switch, Go to a step or AI step), when and from which mailboxes, with switches such as Stop on reply, Stop on meeting booked, Track opens and Unsubscribe header. Review and launch shows a Launch plan.",
-   "Deliverability is something you check, not assume. Set SPF, DKIM and DMARC under Domain authentication, keep warmup on, keep daily sends per mailbox modest, run a Placement test before a big campaign and watch Inbox, Spam, Bounce and Complaint rates. Keep the Suppression list current and avoid Danger zone actions."
+   "SmartWarmupAI (#/smartwarmupai) has Accounts, Campaigns, Inbox, Contacts, CRM, Deliverability and an Ask Remie assistant.",
+   "It may run in demo mode: sample numbers, nothing sent, no real mailboxes and edits lost on reload.",
+   "Warmup sets a ramp, sending window and days; the Help default starts at 10 a day rising by 1 to 40, with no placement guarantee.",
+   "Campaigns use a wizard with Email and logic steps and switches like Stop on reply and Unsubscribe header.",
+   "Check SPF, DKIM and DMARC, keep sends modest, run a Placement test and keep the Suppression list current."
   ],
   "doIt": [
-   "Open #/smartwarmupai and go to Accounts. If you are in demo mode, treat everything as practice. In a real setup click Add account and connect a mailbox (Google, Microsoft or SMTP / IMAP).",
-   "Open the mailbox, check Domain authentication for SPF, DKIM and DMARC, then go to the Warmup tab and click Start warmup. Keep the default ramp of a small starting volume rising slowly.",
-   "In Contacts click Import, upload a CSV of consenting or properly sourced prospects, map the columns and review before importing.",
-   "In Campaigns click New campaign. Name it, choose the list, add two Email steps with a short follow-up, and turn on Stop on reply and the Unsubscribe header. Keep Maximum per mailbox per day low.",
-   "Run a Placement test, review the Launch plan and launch. In Inbox work the Action required and Hot leads views and reply from one place.",
-   "Open Analytics and Deliverability to review Emails sent, Open rate, Reply rate, Inbox rate and Spam rate. If spam is high, slow down and fix authentication before sending more."
+   "Open #/smartwarmupai and Accounts; in demo mode treat everything as practice, otherwise click Add account.",
+   "Open the mailbox, check Domain authentication for SPF, DKIM and DMARC and click Start warmup on the Warmup tab.",
+   "In Contacts click Import, upload a CSV of properly sourced prospects and map the columns.",
+   "In Campaigns click New campaign, add two Email steps, turn on Stop on reply and Unsubscribe header and set a low daily cap.",
+   "Run a Placement test, launch, and work replies in Inbox.",
+   "Review Analytics and Deliverability and slow down if the spam rate is high."
   ],
   "launchIt": [
-   "Offer cold email setup and management to B2B clients: you warm mailboxes, build the sequence, handle replies and share a Reports link on a regular schedule.",
-   "Combine with video: export the personal links .csv from Video Outreach, import it in Contacts and put each link in an Email step.",
-   "Send responsibly. Target relevant business contacts, include a clear way to opt out, honor unsubscribes with the Suppression list and follow the email rules in your clients' regions. Never buy or scrape lists to spam people."
+   "Offer cold email setup for B2B clients: warm mailboxes, build the sequence, handle replies and share Reports.",
+   "Combine with video: import the Video Outreach links .csv and put each link in an Email step.",
+   "Send responsibly: relevant contacts, clear opt-out, honor unsubscribes and never buy or scrape lists to spam."
   ],
   "exercises": [
-   "Easy: Open the dashboard and explore the Inbox, Campaigns and Deliverability views. Success: you can explain the difference between warmup mail and campaign mail and where each shows up.",
-   "Medium: Build a two-step campaign with Stop on reply and an unsubscribe header for a practice list. Success: the Launch plan shows both steps, your sending window and the stop-on-reply setting.",
-   "Hard: Write a one-page launch plan for a client: mailbox count, warmup ramp, daily send cap, authentication checklist, sequence copy and the metrics you would review after a week. Success: your plan names specific numbers you chose within the ramp and caps and states what you would change if the spam rate rises."
+   "Easy: Explore Inbox, Campaigns and Deliverability. Success: you explain how warmup mail differs from campaign mail.",
+   "Medium: Build a two-step practice campaign with Stop on reply and an unsubscribe header. Success: the Launch plan shows both settings.",
+   "Hard: Write a one-page launch plan with ramp, daily cap, authentication checklist and metrics. Success: it states numbers and what you change if spam rises."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::smartwarmupai-first-run"
@@ -2256,31 +2230,31 @@ export const LESSONS_STUDIO = [
   "summary": "Type a question, approve the script, then run characters, keyframes, clips and final cut step by step, with free on-device captions.",
   "time": "~35 minutes",
   "prerequisites": [],
-  "problem": "You want to post a short explainer every few days, but writing a script, designing characters, generating shots and assembling the cut takes hours each time. You also worry about wasting credits on shots you do not need. You need a guided pipeline that starts from a single question and lets you fix the story before the expensive steps run.",
+  "problem": "You want to post a short explainer every few days, but scripting, characters, shots and assembly take hours and you fear wasting credits. You need a guided pipeline from one question where you fix the story before the costly steps run.",
   "concept": [
-   "Zack D Studio builds a short video from one topic or question. A single pipeline button changes label with each step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips and Render final cut. Each step runs only when you click it.",
-   "The script appears as editable beat cards. Fix the story before approving, because approving locks the plan and unlocks the paid steps. Character sheets, keyframes and clips use credits and ask you to confirm first; captions are free.",
-   "Order the work to control cost: script first, then images, then clips, so the costly step comes last. If one item fails or looks wrong, use Redo on that character sheet, keyframe or clip instead of restarting. You also get a Look picker, a voice picker and extras such as a consistency boost, voice-over and music.",
-   "Templates load an upstream template, either a script only or a finished project with keyframes and clips. Loading a template never calls a paid API, so you can explore the flow without spending credits.",
-   "The final cut is assembled in your browser. Free Captions transcribes it on your device with Whisper, lets you fix words and pick a look, then renders the captions in. You can download the MP4, download an .srt, or use Save captioned to library. A History sidebar keeps finished work and New project starts fresh."
+   "One pipeline button steps through Write script, Approve script, character sheets, keyframes, Animate clips and Render final cut.",
+   "The script is editable beat cards; approving locks the plan and unlocks the paid steps.",
+   "Character sheets, keyframes and clips use credits and ask for confirmation; captions are free.",
+   "Use Redo on one failed item instead of restarting, and load a Template to explore without any paid call.",
+   "Free Captions transcribes on your device with Whisper; download the MP4 and .srt or Save captioned to library."
   ],
   "doIt": [
-   "Open Zack D Studio and load a template first to see how a finished project looks without spending credits. Then click New project.",
-   "Type a question such as 'Why does the moon look bigger near the horizon?' and click Write script.",
-   "Read the beat cards. Tighten the hook in beat one, cut any beat that repeats, and make sure the answer is clear. Click Approve script.",
-   "Pick a Look and voice, then click Generate character sheets and confirm the cost. Check characters look consistent, and use Redo only on a sheet that is wrong.",
-   "Click Generate keyframes and review every frame, then click Animate clips and confirm. Redo any clip that failed.",
-   "Click Render final cut, then Download MP4. Under the final cut click Free Captions, fix wrong words, pick a look and render, then Save captioned to library and download the .srt."
+   "Load a template first to see a finished project at no cost, then click New project.",
+   "Type 'Why does the moon look bigger near the horizon?' and click Write script.",
+   "Tighten the hook, cut repeated beats, then click Approve script.",
+   "Pick a Look and voice, generate character sheets and keyframes, and Redo only what is wrong.",
+   "Click Animate clips and confirm, then Render final cut and Download MP4.",
+   "Click Free Captions, fix words, render, then Save captioned to library and download the .srt."
   ],
   "launchIt": [
-   "Use it for a recurring short-form series: curiosity questions, explainers or kids' science. A repeatable pipeline lets you post on a schedule and keep a consistent style.",
-   "Sell the format to clients who have a topic but no time: you take their questions, approve the script with them, then deliver the captioned MP4 and the SRT.",
-   "Download the final cut right away, keep the approved script as your record and tell viewers when content is AI generated if the platform asks for it."
+   "Run a recurring short series of curiosity questions or explainers in one consistent style.",
+   "Sell the format to clients with a topic but no time: approve the script with them, deliver the captioned MP4 and SRT.",
+   "Download the final cut right away, keep the approved script and disclose AI content where platforms require it."
   ],
   "exercises": [
-   "Easy: Load a template and walk through its script and clips. Success: you can name each pipeline step and which of them cost credits.",
-   "Medium: Write and approve a script for your own question, edit at least two beats, and stop before the paid steps. Success: the script is approved and you can explain why you changed each beat.",
-   "Hard: Produce one full short video from a question, with Redo used on at least one item, free captions burned in and the MP4 plus SRT downloaded. Success: the captioned video plays with correct captions and you list what you redid and why."
+   "Easy: Open a template and read its script. Success: you name each pipeline step and which ones cost credits.",
+   "Medium: Write and approve a script for your own question with two edited beats. Success: it is approved and you explain each change.",
+   "Hard: Produce one full short with at least one Redo and free captions. Success: the captioned MP4 and SRT download and you list what you redid."
   ],
   "relatedTemplateIds": [
    "21-agents-and-automation::zack-d-studio-first-run"
@@ -2301,32 +2275,30 @@ export const LESSONS_STUDIO = [
   "summary": "Use the Apps hub to search all 26 tools, pick a studio by the output you want, and get back to your favorites in one click.",
   "time": "~15 minutes",
   "prerequisites": [],
-  "problem": "You have a client brief open: a product photo, a 10-second clip and a voiceover. You open the side menu, scroll past a dozen names you half recognize, click the wrong studio, back out, and try another. Ten minutes later you have not made anything. New users lose their first session this way, and experienced ones lose it every time a tool they forgot about would have been the shortcut.",
+  "problem": "A client brief needs a product photo, a 10-second clip and a voiceover. You scroll the side menu, click the wrong studio, back out, try another. Ten minutes later you have made nothing. A map of the tools fixes that.",
   "concept": [
-   "The Apps hub (#/apps) is a map, not a generator. It is headed \"Every creative tool, one place\" and shows 26 cards in four sections: Image apps (6), Video apps (11), Agents apps (7) and My Work (2). Nothing is created here; you pick a card and land in the studio.",
-   "The hub is built from the same list as the left side menu, so the two always match. The only difference is names: the menu uses short labels (Product Shot, Timeline, Viral, Website, Content) while the cards use the long ones (Product Shot Studio, Timeline Editor, Smart Video Viral, Website Builder).",
-   "Start from the output, not the tool name. Pictures live under Image apps, moving video and audio under Video apps, AI-driven workflows (Video Agent, Director, Workbench, Personalizer) under Agents apps, and finished files under My Work (Library and Content).",
-   "The \"Search apps...\" box matches card names and descriptions only, and empty sections disappear while the counts update. It will find \"upscale\" or \"lip\" instantly, but it will not find a model name or a badge.",
-   "The Recently Used row shows up to 8 chips, but only for tools you opened by clicking a hub card, and it lives in this browser only. Opening from the side menu does not record anything, so the habit of starting at the hub is what makes the row useful."
+   "The Apps hub (#/apps) generates nothing; it shows 26 cards in four sections: Image, Video, Agents and My Work.",
+   "The hub and the left side menu list the same tools, but cards use long names (Product Shot Studio) and the menu short ones (Product Shot).",
+   "Start from the output you want: pictures under Image apps, video and audio under Video apps, workflows under Agents apps.",
+   "The \"Search apps...\" box matches card names and descriptions only, so \"upscale\" finds Upscale Suite but a model name will not.",
+   "Recently Used keeps up to 8 chips in this browser, and only for tools you opened by clicking a hub card."
   ],
   "doIt": [
-   "Click the logo at the top left (its label is \"All apps\") to open the Apps hub. Confirm you see the three step cards (Choose an app, Create, Keep it) and the four sections.",
-   "Type \"upscale\" into the \"Search apps...\" box. Check that only Upscale Suite remains and that the other sections vanished. Clear the box and type \"lip\" to find Lip Sync Studio.",
-   "Plan the client brief from the sections: read Image apps for the product photo (Product Shot Studio), then Video apps for the clip (Video Studio for text or image to video, Cinema Studio for camera-controlled shots), then Audio Studio for the voiceover. Write the three studio names in a note before opening any of them.",
-   "Click the Video Studio card. After the studio loads, click the logo to return to the hub and confirm a \"Video Studio\" chip now appears in Recently Used.",
-   "Open two more tools from their cards, return to the hub, and check the chips are ordered most recent first.",
-   "Open Library from the My Work section after you generate something and check that the result landed there. This is the \"Keep it\" step from the hub.",
-   "Try the keyboard: press Tab until a card is focused and press Enter. Confirm it opens exactly like a click."
+   "Click the logo at the top left (\"All apps\") and check you see the three step cards and four sections.",
+   "Type \"upscale\" in \"Search apps...\", confirm only Upscale Suite remains, then try \"lip\" for Lip Sync Studio.",
+   "Plan the brief: Product Shot Studio for the photo, Video Studio for the clip, Audio Studio for the voiceover.",
+   "Open Video Studio from its card, click the logo to return, and check a \"Video Studio\" chip is in Recently Used.",
+   "After generating, open Library from My Work and check the result landed there."
   ],
   "launchIt": [
-   "Make the hub your home base. Always start a work session at Apps and click cards (not the side menu), so Recently Used becomes an accurate list of your real toolset.",
-   "Build a one-page cheat sheet for your own services: for each thing you sell (product photos, short ads, voiceovers), write the studio that starts it and the badge hint on its card, for example \"200+ effects\" on Effects Studio.",
-   "When a client asks \"can you do X?\", answer by searching the hub live or from memory of the sections. Knowing the 26 tools by group lets you scope jobs quickly and confidently."
+   "Start every session at the hub and click cards, so Recently Used becomes your real toolset.",
+   "Write a cheat sheet mapping each service you sell to the studio that starts it.",
+   "When a client asks \"can you do X?\", answer by section and scope the job on the spot."
   ],
   "exercises": [
-   "Easy: Search the hub for three different words (for example \"upscale\", \"lip\", \"avatar\") and note which card each one finds. Success: you can name the studio and its section for all three without scrolling.",
-   "Medium: For a \"15-second product teaser with voiceover\" brief, write the ordered list of studios you would open, with the section each lives in. Open each from its hub card. Success: all three show as chips in Recently Used afterwards.",
-   "Hard: Write a one-page \"which studio for which job\" sheet covering all four sections, with at least one studio per section and one sentence on when you would pick it over a neighbor (for example Video Studio versus Cinema Studio). Success: a teammate can pick the right studio for three sample briefs using only your sheet."
+   "Easy: Search the hub for \"upscale\", \"lip\" and \"avatar\". Success: you can name the studio and section for each.",
+   "Medium: List the studios for a 15-second product teaser and open each from its card. Success: all show as Recently Used chips.",
+   "Hard: Write a one-page \"which studio for which job\" sheet for all four sections. Success: a teammate picks the right studio for three briefs using it."
   ],
   "relatedTemplateIds": [
    "22-getting-started-and-library::apps-first-run"
@@ -2346,33 +2318,30 @@ export const LESSONS_STUDIO = [
   "summary": "Use Explore to grab a proven prompt, open a popular template, and keep a favorites list so you never start a session from zero.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "It is Monday morning and you have to post something, but you have no idea what to make. You open Image Studio, stare at an empty prompt box and type \"nice picture of a city\". The result is generic and you burn credits trying to fix it. People who produce steadily do not wait for ideas; they keep a place that hands them a good starting point every time they sit down.",
+  "problem": "You need to post something today but have no idea what to make. You open Image Studio, type \"nice picture of a city\", get a generic result and burn credits fixing it. Steady creators keep a place that hands them a starting point.",
   "concept": [
-   "Explore (#/explore) is an inspiration page, not a generator. Its sections are Your favorites, Trending Templates, Prompt Library, Browse by Category and All studios. Everything on it either opens a template or opens a studio with something pre-filled.",
-   "The Prompt Library holds 12 curated prompts, each tagged with a category and a model name, for example \"Sci-Fi / flux-dev\". A \"Try this prompt\" button saves the prompt and opens Image Studio with it pre-filled. The model label is informational, so always check which model is selected in Image Studio before you press Generate.",
-   "Good curated prompts follow a pattern: subject, setting, lighting, style. \"Product photo of luxury perfume bottle on marble, golden hour light\" works because each part does a job. Learning the pattern is worth more than any single prompt.",
-   "Trending Templates are one-click starts such as TikTok Video Creator, Instagram Reel Generator, YouTube Thumbnail and Profile Picture Generator. Clicking a card opens the Template Studio, which asks for its own inputs.",
-   "The star on any template card adds it to Your favorites. Signed in, favorites are saved to your account and follow you across devices; signed out, they stay in this browser. Recently opened templates are listed below the favorites.",
-   "Browse by Category shows a row per template category with counts. The guide notes that category cards may open the Apps hub rather than a filtered list, and some industry rows show 0 templates, so treat this as a map and use the Templates page and its chips when you need real filtering."
+   "Explore (#/explore) generates nothing; it opens templates or studios with something pre-filled.",
+   "The Prompt Library has 12 curated prompts with a category and model label, and \"Try this prompt\" opens Image Studio pre-filled.",
+   "The model label is informational, so check the selected model in Image Studio before you press Generate.",
+   "Good prompts follow a pattern: subject, setting, lighting, style, as in \"Product photo of luxury perfume bottle on marble, golden hour light\".",
+   "Trending Templates (such as TikTok Video Creator) open the Template Studio, and the star adds a template to Your favorites."
   ],
   "doIt": [
-   "Open Explore from the left side menu and scroll through all five sections once, without clicking anything. Note which prompt or template makes you think \"I could use that\".",
-   "In the Prompt Library pick \"Cyberpunk street market at night, neon signs, rain reflections, detailed\" and click \"Try this prompt\". Check that Image Studio opens with that text in the prompt box.",
-   "Before pressing Generate, look at the selected model. If you want to match the library label (flux-dev), select it; then press Generate and confirm the result appears in Library.",
-   "Edit the prompt: keep the lighting and style words but change the subject, for example \"Tokyo ramen street at night, neon signs, rain reflections, detailed\". Generate again and compare the two results side by side in Library.",
-   "Go back to Explore, click the TikTok Video Creator card, and check that the Template Studio opens and asks for your photo and a description.",
-   "Click the star on two template cards you might use. Reload Explore and confirm both appear under Your favorites.",
-   "Open the same prompt with a different model in Image Studio and compare. Write one line on which model suited that subject better."
+   "Open Explore and scroll all five sections once, noting any prompt or template you could use.",
+   "Click \"Try this prompt\" on \"Cyberpunk street market at night, neon signs, rain reflections, detailed\" and check Image Studio is pre-filled.",
+   "Check the selected model, press Generate, and confirm the result appears in Library.",
+   "Edit the prompt: keep the lighting and style, swap the subject to \"Tokyo ramen street\", and generate again to compare.",
+   "Click the TikTok Video Creator card, then star two templates and confirm they appear under Your favorites."
   ],
   "launchIt": [
-   "Make Explore a weekly ritual: every Monday spend ten minutes picking one prompt and one template, and produce both. Consistent practice beats waiting for inspiration.",
-   "Keep your own prompt pattern file: for every prompt you like, rewrite it as subject, setting, lighting, style with blanks, so you can reuse it for client work.",
-   "Star the three templates you use most so Your favorites becomes a personal menu, then open work from there instead of searching each time."
+   "Make Explore a Monday ritual: one prompt and one template, both produced.",
+   "Keep a file of prompts rewritten as subject, setting, lighting, style with blanks, ready for client work.",
+   "Star your three most-used templates so Your favorites becomes a personal menu."
   ],
   "exercises": [
-   "Easy: Run \"Try this prompt\" on any curated prompt and generate once. Success: the result is in Library and you can name the category and model label the prompt carried.",
-   "Medium: Take one curated prompt, swap only the subject three times, and generate each. Success: three images that share the same lighting and style but show different subjects.",
-   "Hard: Build a mini campaign from Explore: one Trending Template output, one Prompt Library image, and two starred templates you saved for later. Success: two results in Library, two entries under Your favorites, and a one-line note on how you would combine them for a single post."
+   "Easy: Run \"Try this prompt\" and generate once. Success: the result is in Library and you can name its category and model label.",
+   "Medium: Swap only the subject of one curated prompt three times. Success: three images with the same lighting and style, different subjects.",
+   "Hard: Produce one Trending Template result and one Prompt Library image, and star two templates. Success: two results in Library, two favorites."
   ],
   "relatedTemplateIds": [
    "22-getting-started-and-library::explore-first-run"
@@ -2392,33 +2361,30 @@ export const LESSONS_STUDIO = [
   "summary": "Find the right template among 292, fill in your media, and use the Template Studio controls to get consistent branded results fast.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "A local salon owner wants a short promo, and you have a single photo and no time to write a long cinematic prompt. If you open a blank video studio you will spend an hour guessing words. A template already knows the format, the pacing and the style, so the job becomes: choose it, add the photo, describe the business, generate.",
+  "problem": "A salon owner wants a short promo and you have one photo and no time for a long cinematic prompt. A blank video studio means an hour of guessing words. A template already knows the format and style, so you just add the photo.",
   "concept": [
-   "The Templates page (#/templates) holds 292 templates: 52 standard ones in eight categories (Social Media, Style Transfer, Entertainment, Commercial, VFX & Action, Portrait & Creator, Decade & Era, Camera & Cinematic) and 240 industry templates across 12 industries such as Restaurant & Cafe, Salon & Barbershop, Real Estate and Dental Office.",
-   "Each template runs in one of two modes. Text to Image uses only your text (thumbnails, posters, banners). Image to Image transforms your uploaded photo (style transfer, decade looks, product shots). Video templates add a route such as Image to Video when you attach a reference image.",
-   "Finding the template is half the work. The \"Search templates...\" box matches name, description, category, output type and niche, and the chips (All, Favorites, Recent, Prompts, Standard, categories, then a divider and the industries) narrow it down. Use the chips after the divider for industries, because some earlier chips can appear empty.",
-   "Inside the Template Studio the AI Enhancer is on by default. It expands a short description with cinematic detail and scene logic. Turn it off only when you want a rawer prompt. The Advanced controls (Niche, Business Type, Audience, Subject, Setting, Visual Style, CTA, Extra Instructions) are all optional and steer tone and call to action.",
-   "The right panel shows exactly what the AI receives: Enhanced Prompt, Scene Beats, Voiceover and Negative Prompt. You can edit the text, and changes apply to the next generation. The Voiceover tab gives a script you can borrow.",
-   "Image templates and image to video templates need an image or you will see \"Please upload an image before generating.\" You also need a Muapi API key saved in Settings, otherwise a key prompt appears when you press Generate."
+   "Templates (#/templates) holds 292: 52 standard ones in eight categories and 240 industry templates across 12 industries.",
+   "Text to Image templates use only your text; Image to Image templates transform your uploaded photo.",
+   "The \"Search templates...\" box matches name, description, category, output type and niche; use chips after the divider for industries.",
+   "AI Enhancer is on by default and expands a short description; Advanced adds Business Type, Audience, Visual Style and CTA.",
+   "The output tabs (Enhanced Prompt, Scene Beats, Voiceover, Negative Prompt) show what the AI receives, and you need a Muapi API key saved in Settings."
   ],
   "doIt": [
-   "Open Templates and type \"Anime\" into \"Search templates...\". Open Anime Converter and check that the Template Studio asks for \"Upload your photo\" and a description.",
-   "Upload a clear, well-lit portrait and describe it in one or two sentences, for example \"a barista smiling behind the counter, warm morning light\". Confirm the Model picker shows an Image to Image route.",
-   "Leave the AI Enhancer on, press Generate, and wait. If you need to stop, press Cancel. When it finishes, open the Enhanced Prompt tab and read what was actually sent.",
-   "Press Regenerate once and compare. Then press Download on the better one and check the result also appears in Library.",
-   "Switch to a business case: filter by the industry chip after the divider, for example Salon & Barbershop, and open a film template such as Final Cut Film.",
-   "Click Advanced and fill Business Type \"neighborhood barbershop\", Audience \"men 25 to 40\", Visual Style \"documentary\" and CTA \"Book your cut this week\". Generate and check the result matches the tone.",
-   "Open the Voiceover tab and copy the suggested script into your notes. Check it mentions the same call to action you set."
+   "Search \"Anime\", open Anime Converter, and check it asks for \"Upload your photo\" and a description.",
+   "Upload a well-lit portrait, describe it as \"a barista smiling behind the counter, warm morning light\", and press Generate.",
+   "Open the Enhanced Prompt tab to read what was sent, then press Regenerate and Download the better one.",
+   "Pick the Salon & Barbershop chip after the divider and open Final Cut Film.",
+   "In Advanced set Business Type \"neighborhood barbershop\" and CTA \"Book your cut this week\", then generate and check the Voiceover tab."
   ],
   "launchIt": [
-   "Build a template shortlist per client type: star three to five templates for restaurants, three for salons, and so on, and open work from the Favorites chip. A repeatable menu lets you quote and deliver quickly.",
-   "Keep a client brief form with the Advanced fields (Business Type, Audience, Subject, Setting, CTA) so every promo starts with the same questions and finishes in the same time.",
-   "Offer a small recurring package: one industry template video per week, each with a new description and CTA, delivered from the same shortlist. Reusing templates is what makes the weekly price sustainable."
+   "Star three to five templates per client type and work from the Favorites chip.",
+   "Use one client brief form with the Advanced fields so every promo starts with the same questions.",
+   "Offer a weekly industry template video with a fresh description and CTA each time."
   ],
   "exercises": [
-   "Easy: Open any standard template, upload a photo and generate once. Success: a result in the preview and the same item in Library.",
-   "Medium: Run one image template twice, once with AI Enhancer on and once off, using the same description. Success: you can state in one sentence how the Enhanced Prompt differed and which result you prefer.",
-   "Hard: Choose one industry and make a three-piece mini package: one Social Media template image, one industry video, and a voiceover script from the Voiceover tab. Success: all outputs are downloaded, named after the client, and share the same CTA."
+   "Easy: Open a standard template, upload a photo and generate once. Success: a preview result that also appears in Library.",
+   "Medium: Run one template with AI Enhancer on and off. Success: you can say how the Enhanced Prompt differed and which result you prefer.",
+   "Hard: Make a mini package: one Social Media image, one industry video and a Voiceover script. Success: all downloaded, with the same CTA."
   ],
   "relatedTemplateIds": [
    "22-getting-started-and-library::templates-first-run"
@@ -2441,33 +2407,31 @@ export const LESSONS_STUDIO = [
   "summary": "Use the Academy hub, Learn/See/Create tabs, progress marks, bookmarks and Copy link to turn lessons into finished work instead of passive reading.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "You opened the Academy, read half a lesson, got distracted, and a week later you cannot remember where you stopped or which lesson had the template you needed. The Academy has 23 tracks, 128 lessons and 138 templates, so without a routine it is easy to skim everything and finish nothing. A few habits fix that.",
+  "problem": "You read half a lesson, got distracted, and a week later cannot remember where you stopped or which lesson had the template. With 23 tracks and 128 lessons, it is easy to skim everything and finish nothing.",
   "concept": [
-   "The Academy (#/academy) is a learning area, not a generator. It never creates images, video or audio; buttons such as \"Try this in <Studio>\" or \"Open in Studio\" take you to a studio where you generate with that studio's own rules and credits.",
-   "The hub shows an overall Progress bar, a Bookmarks list once you have bookmarks, and a grid of tracks. Open a track to see Lessons and Templates side by side. Track 01, AI Video Ads & UGC, has the richest lessons and seven interactive template editors, so it is the best first track.",
-   "Every lesson has three tabs. Learn is the concept, with a \"Read full lesson\" button for the full text. See shows example media, and clicking an example gives \"Try this in <Studio>\". Create lists the linked templates with \"Open template\" and sometimes \"Create With Smart Video\". Reading is only the first third; the Create tab is where you produce a deliverable.",
-   "Progress has three states: not started, in-progress (blue dot) and completed (green check). Opening a lesson marks it in-progress. Click the round button to complete it, and click again to mark it incomplete. Progress and bookmarks are stored in this browser only, so another device or cleared site data starts fresh.",
-   "Bookmarks (the star, \"Bookmark for later\") work on lessons only, not templates, and show up under \"Bookmarks (N)\" on the hub. \"Copy link\" on a lesson copies a URL ending in #/academy/track/<trackSlug>/lesson/<lessonId> and shows \"Copied!\". The person you send it to sees the lesson but not your progress.",
-   "Template editors in track 01 have a \"Show example\" toggle that fills in a sample. \"Use Template\" copies the filled text to your clipboard. What you type is not saved when you leave the page, so copy it out before you navigate away. \"Reset progress\" on the hub clears all progress with no confirmation."
+   "The Academy (#/academy) never generates; \"Try this in <Studio>\" sends you to a studio where you generate.",
+   "Each lesson has three tabs: Learn (with \"Read full lesson\"), See (examples) and Create (linked templates).",
+   "Progress has three states: not started, in-progress (blue dot) and completed (green check), set by the round button.",
+   "Progress and bookmarks live in this browser only, and \"Reset progress\" clears progress with no confirmation.",
+   "\"Copy link\" gives a lesson URL, bookmarks cover lessons only, and template text you type is not saved, so copy it out with \"Use Template\"."
   ],
   "doIt": [
-   "Open the Academy and click \"AI Video Ads & UGC\". Check that the track page shows a Lessons column, a Templates column and a \"completed/total completed\" counter.",
-   "Open the lesson \"How AI UGC Actually Works\". Read The problem and The concept on the Learn tab, then click \"Read full lesson\" and confirm the full text loads.",
-   "Switch to the See tab and click an example image or video. Click \"Try this in <Studio>\" and check that the studio opens with the example text as a prompt, but do not generate yet.",
-   "Go back to the lesson and open the Create tab. Click \"Open template\" on Ad Brief Checklist, press \"Show example\" to see a good answer, then clear it and fill your own product, platform and tone.",
-   "Click \"Use Template\" and check the button shows \"Copied!\". Paste the text into a note outside the app so it survives leaving the page.",
-   "Return to the lesson, click the round button to mark it complete, then click the star to bookmark the next lesson. Check the Progress bar moved and the Bookmarks (N) list appears on the hub.",
-   "Click \"Copy link\" on a lesson, confirm \"Copied!\" appears, paste the link into a new tab and check it opens that same lesson."
+   "Open \"AI Video Ads & UGC\", then the lesson \"How AI UGC Actually Works\", and click \"Read full lesson\".",
+   "On the See tab click an example and \"Try this in <Studio>\", and check the studio opens pre-filled; do not generate yet.",
+   "On the Create tab open Ad Brief Checklist, press \"Show example\", clear it, and fill your own product and tone.",
+   "Click \"Use Template\", check it shows \"Copied!\", and paste the text into a note outside the app.",
+   "Mark the lesson complete, bookmark the next one, and check the Progress bar and \"Bookmarks (N)\" on the hub.",
+   "Click \"Copy link\", paste it into a new tab, and check it opens the same lesson."
   ],
   "launchIt": [
-   "Set a fixed study slot, for example 30 minutes twice a week, and finish one lesson each time: Learn tab, one example from See, one template from Create. Mark it complete only when the exercise is done.",
-   "Work in lesson order inside one track before starting another, and bookmark lessons from other tracks you want later instead of jumping around.",
-   "Share lessons with clients or teammates using Copy link, for example the pricing lesson with a freelancer you work with, and keep copies of every filled template in your own notes."
+   "Block 30 minutes twice a week and finish one lesson each time: Learn, one example, one template.",
+   "Work through one track in order and bookmark lessons from other tracks for later.",
+   "Send lessons to teammates with Copy link and keep your filled templates in your own notes."
   ],
   "exercises": [
-   "Easy: Open one lesson, read the Learn tab, bookmark it and mark it in progress. Success: it appears under Bookmarks (N) on the hub and its track counter reflects your progress.",
-   "Medium: Take one lesson from Learn to Create: read it, open one example in See, fill a linked template and click \"Use Template\". Success: the filled text is pasted in a note outside the app and the lesson is marked completed.",
-   "Hard: Plan a two-week study schedule across two tracks that match your goals (for example UGC ads and AI Tools Mastery), with the lessons per day, the template you will produce for each, and one lesson link to send to a teammate. Success: every planned lesson has a deliverable named and the Copy link URL opens the right lesson when pasted."
+   "Easy: Bookmark one lesson and open it. Success: it appears under \"Bookmarks (N)\" and its track counter shows progress.",
+   "Medium: Take one lesson from Learn to Create and copy a filled template. Success: the text is pasted outside the app and the lesson is completed.",
+   "Hard: Plan a two-week study schedule across two tracks, naming a template per lesson. Success: every lesson has a deliverable and the Copy link URL works."
   ],
   "relatedTemplateIds": [
    "22-getting-started-and-library::smart-video-academy-first-run"
@@ -2490,33 +2454,30 @@ export const LESSONS_STUDIO = [
   "summary": "Use the Library to search past prompts, download and save keepers, and reuse uploads across studios without re-uploading.",
   "time": "~20 minutes",
   "prerequisites": [],
-  "problem": "Last Tuesday you made a great product image, but you cannot remember which studio, which model or what you typed. You scroll for ten minutes, give up and regenerate it, and the new one is not as good. Everything you generate is already saved automatically; the problem is only knowing how to search and organize it.",
+  "problem": "Last Tuesday you made a great product image, but you cannot remember the studio, model or prompt. You scroll for ten minutes, give up and regenerate, and the new one is worse. Everything is already saved; you just need to search it well.",
   "concept": [
-   "The Library (#/library) is the automatic history of everything you generate or upload in any studio. You do not need to save anything for it to appear there. It merges cloud history and this browser, and when a MuAPI key is saved it folds in MuAPI history on a best-effort basis.",
-   "Five filter buttons narrow the grid: All, Images, Videos, Audio and Uploads. The first four show counts such as \"Videos · 3\" (generations only). A sort menu offers Newest first and Oldest first.",
-   "Search works on text: the \"Search by prompt or model...\" box matches the prompt, the model name and the template name, but not image content. Search by a word you remember typing, or by model name to compare results from the same model.",
-   "Hovering an item shows four quick actions: Download, Copy prompt (only if it has a prompt, with the toast \"Prompt copied\"), Save (copies it to Content, with \"Saved to Content\") and Delete. Delete asks \"Delete this generation? This cannot be undone.\" and MuAPI history will not bring it back.",
-   "The Uploads view is a separate permanent list of files you uploaded in studios. Hover one and press \"Use in studio\" to send it to Image Studio, Edit Studio, Upscale Suite, Effects Studio, Cinema Studio, Storyboard Studio, Video Tools or Audio Studio, without uploading it again.",
-   "Library does not edit media. You cannot trim or restyle inside it. To change something, send an upload to a studio with Use in studio, or open the Timeline Editor."
+   "Library (#/library) automatically saves everything you generate or upload in any studio.",
+   "Filters are All, Images, Videos, Audio and Uploads, with counts such as \"Videos · 3\", plus Newest first and Oldest first sorting.",
+   "\"Search by prompt or model...\" matches prompt, model and template name, not image content.",
+   "Hover quick actions are Download, Copy prompt, Save (to Content) and Delete, which cannot be undone.",
+   "Uploads has \"Use in studio\", which sends a file to one of eight studios without re-uploading; Library itself cannot edit media."
   ],
   "doIt": [
-   "Open Library from the left side menu and click the Images filter. Check the label shows a count such as \"Images · 4\" and that Videos and Audio have their own counts.",
-   "Type a word you remember from a prompt, for example \"perfume\", into \"Search by prompt or model...\". Confirm only matching items remain, then clear the box.",
-   "Change the sort to Oldest first and back to Newest first, and check the order of the first item flips.",
-   "Hover a good result and press Copy prompt. Check the toast says \"Prompt copied\", then paste it into Image Studio to rebuild a similar image.",
-   "Hover your three best results and press Save on each. Open Content and confirm they appear under the Saved tab.",
-   "Open the Uploads filter, hover one file and press \"Use in studio\". Choose Upscale Suite and check the studio opens with that file queued.",
-   "Click an image to open the detail view and check you can read the prompt, model and date before pressing Download."
+   "Open Library, click Images, and check the label shows a count such as \"Images · 4\".",
+   "Search a word you remember, such as \"perfume\", then clear it and flip the sort to Oldest first.",
+   "Hover a good result, press Copy prompt, check the toast says \"Prompt copied\", and paste it into Image Studio.",
+   "Press Save on your three best results and confirm they appear under Saved in Content.",
+   "Open Uploads, hover a file, press \"Use in studio\", choose Upscale Suite, and check the file is queued there."
   ],
   "launchIt": [
-   "Adopt a \"download, then save\" rule: at the end of each session, download deliverables to a folder named after the client and press Save on anything you may reuse. Do not rely on the Library as your only copy.",
-   "Put a client or project word in your prompts, for example \"BrightDental\" at the start, so searching it later pulls up the whole project in one search.",
-   "Do a weekly clean-up: filter by type, delete obvious failed attempts, and save keepers to Content. Deleting is permanent from Library, so copy the prompt first if you might regenerate it."
+   "Download deliverables at the end of each session and press Save on anything reusable.",
+   "Start prompts with a client word like \"BrightDental\" so one search pulls up the whole project.",
+   "Clean up weekly: delete failed attempts, save keepers, and copy a prompt before deleting."
   ],
   "exercises": [
-   "Easy: Find any result from this week using search and Copy prompt. Success: the toast says \"Prompt copied\" and pasting shows the original text.",
-   "Medium: Pick a model name you have used and search for it, then compare three results from that model. Success: you can state one pattern, such as which prompt style worked best.",
-   "Hard: Run a project clean-up: label a project with a keyword, find all its items by search, download the final ones, Save the best three to Content and reuse one upload in a second studio through Use in studio. Success: downloads are in a named folder, three items show under Saved in Content, and the second studio opened with the uploaded file."
+   "Easy: Find a result from this week using search and Copy prompt. Success: pasting shows the original prompt text.",
+   "Medium: Search a model name you used and compare three results. Success: you can state one pattern in what worked best.",
+   "Hard: Tag a project with a keyword, find it by search, download finals, Save three and reuse one upload via \"Use in studio\". Success: all done and checked."
   ],
   "relatedTemplateIds": [
    "22-getting-started-and-library::library-first-run"
@@ -2548,31 +2509,30 @@ export const LESSONS_STUDIO = [
   "summary": "Use Content to keep favorites, upload references and PDFs, and pull Pexels stock with credit so your best assets are one click away.",
   "time": "~15 minutes",
   "prerequisites": [],
-  "problem": "You have a Library with hundreds of items, and the three clips a client approved are buried among forty failed attempts. You also need a reference PDF and some free b-roll for the next job. A second, smaller shelf containing only what you chose to keep makes the next project much faster.",
+  "problem": "Your Library has hundreds of items, and the three clips a client approved are buried among forty failed attempts. You also need a reference PDF and some free b-roll. A smaller shelf of only what you chose to keep saves time.",
   "concept": [
-   "Content (#/content-library, shown as \"Content\" in the menu) holds what you chose to keep: saved generations, uploads, PDFs and stock media. Library is the automatic full history; Content is the short list on top of it.",
-   "The filter tabs are All, Saved, Images, Videos, Audio and PDFs, and the \"Search saved content...\" box matches filename, prompt and model. A status line shows the count, for example \"3 items in saved\".",
-   "Items arrive three ways: pressing Save on a result in a studio or in Library (\"Saved to Content\"), choosing Browse Stock Media (Pexels), or using the upload button. Stock items carry the photographer credit (\"Name on Pexels\") and a PEXELS badge, and you should keep that attribution when you publish.",
-   "Where things are stored matters. Saved generations live in this browser, so they do not follow you to another browser or device and vanish if you clear site data. Cloud upload accepts only PDF and video files; without the cloud setup, entries stay local. Download anything critical from the preview.",
-   "Removing an item is safe in one direction. Deleting a saved item from Content shows \"Remove this from Content? (It stays in your Library.)\", so the original remains in Library. The reverse is not true: deleting from Library removes it from history."
+   "Content (#/content-library) holds what you chose to keep: saved generations, uploads, PDFs and stock media.",
+   "Tabs are All, Saved, Images, Videos, Audio and PDFs, and \"Search saved content...\" matches filename, prompt and model.",
+   "Items arrive by Save from a result, Browse Stock Media (Pexels, with credit and a PEXELS badge), or the upload button.",
+   "Saved generations live in this browser only, and cloud upload accepts only PDF and video files, so download what matters.",
+   "Removing a saved item says \"(It stays in your Library.)\", but deleting from Library removes it from history."
   ],
   "doIt": [
-   "Open Library, hover your best result and press Save. Check the toast says \"Saved to Content\", then open Content and click the Saved tab to confirm it is there with its prompt and model.",
-   "Press Browse Stock Media, search for \"coffee shop\", and choose two clips. Check they appear in Content with the PEXELS badge and a photographer credit.",
-   "Use the upload button to add a short client reference PDF or video. Confirm a PDF badge or video badge appears and the item shows in the matching tab.",
-   "Type the client name into \"Search saved content...\" and check only the matching items remain. Then try the Videos tab alone.",
-   "Click an item to open the preview, check the filename, size and attribution, and press Download. Close with the X.",
-   "Hover a test item and press the red delete button. Read the confirmation, confirm, then check in Library that the original is still there."
+   "In Library hover your best result, press Save, and check the toast says \"Saved to Content\".",
+   "Open Content, click Saved, and confirm the item shows with its prompt and model.",
+   "Press Browse Stock Media, search \"coffee shop\", pick two clips, and check the PEXELS badge and credit.",
+   "Upload a short reference PDF or video and check it appears under the matching tab.",
+   "Search the client name in \"Search saved content...\", then open one item, check its size and attribution, and press Download."
   ],
   "launchIt": [
-   "Treat Content as your client shelf: name uploads with the client name first (for example \"BrightDental-logo-brief\"), so search groups a whole project together.",
-   "Keep a b-roll stock folder of reusable Pexels clips you vetted, with credit text copied in your notes. Check Pexels license terms before any commercial use, since the app does not describe them.",
-   "Back up before you rely on it. Because saved items live in one browser, download each approved deliverable at the end of the job and store it with the client files."
+   "Name uploads with the client first, like \"BrightDental-logo-brief\", so search groups a project.",
+   "Keep a vetted b-roll set with credit text in your notes, and check Pexels license terms before commercial use.",
+   "Download each approved deliverable at the end of the job, since saved items live in one browser."
   ],
   "exercises": [
-   "Easy: Save two results from Library to Content. Success: both show under the Saved tab and the status line counts them.",
-   "Medium: Add one stock clip and one upload, then find both using the tabs and the search box. Success: the stock item has a PEXELS badge with credit, and each item is reachable in under two clicks.",
-   "Hard: Set up a mini project shelf for a pretend client: three saved generations, two stock clips and one reference file, all named with the client prefix, then download all of them. Success: a single search on the prefix shows the full set, and the downloaded files are in a folder you can hand over."
+   "Easy: Save two results from Library to Content. Success: both show under Saved and the status line counts them.",
+   "Medium: Add one stock clip and one upload, then find both by tab and search. Success: the stock item shows a PEXELS badge with credit.",
+   "Hard: Build a pretend client shelf: three saved results, two stock clips, one reference file, all prefixed and downloaded. Success: one search shows the full set."
   ],
   "relatedTemplateIds": [
    "22-getting-started-and-library::content-library-first-run"
@@ -2594,34 +2554,32 @@ export const LESSONS_STUDIO = [
   "summary": "Turn an idea or your website into a finished MP4 explainer or promo, rendered in your own browser, by choosing the right one of two studios.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A founder has a product launching Friday and no footage, no animator and no budget for an agency. She has two assets: a clear idea of what the video should say (three metrics and a headline) and a live website. Most people open one tool, get something generic and give up. The real skill here is knowing which of two studios fits which starting point, and giving each one exact text, colors and numbers so it does not invent them.",
+  "problem": "A founder launches Friday with no footage and no animator. She has an idea (three metrics and a headline) and a live website. Pick the wrong studio and you get something generic, so you need to know which tool fits which starting point.",
   "concept": [
-   "There are two alternative paths, not one pipeline. Video Agent is for when you have an idea or data and want animated titles, charts, chat bubbles or a logo intro. Motion Director is for when the video should show your real website and feel like a launch film. There is no one-click hand-off between them, so pick one before you start.",
-   "Both studios run on your own OpenAI key saved in Settings -> API keys, and neither has a fallback platform key. A MuAPI key is not used by these two. Check the key with Test before you start, because a missing key is the most common reason a first run fails.",
-   "Video Agent writes the animation as code and plays it live, so you iterate by chatting instead of regenerating. Small asks like colors, text or timing are applied as targeted edits. Ask for a full rewrite only when you want a different style.",
-   "The agent invents data when you do not give it any. If a chart matters, type the exact values, colors and on-screen words in the prompt. Attached images are reference only and are not placed in the video; a logo has to be given as a public web address in the prompt.",
-   "Motion Director reads your public site, plans a storyboard with you, then hands the finished film to Motion Workbench for edits and export. Always give it the full address and a length, or it falls back to 20 seconds. Films are kept between 5 and 90 seconds.",
-   "Both studios render the MP4 inside your browser tab. Keep the tab open and in front until it finishes, or the render can stall."
+   "Two alternative paths, not a pipeline: Video Agent for an idea or data, Motion Director for a film of your real website.",
+   "Both run on your own OpenAI key from Settings -> API keys; check it with Test before you start.",
+   "Video Agent plays the animation live, so you tune it by chatting instead of regenerating.",
+   "The agent invents data you do not give it, so type exact text, colors and numbers in the prompt.",
+   "Motion Director needs the full website address and a length, or it defaults to 20 seconds (films run 5 to 90).",
+   "Both render the MP4 inside your browser tab, so keep the tab open and in front."
   ],
   "doIt": [
-   "Decide the path. Idea or data, no site to show: Path A, Video Agent. A live public website you want featured: Path B, Motion Director. Do not run both for the same deliverable.",
-   "Path A. In Video Agent (Agents group in the side menu), type a precise description in 'What do you want to create?', for example 'Dark navy background, white headline Launching Friday, then a bar chart with 3 bars: 120, 240, 480, accent color teal'. Or click a Prompt Examples chip (Typewriter text, Chat messages, Metric counters, Bar chart) and edit the wording. Keep the model on GPT-5.2 (Low Reasoning) for a first try.",
-   "In Video Agent, play the preview and tune it in the 'Tune your animation...' chat. Ask for one change at a time. If something looks wrong, click 'Use current frame of Preview as image in chat' so the agent sees the exact frame, and type the correct numbers if a chart is off.",
-   "In Video Agent, click Settings and set Duration (frames) and FPS; the dialog shows length as frames divided by FPS, so 450 frames at 30 FPS is 15 seconds. Close it, click Render & Download, keep the tab in front, then click Download video. 'Saved to your library' confirms the upload.",
-   "Path B. In Motion Director, open #/motion-director in the address bar (it is not in the side menu). In 'Describe your motion video' write 'Make a 30 second launch film for https://your-product.com', pick an Aspect ratio (16:9, 9:16 or 1:1), optionally Use My Brand, and click Generate. If you see an upgrade prompt, your plan needs SmartVideo GO.",
-   "In Motion Director, answer the director's questions. Choose Use Ink Press for a ready paper-and-ink look, Let the director pick shots if you have no preference, or Work it out together. Confirm with Looks right - next, Use my recommendation and Looks right - write the storyboard, and type any storyboard changes before the film is built.",
-   "In Motion Director, click Open in Motion Workbench on the film card. Use the Edit agent for text and styling asks like 'make the headline bigger', then click Export video. Tick Fast draft (720p) for a quick check or Without music if you want silence. If it says 'Export failed - Retry', click it again, then download from the Exported message."
+   "In Video Agent, type in 'What do you want to create?': 'Navy background, white headline Launching Friday, bar chart 120, 240, 480'.",
+   "In Video Agent, tune it in 'Tune your animation...' and use 'Use current frame of Preview as image in chat' to point at a problem.",
+   "In Video Agent, open Settings, set Duration (frames) and FPS, click Render & Download, then Download video.",
+   "In Motion Director (#/motion-director), write 'Make a 30 second launch film for https://your-product.com', pick an Aspect ratio and click Generate.",
+   "In Motion Director, answer the questions (Use Ink Press or Work it out together) and confirm with Looks right - write the storyboard.",
+   "In Motion Director, click Open in Motion Workbench, fix text with the Edit agent, click Export video and download the MP4."
   ],
   "launchIt": [
-   "Sell the outcome, not the tool: a launch film or animated explainer delivered as an MP4 in the aspect ratio the client posts in. Ask for their exact copy, colors and numbers up front, because that is what makes the first draft usable.",
-   "Offer a simple package: one Video Agent animation for an announcement or metrics piece, or one Motion Director film built from the client's site, with one round of text and styling edits in Motion Workbench.",
-   "Use it for your own channel too: a launch film for each product release or a 15 second animated chart for each report gives you a steady stream of posts with no filming.",
-   "Always deliver the downloaded MP4 after playing it once from start to end, and tell clients the rendering used your own OpenAI account, so cost stays on your side."
+   "Sell the outcome: a launch film or animated explainer delivered as an MP4 in the client's aspect ratio.",
+   "Ask clients for exact copy, colors and numbers up front so the first draft is usable.",
+   "Make a launch film or animated chart for each release of your own product to feed your channel."
   ],
   "exercises": [
-   "Easy: In Video Agent, start from the Metric counters chip and change it to three real numbers and your own colors. Success: the preview shows your exact numbers, not the example ones.",
-   "Medium: Build a 15 second Video Agent animation with a headline, a bar chart and a logo loaded from a public web address. Set Duration (frames) and FPS to hit 15 seconds, render and download. Success: the MP4 plays start to end with the logo visible and the right length.",
-   "Hard: Make the same product announcement both ways: a Video Agent animation and a Motion Director film from your site (30 seconds, Ink Press or your own brand). Write three lines on which one fits a client who has a website versus one who only has a pitch deck. Success: two downloaded MP4s that play, plus your three-line recommendation."
+   "Easy: In Video Agent, start from the Metric counters chip and use three real numbers. Success: the preview shows your numbers.",
+   "Medium: Build a 15 second Video Agent animation with a logo from a public web address and download it. Success: the MP4 plays with the logo.",
+   "Hard: Make one announcement both ways, Video Agent and Motion Director from your site. Success: two MP4s plus a three-line note on when to use each."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::explainer-promo-checklist"
@@ -2639,31 +2597,31 @@ export const LESSONS_STUDIO = [
   "summary": "Take one photo from clean source to a downloaded animated clip, and learn when to use Animate Studio or Video Studio.",
   "time": "~30 minutes",
   "prerequisites": [],
-  "problem": "A shop owner has one great product photo and a client wants it as a moving post by tonight. Typing a text-only prompt gives random results, and the subject never looks like the real product. Starting from a photo is more predictable because the first frame is already decided. The skill is preparing a clear image, describing one simple move, and testing cheaply before spending credits on a high-resolution render.",
+  "problem": "A shop owner has one great product photo and a client wants it moving by tonight. Text-only prompts give random results, but a photo fixes the first frame. The skill is a clear image, one simple move and a cheap test before you spend on high resolution.",
   "concept": [
-   "The chain is Image Studio (optional) -> Edit Studio (optional) -> Animate Studio or Video Studio. The first two only prepare the photo. The animation studio is where motion happens. Skip steps one and two when your photo is already clean.",
-   "Animate Studio and Video Studio are alternatives for the same job. Animate Studio is the simple route for one photo, with a Motion Prompt, Duration (3, 5, 10 or 12 seconds) and Resolution (480p, 720p or 1080p). Video Studio gives more control: start and end frames ('Keyframes (start + end)'), a choice of models and aspect ratio, and Extend.",
-   "Nothing hands off automatically. You download the photo from Image Studio or Edit Studio and upload it in the animation studio (or find it in Library). Plan for upload and download as part of the workflow.",
-   "Describe the motion in one short sentence: a camera move plus one subject move, such as 'Slow orbit around the product, soft studio light'. Long, busy motion prompts are where subjects start to drift away from the photo.",
-   "Test small. Use 5 seconds and 480p first. If the motion is right, rerun at 720p or 1080p or try another model. Animate Studio takes images only; it cannot animate a video."
+   "Image Studio and Edit Studio only prepare the photo; skip them if it is already clean.",
+   "Animate Studio is the simple route for one photo; Video Studio adds keyframes, more models, aspect ratio and Extend.",
+   "Nothing hands off automatically: download the photo, then upload it in the animation studio.",
+   "Describe the motion in one sentence, such as 'Slow orbit around the product, soft studio light'.",
+   "Test at 5 seconds and 480p first, then rerun at 720p or 1080p once the motion is right."
   ],
   "doIt": [
-   "In Image Studio (optional), type a specific sentence in 'Describe the image you want to create', for example 'a red fox in a snowy forest, soft morning light', set Aspect Ratio for where you will post, click Generate and then Download. Skip this if you already have a photo (JPEG, PNG or WebP under 10MB).",
-   "In Edit Studio (optional), click a tool card such as Remove Background, upload under 'Source image', click Apply Edit, check the Compare slider and click Download. Skip it if the photo is already clean with an obvious subject.",
-   "Option A, in Animate Studio (#/animate), choose the 'Upload image' tab, upload the photo, and type in Motion Prompt something like 'Slow orbit around the product, soft studio light' or tap one of the five suggestion chips. Pick Duration 5 and Resolution 480p, leave the model on Seedance Lite, and click Animate.",
-   "Option B, in Video Studio (#/video), attach the photo as the start frame with the attachment button next to the prompt box. The workflow switches to 'Animate image'. Type the motion if you want, use 'Select AI video model' to set model, aspect ratio, duration and resolution, then click Generate. Choose this over Animate Studio when you need keyframes, a specific aspect ratio or Extend.",
-   "Check the clip. Does the subject still look like your photo, and does the motion match what you asked? If not, click Regenerate, or shorten the motion to one simple move. In Animate Studio, run Animate again with a different Motion Prompt or model.",
-   "Click Download on the result screen (Animate Studio has it in the result card) and play the file on your device. Earlier results also stay in History and the Library."
+   "In Image Studio (optional), type 'a red fox in a snowy forest, soft morning light', click Generate and then Download.",
+   "In Edit Studio (optional), pick Remove Background, upload under 'Source image', click Apply Edit, check Compare and Download.",
+   "In Animate Studio (#/animate), use the 'Upload image' tab, add the photo, write a Motion Prompt, pick 5 seconds and 480p, click Animate.",
+   "In Video Studio (#/video), attach the photo as the start frame ('Animate image'), choose the model with 'Select AI video model', click Generate.",
+   "In Video Studio, check the subject still looks like your photo, and click Regenerate if the motion is wrong.",
+   "In Video Studio, click Download (Animate Studio has it in the result card) and play the file."
   ],
   "launchIt": [
-   "Sell moving versions of photos clients already own: product shots, portraits, event photos or illustrations. Quote it as a small package of a few clips per client with one retry on motion.",
-   "Show a before and after pair (still photo next to the clip). The photo being recognizable in the clip is your proof that the result is predictable.",
-   "For your own channel, turn each new photo you publish into a 5 second moving version for stories or reels and post both."
+   "Sell moving versions of photos clients already own, as a small package of clips with one retry on motion.",
+   "Show the still photo next to the clip; the subject staying recognizable is your proof.",
+   "Turn each new photo you publish into a 5 second moving version for your own stories or reels."
   ],
   "exercises": [
-   "Easy: Animate one photo in Animate Studio at 5 seconds and 480p using a suggestion chip. Success: a clip plays in the result card and the subject still looks like your photo.",
-   "Medium: Animate the same photo with two different Motion Prompts (one camera move, one subject move) and compare. Success: you can say which prompt kept the subject more faithful and you downloaded the better clip.",
-   "Hard: Run a full chain: generate a photo in Image Studio, clean it with Remove Background in Edit Studio, then animate it in Video Studio with the start frame and 'Animate image'. Success: one downloaded clip that starts from your edited image and matches a one-sentence motion brief."
+   "Easy: Animate one photo in Animate Studio at 5 seconds and 480p. Success: the clip plays and the subject looks like your photo.",
+   "Medium: Animate the same photo with two different Motion Prompts and compare. Success: you download the better clip and say why.",
+   "Hard: Make a photo in Image Studio, remove its background in Edit Studio, then animate it in Video Studio. Success: one clip starts from your edited image."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::photo-to-clip-checklist"
@@ -2683,31 +2641,31 @@ export const LESSONS_STUDIO = [
   "summary": "Go from a single product photo to an exported MP4 ad with motion, music or voice-over, using four studios in the right order.",
   "time": "~45 minutes",
   "prerequisites": [],
-  "problem": "A seller has one photo of a candle on a messy desk and wants a short moving ad for social. Filming means lights, a camera and a day. This workflow builds the ad from the photo: clean the shot first, animate it, add sound, then assemble and export. The order matters because each studio produces a file the next one needs, and fixing a bad product shot at the end costs far more than fixing it at the start.",
+  "problem": "A seller has one photo of a candle on a messy desk and wants a short moving ad. Filming means lights and a day of work. Here you clean the shot, animate it, add sound, then assemble and export, because a bad product shot is cheapest to fix at the start.",
   "concept": [
-   "The chain is Product Shot Studio -> Animate Studio -> Audio Studio -> Timeline Editor. Picture first, motion second, sound third, assembly last. Every earlier step creates a downloaded file that the next step imports.",
-   "There is no one-click hand-off between these studios. You download from each studio and upload or import in the next. (If you made photos in Photo Studio inside Brand Studio, the Animate button on a result can send it to Animate Studio.) Name your downloads clearly so the timeline is easy to build.",
-   "Fix the product shot before animating. A cropped or distorted product becomes a worse, moving cropped product. Start with the whole product visible on a plain background, keep the 'Studio white background' scene for a first try, and switch Model or simplify the scene if it looks wrong.",
-   "Test cheaply. Animate at Duration 5 seconds and 480p first, and use the Draft preset for test exports. Spend on 720p/1080p and the Standard or High Quality preset only for the final.",
-   "Keep music and voice on separate audio tracks in Timeline so you can fix each one alone. Animate Studio takes one image at a time (Duration 3, 5, 10 or 12 seconds), so a longer ad is several clips from different shots."
+   "The order is Product Shot Studio, Animate Studio, Audio Studio, Timeline Editor: picture, motion, sound, assembly.",
+   "No studio hands off to the next, so download each file and import it in the next one.",
+   "Fix the shot first: show the whole product on a plain background, and try the 'Studio white background' scene.",
+   "Test cheap: animate at 5 seconds and 480p, export a Draft, and spend on quality only for the final.",
+   "Keep music and voice on separate audio tracks so you can fix each one alone."
   ],
   "doIt": [
-   "In Product Shot Studio (#/commercial), keep the toggle on Product shot, upload your photo under Product Media, keep the scene 'Studio white background' and click Generate Product Shot. If the product is cropped or distorted, try the other Model or a simpler scene. Click Download.",
-   "In Animate Studio (#/animate), choose Upload image and add the product shot. In Motion Prompt write what moves and how, for example 'camera slowly pushes in, soft light sweeps across the product'. Use Duration 5 and Resolution 480p for the test, click Animate, then Download. Repeat with other shots if you want a longer ad.",
-   "In Audio Studio (#/audio), for music choose Suno Create Music, describe the mood, pick a Style and a Duration (15s, 30s, 60s or 120s), and click Generate Audio. For a voice-over keep Minimax Speech Turbo, type your sentence, choose a Voice and Generate Audio. Click Download Audio on what you keep.",
-   "In Timeline Editor (#/timeline), click New project, type a Project name, open it and go to the Edit tab. Import your clips and audio with the import button at the bottom of the media pool. Drag clips onto a video track in order, put music and voice on separate tracks with Add Track, press Space to play and B to cut anything you do not want.",
-   "In Timeline Editor's Export tab, choose a Preset (Draft is 720p, Standard 1080p, High Quality 4K), a Frame Rate, and an Aspect ratio that matches where the ad runs, such as 9:16 for vertical. Try Draft first, then Standard for the final, and click Render.",
-   "When the render finishes, click Open Export on the latest job. The video opens in a new browser tab; save it with your browser's download option, and check it plays with picture and sound."
+   "In Product Shot Studio (#/commercial), upload under Product Media, keep 'Studio white background', click Generate Product Shot, then Download.",
+   "In Animate Studio, upload the shot, write 'camera slowly pushes in, soft light sweeps across the product', use 5 seconds and 480p, Animate, Download.",
+   "In Audio Studio, use Suno Create Music with a Style and Duration, or Minimax Speech Turbo for a voice-over, then Download Audio.",
+   "In Timeline Editor (#/timeline), click New project, import clips and audio, drag them in order and put music and voice on separate tracks.",
+   "In Timeline Editor's Export tab, pick Draft first, set Aspect ratio (9:16 for vertical), then Standard and click Render.",
+   "In Timeline Editor, click Open Export on the latest job and save the MP4 from the new tab."
   ],
   "launchIt": [
-   "Package it as a product ad service: the client sends one sharp product photo and an idea for motion and words; you deliver a short MP4 in the aspect ratio of their platform.",
-   "Offer variants in the same session: another scene or motion prompt per clip, or music-only versus voice-over, so clients can test which ad works.",
-   "For your own shop or channel, build one ad per product using the same four steps, and keep a folder per product with the shot, clips and audio so you can re-export later."
+   "Sell a product ad service: the client sends one sharp photo and a motion idea, you deliver an MP4 in their platform's ratio.",
+   "Offer variants such as another scene or music-only versus voice-over so clients can test.",
+   "For your own shop, keep a folder per product with the shot, clips and audio so you can re-export later."
   ],
   "exercises": [
-   "Easy: Make a clean product shot in Product Shot Studio with the default white scene. Success: the whole product is visible, not cropped or distorted, and the file is downloaded.",
-   "Medium: Animate your product shot for 5 seconds at 480p, then add one Suno music track in Audio Studio and put both on the timeline on separate tracks. Success: the clip plays with the music audible on its own audio track.",
-   "Hard: Build a 15 to 20 second vertical ad from two or three different shots with music and a one-sentence voice-over, exported at 9:16 using the Standard preset. Success: the exported MP4 plays with picture and sound, fills the frame without black bars, and opens through Open Export."
+   "Easy: Make a clean shot in Product Shot Studio. Success: the whole product is visible, not cropped or distorted, and it is downloaded.",
+   "Medium: Animate the shot for 5 seconds and add a Suno track on its own audio track. Success: the clip plays with music audible.",
+   "Hard: Build a 15 to 20 second vertical ad from two or three shots with music, exported at 9:16 Standard. Success: the MP4 plays with picture and sound, no black bars."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::product-ad-checklist"
@@ -2727,34 +2685,31 @@ export const LESSONS_STUDIO = [
   "summary": "Plan a story as frames, generate cinematic clips scene by scene, add music and cut it all into one exported short film.",
   "time": "~60 minutes",
   "prerequisites": [],
-  "problem": "You have a story in your head: a runner climbing a misty ridge at dawn while the city wakes below. If you type the whole thing into one video prompt, you get one random clip, not a film. Short films are built shot by shot. This workflow plans the shots first, generates each scene separately, adds music, and joins everything on a timeline, so the story stays in order and you can redo any one scene.",
+  "problem": "You have a story: a runner climbs a misty ridge at dawn while the city wakes below. One long prompt gives one random clip, not a film. So plan the shots first, generate each scene separately, add music and join them, and any single scene can be redone.",
   "concept": [
-   "The chain is Storyboard Studio -> Cinema Templates -> (optional) Cinema Studio -> Audio Studio -> Timeline Editor. Story first, shots second, clips third, sound fourth, edit last.",
-   "Storyboard Studio turns your plain-words story into 3 to 12 frames, each with a shot, camera, seconds and 'What we see'. Fill 'Characters, setting and look' so people and places stay the same in every frame. Keep a first film to 3 to 6 frames.",
-   "The 'Send to video studio' button carries the text plan into Cinema Templates and shows a 'Storyboard Loaded' banner with your project name and frame count. It does not carry large frame pictures, so you still add a start image for each scene yourself.",
-   "A template's story length (for example 90 seconds for Cinematic Short Film) describes the story, not the clip. The real clip length depends on the model, so generate scenes one at a time and join them in Timeline. Do not expect one long clip.",
-   "Cinema Studio is the optional extra for a single shot with your own camera choices (Quick camera builder, Movement, Film Look). Camera, lens and movement are added to your prompt as words, not physical settings.",
-   "Saved storyboards live only in your browser, so export a PDF shot sheet, CSV or JSON as backup, and download each clip right after you generate it."
+   "The order is Storyboard Studio, Cinema Templates, optional Cinema Studio, Audio Studio, Timeline Editor.",
+   "Fill 'Characters, setting and look' so people and places stay the same in every frame; keep a first film to 3 to 6 frames.",
+   "'Send to video studio' carries the text plan into Cinema Templates, not the frame pictures, so you add a start image per scene.",
+   "A template's story length describes the story, not the clip, so generate scenes one at a time and join them in Timeline.",
+   "Saved storyboards live only in your browser; export a PDF, CSV or JSON copy and download each clip right away."
   ],
   "doIt": [
-   "In Storyboard Studio (#/storyboard), type the story in 'Describe your storyboard', for example 'A 30-second film: a lone runner climbs a misty ridge at dawn, the city wakes below, she reaches the top'. Optionally open Customize to set Total length and Frames, and fill 'Characters, setting and look'. Click Generate storyboard.",
-   "In Storyboard Studio, fix each frame's 'What we see', Camera and Seconds, click Generate all frames (use Retry failed if one fails), type a Project name and click Save. Use Export to keep a PDF, CSV or JSON copy, then click 'Send to video studio'.",
-   "In Cinema Templates, check the 'Storyboard Loaded' banner shows the right project name and frame count. Pick a template card such as Cinematic Short Film, choose Quick Mode, and fill the fields (Genre, Story Premise and Tone). If the banner is missing, go back and click 'Send to video studio' again.",
-   "In Cinema Templates, add a start image under Media Sources for the scene (your storyboard frame or any clear image), leave the AI Enhancer on, read the Enhanced Prompt, click Generate and then Download. Repeat for each scene you want.",
-   "Optional, in Cinema Studio (#/cinema), switch to Video, type the scene, optionally attach a Start frame, open the Quick camera builder, pick Movement and Film Look, click Use This Setup and generate for an extra shot. Download it; there is no one-click hand-off to Timeline.",
-   "In Audio Studio (#/audio), choose Suno Create Music, describe the film's mood, pick a Style and a Duration, click Generate Audio and Download Audio. For narration, pick a speech model such as Minimax Speech Turbo, type the words and generate again.",
-   "In Timeline Editor (#/timeline), create a New project, open the Edit tab, import all clips and the music, drag the clips onto a video track in story order and the music onto an audio track, use B to trim and S for Snap, then play with Space.",
-   "In Timeline Editor's Export tab, pick a Preset, Frame Rate and an Aspect ratio that matches your clips (16:9 for landscape), render a Draft first, then the final, and click Open Export on the latest job to save the MP4."
+   "In Storyboard Studio (#/storyboard), type 'A 30-second film: a lone runner climbs a misty ridge at dawn' and click Generate storyboard.",
+   "In Storyboard Studio, edit each frame's 'What we see', click Generate all frames, Save, Export a copy, then 'Send to video studio'.",
+   "In Cinema Templates, check the 'Storyboard Loaded' banner, pick Cinematic Short Film, add a start image under Media Sources, Generate.",
+   "In Cinema Studio (optional), type the scene, pick Movement and Film Look in the Quick camera builder, click Use This Setup and generate an extra shot.",
+   "In Audio Studio, choose Suno Create Music, describe the mood, pick a Style and Duration, then Download Audio.",
+   "In Timeline Editor, import clips and music, drag clips in story order, trim with B, then Export a Draft and the final at 16:9."
   ],
   "launchIt": [
-   "Sell the planning as much as the film: a storyboard PDF shot sheet is a deliverable clients can approve before any clips are generated.",
-   "Offer short branded story films, trailers or mood pieces, delivered scene by scene so a client can ask you to redo one shot without touching the rest.",
-   "Use a short film as a pinned piece on your own channel, and cut the same scenes into vertical teasers later."
+   "Sell the planning too: a storyboard PDF shot sheet is a deliverable a client can approve before any clips are generated.",
+   "Offer short branded story films or trailers, delivered scene by scene so one shot can be redone alone.",
+   "Pin a short film on your own channel and cut the same scenes into vertical teasers later."
   ],
   "exercises": [
-   "Easy: Generate a 4-frame storyboard from a three-sentence story and save it. Success: the frames tell the story in a sensible order and you exported a copy.",
-   "Medium: Send the board to Cinema Templates and generate two scenes with start images. Success: the 'Storyboard Loaded' banner shows the right name and count, and both clips download and play.",
-   "Hard: Finish a 3-scene film with a Suno music track on the timeline and export it at Standard quality. Success: the exported MP4 plays from start to end, scenes are in story order, and music sits underneath."
+   "Easy: Generate and save a 4-frame storyboard from a three-sentence story. Success: frames are in a sensible order and you exported a copy.",
+   "Medium: Send the board to Cinema Templates and generate two scenes with start images. Success: the banner shows the right frame count and both clips play.",
+   "Hard: Finish a 3-scene film with Suno music and export at Standard. Success: the MP4 plays start to end with scenes in order and music underneath."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::short-film-checklist"
@@ -2775,31 +2730,31 @@ export const LESSONS_STUDIO = [
   "summary": "Go from a trending prompt idea to a captioned, vertical MP4 short you can post, using Viral, Video, Video Tools and Timeline.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A small brand needs to post vertical shorts every week, but the team runs out of ideas, clips come out in the wrong shape, and most viewers watch with the sound off. This workflow solves each problem in order: start from a proven prompt idea, generate in 9:16, add captions so silent viewers still get it, then cut and export in the vertical format.",
+  "problem": "A small brand must post vertical shorts weekly, but the team runs out of ideas, clips come out in the wrong shape and most viewers watch muted. Start from a proven prompt, generate in 9:16, add captions, then cut and export vertical.",
   "concept": [
-   "The chain is Viral Studio -> Video Studio -> (optional) Video Tools AI Clipping -> Video Tools AI Captions -> Timeline Editor. Idea, clip, captions, edit, export.",
-   "Viral Studio only shows prompts; it generates nothing. 'Create This Style' opens Video Studio with the prompt filled in. The prompts were written for specific models, so results can differ in another model.",
-   "Set the shape at generation time. Choose 9:16 in Video Studio's Aspect ratio. If it is missing, the selected model does not support it, so choose another model. One subject and one action per prompt keeps a first test predictable.",
-   "Video Tools does not generate clips. Its AI Clipping cuts a long video you already own (50 MB or less) into segments, and AI Captions (Vadoo) adds animated captions. Add captions before posting because many feeds autoplay silently.",
-   "There is no one-click hand-off from Video Studio or Video Tools to Timeline. You download each file and import it. Timeline is where you cut slow parts, add music on its own track and export 9:16."
+   "The order is Viral Studio, Video Studio, optional AI Clipping, AI Captions, Timeline Editor.",
+   "Viral Studio only shows prompts; 'Create This Style' opens Video Studio with the prompt filled in.",
+   "Set 9:16 at generation time; if it is missing, the model does not support it, so choose another model.",
+   "Video Tools does not generate clips: AI Clipping cuts a long video (50 MB or less) and AI Captions (Vadoo) adds captions.",
+   "Nothing hands off to Timeline, so download each file and import it there."
   ],
   "doIt": [
-   "In Viral Studio (#/viral), click Videos, search or pick a category such as Product Ads or Cinematic, open a card you like and click Create This Style (or Copy Prompt and paste it later). 'Exclude Chinese' is on by default and may hide results; use Reset All Filters if nothing matches.",
-   "In Video Studio (#/video), check the prompt box holds your prompt and keep it to one subject and one action. Set Aspect ratio to 9:16, click Generate, then Download. For more predictable results attach a start frame and use 'Animate image'. Repeat to make 2 to 4 clips.",
-   "Optional, in Video Tools (#/videotools), if you have a long video, choose AI Clipping, upload it under Source Video (50 MB or less), click Process Video and then Download Video.",
-   "In Video Tools, choose AI Captions (Vadoo), upload a clip under Source Video, click Process Video and Download Video. Check the captions are readable on the clip.",
-   "In Timeline Editor (#/timeline), create a New project, open the Edit tab, import the clips, drag them onto a video track and use B to cut slow parts. Add a soundtrack with the Music Tool or an Audio Studio track, kept on its own audio track via Add Track.",
-   "In Timeline Editor's Export tab, set Aspect ratio 9:16, Preset Standard and Frame Rate 30. Check the Contain or Cover fit so the picture fills the frame, click Render, then Open Export on the latest job and save the MP4."
+   "In Viral Studio (#/viral), click Videos, pick a card such as Product Ads and click Create This Style (or Copy Prompt).",
+   "In Video Studio, keep one subject and one action, set Aspect ratio to 9:16, click Generate and Download; repeat for 2 to 4 clips.",
+   "In Video Tools (optional), choose AI Clipping, upload a long video under Source Video, Process Video, Download Video.",
+   "In Video Tools, choose AI Captions (Vadoo), upload a clip under Source Video, Process Video, Download Video.",
+   "In Timeline Editor, import the clips, cut slow parts with B and keep music on its own track with Add Track.",
+   "In Timeline Editor's Export tab, set 9:16, Standard, 30 fps, check Contain or Cover, Render, then Open Export."
   ],
   "launchIt": [
-   "Sell a weekly short-form package for small businesses: you bring the ideas, clips, captions and export; they approve and post. Repeating the same pipeline keeps the work fast.",
-   "Reuse one idea in different styles by running the same Viral prompt in two models and posting the stronger clip.",
-   "For your own channel, keep a batch of 2 to 4 clips per prompt, caption them all, and post the best cut; you can also use Publish to Social on a single clip in Video Studio or Video Tools."
+   "Sell a weekly short-form package: you bring ideas, clips, captions and export, they approve and post.",
+   "Run one Viral prompt in two models and post the stronger clip.",
+   "For your own channel, make 2 to 4 clips per prompt, caption them all and post the best cut."
   ],
   "exercises": [
-   "Easy: Pick a Video prompt in Viral Studio and open it in Video Studio with Create This Style. Success: the prompt is in the box and you can generate a 9:16 clip.",
-   "Medium: Generate two 9:16 clips and caption one with AI Captions (Vadoo). Success: both play, and the captioned version is readable with the sound off.",
-   "Hard: Build a 15 second vertical short from three clips with music and captions, exported at 9:16, Standard, 30 fps. Success: the MP4 is vertical, plays in order with no gaps and has sound."
+   "Easy: Open a Video prompt from Viral Studio in Video Studio. Success: the prompt is in the box and a 9:16 clip generates.",
+   "Medium: Generate two 9:16 clips and caption one with AI Captions (Vadoo). Success: the captions are readable with sound off.",
+   "Hard: Build a 15 second vertical short from three clips with music and captions at 9:16, Standard, 30 fps. Success: it plays in order with sound."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::social-shorts-checklist"
@@ -2819,31 +2774,31 @@ export const LESSONS_STUDIO = [
   "summary": "Turn a portrait and a written script into a finished talking video by building the voice first and syncing it second.",
   "time": "~40 minutes",
   "prerequisites": [],
-  "problem": "A coach wants to publish a weekly tip video but hates being on camera. A presenter photo and a script could be enough, but typing text into a talking-head tool does not work here: lip sync studios are driven by audio files, not typed text. If you do not know that, you waste credits on dead ends. The reliable order is portrait, then voice, then sync, then check the mouth before you download.",
+  "problem": "A coach wants weekly tip videos but hates being on camera. A photo and a script can be enough, but the sync studios cannot take typed text; they run on an audio file. So the order is portrait, voice, sync, then check the mouth before you download.",
   "concept": [
-   "The chain is Image Studio (optional) -> Character Studio (optional) -> Audio Studio -> Lip Sync Studio or Avatar Studio. The sync studios need two files, a portrait and an audio file. Audio is made before sync, not after.",
-   "Lip Sync Studio and Avatar Studio are alternatives. Lip Sync Studio offers a Portrait Image or Video toggle, resolution and a history panel. Avatar Studio is a simpler single form with Advanced options and Kling Avatar models. Do one, not both, unless comparing.",
-   "A clear, front-facing, well-lit portrait works best, and the audio should be clean speech with little background noise. These two inputs affect mouth match more than any setting.",
-   "Character Studio is only for keeping the same person in a new outfit or scene: upload a Reference Face and describe clothes and place, not the face. Skip it for a one-off video.",
-   "Keep audio under 60 seconds (the in-app tip) and test a short line first. Nothing hands off automatically, so download each file and upload it in the next studio. Get permission to use any face and voice you use."
+   "The order is Image Studio, optional Character Studio, Audio Studio, then Lip Sync Studio or Avatar Studio.",
+   "Lip Sync Studio and Avatar Studio are alternatives; Avatar Studio is a simpler single form with Kling Avatar models.",
+   "A clear, front-facing, well-lit portrait and clean speech affect mouth match more than any setting.",
+   "Character Studio only keeps the same person in a new outfit or scene, so skip it for a one-off video.",
+   "Keep audio under 60 seconds, test a short line first, and get permission for any face and voice."
   ],
   "doIt": [
-   "In Image Studio, if you have no portrait, type 'Describe the image you want to create' with a front-facing portrait where the face is clearly visible, click Generate, then Download. If you have a clear portrait under 10MB, skip this.",
-   "Optional, in Character Studio, upload a clear face under Reference Face, describe outfit, scene and mood in Character Description (not the face), leave the model on Flux PuLID and click Generate Character, then Download.",
-   "In Audio Studio, choose a speech model (default Minimax Speech Turbo), type the exact words in the Prompt box, optionally pick a Voice, click Generate Audio, press Play to check the words, then Download Audio.",
-   "Option A, in Lip Sync Studio (#/lipsync), set Input to Portrait Image, click Upload portrait image and Upload audio file, wait for the check marks with file names, pick a model from the Portrait Image group (Infinite Talk is preselected), and click Generate. Images and audio are limited to 10MB.",
-   "Option B, in Avatar Studio (#/avatar), choose a model at the top (default LTX LipSync), upload the portrait under 'Source Video/Image' and the narration under 'Audio (for lip sync)', leave Native Audio off, and click 'Generate Avatar Video'.",
-   "Back in Lip Sync Studio (or Avatar Studio), play the result and check the face looks like your photo and the mouth follows the audio. If not, click Regenerate, use a clearer portrait or cleaner speech, or try another model such as Kling Avatar Pro in Avatar Studio. Then click Download (or 'Download Video')."
+   "In Image Studio (optional), describe a front-facing portrait with the face clearly visible, click Generate and Download.",
+   "In Character Studio (optional), upload a Reference Face, describe outfit and place in Character Description, Generate Character.",
+   "In Audio Studio, keep Minimax Speech Turbo, type the exact words in Prompt, Generate Audio, listen, then Download Audio.",
+   "In Lip Sync Studio (#/lipsync), set Input to Portrait Image, upload the portrait and audio, wait for the check marks and click Generate.",
+   "In Avatar Studio (#/avatar), upload the portrait under 'Source Video/Image' and audio under 'Audio (for lip sync)', then 'Generate Avatar Video'.",
+   "In Lip Sync Studio, check the mouth follows the audio, click Regenerate if not, then Download."
   ],
   "launchIt": [
-   "Sell presenter videos for people who will not film themselves: tips, welcomes, course intros, product explainers. Clients give a script and a clear photo, and you deliver a downloaded MP4.",
-   "Always confirm you have permission for the face and any voice you use, and say so in your agreement. Keep that in writing.",
-   "Build a series on your own channel by reusing one portrait and writing a new short script each week; keep each line short so tests are cheap."
+   "Sell presenter videos for people who will not film themselves: tips, welcomes, course intros.",
+   "Confirm in writing that you have permission for the face and any voice used.",
+   "Build a series on your own channel with one portrait and a new short script each week."
   ],
   "exercises": [
-   "Easy: Generate a 10 second narration in Audio Studio and listen to it. Success: the audio says exactly your script and is downloaded.",
-   "Medium: Make a talking video in Lip Sync Studio from a front-facing portrait and your narration. Success: both uploads show check marks, and the finished video's mouth follows the speech.",
-   "Hard: Make the same video in both Lip Sync Studio and Avatar Studio and compare mouth match. Success: two downloaded videos plus a note on which looked better and why."
+   "Easy: Generate a 10 second narration in Audio Studio. Success: it says exactly your script and is downloaded.",
+   "Medium: Make a talking video in Lip Sync Studio from a front-facing portrait. Success: both uploads show check marks and the mouth follows the speech.",
+   "Hard: Make the same video in Lip Sync Studio and Avatar Studio. Success: two downloads plus a note on which matched the mouth better."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::talking-video-checklist"
@@ -2864,32 +2819,31 @@ export const LESSONS_STUDIO = [
   "summary": "Write one clear prompt, pick a model and shape in Video Studio, generate, review and download your first AI video clip.",
   "time": "~25 minutes",
   "prerequisites": [],
-  "problem": "You have an idea for a clip but no pictures or footage, and your first tries come back wrong: three subjects, five actions, a busy paragraph of style words. Text-to-video rewards the opposite: one subject, one action, a short sentence. This lesson is the simplest start-to-finish loop in the app, and it is the base for every other video workflow.",
+  "problem": "You have an idea but no footage, and your first tries come back wrong: three subjects, five actions, a paragraph of style words. Text-to-video rewards the opposite, one subject and one action. This is the simplest loop in the app and the base for every video workflow.",
   "concept": [
-   "Everything happens in Video Studio, with an optional detour through Image Studio for a first frame. You do not need any file for the basic path.",
-   "The most important skill is the prompt: one subject doing one action, for example 'A slow dolly in on a steaming coffee cup on a wooden table, morning light'. If a result looks off, shorten the prompt before changing anything else.",
-   "Model, aspect ratio, duration, resolution and quality are chosen from the model's own list; only values that model supports are shown. If 9:16 or 16:9 is missing, choose another model. On the first run, keep the defaults to learn how it behaves.",
-   "Attaching an image turns the run into image-to-video ('Animate image'), where your prompt only describes the motion. That is how you control the first frame. Attaching or clearing media also switches the model list, so check your model again.",
-   "Review is part of the work. Use Regenerate to compare takes, and try the same prompt in two models. Extend only shows when a continuation model exists for the model you used."
+   "Everything happens in Video Studio; Image Studio is only an optional detour for a first frame.",
+   "Write one subject and one action, like 'A slow dolly in on a steaming coffee cup on a wooden table, morning light'.",
+   "Only values the chosen model supports are listed; if 9:16 or 16:9 is missing, choose another model.",
+   "Attaching an image makes it 'Animate image', where your prompt only describes the motion.",
+   "Review is part of the work: Regenerate to compare takes; Extend shows only when a continuation model exists."
   ],
   "doIt": [
-   "In Video Studio (#/video), leave the workflow on 'Text to video'. Decide one subject and one action before you type anything.",
-   "In Video Studio, click the box 'Describe the video you want to create' and type your idea. One subject and one clear action works best; with no prompt, Generate shows 'Please enter a prompt to generate a video.'",
-   "In Video Studio, click the model button (tooltip 'Select AI video model') only if you want to change the default, then set aspect ratio, duration, resolution and quality. Keep the defaults on a first run.",
-   "Optional, in Image Studio, type your picture idea in 'Describe the image you want to create', click Generate and Download, then attach it in Video Studio as the start frame. The workflow switches to 'Animate image'.",
-   "In Video Studio, click Generate. A progress overlay with a cancel option shows while the clip renders. If a sign-in box appears, sign in, confirm your MuAPI key is saved and click Generate again.",
-   "Play the clip. Click Regenerate for another take, or Extend if shown. If it is off, shorten the prompt to one subject and one action or pick a different model, then compare.",
-   "Click Download on the result screen and play the saved file. You can also click 'Add AI Captions' or 'Open in Render' first; earlier results stay in the History strip and Library."
+   "In Video Studio (#/video), leave the workflow on 'Text to video' and decide one subject and one action.",
+   "In Video Studio, type your idea in 'Describe the video you want to create' and keep the default model and aspect ratio first.",
+   "In Image Studio (optional), describe a first frame, Generate and Download, then attach it in Video Studio as the start frame.",
+   "In Video Studio, click Generate; if a sign-in box appears, sign in, check your MuAPI key and click Generate again.",
+   "In Video Studio, play the clip, click Regenerate for another take, or shorten the prompt if it is off.",
+   "In Video Studio, click Download on the result screen and play the saved file."
   ],
   "launchIt": [
-   "Sell short concept clips and mood pieces to clients who need something visual quickly: backgrounds, teasers, b-roll for presentations. Show two or three takes from the same prompt so they can choose.",
+   "Sell short concept clips, teasers and b-roll for presentations, showing two or three takes per prompt.",
    "Keep a log of prompts that worked, with the model used, so later jobs start from proven wording.",
-   "For your own channel, use text-to-video to draft b-roll for a longer video and keep the winners."
+   "Draft b-roll for your own longer videos and keep only the winners."
   ],
   "exercises": [
-   "Easy: Generate one clip from a one-sentence prompt using all defaults. Success: the clip plays and matches the subject and action you wrote.",
-   "Medium: Run the same prompt twice, once with the default model and once with another model. Success: two clips downloaded and a one-line note on which looked better.",
-   "Hard: Make a clip from a first-frame image made in Image Studio, with a one-sentence motion prompt. Success: the clip visibly starts from your picture and the downloaded file plays."
+   "Easy: Generate one clip from a one-sentence prompt with all defaults. Success: it plays and matches your subject and action.",
+   "Medium: Run the same prompt in two different models. Success: two clips downloaded and a one-line note on which looked better.",
+   "Hard: Generate from a first-frame image made in Image Studio plus a one-sentence motion prompt. Success: the clip starts from your picture and plays."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::text-to-video-checklist"
@@ -2907,33 +2861,33 @@ export const LESSONS_STUDIO = [
   "summary": "Create one AI creator, give them a script and a voice, then repeat with new hooks to produce a testable batch of UGC-style ads.",
   "time": "~60 minutes",
   "prerequisites": [],
-  "problem": "A small brand wants five talking-to-camera ads for one product to test different openings. Hiring five creators is slow and expensive; asking the AI for five random people gives you five faces and no way to compare. The point of a batch is to keep everything constant (face, product, proof, call to action) and change one thing, usually the hook, so the results actually tell you something.",
+  "problem": "A brand wants five talking-to-camera ads for one product to test different openings. Five random AI faces cannot be compared. A batch works when everything stays constant (face, product, proof, call to action) and you change one thing, usually the hook.",
   "concept": [
-   "The chain is Character Studio -> Video Studio -> Audio Studio -> Lip Sync Studio -> Library -> Timeline Editor. Face, motion, voice, sync, collect, assemble.",
-   "Character Studio uses one reference face and has no training step or seed lock, so consistency comes from reusing the same Reference Face every time and the same description pattern. Describe outfit, place and mood, not the face. You need permission to use the face.",
-   "Write the script like speech with hook, pitch, proof and call to action. For a batch, change only the hook line and keep the rest the same. Read it out loud before making the voice, and keep each audio file short (Lip Sync suggests under 60 seconds).",
-   "Lip Sync Studio can take either a Video clip from Video Studio or the Portrait Image from Character Studio, plus your audio file. If the clip already has the voice you want, you may skip the audio and sync steps.",
-   "None of these studios hand off to the next, so download files and upload them. Library saves everything you generate, so use it to collect the batch, and name downloaded files by ad number and hook.",
-   "Timeline is where you assemble and export: talking clip first, product shots over the pitch and proof, hook within the first 2 seconds. Test every export once with sound off and once with sound on."
+   "The order is Character Studio, Video Studio, Audio Studio, Lip Sync Studio, Library, Timeline Editor.",
+   "Character Studio has one reference and no training or seed lock, so reuse the same Reference Face and describe clothes and place, not the face.",
+   "Write the script like speech: hook, pitch, proof, call to action. For a batch, change only the hook line.",
+   "Lip Sync Studio takes a Video clip or a Portrait Image plus your audio; keep each audio file short (under 60 seconds).",
+   "No studio hands off to the next; Library saves everything you generate, so collect the batch there and name files by ad number.",
+   "Keep the hook in the first 2 seconds, and test each export with sound off and on."
   ],
   "doIt": [
-   "In Character Studio (#/character), leave the model on Flux PuLID, upload one clear front-facing photo under Reference Face, and in Character Description write something like 'wearing a casual hoodie, sitting in a car, natural daylight'. Click Generate Character, use Generate Again for variations and Download the best one.",
-   "In Video Studio (#/video), attach the portrait as the start frame (workflow switches to 'Animate image'), describe one action such as the creator looking at the camera, smiling and holding up the product, set 9:16 if offered, click Generate and Download the clip.",
-   "In Audio Studio (#/audio), pick a speech model such as Minimax Speech Turbo with a Voice, write the exact spoken words in Prompt, click Generate Audio, listen and make two or three takes if it sounds read-aloud, then Download Audio. Change only the hook for each variant.",
-   "In Lip Sync Studio (#/lipsync), set Input to Video (upload the clip with Upload source video) or Portrait Image (Upload portrait image), add the voice with Upload audio file, wait for the check marks, click Generate, check the mouth against the audio and click Download.",
-   "Repeat the Video Studio, Audio Studio and Lip Sync Studio steps for each variant, changing only the hook. Then in Library (#/library), click Videos, search by prompt or model, sort by Newest first and download every clip and voice file you want.",
-   "In Timeline Editor (#/timeline), click New project and name it, import the files, drag the talking clip onto a track, use Add Track for product shots over the pitch and proof, cut with B, and keep the hook in the first 2 seconds. Use a new timeline tab per variant.",
-   "In Timeline Editor's Export tab, choose a Preset, Frame Rate and Aspect ratio (for example 9:16 if offered), fix any bars with Contain or Cover, click Render, then Open Export on the latest job and save the MP4. Check it with sound off and on, then start the next variant."
+   "In Character Studio (#/character), upload one face under Reference Face, write 'casual hoodie, sitting in a car', Generate Character, Download.",
+   "In Video Studio, attach the portrait as start frame, describe one action (looks at camera, holds up the product), Generate, Download.",
+   "In Audio Studio, pick Minimax Speech Turbo, write the exact words in Prompt, Generate Audio, Download Audio; change only the hook per ad.",
+   "In Lip Sync Studio, choose Video or Portrait Image, upload the clip and audio, wait for the check marks, Generate, Download.",
+   "In Library (#/library), click Videos, search by prompt or model, and download every clip and voice file you need.",
+   "In Timeline Editor, import files, put the talking clip first, add product shots with Add Track, cut with B.",
+   "In Timeline Editor's Export tab, pick Preset and Aspect ratio, Render, Open Export, save the MP4, then repeat with a new hook."
   ],
   "launchIt": [
-   "Sell a test batch rather than a single ad: three to five variants of one product with the same creator, each with a different hook, so the brand can see which opening performs.",
-   "Be clear about what changed: label each export by ad number and hook line, and report results back against that one variable.",
-   "Use the same method for your own product or channel: lock the constants, vary one thing, keep the winner and repeat. Always have permission for any face and voice used."
+   "Sell a test batch of three to five variants of one product with the same creator and a different hook each.",
+   "Label every export by ad number and hook line, and report results against that one variable.",
+   "Lock the constants, vary one thing and keep the winner; always have permission for any face and voice."
   ],
   "exercises": [
-   "Easy: Make one creator portrait in Character Studio from a reference face and a clothes-and-place description. Success: the portrait is downloaded and clearly looks like the reference.",
-   "Medium: Produce one finished talking clip: Audio Studio voice plus Lip Sync Studio. Success: mouth matches the audio with a single clear speaker, and the file is downloaded.",
-   "Hard: Build and export three ads that share face, product and call to action but use three different hooks. Success: three MP4s named by hook that play with sound off and on, and one note stating the single thing that changed."
+   "Easy: Make one creator portrait in Character Studio from a reference face. Success: it is downloaded and clearly looks like the reference.",
+   "Medium: Make one talking clip with an Audio Studio voice and Lip Sync Studio. Success: the mouth matches the audio and the file is downloaded.",
+   "Hard: Export three ads sharing face, product and call to action with three hooks. Success: three MP4s named by hook that play with sound off and on."
   ],
   "relatedTemplateIds": [
    "23-start-to-finish-workflows::ugc-ad-batch-checklist"

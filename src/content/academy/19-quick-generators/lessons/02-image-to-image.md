@@ -1,6 +1,6 @@
 # Pick the right way to edit or restyle a photo you already have
 
-> Learn which route to take for a photo edit: Edit Studio for focused tools, or Image Studio with a reference image for free-form restyling.
+> Learn which route fits a photo edit: Edit Studio for focused tools, or Image Studio with a reference image for free-form restyling.
 
 ## What this lesson covers
 

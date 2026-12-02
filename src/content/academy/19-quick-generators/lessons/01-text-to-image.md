@@ -1,6 +1,6 @@
 # Go from a rough idea to a generated image in minutes
 
-> Use the Text to Image launcher to pick a model or a proven example prompt, then open Image Studio with everything pre-filled and generate your first image.
+> Use the Text to Image launcher to pick a model or a proven example prompt, then open Image Studio pre-filled and generate your first image.
 
 ## What this lesson covers
 
