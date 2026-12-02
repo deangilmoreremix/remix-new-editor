@@ -2,18 +2,21 @@
 /**
  * Smoke-test all muapi endpoints reachable from the 18 non-forbidden studios.
  *
- * Usage: MUAPI_KEY=... node test-all-studios.mjs
+ * Usage: SUPABASE_SERVICE_ROLE=... MUAPI_KEY=... node test-all-studios.mjs
  *
  * Bypasses the browser and hits the Supabase muapi-proxy directly with the
  * service-role key obtained from `supabase secrets list`.
  */
 
 const SUPABASE_PROJECT = 'bzxohkrxcwodllketcpz';
-const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6eG9oa3J4Y3dvZGxsa2V0Y3B6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3Mzg2NjM4NSwiZXhwIjoyMDg5NDQyMzg1fQ.S5HmTONnamT169WYF0riSphXij-Mwtk7D3pphfSrCFE';
+const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE;
 
-const MUAPI_KEY = process.env.MUAPI_KEY ||
-  '6d7f657494f7c0f5bd35abf6d7214be9b6fa7b1430301e9428a1c393528db0f4';
+const MUAPI_KEY = process.env.MUAPI_KEY;
+
+if (!SUPABASE_SERVICE_ROLE || !MUAPI_KEY) {
+  console.error('Set SUPABASE_SERVICE_ROLE and MUAPI_KEY in the environment before running this script. Keys must never be committed to the repository.');
+  process.exit(1);
+}
 
 const PROXY = `https://${SUPABASE_PROJECT}.supabase.co/functions/v1/muapi-proxy`;
 

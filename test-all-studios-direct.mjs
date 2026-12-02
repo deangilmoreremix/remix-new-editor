@@ -6,8 +6,12 @@
  * Usage: MUAPI_KEY=... node test-all-studios-direct.mjs
  */
 
-const MUAPI_KEY = process.env.MUAPI_KEY ||
-  '6d7f657494f7c0f5bd35abf6d7214be9b6fa7b1430301e9428a1c393528db0f4';
+const MUAPI_KEY = process.env.MUAPI_KEY;
+
+if (!MUAPI_KEY) {
+  console.error('Set MUAPI_KEY in the environment before running this script. Keys must never be committed to the repository.');
+  process.exit(1);
+}
 
 const UPSTREAM = 'https://api.muapi.ai/api/v1';
 

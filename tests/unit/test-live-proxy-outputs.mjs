@@ -13,11 +13,14 @@
  */
 
 const SUPABASE_PROJECT = 'bzxohkrxcwodllketcpz';
-const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ6eG9oa3J4Y3dvZGxsa2V0Y3B6Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3Mzg2NjM4NSwiZXhwIjoyMDg5NDQyMzg1fQ.S5HmTONnamT169WYF0riSphXij-Mwtk7D3pphfSrCFE';
+const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE;
 
-const MUAPI_KEY = process.env.MUAPI_KEY ||
-  '4478523cfb92f4b82042e93502a2284c3e5ae7e5afb675504f0b31d3935eba21';
+const MUAPI_KEY = process.env.MUAPI_KEY;
+
+if (!SUPABASE_SERVICE_ROLE || !MUAPI_KEY) {
+  console.error('Set SUPABASE_SERVICE_ROLE and MUAPI_KEY in the environment before running this script. Keys must never be committed to the repository.');
+  process.exit(1);
+}
 
 const PROXY = `https://${SUPABASE_PROJECT}.supabase.co/functions/v1/muapi-proxy`;
 
