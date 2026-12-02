@@ -16,6 +16,8 @@ import { LESSONS_STUDIO } from '../data/academy/studioRichLessons.generated.js';
 import featureTimes from '../data/guideFeatureTimes.json';
 import demos from '../data/academy/studioDemos.generated.json';
 import { templateVideos } from '../data/templateVideoLibrary.js';
+import { tourVideoFor } from '../features/ask-smartvideo/askGuides.js';
+import { tourFor } from '../components/landing/common/demoPlayer.js';
 import guideVideos from '../data/guideVideos.json';
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -179,5 +181,25 @@ describe('studio Academy tracks', () => {
   it('pages whose content is the media itself get their own heading', () => {
     expect(demos._headings['22-getting-started-and-library::04-smart-video-academy']).toBe('From the course');
     for (const id of Object.keys(demos._headings)) expect(demos[id].length, id).toBeGreaterThanOrEqual(6);
+  });
+
+  it('the Academy tour ships in the repo and every tour URL builder honours a studio\'s own base', async () => {
+    const guide = ALL_GUIDES.find((g) => g.slug === 'smart-video-academy');
+    expect(guide.tour.video).toBe('/guides/smart-video-academy/tour.mp4');
+    expect(guide.tour.captions).toBe('/guides/smart-video-academy/captions.vtt');
+    expect(guide.tour.poster).toBe('/guides/smart-video-academy/poster.webp');
+    expect((await tourVideoFor('smart-video-academy')).video).toBe('/guides/smart-video-academy/tour.mp4');
+    expect(tourFor('smart-video-academy').mp4).toBe('/guides/smart-video-academy/tour.mp4');
+    // Studios without an override still use the shared storage base.
+    expect(ALL_GUIDES.find((g) => g.slug === 'lip-sync-studio').tour.video).toMatch(/^https:\/\/.+\/lip-sync-studio\/tour\.mp4$/);
+    for (const f of ['tour.mp4', 'captions.vtt', 'poster.webp']) expect(fs.existsSync(path.join(ROOT, 'public/guides/smart-video-academy', f)), f).toBe(true);
+    const captions = fs.readFileSync(path.join(ROOT, 'public/guides/smart-video-academy/captions.vtt'), 'utf8');
+    expect(captions).toContain('twenty three tracks');
+    // Its feature time ranges come from these captions, so they must sit inside the tour.
+    const seconds = guideVideos.studios['smart-video-academy'].seconds;
+    for (const [id, [start, end]] of Object.entries(featureTimes['smart-video-academy'])) {
+      expect(start, id).toBeLessThan(end);
+      expect(end, id).toBeLessThanOrEqual(seconds + 2);
+    }
   });
 });

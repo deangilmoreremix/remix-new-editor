@@ -885,36 +885,36 @@
  },
  "smart-video-academy": {
   "hub-all-tracks": [
-   13.6,
-   28
+   18.8,
+   34.4
   ],
   "track-page": [
-   28.3,
-   44.2
+   34.8,
+   49.9
   ],
   "lesson-page-learn-tab": [
-   42.4,
-   54.9
+   50.4,
+   65.7
   ],
   "lesson-page-see-tab": [
-   55.3,
-   69.2
+   66.1,
+   80.7
   ],
   "lesson-page-create-tab": [
-   69.6,
-   85.3
+   81.1,
+   96.7
   ],
   "progress-tracking": [
-   85.7,
-   97.7
+   97.1,
+   110.5
   ],
   "bookmarks": [
-   98.1,
-   110
+   111,
+   123.3
   ],
   "template-editor": [
-   109.3,
-   122.9
+   123.7,
+   137.3
   ]
  },
  "smart-video-scheduler": {

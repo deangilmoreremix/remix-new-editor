@@ -92,7 +92,8 @@
       "seconds": 91
     },
     "smart-video-academy": {
-      "seconds": 137
+      "seconds": 149,
+      "base": "/guides"
     },
     "smart-video-scheduler": {
       "seconds": 54
