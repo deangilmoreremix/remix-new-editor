@@ -3311,7 +3311,7 @@ function ConfigurationView(props: any) {
                         </div>
                         <LeadInsightChips business={business} enrichment={enrichmentOf(business.id)} seenBefore={seenIds.has(business.id)} />
                       </div>
-                      <div data-testid="pz-card-actions" style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 6, maxWidth: 400 }}>
+                      <div data-testid="pz-card-actions" style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 6, maxWidth: 520 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           {business.ownership && (
                             <span style={ownershipBadgeStyle(business.ownership)}>{ownershipLabel(business.ownership)}</span>
