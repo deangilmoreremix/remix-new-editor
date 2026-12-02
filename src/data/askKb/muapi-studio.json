@@ -431,7 +431,8 @@
     "edit",
     "upscale",
     "audio",
-    "avatar"
+    "avatar",
+    "video-analytics-retarget"
   ],
   "relatedStudioGuidance": [
     {
@@ -457,7 +458,8 @@
       "relationship": "Increase resolution",
       "whenToMove": "When the image is right but needs more pixels.",
       "why": "It runs dedicated upscaling models."
-    }
+    },
+    {"studio": "video-analytics-retarget", "relationship": "Following up on a finished video", "whenToMove": "You made a video and want to see who watches it.", "why": "A finished video has a Retarget button that publishes it as a tracked video."}
   ],
   "notConfirmed": [
     "Exact prices: they come from MuAPI per request and vary with the model and settings.",

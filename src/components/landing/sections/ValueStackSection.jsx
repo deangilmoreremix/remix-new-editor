@@ -3,34 +3,34 @@
 const SHOWCASE_CONFIG = { getStudioThumbnail: () => '/thumbnails/studios/video.webp', getToolThumbnail: () => null, getTemplateThumbnail: () => null, getEffectPreview: () => null };
 
 const FULL_SCENE_SCREENSHOTS = [
-  { src: '/screenshots/full-desktop.png', alt: 'Full desktop studio view' },
-  { src: '/screenshots/hero-desktop.png', alt: 'Hero desktop view' },
-  { src: '/screenshots/workflow-desktop.png', alt: 'Workflow desktop view' },
-  { src: '/screenshots/gallery-desktop.png', alt: 'Gallery desktop view' },
+  { src: '/landing-previews/app-window.jpg', alt: 'Full desktop studio view' },
+  { src: '/thumbnails/studios/video-agent.webp', alt: 'Hero desktop view' },
+  { src: '/thumbnails/studios/motion-director.webp', alt: 'Workflow desktop view' },
+  { src: '/thumbnails/studios/content-library.webp', alt: 'Gallery desktop view' },
 ];
 
 const SMALL_SCREENSHOTS = [
-  { src: '/screenshots/image.png', alt: 'Image studio' },
-  { src: '/screenshots/video.png', alt: 'Video studio' },
-  { src: '/screenshots/cinema.png', alt: 'Cinema studio' },
-  { src: '/screenshots/edit.png', alt: 'Edit studio' },
-  { src: '/screenshots/effects.png', alt: 'Effects studio' },
-  { src: '/screenshots/audio.png', alt: 'Audio studio' },
-  { src: '/screenshots/director.png', alt: 'Director studio' },
-  { src: '/screenshots/storyboard.png', alt: 'Storyboard studio' },
-  { src: '/screenshots/render.png', alt: 'Render studio' },
-  { src: '/screenshots/timeline.png', alt: 'Timeline editor' },
-  { src: '/screenshots/templates.png', alt: 'Templates library' },
-  { src: '/screenshots/explore.png', alt: 'Explore page' },
+  { src: '/thumbnails/studios/image.webp', alt: 'Image studio' },
+  { src: '/thumbnails/studios/video.webp', alt: 'Video studio' },
+  { src: '/thumbnails/studios/cinema.webp', alt: 'Cinema studio' },
+  { src: '/thumbnails/studios/edit.webp', alt: 'Edit studio' },
+  { src: '/thumbnails/studios/effects.webp', alt: 'Effects studio' },
+  { src: '/thumbnails/studios/audio.webp', alt: 'Audio studio' },
+  { src: '/thumbnails/studios/director.webp', alt: 'Director studio' },
+  { src: '/thumbnails/studios/storyboard.webp', alt: 'Storyboard studio' },
+  { src: '/thumbnails/studios/render.webp', alt: 'Render studio' },
+  { src: '/thumbnails/studios/timeline.webp', alt: 'Timeline editor' },
+  { src: '/thumbnails/studios/templates.webp', alt: 'Templates library' },
+  { src: '/thumbnails/studios/library.webp', alt: 'Explore page' },
 ];
 
 const LONG_SCREENSHOTS = [
-  { src: '/screenshots/full-mobile.png', alt: 'Full mobile view' },
-  { src: '/screenshots/hero-mobile.png', alt: 'Hero mobile view' },
-  { src: '/screenshots/workflow-mobile.png', alt: 'Workflow mobile view' },
-  { src: '/screenshots/gallery-mobile.png', alt: 'Gallery mobile view' },
-  { src: '/screenshots/reel-mobile.png', alt: 'Reel mobile view' },
-  { src: '/screenshots/ugc-mobile.png', alt: 'UGC mobile view' },
+  { src: '/landing-previews/app-window.jpg', alt: 'Full mobile view' },
+  { src: '/thumbnails/studios/avatar.webp', alt: 'Hero mobile view' },
+  { src: '/thumbnails/studios/lipsync.webp', alt: 'Workflow mobile view' },
+  { src: '/thumbnails/studios/library.webp', alt: 'Gallery mobile view' },
+  { src: '/thumbnails/studios/influencer.webp', alt: 'Reel mobile view' },
+  { src: '/thumbnails/studios/personalizer.webp', alt: 'UGC mobile view' },
 ];
 
 function screenshotCard(item) {

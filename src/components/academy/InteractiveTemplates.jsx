@@ -107,7 +107,7 @@ function AssetCard({ asset, onOpen }) {
       <div className="relative aspect-[4/3] bg-black flex items-center justify-center overflow-hidden">
         {isVideo ? (
           <video
-            className="h-full w-full object-cover"
+            className={asset.walkthrough ? 'h-full w-full object-contain' : 'h-full w-full object-cover'}
             src={asset.videoSrc}
             poster={asset.thumbnail}
             muted
@@ -175,9 +175,11 @@ function Lightbox({ asset, onClose }) {
         )}
         <p className="text-white text-sm mt-3">{asset.title}</p>
         <p className="text-white/50 text-xs mt-1">{asset.description}</p>
-        <div className="mt-3">
-          <TryInStudioButton asset={asset} />
-        </div>
+        {asset.walkthrough ? null : (
+          <div className="mt-3">
+            <TryInStudioButton asset={asset} />
+          </div>
+        )}
       </div>
     </div>
   );

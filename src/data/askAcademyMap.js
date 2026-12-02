@@ -240,6 +240,13 @@ export const STUDIO_ACADEMY = {
       { track: T01, lesson: '03-building-an-ad-batch', why: 'Reusable ad templates and a batch matrix.' },
     ],
   },
+  'video-analytics-retarget': {
+    tracks: ['studio-guides', T02],
+    lessons: [
+      { track: 'studio-guides', lesson: '01-video-analytics-and-retarget', why: 'A walkthrough of publishing with Retarget, alerts, the Audience view and follow-up suggestions, with screen recordings.' },
+      { track: T02, lesson: '04-assembling-short-film', why: 'Cut a video into scenes in the editor, which is what Retarget needs before you publish.' },
+    ],
+  },
 };
 
 // Pages with their own guide that share a parent studio's Academy lessons.
