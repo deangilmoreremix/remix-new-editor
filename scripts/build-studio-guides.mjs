@@ -83,7 +83,9 @@ for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, gro
 // real title/description/canonical/Open Graph and JSON-LD (index.html's are generic).
 if (!template.includes('data-studio-guides-static')) {
   const goals = `<section ${STUDIO_GOALS_ATTRS}>${studioGoalsInner(index, STUDIO_GOALS, videos.studios)}</section>`;
-  const footer = `<noscript data-studio-guides-static>${goals}<footer ${STUDIO_GUIDES_FOOTER_ATTRS}>${studioGuidesFooterInner(index)}</footer></noscript>`;
+  // The page's real message for crawlers that skip JS (wording from CinematicVideoHero.jsx).
+  const intro = '<header class="py-16 px-4 text-center bg-[#020205]"><h1 class="text-4xl font-black text-white">Create Anything. Personalize Everything.</h1><p class="mt-4 text-lg text-gray-300">Create personalized cinematic images, videos, ads, characters, commercials and viral social media content with AI.</p></header>';
+  const footer = `<noscript data-studio-guides-static>${intro}${goals}<footer ${STUDIO_GUIDES_FOOTER_ATTRS}>${studioGuidesFooterInner(index)}</footer></noscript>`;
   const featuresTotal = guides.reduce((n, g) => n + g.features.length, 0);
   const featured = [...new Set(STUDIO_GOALS.flatMap((x) => x.slugs))].map((slug) => guides.find((g) => g.slug === slug)).filter(Boolean);
   const landingHead = {

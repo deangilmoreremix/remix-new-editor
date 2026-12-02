@@ -2,6 +2,7 @@ import { APP_COUNT } from '../appsData.js';
 // Final CTA Section - Start Building Your AI Video Agency Today
 
 import CheckoutCTA from '../common/CheckoutCTA.jsx';
+import { wireLazyAnchor } from '../common/scrollToLazy.js';
 
 export function FinalCTASection() {
   const section = document.createElement('section');
@@ -35,7 +36,7 @@ export function FinalCTASection() {
           <button type="button" data-final-find-my-brand class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
             <span class="flex items-center justify-center gap-2">✦ Find My Brand (free)</span>
           </button>
-          <button class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
+          <a href="#made-with-smartvideo" data-final-success class="final-cta-secondary px-8 md:px-12 py-4 border-2 border-emerald-400/50 text-emerald-100 font-bold text-lg rounded-xl hover:border-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 group">
             <span class="flex items-center justify-center gap-2">
               🎬 Watch Success Stories
               <svg class="w-5 h-5 transform group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,7 +44,7 @@ export function FinalCTASection() {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
             </span>
-          </button>
+          </a>
         </div>
 
         <!-- Guarantee -->
@@ -125,5 +126,6 @@ export function FinalCTASection() {
     checkoutHost.appendChild(checkoutBtn);
   }
 
+  wireLazyAnchor(section.querySelector('[data-final-success]'), 'made-with-smartvideo', 'made-with');
   return section;
 }

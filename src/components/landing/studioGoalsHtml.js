@@ -23,16 +23,16 @@ export function studioGoalsInner(index, goals, tours = {}) {
           <div class="rounded-2xl border border-white/10 bg-gradient-to-br from-white/5 to-white/[0.02] p-6">
             <h3 class="text-xl font-bold text-white">${esc(goal.title)}</h3>
             <p class="text-sm text-gray-400 mt-1 mb-5">${esc(goal.promise)}</p>
-            <ul class="grid gap-3 sm:grid-cols-2">
+            <ul class="grid grid-cols-2 gap-2 sm:gap-3">
               ${goal.slugs.map((slug) => bySlug.get(slug)).filter(Boolean).map((g) => `
                 <li><a href="/studios/${esc(g.slug)}/" class="group block h-full rounded-xl border border-white/10 bg-white/5 overflow-hidden hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-colors">
                   <span class="relative block">
                     <img src="${esc(g.thumbnail)}" alt="${esc(g.name)} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="aspect-[16/10] w-full object-cover object-top bg-black/40">
                     ${tours[g.slug] ? `<span class="absolute left-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/80 border border-cyan-400/40 px-2.5 py-1 text-xs font-semibold text-cyan-200"><span aria-hidden="true">▶</span> Watch tour · ${Math.floor(tours[g.slug].seconds / 60)}:${String(tours[g.slug].seconds % 60).padStart(2, '0')}</span>` : ''}
                   </span>
-                  <span class="block p-3">
-                    <span class="flex items-baseline justify-between gap-2"><span class="font-semibold text-white group-hover:text-cyan-300">${esc(g.name)}</span><span class="text-xs text-gray-500 whitespace-nowrap">${g.features} features</span></span>
-                    <span class="block text-xs text-gray-400 mt-1 leading-snug">${esc(g.shortDescription)}</span>
+                  <span class="block p-2 sm:p-3">
+                    <span class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-2"><span class="font-semibold text-white group-hover:text-cyan-300">${esc(g.name)}</span><span class="text-xs text-gray-500 whitespace-nowrap">${g.features} features</span></span>
+                    <span class="block text-xs text-gray-400 mt-1 leading-snug line-clamp-3 sm:line-clamp-none">${esc(g.shortDescription)}</span>
                   </span>
                 </a></li>`).join('')}
             </ul>

@@ -3,6 +3,9 @@ import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
 import { StudioGuidesSection } from '../sections/StudioGuidesSection.jsx';
+import { HookSection } from '../sections/HookSection.jsx';
+import { FinalCTASection } from '../sections/FinalCTASection.jsx';
+import { SixEnginesSection } from '../sections/SixEnginesSection.jsx';
 import { StudioGoalsSection } from '../sections/StudioGoalsSection.jsx';
 import { STUDIO_GOALS } from '../studioGoals.js';
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
@@ -104,5 +107,15 @@ describe('landing demo sections', () => {
     expect(s.querySelectorAll('a[href^="/studios/"]').length).toBe(STUDIO_GOALS.reduce((n, g) => n + g.slugs.length, 0) + 1);
     expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/consistent AI influencer/i);
     expect(s.querySelector('a[href="/studios/ai-influencer/"]').textContent).toMatch(/Watch tour · \d+:\d\d/);
+  });
+
+  it('former dead buttons are real in-page links, and engine app links are always visible', () => {
+    // FinalCTASection starts a scroll-reveal observer; jsdom has no IntersectionObserver.
+    globalThis.IntersectionObserver ??= class { observe() {} unobserve() {} disconnect() {} };
+    expect(HookSection().querySelector('a[href="#studio-demos"]')).toBeTruthy();
+    expect(FinalCTASection().querySelector('a[href="#made-with-smartvideo"]')).toBeTruthy();
+    const tags = SixEnginesSection().querySelectorAll('a.engine-app-tag');
+    expect(tags.length).toBeGreaterThan(0);
+    tags.forEach((a) => expect(a.className).not.toMatch(/opacity-0/));
   });
 });
