@@ -186,13 +186,16 @@ export function TemplateStudio(templateId) {
 
   // Create full-page wrapper
   const container = document.createElement('div');
-  // Below xl the container is the scroller (scroll-pb-28 keeps a control scrolled
-  // into view clear of the sticky Generate bar); on xl each zone scrolls itself.
-  container.className = 'template-studio min-h-screen bg-[#0a0a0b] text-white scroll-pb-28 max-xl:h-screen max-xl:overflow-y-auto xl:h-screen xl:overflow-hidden';
+  // The studio fills whatever box its parent gives it (the app shell's content
+  // area sits below a top bar, so viewport units like h-screen would overflow it
+  // and push the sticky Generate bar out of view). Below xl the container is the
+  // scroller (scroll-pb-28 keeps a control scrolled into view clear of the sticky
+  // bar); on xl each zone scrolls itself.
+  container.className = 'template-studio h-full min-h-0 bg-[#0a0a0b] text-white scroll-pb-28 overflow-y-auto xl:overflow-hidden';
 
   // Create app shell row
   const appShell = document.createElement('div');
-  appShell.className = 'flex min-h-screen xl:h-screen';
+  appShell.className = 'flex h-full min-h-0';
 
   // Left rail spacer
   const leftRail = document.createElement('aside');
@@ -203,7 +206,7 @@ export function TemplateStudio(templateId) {
   const main = document.createElement('main');
   // min-w-0 lets this flex child shrink to the viewport instead of growing to
   // its widest content (which pushed the form off-screen on phones).
-  main.className = 'flex min-w-0 flex-1 flex-col';
+  main.className = 'flex min-h-0 min-w-0 flex-1 flex-col';
 
   // Workbench column: header, tip, zones, sticky action bar
   const contentArea = document.createElement('div');

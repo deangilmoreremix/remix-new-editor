@@ -1,6 +1,8 @@
 // Unit tests for the shared studio workbench shell and its helpers
 // (src/components/studio/studioWorkbench.js, segmentedSelect.js, studioSections.js).
 import { describe, it, expect, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { arrangeWorkbench } from '../../src/components/studio/studioWorkbench.js';
 import { segmentizeSelect, segmentizeAll, isSegmentable } from '../../src/components/studio/segmentedSelect.js';
 import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from '../../src/components/studio/studioSections.js';
@@ -134,6 +136,25 @@ describe('arrangeWorkbench', () => {
   it('the action bar is sticky (the studios add scroll padding so controls clear it)', () => {
     const { wb } = build();
     expect(wb.actionBar.className).toContain('sticky');
+  });
+});
+
+describe('studios size to their parent, not the viewport', () => {
+  // The app shell puts the studio under a top bar, so viewport units (h-screen /
+  // min-h-screen) make it taller than its box and push the sticky Generate bar
+  // out of view. jsdom has no layout, so guard the class strings directly.
+  const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8');
+
+  it('Template Studio container, shell row and main column use h-full / min-h-0, never screen units', () => {
+    const src = read('src/components/TemplateStudio.js');
+    const lines = ['container.className = ', 'appShell.className = ', 'main.className = ']
+      .map((needle) => src.split('\n').find((l) => l.includes(needle)) || '');
+    lines.forEach((line) => {
+      expect(line).not.toBe('');
+      expect(line).not.toMatch(/(^|[\s'"])(xl:|max-xl:)?(min-)?h-screen/);
+    });
+    expect(lines[0]).toContain('h-full');
+    expect(lines[1]).toContain('h-full');
   });
 });
 

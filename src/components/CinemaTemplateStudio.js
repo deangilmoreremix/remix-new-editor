@@ -586,7 +586,10 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     // Output tab bar.
     const content = document.createElement('div');
     // scroll-pb-28 keeps a control scrolled into view clear of the sticky Generate bar.
-    content.className = 'studio-short-body min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
+    // Deliberately NOT `studio-short-body`: that class pins the height to 85vh
+    // (src/style.css), which overflows the studio on phones / short screens and
+    // pushes the Generate bar out of view. The workbench fills the space instead.
+    content.className = 'min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
     const centeredContainer = content;
     const tipStrip = createTipStrip();
