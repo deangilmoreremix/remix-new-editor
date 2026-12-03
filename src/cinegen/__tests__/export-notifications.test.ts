@@ -98,6 +98,11 @@ describe('exportNotifier', () => {
     exportNotifier('a', { notify: (e) => { sent.push(e); } }).fail(Object.assign(new Error('Ann Smith Dental: render crashed'), { notifyMessage: 'No video could be made.' }));
     expect(sent[0].message).toBe('No video could be made.');
   });
+  it('a failure before any job exists (showHere) is shown even on the timeline; others stay away-only', () => {
+    const sent: Array<Record<string, unknown>> = []; const x = exportNotifier('s', { notify: (e) => { sent.push(e); } });
+    x.fail(new Error('a'), { showHere: true }); x.fail(new Error('b'));
+    expect(sent.map((e) => e.awayOnly)).toEqual([false, true]);
+  });
   it('running progress never claims 100 percent (only the final event does) and tolerates odd values', () => {
     const sent: Array<Record<string, unknown>> = []; const x = exportNotifier('a', { notify: (e) => { sent.push(e); } });
     x.progress(100); x.progress(-5); x.progress(NaN); x.progress(50, 'Video 1 of 2 · Ann');

@@ -65,7 +65,7 @@ export function ExportTab() {
     } catch (error) {
       console.error('Failed to start render:', error);
       // the export never started, so there is no job: say so (the Export tab shows nothing at all in this case)
-      exportNotifier(`start-${Date.now().toString(36)}`, { projectId }).fail(error);
+      exportNotifier(`start-${Date.now().toString(36)}`, { projectId }).fail(error, { showHere: true });
     }
   }, [dispatch, exportClips, totalDuration, exportTimeline, state.overlays, exportRange, activeTimeline.name, projectId]);
 

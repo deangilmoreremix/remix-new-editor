@@ -37,8 +37,8 @@ export function exportNotifier(jobId: string, opts: { projectId?: string | null;
       });
     },
     /** `silent` when another message already tells the person (e.g. the HyperFrames notice), so it is recorded but not shown twice. */
-    fail(error: unknown, { silent = false }: { silent?: boolean } = {}) {
-      safe(() => notify({ ...base, type: 'studio.export.failed', title: 'Export failed', message: clip((error as { notifyMessage?: string })?.notifyMessage ?? (error as { message?: string })?.message ?? error, 140) || 'The export did not finish.', priority: 'high', awayOnly: true, silent, replaces: key, dedupe: `${key}:failed` }));
+    fail(error: unknown, { silent = false, showHere = false }: { silent?: boolean; showHere?: boolean } = {}) {
+      safe(() => notify({ ...base, type: 'studio.export.failed', title: 'Export failed', message: clip((error as { notifyMessage?: string })?.notifyMessage ?? (error as { message?: string })?.message ?? error, 140) || 'The export did not finish.', priority: 'high', awayOnly: !showHere, silent, replaces: key, dedupe: `${key}:failed` }));
     },
   };
 }
