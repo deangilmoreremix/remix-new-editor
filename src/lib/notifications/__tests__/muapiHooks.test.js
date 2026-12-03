@@ -127,3 +127,16 @@ describe('every announced studio produces an event the REAL bus accepts', () => 
     expect(new Set(accepted).size).toBe(accepted.length);
   });
 });
+
+describe('studios name themselves so their alerts use their own notice and link', () => {
+  it('Edit and Commercial studio generation calls carry their studioType', async () => {
+    const fs = await import('node:fs');
+    const edit = fs.readFileSync('src/components/EditStudio.js', 'utf8');
+    const commercial = fs.readFileSync('src/components/CommercialStudio.js', 'utf8');
+    expect(edit).toMatch(/const params = \{ model: modelId, studioType: 'edit' \}/);
+    expect(edit).toMatch(/const params = \{ model: tool\.model, \.\.\.controlParams, studioType: 'edit' \}/);
+    expect(commercial).toMatch(/image_url: uploadedUrl,\s*studioType: 'commercial'/);
+    expect(STUDIO_NOTICES.edit.route).toBe('/edit');
+    expect(STUDIO_NOTICES.commercial.route).toBe('/commercial');
+  });
+});
