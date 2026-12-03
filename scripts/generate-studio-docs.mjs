@@ -47,6 +47,8 @@ const NOT_IN_MENUS = new Set([
   // routes in pageLoaders that no menu entry leads to and that are not documented as studios
   'brightbean', 'smart-video-scheduler', 'video-pages', 'guide', 'timeline-iframe-warning',
   'storyboard-page', 'character-page', 'effects-page', 'cinema-page', 'influencer-page', 'commercial-page', 'upscale-page',
+  // the app-wide onboarding (a full page that signed-in people are sent to) and its admin funnel report (hidden, admins only)
+  'onboarding', 'admin/onboarding',
 ]);
 const NOT_IN_MENUS_APPS = new Set([
   'video-agent-studio', // OpenChatCut: not built with the app, no menu entry loads it (#/video-agent-studio just opens Animation Agent)
