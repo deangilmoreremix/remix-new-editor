@@ -96,7 +96,7 @@ import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAsse
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord } from './types'
 import { mergeEnhancement } from './finderEnhancement'
-import { businessAddressLine } from './businessProof'
+import { businessAddressLine, usableOpeningHours } from './businessProof'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
 import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
@@ -1371,7 +1371,7 @@ export function clientFormFromBusiness(business: BusinessDiscoveryRecord): Parti
     website: isOwnedWebsite(business.website) ? business.website : undefined,
     // Facts the finder already holds, so the form, the details card and the video prompt all see them.
     address: businessAddressLine(business) || undefined,
-    openingHours: business.openingHours || undefined,
+    openingHours: usableOpeningHours(business.openingHours),
     ...businessRatingFields(business),
   }
 }

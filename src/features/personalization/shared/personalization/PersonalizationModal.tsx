@@ -97,6 +97,7 @@ import { C } from './guided/tokens'
 import { StockMediaPicker } from './StockMediaPicker'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
 import { applyFinderFilters } from './finderEnhancement'
+import { matchColor } from './finderPalette'
 import type { FinderFilters } from './finderEnhancement'
 
 // ── Design tokens: shared remix palette (see guided/tokens.ts) ──────────────
@@ -3317,7 +3318,7 @@ function ConfigurationView(props: any) {
                             <span style={ownershipBadgeStyle(business.ownership)}>{ownershipLabel(business.ownership)}</span>
                           )}
                           <div
-                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: C.cyan }}
+                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: matchColor(business.leadScore) }}
                             title={businessOpportunityTitle(business)}
                           >
                             {Math.round(business.leadScore || 0)}% match
@@ -3540,7 +3541,7 @@ function ConfigurationView(props: any) {
           {/* Selected Business Summary — also shown for the Find My Brand
               workflow, whose result arrives here rather than on a second screen. */}
           {businessSearchMode === 'selected' && selectedBusiness && (
-            <div style={{ marginBottom: 18, padding: 14, border: `1px solid ${C.cyan}`, borderRadius: 10, background: 'rgba(217,255,0,.06)' }}>
+            <div data-testid="pz-selected-business" style={{ marginBottom: 18, padding: 14, border: `1px solid ${C.cyan}`, borderRadius: 10, background: C.panelSoft }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                 <span style={{ color: C.cyan, fontSize: 14 }}>✓</span>
                 <span style={{ color: C.text, fontSize: 12, fontWeight: 700 }}>Selected: {selectedBusiness.name}</span>
