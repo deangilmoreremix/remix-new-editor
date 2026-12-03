@@ -124,3 +124,10 @@ Consequences built into the product: the transcript editor defaults to the more 
 - Preview/export parity of the added voiceover track beyond the existing audio mixer's own tests.
 - Translation quality beyond one marketing sentence per pair, and any language pair other than the six listed.
 - Everything in "Not built in this change".
+
+### Modal parity with SmartVideo GO (added later)
+
+- The picker is now offered in **step 3 (Personalize)** and a "Your personalization options" block in **step 4 (Preview and approve)** says what is part of the approved video and what is a separate download, with the original/personalized speech compare when speech is built. Same component and tests in both apps (`guided/PersonalizationOptions.tsx`).
+- Ported to SmartVideo GO: "My templates" and the website brand kit; ported here: the "From the website" colour swatches. Both apps now show the raw footage on the Before side.
+- Still different on purpose: remix opens the host Smart Speech modal (it also offers paid voices, chosen explicitly), SmartVideo GO uses the in-panel local Kokoro voice. Colours are each app's own.
+- Not verified: the new blocks in a real browser with real built speech, translation or talking-photo output.

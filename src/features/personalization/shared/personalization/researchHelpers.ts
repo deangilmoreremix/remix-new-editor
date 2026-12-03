@@ -102,3 +102,26 @@ export function applyResearchedBrandColors<T extends BrandColorPair>(
   if (samePair(colors, current)) return { colors: current, autoApplied: { primary: current.primary, accent: current.accent } }
   return { colors, autoApplied: { primary: colors.primary, accent: colors.accent } }
 }
+
+/** Most colours the modal offers as one-click swatches. */
+export const MAX_SITE_PALETTE = 6
+
+/**
+ * The website's brand palette as offered to the visitor: the researched
+ * primary and accent first, then the rest of the palette, as unique lowercase
+ * `#rrggbb` values. Anything malformed is dropped. Empty when the research
+ * found no colours.
+ */
+export function researchedPalette(value: unknown): string[] {
+  if (!value || typeof value !== 'object') return []
+  const record = value as Record<string, unknown>
+  const candidates: unknown[] = [record.primary, record.accent, ...(Array.isArray(record.palette) ? record.palette : [])]
+  const palette: string[] = []
+  for (const color of candidates) {
+    if (typeof color !== 'string' || !HEX_BRAND_COLOR.test(color)) continue
+    const hex = color.toLowerCase()
+    if (!palette.includes(hex)) palette.push(hex)
+    if (palette.length >= MAX_SITE_PALETTE) break
+  }
+  return palette
+}

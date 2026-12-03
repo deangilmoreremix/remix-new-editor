@@ -23,6 +23,7 @@ import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
+import { PersonalizationOptions } from './PersonalizationOptions'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -191,6 +192,8 @@ export function StepPreviewApprove(): React.JSX.Element {
       <div style={panelStyle}>
         <BeforeAfterPreview inputProps={inputProps} defaultMode="toggle" />
       </div>
+
+      <PersonalizationOptions mode="review" />
 
       {/* ── Quick adjustments ───────────────────────────────────────────── */}
       <div style={panelStyle}>

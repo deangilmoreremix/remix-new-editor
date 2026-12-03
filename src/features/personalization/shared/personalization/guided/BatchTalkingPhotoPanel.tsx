@@ -37,6 +37,14 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
   const [, tick] = useState(0)
   const queue = useRef<BatchPersonalizationQueue<VideoJobResult> | null>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  // Clear forgets the batch for good: the remembered id, the saved checkpoint and the stored videos
+  const clearBatch = async (q: BatchPersonalizationQueue<VideoJobResult>) => {
+    q.cancel(); queue.current = null; tick((n) => n + 1)
+    let id: string | null = null
+    try { id = localStorage.getItem(BATCH_KEY); localStorage.removeItem(BATCH_KEY) } catch { /* nothing remembered */ }
+    if (!id) return
+    try { await idbQueueStore<VideoJobResult>(id).clear(); await blobs.clearPrefix(`${id}/`) } catch { /* best effort */ }
+  }
   const tracker = useRef<FaceTrackingEngine | null>(null)
   // After a reload (or turning the feature off and on) bring back the last batch: finished videos stay downloadable from this browser's storage.
   // A video that was still being made cannot continue, so it reports that and the person starts a new batch.
@@ -143,7 +151,7 @@ export function BatchTalkingPhotoPanel(): React.JSX.Element {
                 {st === 'paused' && <button type="button" data-testid="batchvideo-resume" onClick={() => q.resume()} style={{ ...primaryButtonStyle, minHeight: 26, fontSize: 11 }}>Resume</button>}
                 {(st === 'running' || st === 'paused') && <button type="button" data-testid="batchvideo-cancel" onClick={() => q.cancel()} style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 11 }}>Cancel</button>}
                 {(counts.failed > 0 || counts.cancelled > 0) && st !== 'running' && <button type="button" data-testid="batchvideo-retry" onClick={() => { q.retryFailed(); q.resume() }} style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 11 }}>Retry failed</button>}
-                <button type="button" data-testid="batchvideo-clear" onClick={() => { q.cancel(); queue.current = null; tick((n) => n + 1) }} style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 11 }}>Clear</button>
+                <button type="button" data-testid="batchvideo-clear" onClick={() => void clearBatch(q)} style={{ ...secondaryButtonStyle, minHeight: 26, fontSize: 11 }}>Clear</button>
               </div>
               <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 200, overflow: 'auto' }}>
                 {q.getJobs().map((j) => (
