@@ -54,10 +54,13 @@ function applyOverlays(manager, { inputs, brand, enabled, view, splitPos }) {
   else manager.start(next);
 }
 
+const defaultPractice = (frame, store) =>
+  import('../../features/personalization/practice/practiceMount.jsx').then((m) => m.openPractice(frame, store));
+
 const defaultPreviewApprove = (frame, state, trigger) =>
   import('./personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, state, trigger));
 
-export function startPersonalizeRails({ root = document, store = personalizeStore, onPreviewApprove = defaultPreviewApprove } = {}) {
+export function startPersonalizeRails({ root = document, store = personalizeStore, onPreviewApprove = defaultPreviewApprove, onPractice = defaultPractice } = {}) {
   if (running || typeof document === 'undefined') return;
 
   let chip = null;
@@ -68,7 +71,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   const scan = () => {
     for (const frame of eligibleFrames(root)) {
       if (!rails.has(frame)) {
-        rails.set(frame, createPersonalizeRail(frame, { store, onPreviewApprove }));
+        rails.set(frame, createPersonalizeRail(frame, { store, onPreviewApprove, onPractice }));
         watchForAutoDemo(frame);
       }
     }

@@ -20,6 +20,9 @@ const DEMO_PEOPLE = [
 
 const BLANK = { firstName: '', company: '', title: '', painPoint: '' };
 
+/** Still the untouched sample data (nothing the visitor typed). */
+const isSample = (inputs) => Object.keys(SAMPLE_INPUTS).every((k) => (inputs?.[k] ?? '') === SAMPLE_INPUTS[k]);
+
 export function createPersonalizeStore({ load = readDraft, save = writeDraft } = {}) {
   let state = load();
   const subs = new Set();
@@ -53,7 +56,10 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
     },
     /** Typing a value turns the preview on. */
     setInput(key, value) {
-      commit({ ...state, enabled: true, inputs: { ...state.inputs, [key]: sanitizeField(value) } });
+      // Until the visitor has typed, the fields hold sample data (Alex, Acme Co). Their first real input starts
+      // from a blank form, so the video never mixes their name with someone else's company and offer.
+      const base = isSample(state.inputs) ? BLANK : state.inputs;
+      commit({ ...state, enabled: true, inputs: { ...base, [key]: sanitizeField(value) } });
     },
     setWebsite(website) {
       commit({ ...state, website: String(website ?? '').slice(0, 120) });
@@ -63,7 +69,7 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({
         ...state,
         enabled: true,
-        inputs: { ...state.inputs, company: company || state.inputs.company },
+        inputs: { ...(isSample(state.inputs) ? BLANK : state.inputs), company: company || (isSample(state.inputs) ? '' : state.inputs.company) },
         brand: { logo: logo || '', accent: accent || '', palette: Array.isArray(palette) ? palette : [] },
       });
     },

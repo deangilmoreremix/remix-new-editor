@@ -38,7 +38,7 @@ function el(tag, style = {}, props = {}) {
   return node;
 }
 
-export function createPersonalizeRail(frame, { store, onPreviewApprove = null }) {
+export function createPersonalizeRail(frame, { store, onPreviewApprove = null, onPractice = null }) {
   const id = `sv-pz-rail-${++uid}`;
   let open = false;
   let sheet = false;
@@ -130,7 +130,11 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null })
   const fullBtn = el('button', { ...miniBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
   fullBtn.setAttribute('aria-label', 'Open the full Preview and approve step for this video');
   fullBtn.style.display = onPreviewApprove ? 'block' : 'none';
-  approveRow.append(approveBtn, approveNote, fullBtn);
+  // Practice: the REAL personalization engine on this clip (not the quick text overlay), shown over the video.
+  const practiceBtn = el('button', { ...miniBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
+  practiceBtn.setAttribute('aria-label', 'Render your details onto this demo with the real personalization engine');
+  practiceBtn.style.display = onPractice ? 'block' : 'none';
+  approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
   panel.appendChild(approveRow);
 
   root.append(tab, panel);
@@ -243,6 +247,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null })
   sampleBtn.addEventListener('click', () => store.useSample());
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
+  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = '#ff9a9a'; status.textContent = 'Could not start the real preview. Try again.'; }); });
   fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = '#ff9a9a'; status.textContent = 'Could not open the full preview. Try again.'; }); });
 
   fillBtn.addEventListener('click', async () => {
