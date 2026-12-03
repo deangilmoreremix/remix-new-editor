@@ -15,6 +15,7 @@ let store;
 const tick = (ms = 200) => vi.advanceTimersByTimeAsync(ms);
 
 beforeEach(() => {
+    document.body.className = 'landing-page';
   vi.useFakeTimers();
   globalThis.IntersectionObserver = class {
     constructor(cb) { this.cb = cb; }
@@ -33,6 +34,15 @@ afterEach(() => {
 });
 
 describe('personalize sidebar on template cards', () => {
+  it('only the landing page gets rails: studio and guide pages never do', async () => {
+    document.body.className = 'studio-page';
+    document.body.innerHTML = CARD() + '<div class="sg-tour" data-pz-frame><video></video></div>';
+    startPersonalizeRails({ store, onPreviewApprove: vi.fn(), onPractice: vi.fn() });
+    await tick();
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
+    document.body.className = 'landing-page';
+  });
+
   it('adds one collapsed sidebar inside each template card frame', async () => {
     document.body.innerHTML = CARD() + CARD();
     startPersonalizeRails({ store });

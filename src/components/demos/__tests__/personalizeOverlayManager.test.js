@@ -25,6 +25,7 @@ describe('createOverlayManager', () => {
   let frame;
 
   beforeEach(() => {
+    document.body.className = 'landing-page';
     vi.useFakeTimers();
     // jsdom has no IntersectionObserver: treat every observed element as visible.
     globalThis.IntersectionObserver = class {

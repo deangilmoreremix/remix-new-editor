@@ -10,7 +10,7 @@ const demo = (extra = {}) => ({ slug: 's', title: 'T', videoSrc: '/v.webm', post
 const settle = () => new Promise((r) => setTimeout(r, 400));
 
 describe('createMediaFrame is the one place that adds the sidebar', () => {
-  beforeEach(() => { document.body.innerHTML = ''; resetPersonalizeAutoStart(); });
+  beforeEach(() => { document.body.className = 'landing-page'; document.body.innerHTML = ''; resetPersonalizeAutoStart(); });
   afterEach(() => { stopPersonalizeRails(); vi.restoreAllMocks(); });
 
   it('a normal demo frame gets a rail with no per-section code', async () => {

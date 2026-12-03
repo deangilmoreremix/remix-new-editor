@@ -21,8 +21,12 @@ import { SHOWCASE_RECIPES } from '../../data/personalizationShowcase.js';
 export const CARD_FRAME_SELECTOR = '.mmx-frame:not([data-no-personalize]), [data-pz-frame]:not([data-no-personalize])';
 
 /** Demo frames under `root`, minus any inside an opted-out card (before/after). */
+/** The rail lives on the landing page's demo videos only: never in the studios, guides, modals or other pages. */
+export const LANDING_SCOPE = '.landing-page';
+export const inLandingScope = (frame) => !!frame.closest(LANDING_SCOPE);
+
 export function eligibleFrames(root) {
-  return [...root.querySelectorAll(CARD_FRAME_SELECTOR)].filter((f) => !f.closest('[data-no-personalize]'));
+  return [...root.querySelectorAll(CARD_FRAME_SELECTOR)].filter((f) => inLandingScope(f) && !f.closest('[data-no-personalize]'));
 }
 const HEX = /^#[0-9a-f]{6}$/i;
 

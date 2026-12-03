@@ -2,7 +2,6 @@
 // Pure string functions (no DOM) so the build-time prerender
 // (scripts/build-studio-guides.mjs) writes exactly what the browser renders.
 
-import { ensurePersonalizeRails } from '../demos/personalizeAutoStart.js';
 import { SITE_NAME, GUIDE_CATEGORIES } from '../../data/studioGuides.core.js';
 
 const esc = (s) =>
@@ -67,7 +66,6 @@ export const GUIDE_CSS = `
 .sg-vids .sg-card:first-child{grid-column:1/-1}
 .sg-tour-len{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(217,255,0,.45);color:#f4ffcc;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:none}
 .sg-play[hidden]~.sg-tour-len{display:none}
-.sg-tour[data-pz-frame] .sg-tour-len{left:48px}
 .sg-overview p{color:#c7cbd3;max-width:860px}
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
@@ -230,8 +228,6 @@ function appsShowcase(g) {
  * content security policy blocks inline handlers. Call it after the guide HTML is in the page. Safe to call twice.
  */
 export function wireTourVideo(root = document) {
-  // Tour and walkthrough videos get the same Personalize rail as every other demo (practice on the clip, free).
-  if (root.querySelector('.sg-tour[data-pz-frame]')) ensurePersonalizeRails();
   root.querySelectorAll('.sg-tour').forEach((box) => {
     const video = box.querySelector('video');
     const play = box.querySelector('.sg-play');
@@ -257,14 +253,14 @@ export function renderGuideHtml(g, allCount) {
   add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} captioned walkthrough of the studio, with a sample file and prompt.`,
     // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
     // thumbnail elsewhere, so use the tour's own frame instead.
-    `<div class="sg-tour" data-pz-frame><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
+    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
 
   // Walkthrough videos for the feature (src/data/featureVideos.json). Same player as the tour; the wiring handles every .sg-tour.
   const vids = arr(g.videos);
   const mmss = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
   // Videos that carry a `group` (featureVideos.json) get a sub-heading per group, in the order they first appear; the rest show as one grid.
   const GROUP_LABELS = { before: 'Get a video to publish', retarget: 'Retarget' };
-  const vidCard = (v) => `<div class="sg-card"><div class="sg-tour" data-pz-frame><video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(v.title)}"></video><button type="button" class="sg-play" aria-label="Play: ${esc(v.title)}, ${mmss(v.seconds)}"></button><span class="sg-tour-len">VIDEO · ${mmss(v.seconds)}</span></div><h3>${esc(v.title)}</h3><p>${esc(v.description)}</p></div>`;
+  const vidCard = (v) => `<div class="sg-card"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(v.title)}"></video><button type="button" class="sg-play" aria-label="Play: ${esc(v.title)}, ${mmss(v.seconds)}"></button><span class="sg-tour-len">VIDEO · ${mmss(v.seconds)}</span></div><h3>${esc(v.title)}</h3><p>${esc(v.description)}</p></div>`;
   const vidGroups = [];
   for (const v of vids) {
     const key = v.group || '';
