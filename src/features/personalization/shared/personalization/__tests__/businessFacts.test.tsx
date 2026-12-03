@@ -156,6 +156,12 @@ describe('BusinessDetailsCard', () => {
     expect(card.textContent).toContain('OpenStreetMap + Google Maps')
     expect(screen.getByRole('link', { name: 'Open in Maps' }).getAttribute('href')).toBe(maps.placeUrl)
   })
+  it('puts an icon on every row and a header with the business name', () => {
+    render(<BusinessDetailsCard business={maps} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(maps) }} />)
+    const card = screen.getAllByTestId('pz-business-details').at(-1)!
+    expect(card.querySelectorAll('svg[aria-hidden="true"]').length).toBeGreaterThanOrEqual(8)
+    expect(card.querySelector('[data-testid="pz-details-header"]')?.textContent).toBe('Jackson Dental')
+  })
   it('shows only what exists for an OSM-only business', () => {
     render(<BusinessDetailsCard business={osmOnly} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(osmOnly) }} />)
     const text = screen.getByTestId('pz-business-details').textContent || ''
