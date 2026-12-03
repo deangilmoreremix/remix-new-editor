@@ -17,8 +17,9 @@
 import { resolveRecipe } from './personalizeLiveRecipes.js';
 import { SHOWCASE_RECIPES } from '../../data/personalizationShowcase.js';
 
-// `.mmx-frame` (createMediaFrame) plus any other demo video wrapper that marks itself `data-pz-frame`.
-export const CARD_FRAME_SELECTOR = '.mmx-frame:not([data-no-personalize]), [data-pz-frame]:not([data-no-personalize])';
+// Only the video frame of a demo TEMPLATE card (`.mmx-card`, built by createMediaFrame). Hero, feature and app cards,
+// studio demo players and tours are not template cards, so they never match.
+export const CARD_FRAME_SELECTOR = '.mmx-card .mmx-frame:not([data-no-personalize])';
 
 /** Demo frames under `root`, minus any inside an opted-out card (before/after). */
 /** The rail lives on the landing page's demo videos only: never in the studios, guides, modals or other pages. */

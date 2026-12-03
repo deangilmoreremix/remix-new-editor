@@ -12,7 +12,7 @@
 // Frames come from createMediaFrame(), which starts these rails itself, so no
 // section needs to be edited to get one.
 
-import { createOverlayManager, eligibleFrames, inLandingScope } from './personalizeOverlayManager.js';
+import { createOverlayManager, eligibleFrames, inLandingScope, CARD_FRAME_SELECTOR } from './personalizeOverlayManager.js';
 import { createPersonalizeRail } from './personalizeRail.js';
 import { personalizeStore } from './personalizeStore.js';
 import { onRouteChange } from '../../lib/routeUrl.js';
@@ -106,7 +106,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
 
   // SPA navigation: stop once the page no longer has template cards.
   const stopRoute = onRouteChange(() => {
-    setTimeout(() => { if (running && !root.querySelector('.mmx-frame, [data-pz-frame]')) stopPersonalizeRails(); }, 300);
+    setTimeout(() => { if (running && !root.querySelector(CARD_FRAME_SELECTOR)) stopPersonalizeRails(); }, 300);
   });
 
   running = { chip, manager, rails, observer, unsubscribe, stopRoute, cancel: () => clearTimeout(timer) };

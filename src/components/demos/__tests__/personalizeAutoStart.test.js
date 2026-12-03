@@ -14,7 +14,10 @@ describe('createMediaFrame is the one place that adds the sidebar', () => {
   afterEach(() => { stopPersonalizeRails(); vi.restoreAllMocks(); });
 
   it('a normal demo frame gets a rail with no per-section code', async () => {
-    document.body.appendChild(createMediaFrame(demo(), { mode: 'poster' }));
+    const card = document.createElement('article');
+    card.className = 'mmx-card';
+    card.appendChild(createMediaFrame(demo(), { mode: 'poster' }));
+    document.body.appendChild(card);
     await settle();
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
   });
@@ -26,11 +29,11 @@ describe('createMediaFrame is the one place that adds the sidebar', () => {
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
   });
 
-  it('landing clips and the click-to-play demo player get one too; the before/after clip does not', async () => {
+  it('hero/feature/app landing clips and the studio demo player never get one (not template cards)', async () => {
     document.body.appendChild(createLandingVideo({ name: 'c04-image-studio', label: 'x' }));
     document.body.appendChild(createDemoPlayer({ label: 'Demo', poster: '/p.webp', src: '/v.mp4' }));
     document.body.appendChild(createLandingVideo({ name: 'c07-edit-tools', label: 'before after' }));
     await settle();
-    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(2);
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
   });
 });

@@ -30,9 +30,9 @@ export async function assetForFrame(frame) {
   }
   const video = frame.querySelector('video');
   const card = frame.closest('.mmx-card');
-  const title = card?.querySelector('h3')?.textContent?.trim() || video?.getAttribute('aria-label') || frame.dataset.pzTitle || 'Demo';
-  const videoSrc = video?.currentSrc || video?.getAttribute('src') || frame.querySelector('source')?.getAttribute('src') || frame.dataset.pzSrc || '';
-  const posterSrc = video?.getAttribute('poster') || frame.dataset.pzPoster || frame.querySelector('img')?.getAttribute('src') || '';
+  const title = card?.querySelector('h3')?.textContent?.trim() || video?.getAttribute('aria-label') || 'Demo';
+  const videoSrc = video?.currentSrc || video?.getAttribute('src') || frame.querySelector('source')?.getAttribute('src') || '';
+  const posterSrc = video?.getAttribute('poster') || frame.querySelector('img')?.getAttribute('src') || '';
   if (!videoSrc) return null;
   return { asset: { slug: slug || `card-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, title, videoSrc, posterSrc }, source: 'demo' };
 }

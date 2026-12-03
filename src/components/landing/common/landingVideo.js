@@ -7,8 +7,6 @@
 //    and pause when off screen
 //  - prefers-reduced-motion: renders the poster image only, never a <video>
 
-import { ensurePersonalizeRails } from '../../demos/personalizeAutoStart.js';
-
 const BASE = '/landing-videos/';
 
 export function prefersReducedMotion() {
@@ -19,15 +17,10 @@ export function prefersReducedMotion() {
   }
 }
 
-// Clips that ARE a before/after comparison: no personalize sidebar.
-const COMPARISON_CLIPS = new Set(['c07-edit-tools']);
-
 export function createLandingVideo({ name, label, eager = false, webm = false, className = '' }) {
   const wrap = document.createElement('div');
   wrap.className = `landing-video relative overflow-hidden bg-black ${className}`.trim();
   wrap.setAttribute('data-landing-video', name);
-  if (COMPARISON_CLIPS.has(name)) wrap.setAttribute('data-no-personalize', '');
-  else { wrap.setAttribute('data-pz-frame', ''); wrap.dataset.demoSlug = name; ensurePersonalizeRails(); }
   const poster = `${BASE}${name}.poster.webp`;
 
   if (prefersReducedMotion()) {

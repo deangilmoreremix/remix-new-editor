@@ -69,10 +69,23 @@ describe('personalize sidebar on template cards', () => {
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
   });
 
-  it('any demo frame gets a rail, with or without a .mmx-card wrapper', () => {
-    document.body.innerHTML = '<div class="mmx-frame" id="loose"></div>';
+  it('only the video frame of a template card (.mmx-card .mmx-frame) gets a rail', () => {
+    document.body.innerHTML = '<div class="mmx-frame" id="loose"></div><div data-pz-frame id="marked"></div>' + CARD();
     startPersonalizeRails({ store });
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
+    expect(document.querySelector('#loose [data-pz-rail], #marked [data-pz-rail]')).toBeNull();
+  });
+
+  it('slides out as a column beside the video instead of covering it, and keeps the Before/After bar', () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail] button').click();
+    const root = document.querySelector('[data-pz-rail]');
+    expect(root.style.width).toBe('200px');   // a bounded column, not the whole frame
+    expect(root.style.maxWidth).toBe('52%');
+    expect(root.style.right).toBe('auto');
+    expect(root.style.left).toBe('0px');
+    expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
   });
 
   it('expands on click, focuses the first input, closes on Escape and returns focus', () => {

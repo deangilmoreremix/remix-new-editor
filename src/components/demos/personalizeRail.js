@@ -157,7 +157,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   }
   function syncBar() {
     const { enabled, view } = store.get();
-    bar.style.display = enabled && !open && !store.get().demoing ? 'flex' : 'none';
+    bar.style.display = enabled && !store.get().demoing ? 'flex' : 'none';
     for (const [key, b] of viewBtns) {
       b.setAttribute('aria-pressed', String(key === view));
       b.style.background = key === view ? NEON : 'transparent';
@@ -175,20 +175,34 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // ---- layout ---------------------------------------------------------------
   function layout() {
     sheet = frame.clientWidth > 0 && frame.clientWidth < SHEET_BELOW;
-    // Collapsed: a slim tab on the left edge. Expanded: the panel is the same size as the video frame.
+    // Collapsed: a slim tab on the left edge. Expanded: a column slides out from the left edge (a short sheet from
+    // the bottom on phones) and the rest of the video stays visible beside it, so the visitor watches while typing.
     if (open) {
-      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: '0', height: '', flexDirection: 'row', alignItems: 'stretch' });
-      Object.assign(panel.style, { width: '100%', height: '100%', maxHeight: '', borderTop: '0', borderRight: '0' });
-      // The card draws its category badge and duration pill above the frame: leave that strip clear.
-      const pad = sheet ? '40px 10px 8px' : '42px 18px 14px';
-      panel.style.padding = pad;
-      Object.assign(panel.style, { maxWidth: '', });
-      for (const child of panel.children) child.style.maxWidth = sheet ? '' : `${PANEL_W + 120}px`;
-      for (const child of panel.children) { child.style.marginLeft = 'auto'; child.style.marginRight = 'auto'; child.style.width = '100%'; }
+      if (sheet) {
+        Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '55%', flexDirection: 'column', alignItems: 'stretch' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${NEON}73`, padding: '8px 10px' });
+      } else {
+        Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '52%', height: '', flexDirection: 'row', alignItems: 'stretch' });
+        // The card draws its category badge above the frame's top-left: leave that strip clear.
+        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${NEON}73`, padding: '40px 12px 12px' });
+      }
     } else {
-      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', height: '', flexDirection: 'row', alignItems: 'stretch' });
+      Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
       Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
     }
+    // With the panel open, park the Before / After / Split bar just right of it so it stays on the visible video.
+    if (open && !sheet) Object.assign(bar.style, { left: `${PANEL_W + 8}px`, transform: 'none' });
+    else Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
+  }
+
+  function slideIn() {
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { panel.style.transition = 'none'; panel.style.transform = 'none'; return; }
+    panel.style.transition = 'none';
+    panel.style.transform = sheet ? 'translateY(100%)' : 'translateX(-100%)';
+    void panel.offsetWidth; // commit the start position so the slide animates
+    panel.style.transition = 'transform .18s ease-out';
+    panel.style.transform = 'none';
   }
 
   function setOpen(next, { focus = true } = {}) {
@@ -196,6 +210,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     layout();
     panel.style.display = open ? 'block' : 'none';
     tab.style.display = open ? 'none' : 'flex';
+    if (open) slideIn();
     tab.setAttribute('aria-expanded', String(open));
     syncBar();
     if (open) {
