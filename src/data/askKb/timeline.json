@@ -106,10 +106,10 @@
     },
     {
       "feature": "Snap and Markers",
-      "explanation": "The bar above the tracks has a Snap button (tooltip Snap ON or Snap OFF with shortcut S) and a Marker button (Add Marker, shortcut M). Snap pulls clips to neighbouring edges and the playhead.",
+      "explanation": "The bar above the tracks has a Snap button and a Marker button (Add Marker, shortcut M). With Snap on, clips you drag click into place against neighbouring clip edges and the playhead; turn it off to place a clip freely. Marker adds a flag on the ruler at the playhead (or press M); drag a marker to move it, and remove it with its x.",
       "whyToUse": "Keeps clips aligned with no accidental gaps; markers flag beats or notes.",
       "inputRequired": "None.",
-      "restrictions": "None confirmed."
+      "restrictions": "Click the Snap button to toggle it (the S in its tooltip is not a working shortcut). Markers have no names."
     },
     {
       "feature": "Multiple timelines",
@@ -148,10 +148,10 @@
     },
     {
       "feature": "Frame Chat",
-      "explanation": "Pressing Ctrl or Cmd + Shift + Space opens Frame Chat on the video or image clip under the playhead. If nothing editable is under the playhead it falls back to chat-only. A separate shortcut on the same keys is also registered by the workspace for Voice Director.",
+      "explanation": "Frame Chat has no button: put the playhead on a video or image clip and press Ctrl or Cmd + Shift + Space. A window opens with that frame on the left, drawing tools to point at something, and a chat box on the right ('Ask anything, or describe a change…'). Ask a question about the frame or describe a change you want. With nothing editable under the playhead it opens as a chat only.",
       "whyToUse": "Ask questions about, or edit, a single frame.",
       "inputRequired": "A playhead over a video or image clip (optional).",
-      "restrictions": "Two handlers listen to the same key combination in the code; which one you see first is not confirmed."
+      "restrictions": "Needs your own OpenAI key to answer. The same key combination also opens Voice Director; close that with its X (or Esc) to keep Frame Chat on screen."
     },
     {
       "feature": "Import media files",
@@ -341,6 +341,55 @@
       "whyToUse": "Fine control for syncing sound, following subjects, retiming and personalising.",
       "inputRequired": "Clips on the timeline.",
       "restrictions": "Follow subject only works on video clips. 'Make all Video Ready' uses your OpenAI key. Exact menu placement of each tool was not verified."
+    },
+    {
+      "feature": "AI Assistant chat",
+      "explanation": "The Assistant is a chat drawer inside the Timeline Editor. Click the chat-bubble button in the top bar (Open AI assistant) to open it, then type in the box that says 'Ask about anything on your canvas…' and press Cmd or Ctrl + Enter or the send button. It can look at your project and propose edits such as trimming, reordering and adding titles, and you approve or undo each change.",
+      "whyToUse": "Get editing help in plain words without hunting through panels.",
+      "inputRequired": "A message; an OpenAI key.",
+      "restrictions": "Uses your own OpenAI key. Until you add it in Settings the send button stays disabled and the drawer tells you to add your OpenAI key."
+    },
+    {
+      "feature": "Lower thirds",
+      "explanation": "A Lower Thirds overlay puts a name and title bar over your video. Add it from the Add to timeline window (Overlays & forms, then Lower Thirds) or the Add button on the overlay lane. In its settings panel set the Start and End seconds, pick a template (such as Classic Bar or Split Bar), type the Name and the Title, and use the Style tab for the font and colours. You can also choose an in and out animation. Animated titles and lower thirds are also in the Library under Animations.",
+      "whyToUse": "Introduce a speaker or label a scene without cutting away from the video.",
+      "inputRequired": "A name and a title. Personalization tokens can be inserted into both.",
+      "restrictions": "It shows only between its Start and End times."
+    },
+    {
+      "feature": "Lead generator",
+      "explanation": "A Lead Generator overlay puts an opt-in form inside the video. Pick one of the form designs in the Add to timeline window (Overlays & forms), then edit it in its settings panel: Text (headline, sub-title, button text and the message after the form is sent), Design (a preview), Styles (colours and fonts), Fields (up to five form boxes), Pointer and Integrations (Facebook Pixel, Google Analytics 4, TikTok Pixel and Google Tag Manager IDs). Start and End set when it appears, and a trigger setting lets it show at its place on the timeline, at the end of the video or when the viewer pauses. Leads collected from a published video are listed under Form Leads.",
+      "whyToUse": "Collect names and emails from people while they watch, without sending them to another page.",
+      "inputRequired": "A headline, the button text and the fields you want to ask for.",
+      "restrictions": "In the editor you see a preview; collecting real leads needs the video to be published."
+    },
+    {
+      "feature": "List builder",
+      "explanation": "A List Builder overlay is an email gate at the very start of the video: viewers fill in the form before the video plays. Add it from Overlays & forms in the Add to timeline window. Its settings panel has Text (the caption above the boxes, the play button text and the success message), Design, Styles, Fields (the form boxes, required), Pointer and Integrations. Options include requiring viewers to fill it out before the video plays, a skip button, a consent checkbox and an A/B test with a second version of the caption and button.",
+      "whyToUse": "Grow an email list: every viewer joins before they watch.",
+      "inputRequired": "The caption, the button text and which fields to require (an email box at minimum).",
+      "restrictions": "It sits at the start of the timeline and a video has one list builder."
+    },
+    {
+      "feature": "Captions",
+      "explanation": "In the Clip properties panel (open it with Show inspector), the Captions group creates and styles captions for the selected clip. Choose the spoken language and the speech model, import an SRT file, edit the text of each cue, pick a caption preset and style, translate an SRT, and export the captions as SRT or VTT. The captions appear on their own Captions lane on the timeline.",
+      "whyToUse": "Make the video watchable with the sound off and accessible to more people.",
+      "inputRequired": "A clip with speech to transcribe, or an SRT file to import.",
+      "restrictions": "Automatic transcription needs a speech model (in the cloud or on your device), which may need a key or a model download. Importing an SRT needs neither."
+    },
+    {
+      "feature": "Overlays and interactive add-ons",
+      "explanation": "Besides lower thirds, lead forms and list builders, the Add to timeline window offers a call-to-action button (click to call), Smart Text, Text Mask, Image, Personalized Image, Stickers, a Wrapper (background), Studio Design and the interactive add-ons Pause, Skip, Loop, Hotspot and Choose your path. Each one opens a settings panel with Start and End times and its own fields, for example the button text, the pause message or the question and its choices.",
+      "whyToUse": "Make the video interactive and guide viewers to act.",
+      "inputRequired": "The text, link or choices for each add-on.",
+      "restrictions": "Some add-ons, such as Pause and Choose your path, change how the published video plays; they are previewed, not enforced, in the editor."
+    },
+    {
+      "feature": "Library",
+      "explanation": "The Library tab on the left holds Animations (titles, lower thirds and call-outs), Effects, Transitions, Looks (colour LUTs), Overlays and forms, Template videos, Sounds and Stock and AI media. Clicking a category opens the Add to timeline window on it: hover a card to preview it and click it to place it at the playhead.",
+      "whyToUse": "Add polish quickly from ready-made animations, effects, looks and sounds.",
+      "inputRequired": "None. Search is optional.",
+      "restrictions": "Template videos and stock media need an internet connection, and AI generation needs a MuAPI key."
     }
   ],
   "howToUse": "1. Open Timeline Editor from the side menu or go to #/timeline. 2. In the Project Manager, click New project, type a name in the Project name... box and open it. 3. Open the Edit tab. 4. Import or generate media into the media pool and drag clips onto tracks in the timeline. 5. Press Space to play and pause; use Left and Right arrows to step one frame. 6. Pick a tool from the sidebar (for example Blade Tool, B) to split clips, or use trim tools to adjust them. 7. Click a clip to change its properties, or right-click it for the clip menu. 8. Optionally use Fill Gap, Extend, Music Tool or Mask Tool for AI help. 9. Open the Export tab, choose a Preset, Frame Rate and Aspect ratio. 10. Click Render and wait for the progress to finish, then download the MP4. 11. Optionally click Export FCPXML to continue in another editor. 12. To post it, open the Publish tab, choose Social, click a video under Your exports and go through Write, Thumbnail, Destinations and Review & Publish. 13. To follow who watched, publish it in Share & Leads and open the Analytics tab.",

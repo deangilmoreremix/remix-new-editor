@@ -125,8 +125,9 @@ function uniqueIds(names) {
  *        captured screenshots keyed by slug (src/data/guideScreenshots.json)
  * @param {object|null} appsMap  src/data/muapiStudioAppsMap.json: the Edit Studio guide lists its apps
  * @param {object|null} featureVideos  src/data/featureVideos.json: extra videos shown on a guide, listed per guide slug
+ * @param {object|null} clipsManifest  src/data/timelineClips.json: per-feature demo clips (so far only the Timeline Editor guide has them)
  */
-export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } = {}, videos = null, appsMap = null, featureVideos = null) {
+export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } = {}, videos = null, appsMap = null, featureVideos = null, clipsManifest = null) {
   const routes = Object.keys(kbByRoute).filter((r) => !r.startsWith('_') && (includeUnlisted || !UNLISTED_GUIDES.has(r))).sort();
   const slugOf = {};
   for (const route of routes) slugOf[route] = SLUG_OVERRIDES[route] || slugify(kbByRoute[route].name || route);
@@ -143,6 +144,8 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
 
     const fx = arr(kb.featureExplanations).filter((f) => f && f.feature);
     const ids = uniqueIds(fx.map((f) => f.feature));
+    // Demo clips for this studio (a published clip has `file` and `poster`), and the ones that belong to each feature.
+    const clipList = clipsManifest && clipsManifest.studio === slug ? clipsManifest.clips.filter((c) => c.file && c.poster).map((c) => ({ ...c, video: `${clipsManifest.base}/${c.file}`, poster: `${clipsManifest.base}/${c.poster}` })) : [];
     const features = fx.map((f, i) => ({
       id: ids[i],
       name: f.feature,
@@ -152,6 +155,7 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       restrictions: f.restrictions || '',
       screenshot: (shot.features && shot.features[ids[i]]) || overview,
       hasOwnScreenshot: Boolean(shot.features && shot.features[ids[i]]),
+      clips: clipList.filter((c) => (c.featureIds || []).includes(ids[i])),
     }));
 
     const keywords = [
@@ -173,6 +177,8 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       // No public /studios page: the assistant shows it without guide links.
       unlisted: UNLISTED_GUIDES.has(route),
       name,
+      // Per-feature demo clips (src/data/timelineClips.json); empty for studios without them.
+      clips: clipList,
       // The studio's tour video, when one is uploaded (src/data/guideVideos.json).
       // Walkthrough videos for this feature (not the studio tour).
       videos: extraVideos,

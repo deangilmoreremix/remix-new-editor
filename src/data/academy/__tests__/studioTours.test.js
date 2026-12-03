@@ -11,7 +11,7 @@ import {
   getAssetById,
   getAssetsForLesson,
 } from '../catalogExtended.js';
-import * as base from '../catalog.js';
+import * as base from '../catalogMerged.js'; // the layer under catalogExtended: catalog.js plus the Timeline Editor lesson
 import { STUDIO_TOURS_SLUG, STUDIO_TOURS_LESSONS, STUDIO_TOURS_TRACK } from '../studioTours.js';
 import { PERSONALIZATION_TOUR } from '../../personalizationTour.js';
 import { getAppForLesson, getTrackAppName } from '../../academyApps.js';

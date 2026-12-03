@@ -357,7 +357,7 @@
         "name": "Timeline Editor",
         "route": "timeline",
         "shortDescription": "Multi-track timeline for editing and rendering your videos, with built-in AI tools.",
-        "features": 40,
+        "features": 47,
         "thumbnail": "/guides/timeline-editor/overview.webp"
       },
       {
@@ -419,7 +419,7 @@
         "slug": "smart-video-academy",
         "name": "Academy",
         "route": "academy",
-        "shortDescription": "Learn AI creator skills in 24 tracks, 133 lessons and 138 templates, then jump into SmartVideo studios to make things.",
+        "shortDescription": "Learn AI creator skills in 24 tracks, 134 lessons and 138 templates, then jump into SmartVideo studios to make things.",
         "features": 28,
         "thumbnail": "/guides/smart-video-academy/overview.webp"
       },
