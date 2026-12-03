@@ -62,3 +62,41 @@ test('sharedViewer:false keeps the original plain video', async ({ page }) => {
   await page.waitForSelector('video.mdv-media-element');
   await expect(page.locator('.mdv-shared-viewer')).toHaveCount(0);
 });
+
+const box = (page, sel) => page.locator(sel).first().boundingBox();
+
+test('desktop: the VIDEO badge no longer sits on top of the viewer tools', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await open(page);
+  await expect(page.locator('.mdv-media-badge')).toBeHidden();
+  const tools = await box(page, '.mdv-shared-viewer [data-panel="picture"]');
+  expect(tools).not.toBeNull();
+});
+
+test('a plain-video popup still shows its VIDEO badge', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await page.evaluate(() => window.h.openDetail({ sharedViewer: false }));
+  await page.waitForSelector('video.mdv-media-element');
+  await expect(page.locator('.mdv-media-badge')).toBeVisible();
+  const badge = await box(page, '.mdv-media-badge');
+  expect(badge.width).toBeGreaterThan(20); // unchanged: the badge is drawn where it always was
+});
+
+test('phone: the viewer is not cut off, its tools and controls are reachable inside the popup', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const reachable = async (sel) => {
+    const el = page.locator(sel).first();
+    await el.scrollIntoViewIfNeeded();
+    const b = await el.boundingBox();
+    const popup = await box(page, '.mdv-container');
+    return { b, inside: !!b && b.y >= popup.y - 1 && b.y + b.height <= popup.y + popup.height + 1 && b.x >= popup.x - 1 && b.x + b.width <= popup.x + popup.width + 1 };
+  };
+  for (const sel of ['.mdv-shared-viewer [data-action="play-pause"]', '.mdv-shared-viewer [data-menu="speed"]', '.mdv-shared-viewer [data-panel="picture"]']) {
+    const r = await reachable(sel);
+    expect(r.inside, sel).toBe(true);
+  }
+  // nothing in the viewer is clipped away by an ancestor: the media panel is as tall as its content
+  const clipped = await page.evaluate(() => { const p = document.querySelector('.mdv-media-panel'); return p.scrollHeight - p.clientHeight; });
+  expect(clipped).toBeLessThanOrEqual(1);
+});

@@ -925,3 +925,21 @@
   .mdv-media-inner.mdv-has-viewer { --pm-max-h: calc(85vh - 120px); }
 }
 .mdv-shared-viewer { width: 100%; min-width: 0; }
+
+/* Layout fixes for the hosted viewer (scoped: plain video and image popups are unchanged). */
+/* The VIDEO badge sat on top of the viewer's own tool row. */
+.mdv-wrap-has-viewer .mdv-media-badge { display: none; }
+
+/* On phones the media panel was capped at 40-46vh with overflow hidden, which cut the viewer's tools and controls off.
+   With a viewer it grows to its content and the popup scrolls instead. */
+@media (max-width: 767px) {
+  .mdv-panel-has-viewer {
+    max-height: none;
+    overflow: visible;
+  }
+  .mdv-layout:has(.mdv-panel-has-viewer) {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .mdv-panel-has-viewer .mdv-media-wrap { height: auto; }
+}

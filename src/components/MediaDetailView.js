@@ -140,6 +140,9 @@ export class MediaDetailView {
       plain.pause?.();
       plain.remove();
       inner.classList.add('mdv-has-viewer');
+      // Scoping hooks for the layout rules (badge out of the viewer's way, panel grows on phones).
+      inner.closest('.mdv-media-wrap')?.classList.add('mdv-wrap-has-viewer');
+      inner.closest('.mdv-media-panel')?.classList.add('mdv-panel-has-viewer');
       this._viewer = viewer;
     } catch {
       try { host.remove(); } catch { /* not attached */ }
@@ -150,6 +153,8 @@ export class MediaDetailView {
     const viewer = this._viewer;
     this._viewer = null;
     if (!viewer) return;
+    this.container?.querySelector('.mdv-wrap-has-viewer')?.classList.remove('mdv-wrap-has-viewer');
+    this.container?.querySelector('.mdv-panel-has-viewer')?.classList.remove('mdv-panel-has-viewer');
     try { viewer.unmount(); } catch { /* already released */ }
   }
 

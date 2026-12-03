@@ -88,3 +88,19 @@ describe('MediaDetailView plays videos in the shared viewer', () => {
     expect(q('#mdv-prompt-text').textContent).toBe('loaded');
   });
 });
+
+describe('layout scoping classes', () => {
+  it('are added while the viewer is hosted and removed when it is released', () => {
+    open();
+    expect(q('.mdv-media-wrap').classList.contains('mdv-wrap-has-viewer')).toBe(true);
+    expect(q('.mdv-media-panel').classList.contains('mdv-panel-has-viewer')).toBe(true);
+    MediaDetailView.closeActive();
+    expect(document.querySelector('.mdv-wrap-has-viewer')).toBeNull();
+  });
+  it('a plain-video popup never gets them', () => {
+    open({ sharedViewer: false });
+    expect(q('.mdv-wrap-has-viewer')).toBeNull();
+    expect(q('.mdv-panel-has-viewer')).toBeNull();
+    expect(q('.mdv-media-badge')).not.toBeNull();
+  });
+});
