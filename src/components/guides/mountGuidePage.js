@@ -15,7 +15,7 @@ function setMeta(attr, key, value) {
   el.setAttribute('content', value);
 }
 
-function applyHead(h) {
+export function applyHead(h) {
   document.title = h.title;
   setMeta('name', 'title', h.title);
   setMeta('name', 'description', h.description);

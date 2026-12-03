@@ -3,11 +3,13 @@
 // which injects it into dist/index.html as <noscript> for crawlers that skip JS) share it.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// Only links that go to a real page. /privacy, /terms, /docs and /community were removed: they opened an
-// empty app shell (or redirected to /explore). Add Privacy and Terms back here once real URLs exist.
+// Only links that go to a real page. /docs and /community stay out: they opened an empty app shell.
+// /privacy and /terms are prerendered by scripts/build-studio-guides.mjs from src/data/legalPages.js.
 export const FOOTER_LINKS = [
   { href: '/apps', label: 'Explore All Apps' },
   { href: '/studios/', label: 'Studio Feature Guides' },
+  { href: '/privacy/', label: 'Privacy Policy' },
+  { href: '/terms/', label: 'Terms of Service' },
 ];
 
 export function studioGuidesFooterInner(index) {

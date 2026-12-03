@@ -4,7 +4,7 @@
 
 import { SITE_NAME, GUIDE_CATEGORIES } from '../../data/studioGuides.core.js';
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Slugs and routes are URL-safe by construction (see studioGuides.test.js); escaped anyway.
@@ -162,7 +162,7 @@ export const GUIDE_CSS = `
 @media (max-width:480px){.sg-wrap{padding:0 16px}.sg-top nav a:not(.sg-btn){display:none}}
 `;
 
-function topBar() {
+export function topBar() {
   return `<header class="sg-top"><div class="sg-wrap">
   <a class="sg-logo" href="/">Smart Video <span>AI Studio</span></a>
   <nav aria-label="Main">
@@ -172,14 +172,14 @@ function topBar() {
   </nav></div></header>`;
 }
 
-function footer(guides, groups = []) {
+export function footer(guides, groups = []) {
   const cats = GUIDE_CATEGORIES.map((c) => `<a href="/studios/#${esc(slugCat(c.id))}">${esc(c.title)}</a>`).join('');
   // Every guide links to every other guide from here, so link weight flows across all of them.
   const dir = groups.map((c) => `<div><strong>${esc(c.title)}</strong><ul>${c.guides.map((x) => `<li><a href="${guideHref(x.slug)}" title="${esc(`${x.name}: ${x.shortDescription}`)}">${esc(x.name)}</a></li>`).join('')}</ul></div>`).join('');
   return `<footer class="sg-foot"><div class="sg-wrap">
   <nav class="sg-dir" aria-label="All studio guides">${dir}</nav>
   <span>© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${guides} studio guides</span>
-  <nav aria-label="Guides">${cats}<a href="/">Home</a></nav></div></footer>`;
+  <nav aria-label="Guides">${cats}<a href="/">Home</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></nav></div></footer>`;
 }
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -337,6 +337,33 @@ export function renderHubHtml(groups, total, notFound = '') {
 /** ISO 8601 duration for schema.org, e.g. 127 -> PT2M7S. */
 export const isoDuration = (sec) => { const t = Math.max(0, Math.round(Number(sec) || 0)); return `PT${Math.floor(t / 60)}M${t % 60}S`; };
 // The tour data has no upload date, so use the build date (stable within one build).
+/** Body HTML of a legal page (/privacy, /terms), same shell as the guides. */
+export function renderLegalHtml(page, guideCount = 0, groups = []) {
+  const block = (b) => (typeof b === 'string' ? `<p>${esc(b)}</p>` : `<ul>${b.list.map((li) => `<li>${esc(li)}</li>`).join('')}</ul>`);
+  const toc = page.sections.map((s) => `<li><a href="#${esc(s.id)}">${esc(s.heading)}</a></li>`).join('');
+  const secs = page.sections.map((s) => `<section class="sg-legal-sec" id="${esc(s.id)}"><h2>${esc(s.heading)}</h2>${s.body.map(block).join('')}</section>`).join('');
+  return `<div class="sg" data-legal="${esc(page.slug)}">${topBar()}<main class="sg-wrap sg-legal">
+    <h1>${esc(page.title)}</h1>
+    <p class="sg-sub">${esc(page.operator)} · Last updated <time datetime="${esc(page.updated)}">${esc(page.updatedLabel)}</time></p>
+    <p>${esc(page.intro)}</p>
+    <nav class="sg-legal-toc" aria-label="Contents"><strong>Contents</strong><ol>${toc}</ol></nav>
+    ${secs}
+  </main>${footer(guideCount, groups)}</div>`;
+}
+
+export const LEGAL_CSS = `
+.sg-legal{max-width:820px;padding-top:36px;padding-bottom:40px}
+.sg-legal h1{font-size:clamp(28px,5vw,40px);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+.sg-legal h2{font-size:20px;margin:0 0 10px;color:#fff}
+.sg-legal p,.sg-legal li{color:#cfd3dc}
+.sg-legal ul{padding-left:20px;display:grid;gap:8px}
+.sg-legal-sec{padding:22px 0 0;scroll-margin-top:80px}
+.sg-legal-toc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:20px 0 8px}
+.sg-legal-toc ol{margin:8px 0 0;padding-left:20px;columns:2;column-gap:28px;font-size:14px}
+.sg-legal-toc a{color:var(--mute);text-decoration:none}.sg-legal-toc a:hover{color:var(--accent)}
+@media (max-width:640px){.sg-legal-toc ol{columns:1}}
+`;
+
 export const videoUploadDate = () => new Date().toISOString().slice(0, 10);
 
 /** Head metadata for a guide (or the hub when g is null). */
@@ -390,6 +417,25 @@ export function guideHead(g, origin, groups) {
   if (g.steps.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'HowTo', name: `How to use ${g.name}`, step: g.steps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })) });
   if (g.faqs.length) jsonLd.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faqs.map((q) => ({ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: q.answer } })) });
   return { title: g.seo.title, description: g.seo.description, keywords: g.seo.keywords, canonical: url, image: abs(g.overview), jsonLd };
+}
+
+/** Head metadata for a legal page. */
+export function legalHead(page, origin) {
+  const o = String(origin || '').replace(/\/$/, '');
+  const url = `${o}/${page.slug}/`;
+  return {
+    title: `${page.title} | ${SITE_NAME}`,
+    description: page.description,
+    keywords: `${page.title.toLowerCase()}, ${SITE_NAME.toLowerCase()}`,
+    canonical: url,
+    image: `${o}/thumbnails/heroes/video.webp`,
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'WebPage', name: page.title, url, description: page.description, dateModified: page.updated, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${o}/` } },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },
+        { '@type': 'ListItem', position: 2, name: page.title, item: url }] },
+    ],
+  };
 }
 
 /** The <head> tags for guideHead() output, as an HTML string (build time). */

@@ -119,10 +119,12 @@ describe('landing demo sections', () => {
     tags.forEach((a) => expect(a.className).not.toMatch(/opacity-0/));
   });
 
-  it('footer only links to pages that exist (no /privacy, /terms, /docs, /community shells)', () => {
+  it('footer links the real legal pages and no dead /docs, /community shells', () => {
     const hrefs = Array.from(StudioGuidesSection().querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    for (const dead of ['/privacy', '/terms', '/docs', '/community']) expect(hrefs).not.toContain(dead);
+    for (const dead of ['/docs', '/community']) expect(hrefs).not.toContain(dead);
     expect(hrefs).toContain('/apps');
     expect(hrefs).toContain('/studios/');
+    expect(hrefs).toContain('/privacy/');
+    expect(hrefs).toContain('/terms/');
   });
 });
