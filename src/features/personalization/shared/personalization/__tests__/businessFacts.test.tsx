@@ -6,7 +6,7 @@ vi.mock('@ohb/shared/api/openai', () => ({ callOpenAIChat: vi.fn() }))
 import { callOpenAIChat } from '@ohb/shared/api/openai'
 import { personalizePrompt } from '../promptPersonalizer'
 import { clientFormFromBusiness } from '../DemoPersonalizeProvider'
-import { businessAddressLine, businessProofPromptLines, clientRatingLine, proofEnabled } from '../businessProof'
+import { businessAddressLine, businessProofPromptLines, clientRatingLine, proofEnabled, usableOpeningHours } from '../businessProof'
 import { AUTO_FILL_KEYS, autoFilledKeysOf, clearAutoFilledContent, mergeAutoFilledContent } from '../businessContentFromResearch'
 import { BusinessDetailsCard } from '../FinderEnhancements'
 import { EMPTY_ASSET_LIBRARY, EMPTY_CLIENT } from '../types'
@@ -70,6 +70,29 @@ describe('auto-fill merge/clear with the new facts', () => {
     expect(form.address).toBe('Typed')
     expect(form.rating).toBe('4.5')
     expect(autoFilledKeysOf(form, autoFilled).has('rating')).toBe(true)
+  })
+})
+
+describe('opening hours safety', () => {
+  it('rejects live open/closed status and anything carrying a phone number', () => {
+    expect(usableOpeningHours('Closed · Opens 8 AM Thu · (813) 879-0000')).toBeUndefined()
+    expect(usableOpeningHours('Open ⋅ Closes 11 PM')).toBeUndefined()
+    expect(usableOpeningHours('Opens 9 AM')).toBeUndefined()
+    expect(usableOpeningHours('Mo-Fr 09:00-17:00 (813) 555-0100')).toBeUndefined()
+    expect(usableOpeningHours('')).toBeUndefined()
+    expect(usableOpeningHours(undefined)).toBeUndefined()
+  })
+  it('keeps real schedules', () => {
+    expect(usableOpeningHours('Mo-Fr 08:30-16:30')).toBe('Mo-Fr 08:30-16:30')
+    expect(usableOpeningHours('Monday 9 AM-5 PM; Tuesday 9 AM-5 PM')).toBe('Monday 9 AM-5 PM; Tuesday 9 AM-5 PM')
+  })
+  it('does not autofill, show or prompt with a status line', () => {
+    const status = { ...maps, openingHours: 'Closed · Opens 8 AM Thu · (813) 879-0000' }
+    expect(clientFormFromBusiness(status).openingHours).toBeUndefined()
+    expect(businessProofPromptLines({ openingHours: status.openingHours })).toEqual([])
+    render(<BusinessDetailsCard business={status} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(status) }} />)
+    const text = screen.getAllByTestId('pz-business-details').at(-1)!.textContent || ''
+    expect(text).not.toMatch(/Hours|Closed|Opens 8/)
   })
 })
 

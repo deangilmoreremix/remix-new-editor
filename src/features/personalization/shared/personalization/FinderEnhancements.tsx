@@ -4,7 +4,7 @@ import { applyFinderFilters, filtersActive, recordsFromScraperCsv } from './find
 import type { FinderFilters } from './finderEnhancement'
 import type { BusinessDiscoveryRecord, ClientProfile } from './types'
 import { openStatus } from '../../../../../netlify/functions/_personalization/src/server/businessEnrichment/openingHours'
-import { businessAddressLine, clientRatingLine, ratingSourceLabel } from './businessProof'
+import { businessAddressLine, clientRatingLine, ratingSourceLabel, usableOpeningHours } from './businessProof'
 
 const chip: CSSProperties = { fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.03em' }
 const btn: CSSProperties = { minHeight: 32, padding: '0 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,.18)', background: 'transparent', color: 'inherit', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', cursor: 'pointer' }
@@ -112,7 +112,7 @@ const WEBSITE_TYPE_LABEL: Record<NonNullable<BusinessDiscoveryRecord['websiteTyp
  */
 export function BusinessDetailsCard({ business, client }: { business: BusinessDiscoveryRecord; client?: Partial<ClientProfile> }) {
   const address = client?.address || businessAddressLine(business)
-  const hours = client?.openingHours || business.openingHours
+  const hours = usableOpeningHours(client?.openingHours || business.openingHours)
   const status = hours ? openStatus(hours, business.region) : { state: 'unknown' as const }
   const rating = clientRatingLine({ rating: client?.rating ?? (business.rating != null ? String(business.rating) : undefined), reviewCount: client?.reviewCount ?? (business.reviewCount != null ? String(business.reviewCount) : undefined) })
   const ratingFrom = ratingSourceLabel({ ratingSource: client?.ratingSource })
