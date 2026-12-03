@@ -64,6 +64,29 @@ async function waitForServer() {
       check(streams.some((s) => s.codec_type === 'audio'), `${aspect}: has an audio track`)
       check(meanLuma(file, 15) > 20, `${aspect}: frame 15 is not black`)
     }
+    // Forced WebM codecs (the fallback path when a browser cannot encode h264).
+    for (const codec of ['vp9', 'vp8']) {
+      const r = await page.evaluate(([u, c]) => window.runExport('16:9', u, c), [videoUrl, codec])
+      check(r.ok, `${codec}: export succeeded${r.ok ? '' : ` (${r.reason}: ${r.error})`}`)
+      if (!r.ok) continue
+      const file = path.join(OUT, `out-${codec}.${r.extension}`)
+      fs.writeFileSync(file, Buffer.from(r.b64, 'base64'))
+      const streams = probe(file)
+      const v = streams.find((s) => s.codec_type === 'video')
+      check(r.mime === 'video/webm' && v?.codec_name === codec, `${codec}: webm / ${codec} (got ${r.mime} / ${v?.codec_name})`)
+      check(v?.width === 1920 && v?.height === 1080, `${codec}: 1920x1080 (got ${v?.width}x${v?.height})`)
+      check(Number(v?.nb_read_frames) === 60, `${codec}: 60 frames (got ${v?.nb_read_frames})`)
+      check(streams.some((s) => s.codec_type === 'audio'), `${codec}: has an audio track`)
+      check(meanLuma(file, 15) > 20, `${codec}: frame 15 is not black`)
+    }
+    // A browser without WebCodecs encoding (e.g. Firefox, older Safari) must fail cleanly with a message, not hang.
+    const bare = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+    await bare.addInitScript(() => { delete window.VideoEncoder; delete window.AudioEncoder })
+    await bare.goto(`http://localhost:${PORT}/tests/e2e/web-render-smoke/index.html`)
+    await bare.waitForFunction(() => window.runExport, null, { timeout: 120000 })
+    const nb = await bare.evaluate((u) => window.runExport('16:9', u), videoUrl)
+    check(nb.ok === false && /unsupported/.test(nb.reason) && !!nb.error, `no WebCodecs: fails cleanly (${nb.reason}: ${String(nb.error).slice(0, 80)})`)
+    await bare.close()
     const licence = warnings.filter((t) => /licenseKey|objectFit. prop/i.test(t))
     check(licence.length === 0, `no licenseKey / objectFit console warnings${licence.length ? ': ' + licence[0] : ''}`)
   } finally {
