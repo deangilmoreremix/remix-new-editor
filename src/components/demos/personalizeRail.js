@@ -16,8 +16,10 @@
 import { fetchBrandFromUrl, normalizeWebsiteUrl } from './brandDiscovery.js';
 import { MAX_FIELD_LENGTH } from './personalizeLiveRecipes.js';
 import { isApprovalStale } from './personalizeStore.js';
+// The same tokens the personalization modal uses, so the rail looks like the modal (and follows each app's palette).
+import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as modalInput, chipStyle, primaryButtonStyle, secondaryButtonStyle } from '../../features/personalization/shared/personalization/guided/tokens';
 
-const NEON = '#d9ff00';
+const NEON = C.cyan;
 const TAB_W = 26;
 const PANEL_W = 200;
 const SHEET_BELOW = 280; // frames narrower than this get a bottom sheet, not a side panel
@@ -31,9 +33,12 @@ const FIELDS = [
 
 let uid = 0;
 
+const UNITLESS = new Set(['lineHeight', 'fontWeight', 'opacity', 'zIndex', 'flex']);
+const css = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'number' && !UNITLESS.has(k) ? `${v}px` : v]));
+
 function el(tag, style = {}, props = {}) {
   const node = document.createElement(tag);
-  Object.assign(node.style, style);
+  Object.assign(node.style, css(style));
   Object.assign(node, props);
   return node;
 }
@@ -49,8 +54,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
 
   // ---- tab (collapsed state) ------------------------------------------------
   const tab = el('button', {
-    pointerEvents: 'auto', cursor: 'pointer', border: '0', color: NEON, fontWeight: '700', fontSize: '11px',
-    letterSpacing: '.08em', background: 'rgba(0,0,0,.55)', backdropFilter: 'blur(6px)', borderRight: `1px solid ${NEON}73`,
+    pointerEvents: 'auto', cursor: 'pointer', border: '0', color: C.cyan, fontWeight: '800', fontSize: '11px', textTransform: 'uppercase',
+    letterSpacing: '.08em', background: C.modal, borderRight: `1px solid ${C.borderStrong}`,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   }, { type: 'button', textContent: '✦ Personalize' });
   tab.setAttribute('aria-expanded', 'false');
@@ -59,25 +64,28 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
 
   // ---- panel (expanded state) ----------------------------------------------
   const panel = el('div', {
-    pointerEvents: 'auto', overflowY: 'auto', background: 'rgba(13,13,16,.95)', backdropFilter: 'blur(8px)',
-    color: '#fff', font: '12px/1.35 system-ui, sans-serif', padding: '9px 10px', boxSizing: 'border-box',
-    borderRight: `1px solid ${NEON}73`, display: 'none',
+    pointerEvents: 'auto', overflowY: 'auto', background: C.panel, color: C.text,
+    fontFamily: 'inherit', fontSize: '12px', lineHeight: '1.4', padding: '9px 10px', boxSizing: 'border-box',
+    borderRight: `1px solid ${C.borderStrong}`, display: 'none',
   }, { id });
   panel.setAttribute('role', 'group');
   panel.setAttribute('aria-label', 'Personalize this demo');
 
-  const header = el('div', { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' });
-  const title = el('strong', { fontSize: '12px' }, { textContent: 'Personalize' });
-  const closeBtn = el('button', { background: 'none', border: '0', color: '#9aa0aa', cursor: 'pointer', fontSize: '11px', padding: '2px 4px' }, { type: 'button', textContent: 'Close ✕' });
+  const header = el('div', { display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '10px' });
+  const tile = el('span', { flex: '0 0 auto', width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.cyanSoft, border: `1px solid ${C.cyanBorder}`, color: C.cyan, fontSize: '13px' }, { textContent: '✦' });
+  tile.setAttribute('aria-hidden', 'true');
+  const titleWrap = el('div', { flex: '1', minWidth: '0' });
+  const title = el('strong', { display: 'block', fontSize: '12px', fontWeight: '700', color: C.text }, { textContent: 'Personalize this demo' });
+  const blurb = el('span', { display: 'block', ...modalHint, margin: '2px 0 0' }, { textContent: 'Add your details and watch them appear on the video.' });
+  titleWrap.append(title, blurb);
+  const closeBtn = el('button', { background: 'none', border: '0', color: C.muted, cursor: 'pointer', fontSize: '12px', padding: '2px 4px', flex: '0 0 auto' }, { type: 'button', textContent: '✕' });
   closeBtn.setAttribute('aria-label', 'Close personalize sidebar');
-  header.append(title, closeBtn);
+  header.append(tile, titleWrap, closeBtn);
 
-  const inputStyle = {
-    width: '100%', boxSizing: 'border-box', marginTop: '2px', padding: '5px 7px', borderRadius: '7px', fontSize: '11.5px',
-    border: '1px solid rgba(255,255,255,.16)', background: 'rgba(255,255,255,.06)', color: '#fff',
-  };
-  const labelStyle = { display: 'block', fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: '#9aa0aa' };
-  const miniBtn = { border: `1px solid ${NEON}8c`, color: NEON, background: 'transparent', borderRadius: '7px', padding: '5px 7px', fontSize: '10.5px', fontWeight: '700', cursor: 'pointer' };
+  const inputStyle = { ...modalInput, minHeight: 34, boxSizing: 'border-box', marginTop: 2 };
+  const labelStyle = { ...modalLabel, fontSize: 9 };
+  const miniBtn = { ...primaryButtonStyle, minHeight: 34, padding: '0 10px', fontSize: 11, borderRadius: 8 };
+  const softBtn = { ...secondaryButtonStyle, minHeight: 34, padding: '0 10px', fontSize: 11, borderRadius: 8 };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
@@ -97,7 +105,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   const fillBtn = el('button', miniBtn, { type: 'button', textContent: 'Auto-fill' });
   siteRow.append(siteInput, fillBtn);
   siteWrap.appendChild(siteRow);
-  const status = el('div', { fontSize: '10px', marginBottom: '2px' });
+  const status = el('div', { ...modalHint, marginBottom: '2px' });
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
 
@@ -105,7 +113,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   const swatchRow = el('div', { display: 'none', gap: '6px', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap' });
   panel.append(header, siteWrap, status, swatchRow);
   const moreWrap = el('div', { display: 'none' });
-  const moreBtn = el('button', { background: 'none', border: '0', color: NEON, cursor: 'pointer', fontSize: '10.5px', fontWeight: '700', padding: '2px 0 6px' }, { type: 'button', textContent: 'More details +' });
+  const moreBtn = el('button', { background: 'none', border: '0', color: C.cyan, cursor: 'pointer', fontSize: '11px', fontWeight: '700', padding: '2px 0 6px' }, { type: 'button', textContent: 'More details +' });
   moreBtn.setAttribute('aria-expanded', 'false');
   moreBtn.addEventListener('click', () => {
     const show = moreWrap.style.display === 'none';
@@ -117,21 +125,21 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   panel.append(moreBtn, moreWrap);
 
   const footer = el('div', { display: 'flex', gap: '10px', paddingTop: '2px' });
-  const sampleBtn = el('button', { background: 'none', border: '0', color: '#9aa0aa', textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
-  const clearBtn = el('button', { background: 'none', border: '0', color: '#9aa0aa', textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Clear' });
+  const sampleBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
+  const clearBtn = el('button', { background: 'none', border: '0', color: C.muted, textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Clear' });
   footer.append(sampleBtn, clearBtn);
   panel.appendChild(footer);
 
   // Approve and keep (light version of the full modal's "Preview and approve" step).
   const approveRow = el('div', { display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '8px', flexWrap: 'wrap' });
-  const approveBtn = el('button', miniBtn, { type: 'button', textContent: 'Approve and keep' });
-  const approveNote = el('span', { fontSize: '10px', color: '#9aa0aa' });
+  const approveBtn = el('button', softBtn, { type: 'button', textContent: 'Approve and keep' });
+  const approveNote = el('span', { ...modalHint, margin: '0' });
   approveNote.setAttribute('role', 'status');
-  const fullBtn = el('button', { ...miniBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
+  const fullBtn = el('button', { ...miniBtn, marginTop: '8px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
   fullBtn.setAttribute('aria-label', 'Open the full Preview and approve step for this video');
   fullBtn.style.display = onPreviewApprove ? 'block' : 'none';
   // Practice: the REAL personalization engine on this clip (not the quick text overlay), shown over the video.
-  const practiceBtn = el('button', { ...miniBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
+  const practiceBtn = el('button', { ...softBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
   practiceBtn.setAttribute('aria-label', 'Render your details onto this demo with the real personalization engine');
   practiceBtn.style.display = onPractice ? 'block' : 'none';
   approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
@@ -143,14 +151,14 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   // visitor can compare the original clip with their personalized one.
   const bar = el('div', {
     position: 'absolute', top: '8px', left: '50%', transform: 'translateX(-50%)', zIndex: '30', display: 'none',
-    background: 'rgba(0,0,0,.6)', backdropFilter: 'blur(6px)', border: `1px solid ${NEON}73`, borderRadius: '999px', padding: '2px', gap: '2px',
+    background: C.modal, border: `1px solid ${C.borderStrong}`, borderRadius: '999px', padding: '3px', gap: '3px',
   });
   bar.setAttribute('data-pz-viewbar', '');
   bar.setAttribute('role', 'group');
   bar.setAttribute('aria-label', 'Compare original and personalized');
   const viewBtns = new Map();
   for (const [key, label] of [['before', 'Before'], ['after', 'After'], ['split', 'Split']]) {
-    const b = el('button', { border: '0', background: 'transparent', color: '#fff', font: '700 10px/1 system-ui', padding: '5px 8px', borderRadius: '999px', cursor: 'pointer' }, { type: 'button', textContent: label });
+    const b = el('button', { ...chipStyle(false), minHeight: 26, padding: '0 10px', fontSize: 10 }, { type: 'button', textContent: label });
     b.addEventListener('click', () => store.setView(key));
     viewBtns.set(key, b);
     bar.appendChild(b);
@@ -160,8 +168,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     bar.style.display = enabled && !store.get().demoing ? 'flex' : 'none';
     for (const [key, b] of viewBtns) {
       b.setAttribute('aria-pressed', String(key === view));
-      b.style.background = key === view ? NEON : 'transparent';
-      b.style.color = key === view ? '#0b0b0b' : '#fff';
+      Object.assign(b.style, css({ ...chipStyle(key === view), minHeight: 26, padding: '0 10px', fontSize: 10 }));
     }
   }
   function syncApprove() {
@@ -180,11 +187,11 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     if (open) {
       if (sheet) {
         Object.assign(root.style, { top: 'auto', bottom: '0', left: '0', right: '0', width: '', maxWidth: '', height: '55%', flexDirection: 'column', alignItems: 'stretch' });
-        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${NEON}73`, padding: '8px 10px' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderRight: '0', borderTop: `1px solid ${C.borderStrong}`, padding: '8px 10px' });
       } else {
         Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '52%', height: '', flexDirection: 'row', alignItems: 'stretch' });
         // The card draws its category badge above the frame's top-left: leave that strip clear.
-        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${NEON}73`, padding: '40px 12px 12px' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '40px 12px 12px' });
       }
     } else {
       Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
@@ -236,7 +243,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     swatchRow.replaceChildren();
     swatchRow.style.display = palette.length > 1 ? 'flex' : 'none';
     if (palette.length < 2) return;
-    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: '#9aa0aa' }, { textContent: 'Brand colour' }));
+    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: C.muted }, { textContent: 'Brand colour' }));
     for (const hex of palette) {
       const b = el('button', { width: '18px', height: '18px', borderRadius: '50%', background: hex, cursor: 'pointer', padding: '0', border: hex === brand.accent ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)' }, { type: 'button' });
       b.setAttribute('aria-label', `Use brand colour ${hex}`);
@@ -262,17 +269,17 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   sampleBtn.addEventListener('click', () => store.useSample());
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
-  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = '#ff9a9a'; status.textContent = 'Could not start the real preview. Try again.'; }); });
-  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = '#ff9a9a'; status.textContent = 'Could not open the full preview. Try again.'; }); });
+  practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
+  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;
-    status.style.color = '#ff9a9a';
+    status.style.color = C.danger;
     if (!normalizeWebsiteUrl(website)) { status.textContent = 'Enter a website like acme.com'; return; }
     abort?.abort();
     abort = new AbortController();
     fillBtn.disabled = true;
-    status.style.color = '#9aa0aa';
+    status.style.color = C.muted;
     status.textContent = 'Looking…';
     try {
       store.applyBrand(await fetchBrandFromUrl(website, { signal: abort.signal }));
@@ -280,7 +287,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       status.textContent = 'Pulled your brand';
     } catch (err) {
       if (err?.name === 'AbortError') return;
-      status.style.color = '#ff9a9a';
+      status.style.color = C.danger;
       status.textContent = err?.message || 'Lookup failed';
     } finally {
       fillBtn.disabled = false;

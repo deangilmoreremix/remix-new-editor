@@ -15,6 +15,7 @@
 import { createOverlayManager, eligibleFrames, inLandingScope, CARD_FRAME_SELECTOR } from './personalizeOverlayManager.js';
 import { createPersonalizeRail } from './personalizeRail.js';
 import { personalizeStore } from './personalizeStore.js';
+import { C } from '../../features/personalization/shared/personalization/guided/tokens';
 import { onRouteChange } from '../../lib/routeUrl.js';
 
 let running = null;
@@ -28,13 +29,13 @@ function createStatusChip(store, countRails) {
   Object.assign(chip.style, {
     position: 'fixed', left: '50%', bottom: '16px', transform: 'translateX(-50%)', zIndex: '60', display: 'none',
     alignItems: 'center', gap: '10px', padding: '7px 12px', borderRadius: '999px', font: '600 12px/1 system-ui, sans-serif',
-    color: '#fff', background: 'rgba(13,13,16,.92)', border: '1px solid rgba(217,255,0,.45)', boxShadow: '0 6px 24px rgba(0,0,0,.45)',
+    color: C.text, background: C.modal, border: `1px solid ${C.borderStrong}`, boxShadow: '0 6px 24px rgba(0,0,0,.45)',
   });
   const text = document.createElement('span');
   const reset = document.createElement('button');
   reset.type = 'button';
   reset.textContent = 'Reset';
-  Object.assign(reset.style, { background: 'none', border: '0', color: '#d9ff00', cursor: 'pointer', font: 'inherit', textDecoration: 'underline', padding: '0' });
+  Object.assign(reset.style, { background: 'none', border: '0', color: C.cyan, cursor: 'pointer', font: 'inherit', textDecoration: 'underline', padding: '0' });
   reset.addEventListener('click', () => store.clear());
   chip.append(text, reset);
   document.body.appendChild(chip);

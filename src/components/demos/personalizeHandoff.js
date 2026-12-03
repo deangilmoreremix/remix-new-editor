@@ -6,16 +6,24 @@
 // stays signed-in; opening the modal is free.
 
 import { sanitizeInputs } from './personalizeLiveRecipes.js';
+import { emptyAssets } from '../../features/personalization/practice/practiceInput.js';
 
 /** Sidebar fields -> the modal's client profile. */
-export function clientFromDetails({ inputs = {}, website = '' } = {}) {
+export function clientFromDetails({ inputs = {}, website = '', brand = null } = {}) {
   const v = sanitizeInputs(inputs);
   const client = {};
   if (v.firstName) client.name = v.firstName;
   if (v.company) client.businessName = v.company;
   if (v.painPoint) client.callToAction = v.painPoint;
   if (website) client.website = website;
+  // The colour picked in the sidebar becomes the editor's brand colour, so step 4 matches what the visitor already saw.
+  if (/^#[0-9a-f]{6}$/i.test(brand?.accent || '')) client.brandColors = { primary: brand.accent };
   return client;
+}
+
+/** The discovered logo, as the editor's starting asset library (undefined when there is none). */
+export function assetsFromDetails({ brand = null } = {}) {
+  return brand?.logo ? emptyAssets(brand.logo) : undefined;
 }
 
 /** The card's demo record: the curated one by slug, else a minimal one read off the frame. */
@@ -47,6 +55,7 @@ export async function openPreviewAndApprove(frame, state, trigger = null) {
     access: 'anonymous',
     initialGuidedStep: 4,
     initialClient: clientFromDetails(state),
+    initialAssets: assetsFromDetails(state),
   });
   return true;
 }

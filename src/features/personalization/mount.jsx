@@ -319,8 +319,8 @@ if (typeof window !== 'undefined') {
  * DemoTemplateActions). `access` is 'anonymous' on the signed-out landing
  * page (OpenHiggsBolt's `?demo=1`) and 'authenticated' inside the app.
  */
-export function openDemoPersonalization(demo, { access = 'authenticated', trigger = null, initialGuidedStep, initialClient } = {}) {
-  openPersonalization({ source: buildDemoPersonalizeSource(demo), access, trigger, initialGuidedStep, initialClient })
+export function openDemoPersonalization(demo, { access = 'authenticated', trigger = null, initialGuidedStep, initialClient, initialAssets } = {}) {
+  openPersonalization({ source: buildDemoPersonalizeSource(demo), access, trigger, initialGuidedStep, initialClient, initialAssets })
 }
 
 /** GO AI Viral feed card → personalization (OpenHiggsBolt GoAiViralStudio). */
