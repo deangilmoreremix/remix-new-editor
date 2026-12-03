@@ -61,4 +61,12 @@ describe('personalization run notices', () => {
     const t = personalizationRunNotice({ flow: 'generate', runId: 'r', isModalOpen: () => { throw new Error('boom') }, notify: () => { throw new Error('boom') } })
     expect(() => { t.complete({ kind: 'video' }); t.fail('x'); t.batch({ count: 1, failed: 0 }) }).not.toThrow()
   })
+
+  it('a batch that finishes after the modal closed is judged by the modal state at that moment, not at the start', () => {
+    let open = true
+    const { n, sent } = mk({ flow: 'assets', isModalOpen: () => open })
+    open = false
+    n.batch({ count: 2, failed: 0 })
+    expect(sent[0]).toMatchObject({ type: 'personalize.assets.completed', awayOnly: false })
+  })
 })
