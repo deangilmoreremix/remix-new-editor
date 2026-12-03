@@ -49,4 +49,13 @@ describe('openVidbeeSession', () => {
       fetchImpl: async () => reply(503),
     })).rejects.toThrow('taking too long to start');
   });
+
+  it('gives up on a request that never answers, at the deadline', async () => {
+    // Real clock: the stalled request only ends when the limit aborts it (or when it is dropped, if it ignores the abort).
+    const started = Date.now();
+    const hang = (url, { signal } = {}) => new Promise((_, reject) => signal?.addEventListener('abort', () => reject(new Error('aborted'))));
+    await expect(openVidbeeSession({ base: 'https://gate', token: 't', maxMs: 30, stepMs: 5, fetchImpl: hang })).rejects.toThrow('taking too long to start');
+    await expect(openVidbeeSession({ base: 'https://gate', token: 't', maxMs: 30, stepMs: 5, fetchImpl: () => new Promise(() => {}) })).rejects.toThrow('taking too long to start');
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
 });
