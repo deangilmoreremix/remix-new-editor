@@ -1,0 +1,30 @@
+{
+  "name": "Storyboard Studio",
+  "route": "storyboard",
+  "ready": "textarea#vi-premise",
+  "processingPolls": 2,
+  "steps": [
+    {
+      "caption": "Storyboard Studio: plan a video frame by frame",
+      "wait": 1500
+    },
+    {
+      "type": {
+        "selector": "textarea#vi-premise",
+        "text": "A 30-second launch ad for a trail-running shoe"
+      },
+      "caption": "Write the premise",
+      "wait": 1200
+    },
+    {
+      "click": "button#vi-generate-btn",
+      "caption": "Press Generate storyboard",
+      "wait": 2500
+    },
+    {
+      "caption": "Each frame renders as an image",
+      "wait": 20000
+    }
+  ],
+  "result": "/media/minimax-h3/previews/kintsugi-sword-seamless-loop.jpg"
+}

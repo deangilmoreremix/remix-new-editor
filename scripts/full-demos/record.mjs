@@ -11,7 +11,7 @@
 // itself runs unchanged, so the demo shows its real controls, progress state and result screen.
 //
 // Needs ffmpeg on the PATH. Set PW_CHROMIUM_PATH to use an already installed Chromium.
-/* global document, window, localStorage, btoa, MutationObserver */
+/* global document, window, localStorage, btoa, MutationObserver, URL */
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +26,8 @@ const VIEW = { width: 1440, height: 900 };
 const OUT = path.resolve(process.env.DEMO_OUT || path.join(here, '../../node_modules/.cache/full-demos'), slug);
 const demo = JSON.parse(fs.readFileSync(path.join(here, 'demos', `${slug}.json`), 'utf8'));
 
+// Stand-in for any picture the visitor uploads: an image that already ships with the app.
+const IMAGE_STANDIN = '/media/minimax-h3/previews/kintsugi-sword-seamless-loop.jpg';
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -92,15 +94,24 @@ async function mockGeneration(context) {
   const polls = new Map();
   // `result` is a path the dev server already serves; `resultFile` is a local file (relative to this folder) served here.
   const resultUrl = demo.resultFile ? `${BASE}/__demo_media/${path.basename(demo.resultFile)}` : `${BASE}${demo.result}`;
-  if (demo.resultFile) {
-    const file = fs.readFileSync(path.join(here, demo.resultFile));
-    const type = demo.resultFile.endsWith('.mp4') ? 'video/mp4' : demo.resultFile.endsWith('.mp3') ? 'audio/mpeg' : 'image/jpeg';
-    await context.route('**/__demo_media/*', (route) => route.fulfill({ status: 200, contentType: type, headers: { ...CORS, 'accept-ranges': 'none' }, body: file }));
-  }
+  const MEDIA = { 'sample-video.mp4': 'video/mp4', 'sample-audio.mp3': 'audio/mpeg' };
+  await context.route('**/__demo_media/*', (route) => {
+    const name = path.basename(new URL(route.request().url()).pathname);
+    const file = name in MEDIA ? path.join(here, '../guide-videos/media', name) : path.join(here, demo.resultFile || '');
+    const type = MEDIA[name] || 'image/jpeg';
+    return route.fulfill({ status: 200, contentType: type, headers: { ...CORS, 'accept-ranges': 'none' }, body: fs.readFileSync(file) });
+  });
   await context.route(/\/functions\/v1\//, async (route) => {
     const req = route.request();
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
     if (!/muapi-proxy/.test(req.url())) return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: '{}' });
+    if (req.headers()['x-endpoint'] === 'upload_file' || /upload_file/.test(req.url())) {
+      // A file the visitor picked: answer with a stand-in of the same kind, so the studio shows it as uploaded.
+      const head = (req.postDataBuffer() || Buffer.alloc(0)).subarray(0, 600).toString('latin1');
+      const kind = /filename="[^"]*\.(mp4|mov|webm)/i.test(head) ? 'video' : /filename="[^"]*\.(mp3|wav|m4a)/i.test(head) ? 'audio' : 'image';
+      const url = kind === 'video' ? `${BASE}/__demo_media/sample-video.mp4` : kind === 'audio' ? `${BASE}/__demo_media/sample-audio.mp3` : `${BASE}${IMAGE_STANDIN}`;
+      return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ url, file_url: url, data: { url }, result: { url } }) });
+    }
     let body = {};
     try { body = JSON.parse(req.postData() || '{}'); } catch { /* keep {} */ }
     const endpoint = String(body.endpoint || '');
@@ -113,8 +124,25 @@ async function mockGeneration(context) {
       if (n < (demo.processingPolls ?? 2)) return json({ id: m[1], request_id: m[1], status: 'processing' });
       return json({ id: m[1], request_id: m[1], status: 'completed', outputs: [resultUrl], url: resultUrl });
     }
-    if (endpoint === 'upload_file' || /upload/i.test(endpoint)) return json({ url: resultUrl, file_url: resultUrl });
     return json({ request_id: `demo-${Date.now()}`, id: `demo-${Date.now()}`, status: 'processing' });
+  });
+}
+
+// ---- uploads: the studio stores picked files in Supabase storage; answer that host locally ---------------------
+async function mockStorage(context) {
+  const image = fs.readFileSync(path.join(here, '../../public', IMAGE_STANDIN));
+  await context.route('https://placeholder.supabase.co/**', (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
+    if (req.method() === 'POST' && url.pathname.startsWith('/storage/v1/object/')) return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ Key: url.pathname.replace('/storage/v1/object/', ''), Id: 'demo-upload' }) });
+    if (url.pathname.startsWith('/storage/v1/object/public/')) {
+      const ext = path.extname(url.pathname).toLowerCase();
+      const media = { '.mp4': ['video/mp4', 'sample-video.mp4'], '.webm': ['video/mp4', 'sample-video.mp4'], '.mov': ['video/mp4', 'sample-video.mp4'], '.mp3': ['audio/mpeg', 'sample-audio.mp3'], '.wav': ['audio/mpeg', 'sample-audio.mp3'] }[ext];
+      if (media) return route.fulfill({ status: 200, contentType: media[0], headers: CORS, body: fs.readFileSync(path.join(here, '../guide-videos/media', media[1])) });
+      return route.fulfill({ status: 200, contentType: 'image/jpeg', headers: CORS, body: image });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: '[]' });
   });
 }
 
@@ -125,6 +153,7 @@ async function run() {
   const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   const context = await browser.newContext({ viewport: VIEW, recordVideo: { dir: OUT, size: VIEW } });
   await mockGeneration(context);
+  await mockStorage(context);
   const page = await context.newPage();
   // A placeholder key keeps the "set up your API keys" screen away (it is never valid), and a stand-in signed-in user
   // with legacy access satisfies the studio's access check. No real account or key is involved.
@@ -139,6 +168,7 @@ async function run() {
   });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message.slice(0, 120)));
+  if (process.env.DEMO_DEBUG) { page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  [console]', m.text().slice(0, 200))); page.on('requestfailed', (r) => console.log('  [requestfailed]', r.url().slice(0, 120))); }
 
   await page.goto(`${BASE}/?dev=#/${demo.route}`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector(demo.ready || 'textarea', { timeout: 90000 });
@@ -149,17 +179,43 @@ async function run() {
   await sleep(600);
 
   for (const [i, step] of demo.steps.entries()) {
+   try {
     if ('caption' in step) await caption(page, step.caption);
     if (step.move) await glideTo(page, step.move);
-    if (step.click) { await glideTo(page, step.click); await sleep(250); await page.locator(step.click).first().click(); }
+    if (step.click) { await glideTo(page, step.click); await sleep(250); await page.mouse.click(mouse.x, mouse.y); }
     if (step.type) {
       await glideTo(page, step.type.selector);
       await page.locator(step.type.selector).first().click();
       await page.locator(step.type.selector).first().pressSequentially(step.type.text, { delay: step.type.delay ?? 55 });
     }
+    if (step.chooser) {
+      // The visitor clicks the upload button and picks a file in the system dialog.
+      if (step.chooser.open) { await glideTo(page, step.chooser.open); await sleep(250); await page.mouse.click(mouse.x, mouse.y); await sleep(900); }
+      await glideTo(page, step.chooser.click);
+      await sleep(250);
+      const file = path.resolve(here, step.chooser.file);
+      try {
+        const [chooser] = await Promise.all([page.waitForEvent('filechooser', { timeout: 4000 }), page.mouse.click(mouse.x, mouse.y)]);
+        await chooser.setFiles(file);
+      } catch {
+        // Some studios keep the file input hidden next to the button and never open a dialog.
+        await page.locator('input[type=file]').first().setInputFiles(file);
+      }
+    }
+    if (step.upload) {
+      // Hand the studio a file the way a visitor would pick one; the upload call itself is answered locally.
+      const input = page.locator(step.upload.selector || 'input[type=file]').first();
+      await input.setInputFiles(path.resolve(here, step.upload.file));
+    }
+    // Wait for text in the studio itself, never in this script's own caption layer.
+    if (step.waitText) await page.waitForFunction((re) => new RegExp(re, 'i').test([...document.body.children].filter((e) => e.id !== '__demo').map((e) => e.innerText || '').join(' ')), step.waitText, { timeout: step.timeout ?? 60000 });
     if (step.waitFor) await page.waitForSelector(step.waitFor, { timeout: step.timeout ?? 60000, state: 'visible' });
     await sleep(step.wait ?? 600);
     process.stdout.write(`  step ${i + 1}/${demo.steps.length}\r`);
+   } catch (e) {
+    await page.screenshot({ path: path.join(OUT, 'failed.png') }).catch(() => {});
+    throw new Error(`step ${i + 1} failed: ${e.message}. Screenshot: ${path.join(OUT, 'failed.png')}`, { cause: e });
+   }
   }
   await caption(page, '');
   await sleep(800);
@@ -173,4 +229,4 @@ async function run() {
   console.log(`\n${slug}: ${Number(secs).toFixed(1)}s, ${(fs.statSync(mp4).size / 1024).toFixed(0)} KB -> ${mp4}${errors.length ? `\n  page errors: ${errors.slice(0, 3).join(' | ')}` : ''}`);
 }
 
-run().catch((e) => { console.error(e); process.exit(1); });
+run().catch((e) => { console.error(String(e.message || e).split('\n')[0]); process.exit(1); });

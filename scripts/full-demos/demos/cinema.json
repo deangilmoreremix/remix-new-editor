@@ -1,0 +1,9 @@
+{ "name": "Cinema Studio", "route": "cinema", "ready": "textarea[aria-label='Cinema prompt']",
+  "resultFile": "../guide-videos/media/sample-video.mp4", "processingPolls": 3,
+  "steps": [
+    { "caption": "Cinema Studio: direct a cinematic shot", "wait": 1800 },
+    { "type": { "selector": "textarea[aria-label='Cinema prompt']", "text": "Slow dolly-in on a beauty macro: soft brushes and sparkling highlights, shallow depth of field" }, "caption": "Describe the shot", "wait": 1200 },
+    { "move": "button[aria-label='Generate cinema shot']", "caption": "Camera, lens and style are set from the builder", "wait": 1500 },
+    { "click": "button[aria-label='Generate cinema shot']", "caption": "Press Generate", "wait": 3000 },
+    { "waitText": "Video ready|ready", "timeout": 45000, "caption": "The finished shot plays in the canvas", "wait": 6000 }
+  ] }

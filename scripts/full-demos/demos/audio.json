@@ -1,0 +1,8 @@
+{ "name": "Audio Studio", "route": "audio", "ready": "textarea[aria-label='Audio prompt']",
+  "resultFile": "../guide-videos/media/sample-audio.mp3", "processingPolls": 3,
+  "steps": [
+    { "caption": "Audio Studio: music, speech and sound effects", "wait": 1500 },
+    { "type": { "selector": "textarea[aria-label='Audio prompt']", "text": "Warm lo-fi beat with soft piano, relaxed and cinematic" }, "caption": "Describe the sound", "wait": 1200 },
+    { "click": "button[aria-label='Generate audio']", "caption": "Press Generate", "wait": 3000 },
+    { "waitText": "Audio ready|Saved to your library", "timeout": 45000, "caption": "The audio is ready to play", "wait": 5000 }
+  ] }
