@@ -4,6 +4,7 @@
  * Loaded lazily the first time a visitor asks for it, so the landing page does not carry Remotion.
  */
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { validateAudioFile } from '../shared/personalization/guided/audioTrack'
 import { createRoot } from 'react-dom/client'
 import { createPortal } from 'react-dom'
 import { BeforeAfterPreview } from '../shared/personalization/preview/BeforeAfterPreview'
@@ -156,13 +157,72 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
   )
 }
 
+/** Sound: the visitor's own music (stays in their browser), volume, muting the demo's sound, and a speech preview. */
+function SoundTab({ opts, set }) {
+  const fileRef = useRef(null)
+  const [error, setError] = useState('')
+  const [speaking, setSpeaking] = useState(false)
+  const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
+  const line = opts.headline || ''
+  useEffect(() => () => { try { window.speechSynthesis?.cancel() } catch { /* ignore */ } }, [])
+  const pick = (e) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    const problem = validateAudioFile(f)
+    if (problem) { setError(problem); return }
+    setError('')
+    if (opts.music?.url) URL.revokeObjectURL(opts.music.url)
+    set({ music: { url: URL.createObjectURL(f), name: f.name, volume: opts.music?.volume ?? 0.5 } })
+  }
+  const clear = () => { if (opts.music?.url) URL.revokeObjectURL(opts.music.url); set({ music: null }) }
+  const speak = () => {
+    try {
+      window.speechSynthesis.cancel()
+      const u = new SpeechSynthesisUtterance(line || 'Welcome. This is your personalized video.')
+      u.onend = () => setSpeaking(false)
+      u.onerror = () => setSpeaking(false)
+      setSpeaking(true)
+      window.speechSynthesis.speak(u)
+    } catch { setSpeaking(false) }
+  }
+  return (
+    <div>
+      <div style={label}>Your music</div>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button type="button" onClick={() => fileRef.current?.click()} style={{ ...segBtn(false), borderRadius: 999 }}>{opts.music ? 'Change music' : 'Add music'}</button>
+        {opts.music && <button type="button" onClick={clear} style={{ ...segBtn(false), borderRadius: 999 }}>Remove</button>}
+      </div>
+      <input ref={fileRef} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" aria-label="Music file" hidden onChange={pick} />
+      <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>MP3, M4A, WAV, OGG or AAC up to 25 MB. It stays in your browser and is never uploaded.</div>
+      {error && <div role="alert" style={{ marginTop: 6, font: '12px system-ui', color: '#fca5a5' }}>{error}</div>}
+      {opts.music && (
+        <div>
+          <div style={{ ...label }}>{opts.music.name} · volume</div>
+          <input aria-label="Music volume" type="range" min="0" max="1" step="0.05" value={opts.music.volume} onChange={(e) => set({ music: { ...opts.music, volume: Number(e.target.value) } })} style={{ width: '100%' }} />
+        </div>
+      )}
+      <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 12 }}>
+        <input type="checkbox" checked={!!opts.videoMuted} onChange={(e) => set({ videoMuted: e.target.checked })} /> Mute the demo&apos;s own sound
+      </label>
+      {canSpeak && (
+        <div>
+          <div style={label}>Hear it</div>
+          <button type="button" onClick={speak} disabled={speaking} style={{ ...segBtn(false), borderRadius: 999 }}>{speaking ? 'Speaking...' : 'Hear my headline'}</button>
+          <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Preview only, with your browser&apos;s voice. It is not added to the downloaded video.</div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const state = useSyncExternalStore(store.subscribe, store.get, store.get)
   const [photoUrl, setPhotoUrl] = useState('')
   // The card is too small for the advanced viewer's chrome, so the practice view opens the full-size studio.
   const studio = true
   const [tab, setTab] = useState('style')
-  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, style: { ...EMPTY_STYLE } })
+  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, style: { ...EMPTY_STYLE } })
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
@@ -186,7 +246,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
         {/* The modal's own Before/After viewer: Compare (synced split) or Switch, no provider needed. */}
         <div style={studio ? undefined : { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 6px 6px', boxSizing: 'border-box' }}>
           <div style={{ width: '100%' }}>
-            <BeforeAfterPreview key={studio ? 'studio' : 'card'} inputProps={inputProps} defaultMode={studio ? 'split' : 'toggle'} initialSide="after" />
+            <BeforeAfterPreview key={studio ? 'studio' : 'card'} inputProps={inputProps} defaultMode={typeof window !== 'undefined' && window.innerWidth < 700 ? 'toggle' : 'split'} initialSide="after" />
           </div>
         </div>
         <div style={{ position: 'absolute', top: studio ? 8 : 4, right: 8, display: 'flex', gap: 6, zIndex: 5 }}>
@@ -196,7 +256,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
       {studio && (
         <div style={{ flex: '0 1 340px', minWidth: 260, color: '#fff', font: '13px system-ui' }}>
           <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
-            {[['style', 'Style'], ['scenes', 'Scenes and effects'], ['edit', 'Edit'], ['make', 'Make']].map(([id, name]) => (
+            {[['style', 'Style'], ['scenes', 'Scenes and effects'], ['edit', 'Edit'], ['sound', 'Sound'], ['make', 'Make']].map(([id, name]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={chip(tab === id)}>{name}</button>
             ))}
           </div>
@@ -222,6 +282,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           )}
           {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={setPhotoUrl} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
+          {tab === 'sound' && <SoundTab opts={opts} set={set} />}
           {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
         </div>
       )}

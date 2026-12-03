@@ -12,6 +12,7 @@ import { closestAspectRatio } from '../shared/personalization/preview/fitSetting
 import { DEFAULT_PREVIEW_BRAND_COLORS } from '../shared/personalization/preview/types';
 import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming';
 import { applyReelStyle } from './reelStyle.js';
+import { newAudioTrack } from '../shared/personalization/preview/audioMix';
 
 /** Longest practice video: keeps the in-browser render quick. */
 export const MAX_PRACTICE_SECONDS = 30;
@@ -49,7 +50,7 @@ export function clientProfileFrom({ inputs = {}, website = '' } = {}) {
  * @param {{videoUrl:string, poster?:string, title?:string, width?:number, height?:number}} clip
  * @param {{inputs?:object, brand?:object, website?:string}} state
  * @param {{layout?:string, look?:string, aspect?:string, shade?:number, animation?:string, headline?:string,
- *          showEndCard?:boolean, style?:object, photoUrl?:string, trimStart?:number, length?:number, rate?:number}} [options]  the visitor's practice choices
+ *          showEndCard?:boolean, style?:object, photoUrl?:string, music?:{url:string,name?:string,volume?:number}, videoMuted?:boolean, trimStart?:number, length?:number, rate?:number}} [options]  the visitor's practice choices
  */
 export function buildPracticeInput(clip, state, options = {}) {
   const brand = state.brand || {};
@@ -97,6 +98,12 @@ export function buildPracticeInput(clip, state, options = {}) {
       }),
     };
   }
+  // Sound: the visitor's own music file (blob URL, never uploaded) and whether the demo's own sound plays.
+  if (options.music?.url) {
+    const vol = Math.min(1, Math.max(0, Number.isFinite(options.music.volume) ? options.music.volume : 0.5));
+    settings = { ...settings, audioTracks: [newAudioTrack({ url: options.music.url, name: options.music.name || 'Music', kind: 'music', volume: vol, fadeIn: 1, fadeOut: 1.5 })] };
+  }
+  if (options.videoMuted) settings = { ...settings, videoMuted: true };
   const profile = clientProfileFrom(state);
   settings = applyReelStyle(settings, options.style, {
     businessName: profile.businessName, headline: options.headline || profile.productService || profile.offer,

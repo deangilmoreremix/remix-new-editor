@@ -47,4 +47,12 @@ describe('buildPracticeInput', () => {
     expect(buildPracticeInput(long, state, { length: 3 }).settings.durationInFrames).toBe(3 * 30);
     expect(buildPracticeInput(long, state).settings.videoRate).toBeUndefined();
   });
+
+  it('adds the visitor music as a faded track and can mute the demo sound', () => {
+    const input = buildPracticeInput(clip, state, { music: { url: 'blob:x', name: 'Song', volume: 0.3 }, videoMuted: true });
+    const [track] = input.settings.audioTracks;
+    expect(track).toMatchObject({ url: 'blob:x', kind: 'music', volume: 0.3, fadeIn: 1 });
+    expect(input.settings.videoMuted).toBe(true);
+    expect(buildPracticeInput(clip, state, {}).settings.audioTracks ?? []).toHaveLength(0);
+  });
 });
