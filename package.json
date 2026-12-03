@@ -68,6 +68,7 @@
     "capture:videos": "playwright test --config=playwright.guide-videos.config.js --trace off --output=node_modules/.cache/guide-video-capture",
     "capture:timeline-demo": "playwright test --config=playwright.timeline-demo.config.js",
     "cut:timeline-demo": "node scripts/timeline-demo/cut-clips.mjs",
+    "narrate:timeline-demo": "node scripts/timeline-demo/narration-durations.mjs && node scripts/timeline-demo/mix-narration.mjs",
     "publish:timeline-demo": "node scripts/timeline-demo/publish-clips.mjs",
     "assemble:videos": "node scripts/guide-videos/assemble.mjs",
     "check:narration": "node scripts/guide-videos/validate-narration.mjs",
