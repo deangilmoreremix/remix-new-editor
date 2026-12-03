@@ -1253,6 +1253,7 @@ generateBtn.type = 'button';
       denoise_strength: advancedSettings.denoiseStrength,
       effect_strength: advancedSettings.effectStrength,
       cfg_scale: advancedSettings.cfgScale,
+      studioType: 'effects',
     };
 
     let profiles = null;
