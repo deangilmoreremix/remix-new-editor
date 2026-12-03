@@ -1221,6 +1221,17 @@ describe('DemoPersonalizeProvider generation flows', () => {
       expect(ctx.generation.status).toBe('error')
       expect(ctx.generation.errorMessage).toContain('OpenAI API key')
     })
+
+    it('exposes isOpenRef so run notices see the modal as closed after it unmounts', async () => {
+      localStorage.clear()
+      await renderProvider()
+      const c = () => (window as any).__personalizationCtx
+      expect(c().isOpenRef.current).toBe(false)
+      await act(async () => { c().openPersonalize({ source: imageSource }) })
+      expect(c().isOpenRef.current).toBe(true)
+      await act(async () => { c().closePersonalize() })
+      expect(c().isOpenRef.current).toBe(false)
+    })
   })
 })
 
@@ -3091,4 +3102,5 @@ describe('review fixes: approved options, stale sessions, saved-asset removal', 
     expect(assets.logos.map((a: any) => a.id)).toEqual(['logo-1'])
     expect(assets.primaryLogo?.id).toBe('logo-1')
   })
+
 })
