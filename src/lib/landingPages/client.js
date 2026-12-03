@@ -75,7 +75,8 @@ export async function updatePage(client, id, patch = {}) {
   // publish counts, never a save or an unpublish. The key includes the save time, so publishing again later is a new record.
   if (patch.published === true && data?.published === true) {
     try {
-      notify({ type: 'landing.published', category: 'personalization', title: 'Page published', message: `${String(data.title || 'Your page').slice(0, 80)} is live.`, url: pageUrl(data.id, ''), resourceType: 'landing_page', resourceId: String(data.id), dedupe: `landing.published:${data.id}:${Date.parse(data.updated_at || '') || Date.now()}` });
+      notify({ type: 'landing.published', category: 'personalization', title: 'Page published', message: 'Your page is live.', // not the page title: it is usually a business name, and push text can appear on a lock screen
+         url: pageUrl(data.id, ''), resourceType: 'landing_page', resourceId: String(data.id), dedupe: `landing.published:${data.id}:${Date.parse(data.updated_at || '') || Date.now()}` });
     } catch { /* a notification problem never fails a publish */ }
   }
   return data;

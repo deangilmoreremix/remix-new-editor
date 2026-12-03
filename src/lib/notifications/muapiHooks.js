@@ -13,6 +13,8 @@
  */
 
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+// Event types allow lowercase letters, digits, `_` and `.` only (the bus and the database both enforce it), so `video-tools` becomes `video_tools`.
+const typeKey = (studioType) => String(studioType).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 
 /** studioType -> how a job in it is announced. `route` must be a real page (checked by the tests against STUDIO_ROUTES). */
 export const STUDIO_NOTICES = Object.freeze({
@@ -50,9 +52,9 @@ export function jobEvents(studioType, { rid, url, error } = {}) {
   if (!info) return null;
   const base = { category: info.category, route: info.route, awayOnly: true, resourceType: 'generation', resourceId: rid || undefined };
   if (error) {
-    return { ...base, type: `studio.${studioType}.failed`, priority: 'high', title: `${info.label} failed`, message: clip(error, 140) || 'The generation did not finish.', url: info.route, dedupe: `job:${rid}:failed` };
+    return { ...base, type: `studio.${typeKey(studioType)}.failed`, priority: 'high', title: `${info.label} failed`, message: clip(error, 140) || 'The generation did not finish.', url: info.route, dedupe: `job:${rid}:failed` };
   }
-  return { ...base, type: `studio.${studioType}.completed`, priority: 'normal', title: `${info.label} ready`, message: 'Your generation finished. Open the Library to see it.', url: '/library', dedupe: rid ? `job:${rid}` : undefined };
+  return { ...base, type: `studio.${typeKey(studioType)}.completed`, priority: 'normal', title: `${info.label} ready`, message: 'Your generation finished. Open the Library to see it.', url: '/library', dedupe: rid ? `job:${rid}` : undefined };
 }
 
 /** Announce a job a studio recovered after the page was reopened (same key as the live path, so it is recorded once). */

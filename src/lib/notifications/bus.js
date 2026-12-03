@@ -108,25 +108,33 @@ export function createNotifier({
   async function present(evt) {
     const prefs = getPrefs() || {};
     const out = { toast: false, native: false, sound: false, vibrate: false };
-    if (evt.silent) return out;
-    if (evt.replaces && toasts.has(evt.replaces)) { closeToast(toasts.get(evt.replaces)); toasts.delete(evt.replaces); lastProgress.delete(evt.replaces); } // this event ends that job
-    if (prefs.highPriorityOnly && evt.priority !== 'high' && evt.priority !== 'urgent') return out;
-    if (evt.awayOnly && !isAway(evt)) return out; // the person is watching it happen: the page itself shows the result
     const text = evt.message ? `${evt.title}: ${evt.message}` : evt.title;
 
+    // 1. Ending or updating a toast that is ALREADY on screen comes first and ignores every filter below (silent, high-priority-only,
+    //    "away only"). Otherwise a job that ends while the person has come back to the page, or one that fails silently, would leave
+    //    its progress toast stuck on screen for good (a progress toast has no timer of its own).
+    if (evt.replaces && toasts.has(evt.replaces)) { closeToast(toasts.get(evt.replaces)); toasts.delete(evt.replaces); lastProgress.delete(evt.replaces); } // this event ends that job
     if (evt.progress != null && toasts.has(evt.key)) {
       const pct = Math.round(Math.min(1, Math.max(0, evt.progress)) * 100);
       const t = now();
       if (evt.progress < 1 && t - (lastProgress.get(evt.key) ?? -Infinity) < progressEveryMs) return out; // at most one visible update a second
       if (updateToast(toasts.get(evt.key), `${text} (${pct}%)`)) {
         lastProgress.set(evt.key, t); out.toast = true;
-        if (evt.progress >= 1) { // finished: leave the final text a moment, then close (a progress toast has no timer of its own)
+        if (evt.progress >= 1) { // finished: leave the final text a moment, then close
           const el = toasts.get(evt.key); toasts.delete(evt.key); lastProgress.delete(evt.key);
           setTimeout(() => closeToast(el), finishedToastMs);
         }
         return out;
       }
     }
+
+    // 2. Filters that decide whether to START presenting something new.
+    if (evt.silent) return out;
+    if (prefs.highPriorityOnly && evt.priority !== 'high' && evt.priority !== 'urgent') return out;
+    if (evt.awayOnly && !isAway(evt)) return out; // the person is watching it happen: the page itself shows the result
+    // A running-progress tick is only ever a toast. A desktop alert, sound or vibration for every tick would be one per renderer
+    // callback (dozens a second) in a background tab; the final result is what gets announced there.
+    if (evt.progress != null && evt.progress < 1 && !visible()) return out;
     if (!(await (crossTab ? crossTab.claim(evt.key) : true))) return out; // another tab presents this one
     crossTab?.post({ t: 'shown', key: evt.key });
 

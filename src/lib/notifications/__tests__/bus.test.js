@@ -255,3 +255,52 @@ describe('web and e-mail addresses never reach a notification', () => {
     expect(setup().n.notify({ type: 'a.b', title: 'https://only-an-address.example', dedupe: 'leak2' })).toBeNull();
   });
 });
+
+describe('progress toasts that are already on screen are always finished', () => {
+  const loc = (pathname) => ({ pathname });
+  function mk2(envOver = {}, prefs = {}) {
+    const shown = []; const dismissed = []; const nativeShown = [];
+    const env = { document: { visibilityState: 'visible' }, navigator: { onLine: true, vibrate: vi.fn(() => true), serviceWorker: { getRegistration: async () => ({ showNotification: async (...a) => { nativeShown.push(a); } }) } }, location: loc('/video'), Notification: Object.assign(function N() {}, { permission: 'granted' }), ...envOver };
+    const showToast = vi.fn((text) => { const el = { spans: [{ textContent: '' }, { textContent: text }], querySelectorAll: () => el.spans }; shown.push({ text, el }); return el; });
+    let t = 1000;
+    const n = createNotifier({ env, getClient: async () => ({ rpc: vi.fn(async () => ({ error: null })) }), getUserId: () => 'u1', showToast, dismissToast: (el) => dismissed.push(el), crossTab: null, sound: { play: vi.fn(() => true) }, now: () => t, getPrefs: () => ({ toasts: true, desktop: true, vibrate: true, sound: {}, ...prefs }) });
+    return { n, env, shown, dismissed, nativeShown, showToast, tick: (ms) => { t += ms; } };
+  }
+  const P = { type: 'studio.export.progress', category: 'video_production', title: 'Exporting', route: '/timeline', awayOnly: true, dedupe: 'e1' };
+
+  it('the person comes back to the page mid-job: the final event still finishes and closes the toast that was shown while they were away', async () => {
+    vi.useFakeTimers(); const s = mk2({ location: loc('/video') }); // away from /timeline: the progress toast is shown
+    await s.n.notify({ ...P, progress: 0.2 }).shown; expect(s.shown).toHaveLength(1);
+    s.env.location = loc('/timeline');                               // back on the page: awayOnly would now hide new events
+    await s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 }).shown;
+    expect(s.shown).toHaveLength(1); expect(s.shown[0].el.spans[1].textContent).toBe('Export ready (100%)');
+    vi.advanceTimersByTime(4100); expect(s.dismissed).toEqual([s.shown[0].el]); vi.useRealTimers();
+  });
+  it('a failure that is silent (HyperFrames already told the person) still closes the job\'s progress toast', async () => {
+    const s = mk2({ location: loc('/video') });
+    await s.n.notify({ ...P, progress: 0.4 }).shown;
+    await s.n.notify({ type: 'studio.export.failed', category: 'video_production', title: 'Export failed', silent: true, replaces: 'e1', dedupe: 'e1:failed' }).shown;
+    expect(s.dismissed).toEqual([s.shown[0].el]); expect(s.shown).toHaveLength(1);                 // closed, and nothing new shown
+  });
+  it('a failure closes the progress toast even when high-priority-only would hide a normal event', async () => {
+    const s = mk2({ location: loc('/video') }, { highPriorityOnly: true });
+    await s.n.notify({ ...P, priority: 'high', progress: 0.4 }).shown;
+    await s.n.notify({ type: 'studio.export.failed', category: 'video_production', title: 'Export failed', priority: 'normal', replaces: 'e1', dedupe: 'e1:failed' }).shown;
+    expect(s.dismissed).toHaveLength(1);
+  });
+});
+
+describe('a background tab gets one desktop alert for a job, not one per progress tick', () => {
+  it('twenty progress ticks and a finish: a single native alert, for the finish', async () => {
+    const hidden = { document: { visibilityState: 'hidden' } };
+    const nativeShown = [];
+    const env = { ...hidden, navigator: { onLine: true, serviceWorker: { getRegistration: async () => ({ showNotification: async (...a) => { nativeShown.push(a); } }) } }, location: { pathname: '/video' }, Notification: Object.assign(function N() {}, { permission: 'granted' }) };
+    let t = 1000;
+    const n = createNotifier({ env, getClient: async () => ({ rpc: vi.fn(async () => ({ error: null })) }), getUserId: () => 'u1', showToast: vi.fn(), crossTab: null, sound: { play: vi.fn() }, now: () => t, getPrefs: () => ({ toasts: true, desktop: true }) });
+    const P = { type: 'studio.export.progress', category: 'video_production', title: 'Exporting', awayOnly: true, route: '/timeline', dedupe: 'bg1' };
+    for (let i = 1; i <= 20; i += 1) { const r = n.notify({ ...P, progress: i / 25 }); await r.shown; t += 50; }
+    expect(nativeShown).toHaveLength(0);
+    await n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 }).shown;
+    expect(nativeShown).toHaveLength(1); expect(nativeShown[0][0]).toBe('Export ready');
+  });
+});

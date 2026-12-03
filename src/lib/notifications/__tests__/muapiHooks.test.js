@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { installMuapiNotifications, jobEvents, notifyResumedJob, notifyResumedFailure, STUDIO_NOTICES } from '../muapiHooks.js';
 import { STUDIO_ROUTES } from '../../studioRoutes.js';
+import { createNotifier } from '../bus.js';
 
 // A stand-in with the same method shapes as src/lib/muapi.js: each method reports its request id, then resolves or throws.
 function fakeMuapi(script = {}) {
@@ -52,7 +53,7 @@ describe('installMuapiNotifications', () => {
   it('covers audio, lip-sync and the shared submit-and-poll path (Recast, motion control) by studio type', async () => {
     const notify = vi.fn(); const m = fakeMuapi(); installMuapiNotifications({ muapi: m, notify });
     await m.generateAudio({}); await m.processLipSync({}); await m._submitAndPoll('ep', {}, {}, undefined, { studioType: 'personalize-recast' });
-    expect(notify.mock.calls.map((c) => [c[0].type, c[0].route])).toEqual([['studio.audio.completed', '/audio'], ['studio.lipsync.completed', '/lipsync'], ['studio.personalize-recast.completed', '/personalizer']]);
+    expect(notify.mock.calls.map((c) => [c[0].type, c[0].route])).toEqual([['studio.audio.completed', '/audio'], ['studio.lipsync.completed', '/lipsync'], ['studio.personalize_recast.completed', '/personalizer']]);
   });
   it('does not announce a studio type it does not know (chat, validation, training...) or a result with no output or no request id', async () => {
     const notify = vi.fn(); const m = fakeMuapi({ url: '' }); installMuapiNotifications({ muapi: m, notify });
@@ -99,5 +100,24 @@ describe('resumed jobs', () => {
     notifyResumedFailure(notify, job, new Error('Request cancelled')); notifyResumedJob(notify, { requestId: 'z', studioType: 'chat' }, 'u'); notifyResumedJob(notify, job, '');
     expect(notify).toHaveBeenCalledTimes(2);
     expect(() => notifyResumedJob(() => { throw new Error('x'); }, job, 'u')).not.toThrow();
+  });
+});
+
+describe('every announced studio produces an event the REAL bus accepts', () => {
+  // The bus and the database only allow lowercase letters, digits, "_" and "." in a type. A studio id with a hyphen
+  // (video-tools, cinema-template, personalize-recast ...) used to produce a type that was silently rejected.
+  it('success and failure events for every studio pass the bus validation and keep their hyphen-free types', () => {
+    const accepted = [];
+    const n = createNotifier({ env: { document: { visibilityState: 'hidden' }, navigator: { onLine: true } }, getClient: async () => ({ rpc: async () => ({ error: null }) }), getUserId: () => '', showToast: null, getPrefs: () => ({}), crossTab: null, now: (() => { let t = 0; return () => (t += 10000); })() });
+    for (const type of Object.keys(STUDIO_NOTICES)) {
+      for (const ev of [jobEvents(type, { rid: `r-${type}`, url: 'https://cdn/x' }), jobEvents(type, { rid: `r-${type}`, error: 'boom' })]) {
+        expect(ev.type, type).toMatch(/^[a-z][a-z0-9_.]{0,63}$/);
+        const r = n.notify(ev);
+        expect(r, `${ev.type} was rejected by the bus`).not.toBeNull();
+        accepted.push(ev.type);
+      }
+    }
+    expect(accepted).toContain('studio.video_tools.completed'); expect(accepted).toContain('studio.cinema_template.failed'); expect(accepted).toContain('studio.personalize_faceswap.completed');
+    expect(new Set(accepted).size).toBe(accepted.length);
   });
 });

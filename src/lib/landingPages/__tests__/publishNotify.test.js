@@ -19,7 +19,8 @@ describe('publishing a landing page', () => {
     await updatePage(client, 'pg_12345678', { published: true });
     expect(notify).toHaveBeenCalledTimes(1);
     const e = notify.mock.calls[0][0];
-    expect(e).toMatchObject({ type: 'landing.published', category: 'personalization', title: 'Page published', message: 'Spring promo is live.', url: '/p/pg_12345678', resourceType: 'landing_page', resourceId: 'pg_12345678' });
+    expect(e).toMatchObject({ type: 'landing.published', category: 'personalization', title: 'Page published', message: 'Your page is live.', url: '/p/pg_12345678', resourceType: 'landing_page', resourceId: 'pg_12345678' });
+    expect(JSON.stringify(e)).not.toContain('Spring promo');                   // the page title (often a business name) stays out of the text
     expect(e.url).toMatch(/^\/[^/\\]/);                                       // never an absolute address: the bus would refuse it
     expect(e.dedupe).toBe(`landing.published:pg_12345678:${Date.parse('2026-12-03T10:00:00Z')}`);
   });
