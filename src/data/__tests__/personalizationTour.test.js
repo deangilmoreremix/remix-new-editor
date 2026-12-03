@@ -66,8 +66,8 @@ describe('personalization tour files', () => {
       expect(keys.has(l.chapter), l.key).toBe(true);
       expect(l.text.split(/\s+/).length, l.key).toBeLessThanOrEqual(l.maxWords);
     }
-    // Lines that have been recorded are captioned with their spoken text.
-    for (const key of ['entry', 'find-by-location', 'scrape-website', 'review-assets', 'advanced', 'choose-video', 'preview-edit', 'approve-render-done', 'paid-options', 'result']) {
+    // Every voiceover line is captioned with its spoken text.
+    for (const key of lines.map((l) => l.key)) {
       expect(vtt.includes(lines.find((l) => l.key === key).text), key).toBe(true);
     }
   });

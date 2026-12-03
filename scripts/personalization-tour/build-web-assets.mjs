@@ -91,11 +91,11 @@ for (const m of marks.marks) {
   if (end <= start) continue;
   const lines = spoken.filter((l) => l.chapter === m.key);
   if (!lines.length) { cues.push(`${stamp(start)} --> ${stamp(end)}\n${chapter.title}. ${chapter.summary}`); continue; }
-  // Narrated chapter: one cue per spoken line, then the chapter summary for any stretch that has no narration.
+  // Narrated chapter: one cue per spoken line, and no caption once the line has been spoken.
   let at = start;
   const early = lines.filter((l) => !l.fromEnd);
   if (!early.length) { const cut = Math.min(...lines.map((l) => l.at)); cues.push(`${stamp(at)} --> ${stamp(cut)}\n${chapter.title}. ${chapter.summary}`); at = cut; }
-  lines.forEach((l, i) => { const to = i + 1 < lines.length ? lines[i + 1].at : end; cues.push(`${stamp(Math.max(at, l.at - 0.2))} --> ${stamp(to)}\n${l.text}`); at = to; });
+  lines.forEach((l, i) => { const to = i + 1 < lines.length ? lines[i + 1].at : end; cues.push(`${stamp(Math.max(at, l.at - 0.2))} --> ${stamp(Math.min(to, l.at + l.len + 0.6))}\n${l.text}`); at = to; });
 }
 fs.writeFileSync(path.join(DEST, 'tour.vtt'), `WEBVTT\n\n${cues.join('\n\n')}\n`);
 
