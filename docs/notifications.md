@@ -79,6 +79,7 @@ service-role only. Public landing pages cannot create notifications; their leads
 * **iPhone / iPad** web push works only for the site added to the Home Screen (iOS 16.4+). The center explains this.
 * **Background Sync / Periodic Sync** are Chromium features and not guaranteed to run; the app also syncs on focus and reconnect.
 * **Push `sent` means the push service accepted the message**, not that a person saw it. The delivery log says exactly that.
+* The website-discovery push is sent even if a visible window is already on `/leadfinder`: unlike the in-page notices it has no "away only" check, because the stored event does not carry the route and the service worker does not look at open windows. Telling the service worker to skip it is a separate change.
 * Real delivery to a browser, iOS Home Screen push and Safari/Firefox behaviour are NOT covered by automated tests: they need a
   real device (see `docs/SETUP_CHECKLIST.md`, section 5).
 * Push text can appear on a lock screen. It contains an alert title and summary, never keys or tokens. Alerts that name a
