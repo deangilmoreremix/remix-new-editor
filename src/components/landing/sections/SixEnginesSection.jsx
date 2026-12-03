@@ -5,9 +5,10 @@ const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&
 
 const ENGINE_CLIPS = {
   create: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
-  enhance: ['c11-vfx-effects', 'AI VFX and Effects studios'],
+  enhance: ['c11c-effects', 'Effects Studio'],
   produce: ['c06-director', 'The Director studio'],
   localize: ['c10-lip-sync', 'Lip Sync Studio'],
+  automate: ['c13-video-agent', 'The Video Agent studio'],
   scale: ['c12-templates', 'The template library']
 };
 

@@ -13,9 +13,11 @@ const APP_CLIPS = {
   avatar: ['c09-avatar', 'Avatar Studio'],
   'lip-sync': ['c10-lip-sync', 'Lip Sync Studio'],
   lipsync: ['c10-lip-sync', 'Lip Sync Studio'],
-  'ai-vfx': ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  vfx: ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  effects: ['c11-vfx-effects', 'AI VFX and Effects studios'],
+  'ai-vfx': ['c11b-ai-vfx', 'AI VFX Studio effect picker'],
+  vfx: ['c11b-ai-vfx', 'AI VFX Studio effect picker'],
+  effects: ['c11c-effects', 'Effects Studio'],
+  'video-agent': ['c13-video-agent', 'The Video Agent studio'],
+  'website-builder': ['c14-website-builder', 'Website Builder studio prompt screen'],
   templates: ['c12-templates', 'The template library']
 };
 
