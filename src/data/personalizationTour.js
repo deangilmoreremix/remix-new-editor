@@ -8,7 +8,8 @@
 // section, the /studios/<slug> guide pages and the Academy "Studio Tours" track. The chapter text is written from
 // the feature pages (askKb: personalizer, leadfinder, find-my-brand, outreach).
 //
-// The videos are silent and the clips have no captions of their own, so each chapter's `summary` is the explanation
+// The full tour is narrated (ElevenLabs voiceover, one line per chapter: scripts/personalization-tour/narration.json) and
+// has captions. The 13 clips are silent with no captions of their own, so each chapter's `summary` is the explanation
 // shown beside it, and the full tour's captions (tour.vtt) are built from the same chapter titles and summaries.
 
 export const PERSONALIZATION_TOUR_BASE = '/personalization-tour';
