@@ -178,6 +178,15 @@ describe('shared-hook options: awayOnly, silent, replaces, progress', () => {
     const reg = { showNotification: vi.fn(async () => {}) }; hidden.env.navigator.serviceWorker = { getRegistration: async () => reg };
     expect((await hidden.n.notify({ ...EVT, dedupe: 'd' }).shown).native).toBe(true);
   });
+  it('an alert suppressed because the person is watching (or silent) is still announced to the other tabs, so they do not present the stored copy', async () => {
+    const post = vi.fn();
+    const watching = mk({ crossTab: { claim: vi.fn(async () => true), post, onMessage: vi.fn() } });
+    await watching.n.notify({ ...EVT, dedupe: 'w1' }).shown;
+    expect(post).toHaveBeenCalledWith({ t: 'shown', key: 'w1' });
+    const post2 = vi.fn(); const quiet = mk({ crossTab: { claim: vi.fn(async () => true), post: post2, onMessage: vi.fn() } });
+    await quiet.n.notify({ ...EVT, awayOnly: false, silent: true, dedupe: 'w2' }).shown;
+    expect(post2).toHaveBeenCalledWith({ t: 'shown', key: 'w2' });
+  });
   it('a route that merely starts with the same letters is not "the same page"', async () => {
     const s = mk({}, { location: loc('/image-to-video') }); expect((await s.n.notify({ ...EVT, dedupe: 'e' }).shown).toast).toBe(true);
   });

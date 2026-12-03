@@ -137,9 +137,10 @@ export function createNotifier({
     }
 
     // 2. Filters that decide whether to START presenting something new.
-    if (evt.silent) return out;
+    // A suppressed alert is still announced to the other tabs as handled: they would otherwise present the stored copy that arrives live.
+    if (evt.silent) { crossTab?.post({ t: 'shown', key: evt.key }); return out; }
     if (prefs.highPriorityOnly && evt.priority !== 'high' && evt.priority !== 'urgent') return out;
-    if (evt.awayOnly && !isAway(evt)) return out; // the person is watching it happen: the page itself shows the result
+    if (evt.awayOnly && !isAway(evt)) { crossTab?.post({ t: 'shown', key: evt.key }); return out; } // the person is watching it happen: the page itself shows the result
     // A running-progress tick is only ever a toast. A desktop alert, sound or vibration for every tick would be one per renderer
     // callback (dozens a second) in a background tab; the final result is what gets announced there.
     if (evt.progress != null && evt.progress < 1 && !visible()) return out;
