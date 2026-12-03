@@ -27,9 +27,9 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * the free Local voice (in-browser, no key) next to the existing MiniMax and OpenAI voices (your own keys, unchanged).
  * Provider choice stays with the person: nothing falls back from local to a paid voice.
  */
-export function SpokenPersonalizationPanel(): React.JSX.Element {
+export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { clientForm = {}, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [status, setStatus] = useState<string | null>(null)
   const profile = useMemo(() => profileFromClient(clientForm), [clientForm])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
@@ -37,6 +37,7 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
   const openSpeech = () => {
     setStatus(null)
     openSmartSpeechModal({
+      initialProvider: 'local', // free, in-browser voice first; paid voices are one explicit click away
       hasKey: (provider: string) => {
         const key = provider === 'openai' ? apiKeyManager.getOpenAIKey?.() : apiKeyManager.getMuapiKey?.()
         return !!key && key !== 'dev'

@@ -24,9 +24,9 @@ const STATUS: Record<BatchJob['status'], string> = { queued: 'Waiting', running:
  */
 const BATCH_KEY = 'pz-batchvideo-id'
 
-export function BatchTalkingPhotoPanel(): React.JSX.Element {
+export function BatchTalkingPhotoPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { ensure, state } = useLocalVoice()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [consent, setConsent] = useState(false)
   const [script, setScript] = useState('Hi {{first_name}}, I made this video for {{business_name}}.')
   const [voice, setVoice] = useState(KOKORO_VOICES[0].id)

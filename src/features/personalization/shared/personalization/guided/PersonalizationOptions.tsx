@@ -31,13 +31,13 @@ export const optionRows = (selected: readonly string[]): Row[] => {
  * Both read the same per-video selection, so ticking an option in one place shows in the other.
  */
 export function PersonalizationOptions({ mode }: { mode: 'choose' | 'review' }): React.JSX.Element | null {
-  const ctx = useDemoPersonalize() as { setGuidedStep?: (step: 3) => void; source?: { id?: string }; previewSettings?: { audioTracks?: ReadonlyArray<{ id: string; name?: string }>; videoMuted?: boolean } }
+  const ctx = useDemoPersonalize() as { setGuidedStep?: (step: 3) => void; source?: { id?: string }; previewSettings?: { audioTracks?: ReadonlyArray<{ id: string; name?: string; kind?: string }>; videoMuted?: boolean } }
   const sourceKey = String(ctx.source?.id ?? 'default')
   const selected = useSelectedFeatures(sourceKey)
   const rows = useMemo(() => optionRows(selected), [selected])
   const compare = useCompare(sourceKey)
   const tracks = ctx.previewSettings?.audioTracks ?? []
-  const hasSpeechInVideo = tracks.some((t) => /soundtrack|spoken/i.test(t.name ?? ''))
+  const hasSpeechInVideo = tracks.some((t) => t.kind === 'voiceover')
 
   if (mode === 'choose') {
     return (
@@ -45,7 +45,7 @@ export function PersonalizationOptions({ mode }: { mode: 'choose' | 'review' }):
         <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Voice, language and more (optional)</h3>
         <div style={hintStyle}>Say a name out loud, translate, or make a talking-photo practice clip. Free ones run in your browser. You set each one up in the next step.</div>
         <PersonalizationTypePicker sourceKey={sourceKey} />
-        <PersonalizationOptionPanels />
+        <PersonalizationOptionPanels defaultOpen />
       </div>
     )
   }
@@ -76,7 +76,7 @@ export function PersonalizationOptions({ mode }: { mode: 'choose' | 'review' }):
         <button type="button" data-testid="options-edit" onClick={() => ctx.setGuidedStep?.(3)} style={secondaryButtonStyle}>Change these options in step 3</button>
       )}
       <div style={hintStyle}>
-        {hasSpeechInVideo ? 'The spoken audio you added is part of this preview, so approving covers it. Changing it later clears the approval.' : 'Build the spoken audio in the editor below to hear it in this preview before you approve.'}
+        {hasSpeechInVideo ? 'The spoken audio you added is part of this preview, so approving covers it. Changing it later clears the approval.' : 'Set up and add the spoken audio in step 3 to hear it in this preview before you approve.'}
       </div>
     </div>
   )

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen } from '@testing-library/react'
 
-const h = vi.hoisted(() => ({ tracks: [] as Array<{ id: string; name: string }> }))
+const h = vi.hoisted(() => ({ tracks: [] as Array<{ id: string; name: string; kind: string }> }))
 
 vi.mock('../../DemoPersonalizeProvider', () => ({
   useDemoPersonalize: () => ({ source: { id: 'demo-1' }, previewSettings: { audioTracks: h.tracks } }),
@@ -35,7 +35,7 @@ describe('PersonalizationOptions', () => {
   })
 
   it('marks spoken audio as part of the preview once a personalized soundtrack is in the mix', () => {
-    h.tracks = [{ id: 't1', name: 'Personalized soundtrack.wav' }]
+    h.tracks = [{ id: 't1', name: 'Hi, I made this video for Zed.wav', kind: 'voiceover' }]
     render(<PersonalizationOptions mode="review" />)
     act(() => { toggleFeature('demo-1', 'spoken-variables') })
     expect(screen.getByTestId('options-review-spoken-variables').textContent).toMatch(/In the video preview/)
@@ -49,6 +49,13 @@ describe('PersonalizationOptions', () => {
     expect(screen.getByTestId('speech-compare').textContent).toBe('blob:new')
     act(() => { clearCompare('demo-1') })
     expect(screen.queryByTestId('options-review-compare')).toBeNull()
+  })
+
+  it('does not count a background music track as spoken audio', () => {
+    h.tracks = [{ id: 'm1', name: 'Video soundtrack', kind: 'music' }]
+    render(<PersonalizationOptions mode="review" />)
+    act(() => { toggleFeature('demo-1', 'spoken-variables') })
+    expect(screen.getByTestId('options-review-spoken-variables').textContent).toMatch(/Not added to the video yet/)
   })
 
   it('lists only ticked options, in registry order', () => {
