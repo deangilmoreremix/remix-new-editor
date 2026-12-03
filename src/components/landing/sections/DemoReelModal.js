@@ -58,7 +58,7 @@ export function openDemoReelModal(trigger, options = {}) {
             </svg>
           </button>
         </header>
-        <div class="relative aspect-[8/5] max-h-[55vh] w-full lg:max-h-[80vh] shrink-0 bg-black">
+        <div class="relative aspect-[8/5] max-h-[55vh] w-full lg:max-h-[80vh] shrink-0 bg-black ${options.source ? 'rounded-xl border-2 border-lime-400 overflow-hidden' : ''}">
           <video data-reel-video class="absolute inset-0 h-full w-full" controls playsinline preload="none"
             poster="${escapeHtml(source.poster)}" crossorigin="anonymous">
             <source src="${escapeHtml(source.src)}" type="video/mp4">

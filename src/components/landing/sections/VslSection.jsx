@@ -35,7 +35,7 @@ export function VslSection() {
     poster: VSL_VIDEO.poster,
     src: VSL_VIDEO.src,
     captions: VSL_VIDEO.captions,
-    className: 'rounded-2xl border border-lime-400/30',
+    className: 'rounded-2xl border-2 border-lime-400 overflow-hidden',
     onPlay: () => { try { analytics.track?.('vsl_play', { source: 'section' }); } catch { /* analytics is optional */ } },
   });
   slot.replaceWith(player);
@@ -46,7 +46,7 @@ export function VslSection() {
     .catch(() => {
       if (!section.isConnected && !player.isConnected) return;
       const soon = document.createElement('div');
-      soon.className = 'aspect-video rounded-2xl border border-lime-400/30 bg-black flex items-center justify-center text-center px-6';
+      soon.className = 'aspect-video rounded-2xl border-2 border-lime-400 overflow-hidden bg-black flex items-center justify-center text-center px-6';
       soon.innerHTML = '<p class="text-xl text-gray-300 font-semibold">The walkthrough is coming soon.</p>';
       player.replaceWith(soon);
     });
