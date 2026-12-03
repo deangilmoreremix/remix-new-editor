@@ -50,6 +50,7 @@ describe('workflow run notifications', () => {
   });
   it('a run that threw is reported as failed with fixed wording', () => {
     const { run, sent } = setup(); run.finish(new Error('Audio could not be retrieved')); expect(sent[0]).toMatchObject({ type: 'workflow.run.failed', message: 'A step in this workflow did not finish.' });
+    const c = setup(); c.run.finish(new Error('Could not fetch prospect.py/about')); expect(c.sent[0].message).toBe('A step in this workflow did not finish.'); expect(JSON.stringify(c.sent[0])).not.toContain('prospect');
     const b = setup(); b.run.finish('plain string failure'); expect(b.sent[0].message).toBe('A step in this workflow did not finish.');
   });
   it('a retry that succeeds after an error does not report the old error; upstream node results are ignored', () => {
