@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 // not in the Docker build. Also pins what the patches must achieve.
 const APP = join(import.meta.dir, "..");
 const FILES = [
-  "src/lib/auth/server.ts", "src/lib/auth/setup.ts", "next.config.ts", "src/components/linkedin/HostedAuth.tsx", "src/components/theme/ThemeProvider.tsx",
+  "src/lib/auth/server.ts", "src/lib/auth/setup.ts", "next.config.ts", "src/components/linkedin/HostedAuth.tsx", "src/components/theme/ThemeProvider.tsx", "src/app/layout.tsx",
   "extensions/whatsapp-recorder/src/origins.ts", "extensions/whatsapp-recorder/src/background.ts", "extensions/whatsapp-recorder/static/manifest.json",
 ];
 const run = (root: string, ...args: string[]) => {

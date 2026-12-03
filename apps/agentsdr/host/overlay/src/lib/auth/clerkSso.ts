@@ -8,6 +8,7 @@ import * as z from "zod";
 import { db } from "@/lib/db";
 import { slugify } from "./slug";
 import { startedByEmbeddingSite } from "./embedCheck";
+import { BRAND_COOKIE, brandFrom } from "./brand";
 import { consumeTokenId, verifySsoToken, type SsoClaims } from "./ssoToken";
 import { accounts, members, organizations, users } from "./schema";
 
@@ -109,7 +110,7 @@ export const clerkSso = () => ({
   endpoints: {
     ssoExchange: createAuthEndpoint(
       "/sso/exchange",
-      { method: "GET", query: z.object({ token: z.string().min(20).max(4096) }) },
+      { method: "GET", query: z.object({ token: z.string().min(20).max(4096), brand: z.string().max(16).optional() }) },
       async (ctx) => {
         const deny = (reason: string): never => {
           console.warn(`[sso] denied: ${reason}`);
@@ -135,6 +136,8 @@ export const clerkSso = () => ({
         const session = await ctx.context.internalAdapter.createSession(userId);
         if (!user || !session) return deny("session_failed");
         await setSessionCookie(ctx, { session, user });
+        const brand = brandFrom(ctx.query.brand);
+        if (brand) ctx.setCookie(BRAND_COOKIE, brand, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
         throw ctx.redirect("/analytics");
       },
     ),

@@ -86,7 +86,7 @@ export function createHandler({ fetchImpl = fetch, now = () => Date.now() } = {}
       { v: 1, aud: 'smartagentsdr', iss: 'remix', sub: userId, email, name, iat, exp: iat + TOKEN_TTL_SECONDS, jti: randomBytes(16).toString('hex') },
       secret,
     );
-    return json(200, { url: `${origin}/api/auth/sso/exchange?token=${encodeURIComponent(token)}` });
+    return json(200, { url: `${origin}/api/auth/sso/exchange?token=${encodeURIComponent(token)}&brand=remix` });
   };
 }
 

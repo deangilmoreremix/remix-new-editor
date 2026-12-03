@@ -69,6 +69,7 @@ describe('smartagentsdr-session', () => {
     const url = new URL(JSON.parse(res.body).url);
     expect(url.origin).toBe(ORIGIN);
     expect(url.pathname).toBe('/api/auth/sso/exchange');
+    expect(url.searchParams.get('brand')).toBe('remix');
     const verified = verifySsoToken(tokenOf(res), SECRET, NOW + 1000);
     expect(verified.ok).toBe(true);
     expect(verified.claims).toMatchObject({ v: 1, aud: 'smartagentsdr', iss: 'remix', sub: 'user_123', email: 'dean@example.com', name: 'Dean R' });
