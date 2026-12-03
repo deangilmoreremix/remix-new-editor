@@ -8,7 +8,7 @@ import { onRouteChange, goTo } from '../../lib/routeUrl.js';
 import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { openaiKeyHeader } from '../../lib/openaiKeyHeader.js';
 import { ENDPOINT, studioLabel, studioForRoute, renderAnswer, parseSSE, starterPrompts, pickChips, pageOf, isAcademyUrl, journeyPrompts } from './askCore.js';
-import { guideForStudio, searchGuides, guideUrl, tourVideoFor } from './askGuides.js';
+import { guideForStudio, searchGuides, guideUrl, tourVideoFor, studioOpenUrl, walkthroughFor } from './askGuides.js';
 
 const STORE = 'askSmartVideo:v1';
 const MAX_LEN = 1500;
@@ -59,7 +59,8 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
         </div>
       </header>
       <div data-ask="log" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-scrollbar" aria-live="polite"></div>
-      <div data-ask="keycard" hidden class="mx-4 mb-2 rounded-xl border border-primary/30 bg-primary/10 p-3 text-xs text-white">
+      <div data-ask="keycard" hidden class="relative mx-4 mb-2 rounded-xl border border-primary/30 bg-primary/10 p-3 pr-8 text-xs text-white">
+        <button type="button" data-ask="dismiss-key" aria-label="Dismiss" class="absolute right-1.5 top-1.5 rounded-md px-1.5 text-secondary hover:text-white hover:bg-white/10">✕</button>
         <strong>Add your OpenAI key for full AI answers.</strong> Without it, answers come from the studio guides. Ask SmartVideo uses your own OpenAI key. <button type="button" data-ask="settings" class="underline text-primary">Open API keys</button>
       </div>
       <form data-ask="form" class="flex items-end gap-2 border-t border-white/10 p-3">
@@ -73,6 +74,11 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
 
   const $ = (k) => root.querySelector(`[data-ask="${k}"]`);
   const panel = $('panel'); const log = $('log'); const input = $('input'); const sendBtn = $('send'); const keycard = $('keycard');
+
+  // The key notice can be dismissed for the tab (sessionStorage), like the chat history.
+  const KEY_DISMISS = 'askSmartVideo:keycardDismissed';
+  const keyDismissed = () => { try { return sessionStorage.getItem(KEY_DISMISS) === '1'; } catch { return false; } };
+  const syncKeycard = () => { keycard.hidden = apiKeyManager.hasOpenAIKey() || keyDismissed(); };
 
   const studioId = () => studioForRoute(getPage());
   const ctx = () => (studioId() ? `Help for ${studioLabel(studioId())} and the whole app` : 'Help for every studio, the Academy and more');
@@ -128,7 +134,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     const links = el('div', 'flex flex-wrap gap-1.5 pt-1');
     const link = (label, url, guide) => { const b = el('button', guide ? 'rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] text-primary hover:border-primary' : 'rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white hover:border-primary/50', label); b.type = 'button'; b.dataset.askUrl = url; links.appendChild(b); };
     if (!g.unlisted) link('Feature guide', guideUrl(g, f), true);
-    link(`Open ${g.name}`, `#/${g.route}`, false);
+    link(`Open ${g.name}`, studioOpenUrl(g), false);
     body.appendChild(links);
     d.appendChild(body);
     return d;
@@ -158,6 +164,22 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       wrap.appendChild(v);
       box.appendChild(wrap);
     }
+    // A walkthrough that covers a feature spanning studios (for example Video Analytics & Retarget in the Timeline Editor).
+    // Same player as the tour: not fetched until play. The rest are on the guide page.
+    const walk = walkthroughFor(g);
+    if (walk && !g.unlisted) {
+      const wrap = el('div', 'pt-3');
+      const wh = el('div', 'flex items-center justify-between gap-2 pb-1');
+      wh.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wide text-muted', `Watch: ${walk.title} · ${Math.floor(walk.seconds / 60)}:${String(walk.seconds % 60).padStart(2, '0')}`));
+      const more = el('button', 'text-[11px] text-primary hover:underline', 'More videos ↗'); more.type = 'button'; more.dataset.askUrl = `${guideUrl(g)}#walkthroughs`;
+      wh.appendChild(more);
+      wrap.appendChild(wh);
+      const wv = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+      wv.controls = true; wv.preload = 'none'; wv.playsInline = true; wv.poster = walk.poster; wv.src = walk.src;
+      wv.setAttribute('aria-label', walk.title);
+      wrap.appendChild(wv);
+      box.appendChild(wrap);
+    }
     const list = el('div', 'flex flex-col gap-1.5 pt-2');
     g.features.forEach((f) => list.appendChild(featureCard(g, f)));
     box.appendChild(list);
@@ -178,7 +200,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
 
   function renderAll() {
     $('context').textContent = ctx();
-    keycard.hidden = apiKeyManager.hasOpenAIKey();
+    syncKeycard();
     log.innerHTML = '';
     if (!messages.length) {
       const intro = bubble('assistant', renderAnswer('Ask how to do anything in SmartVideo. Answers come from our studio guides and Academy courses, and link to the page they came from.'));
@@ -221,7 +243,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     if (!text || busy) return;
     if (!apiKeyManager.hasOpenAIKey()) {
       // No key: still answer from the studio guides, and offer the key for full AI answers.
-      keycard.hidden = false;
+      syncKeycard();
       bubble('user', text);
       answerFromGuides(text);
       return;
@@ -299,6 +321,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     if (k === 'launcher') setOpen(panel.hidden);
     else if (k === 'close') setOpen(false);
     else if (k === 'settings') go('#/settings');
+    else if (k === 'dismiss-key') { try { sessionStorage.setItem(KEY_DISMISS, '1'); } catch { /* storage unavailable */ } keycard.hidden = true; }
     else if (k === 'clear') { abort?.abort(); messages = []; save([]); renderAll(); }
   });
   $('form').addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; input.style.height = ''; ask(v); });

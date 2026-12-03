@@ -98,9 +98,17 @@ export default function SmartVideoStudio() {
     setActiveTab(tabId);
   }, []);
 
+  // The picker lists the registry as it is now; the studio's per-mode lists were taken when it first loaded,
+  // and the catalog can grow after that. Refresh this mode's list so a model chosen from the picker belongs
+  // to it (otherwise the check above would switch straight back to the first model).
   const handleModelSelect = useCallback((model) => {
+    setModelsByTab((prev) => {
+      const fresh = getModelsForTab(activeTab).filter(m => m.enabled);
+      const list = fresh.length ? fresh : (prev[activeTab] || []);
+      return { ...prev, [activeTab]: list.some(m => m.id === model.id) ? list : [...list, model] };
+    });
     setSelectedModel(model);
-  }, []);
+  }, [activeTab]);
 
   // Shows a "processing" card right away, then swaps in the finished (or failed) job.
   const runJob = useCallback(async (modelId, values) => {
@@ -219,6 +227,9 @@ export default function SmartVideoStudio() {
           }, 'SmartVideo Studio')
         ),
         h('div', { className: 'smart-video-studio-header-actions' },
+          // The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js); React
+          // renders no children into it, so it never removes the button.
+          h('span', { 'data-video-pages-slot': '', style: { display: 'inline-flex' } }),
           userBalance !== null && h('div', { className: 'smart-video-balance' },
             h('span', { className: 'smart-video-balance-label' }, 'Balance:'),
             h('span', { className: 'smart-video-balance-value' }, userBalance.toFixed(2)),

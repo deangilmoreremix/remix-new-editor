@@ -2,9 +2,11 @@
 #
 # Netlify is the only CI/CD for this project (GitHub Actions workflows were
 # removed). Every deploy — production, branch deploys and deploy previews —
-# runs ESLint first, so a lint error fails the deploy instead of shipping.
+# runs ESLint and then the studio smoke test (every studio must mount without
+# throwing; src/components/__tests__/studio-smoke.test.js) before building, so a
+# lint error or a studio that crashes on load fails the deploy instead of shipping.
 [build]
-  command = "npm install --include=optional && npm run lint && npm run build"
+  command = "npm install --include=optional && npm run lint && npm run test:smoke && npm run build"
   publish = "dist"
 
 [build.environment]
@@ -74,6 +76,10 @@
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core"]
 
+[functions."personalization-maps-businesses"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+
 # Serve the model catalog as a static file in production.
 # The vite build plugin emits dist/api/model-catalog.json containing all
 # three pools (t2i / i2i / i2v); the frontend filters by modelType client-side.
@@ -81,7 +87,7 @@
 # In dev this is handled by the Vite proxy in vite.config.js; Netlify builds
 # need an explicit redirect proxy. Set DIRECTOR_API_URL as a build-time env var
 # (Netlify dashboard) to the live director-backend URL, e.g.
-# https://director-backend.onrender.com. If unset, requests fall through to the
+# https://<director-backend-beam-url>. If unset, requests fall through to the
 # SPA fallback (which will 404 the API call) rather than silently mocking.
 [[redirects]]
   from = "/director-api/*"
@@ -247,6 +253,14 @@
     Access-Control-Allow-Origin = "*"
     Cache-Control = "public, max-age=604800"
 
+# The service worker (offline cache + Web Push + notification sync) must always be re-checked: a stale copy would keep an old push
+# handler alive. Browsers already bypass the HTTP cache for it after 24h; this makes an update reach people on their next visit.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
+
 # The public video player (/watch/<id>) can be embedded anywhere: its
 # framing headers are rewritten by netlify/edge-functions/watch-embed.js
 # (header rules below are merged, not overridden, so a rule can't do it).
@@ -390,3 +404,7 @@ force = false
 # Scheduled (every 15 min): sends the "while you were away" summary push after quiet hours, same send code as push-dispatch.
 [functions."push-quiet-flush"]
   external_node_modules = ["web-push"]
+
+# Scheduled publishing (every minute): publishes due auto_publish rows of scheduled_posts through MuAPI with the owner's
+# encrypted key. Needs SUPABASE_SERVICE_ROLE_KEY and SCHEDULER_KEY_SECRET (32 random bytes, base64) in the Netlify environment.
+# (schedule is declared in the function file: netlify/functions/scheduled-publish.mjs)

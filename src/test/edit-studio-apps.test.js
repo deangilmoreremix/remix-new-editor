@@ -41,7 +41,7 @@ vi.mock('../lib/muapiStudioMedia.js', () => ({
   ingestStudioUpload: vi.fn(),
 }));
 
-import { EditStudio, EDIT_TOOLS } from '../components/EditStudio.js';
+import { EditStudio, EDIT_TOOLS, FREE_STUDIO_TOOLS } from '../components/EditStudio.js';
 import { EDIT_APPS } from '../lib/muapiEditApps.js';
 import { muapi } from '../lib/muapi.js';
 import { registerGeneration } from '../lib/generationHistory.js';
@@ -102,7 +102,8 @@ describe('Edit Studio gallery with apps', () => {
   test('the Switch tool list includes the apps, grouped', () => {
     const el = mount();
     const select = el.querySelector('select[aria-label="Switch tool"]');
-    expect(select.querySelectorAll('option').length).toBe(16 + EDIT_APPS.length);
+    expect(select.querySelectorAll('option').length).toBe(16 + FREE_STUDIO_TOOLS.length + EDIT_APPS.length);
+    expect([...select.querySelectorAll('optgroup')].map((g) => g.label)).toContain('Free · Basics');
     expect([...select.querySelectorAll('optgroup')].map((g) => g.label)).toContain('Apps · Professional');
   });
 
@@ -238,14 +239,15 @@ describe('Apps with extra inputs', () => {
 describe('Built-in tools are unchanged', () => {
   test('Apply Edit still runs the original path after visiting an app', async () => {
     const el = mount('app-mukbang');
-    el.querySelector('select[aria-label="Switch tool"]').value = 'remove-background';
+    // Colorize is still a paid MuAPI tool (Remove Background, Upscale, Reframe and Add Watermark are free and on-device).
+    el.querySelector('select[aria-label="Switch tool"]').value = 'colorize';
     el.querySelector('select[aria-label="Switch tool"]').dispatchEvent(new Event('change'));
-    expect(el.querySelector('[data-edit-view="studio"] h1').textContent).toBe('Remove Background');
+    expect(el.querySelector('[data-edit-view="studio"] h1').textContent).toBe('Colorize');
     expect(applyBtn(el).textContent).toBe('Apply Edit');
     pickers[SOURCE].opts.onSelect({ url: 'https://x/a.png', assetId: null });
     applyBtn(el).click();
     await vi.waitFor(() => expect(muapi.generateI2I).toHaveBeenCalledTimes(1));
-    expect(muapi.generateI2I.mock.calls[0][0]).toMatchObject({ model: 'ai-background-remover', image_url: 'https://x/a.png' });
+    expect(muapi.generateI2I.mock.calls[0][0]).toMatchObject({ model: 'ai-color-photo', image_url: 'https://x/a.png' });
     expect(muapi.generateI2V).not.toHaveBeenCalled();
   });
 });

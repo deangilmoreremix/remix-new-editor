@@ -121,3 +121,85 @@ export async function loadImageBlob(
   if (signal?.aborted) throw abortError()
   throw new Error('The image could not be loaded.')
 }
+
+/** The public route takes at most this many URLs per call. */
+export const PUBLIC_PROXY_MAX_URLS = 5
+/** The signed-in route takes at most this many URLs per call. */
+export const SIGNED_IN_PROXY_MAX_URLS = 20
+/** Longest one batch request may take (the routes answer with what they have after about 20 s). */
+export const BATCH_DOWNLOAD_TIMEOUT_MS = 45_000
+
+export type DownloadedImage = { ok?: boolean; url?: string; dataUrl?: string }
+export type DownloadBatchResult =
+  | { ok: true; results: DownloadedImage[] }
+  | { ok: false; status: number; error?: string }
+
+/**
+ * Downloads a batch of website images through the same-origin proxy, for the asset import.
+ * Same route choice as `loadImageBlob`: signed-in visitors use the personalization route, and when
+ * it answers 401/403 (a visitor without a session) the batch goes to the public, rate-limited route
+ * in groups of {@link PUBLIC_PROXY_MAX_URLS}, so a signed-out visitor never sees "sign in" for a free step.
+ * Any other failure (429, 5xx) is returned as is: it must not be routed around its own limits.
+ * Every request is time-boxed ({@link BATCH_DOWNLOAD_TIMEOUT_MS}) and honours the caller's `signal`, so a stalled
+ * download service can never leave the import waiting forever.
+ */
+export async function downloadImageBatch(
+  urls: string[],
+  options: { anonymous?: boolean; signal?: AbortSignal; timeoutMs?: number } = {},
+): Promise<DownloadBatchResult> {
+  const post = async (endpoint: string, chunk: string[]) => {
+    if (options.signal?.aborted) throw abortError()
+    const bounded = boundedSignal(options.signal, options.timeoutMs ?? BATCH_DOWNLOAD_TIMEOUT_MS)
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ urls: chunk }),
+        signal: bounded.signal,
+      })
+      // A timeout or cancel can land while the body is still being read; that must surface, not become an empty answer.
+      const data = await res.json().catch((error) => {
+        if (bounded.signal.aborted || options.signal?.aborted) throw error
+        return {}
+      })
+      return { res, data }
+    } catch (error) {
+      if (options.signal?.aborted) throw error
+      if (bounded.signal.aborted) throw new Error('The image download timed out. Please try again.')
+      throw error
+    } finally {
+      bounded.release()
+    }
+  }
+
+  const errorOf = (res: Response, data: { error?: unknown }): DownloadBatchResult => ({
+    ok: false,
+    status: res.status,
+    error: typeof data?.error === 'string' ? data.error : undefined,
+  })
+
+  if (!options.anonymous && !signedInProxyRefused()) {
+    const results: DownloadedImage[] = []
+    let refused = false
+    for (let start = 0; start < urls.length; start += SIGNED_IN_PROXY_MAX_URLS) {
+      const { res, data } = await post(SIGNED_IN_PROXY, urls.slice(start, start + SIGNED_IN_PROXY_MAX_URLS))
+      if (res.status === 401 || res.status === 403) {
+        signedInProxyRefusedAt = Date.now()
+        refused = true
+        break
+      }
+      if (!res.ok) return errorOf(res, data)
+      if (Array.isArray(data?.results)) results.push(...data.results)
+    }
+    if (!refused) return { ok: true, results }
+  }
+
+  const results: DownloadedImage[] = []
+  for (let start = 0; start < urls.length; start += PUBLIC_PROXY_MAX_URLS) {
+    const { res, data } = await post(PUBLIC_PROXY, urls.slice(start, start + PUBLIC_PROXY_MAX_URLS))
+    if (!res.ok) return errorOf(res, data)
+    if (Array.isArray(data?.results)) results.push(...data.results)
+  }
+  return { ok: true, results }
+}

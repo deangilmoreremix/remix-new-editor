@@ -106,6 +106,9 @@ vi.mock('../lib/supabase.js', () => {
     isSupabaseConfigured: () => true,
     getSupabaseUrl: () => 'https://supabase.example.com',
     getSupabaseAnonKey: () => 'anon-key',
+    // uploadService primes the signed-in identity and names the path after it (signed out here: 'anonymous').
+    getClerkUserId: () => null,
+    primeSupabaseIdentity: async () => {},
   };
 });
 
@@ -654,7 +657,12 @@ describe('protected application files — byte-for-byte integrity baseline', () 
     // dynamically imported and use the same owner client; publishing carries
     // the owner's interest map; editor-wide Delete/Backspace/Ctrl+D/Ctrl+Z
     // shortcuts no longer fire while typing in a field (isTypingTarget). Semantic coverage in section 5.
-        ['src/components/TimelineEditorPage.jsx', '6b3fcef5f44af64da7540152c7f8524eaf9c6ef54fc4575aefed1255f07b8836'], // re-recorded after the approved free Caption Studio entry point (openCaptionStudio: on-device Whisper, no upload or provider call; the inline captions panel is now a summary that opens it and the unused cloud whisper-client import was removed), together with the approved personalized-videos work (Studio design clips, hotspot clips, the Personalized output panel, a guest identity) and, earlier, the approved Lead Generator / List Builder integrations (webhook test + log + signing, notification emails, Kit/MailerLite, after-submit actions, UTM, extra pixels). Semantic coverage in section 5.
+    // Re-recorded once more, deliberately, for the approved email-campaign links work: the toolbar's Email entry
+    // now opens the Share panel (the simulated EmailCampaignModal was removed), and the editor passes the
+    // merge-tag / recipient-list options and the "remember the published link" step through the pure
+    // src/lib/editor/publish/shareEmailBridge.js. No upload call site, provider key or fetch was added. Semantic coverage in section 5.
+    // (Hash recorded for the file as merged with the approved Retarget-link-on-publish work already on develop.)
+        ['src/components/TimelineEditorPage.jsx', '25e5f3d935a29e5842c52e2c5fd1bb72ec38362f94d779c8603b178f639fcbe5'], // re-recorded for the approved email-campaign links work (Email entry opens the Share panel; see shareEmailBridge.js), merged with the Retarget link on publish
     ['src/components/ChatStudio.js', 'eaa16413b85735695edc1205677a1d4155d769e8f358bc93e719acefc246354a'],
     ['src/components/chat/ChatStudio.jsx', '596d60a5d1b78b38c4041af4c4606ff2e13ce667ef232218dc984b3e6943f909'],
     ['src/components/chat/ChatInput.jsx', '5401123b227dab3fe16b9e6124995b34edb96d0dcd2d54a149e8165a57a18693'],
@@ -747,7 +755,7 @@ describe('protected application files — byte-for-byte integrity baseline', () 
     ['src/test/timeline-component.test.js', '92a872bb2f6f8f57af333e2ca0073beb4c9eca628aece16fbd7ad2187de6ee66'],
     ['src/test/timeline-renderer.test.js', '835a50e065ddf4cd8a0e959089b1f4a3ddf0b4f008cc843a8d496d350bf065ef'],
     ['src/test/timeline-editor-core-integration.test.js', '9cf93afd7c9012b23eeb503064571a10158b6fc9a305fa6c5583e48a422c2ce6'],
-    ['src/test/unified-timeline-editor-phase4-integration.test.js', '9af330c79e4b7cc6becc85696811c4f9b207cae5bb5744349de05a58af9c6345'],
+    ['src/test/unified-timeline-editor-phase4-integration.test.js', 'e80c11b008bd19de917c802191af70e191831c99c3c177901acfd1b4cd33b681'],
     ['src/lib/editor/__tests__/timeline-tools.test.js', 'd43028896d47920ed744f3254c60113f73a6fdb0286151ec172020088750364d'],
     ['src/lib/editor/__tests__/timeline-bridge.test.js', '5ae98e688e25b7ff8763338560e7e288a2fcbe9dd230f79b5dd79cad84c98516'],
     ['src/lib/editor/__tests__/timeline-bridge-integration.test.js', '25f10a86b2be87ab490c2a3741d624dc0dd5f69ae1ef0f8d494a2bd835767d53'],
@@ -1048,6 +1056,25 @@ describe('protected files — semantic integrity assertions', () => {
     expect(source).toContain("import('../lib/guestIdentity.js')");
     expect(source).not.toMatch(/guest-token/);
     expect(source).not.toMatch(/import\.meta\.env\.VITE_[A-Z0-9_]*(KEY|SECRET|TOKEN)/);
+    expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
+  });
+
+  it('TimelineEditorPage.jsx wires the email-campaign links only through the bridge module (no upload or provider path)', () => {
+    // Re-recorded for the approved email-campaign links work. The Email toolbar entry opens the existing Share panel,
+    // and everything else goes through the pure bridge, which uses the already-authenticated owner client.
+    const source = readSource('src/components/TimelineEditorPage.jsx');
+    expect(source).toContain("import * as shareEmail from '../lib/editor/publish/shareEmailBridge.js';");
+    expect(source).toContain('...shareEmail.panelOptions({ pub, tokens: () => projectTokens(state.tracks), client: publishOwnerClient, videoId })');
+    expect(source).toContain('shareEmail.remember(pub,');
+    expect(source).toMatch(/function openEmailCampaignModal\(\) \{\s*openPanel\('sharePanel'\)/);
+    // The simulated campaign modal is gone and nothing re-imports it.
+    expect(source).not.toContain('EmailCampaignModal.jsx');
+    // The shared upload entry points are untouched.
+    expect(source).toContain("import { supabase, uploadFileToStorage } from '../lib/hybrid-supabase.js';");
+    // The bridge adds no network path of its own: it only calls the publishClient module it is given.
+    const bridge = readSource('src/lib/editor/publish/shareEmailBridge.js');
+    expect(bridge).not.toMatch(/\bfetch\(|XMLHttpRequest|muapi|uploadFileToStorage|uploadService/);
+    expect(bridge).not.toMatch(DIRECT_PROVIDER_FETCH);
     expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
   });
 

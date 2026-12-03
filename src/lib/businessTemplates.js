@@ -23,6 +23,10 @@
  * - MIT Communication Lab
  *
  * @fileoverview Premium business templates with integrated psychology frameworks
+ *
+ * NOTE: nothing in the app imports this file since the Monetization Hub was removed. It is kept on purpose:
+ * src/test/template-protection.test.js guards it as owned template data (a floor on BUSINESS_TEMPLATES), and the
+ * content may move into Academy. Delete it together with that floor entry if it is not wanted.
  */
 
 export const BUSINESS_TEMPLATES = [

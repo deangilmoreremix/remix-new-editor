@@ -9,8 +9,8 @@ import { subscribeToGtmThumbnails } from '../lib/gtmThumbnailBridge.js';
 import { mountPersonalizeTrigger, replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
-import { mountModelSelector } from '../lib/modelSelectorUI.js';
-import { i2iModels } from '../lib/models.js';
+import { createPill } from './studio/promptComposer.js';
+import { mountUpstreamModelPicker } from './upstream-picker/mountUpstreamModelPicker.jsx';
 import { createSafeImage } from '../lib/security.js';
 import { getAssetsForStudio } from '../data/exampleGalleryAssets.js';
 import ExampleGallery from './studios/ExampleGallery.js';
@@ -347,18 +347,46 @@ export async function InfluencerStudio() {
   header.appendChild(createStudioHeader('influencer', 'AI Influencer Studio', 'Design a consistent AI influencer and their content'));
   container.appendChild(header);
 
+  // Model picker: a pill that opens the upstream split-pane picker (provider sidebar,
+  // search, mode tabs). Only models that take one photo + a prompt are offered; tool
+  // models that need a second image (Face Swap, Dress Change...) or no prompt at all
+  // live in the studios built for them.
+  const supportsPhotoAndPrompt = (entry) => {
+    const m = entry.variantsByMode.i2i?.model;
+    return Boolean(m)
+      && m.hasPrompt !== false
+      && !m.swapField
+      && ['image_url', 'images_list', undefined].includes(m.imageField);
+  };
   const modelSelectorContainer = document.createElement('div');
-  modelSelectorContainer.className = 'w-full mb-6';
+  modelSelectorContainer.className = 'w-full mb-4 flex justify-start relative';
   modelSelectorContainer.dataset.help = 'model';
-  container.appendChild(modelSelectorContainer);
-
-  mountModelSelector(modelSelectorContainer, {
-    models: i2iModels,
-    selectedModelId: selectedModel.id,
-    onSelectModel: (model) => {
-      selectedModel = model;
-    },
+  const modelPill = createPill({ label: selectedModel.name || selectedModel.id, title: 'Model' });
+  modelPill.setAttribute('aria-haspopup', 'dialog');
+  let modelPicker = null;
+  modelPill.addEventListener('click', () => {
+    if (modelPicker) { modelPicker.close(); return; }
+    modelPicker = mountUpstreamModelPicker({
+      kind: 'image',
+      anchor: modelPill,
+      selectedModelId: selectedModel.id,
+      entryFilter: supportsPhotoAndPrompt,
+      preferBelow: true,
+      onSelect: (entry) => {
+        const variant = entry.variantsByMode.i2i;
+        if (!variant) return;
+        selectedModel = variant.model;
+        modelPill.setLabel(variant.model.name || variant.model.id);
+        modelPicker?.close();
+      },
+      onClose: () => { modelPicker = null; modelPill.setAttribute('aria-expanded', 'false'); modelPill.setActive?.(false); },
+    });
+    modelPill.setAttribute('aria-expanded', 'true');
+    modelPill.setActive?.(true);
+    modelPicker.open();
   });
+  modelSelectorContainer.appendChild(modelPill);
+  container.appendChild(modelSelectorContainer);
 
   const formCard = document.createElement('div');
   formCard.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-4 md:p-8 flex flex-col gap-5 shadow-3xl animate-fade-in-up';
@@ -388,6 +416,8 @@ export async function InfluencerStudio() {
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Influencer Studio',
+      button: pexelsBtn,
+      onRemove: () => { picker.clear(); uploadHint.textContent = 'Upload reference photo or video'; },
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.src?.original || asset.url;
         uploadHint.textContent = 'Media from Pexels';
@@ -716,7 +746,7 @@ export async function InfluencerStudio() {
   try {
     const { consumeAndApply } = await import('../lib/examplesRail.js');
     consumeAndApply('influencer', (staged) => {
-      if (staged.model) selectedModel = staged.model;
+      if (staged.model) { selectedModel = staged.model; modelPill.setLabel(staged.model.name || staged.model.id); }
       if (staged.prompt) {
         promptInput.value = staged.prompt;
         promptInput.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1176,7 +1206,7 @@ export async function InfluencerStudio() {
     }
   };
 
-    const galleryAssets = getAssetsForStudio('influencer');
+    const galleryAssets = getAssetsForStudio('influencer', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'influencer', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

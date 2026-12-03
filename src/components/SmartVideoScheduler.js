@@ -32,7 +32,7 @@ function el(tag, className, text) {
 
 export function SmartVideoScheduler() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden relative';
+  container.className = 'studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-hidden relative';
   mountStudioChrome(container, { currentRoute: 'smart-video-scheduler', title: 'Smart Video Scheduler' });
 
   let activeTab = 'Calendar';

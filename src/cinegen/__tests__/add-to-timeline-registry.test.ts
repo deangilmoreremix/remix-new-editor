@@ -19,6 +19,16 @@ describe('add-to-timeline catalog', () => {
     expect(entries.filter((e) => e.tab === 'endscreens').length).toBeGreaterThan(5);
   });
 
+  it('pause / skip / loop show a caption (the real overlay draws nothing in the editor); what is added is still the real overlay', () => {
+    for (const kind of ['addon-pause', 'addon-skip', 'addon-loop']) {
+      const e = entries.find((x) => x.id === kind)!;
+      const clips = (e.preview as { build: () => Array<{ type: string; addon?: { text?: string } }> }).build();
+      expect(clips[0].type, kind).toBe('overlay-text');
+      expect(clips[0].addon?.text, kind).toMatch(/\w{4}/);
+      expect(createOverlay(kind as never, 0, 6).type, kind).toBe(kind);
+    }
+  });
+
   it('gives every entry a preview that resolves', () => {
     for (const e of entries) expect(previewResolves(e.preview), `${e.id} has no working preview`).toBe(true);
   });

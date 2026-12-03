@@ -2,6 +2,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+// The Recorder page starts a lazy import() of its whole React app as soon as it mounts. This test only checks that each
+// page factory mounts, and that import can still be loading when the last test finishes. Vitest then reports an
+// EnvironmentTeardownError and exits 1 although every studio mounted, which failed about 1 run in 3 (and so, in the Netlify
+// build, a deploy). Stub just that module: the factory still runs, and nothing is left loading after the run.
+vi.mock('../../features/recorder/mount.tsx', () => ({ mountRecorderStudio: () => () => {} }));
+
 const componentsDir = join(import.meta.dirname, '..');
 const studioFiles = readdirSync(componentsDir)
   .filter(f => f.endsWith('.js') && /Studio\.js$|Page\.js$/.test(f) && !f.endsWith('.test.js'));

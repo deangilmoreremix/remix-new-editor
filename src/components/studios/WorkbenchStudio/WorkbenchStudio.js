@@ -40,7 +40,8 @@ function el(tag, className, text) {
 }
 
 export function WorkbenchStudio() {
-  const container = el('div', 'w-full flex flex-col overflow-hidden bg-app-bg');
+  // studio-short-scroll / studio-short-host (src/style.css): on a short screen the studio scrolls as a whole and the embedded app keeps a usable height.
+  const container = el('div', 'studio-short-scroll w-full flex flex-col overflow-hidden bg-app-bg');
   // The app shell grows to the sidebar's height, so h-full would make the editor
   // thousands of px tall. Pin it to the viewport below the header instead.
   const fit = () => {
@@ -64,7 +65,7 @@ export function WorkbenchStudio() {
   addBtn.type = 'button';
   topbar.append(status, addBtn);
 
-  const body = el('div', 'relative flex-1 min-h-0');
+  const body = el('div', 'relative flex-1 min-h-0 studio-short-host');
   container.appendChild(body);
 
   const iframe = document.createElement('iframe');

@@ -200,6 +200,15 @@
 
 /* Greeting strip: only rendered for a personal link (see PersonalGreeting). */
 .pk-greeting { text-align: center; padding: 8px 16px; font-size: 14px; font-weight: 700; letter-spacing: .01em; background: var(--pk-accent); color: var(--pk-on-accent, #fff); }
+
+/* Lead form options: the pointer (arrow + bubble) and the privacy link, in the design's own colours. */
+.pk-pointer { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 auto 8px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: var(--pk-b1, var(--pk-accent, #2563eb)); }
+.pk-pointer-bubble { padding: 6px 14px; border-radius: 999px; background: var(--pk-b1, var(--pk-accent, #2563eb)); color: var(--pk-on-btn, #fff); font-size: 13px; font-weight: 800; line-height: 1.2; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.pk-pointer-arrow { animation: pk-pointer-bob 1s ease-in-out infinite; }
+@keyframes pk-pointer-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .pk-pointer-arrow { animation: none; } }
+.pk-privacy a { color: inherit; text-decoration: underline; }
+.pk-gate-card .pk-form { margin: 0; }
 .pk-after { display: flex; justify-content: center; width: fit-content; margin: 8px auto 0; text-decoration: none; }
 
 .pk-video-caption { margin: 8px 0 0; font-size: 13px; color: var(--pk-muted); text-align: center; }
@@ -211,3 +220,7 @@
 .pk-avatar, .pk-strip-photo, .pk-px-avatar, .pk-px-case-photo, .pk-lq-card img, .ent-quote img, .mn-av, .ps-quote img, .ps-card-img, .rs-ava, .dh-avatar { object-fit: cover; object-position: center; }
 .pk-brand img, .ld-logo-mark, .pk-footer-logo, .pk-px-logo, .pk-px-logo-img, .pk-px-case-logo, .rl-brand img, .rs-tile img, .dh-features img,
 .ps-step-ico, img.lc-ico, .mn-logos img, .mn-feats img, .mn-side-brand img, .mn-chart, .rs-laptop, .dh-cta-art, .pk-neon-book img, .pk-neon-giftico, .pk-showcase-art img { object-fit: contain; object-position: center; }
+
+/* Video viewer extras: text on the video, and a button that appears at a chosen moment */
+.pk-video-overlay { position: absolute; left: 12px; top: 12px; max-width: 70%; z-index: 2; padding: 6px 12px; border-radius: 999px; background: rgba(8,12,24,.62); color: #fff; font-size: 13px; font-weight: 700; pointer-events: none; }
+.pk-video-cta { position: absolute; right: 12px; bottom: 52px; z-index: 2; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
