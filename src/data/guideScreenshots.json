@@ -732,5 +732,24 @@
       "alerts-and-audience-insights": "/guides/video-analytics-retarget/alerts-and-audience-insights.webp"
     },
     "overview": "/guides/video-analytics-retarget/overview.webp"
+  },
+  "smartagentsdr": {
+    "features": {
+      "action-required-queue": "/guides/smartagentsdr/action-required-queue.webp",
+      "analytics": "/guides/smartagentsdr/analytics.webp",
+      "companies": "/guides/smartagentsdr/companies.webp",
+      "connect-your-mailboxes": "/guides/smartagentsdr/connect-your-mailboxes.webp",
+      "email-campaigns": "/guides/smartagentsdr/email-campaigns.webp",
+      "email-inbox": "/guides/smartagentsdr/email-inbox.webp",
+      "follow-up-sequences": "/guides/smartagentsdr/follow-up-sequences.webp",
+      "knowledge-base": "/guides/smartagentsdr/knowledge-base.webp",
+      "leads-database": "/guides/smartagentsdr/leads-database.webp",
+      "linkedin-campaigns": "/guides/smartagentsdr/linkedin-campaigns.webp",
+      "pipeline-board": "/guides/smartagentsdr/pipeline-board.webp",
+      "tables-and-enrichment": "/guides/smartagentsdr/tables-and-enrichment.webp",
+      "tasks": "/guides/smartagentsdr/tasks.webp",
+      "whatsapp-campaigns": "/guides/smartagentsdr/whatsapp-campaigns.webp"
+    },
+    "overview": "/guides/smartagentsdr/overview.webp"
   }
 }

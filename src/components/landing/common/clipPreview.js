@@ -8,9 +8,12 @@ import CLIPS from '../../../data/studioClips.json';
 import { prefersReducedMotion } from './landingVideo.js';
 
 const SLUGS = new Set(CLIPS.slugs || []);
+// Clips hosted with the site itself, by slug (the rest live in the storage bucket under CLIPS.base).
+const LOCAL = CLIPS.local || {};
 
 /** URL of a studio's preview clip, or null when it has none. */
 export function clipUrl(slug) {
+  if (LOCAL[slug]) return LOCAL[slug];
   return SLUGS.has(slug) ? `${CLIPS.base}/${slug}.mp4` : null;
 }
 

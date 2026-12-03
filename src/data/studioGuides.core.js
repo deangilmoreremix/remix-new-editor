@@ -175,7 +175,7 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       // The studio's tour video, when one is uploaded (src/data/guideVideos.json).
       // Walkthrough videos for this feature (not the studio tour).
       videos: extraVideos,
-      tour: tourInfo ? { video: `${videos.base}/${slug}/tour.mp4`, captions: `${videos.base}/${slug}/captions.vtt`, poster: `${videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
+      tour: tourInfo ? { video: `${tourInfo.base || videos.base}/${slug}/tour.mp4`, captions: `${tourInfo.base || videos.base}/${slug}/captions.vtt`, poster: `${tourInfo.base || videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
       category: CATEGORY_OVERRIDES[route] || meta.category || 'Agents',
       shortDescription: kb.shortDescription || '',
       description: kb.description || '',

@@ -223,6 +223,7 @@ export const NAV_GROUPS = [
     { id: 'personalizer', label: 'Personalizer' },
     { id: 'outreach', label: 'Video Outreach' },
     { id: 'smartwarmupai', label: 'SmartWarmupAI' },
+    { id: 'agentsdr', label: 'SmartAgentSDR' },
     { id: 'website-builder', label: 'Website' },
   ] },
   { title: 'Utilities', items: [

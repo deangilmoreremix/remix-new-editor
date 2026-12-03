@@ -3,6 +3,7 @@
 // the studio guides in src/data/askKb (v1 registry removed).
 
 export const STUDIO_INTENTS = {
+  'agentsdr': ['find sales leads and enrich them', 'run cold email, LinkedIn and WhatsApp outreach', 'manage replies and deals in an AI CRM', 'set up SmartAgentSDR', 'add leads from a CSV file'],
   'media-hub': ['download a video from a link', 'save just the audio from a video as mp3', 'download a whole youtube playlist', 'automatically download new videos from a channel', 'get a transcript of a video with who said what', 'make subtitles (srt) for a downloaded video'],
   'muapi-studio': ['try many different AI models in one place', 'compare two image models on the same prompt', 'use a model that has no page of its own', 'generate images, video and audio with my own MuAPI key', 'connect my MuAPI key to start generating', 'browse every model in the MuAPI catalog', 'compare many AI models in one place', 'see what a generation will cost before I run it', 'use my own MuAPI key', 'upload a reference image by dragging it in', 'run several versions at once', 'use a ready-made app like camera angles or face swap', 'generate a 3D model from a picture', 'find an earlier result and run it again'],
   'smartwarmupai': ['warm up my email inbox', 'connect my Gmail or Outlook mailbox for cold email', 'send a cold email sequence with follow-ups', 'see all my prospect replies in one inbox', 'check if my emails are landing in spam', 'automate what happens when a prospect books a meeting'],

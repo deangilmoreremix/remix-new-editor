@@ -74,9 +74,6 @@ const APP_SECTIONS = NAV_GROUPS.slice(1).map((g) => [['Image', 'Video'].includes
 // navigation, so the hub shows the other two first, with no section name.
 APP_SECTIONS.unshift(['', pick(['smart-video-studio', 'academy'])]);
 
-// SmartAgentSDR (upstream AgentSDR) is a members-only embedded tool with no public marketing guide, so it is not in the side menu (the landing page
-// lists every side-menu app and needs a guide for each). It is reached from this hub, in the section it belongs to.
-APP_SECTIONS.find(([title]) => title === 'Marketing & Outreach')?.[1].push(ALL_APPS.agentsdr);
 
 if (COLLAB_APPS.length) APP_SECTIONS.push(['Collaboration apps', COLLAB_APPS]);
 
