@@ -52,11 +52,17 @@ describe('personalize sidebar on template cards', () => {
     expect(card.querySelector('[data-mmx-card-actions]').outerHTML).toContain('View prompt');
   });
 
-  it('skips before/after cards (card or frame opted out) and non-template frames', () => {
+  it('skips opted-out frames (before/after, decorative) and non-demo videos', () => {
     document.body.innerHTML = CARD('data-no-personalize') + CARD('', 'data-no-personalize') +
-      '<div class="mmx-frame" id="hero"></div><div class="landing-video"></div>';
+      '<div class="mmx-frame" data-no-personalize id="hero"></div><div class="landing-video"></div>';
     startPersonalizeRails({ store });
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
+  });
+
+  it('any demo frame gets a rail, with or without a .mmx-card wrapper', () => {
+    document.body.innerHTML = '<div class="mmx-frame" id="loose"></div>';
+    startPersonalizeRails({ store });
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
   });
 
   it('expands on click, focuses the first input, closes on Escape and returns focus', () => {

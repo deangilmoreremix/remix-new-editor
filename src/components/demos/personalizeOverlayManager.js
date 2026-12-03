@@ -17,7 +17,13 @@
 import { resolveRecipe } from './personalizeLiveRecipes.js';
 import { SHOWCASE_RECIPES } from '../../data/personalizationShowcase.js';
 
-export const CARD_FRAME_SELECTOR = '.mmx-card:not([data-no-personalize]) .mmx-frame:not([data-no-personalize])';
+// `.mmx-frame` (createMediaFrame) plus any other demo video wrapper that marks itself `data-pz-frame`.
+export const CARD_FRAME_SELECTOR = '.mmx-frame:not([data-no-personalize]), [data-pz-frame]:not([data-no-personalize])';
+
+/** Demo frames under `root`, minus any inside an opted-out card (before/after). */
+export function eligibleFrames(root) {
+  return [...root.querySelectorAll(CARD_FRAME_SELECTOR)].filter((f) => !f.closest('[data-no-personalize]'));
+}
 const HEX = /^#[0-9a-f]{6}$/i;
 
 /**
@@ -194,7 +200,7 @@ export function createOverlayManager({ root = document, onSplit = null } = {}) {
   }
 
   function scan() {
-    root.querySelectorAll(CARD_FRAME_SELECTOR).forEach(track);
+    eligibleFrames(root).forEach(track);
     for (const f of [...frames]) if (!f.isConnected) { frames.delete(f); intersectionObs?.unobserve(f); resizeObs?.unobserve(f); }
   }
 

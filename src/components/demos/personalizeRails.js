@@ -9,9 +9,10 @@
 // Purely additive: it appends the sidebar inside each card's video frame and
 // never edits a card's buttons, title or markup. Cards opt out with
 // `data-no-personalize` on the card or its frame (before/after comparisons).
-// Cards are found by selector, so no section needs to be edited to get one.
+// Frames come from createMediaFrame(), which starts these rails itself, so no
+// section needs to be edited to get one.
 
-import { createOverlayManager, CARD_FRAME_SELECTOR } from './personalizeOverlayManager.js';
+import { createOverlayManager, eligibleFrames } from './personalizeOverlayManager.js';
 import { createPersonalizeRail } from './personalizeRail.js';
 import { personalizeStore } from './personalizeStore.js';
 import { onRouteChange } from '../../lib/routeUrl.js';
@@ -65,7 +66,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   let timer = 0;
 
   const scan = () => {
-    for (const frame of root.querySelectorAll(CARD_FRAME_SELECTOR)) {
+    for (const frame of eligibleFrames(root)) {
       if (!rails.has(frame)) {
         rails.set(frame, createPersonalizeRail(frame, { store, onPreviewApprove }));
         watchForAutoDemo(frame);
@@ -100,7 +101,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
 
   // SPA navigation: stop once the page no longer has template cards.
   const stopRoute = onRouteChange(() => {
-    setTimeout(() => { if (running && !root.querySelector('.mmx-card')) stopPersonalizeRails(); }, 300);
+    setTimeout(() => { if (running && !root.querySelector('.mmx-frame, [data-pz-frame]')) stopPersonalizeRails(); }, 300);
   });
 
   running = { chip, manager, rails, observer, unsubscribe, stopRoute, cancel: () => clearTimeout(timer) };

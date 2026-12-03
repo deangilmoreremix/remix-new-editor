@@ -81,11 +81,11 @@ describe('createOverlayManager', () => {
     expect(card.querySelector('[data-pz-overlay]')).not.toBeNull();
   });
 
-  it('skips opted-out (before/after) frames, hero frames and non-template videos', async () => {
+  it('skips opted-out (before/after, decorative) frames and non-demo videos', async () => {
     document.body.insertAdjacentHTML('beforeend', `
       <article class="mmx-card" data-no-personalize><div class="mmx-frame" id="a"></div></article>
       <article class="mmx-card"><div class="mmx-frame" data-no-personalize id="b"></div></article>
-      <div class="mmx-frame" id="hero"></div>
+      <div class="mmx-frame" data-no-personalize id="hero"></div>
       <div class="landing-video" id="c"></div><div class="demo-player" id="d"></div>`);
     manager.start(state());
     await vi.advanceTimersByTimeAsync(200);

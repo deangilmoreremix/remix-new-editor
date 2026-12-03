@@ -13,6 +13,8 @@
 //
 // No video file is ever imported through JS; sources are plain public URLs.
 
+import { ensurePersonalizeRails } from '../../../demos/personalizeAutoStart.js';
+
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /** Max number of <video> elements allowed to play at the same time. */
@@ -233,6 +235,8 @@ export function createMediaFrame(demo, options = {}) {
   frame.dataset.mmxSlug = demo.slug;
   // Before/after comparisons opt out of the personalize sidebar (`demo.comparison` or the option).
   if (noPersonalize || demo.comparison) frame.dataset.noPersonalize = '';
+  // Every other demo video gets the Personalize sidebar from this one place.
+  else ensurePersonalizeRails();
   if (ratio) frame.style.aspectRatio = String(ratio);
 
   // Poster first — reserves the box so media can never shift layout.
