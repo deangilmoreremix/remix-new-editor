@@ -14,6 +14,8 @@ describe('vidbee gate access', () => {
     assert.equal(isAllowed(undefined, prod), false);
     assert.equal(isAllowed({ id: 'u1', paid: true }, { NODE_ENV: 'production' }), false);
     assert.equal(isAllowed({ id: 'u1' }, { NODE_ENV: 'development' }), true);
+    assert.equal(isAllowed({ id: 'u1' }, {}), false);
+    assert.equal(isAllowed({ id: 'u1', paid: true }, { VIDBEE_PER_USER: '1' }), true);
   });
   it('ignores the old VIDBEE_ALLOWED_USERS list: the purchase decides', () => {
     const env = { NODE_ENV: 'production', VIDBEE_PER_USER: '1', VIDBEE_ALLOWED_USERS: 'u1' };
@@ -184,9 +186,10 @@ describe('vidbee proxy upstream secret', () => {
     await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
     process.env.VIDBEE_WEB_URL = `http://127.0.0.1:${upstream.address().port}`;
     process.env.VIDBEE_GATE_TOKEN = 'gate-secret-xyz';
+    process.env.VIDBEE_PER_USER = '1';
     try {
       const app = express();
-      installVidBee(app, { auth: (req, _res, next) => { req.user = { id: 'u1' }; next(); }, cors: cors() });
+      installVidBee(app, { auth: (req, _res, next) => { req.user = { id: 'u1', paid: true }; next(); }, cors: cors() });
       const get = (path, headers) => new Promise((resolve, reject) => {
         const server = http.createServer(app).listen(0, '127.0.0.1', () => {
           http.request({ host: '127.0.0.1', port: server.address().port, method: path === '/api/vidbee/session' ? 'POST' : 'GET', path, headers }, (res) => {
@@ -207,6 +210,7 @@ describe('vidbee proxy upstream secret', () => {
       upstream.close();
       delete process.env.VIDBEE_GATE_TOKEN;
       delete process.env.VIDBEE_WEB_URL;
+      delete process.env.VIDBEE_PER_USER;
     }
   });
 });

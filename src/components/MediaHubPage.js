@@ -171,6 +171,7 @@ export function MediaHubPage() {
       // A token cached before the purchase check shipped (or before a purchase) does not say the person paid, so ask
       // for a fresh one once before telling a buyer to buy.
       if (e?.upgrade && !forced && !retried && !left) { refreshToken = true; return run(true); }
+      if (left) return;
       if (e?.upgrade) showLocked(true);
       else showError(e.message);
     }

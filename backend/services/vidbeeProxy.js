@@ -44,7 +44,8 @@ const readSession = (token) => {
 const readCookie = (req, name) => (req.headers.cookie || '').split(/;\s*/).map((c) => c.split('=')).find(([k]) => k === name)?.[1];
 
 export const isAllowed = (user, env = process.env) => {
-  if ((env.NODE_ENV || 'development') === 'development') return true;
+  // Only an explicit development run skips the purchase check; an unset NODE_ENV stays closed.
+  if (env.NODE_ENV === 'development') return true;
   // Without private libraries every user would share one library, so it stays closed.
   if (env.VIDBEE_PER_USER !== '1') return false;
   return user?.paid === true;
