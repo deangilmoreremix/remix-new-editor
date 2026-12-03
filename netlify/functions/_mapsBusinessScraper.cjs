@@ -137,7 +137,6 @@ function extractFeedCards(doc) {
     const siteEl = Array.from(card.querySelectorAll('a[href^="http"]')).find((a) => !/google\./i.test(a.href) && (/website/i.test(a.getAttribute('aria-label') || a.textContent || '') || a.getAttribute('data-value') === 'Website'))
     const detail = lines.find((l) => /·|⋅/.test(l) && !/^(open|closed|opens|closes)/i.test(l) && !/^\d[.,]\d/.test(l)) || ''
     const parts = detail.split(/\s*[·⋅]\s*/).filter(Boolean)
-    const hoursLine = lines.find((l) => /^(open|closed|opens|closes|temporarily|permanently)/i.test(l)) || ''
     const coords = href.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) || href.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
     out.push({
       name,
@@ -147,7 +146,8 @@ function extractFeedCards(doc) {
       website: siteEl ? siteEl.href : '',
       rating: ratingM ? Number(ratingM[1].replace(',', '.')) : null,
       reviewCount: countM ? toCount(countM[1]) : null,
-      hours: clean(hoursLine),
+      // The card line is a live status ("Closed · Opens 8 AM Thu"), not the business's hours, so it is not reported.
+      hours: '',
       ...(coords ? { latitude: Number(coords[1]), longitude: Number(coords[2]) } : {}),
       placeUrl: href,
     })

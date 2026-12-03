@@ -22,6 +22,18 @@ export function ratingSourceLabel(client: Pick<ClientProfile, 'ratingSource'>): 
   return (client.ratingSource && SOURCE_LABEL[client.ratingSource]) || ''
 }
 
+/**
+ * Opening hours that are safe to show or put in a video. A search card's "Closed · Opens 8 AM Thu · (813) 555-0100"
+ * is a snapshot of right now (and can carry a phone number), not the business's hours, so it is rejected.
+ */
+export function usableOpeningHours(raw: string | undefined | null): string | undefined {
+  const text = (raw ?? '').replace(/\s+/g, ' ').trim()
+  if (!text) return undefined
+  if (/^(open|closed|opens|closes|closing|temporarily|permanently|reopens)\b/i.test(text)) return undefined
+  if (/\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/.test(text)) return undefined
+  return text
+}
+
 /** Whether the rating/hours may be used in a video (on by default; the user can switch it off). */
 export function proofEnabled(client: Pick<ClientProfile, 'useBusinessProof'>): boolean {
   return client.useBusinessProof !== false
@@ -33,7 +45,8 @@ export function businessProofPromptLines(client: ProofInput): string[] {
   const lines: string[] = []
   const rating = clientRatingLine(client)
   if (rating) lines.push(`Rating: ${rating}${ratingSourceLabel(client) ? ` (source: ${ratingSourceLabel(client)})` : ''}`)
-  if (client.openingHours?.trim()) lines.push(`Opening hours: ${client.openingHours.trim()}`)
+  const hours = usableOpeningHours(client.openingHours)
+  if (hours) lines.push(`Opening hours: ${hours}`)
   return lines
 }
 
