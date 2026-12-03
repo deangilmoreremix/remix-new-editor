@@ -1,0 +1,41 @@
+{
+  "voice": {
+    "name": "Hani Pro",
+    "id": "KhXm3t0AcUyHJfQaP72B",
+    "model": "eleven_v4"
+  },
+  "segments": {
+    "before-1-editor-scenes": {
+      "text": "Retarget follows the scenes in your video, so first you need a video with at least two of them. In the Timeline Editor, start a new project, add your video, and drop it on the video track. Right now it is one clip, which is one scene, and the Publish tab tells you Retarget needs at least two. Press B for the Blade tool and click the clip twice to cut it into three scenes. Now the note is gone. Publish the video, and the card confirms Retarget is on. Open Retarget, and each scene is a row to map. Rows are named after the clip, so use the Label to say what each part is about.",
+      "clipSeconds": 63.1
+    },
+    "before-2-library-retarget": {
+      "text": "You can also start from a finished video in your Library. Open it and press Retarget. SmartVideo publishes the video, turns Retarget on, and opens its Retarget tab. In this recording, a sample video stands in for a studio result. A single clip has no scenes, so type its sections by time, and save.",
+      "clipSeconds": 39.4
+    },
+    "before-3-video-page": {
+      "text": "Or put your video on a Video Page. Open My Video Pages from the Library, and choose New page. Upload a video, then pick a design. Save it as your page, and publish it. The app asks you to confirm if some sections still use sample content. Then open the page and turn on Retarget for its video. Once it says Retarget is on, plays on the page are recorded, and the video appears in Published and analytics.",
+      "clipSeconds": 65.4
+    },
+    "retarget-01-attach": {
+      "text": "Now publish with Retarget on. In Published and analytics, choose Add a video from elsewhere. Give it a title, upload a file, and list its sections, one per line, with the time each one starts. Press Publish with Retarget, and the video gets a public link. Open its Retarget tab, and map each section to what it is about: a product, a service, pricing, or a call to action. Then save the mapping.",
+      "clipSeconds": 52.0
+    },
+    "retarget-02-alert-level": {
+      "text": "Next, choose when you are alerted. In Notifications, set the high-interest threshold. A lower number alerts you sooner. Here it is set to twenty, instead of the default sixty, and saved.",
+      "clipSeconds": 19.9
+    },
+    "retarget-03-viewer": {
+      "text": "Anyone with the link can watch, with no account. The page tells viewers what it records, and it records nothing if their browser asks not to be tracked. Every play, watch, and click is recorded for the owner. This viewer watches the whole video, then stays on the page for a few seconds, because the final watch time is sent shortly after the video ends.",
+      "clipSeconds": 75.8
+    },
+    "retarget-04-stats": {
+      "text": "Back in the dashboard, the view shows up. Overview has plays, unique viewers, completion, and average watch time. Engagement shows where viewers stay. And the Retarget tab turns what this viewer watched into a recommended follow-up, with the evidence shown beside it.",
+      "clipSeconds": 36.7
+    },
+    "retarget-05-alert-audience": {
+      "text": "The viewing also raised an alert, with the viewer's strongest interest and its score. Open the engagement view to see the Audience tab, which groups anonymous sessions into segments, and shows how much attention each of your topics got.",
+      "clipSeconds": 28.7
+    }
+  }
+}

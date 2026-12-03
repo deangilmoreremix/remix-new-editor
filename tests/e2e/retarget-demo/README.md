@@ -46,8 +46,8 @@ threshold is back.
 | `PLAYWRIGHT_MODULE` | the repo's `playwright` | Path to another Playwright install, for machines where the repo's version needs browser builds that are not installed (e.g. `$(npm root -g)/playwright`). |
 
 The default clip is a photoreal commercial, but it is **AI-generated**, not camera footage, and the repo has no
-licence note for it. For truly real footage, point `RETARGET_DEMO_VIDEO` at your own file and set
-`RETARGET_DEMO_SECTIONS` to match its cuts.
+licence note for it. The owner confirmed on 2026-12-02 that publishing it is fine. For camera footage instead, point
+`RETARGET_DEMO_VIDEO` at your own file and set `RETARGET_DEMO_SECTIONS` to match its cuts.
 
 ## Notes
 - Nothing paid is generated and no email is sent. The scripts refuse to run if "Email alerts" is on, and never
