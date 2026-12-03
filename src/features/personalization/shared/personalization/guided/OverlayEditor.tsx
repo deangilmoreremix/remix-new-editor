@@ -27,6 +27,14 @@ import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
 import { LookPanel } from './LookPanel'
 import { AudioPanel } from './AudioPanel'
+import { PersonalizationTypePicker } from './PersonalizationTypePicker'
+import { SpokenPersonalizationPanel } from './SpokenPersonalizationPanel'
+import { TranslatePanel } from './TranslatePanel'
+import { BatchSpeechPanel } from './BatchSpeechPanel'
+import { TalkingPhotoPanel } from './TalkingPhotoPanel'
+import { BatchTalkingPhotoPanel } from './BatchTalkingPhotoPanel'
+import { useSelectedFeatures } from '../registry/selectionStore'
+import { getCategory } from '../registry/personalizationTypes'
 import { CaptionsPanel } from './CaptionsPanel'
 import { LayerEffectsControls } from './editor/LayerEffectsControls'
 import { CutoutPanel } from './CutoutPanel'
@@ -295,6 +303,14 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     assets,
   } = ctx
   const settings: PersonalizationPreviewSettings = previewSettings
+  // "What to personalize": the picker's selection is shared by Simple and Advanced mode; the spoken-personalization tools appear once a voice or language feature is ticked.
+  const pickerSourceKey = String((ctx as { source?: { id?: string } }).source?.id ?? 'default')
+  const selectedFeatures = useSelectedFeatures(pickerSourceKey)
+  const voiceSelected = [...(getCategory('voice')?.features ?? []), ...(getCategory('language')?.features ?? [])].some((f) => selectedFeatures.includes(f.id))
+  const translateSelected = selectedFeatures.includes('translate')
+  const batchSelected = selectedFeatures.includes('batch-queue')
+  const talkingSelected = selectedFeatures.includes('talking-photo')
+  const batchVideoSelected = selectedFeatures.includes('batch-video')
   const fieldPrefix = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const stageWidth = useStageWidth(stageRef)
@@ -1081,7 +1097,13 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
+          <PersonalizationTypePicker sourceKey={pickerSourceKey} />
           <AudioPanel />
+          {voiceSelected && <SpokenPersonalizationPanel />}
+          {translateSelected && <TranslatePanel />}
+          {batchSelected && <BatchSpeechPanel />}
+          {talkingSelected && <TalkingPhotoPanel />}
+          {batchVideoSelected && <BatchTalkingPhotoPanel />}
           <CaptionsPanel inputProps={inputProps} />
           <CutoutPanel inputProps={inputProps} />
           <div style={labelStyle}>Layers</div>

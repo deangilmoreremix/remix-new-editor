@@ -76,6 +76,10 @@
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core"]
 
+[functions."personalization-maps-businesses"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+
 # Serve the model catalog as a static file in production.
 # The vite build plugin emits dist/api/model-catalog.json containing all
 # three pools (t2i / i2i / i2v); the frontend filters by modelType client-side.
@@ -248,6 +252,14 @@
   [headers.values]
     Access-Control-Allow-Origin = "*"
     Cache-Control = "public, max-age=604800"
+
+# The service worker (offline cache + Web Push + notification sync) must always be re-checked: a stale copy would keep an old push
+# handler alive. Browsers already bypass the HTTP cache for it after 24h; this makes an update reach people on their next visit.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"
 
 # The public video player (/watch/<id>) can be embedded anywhere: its
 # framing headers are rewritten by netlify/edge-functions/watch-embed.js

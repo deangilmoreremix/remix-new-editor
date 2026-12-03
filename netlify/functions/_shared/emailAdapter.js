@@ -62,6 +62,15 @@ export function inQuietHours(quiet, now = new Date()) {
 }
 
 /**
+ * Do Not Disturb: true while `dnd_until` is in the future. It pauses push AND e-mail (alerts still land in the notification
+ * center); unlike quiet hours nothing is held for later. A missing, past or unreadable value means not paused.
+ */
+export function inDnd(prefs, now = new Date()) {
+  const t = prefs?.dnd_until ? new Date(prefs.dnd_until).getTime() : NaN;
+  return Number.isFinite(t) && t > now.getTime();
+}
+
+/**
  * Queue e-mails for recent in-app notifications whose owners opted in.
  * db: { recentNotifications(sinceIso), preferences(ownerIds), queuedIds(ids), enqueue(rows) }
  */
@@ -78,6 +87,8 @@ export async function enqueueNotificationEmails({ adapter, db, now = new Date(),
   const already = new Set(await db.queuedIds(notes.map((n) => n.id)));
   const rows = notes
     .filter((n) => !already.has(n.id) && prefs[n.clerk_user_id]?.email === true)
+    // An alert raised while Do Not Disturb was on is never e-mailed later by this recovery sweep (the immediate path skipped it on purpose).
+    .filter((n) => { const until = prefs[n.clerk_user_id]?.dnd_until; return !until || !n.created_at || new Date(n.created_at).getTime() >= new Date(until).getTime(); })
     .filter((n) => n.type !== 'daily_digest' || prefs[n.clerk_user_id]?.digest_frequency !== 'off')
     .filter((n) => { const t = prefs[n.clerk_user_id]?.enabled_types; return !Array.isArray(t) || t.includes(n.type); }) // a type the owner switched off is never e-mailed
     .map((n) => ({ notification_id: n.id, clerk_user_id: n.clerk_user_id }));
@@ -100,6 +111,9 @@ export async function drainEmailQueue({ adapter, db, now = new Date(), limit = 5
   const prefs = await db.preferences([...new Set(due.map((r) => r.clerk_user_id))]);
   const out = { sent: 0, failed: 0, delayed: 0, skipped: 0, contended: 0, outcomes: {} };
   for (const row of due) {
+    if (inDnd(prefs[row.clerk_user_id], now)) { // Do Not Disturb: skip for good (nothing is held for later)
+      await db.mark(row.id, { status: 'skipped', last_error: 'dnd' }); out.skipped += 1; out.outcomes[row.id] = 'skipped'; continue;
+    }
     if (inQuietHours(prefs[row.clerk_user_id]?.quiet_hours, now)) {
       await db.mark(row.id, { next_attempt_at: new Date(now.getTime() + 30 * 60_000).toISOString() });
       out.delayed += 1; out.outcomes[row.id] = 'delayed'; continue;

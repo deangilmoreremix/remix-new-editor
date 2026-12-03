@@ -1,5 +1,5 @@
 // [remix] Sound-effects library (OpenChatCut's registry, names, groups and waveforms) inside the Edit tab.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { SOUND_GROUPS, SOUND_GROUP_TONE, formatSoundDuration, peaksToPath, resamplePeaks, type SoundEffect } from '../../../openchatcut/audio/soundLibrary';
 import { ModalShell } from '../ui/modal-shell';
 import '../../styles/edit-modal-stock-sound.css';
@@ -12,6 +12,8 @@ export function SoundLibraryPopup({ onClose, onAdd }: { onClose: () => void; onA
   const [group, setGroup] = useState<string>('all');
   const [playing, setPlaying] = useState<string | null>(null);
   const audio = useRef<HTMLAudioElement | null>(null);
+  // Stop playback whenever the popup leaves the tree, not only when it is closed through the shell.
+  useEffect(() => () => { const a = audio.current; if (a) { a.onended = null; a.pause(); } }, []);
   const all = useMemo(() => availableSounds(), []);
   const shown = all.filter((s) => (group === 'all' || (group === 'popular' ? s.popular : s.group === group))
     && (!q.trim() || `${s.name} ${s.desc} ${s.keywords.join(' ')}`.toLowerCase().includes(q.trim().toLowerCase())));

@@ -186,6 +186,9 @@ export function LipSyncStudio() {
       browsePexelsImages({
         title: 'Select Portrait Photo',
         studioName: 'Lip Sync Studio',
+        button: pexelsImageBtn,
+        attribution: 'pexels-lipsync-attribution',
+        onRemove: () => { uploadedImageUrl = null; updateImageUploadState('idle'); },
         onSelect: (asset) => {
           uploadedImageUrl = asset.src?.large || asset.url || asset.original;
           updateImageUploadState('ready', 'Pexels image');
@@ -211,6 +214,9 @@ export function LipSyncStudio() {
       browsePexelsVideos({
         title: 'Select Source Video',
         studioName: 'Lip Sync Studio',
+        button: pexelsVideoBtn,
+        attribution: 'pexels-lipsync-attribution',
+        onRemove: () => { uploadedVideoUrl = null; updateVideoUploadState('idle'); },
         onSelect: (asset) => {
           uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
           updateVideoUploadState('ready', 'Pexels video');

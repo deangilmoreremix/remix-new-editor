@@ -45,6 +45,12 @@ function schemaForModel(modelInfo) {
   };
 }
 
+// Second images some edit tools take next to the source: the outfit (Change
+// Dress), a mask (Remove Object), a logo (Add Watermark). Those models list no
+// such input, so they are forwarded by name whenever a studio provides them.
+// (The new face of Face Swap goes through the model's `swapField` instead.)
+const AUX_IMAGE_PARAMS = ['mask_image_url', 'garment_image_url', 'watermark_image_url'];
+
 async function acquireRateLimitToken() {
     try {
         await rateLimiter.acquire(1, 10000);
@@ -879,6 +885,9 @@ export class MuapiClient {
             if (!modelInputKeys.has(key)) continue;
             if (value === undefined || value === null || value === '') continue;
             finalPayload[key] = value;
+        }
+        for (const key of AUX_IMAGE_PARAMS) {
+            if (typeof params[key] === 'string' && params[key]) finalPayload[key] = params[key];
         }
 
         mergeExtraParams(finalPayload, params.extraParams);
