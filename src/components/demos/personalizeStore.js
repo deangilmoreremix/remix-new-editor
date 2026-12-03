@@ -63,6 +63,7 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({ ...state, enabled: true, inputs: { ...base, [key]: sanitizeField(value) } });
     },
     setWebsite(website) {
+      if (String(website ?? '').slice(0, 120) !== state.website) epoch += 1;
       commit({ ...state, website: String(website ?? '').slice(0, 120) });
     },
     /** Result of the free website lookup. */
@@ -107,8 +108,10 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
   };
   for (const k of ['setInput', 'setWebsite', 'applyBrand', 'setAccent', 'useSample', 'clear', 'setView', 'setSplit', 'approve', 'enable']) api[k] = act(api[k]);
   api.stopDemo = stopDemo;
-  /** Bumps on Clear / sample data, so a slow website lookup that finishes afterwards can tell it is stale. */
+  /** Bumps on Clear, sample data, a new website or a new lookup, so a slow lookup that finishes afterwards can tell it is stale. */
   api.epoch = () => epoch;
+  /** Starts a website lookup: returns a token, and any earlier or later change (another lookup, a new website, Clear) makes it stale. */
+  api.beginLookup = () => { epoch += 1; return epoch; };
   api.startDemo = () => {
     if (demoTimer || before || state.enabled !== null) return;
     before = state;

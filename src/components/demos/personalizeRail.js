@@ -281,7 +281,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     status.style.color = C.muted;
     status.textContent = 'Looking…';
     try {
-      const ep = store.epoch();
+      const ep = store.beginLookup();
       const brand = await fetchBrandFromUrl(website, { signal: abort.signal });
       if (store.epoch() !== ep) { status.textContent = ''; return; }
       store.applyBrand(brand);

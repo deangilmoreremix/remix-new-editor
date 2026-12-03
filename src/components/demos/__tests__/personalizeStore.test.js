@@ -29,3 +29,19 @@ describe('first real input', () => {
     expect(s.get().inputs.company).toBe('Acme Co');
   });
 });
+
+describe('website lookup tokens', () => {
+  it('a newer lookup, a new website or Clear makes an older lookup stale', () => {
+    const s = fresh();
+    const first = s.beginLookup();
+    expect(s.epoch()).toBe(first);
+    const second = s.beginLookup();
+    expect(s.epoch()).not.toBe(first);
+    expect(s.epoch()).toBe(second);
+    s.setWebsite('globex.com');
+    expect(s.epoch()).not.toBe(second);
+    const third = s.beginLookup();
+    s.clear();
+    expect(s.epoch()).not.toBe(third);
+  });
+});
