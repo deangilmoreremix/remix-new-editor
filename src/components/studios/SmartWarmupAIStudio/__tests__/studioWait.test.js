@@ -5,14 +5,14 @@ const flush = async () => { for (let i = 0; i < 8; i += 1) await new Promise((r)
 const res = (text = '') => ({ ok: true, text: async () => text });
 
 // The backend is "asleep": its health request stays pending until released.
-function stubNetwork() {
+function stubNetwork({ config = res('window.__WARMBLY_ENV__ = { DEMO: "0", HOST_SESSION: "1" };') } = {}) {
   let release;
   const health = new Promise((resolve) => { release = () => resolve(res()); });
   vi.stubGlobal('fetch', vi.fn(async (url) => {
     const u = String(url);
     if (u.endsWith('/smartwarmupai-app/index.html')) return res('<script src="/smartwarmupai-app/x.js">');
     if (u.endsWith('/smartwarmupai-help/index.html')) return res('<a href="/smartwarmupai-help/">');
-    if (u.endsWith('/config.js')) return res('window.__WARMBLY_ENV__ = { DEMO: "0", HOST_SESSION: "1" };');
+    if (u.endsWith('/config.js')) { if (config instanceof Error) throw config; return config; }
     if (u.endsWith('/smartwarmupai-api/health')) return health;
     return { ok: false, text: async () => '' };
   }));
@@ -74,6 +74,28 @@ describe('SmartWarmupAIStudio for everyone', () => {
     expect(el.querySelectorAll('iframe[data-frame="app"]').length).toBe(1); // the sample frame is gone
     expect(frame(el, 'help').style.display).toBe('block');              // and the person stays on Help
     expect(el.querySelector('[data-swai-status]').style.display).toBe('none');
+    el.cleanup();
+  });
+
+  it('keeps a buyer on the sample screens when the build has no live data', async () => {
+    stubNetwork({ config: { ok: false, text: async () => '' } });
+    vi.stubGlobal('Clerk', buyer);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(el.querySelector('[data-swai-status]').style.display).toBe('none');
+    el.cleanup();
+  });
+
+  it('keeps a buyer on the sample screens with Try again when their live data cannot be reached', async () => {
+    stubNetwork({ config: new Error('offline') });
+    vi.stubGlobal('Clerk', buyer);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(el.querySelector('[data-swai-status]').textContent).toMatch(/still starting.*Try again/);
     el.cleanup();
   });
 });

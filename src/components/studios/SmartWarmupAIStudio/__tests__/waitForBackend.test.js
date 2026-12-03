@@ -15,6 +15,15 @@ describe('waitForBackend', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1); // only the config probe, never the backend
   });
 
+  it('tells a demo build apart from a probe that failed', async () => {
+    const onDemoBuild = vi.fn();
+    await waitForBackend({ onDemoBuild, fetchImpl: vi.fn().mockResolvedValue(down()), sleep: noSleep });
+    expect(onDemoBuild).toHaveBeenCalledTimes(1);
+    const unreached = vi.fn();
+    await waitForBackend({ onDemoBuild: unreached, fetchImpl: vi.fn().mockRejectedValue(new Error('offline')), sleep: noSleep });
+    expect(unreached).not.toHaveBeenCalled();
+  });
+
   it('treats the shipped live config (demo only with ?swai_demo=1) as live', async () => {
     const { readFileSync } = await import('node:fs');
     const shipped = readFileSync(`${process.cwd()}/apps/smartwarmupai-brand/live-config.js`, 'utf8');

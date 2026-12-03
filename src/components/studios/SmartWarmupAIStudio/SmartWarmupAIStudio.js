@@ -56,7 +56,9 @@ function frameBackground() {
 // With the live backend (apps/smartwarmupai-brand/live-config.js turns demo off) the service scales to zero when idle and takes up to
 // a minute to wake. Wake it in the background before moving a buyer to their live data, instead of letting their first sign-in time
 // out. A demo build has no backend and skips this. Resolves true once the backend answers, false on a demo build or after `maxMs`.
-export async function waitForBackend({ onWaiting, maxMs = 120000, stepMs = 3000, fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+// `onDemoBuild` runs only when the config plainly says demo (or is missing), not when the probe failed, so a caller can tell
+// "there is no live data here" apart from "could not reach it".
+export async function waitForBackend({ onWaiting, onDemoBuild, maxMs = 120000, stepMs = 3000, fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   const until = Date.now() + maxMs;
   // Everything here is bounded by the same budget: a request that stalls (headers, body or the whole connection) must
   // never keep the dashboard from loading. `withinMs` gives up on the work itself, so it holds even for a fetch that
@@ -74,7 +76,8 @@ export async function waitForBackend({ onWaiting, maxMs = 120000, stepMs = 3000,
     const res = await fetchImpl(`${APP}/config.js`, { cache: 'no-store', signal });
     return res.ok && /DEMO:\s*["']0["']/.test(await res.text());
   });
-  if (!live) return false; // demo build, no config, or the probe ran out of time
+  if (live === false) { onDemoBuild?.(); return false; } // demo build or no config
+  if (!live) return false; // the probe failed or ran out of time: unknown, not demo
   onWaiting?.();
   while (Date.now() < until) {
     const ok = await withinMs(Math.min(until - Date.now(), 30000), async (signal) => (await fetchImpl('/smartwarmupai-api/health', { cache: 'no-store', signal })).ok);
@@ -193,16 +196,20 @@ export function SmartWarmupAIStudio() {
 
   // A buyer: wake their backend quietly, then swap the sample screens for their live data.
   let goingLive = false;
+  let noLiveData = false;
   let stopListening = null;
   const goLive = async () => {
     if (goingLive || disposed) return;
     goingLive = true;
     setStatus('Sample data while your live data connects…');
-    let liveBuild = false;
-    const up = await waitForBackend({ onWaiting: () => { liveBuild = true; } });
+    let demoBuild = false;
+    const up = await waitForBackend({ onDemoBuild: () => { demoBuild = true; } });
     if (disposed) return;
     goingLive = false;
-    if (up || !liveBuild) { setStatus(''); loadApp(withDemoFlag(appSrc, false)); return; }
+    // Only a backend that answered gets the live address; anything else keeps the sample screens showing.
+    if (up) { setStatus(''); loadApp(withDemoFlag(appSrc, false)); return; }
+    // A demo-only build has no live data to move to: the sample screens are all there is, so stop here for good.
+    if (demoBuild) { noLiveData = true; setStatus(''); return; }
     setStatus('Your live data is still starting.', actionButton('Try again', () => goLive()));
   };
   const offerUnlock = (signedIn) => {
@@ -232,7 +239,7 @@ export function SmartWarmupAIStudio() {
     const clerk = await whenClerkReady();
     if (disposed) return;
     const decide = (c) => {
-      if (disposed || goingLive || frames.app?.src.includes('swai_demo=0')) return;
+      if (disposed || goingLive || noLiveData || frames.app?.src.includes('swai_demo=0')) return;
       if (hasPaidAccess(c || undefined)) goLive();
       else offerUnlock(!!c?.user);
     };
