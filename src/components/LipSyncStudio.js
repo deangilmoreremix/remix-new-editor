@@ -1250,5 +1250,8 @@ export function LipSyncStudio() {
         }
     };
 
+    // Leaving the studio releases the result viewer (its listeners and mini-player).
+    container.cleanup = () => { releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
+
     return container;
 }

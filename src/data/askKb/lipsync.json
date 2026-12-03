@@ -136,6 +136,13 @@
       "whyToUse": "Tells you exactly what is missing before credits are used.",
       "inputRequired": "Audio plus an image (Portrait Image mode) or a video (Video mode).",
       "restrictions": "If you made a thumbnail with the Thumbnail button, it is sent along with the request."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "The lip-sync video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.",
+      "whyToUse": "To check the lip sync closely, frame by frame, before you download or publish it.",
+      "inputRequired": "A finished lip-sync video.",
+      "restrictions": "Viewing-only: the downloaded file is not changed."
     }
   ],
   "howToUse": "1. Open Lip Sync Studio from the side menu (#/lipsync). 2. Next to 'Input:' choose '🖼 Portrait Image' (photo + audio) or '🎬 Video' (existing video + audio). 3. Upload your media: click the portrait image button (Upload portrait image) or the video button (Upload source video), or browse Pexels stock media. 4. Upload an audio file with the audio button (Upload audio file). The status labels change from 'No image'/'No video'/'No audio' to a check mark with the file name. 5. Click the model button and pick a model from the 'Portrait Image' or 'Video' group. 6. If a resolution button is shown, choose a resolution. 7. Optionally type a prompt in 'Optional: describe the talking style or motion...' (only if the model shows the box). 8. Click 'Generate ✨' and wait while the button shows 'Generating...'. 9. When the video appears, press '↓ Download', '↻ Regenerate', 'Publish to Social' or '💬 Add AI Captions'. Use '+ New' to start again.",

@@ -177,6 +177,20 @@ describe('chapters and the share link on the result screen', () => {
       expect(linkMock).not.toHaveBeenCalled()
       expect(note(container)).toMatch(/only exists in this browser/i)
     })
+    it('respects an explicitly empty publishUrl: layers or sound were not saved, so nothing is shared even though the result has a web address', async () => {
+      const { container } = render(createElement(ResultView, props({ result: { type: 'video', url: 'https://cdn.example.com/personalized.mp4', metadata: { publishUrl: '' } } })))
+      click(container)
+      await flush()
+      expect(linkMock).not.toHaveBeenCalled()
+      expect(note(container)).toMatch(/no saved copy to share/i)
+    })
+    it('shares the publishUrl the provider names, not the raw result address', async () => {
+      linkMock.mockResolvedValue({ fileUrl: 'https://f/x.mp4', watchUrl: 'https://app.test/watch/v9', canonicalUrl: null, pageError: null })
+      const { container } = render(createElement(ResultView, props({ result: { type: 'video', url: 'https://cdn.example.com/raw.mp4', metadata: { publishUrl: 'https://cdn.example.com/with-layers.mp4' } } })))
+      click(container)
+      await flush()
+      expect(linkMock.mock.calls[0][0].url).toBe('https://cdn.example.com/with-layers.mp4')
+    })
     it('shows the plain-language reason when the page could not be made', async () => {
       linkMock.mockResolvedValue({ fileUrl: 'https://f/x.mp4', watchUrl: null, canonicalUrl: null, pageError: 'Sign in to create a page link. Your file link still works.' })
       const { container } = render(createElement(ResultView, props()))

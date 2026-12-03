@@ -1690,7 +1690,7 @@ export function EditStudio({ embed = false } = {}) {
     if (tool) showTool(tool); else showGallery();
   };
   window.addEventListener('popstate', onPopState);
-  container.cleanup = () => { window.removeEventListener('popstate', onPopState); batchView?.destroy(); };
+  container.cleanup = () => { window.removeEventListener('popstate', onPopState); batchView?.destroy(); releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
 
   // ── Apply ──────────────────────────────────────────────────────────────
   let progressPoll = null;

@@ -1672,6 +1672,12 @@ export function TemplateStudio(templateId) {
   // The shared viewer shows a finished video in both places; a new result releases the last ones (no leaks).
   let previewViewerHandle = null;
   let resultViewerHandle = null;
+  globalCleanups.push(() => { // leaving the studio releases both viewers (listeners, mini-player)
+    releaseResultViewer(previewViewerHandle);
+    releaseResultViewer(resultViewerHandle);
+    previewViewerHandle = null;
+    resultViewerHandle = null;
+  });
 
   function showResult(url, entry) {
     releaseResultViewer(previewViewerHandle);

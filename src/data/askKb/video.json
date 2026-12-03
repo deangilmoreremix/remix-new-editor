@@ -159,6 +159,13 @@
       "whyToUse": "Continue work from another studio without retyping.",
       "inputRequired": "None.",
       "restrictions": "A model name that Video Studio does not have is ignored and the default model is used. The remembered prompt is used once."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "The generated video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, Loop Section, mini-player, frame capture (PNG/JPEG/copy) and a short GIF.",
+      "whyToUse": "To check colours, captions and detail on a result before you download or publish it.",
+      "inputRequired": "A finished video result.",
+      "restrictions": "Viewing-only and in your browser: the downloaded or published file is not changed. Captured frames and GIFs are saved only when you choose to download them."
     }
   ],
   "howToUse": "1. Open Video Studio from the side menu (#/video). 2. Type what you want in the prompt box ('Describe the video you want to create'), or attach a start-frame image, or attach a video. 3. Optionally open the workflow menu and pick 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' or 'Motion transfer'. 4. Click the model button (tooltip 'Select AI video model') and pick a model. 5. Set the aspect ratio, duration, resolution and quality buttons that the model offers. 6. Optionally open Advanced (Native Audio, Character Lock, extra controls) or Motion & Style (Camera Speed, Style Preset). 7. Click Generate. A progress overlay with a cancel option appears while the clip renders. 8. When the result appears use Regenerate, Download, Extend, Open in Render, Publish to Social or Add AI Captions, or click + New to start another.",

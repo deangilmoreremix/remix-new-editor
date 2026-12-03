@@ -2347,6 +2347,8 @@ generateBtn.type = 'button';
     }
 
     container.cleanup = () => {
+      releaseResultViewer(resultViewerHandle); // the result viewer's listeners and mini-player must not outlive the studio
+      resultViewerHandle = null;
       window.removeEventListener('click', closeEnhanceMenu);
       if (_videoStudioOutsideClickHandler) {
         window.removeEventListener('click', _videoStudioOutsideClickHandler);

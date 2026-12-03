@@ -573,5 +573,8 @@ const triggerBtn = document.createElement('button');
       container.appendChild(gallery);
     }
 
+    // Leaving the studio releases the result viewer (its listeners and mini-player).
+    container.cleanup = () => { releaseResultViewer(resultArea.__resultViewer); resultArea.__resultViewer = null; };
+
     return container;
 }

@@ -54,7 +54,7 @@ import { openStatus } from '../../../../../netlify/functions/_personalization/sr
 import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichment'
 import EmailLinkPanel from './EmailLinkPanel'
 import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
-import { DEFAULT_ADVANCED_SECTIONS, useDemoPersonalize } from './DemoPersonalizeProvider'
+import { DEFAULT_ADVANCED_SECTIONS, publishableUrl, useDemoPersonalize } from './DemoPersonalizeProvider'
 import type { AutoFillKey } from './businessContentFromResearch'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
@@ -1927,9 +1927,21 @@ export function ResultView(props: any) {
   // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
   const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
   const getShareLink = useCallback(async () => {
-    const meta = (result?.metadata ?? {}) as { publishUrl?: string }
-    const web = [meta.publishUrl, result?.url].find((u) => typeof u === 'string' && /^https:\/\//i.test(u)) as string | undefined
-    if (!web) { setShare({ busy: false, url: '', message: 'This video only exists in this browser right now, so it has no web address to share. Download it, or create the final video again to save a copy.' }); return }
+    // The provider's own rule for "what may leave this browser": an explicitly empty publishUrl (layers or sound could not be
+    // saved with the video) means do not share, even when the result has a web address.
+    const meta = (result?.metadata ?? {}) as Record<string, unknown>
+    const candidate = publishableUrl(result)
+    const web = /^https:\/\//i.test(candidate) ? candidate : ''
+    if (!web) {
+      const blocked = 'publishUrl' in meta
+      setShare({
+        busy: false, url: '',
+        message: blocked
+          ? "This video has no saved copy to share yet, because its layers or sound could not be saved with it. Create the final video again to get a link."
+          : 'This video only exists in this browser right now, so it has no web address to share. Download it, or create the final video again to save a copy.',
+      })
+      return
+    }
     setShare({ busy: true, url: '', message: 'Creating your link…' })
     try {
       const { getLink } = await import('../../../../lib/resultActions/getLink.js')
