@@ -6,6 +6,7 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 import { mediaDownload } from '../lib/mediaDownloadClient.js';
 import { uploadToContentLibrary } from '../lib/contentLibrary.js';
 import { openVidbeeSession } from '../lib/vidbeeSession.js';
+import { hasPaidAccess } from '../lib/clerkEntitlements.js';
 
 const backendBase = () => {
   // VITE_VIDBEE_BACKEND_URL points only SmartVidDownloader at the Beam backend; the shared VITE_BACKEND_URL also switches VideoDB, stock media, Director, etc.
@@ -72,7 +73,22 @@ export function MediaHubPage() {
   // screen signs visitors in or shows the plans; after a purchase the next session request needs a fresh token, because
   // the paid flag (sv_paid) is minted into it.
   let refreshToken = false;
+  let locked = false;
+  // Signing in (from the Sign in button or anywhere else) or buying later is picked up without a reload.
+  let stopListening = null;
+  try {
+    // Only a new sign-in or a new purchase is worth asking again; Clerk also fires on routine token refreshes.
+    const who = () => { const c = globalThis.window?.Clerk; return c?.user ? `${c.user.id}:${hasPaidAccess(c)}` : ''; };
+    let seen = who();
+    stopListening = globalThis.window?.Clerk?.addListener?.(() => {
+      const now = who();
+      if (now === seen) return;
+      seen = now;
+      if (locked && !left && now) { refreshToken = true; start(); }
+    }) || null;
+  } catch { /* Clerk not ready */ }
   const showLocked = (signedIn) => {
+    locked = true;
     if (iframe) { iframe.replaceWith(note); iframe = null; }
     note.replaceChildren();
     note.style.color = '#a1a1aa';
@@ -105,13 +121,14 @@ export function MediaHubPage() {
   let inFlight = null;
   let left = false; // set by cleanup: a session that finishes after the page is gone changes nothing
   const run = async () => {
+    locked = false;
     try {
       // OpenGrab downloader (feature-flagged on the backend). Off by default: the VidBee iframe below stays the downloader.
       if (!iframe && !devUrl && await mediaDownload.isEnabled()) {
         const { MediaDownloader } = await import('./media-download/MediaDownloader.js');
         const panel = MediaDownloader({ importFile: uploadToContentLibrary });
         note.replaceWith(panel);
-        container.cleanup = () => { left = true; panel.cleanup?.(); window.removeEventListener('message', onMessage); };
+        container.cleanup = () => { left = true; stopListening?.(); panel.cleanup?.(); window.removeEventListener('message', onMessage); };
         return;
       }
       if (devUrl) {
@@ -165,7 +182,7 @@ export function MediaHubPage() {
     if (iframe && e.source === iframe.contentWindow && e.data?.type === 'smartviddownloader:reconnect') start();
   };
   window.addEventListener('message', onMessage);
-  container.cleanup = () => { left = true; window.removeEventListener('message', onMessage); };
+  container.cleanup = () => { left = true; stopListening?.(); window.removeEventListener('message', onMessage); };
 
   return container;
 }
