@@ -220,3 +220,6 @@ apps/warmbly-server/realtime/deps/
 verify-out/
 .whisper/
 !/public/academy/**/images/*.jpg
+
+# Personalization tour recordings (large, regenerable)
+tests/e2e/personalization-tour/out/

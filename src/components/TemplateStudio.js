@@ -22,12 +22,13 @@ import { sanitizeUrl } from '../lib/security.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
 import { arrangeWorkbench } from './studio/studioWorkbench.js';
-import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
 import { segmentizeAll } from './studio/segmentedSelect.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
+import { createResultBar } from './studio/resultBar.js';
+import { openLandingPageFor } from './studio/landingPageAction.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
@@ -1693,13 +1694,23 @@ export function TemplateStudio(templateId) {
             : `<img src="${safeUrl}" alt="Generated result" class="w-full rounded-xl" />`
           }
         </div>
-        <div class="flex gap-3 mt-4">
-          <a href="${sanitizeUrl(url)}" download="${template.id}-${Date.now()}" class="flex-1 bg-white text-black py-3 rounded-xl font-bold text-sm text-center hover:opacity-90 transition">Download</a>
-          <button type="button" class="publish-social-btn flex-1 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-3 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
-          <button id="generateAgainBtn" class="flex-1 border border-white/10 bg-white/[0.04] text-white py-3 rounded-xl font-bold text-sm hover:bg-white/[0.08] transition">↻ Regenerate</button>
-        </div>
+        <div data-result-bar-slot class="mt-4"></div>
       </div>
     `;
+
+    // The shared result bar (same as Video Studio): Download, Get link, Publish to Social, plus Create landing page and Regenerate.
+    const mediaType = isVideoResult ? 'video' : 'image'; // the shown result's own type (history can hold another template's result)
+    const resultBar = createResultBar({
+      kind: mediaType,
+      filename: template.id,
+      studio: 'template',
+      extraActions: [
+        { id: 'generateAgainBtn', label: '↻ Regenerate', onClick: () => regenerateShown() },
+        { id: 'template-landing-page', label: 'Create landing page', onClick: (u) => { if (u) void openLandingPageFor({ url: u, type: mediaType, studio: 'template' }); } },
+      ],
+    });
+    resultBar.setUrl(url, { filename: `${template.id}-${Date.now()}`, title: currentResultEntry.prompt || template.title || template.id });
+    resultArea.querySelector('[data-result-bar-slot]').appendChild(resultBar.el);
 
     // Frame scrubber + Extend (Video Studio) under the result.
     const resultVideo = resultArea.querySelector('video');
@@ -1708,19 +1719,13 @@ export function TemplateStudio(templateId) {
     // "Regenerate" already sits next to Download; this row adds Extend.
     resultActions.element.querySelector('[data-action="regenerate"]').classList.add('hidden');
     resultArea.firstElementChild.appendChild(resultActions.element);
+    const savedNote = buildSavedToLibraryNote({ onOpen: () => navigate('library') });
+    savedNote.classList.add('mt-3');
+    resultArea.firstElementChild.appendChild(savedNote);
 
-    setTimeout(() => {
-      const againBtn = document.getElementById('generateAgainBtn');
-      if (againBtn) {
-        againBtn.onclick = () => regenerateShown();
-      }
-      const publishBtn = resultArea.querySelector('.publish-social-btn');
-      if (publishBtn) {
-        // The shown result's own type (history can hold another template's result).
-        const mediaType = isVideoResult ? 'video' : 'image';
-        publishBtn.onclick = () => openSocialPublish({ mediaUrl: url, mediaType });
-      }
-    }, 0);
+    // Below xl only one zone shows at a time: bring the finished result into view.
+    workbench.showOutput();
+
   }
 
   /**

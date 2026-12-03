@@ -159,7 +159,8 @@ describe('feed card extraction (one page load for the whole result list)', () =>
     const rows = scraper.extractFeedCards(document)
     expect(rows).toHaveLength(2)
     expect(rows[0]).toMatchObject({ name: 'Home Slice Pizza', rating: 4.7, reviewCount: 5231, category: 'Pizza restaurant', address: '1415 S Congress Ave', phone: '(512) 555-0100', website: 'https://homeslice.com/', latitude: 30.25, longitude: -97.75 })
-    expect(rows[0].hours).toMatch(/^Open/)
+    // A card's "Open ⋅ Closes 11 PM" is a live status, not hours: nothing is reported.
+    expect(rows[0].hours).toBe('')
     expect(rows[1]).toMatchObject({ name: 'Second Pie', latitude: 30.2, longitude: -97.7 })
   })
   it('skips duplicates and returns nothing without a feed', () => {

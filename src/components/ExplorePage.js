@@ -7,6 +7,7 @@ import { FAVORITE_STAR_CLASS, paintFavoriteStar, getFavoriteTemplateIds, getRece
 import { syncFavorites, fetchTrendingTemplateIds, isCloudReady, TRENDING_WINDOW_DAYS } from '../lib/templateCloud.js';
 import { CURATED_PROMPTS } from '../data/curatedPrompts.js';
 import { studioCards, createSection } from './AppsHub.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const TRENDING_COUNT = 8;
 const RECENT_COUNT = 4;
@@ -100,8 +101,10 @@ export function ExplorePage() {
     <div class="mb-10 animate-fade-in-up">
       <h1 class="text-3xl md:text-5xl font-black text-white tracking-tight mb-3">Explore</h1>
       <p class="text-secondary text-sm md:text-base max-w-xl">Discover curated prompts, trending templates, every studio, and creative inspiration</p>
+      <div class="flex items-center gap-2 mt-4" data-explore-actions></div>
     </div>
   `;
+  inner.querySelector('[data-explore-actions]').appendChild(createStudioVideoPagesButton({ studioId: 'explore' }));
 
   const byId = new Map((Array.isArray(allTemplates) ? allTemplates : []).filter(Boolean).map((t) => [t.id, t]));
 

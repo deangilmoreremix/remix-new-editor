@@ -4,7 +4,7 @@
   "route": "#/personalizer",
   "description": "A drag-and-drop canvas for building personalized web pages and creatives. You place text, images, buttons, forms and videos, drop in {{tokens}} such as {{firstName}}, and preview the page as each contact would see it.",
   "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-  "fullDescription": "Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container) from the left sidebar, position them freely, and type tokens like {{firstName}} or {{company}} into text and link fields. Choose an Active Contact and the canvas shows the page with that person's details filled in; Preview Personalized refreshes it and Export HTML produces a standalone page. A Personalization hub in the sidebar holds client profiles, an asset library, AI Assist and website discovery. Content sent from other studios arrives as a Source panel with a Return button. The same personalization system (a modal with Find My Brand, Find Local Business, client profile, assets, prompt and engine sections) powers the Personalize buttons in other studios.",
+  "fullDescription": "Personalizer is a visual canvas editor. You add elements (Heading, Text, Image, Button, Form, Video, Spacer, Container) from the left sidebar, position them freely, and type tokens like {{firstName}} or {{company}} into text and link fields. Choose an Active Contact and the canvas shows the page with that person's details filled in; Preview Personalized refreshes it and Export HTML produces a standalone page. A Personalization hub in the sidebar holds client profiles, an asset library, AI Assist and website discovery. Content sent from other studios arrives as a Source panel with a Return button. The top bar also has Personalize (the personalization window, also used by the Personalize buttons in other studios), Video Pages and Record a video. The personalization window opens in Simple Mode with four steps (Find your business, Your video, Personalize, Preview and approve), and an Advanced Editing toggle adds the tabs Client, Assets, Full Body Recast and Overlays & Create. Its result view has Prompt, Images or Videos, and (when your words contain {{tokens}}) an Email tab that builds one merge-tag link for an email campaign.",
   "bestFor": "Marketers, agencies and freelancers who need many personalized variants of one page or creative, each filled with a contact's or client's own name, company, logo and offer.",
   "whenToUse": [
     "You want one landing page or creative that shows a different name, company or offer per contact.",
@@ -31,7 +31,14 @@
     "Upload image... / Replace asset... stored in your Asset Library",
     "Personalization hub: client profiles, asset library, AI Assist, Discover from website",
     "Source panel with Return to <studio> and Dismiss Source for content sent from other studios",
-    "Delete or Backspace removes the selected element"
+    "Delete or Backspace removes the selected element",
+    "Drag tiles onto the canvas, move and resize elements, double-click text to edit, × button to delete.",
+    "Clear Canvas button with a confirmation prompt.",
+    "Social profile tokens such as {{social.linkedin.url}} from the active profile.",
+    "Personalize and Video Pages buttons in the top bar (Video Pages opens the landing page picker with your newest video or picture).",
+    "Record a video button: opens the Recorder studio.",
+    "Personalization window: Simple Mode in four steps with an optional free Captions panel in Step 3, or Advanced Editing.",
+    "Email tab: one merge-tag link for Mailchimp, Klaviyo, HubSpot and other providers, with recipient id, UTM, a checklist, an email snippet and one link per saved lead."
   ],
   "featureExplanations": [
     {
@@ -106,10 +113,66 @@
     },
     {
       "feature": "Personalization modal in other studios",
-      "explanation": "Personalize buttons in other studios open a full-screen modal. It has sections Overview, Discovered, Client Assets, Saved Assets, Preview, Business, Prompt, Output, Mode and Engine. You can pick Me, My Business or Client, save a client ('Save Client' or 'Update Client'), write a prompt and click Personalize Prompt, then generate. Output choices include Prompt, Video or Image, and Everything (prompt plus media plus assets plus CTA). Modes include Face Only, Full Presenter, Recreate For Client and Complete Personalization for video, and Keep This Design, Replace Face, Replace Person, Recreate For Client and Complete Personalization for images. The Engine section offers SmartVideo Recommended plus aspect ratio, resolution, quality and duration selectors.",
+      "explanation": "Personalize buttons in other studios open a full-screen modal. It opens in Simple Mode with four steps: Find your business, Your video, Personalize and Preview and approve. The Advanced Editing button switches to the tabs Client (Find business, Profile), Assets (Your assets, Found on website, Business content), Full Body Recast, and Overlays & Create (Overlays, Prompt, Output & engine); the same button then reads Simple Mode. You can pick Me, My Business or Client, save a client ('Save Client' or 'Update Client'), write a prompt and click Personalize Prompt, then generate. Output choices include Prompt, Video or Image, and Everything (prompt plus media plus assets plus CTA). Modes include Face Only, Full Presenter, Recreate For Client and Complete Personalization for video, and Keep This Design, Replace Face, Replace Person, Recreate For Client and Complete Personalization for images. The Engine section offers SmartVideo Recommended plus aspect ratio, resolution, quality and duration selectors.",
       "whyToUse": "Turn a demo or creative into a version for a specific business.",
       "inputRequired": "Business or client details and assets.",
       "restrictions": "Results show Original and Personalized side by side; failures say 'We Could Not Complete This Personalization' while keeping your inputs."
+    },
+    {
+      "feature": "Place, move, resize and delete elements",
+      "explanation": "Besides clicking an element in the sidebar, you can drag its tile from the sidebar onto the canvas (a dashed outline shows the drop area) and it lands where you let go. Click an element to select it (it gets a highlighted outline and its Properties panel opens). Heading and Text elements are edited right on the canvas: double-click and type. Selected or hovered elements show a small red × button at the top-right corner to delete them, and pressing Delete or Backspace removes the selected element (toast \"Element deleted\") unless you are typing in a field. Where the drag library loads, elements can be dragged to move them and pulled by their right or bottom edge to resize them (never smaller than 40 px).",
+      "whyToUse": "Lay out the page by hand instead of typing numbers.",
+      "inputRequired": "None",
+      "restrictions": "Dragging and edge-resizing depend on a helper script loading; if it is missing you can still place elements and set X, Y, Width and Height in the Properties panel. Dragged positions are limited to 0-95 percent of the canvas."
+    },
+    {
+      "feature": "Clear Canvas",
+      "explanation": "The \"Clear Canvas\" button in the Actions group removes every element after you confirm \"Clear all elements from the canvas?\".",
+      "whyToUse": "Start a fresh layout quickly.",
+      "inputRequired": "Confirm the prompt",
+      "restrictions": "It clears the canvas on screen. A canvas you saved earlier with Save Canvas stays in your browser until you save over it."
+    },
+    {
+      "feature": "Social profile tokens",
+      "explanation": "When the active profile has social profiles (for example LinkedIn or GitHub), extra token chips appear below a divider in the Tokens list, one for each platform and field: {{social.<platform>.username}} and {{social.<platform>.url}}. The chip tooltip reads for example \"Linkedin url\". Click one with an element selected to add it, like any other token.",
+      "whyToUse": "Insert a contact's own social handle or link into a page or button.",
+      "inputRequired": "A profile with social profiles saved",
+      "restrictions": "The chips only appear for profiles that have social profiles. If no element is selected the toast says \"Select an element first\"; elements without text, link or image fields say \"This element type does not support tokens\"."
+    },
+    {
+      "feature": "Personalize and Video Pages buttons",
+      "explanation": "In the top bar, Personalize (its label becomes the first name of your active contact) opens the personalization window. Next to it, Video Pages (tooltip 'Put this video or picture on a landing page') opens the landing page picker with your newest video or picture already loaded: the latest one made in this session, otherwise the newest in your generation history. The Personalizer has no finished video of its own to pass, so it never sends the canvas.",
+      "whyToUse": "Turn something you already made into a landing page without leaving the Personalizer.",
+      "inputRequired": "A video or picture made earlier (in any studio) for Video Pages; a contact for Personalize.",
+      "restrictions": "Video Pages uses your newest creation, not what is on the canvas. If you have never made anything, the picker starts from its upload chooser."
+    },
+    {
+      "feature": "Record a video",
+      "explanation": "The 'Record a video' button in the top bar (tooltip 'Open the Recorder to record your screen and camera') opens the Recorder studio (#/recorder) as an ordinary page. There you record, edit and export a video.",
+      "whyToUse": "Make a video for your page or email without leaving the app.",
+      "inputRequired": "Camera, microphone or screen permission in the Recorder.",
+      "restrictions": "It only opens the Recorder: the exported video is not sent back to the canvas. 'Use this video' appears only when the Recorder is opened from Video Outreach, so download the export and add it yourself (for example as a Video element's Source URL)."
+    },
+    {
+      "feature": "Simple Mode steps in the personalization window",
+      "explanation": "Step 1 'Find your business' takes a business name, website, type or city and finds its assets (logo, social links); 'Find business assets' reads the website. Step 2 'Your video' picks a demo video or your own ('Use this video'; an uploaded video stays in this browser preview). Step 3 'Personalize' sets the Headline, Call to action and Business name, 'Shade behind text' and 'Personalize automatically', and has the optional Captions panel. Step 4 'Preview and approve' shows the preview; after 'Approve this personalization' you can 'Render branded video', set 'Opening and closing scenes', 'Remove branding' and 'Also export other shapes'.",
+      "whyToUse": "Get a branded, personalized video in four guided steps.",
+      "inputRequired": "A business (name or website) and a video.",
+      "restrictions": "Step 1 says 'Pick or enter your business to continue.' until a business is chosen. Step 2 says 'Choose a video to brand.' until a video is chosen."
+    },
+    {
+      "feature": "Captions (optional) in Step 3",
+      "explanation": "Step 3 has a 'Captions (optional)' panel marked 'Free · no credits'. 'Open Caption Studio' opens the on-device Caption Studio on your video; apply it with 'Use these captions in the video'. Once captions exist the button reads 'Edit in the Caption Studio' and you can 'Download .srt', 'Download .vtt', 'Download .txt' or 'Download .ass', 'Copy text', 'Remove captions', and 'Move them clear' when the captions cover other text. You can keep editing them in Step 4.",
+      "whyToUse": "Add animated captions now, without leaving the window or paying credits.",
+      "inputRequired": "A video with speech (or your own subtitles).",
+      "restrictions": "Captions are made on your device from the video's speech; without a video it says 'Add a video first. The Caption Studio writes captions from its speech.' A project keeps at most 200 caption lines; extra lines are left out and it tells you."
+    },
+    {
+      "feature": "Email tab and merge-tag links",
+      "explanation": "When the personalized result contains {{tokens}}, the result window has an Email tab. Paste your published video's link under 'Video link' (remembered in this browser), pick the 'Email provider' and 'Copy link': you get one link with your provider's merge tags (for example firstName and company) that the provider fills in for each recipient when it sends. The list has Mailchimp, ActiveCampaign, Klaviyo, HubSpot, Constant Contact, Brevo, MailerLite, Kit, GetResponse, Campaign Monitor, Salesforce Marketing Cloud, AWeber, Drip, Zoho Campaigns and 'Custom (your own format)' (set 'Starts with', 'Ends with' and optional field names such as firstName=FirstName), plus 'More providers (not checked)'. 'Preload video' can be switched off. 'Campaign options' has a 'Recipient id tag (to see views per recipient)', a 'Campaign name for analytics (UTM, optional)' and 'Put email and phone in the link (they will be visible in the URL)'. A 'Before you send' list checks the recipient id, that every token has a field in your provider, that every token has a fallback (write {{d firstName \"there\"}}) and offers 'Preview as a recipient ↗'. 'Email snippet' gives HTML with a picture or button that opens the video (optional poster image URL) with 'Copy snippet'. 'One link per saved lead' loads your saved leads ('Load saved leads') and 'Download CSV (N)' saves personal-links.csv with a link per lead.",
+      "whyToUse": "Send one personalized video to a whole email list from your own email tool.",
+      "inputRequired": "A published video link (https), a personalized result with {{tokens}}, and an email provider.",
+      "restrictions": "Without tokens it says to use {{tokens}} such as {{firstName}}. Image tokens cannot be merge tags and are left out. Providers under 'More providers (not checked)' are not checked against their own docs: send yourself a test. Email and phone are left out of the link unless you tick the box. The link must point to a page that reads token values from the link. Saved leads need sign-in ('Sign in to use your saved leads.'). When the sender has stored a recipient's details, the watch page looks them up from the recipient id instead of the address."
     }
   ],
   "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself. 6. Under Personalization choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",

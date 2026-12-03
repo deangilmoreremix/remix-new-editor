@@ -6,6 +6,7 @@
 // start, for crawlers.
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
 import { tourFor, formatDuration } from '../common/demoPlayer.js';
+import { onAnchorClick } from '../common/scrollToSection.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -39,7 +40,7 @@ function categoryCard(c) {
   const theme = THEMES[c.id] || FALLBACK_THEME;
   const featureCount = c.guides.reduce((n, g) => n + g.features, 0);
   return `
-    <article class="fg-card mb-6 break-inside-avoid rounded-2xl border bg-gradient-to-br ${theme.card} p-6 transition-colors duration-300" data-category="${esc(c.id)}">
+    <article class="fg-card feature-category mb-6 break-inside-avoid rounded-2xl border bg-gradient-to-br ${theme.card} p-6 transition-colors duration-300" data-category="${esc(c.id)}">
       <header class="flex items-start gap-4 mb-4">
         <div class="w-11 h-11 shrink-0 bg-gradient-to-br ${theme.chip} rounded-xl flex items-center justify-center shadow-lg text-xl" aria-hidden="true">${theme.icon}</div>
         <div class="min-w-0">
@@ -100,6 +101,7 @@ export function FeaturesSection() {
         <a href="/studios/" class="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-cyan-400 to-cyan-300 text-[#020205] font-bold text-lg rounded-lg hover:from-cyan-300 hover:to-cyan-200 transition-all duration-300 shadow-2xl shadow-cyan-400/30 hover:shadow-cyan-300/50">Browse all ${guides} guides →</a>
         <button type="button" class="px-8 py-4 border border-cyan-400/40 text-cyan-300 font-bold text-lg rounded-lg hover:bg-cyan-400/10 transition-colors">Unlock The 60+ AI Creative Tools →</button>
       </div>
+      <p class="text-center mt-5"><a href="#timeline-editor-demos" data-te-link class="text-sm text-cyan-300 underline decoration-cyan-400/40 underline-offset-2 hover:text-white" title="Watch the Timeline Editor feature demos">Watch the Timeline Editor feature demos ↓</a></p>
     </div>
 
     <style>
@@ -110,22 +112,28 @@ export function FeaturesSection() {
     </style>
   `;
 
-  // Reveal each card as it scrolls into view.
-  const cards = Array.from(section.querySelectorAll('.fg-card'));
-  const reduceMotion = typeof window !== 'undefined' && window.matchMedia
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (typeof IntersectionObserver !== 'undefined' && !reduceMotion) {
-    let left = cards.length;
+  // Reveal each card as it scrolls into view. Cards are visible by default: they only start hidden (fg-pending) once this
+  // has armed, and every path below removes it again. The section is not in the document yet when this factory returns, so
+  // wait a tick; show everything at once for reduced motion or no observer.
+  setTimeout(() => {
+    if (!section.isConnected) return;
+    const cards = Array.from(section.querySelectorAll('.feature-category'));
+    const reveal = (el) => { el.classList.remove('fg-pending'); el.classList.add('animate-in', 'visible'); };
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || typeof IntersectionObserver === 'undefined') { cards.forEach(reveal); return; }
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.remove('fg-pending');
+        reveal(entry.target);
         observer.unobserve(entry.target);
-        if (--left === 0) observer.disconnect();
       });
     }, { threshold: 0.05 });
     cards.forEach((card) => { card.classList.add('fg-pending'); observer.observe(card); });
-  }
+  }, 100);
+
+  // The Timeline Editor link scrolls to the Timeline Editor feature demos (a lazy section, see scrollToSection.js).
+  const goDemos = onAnchorClick('timeline-editor-demos');
+  section.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-te-link]'); if (a) goDemos(e); });
 
   return section;
 }

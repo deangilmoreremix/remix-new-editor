@@ -27,6 +27,7 @@ function labels(): Array<{ file: string; label: string }> {
 const NOT_CONTROLS = new Set<string>([
   'Left panel', 'Projects view', 'Library categories', 'Animation groups', 'Categories', 'Type', 'Groups', 'Topics', // [remix] landmark/tablist containers, not controls
   'Loading project', 'Processing media...', 'Copilot is thinking', 'Copilot response ready', 'Response ready', 'Navigate to page', 'Go up', 'Back to list',
+  'Feature demos', 'Demo clips', // [remix] the Feature demos dialog's title and its list landmark (the clip buttons inside play their own help)
   'Edit workspace', 'File not found — source file has been moved or deleted', 'Add overlay', 'Pack URL', 'Expected SHA-256 (optional)', 'Click to select',
 ]);
 
