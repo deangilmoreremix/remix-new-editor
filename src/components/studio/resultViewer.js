@@ -54,3 +54,21 @@ export function releaseResultViewer(handle) {
   try { handle.viewer?.unmount?.(); } catch { /* already released */ }
   try { handle.host?.remove?.(); } catch { /* already gone */ }
 }
+
+/**
+ * Upgrades a studio's existing plain result <video> in place: wraps it in a holder (same place in the layout), then mounts the
+ * viewer in the holder. If the viewer cannot start the plain video simply stays. Replaces nothing outside the holder.
+ * @param {HTMLVideoElement|null} plain
+ * @param {Parameters<typeof mountResultViewer>[1]} opts   (url defaults to plain.src)
+ */
+export function upgradeResultVideo(plain, opts = {}) {
+  if (!plain || !plain.parentNode || typeof document === 'undefined') return null;
+  const url = opts.url || plain.getAttribute('src') || plain.src;
+  if (!url) return null;
+  const holder = document.createElement('div');
+  holder.className = opts.holderClass || 'result-viewer-holder';
+  plain.parentNode.replaceChild(holder, plain);
+  holder.appendChild(plain);
+  const handle = mountResultViewer(holder, { ...opts, url });
+  return handle;
+}

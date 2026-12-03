@@ -69,3 +69,29 @@ describe('mountResultViewer', () => {
     expect(b.querySelector('video').getAttribute('src')).toBe('https://x/2.mp4');
   });
 });
+
+import { upgradeResultVideo } from '../studio/resultViewer.js';
+describe('upgradeResultVideo', () => {
+  const page = () => { document.body.innerHTML = '<div id="card"><video id="plain" src="https://x/a.mp4"></video><a download>Download</a></div>'; return document.querySelector('#plain'); };
+  it('wraps the plain video in a holder in the same place and puts the viewer in it', () => {
+    const plain = page();
+    const h = upgradeResultVideo(plain, { autoplay: false });
+    expect(h).not.toBeNull();
+    const card = document.querySelector('#card');
+    expect(card.firstElementChild.className).toBe('result-viewer-holder');
+    expect(card.querySelector('a[download]')).not.toBeNull(); // everything else untouched
+    expect(card.querySelector('video').getAttribute('src')).toBe('https://x/a.mp4');
+    expect(h.viewer.o.autoplay).toBe(false);
+  });
+  it('if the viewer cannot start, the plain video is still there, in its holder', () => {
+    state.fail = true;
+    const plain = page();
+    expect(upgradeResultVideo(plain)).toBeNull();
+    expect(document.querySelector('#plain')).not.toBeNull();
+  });
+  it('does nothing without a video or a source', () => {
+    expect(upgradeResultVideo(null)).toBeNull();
+    document.body.innerHTML = '<video></video>';
+    expect(upgradeResultVideo(document.querySelector('video'))).toBeNull();
+  });
+});
