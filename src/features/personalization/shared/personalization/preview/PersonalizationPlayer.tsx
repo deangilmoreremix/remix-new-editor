@@ -23,6 +23,7 @@ import type { ViewerCaptionOverride, ViewerCover, ViewerOverride } from './viewe
 import { CORNERS, clampMiniWidth, clampPosition, cornerPosition, nearestCorner } from '../../../../../lib/playback/miniPlayer.js'
 import { buildTransform, clampPan, isViewDefault, normalizePicture, normalizeView, pinchZoom, VIEW_DEFAULTS } from '../../../../../lib/playback/viewAdjust.js'
 import type { ViewState } from './ViewerAdjustPanel'
+import { useViewerMirror } from './viewerMirror'
 import { captureCompositionFrame } from './webStill'
 import { setIncludedViewerOverride } from './viewerAdjustStore'
 import { GifError, blobToRgba, encodeFrames, gifFileName, planGifFrames } from '../../../../../lib/playback/gifPreview.js'
@@ -50,6 +51,8 @@ export interface PersonalizationPlayerProps {
   /** Controlled mute state; uncontrolled internal state when undefined. */
   muted?: boolean
   onMutedChange?: (muted: boolean) => void
+  /** A follower (hideTransport) inside a ViewerMirrorProvider shows the full player's viewing-only picture filter and zoom. */
+  mirrorViewer?: boolean
 }
 
 function formatTimecode(frame: number, fps: number): string {
@@ -83,6 +86,7 @@ export function PersonalizationPlayer(
     playbackRate,
     muted,
     onMutedChange,
+    mirrorViewer = false,
   } = props
 
   const settings = inputProps.settings
@@ -120,11 +124,16 @@ export function PersonalizationPlayer(
   // Zoom & View: a transform on a wrapper around the Player (the Player itself is untouched). Never offered on followers/editors.
   const [view, setView] = useState<ViewState>({ ...VIEW_DEFAULTS })
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const mirror = useViewerMirror()
+  // A follower inside a ViewerMirrorProvider shows what the full player publishes; nothing otherwise.
+  const mirrored = hideTransport && mirrorViewer && mirror ? mirror.value : null
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const gesture = useRef<{ startZoom: number; startDist: number; panX: number; panY: number; x: number; y: number } | null>(null)
   const zoomed = !hideTransport && view.zoom > 1
   const viewBox = () => { const r = stageRef.current?.getBoundingClientRect(); return { width: r?.width || 0, height: r?.height || 0 } }
-  const viewTransform = !hideTransport && !isViewDefault(view) ? buildTransform(view, viewBox()) : undefined
+  const viewTransform = !hideTransport && !isViewDefault(view)
+    ? buildTransform(view, viewBox())
+    : (mirrored?.view && !isViewDefault(mirrored.view) ? buildTransform(mirrored.view, viewBox()) : undefined)
   const dist = () => { const [a, b] = [...pointers.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y) }
   const onStageDown = (e: React.PointerEvent) => {
     if (!zoomed) return
@@ -494,6 +503,7 @@ export function PersonalizationPlayer(
   const viewerOverride: ViewerOverride | undefined = !hideTransport && (pictureCss || hasViewerCaptions || hasCover)
     ? { ...(pictureCss ? { pictureCss } : null), ...(hasViewerCaptions ? { captions: viewerCaptions } : null), ...(hasCover ? { cover: viewerCover } : null) }
     : undefined
+  const mirroredOverride: ViewerOverride | undefined = mirrored?.pictureCss ? { pictureCss: mirrored.pictureCss } : undefined
   // Remember (when switched on) or forget; and publish what the person chose to include in the download (nothing otherwise).
   useEffect(() => {
     if (hideTransport) return
@@ -504,7 +514,15 @@ export function PersonalizationPlayer(
     setIncludedViewerOverride(includeInDownload ? viewerOverride : null)
     return () => setIncludedViewerOverride(null)
   }, [includeInDownload, viewerOverride, hideTransport])
-  const playerInputProps = (viewerOverride ? { ...inputProps, viewerOverride } : inputProps) as unknown as Record<string, unknown>
+  // Side-by-side only (inside a ViewerMirrorProvider): the full player publishes its picture filter and zoom, the follower shows them.
+  const viewKey = JSON.stringify(view)
+  useEffect(() => {
+    if (hideTransport || !mirror) return
+    mirror.publish({ pictureCss, view })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hideTransport, mirror?.publish, pictureCss, viewKey])
+  const shownOverride = viewerOverride ?? mirroredOverride
+  const playerInputProps = (shownOverride ? { ...inputProps, viewerOverride: shownOverride } : inputProps) as unknown as Record<string, unknown>
 
   const errorBanner = mediaFailure ? (
     <div

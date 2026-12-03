@@ -96,6 +96,17 @@ window.h = {
     return true;
   },
 
+  /** The real side-by-side Before/After preview (Before follows the After's viewing-only picture and zoom). */
+  async mountBeforeAfter() {
+    const { BeforeAfterPreview } = await import('/src/features/personalization/shared/personalization/preview/BeforeAfterPreview.tsx');
+    const { createDefaultPreviewSettings } = await import('/src/features/personalization/shared/personalization/preview/presets.ts');
+    const settings = createDefaultPreviewSettings();
+    const brand = { businessName: 'Acme Roofing', headline: 'Roofs that last', offer: '10% off this month', cta: 'Book now', phone: '555-0100', website: 'acme.test', logoUrl: null, productUrl: null, serviceUrl: null };
+    const inputProps = { videoUrl: FIXTURE, posterUrl: null, isImageSource: false, audioUrl: null, settings, brand };
+    mountReact(React.createElement('div', { style: { width: 1000 } }, React.createElement(BeforeAfterPreview, { inputProps, defaultMode: 'split', beforeVideoUrl: FIXTURE })));
+    return true;
+  },
+
   /** The real Remotion personalization player playing the fixture clip. */
   async mountPlayer(opts = {}) {
     const { PersonalizationPlayer } = await import('/src/features/personalization/shared/personalization/preview/PersonalizationPlayer.tsx');

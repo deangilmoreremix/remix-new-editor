@@ -220,3 +220,20 @@ test('Include in download: the captured frame has the changes only when it is sw
   const off = await colourfulness(await capture());
   expect(off).toBeGreaterThan(included + 2);
 });
+
+test('Side by side: Before follows the After\'s picture filter, and Reset restores both', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.evaluate(() => window.h.mountBeforeAfter());
+  await page.waitForSelector('[aria-label="Seek preview"]', { timeout: 60_000 });
+  const toggle = page.getByLabel('Switch to advanced view');
+  if (await toggle.count()) await toggle.click();
+  await expect.poll(() => page.locator('[data-testid="player-view-wrapper"] canvas').count(), { timeout: 60_000 }).toBeGreaterThan(1);
+  const greyscale = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="player-view-wrapper"]')].map((w) => [...w.querySelectorAll('canvas')].some((c) => /grayscale/.test(getComputedStyle(c).filter))));
+  expect(await greyscale()).toEqual([false, false]);
+  await panel(page, 'picture');
+  await page.locator('[data-picture-preset="blackWhite"]').click();
+  await expect.poll(greyscale).toEqual([true, true]); // Before (left) and After (right)
+  await page.locator('[data-picture-reset]').click();
+  await expect.poll(greyscale).toEqual([false, false]);
+});
