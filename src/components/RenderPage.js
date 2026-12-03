@@ -1340,7 +1340,7 @@ export function RenderPage() {
           }
           inspectMediaBlob(result.blob).then((inspection) => {
             if (!inspection.ok) {
-              renderNotice(false, `Export failed validation: ${inspection.error}`);
+              renderNotice(false, "Export failed validation");
               return;
             }
             const a = document.createElement('a');
@@ -1352,7 +1352,7 @@ export function RenderPage() {
             setTimeout(() => URL.revokeObjectURL(result.url), RESULT_URL_REVOKE_DELAY_MS);
             renderNotice(true, 'Video exported successfully');
           }).catch((err) => {
-            renderNotice(false, `Export validation error: ${err.message}`);
+            renderNotice(false, "Export validation error");
           });
         }
       );
@@ -1789,7 +1789,7 @@ export function RenderPage() {
         });
       }
       try { await handler(); }
-      catch (err) { console.error(`[RenderPage] Action "${action}" failed:`, err); renderNotice(false, `${action} failed: ${err.message}`); }
+      catch (err) { console.error(`[RenderPage] Action "${action}" failed:`, err); renderNotice(false, `${action} failed`); }
       finally {
         if (spinner) spinner.hidden = true;
         if (progressStatus) progressStatus.textContent = 'Ready';
