@@ -15,6 +15,10 @@ import { MainComposition } from './preview/Composition';
 import { projectEndFrame } from './types';
 import { setExportMode, setWebRendering } from './demosrc/_fixtures/ExportMode';
 
+// Vite only exposes VITE_* vars on import.meta.env (the app has no Next-style process.env).
+const REMOTION_LICENSE_KEY: string =
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY || 'free-license';
+
 type RenderOptions = {
   project: ProjectData;
   /** `etaMs`: the web renderer's estimate of the time left, when it has one. */
@@ -148,7 +152,7 @@ export const renderVideoOnWeb = async (opts: RenderOptions): Promise<RenderResul
     // license (fewer than 3 employees), so default to "free-license"; a
     // company license can be supplied via NEXT_PUBLIC_REMOTION_LICENSE_KEY
     // without a code change.
-    licenseKey: opts.licenseKey ?? process.env.NEXT_PUBLIC_REMOTION_LICENSE_KEY ?? 'free-license',
+    licenseKey: opts.licenseKey ?? REMOTION_LICENSE_KEY,
     videoCodec: opts.videoCodec ?? 'h264',
     audioCodec: opts.audioCodec ?? 'aac',
     container: opts.container ?? 'mp4',
@@ -318,6 +322,7 @@ export const renderStillOnWebExport = async (
     frame,
     signal,
     scale,
+    licenseKey: REMOTION_LICENSE_KEY,
   };
 
   setWebRendering(true);

@@ -13,7 +13,7 @@
  * page's compositor can diff them and other overlays (pause prompt, List
  * Builder) are never cleared by mistake.
  */
-import { resolveToken, TOKEN_PATTERN } from '../../../components/personalize/tokenSchema.js';
+import { resolveTokensInText } from '../../../components/personalize/tokenSchema.js';
 import { personalizedImageLook } from '../../personalization/imageStyle.js';
 import { getAddon, addonOptions } from './registry.js';
 import { ensureFormFont } from './addonOverlay.js';
@@ -31,31 +31,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // ---------------------------------------------------------------- tokens
 
-/**
- * Resolve upstream token syntax against a personalization profile:
- *   {{firstname}}            value (any spelling resolveToken accepts)
- *   {{up firstname}}         upper-cased value
- *   {{d firstname "Friend"}} value, or the quoted fallback
- * Unresolved plain tokens are left as written so the editor shows them.
- */
-export function resolveOverlayText(text, profile) {
-  if (text == null) return '';
-  return String(text).replace(TOKEN_PATTERN, (match, raw) => {
-    const body = raw.trim();
-    const fallbackMatch = body.match(/^(?:d|default)\s+(\S+)\s+(["'])(.*)\2$/);
-    if (fallbackMatch) {
-      const value = profile ? resolveToken(profile, fallbackMatch[1]) : null;
-      return value ?? fallbackMatch[3];
-    }
-    const upMatch = body.match(/^(?:up|uppercase)\s+(\S+)$/);
-    if (upMatch) {
-      const value = profile ? resolveToken(profile, upMatch[1]) : null;
-      return value === null ? match : value.toUpperCase();
-    }
-    const value = profile ? resolveToken(profile, body) : null;
-    return value === null ? match : value;
-  });
-}
+/** Token resolution lives in tokenSchema.js (shared with Smart Speech and the personalization registry); re-exported under its original name. */
+export const resolveOverlayText = resolveTokensInText;
 
 /** http(s) and tel: only (upstream's "URL (Call-to-action)" accepted both). */
 export function safeHref(url) {

@@ -583,4 +583,7 @@
   .ms-root .main > .preview-panel { min-height: 280px; }
   .ms-root .splitter { display: none; }
   .ms-root .app > .panel-wrap { height: 320px !important; }
+  /* The timeline toolbar (zoom slider, Fit, …) is wider than a phone: swipe it sideways instead of clipping it. */
+  .ms-root .tl-toolbar { overflow-x: auto; scrollbar-width: none; }
+  .ms-root .tl-toolbar > * { flex: none; }
 }

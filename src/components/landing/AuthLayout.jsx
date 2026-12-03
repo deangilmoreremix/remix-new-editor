@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { navigate } from '../../lib/router.js';
+import { HISTORY_OWNER_KEY, HISTORY_UNSENT_PREFIX, keepOwedHistory } from '../../lib/accountHistory.js';
 
 // In-app nav handler used by every <a> in the auth header. We keep the
 // hrefs as `href="/<route>"` so the links remain valid and bookmarkable,
@@ -206,9 +207,19 @@ export async function clearClerkSession({ reload = true } = {}) {
     const preserved = {};
     const preservedSession = {};
     try {
+      // A history list that belongs to an account (sv_history_owner, src/lib/accountHistory.js) is in that account's
+      // history: drop it, so the next person to sign in on this browser never gets it. What that account still has to
+      // upload is kept in its retry queue (moved there first if needed), which the reset keeps.
+      keepOwedHistory(localStorage);
+      const historyOwned = !!localStorage.getItem(HISTORY_OWNER_KEY);
       for (const key of preservedLocalKeys) {
+        if (key === 'muapi_history' && historyOwned) continue;
         const value = localStorage.getItem(key);
         if (value !== null) preserved[key] = value;
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(HISTORY_UNSENT_PREFIX)) preserved[key] = localStorage.getItem(key);
       }
     } catch {}
     try {

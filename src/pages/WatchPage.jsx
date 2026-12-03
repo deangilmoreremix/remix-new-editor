@@ -8,7 +8,7 @@
  */
 import '../../styles/timeline-addons.css';
 import '../../styles/watch.css';
-import { fetchPublishedVideo, canonicalUrl, submitViewerLead, profileFromQuery, profileFromLink, personalLinkIdFromQuery, fetchPersonalization } from '../lib/editor/publish/publishClient.js';
+import { fetchPublishedVideo, canonicalUrl, submitViewerLead, profileFromQuery, profileFromLink, personalLinkIdFromQuery, fetchPersonalization, fetchRecipientValues } from '../lib/editor/publish/publishClient.js';
 import { createAnalytics, consentMode } from '../lib/editor/publish/analyticsClient.js';
 import { projectSections, ctaLabels, isPricingLabel } from '../lib/editor/publish/sections.js';
 import { fetchPersonalVoice, usesAiVoice } from '../lib/editor/publish/personalVoice.js';
@@ -120,6 +120,13 @@ export async function mountWatchPage(container, ref, deps = {}) {
     viewerProfile = profileFromLink(stored);
   } else {
     viewerProfile = profileFromQuery();
+    // Email campaign links can carry only ?c=<recipient id>: the sender's uploaded details (first name, company, ...) are
+    // looked up here so they never sit in the URL. Values in the link win; any failure just plays the video's defaults.
+    // Same consent rules as analytics: with Do-Not-Track / Global Privacy Control / consent=off nothing is sent, so no lookup either.
+    if (viewerProfile?.id && !Object.keys(viewerProfile.variables || {}).length && consentMode() !== 'off') {
+      const values = await (deps.fetchRecipient || fetchRecipientValues)(video.id, viewerProfile.id);
+      if (values) viewerProfile = { ...viewerProfile, variables: { ...values, ...(viewerProfile.variables || {}) } };
+    }
   }
   const title = video.title || video.project.title || 'Video';
   document.title = title;

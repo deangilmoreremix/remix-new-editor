@@ -31,7 +31,17 @@ const parse = (t) => { const [h, m, s] = t.split(':'); return Number(h) * 3600 +
 function card(file, big, small) {
   const text = (t, size, color, y) => `drawtext=fontfile=${FONT}:text='${esc(t)}':fontsize=${size}:fontcolor=${color}:x=(w-text_w)/2:y=${y}`;
   const vf = [text(small, 34, '0xd9ff00', 'h/2-110'), text(big, 84, 'white', 'h/2-40')].join(',');
-  ff(['-f', 'lavfi', '-i', `color=c=0x0a0a0c:s=1440x900:r=30:d=${CARD_SECONDS}`, '-vf', vf, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', '30', '-video_track_timescale', '15360', file]);
+  ff(['-f', 'lavfi', '-i', `color=c=0x0a0a0c:s=1440x900:r=30:d=${CARD_SECONDS}`, '-f', 'lavfi', '-i', `anullsrc=r=48000:cl=stereo:d=${CARD_SECONDS}`, '-vf', vf, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', '30', '-video_track_timescale', '15360', ...AUDIO_OUT, file]);
+}
+
+// Every part carries the same AAC track (48 kHz stereo) so the concat can stay a stream copy
+// whether or not a tour has voiceover yet. Title cards get silence.
+const AUDIO_OUT = ['-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2'];
+const hasAudio = (f) => execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', f]).toString().trim() !== '';
+function uniformAudio(src, out) {
+  if (hasAudio(src)) ff(['-i', src, '-c:v', 'copy', ...AUDIO_OUT, '-movflags', '+faststart', out]);
+  else ff(['-i', src, '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', ...AUDIO_OUT, '-shortest', '-movflags', '+faststart', out]);
+  return out;
 }
 
 const only = process.argv[2];
@@ -63,7 +73,7 @@ for (const g of GROUPS) {
     const base = t;
     const vtt = fs.readFileSync(path.join(ROOT, slug, 'captions.vtt'), 'utf8');
     for (const m of vtt.matchAll(/(\d\d:\d\d:\d\d\.\d+) --> (\d\d:\d\d:\d\d\.\d+)\n([^\n]+(?:\n[^\n]+)*?)(?:\n\n|\n?$)/g)) cues.push([base + parse(m[1]), base + parse(m[2]), m[3]]);
-    add(path.join(ROOT, slug, 'tour.mp4'));
+    add(uniformAudio(path.join(ROOT, slug, 'tour.mp4'), path.join(tmp, `${g.id}-${slug}-tour.mp4`)));
   });
 
   const list = path.join(tmp, `${g.id}.txt`);

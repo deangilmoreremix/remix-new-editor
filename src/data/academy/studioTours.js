@@ -1,4 +1,4 @@
-// Academy track 16: Studio Tours.
+// Academy track 24 (slug 16-studio-tours): Studio Tours.
 //
 // Hand-written (src/data/academy/catalog.js is generated and is not edited). catalogExtended.js merges this track,
 // its lessons and its video assets into the Academy's catalog.
@@ -109,7 +109,7 @@ export const STUDIO_TOURS_TRACK = {
   slug: STUDIO_TOURS_SLUG,
   title: 'Studio Tours',
   summary: 'Watch and learn the Personalization modal, step by step: from a business website to a finished personalized video.',
-  order: 16,
+  order: 24, // develop uses 16-23 (Studio Guides and the studio-by-studio course), so the tours come after them
   lessonIds: STUDIO_TOURS_LESSONS.map((l) => l.id),
   templateIds: [],
   assetIds: STUDIO_TOURS_ASSETS.map((a) => a.id),

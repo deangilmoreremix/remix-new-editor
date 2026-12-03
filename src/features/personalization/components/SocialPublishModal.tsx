@@ -244,10 +244,15 @@ export default function SocialPublishModal({
       if (cover && !coverOk) notes.push('The cover image is only on this device, so Instagram uses its default cover for the automatic post.');
       const built = buildPublishPayload({ platform: d.platform as PlatformId, accountId: d.accountId ?? '', mediaUrl: asset.url, mediaType: asset.type, copy, settings: d.settings, thumbnailUrl: coverOk });
       if (!built.payload) errors.push(`${PLATFORM_SPECS[d.platform as PlatformId]?.label ?? d.platform}: ${built.errors.join(' ')}`);
-      else jobs.push({ platform: d.platform, account_id: d.accountId as string, payload: built.payload });
+      else {
+        // YouTube thumbnails are set by a follow-up call after the video is live (the server does it); only a permanent public link can be used.
+        const yt = d.platform === 'youtube' && thumbnail?.imageUrl ? pickThumbnailUrl(thumbnail, 'youtube', d.settings) : undefined
+        const ytOk = yt && !isTemporaryMediaUrl(yt) ? yt : undefined
+        if (yt && !ytOk) notes.push('The YouTube thumbnail is only on this device, so it is not applied to the automatic post. Set it in YouTube Studio.')
+        jobs.push({ platform: d.platform, account_id: d.accountId as string, payload: built.payload, ...(ytOk ? { thumbnail_url: ytOk } : {}) })
+      }
     }
     if (!todo.length) errors.push('Choose at least one connected account in the Destinations step.');
-    if (todo.some((d) => d.platform === 'youtube') && thumbnail?.imageUrl) notes.push('A custom YouTube thumbnail is not applied to automatic posts; set it in YouTube Studio.');
     return { jobs, mediaUrl: asset.url, mediaType: asset.type, caption: copy.caption || copy.master || '', hashtags: [], errors, notes: [...new Set(notes)] };
   }, [asset, destinations, thumbnail, copy]);
 

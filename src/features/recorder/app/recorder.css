@@ -49,3 +49,21 @@
     transform: rotate(360deg);
   }
 }
+
+/* Phones and tablets: two narrow tiles side by side cut off their device lists and toolbars. Stack one tile per row and let the
+   recorder scroll. The inline grid styles in App.tsx are the desktop layout, hence !important. */
+@media (max-width: 1023px) {
+  .recorder-outer {
+    overflow-y: auto;
+  }
+  .recorder-grid {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: none !important;
+    max-height: none !important;
+    flex: none !important;
+  }
+  /* Without a row height the tile body (the camera and microphone lists) collapses and is clipped. */
+  .recorder-grid > * {
+    min-height: 300px;
+  }
+}

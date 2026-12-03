@@ -32,7 +32,10 @@ export function CineGenEditorPage(): HTMLElement {
   el.appendChild(banner);
   const host = document.createElement('div');
   // [remix] the editor never gets squeezed below 640px by the banner: when the window is short the page scrolls instead of clipping the workspace.
-  Object.assign(host.style, { flex: '1 0 640px', minHeight: '0', position: 'relative', overflow: 'hidden', contain: 'layout', display: 'flex', flexDirection: 'column' });
+  // No `contain` here: layout containment would make the modals' `position: fixed` relative to this host (below the banner), so the banner would paint over their top.
+  // The outer frame is already the containing block, so modals cover the whole editor area, banner included.
+  // zIndex 20: above the banner's own z-10 text layer, so modals paint over it.
+  Object.assign(host.style, { flex: '1 0 640px', minHeight: '0', position: 'relative', zIndex: '20', overflow: 'hidden', display: 'flex', flexDirection: 'column' });
   el.appendChild(host);
   const root = createRoot(host);
   // Bring over projects saved by the earlier build (once), then show the project manager.

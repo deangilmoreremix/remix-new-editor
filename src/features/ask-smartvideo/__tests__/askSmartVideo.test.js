@@ -49,7 +49,8 @@ describe('knowledge base coverage', () => {
     for (const id of kbIds) {
       const kb = JSON.parse(fs.readFileSync(path.join(KB, `${id}.json`), 'utf8'));
       expect(kb.id).toBe(id);
-      expect(kb.route).toBe(`#/${id}`);
+      // A feature guide that lives inside another page (openRoute) points at that page; a studio's route is its own id.
+      expect(kb.route).toBe(`#/${kb.openRoute || id}`);
       expect(kb.sourceFiles?.length, `sourceFiles ${id}`).toBeGreaterThan(0);
       expect(kb.verification?.status, `verification ${id}`).toBeTruthy();
       expect(kb.howToUse, `howToUse ${id}`).toBeTruthy();
