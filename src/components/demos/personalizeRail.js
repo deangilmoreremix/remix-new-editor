@@ -71,21 +71,20 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   panel.setAttribute('role', 'group');
   panel.setAttribute('aria-label', 'Personalize this demo');
 
-  const header = el('div', { display: 'flex', alignItems: 'flex-start', gap: '8px', marginBottom: '10px' });
-  const tile = el('span', { flex: '0 0 auto', width: 28, height: 28, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.cyanSoft, border: `1px solid ${C.cyanBorder}`, color: C.cyan, fontSize: '13px' }, { textContent: '✦' });
+  const header = el('div', { display: 'flex', alignItems: 'center', gap: '7px', marginBottom: '8px' });
+  const tile = el('span', { flex: '0 0 auto', width: 22, height: 22, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', background: C.cyanSoft, border: `1px solid ${C.cyanBorder}`, color: C.cyan, fontSize: '11px' }, { textContent: '✦' });
   tile.setAttribute('aria-hidden', 'true');
   const titleWrap = el('div', { flex: '1', minWidth: '0' });
-  const title = el('strong', { display: 'block', fontSize: '12px', fontWeight: '700', color: C.text }, { textContent: 'Personalize this demo' });
-  const blurb = el('span', { display: 'block', ...modalHint, margin: '2px 0 0' }, { textContent: 'Add your details and watch them appear on the video.' });
-  titleWrap.append(title, blurb);
+  const title = el('strong', { display: 'block', fontSize: '13px', fontWeight: '700', color: C.text, lineHeight: '22px' }, { textContent: 'Personalize' });
+  titleWrap.append(title);
   const closeBtn = el('button', { background: 'none', border: '0', color: C.muted, cursor: 'pointer', fontSize: '12px', padding: '2px 4px', flex: '0 0 auto' }, { type: 'button', textContent: '✕' });
   closeBtn.setAttribute('aria-label', 'Close personalize sidebar');
   header.append(tile, titleWrap, closeBtn);
 
-  const inputStyle = { ...modalInput, minHeight: 34, boxSizing: 'border-box', marginTop: 2 };
+  const inputStyle = { ...modalInput, minHeight: 30, boxSizing: 'border-box', marginTop: 2, padding: '0 9px', fontSize: 12, borderRadius: 8 };
   const labelStyle = { ...modalLabel, fontSize: 9 };
-  const miniBtn = { ...primaryButtonStyle, minHeight: 34, padding: '0 10px', fontSize: 11, borderRadius: 8 };
-  const softBtn = { ...secondaryButtonStyle, minHeight: 34, padding: '0 10px', fontSize: 11, borderRadius: 8 };
+  const miniBtn = { ...primaryButtonStyle, minHeight: 30, padding: '0 10px', fontSize: 11, borderRadius: 8 };
+  const softBtn = { ...secondaryButtonStyle, minHeight: 30, padding: '0 10px', fontSize: 11, borderRadius: 8 };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
@@ -98,13 +97,13 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   };
 
   // website + auto-fill
-  const siteWrap = el('div', { marginBottom: '4px' });
-  siteWrap.appendChild(el('label', labelStyle, { textContent: 'Your website', htmlFor: `${id}-site` }));
-  const siteRow = el('div', { display: 'flex', gap: '5px', marginTop: '2px' });
-  const siteInput = el('input', { ...inputStyle, marginTop: '0', minWidth: '0', flex: '1' }, { id: `${id}-site`, type: 'text', placeholder: 'acme.com', autocomplete: 'off', inputMode: 'url' });
-  const fillBtn = el('button', miniBtn, { type: 'button', textContent: 'Auto-fill' });
-  siteRow.append(siteInput, fillBtn);
-  siteWrap.appendChild(siteRow);
+  const siteWrap = el('div', { marginBottom: '5px' });
+  const siteHead = el('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' });
+  siteHead.appendChild(el('label', labelStyle, { textContent: 'Your website', htmlFor: `${id}-site` }));
+  const fillBtn = el('button', { background: 'none', border: '0', padding: '0', cursor: 'pointer', color: C.cyan, font: 'inherit', fontSize: '10px', fontWeight: '800', letterSpacing: '.06em', textTransform: 'uppercase' }, { type: 'button', textContent: 'Auto-fill' });
+  siteHead.appendChild(fillBtn);
+  const siteInput = el('input', { ...inputStyle, width: '100%' }, { id: `${id}-site`, type: 'text', placeholder: 'acme.com', autocomplete: 'off', inputMode: 'url' });
+  siteWrap.append(siteHead, siteInput);
   const status = el('div', { ...modalHint, marginBottom: '2px' });
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
@@ -158,7 +157,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   bar.setAttribute('aria-label', 'Compare original and personalized');
   const viewBtns = new Map();
   for (const [key, label] of [['before', 'Before'], ['after', 'After'], ['split', 'Split']]) {
-    const b = el('button', { ...chipStyle(false), minHeight: 26, padding: '0 10px', fontSize: 10 }, { type: 'button', textContent: label });
+    const b = el('button', { ...chipStyle(false), minHeight: 22, padding: '0 8px', fontSize: 9 }, { type: 'button', textContent: label });
     b.addEventListener('click', () => store.setView(key));
     viewBtns.set(key, b);
     bar.appendChild(b);
@@ -168,7 +167,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     bar.style.display = enabled && !store.get().demoing ? 'flex' : 'none';
     for (const [key, b] of viewBtns) {
       b.setAttribute('aria-pressed', String(key === view));
-      Object.assign(b.style, css({ ...chipStyle(key === view), minHeight: 26, padding: '0 10px', fontSize: 10 }));
+      Object.assign(b.style, css({ ...chipStyle(key === view), minHeight: 22, padding: '0 8px', fontSize: 9 }));
     }
   }
   function syncApprove() {
@@ -191,7 +190,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       } else {
         Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: `${PANEL_W}px`, maxWidth: '52%', height: '', flexDirection: 'row', alignItems: 'stretch' });
         // The card draws its category badge above the frame's top-left: leave that strip clear.
-        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '40px 12px 12px' });
+        Object.assign(panel.style, { width: '100%', height: '100%', borderTop: '0', borderRight: `1px solid ${C.borderStrong}`, padding: '44px 10px 12px' });
       }
     } else {
       Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: 'auto', width: '', maxWidth: '', height: '', flexDirection: 'row', alignItems: 'stretch' });
