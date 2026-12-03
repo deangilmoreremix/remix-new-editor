@@ -190,16 +190,27 @@ function SoundTab({ opts, set, clip, state }) {
       setCapNote(e?.name === 'AbortError' ? 'Cancelled. Nothing was downloaded.' : `Could not make captions: ${e?.message || 'unknown error'}`)
     } finally { if (capCtl.current === ctl) capCtl.current = null; if (!ctl.signal.aborted) setCapBusy(false) }
   }
+  // The local voice engine cannot be interrupted, so a run that outlives its tab (or is replaced) is discarded and its audio released.
+  const voiceRun = useRef(0)
+  const voiceBusy = useRef(false)
+  useEffect(() => () => { voiceRun.current += 1 }, [])
   const makeVoice = async () => {
+    if (voiceBusy.current) return
+    voiceBusy.current = true
+    const mine = ++voiceRun.current
     setVoiceStage('working'); setVoiceNote('')
     try {
-      const v = await makeVoiceTrack(script, { onProgress: (m) => setVoiceNote(typeof m === 'string' ? m : '') })
+      const v = await makeVoiceTrack(script, { onProgress: (m) => { if (voiceRun.current === mine) setVoiceNote(typeof m === 'string' ? m : '') } })
+      if (voiceRun.current !== mine) { URL.revokeObjectURL(v.url); return }
       if (opts.voice?.url) URL.revokeObjectURL(opts.voice.url)
       set({ voice: { url: v.url, seconds: v.seconds } })
       setVoiceNote(`Voice ready (${v.seconds.toFixed(1)}s).`)
     } catch (e) {
-      setVoiceNote(`Could not make the voice: ${e?.message || 'unknown error'}`)
-    } finally { setVoiceStage('idle') }
+      if (voiceRun.current === mine) setVoiceNote(`Could not make the voice: ${e?.message || 'unknown error'}`)
+    } finally {
+      voiceBusy.current = false
+      if (voiceRun.current === mine) setVoiceStage('idle')
+    }
   }
   const canSpeak = typeof window !== 'undefined' && 'speechSynthesis' in window
   const line = opts.headline || ''
