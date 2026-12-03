@@ -6,13 +6,19 @@
  * Netlify never substituted into the netlify.toml redirect (every call returned the site's 404).
  * DIRECTOR_API_URL, when set, still wins (a pinned address, or a local backend).
  *
- * A scaled-to-zero Beam service can take about a minute to start. When it does not answer in time this returns 503
- * with Retry-After, so the browser can show a "starting" state and try again instead of failing.
+ * A scaled-to-zero Beam service can take about a minute to start. While it does, this answers 503 {starting:true}
+ * with Retry-After, so the browser can show a "starting" state and try again instead of failing. It says "starting"
+ * only when a retry is safe: for GET/HEAD, or when the connection was never made. A POST that timed out may still be
+ * running on the backend (agent runs are not idempotent), so that gets 504 {starting:false} and is never replayed.
  */
 import { createEndpointResolver } from '../../../backend/services/serviceEndpoint.js';
 
 const HOP_BY_HOP = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'host', 'content-length', 'cookie', 'authorization']);
 const PREFIX = '/director-api';
+
+// Errors raised before any request bytes reached the backend, so replaying the request cannot run it twice.
+const CONNECT_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT']);
+const neverConnected = (err) => CONNECT_CODES.has(err?.cause?.code) || CONNECT_CODES.has(err?.code);
 
 export function createDirectorProxy({ resolver, fetchImpl = globalThis.fetch, timeoutMs = 24_000 } = {}) {
   return async function handle(req) {
@@ -34,16 +40,23 @@ export function createDirectorProxy({ resolver, fetchImpl = globalThis.fetch, ti
     const hasBody = !['GET', 'HEAD'].includes(req.method);
     const init = { method: req.method, headers, body: hasBody ? await req.arrayBuffer() : undefined, redirect: 'manual' };
 
+    const starting = () => Response.json(
+      { error: 'The Director service is starting. Try again in a moment.', starting: true },
+      { status: 503, headers: { 'Retry-After': '10', 'Cache-Control': 'no-store' } },
+    );
     try {
       const res = await fetchImpl(`${base}${rest}${url.search}`, { ...init, signal: globalThis.AbortSignal.timeout(timeoutMs) });
+      // Beam's own 502/503/504 while the container boots: safe to retry only a read.
+      if (!hasBody && [502, 503, 504].includes(res.status)) return starting();
       const out = new Headers(res.headers);
       for (const h of ['content-encoding', 'content-length', 'transfer-encoding', 'connection']) out.delete(h);
       return new Response(res.body, { status: res.status, headers: out });
-    } catch {
+    } catch (err) {
       resolver.invalidate(); // the service may have been redeployed to a new address
+      if (!hasBody || neverConnected(err)) return starting();
       return Response.json(
-        { error: 'The Director service is starting. Try again in a moment.', starting: true },
-        { status: 503, headers: { 'Retry-After': '10', 'Cache-Control': 'no-store' } },
+        { error: 'Director did not answer in time. The request may still be running, so it was not sent again.', starting: false },
+        { status: 504, headers: { 'Cache-Control': 'no-store' } },
       );
     }
   };

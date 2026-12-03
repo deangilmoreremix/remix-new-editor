@@ -49,4 +49,31 @@ describe('director proxy', () => {
     const res = await proxy(new Request('https://smartvid.app/director-api/_endpoint'));
     assert.deepEqual(await res.json(), { url: BEAM });
   });
+  it('never replays a POST that timed out: it may still be running on the backend', async () => {
+    const resolver = resolverAt(BEAM);
+    const timeout = Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
+    const proxy = createDirectorProxy({ resolver, fetchImpl: async () => { throw timeout; } });
+    const res = await proxy(new Request('https://smartvid.app/director-api/render/agent/clip', { method: 'POST', body: '{}' }));
+    assert.equal(res.status, 504);
+    assert.equal((await res.json()).starting, false);
+  });
+
+  it('says starting for a POST whose connection was refused, since it never reached the backend', async () => {
+    const resolver = resolverAt(BEAM);
+    const refused = new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } });
+    const proxy = createDirectorProxy({ resolver, fetchImpl: async () => { throw refused; } });
+    const res = await proxy(new Request('https://smartvid.app/director-api/render/agent/clip', { method: 'POST', body: '{}' }));
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).starting, true);
+    assert.equal(resolver.invalidated, 1);
+  });
+
+  it("turns Beam's 502 on a read into starting, but passes a POST's 502 through", async () => {
+    const proxy = createDirectorProxy({ resolver: resolverAt(BEAM), fetchImpl: async () => new Response('bad gateway', { status: 502 }) });
+    const get = await proxy(new Request('https://smartvid.app/director-api/health'));
+    assert.equal(get.status, 503);
+    assert.equal((await get.json()).starting, true);
+    const post = await proxy(new Request('https://smartvid.app/director-api/render/agent/clip', { method: 'POST', body: '{}' }));
+    assert.equal(post.status, 502);
+  });
 });

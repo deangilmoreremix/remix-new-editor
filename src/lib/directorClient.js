@@ -17,6 +17,8 @@ const DIRECTOR_SOCKET_URL_OVERRIDE =
   (typeof process !== 'undefined' && process.env && process.env.VITE_DIRECTOR_SOCKET_URL) ||
   '';
 
+const IS_DEV = Boolean(typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV);
+
 // A scaled-to-zero Beam service takes about a minute to start; the proxy answers 503 {starting:true} meanwhile.
 const DIRECTOR_WAKE_MS = 90_000;
 const sleep = (ms, signal) => new Promise((resolve, reject) => {
@@ -24,11 +26,23 @@ const sleep = (ms, signal) => new Promise((resolve, reject) => {
   signal?.addEventListener?.('abort', () => { clearTimeout(t); reject(new Error('aborted')); }, { once: true });
 });
 
-/** fetch through the proxy, waiting while the backend reports that it is starting. onWaking(true|false) drives a "starting" UI. */
+/**
+ * fetch through the proxy, waiting while the backend reports that it is starting. onWaking(true|false) drives a "starting" UI.
+ * A request with a body (an agent run) is not safe to send twice, so the backend is woken first with GET /health and the
+ * request itself is retried only when the proxy says it never reached the backend.
+ */
 export async function directorFetch(path, init = {}, { signal, onWaking, wakeMs = DIRECTOR_WAKE_MS, fetchImpl = globalThis.fetch } = {}) {
   const until = Date.now() + wakeMs;
   let waking = false;
+  const method = String(init.method || 'GET').toUpperCase();
   try {
+    if (!['GET', 'HEAD'].includes(method)) {
+      const warm = await directorFetch('/health', { method: 'GET', cache: 'no-store' }, {
+        signal, wakeMs, fetchImpl,
+        onWaking: (on) => { if (on && !waking) { waking = true; onWaking?.(true); } },
+      });
+      if (warm.status === 503) return warm; // still starting after wakeMs, or no address registered
+    }
     for (;;) {
       const res = await fetchImpl(`${DIRECTOR_BASE}${path}`, { ...init, signal });
       if (res.status !== 503 || Date.now() >= until) return res;
@@ -44,8 +58,10 @@ export async function directorFetch(path, init = {}, { signal, onWaking, wakeMs 
 }
 
 /** Where the chat socket connects: an explicit VITE_DIRECTOR_SOCKET_URL, else the backend's current address from the proxy. */
-export async function resolveDirectorSocketUrl({ signal, fetchImpl } = {}) {
+export async function resolveDirectorSocketUrl({ signal, fetchImpl, dev = IS_DEV } = {}) {
   if (DIRECTOR_SOCKET_URL_OVERRIDE) return DIRECTOR_SOCKET_URL_OVERRIDE;
+  // Vite's dev proxy forwards /director-api (and its socket) straight to the local backend, which has no /_endpoint.
+  if (dev) return DIRECTOR_BASE;
   const res = await directorFetch('/_endpoint', { method: 'GET', cache: 'no-store' }, { signal, fetchImpl });
   if (!res.ok) throw new Error(`Director is not available (${res.status})`);
   const { url } = await res.json();
