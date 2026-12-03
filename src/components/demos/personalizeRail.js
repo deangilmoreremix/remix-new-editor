@@ -282,7 +282,10 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     status.style.color = C.muted;
     status.textContent = 'Looking…';
     try {
-      store.applyBrand(await fetchBrandFromUrl(website, { signal: abort.signal }));
+      const ep = store.epoch();
+      const brand = await fetchBrandFromUrl(website, { signal: abort.signal });
+      if (store.epoch() !== ep) { status.textContent = ''; return; }
+      store.applyBrand(brand);
       status.style.color = NEON;
       status.textContent = 'Pulled your brand';
     } catch (err) {

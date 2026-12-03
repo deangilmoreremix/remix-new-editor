@@ -35,6 +35,7 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
 
   // First-touch auto-demo: cycles a few sample people over the videos so a visitor sees the effect
   // before typing anything. Nothing is saved, and any real action restores the visitor's state first.
+  let epoch = 0;
   let demoTimer = 0;
   let before = null;
   const stopDemo = () => {
@@ -79,10 +80,12 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({ ...state, enabled: true, brand: { ...state.brand, accent: hex.toLowerCase() } });
     },
     useSample() {
+      epoch += 1;
       commit({ ...state, enabled: true, inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND } });
     },
     /** Empties the fields and removes the overlays. */
     clear() {
+      epoch += 1;
       commit({ ...state, enabled: false, inputs: { ...BLANK }, brand: { ...EMPTY_BRAND }, view: 'after', approved: false, approvedSnapshot: '' });
     },
     /** Before = the clip as is, After = with the personalization, Split = draggable divider. */
@@ -104,6 +107,8 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
   };
   for (const k of ['setInput', 'setWebsite', 'applyBrand', 'setAccent', 'useSample', 'clear', 'setView', 'setSplit', 'approve', 'enable']) api[k] = act(api[k]);
   api.stopDemo = stopDemo;
+  /** Bumps on Clear / sample data, so a slow website lookup that finishes afterwards can tell it is stale. */
+  api.epoch = () => epoch;
   api.startDemo = () => {
     if (demoTimer || before || state.enabled !== null) return;
     before = state;

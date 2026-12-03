@@ -20,8 +20,9 @@ export function cuesFromWords(words, { trimStart = 0, rate = 1, maxDuration = In
     .filter((w) => w.text && Number.isFinite(w.start) && Number.isFinite(w.end) && w.end > 0 && w.start < maxDuration)
     .map((w) => ({ ...w, start: Math.max(0, w.start), end: Math.min(maxDuration, Math.max(w.end, w.start + 0.05)) }));
   const cues = [];
-  for (let i = 0; i < list.length; i += perLine) {
-    const chunk = list.slice(i, i + perLine);
+  const step = perLine > 0 ? Math.floor(perLine) || 1 : 6;
+  for (let i = 0; i < list.length; i += step) {
+    const chunk = list.slice(i, i + step);
     cues.push({ id: `cue_${cues.length}`, start: chunk[0].start, end: chunk[chunk.length - 1].end, text: chunk.map((w) => w.text).join(' ') });
   }
   return cues;

@@ -8,15 +8,11 @@
 //
 // The rails code is loaded lazily on the first eligible frame and started once.
 
-let requested = false;
-
 export function ensurePersonalizeRails() {
-  if (requested || typeof window === 'undefined') return;
-  requested = true;
-  import('./personalizeRails.js')
-    .then((m) => m.startPersonalizeRails())
-    .catch(() => { requested = false; });
+  // startPersonalizeRails() is idempotent, so no one-shot latch: after a route change stops the rails, the next card restarts them.
+  if (typeof window === 'undefined') return;
+  import('./personalizeRails.js').then((m) => m.startPersonalizeRails()).catch(() => {});
 }
 
 /** Test helper: allow a fresh start. */
-export function resetPersonalizeAutoStart() { requested = false; }
+export function resetPersonalizeAutoStart() {}

@@ -64,6 +64,7 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
       m.downloadWebExportBlob(result.blob, `my-${base}.${result.extension || 'mp4'}`)
       setStatus({ phase: 'done', pct: 100, message: result.warning || '' })
     } catch (e) {
+      if (e?.name === 'AbortError' || ctl.signal.aborted) return
       setStatus({ phase: 'error', pct: 0, message: 'Could not render in this browser. Try Chrome or Edge on desktop.' })
     }
   }
@@ -389,6 +390,7 @@ async function openPracticeNow(frame, store) {
     width: meta?.width || video?.videoWidth || 0, height: meta?.height || video?.videoHeight || 0,
     duration: meta?.durationSeconds || (Number.isFinite(video?.duration) ? video.duration : 0),
   }
+  if (!frame.isConnected) return
   if (video && !video.paused) { video.dataset.pzPaused = '1'; video.pause() }
   const host = document.createElement('div')
   host.setAttribute('data-pz-practice', '')
