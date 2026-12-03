@@ -15,6 +15,7 @@ import { showToast } from '../lib/loading.js';
 import { createMediaRemoveButton } from '../lib/studioHelpers.js';
 import { createMaskPainter } from './edit/maskPainter.js';
 import { createCameraAngleControl } from './edit/cameraAngleControl.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 import {
   EDIT_APPS, getEditAppBySlug, getEditAppGroups, buildAppPrompt, splitAppControlValues, validateAppInputs, formatAppCost,
 } from '../lib/muapiEditApps.js';
@@ -920,13 +921,25 @@ export function EditStudio({ embed = false } = {}) {
   rightCol.appendChild(previewPanel);
 
   // ── State updates ──────────────────────────────────────────────────────
+  // A finished RESULT plays in the shared viewer; the SOURCE preview stays the plain element (and so does everything if
+  // the viewer cannot start).
+  let resultViewerHandle = null;
+  function restorePlainVideo() {
+    releaseResultViewer(resultViewerHandle);
+    resultViewerHandle = null;
+    if (videoEl.parentNode !== videoBox) { videoBox.textContent = ''; videoBox.append(videoEl, videoTag); }
+    videoTag.classList.remove('hidden');
+  }
+
   function hideVideoBox() {
+    restorePlainVideo();
     try { videoEl.pause(); } catch { /* not playing */ }
     videoEl.removeAttribute('src');
     videoBox.classList.add('hidden');
   }
 
   function showVideo(url, tag) {
+    restorePlainVideo();
     videoEl.src = url;
     videoTag.textContent = tag;
     emptyState.classList.add('hidden');
@@ -935,6 +948,10 @@ export function EditStudio({ embed = false } = {}) {
     viewToggle.classList.add('hidden');
     errorState.classList.add('hidden');
     try { const played = videoEl.play(); if (played && played.catch) played.catch(() => {}); } catch { /* autoplay blocked or unsupported */ }
+    if (tag === 'RESULT') {
+      resultViewerHandle = upgradeResultVideo(videoEl, { url, label: 'Edited video', holderClass: 'w-full' });
+      if (resultViewerHandle) videoTag.classList.add('hidden'); // the viewer has its own tool row; the tag would sit on top of it
+    }
   }
 
   function showVideoSource(url) {
