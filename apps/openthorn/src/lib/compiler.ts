@@ -10,7 +10,9 @@ export function initCompiler(): Promise<void> {
   if (!initPromise) {
     initPromise = esbuild.initialize({
       worker: false,
-      wasmURL: 'https://unpkg.com/esbuild-wasm@0.28.0/esbuild.wasm',
+      // The wasm must be the exact version of the esbuild-wasm JS package, or esbuild refuses to start
+      // ("Host version ... does not match binary version ...") and the live preview stays blank.
+      wasmURL: `https://unpkg.com/esbuild-wasm@${esbuild.version}/esbuild.wasm`,
     })
   }
   return initPromise
