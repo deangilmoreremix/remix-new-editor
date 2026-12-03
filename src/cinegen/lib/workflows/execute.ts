@@ -51,6 +51,7 @@ import {
   normalizeTopviewVideoTask,
 } from '@cinegen/lib/topview/video-task';
 import { isSeedance2ModelName } from '@cinegen/lib/topview/model-catalog';
+import { trackWorkflowRun } from './run-notify'; // [remix] notifications
 
 export interface WorkflowDispatch {
   projectId?: string;
@@ -627,7 +628,15 @@ async function executeFromNodeOnce(
   );
 
   const order = topologicalSort(subgraphNodes, subgraphEdges);
-  await runNodes(order, nodes, edges, dispatch, targetNodeId);
+  // [remix] one notification per run (finished / failed), from the target node's last recorded result (see run-notify.ts)
+  const tracker = trackWorkflowRun(dispatch, { id: targetNodeId, label: nodes.find((n) => n.id === targetNodeId)?.data?.label });
+  try {
+    await runNodes(order, nodes, edges, tracker.dispatch, targetNodeId);
+  } catch (error) {
+    tracker.finish(error);
+    throw error;
+  }
+  tracker.finish();
 }
 
 function getUpstreamNodes(

@@ -14,9 +14,10 @@ import { exportClipsFromTimeline, exportTracksFromTimeline, exportTransitionsFro
 import { applyExportRange, applyRangeToOverlays, resolveTimelineRange } from '@cinegen/lib/editor/range/timeline-range'; // [remix] Fix B2: export range
 import { exportBlockers, describeBlockers } from '@cinegen/lib/export-blockers';
 import { PersonalizedOutput } from './personalized-output';
+import { exportNotifier } from '@cinegen/lib/export/export-notify'; // [remix] notifications
 
 export function ExportTab() {
-  const { state, dispatch } = useWorkspace();
+  const { state, dispatch, projectId } = useWorkspace();
   const pollRef = useRef<NodeJS.Timeout | null>(null);
   const announced = useRef<Set<string>>(new Set());
   // [remix] set by ExportSettings: renders with the options chosen there (optionally one video per contact)
@@ -50,7 +51,7 @@ export function ExportTab() {
         // [remix] OpenChatCut export bitrate + render check
         videoBitrate: extras?.videoBitrate, qa: extras?.qa, aspect: extras?.aspect, container: extras?.container, // [remix] Stage 11
         // [remix] Personalized output: one video per contact, named after the timeline
-        title: activeTimeline.name, ...(extras?.contactIds?.length ? { contactIds: extras.contactIds } : {}),
+        title: activeTimeline.name, projectId: projectId ?? undefined, ...(extras?.contactIds?.length ? { contactIds: extras.contactIds } : {}),
         // [remix] OpenChatCut motion-graphics templates on the overlay lane are rendered into the export
         // [remix] visual overlays (text, stickers, call buttons, End Screens, Connect Forms…) are drawn into the render; interactive forms stay player-only
         overlays: applyRangeToOverlays(state.overlays ?? [], exportRange).filter((o) => o.type !== 'mg-template' && o.type !== 'hyperframes'),
@@ -63,8 +64,10 @@ export function ExportTab() {
       dispatch({ type: 'ADD_EXPORT', exportJob: job });
     } catch (error) {
       console.error('Failed to start render:', error);
+      // the export never started, so there is no job: say so (the Export tab shows nothing at all in this case)
+      exportNotifier(`start-${Date.now().toString(36)}`, { projectId }).fail(error);
     }
-  }, [dispatch, exportClips, totalDuration, exportTimeline, state.overlays, exportRange, activeTimeline.name]);
+  }, [dispatch, exportClips, totalDuration, exportTimeline, state.overlays, exportRange, activeTimeline.name, projectId]);
 
   useEffect(() => {
     if (!activeJob) {

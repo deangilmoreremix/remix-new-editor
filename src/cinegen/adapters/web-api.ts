@@ -3,6 +3,7 @@
 // @ts-expect-error plain JS interactive player helper
 import { stripUnresolvedTokens } from '../../lib/editor/publish/interactivePlayer.js';
 import { registerElectronApi } from './electron-shim';
+import { exportNotifier } from '@cinegen/lib/export/export-notify'; // [remix] notifications
 import { webMediaApi } from './web-media';
 import { uploadFileToStorage } from '../../lib/supabase.js';
 
@@ -112,10 +113,11 @@ export function registerWebApi() {
   registerElectronApi('export', {
     // Renders in the browser with the editor's Remotion web renderer (WebCodecs) — no FFmpeg, no server.
     start: async (p: unknown) => {
-      const a = p as { container?: string; preset: 'draft' | 'standard' | 'high'; fps: 24 | 30 | 60; tracks?: ExportTrackInfo[]; clips: Array<{ id?: string; name?: string; trackId?: string; opacity?: number; flipH?: boolean; flipV?: boolean; inputPath: string; startTime: number; duration: number; trimStart: number; speed: number; volume: number; type: string; trackKind?: string; blendMode?: string; transform?: unknown; fit?: 'contain' | 'cover'; fadeIn?: number; fadeOut?: number; kf?: Array<{ time: number; property: string; value: number }>; zoom?: unknown; captions?: unknown; fx?: Array<{ id: string; props: Record<string, number | number[]>; enabled?: boolean }>; lut?: { id: string; intensity: number } }>; totalDuration: number; contactIds?: string[]; title?: string; aspect?: string; videoBitrate?: number; qa?: boolean; transitions?: Array<{ type?: 'dissolve' | 'fadeToBlack' | 'fadeFromBlack'; duration?: number; glType?: string; glDef?: unknown; glParams?: Record<string, number | boolean | number[]>; clipAId: string; clipBId?: string }>; overlays?: Array<Record<string, unknown> & { id: string; type: string; start: number; end: number }>; hfOverlays?: Array<Record<string, unknown>>; mgOverlays?: Array<{ id: string; name: string; start: number; end: number; code: string; props: Record<string, unknown> }> };
+      const a = p as { container?: string; preset: 'draft' | 'standard' | 'high'; fps: 24 | 30 | 60; tracks?: ExportTrackInfo[]; clips: Array<{ id?: string; name?: string; trackId?: string; opacity?: number; flipH?: boolean; flipV?: boolean; inputPath: string; startTime: number; duration: number; trimStart: number; speed: number; volume: number; type: string; trackKind?: string; blendMode?: string; transform?: unknown; fit?: 'contain' | 'cover'; fadeIn?: number; fadeOut?: number; kf?: Array<{ time: number; property: string; value: number }>; zoom?: unknown; captions?: unknown; fx?: Array<{ id: string; props: Record<string, number | number[]>; enabled?: boolean }>; lut?: { id: string; intensity: number } }>; totalDuration: number; contactIds?: string[]; title?: string; projectId?: string; aspect?: string; videoBitrate?: number; qa?: boolean; transitions?: Array<{ type?: 'dissolve' | 'fadeToBlack' | 'fadeFromBlack'; duration?: number; glType?: string; glDef?: unknown; glParams?: Record<string, number | boolean | number[]>; clipAId: string; clipBId?: string }>; overlays?: Array<Record<string, unknown> & { id: string; type: string; start: number; end: number }>; hfOverlays?: Array<Record<string, unknown>>; mgOverlays?: Array<{ id: string; name: string; start: number; end: number; code: string; props: Record<string, unknown> }> };
       const quality = a.preset === 'draft' ? '720p' : a.preset === 'high' ? '4k' : '1080p';
       const job: ExportJobState = { id: `export-${Date.now().toString(36)}`, status: 'rendering', progress: 0, preset: a.preset, fps: a.fps, createdAt: new Date().toISOString() };
       exportJobs.set(job.id, job);
+      const nt = exportNotifier(job.id, { projectId: a.projectId });
       void (async () => {
         try {
           const [{ timelineToComposition }, { exportModel, downloadBlob }] = await Promise.all([
@@ -167,7 +169,7 @@ export function registerWebApi() {
               const who = String(per.contactName(contacts[i]));
               job.label = `Video ${i + 1} of ${contacts.length} \u00b7 ${who}`;
               try {
-                const part = await exportModel(await buildModel(contacts[i]), { container: 'mp4', quality, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(((i + pr) / contacts.length) * 100); } });
+                const part = await exportModel(await buildModel(contacts[i]), { container: 'mp4', quality, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(((i + pr) / contacts.length) * 100); nt.progress(job.progress, job.label); } });
                 let base = `${title} - ${who.replace(/[^a-z0-9 _-]+/gi, '').trim() || String(contacts[i].id)}`;
                 if (used.has(base.toLowerCase())) base = `${base} (${String(contacts[i].id).slice(0, 8)})`;
                 used.add(base.toLowerCase());
@@ -181,11 +183,12 @@ export function registerWebApi() {
             job.progress = 100;
             job.status = 'complete';
             job.completedAt = new Date().toISOString();
+            nt.complete({ done: job.done, total: job.total, failures: job.failures });
             return;
           }
           const model = await buildModel();
           const ctn = containerInfo(a.container); // [remix] Stage 11: mkv / mov / webm video and wav / mp3 / aac / flac / ogg audio-only
-          const blob = await exportModel(model, { container: ctn.id, quality, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(pr * 100); } });
+          const blob = await exportModel(model, { container: ctn.id, quality, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(pr * 100); nt.progress(job.progress); } });
           job.outputUrl = URL.createObjectURL(blob);
           job.fileSize = blob.size;
           job.progress = 100;
@@ -205,9 +208,11 @@ export function registerWebApi() {
           }
           job.status = 'complete';
           job.completedAt = new Date().toISOString();
+          nt.complete({ fileSize: job.fileSize });
         } catch (err) {
           job.status = 'failed';
           job.error = err instanceof Error ? err.message : String(err);
+          nt.fail(err, { silent: !!(err as { hyperframes?: boolean })?.hyperframes }); // HyperFrames failures already raise their own notice
           if ((err as { hyperframes?: boolean })?.hyperframes) void import('@cinegen/lib/hyperframes/notify').then((m) => m.notifyHyperframes({ id: 'hf:export', title: 'Export stopped', message: job.error as string }));
         }
       })();

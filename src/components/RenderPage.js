@@ -1,6 +1,7 @@
 import { navigate } from '../lib/router.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { showToast } from '../lib/loading.js';
+import { notify } from '../lib/notifications/index.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { escapeHtml } from '../lib/security.js';
 import { getVideoMetadata, downloadFrame, copyToClipboard, saveDraft, saveTemplate, duplicateTemplate, listTemplates, listDrafts, sendToStoryboard } from '../lib/editor/renderActions.js';
@@ -34,6 +35,14 @@ import { generateSubtitles, generateHighlights, generateVoiceover, createShorts,
 // capture site: it is a no-op by reference when personalization is empty and
 // can never throw into the render. See personalize/studioBridge.js.
 import { applyRenderStudioPersonalization } from './personalize/studioBridge.js';
+
+// Result of an export action: the same message as before, now also recorded in the notification center (and, when the tab is
+// in the background, shown as a desktop alert). Before the notification system is running this is a plain toast.
+export function renderNotice(ok, text) {
+  const evt = notify({ type: ok ? 'studio.render.completed' : 'studio.render.failed', category: 'video_production', priority: ok ? 'normal' : 'high', title: text, url: '/render', toast: ok ? 'success' : 'error' });
+  if (!evt) showToast(text);
+}
+
 
 // Repository endpoints
 const REPO_ENDPOINTS = {
@@ -1326,12 +1335,12 @@ export function RenderPage() {
         'Export Video',
         (result) => {
           if (!result || !result.blob) {
-            showToast('Export produced no output');
+            renderNotice(false, 'Export produced no output');
             return;
           }
           inspectMediaBlob(result.blob).then((inspection) => {
             if (!inspection.ok) {
-              showToast(`Export failed validation: ${inspection.error}`);
+              renderNotice(false, `Export failed validation: ${inspection.error}`);
               return;
             }
             const a = document.createElement('a');
@@ -1341,9 +1350,9 @@ export function RenderPage() {
             a.click();
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(result.url), RESULT_URL_REVOKE_DELAY_MS);
-            showToast('Video exported successfully');
+            renderNotice(true, 'Video exported successfully');
           }).catch((err) => {
-            showToast(`Export validation error: ${err.message}`);
+            renderNotice(false, `Export validation error: ${err.message}`);
           });
         }
       );
@@ -1391,7 +1400,7 @@ export function RenderPage() {
         const names = unsupported.map((f) => f.label).join(', ');
         showToast(`Exported ${supported.length} variation(s). Skipped unsupported: ${names}`);
       } else {
-        showToast(`All ${supported.length} variations exported`);
+        renderNotice(true, `All ${supported.length} variations exported`);
       }
     },
     'Trailer Cut': async () => {
@@ -1412,7 +1421,7 @@ export function RenderPage() {
           a.click();
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(result.url), RESULT_URL_REVOKE_DELAY_MS);
-          showToast('Trailer cut exported');
+          renderNotice(true, 'Trailer cut exported');
         }
       );
     },
@@ -1443,7 +1452,7 @@ export function RenderPage() {
           ).then(() => {}, reject);
         });
       }
-      showToast('Social variants exported');
+      renderNotice(true, 'Social variants exported');
     },
     'Remix Scene': async () => {
       if (!resolvedVideoUrl) { showToast('Load a video first'); return; }
@@ -1780,7 +1789,7 @@ export function RenderPage() {
         });
       }
       try { await handler(); }
-      catch (err) { console.error(`[RenderPage] Action "${action}" failed:`, err); showToast(`${action} failed: ${err.message}`); }
+      catch (err) { console.error(`[RenderPage] Action "${action}" failed:`, err); renderNotice(false, `${action} failed: ${err.message}`); }
       finally {
         if (spinner) spinner.hidden = true;
         if (progressStatus) progressStatus.textContent = 'Ready';

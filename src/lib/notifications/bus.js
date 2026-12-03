@@ -10,6 +10,11 @@
  *     (the service worker's Web Push covers a closed browser; this covers a background tab).
  *   - with several tabs open, one tab shows each event (BroadcastChannel claim).
  *   - the same dedupe key within a few seconds is shown once; an event with `progress` updates its existing toast.
+ * Options for events raised from shared hooks (studios already show their own result, so these avoid a second message):
+ *   awayOnly : present (toast/sound/native) only when the tab is hidden or the person is not on `route`; always recorded.
+ *   silent   : record in the notification center only.
+ *   replaces : key of a progress toast to close when this event (e.g. a failure) ends that job.
+ * A progress toast shows at most one update a second; at progress 1 it shows the final text and closes by itself.
  * A notification problem never throws into the feature that raised it.
  */
 import { kindFor } from './categories.js';
@@ -26,10 +31,12 @@ export function createNotifier({
   env = globalThis, getClient, getUserId = () => '', showToast = null, store = null, crossTab = null, sound = null, queue = null,
   getPrefs = () => ({ toasts: true, desktop: true, vibrate: true, highPriorityOnly: false, sound: {} }),
   navigate = null, viewing = () => false, dedupeWindowMs = 4000, now = () => Date.now(),
+  dismissToast = null, progressEveryMs = 1000, finishedToastMs = 4000,
 } = {}) {
   const seen = new Map();      // dedupe key -> time it was last presented
   const shownKeys = new Set(); // keys presented in this browser (the live bell skips its own toast for these)
   const toasts = new Map();    // dedupe key -> toast element for progress updates
+  const lastProgress = new Map(); // dedupe key -> time of the last shown progress update
   const visible = () => (env?.document?.visibilityState ?? 'visible') === 'visible';
   const remember = (key) => { seen.set(key, now()); shownKeys.add(key); if (seen.size > 300) { seen.delete(seen.keys().next().value); } if (shownKeys.size > 600) shownKeys.delete(shownKeys.values().next().value); };
   crossTab?.onMessage((m) => { if (m?.t === 'shown' && m.key) shownKeys.add(String(m.key)); });
@@ -67,6 +74,17 @@ export function createNotifier({
     return false;
   }
 
+  const closeToast = (el) => { try { if (typeof dismissToast === 'function') dismissToast(el); else el?.remove?.(); } catch { /* already gone */ } };
+
+  // The person is "away" when the tab is hidden, or they are on a different page than the one the event is about.
+  const isAway = (evt) => {
+    if (!visible()) return true;
+    if (evt.routeInvalid) return true; // a route we cannot understand: show it rather than lose it
+    if (!evt.route) return false;
+    const path = String(env?.location?.pathname || '');
+    return !(path === evt.route || path.startsWith(`${evt.route}/`));
+  };
+
   function updateToast(el, text) {
     try { const spans = el.querySelectorAll?.('span'); const t = spans?.[spans.length - 1]; if (t) { t.textContent = text; return true; } } catch { /* removed */ }
     return false;
@@ -75,10 +93,25 @@ export function createNotifier({
   async function present(evt) {
     const prefs = getPrefs() || {};
     const out = { toast: false, native: false, sound: false, vibrate: false };
+    if (evt.silent) return out;
+    if (evt.replaces && toasts.has(evt.replaces)) { closeToast(toasts.get(evt.replaces)); toasts.delete(evt.replaces); lastProgress.delete(evt.replaces); } // this event ends that job
     if (prefs.highPriorityOnly && evt.priority !== 'high' && evt.priority !== 'urgent') return out;
+    if (evt.awayOnly && !isAway(evt)) return out; // the person is watching it happen: the page itself shows the result
     const text = evt.message ? `${evt.title}: ${evt.message}` : evt.title;
 
-    if (evt.progress != null && toasts.has(evt.key) && updateToast(toasts.get(evt.key), `${text} (${Math.round(Math.min(1, Math.max(0, evt.progress)) * 100)}%)`)) { out.toast = true; return out; }
+    if (evt.progress != null && toasts.has(evt.key)) {
+      const pct = Math.round(Math.min(1, Math.max(0, evt.progress)) * 100);
+      const t = now();
+      if (evt.progress < 1 && t - (lastProgress.get(evt.key) ?? -Infinity) < progressEveryMs) return out; // at most one visible update a second
+      if (updateToast(toasts.get(evt.key), `${text} (${pct}%)`)) {
+        lastProgress.set(evt.key, t); out.toast = true;
+        if (evt.progress >= 1) { // finished: leave the final text a moment, then close (a progress toast has no timer of its own)
+          const el = toasts.get(evt.key); toasts.delete(evt.key); lastProgress.delete(evt.key);
+          setTimeout(() => closeToast(el), finishedToastMs);
+        }
+        return out;
+      }
+    }
     if (!(await (crossTab ? crossTab.claim(evt.key) : true))) return out; // another tab presents this one
     crossTab?.post({ t: 'shown', key: evt.key });
 
@@ -86,7 +119,8 @@ export function createNotifier({
       if (viewing(evt)) return out; // the person is already looking at what this is about
       if (prefs.toasts !== false && typeof showToast === 'function') {
         const el = showToast(text, evt.toast || TOAST_BY_PRIORITY[evt.priority] || 'info', evt.progress != null ? 0 : undefined);
-        if (el && evt.progress != null) toasts.set(evt.key, el); else toasts.delete(evt.key);
+        if (el && evt.progress != null && evt.progress < 1) { toasts.set(evt.key, el); lastProgress.set(evt.key, now()); } else toasts.delete(evt.key);
+        if (el && evt.progress != null && evt.progress >= 1) setTimeout(() => closeToast(el), finishedToastMs);
         out.toast = true;
       }
       const kind = kindFor(evt);
@@ -109,12 +143,17 @@ export function createNotifier({
       const priority = ['low', 'normal', 'high', 'urgent'].includes(raw.priority) ? raw.priority : 'normal';
       const url = typeof raw.url === 'string' && SAME_SITE.test(raw.url) && raw.url.length <= 500 ? raw.url : null;
       const key = clip(raw.dedupe, 120) || `${type}:${Math.random().toString(36).slice(2, 10)}`;
+      const route = typeof raw.route === 'string' && SAME_SITE.test(raw.route) && raw.route.length <= 120 ? raw.route.replace(/\/+$/, '') : null;
+      const routeInvalid = raw.route != null && !route;
       const evt = { type, category, priority, title, message: clip(raw.message, 600), url, key, toast: raw.toast, progress: typeof raw.progress === 'number' ? raw.progress : null,
+        awayOnly: raw.awayOnly === true, silent: raw.silent === true, route, routeInvalid, replaces: clip(raw.replaces, 120) || null,
         resourceType: clip(raw.resourceType, 40) || null, resourceId: clip(raw.resourceId, 120) || null, metrics: raw.metrics && typeof raw.metrics === 'object' ? raw.metrics : {} };
       const last = seen.get(key);
-      const isUpdate = evt.progress != null && toasts.has(key);
-      if (!isUpdate && last !== undefined && now() - last < dedupeWindowMs) return null;
-      if (!isUpdate) remember(key);
+      // A running-progress event is never a "duplicate" (the one-a-second throttle limits it) and never marks the key as shown,
+      // so the job's final event is always recorded even when it arrives right after the last progress update.
+      const isProgress = evt.progress != null && evt.progress < 1;
+      if (!isProgress && last !== undefined && now() - last < dedupeWindowMs) return null;
+      if (!isProgress) remember(key);
       const shown = present(evt).catch(() => ({}));
       const persisted = raw.persist === false || (evt.progress != null && evt.progress < 1) ? Promise.resolve(false) : persist(evt);
       return { id: key, shown, persisted };

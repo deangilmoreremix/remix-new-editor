@@ -1,7 +1,25 @@
+import { notify as notifyOwner } from '../notifications/index.js'; // not `notify`: this file has its own notify(queue) for subscribers
+
 const STORE_KEY = 'render:queue';
 const LEGACY_KEY = 'render_queue';
 
 const listeners = new Set();
+
+/**
+ * Notifications for a queued render (the queue itself never toasted completion or failure). Recorded always; shown only when
+ * the person is not on the Render page, which already shows the queue. Never throws into the queue.
+ */
+export function renderQueueEvent(kind, job, detail) {
+  try {
+    const name = String(job?.title || job?.label || 'Render').slice(0, 80);
+    const key = `render.queue:${job?.id}`;
+    const base = { category: 'video_production', route: '/render', url: '/render', resourceType: 'render', resourceId: String(job?.id || ''), awayOnly: true };
+    if (kind === 'progress') return notifyOwner({ ...base, type: 'studio.render.progress', title: 'Rendering video', message: name, progress: Math.min(0.99, Math.max(0, Number(detail) / 100 || 0)), dedupe: key });
+    if (kind === 'completed') return notifyOwner({ ...base, type: 'studio.render.completed', title: 'Render ready', message: `${name} finished.`, progress: 1, dedupe: key });
+    return notifyOwner({ ...base, type: 'studio.render.failed', title: 'Render failed', message: `${name}: ${String(detail || 'The render did not finish.').slice(0, 100)}`, priority: 'high', replaces: key, dedupe: `${key}:failed` });
+  } catch { return null; }
+}
+
 let processing = false;
 let processorInterval = null;
 
@@ -117,6 +135,7 @@ export function processNextJob() {
       status: 'failed',
       error: 'No renderer available. Open the Render page to process this job.',
     });
+    renderQueueEvent('failed', next, 'No renderer available. Open the Render page to process this job.');
     return null;
   }
 
@@ -126,6 +145,7 @@ export function processNextJob() {
   const onProgress = (pct) => {
     const value = Math.max(0, Math.min(100, Math.round(pct)));
     patchJob(next.id, { status: 'processing', progress: value });
+    renderQueueEvent('progress', next, value);
   };
 
   Promise.resolve()
@@ -145,12 +165,12 @@ export function processNextJob() {
           size: result.blob ? result.blob.size : result.size || null,
         },
       });
+      renderQueueEvent('completed', next);
     })
     .catch((error) => {
-      patchJob(next.id, {
-        status: 'failed',
-        error: error && error.message ? error.message : String(error),
-      });
+      const message = error && error.message ? error.message : String(error);
+      patchJob(next.id, { status: 'failed', error: message });
+      renderQueueEvent('failed', next, message);
     })
     .finally(() => {
       processing = false;

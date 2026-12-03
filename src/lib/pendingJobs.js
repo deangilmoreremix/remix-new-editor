@@ -1,3 +1,6 @@
+import { notify } from './notifications/index.js';
+import { notifyResumedJob, notifyResumedFailure } from './notifications/muapiHooks.js';
+
 const PENDING_KEY = 'muapi_pending_jobs';
 
 export function savePendingJob(job) {
@@ -33,6 +36,7 @@ function getAllPendingJobs() {
 }
 
 // Jobs older than this are assumed finished or abandoned and are not resumed.
+
 const MAX_JOB_AGE_MS = 60 * 60 * 1000;
 
 // Request ids still being polled by this page. Survives in-app navigation but
@@ -104,9 +108,10 @@ export function resumePendingJobs(studioType, { poll, onResult, now = Date.now()
         inFlight.add(job.requestId);
         try {
             const url = resultUrlOf(await poll(job.requestId, attemptsLeft, interval));
-            if (url) onResult?.(url, job);
+            if (url) { onResult?.(url, job); notifyResumedJob(notify, job, url); } // same key as the live path: recorded once
             return url;
-        } catch {
+        } catch (err) {
+            notifyResumedFailure(notify, job, err); // a recovered job that failed used to vanish without a word
             return null;
         } finally {
             inFlight.delete(job.requestId);

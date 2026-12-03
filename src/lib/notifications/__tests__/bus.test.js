@@ -81,6 +81,7 @@ describe('duplicates and progress', () => {
     const first = s.n.notify({ ...EVT, type: 'studio.export.progress', dedupe: 'p1', title: 'Exporting', message: '', progress: 0.1 });
     await first.shown; expect(await first.persisted).toBe(false);
     expect(s.showToast).toHaveBeenCalledWith('Exporting', 'info', 0); // 0 = stays until finished
+    s.tick(1100); // progress updates are shown at most once a second
     const second = s.n.notify({ ...EVT, type: 'studio.export.progress', dedupe: 'p1', title: 'Exporting', message: '', progress: 0.5 });
     await second.shown;
     expect(s.showToast).toHaveBeenCalledTimes(1);
@@ -149,5 +150,82 @@ describe('kindFor', () => {
     expect(kindFor({ type: 'post_failed' })).toBe('error');
     expect(kindFor({ type: 'studio.video.completed' })).toBe('complete');
     expect(kindFor({ type: 'a.b' })).toBe('default');
+  });
+});
+
+describe('shared-hook options: awayOnly, silent, replaces, progress', () => {
+  const loc = (pathname) => ({ pathname });
+  function mk(over = {}, envOver = {}) {
+    const shown = []; const dismissed = [];
+    const env = { document: { visibilityState: 'visible' }, navigator: { onLine: true, vibrate: vi.fn(() => true) }, location: loc('/image'), Notification: Object.assign(function N() {}, { permission: 'default' }), ...envOver };
+    const client = { rpc: vi.fn(async () => ({ data: 'id', error: null })) };
+    const showToast = vi.fn((text, type, dur) => { const el = { spans: [{ textContent: '' }, { textContent: text }], querySelectorAll: () => el.spans }; shown.push({ text, type, dur, el }); return el; });
+    const queue = createOfflineQueue({ kv: memKv() });
+    let t = 1000;
+    const n = createNotifier({ env, getClient: async () => client, getUserId: () => 'u1', showToast, dismissToast: (el) => dismissed.push(el), store: { refresh: vi.fn() }, queue,
+      crossTab: null, sound: { play: vi.fn(() => true) }, now: () => t, getPrefs: () => ({ toasts: true, desktop: true, vibrate: true, sound: {} }), ...over });
+    return { n, env, client, showToast, shown, dismissed, tick: (ms) => { t += ms; } };
+  }
+  const EVT = { type: 'studio.image.completed', category: 'image_production', title: 'Image ready', route: '/image', awayOnly: true };
+
+  it('awayOnly: recorded always, but shown only when away (hidden tab or another page)', async () => {
+    const watching = mk(); const a = watching.n.notify({ ...EVT, dedupe: 'a' });
+    expect(await a.shown).toMatchObject({ toast: false, sound: false }); expect(await a.persisted).toBe(true); expect(watching.showToast).not.toHaveBeenCalled();
+    const elsewhere = mk({}, { location: loc('/video') }); const b = elsewhere.n.notify({ ...EVT, dedupe: 'b' });
+    expect((await b.shown).toast).toBe(true);
+    const sub = mk({}, { location: loc('/image/history') }); expect((await sub.n.notify({ ...EVT, dedupe: 'c' }).shown).toast).toBe(false); // still under /image
+    const hidden = mk({}, { document: { visibilityState: 'hidden' }, Notification: Object.assign(function N() {}, { permission: 'granted' }) });
+    const reg = { showNotification: vi.fn(async () => {}) }; hidden.env.navigator.serviceWorker = { getRegistration: async () => reg };
+    expect((await hidden.n.notify({ ...EVT, dedupe: 'd' }).shown).native).toBe(true);
+  });
+  it('a route that merely starts with the same letters is not "the same page"', async () => {
+    const s = mk({}, { location: loc('/image-to-video') }); expect((await s.n.notify({ ...EVT, dedupe: 'e' }).shown).toast).toBe(true);
+  });
+  it('an unsafe route is ignored, so the event is simply shown', async () => {
+    const s = mk(); expect((await s.n.notify({ ...EVT, route: '//evil.example', dedupe: 'f' }).shown).toast).toBe(true);
+  });
+  it('silent: recorded in the center only', async () => {
+    const s = mk({}, { location: loc('/video') }); const r = s.n.notify({ ...EVT, silent: true, dedupe: 'g' });
+    expect(await r.shown).toMatchObject({ toast: false, sound: false, vibrate: false, native: false }); expect(await r.persisted).toBe(true);
+  });
+  it('a progress toast updates at most once a second, finishes with its final text, then closes by itself', async () => {
+    vi.useFakeTimers(); const s = mk({ now: () => Date.now() });
+    const P = { type: 'studio.export.progress', category: 'video_production', title: 'Exporting', dedupe: 'exp1' };
+    await s.n.notify({ ...P, progress: 0.1 }).shown; expect(s.shown[0].dur).toBe(0);
+    vi.advanceTimersByTime(300); await s.n.notify({ ...P, progress: 0.2 }).shown;       // too soon: skipped
+    expect(s.shown[0].el.spans[1].textContent).toBe('Exporting');
+    vi.advanceTimersByTime(1200); await s.n.notify({ ...P, progress: 0.5 }).shown;
+    expect(s.shown[0].el.spans[1].textContent).toBe('Exporting (50%)');
+    vi.advanceTimersByTime(10); const done = s.n.notify({ ...P, progress: 1 }); await done.shown;
+    expect(s.shown[0].el.spans[1].textContent).toBe('Exporting (100%)'); expect(s.shown).toHaveLength(1);
+    expect(s.dismissed).toHaveLength(0); vi.advanceTimersByTime(4100); expect(s.dismissed).toEqual([s.shown[0].el]);
+    expect(await done.persisted).toBe(true); expect(s.client.rpc).toHaveBeenCalledTimes(1);   // only the final state was recorded
+    vi.useRealTimers();
+  });
+  it('a job that finishes before any progress toast still gets a toast that closes', async () => {
+    vi.useFakeTimers(); const s = mk({ now: () => Date.now() });
+    await s.n.notify({ type: 'a.b', title: 'Done', progress: 1, dedupe: 'quick' }).shown;
+    expect(s.shown).toHaveLength(1); vi.advanceTimersByTime(4100); expect(s.dismissed).toHaveLength(1); vi.useRealTimers();
+  });
+  it('a failure can close the job\'s progress toast (replaces) and is recorded under its own key', async () => {
+    vi.useFakeTimers(); const s = mk({ now: () => Date.now() });
+    await s.n.notify({ type: 'studio.export.progress', title: 'Exporting', progress: 0.3, dedupe: 'exp2' }).shown;
+    const f = s.n.notify({ type: 'studio.export.failed', category: 'video_production', priority: 'high', title: 'Export failed', dedupe: 'exp2:failed', replaces: 'exp2' }); await f.shown;
+    expect(s.dismissed).toEqual([s.shown[0].el]); expect(s.shown).toHaveLength(2); expect(await f.persisted).toBe(true);
+    vi.useRealTimers();
+  });
+  it('progress without a dismiss function falls back to removing the element', async () => {
+    vi.useFakeTimers(); const remove = vi.fn(); const s = mk({ now: () => Date.now(), dismissToast: null });
+    s.showToast.mockImplementation(() => ({ remove, querySelectorAll: () => [{ textContent: '' }] }));
+    await s.n.notify({ type: 'a.b', title: 'Done', progress: 1, dedupe: 'nodismiss' }).shown; vi.advanceTimersByTime(4100); expect(remove).toHaveBeenCalled(); vi.useRealTimers();
+  });
+  it('the final event is recorded even right after progress events when no progress toast was shown (the person was watching)', async () => {
+    const s = mk(); // visible tab on /image, awayOnly: nothing is shown, but the job must still be recorded
+    const P = { type: 'studio.export.progress', category: 'video_production', title: 'Exporting', route: '/image', awayOnly: true, dedupe: 'exp9' };
+    for (const p of [0.1, 0.4, 0.8]) { const r = s.n.notify({ ...P, progress: p }); expect(r).not.toBeNull(); expect(await r.persisted).toBe(false); s.tick(300); }
+    const done = s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 });
+    expect(done).not.toBeNull(); expect(await done.persisted).toBe(true);
+    expect(s.client.rpc).toHaveBeenCalledTimes(1); expect(s.client.rpc.mock.calls[0][1]).toMatchObject({ p_type: 'studio.export.completed', p_dedupe: 'exp9' });
+    expect(s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 })).toBeNull(); // a repeated final is still a duplicate
   });
 });
