@@ -32,6 +32,9 @@ const PATCHES = [
   ["src/lib/auth/server.ts", "  plugins: [\n    organization({", "  plugins: [\n    clerkSso(),\n    organization({", "    clerkSso(),", "auth"],
   // First-run setup lets whoever arrives first create the admin of an empty instance: closed.
   ["src/lib/auth/setup.ts", "  const [anyUser] = await db.select({ id: users.id }).from(users).limit(1);\n  return !anyUser;", "  return false; // SmartVideo single sign-on creates every account; nobody can claim an empty instance", "SmartVideo single sign-on creates every account", "auth"],
+  // Behind the SmartVideo proxy the pod sees the Beam hostname as its URL, so a browser's own Origin (this app's public address) would never match
+  // and every CRM save (approve a reply, change a stage, knowledge, sequences) would be refused. The app's own public origin is accepted too.
+  ["src/lib/crm/http.ts", "  if (origin === requestOrigin || origin === forwardedOrigin) return;", "  if (origin === requestOrigin || origin === forwardedOrigin) return;\n  if (origin === normalizeHttpOrigin(process.env.BETTER_AUTH_URL ?? null)) return; // SmartVideo: the app's public origin, seen from behind the proxy", "SmartVideo: the app's public origin, seen from behind the proxy", "auth"],
   // Only the SmartVideo sites may frame the app (clickjacking).
   ["next.config.ts", "  async redirects() {", `  async headers() {\n    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors ${frameAncestors.join(" ")}" }] }];\n  },\n\n  async redirects() {`, "frame-ancestors", "auth"],
 
