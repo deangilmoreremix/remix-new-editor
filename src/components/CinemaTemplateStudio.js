@@ -3182,7 +3182,7 @@ const firstChild = storyboardRoot.firstElementChild;
     }
 
     const actions = document.createElement('div');
-    actions.className = 'mt-6 flex flex-wrap items-center justify-center gap-3';
+    actions.className = 'mt-6 flex flex-wrap items-start justify-center gap-3';
 
     const backBtn = document.createElement('button');
     backBtn.id = 'back-btn';
