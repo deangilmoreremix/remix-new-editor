@@ -120,8 +120,9 @@ export function MediaHubPage() {
   // all fire together; later calls share the running one instead of racing it (and creating duplicate iframes).
   let inFlight = null;
   let left = false; // set by cleanup: a session that finishes after the page is gone changes nothing
-  const run = async () => {
+  const run = async (retried = false) => {
     locked = false;
+    let forced = false;
     try {
       // OpenGrab downloader (feature-flagged on the backend). Off by default: the VidBee iframe below stays the downloader.
       if (!iframe && !devUrl && await mediaDownload.isEnabled()) {
@@ -144,7 +145,8 @@ export function MediaHubPage() {
         note.style.color = '#a1a1aa';
         note.textContent = 'Starting SmartVidDownloader…';
       }
-      const token = await accessToken(refreshToken ? { forceRefresh: true } : undefined);
+      forced = refreshToken;
+      const token = await accessToken(forced ? { forceRefresh: true } : undefined);
       refreshToken = false;
       if (!token) { showLocked(false); return; }
       // The gate scales to zero when idle, so the first request can wait on a cold start; say so rather than failing.
@@ -166,6 +168,9 @@ export function MediaHubPage() {
       iframe.setAttribute('allow', 'clipboard-write; fullscreen');
       note.replaceWith(iframe);
     } catch (e) {
+      // A token cached before the purchase check shipped (or before a purchase) does not say the person paid, so ask
+      // for a fresh one once before telling a buyer to buy.
+      if (e?.upgrade && !forced && !retried && !left) { refreshToken = true; return run(true); }
       if (e?.upgrade) showLocked(true);
       else showError(e.message);
     }
