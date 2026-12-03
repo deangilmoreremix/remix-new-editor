@@ -21,7 +21,9 @@ describe('studio clip previews', () => {
   it('only studios listed in the manifest have a clip url', () => {
     expect(CLIPS.slugs.length).toBe(41);
     expect(clipUrl(CLIPS.slugs[0])).toBe(`${CLIPS.base}/${CLIPS.slugs[0]}.mp4`);
-    expect(clipUrl('timeline-editor')).toBeNull();
+    expect(clipUrl('no-such-studio')).toBeNull();
+    // The Timeline Editor's loop ships with the site rather than coming from the bucket.
+    expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
   });
 
   it('plays a muted looping inline clip on start and pauses on stop, creating it once', () => {
@@ -44,7 +46,7 @@ describe('studio clip previews', () => {
   });
 
   it('does nothing for a studio without a clip, or with reduced motion', () => {
-    const none = tile('timeline-editor'); startClip(none);
+    const none = tile('no-such-studio'); startClip(none);
     expect(none.querySelector('video')).toBeNull();
     window.matchMedia = vi.fn().mockImplementation((q) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }));
     const t = tile(CLIPS.slugs[0]); startClip(t);

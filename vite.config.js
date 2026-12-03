@@ -1283,6 +1283,9 @@ export default defineConfig({
             '@emotion/react', '@emotion/styled', 'framer-motion',
             'interactjs', 'lottie-web', 'mitt', 'lodash', 'gl-transitions',
             'react-dropzone', 'mobx', 'mobx-react',
+            // Pulled in lazily by the HyperFrames / Remotion animations in the timeline's Add to timeline window: without these the first
+            // animation a session adds discovers one, Vite re-optimizes and reloads the whole page (a flaky mid-test reload in the e2e spec).
+            'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
         ],
         // Some legacy app modules (e.g. components/common/ImglyImageEditor*.js)
         // are authored as .js but contain JSX. Vite's dep scanner otherwise

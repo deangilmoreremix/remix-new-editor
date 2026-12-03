@@ -12,7 +12,7 @@ import { routeHash } from './routeUrl.js';
  */
 export const OPEN_FLAG = 'remix_open_projects';
 
-export function createNotificationsBell({ getClient, isSignedIn = () => !!globalThis.window?.Clerk?.user, navigate, intervalMs = 180000, doc = globalThis.document, getRealtime = null, realtimeCheckMs = 300000, toastMs = 6000, getCurrentUserId = null, identityCheckMs = 3000, reconnectCooldownMs = 30000 }) {
+export function createNotificationsBell({ getClient, isSignedIn = () => !!globalThis.window?.Clerk?.user, navigate, intervalMs = 180000, doc = globalThis.document, getRealtime = null, realtimeCheckMs = 300000, toastMs = 6000, getCurrentUserId = null, identityCheckMs = 3000, reconnectCooldownMs = 30000, onOpen = null, onInsertRow = null, onCount = null }) {
   const btn = doc.createElement('button');
   btn.type = 'button';
   btn.className = 'hidden relative p-2 text-secondary hover:text-white transition-colors';
@@ -29,6 +29,7 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
   let lastReconnectFor = null; // the owner that attempt was for: a different owner is never held back by the cooldown
   let refreshSeq = 0; // generation counter: a refresh answer is discarded if a newer refresh or an owner change started meanwhile
   const draw = () => {
+    try { onCount?.(count); } catch { /* the host's listener never breaks the bell */ }
     btn.classList.toggle('hidden', !isSignedIn());
     badge.classList.toggle('hidden', count <= 0);
     badge.textContent = count > 99 ? '99+' : String(count);
@@ -49,6 +50,7 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
     return count;
   }
   btn.addEventListener('click', () => {
+    if (typeof onOpen === 'function') { onOpen(btn); return; } // the notification center replaces "open the Projects panel"
     try { sessionStorage.setItem(OPEN_FLAG, '1'); } catch { /* the event below still works on the editor page */ }
     const hash = routeHash(globalThis.location);
     if (/^#\/timeline-classic/.test(hash)) { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } globalThis.dispatchEvent(new CustomEvent('remix:open-projects')); }
@@ -77,6 +79,8 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
     if (!alive || row.read_at) return;
     count += 1; draw();                                    // immediate; the event below triggers the authoritative refresh
     globalThis.dispatchEvent?.(new CustomEvent('remix:notifications-changed'));
+    // A host that presents live alerts itself (toast, sound, native notification, one tab only) takes over from the inline toast.
+    if (typeof onInsertRow === 'function') { try { onInsertRow(row); } catch { /* ignore */ } return; }
     if (doc.visibilityState === 'visible') {
       const title = String(row.title || row.summary || 'New alert').slice(0, 140);
       showToast(row.type === 'new_lead' && !/^new lead/i.test(title) ? `New lead: ${title}` : title);
@@ -150,5 +154,5 @@ export function createNotificationsBell({ getClient, isSignedIn = () => !!global
   refresh(true); ensureRealtime();
   // Clerk usually finishes loading after the header is created: re-check a few times so a signed-in owner sees the bell soon.
   [1500, 4000, 9000].forEach((ms) => setTimeout(() => { if (alive && !isSignedIn()) return; refresh(true); ensureRealtime(); }, ms));
-  return { element: btn, refresh: () => refresh(true), destroy() { alive = false; clearInterval(timer); clearInterval(rtTimer); clearInterval(identityTimer); clearTimeout(toastTimer); toastEl?.remove(); stopRealtime(); globalThis.removeEventListener?.('focus', onFocus); globalThis.removeEventListener?.('remix:notifications-changed', onRead); }, _count: () => count };
+  return { element: btn, refresh: () => refresh(true), setCount(n) { count = Math.max(0, Math.floor(Number(n) || 0)); draw(); }, destroy() { alive = false; clearInterval(timer); clearInterval(rtTimer); clearInterval(identityTimer); clearTimeout(toastTimer); toastEl?.remove(); stopRealtime(); globalThis.removeEventListener?.('focus', onFocus); globalThis.removeEventListener?.('remix:notifications-changed', onRead); }, _count: () => count };
 }

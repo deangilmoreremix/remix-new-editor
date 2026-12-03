@@ -11,6 +11,10 @@ import { createPresetsControl, createTipStrip, savePreset, buildExampleValues, s
 import { escapeHtml } from '../lib/security.js';
 import { resolveTemplate } from '../lib/showcaseTemplateResolver.js';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
+import { arrangeWorkbench } from './studio/studioWorkbench.js';
+import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
+import { segmentizeAll } from './studio/segmentedSelect.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { muapi } from '../lib/muapi.js';
 import { navigate } from '../lib/router.js';
@@ -37,7 +41,6 @@ import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateTh
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { AuthModal } from './AuthModal.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { loadTemplatePrompt } from '../lib/showcaseTemplateResolver.js';
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
@@ -54,8 +57,9 @@ import { createTemplateVideoTools } from '../lib/templateVideoTools.js';
 import { createResultHistory, createResultActions, createFrameScrubber, buildExtendParams, canExtend, snapshotGenerationParams, snapshotFormInputs } from '../lib/templateResultTools.js';
 import { createAbortAwareGenerateButton, startGenerationProgress } from '../lib/studioHelpers.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
-import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
-import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
+import { openLandingPageFor } from './studio/landingPageAction.js';
+import { retargetFor } from './studio/retargetAction.js';
+import { createResultBar } from './studio/resultBar.js';
 import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 /**
@@ -541,7 +545,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     retryCount = 0;
 
     const header = document.createElement('div');
-    header.className = 'flex items-center justify-between p-4 border-b border-white/10 bg-black/50';
+    header.className = 'flex flex-wrap items-center justify-between gap-3 p-4 border-b border-white/10 bg-black/50';
     header.innerHTML = `
       <div class="flex items-center gap-4">
         <button id="back-btn" class="p-2 hover:bg-white/10 rounded-lg transition-colors">
@@ -550,11 +554,9 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
           </svg>
         </button>
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center text-xl">
-            ${escapeHtml(currentTemplate.icon)}
-          </div>
+          <div id="hero-slot" class="flex items-center"></div>
           <div>
-            <h1 class="text-xl font-black text-white">${escapeHtml(currentTemplate.name)}</h1>
+            <h1 class="text-xl font-black text-white" title="${escapeHtml(currentTemplate.description || '')}">${escapeHtml(currentTemplate.name)}</h1>
             <p class="text-xs text-secondary">Create your ${currentTemplate.category.toLowerCase()} video</p>
           </div>
         </div>
@@ -564,7 +566,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
           <span class="api-key-dot w-2 h-2 rounded-full bg-zinc-600"></span>
           <span class="api-key-text text-[10px] uppercase tracking-wider text-zinc-500">No API key</span>
         </div>
-        <div class="flex flex-wrap bg-white/5 rounded-lg p-1">
+        <div class="flex shrink-0 flex-nowrap bg-white/5 rounded-lg p-1">
           <button id="quick-mode-btn" class="px-4 py-1.5 ${currentMode === 'quick' ? 'bg-primary text-black' : 'text-white/70'} text-xs font-bold rounded-md transition-colors">
             Quick Mode
           </button>
@@ -579,18 +581,23 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     `;
     container.appendChild(header);
 
-    // Layout mirrors TemplateStudio's editor view: a scrolling content area
-    // holding a centered 980px column — centered hero on top, then a
-    // two-column grid (form card left, preview/output right) that stacks on
-    // narrower screens.
+    // Workbench layout shared with TemplateStudio: Inputs | Advanced tabs |
+    // Preview + Output, with a sticky action bar. On xl screens each zone
+    // scrolls on its own; below xl the zones switch via a Inputs / Advanced /
+    // Output tab bar.
     const content = document.createElement('div');
-    content.className = 'studio-short-body flex-1 overflow-auto px-4 py-6 sm:px-8 sm:py-10';
+    // scroll-pb-28 keeps a control scrolled into view clear of the sticky Generate bar.
+    // Deliberately NOT `studio-short-body`: that class pins the height to 85vh
+    // (src/style.css), which overflows the studio on phones / short screens and
+    // pushes the Generate bar out of view. The workbench fills the space instead.
+    content.className = 'min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
-    const centeredContainer = document.createElement('div');
-    centeredContainer.className = 'mx-auto max-w-[980px]';
-    content.appendChild(centeredContainer);
+    const centeredContainer = content;
     const tipStrip = createTipStrip();
-    if (tipStrip) centeredContainer.appendChild(tipStrip);
+    if (tipStrip) {
+      tipStrip.classList.add('mx-4', 'mt-2', 'sm:mx-6');
+      centeredContainer.appendChild(tipStrip);
+    }
 
     // Left: Form inputs
     const formPanel = document.createElement('div');
@@ -601,14 +608,14 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       const name = t?.dataset?.advancedField || t?.name;
       if (name) userEditedFields.add(name);
     }));
-    formPanel.className = 'min-w-0 rounded-[24px] sm:rounded-[34px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.02))] p-4 sm:p-6 shadow-[0_20px_80px_rgba(0,0,0,0.45)]';
+    formPanel.className = 'min-w-0';
 
-    // Hero thumbnail section (matches TemplateStudio editor view)
+    // Compact hero thumbnail, shown in the header bar
     const heroSection = document.createElement('div');
-    heroSection.className = 'flex flex-col items-center text-center';
+    heroSection.className = 'flex items-center';
 
     const thumbnailEl = document.createElement('div');
-    thumbnailEl.className = 'mb-4 h-24 w-24 rounded-[28px] border border-emerald-400/20 shadow-[0_0_40px_rgba(16,185,129,0.10)] overflow-hidden flex items-center justify-center';
+    thumbnailEl.className = 'h-10 w-10 shrink-0 rounded-xl border border-white/10 overflow-hidden flex items-center justify-center text-xl';
 
     const img = document.createElement('img');
     img.id = 'template-hero-thumb';
@@ -651,43 +658,19 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       modal.open();
     };
 
-    // Title
-    const title = document.createElement('h1');
-    title.className = 'text-5xl font-semibold tracking-tight';
-    title.textContent = currentTemplate.name;
-    heroSection.appendChild(title);
+    // The title, description tooltip and category live in the header; the
+    // thumbnail goes into the header's hero slot.
+    header.querySelector('#hero-slot')?.appendChild(heroSection);
 
-    // Description
-    const desc = document.createElement('p');
-    desc.className = 'mt-3 text-lg text-zinc-400';
-    desc.textContent = currentTemplate.description || '';
-    heroSection.appendChild(desc);
-
-    // Pills
-    const pills = document.createElement('div');
-    pills.className = 'mt-5 flex flex-wrap gap-2 justify-center';
-    pills.innerHTML = `
-      <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${currentTemplate.outputType === 'video' ? 'Video' : 'Image'}</span>
-      <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentTemplate.category}</span>
-      ${currentTemplate.coreUseCase ? `<span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentTemplate.coreUseCase}</span>` : ''}
-    `;
-    heroSection.appendChild(pills);
-
-    centeredContainer.appendChild(heroSection);
-
-    // Two-column grid — same breakpoints/widths as TemplateStudio
-    const grid = document.createElement('div');
-    grid.className = 'mt-10 grid grid-cols-1 gap-8 xl:grid-cols-[520px_1fr] xl:items-start';
-    centeredContainer.appendChild(grid);
-
-    // Inner content wrapper (form fields, etc.)
+    // Inner content wrapper (form fields, etc.). Each section is tagged with
+    // the workbench zone it belongs to; untagged = Inputs zone.
     const innerWrapper = document.createElement('div');
     innerWrapper.innerHTML = `
-      <div id="video-intent-section" class="mb-6">
+      <div id="video-intent-section" data-ws-tab="intent">
         <!-- Video Intent form rendered here -->
       </div>
 
-      <div class="mb-6">
+      <div>
         <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white mb-2">Basic Information</h2>
         <p class="text-sm text-secondary">Enter the key details for your video</p>
       </div>
@@ -697,7 +680,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       </div>
 
       ${currentTemplate.includeBrandContext ? `
-        <div class="mt-8 pt-8 border-t border-white/10">
+        <div data-ws-tab="timeline" class="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white mb-2">Brand Context</h2>
           <p class="text-sm text-secondary">Add your brand details for consistent messaging</p>
           <div id="brand-form" class="space-y-4 mt-4">
@@ -707,7 +690,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       ` : ''}
 
       ${currentTemplate.outputType === 'video' ? `
-        <div class="mt-8 pt-8 border-t border-white/10">
+        <div data-ws-tab="timeline" class="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white">Scene Timeline</h2>
@@ -724,7 +707,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       ` : ''}
 
       ${currentTemplate.sceneBuilder ? `
-        <div class="mt-8 pt-8 border-t border-white/10">
+        <div data-ws-tab="timeline" class="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="${CINEMATIC_THEME.text.sectionTitle} text-white">Scene Builder</h2>
@@ -745,13 +728,20 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         </div>
       ` : ''}
     `;
-    formPanel.appendChild(innerWrapper);
-    grid.appendChild(formPanel);
+    // Flatten the sections into formPanel so arrangeWorkbench() can place them.
+    Array.from(innerWrapper.children).forEach((child) => formPanel.appendChild(child));
 
-    renderModelSelector(formPanel);
-    renderVideoUploadButton(formPanel);
+    // Tag whatever a render helper appends with the workbench zone it belongs to.
+    const tagNew = (tab, render) => {
+      const before = formPanel.children.length;
+      render();
+      Array.from(formPanel.children).slice(before).forEach((n) => { n.dataset.wsTab = tab; });
+    };
 
-    renderAiEnhancer(formPanel);
+    tagNew('model', () => renderModelSelector(formPanel));
+    tagNew('media', () => renderVideoUploadButton(formPanel));
+
+    tagNew('enhancer', () => renderAiEnhancer(formPanel));
     renderGtmBoost(formPanel);
 
     // Unified action row (matches Image Studio): Thumbnail · Advanced · Personalize.
@@ -763,11 +753,12 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     actionRow.id = 'personalize-trigger';
     const advancedToggleBtn = createAdvancedButton({ id: 'advancedToggle', tooltip: 'Show advanced controls' });
     arrangeActionRow(actionRow, { thumbnail: thumbAction, advanced: advancedToggleBtn });
+    actionRow.dataset.wsTab = 'enhancer';
     formPanel.appendChild(actionRow);
 
-    renderGenerateButton(formPanel);
+    tagNew('bar', () => renderGenerateButton(formPanel));
 
-    renderCreativeIntelligence(formPanel);
+    tagNew('intelligence', () => renderCreativeIntelligence(formPanel));
 
     // Right: Output panel
     const outputPanel = document.createElement('div');
@@ -779,13 +770,13 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
          <div class="rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.018))] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.45)]">
            <div class="mb-4 flex flex-wrap items-center gap-2">
-             <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/12 px-3 py-1 text-xs font-medium text-emerald-100">${currentTemplate.outputType === 'video' ? 'Video' : 'Image'}</span>
+             <span class="inline-flex rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">${currentTemplate.outputType === 'video' ? 'Video' : 'Image'}</span>
              <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentTemplate.category}</span>
              <span class="inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-white/75">${currentInputs.aspectRatio || currentTemplate.aspectRatio || '16:9'}</span>
            </div>
-           <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(16,185,129,0.14),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
+           <div class="rounded-[26px] border border-white/10 bg-[radial-gradient(circle_at_50%_35%,rgba(217,255,0,0.07),transparent_40%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.12),transparent_36%),linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] p-5">
              <div class="aspect-[16/10] rounded-[22px] border border-white/10 bg-black/50 p-4">
-               <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(16,185,129,0.10),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
+               <div class="flex h-full flex-col rounded-[18px] border border-white/10 bg-[radial-gradient(circle_at_center,rgba(217,255,0,0.05),transparent_55%),radial-gradient(circle_at_70%_20%,rgba(99,102,241,0.10),transparent_38%)] p-4">
                  <div class="mb-3 flex items-center justify-between text-[11px] uppercase tracking-[0.18em] text-zinc-500">
                    <span>Preview / Output Panel</span>
                    <span>Standby State</span>
@@ -800,7 +791,27 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
          </div>
        `;
-    grid.appendChild(outputPanel);
+    // Build the 3-zone workbench. Cinema keeps its own Quick Mode / Advanced
+    // header toggle (it changes which inputs exist), so the workbench's own
+    // toggle is not shown here and the Advanced tabs stay visible.
+    const workbench = arrangeWorkbench({
+      leftPanel: formPanel,
+      rightPanel: outputPanel,
+      storageKey: 'cinema_template_workbench_mode',
+      defaultMode: 'advanced',
+      tabs: [
+        { id: 'intent', label: 'Intent' },
+        { id: 'model', label: 'Model' },
+        { id: 'media', label: 'Media' },
+        { id: 'enhancer', label: 'Enhancer' },
+        { id: 'intelligence', label: 'Intelligence' },
+        { id: 'timeline', label: 'Timeline' },
+      ],
+    });
+    workbench.setMode('advanced');
+    centeredContainer.appendChild(workbench.mobileNav);
+    centeredContainer.appendChild(workbench.grid);
+    centeredContainer.appendChild(workbench.actionBar);
 
     renderOutputTabs(outputPanel);
     outputPanel.appendChild(resultHistory.element);
@@ -810,6 +821,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
     renderFormInputs();
     renderVideoIntentForm();
+    segmentizeShortSelects();
     renderSceneTimeline();
     renderSceneBuilder();
     updatePreviewThumbnail();
@@ -863,21 +875,25 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       render();
     };
 
-    container.querySelector('#quick-mode-btn').onclick = () => {
-      currentMode = 'quick';
-      currentInputs = new TemplateInputBuilder(currentTemplate, currentMode).getDefaults();
+    // Switching Quick / Advanced rebuilds the form for the new mode. Keep what
+    // the user already typed for every field both modes share; only fields that
+    // are new in this mode start from their defaults.
+    const switchMode = (nextMode) => {
+      const previous = currentInputs;
+      currentMode = nextMode;
+      const defaults = new TemplateInputBuilder(currentTemplate, currentMode).getDefaults();
+      const carried = {};
+      Object.keys(defaults).forEach((key) => {
+        const value = previous[key];
+        if (value !== undefined && value !== null && value !== '') carried[key] = value;
+      });
+      currentInputs = { ...defaults, ...carried };
       lastBuiltPrompt = '';
       promptManuallyEdited = false;
       render();
     };
-
-    container.querySelector('#advanced-mode-btn').onclick = () => {
-      currentMode = 'advanced';
-      currentInputs = new TemplateInputBuilder(currentTemplate, currentMode).getDefaults();
-      lastBuiltPrompt = '';
-      promptManuallyEdited = false;
-      render();
-    };
+    container.querySelector('#quick-mode-btn').onclick = () => switchMode('quick');
+    container.querySelector('#advanced-mode-btn').onclick = () => switchMode('advanced');
 
     container.querySelector('#refresh-scenes-btn')?.addEventListener('click', () => {
       if (currentTemplate.outputType === 'video') {
@@ -985,7 +1001,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
 
     if (incomingStoryboard) {
       const banner = document.createElement('div');
-      banner.className = 'mx-6 mt-4 mb-2 px-4 py-3 bg-primary/10 border border-primary/20 rounded-xl flex items-center justify-between';
+      banner.className = 'mb-4 px-4 py-3 bg-primary/10 border border-primary/20 rounded-xl flex items-center justify-between';
       banner.innerHTML = `
         <div class="flex items-center gap-3">
           <span class="text-lg">🎬</span>
@@ -996,7 +1012,9 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         </div>
         <button id="clear-storyboard-btn" class="px-3 py-1.5 bg-white/5 hover:bg-white/10 text-secondary text-xs font-bold rounded-lg transition-colors">Clear</button>
       `;
-      formPanel.insertBefore(banner, formPanel.firstChild);
+      // formPanel is a `display: contents` wrapper now, so the banner goes into
+      // the Inputs zone (inserting into formPanel would add a stray grid item).
+      workbench.inputsZone.insertBefore(banner, workbench.inputsZone.firstChild);
 
       banner.querySelector('#clear-storyboard-btn').onclick = () => {
         incomingStoryboard = null;
@@ -1153,6 +1171,12 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     }
   }
 
+  // Short option lists (aspect ratio, ending, pacing, ...) render as segmented
+  // controls; the hidden <select> stays the source of truth (same ids/events).
+  function segmentizeShortSelects() {
+    segmentizeAll(container, '#inputs-form select, #video-intent-section select');
+  }
+
   function renderVideoIntentForm() {
     const section = container.querySelector('#video-intent-section');
     if (!section) return;
@@ -1271,6 +1295,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     section.querySelector('#vi-reset-btn')?.addEventListener('click', () => {
       resetVideoIntent();
       renderVideoIntentForm();
+      segmentizeShortSelects();
       showToast('Video intent reset', 'success');
     });
 
@@ -1720,7 +1745,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         textInput.type = input.type;
         textInput.name = input.name;
         textInput.id = `cin-field-${input.name}`;
-        textInput.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50';
+        textInput.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50';
         textInput.placeholder = input.placeholder || '';
         textInput.value = currentInputs[input.name] || '';
         textInput.min = input.min;
@@ -1736,7 +1761,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         const textarea = document.createElement('textarea');
         textarea.name = input.name;
         textarea.id = `cin-field-${input.name}`;
-        textarea.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none';
+        textarea.className = 'w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm text-white outline-none transition focus:border-primary/50 resize-none';
         textarea.placeholder = input.placeholder || '';
         textarea.rows = 3;
         textarea.value = currentInputs[input.name] || '';
@@ -1751,7 +1776,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
         const select = document.createElement('select');
         select.name = input.name;
         select.id = `cin-field-${input.name}`;
-        select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer';
+        select.className = 'h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-primary/50 appearance-none cursor-pointer';
 
         if (input.options && input.options.length > 0) {
           input.options.forEach(opt => {
@@ -1829,10 +1854,10 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
              el.dispatchEvent(new Event('change', { bubbles: true }));
              currentInputs[input.name] = enhancedValue;
             enhanceBtn.textContent = 'Enhanced ✓';
-            enhanceBtn.classList.add('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+            enhanceBtn.classList.add('border-primary/40', 'bg-primary/15', 'text-primary');
             setTimeout(() => {
               enhanceBtn.textContent = 'Enhance';
-              enhanceBtn.classList.remove('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+              enhanceBtn.classList.remove('border-primary/40', 'bg-primary/15', 'text-primary');
             }, 2000);
           }
         };
@@ -2248,69 +2273,8 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
   // AI ENHANCER SECTION
   // ================================
   function renderAiEnhancer(formPanel) {
-    const enhancerSection = document.createElement('div');
-    enhancerSection.className = 'mt-6 rounded-[24px] border border-emerald-400/15 bg-[linear-gradient(180deg,rgba(16,185,129,0.10),rgba(99,102,241,0.05))] p-4';
-    enhancerSection.innerHTML = `
-      <div class="flex items-center justify-between gap-4">
-        <div>
-          <div class="text-sm font-semibold text-white">AI Enhancer</div>
-          <div class="mt-1 text-xs leading-6 text-zinc-400">
-            Keeps the simple template flow, but auto-detects niche, applies cinematic prompt expansion, scene logic, and cleanup in the background.
-          </div>
-        </div>
-        <button id="enhancerToggle" class="relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-emerald-400' : 'bg-white/10'}">
-          <span class="absolute top-1 h-5 w-5 rounded-full bg-black transition ${isAiEnhancer ? 'left-6' : 'left-1'}" id="enhancerToggleKnob"></span>
-        </button>
-      </div>
-      <div id="advancedControls" class="mt-5 grid gap-4 md:grid-cols-2 hidden"></div>
-    `;
+    const { element: enhancerSection, advancedControls } = buildAiEnhancerSection({ enabled: isAiEnhancer, isImage: false });
     formPanel.appendChild(enhancerSection);
-
-    const advancedControls = enhancerSection.querySelector('#advancedControls');
-    const advancedFields = [
-      { name: 'templateType', label: 'Template Type', type: 'select', options: ['cinematic-short-film', 'dramatic-trailer', 'founder-story-film', 'testimonial-film', 'case-study-film', 'promo-film', 'cinematic-commercial', 'documentary-style-film'] },
-      { name: 'niche', label: 'Niche', type: 'select', options: ['auto-detect', 'restaurant', 'med-spa', 'salon', 'barbershop', 'fitness', 'real-estate', 'dental', 'chiropractic', 'legal', 'automotive', 'fashion', 'event', 'luxury-brand', 'local-business', 'saas', 'agency', 'general-business'] },
-      { name: 'businessType', label: 'Business Type', type: 'text', placeholder: 'optional' },
-      { name: 'audience', label: 'Audience', type: 'text', placeholder: 'optional' },
-      { name: 'subject', label: 'Subject', type: 'text', placeholder: 'optional' },
-      { name: 'setting', label: 'Setting', type: 'text', placeholder: 'optional' },
-      { name: 'visualStyle', label: 'Visual Style', type: 'select', options: ['luxury', 'dramatic', 'documentary', 'commercial'] },
-      { name: 'cta', label: 'CTA', type: 'text', placeholder: 'optional' }
-    ];
-
-    advancedFields.forEach(field => {
-      const wrapper = document.createElement('div');
-      if (field.type === 'select') {
-        wrapper.innerHTML = `
-          <div class="mb-3 flex items-center justify-between gap-3">
-            <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-            <select class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50 appearance-none cursor-pointer" data-advanced-field="${field.name}">
-              ${field.options.map(opt => `<option value="${opt}" class="bg-zinc-950 text-white">${opt}</option>`).join('')}
-            </select>
-          </div>
-        `;
-      } else {
-        wrapper.innerHTML = `
-          <div class="mb-3 flex items-center justify-between gap-3">
-            <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">${field.label}</div>
-            <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="${field.name}">Enhance</button>
-          </div>
-          <input type="text" class="h-11 w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 text-sm text-white outline-none transition focus:border-emerald-400/50" placeholder="${field.placeholder || ''}" data-advanced-field="${field.name}" />
-        `;
-      }
-      advancedControls.appendChild(wrapper);
-    });
-
-    const extraWrapper = document.createElement('div');
-    extraWrapper.className = 'md:col-span-2';
-    extraWrapper.innerHTML = `
-      <div class="mb-3 flex items-center justify-between gap-3">
-        <div class="text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-500">Extra Instructions</div>
-        <button class="enhancer-btn rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] transition border-white/10 bg-white/[0.03] text-zinc-400 hover:bg-white/[0.06] hover:text-white" data-field="extraInstructions">Enhance</button>
-      </div>
-      <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-white outline-none transition focus:border-emerald-400/50 resize-none" rows="4" placeholder="optional cinematic instructions" data-advanced-field="extraInstructions"></textarea>
-    `;
-    advancedControls.appendChild(extraWrapper);
 
     // Wire enhancer buttons (handled by renderGenerateButton setTimeout)
     // Wire advanced field change listeners
@@ -2345,39 +2309,16 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
   // CREATIVE INTELLIGENCE SECTION
   // ================================
   function renderCreativeIntelligence(formPanel) {
-    const intelligenceSection = document.createElement('div');
-     intelligenceSection.className = 'mt-6 rounded-[28px] border border-white/10 bg-white/[0.03] p-5 shadow-[0_20px_80px_rgba(0,0,0,0.35)]';
-    intelligenceSection.innerHTML = `
-      <h2 class="text-xl font-bold text-white">Creative Intelligence</h2>
-       <p class="mt-2 mb-5 text-sm text-zinc-400">These tiles show the cinematic structure, creative direction, and visual strategy this template will use to build your final video.</p>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-blue-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">🏷️</div>
-          <h3 class="text-lg font-bold text-white mb-2">Auto-Detected Niche</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="niche">${escapeHtml(currentTiles.niche || (currentInputs.niche && currentInputs.niche !== 'auto-detect' ? currentInputs.niche : detectTemplateNiche({ template: currentTemplate, advanced: currentInputs })) || '')}</textarea>
-        </div>
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-violet-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">🎬</div>
-          <h3 class="text-lg font-bold text-white mb-2">Scene Structure</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="scene">${getSceneBeats(currentTemplate).join(' → ')}</textarea>
-        </div>
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-emerald-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">🎥</div>
-          <h3 class="text-lg font-bold text-white mb-2">Cinematic Enrichment</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="cinematic">Dynamic camera movement, shallow depth of field, professional lighting</textarea>
-        </div>
-        <div class="rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-amber-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">⚙️</div>
-          <h3 class="text-lg font-bold text-white mb-2">Visual Style</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="3" data-tile="style">Polished, cinematic, high-contrast, premium aesthetic</textarea>
-        </div>
-        <div class="md:col-span-2 rounded-[22px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.02))] p-4 hover:border-rose-400/20 transition cursor-pointer">
-          <div class="mb-3 text-3xl">✨</div>
-          <h3 class="text-lg font-bold text-white mb-2">Enhancer Keywords</h3>
-          <textarea class="w-full rounded-[18px] border border-white/10 bg-white/[0.03] px-4 py-3 text-sm leading-relaxed text-zinc-300 outline-none transition focus:border-emerald-400/50 resize-none" rows="4" data-tile="keywords">cinematic, professional, 4K, high quality, premium</textarea>
-        </div>
-      </div>
-    `;
+    const { element: intelligenceSection } = buildCreativeIntelligenceSection({
+      intro: 'These tiles show the cinematic structure, creative direction, and visual strategy this template will use to build your final video.',
+      values: {
+        niche: currentTiles.niche || (currentInputs.niche && currentInputs.niche !== 'auto-detect' ? currentInputs.niche : detectTemplateNiche({ template: currentTemplate, advanced: currentInputs })) || '',
+        scene: getSceneBeats(currentTemplate).join(' → '),
+        cinematic: 'Dynamic camera movement, shallow depth of field, professional lighting',
+        style: 'Polished, cinematic, high-contrast, premium aesthetic',
+        keywords: 'cinematic, professional, 4K, high quality, premium',
+      },
+    });
     formPanel.appendChild(intelligenceSection);
 
     setTimeout(() => {
@@ -2409,12 +2350,12 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     tabRow.id = 'outputTabs';
     outputTabs.forEach(tab => {
       const tabBtn = document.createElement('button');
-      tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+      tabBtn.className = `rounded-full px-3 py-2 text-xs font-medium transition ${tab === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
       tabBtn.textContent = tab;
       tabBtn.onclick = () => {
         activeTab = tab;
         document.querySelectorAll('#outputTabs button').forEach(b => {
-          b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-emerald-400/30 bg-emerald-500/12 text-emerald-100' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
+          b.className = `rounded-full px-3 py-2 text-xs font-medium transition ${b.textContent === activeTab ? 'border border-primary/30 bg-primary/10 text-primary' : 'border border-white/10 bg-white/[0.04] text-zinc-100 hover:bg-white/[0.08]'}`;
         });
         updateOutputContent();
         if (activeTab === 'Enhanced Prompt') {
@@ -2434,9 +2375,9 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     outputContent.innerHTML = `
       <div class="mb-3 flex items-center justify-between gap-3">
         <div class="text-xs uppercase tracking-[0.18em] text-zinc-500">Editable Output</div>
-        <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-500/12 text-emerald-200 transition hover:bg-emerald-500/18" title="Enhance with AI">✨</button>
+        <button id="wandBtn" class="flex h-8 w-8 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary transition hover:bg-primary/20" title="Enhance with AI">✨</button>
       </div>
-      <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-emerald-400/50 resize-none" rows="12">Click Generate to create an enhanced prompt...</textarea>
+      <textarea id="outputTextarea" class="w-full rounded-[18px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.02))] px-4 py-3 text-sm leading-7 text-zinc-200 outline-none transition focus:border-primary/50 resize-none" rows="12">Click Generate to create an enhanced prompt...</textarea>
       <div id="promptLengthCounter" class="mt-2 text-[11px] text-zinc-500 flex items-center justify-between"></div>
       <button id="resetPromptBtn" class="mt-2 hidden w-full py-2 text-xs font-semibold text-zinc-400 border border-white/10 rounded-[20px] hover:bg-white/5 hover:text-white transition-colors" title="Reset to auto-generated prompt">↩ Reset to auto-generated prompt</button>
     `;
@@ -2477,8 +2418,8 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
           textarea.value = enhanced;
           textarea.dispatchEvent(new Event('input', { bubbles: true }));
           textarea.dispatchEvent(new Event('change', { bubbles: true }));
-          textarea.classList.add('border-emerald-400/50');
-          setTimeout(() => textarea.classList.remove('border-emerald-400/50'), 1000);
+          textarea.classList.add('border-primary/50');
+          setTimeout(() => textarea.classList.remove('border-primary/50'), 1000);
           updatePromptLengthCounter(enhanced);
           updateResetButtonVisibility();
           // Sent as-is until an input changes (the form fields keep the
@@ -2579,7 +2520,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     const genBtn = document.createElement('button');
     genBtn.type = 'button';
     genBtn.id = 'generate-btn';
-    genBtn.className = 'mt-6 flex h-14 w-full items-center justify-center rounded-[20px] bg-white text-lg font-semibold text-black shadow-xl transition hover:opacity-90';
+    genBtn.className = WORKBENCH_THEME.generate;
     genBtn.textContent = 'Generate';
     genBtn.setAttribute('aria-label', 'Generate template');
     formPanel.appendChild(genBtn);
@@ -2606,7 +2547,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       captionBtn.type = 'button';
       captionBtn.textContent = '💬 Add AI Captions';
       captionBtn.setAttribute('data-caption-test', 'cinema-template-studio-v1');
-      captionBtn.className = 'mt-3 flex w-full items-center justify-center rounded-[18px] bg-white/10 px-4 py-3 text-sm font-bold text-white border border-white/10 transition-all hover:bg-white/20';
+      captionBtn.className = 'flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.08]';
       if (!generationResult) {
         captionBtn.disabled = true;
         captionBtn.classList.add('opacity-50', 'cursor-not-allowed');
@@ -2652,10 +2593,10 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
               userEditedFields.add(fieldName);
               // Rebuild the prompt with the enhanced field.
               promptManuallyEdited = false;
-              btn.classList.add('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+              btn.classList.add('border-primary/40', 'bg-primary/15', 'text-primary');
               btn.textContent = 'Enhanced ✓';
               setTimeout(() => {
-                btn.classList.remove('border-emerald-400/40', 'bg-emerald-500/15', 'text-emerald-200');
+                btn.classList.remove('border-primary/40', 'bg-primary/15', 'text-primary');
                  btn.textContent = 'Enhance';
               }, 2000);
             }
@@ -2669,7 +2610,7 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
       if (toggleBtn) {
         toggleBtn.onclick = () => {
           isAiEnhancer = !isAiEnhancer;
-          toggleBtn.className = `relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-emerald-400' : 'bg-white/10'}`;
+          toggleBtn.className = `relative h-7 w-12 rounded-full transition ${isAiEnhancer ? 'bg-primary' : 'bg-white/10'}`;
           toggleKnob.className = `absolute top-1 h-5 w-5 rounded-full bg-black transition ${isAiEnhancer ? 'left-6' : 'left-1'}`;
         };
       }
@@ -3247,7 +3188,7 @@ const firstChild = storyboardRoot.firstElementChild;
     }
 
     const actions = document.createElement('div');
-    actions.className = 'mt-6 flex items-center gap-3';
+    actions.className = 'mt-6 flex flex-wrap items-start justify-center gap-3';
 
     const backBtn = document.createElement('button');
     backBtn.id = 'back-btn';
@@ -3261,37 +3202,25 @@ const firstChild = storyboardRoot.firstElementChild;
     const newTabBtn = document.createElement('a');
     newTabBtn.href = generationResult || '#';
     newTabBtn.target = '_blank';
-    newTabBtn.className = 'px-4 py-2 bg-white/5 hover:bg-white/10 text-white text-sm rounded-lg transition-colors';
+    newTabBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white whitespace-nowrap';
     newTabBtn.textContent = 'Open in new tab';
-
-    const downloadBtn = document.createElement('a');
-    downloadBtn.href = generationResult || '#';
-    downloadBtn.download = '';
-    downloadBtn.className = 'px-4 py-2 bg-primary text-black text-sm font-bold rounded-lg hover:scale-105 transition-transform';
-    downloadBtn.textContent = 'Download';
 
     actions.appendChild(backBtn);
     actions.appendChild(newTabBtn);
-    actions.appendChild(downloadBtn);
 
-    const mediaType = currentTemplate?.outputType === 'video' ? 'video' : 'image';
-    const publishBtn = document.createElement('button');
-    publishBtn.type = 'button';
-    publishBtn.className = 'publish-social-btn px-4 py-2 bg-gradient-to-r from-(--publish-from) to-(--publish-to) text-white text-sm font-bold rounded-lg hover:scale-105 transition-transform';
-    publishBtn.textContent = 'Publish to Social';
-    publishBtn.onclick = () => {
-      const target = generationResult || resultMedia.src || '';
-      if (target) openSocialPublish({ mediaUrl: target, mediaType });
-    };
-    actions.appendChild(publishBtn);
-    // Create landing page: same look as this row's Download button
-    const landingBtn = createLandingPageButton({ like: downloadBtn });
-    landingBtn.onclick = () => { const url = generationResult || resultMedia.src || ''; if (url) void openLandingPageFor({ url, type: isVideoOutput ? 'video' : 'image', studio: 'cinema-template' }); };
-    actions.appendChild(landingBtn);
-    const retargetBtn = createRetargetButton({ like: downloadBtn, toast: (m) => showToast(m, 'info') });
-    retargetBtn.onclick = () => { const url = generationResult || resultMedia.src || ''; if (url && isVideoOutput) void retargetFor({ url, type: 'video', studio: 'cinema-template' }, { toast: (m) => showToast(m, 'info') }); };
-    retargetBtn.hidden = !isVideoOutput;
-    actions.appendChild(retargetBtn);
+    // The shared result bar (same as Video Studio): Download, Get link, Publish to Social, plus Create landing page / Retarget.
+    const mediaType = isVideoOutput ? 'video' : 'image';
+    const resultBar = createResultBar({
+      kind: mediaType,
+      filename: currentTemplate?.id || 'cinema-template',
+      studio: 'cinema-template',
+      extraActions: [
+        { id: 'cinema-template-landing-page', label: 'Create landing page', onClick: (url) => { if (url) void openLandingPageFor({ url, type: mediaType, studio: 'cinema-template' }); } },
+        { id: 'cinema-template-retarget', label: 'Retarget', when: (kind) => kind === 'video', onClick: (url) => { if (url) void retargetFor({ url, type: 'video', studio: 'cinema-template' }, { toast: (m) => showToast(m, 'info') }); } },
+      ],
+    });
+    resultBar.setUrl(generationResult || resultMedia.src || '', { filename: `${currentTemplate?.id || 'cinema-template'}-${Date.now()}`, title: shownEntry?.prompt || currentTemplate?.title || '' });
+    actions.appendChild(resultBar.el);
 
     preview.appendChild(resultMedia);
     if (isVideoOutput) resultViewerHandle = upgradeResultVideo(resultMedia, { url: generationResult || resultMedia.src, label: 'Generated video', holderClass: 'max-w-full' });
@@ -3303,6 +3232,7 @@ const firstChild = storyboardRoot.firstElementChild;
       preview.appendChild(scrubberWrap);
     }
     preview.appendChild(actions);
+    preview.appendChild(buildSavedToLibraryNote({ onOpen: () => navigate('library') }));
 
     // Regenerate / Extend (Video Studio) — same model as the last run.
     const entry = (currentResultEntry && currentResultEntry.url === generationResult)

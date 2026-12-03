@@ -12,8 +12,13 @@ import { getRelatedAssets } from '../data/exampleGalleryAssets.js';
 // "Create This Style" destination when a source has no explicit mapping.
 const STUDIO_ROUTES = new Set([
   'video', 'cinema', 'image', 'commercial', 'influencer',
-  'avatar', 'character', 'effects', 'audio',
+  'avatar', 'character', 'animate',
 ]);
+
+// Studios whose gallery shows video demos that the demo's own source would
+// otherwise send to the Video studio. "Create This Style" stays in the studio
+// the card was shown in.
+const STAY_IN_STUDIO = new Set(['avatar', 'commercial', 'animate']);
 
 /* ------------------------------------------------------------ prompt lookup */
 
@@ -50,7 +55,18 @@ export async function resolveAssetPrompt(asset) {
 
 /* ------------------------------------------------------------ create target */
 
-function resolveCreateTarget(asset) {
+// Use the media type the gallery classified. `videoSrc` alone is not enough:
+// some Academy images keep their image URL there.
+function isVideoAsset(asset) {
+  return asset.mediaType ? asset.mediaType === 'video' : Boolean(asset.videoSrc);
+}
+
+// Where the demo's own source would send "Create This Style" (by its category).
+function resolveSourceTarget(asset) {
+  if (asset.source !== 'academy' && STAY_IN_STUDIO.has(asset.studio)) {
+    return { route: asset.studio, params: {} };
+  }
+
   if (asset.source === 'minimax') {
     const demo = minimaxH3Demos.find((d) => d.slug === asset.slug)
       || beatapiMinimaxH3Demos.find((d) => d.slug === asset.slug);
@@ -60,7 +76,9 @@ function resolveCreateTarget(asset) {
   if (asset.source === 'academy') {
     const rawId = String(asset.id || '').startsWith('academy:') ? asset.id.slice(8) : asset.id;
     const result = getAcademyCreateTarget(rawId);
-    if (result) return result;
+    // An item borrowed into another studio's gallery opens that studio, keeping
+    // the template's own parameters (style, aspect ratio, duration, ...).
+    if (result) return asset.pooledFrom ? { ...result, route: asset.studio } : result;
     return { route: 'video', params: { prompt: '' } };
   }
 
@@ -77,6 +95,28 @@ function resolveCreateTarget(asset) {
   // youmind and anything unmapped: open the studio the asset belongs to.
   const route = STUDIO_ROUTES.has(asset.studio) ? asset.studio : 'video';
   return { route, params: asset.routeParams || {} };
+}
+
+// Studios that can make a video from a prompt. A video clip shown in the Video
+// or Cinema gallery must not open anything else (Influencer and Character make
+// images; Product Shot defaults to a still).
+const VIDEO_GALLERIES = new Set(['video', 'cinema']);
+const VIDEO_STUDIOS = new Set(['video', 'cinema', 'effects', 'ai-vfx']);
+
+function resolveCreateTarget(asset) {
+  const target = resolveSourceTarget(asset);
+  if (
+    asset.source !== 'academy'
+    && asset.mediaType === 'video'
+    && VIDEO_GALLERIES.has(asset.studio)
+    && !VIDEO_STUDIOS.has(target.route)
+  ) {
+    // The source's category route is not a video studio: stay in the gallery's
+    // studio, but keep the template parameters (`template`, `ref`) so the clip's
+    // model and aspect ratio still apply. Video and Cinema both read `template`.
+    return { route: asset.studio, params: target.params || {} };
+  }
+  return target;
 }
 
 /**
@@ -131,7 +171,9 @@ export async function handleCreateThisStyle(asset) {
     stageStudioPrefill({
       route: target.route,
       prompt,
-      params: target.params || {},
+      // Product Shot needs to know a video demo from an image one (video opens
+      // Ad video mode). Staged only, not put in the URL.
+      params: { ...(target.params || {}), ...(target.route === 'commercial' ? { mediaType: asset.mediaType } : {}) },
       ref: target.params?.ref || asset.source || 'example-gallery',
     });
     await navigate(target.route, target.params || {});
@@ -168,7 +210,7 @@ export async function handlePersonalizeDemo(asset, { trigger = null } = {}) {
   if (!asset) return;
   const prompt = await resolveAssetPrompt(asset);
   const { openDemoPersonalization, openPersonalization } = await import('../features/personalization/mount.jsx');
-  if (asset.videoSrc) {
+  if (isVideoAsset(asset) && asset.videoSrc) {
     openDemoPersonalization(
       {
         slug: asset.slug || asset.id,
@@ -205,11 +247,11 @@ export async function handlePersonalizeDemo(asset, { trigger = null } = {}) {
 export function openAssetDetail(asset, { focusPrompt = false } = {}) {
   if (!asset) return null;
   const related = getRelatedAssets(asset, 8);
-  const isVideo = Boolean(asset.videoSrc);
+  const isVideo = isVideoAsset(asset) && Boolean(asset.videoSrc);
   const hasInlinePrompt = Boolean(asset.prompt);
 
   const detailView = new MediaDetailView({
-    mediaUrl: isVideo ? asset.videoSrc : (asset.thumbnail || asset.posterSrc || ''),
+    mediaUrl: isVideo ? asset.videoSrc : (asset.thumbnail || asset.posterSrc || asset.videoSrc || ''),
     mediaType: isVideo ? 'video' : 'image',
     title: asset.title || '',
     prompt: asset.prompt || '',

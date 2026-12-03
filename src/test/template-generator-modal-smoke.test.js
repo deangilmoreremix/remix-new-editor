@@ -11,15 +11,15 @@ const item = (n, kind = 'video', source = 'pexels') => ({
   preview: `https://x.test/${n}.jpg`, poster: `https://x.test/${n}.jpg`, duration: kind === 'video' ? 6 : 0, user: 'Ann', pageURL: 'https://p.test',
 });
 
-describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, Overlay, Preview)', () => {
+describe('TemplateGeneratorModal — the 9-step wizard (Niche, Script, Template, Media, Overlays, Voice, Personalization, Preview, Add to Timeline)', () => {
   afterEach(() => { document.body.innerHTML = ''; });
 
-  it('has exactly four steps', () => {
-    expect(STEP_LABELS).toEqual(['Video', 'Script', 'Overlay', 'Preview']);
-    expect(Object.keys(STEPS)).toHaveLength(4);
+  it('has exactly nine steps', () => {
+    expect(STEP_LABELS).toEqual(['Niche', 'Script', 'Template', 'Media', 'Overlays', 'Voice', 'Personalization', 'Preview', 'Add to Timeline']);
+    expect(Object.keys(STEPS)).toHaveLength(9);
   });
 
-  it('walks Video → Script → Overlay → Preview → Add to Timeline with Pexels + Pixabay stock', async () => {
+  it('walks all nine steps with Pexels + Pixabay stock', async () => {
     const calls = [];
     const stockSearch = vi.fn(async (q) => {
       calls.push(q);
@@ -30,6 +30,13 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
     m.open();
     m.s.started = true;
     m.paint();
+    expect(m.s.step).toBe(STEPS.NICHE);
+    await m.goNext(); expect(m.s.step).toBe(STEPS.NICHE);       // blocked: no niche yet
+    m.pickNiche('Real Estate');
+    await m.goNext(); expect(m.s.step).toBe(STEPS.SCRIPT);
+    m.s.script.text = 'Welcome. Book today.';
+    await m.goNext(); expect(m.s.step).toBe(STEPS.TEMPLATE);
+    await m.goNext(); expect(m.s.step).toBe(STEPS.VIDEO);
     await m.runSearch(true);
     expect(calls.at(-1).source).toBe('pixabay');
     m.setProvider('pexels');
@@ -40,11 +47,16 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
     for (const it of m.ui.results) m.pickVideo(it.id);
     expect(m.s.selectedVideos.length).toBe(2);
 
-    await m.goNext(); expect(m.s.step).toBe(STEPS.SCRIPT);
-    m.s.script.text = 'Welcome. Book today.';
     await m.goNext(); expect(m.s.step).toBe(STEPS.OVERLAY);
+    await m.goNext(); expect(m.s.step).toBe(STEPS.VOICE);
+    await m.goNext(); expect(m.s.step).toBe(STEPS.PERSONALIZE);
     await m.goNext(); expect(m.s.step).toBe(STEPS.PREVIEW);
+    await m.goNext(); expect(m.s.step).toBe(STEPS.ADD);
     expect(document.querySelector('#tg-next').textContent).toBe('Add to Timeline');
+    expect(document.querySelector('#tg-stepcount').textContent).toBe('Step 9 of 9');
+    // tab hopping never skips or stacks
+    for (let i = 0; i < 3; i += 1) { m.goTo(STEPS.VIDEO); m.goTo(STEPS.ADD); }
+    expect(m.s.step).toBe(STEPS.ADD);
 
     await m.addToTimeline();
     expect(onConfirm).toHaveBeenCalledTimes(1);
@@ -65,12 +77,12 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
     const stockSearch = async () => ({ items: [item(1, 'video', 'pexels'), item(2, 'video', 'pexels')], hasMore: false });
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch, templateStore, onConfirm: vi.fn() });
     m.open();
-    m.s.started = true; m.paint();
+    m.s.started = true; m.s.step = STEPS.VIDEO; m.paint();
     await m.runSearch(true);
     for (const it of m.ui.results) m.pickVideo(it.id);
     m.s.script.text = 'Welcome. Book today.';
     m.s.selectedTransition = { type: 'fade', duration: 1 };
-    m.s.step = STEPS.PREVIEW; m.paint();
+    m.s.step = STEPS.ADD; m.paint();
     expect(document.querySelector('#tg-save')).toBeTruthy();
 
     m.openSave();
@@ -148,7 +160,7 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
       const projectMedia = [{ id: 'p1', type: 'video', name: 'Intro take', url: 'https://x.test/intro.mp4', duration: 7, thumbnail: 'https://x.test/intro.jpg' }, { id: 'p2', type: 'image', name: 'Logo', url: 'https://x.test/logo.png' }];
       const onConfirm = vi.fn();
       const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch, templateStore: createTemplateStore(memory()), projectMedia, extraSources: [src.animations, src.endscreens], onConfirm, ...extra });
-      m.open(); m.s.started = true; m.paint();
+      m.open(); m.s.started = true; m.s.step = STEPS.VIDEO; m.paint();
       return { m, src, onConfirm };
     };
 
@@ -302,7 +314,7 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
     const openWith = (items, extra = {}) => {
       const stockSearch = async () => ({ items, hasMore: false });
       const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch, templateStore: createTemplateStore(memory()), ...extra });
-      m.open(); m.s.started = true; m.paint();
+      m.open(); m.s.started = true; m.s.step = STEPS.VIDEO; m.paint();
       return m;
     };
     const over = (el, type = 'mouseover', related = null) => el.dispatchEvent(new MouseEvent(type, { bubbles: true, relatedTarget: related }));
@@ -375,7 +387,7 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
   describe('written niche scripts, your details, and scene-aware AI', () => {
     const open = () => {
       const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()) });
-      m.open(); m.s.started = true; m.s.step = STEPS.SCRIPT; m.paint();
+      m.open(); m.s.started = true; m.s.step = STEPS.VIDEO; m.s.step = STEPS.SCRIPT; m.paint();
       return m;
     };
     const type = (selector, value) => { const el = document.querySelector(selector); el.value = value; el.dispatchEvent(new Event('input', { bubbles: true })); };
@@ -505,7 +517,7 @@ describe('TemplateGeneratorModal — the original 4-step wizard (Video, Script, 
     it('your details are saved with a template and come back when it is reused', async () => {
       const store = createTemplateStore(memory());
       const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: store });
-      m.open(); m.s.started = true; m.s.step = STEPS.SCRIPT; m.paint();
+      m.open(); m.s.started = true; m.s.step = STEPS.VIDEO; m.s.step = STEPS.SCRIPT; m.paint();
       m.pickScript('midnight_table_film');
       type('[data-bind="s.details.business_name"]', 'Luna Bistro');
       m.s.selectedVideos.push(item(1)); m.s.step = STEPS.PREVIEW; m.paint();
@@ -531,7 +543,7 @@ describe('Overlay step — real transitions and lower-third styles', () => {
   ];
   const open = (extra = {}) => {
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), ...extra });
-    m.open(); m.s.started = true; m.s.step = STEPS.OVERLAY; m.s.selectedVideos = [item(1), item(2)]; m.paint();
+    m.open(); m.s.started = true; m.s.step = STEPS.VIDEO; m.s.step = STEPS.OVERLAY; m.s.selectedVideos = [item(1), item(2)]; m.paint();
     return m;
   };
 
@@ -589,7 +601,7 @@ describe('Preview step — the chosen transition and script show real images', (
   it('the transition is a real still slot (not text only) and the script tile sits on the first clip\'s still', () => {
     const tr = [{ id: 'whip-pan', label: 'Whip pan', category: 'motion', description: '', thumb: async () => '', mountPreview: () => () => {} }];
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), transitions: tr });
-    m.open(); m.s.started = true; m.s.selectedVideos = [item(1), item(2)]; m.s.selectedTransition = { type: 'whip-pan', duration: 1 }; m.s.step = STEPS.PREVIEW; m.paint();
+    m.open(); m.s.started = true; m.s.step = STEPS.VIDEO; m.s.selectedVideos = [item(1), item(2)]; m.s.selectedTransition = { type: 'whip-pan', duration: 1 }; m.s.step = STEPS.PREVIEW; m.paint();
     expect(document.querySelector('.select-overlay-container [data-tr-thumb="whip-pan"]')).toBeTruthy();
     expect(document.querySelector('.preview-tab__content-scripts .niche-script__still').style.backgroundImage).toContain('x.test/1.jpg');
     m.destroy();

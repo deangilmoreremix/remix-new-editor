@@ -3,6 +3,7 @@ import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import express from 'express';
 import { cleanJobBody, createMediaDownloadRouter, isEnabled } from './mediaDownloadProxy.js';
+import { createEndpointResolver } from './serviceEndpoint.js';
 
 // A stand-in worker: records every request and answers from a table.
 const calls = [];
@@ -154,5 +155,59 @@ describe('rate limiting', () => {
     assert.equal(codes.filter((c) => c === 429).length, 2);
     assert.equal((await call(port, '/jobs', { method: 'POST', user: 'bob', body: { url: 'https://a.b' } })).status, 200); // another user is unaffected
     limited.close();
+  });
+});
+
+describe('worker address from the registry', () => {
+  const NEW = 'https://bbbb1111-2222-3333-4444-555566667777-8000.app.beam.cloud';
+  it('uses the registered address when none is pinned, and follows a redeploy without a restart', async () => {
+    let registered = `http://127.0.0.1:${workerPort}`; // a registry row would be https; the router test seam below allows the local worker
+    const resolver = { get: async () => registered, invalidate: () => {} };
+    const app = appWith({ MEDIA_DOWNLOADER: 'opengrab', MEDIA_WORKER_SECRET: 'sekret' }, { resolver });
+    const s = await serve(app);
+    calls.length = 0; reply = () => ({ status: 200, json: { ok: true } });
+    assert.equal((await call(s.address().port, '/jobs')).status, 200);
+    assert.equal(calls.length, 1);
+    registered = null;
+    assert.deepEqual(await (await call(s.address().port, '/jobs')).json(), { error: 'worker_not_configured' });
+    s.close();
+  });
+
+  it('looks the address up again after a connection failure and retries once if it moved', async () => {
+    const dead = 'http://127.0.0.1:1';
+    const live = `http://127.0.0.1:${workerPort}`;
+    let current = dead;
+    let invalidated = 0;
+    const resolver = { get: async () => current, invalidate: () => { invalidated += 1; current = live; } };
+    const s = await serve(appWith({ MEDIA_DOWNLOADER: 'opengrab', MEDIA_WORKER_SECRET: 'sekret' }, { resolver }));
+    calls.length = 0; reply = () => ({ status: 200, json: { ok: true } });
+    const r = await call(s.address().port, '/jobs');
+    assert.equal(r.status, 200);
+    assert.equal(invalidated, 1);
+    assert.equal(calls.length, 1);
+    s.close();
+  });
+
+  it('reports the worker unavailable (and does not loop) when the address did not change', async () => {
+    let looked = 0;
+    const resolver = { get: async () => { looked += 1; return 'http://127.0.0.1:1'; }, invalidate: () => {} };
+    const s = await serve(appWith({ MEDIA_DOWNLOADER: 'opengrab', MEDIA_WORKER_SECRET: 'sekret' }, { resolver }));
+    const r = await call(s.address().port, '/jobs');
+    assert.deepEqual(await r.json(), { error: 'worker_unavailable' });
+    assert.ok(looked <= 3);
+    s.close();
+  });
+
+  it('builds a registry resolver from the backend environment by default', async () => {
+    let asked = null;
+    const fetchImpl = async (url, init) => {
+      if (String(url).includes('/rest/v1/service_endpoints')) { asked = { url, init }; return { ok: true, json: async () => [{ url: NEW }] }; }
+      return { status: 200, json: async () => ({ ok: true }) };
+    };
+    const app = appWith({ MEDIA_DOWNLOADER: 'opengrab', MEDIA_WORKER_SECRET: 'sekret', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_ANON_KEY: 'anon' }, { fetchImpl });
+    const s = await serve(app);
+    assert.equal((await call(s.address().port, '/jobs')).status, 200);
+    assert.match(asked.url, /name=eq\.opengrab-worker/);
+    s.close();
   });
 });

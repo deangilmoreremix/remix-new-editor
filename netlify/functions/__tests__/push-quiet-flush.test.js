@@ -25,9 +25,10 @@ function setup({ deferred = ROWS, prefs = PREFS, subs = [sub('s1')], send, sbOpt
 
 describe('summary text', () => {
   it('counts by category and pluralises', () => {
-    expect(summaryCounts(['new_lead', 'new_lead', 'new_lead', 'high_interest', 'followup_opportunity', 'milestone', 'daily_digest', 'weird'])).toEqual({ 'New lead': 3, Retarget: 2, Video: 1 });
+    expect(summaryCounts(['new_lead', 'new_lead', 'new_lead', 'high_interest', 'followup_opportunity', 'milestone', 'daily_digest', 'weird'])).toEqual({ 'New lead': 3, Retarget: 2, Video: 1, Other: 1 }); // a generic studio/system type counts as Other; the daily digest never pushes
     expect(buildSummaryPayload({ 'New lead': 3, Retarget: 2, Video: 1 })).toEqual({ title: 'While you were away', body: '3 new leads, 2 retarget alerts, 1 video update', tag: 'quiet-summary', type: 'quiet_summary', url: '/timeline' });
     expect(buildSummaryPayload({ 'New lead': 1 }).body).toBe('1 new lead');
+    expect(buildSummaryPayload({ Other: 2, Video: 1 }).body).toBe('1 video update, 2 other alerts');
     expect(buildSummaryPayload({ Video: 2, Retarget: 1 }).body).toBe('1 retarget alert, 2 video updates');
     expect(SUMMARY_TAG).toBe('quiet-summary');
   });

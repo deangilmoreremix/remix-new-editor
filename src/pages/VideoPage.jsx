@@ -10,8 +10,9 @@
  */
 import '../../styles/video-page.css';
 import {
-  fetchPublicPage, fetchContactTokens, recordPageEvent, submitPageLead, CONTACT_ID_RE,
+  fetchPublicPage, fetchContactTokens, recordPageEvent, recordPageHeat, submitPageLead, CONTACT_ID_RE,
 } from '../lib/landingPages/client.js';
+import { createHeatCollector } from '../lib/landingPages/heat.js';
 import { renderLandingPage } from '../lib/landingPages/render.js';
 import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
 import { pageVideoId } from '../lib/landingPages/retargetLink.js';
@@ -72,11 +73,17 @@ export async function mountVideoPage(container, id, deps = {}) {
     onComplete: () => track('complete'),
     onCta: () => track('cta_click'),
     onLike: () => track('like'),
-    onLead: async (data) => {
-      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data });
+    onLead: async (data, meta = {}) => {
+      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind });
       if (!res?.error) track('lead');
       return res;
     },
+  };
+  // Heat samples (clicks, scroll depth, watched seconds) for the owner's heat maps. Embeds and previews are skipped.
+  const startHeat = () => {
+    if (deps.noHeat || /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) return;
+    const session = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0');
+    createHeatCollector({ send: (events) => (deps.recordHeat || recordPageHeat)(page.id, { session, events, contactId }) });
   };
   const cfg = sanitizeConfig(page.config);
   if (cfg.editor) {
@@ -87,11 +94,13 @@ export async function mountVideoPage(container, id, deps = {}) {
     container.appendChild(host);
     const view = mountEditablePage(host, { page, data: cfg.editor, tokens, handlers });
     track('view');
+    startHeat();
     return view;
   }
   const view = renderLandingPage({ page, tokens, handlers });
 
   container.replaceChildren(view.root);
   track('view');
+  startHeat();
   return view;
 }

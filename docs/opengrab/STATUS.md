@@ -24,7 +24,7 @@ the DNS-rebinding/redirect egress proxy, "import into timeline/editor" actions i
 ## Known limits and decisions needed
 
 - Supabase's project upload limit is about 50 MB, so downloads are capped at 48 MB until that limit is raised.
-- Beam URLs change on every deploy. After each worker or backend deploy, `MEDIA_WORKER_URL` (backend) and `VITE_VIDBEE_BACKEND_URL` (Netlify, needs a site rebuild) must be updated. A stable address is needed before this is dependable.
+- Beam URLs change on every deploy. Solved with an address registry (`public.service_endpoints`): `scripts/beam-deploy-registered.mjs` registers each new address and the apps look it up at runtime, so a deploy needs no other change. See `docs/opengrab/DEPLOY.md`. (Beam's own stable address needs a workspace-wide token, which should not live on app servers.)
 - YouTube and similar sites may refuse downloads from cloud servers; this is the same limit VidBee had.
 - Audio clips can run a few seconds longer than requested.
 - Sign-in verification (Supabase token check) was not exercised end to end: password sign-in is not enabled on the project, so the full real-token run still needs a real signed-in session.

@@ -5,12 +5,48 @@ import { getSupabaseAccessToken } from './supabase.js';
 const ACTIVE = ['queued', 'downloading', 'processing', 'uploading'];
 export const isActive = (status) => ACTIVE.includes(status);
 
-export const backendBase = () => {
-  const env = typeof import.meta !== 'undefined' ? import.meta.env || {} : {};
+// Where the app's backend (videoagent-backend on Beam) lives. Beam gives it a new address on every deploy, so the address is
+// looked up at runtime from public.service_endpoints (written by the deploy script) rather than baked into the build.
+// An address set at build time still wins: VITE_VIDBEE_BACKEND_URL pins it (also how a local backend is used).
+const REGISTRY_NAME = 'videoagent-backend';
+const REGISTRY_TTL_MS = 60_000;
+const BEAM_URL = /^https:\/\/[a-z0-9-]+\.app\.beam\.cloud$/;
+let registry = { url: '', at: 0, stale: true };
+
+const envOf = () => (typeof import.meta !== 'undefined' ? import.meta.env || {} : {});
+const clean = (u) => String(u || '').replace(/\/$/, '');
+
+const pinnedBase = () => clean(envOf().VITE_VIDBEE_BACKEND_URL);
+// last resort for deployments that only have the shared address
+const fallbackBase = () => {
   // eslint-disable-next-line no-underscore-dangle
   const win = typeof window !== 'undefined' ? window.__BACKEND_URL__ : '';
-  return String(env.VITE_VIDBEE_BACKEND_URL || env.VITE_BACKEND_URL || win || '').replace(/\/$/, '');
+  return clean(envOf().VITE_BACKEND_URL || win);
 };
+
+/** The backend's address: pinned, else from the registry (cached for a minute), else the shared fallback. */
+export async function resolveBackendBase() {
+  const pin = pinnedBase();
+  if (pin) return pin;
+  if (registry.url && !registry.stale && Date.now() - registry.at < REGISTRY_TTL_MS) return registry.url;
+  try {
+    const { supabase } = await import('./supabase.js');
+    const { data } = await supabase.from('service_endpoints').select('url').eq('name', REGISTRY_NAME).maybeSingle();
+    if (data?.url && BEAM_URL.test(data.url)) registry = { url: data.url, at: Date.now(), stale: false };
+    else if (registry.url) registry = { ...registry, at: Date.now(), stale: false };
+  } catch {
+    if (registry.url) registry = { ...registry, at: Date.now(), stale: false }; // keep the last good address
+  }
+  return registry.url || fallbackBase();
+}
+
+/** Call after the backend could not be reached: the next lookup asks the registry again (it may have been redeployed). */
+export const forgetBackendBase = () => { registry = { ...registry, stale: true }; };
+/** For tests. */
+export const resetBackendBase = () => { registry = { url: '', at: 0, stale: true }; };
+
+/** Synchronous best guess (pinned or fallback only); the VidBee page still uses this. */
+export const backendBase = () => pinnedBase() || fallbackBase();
 
 export class MediaDownloadError extends Error {
   constructor(code, status) {
@@ -67,18 +103,26 @@ export const describeError = (code) => MESSAGES[code] || 'Something went wrong. 
 async function request(method, path, body, { signal } = {}) {
   const token = await getSupabaseAccessToken().catch(() => null);
   if (!token) throw new MediaDownloadError('Unauthorized', 401);
+  let base = await resolveBackendBase();
   let res;
-  try {
-    res = await fetch(`${backendBase()}/api/media-download${path}`, {
-      method,
-      signal,
-      headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch (e) {
-    if (e?.name === 'AbortError') throw e;
-    throw new MediaDownloadError('worker_unavailable', 0);
+  for (let attempt = 0; attempt < 2 && !res; attempt += 1) {
+    try {
+      res = await fetch(`${base}/api/media-download${path}`, {
+        method,
+        signal,
+        headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (e) {
+      if (e?.name === 'AbortError') throw e;
+      // Unreachable: the backend may have been redeployed to a new address. Ask the registry again, and retry once if it moved.
+      forgetBackendBase();
+      const next = await resolveBackendBase();
+      if (!next || next === base) break;
+      base = next;
+    }
   }
+  if (!res) throw new MediaDownloadError('worker_unavailable', 0);
   if (res.status === 204) return null;
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new MediaDownloadError(json.error || 'worker_error', res.status);

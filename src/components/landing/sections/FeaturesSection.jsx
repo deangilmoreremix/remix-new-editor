@@ -1,5 +1,6 @@
 // Features Section - 60+ AI Features Showcase
 
+import { onAnchorClick } from '../common/scrollToSection.js';
 export function FeaturesSection({ categories }) {
   const section = document.createElement('section');
   section.className = 'py-20 px-4 bg-[#020205]';
@@ -61,9 +62,9 @@ export function FeaturesSection({ categories }) {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="features-grid">
         ${Object.entries(resolvedCategories).map(([key, category], index) => `
           <div class="feature-category opacity-0 translate-y-4 transition-all duration-500 ease-out-quart" style="transition-delay: ${index * 100}ms;" data-index="${index}">
-            <div class="bg-gradient-to-br ${categoryColors[key].bg} border rounded-2xl p-6 hover:scale-105 transition-transform duration-300">
+            <div class="bg-gradient-to-br ${(categoryColors[key] || categoryColors.creation).bg} border rounded-2xl p-6 hover:scale-105 transition-transform duration-300">
               <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br ${categoryColors[key].icon} rounded-lg flex items-center justify-center shadow-lg">
+                <div class="w-10 h-10 bg-gradient-to-br ${(categoryColors[key] || categoryColors.creation).icon} rounded-lg flex items-center justify-center shadow-lg">
                   <span class="text-lg">${getCategoryIcon(key)}</span>
                 </div>
                 ${category.title}
@@ -74,7 +75,7 @@ export function FeaturesSection({ categories }) {
                     <svg class="w-4 h-4 text-cyan-400 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    <span class="text-sm leading-relaxed">${feature}</span>
+                    <span class="text-sm leading-relaxed">${feature === 'Timeline Editor' ? '<a href="#timeline-editor-demos" data-te-link class="underline decoration-cyan-400/40 underline-offset-2 hover:text-white" title="Watch the Timeline Editor feature demos">Timeline Editor</a>' : feature}</span>
                   </li>
                 `).join('')}
               </ul>
@@ -108,6 +109,29 @@ export function FeaturesSection({ categories }) {
       }
     </style>
   `;
+
+  // Reveal the cards as they scroll into view. Their CSS starts them at opacity 0 and ends at `.animate-in`, but nothing ever added
+  // that class, so on a normal browser the whole grid stayed invisible. Same pattern as HeroSection: the section is not in the
+  // document yet when this factory returns, so wait a tick; and show everything at once for reduced motion or no observer.
+  setTimeout(() => {
+    if (!section.isConnected) return;
+    const cards = section.querySelectorAll('.feature-category');
+    const reveal = (el) => el.classList.add('animate-in', 'visible');
+    const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || typeof IntersectionObserver === 'undefined') { cards.forEach(reveal); return; }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        reveal(entry.target);
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    cards.forEach((c) => observer.observe(c));
+  }, 100);
+
+  // The "Timeline Editor" bullet scrolls to the Timeline Editor feature demos (a lazy section, see scrollToSection.js).
+  const goDemos = onAnchorClick('timeline-editor-demos');
+  section.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-te-link]'); if (a) goDemos(e); });
 
   return section;
 }
