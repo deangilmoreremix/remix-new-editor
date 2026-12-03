@@ -74,7 +74,7 @@ export function VideoAnalyticsRetargetSection() {
           </div>
           <a href="${GUIDE_URL}" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">Read the full guide →</a>
         </div>
-        <p class="mt-3 text-xs text-gray-500">Screen recordings of the real app, using sample footage.</p>
+        <p class="mt-3 text-xs text-gray-500">Screen recordings of the real app with a voiceover, using sample footage. Press play to hear it.</p>
       </div>
 
       <div class="mt-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Video analytics and Retarget videos" data-va-tabs>
