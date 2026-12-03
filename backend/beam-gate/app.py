@@ -13,6 +13,7 @@ SECRETS = [
     "VIDBEE_ALLOWED_USERS",    # comma-separated user ids or emails allowed in; empty means nobody
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",       # the public (publishable) key, as shipped in the web app
+    "SUPABASE_JWT_SECRET",     # verifies the token smartvid.app mints from the Clerk session (same value as Netlify's)
 ]
 
 pod = Pod(
