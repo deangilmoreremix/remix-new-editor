@@ -66,6 +66,18 @@ export const GUIDE_CSS = `
 .sg-vids .sg-card:first-child{grid-column:1/-1}
 .sg-tour-len{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(217,255,0,.45);color:#f4ffcc;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:none}
 .sg-play[hidden]~.sg-tour-len{display:none}
+.sg-wt{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+.sg-wt .sg-tour video{aspect-ratio:16/9}
+.sg-wt-now{max-width:960px;margin-top:16px}
+.sg-wt-now h3{margin:0 0 6px}
+.sg-wt-now p{margin:0;color:#c7cbd3}
+.sg-wt-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
+.sg-wt-item{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer}
+.sg-wt-item img{display:block;width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+.sg-wt-item:hover,.sg-wt-item:focus-visible,.sg-wt-item[aria-pressed="true"]{border-color:var(--accent)}
+.sg-wt-item b{display:block;font-size:14px;line-height:1.3}
+.sg-wt-item small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
+@media(max-width:860px){.sg-wt{grid-template-columns:1fr}.sg-wt-list{max-height:none}}
 .sg-overview p{color:#c7cbd3;max-width:860px}
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
@@ -223,6 +235,24 @@ function appsShowcase(g) {
       <iframe class="sg-pv-frame" data-pv-frame title="Live app preview" loading="lazy"></iframe></div></div>`);
 }
 
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+
+/** The personalization walkthrough: one player and a list of every video in it (src/data/personalizationTour.js). */
+function walkthroughSection(g) {
+  const videos = g.walkthrough.videos;
+  const first = videos[0];
+  const items = videos.map((v, i) => `<li><button type="button" class="sg-wt-item" aria-pressed="${i === 0}" data-src="${esc(v.mp4)}" data-poster="${esc(v.poster)}" data-captions="${esc(v.captions || '')}" data-title="${esc(v.title)}" data-summary="${esc(v.summary)}" data-len="${clock(v.seconds)}"><img src="${esc(v.poster)}" alt="" width="208" height="117" loading="lazy" decoding="async"><span><b>${v.order ? `${v.order}. ` : ''}${esc(v.title)}</b><small>${clock(v.seconds)}</small></span></button></li>`).join('');
+  return section('walkthrough', 'Personalization walkthrough: from a website to a finished video',
+    `The Personalization modal is where you turn a business website into a personalized video. Watch the whole thing, or pick one of its ${videos.length - 1} steps below. Each video is explained in the text under the player.`,
+    `<div class="sg-wt" data-wt>
+      <div>
+        <div class="sg-tour"><video controls preload="none" playsinline poster="${esc(first.poster)}" src="${esc(first.mp4)}" aria-label="${esc(first.title)}"><track kind="captions" label="English" srclang="en" src="${esc(first.captions)}" default></video><button type="button" class="sg-play" aria-label="Play the walkthrough video, ${clock(first.seconds)}"></button><span class="sg-tour-len">VIDEO · ${clock(first.seconds)}</span></div>
+        <div class="sg-wt-now" aria-live="polite"><h3 data-wt-title>${esc(first.title)}</h3><p data-wt-summary>${esc(first.summary)}</p></div>
+      </div>
+      <ol class="sg-wt-list" aria-label="Walkthrough videos">${items}</ol>
+    </div>`);
+}
+
 /**
  * Make the tour video's play button work. The events are bound here, not as inline attributes, because the dev server's
  * content security policy blocks inline handlers. Call it after the guide HTML is in the page. Safe to call twice.
@@ -243,6 +273,44 @@ export function wireTourVideo(root = document) {
   });
 }
 
+/**
+ * Make the walkthrough's chapter list work: choosing an item loads that video into the page's player, updates the
+ * explanation under it and starts playing. Bound here (not inline) for the same content-security-policy reason as
+ * wireTourVideo. Call it after the guide HTML is in the page. Safe to call twice.
+ */
+export function wireWalkthrough(root = document) {
+  root.querySelectorAll('[data-wt]').forEach((box) => {
+    if (box.dataset.wired) return;
+    box.dataset.wired = '1';
+    const video = box.querySelector('video');
+    const play = box.querySelector('.sg-play');
+    const title = box.querySelector('[data-wt-title]');
+    const summary = box.querySelector('[data-wt-summary]');
+    const len = box.querySelector('.sg-tour-len');
+    const items = Array.from(box.querySelectorAll('.sg-wt-item'));
+    if (!video || !items.length) return;
+    items.forEach((item) => item.addEventListener('click', () => {
+      items.forEach((i) => i.setAttribute('aria-pressed', String(i === item)));
+      video.pause();
+      video.poster = item.dataset.poster || '';
+      video.querySelectorAll('track').forEach((t) => t.remove());
+      if (item.dataset.captions) {
+        // Captions are the same file for the whole tour, so only that video has them.
+        const track = document.createElement('track');
+        track.kind = 'captions'; track.label = 'English'; track.srclang = 'en'; track.src = item.dataset.captions; track.default = true;
+        video.appendChild(track);
+      }
+      video.src = item.dataset.src;
+      video.setAttribute('aria-label', item.dataset.title);
+      if (title) title.textContent = item.dataset.title;
+      if (summary) summary.textContent = item.dataset.summary;
+      if (len) len.textContent = `VIDEO · ${item.dataset.len}`;
+      if (play) play.hidden = true;
+      video.play().catch((err) => { if (play) play.hidden = false; console.warn('[guide] walkthrough video could not start:', err && err.message); });
+    }));
+  });
+}
+
 /** Full HTML (inside #app) for one studio guide. */
 export function renderGuideHtml(g, allCount) {
   const toc = [];
@@ -255,6 +323,7 @@ export function renderGuideHtml(g, allCount) {
     // thumbnail elsewhere, so use the tour's own frame instead.
     `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
 
+  add('walkthrough', 'Walkthrough', g.walkthrough && walkthroughSection(g));
   // Walkthrough videos for the feature (src/data/featureVideos.json). Same player as the tour; the wiring handles every .sg-tour.
   const vids = arr(g.videos);
   const mmss = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;

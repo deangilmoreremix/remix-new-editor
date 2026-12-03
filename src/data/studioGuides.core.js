@@ -7,6 +7,7 @@
 import { STUDIO_ROUTES } from '../lib/studioRoutes.js';
 import { STUDIO_LANDING_PAGES } from './studioLandingPages.js';
 import { buildAppsShowcase } from './editAppsShowcase.js';
+import { PERSONALIZATION_GUIDE_SLUGS, personalizationVideos } from './personalizationTour.js';
 
 export const SITE_NAME = 'Smart Video AI Studio';
 
@@ -176,6 +177,8 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       // Walkthrough videos for this feature (not the studio tour).
       videos: extraVideos,
       tour: tourInfo ? { video: `${videos.base}/${slug}/tour.mp4`, captions: `${videos.base}/${slug}/captions.vtt`, poster: `${videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
+      // The features that open the Personalization modal also show its walkthrough videos (src/data/personalizationTour.js).
+      walkthrough: PERSONALIZATION_GUIDE_SLUGS.includes(slug) ? { videos: personalizationVideos() } : null,
       category: CATEGORY_OVERRIDES[route] || meta.category || 'Agents',
       shortDescription: kb.shortDescription || '',
       description: kb.description || '',

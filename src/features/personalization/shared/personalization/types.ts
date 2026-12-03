@@ -250,6 +250,12 @@ export interface PersonalizationAsset {
   sourceCategory?: DiscoveredAssetCategory
   sourceType?: SourceType
   sourceDiscoveredAssetId?: string
+  /**
+   * True for a downloaded copy that only exists in this tab (a blob URL that nothing stored): a signed-out
+   * visitor's image, or one a public download route served. It is used for the current job but is never written
+   * to a client's saved library, where it would come back as a dead link after a reload.
+   */
+  memoryOnly?: boolean
 }
 
 export interface AssetLibrary {

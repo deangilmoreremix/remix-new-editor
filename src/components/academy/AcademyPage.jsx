@@ -13,13 +13,15 @@ import {
   getLessonById,
   getTemplateMeta,
   getAssetById,
-} from '../../data/academy/catalog.js';
+} from '../../data/academy/catalogExtended.js';
+import { STUDIO_TOURS_SLUG } from '../../data/academy/studioTours.js';
 import { ACADEMY_LESSONS as RICH_LESSONS } from '../../data/academy/lessons.js';
 import { getAssetsForLesson } from '../../data/academyAssets.js';
 import { getAppForLesson, getTrackAppName } from '../../data/academyApps.js';
 import { executeRecipe } from '../../lib/recipes/executor.js';
 import { getTemplateRecipeId } from '../../data/academy/template-recipes/index.js';
 import { TemplateEditor, AssetGallery, StudioSeeTab, isStudioMedia } from './InteractiveTemplates.jsx';
+import { LessonVideos } from './LessonVideos.jsx';
 import { StepList, clearStepProgress } from './StudioSteps.jsx';
 import { cardCls, GhostBtn, ProgressBar } from './ui.jsx';
 import { Markdown } from './Markdown.jsx';
@@ -217,8 +219,8 @@ function Bullets({ title, items, accent }) {
   );
 }
 
-function FullLesson({ rawPath }) {
-  const [open, setOpen] = useState(false);
+function FullLesson({ rawPath, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="mt-3">
       <GhostBtn onClick={() => setOpen((v) => !v)}>
@@ -371,7 +373,8 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
               <p className="text-sm text-white/70 leading-relaxed">{lesson.summary}</p>
             </div>
           )}
-          <FullLesson rawPath={lesson.rawPath} />
+          {lesson.trackSlug === STUDIO_TOURS_SLUG ? <LessonVideos assetIds={lesson.relatedAssetIds} /> : null}
+          <FullLesson rawPath={lesson.rawPath} defaultOpen={lesson.trackSlug === STUDIO_TOURS_SLUG} />
         </div>
       ) : null}
 

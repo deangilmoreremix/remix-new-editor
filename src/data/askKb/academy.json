@@ -2,9 +2,9 @@
   "id": "academy",
   "name": "Academy",
   "route": "#/academy",
-  "description": "Academy (page title \"AI Creator Academy\", breadcrumb \"Smart Video Academy\") is SmartVideo's learning area. It has 23 tracks, 128 lessons and 138 templates. Each lesson has Learn, See and Create tabs, and you can mark lessons complete, bookmark them and copy a share link.",
-  "shortDescription": "Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to make things.",
-  "fullDescription": "The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading \"AI Creator Academy\", a summary line (\"23 tracks, 128 lessons and 138 templates from the creator academy and a lesson, with tour video and screenshots, for every studio. Learn the concept, see the real examples, then create with SmartVideo's studios.\"), an overall Progress bar, a \"Reset progress\" button, a Bookmarks list (once you bookmark something) and a grid of Tracks. Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs: Learn (the concept, plus a \"Read full lesson\" button), See (example media and, for some lessons, a link to an app or studio) and Create (linked templates). Click a template to open an editor with tabs Create, See and Learn. Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the \"Copy link\" button, which copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>. Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors; the other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio; it points you to the studios that do.",
+  "description": "Academy (page title \"AI Creator Academy\", breadcrumb \"Smart Video Academy\") is SmartVideo's learning area. It has 24 tracks, 133 lessons and 138 templates. Each lesson has Learn, See and Create tabs, and you can mark lessons complete, bookmark them and copy a share link.",
+  "shortDescription": "Learn AI creator skills in 24 tracks, 133 lessons and 138 templates, then jump into SmartVideo studios to make things.",
+  "fullDescription": "The Academy is a read-and-practice area, not a generator. The hub (#/academy) shows the heading \"AI Creator Academy\", a summary line (\"24 tracks, 133 lessons and 138 templates from the creator academy and a lesson, with tour video and screenshots, for every studio. Learn the concept, see the real examples, then create with SmartVideo's studios.\"), an overall Progress bar, a \"Reset progress\" button, a Bookmarks list (once you bookmark something) and a grid of Tracks. Click a track card to see its Lessons and Templates side by side. Click a lesson to open it with three tabs: Learn (the concept, plus a \"Read full lesson\" button), See (example media and, for some lessons, a link to an app or studio) and Create (linked templates). Click a template to open an editor with tabs Create, See and Learn. Your progress (in-progress and completed lessons) and bookmarks are saved only in your browser's local storage on that device. Lessons can be shared with the \"Copy link\" button, which copies a URL of the form #/academy/track/<trackSlug>/lesson/<lessonId>. Track 01 (AI Video Ads & UGC) has the richest lessons (The problem, The concept, Do it, Launch it (get paid), Exercises) and 7 interactive template editors; the other 14 tracks show lessons and templates as documents. The Academy itself never generates images, video or audio; it points you to the studios that do.",
   "bestFor": "Beginners and creators who want a structured path (ads and UGC, filmmaking, faceless channels, avatars, audio, product photos, fashion, real estate, headshots, merch, stock, tool choice, freelancing, agents) and ready-to-fill templates before using a studio.",
   "whenToUse": [
     "You are new to AI video/image creation and want step-by-step lessons.",
@@ -24,7 +24,7 @@
     "Use Audio Studio (#/audio) when you want to generate voice, music or sound."
   ],
   "keyFeatures": [
-    "23 tracks, 128 lessons and 138 templates (counts come from the catalog).",
+    "24 tracks, 133 lessons and 138 templates (counts come from the catalog).",
     "Overall Progress bar on the hub and a per-track \"completed/total\" counter.",
     "\"Mark as completed\" / \"Mark as incomplete\" round check button on each lesson row and on the lesson page.",
     "Bookmarks: \"Bookmark for later\" (star), \"Bookmarked\", \"Remove bookmark\"; bookmarked lessons are listed on the hub under \"Bookmarks (N)\".",
@@ -210,6 +210,13 @@
       "whyToUse": "Learn a feature of the app by watching it used, then read the steps.",
       "inputRequired": "None.",
       "restrictions": "The videos here are screen recordings of the app, so the See tab has no Try this in Studio button for them."
+    },
+    {
+      "feature": "Track 24: 16-studio-tours - Studio Tours (5 lessons, 0 templates)",
+      "explanation": "Watch and learn the Personalization modal, step by step, from a business website to a finished personalized video. Each lesson has a written explanation and its videos on the See tab, and the first lesson includes the full four-minute walkthrough.",
+      "whyToUse": "See exactly how the Personalization modal works before you use it.",
+      "inputRequired": "None.",
+      "restrictions": "The videos were recorded on the real app with a sample business and a sample clip. The lessons describe the features, not that business."
     },
     {
       "feature": "\"Try this in <Studio>\" on example media",
@@ -470,7 +477,7 @@
     },
     {
       "question": "How many tracks, lessons and templates are there?",
-      "answer": "23 tracks, 128 lessons and 138 templates, according to the catalog."
+      "answer": "24 tracks, 133 lessons and 138 templates, according to the catalog."
     },
     {
       "question": "How do I mark a lesson complete?",

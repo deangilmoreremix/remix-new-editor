@@ -9,6 +9,7 @@ import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { openaiKeyHeader } from '../../lib/openaiKeyHeader.js';
 import { ENDPOINT, studioLabel, studioForRoute, renderAnswer, parseSSE, starterPrompts, pickChips, pageOf, isAcademyUrl, journeyPrompts } from './askCore.js';
 import { guideForStudio, searchGuides, guideUrl, tourVideoFor, studioOpenUrl, walkthroughFor } from './askGuides.js';
+import { personalizationVideos, PERSONALIZATION_GUIDE_SLUGS, formatTourDuration } from '../../data/personalizationTour.js';
 
 const STORE = 'askSmartVideo:v1';
 const MAX_LEN = 1500;
@@ -163,6 +164,29 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
       v.setAttribute('aria-label', `${g.name} tour video`);
       wrap.appendChild(v);
       box.appendChild(wrap);
+    }
+    // The Personalization walkthrough (full tour plus the chapters that cover this studio), for the studios that use
+    // the personalization modal. Nothing downloads until the viewer presses play.
+    if (PERSONALIZATION_GUIDE_SLUGS.includes(g.slug)) {
+      const vids = personalizationVideos().filter((x) => !x.guideSlugs || x.key === 'full-tour' || x.guideSlugs.includes(g.slug) || x.order === 0);
+      if (vids.length) {
+        const wrap = el('div', 'pt-2');
+        const cap = el('div', 'pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted', 'Watch the personalization walkthrough');
+        const v = el('video', 'w-full aspect-[16/10] rounded-lg border border-white/10 bg-black');
+        v.controls = true; v.preload = 'none'; v.playsInline = true;
+        const pick = el('select', 'mt-1.5 w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-white');
+        pick.setAttribute('aria-label', 'Choose a walkthrough video');
+        vids.forEach((x) => { const o = el('option', '', `${x.order ? `${x.order}. ` : ''}${x.title} · ${formatTourDuration(x.seconds)}`); o.value = x.key; pick.appendChild(o); });
+        const note = el('p', 'pt-1 text-xs text-secondary');
+        const show = (key) => {
+          const x = vids.find((i) => i.key === key) || vids[0];
+          v.poster = x.poster; v.src = x.mp4; v.setAttribute('aria-label', `${x.title} video`); note.textContent = x.summary;
+        };
+        pick.addEventListener('change', () => { show(pick.value); });
+        show(vids[0].key);
+        wrap.append(cap, v, pick, note);
+        box.appendChild(wrap);
+      }
     }
     // A walkthrough that covers a feature spanning studios (for example Video Analytics & Retarget in the Timeline Editor).
     // Same player as the tour: not fetched until play. The rest are on the guide page.
