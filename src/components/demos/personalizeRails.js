@@ -42,7 +42,9 @@ function createStatusChip(store, countRails) {
     const s = store.get();
     const n = countRails();
     chip.style.display = s.enabled === true && !s.demoing && n > 0 ? 'flex' : 'none';
-    text.textContent = `Showing your details on ${n} demo${n === 1 ? '' : 's'}`;
+    // Only write when it changed: a rewrite is a DOM mutation, which re-triggers the body observer and rescans forever.
+    const label = `Showing your details on ${n} demo${n === 1 ? '' : 's'}`;
+    if (text.textContent !== label) text.textContent = label;
   };
   return { el: chip, sync, destroy: () => chip.remove() };
 }
