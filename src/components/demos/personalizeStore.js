@@ -33,13 +33,18 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       commit({ ...state, website: String(website ?? '').slice(0, 120) });
     },
     /** Result of the free website lookup. */
-    applyBrand({ company, logo, accent }) {
+    applyBrand({ company, logo, accent, palette }) {
       commit({
         ...state,
         enabled: true,
         inputs: { ...state.inputs, company: company || state.inputs.company },
-        brand: { logo: logo || '', accent: accent || '' },
+        brand: { logo: logo || '', accent: accent || '', palette: Array.isArray(palette) ? palette : [] },
       });
+    },
+    /** Pick one of the discovered brand colours for the overlays. */
+    setAccent(hex) {
+      if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+      commit({ ...state, enabled: true, brand: { ...state.brand, accent: hex.toLowerCase() } });
     },
     useSample() {
       commit({ ...state, enabled: true, inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND } });

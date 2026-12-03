@@ -100,7 +100,9 @@ export function createPersonalizeRail(frame, { store }) {
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
 
-  panel.append(header, siteWrap, status);
+  // Brand colour swatches (shown after a website lookup found more than one colour).
+  const swatchRow = el('div', { display: 'none', gap: '6px', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap' });
+  panel.append(header, siteWrap, status, swatchRow);
   FIELDS.forEach((f) => panel.appendChild(field(f.key, f.label, f.placeholder).wrap));
 
   const footer = el('div', { display: 'flex', gap: '10px', paddingTop: '2px' });
@@ -118,7 +120,8 @@ export function createPersonalizeRail(frame, { store }) {
     if (open) {
       Object.assign(root.style, { top: '0', bottom: '0', left: '0', right: '0', height: '', flexDirection: 'row', alignItems: 'stretch' });
       Object.assign(panel.style, { width: '100%', height: '100%', maxHeight: '', borderTop: '0', borderRight: '0' });
-      const pad = sheet ? '8px 10px' : '14px 18px';
+      // The card draws its category badge and duration pill above the frame: leave that strip clear.
+      const pad = sheet ? '40px 10px 8px' : '42px 18px 14px';
       panel.style.padding = pad;
       Object.assign(panel.style, { maxWidth: '', });
       for (const child of panel.children) child.style.maxWidth = sheet ? '' : `${PANEL_W + 120}px`;
@@ -151,8 +154,24 @@ export function createPersonalizeRail(frame, { store }) {
     }
     if (document.activeElement !== siteInput && siteInput.value !== website) siteInput.value = website;
   }
-  const unsubscribe = store.subscribe(sync);
+  function renderSwatches() {
+    const { brand } = store.get();
+    const palette = brand?.palette || [];
+    swatchRow.replaceChildren();
+    swatchRow.style.display = palette.length > 1 ? 'flex' : 'none';
+    if (palette.length < 2) return;
+    swatchRow.appendChild(el('span', { fontSize: '9px', letterSpacing: '.12em', textTransform: 'uppercase', color: '#9aa0aa' }, { textContent: 'Brand colour' }));
+    for (const hex of palette) {
+      const b = el('button', { width: '18px', height: '18px', borderRadius: '50%', background: hex, cursor: 'pointer', padding: '0', border: hex === brand.accent ? '2px solid #fff' : '1px solid rgba(255,255,255,.3)' }, { type: 'button' });
+      b.setAttribute('aria-label', `Use brand colour ${hex}`);
+      b.setAttribute('aria-pressed', String(hex === brand.accent));
+      b.addEventListener('click', () => store.setAccent(hex));
+      swatchRow.appendChild(b);
+    }
+  }
+  const unsubscribe = store.subscribe(() => { sync(); renderSwatches(); });
   sync();
+  renderSwatches();
 
   // ---- events ---------------------------------------------------------------
   tab.addEventListener('click', () => setOpen(true));

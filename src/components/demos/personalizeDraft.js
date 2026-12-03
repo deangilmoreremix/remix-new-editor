@@ -8,7 +8,7 @@ import { SAMPLE_INPUTS, sanitizeInputs } from './personalizeLiveRecipes.js';
 
 const KEY = 'sv:personalize-sidebar:v1';
 
-export const EMPTY_BRAND = Object.freeze({ logo: '', accent: '' });
+export const EMPTY_BRAND = Object.freeze({ logo: '', accent: '', palette: [] });
 
 export function defaultDraft() {
   return { inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND }, website: '', enabled: null };
@@ -25,6 +25,7 @@ export function readDraft() {
       brand: {
         logo: typeof raw.brand?.logo === 'string' ? raw.brand.logo : '',
         accent: typeof raw.brand?.accent === 'string' ? raw.brand.accent : '',
+        palette: Array.isArray(raw.brand?.palette) ? raw.brand.palette.filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 6) : [],
       },
       website: typeof raw.website === 'string' ? raw.website.slice(0, 120) : '',
       enabled: typeof raw.enabled === 'boolean' ? raw.enabled : null,

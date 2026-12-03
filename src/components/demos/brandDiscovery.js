@@ -69,19 +69,64 @@ function httpsUrl(value) {
   }
 }
 
-/** Validate a /api/demo/discover payload into `{ company, logo, accent }`. */
+const POSITIVE_NAME = /(^|[\W_])(logo|brandmark|wordmark|logotype)([\W_]|$)/i;
+const NEGATIVE_NAME = /(favicon|sprite|icon-?\d|apple-touch|banner|hero|header-bg|background|slide|thumb|avatar|placeholder|loading|pixel|1x1)/i;
+
+/** Higher is better; same ranking idea as the full modal's logoScoring (URL/name signals only). */
+export function scoreLogoUrl(url, { transparent = false } = {}) {
+  let path = '';
+  try { path = new URL(url).pathname.toLowerCase(); } catch { return -Infinity; }
+  let score = 0;
+  if (POSITIVE_NAME.test(path)) score += 25;
+  if (NEGATIVE_NAME.test(path)) score -= 35;
+  if (transparent) score += 20;
+  if (/\.svg$/.test(path)) score += 15;
+  else if (/\.(png|webp)$/.test(path)) score += 6;
+  else if (/\.jpe?g$/.test(path)) score -= 8;
+  return score;
+}
+
+/** Best https logo among the payload's `logo` and its logo-kind assets. */
+export function pickBestLogoUrl(payload) {
+  const cands = [];
+  const push = (url, transparent) => { const u = httpsUrl(url); if (u) cands.push({ u, transparent }); };
+  push(payload.logo, false);
+  if (Array.isArray(payload.assets)) {
+    for (const a of payload.assets) if (a && a.kind === 'logo') push(a.url, a.hasTransparency === true);
+  }
+  let best = '';
+  let bestScore = -Infinity;
+  for (const c of cands) {
+    const sc = scoreLogoUrl(c.u, c) + (c.u === httpsUrl(payload.logo) ? 1 : 0);
+    if (sc > bestScore) { best = c.u; bestScore = sc; }
+  }
+  return best;
+}
+
+/** Every distinct #rrggbb in the payload's brand colours (max 6), in order. */
+export function collectPalette(value) {
+  const out = [];
+  const visit = (v) => {
+    if (typeof v === 'string') { const c = v.trim().toLowerCase(); if (HEX.test(c) && !out.includes(c)) out.push(c); }
+    else if (Array.isArray(v)) v.forEach(visit);
+    else if (v && typeof v === 'object') ['accent', 'primary', 'secondary', 'hex', 'color'].forEach((k) => visit(v[k]));
+  };
+  visit(value);
+  return out.slice(0, 6);
+}
+
+/** Validate a /api/demo/discover payload into `{ company, logo, accent, palette }`. */
 export function parseBrandPayload(payload, requestedUrl) {
   if (!payload || payload.ok !== true) throw new Error('unexpected');
   const hostname = (() => {
     try { return new URL(payload.url || requestedUrl).hostname; } catch { return ''; }
   })();
-  const logoAsset = Array.isArray(payload.assets)
-    ? payload.assets.find((a) => a && a.kind === 'logo' && httpsUrl(a.url))
-    : null;
+  const palette = collectPalette(payload.brandColors);
   return {
     company: companyFromTitle(payload.title, hostname),
-    logo: httpsUrl(payload.logo) || (logoAsset ? httpsUrl(logoAsset.url) : ''),
+    logo: pickBestLogoUrl(payload),
     accent: pickAccentColor(payload.brandColors),
+    palette,
   };
 }
 
@@ -109,6 +154,7 @@ export async function fetchBrandFromUrl(websiteUrl, { fetchImpl, signal } = {}) 
     if (err && err.name === 'AbortError') throw err;
     throw new Error('Could not reach that website. Try again.');
   }
+  if (res.status === 503) throw new Error('Website lookup is busy. Type your details instead, or try again soon.');
   if (res.status === 429) throw new Error('Lots of people are trying this right now. Try again in a minute.');
   if (!res.ok) throw new Error('We could not read that website. You can type your details instead.');
 

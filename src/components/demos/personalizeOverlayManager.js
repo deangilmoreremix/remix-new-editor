@@ -38,7 +38,7 @@ export function computeContentBox(frameW, frameH, videoW, videoH, fit = 'contain
 const POSITION_STYLE = {
   // Left-hand groups clear the 26px sidebar tab that sits on the frame's left edge.
   'top-left': { top: '4%', left: 'calc(3% + 28px)', alignItems: 'flex-start' },
-  'top-right': { top: '4%', right: '3%', alignItems: 'flex-end' },
+  'top-right': { top: 'calc(4% + 30px)', right: '3%', alignItems: 'flex-end' },
   'bottom-left': { bottom: '5%', left: 'calc(3% + 28px)', alignItems: 'flex-start' },
   'bottom-right': { bottom: '5%', right: '3%', alignItems: 'flex-end' },
 };
