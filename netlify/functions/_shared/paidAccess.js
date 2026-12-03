@@ -17,11 +17,15 @@ export function claimsHaveFeature(claims, feature = PAID_FEATURE) {
   return list.some((entry) => String(entry).trim().replace(/^[a-z]+:/, '') === feature);
 }
 
-async function hasLegacyAccess(userId, { fetchImpl = fetch, secret = process.env.CLERK_SECRET_KEY } = {}) {
+// The token exchange waits on this lookup, so a stalled Clerk API must never hold up sign-in for the whole app.
+const LOOKUP_TIMEOUT_MS = 3000;
+
+async function hasLegacyAccess(userId, { fetchImpl = fetch, secret = process.env.CLERK_SECRET_KEY, timeoutMs = LOOKUP_TIMEOUT_MS } = {}) {
   if (!secret || !userId) return false;
   try {
     const res = await fetchImpl(`${CLERK_API}/users/${encodeURIComponent(userId)}`, {
       headers: { Authorization: `Bearer ${secret}` },
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if (!res.ok) return false;
     const user = await res.json();

@@ -29,4 +29,11 @@ describe('paidAccess', () => {
     expect(await hasPaidAccess({ claims: {}, userId: 'user_1' }, { fetchImpl: vi.fn(async () => { throw new Error('x'); }), secret: 's' })).toBe(false);
     expect(await hasPaidAccess({ claims: {}, userId: 'user_1' }, { fetchImpl: vi.fn(async () => user('true')), secret: 's' })).toBe(false);
   });
+
+  it('gives up on a Clerk lookup that stalls, so the token exchange still answers', async () => {
+    const stalled = (url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))));
+    const started = Date.now();
+    expect(await hasPaidAccess({ claims: {}, userId: 'user_1' }, { fetchImpl: stalled, secret: 's', timeoutMs: 20 })).toBe(false);
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
 });

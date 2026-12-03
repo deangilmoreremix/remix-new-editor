@@ -103,6 +103,7 @@ export function MediaHubPage() {
   // One session request at a time: the gate page's Reconnect button, the embedded app's reconnect message and Retry can
   // all fire together; later calls share the running one instead of racing it (and creating duplicate iframes).
   let inFlight = null;
+  let left = false; // set by cleanup: a session that finishes after the page is gone changes nothing
   const run = async () => {
     try {
       // OpenGrab downloader (feature-flagged on the backend). Off by default: the VidBee iframe below stays the downloader.
@@ -110,7 +111,7 @@ export function MediaHubPage() {
         const { MediaDownloader } = await import('./media-download/MediaDownloader.js');
         const panel = MediaDownloader({ importFile: uploadToContentLibrary });
         note.replaceWith(panel);
-        container.cleanup = () => { panel.cleanup?.(); window.removeEventListener('message', onMessage); };
+        container.cleanup = () => { left = true; panel.cleanup?.(); window.removeEventListener('message', onMessage); };
         return;
       }
       if (devUrl) {
@@ -134,9 +135,11 @@ export function MediaHubPage() {
         base,
         token,
         onWaiting: () => {
+          if (left) return;
           if (!iframe) note.textContent = 'Starting SmartVidDownloader… this can take up to a minute after a quiet period.';
         },
       });
+      if (left) return; // the person left the page while the gate was waking
       if (iframe) { iframe.src = frameUrl(`${base}/vidbee/?brand=remix`); return; }
       // Light / Dark / System is switched inside VidBee itself (title-bar button, or Settings → Theme).
       iframe = document.createElement('iframe');
@@ -162,7 +165,7 @@ export function MediaHubPage() {
     if (iframe && e.source === iframe.contentWindow && e.data?.type === 'smartviddownloader:reconnect') start();
   };
   window.addEventListener('message', onMessage);
-  container.cleanup = () => window.removeEventListener('message', onMessage);
+  container.cleanup = () => { left = true; window.removeEventListener('message', onMessage); };
 
   return container;
 }

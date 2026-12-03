@@ -62,7 +62,10 @@ function extractToken(req) {
 }
 
 function decodeSegment(segment) {
-  return JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
+  const value = JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
+  // A JWT header and payload are JSON objects; anything else is not a token this check can judge.
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('jwt segment is not an object');
+  return value;
 }
 
 // Verifies an HS256 token signed with SUPABASE_JWT_SECRET. Returns null when the

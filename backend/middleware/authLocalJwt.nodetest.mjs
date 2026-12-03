@@ -35,5 +35,7 @@ describe('verifyLocalJwt (tokens minted from the Clerk session)', () => {
     assert.equal(verifyLocalJwt(sign(minted, { alg: 'RS256' }), SECRET, NOW), null);
     assert.equal(verifyLocalJwt(sign(minted), '', NOW), null);
     assert.equal(verifyLocalJwt('not-a-jwt', SECRET, NOW), null);
+    const str = Buffer.from(JSON.stringify('x')).toString('base64url');
+    assert.equal(verifyLocalJwt(`${str}.${str}.sig`, SECRET, NOW), null); // segments that are JSON but not objects
   });
 });

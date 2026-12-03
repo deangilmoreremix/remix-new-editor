@@ -24,7 +24,7 @@ export async function openVidbeeSession({
         headers: { Authorization: `Bearer ${token}` },
       });
     } catch (err) {
-      if (now() >= deadline) throw new Error('SmartVidDownloader is taking too long to start. Try again in a minute.');
+      if (now() >= deadline) throw new Error('SmartVidDownloader is taking too long to start. Try again in a couple of minutes.');
     }
     if (res && res.ok) return res;
     if (res && !WAKING.has(res.status)) {
@@ -34,7 +34,7 @@ export async function openVidbeeSession({
       if (res.status === 403 && body.upgrade === true) err.upgrade = true;
       throw err;
     }
-    if (now() >= deadline) throw new Error('SmartVidDownloader is taking too long to start. Try again in a minute.');
+    if (now() >= deadline) throw new Error('SmartVidDownloader is taking too long to start. Try again in a couple of minutes.');
     if (!told) { told = true; onWaiting(); }
     await sleep(stepMs);
   }
