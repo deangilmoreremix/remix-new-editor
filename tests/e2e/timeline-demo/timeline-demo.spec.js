@@ -46,8 +46,14 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
   fs.writeFileSync(CSV, 'name,email\nAlex Rivera,alex@example.com\nJamie Lee,jamie@example.com\n');
 
   // A step never stops the recording: a missing control is logged (with a screenshot) and the walkthrough goes on.
+  // Narration: each step lasts at least as long as its spoken line (+0.5 s), so the voice-over stays in sync with the screen.
+  const durations = (() => { try { return JSON.parse(fs.readFileSync(path.join(OUT, 'narration', 'durations.json'), 'utf8')); } catch { return {}; } })();
+  let currentChapter = '';
   const step = async (name, say, fn) => {
     console.log(`  - ${name}`);
+    const began = Date.now();
+    const spoken = durations[currentChapter]?.[name];
+    if (spoken) rec.mark(currentChapter, name);
     if (say) await caption(page, say);
     try { await fn(); } catch (e) {
       failures.push(`${name}: ${e.message.split('\n')[0]}`);
@@ -56,12 +62,14 @@ test('timeline editor: full feature walkthrough', async ({ page }) => {
       await page.screenshot({ path: path.join(OUT, 'failures', `${name.replace(/\W+/g, '-')}.png`) }).catch(() => {});
       await page.keyboard.press('Escape').catch(() => {});
     }
-    await sleep(900);
+    const hold = spoken ? Math.max(900, spoken * 1000 + 500 - (Date.now() - began)) : 900;
+    await sleep(hold);
   };
   const run = (id) => !only.length || id === 'project-and-media' || only.includes(id);
   const chapter = async (id, title, fn) => {
     if (!run(id)) return;
     rec.chapter(id, title);
+    currentChapter = id;
     await tag(page, title);
     await fn();
     await caption(page, '');
