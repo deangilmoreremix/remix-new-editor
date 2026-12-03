@@ -693,6 +693,13 @@ type OpenPersonalizeOptions = {
    */
   initialAssets?: AssetLibrary
   /**
+   * Open straight on a guided step (e.g. 4, "Preview and approve") with the
+   * client details the visitor already typed, e.g. from the demo-card sidebar.
+   * Absent: the modal opens on step 1 exactly as before.
+   */
+  initialGuidedStep?: 1 | 2 | 3 | 4
+  initialClient?: Partial<ClientProfile>
+  /**
    * Called once, with the finished outputs, when the run produces a final
    * result. Cleared when the modal closes, so it never leaks into the next
    * open.
@@ -2144,11 +2151,22 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // the generation workflow — that is NOT a source change and must not wipe the
   // in-progress project, so the reset only runs when the id actually changes.
   const resetSourceIdRef = useRef<string | null | undefined>(undefined)
+  // Set by openPersonalize for a hand-off from the demo-card sidebar; consumed by the reset effect below.
+  const initialIntentRef = useRef<{ step?: 1 | 2 | 3 | 4; client?: Partial<ClientProfile> } | null>(null)
 
   useEffect(() => {
     if (!source) return
     const nextId = source.id ?? null
-    if (resetSourceIdRef.current === nextId) return
+    if (resetSourceIdRef.current === nextId) {
+      // Same source re-opened: keep the project, but still honour a sidebar hand-off.
+      const again = initialIntentRef.current
+      if (again) {
+        initialIntentRef.current = null
+        if (again.client) setClientForm(again.client)
+        if (again.step) setGuidedStepState(again.step)
+      }
+      return
+    }
     resetSourceIdRef.current = nextId
     endBusinessSession()
     // Revoke any outstanding blob URLs before resetting state. A studio that
@@ -2184,6 +2202,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setPreviewVideo(null)
     setPreviewApproved(false)
     setApprovalStale(false)
+    const intent = initialIntentRef.current
+    if (intent) {
+      initialIntentRef.current = null
+      if (intent.client) setClientForm(intent.client)
+      if (intent.step) setGuidedStepState(intent.step)
+    }
   }, [source?.id, source, endBusinessSession])
 
   // A Full Body Recast that finished while the modal was closed (or before a
@@ -2876,6 +2900,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       returnToRef.current = opts.returnTo || null
       returnPayloadRef.current = opts.returnPayload || null
       onCompleteFiredRef.current = false
+      initialIntentRef.current = opts.initialGuidedStep || opts.initialClient
+        ? { step: opts.initialGuidedStep, client: opts.initialClient }
+        : null
       if (opts.initialAssets) {
         // Applied eagerly as well as in the reset effect below: re-opening the
         // SAME source id skips the reset, so the seeded assets would otherwise

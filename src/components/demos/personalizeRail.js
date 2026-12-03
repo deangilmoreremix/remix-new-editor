@@ -38,7 +38,7 @@ function el(tag, style = {}, props = {}) {
   return node;
 }
 
-export function createPersonalizeRail(frame, { store }) {
+export function createPersonalizeRail(frame, { store, onPreviewApprove = null }) {
   const id = `sv-pz-rail-${++uid}`;
   let open = false;
   let sheet = false;
@@ -127,7 +127,10 @@ export function createPersonalizeRail(frame, { store }) {
   const approveBtn = el('button', miniBtn, { type: 'button', textContent: 'Approve and keep' });
   const approveNote = el('span', { fontSize: '10px', color: '#9aa0aa' });
   approveNote.setAttribute('role', 'status');
-  approveRow.append(approveBtn, approveNote);
+  const fullBtn = el('button', { ...miniBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
+  fullBtn.setAttribute('aria-label', 'Open the full Preview and approve step for this video');
+  fullBtn.style.display = onPreviewApprove ? 'block' : 'none';
+  approveRow.append(approveBtn, approveNote, fullBtn);
   panel.appendChild(approveRow);
 
   root.append(tab, panel);
@@ -240,6 +243,7 @@ export function createPersonalizeRail(frame, { store }) {
   sampleBtn.addEventListener('click', () => store.useSample());
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
+  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = '#ff9a9a'; status.textContent = 'Could not open the full preview. Try again.'; }); });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;

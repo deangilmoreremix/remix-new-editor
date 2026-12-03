@@ -53,7 +53,10 @@ function applyOverlays(manager, { inputs, brand, enabled, view, splitPos }) {
   else manager.start(next);
 }
 
-export function startPersonalizeRails({ root = document, store = personalizeStore } = {}) {
+const defaultPreviewApprove = (frame, state, trigger) =>
+  import('./personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, state, trigger));
+
+export function startPersonalizeRails({ root = document, store = personalizeStore, onPreviewApprove = defaultPreviewApprove } = {}) {
   if (running || typeof document === 'undefined') return;
 
   let chip = null;
@@ -64,7 +67,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   const scan = () => {
     for (const frame of root.querySelectorAll(CARD_FRAME_SELECTOR)) {
       if (!rails.has(frame)) {
-        rails.set(frame, createPersonalizeRail(frame, { store }));
+        rails.set(frame, createPersonalizeRail(frame, { store, onPreviewApprove }));
         watchForAutoDemo(frame);
       }
     }

@@ -218,3 +218,25 @@ describe('first-touch demo, one-field start and status chip', () => {
     expect(chip.style.display).toBe('none');
   });
 });
+
+describe('Preview and approve hand-off', () => {
+  it('shows the button and passes this card and the typed details to the handler', async () => {
+    document.body.innerHTML = CARD();
+    const onPreviewApprove = vi.fn().mockResolvedValue(true);
+    startPersonalizeRails({ store, onPreviewApprove });
+    store.setInput('firstName', 'Dana');
+    store.setInput('company', 'Globex');
+    const btn = [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve'));
+    btn.click();
+    expect(onPreviewApprove).toHaveBeenCalledTimes(1);
+    const [frame, state] = onPreviewApprove.mock.calls[0];
+    expect(frame.classList.contains('mmx-frame')).toBe(true);
+    expect(state.inputs.firstName).toBe('Dana');
+  });
+
+  it('maps details to the modal client profile', async () => {
+    const { clientFromDetails } = await import('../personalizeHandoff.js');
+    expect(clientFromDetails({ inputs: { firstName: 'Dana', company: 'Globex', painPoint: 'Book more demos' }, website: 'https://globex.com/' }))
+      .toEqual({ name: 'Dana', businessName: 'Globex', callToAction: 'Book more demos', website: 'https://globex.com/' });
+  });
+});
