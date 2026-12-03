@@ -332,8 +332,8 @@
         "slug": "smart-video-scheduler",
         "name": "Smart Video Scheduler",
         "route": "smart-video-scheduler",
-        "shortDescription": "Page with Calendar, Publish and Analytics tabs (preview). The Publish tab opens Publish to Social.",
-        "features": 3,
+        "shortDescription": "Schedule posts to YouTube, TikTok and Instagram and see them on a calendar.",
+        "features": 4,
         "thumbnail": "/guides/smart-video-scheduler/overview.webp"
       },
       {
