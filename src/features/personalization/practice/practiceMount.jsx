@@ -81,7 +81,8 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
       <div role="status" style={{ marginTop: 8, font: '12px/1.4 system-ui', color: status.phase === 'error' ? '#ff9a9a' : 'rgba(255,255,255,.7)' }}>
         {status.phase === 'done' ? `Saved. ${status.message}` : status.message}
       </div>
-      <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Preview and approve in the full editor</button>
+      <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Open the full editor with my details</button>
+      <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
     </div>
   )
 }
