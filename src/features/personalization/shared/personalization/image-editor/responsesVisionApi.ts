@@ -39,11 +39,11 @@ export async function analyzePersonalizationImages(params: {
   try {
     payload = await response.json()
   } catch {
-    if (!response.ok) throw new Error('SmartVideo GO Vision analysis failed')
+    if (!response.ok) throw new Error('SmartVid Vision analysis failed')
     throw new Error('Unable to parse vision analysis response')
   }
   if (!response.ok) {
-    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVideo GO Vision analysis failed')
+    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVid Vision analysis failed')
   }
 
   return Array.isArray(payload?.analyses) ? payload.analyses : []
@@ -70,13 +70,13 @@ export async function validatePersonalizationImageEdit(params: {
   try {
     payload = await response.json()
   } catch {
-    if (!response.ok) throw new Error('SmartVideo GO Vision validation failed')
+    if (!response.ok) throw new Error('SmartVid Vision validation failed')
     throw new Error('Unable to parse vision validation response')
   }
   if (!response.ok) {
-    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVideo GO Vision validation failed')
+    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVid Vision validation failed')
   }
-  if (!payload?.validation) throw new Error('SmartVideo GO Vision returned no validation result.')
+  if (!payload?.validation) throw new Error('SmartVid Vision returned no validation result.')
   return payload.validation as PersonalizationVisionValidation
 }
 
@@ -121,13 +121,13 @@ export async function responsesSmartEdit(params: {
   try {
     payload = await response.json()
   } catch {
-    if (!response.ok) throw new Error('SmartVideo GO Smart Edit failed')
+    if (!response.ok) throw new Error('SmartVid Smart Edit failed')
     throw new Error('Unable to parse smart edit response')
   }
   if (!response.ok) {
-    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVideo GO Smart Edit failed')
+    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVid Smart Edit failed')
   }
-  if (!payload?.imageDataUrl) throw new Error('SmartVideo GO Smart Edit returned no image.')
+  if (!payload?.imageDataUrl) throw new Error('SmartVid Smart Edit returned no image.')
 
   return payload as ResponsesSmartEditResult
 }
@@ -152,11 +152,11 @@ export async function responsesSmartEditStream(
     try {
       payload = await response.json()
     } catch {
-      throw new Error('SmartVideo GO Smart Edit streaming failed')
+      throw new Error('SmartVid Smart Edit streaming failed')
     }
-    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVideo GO Smart Edit streaming failed')
+    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVid Smart Edit streaming failed')
   }
-  if (!response.body) throw new Error('SmartVideo GO Smart Edit returned no stream.')
+  if (!response.body) throw new Error('SmartVid Smart Edit returned no stream.')
 
   const outputFormat =
     params.outputFormat === 'jpeg' || params.outputFormat === 'webp' ? params.outputFormat : 'png'
@@ -171,7 +171,7 @@ export async function responsesSmartEditStream(
     // the console with unhandled errors.
     let timer: ReturnType<typeof setTimeout> | undefined
     const timeoutPromise = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error('SmartVideo GO Smart Edit streaming timed out after 90 seconds')), 90000)
+      timer = setTimeout(() => reject(new Error('SmartVid Smart Edit streaming timed out after 90 seconds')), 90000)
     })
     try {
       return await Promise.race([reader.read(), timeoutPromise])
@@ -220,7 +220,7 @@ export async function responsesSmartEditStream(
       throw new Error(
         event?.error?.message ||
         event?.response?.error?.message ||
-        'SmartVideo GO Smart Edit streaming failed',
+        'SmartVid Smart Edit streaming failed',
       )
     }
   }
@@ -241,7 +241,7 @@ export async function responsesSmartEditStream(
     : []
   const call = calls[0]
   const result = typeof call?.result === 'string' ? call.result : ''
-  if (!result) throw new Error('SmartVideo GO Smart Edit stream returned no final image.')
+  if (!result) throw new Error('SmartVid Smart Edit stream returned no final image.')
 
   return {
     imageDataUrl: `data:image/${outputFormat};base64,${result}`,

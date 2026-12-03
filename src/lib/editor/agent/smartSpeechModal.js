@@ -12,15 +12,14 @@
  * Runs on the user's own MuAPI / OpenAI keys (BYOK); the logic lives in
  * smartSpeech.js. Styled with the timeline tokens (timeline-addons.css).
  */
-import { TTS_PROVIDERS } from './audioGen.js';
 import {
-  LIMIT, PERSONAL_LIMIT, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
+  SPEECH_PROVIDERS, LIMIT, PERSONAL_LIMIT, PROVIDER_SETTINGS, hasTokens, validateSpeech, speechRequest, previewLine, ttsMeta,
   loadSavedVoices, saveVoice,
 } from './smartSpeech.js';
 import { contactName, resolveLineFor, voiceForContacts } from '../personalize/perContact.js';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI' };
+const PROVIDER_LABEL = { minimax: 'MiniMax', openai: 'OpenAI', local: 'Local' };
 const KEY_NAME = { minimax: 'MuAPI', openai: 'OpenAI' };
 
 /** Voice name + description from a [id, label] entry ("Marin — natural, warm" or "Calm female"). */
@@ -49,7 +48,7 @@ const hue = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 
  */
 export function openSmartSpeechModal(services = {}, { mount = document.body } = {}) {
   const storage = services.storage ?? globalThis.localStorage;
-  const d = { provider: 'minimax', voice: PROVIDER_SETTINGS.minimax.defaultVoice, speed: 1, pitch: 0, instructions: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
+  const d = { provider: 'minimax', voice: PROVIDER_SETTINGS.minimax.defaultVoice, speed: 1, pitch: 0, instructions: '', pronunciation: '', text: String(services.initialText ?? ''), fallback: '' }; // initialText: "Convert to Smart Speech" from a Smart Text
   const ui = { tab: 'create', libTab: 'voice', busy: false, errors: [], tokenMenu: false, caret: null,
     view: 'form', selected: null, progress: null, controller: null };
   let last = null; // { key, url, duration }
@@ -60,7 +59,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
   mount.appendChild(backdrop);
 
   const voices = () => PROVIDER_SETTINGS[d.provider].voices;
-  const keyMissing = () => services.hasKey && !services.hasKey(d.provider);
+  const keyMissing = () => d.provider !== 'local' && services.hasKey && !services.hasKey(d.provider);
 
   function createHtml() {
     const p = PROVIDER_SETTINGS[d.provider];
@@ -74,7 +73,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
         <div class="speech-modal__form">
           ${saved.length ? `<div class="speech-modal__saved" aria-label="My voices">${saved.map((s, i) => `<button type="button" class="speech-modal__chip" data-saved="${i}" title="${esc(`${PROVIDER_LABEL[s.provider]} · ${s.voice}`)}">${esc(s.name)}</button>`).join('')}</div>` : ''}
           <div class="speech-modal__seg" role="radiogroup" aria-label="Voice provider">
-            ${TTS_PROVIDERS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${id === d.provider}" class="speech-modal__seg-btn${id === d.provider ? ' is-on' : ''}" data-provider="${id}" title="${esc(label)}">${esc(PROVIDER_LABEL[id])}</button>`).join('')}
+            ${SPEECH_PROVIDERS.map(([id, label]) => `<button type="button" role="radio" aria-checked="${id === d.provider}" class="speech-modal__seg-btn${id === d.provider ? ' is-on' : ''}" data-provider="${id}" title="${esc(label)}">${esc(PROVIDER_LABEL[id])}</button>`).join('')}
           </div>
           <label class="speech-modal__field"><span>Voice</span>
             <select data-k="voice">${p.voices.map(([id, label]) => `<option value="${esc(id)}"${id === d.voice ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select></label>
@@ -86,6 +85,8 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
           </div>
           ${p.instructions ? `<label class="speech-modal__field"><span>Delivery</span>
             <input type="text" data-k="instructions" maxlength="500" placeholder="e.g. warm and upbeat, like a friendly host" value="${esc(d.instructions)}"/></label>` : ''}
+          ${p.pronunciation ? `<label class="speech-modal__field speech-modal__field--text"><span>Pronunciation</span>
+            <textarea data-k="pronunciation" rows="2" maxlength="1000" placeholder="One per line: Nguyen = win">${esc(d.pronunciation)}</textarea></label>` : ''}
           <label class="speech-modal__field speech-modal__field--text"><span>Text <output data-out="text" class="${d.text.length > limit ? 'is-over' : ''}">${d.text.length}/${limit}</output></span>
             <textarea data-k="text" rows="3" placeholder="Hi {{firstname}}, thanks for watching!">${esc(d.text)}</textarea></label>
           <div class="speech-modal__tokenbar">
@@ -112,7 +113,9 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
             <button type="button" class="speech-modal__arrow" data-step="1" aria-label="Next voice">▶</button>
           </div>
           <button type="button" class="speech-modal__ghost" data-act="save">☆ Save voice</button>
-          <p class="speech-modal__byok">Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.</p>
+          <p class="speech-modal__byok">${d.provider === 'local'
+            ? 'Runs in your browser: free, no key, and your text never leaves this device. The first use downloads a one-time voice model. Voices are AI-generated; shared videos tell viewers so.'
+            : `Uses your own ${KEY_NAME[d.provider]} key from Settings → API keys. Voices are AI-generated; shared videos tell viewers so.`}</p>
         </aside>
       </div>
       <footer class="speech-modal__foot">
@@ -332,7 +335,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     const saved = t.closest('[data-saved]')?.dataset.saved;
     if (saved != null) {
       const v = loadSavedVoices(storage)[Number(saved)];
-      if (v) Object.assign(d, { provider: v.provider, voice: v.voice, speed: v.speed ?? 1, pitch: v.pitch ?? 0, instructions: v.instructions || '' });
+      if (v) Object.assign(d, { provider: v.provider, voice: v.voice, speed: v.speed ?? 1, pitch: v.pitch ?? 0, instructions: v.instructions || '', pronunciation: v.pronunciation || '' });
       draw();
       return;
     }
@@ -354,7 +357,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
     if (use) {
       const clip = (services.listClips?.() || []).find((c) => String(c.id) === use);
       if (clip?.tts) {
-        Object.assign(d, { provider: clip.tts.provider, voice: clip.tts.voice, speed: clip.tts.speed ?? 1, pitch: clip.tts.pitch ?? 0, instructions: clip.tts.instructions || '', text: clip.tts.text || '', fallback: clip.tts.fallback || '' });
+        Object.assign(d, { provider: clip.tts.provider, voice: clip.tts.voice, speed: clip.tts.speed ?? 1, pitch: clip.tts.pitch ?? 0, instructions: clip.tts.instructions || '', pronunciation: clip.tts.pronunciation || '', text: clip.tts.text || '', fallback: clip.tts.fallback || '' });
         ui.tab = 'create';
         draw();
       }
@@ -366,7 +369,7 @@ export function openSmartSpeechModal(services = {}, { mount = document.body } = 
       const v = voiceInfo(d.provider, d.voice);
       const name = (globalThis.prompt?.('Name this voice', `${v.name} ${Number(d.speed).toFixed(2)}×`) || '').trim().slice(0, 40);
       if (!name) return;
-      saveVoice({ name, provider: d.provider, voice: d.voice, speed: d.speed, pitch: d.pitch, instructions: d.instructions }, storage);
+      saveVoice({ name, provider: d.provider, voice: d.voice, speed: d.speed, pitch: d.pitch, instructions: d.instructions, pronunciation: d.pronunciation }, storage);
       draw();
       services.toast?.(`Saved voice "${name}"`, 'success');
       return;

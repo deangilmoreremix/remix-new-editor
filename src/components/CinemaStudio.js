@@ -550,6 +550,9 @@ export function CinemaStudio() {
       browsePexelsImages({
         title: 'Select Reference Scene',
         studioName: 'Cinema Studio',
+        button: pexelsRefBtn,
+        attribution: 'pexels-cinema-attribution',
+        onRemove: () => uploadPicker.clear(),
         onSelect: (asset) => {
           currentSettings.referenceUrl = asset.src?.large || asset.url;
           // Pexels scenes are not Asset Library rows — drop any previously

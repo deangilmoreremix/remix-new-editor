@@ -168,6 +168,8 @@ export function createTemplateMediaField({ kind = 'image', anchorContainer, stud
       await browse({
         title: title || (isVideo ? 'Select Source Video' : isFrame ? 'Select Start Frame' : 'Select Reference Image'),
         studioName,
+        button: pexelsBtn,
+        onRemove: () => picker.clear(),
         onSelect: (asset) => {
           const url = isVideo ? pexelsVideoUrl(asset) : pexelsImageUrl(asset);
           if (!url) return;

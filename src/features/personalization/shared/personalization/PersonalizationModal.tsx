@@ -95,6 +95,9 @@ import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
 import { C } from './guided/tokens'
 import { StockMediaPicker } from './StockMediaPicker'
+import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
+import { applyFinderFilters } from './finderEnhancement'
+import type { FinderFilters } from './finderEnhancement'
 
 // ── Design tokens: shared remix palette (see guided/tokens.ts) ──────────────
 
@@ -2238,6 +2241,8 @@ function ConfigurationView(props: any) {
     selectedBusiness,
     businessResearch,
     findBusinesses,
+    businessEnhancing,
+    importBusinessRecords,
     selectBusiness,
     resolveBusinessWebsite,
     websiteLookup,
@@ -2485,9 +2490,14 @@ function ConfigurationView(props: any) {
   const continuity = useFinderContinuity(!isAnonymous)
   const [showFlagged, setShowFlagged] = useState(false)
   const hiddenCount = useMemo(() => businessSearchResults.filter((b) => continuity.isFlagged(b)).length, [businessSearchResults, continuity.isFlagged])
+  const [finderFilters, setFinderFilters] = useState<FinderFilters>({})
+  // Once results are on screen the Find My Brand box is tucked away (one click brings it back), so the list starts higher.
+  const [brandBoxOpen, setBrandBoxOpen] = useState(false)
+  const resultsOnScreen = clientForm.audience === 'customer' && (businessSearchMode === 'results' || businessSearchMode === 'selected') && businessSearchResults.length > 0
+  const brandCollapsed = resultsOnScreen && !brandBoxOpen
   const listedResults = useMemo(
-    () => (showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b))),
-    [businessSearchResults, continuity.isFlagged, showFlagged],
+    () => applyFinderFilters(showFlagged ? businessSearchResults : businessSearchResults.filter((b) => !continuity.isFlagged(b)), finderFilters),
+    [businessSearchResults, continuity.isFlagged, showFlagged, finderFilters],
   )
   const orderedResults = useMemo(() => {
     if (!openFirst) return listedResults
@@ -2851,17 +2861,30 @@ function ConfigurationView(props: any) {
       <section id="pz-overview" style={{ padding: '14px 0', scrollMarginTop: 64, borderBottom: `1px solid ${C.border}` }}>
         {/* Client: "Find business" and "Profile" sections */}
         <AdvancedSectionPanel tab="client" section="find" sections={advancedSections}>
-        <div id="pz-find-business" className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: 18 }}>
-          <h2 style={{ margin: '0 0 13px', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>WHO IS THIS FOR?</h2>
+        <div id="pz-find-business" className="panel" style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 16, padding: resultsOnScreen ? 12 : 18 }}>
+          <h2 style={{ margin: resultsOnScreen ? '0 0 8px' : '0 0 13px', fontSize: 13, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em' }}>WHO IS THIS FOR?</h2>
 
           {/* ── FIND MY BRAND — the single primary starting action ───────────
               Available in every personalization modal (anonymous and
               authenticated alike). Discovery itself is free for all users —
               it is never behind a paid entitlement or plan check.            */}
+          {resultsOnScreen && (
+            <button
+              type="button"
+              data-testid="pz-brand-toggle"
+              aria-expanded={!brandCollapsed}
+              onClick={() => setBrandBoxOpen((v) => !v)}
+              className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
+              style={{ minHeight: 28, padding: '0 10px', marginBottom: 10, border: `1px solid ${C.border}`, background: 'transparent', color: C.cyan }}
+            >
+              {brandCollapsed ? 'Find My Brand ▸' : 'Hide Find My Brand ▾'}
+            </button>
+          )}
           <div
             id="pz-find-my-brand"
             data-testid="find-my-brand"
             style={{
+              display: brandCollapsed ? 'none' : undefined,
               marginBottom: 18,
               padding: 14,
               border: `1px solid ${C.cyan}`,
@@ -2949,7 +2972,7 @@ function ConfigurationView(props: any) {
             )}
           </div>
 
-          <div className="grid grid-cols-3" style={{ gap: 8, marginBottom: 18 }}>
+          <div className="grid grid-cols-3" style={{ gap: 8, marginBottom: resultsOnScreen ? 10 : 18 }}>
             {[
               { key: 'me', label: 'Me' },
               { key: 'my-business', label: 'My Business' },
@@ -2962,7 +2985,7 @@ function ConfigurationView(props: any) {
                 data-help-text={key === 'me' ? 'This video is for you.' : key === 'my-business' ? 'This video is for your own business.' : 'This video is for one of your clients.'}
                 className="rounded-lg text-[11px] font-extrabold uppercase tracking-wide"
                 style={{
-                  minHeight: 38,
+                  minHeight: resultsOnScreen ? 28 : 38,
                   border: `1px solid ${clientForm.audience === key ? C.cyan : C.border}`,
                   background: 'transparent',
                   color: clientForm.audience === key ? C.cyan : C.text,
@@ -3159,8 +3182,10 @@ function ConfigurationView(props: any) {
 
           {/* Business Search Results */}
           {clientForm.audience === 'customer' && businessSearchMode === 'results' && businessSearchResults.length > 0 && (
-            <div style={{ marginBottom: 18, padding: 16, border: `1px solid ${C.border}`, borderRadius: 10, background: C.panelSoft }}>
-               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+            <div style={{ marginBottom: 18, padding: '0 16px 12px', border: `1px solid ${C.border}`, borderRadius: 10, background: C.panelSoft }}>
+              {/* Header, status and filters stay pinned while the list scrolls under them. */}
+              <div data-testid="pz-results-sticky" style={{ position: 'sticky', top: 0, zIndex: 5, background: C.panelSoft, padding: '12px 0 6px' }}>
+               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
                 <div>
                   <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', color: C.muted, marginBottom: 4 }}>Search Results</div>
                   <div style={{ fontSize: 11, color: C.text }}>
@@ -3207,6 +3232,7 @@ function ConfigurationView(props: any) {
                   >
                     Export CSV
                   </button>
+                  <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
                   <button
                     type="button"
                     onClick={() => clearBusinessSearch()}
@@ -3223,6 +3249,9 @@ function ConfigurationView(props: any) {
                   </button>
                 </div>
               </div>
+              <EnhancingNote enhancing={businessEnhancing} />
+              <FinderFilterBar value={finderFilters} onChange={setFinderFilters} total={businessSearchResults.length} shown={listedResults.length} />
+              </div>
               {!isAnonymous && (
                 <HiddenBar
                   hiddenCount={hiddenCount}
@@ -3232,14 +3261,14 @@ function ConfigurationView(props: any) {
                 />
               )}
               {!savedLeadsOpen && (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 {orderedResults.slice(0, shownResultCount).map((business) => {
                   const contacts = mergeCardContacts(business, enrichStates[business.id])
                   return (
                   <div
                     key={business.id}
                     style={{
-                      padding: 12,
+                      padding: '8px 12px',
                       border: `1px solid ${selectedBusiness?.id === business.id ? C.cyanBorder : C.border}`,
                       borderRadius: 10,
                       background: selectedBusiness?.id === business.id ? 'rgba(217,255,0,.06)' : '#121212',
@@ -3249,16 +3278,14 @@ function ConfigurationView(props: any) {
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 4 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: C.text, marginBottom: 2 }}>
                           {business.name}
                         </div>
-                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
-                          {business.category}
+                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 1 }}>
+                          {[business.category, [business.address, business.city, business.region].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
                         </div>
-                        <div style={{ fontSize: 10, color: C.muted, marginBottom: 2 }}>
-                          {[business.address, business.city, business.region].filter(Boolean).join(', ')}
-                        </div>
-                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                        <BusinessEnrichmentDetail business={business} />
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 3 }}>
                           {business.phone && (
                             <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', color: C.green }}>✓ Phone</span>
                           )}
@@ -3284,7 +3311,7 @@ function ConfigurationView(props: any) {
                         </div>
                         <LeadInsightChips business={business} enrichment={enrichmentOf(business.id)} seenBefore={seenIds.has(business.id)} />
                       </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+                      <div data-testid="pz-card-actions" style={{ display: 'flex', flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 6, maxWidth: 520 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                           {business.ownership && (
                             <span style={ownershipBadgeStyle(business.ownership)}>{ownershipLabel(business.ownership)}</span>
@@ -3310,8 +3337,8 @@ function ConfigurationView(props: any) {
                             onClick={(e) => { e.stopPropagation(); void handleSaveLead(business) }}
                             className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide disabled:opacity-50"
                             style={{
-                              minHeight: 32,
-                              padding: '0 12px',
+                              minHeight: 28,
+                              padding: '0 10px',
                               border: `1px solid ${leadSaveState[business.id] === 'saved' ? 'rgba(34,197,94,.45)' : leadSaveState[business.id] === 'error' ? C.danger : C.border}`,
                               background: leadSaveState[business.id] === 'saved' ? 'rgba(34,197,94,.12)' : C.panel,
                               color: leadSaveState[business.id] === 'saved' ? C.green : leadSaveState[business.id] === 'error' ? C.danger : 'white',
@@ -3325,8 +3352,8 @@ function ConfigurationView(props: any) {
                           onClick={(e) => { e.stopPropagation(); void handleSelectBusiness(business) }}
                           className="rounded-lg text-[10px] font-extrabold uppercase tracking-wide"
                           style={{
-                            minHeight: 32,
-                            padding: '0 12px',
+                            minHeight: 28,
+                            padding: '0 10px',
                             border: `1px solid ${C.cyan}`,
                             background: 'transparent',
                             color: C.cyan,
@@ -3521,6 +3548,7 @@ function ConfigurationView(props: any) {
               <div style={{ fontSize: 10, color: C.muted, lineHeight: 1.5 }}>
                 {[selectedBusiness.category, selectedBusiness.address, selectedBusiness.city, selectedBusiness.region].filter(Boolean).join(' • ')}
                 {selectedBusiness.phone && <div>Phone: {selectedBusiness.phone}</div>}
+                <BusinessDetailsCard business={selectedBusiness} client={clientForm} />
                 <LeadInsightsPanel showOutreach business={selectedBusiness} results={businessSearchResults} enrichment={enrichmentOf(selectedBusiness.id)} onPick={(b) => { void handleSelectBusiness(b) }} />
                 {foundContacts.length > 0 && (
                   <div data-testid="pz-found-contacts" style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -3614,7 +3642,7 @@ function ConfigurationView(props: any) {
               </div>
               {businessResearch.status === 'researching' && (
                 <div style={{ marginTop: 8, fontSize: 10, color: C.muted }}>
-                  SmartVideo GO AI is verifying this business and finding available brand assets...
+                  SmartVid AI is verifying this business and finding available brand assets...
                 </div>
               )}
               {businessResearch.status === 'done' && businessResearch.result && (
@@ -4718,10 +4746,10 @@ function ConfigurationView(props: any) {
             >
               {visionStatus === 'analyzing' && <Loader2 size={12} className="mr-1.5 inline animate-spin" />}
               {visionError
-                ? 'SmartVideo GO Vision: ' + visionError
+                ? 'SmartVid Vision: ' + visionError
                 : visionStatus === 'complete'
-                  ? 'SmartVideo GO Vision analyzed the discovered assets, refined categories and scores, and identified preservation rules and recommended edits.'
-                  : 'SmartVideo GO Vision is analyzing business assets…'}
+                  ? 'SmartVid Vision analyzed the discovered assets, refined categories and scores, and identified preservation rules and recommended edits.'
+                  : 'SmartVid Vision is analyzing business assets…'}
             </div>
           )}
 

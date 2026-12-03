@@ -245,6 +245,9 @@ export function VideoStudio() {
       browsePexelsImages({
         title: 'Select Reference Image for Video',
         studioName: 'Video Studio',
+        button: pexelsImageBtn,
+        attribution: 'pexels-video-image-attribution',
+        onRemove: () => picker.clear(),
         onSelect: (asset) => {
           uploadedImageUrl = asset.src?.large || asset.url || asset.original;
           if (v2vMode) {
@@ -517,6 +520,9 @@ export function VideoStudio() {
       browsePexelsVideos({
         title: 'Select Source Video',
         studioName: 'Video Studio',
+        button: pexelsVideoBtn,
+        attribution: 'pexels-video-video-attribution',
+        onRemove: () => clearVideoUpload(),
         onSelect: (asset) => {
           uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
           if (imageMode) {

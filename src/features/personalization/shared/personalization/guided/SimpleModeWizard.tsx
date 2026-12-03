@@ -153,7 +153,7 @@ export function SimpleModeWizard({
               (currentStep === 3
                 ? previewApproved
                   ? 'Approved — preview it any time.'
-                  : 'SmartVideo GO AI applies a layout for you — change it any time or just continue.'
+                  : 'SmartVid AI applies a layout for you — change it any time or just continue.'
                 : '')}
           </span>
           <button

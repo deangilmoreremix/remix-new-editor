@@ -416,6 +416,8 @@ export async function InfluencerStudio() {
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Influencer Studio',
+      button: pexelsBtn,
+      onRemove: () => { picker.clear(); uploadHint.textContent = 'Upload reference photo or video'; },
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.src?.original || asset.url;
         uploadHint.textContent = 'Media from Pexels';
