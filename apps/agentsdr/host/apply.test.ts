@@ -25,7 +25,7 @@ beforeAll(() => {
 
 describe("host/apply.mjs on the vendored upstream files", () => {
   test("no patch marker occurs in pristine upstream (it is how an applied patch is recognised)", () => {
-    for (const marker of ['from "./clerkSso"', "enabled: false,", "const googleConfigured = false;", "clerkSso(),", "single sign-on creates every account", "frame-ancestors", "Framed in SmartVideo the wizard", "allFrames: true"]) {
+    for (const marker of ['from "./clerkSso"', "enabled: false,", "const googleConfigured = false;", "clerkSso(),", "single sign-on creates every account", "frame-ancestors", "Framed in SmartVideo the wizard", "allFrames: true", '"/request-password-reset"']) {
       for (const f of FILES) expect(readFileSync(join(APP, f), "utf8").includes(marker), `${marker} in ${f}`).toBe(false);
     }
   });
@@ -50,8 +50,15 @@ describe("host/apply.mjs on the vendored upstream files", () => {
     expect(server).toContain("emailAndPassword: {\n    enabled: false,");
     expect(server).toContain("const googleConfigured = false;");
     expect(server).toContain("clerkSso(),");
+    for (const path of ["/request-password-reset", "/reset-password", "/send-verification-email", "/verify-email"]) expect(server).toContain(`"${path}"`);
+    expect(server).toMatch(/disabledPaths: \["\/token"/);
     expect(read(root, "src/lib/auth/setup.ts")).toContain("return false;");
     expect(read(root, "next.config.ts")).toContain("frame-ancestors https://smartvid.app");
+  });
+  test("the SmartVideo origins are injected into the embed check, and the placeholder is gone", () => {
+    const check = read(root, "src/lib/auth/embedCheck.ts");
+    expect(check).toContain('"https://smartvid.app"');
+    expect(check).not.toContain("__SMARTVIDEO_ORIGINS__");
   });
   test("the recorder extension knows this app and runs in frames", () => {
     const m = JSON.parse(read(root, "extensions/whatsapp-recorder/static/manifest.json"));

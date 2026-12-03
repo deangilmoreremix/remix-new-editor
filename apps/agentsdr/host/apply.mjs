@@ -27,6 +27,8 @@ const PATCHES = [
   ["src/lib/auth/server.ts", "  emailAndPassword: {\n    enabled: true,", "  emailAndPassword: {\n    enabled: false,", "  emailAndPassword: {\n    enabled: false,", "auth"],
   // No Google either: it would be a second way in that skips SmartVideo.
   ["src/lib/auth/server.ts", "const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);", "const googleConfigured = false; // SmartVideo single sign-on is the only way in", "const googleConfigured = false;", "auth"],
+  // No password reset or email verification either: with passwords off they only send (or log) links nobody should be able to trigger.
+  ["src/lib/auth/server.ts", 'disabledPaths: ["/token"],', 'disabledPaths: ["/token", "/request-password-reset", "/reset-password", "/send-verification-email", "/verify-email"],', '"/request-password-reset"', "auth"],
   ["src/lib/auth/server.ts", "  plugins: [\n    organization({", "  plugins: [\n    clerkSso(),\n    organization({", "    clerkSso(),", "auth"],
   // First-run setup lets whoever arrives first create the admin of an empty instance: closed.
   ["src/lib/auth/setup.ts", "  const [anyUser] = await db.select({ id: users.id }).from(users).limit(1);\n  return !anyUser;", "  return false; // SmartVideo single sign-on creates every account; nobody can claim an empty instance", "SmartVideo single sign-on creates every account", "auth"],
@@ -76,6 +78,8 @@ const walk = (dir) =>
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 const overlay = walk(join(HERE, "overlay")).map((abs) => ({ abs, rel: relative(join(HERE, "overlay"), abs).split(sep).join("/") }));
+/** The overlay file as it must end up: the SmartVideo origins (hosts.json) replace their placeholder. */
+const overlayText = (abs) => readFileSync(abs, "utf8").replace('"__SMARTVIDEO_ORIGINS__"', frameAncestors.map((o) => JSON.stringify(o)).join(", "));
 
 const problems = [];
 let changes = 0;
@@ -100,7 +104,7 @@ if (wanted("extension")) {
 }
 for (const { abs, rel } of only ? [] : overlay) {
   const dest = join(root, rel);
-  const want = readFileSync(abs, "utf8");
+  const want = overlayText(abs);
   if (existsSync(dest) && readFileSync(dest, "utf8") === want) continue;
   changes++;
   if (apply) { mkdirSync(dirname(dest), { recursive: true }); writeFileSync(dest, want); }
@@ -116,7 +120,8 @@ if (check || apply) {
   if (wanted("extension") && existsSync(join(root, MANIFEST)) && !manifestOk(readFileSync(join(root, MANIFEST), "utf8"))) problems.push(`not applied: ${MANIFEST}`);
   for (const { rel } of only ? [] : overlay) {
     const dest = join(root, rel);
-    if (!existsSync(dest) || readFileSync(dest, "utf8") !== readFileSync(join(HERE, "overlay", rel), "utf8")) problems.push(`not applied: ${rel}`);
+    const abs = join(HERE, "overlay", rel);
+    if (!existsSync(dest) || readFileSync(dest, "utf8") !== overlayText(abs)) problems.push(`not applied: ${rel}`);
   }
   if (!only && readFileSync(join(root, "src/lib/auth/server.ts"), "utf8").includes("enabled: true,\n    requireEmailVerification")) problems.push("email + password is still enabled");
 }

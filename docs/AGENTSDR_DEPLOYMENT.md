@@ -22,24 +22,26 @@ Run these on a machine where you are logged in to Beam (`beam login`). The Beam 
 beam secret create BETTER_AUTH_SECRET "$(openssl rand -hex 32)"
 beam secret create INTEGRATION_CREDENTIALS_KEY "$(openssl rand -hex 32)"
 beam secret create UNSUBSCRIBE_SECRET "$(openssl rand -hex 32)"
-beam secret create APP_URL "https://agentsdr.smartvid.app"
 beam secret create SMARTAGENTSDR_SSO_SECRET "<the value from: openssl rand -hex 32>"
 beam secret create SMARTAGENTSDR_OPERATOR_EMAILS "you@yourcompany.com"
 beam secret list
 ```
-- `APP_URL`: no trailing slash. Sign-in works only on this exact address.
-- `SMARTAGENTSDR_OPERATOR_EMAILS`: comma-separated emails of the people who run this instance. They become owners of the **operator organization**, the only one that can see platform-wide system job logs. Customers are never added to it.
-- **Back up `INTEGRATION_CREDENTIALS_KEY`**: it encrypts every customer's saved Gmail / Unipile / enrichment keys; losing it makes them unreadable.
-- Only these six are listed in `beam/app.py`, because Beam requires every listed secret to exist. No email provider or Google keys are needed: nothing in the sign-in flow sends email. Optional extras (`RESEND_API_KEY` + `AUTH_EMAIL_FROM`, `CRON_SECRET`) are added by creating the secret, adding its name to `SECRETS`, and redeploying.
+- **Five secrets**, all listed in `beam/app.py` (Beam requires every listed secret to exist). `APP_URL` is **not** a secret: Beam secrets are shared by the whole workspace and a generic `APP_URL` there can belong to another app, so `app.py` sets `APP_URL=https://agentsdr.smartvid.app` as an environment variable of this pod (no trailing slash; sign-in works only on this exact address).
+- `SMARTAGENTSDR_OPERATOR_EMAILS`: comma-separated emails of the people who run this instance, matching the email they use in SmartVideo. They become owners of the **operator organization**, the only one that can see platform-wide system job logs. Customers are never added to it. **Do not leave a placeholder here.**
+- **Back up `INTEGRATION_CREDENTIALS_KEY`** (`beam secret show INTEGRATION_CREDENTIALS_KEY`, in a terminal, into a password manager): it encrypts every customer's saved Gmail / Unipile / enrichment keys; losing it makes them unreadable.
+- No email provider or Google keys are needed: nothing in the sign-in flow sends email. Optional extras (`RESEND_API_KEY` + `AUTH_EMAIL_FROM`, `CRON_SECRET`) are added by creating the secret, adding its name to `SECRETS`, and redeploying.
 
 ## 2. Deploy
 ```bash
 beam deploy apps/agentsdr/beam/app.py:pod
 ```
-Run from the repository root. Exactly one instance (the scheduled jobs run inside the app). `keep_warm_seconds` is 1800: jobs pause while the pod is scaled to zero.
+Run from the repository root (the build context is just `apps/agentsdr`). The pod is 2 CPU on the **shared** CPU tier, 4 GiB, a 20 GiB durable disk at `/data`, port 3000, public, and sleeps after 30 idle minutes. **Exactly one instance** (the scheduled jobs run inside the app): **to change anything, stop the old version before deploying the new one** (`beam deployment list`, then `beam deployment stop <id>`), so two never run at once. The public address `https://agentsdr-21fd813-latest-3000.app.beam.cloud` stays the same across redeploys.
 
-## 3. Point the subdomain at it
-Create `agentsdr.smartvid.app` (a CNAME to the pod's URL, or a proxy that forwards to it). It must be a subdomain of `smartvid.app` so the session cookie is first-party inside the frame. The pod only allows framing by `https://smartvid.app`, `https://www.smartvid.app` and `https://go.smartvid.app` (`apps/agentsdr/host/hosts.json`).
+## 3. Point agentsdr.smartvid.app at it
+A plain CNAME to Beam **does not work** (Beam's TLS certificate only covers its own names). Use the Netlify proxy in `apps/agentsdr/proxy/` (README there: no new account, one deploy and one DNS record), or ask Beam for a custom domain. The address must be a subdomain of `smartvid.app` so the session cookie is first-party inside the frame. The pod only allows framing by `https://smartvid.app`, `https://www.smartvid.app` and `https://go.smartvid.app` (`apps/agentsdr/host/hosts.json`).
+
+## Cost and sleeping
+Beam bills compute only while the pod runs. As read from Beam's pricing page when this was deployed (check it, prices change): this pod on the shared CPU tier is about $0.044 for each hour it runs, roughly $32 a month if it never slept (the performance tier is about $0.14 an hour, about $102 a month), a sleeping pod costs nothing for compute, and each wake-up bills at least the 30-minute warm window. Storage was not billed yet. **Scheduled sends and follow-ups do not run while the pod sleeps**: a wake-up takes about 8 seconds, but nothing wakes it by itself. If customers rely on scheduled sends, keep it awake (an external pinger, or a larger `keep_warm_seconds`) and budget for the always-on figure.
 
 ## 4. Tell SmartVideo (remix-new-editor) where it is and let it sign tokens
 Netlify environment variables, then redeploy:
@@ -69,10 +71,12 @@ Then create the Beam secrets `CALL_WORKER_SECRET` (and `GEMINI_API_KEY` for the 
 Feature-by-feature status: `docs/SMARTAGENTSDR_FEATURES.md`.
 
 ## Database
-On every start the pod runs `db:setup --if-empty` (creates the schema in an empty database) and then `beam/post-setup.sql` (idempotent fixes for upstream's lagging schema snapshot, and the operator organization). A nightly `pg_dump` goes to `/data/backups` on the durable disk (newest 7 kept). Restore: `gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"`.
+On every start the pod runs `db:setup --if-empty` (creates the schema in an empty database) and then `beam/post-setup.sql` (idempotent fixes for upstream's lagging schema snapshot, and the operator organization). A `pg_dump` goes to `/data/backups` on the durable disk at start and every 2 hours while awake (newest 36 kept; the durable disk is Beam's only copy, so copy them off it if the data matters). Restore: `gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"`.
 
 ## Status
-The Beam image and entrypoint (`Dockerfile.beam`, `beam/entrypoint.sh`) have **not been built or run as an image**: the sandbox they were written in has no Docker daemon. The entrypoint's boot sequence (first-time `initdb`, database creation, backups, clean stop) was run against a real PostgreSQL 16 on a fresh disk, and the build context is just `apps/agentsdr`. The application itself was built in production mode and tested locally against an empty database: every credential path is refused, and the only way in is a valid, single-use token from the SmartVideo frame. Expect to debug the first Beam build (it also needs the SheetJS CDN reachable).
+**Deployed and verified on Beam** (2026-12-02, by running the deployment): the build succeeded on the first attempt; `/sign-in` shows the SmartVideo notice and has no password field; `POST /api/setup` is `409`; email sign-in and sign-up are refused (`EMAIL_PASSWORD_DISABLED`, `EMAIL_PASSWORD_SIGN_UP_DISABLED`); Google is `404`; a bad sign-in token redirects to `/sign-in?sso=denied`; the CSP names only the SmartVideo origins; the database has 107 tables, the seeded operator organization and 0 users; the first backup was written; and the pod scaled to zero and woke in about 8 seconds with its data intact (Postgres reports an unclean shutdown on each sleep and recovers in under a second, so backups are taken while awake). Password reset and email verification are switched off in the image from this version on (they answered `200` before).
+
+**Not yet tested:** a real sign-in from SmartVideo (it would create a user in the live database), the proxy in front of the pod, sending real email, LinkedIn through Unipile, and the call worker.
 
 ## Known limits
 - Each customer has one private workspace; team invitations are not offered.

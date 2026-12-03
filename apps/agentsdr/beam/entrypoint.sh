@@ -13,15 +13,17 @@ case "${BETTER_AUTH_SECRET}${INTEGRATION_CREDENTIALS_KEY}${UNSUBSCRIBE_SECRET}" 
 
 mkdir -p "$DATA/pg"; chown -R postgres:postgres "$DATA/pg"; chmod 700 "$DATA/pg"
 as_pg() { runuser -u postgres -- "$@"; }
-# Backups: a dump on the durable disk, newest 7 kept. The pod scales to zero after idle time, so a plain "sleep 24 h" loop would almost never
-# run: take one at start, every 6 hours while awake, and just before a clean stop, each only if the newest is older than 20 hours.
+# Backups: a dump on the durable disk, newest 36 kept. The pod scales to zero after idle time, and Beam stops it WITHOUT a clean shutdown (no signal
+# reaches this script: measured on a real deployment), so there is no "back up when stopping". Instead: a dump at start, then every 2 hours while
+# awake, each only if the newest is older than 2 hours. Postgres recovers by itself from the unclean stop (under a second), so the data is safe; the
+# dumps are for disasters. The durable disk is Beam's only copy: copy them off it (R2/S3) if the data matters.
 backup() {
   mkdir -p "$DATA/backups"
   f="$DATA/backups/agentsdr-$(date -u +%Y%m%d-%H%M%S).sql.gz"
   pg_dump "$DATABASE_URL" | gzip > "$f" || rm -f "$f"
-  ls -1t "$DATA"/backups/agentsdr-*.sql.gz 2>/dev/null | tail -n +8 | xargs -r rm -f || true
+  ls -1t "$DATA"/backups/agentsdr-*.sql.gz 2>/dev/null | tail -n +37 | xargs -r rm -f || true
 }
-recent_backup() { [ -n "$(find "$DATA/backups" -name 'agentsdr-*.sql.gz' -mmin -1200 2>/dev/null | head -n 1)" ]; }
+recent_backup() { [ -n "$(find "$DATA/backups" -name 'agentsdr-*.sql.gz' -mmin -120 2>/dev/null | head -n 1)" ]; }
 stop() { ( recent_backup || timeout 60 bash -c "set -o pipefail; $(declare -f backup); backup" ) 2>/dev/null || true; as_pg "$PGBIN/pg_ctl" -D "$DATA/pg" -m fast stop 2>/dev/null || true; [ -z "${app:-}" ] || kill "$app" 2>/dev/null || true; }
 trap 'stop; exit 0' TERM INT
 
@@ -48,7 +50,7 @@ bun scripts/db/setup.ts --if-empty
 psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -f /app/beam-post-setup.sql
 
 # Restore: gunzip -c /data/backups/<file>.sql.gz | psql "$DATABASE_URL"
-( recent_backup || backup; while true; do sleep 21600; recent_backup || backup; done ) &
+( recent_backup || backup; while true; do sleep 7200; recent_backup || backup; done ) &
 
 bun server.js &
 app=$!

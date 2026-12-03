@@ -7,6 +7,7 @@ import { randomBytes } from "node:crypto";
 import * as z from "zod";
 import { db } from "@/lib/db";
 import { slugify } from "./slug";
+import { startedByEmbeddingSite } from "./embedCheck";
 import { consumeTokenId, verifySsoToken, type SsoClaims } from "./ssoToken";
 import { accounts, members, organizations, users } from "./schema";
 
@@ -101,15 +102,6 @@ export async function ensureWorkspaceUser(claims: SsoClaims): Promise<string> {
     }
     return userId;
   });
-}
-
-/**
- * Only SmartVideo's own page may start a sign-in: the browser must be loading this URL as an iframe from the same site.
- * Without this, a link in an email or on another site could sign a visitor in to someone else's workspace.
- */
-function startedByEmbeddingSite(headers: Headers | undefined): boolean {
-  const site = headers?.get("sec-fetch-site");
-  return headers?.get("sec-fetch-dest") === "iframe" && (site === "same-site" || site === "same-origin");
 }
 
 export const clerkSso = () => ({
