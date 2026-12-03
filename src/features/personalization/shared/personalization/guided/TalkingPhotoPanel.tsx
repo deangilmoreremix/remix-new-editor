@@ -15,9 +15,9 @@ const MAX_SIDE = 720
  * short video where the mouth moves with the speech. This is simple 2D mouth animation, not realistic lip sync and not a re-rendering of a real video.
  * Everything runs in this browser. The video carries an "AI-generated" label. Only use photos of people who have given permission.
  */
-export function TalkingPhotoPanel(): React.JSX.Element {
+export function TalkingPhotoPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
   const { ensure, state } = useLocalVoice()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(defaultOpen)
   const [consent, setConsent] = useState(false)
   const [script, setScript] = useState('Hi, I made this video for you.')
   const [voice, setVoice] = useState(KOKORO_VOICES[0].id)
