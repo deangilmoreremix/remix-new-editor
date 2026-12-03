@@ -265,7 +265,7 @@ describe('Preview and approve hand-off', () => {
 
   it('maps details to the modal client profile', async () => {
     const { clientFromDetails } = await import('../personalizeHandoff.js');
-    expect(clientFromDetails({ inputs: { firstName: 'Dana', company: 'Globex', painPoint: 'Book more demos' }, website: 'https://globex.com/' }))
-      .toEqual({ name: 'Dana', businessName: 'Globex', callToAction: 'Book more demos', website: 'https://globex.com/' });
+    expect(clientFromDetails({ inputs: { firstName: 'Dana', company: 'Globex', title: 'CEO', painPoint: 'Book more demos' }, website: 'https://globex.com/' }))
+      .toEqual({ name: 'Dana', businessName: 'Globex', productService: 'CEO', callToAction: 'Book more demos', offer: 'Book more demos', website: 'https://globex.com/' });
   });
 });

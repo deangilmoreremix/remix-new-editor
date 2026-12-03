@@ -14,7 +14,9 @@ export function clientFromDetails({ inputs = {}, website = '', brand = null } = 
   const client = {};
   if (v.firstName) client.name = v.firstName;
   if (v.company) client.businessName = v.company;
-  if (v.painPoint) client.callToAction = v.painPoint;
+  // Role and the offer/message feed the editor's headline and offer layers (same mapping as the practice studio).
+  if (v.title) client.productService = v.title;
+  if (v.painPoint) { client.callToAction = v.painPoint; client.offer = v.painPoint; }
   if (website) client.website = website;
   // The colour picked in the sidebar becomes the editor's brand colour, so step 4 matches what the visitor already saw.
   if (/^#[0-9a-f]{6}$/i.test(brand?.accent || '')) client.brandColors = { primary: brand.accent };
