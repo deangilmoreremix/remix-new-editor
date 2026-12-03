@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 // not in the Docker build. Also pins what the patches must achieve.
 const APP = join(import.meta.dir, "..");
 const FILES = [
-  "src/lib/auth/server.ts", "src/lib/auth/setup.ts", "next.config.ts", "src/components/linkedin/HostedAuth.tsx",
+  "src/lib/auth/server.ts", "src/lib/auth/setup.ts", "next.config.ts", "src/components/linkedin/HostedAuth.tsx", "src/components/theme/ThemeProvider.tsx",
   "extensions/whatsapp-recorder/src/origins.ts", "extensions/whatsapp-recorder/src/background.ts", "extensions/whatsapp-recorder/static/manifest.json",
 ];
 const run = (root: string, ...args: string[]) => {
@@ -71,6 +71,7 @@ describe("host/apply.mjs on the vendored upstream files", () => {
   });
   test("connecting LinkedIn / WhatsApp opens in a new tab when framed", () => {
     expect(read(root, "src/components/linkedin/HostedAuth.tsx")).toContain('window.open(data.url as string, "_blank")');
+    expect(read(root, "src/components/theme/ThemeProvider.tsx")).toContain('DEFAULT_PREFERENCE: ThemePreference = "dark"');
   });
   test("an anchor that no longer matches fails loudly instead of leaving a login open", () => {
     const broken = mkdtempSync(join(tmpdir(), "agentsdr-host-broken-"));

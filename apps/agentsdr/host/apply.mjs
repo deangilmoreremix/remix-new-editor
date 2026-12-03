@@ -35,6 +35,9 @@ const PATCHES = [
   // Only the SmartVideo sites may frame the app (clickjacking).
   ["next.config.ts", "  async redirects() {", `  async headers() {\n    return [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors ${frameAncestors.join(" ")}" }] }];\n  },\n\n  async redirects() {`, "frame-ancestors", "auth"],
 
+  // Dark by default (SmartVideo is dark; the app already ships the full palette). A person who picked light or system in Settings keeps it.
+  ["src/components/theme/ThemeProvider.tsx", 'const DEFAULT_PREFERENCE: ThemePreference = "light";', 'const DEFAULT_PREFERENCE: ThemePreference = "dark"; // SmartVideo default', 'DEFAULT_PREFERENCE: ThemePreference = "dark"', "ui"],
+
   // ---- the SmartVideo-hosted setup: things that break when the app runs on its own address inside an iframe ----
   // Connecting LinkedIn / WhatsApp sends the whole window to Unipile's wizard, whose captcha and OAuth screens do not work in a frame:
   // open it in a new tab when framed, and only take over the (top) page if the browser blocks the tab.
