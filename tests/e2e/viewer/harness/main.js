@@ -96,6 +96,16 @@ window.h = {
     return true;
   },
 
+  /** A studio-style result card: a plain <video> upgraded to the shared viewer by the real helper every converted studio uses. */
+  async mountStudioResult(opts = {}) {
+    const { upgradeResultVideo, releaseResultViewer } = await import('/src/components/studio/resultViewer.js');
+    const root = document.getElementById('root');
+    if (window.__studioHandle) releaseResultViewer(window.__studioHandle);
+    root.innerHTML = '<div id="studio-card" style="width:560px;padding:16px;background:#0b0d10;border-radius:16px"><video id="plain" src="' + FIXTURE + '" controls style="width:100%"></video><a id="dl" href="' + FIXTURE + '" download>Download Video</a></div>';
+    window.__studioHandle = opts.skip ? null : upgradeResultVideo(document.getElementById('plain'), { url: FIXTURE, autoplay: false, loop: false });
+    return !!window.__studioHandle;
+  },
+
   /** The real side-by-side Before/After preview (Before follows the After's viewing-only picture and zoom). */
   async mountBeforeAfter() {
     const { BeforeAfterPreview } = await import('/src/features/personalization/shared/personalization/preview/BeforeAfterPreview.tsx');
