@@ -4,6 +4,7 @@
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { mediaDownload } from '../lib/mediaDownloadClient.js';
 import { uploadToContentLibrary } from '../lib/contentLibrary.js';
+import { openVidbeeSession } from '../lib/vidbeeSession.js';
 
 const backendBase = () => {
   // VITE_VIDBEE_BACKEND_URL points only SmartVidDownloader at the Beam backend; the shared VITE_BACKEND_URL also switches VideoDB, stock media, Director, etc.
@@ -94,8 +95,14 @@ export function MediaHubPage() {
       }
       const token = await accessToken();
       if (!token) throw new Error('Sign in to use SmartVidDownloader.');
-      const res = await fetch(`${base}/api/vidbee/session`, { method: 'POST', credentials: 'include', headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `SmartVidDownloader unavailable (${res.status})`);
+      // The gate scales to zero when idle, so the first request can wait on a cold start; say so rather than failing.
+      await openVidbeeSession({
+        base,
+        token,
+        onWaiting: () => {
+          if (!iframe) note.textContent = 'Starting SmartVidDownloader… this can take up to a minute after a quiet period.';
+        },
+      });
       if (iframe) { iframe.src = frameUrl(`${base}/vidbee/?brand=remix`); return; }
       // Light / Dark / System is switched inside VidBee itself (title-bar button, or Settings → Theme).
       iframe = document.createElement('iframe');
