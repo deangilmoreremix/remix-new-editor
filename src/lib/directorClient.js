@@ -12,10 +12,46 @@
 import { io } from 'socket.io-client';
 
 const DIRECTOR_BASE = '/director-api'; // Vite proxy -> Director backend (localhost:8000 / Render)
-const DIRECTOR_SOCKET_URL =
+const DIRECTOR_SOCKET_URL_OVERRIDE =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_DIRECTOR_SOCKET_URL) ||
   (typeof process !== 'undefined' && process.env && process.env.VITE_DIRECTOR_SOCKET_URL) ||
-  `${DIRECTOR_BASE}/chat`;
+  '';
+
+// A scaled-to-zero Beam service takes about a minute to start; the proxy answers 503 {starting:true} meanwhile.
+const DIRECTOR_WAKE_MS = 90_000;
+const sleep = (ms, signal) => new Promise((resolve, reject) => {
+  const t = setTimeout(resolve, ms);
+  signal?.addEventListener?.('abort', () => { clearTimeout(t); reject(new Error('aborted')); }, { once: true });
+});
+
+/** fetch through the proxy, waiting while the backend reports that it is starting. onWaking(true|false) drives a "starting" UI. */
+export async function directorFetch(path, init = {}, { signal, onWaking, wakeMs = DIRECTOR_WAKE_MS, fetchImpl = globalThis.fetch } = {}) {
+  const until = Date.now() + wakeMs;
+  let waking = false;
+  try {
+    for (;;) {
+      const res = await fetchImpl(`${DIRECTOR_BASE}${path}`, { ...init, signal });
+      if (res.status !== 503 || Date.now() >= until) return res;
+      const body = await res.clone().json().catch(() => ({}));
+      if (!body.starting) return res;
+      if (!waking) { waking = true; onWaking?.(true); }
+      const retryAfter = Number(res.headers.get('Retry-After')) || 5;
+      await sleep(Math.min(retryAfter * 1000, Math.max(0, until - Date.now())), signal);
+    }
+  } finally {
+    if (waking) onWaking?.(false);
+  }
+}
+
+/** Where the chat socket connects: an explicit VITE_DIRECTOR_SOCKET_URL, else the backend's current address from the proxy. */
+export async function resolveDirectorSocketUrl({ signal, fetchImpl } = {}) {
+  if (DIRECTOR_SOCKET_URL_OVERRIDE) return DIRECTOR_SOCKET_URL_OVERRIDE;
+  const res = await directorFetch('/_endpoint', { method: 'GET', cache: 'no-store' }, { signal, fetchImpl });
+  if (!res.ok) throw new Error(`Director is not available (${res.status})`);
+  const { url } = await res.json();
+  if (!url) throw new Error('Director address is not registered');
+  return url;
+}
 const DEFAULT_COLLECTION_ID = 'default';
 const AGENT_TIMEOUT_MS = 180000; // 3 min
 
@@ -78,12 +114,11 @@ export function normalizeDirectorResult(raw, agent) {
 async function postJson(path, body, { signal } = {}) {
   let res;
   try {
-    res = await fetch(`${DIRECTOR_BASE}${path}`, {
+    res = await directorFetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-      signal,
-    });
+    }, { signal });
   } catch (err) {
     throw new Error(`Director request to ${path} failed: ${err.message}`);
   }
@@ -101,7 +136,7 @@ async function postJson(path, body, { signal } = {}) {
 async function getJson(path, { signal } = {}) {
   let res;
   try {
-    res = await fetch(`${DIRECTOR_BASE}${path}`, { method: 'GET', signal });
+    res = await directorFetch(path, { method: 'GET' }, { signal });
   } catch (err) {
     throw new Error(`Director request to ${path} failed: ${err.message}`);
   }
@@ -201,8 +236,10 @@ export function invokeDirectorAgent({
     ...params,
   };
 
-  return new Promise((resolve, reject) => {
-    const socket = io(DIRECTOR_SOCKET_URL, {
+  // The chat namespace is /chat on the backend's own address (Netlify functions cannot hold a websocket).
+  return resolveDirectorSocketUrl({ signal }).then((socketBase) => new Promise((resolve, reject) => {
+    const socketUrl = DIRECTOR_SOCKET_URL_OVERRIDE ? socketBase : `${socketBase.replace(/\/$/, '')}/chat`;
+    const socket = io(socketUrl, {
       transports: ['websocket', 'polling'],
       reconnection: false,
       timeout: 15000,
@@ -256,7 +293,7 @@ export function invokeDirectorAgent({
         finish(reject, new Error(`Director agent "${agent}" disconnected before completing`));
       }
     });
-  });
+  }));
 }
 
 /**

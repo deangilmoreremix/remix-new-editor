@@ -24,6 +24,7 @@
     "check:ask-index": "node scripts/build-ask-index.mjs --check",
     "test": "vitest",
     "test:media-download": "node --test backend/services/mediaDownloadProxy.nodetest.mjs backend/services/serviceEndpoint.nodetest.mjs scripts/beam-deploy-registered.nodetest.mjs && vitest run src/test/media-download.test.js",
+    "test:director-proxy": "node --test netlify/functions/_shared/directorProxy.nodetest.mjs",
     "test:vidbee-gate": "node --test backend/services/vidbeeProxy.nodetest.mjs apps/vidbee/apps/web/user-apis.nodetest.mjs apps/vidbee/apps/web/server.peruser.nodetest.mjs apps/vidbee/apps/desktop/host/access-token.nodetest.mjs apps/vidbee/apps/desktop/host/media-access.nodetest.mjs apps/vidbee/apps/desktop/host/net-fetch.nodetest.mjs apps/vidbee/apps/desktop/host/export-path.nodetest.mjs apps/vidbee/apps/desktop/host/ipc-binary.nodetest.mjs apps/vidbee/apps/desktop/host/pdf-export.nodetest.mjs apps/vidbee/apps/desktop/host/hub-routing.nodetest.mjs",
     "vidbee:install": "cd apps/vidbee && npm run install:vidbee",
     "vidbee:setup": "cd apps/vidbee && npm run setup",
