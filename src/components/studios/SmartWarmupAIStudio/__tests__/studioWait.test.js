@@ -98,4 +98,18 @@ describe('SmartWarmupAIStudio for everyone', () => {
     expect(el.querySelector('[data-swai-status]').textContent).toMatch(/still starting.*Try again/);
     el.cleanup();
   });
+  it('keeps the view a buyer moved to on the sample screens when their live data arrives', async () => {
+    const release = stubNetwork();
+    vi.stubGlobal('Clerk', buyer);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    const sample = frame(el, 'app');
+    expect(sample.src).toContain('swai_demo=1');
+    Object.defineProperty(sample, 'contentWindow', { value: { location: { pathname: '/smartwarmupai-app/app/contacts' } } });
+    release();
+    await flush();
+    expect(frame(el, 'app').src).toContain('/smartwarmupai-app/app/contacts?swai_demo=0');
+    el.cleanup();
+  });
 });

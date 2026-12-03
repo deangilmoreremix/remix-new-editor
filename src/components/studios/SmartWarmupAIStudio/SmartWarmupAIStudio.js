@@ -99,6 +99,20 @@ export async function whenClerkReady({ maxMs = 15000, stepMs = 250, sleep = (ms)
   }
 }
 
+/**
+ * The dashboard view to reopen on live data: the top-level view the person is on in the sample screens (a sample
+ * record's own page has no live twin, so it goes back to its list), or `fallback` when the frame can't be read.
+ */
+export function liveViewSrc(pathname, fallback) {
+  const path = String(pathname || '');
+  if (!path.startsWith(`${APP}/app/`)) return fallback;
+  const inside = path.slice(APP.length);
+  const view = Object.values(VIEW_ROUTES)
+    .filter((route) => inside === route || inside.startsWith(`${route}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  return view ? `${APP}${view}` : fallback;
+}
+
 // ?swai_demo=1 opens the recorded demo data with no sign-in; ?swai_demo=0 the live data (apps/smartwarmupai-brand/live-config.js).
 const withDemoFlag = (src, on) => `${src}${src.includes('?') ? '&' : '?'}swai_demo=${on ? 1 : 0}`;
 
@@ -207,7 +221,14 @@ export function SmartWarmupAIStudio() {
     if (disposed) return;
     goingLive = false;
     // Only a backend that answered gets the live address; anything else keeps the sample screens showing.
-    if (up) { setStatus(''); loadApp(withDemoFlag(appSrc, false)); return; }
+    if (up) {
+      setStatus('');
+      // Keep the view they moved to while the backend woke (same-origin frame, so its address is readable).
+      let here = '';
+      try { here = frames.app?.contentWindow?.location?.pathname || ''; } catch { /* not readable: start view */ }
+      loadApp(withDemoFlag(liveViewSrc(here, appSrc), false));
+      return;
+    }
     // A demo-only build has no live data to move to: the sample screens are all there is, so stop here for good.
     if (demoBuild) { noLiveData = true; setStatus(''); return; }
     setStatus('Your live data is still starting.', actionButton('Try again', () => goLive()));
