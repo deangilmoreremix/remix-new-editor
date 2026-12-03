@@ -36,13 +36,13 @@ describe('recast notifications', () => {
     result.current // nothing is restored for demo-2, so nothing is announced
     expect(sent()).toHaveLength(0)
   })
-  it('a failed recast is recorded as high priority with the provider message and no prompt text', async () => {
+  it('a failed recast is recorded as high priority with fixed wording (no provider text) and no prompt text', async () => {
     saveRecastJob(stored()); muapi.resumeGeneration.mockRejectedValue(new Error('Generation failed: face not found'))
     const { result } = renderHook(() => useRecastJob({ apiKey: 'k', sourceId: 'demo-1', ownerKey: OWNER, onDone: vi.fn() }))
     await waitFor(() => expect(result.current.job?.status).toBe('error'))
     const failed = sent().filter((e) => e.type === 'personalize.recast.failed')
     expect(failed).toHaveLength(1)
-    expect(failed[0]).toMatchObject({ priority: 'high', message: 'Generation failed: face not found', dedupe: 'personalize:recast:recast_1:failed' })
+    expect(failed[0]).toMatchObject({ priority: 'high', message: 'It did not finish.', dedupe: 'personalize:recast:recast_1:failed' })
     expect(JSON.stringify(notify.mock.calls)).not.toContain('private prompt')
   })
   it('a recast that returns no video is a failure, not a success', async () => {

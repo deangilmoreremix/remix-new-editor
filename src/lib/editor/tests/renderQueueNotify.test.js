@@ -25,14 +25,14 @@ describe('render queue notifications', () => {
     const job = enqueueRender({ videoUrl: 'blob:in', label: 'Promo' });
     processNextJob(); await settle();
     const failed = notify.mock.calls.map((c) => c[0]).find((e) => e.type === 'studio.render.failed');
-    expect(failed).toMatchObject({ title: 'Render failed', message: 'Your video render: encoder crashed', priority: 'high', replaces: `render.queue:${job.id}`, dedupe: `render.queue:${job.id}:failed` });
+    expect(failed).toMatchObject({ title: 'Render failed', message: 'Your video render did not finish.', priority: 'high', replaces: `render.queue:${job.id}`, dedupe: `render.queue:${job.id}:failed` });
     expect(notify.mock.calls.some((c) => c[0].type === 'studio.render.completed')).toBe(false);
   });
   it('no renderer available is a real failure and is reported, never a fake success', async () => {
     enqueueRender({ videoUrl: 'blob:in', label: 'No renderer' });
     processNextJob(); await settle();
     expect(notify.mock.calls.map((c) => c[0].type)).toEqual(['studio.render.failed']);
-    expect(notify.mock.calls[0][0].message).toContain('No renderer available');
+    expect(notify.mock.calls[0][0].message).toBe('Your video render did not finish.');
   });
   it('a renderer that returns no output is a failure, not a completion', async () => {
     setRenderExecutor(async () => ({}));
@@ -50,8 +50,8 @@ describe('render queue notifications', () => {
     expect(renderQueueEvent('completed', { id: 'z' })).toBeNull(); notify.mockImplementation(() => ({ id: 'x' }));
   });
   it('long error text is clipped', () => {
-    renderQueueEvent('failed', { id: 'j', title: 'T'.repeat(300) }, 'E'.repeat(500));
-    const e = notify.mock.calls[0][0]; expect(e.message.length).toBeLessThanOrEqual(40 + 2 + 100);
+    renderQueueEvent('failed', { id: 'j', title: 'T'.repeat(300) }, 'prospect.py/about ' + 'E'.repeat(500));
+    const e = notify.mock.calls[0][0]; expect(e.message).toBe('Your video render did not finish.'); expect(JSON.stringify(e)).not.toMatch(/EEEE|prospect/);
   });
   it('the job title is the prompt: it never reaches any notification', () => {
     for (const kind of ['progress', 'completed', 'failed']) renderQueueEvent(kind, { id: 'p', title: 'Make a spot for Acme Dental', label: 'Acme Dental' }, 'boom');

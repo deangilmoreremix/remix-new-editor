@@ -16,7 +16,7 @@ export function renderQueueEvent(kind, job, detail) {
     const base = { category: 'video_production', route: '/render', url: '/render', resourceType: 'render', resourceId: String(job?.id || ''), awayOnly: true };
     if (kind === 'progress') return notifyOwner({ ...base, type: 'studio.render.progress', title: 'Rendering video', message: name, progress: Math.min(0.99, Math.max(0, Number(detail) / 100 || 0)), dedupe: key });
     if (kind === 'completed') return notifyOwner({ ...base, type: 'studio.render.completed', title: 'Render ready', message: `${name} finished.`, progress: 1, dedupe: key });
-    return notifyOwner({ ...base, type: 'studio.render.failed', title: 'Render failed', message: `${name}: ${String(detail || 'The render did not finish.').slice(0, 100)}`, priority: 'high', replaces: key, dedupe: `${key}:failed` });
+    return notifyOwner({ ...base, type: 'studio.render.failed', title: 'Render failed', message: `${name} did not finish.`, priority: 'high', replaces: key, dedupe: `${key}:failed` });
   } catch { return null; }
 }
 

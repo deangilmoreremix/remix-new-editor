@@ -20,9 +20,9 @@ describe('personalization run notices', () => {
     const a = mk({ viewMode: 'advanced' })
     a.n.complete({ kind: 'image' }); a.n.fail(new Error('Provider timed out'), 'Generation')
     expect(a.sent[0]).toMatchObject({ title: 'Personalized image ready', message: 'Your image finished. Open Personalizer to review and publish it.' })
-    expect(a.sent[1]).toMatchObject({ type: 'personalize.generate.failed', priority: 'high', message: 'Generation: Provider timed out', dedupe: 'personalize:generate:src1:abc:failed' })
+    expect(a.sent[1]).toMatchObject({ type: 'personalize.generate.failed', priority: 'high', message: 'Generation: It did not finish.', dedupe: 'personalize:generate:src1:abc:failed' })
     const s = mk(); s.n.fail(new Error('Provider timed out'), 'Generation')
-    expect(s.sent[0].message).toBe('Provider timed out')
+    expect(s.sent[0].message).toBe('It did not finish.')
   })
 
   it('is only shown as a toast when the modal is closed (the modal has its own progress), and always recorded', () => {
@@ -41,7 +41,7 @@ describe('personalization run notices', () => {
   it('the branded render says it was downloaded; the branding retry has its own wording', () => {
     const f = mk({ flow: 'final' }); f.n.complete({ kind: 'video', downloaded: true }); f.n.fail('Render stopped', 'Render')
     expect(f.sent[0]).toMatchObject({ type: 'personalize.final.completed', message: 'Your video finished and was downloaded.' })
-    expect(f.sent[1]).toMatchObject({ title: 'Branded video did not finish', message: 'Render stopped' })
+    expect(f.sent[1]).toMatchObject({ title: 'Branded video did not finish', message: 'It did not finish.' })
     const b = mk({ flow: 'branding' }); b.n.complete({ kind: 'video' }); b.n.fail(new Error('x'))
     expect(b.sent[0].title).toBe('Branding updated'); expect(b.sent[1].title).toBe('Branding failed')
   })
@@ -68,5 +68,10 @@ describe('personalization run notices', () => {
     open = false
     n.batch({ count: 2, failed: 0 })
     expect(sent[0]).toMatchObject({ type: 'personalize.assets.completed', awayOnly: false })
+  })
+
+  it('never forwards error text, so a website address in it cannot reach an alert', () => {
+    const { n, sent } = mk({ viewMode: 'advanced' }); n.fail(new Error('Could not open prospect.py/about'), 'Generation')
+    expect(JSON.stringify(sent[0])).not.toMatch(/prospect|Could not open/)
   })
 })

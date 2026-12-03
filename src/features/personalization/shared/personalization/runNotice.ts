@@ -13,7 +13,6 @@ export type RunFlow = 'generate' | 'final' | 'branding' | 'recast' | 'assets'
 export type RunMode = 'simple' | 'advanced' | string
 
 const FLOW_LABEL: Record<RunFlow, string> = { generate: 'Personalized', final: 'Branded video', branding: 'Branding', recast: 'Recast', assets: 'Assets' }
-const clip = (s: unknown, n: number) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n)
 
 export function personalizationRunNotice(opts: { flow: RunFlow; viewMode?: RunMode; runId: string; isModalOpen: () => boolean; notify?: Notify }) {
   const notify = opts.notify ?? (busNotify as unknown as Notify)
@@ -44,7 +43,9 @@ export function personalizationRunNotice(opts: { flow: RunFlow; viewMode?: RunMo
     },
     fail(error: unknown, stage?: string) {
       safe(() => {
-        const detail = clip((error as { message?: string })?.message ?? error, 140) || 'It did not finish.'
+        // Fixed wording only: provider/error text can carry a business name or a website address, which must not reach a lock screen.
+        void error
+        const detail = 'It did not finish.'
         notify({ ...base(), type: `personalize.${opts.flow}.failed`, title: `${FLOW_LABEL[opts.flow]} ${opts.flow === 'branding' ? 'failed' : 'did not finish'}`,
           message: advanced && stage ? `${stage}: ${detail}` : detail, priority: 'high', dedupe: `${key}:failed` })
       })
