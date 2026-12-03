@@ -23,9 +23,23 @@ describe('openVidbeeSession', () => {
     let calls = 0;
     await expect(openVidbeeSession({
       base: 'https://gate', token: 't', ...c,
-      fetchImpl: async () => { calls += 1; return reply(403, { error: 'Not on the allowlist' }); },
-    })).rejects.toThrow('Not on the allowlist');
+      fetchImpl: async () => { calls += 1; return reply(403, { error: 'Refused' }); },
+    })).rejects.toThrow('Refused');
     expect(calls).toBe(1);
+  });
+
+  it('marks a 403 for someone who has not bought, so the page offers the upgrade', async () => {
+    const c = clock();
+    const err = await openVidbeeSession({
+      base: 'https://gate', token: 't', ...c,
+      fetchImpl: async () => reply(403, { error: 'Part of full access', upgrade: true }),
+    }).catch((e) => e);
+    expect(err.upgrade).toBe(true);
+    const plain = await openVidbeeSession({
+      base: 'https://gate', token: 't', ...c,
+      fetchImpl: async () => reply(403, { error: 'Refused' }),
+    }).catch((e) => e);
+    expect(plain.upgrade).toBeUndefined();
   });
 
   it('gives up after maxMs with a clear message', async () => {

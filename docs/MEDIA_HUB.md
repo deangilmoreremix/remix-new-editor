@@ -23,13 +23,13 @@ npm run vidbee:install     # pnpm install (Electron binary download skipped)
 npm run vidbee:setup       # links the server's yt-dlp / ffmpeg / ffprobe / node into apps/vidbee/apps/desktop/resources
 npm run vidbee:build       # esbuild (main process + workers) + Vite (renderer), base path /vidbee
 npm run vidbee:start       # VIDBEE_PORT=3300 VIDBEE_DATA_DIR=… VIDBEE_DOWNLOAD_DIR=…  (optional: VIDBEE_HOST, VIDBEE_BASE_PATH)
-# Express backend: VIDBEE_WEB_URL=http://127.0.0.1:3300 VIDBEE_ALLOWED_USERS="<user id or email>,…"
+# Express backend: VIDBEE_WEB_URL=http://127.0.0.1:3300 VIDBEE_PER_USER=1
 ```
 
 ## Access control (important)
 Upstream VidBee is single-user and has no login; it can browse server folders, change its download directory and run an AI agent with tools.
 The host server is therefore only reachable through `backend/services/vidbeeProxy.js` (Supabase JWT + cookie session). Everything except the built static assets requires a signed-in, allow-listed user
-(`VIDBEE_ALLOWED_USERS`, user id or email; **unset = nobody, or every signed-in user when `VIDBEE_PER_USER=1` (set it on the backend too)**). With the shared desktop host below, all allowed users share one library, queue, AI provider key and agent history, so leave `VIDBEE_ALLOWED_USERS` set there.
+(buyers of SmartVideo full access, and only when `VIDBEE_PER_USER=1` is set on the backend too; nobody otherwise). The shared desktop host below has one library for everyone, so it stays closed there.
 The Beam web edition can instead give **each user a private library** (`VIDBEE_PER_USER=1`, see `docs/BEAM_DEPLOY.md`): the gate sends an opaque per-user id (`x-smartvid-user`) and each user gets their own API with their own downloads, queue, history and settings.
 The bridge binds to 127.0.0.1 by default; expose it only through the gate.
 

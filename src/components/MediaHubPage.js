@@ -1,6 +1,7 @@
 // SmartVidDownloader (formerly Media Hub) — hosts the vendored upstream VidBee web app (apps/vidbee) in an iframe.
 // Like BrandStudioIframe this is a shell: all download / queue / RSS / transcription UI is upstream's.
-// Access: the backend gate (backend/services/vidbeeProxy.js) issues a short-lived cookie after auth + allowlist.
+// Access: the backend gate (backend/services/vidbeeProxy.js) issues a short-lived cookie to buyers of SmartVideo full access.
+// Visitors and signed-in users who have not bought see an inline note with Sign in / Unlock, never an error.
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { mediaDownload } from '../lib/mediaDownloadClient.js';
 import { uploadToContentLibrary } from '../lib/contentLibrary.js';
@@ -15,10 +16,10 @@ const backendBase = () => {
   return '';
 };
 
-async function accessToken() {
+async function accessToken(opts) {
   try {
     const { getSupabaseAccessToken } = await import('../lib/supabase.js');
-    return await getSupabaseAccessToken();
+    return await getSupabaseAccessToken(opts);
   } catch {
     return null;
   }
@@ -67,6 +68,38 @@ export function MediaHubPage() {
     note.appendChild(box);
   };
 
+  // Not signed in, or signed in without SmartVideo full access: offer the way in instead of an error. The upgrade
+  // screen signs visitors in or shows the plans; after a purchase the next session request needs a fresh token, because
+  // the paid flag (sv_paid) is minted into it.
+  let refreshToken = false;
+  const showLocked = (signedIn) => {
+    if (iframe) { iframe.replaceWith(note); iframe = null; }
+    note.replaceChildren();
+    note.style.color = '#a1a1aa';
+    const box = document.createElement('div');
+    box.className = 'flex flex-col items-center gap-3 max-w-md';
+    box.setAttribute('data-vidbee-locked', signedIn ? 'upgrade' : 'signin');
+    const title = document.createElement('div');
+    title.className = 'text-base font-bold text-white';
+    title.textContent = 'SmartVidDownloader';
+    const text = document.createElement('div');
+    text.textContent = signedIn
+      ? 'Download, transcribe and save videos from YouTube and 1000+ sites. It is part of SmartVideo full access.'
+      : 'Download, transcribe and save videos from YouTube and 1000+ sites. Sign in with SmartVideo full access to use it.';
+    const unlock = document.createElement('button');
+    unlock.type = 'button';
+    unlock.textContent = signedIn ? 'Unlock' : 'Sign in';
+    unlock.className = 'px-4 py-2 rounded-xl text-sm font-bold';
+    unlock.style.cssText = 'background:#d9ff00;color:#000;border:0;cursor:pointer;';
+    unlock.onclick = async () => {
+      const { default: UpgradePrompt } = await import('./UpgradePrompt.js');
+      const paid = await UpgradePrompt({ feature: 'SmartVidDownloader' });
+      if (paid) { refreshToken = true; start(); }
+    };
+    box.append(title, text, unlock);
+    note.appendChild(box);
+  };
+
   // One session request at a time: the gate page's Reconnect button, the embedded app's reconnect message and Retry can
   // all fire together; later calls share the running one instead of racing it (and creating duplicate iframes).
   let inFlight = null;
@@ -93,8 +126,9 @@ export function MediaHubPage() {
         note.style.color = '#a1a1aa';
         note.textContent = 'Starting SmartVidDownloader…';
       }
-      const token = await accessToken();
-      if (!token) throw new Error('Sign in to use SmartVidDownloader.');
+      const token = await accessToken(refreshToken ? { forceRefresh: true } : undefined);
+      refreshToken = false;
+      if (!token) { showLocked(false); return; }
       // The gate scales to zero when idle, so the first request can wait on a cold start; say so rather than failing.
       await openVidbeeSession({
         base,
@@ -112,7 +146,8 @@ export function MediaHubPage() {
       iframe.setAttribute('allow', 'clipboard-write; fullscreen');
       note.replaceWith(iframe);
     } catch (e) {
-      showError(e.message);
+      if (e?.upgrade) showLocked(true);
+      else showError(e.message);
     }
   };
   const start = () => {

@@ -15,7 +15,11 @@ const minted = { sub: 'user_abc', aud: 'authenticated', role: 'authenticated', e
 
 describe('verifyLocalJwt (tokens minted from the Clerk session)', () => {
   it('accepts a token signed with the shared secret and uses sub as the user id', () => {
-    assert.deepEqual(verifyLocalJwt(sign(minted), SECRET, NOW), { ok: true, user: { id: 'user_abc', email: null } });
+    assert.deepEqual(verifyLocalJwt(sign(minted), SECRET, NOW), { ok: true, user: { id: 'user_abc', email: null, paid: false } });
+  });
+  it('marks buyers paid only when the minted token says sv_paid: true', () => {
+    assert.equal(verifyLocalJwt(sign({ ...minted, sv_paid: true }), SECRET, NOW).user.paid, true);
+    assert.equal(verifyLocalJwt(sign({ ...minted, sv_paid: 'true' }), SECRET, NOW).user.paid, false);
   });
   it('rejects another secret, an expired token and the wrong audience', () => {
     assert.equal(verifyLocalJwt(sign(minted, { secret: 'other' }), SECRET, NOW).ok, false);

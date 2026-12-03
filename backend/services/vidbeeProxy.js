@@ -3,10 +3,11 @@
  *
  * Upstream VidBee is single-tenant and has no login (it can browse server folders and change the
  * download directory), so it is only reachable through this gate:
- *   POST /api/vidbee/session  (Bearer auth + allowlist)  → sets a short-lived HttpOnly cookie
- *   ANY  /vidbee/*            (cookie required)          → streams to the VidBee web server
- * Access: only VIDBEE_ALLOWED_USERS="id1,email@x.com" (user id or email) when that is set; when it is unset, every signed-in
- * user if VIDBEE_PER_USER=1, otherwise nobody (development: everyone).
+ *   POST /api/vidbee/session  (Bearer auth + paid access)  → sets a short-lived HttpOnly cookie
+ *   ANY  /vidbee/*            (cookie required)             → streams to the VidBee web server
+ * Access: anyone who bought SmartVideo full access (the `sv_paid` claim of the app's minted Supabase token, see
+ * netlify/functions/supabase-token.js), and only when each user gets a private library (VIDBEE_PER_USER=1).
+ * Development: everyone.
  * Each user gets a private library: the gate tells the web edition who is asking (`x-smartvid-user`, an opaque id
  * derived from the user id) and the web edition routes them to their own API with their own data and download folders.
  */
@@ -43,11 +44,10 @@ const readSession = (token) => {
 const readCookie = (req, name) => (req.headers.cookie || '').split(/;\s*/).map((c) => c.split('=')).find(([k]) => k === name)?.[1];
 
 export const isAllowed = (user, env = process.env) => {
-  const list = (env.VIDBEE_ALLOWED_USERS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-  // No allowlist: every signed-in user, but only when each user gets a private library (VIDBEE_PER_USER=1, also set on the
-  // web edition). Otherwise everyone would share one library, so it stays closed (open in development only).
-  if (!list.length) return env.VIDBEE_PER_USER === '1' || (env.NODE_ENV || 'development') === 'development';
-  return [user?.id, user?.email].filter(Boolean).some((v) => list.includes(String(v).toLowerCase()));
+  if ((env.NODE_ENV || 'development') === 'development') return true;
+  // Without private libraries every user would share one library, so it stays closed.
+  if (env.VIDBEE_PER_USER !== '1') return false;
+  return user?.paid === true;
 };
 
 /**
@@ -109,7 +109,7 @@ export function createVidBeeRouters({ auth }) {
   const sessionCors = cors({ origin: true, credentials: true });
   session.options('/session', sessionCors);
   session.post('/session', sessionCors, auth, (req, res) => {
-    if (!isAllowed(req.user)) return res.status(403).json({ error: 'SmartVidDownloader is not enabled for your account. Ask an admin to give you access.' });
+    if (!isAllowed(req.user)) return res.status(403).json({ error: 'SmartVidDownloader is part of SmartVideo full access.', upgrade: true });
     const secure = req.secure || req.headers['x-forwarded-proto'] === 'https';
     res.setHeader('Set-Cookie', `${COOKIE}=${issue(req.user.id)}; Path=/vidbee; HttpOnly; Max-Age=${TTL_MS / 1000}; SameSite=${secure ? 'None; Secure' : 'Lax'}`);
     res.json({ ok: true, path: '/vidbee/' });

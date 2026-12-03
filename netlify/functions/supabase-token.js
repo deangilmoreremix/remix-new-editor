@@ -7,7 +7,10 @@
 // exchanges a *verified* Clerk session JWT for a short-lived
 // Supabase-compatible JWT whose claims carry that verified identity:
 //
-//   { sub: <clerk user id>, workspace_id: <clerk org id | 'personal'>, role: 'authenticated' }
+//   { sub: <clerk user id>, workspace_id: <clerk org id | 'personal'>, role: 'authenticated', sv_paid: <bool> }
+//
+// `sv_paid` says whether the user has bought SmartVideo full access (see _shared/paidAccess.js). Services that run
+// paid actions on their own servers (the SmartVidDownloader gate) read it instead of keeping their own list of users.
 //
 // The client sends the minted token as `Authorization: Bearer <token>` on
 // every Supabase request, and the RLS policies (see
@@ -26,6 +29,7 @@
 
 import { SignJWT } from 'jose';
 import { validateSupabaseTokenClaims, withClerkAuth } from './_shared/clerkAuth.js';
+import { hasPaidAccess } from './_shared/paidAccess.js';
 
 const TOKEN_TTL_SECONDS = 60 * 60; // 1 hour — refreshed client-side well before expiry
 
@@ -76,9 +80,11 @@ async function issueSupabaseToken(event) {
   }
 
   const expiresIn = TOKEN_TTL_SECONDS;
+  const paid = await hasPaidAccess({ claims: auth.claims, userId });
   const token = await new SignJWT({
     workspace_id: workspaceId,
     role: 'authenticated',
+    sv_paid: paid,
   })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setSubject(userId)
@@ -93,6 +99,7 @@ async function issueSupabaseToken(event) {
     expires_in: expiresIn,
     sub: userId,
     workspace_id: workspaceId,
+    paid,
   });
 }
 

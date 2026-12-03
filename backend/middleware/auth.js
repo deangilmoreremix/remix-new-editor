@@ -100,7 +100,8 @@ export function verifyLocalJwt(token, secret = SUPABASE_JWT_SECRET, nowSeconds =
   if (payload.guest === true || payload.sub.startsWith('guest_')) {
     return { ok: false, status: 401, reason: 'local jwt: guest token' };
   }
-  return { ok: true, user: { id: payload.sub, email: payload.email || null } };
+  // sv_paid: netlify/functions/supabase-token.js sets it for buyers of SmartVideo full access (Clerk Billing or legacy).
+  return { ok: true, user: { id: payload.sub, email: payload.email || null, paid: payload.sv_paid === true } };
 }
 
 async function verifySupabaseToken(token) {

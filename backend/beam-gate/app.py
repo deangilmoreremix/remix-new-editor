@@ -10,7 +10,7 @@ SECRETS = [
     "VIDBEE_GATE_TOKEN",       # shared with the downloader pod; the pod refuses requests that do not carry it
     "VIDBEE_SESSION_SECRET",   # signs the 8-hour session cookie
     "VIDBEE_WEB_URL",          # the downloader pod's address (changes with every deploy of the pod)
-    "VIDBEE_ALLOWED_USERS",    # comma-separated user ids or emails allowed in; empty means nobody
+    "VIDBEE_ALLOWED_USERS",    # no longer read: access goes to buyers of SmartVideo full access (sv_paid in the minted token)
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",       # the public (publishable) key, as shipped in the web app
     "SUPABASE_JWT_SECRET",     # verifies the token smartvid.app mints from the Clerk session (same value as Netlify's)

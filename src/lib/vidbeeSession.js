@@ -28,7 +28,11 @@ export async function openVidbeeSession({
     }
     if (res && res.ok) return res;
     if (res && !WAKING.has(res.status)) {
-      throw new Error((await res.json().catch(() => ({}))).error || `SmartVidDownloader unavailable (${res.status})`);
+      const body = await res.json().catch(() => ({}));
+      const err = new Error(body.error || `SmartVidDownloader unavailable (${res.status})`);
+      // 403 + upgrade: signed in but has not bought SmartVideo full access (the page offers the upgrade, not an error).
+      if (res.status === 403 && body.upgrade === true) err.upgrade = true;
+      throw err;
     }
     if (now() >= deadline) throw new Error('SmartVidDownloader is taking too long to start. Try again in a minute.');
     if (!told) { told = true; onWaiting(); }
