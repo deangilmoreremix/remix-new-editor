@@ -22,6 +22,11 @@ describe('verifyLocalJwt (tokens minted from the Clerk session)', () => {
     assert.equal(verifyLocalJwt(sign({ ...minted, exp: NOW - 1 }), SECRET, NOW).ok, false);
     assert.equal(verifyLocalJwt(sign({ ...minted, aud: 'anon' }), SECRET, NOW).ok, false);
   });
+  it('rejects anonymous guest tokens, which share the secret but are not signed-in users', () => {
+    const guest = { ...minted, sub: 'guest_abcdefghijklmnopqrstuv', guest: true };
+    assert.equal(verifyLocalJwt(sign(guest), SECRET, NOW).ok, false);
+    assert.equal(verifyLocalJwt(sign({ ...guest, guest: undefined }), SECRET, NOW).ok, false);
+  });
   it('leaves non-HS256 tokens and an unset secret to the Supabase check', () => {
     assert.equal(verifyLocalJwt(sign(minted, { alg: 'RS256' }), SECRET, NOW), null);
     assert.equal(verifyLocalJwt(sign(minted), '', NOW), null);

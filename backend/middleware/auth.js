@@ -95,6 +95,11 @@ export function verifyLocalJwt(token, secret = SUPABASE_JWT_SECRET, nowSeconds =
   if (typeof payload.sub !== 'string' || !payload.sub) {
     return { ok: false, status: 401, reason: 'local jwt: no subject' };
   }
+  // netlify/functions/guest-token.js signs anonymous guests with the same secret and audience. A guest is not a
+  // signed-in user (GoTrue never knew them either), so this check must not let them through.
+  if (payload.guest === true || payload.sub.startsWith('guest_')) {
+    return { ok: false, status: 401, reason: 'local jwt: guest token' };
+  }
   return { ok: true, user: { id: payload.sub, email: payload.email || null } };
 }
 
