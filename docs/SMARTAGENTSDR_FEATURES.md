@@ -2,7 +2,7 @@
 
 SmartAgentSDR is the open-source AgentSDR (Kandid-ai/AgentSDR, MIT) at commit `968a4c4`, vendored **unmodified** in `apps/agentsdr` (checked
 byte-for-byte against upstream; our changes are the build-time layers in `host/` and `brand/`, and the Beam files). This page lists every upstream feature,
-what it needs, and what we changed. "Not exercised" means the code is upstream's and unchanged but has not been run against a live account here.
+what it needs, and what we changed. "Not exercised" means the code is upstream's and unchanged but has not been run against a live account here. The section "What was tested, and how" at the end says exactly what was run.
 
 Legend: **Works** = same as upstream, tested here. **Needs you** = works once the customer (or you) supplies the account or key. **Changed** = deliberately different.
 **Extra setup** = needs something we do not deploy by default.
@@ -11,8 +11,8 @@ Legend: **Works** = same as upstream, tested here. **Needs you** = works once th
 | Feature | Status |
 |---|---|
 | People and companies, one record per person, custom fields, search and filters | **Works** (tested on a fresh database and with demo data) |
-| CSV and XLSX import with merge fields, Do Not Contact across every channel | **Works** (CSV import tested through the UI; XLSX uses the same code) |
-| Tables: enrichment from 17 providers (Apollo, Hunter, Lusha, Findymail, ZeroBounce and more), AI columns, HTTP columns, formulas | **Needs you** (each customer's provider keys; the formula sandbox is upstream's; not exercised in the production image) |
+| CSV and XLSX import with merge fields, Do Not Contact across every channel | **Works** (CSV and XLSX import tested as a fresh customer) |
+| Tables: enrichment from 17 providers (Apollo, Hunter, Lusha, Findymail, ZeroBounce and more), AI columns, HTTP columns, formulas | **Needs you** for the providers (each customer's keys). **Works** for formula columns: tested in the production image layout (`HELLO WORLD` computed), which needs the pinned `lodash`/`moment`/`formulajs` files the build now includes |
 
 ## Channels
 | Feature | Status |
@@ -51,3 +51,20 @@ Legend: **Works** = same as upstream, tested here. **Needs you** = works once th
 ## Known limits of running inside SmartVideo
 - The app is shown in an iframe, so anything that opens a browser permission prompt or a Picture-in-Picture window (WhatsApp pickup alerts, the call window) may behave differently than upstream's full page. **Not verified here.**
 - Opening the app in its own tab does not sign you in (there is no login there); open it from SmartVideo.
+
+## What was tested, and how
+Run locally against a disposable Postgres 16, using the **same layout the Docker image copies** (Next standalone output + static + public + db + the two scripts), `NODE_ENV=production`, with the build-time layers applied. Customers signed in through the real SSO exchange (a fresh customer, not the seeded one).
+
+| Check | Result |
+|---|---|
+| Customer features that need no outside account (leads, companies, import, tables with formulas, sequences, pipeline, knowledge base, saved views, API keys, `/api/v1`, MCP, settings pages) | 36 of 37 passed in the first run; the remaining one (formula column) was a timing problem in the test and passed when checked directly |
+| Upstream's own test suite (`bun test --conditions=react-server`) | 1645 pass, 0 fail |
+| Tenancy proof between two SSO customers (`scripts/e2e/tenancy-isolation.ts`: 124 reads, 111 writes, 67 pages, 5 public API calls as customer B against customer A's data) | No data from A reached B. One page was flagged (`/settings/whatsapp-connection`, marker `google.com`); a fresh customer's copy of that page contains no such text, so it is a false match on a short domain string. Lines marked "row unchanged" mean a 2xx answer that changed nothing |
+| Standalone image layout boots with only the files the Dockerfile copies | Yes; the formula libraries are included |
+| Host tests (build-time layers, SSO, brand cookie, gates) | All pass in both repos |
+
+**Found and fixed:** a mutation (save, create, delete) from the browser is refused with `INVALID_ORIGIN` when the app sits behind the proxy, because the origin the browser sends (`agentsdr.smartvid.app`) is not the host the pod sees. The build-time layer now also accepts the app's own public address (`BETTER_AUTH_URL`). The patch applies and its check passes; it has **not** been exercised behind the real proxy, so confirm one save from SmartVideo after the redeploy. Until the pod is rebuilt and redeployed this fix is not live.
+
+**Dependencies:** nothing is missing from the repo. The one outside dependency is `xlsx`, which upstream installs from `cdn.sheetjs.com`; the image build needs that host reachable (the Beam build reached it).
+
+**Not tested here, and why:** real sign-in from SmartVideo, the Netlify proxy, and the Beam image under real traffic (none exist in this sandbox); anything that needs a customer's own account (mailbox sending and Gmail sync, Unipile LinkedIn and WhatsApp, OpenRouter AI drafting and enrichment keys, Cal.com, Cloudflare R2, Resend); the call worker, voice agent and Chrome extension (not deployed).
