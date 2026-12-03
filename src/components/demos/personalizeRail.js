@@ -22,7 +22,7 @@ import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as moda
 const NEON = C.cyan;
 const TAB_W = 26;
 const PANEL_W = 200;
-const SHEET_BELOW = 280; // frames narrower than this get a bottom sheet, not a side panel
+const SHEET_BELOW = 340; // frames narrower than this get a bottom sheet, not a side panel
 
 const FIELDS = [
   { key: 'firstName', label: 'First name', placeholder: 'Alex' },
@@ -197,7 +197,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
       Object.assign(tab.style, { width: `${TAB_W}px`, height: '100%', writingMode: 'vertical-rl', padding: '0', borderRadius: '0', borderTop: '0' });
     }
     // With the panel open, park the Before / After / Split bar just right of it so it stays on the visible video.
-    if (open && !sheet) Object.assign(bar.style, { left: `${PANEL_W + 8}px`, transform: 'none' });
+    if (open && !sheet) Object.assign(bar.style, { left: `${(root.offsetWidth || PANEL_W) + 8}px`, transform: 'none' });
     else Object.assign(bar.style, { left: '50%', transform: 'translateX(-50%)' });
   }
 

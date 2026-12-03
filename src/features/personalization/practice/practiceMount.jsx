@@ -303,6 +303,11 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const [tab, setTab] = useState('style')
   const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, voice: null, captionWords: null, style: { ...EMPTY_STYLE } })
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
+  // Object URLs outlive the React root, so the studio releases the music, voice and photo it created when it closes.
+  const owned = useRef({})
+  owned.current = { music: opts.music?.url, voice: opts.voice?.url, photo: photoUrl }
+  useEffect(() => () => { for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
+  const choosePhoto = (url) => { setPhotoUrl((old) => { if (old) URL.revokeObjectURL(old); return url }) }
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
   useEffect(() => {
@@ -359,7 +364,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
               </label>
             </div>
           )}
-          {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={setPhotoUrl} />}
+          {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={choosePhoto} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'sound' && <SoundTab opts={opts} set={set} clip={clip} state={state} />}
           {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
