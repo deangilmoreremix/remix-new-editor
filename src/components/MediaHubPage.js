@@ -4,6 +4,7 @@
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { mediaDownload } from '../lib/mediaDownloadClient.js';
 import { uploadToContentLibrary } from '../lib/contentLibrary.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const backendBase = () => {
   // VITE_VIDBEE_BACKEND_URL points only SmartVidDownloader at the Beam backend; the shared VITE_BACKEND_URL also switches VideoDB, stock media, Director, etc.
@@ -34,6 +35,12 @@ export function MediaHubPage() {
   const container = document.createElement('div');
   container.className = 'w-full h-full flex flex-col overflow-hidden bg-app-bg';
   mountStudioChrome(container, { currentRoute: 'media-hub' });
+
+  // Action row above the downloader: Video Pages.
+  const actions = document.createElement('div');
+  actions.className = 'flex items-center justify-end gap-2 px-4 py-2 border-b border-white/5 shrink-0';
+  actions.appendChild(createStudioVideoPagesButton({ studioId: 'media-hub' }));
+  container.appendChild(actions);
 
   const note = document.createElement('div');
   note.className = 'flex-1 flex items-center justify-center text-center p-8 text-sm';

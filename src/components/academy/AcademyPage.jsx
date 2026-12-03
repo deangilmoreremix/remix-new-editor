@@ -838,7 +838,9 @@ function AcademyApp() {
             <span className="text-sm text-white/70 truncate max-w-[60%]">{crumb}</span>
           </>
         ) : null}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-3">
+          {/* The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
+          <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
           <button
             onClick={() => navigate('apps')}
             data-help-text="Leave the Academy and go to Apps."

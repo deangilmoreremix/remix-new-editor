@@ -367,6 +367,11 @@ export function EditStudio({ embed = false } = {}) {
   galleryView.className = 'px-4 md:px-8 pt-6 pb-10';
   galleryView.dataset.editView = 'gallery';
   galleryView.appendChild(createStudioHeader('edit', 'Edit Studio', '16 AI editing tools: remove objects, backgrounds, reframe, effects and more', 'mb-5'));
+  // Video Pages on the tool gallery too (the tool view has its own in its header; only one view shows at a time).
+  const galleryActions = document.createElement('div');
+  galleryActions.className = 'flex mb-5';
+  galleryActions.appendChild(createStudioVideoPagesButton({ studioId: 'edit', getResult: () => resultUrl || '', getAsset: () => ({ type: resultKind }) }));
+  galleryView.appendChild(galleryActions);
 
   const toolGrid = document.createElement('div');
   toolGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
