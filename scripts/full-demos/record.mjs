@@ -10,6 +10,8 @@
 // placeholder key plus a stand-in signed-in user keep the studio's own key and access checks happy. The studio code
 // itself runs unchanged, so the demo shows its real controls, progress state and result screen.
 //
+// Studios that save an uploaded file need the dev server started with a fake Supabase address (the CSP allows *.supabase.co):
+//   VITE_SUPABASE_URL=https://demo.supabase.co VITE_SUPABASE_ANON_KEY=demo npm run dev
 // Needs ffmpeg on the PATH. Set PW_CHROMIUM_PATH to use an already installed Chromium.
 /* global document, window, localStorage, btoa, MutationObserver, URL */
 import { chromium } from 'playwright';
@@ -131,7 +133,9 @@ async function mockGeneration(context) {
 // ---- uploads: the studio stores picked files in Supabase storage; answer that host locally ---------------------
 async function mockStorage(context) {
   const image = fs.readFileSync(path.join(here, '../../public', IMAGE_STANDIN));
-  await context.route('https://placeholder.supabase.co/**', (route) => {
+  // The studio swaps the (stand-in) sign-in for a database token; hand it a dummy one.
+  await context.route('**/.netlify/functions/supabase-token', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify({ token: 'demo.jwt.token', expires_in: 3600 }) }));
+  await context.route('https://demo.supabase.co/**', (route) => {
     const req = route.request();
     const url = new URL(req.url());
     if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS });
@@ -141,6 +145,12 @@ async function mockStorage(context) {
       const media = { '.mp4': ['video/mp4', 'sample-video.mp4'], '.webm': ['video/mp4', 'sample-video.mp4'], '.mov': ['video/mp4', 'sample-video.mp4'], '.mp3': ['audio/mpeg', 'sample-audio.mp3'], '.wav': ['audio/mpeg', 'sample-audio.mp3'] }[ext];
       if (media) return route.fulfill({ status: 200, contentType: media[0], headers: CORS, body: fs.readFileSync(path.join(here, '../guide-videos/media', media[1])) });
       return route.fulfill({ status: 200, contentType: 'image/jpeg', headers: CORS, body: image });
+    }
+    if (req.method() === 'POST' && url.pathname.startsWith('/rest/v1/')) {
+      // A row insert: echo the row back, as the database would after saving it.
+      let row = {};
+      try { row = JSON.parse(req.postData() || '{}'); } catch { /* keep {} */ }
+      return route.fulfill({ status: 201, contentType: 'application/json', headers: CORS, body: JSON.stringify(Array.isArray(row) ? row : row) });
     }
     return route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: '[]' });
   });
@@ -168,7 +178,7 @@ async function run() {
   });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message.slice(0, 120)));
-  if (process.env.DEMO_DEBUG) { page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  [console]', m.text().slice(0, 200))); page.on('requestfailed', (r) => console.log('  [requestfailed]', r.url().slice(0, 120))); }
+  if (process.env.DEMO_DEBUG) { page.on('console', (m) => ['error', 'warning'].includes(m.type()) && console.log('  [console]', m.text().slice(0, 200))); page.on('request', (r) => /supabase|__demo|muapi/.test(r.url()) && console.log('  [req]', r.method(), r.url().replace(BASE, '').slice(0, 110))); page.on('requestfailed', (r) => console.log('  [requestfailed]', r.url().slice(0, 120))); }
 
   await page.goto(`${BASE}/?dev=#/${demo.route}`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector(demo.ready || 'textarea', { timeout: 90000 });
@@ -199,9 +209,13 @@ async function run() {
         await chooser.setFiles(file);
       } catch {
         // Some studios keep the file input hidden next to the button and never open a dialog.
-        await page.locator('input[type=file]').first().setInputFiles(file);
+        const inputs = page.locator('input[type=file]');
+        if (process.env.DEMO_DEBUG) console.log('  [file inputs]', await inputs.count());
+        // The picker's own input is the one whose change handler runs the upload; try each until the studio reacts.
+        for (let k = 0; k < await inputs.count(); k++) await inputs.nth(k).setInputFiles(file).catch(() => {});
       }
     }
+    if (step.press) await page.keyboard.press(step.press);
     if (step.upload) {
       // Hand the studio a file the way a visitor would pick one; the upload call itself is answered locally.
       const input = page.locator(step.upload.selector || 'input[type=file]').first();
