@@ -306,7 +306,7 @@ async function executeAnalyzeAsset(args: Record<string, unknown>, ctx: DemoPerso
     if (!discovered.selected) {
       ctx.toggleDiscoveredAssetSelection(assetId)
     }
-    return `Asset ${assetId} queued for SmartVideo GO Vision analysis.`
+    return `Asset ${assetId} queued for SmartVid Vision analysis.`
   }
 
   return `Asset ${assetId} is not a discovered asset. Vision analysis is available for discovered assets.`

@@ -416,6 +416,8 @@ export async function InfluencerStudio() {
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Influencer Studio',
+      button: pexelsBtn,
+      onRemove: () => { picker.clear(); uploadHint.textContent = 'Upload reference photo or video'; },
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.src?.original || asset.url;
         uploadHint.textContent = 'Media from Pexels';
@@ -1204,7 +1206,7 @@ export async function InfluencerStudio() {
     }
   };
 
-    const galleryAssets = getAssetsForStudio('influencer');
+    const galleryAssets = getAssetsForStudio('influencer', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'influencer', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

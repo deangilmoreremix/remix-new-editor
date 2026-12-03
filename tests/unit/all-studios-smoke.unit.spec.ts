@@ -391,6 +391,24 @@ describe('All studios smoke tests', () => {
       expect(textarea).not.toBeNull();
     });
 
+    it('has Recipes and Prompts in its tools menu, wired to the prompt box', async () => {
+      const { openRecipeModal } = await import('../../src/lib/recipeIntegration.js');
+      const { openPromptGallery } = await import('../../src/lib/promptGalleryIntegration.js');
+      vi.mocked(openRecipeModal).mockClear();
+      vi.mocked(openPromptGallery).mockClear();
+      mountStudio(CinemaStudio);
+      await new Promise(r => setTimeout(r, 50));
+      const textarea = container.querySelector('textarea[data-studio-prompt]');
+      textarea.value = '  a lighthouse in a storm ';
+      container.querySelector('[data-enhance="recipe"]').click();
+      expect(openRecipeModal).toHaveBeenCalledWith({ studio: 'cinema', basePrompt: 'a lighthouse in a storm' });
+      container.querySelector('[data-enhance="prompts"]').click();
+      expect(openPromptGallery).toHaveBeenCalledTimes(1);
+      openPromptGallery.mock.calls[0][0].onSelect('a chosen prompt');
+      expect(textarea.value).toBe('a chosen prompt');
+      expect(container.querySelector('[data-enhance="monetize"]')).toBeNull();
+    });
+
     it('renders generate button', async () => {
       mountStudio(CinemaStudio);
       await new Promise(r => setTimeout(r, 50));

@@ -41,22 +41,26 @@
     "Studio header with '← All tools', a 'Switch tool' dropdown and tool links that stay in the address bar.",
     "'Apps' section under the tools with a 'Search apps…' box, category chips and VIDEO / IMAGE badges.",
     "Apps have a Style/Preset picker, adjustment sliders, a 3D camera (Angles, Zooms), optional extra inputs and a price on the Generate button.",
-    "'Video Pages' button in the preview header that puts the latest result on a landing page."
+    "'Video Pages' button in the preview header that puts the latest result on a landing page.",
+    "4 free on-device tools (Remove Background, Upscale, Reframe, Add Watermark): no credits and no API key.",
+    "18 more free on-device tools (crop, resize, colour, Apply LUT / Look, filters, effects, text, compress/convert, Remove Metadata, vectorize) and a layered Photo Editor.",
+    "Batch (Free tools section): run one free tool over many pictures, watch each one's status, and download them one by one or all together as a ZIP.",
+    "Open PSD, TIFF and (in browsers that can) HEIC files on your own device, using the 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…' link under the source."
   ],
   "featureExplanations": [
     {
       "feature": "Remove Object",
-      "explanation": "Upload a photo, then paint over what you want gone using the mask painter (hint: 'Paint over everything you want removed.'). Tools: Brush, Erase, Clear and a Brush size slider (default 48). You can instead upload a ready-made mask under 'Mask image (optional)': white means remove, black means keep.",
+      "explanation": "Upload a photo, then paint over what you want gone using the mask painter (hint: 'Paint over everything you want removed.'). Tools: Brush, Erase, Clear and a Brush size slider (default 48). You can instead upload a ready-made mask under 'Mask image (optional)': white means remove, black means keep. Free: an on-device AI model fills the gap (first use downloads about 200 MB); no credits.",
       "whyToUse": "Clean up photobombers, wires, text or clutter.",
       "inputRequired": "Source image plus either a painted mask or an uploaded mask.",
       "restrictions": "Without a mask you see 'Paint over the object you want removed (or upload a mask).' Paint a bit beyond the object so the AI has context."
     },
     {
       "feature": "Remove Background",
-      "explanation": "Upload a photo and get a clean cut-out with a transparent background.",
+      "explanation": "Upload a photo and get a clean cut-out with a transparent background. Free: it runs on your own device with an on-device AI model, so it needs no credits and no API key.",
       "whyToUse": "Product shots, profile pictures, stickers.",
       "inputRequired": "Source image only.",
-      "restrictions": "No settings. Works best when the subject is clearly separated from the background."
+      "restrictions": "No settings. The first use downloads the model (about 190 MB) and is slower; after that it takes a few seconds. Works best when the subject is clearly separated from the background."
     },
     {
       "feature": "Extend Image",
@@ -74,10 +78,10 @@
     },
     {
       "feature": "Reframe",
-      "explanation": "Pick a new aspect ratio and AI fills the new space. Settings: Aspect Ratio (16:9, 9:16, 1:1, 4:3, 3:4; default 1:1), Render Speed (Turbo, Balanced, Quality; default Balanced), Style (Auto, General, Realistic, Design; default Auto), Variations (1 to 4).",
+      "explanation": "Pick a new aspect ratio and the photo is reframed. Free: it runs on your own device and uses no credits. Settings: Aspect Ratio (16:9, 9:16, 1:1, 4:3, 3:4, 21:9; default 1:1) and New space (Blurred background, Black bars, or Crop to fit; default Blurred background).",
       "whyToUse": "Turn a landscape photo into a vertical one or the reverse.",
       "inputRequired": "Source image.",
-      "restrictions": "No prompt."
+      "restrictions": "It does not invent new picture content: the new space is a blurred copy of the photo, black bars, or the photo is cropped. It does not make several variations."
     },
     {
       "feature": "Change Dress",
@@ -102,17 +106,17 @@
     },
     {
       "feature": "Add Watermark",
-      "explanation": "Overlay your logo on a photo. Settings: Position (top-left, top-right, bottom-left, bottom-right, center; default bottom-right), Opacity (0-100%, default 70%), Size (5-100%, default 20%).",
+      "explanation": "Overlay your logo on a photo. Free: it runs on your own device and uses no credits. Settings: Position (top-left, top-right, bottom-left, bottom-right, center; default bottom-right), Opacity (0-100%, default 70%), Size (5-100%, default 20%).",
       "whyToUse": "Brand or protect photos.",
       "inputRequired": "Source image and 'Watermark / logo image' (a PNG with a transparent background works best).",
       "restrictions": "If the logo is missing: 'Upload the watermark / logo image.'"
     },
     {
       "feature": "Upscale (inside Edit Studio)",
-      "explanation": "Sharpens and increases resolution. Model dropdown: AI Image Upscaler (quick, clean, good default), Topaz Image Upscale (choose factor 1, 2, 4 or 8; default 2) and Seedvr2 Image Upscale (resolution 2k, 4k or 8k; default 4k).",
+      "explanation": "Increases resolution, free and on your own device (no credits, no API key). Settings: Scale (2x or 4x) and Method. Fast (sharp resize, instant) works on photos of any normal size. AI detail (slower, small photos) runs an on-device AI model that restores extra detail; it downloads a small model the first time and is limited to small photos (about 0.5 megapixels at 2x, about 0.12 megapixels at 4x).",
       "whyToUse": "Quick resolution boost without leaving Edit Studio.",
       "inputRequired": "Source image.",
-      "restrictions": "The 'Upscale Suite' (#/upscale) is the dedicated studio for this."
+      "restrictions": "The paid upscalers (AI Image Upscaler, Topaz, SeedVR2) are not in this tool. For those use the Upscale Suite (#/upscale), which is still the dedicated studio for paid upscaling."
     },
     {
       "feature": "Face Swap",
@@ -288,7 +292,7 @@
       "description": "Dropdown grouped by maker, with a one-line note.",
       "required": false,
       "whenToUse": "When you want a different quality, speed or style.",
-      "restrictions": "Only on AI Edit, Upscale, Product Shot, Photo Effects and Character & Reference."
+      "restrictions": "Only on AI Edit, Product Shot, Photo Effects and Character & Reference. Remove Background, Upscale, Reframe and Add Watermark are free and run on your device, so they have no model choice."
     },
     {
       "name": "Prompt",
@@ -346,7 +350,8 @@
     "Edits are applied one at a time; the progress bar is an estimate that moves up to about 90% until the result arrives.",
     "The 'This session' history is not saved if you refresh the page (the results themselves are registered in your generation history).",
     "An API key must be present; otherwise a sign-in dialog opens.",
-    "Apps can take longer than the built-in tools (video apps especially) and show a price on the Generate button."
+    "Apps can take longer than the built-in tools (video apps especially) and show a price on the Generate button.",
+    "PSD files open as their flattened picture only; layers are not kept. HEIC opens only in browsers that can decode it (Safari); no HEIC decoder is bundled."
   ],
   "limitationDetails": [
     {
@@ -375,7 +380,7 @@
     "A red message appears over the preview after Apply Edit: it shows the error text from the AI service. Read it, adjust the input or model and try again.",
     "A sign-in / API key dialog opens when you click Apply Edit: complete it; the edit then restarts automatically.",
     "Nothing seems to happen: check the progress area below Apply Edit; use Cancel to stop and retry.",
-    "I do not see the Model dropdown: only AI Edit, Upscale, Product Shot, Photo Effects and Character & Reference have one.",
+    "I do not see the Model dropdown: only AI Edit, Product Shot, Photo Effects and Character & Reference have one. Remove Background, Upscale, Reframe and Add Watermark are free on-device tools with no model choice.",
     "My painted mask is gone: the mask painter resets when you change tool or source image. Paint it again."
   ],
   "troubleshootingSteps": [
@@ -458,7 +463,7 @@
       "title": "Turn a landscape photo into a vertical story",
       "steps": [
         "Open Reframe and upload the photo.",
-        "Set Aspect Ratio to 9:16 and Render Speed to Quality.",
+        "Set Aspect Ratio to 9:16 and New space to Blurred background.",
         "Click Apply Edit, then Download."
       ]
     },
@@ -522,7 +527,7 @@
     },
     {
       "question": "What is the difference between Upscale here and Upscale Suite?",
-      "answer": "Both run the same three upscalers (AI Image Upscaler, Topaz, SeedVR2). Edit Studio shows each model's own settings (Topaz factor 1/2/4/8, SeedVR2 resolution 2k/4k/8k). Upscale Suite is a dedicated page with its own method picker."
+      "answer": "Upscale here is free and runs on your own device (Scale 2x or 4x, Method Fast or AI detail), with no credits or API key. Upscale Suite is the dedicated page with the paid upscalers (AI Image Upscaler, Topaz, SeedVR2) and its own method picker."
     },
     {
       "question": "Which model should I use for AI Edit?",
@@ -539,16 +544,54 @@
     {
       "question": "What are the apps in Edit Studio?",
       "answer": "One-click looks, ad shots and effects built on a preset style. Open the Apps section below the tool cards, search or filter by category, and click an app to open its studio. Each app shows its price on the Generate button. 27 apps make an image and 45 make a short video."
+    },
+    {
+      "question": "Which Edit Studio tools are free?",
+      "answer": "Remove Background, Upscale, Reframe and Add Watermark run on your own device, so they cost no credits and need no API key (a badge says 'Free · runs on your device'). The other tools (for example AI Edit, Colorize, Face Swap) use AI models in the cloud and spend credits."
+    },
+    {
+      "question": "What free tools are in Edit Studio's Free tools section?",
+      "answer": "Crop & Rotate, Resize, Skew & Perspective, Adjust Colors, Levels/Curves/Channels, Color Grading, Apply LUT / Look, Replace Color, Restore & Enhance, Photo Filters, Blur & Sharpen, Creative Effects, Distort & Warp, Frames/Corners/Shadow, Add Text, Compress & Convert, Remove Metadata and Vectorize to SVG, plus a Batch card and a layered Photo Editor. All run on your own device: no credits, no API key, nothing uploaded."
+    },
+    {
+      "question": "How does the free Remove Object work?",
+      "answer": "Paint over what you want gone, then Apply Edit. An on-device AI model fills the gap. The first use downloads a model of about 200 MB (kept for later), and one pass takes roughly 25 to 40 seconds. Paint slightly beyond the object's edge for the best result; quality varies with the scene."
+    },
+    {
+      "question": "What is the SmartVid Photo Editor?",
+      "answer": "A full-screen layered editor opened from the Free tools section or from a result with 'Open in SmartVid Photo Editor'. It has layers, blend modes, masks, a brush and eraser, text, shapes, collage templates, a non-destructive effects stack per layer, undo/redo, before/after, project saving and export (PNG, JPEG, WebP). Everything runs on your device."
+    },
+    {
+      "question": "What does Apply LUT / Look do?",
+      "answer": "It gives a photo a colour look. Pick one of 8 built-in looks (Teal & orange, Bleach bypass, Warm film, Cool matte, Faded black, High-contrast B&W, Cross-process, Sepia) or choose 'My own LUT (.cube file)' and pick a .cube file from your computer, then set Strength (0-100%) to mix the look with the original. 1D and 3D .cube LUTs work (including DOMAIN_MIN/DOMAIN_MAX). Other kinds of LUT are refused with a message saying what is not supported. It runs on your device."
+    },
+    {
+      "question": "Which LUT files can I load?",
+      "answer": "Text .cube files with a LUT_1D_SIZE or a LUT_3D_SIZE line (up to 129 points per side for 3D). A file with both a 1D and a 3D table, a LUT_2D_SIZE file, a file whose number of entries does not match its size, or a non-.cube file shows an error that says what is wrong."
+    },
+    {
+      "question": "How do I remove GPS location and camera info from a photo?",
+      "answer": "Open Remove Metadata in the Free tools section and add the photo. A panel lists what is hidden in it (camera, date taken, GPS position, lens, exposure, software, author). Click Apply Edit and download the clean copy: it is saved again through the browser, so EXIF, GPS, XMP and IPTC are not carried over. The result tells you what was removed, for example 'Removed GPS location, camera model, date'. You can save as the same type, JPEG, PNG or WebP. The picture is not resized."
+    },
+    {
+      "question": "Can I open PSD, TIFF or HEIC files?",
+      "answer": "PSD (Photoshop) and TIFF open on your device: in a free tool use 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…' under the source image, or add them in Batch. A PSD is opened as its flattened picture (layers are not kept); save it in Photoshop with Maximize Compatibility on if it opens blank. HEIC only works in browsers that can decode it themselves (Safari). Elsewhere you will see a message that this browser cannot open HEIC; convert the photo to JPG first (on an iPhone: Settings > Camera > Formats > Most Compatible)."
+    },
+    {
+      "question": "What is Batch in Edit Studio?",
+      "answer": "A card in the Free tools section that runs ONE free tool over many pictures. Add files with the picker or by dragging them in (JPG, PNG, WebP, GIF, AVIF, BMP, TIFF, PSD), choose a tool (any free pixel tool such as Resize, Adjust Colors or Apply LUT, plus Compress & Convert and Remove Metadata), set its options once, and press Process all. Pictures are done one after another; each row shows Waiting, Working, Done or Failed with the reason. A picture that fails does not stop the others. Cancel stops after the current picture. Download each result, or 'Download all (ZIP)' for everything that worked. Up to 100 pictures per batch. 'Apply to all' buttons set Resize or Convert (WebP/JPEG) in one click. Nothing is uploaded."
     }
   ],
   "glossary": {
     "Mask": "A black-and-white image that marks the area to change; white is the area to remove or change.",
     "Outpainting": "AI drawing new content beyond the original edges (Extend Image).",
-    "Reframe": "Changing the aspect ratio and letting AI fill the new area.",
+    "Reframe": "Changing the aspect ratio of a photo, filling the new area with a blurred copy or black bars, or cropping it.",
     "Source image": "The photo you are editing.",
     "Reference image": "A photo the AI should keep a person, product or style from.",
     "Before / After": "The original photo and the edited result shown for comparison.",
-    "Model": "The AI engine that performs the edit."
+    "Model": "The AI engine that performs the edit.",
+    "LUT": "A look-up table that maps every colour to a new colour; a .cube file is the common text format for it.",
+    "EXIF": "Hidden information stored inside a photo file: camera model, date taken, GPS position and more."
   },
   "tips": [
     "Use a larger brush for Remove Object so the AI sees surrounding context.",
@@ -604,8 +647,7 @@
     "Whether the server enforces a plan check for Edit Studio (the code only checks for an API key; older docs mention an entitlement check).",
     "Exact on-screen labels of some model-specific settings (they come from each model's schema titles, for example for Change Angle).",
     "Whether the studio's Library 'use in studio' hand-off works in every case (the code says the source picker is mounted first to receive it).",
-    "Output file format and exact resolution of each result.",
-    "Whether the AI Image Upscaler honours a scale factor (Edit Studio shows no factor setting for it)."
+    "Output file format and exact resolution of each result."
   ],
   "sourceFiles": [
     "src/components/EditStudio.js",
@@ -619,7 +661,13 @@
     "docs/EDIT_STUDIO_CURRENT_SPEC.md",
     "public/api/model-catalog.json",
     "src/lib/modelDescriptions.js",
-    "src/lib/modelComparisonData.js"
+    "src/lib/modelComparisonData.js",
+    "src/components/edit/batchView.js",
+    "src/lib/freeImageEdit/lut.js",
+    "src/lib/freeImageEdit/looks.js",
+    "src/lib/freeImageEdit/metadata.js",
+    "src/lib/freeImageEdit/importFormats.js",
+    "src/lib/freeImageEdit/batch.js"
   ],
   "verification": {
     "status": "code-review",

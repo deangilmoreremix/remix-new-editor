@@ -146,7 +146,7 @@ const op = (
 ): EditorOperation => ({ id, label, group, description, prompt, supportsMask: true, applicableTo: ALL, ...extra })
 
 export const IMAGE_EDIT_OPERATIONS: Record<EditorOperationId, EditorOperation> = {
-  video_ready: op('video_ready', 'Make Video Ready', 'smart', 'Automatically prepare the asset for its SmartVideo GO video role.', 'Prepare this business image for professional video use. Follow the asset recipe, preserve the real subject and branding, improve composition and usability, and do not invent unnecessary changes.', { precision: true }),
+  video_ready: op('video_ready', 'Make Video Ready', 'smart', 'Automatically prepare the asset for its SmartVid video role.', 'Prepare this business image for professional video use. Follow the asset recipe, preserve the real subject and branding, improve composition and usability, and do not invent unnecessary changes.', { precision: true }),
   remove_background: op('remove_background', 'Remove Background', 'background', 'Remove the current background and isolate the primary subject.', 'Remove the entire background and isolate the primary subject with clean natural edges. Preserve the subject, identity, product, logo, text, geometry, colors and proportions.', { precision: true, transparency: true }),
   replace_background: op('replace_background', 'Replace Background', 'background', 'Replace the scene behind the subject while preserving the subject.', 'Replace only the background with the requested environment. Preserve the primary subject, identity, product, logo, text, clothing, proportions and pose.', { precision: true }),
   generate_background: op('generate_background', 'AI Background', 'background', 'Create a new professional background appropriate to the business.', 'Create a polished professional background appropriate to this business and subject. Keep the primary subject unchanged and naturally integrated into the new scene.', { precision: true }),
@@ -213,7 +213,7 @@ export const IMAGE_EDIT_OPERATIONS: Record<EditorOperationId, EditorOperation> =
   change_time_of_day: op('change_time_of_day', 'Change Time of Day', 'scene', 'Change scene lighting/time while preserving the location.', 'Change the scene to the requested time of day while preserving the location, people, products, signage and business identity.', { destructiveCreative: true }),
   change_weather: op('change_weather', 'Change Weather', 'scene', 'Change weather conditions while preserving the business scene.', 'Change the weather to the requested condition while preserving the location, people, products, vehicles, signage and business identity.', { destructiveCreative: true }),
   change_clothing: op('change_clothing', 'Change Clothing', 'people', 'Change clothing only while preserving identity and pose.', 'Change only the requested clothing. Preserve the person’s identity, face, hair, pose, body proportions, expression and surrounding scene.', { precision: true, destructiveCreative: true, applicableTo: ['person'] }),
-  custom: op('custom', 'Ask SmartVideo GO AI', 'smart', 'Describe any image edit in natural language.', 'Follow the user’s requested edit precisely. Preserve everything not explicitly requested to change.', { precision: true }),
+  custom: op('custom', 'Ask SmartVid AI', 'smart', 'Describe any image edit in natural language.', 'Follow the user’s requested edit precisely. Preserve everything not explicitly requested to change.', { precision: true }),
   local_adjustments: op('local_adjustments', 'Local Adjustments', 'effects', 'Apply manual canvas adjustments.', 'Apply manual canvas adjustments including rotation, crop, brightness, contrast, saturation, opacity, blur, and text overlay. Preserve subject identity and branding.', { precision: false }),
 }
 
@@ -228,7 +228,7 @@ const recipe = (
 ): AssetRecipe => ({
   kind,
   label,
-  description: 'SmartVideo GO editing recipe for ' + label.toLowerCase() + '.',
+  description: 'SmartVid editing recipe for ' + label.toLowerCase() + '.',
   outputRole,
   transparencyRecommended: false,
   precisionRecommended: false,

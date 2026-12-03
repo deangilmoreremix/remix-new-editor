@@ -1,0 +1,1544 @@
+{
+ "ai-influencer": {
+  "your-photo-reference-upload": [
+   11,
+   29.5
+  ],
+  "visual-attributes-face-body-style-tabs": [
+   29.9,
+   46
+  ],
+  "shuffle-and-reset": [
+   46.2,
+   58.5
+  ],
+  "style-preset": [
+   58.7,
+   70.5
+  ],
+  "output-format": [
+   70.5,
+   84.1
+  ],
+  "style-intensity-and-seed-lock-advanced": [
+   84.4,
+   94.6
+  ],
+  "additional-instructions": [
+   94.8,
+   106.1
+  ],
+  "history-strip": [
+   106.4,
+   115.4
+  ]
+ },
+ "ai-vfx-studio": {
+  "ai-effects-tab": [
+   13.3,
+   25.2
+  ],
+  "motion-controls-tab": [
+   25.6,
+   37.3
+  ],
+  "vfx-tab": [
+   37.6,
+   49.2
+  ],
+  "image-input-upload-or-url": [
+   49.6,
+   59.3
+  ],
+  "prompt-box": [
+   59.7,
+   70.9
+  ],
+  "aspect-duration-size-quality-dropdowns": [
+   71.3,
+   81.3
+  ],
+  "results-grid": [
+   81.7,
+   90.2
+  ]
+ },
+ "animate-studio": {
+  "source-upload-image": [
+   13.8,
+   32.4
+  ],
+  "source-from-photo-studio": [
+   32.9,
+   44.6
+  ],
+  "motion-prompt-and-suggestion-chips": [
+   45,
+   56.7
+  ],
+  "duration-and-resolution": [
+   57.2,
+   67.1
+  ],
+  "model-seedance-lite-default-choose-a-model": [
+   67.5,
+   79.3
+  ],
+  "advanced-model-fields": [
+   79.8,
+   89
+  ],
+  "use-my-brand": [
+   89.4,
+   100
+  ],
+  "result-and-animation-history": [
+   100.2,
+   109.7
+  ]
+ },
+ "apps": {
+  "search-apps": [
+   11.5,
+   23.9
+  ],
+  "section-groups": [
+   24.3,
+   36.4
+  ],
+  "recently-used": [
+   36.7,
+   50.7
+  ]
+ },
+ "asset-editor": {
+  "canvas": [
+   13.1,
+   25.7
+  ],
+  "headline-body-and-cta-tabs": [
+   26.1,
+   38.4
+  ],
+  "text": [
+   38.9,
+   51.3
+  ],
+  "position": [
+   51.7,
+   62.7
+  ],
+  "size": [
+   63.2,
+   74
+  ],
+  "color": [
+   74.4,
+   86.7
+  ],
+  "background": [
+   87,
+   100.2
+  ],
+  "font": [
+   100.2,
+   114.2
+  ],
+  "save": [
+   114.4,
+   123.7
+  ]
+ },
+ "audio-studio": {
+  "model-selector": [
+   10.2,
+   21.9
+  ],
+  "prompt": [
+   22.3,
+   32.4
+  ],
+  "style-music": [
+   32.7,
+   44.8
+  ],
+  "duration": [
+   45,
+   56.6
+  ],
+  "voice-and-speed-speech": [
+   57,
+   66.8
+  ],
+  "model-specific-controls": [
+   67.2,
+   80
+  ],
+  "audio-upload-and-drag-and-drop": [
+   80.3,
+   91.1
+  ],
+  "waveform-player-and-audio-editor": [
+   91.5,
+   102.7
+  ]
+ },
+ "avatar-studio": {
+  "model-selector": [
+   9.8,
+   25.3
+  ],
+  "source-video-image-upload": [
+   24.3,
+   43.2
+  ],
+  "audio-for-lip-sync": [
+   43.5,
+   56.6
+  ],
+  "prompt-optional": [
+   55.2,
+   65.1
+  ],
+  "native-audio-toggle": [
+   65.4,
+   76.9
+  ],
+  "advanced-options": [
+   77.2,
+   88.9
+  ],
+  "result-actions": [
+   89.2,
+   99.7
+  ]
+ },
+ "brand-dna-editor": {
+  "website-screenshot-and-logo": [
+   15.2,
+   28.5
+  ],
+  "brand-details-fields": [
+   28.9,
+   40.1
+  ],
+  "tone-of-voice-brand-personality-and-key-messages": [
+   40.6,
+   52.9
+  ],
+  "detected-fonts": [
+   53.4,
+   64.9
+  ],
+  "colors": [
+   65.4,
+   77.7
+  ],
+  "past-campaigns": [
+   78.2,
+   90.1
+  ],
+  "new-campaign-photo-studio-and-animate": [
+   90.6,
+   102.9
+  ],
+  "save": [
+   103.4,
+   114.8
+  ]
+ },
+ "brand-studio": {
+  "analyze-website-to-brand-dna": [
+   15.9,
+   27.3
+  ],
+  "brand-tools-grid": [
+   27.6,
+   40.9
+  ],
+  "recent-brands": [
+   41.3,
+   53.7
+  ],
+  "brand-dna-editor": [
+   54,
+   68.5
+  ],
+  "campaign-studio": [
+   66.8,
+   80.1
+  ],
+  "asset-editor": [
+   78.1,
+   92.7
+  ],
+  "photo-studio": [
+   90.5,
+   119.6
+  ]
+ },
+ "campaign-studio": {
+  "campaign-goal": [
+   11.5,
+   22.3
+  ],
+  "optional-direction-or-theme": [
+   22.8,
+   32.4
+  ],
+  "generate-concepts": [
+   32.8,
+   45.8
+  ],
+  "select-a-concept": [
+   46.2,
+   56.6
+  ],
+  "platform-chips": [
+   57,
+   68.5
+  ],
+  "generate-assets": [
+   68.9,
+   78.9
+  ],
+  "asset-cards-edit-and-animate": [
+   79.3,
+   92.1
+  ],
+  "view-campaign": [
+   92.4,
+   104.3
+  ]
+ },
+ "character-studio": {
+  "model-selector-flux-pulid-subject-reference": [
+   11.7,
+   27.8
+  ],
+  "reference-face": [
+   28,
+   48.9
+  ],
+  "character-description": [
+   49,
+   60.6
+  ],
+  "expression-presets": [
+   61,
+   71.9
+  ],
+  "advanced-panel": [
+   72.3,
+   82.1
+  ],
+  "three-dot-tools-menu": [
+   82.3,
+   92.6
+  ],
+  "saved-characters": [
+   92.4,
+   102
+  ]
+ },
+ "cinema-studio": {
+  "video-image-switch": [
+   11,
+   23.7
+  ],
+  "camera-and-lens-controls": [
+   24,
+   36.8
+  ],
+  "camera-movement": [
+   35.6,
+   47.2
+  ],
+  "film-look": [
+   46.3,
+   56.8
+  ],
+  "cinema-prompt-builder": [
+   55.1,
+   68.6
+  ],
+  "start-frame-and-end-frame": [
+   68.9,
+   83.9
+  ],
+  "character-lock": [
+   84.3,
+   94.1
+  ],
+  "result-screen": [
+   94.2,
+   102.3
+  ]
+ },
+ "cinema-templates": {
+  "template-browser": [
+   11.4,
+   23.7
+  ],
+  "quick-mode-vs-advanced": [
+   24.2,
+   34.6
+  ],
+  "video-intent-panel": [
+   35,
+   46.8
+  ],
+  "ai-enhancer": [
+   47.2,
+   60.2
+  ],
+  "media-sources-and-routing": [
+   60.6,
+   79.4
+  ],
+  "scene-timeline-and-scene-builder": [
+   79.7,
+   90.5
+  ],
+  "editable-output-tabs": [
+   90.9,
+   102.6
+  ],
+  "storyboard-hand-off": [
+   103.1,
+   113
+  ]
+ },
+ "content-library": {
+  "save-to-content": [
+   11.5,
+   26.3
+  ],
+  "browse-stock-media": [
+   26.7,
+   43.1
+  ],
+  "upload": [
+   43.5,
+   62
+  ],
+  "preview": [
+   62.4,
+   76.2
+  ],
+  "remove-delete": [
+   76.7,
+   91.2
+  ]
+ },
+ "director": {
+  "command-box-ai-chat": [
+   12.7,
+   24.3
+  ],
+  "ai-agents-panel": [
+   24.7,
+   36.3
+  ],
+  "quick-actions": [
+   36.8,
+   48.6
+  ],
+  "browse-b-roll-from-pexels": [
+   48.8,
+   60.1
+  ],
+  "processing-panel-and-cancel": [
+   60.5,
+   71.7
+  ],
+  "extra-input-forms": [
+   72.1,
+   83
+  ],
+  "result-panel": [
+   83.4,
+   93
+  ],
+  "clear-chat-and-back": [
+   93.4,
+   103.4
+  ]
+ },
+ "edit-studio": {
+  "remove-object": [
+   13.2,
+   32.1
+  ],
+  "remove-background": [
+   32.5,
+   50.9
+  ],
+  "extend-image": [
+   51.2,
+   69.8
+  ],
+  "ai-edit": [
+   70.1,
+   95.8
+  ],
+  "reframe": [
+   96.2,
+   121.9
+  ],
+  "change-dress": [
+   122.2,
+   140.2
+  ],
+  "add-watermark": [
+   140.6,
+   158.5
+  ],
+  "photo-effects": [
+   159,
+   176.6
+  ]
+ },
+ "effects-studio": {
+  "image-effects-tab": [
+   13.9,
+   38.2
+  ],
+  "nano-banana-tab": [
+   38.6,
+   50
+  ],
+  "kontext-effects-tab": [
+   50.4,
+   65.9
+  ],
+  "video-effects-tab": [
+   66.3,
+   77.3
+  ],
+  "motion-controls-tab": [
+   77.7,
+   89.1
+  ],
+  "advanced-panel": [
+   89.5,
+   102.7
+  ],
+  "compare": [
+   103.2,
+   115.6
+  ],
+  "motion-graphics-vibe-motion-mode": [
+   116,
+   130
+  ]
+ },
+ "explore": {
+  "trending-templates": [
+   13.8,
+   27.7
+  ],
+  "prompt-library": [
+   28.1,
+   41.5
+  ],
+  "browse-by-category": [
+   41.9,
+   55.7
+  ]
+ },
+ "find-my-brand": {
+  "find-my-brand-button": [
+   11.9,
+   24.7
+  ],
+  "website-url-discovery": [
+   25.1,
+   37.5
+  ],
+  "search-for-a-business-instead": [
+   37.9,
+   52
+  ],
+  "review-and-arrange": [
+   52.3,
+   65.1
+  ]
+ },
+ "image-studio": {
+  "text-to-image": [
+   10.6,
+   23.6
+  ],
+  "image-to-image-reference-images": [
+   24,
+   43.4
+  ],
+  "model-picker": [
+   43.8,
+   55.2
+  ],
+  "aspect-ratio-and-resolution": [
+   55.6,
+   68.5
+  ],
+  "advanced-panel": [
+   68.7,
+   78.7
+  ],
+  "tools-panel-quick-starters-and-prompt-enhancer": [
+   78.9,
+   92.7
+  ],
+  "draw-sketch-a-reference": [
+   92.6,
+   104.6
+  ],
+  "result-canvas-history-and-publish": [
+   104.8,
+   116.4
+  ]
+ },
+ "image-to-image": {
+  "powerful-image-editing-cards": [
+   10.9,
+   20.5
+  ],
+  "available-models": [
+   20.8,
+   29.1
+  ],
+  "example-transformations": [
+   29.4,
+   41.2
+  ],
+  "gtm-boost": [
+   41.5,
+   56.9
+  ],
+  "start-editing": [
+   57.2,
+   65.2
+  ],
+  "get-started-free": [
+   65.4,
+   74
+  ]
+ },
+ "image-to-video": {
+  "highlight-cards": [
+   10.6,
+   21.4
+  ],
+  "available-models": [
+   21.8,
+   30.5
+  ],
+  "example-animations": [
+   30.8,
+   41.1
+  ],
+  "gtm-boost": [
+   41.4,
+   56.8
+  ],
+  "animate-your-images": [
+   56.8,
+   67.8
+  ],
+  "get-started-free": [
+   67.5,
+   76.9
+  ]
+ },
+ "lead-finder": {
+  "find-businesses": [
+   12.6,
+   32.1
+  ],
+  "niches": [
+   32.3,
+   43.1
+  ],
+  "search-radius": [
+   43.4,
+   56.5
+  ],
+  "find-my-brand-button": [
+   57,
+   71.7
+  ],
+  "saved-leads": [
+   72.1,
+   84.4
+  ],
+  "pipeline-stages": [
+   84.8,
+   96.3
+  ]
+ },
+ "library": {
+  "filters-and-counts": [
+   12.5,
+   25.9
+  ],
+  "search-and-sort": [
+   26.4,
+   38.8
+  ],
+  "quick-actions": [
+   39.2,
+   51.7
+  ],
+  "preview": [
+   52.1,
+   64.9
+  ],
+  "uploads-and-use-in-studio": [
+   64.1,
+   77.5
+  ]
+ },
+ "lip-sync-studio": {
+  "portrait-image-mode": [
+   11.5,
+   32.6
+  ],
+  "video-mode": [
+   33,
+   48.1
+  ],
+  "model-selector": [
+   48.4,
+   61
+  ],
+  "resolution-picker": [
+   61.4,
+   72
+  ],
+  "optional-prompt": [
+   72.4,
+   82.9
+  ],
+  "pending-job-recovery-and-history": [
+   83.2,
+   96.2
+  ],
+  "result-actions": [
+   96.4,
+   105.8
+  ]
+ },
+ "motion-director": {
+  "describe-your-motion-video-chat-composer": [
+   13.8,
+   29
+  ],
+  "storyboard-planning-with-your-options": [
+   29.4,
+   39.7
+  ],
+  "templates-picker": [
+   40,
+   57.8
+  ],
+  "aspect-ratio": [
+   58.1,
+   69.7
+  ],
+  "use-my-brand": [
+   70.2,
+   91.8
+  ],
+  "open-in-motion-workbench": [
+   92.2,
+   103.1
+  ],
+  "export-video": [
+   103.4,
+   113
+  ]
+ },
+ "personalizer": {
+  "element-palette": [
+   11.8,
+   23.8
+  ],
+  "canvas-size": [
+   24.1,
+   36.8
+  ],
+  "tokens": [
+   37.2,
+   47.6
+  ],
+  "active-contact-and-preview": [
+   48,
+   56.8
+  ],
+  "properties-panel": [
+   57.3,
+   65.7
+  ],
+  "personalization-hub": [
+   66.1,
+   77.4
+  ],
+  "export-html": [
+   77.8,
+   86.4
+  ]
+ },
+ "photo-studio": {
+  "product-image": [
+   12.6,
+   31.1
+  ],
+  "brand-selector": [
+   31.6,
+   42.9
+  ],
+  "direction": [
+   43.4,
+   53.4
+  ],
+  "resolution": [
+   53.8,
+   64.3
+  ],
+  "photo-style-presets": [
+   64.6,
+   81.5
+  ],
+  "select-all": [
+   81.8,
+   92.9
+  ],
+  "generation-mode": [
+   93.3,
+   103.5
+  ],
+  "generate-product-photos": [
+   103.8,
+   113.9
+  ]
+ },
+ "product-shot-studio": {
+  "mode-toggle-product-shot-ad-video": [
+   11.4,
+   21.7
+  ],
+  "model-product-shot-product-photography": [
+   21.9,
+   33.5
+  ],
+  "product-media-upload": [
+   33.2,
+   51.9
+  ],
+  "scene-preset": [
+   52.3,
+   64.2
+  ],
+  "output-format": [
+   64.6,
+   76.9
+  ],
+  "ad-video-script-and-image-references": [
+   77,
+   88.2
+  ],
+  "ad-video-avatar-and-references": [
+   88.6,
+   99.4
+  ],
+  "ad-video-format-ratio-resolution-duration": [
+   99.8,
+   110.9
+  ]
+ },
+ "recorder": {
+  "record": [
+   11.9,
+   23.5
+  ],
+  "camera-effects": [
+   23.9,
+   35.2
+  ],
+  "teleprompter": [
+   35.5,
+   46.7
+  ],
+  "scenes": [
+   47.2,
+   60.1
+  ],
+  "captions": [
+   60.2,
+   69.3
+  ],
+  "export": [
+   69.8,
+   80.5
+  ]
+ },
+ "smart-video-academy": {
+  "hub-all-tracks": [
+   13.6,
+   28
+  ],
+  "track-page": [
+   28.3,
+   44.2
+  ],
+  "lesson-page-learn-tab": [
+   42.4,
+   54.9
+  ],
+  "lesson-page-see-tab": [
+   55.3,
+   69.2
+  ],
+  "lesson-page-create-tab": [
+   69.6,
+   85.3
+  ],
+  "progress-tracking": [
+   85.7,
+   97.7
+  ],
+  "bookmarks": [
+   98.1,
+   110
+  ],
+  "template-editor": [
+   109.3,
+   122.9
+  ]
+ },
+ "smart-video-scheduler": {
+  "calendar-tab": [
+   13.3,
+   23
+  ],
+  "publish-tab": [
+   23.5,
+   38.7
+  ],
+  "analytics-tab": [
+   39.1,
+   46.6
+  ]
+ },
+ "smart-video-viral": {
+  "search": [
+   12.3,
+   24.8
+  ],
+  "filters-and-sorting": [
+   25.2,
+   38.8
+  ],
+  "categories": [
+   39.2,
+   51.7
+  ],
+  "exclude-chinese-toggle": [
+   52.1,
+   64.2
+  ],
+  "copy-prompt": [
+   64.5,
+   72.7
+  ],
+  "create-this-style": [
+   72.9,
+   84.6
+  ],
+  "source-and-view-full-prompt": [
+   84.9,
+   95.8
+  ]
+ },
+ "smartvid-studio": {
+  "model-picker": [
+   15.5,
+   30
+  ],
+  "uploading-files": [
+   30.4,
+   46.9
+  ],
+  "form-and-json-input": [
+   47.4,
+   64.5
+  ],
+  "apps": [
+   64.9,
+   80.6
+  ],
+  "live-price-and-batch": [
+   81,
+   94.9
+  ],
+  "my-generations": [
+   95.3,
+   109.6
+  ]
+ },
+ "smartviddownloader": {
+  "download-by-link": [
+   15.9,
+   31.2
+  ],
+  "formats-and-quality": [
+   29.5,
+   44.9
+  ],
+  "download-playlist": [
+   43.9,
+   58.9
+  ],
+  "download-queue": [
+   57.6,
+   71.2
+  ],
+  "transcripts": [
+   70,
+   84
+  ],
+  "speaker-labels": [
+   83.3,
+   97.7
+  ],
+  "export": [
+   96.9,
+   112.4
+  ],
+  "ai-skills": [
+   111.3,
+   127
+  ],
+  "chat-and-agent": [
+   125.8,
+   140.9
+  ]
+ },
+ "smartwarmupai": {
+  "connect-mailboxes-accounts": [
+   12.9,
+   25.8
+  ],
+  "warmup": [
+   26.1,
+   39.4
+  ],
+  "campaigns-and-sequences": [
+   39.7,
+   51.5
+  ],
+  "inbox": [
+   51.8,
+   63.4
+  ],
+  "contacts": [
+   63.8,
+   76.3
+  ],
+  "crm-pipelines-deals-tasks-meetings": [
+   76.6,
+   88.7
+  ],
+  "analytics-and-reports": [
+   89.1,
+   101.5
+  ],
+  "deliverability-and-placement-tests": [
+   101.9,
+   114.1
+  ],
+  "ask-remie-ai-assistant": [
+   114.4,
+   126.4
+  ]
+ },
+ "storyboard-studio": {
+  "describe-and-generate-a-storyboard": [
+   13,
+   25
+  ],
+  "customize-panel": [
+   25.4,
+   43.1
+  ],
+  "also-generate-frame-images": [
+   43.5,
+   56.1
+  ],
+  "frame-cards": [
+   56.5,
+   68.3
+  ],
+  "start-from-shot-preset": [
+   68.6,
+   80.5
+  ],
+  "generate-all-frames-retry-failed": [
+   80.9,
+   94.4
+  ],
+  "save-load-and-export": [
+   94.7,
+   106
+  ],
+  "send-to-video-studio-and-animate": [
+   106.4,
+   118.7
+  ]
+ },
+ "templates": {
+  "template-categories-standard": [
+   14.8,
+   27.9
+  ],
+  "industry-niche-templates": [
+   28.4,
+   41.8
+  ],
+  "template-studio-model-and-media-sources": [
+   42.2,
+   55.4
+  ],
+  "ai-enhancer": [
+   55.8,
+   69.6
+  ],
+  "advanced-controls": [
+   70,
+   81.2
+  ],
+  "output-tabs": [
+   81.7,
+   94.5
+  ]
+ },
+ "text-to-image": {
+  "start-creating-free": [
+   12.9,
+   26.2
+  ],
+  "why-choose-our-text-to-image-cards": [
+   26.4,
+   38.4
+  ],
+  "available-models": [
+   38.8,
+   50.8
+  ],
+  "example-prompts": [
+   51.2,
+   63.7
+  ],
+  "gtm-boost": [
+   64.1,
+   79.7
+  ],
+  "get-started-free": [
+   79.9,
+   93.2
+  ]
+ },
+ "text-to-video": {
+  "video-generation-reimagined-cards": [
+   12.6,
+   26.4
+  ],
+  "get-started-free": [
+   26.5,
+   39.7
+  ],
+  "gtm-boost": [
+   40.1,
+   55.2
+  ],
+  "available-models": [
+   55.3,
+   68.8
+  ],
+  "example-prompts": [
+   69.1,
+   82.6
+  ],
+  "start-creating-videos": [
+   82.9,
+   97.5
+  ]
+ },
+ "timeline-editor": {
+  "project-manager": [
+   11.8,
+   24.5
+  ],
+  "import-media-files": [
+   24.6,
+   45.2
+  ],
+  "edit-tab-media-pool-and-viewers": [
+   45.4,
+   57
+  ],
+  "tool-sidebar-and-shortcuts": [
+   57.4,
+   68.2
+  ],
+  "tracks": [
+   68.6,
+   80.9
+  ],
+  "clip-properties-panel": [
+   81.2,
+   89.5
+  ],
+  "fill-gap": [
+   89.9,
+   103.7
+  ],
+  "export-tab": [
+   103.9,
+   112.2
+  ]
+ },
+ "upscale-suite": {
+  "upload-and-pexels": [
+   11.5,
+   29.6
+  ],
+  "method-picker": [
+   29.9,
+   43.7
+  ],
+  "scale-factor": [
+   43.9,
+   56.5
+  ],
+  "upscale-image": [
+   56.8,
+   67.5
+  ],
+  "result-card-download-and-publish-to-social": [
+   66.2,
+   78.2
+  ],
+  "thumbnail-tools-menu-and-attachments": [
+   78,
+   89.4
+  ]
+ },
+ "video-agent": {
+  "describe-your-animation": [
+   11.8,
+   23.4
+  ],
+  "model-picker": [
+   23.8,
+   36
+  ],
+  "attach-reference-images": [
+   36.2,
+   51.5
+  ],
+  "follow-up-chat-tune-your-animation": [
+   51.9,
+   62.4
+  ],
+  "use-current-frame-as-image": [
+   61.6,
+   74
+  ],
+  "settings-duration-and-fps": [
+   74.2,
+   84.9
+  ],
+  "render-and-download": [
+   85.4,
+   96
+  ]
+ },
+ "video-outreach": {
+  "record": [
+   14.2,
+   26.5
+  ],
+  "script-and-teleprompter": [
+   26.7,
+   37.2
+  ],
+  "clone-your-voice": [
+   37.7,
+   50.8
+  ],
+  "greeting-and-fallback": [
+   51.2,
+   63.9
+  ],
+  "customize-the-landing-page": [
+   63.9,
+   76.1
+  ],
+  "contacts": [
+   76.5,
+   97.5
+  ],
+  "generate-campaign": [
+   97.9,
+   106.4
+  ],
+  "campaigns": [
+   106.8,
+   116.1
+  ]
+ },
+ "video-pages": {
+  "page-design": [
+   14.3,
+   23.1
+  ],
+  "customer-personalisation": [
+   23.5,
+   36.5
+  ],
+  "lead-form": [
+   37,
+   46.1
+  ]
+ },
+ "video-render": {
+  "choosing-a-video": [
+   14.2,
+   27.9
+  ],
+  "presets": [
+   28.2,
+   40.7
+  ],
+  "output-settings": [
+   41,
+   53.5
+  ],
+  "export-video": [
+   53.8,
+   67
+  ],
+  "queue-render": [
+   67.4,
+   81.1
+  ],
+  "download-frame": [
+   81.5,
+   92.3
+  ],
+  "trailer-cut-social-resize-remix-scene": [
+   92.7,
+   106
+  ],
+  "drafts-templates-and-saved-items": [
+   106.3,
+   118.8
+  ]
+ },
+ "video-studio": {
+  "text-to-video": [
+   11,
+   25.1
+  ],
+  "animate-image-image-to-video": [
+   25.5,
+   48.3
+  ],
+  "keyframes-start-end": [
+   48.6,
+   60.7
+  ],
+  "references": [
+   61.1,
+   77.2
+  ],
+  "edit-video-extend-uploaded-video-motion-transfer": [
+   77.6,
+   101.3
+  ],
+  "advanced-native-audio-and-character-lock": [
+   101.6,
+   114.8
+  ],
+  "motion-and-style-panel": [
+   115.1,
+   129.3
+  ],
+  "result-actions": [
+   129.3,
+   139.4
+  ]
+ },
+ "video-to-video": {
+  "title-banner": [
+   13.8,
+   25.5
+  ],
+  "get-started-free": [
+   25.9,
+   39.1
+  ],
+  "gtm-boost": [
+   39.5,
+   58.5
+  ],
+  "video-to-video-in-video-studio": [
+   58,
+   71.1
+  ]
+ },
+ "video-tools": {
+  "tool-selector-tools-tab": [
+   11.7,
+   24.4
+  ],
+  "ai-video-upscaler-ai-video-upscaler-pro-topaz-video-upscale-wan-3-0-upscale": [
+   24.8,
+   42.9
+  ],
+  "wan-2-2-edit-video-and-luma-modify-video": [
+   43.3,
+   68.1
+  ],
+  "luma-flash-reframe": [
+   68.5,
+   86.6
+  ],
+  "ai-captions-vadoo": [
+   87.1,
+   105.7
+  ],
+  "recast-tab": [
+   106,
+   129.8
+  ],
+  "motion-control-tab": [
+   130.2,
+   154.5
+  ],
+  "heygen-video-translate": [
+   154.9,
+   173.5
+  ]
+ },
+ "video-watermark-remover": {
+  "remove-watermarks-free-button": [
+   12.6,
+   22.8
+  ],
+  "powerful-removal-tools-section": [
+   22.9,
+   34.3
+  ],
+  "how-it-works-steps": [
+   34.7,
+   47.5
+  ],
+  "ai-video-watermark-remover-card": [
+   47.8,
+   58.3
+  ],
+  "logo-seedance-and-background-remover-cards": [
+   58.6,
+   72.6
+  ],
+  "removing-a-watermark-in-video-studio": [
+   72.8,
+   85.5
+  ]
+ },
+ "website-builder": {
+  "dashboard-and-projects": [
+   13.7,
+   28.5
+  ],
+  "prompt-box": [
+   27,
+   40.6
+  ],
+  "model-and-provider-keys": [
+   39.8,
+   55.6
+  ],
+  "live-preview-and-iteration": [
+   54.3,
+   69
+  ],
+  "deploy": [
+   67.5,
+   79.4
+  ],
+  "download-code": [
+   78.8,
+   92.1
+  ],
+  "publish-to-community": [
+   91.2,
+   103.2
+  ]
+ },
+ "workbench": {
+  "add-your-generations": [
+   14.2,
+   30
+  ],
+  "library-media-motion-sound-themes": [
+   30.4,
+   43.4
+  ],
+  "upload-from-computer": [
+   43.9,
+   57.1
+  ],
+  "timeline": [
+   57.5,
+   70.4
+  ],
+  "properties-inspector": [
+   70.8,
+   82.6
+  ],
+  "edit-with-ai-chat": [
+   83,
+   97.7
+  ],
+  "export-video": [
+   98.2,
+   111.2
+  ],
+  "project-tools": [
+   111.6,
+   124.9
+  ]
+ },
+ "zack-d-studio": {
+  "templates": [
+   14.3,
+   28.1
+  ],
+  "pipeline-button": [
+   28.5,
+   42.7
+  ],
+  "approve-script": [
+   43.1,
+   56.4
+  ],
+  "burn-captions": [
+   56.9,
+   70.9
+  ]
+ }
+}

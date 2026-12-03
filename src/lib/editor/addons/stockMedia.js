@@ -96,6 +96,7 @@ export function normalizePixabayImage(hit) {
     pageURL: hit.pageURL || '',
     // Pixabay URLs may not be hotlinked permanently: copy before use.
     mustCopy: true,
+    fallbackSrc: hit.webformatURL && hit.webformatURL !== src ? hit.webformatURL : undefined,
   };
 }
 

@@ -82,7 +82,7 @@ One workspace for hundreds of AI models across image, video, audio, avatar and 3
 
 Route `#/academy` · public guide `/studios/smart-video-academy` · 27 features
 
-Learn AI creator skills in 16 tracks, 67 lessons and 77 templates, then jump into SmartVideo studios to make things.
+Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to make things.
 
 **Best for:** Beginners and creators who want a structured path (ads and UGC, filmmaking, faceless channels, avatars, audio, product photos, fashion, real estate, headshots, merch, stock, tool choice, freelancing, agents) and ready-to-fill templates before using a studio.
 
@@ -90,8 +90,8 @@ Learn AI creator skills in 16 tracks, 67 lessons and 77 templates, then jump int
 |---|---|
 | Hub (all tracks) | Opening #/academy shows the "AI Creator Academy" header, the counts line, an overall Progress bar (shown as completed/total lessons, e.g. 3/66), your Bookmarks list (only if you have bookmarks) and the Tracks grid. Each track card shows "Track N", the title,… |
 | Track page | Shows "Track N", the track title and summary, a progress bar with "completed/total completed", an "All tracks" button, a "Lessons (N)" column and a "Templates (N)" column. Clicking a lesson opens it and marks it as in-progress (unless already completed). Each… |
-| Lesson page: Learn tab | For the five Track 01 lessons the Learn tab shows cards titled "The problem", "The concept", "Do it", "Launch it (get paid)" and "Exercises". For other lessons it shows the lesson summary. Every lesson has a "Read full lesson" button (toggles to "Hide full le… |
-| Lesson page: See tab | Says "Example media referenced in this lesson." and shows a gallery of example images/videos (shows "No example media for this item." if none). Click one to open a larger view with a "Try this in <Studio>" button. Below the gallery, some lessons show "Open <a… |
+| Lesson page: Learn tab | Lessons show cards titled "The problem", "The concept", "Do it", "Launch it (get paid)" and "Exercises". In the studio lessons (tracks 17 to 23) "Do it" is a list of numbered steps. Each step has a title, a short explanation, an example you can copy, what you… |
+| Lesson page: See tab | Studio lessons (tracks 17 to 23) show the studio tour video first (press play), then "Made with this studio" when the lesson has finished examples (six cards at first, a "Show more" button for the rest, up to twelve, and a "More examples in Explore" button),… |
 | Lesson page: Create tab | Says "Turn this lesson into a deliverable. Open a template to build it, or launch a linked SmartVideo recipe." Each linked template is listed with an "Open template" button, and some also have a "Create With Smart Video" button that launches a linked recipe.… |
 | Progress tracking | Each lesson is either not started, in-progress (blue dot) or completed (green check). Opening a lesson from a track or the hub marks it in-progress (unless already completed). Click the round button on a lesson row or lesson page to complete it; click a compl… |
 | Bookmarks | Click the star (tooltip "Bookmark for later") on a lesson row or the "Bookmark" button on a lesson page. Bookmarked lessons appear on the hub under "Bookmarks (N)" with a "Remove" button. Stored in localStorage under academy_bookmarks. |
@@ -192,15 +192,15 @@ Route `#/edit` · public guide `/studios/edit-studio` · 24 features
 | Feature | What it does |
 |---|---|
 | Remove Object | Upload a photo, then paint over what you want gone using the mask painter (hint: 'Paint over everything you want removed.'). Tools: Brush, Erase, Clear and a Brush size slider (default 48). You can instead upload a ready-made mask under 'Mask image (optional)… |
-| Remove Background | Upload a photo and get a clean cut-out with a transparent background. |
+| Remove Background | Upload a photo and get a clean cut-out with a transparent background. Free: it runs on your own device with an on-device AI model, so it needs no credits and no API key. |
 | Extend Image | AI paints in more scene around the edges of your photo (outpainting). |
 | AI Edit | Instruction-based editing: upload a photo and describe the change, for example 'make it night time'. Prompt placeholder: 'Describe the edit...'. Has Aspect Ratio (1:1, 16:9, 9:16, 4:3, 3:4, 2:3, 3:2, 21:9; default 1:1) and Quality (basic or high; default basi… |
-| Reframe | Pick a new aspect ratio and AI fills the new space. Settings: Aspect Ratio (16:9, 9:16, 1:1, 4:3, 3:4; default 1:1), Render Speed (Turbo, Balanced, Quality; default Balanced), Style (Auto, General, Realistic, Design; default Auto), Variations (1 to 4). |
+| Reframe | Pick a new aspect ratio and the photo is reframed. Free: it runs on your own device and uses no credits. Settings: Aspect Ratio (16:9, 9:16, 1:1, 4:3, 3:4, 21:9; default 1:1) and New space (Blurred background, Black bars, or Crop to fit; default Blurred backg… |
 | Change Dress | Upload a photo of a person and a photo of the outfit to put on them. |
 | Enhance Skin | Natural, professional skin retouching for a portrait. |
 | Colorize | Adds color to a black-and-white photo. |
-| Add Watermark | Overlay your logo on a photo. Settings: Position (top-left, top-right, bottom-left, bottom-right, center; default bottom-right), Opacity (0-100%, default 70%), Size (5-100%, default 20%). |
-| Upscale (inside Edit Studio) | Sharpens and increases resolution. Model dropdown: AI Image Upscaler (quick, clean, good default), Topaz Image Upscale (choose factor 1, 2, 4 or 8; default 2) and Seedvr2 Image Upscale (resolution 2k, 4k or 8k; default 4k). |
+| Add Watermark | Overlay your logo on a photo. Free: it runs on your own device and uses no credits. Settings: Position (top-left, top-right, bottom-left, bottom-right, center; default bottom-right), Opacity (0-100%, default 70%), Size (5-100%, default 20%). |
+| Upscale (inside Edit Studio) | Increases resolution, free and on your own device (no credits, no API key). Settings: Scale (2x or 4x) and Method. Fast (sharp resize, instant) works on photos of any normal size. AI detail (slower, small photos) runs an on-device AI model that restores extra… |
 | Face Swap | Upload the photo to change, then a clear photo of the new face. Setting: Target Face Index (0 to 10, default 0) chooses which face in a group photo is replaced. |
 | Product Shot | Upload a product photo and describe the scene to place it in (field label 'Scene description', placeholder 'Describe the product scene...'). Models: AI Product Shot (places your product in a scene you describe) and AI Product Photography (turns a product phot… |
 | Ghibli Style | Redraws any photo in a hand-painted anime style. |
