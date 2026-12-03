@@ -6,6 +6,7 @@
 
 import { buildPreviewInput } from '../shared/personalization/guided/buildPreviewInput';
 import { applyLayoutPreset, createDefaultPreviewSettings } from '../shared/personalization/preview/presets';
+import { applyLookPreset } from '../shared/personalization/preview/effects';
 import { settingsForAspect } from '../shared/personalization/preview/exportFormats';
 import { closestAspectRatio } from '../shared/personalization/preview/fitSettingsToClip';
 import { DEFAULT_PREVIEW_BRAND_COLORS } from '../shared/personalization/preview/types';
@@ -42,7 +43,8 @@ export function clientProfileFrom({ inputs = {}, website = '' } = {}) {
 /**
  * @param {{videoUrl:string, poster?:string, title?:string, width?:number, height?:number}} clip
  * @param {{inputs?:object, brand?:object, website?:string}} state
- * @param {{layout?:string}} [options]
+ * @param {{layout?:string, look?:string, aspect?:string, shade?:number, animation?:string, headline?:string,
+ *          showEndCard?:boolean}} [options]  the visitor's practice choices (Style tab)
  */
 export function buildPracticeInput(clip, state, options = {}) {
   const brand = state.brand || {};
@@ -50,11 +52,33 @@ export function buildPracticeInput(clip, state, options = {}) {
     brandColors: {
       ...DEFAULT_PREVIEW_BRAND_COLORS,
       ...(HEX.test(brand.accent || '') ? { primary: brand.accent } : {}),
+      ...(Number.isFinite(options.shade) ? { backgroundDim: Math.min(0.8, Math.max(0, options.shade)) } : {}),
     },
   });
   if (options.layout) settings = applyLayoutPreset(settings, options.layout);
-  // Keep the clip's own shape so a vertical demo is not cropped to 16:9.
-  if (clip.width > 0 && clip.height > 0) settings = settingsForAspect(settings, closestAspectRatio(clip.width, clip.height));
+  // Keep the clip's own shape (a vertical demo is not cropped to 16:9) unless the visitor picked a shape.
+  const clipAspect = clip.width > 0 && clip.height > 0 ? closestAspectRatio(clip.width, clip.height) : null;
+  const aspect = options.aspect || clipAspect;
+  if (aspect) settings = settingsForAspect(settings, aspect);
+  if (options.look && options.look !== 'none') {
+    const look = applyLookPreset(options.look);
+    if (look) settings = { ...settings, look };
+  }
+  if (typeof options.showEndCard === 'boolean') settings = { ...settings, showEndCard: options.showEndCard };
+  if (options.animation || options.headline) {
+    settings = {
+      ...settings,
+      layers: settings.layers.map((layer) => {
+        const textual = ['headline', 'tagline', 'offer', 'cta', 'businessName'].includes(layer.kind);
+        if (!textual) return layer;
+        return {
+          ...layer,
+          ...(options.animation ? { animation: options.animation } : {}),
+          ...(layer.kind === 'headline' && options.headline ? { text: options.headline.slice(0, 80) } : {}),
+        };
+      }),
+    };
+  }
   return buildPreviewInput({
     source: null,
     previewSettings: settings,

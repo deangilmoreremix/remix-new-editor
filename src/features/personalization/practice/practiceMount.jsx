@@ -3,10 +3,14 @@
  * preview engine (the same composition the free export renders), over the card's video frame.
  * Loaded lazily the first time a visitor asks for it, so the landing page does not carry Remotion.
  */
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
+import { createPortal } from 'react-dom'
 import { PersonalizationPlayer } from '../shared/personalization/preview/PersonalizationPlayer'
 import { buildBeforeInputProps } from '../shared/personalization/preview/BeforeAfterPreview'
+import { PREVIEW_LAYOUTS, PREVIEW_ANIMATIONS } from '../shared/personalization/preview/presets'
+import { LOOK_PRESETS } from '../shared/personalization/preview/effects'
+import { PREVIEW_ASPECT_RATIOS } from '../shared/personalization/preview/types'
 import { buildPracticeInput } from './practiceInput.js'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
 
@@ -16,31 +20,134 @@ const segBtn = (on) => ({
   padding: '4px 10px', border: '1px solid rgba(217,255,0,.5)', cursor: 'pointer', font: '600 11px system-ui',
   background: on ? '#d9ff00' : 'rgba(13,13,16,.9)', color: on ? '#05070b' : '#fff',
 })
+const chip = (on) => ({ ...segBtn(on), borderRadius: 999, padding: '5px 11px', marginRight: 6, marginBottom: 6 })
+const label = { font: '700 11px system-ui', letterSpacing: '.06em', textTransform: 'uppercase', color: 'rgba(255,255,255,.6)', margin: '14px 0 6px' }
 
-function PracticeOverlay({ clip, store, onClose }) {
+function Chips({ items, value, onPick, name }) {
+  return (
+    <div role="group" aria-label={name} style={{ display: 'flex', flexWrap: 'wrap' }}>
+      {items.map((it) => (
+        <button key={it.id} type="button" aria-pressed={value === it.id} onClick={() => onPick(it.id)} style={chip(value === it.id)}>{it.label}</button>
+      ))}
+    </div>
+  )
+}
+
+const LAYOUT_ITEMS = PREVIEW_LAYOUTS.map((l) => ({ id: l.id, label: l.name }))
+const LOOK_ITEMS = [{ id: 'none', label: 'Original' }, ...LOOK_PRESETS.map((l) => ({ id: l.id, label: l.label }))]
+const SHAPE_ITEMS = PREVIEW_ASPECT_RATIOS.map((a) => ({ id: a, label: a }))
+
+/** Free in-browser render of exactly what the visitor sees, then a normal file download. */
+function MakeTab({ inputProps, clipTitle, onFullEditor }) {
+  const [status, setStatus] = useState({ phase: 'idle', pct: 0, message: '' })
+  const abortRef = useRef(null)
+  const run = async () => {
+    const ctl = new AbortController()
+    abortRef.current = ctl
+    setStatus({ phase: 'working', pct: 0, message: '' })
+    try {
+      const m = await import('../shared/personalization/webExport')
+      const result = await m.exportPersonalizedVideo({ inputProps, signal: ctl.signal, onProgress: (p) => setStatus((s) => ({ ...s, pct: Math.round((p || 0) * 100) })) })
+      if (!result.ok) {
+        setStatus({ phase: result.reason === 'cancelled' ? 'idle' : 'error', pct: 0, message: result.reason === 'cancelled' ? '' : result.error })
+        return
+      }
+      const base = (clipTitle || 'demo').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'demo'
+      m.downloadWebExportBlob(result.blob, `my-${base}.${result.extension || 'mp4'}`)
+      setStatus({ phase: 'done', pct: 100, message: result.warning || '' })
+    } catch (e) {
+      setStatus({ phase: 'error', pct: 0, message: 'Could not render in this browser. Try Chrome or Edge on desktop.' })
+    }
+  }
+  const working = status.phase === 'working'
+  return (
+    <div>
+      <p style={{ margin: '0 0 10px', color: 'rgba(255,255,255,.75)', font: '13px/1.45 system-ui' }}>
+        Renders in your browser. Free, no account, nothing is uploaded.
+      </p>
+      <button type="button" disabled={working} onClick={run} style={{ ...segBtn(true), borderRadius: 10, padding: '10px 16px', width: '100%', opacity: working ? 0.7 : 1 }}>
+        {working ? `Rendering ${status.pct}%` : 'Download my video'}
+      </button>
+      {working && <button type="button" onClick={() => abortRef.current?.abort()} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 8 }}>Cancel</button>}
+      <div role="status" style={{ marginTop: 8, font: '12px/1.4 system-ui', color: status.phase === 'error' ? '#ff9a9a' : 'rgba(255,255,255,.7)' }}>
+        {status.phase === 'done' ? `Saved. ${status.message}` : status.message}
+      </div>
+      <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Preview and approve in the full editor</button>
+    </div>
+  )
+}
+
+function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const state = useSyncExternalStore(store.subscribe, store.get, store.get)
   const [view, setView] = useState('after')
-  const after = useMemo(() => buildPracticeInput(clip, state), [clip, state.inputs, state.brand, state.website])
+  const [studio, setStudio] = useState(false)
+  const [tab, setTab] = useState('style')
+  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true })
+  const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
+  const after = useMemo(() => buildPracticeInput(clip, state, opts), [clip, state.inputs, state.brand, state.website, opts])
   const inputProps = useMemo(() => (view === 'before' ? buildBeforeInputProps(after) : after), [view, after])
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const onKey = (e) => { if (e.key === 'Escape') (studio ? setStudio(false) : onClose()) }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-  return (
-    <div style={{ position: 'absolute', inset: 0, background: '#05070b' }}>
-      <div style={{ position: 'absolute', inset: 0 }}>
-        <PersonalizationPlayer inputProps={inputProps} autoPlay loop ariaLabel={view === 'before' ? 'Original demo' : 'Your personalized version'} />
-      </div>
-      {/* Pinned to the frame, below the card's own badge and duration pill. */}
-      <div style={{ position: 'absolute', top: 34, left: 8, right: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 5, pointerEvents: 'none' }}>
-        <div role="group" aria-label="Compare" style={{ display: 'inline-flex', borderRadius: 999, overflow: 'hidden', pointerEvents: 'auto' }}>
-          <button type="button" aria-pressed={view === 'before'} onClick={() => setView('before')} style={segBtn(view === 'before')}>Before</button>
-          <button type="button" aria-pressed={view === 'after'} onClick={() => setView('after')} style={segBtn(view === 'after')}>After</button>
+  }, [onClose, studio])
+  // The studio is a large view over the page; the card itself is too small to edit in.
+  const rootStyle = studio
+    ? { position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(3,5,8,.96)', display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16, overflow: 'auto', alignItems: 'flex-start', justifyContent: 'center' }
+    : { position: 'absolute', inset: 0, background: '#05070b' }
+  const stageStyle = studio
+    ? { position: 'relative', flex: '1 1 560px', maxWidth: 'min(960px, 100%)', aspectRatio: '16 / 9', background: '#05070b', borderRadius: 12, overflow: 'hidden' }
+    : { position: 'absolute', inset: 0 }
+  // A transformed card traps `position: fixed`, so the studio is drawn on the page body, not inside the card.
+  const wrap = (node) => (studio ? createPortal(node, document.body) : node)
+  return wrap(
+    <div style={rootStyle} role={studio ? 'dialog' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
+      <div style={stageStyle}>
+        <div style={{ position: 'absolute', inset: 0 }}>
+          <PersonalizationPlayer inputProps={inputProps} autoPlay loop ariaLabel={view === 'before' ? 'Original demo' : 'Your personalized version'} />
         </div>
-        <button type="button" onClick={onClose} aria-label="Back to the demo" style={{ ...segBtn(false), borderRadius: 999, pointerEvents: 'auto' }}>Back to demo</button>
+        <div style={{ position: 'absolute', top: studio ? 8 : 34, left: 8, right: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 5, pointerEvents: 'none' }}>
+          <div role="group" aria-label="Compare" style={{ display: 'inline-flex', borderRadius: 999, overflow: 'hidden', pointerEvents: 'auto' }}>
+            <button type="button" aria-pressed={view === 'before'} onClick={() => setView('before')} style={segBtn(view === 'before')}>Before</button>
+            <button type="button" aria-pressed={view === 'after'} onClick={() => setView('after')} style={segBtn(view === 'after')}>After</button>
+          </div>
+          <div style={{ display: 'flex', gap: 6, pointerEvents: 'auto' }}>
+            {!studio && <button type="button" onClick={() => setStudio(true)} style={{ ...segBtn(false), borderRadius: 999 }}>Edit</button>}
+            <button type="button" onClick={studio ? () => setStudio(false) : onClose} aria-label={studio ? 'Close the studio' : 'Back to the demo'} style={{ ...segBtn(false), borderRadius: 999 }}>{studio ? 'Close' : 'Back'}</button>
+          </div>
+        </div>
       </div>
-    </div>
+      {studio && (
+        <div style={{ flex: '0 1 340px', minWidth: 260, color: '#fff', font: '13px system-ui' }}>
+          <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+            {[['style', 'Style'], ['make', 'Make']].map(([id, name]) => (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={chip(tab === id)}>{name}</button>
+            ))}
+          </div>
+          {tab === 'style' && (
+            <div>
+              <div style={label}>Layout</div>
+              <Chips name="Layout" items={LAYOUT_ITEMS} value={opts.layout} onPick={(id) => set({ layout: id })} />
+              <div style={label}>Look</div>
+              <Chips name="Look" items={LOOK_ITEMS} value={opts.look} onPick={(id) => set({ look: id })} />
+              <div style={label}>Shape</div>
+              <Chips name="Shape" items={SHAPE_ITEMS} value={opts.aspect || (inputProps.settings.aspectRatio)} onPick={(id) => set({ aspect: id })} />
+              <div style={label}>Text animation</div>
+              <Chips name="Text animation" items={PREVIEW_ANIMATIONS} value={opts.animation || 'none'} onPick={(id) => set({ animation: id })} />
+              <div style={label}>Headline</div>
+              <input aria-label="Headline" value={opts.headline} maxLength={80} placeholder="Your headline" onChange={(e) => set({ headline: e.target.value })}
+                style={{ width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', background: 'rgba(255,255,255,.06)', color: '#fff', font: '13px system-ui' }} />
+              <div style={label}>Shade behind text</div>
+              <input aria-label="Shade behind text" type="range" min="0" max="0.7" step="0.02" value={opts.shade} onChange={(e) => set({ shade: Number(e.target.value) })} style={{ width: '100%' }} />
+              <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 12 }}>
+                <input type="checkbox" checked={opts.showEndCard} onChange={(e) => set({ showEndCard: e.target.checked })} /> Branded end card
+              </label>
+            </div>
+          )}
+          {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
+        </div>
+      )}
+    </div>,
   )
 }
 
@@ -72,5 +179,5 @@ export async function openPractice(frame, store) {
   frame.appendChild(host)
   const root = createRoot(host)
   live.set(frame, { root, host })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null))} />)
 }

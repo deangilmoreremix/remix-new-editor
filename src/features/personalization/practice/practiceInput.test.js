@@ -22,4 +22,17 @@ describe('buildPracticeInput', () => {
     expect(input.settings.aspectRatio).toBe('9:16');
     expect(input.settings.brandColors.primary).toBe('#d9ff00');
   });
+
+  it('applies the Style choices: layout, look, shape, shade, animation, headline, end card', () => {
+    const input = buildPracticeInput(clip, state, { layout: 'special-offer', look: 'cinematic', aspect: '1:1', shade: 0.4, animation: 'pop', headline: 'Hello Dana', showEndCard: false });
+    const s = input.settings;
+    expect(s.layout).toBe('special-offer');
+    expect(s.look?.preset).toBe('cinematic');
+    expect(s.aspectRatio).toBe('1:1');
+    expect(s.brandColors.backgroundDim).toBe(0.4);
+    expect(s.showEndCard).toBe(false);
+    const headline = s.layers.find((l) => l.kind === 'headline');
+    expect(headline.text).toBe('Hello Dana');
+    expect(headline.animation).toBe('pop');
+  });
 });
