@@ -63,7 +63,7 @@ describe('timeline export notifications', () => {
     const { id } = await run();
     const failed = events.filter((e) => e.type === 'studio.export.failed');
     expect(failed).toHaveLength(1);
-    expect(failed[0]).toMatchObject({ title: 'Export failed', priority: 'high', message: 'encoder stopped', replaces: `cinegen.export:${id}`, dedupe: `cinegen.export:${id}:failed` });
+    expect(failed[0]).toMatchObject({ title: 'Export failed', priority: 'high', message: 'The export did not finish.', replaces: `cinegen.export:${id}`, dedupe: `cinegen.export:${id}:failed` });
     expect(events.some((e) => e.type === 'studio.export.completed')).toBe(false);
   });
   it('a batch with a failed contact says so; the other videos still count', async () => {
@@ -93,10 +93,15 @@ describe('exportNotifier', () => {
     expect(sent[0].url).toBe('/timeline'); expect(sent[1].url).toBe('/timeline?project=p%20q&storage=db');
     expect((sent[2].message as string).length).toBeLessThanOrEqual(140); expect(sent[2].silent).toBe(true);
   });
-  it('a failure that carries a notification message uses it instead of the (contact-naming) error text', () => {
+  it('a failure without a notification message never shows the error text; one that carries it uses it', () => {
     const sent: Array<Record<string, unknown>> = [];
     exportNotifier('a', { notify: (e) => { sent.push(e); } }).fail(Object.assign(new Error('Ann Smith Dental: render crashed'), { notifyMessage: 'No video could be made.' }));
     expect(sent[0].message).toBe('No video could be made.');
+  });
+  it('error text, even with a website address in it, is not forwarded', () => {
+    const sent: Array<Record<string, unknown>> = [];
+    exportNotifier('a', { notify: (e) => { sent.push(e); } }).fail(new Error('Could not fetch prospect.py/about'));
+    expect(sent[0].message).toBe('The export did not finish.');
   });
   it('a failure before any job exists (showHere) is shown even on the timeline; others stay away-only', () => {
     const sent: Array<Record<string, unknown>> = []; const x = exportNotifier('s', { notify: (e) => { sent.push(e); } });

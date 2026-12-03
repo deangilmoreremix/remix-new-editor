@@ -46,11 +46,11 @@ describe('workflow run notifications', () => {
     run.dispatch.setNodeResult('n1', { status: 'error', error: 'Content policy rejected the prompt' } as never);
     run.finish();
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ type: 'workflow.run.failed', priority: 'high', title: 'Hero shot failed', message: 'Content policy rejected the prompt' });
+    expect(sent[0]).toMatchObject({ type: 'workflow.run.failed', priority: 'high', title: 'Hero shot failed', message: 'A step in this workflow did not finish.' });
   });
-  it('a run that threw is reported as failed with the thrown message', () => {
-    const { run, sent } = setup(); run.finish(new Error('Audio could not be retrieved')); expect(sent[0]).toMatchObject({ type: 'workflow.run.failed', message: 'Audio could not be retrieved' });
-    const b = setup(); b.run.finish('plain string failure'); expect(b.sent[0].message).toBe('plain string failure');
+  it('a run that threw is reported as failed with fixed wording', () => {
+    const { run, sent } = setup(); run.finish(new Error('Audio could not be retrieved')); expect(sent[0]).toMatchObject({ type: 'workflow.run.failed', message: 'A step in this workflow did not finish.' });
+    const b = setup(); b.run.finish('plain string failure'); expect(b.sent[0].message).toBe('A step in this workflow did not finish.');
   });
   it('a retry that succeeds after an error does not report the old error; upstream node results are ignored', () => {
     const { run, sent, tick } = setup();

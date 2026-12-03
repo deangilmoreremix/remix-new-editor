@@ -48,8 +48,7 @@ export function trackWorkflowRun(
       safe(() => {
         const failed = thrown !== undefined || last?.status === 'error';
         if (failed) {
-          const msg = thrown !== undefined ? (thrown as { message?: string })?.message ?? thrown : last?.error;
-          notify({ ...base, type: 'workflow.run.failed', title: `${name} failed`, message: clip(msg, 140) || 'A step in this workflow did not finish.', priority: 'high', dedupe: `${key}:failed` });
+          notify({ ...base, type: 'workflow.run.failed', title: `${name} failed`, message: 'A step in this workflow did not finish.', priority: 'high', dedupe: `${key}:failed` });
         } else if (last?.status === 'complete' && now() - startedAt >= SLOW_RUN_MS) {
           notify({ ...base, type: 'workflow.run.completed', title: `${name} finished`, message: 'The workflow step is ready.', dedupe: key });
         }
