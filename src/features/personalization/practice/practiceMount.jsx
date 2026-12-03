@@ -6,12 +6,12 @@
 import React, { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createPortal } from 'react-dom'
-import { PersonalizationPlayer } from '../shared/personalization/preview/PersonalizationPlayer'
-import { buildBeforeInputProps } from '../shared/personalization/preview/BeforeAfterPreview'
+import { BeforeAfterPreview } from '../shared/personalization/preview/BeforeAfterPreview'
 import { PREVIEW_LAYOUTS, PREVIEW_ANIMATIONS } from '../shared/personalization/preview/presets'
 import { LOOK_PRESETS } from '../shared/personalization/preview/effects'
 import { PREVIEW_ASPECT_RATIOS } from '../shared/personalization/preview/types'
 import { buildPracticeInput, MAX_PRACTICE_SECONDS } from './practiceInput.js'
+import { STYLE_KINDS, EMPTY_STYLE, REEL_RECIPES, designChoices, styleFromRecipe, IMAGE_STYLE_CHOICES, CAPTION_CHOICES } from './reelStyle.js'
 import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
 import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
@@ -41,6 +41,7 @@ const SHAPE_ITEMS = PREVIEW_ASPECT_RATIOS.map((a) => ({ id: a, label: a }))
 
 /** Free in-browser render of exactly what the visitor sees, then a normal file download. */
 function MakeTab({ inputProps, clipTitle, onFullEditor }) {
+  const seconds = inputProps.settings.durationInFrames / (inputProps.settings.fps || 30)
   const [status, setStatus] = useState({ phase: 'idle', pct: 0, message: '' })
   const abortRef = useRef(null)
   const run = async () => {
@@ -65,7 +66,7 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
   return (
     <div>
       <p style={{ margin: '0 0 10px', color: 'rgba(255,255,255,.75)', font: '13px/1.45 system-ui' }}>
-        Renders in your browser. Free, no account, nothing is uploaded.
+        Your video is {seconds.toFixed(1)}s. Renders in your browser. Free, no account, nothing is uploaded.
       </p>
       <button type="button" disabled={working} onClick={run} style={{ ...segBtn(true), borderRadius: 10, padding: '10px 16px', width: '100%', opacity: working ? 0.7 : 1 }}>
         {working ? `Rendering ${status.pct}%` : 'Download my video'}
@@ -103,50 +104,99 @@ function EditTab({ clip, opts, set }) {
   )
 }
 
+
+const NONE = { id: null, label: 'None' }
+const reelName = (id) => id.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+
+/** One picker per feature kind the before/after reels showcase, plus photo style and captions. */
+function ScenesTab({ opts, set, photoUrl, onPhoto }) {
+  const kinds = useMemo(() => STYLE_KINDS.map((k) => ({ ...k, items: [NONE, ...designChoices(k.key)] })), [])
+  const setStyle = (key, id) => set({ style: { ...opts.style, [key]: id } })
+  const fileRef = useRef(null)
+  const surprise = () => {
+    const pick = (list) => list[Math.floor(Math.random() * list.length)]
+    const next = { ...opts.style }
+    for (const k of kinds) next[k.key] = pick(k.items.slice(1)).id
+    next.image = pick(IMAGE_STYLE_CHOICES).id
+    next.captions = pick(CAPTION_CHOICES).id
+    set({ style: next })
+  }
+  const fromReel = (id) => {
+    const rec = REEL_RECIPES.find((r) => r.id === id)
+    if (!rec) return
+    const { style, look } = styleFromRecipe(rec)
+    set({ style, look })
+  }
+  return (
+    <div>
+      <div style={label}>Start from a reel</div>
+      <select aria-label="Start from a reel" defaultValue="" onChange={(e) => fromReel(e.target.value)}
+        style={{ width: '100%', padding: '8px 10px', borderRadius: 8, background: 'rgba(255,255,255,.06)', color: '#fff', border: '1px solid rgba(255,255,255,.25)', font: '13px system-ui' }}>
+        <option value="" disabled>Pick a finished reel to copy its look</option>
+        {REEL_RECIPES.map((r) => <option key={r.id} value={r.id} style={{ color: '#000' }}>{reelName(r.id)}</option>)}
+      </select>
+      <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+        <button type="button" onClick={surprise} style={{ ...segBtn(false), borderRadius: 999 }}>Surprise me</button>
+        <button type="button" onClick={() => set({ style: { ...EMPTY_STYLE } })} style={{ ...segBtn(false), borderRadius: 999 }}>Clear all</button>
+      </div>
+      {kinds.map((k) => (
+        <div key={k.key}>
+          <div style={label}>{k.label}</div>
+          <Chips name={k.label} items={k.items} value={opts.style[k.key] ?? null} onPick={(id) => setStyle(k.key, id)} />
+        </div>
+      ))}
+      <div style={label}>Business photo style</div>
+      <Chips name="Business photo style" items={[NONE, ...IMAGE_STYLE_CHOICES]} value={opts.style.image ?? null} onPick={(id) => setStyle('image', id)} />
+      <button type="button" onClick={() => fileRef.current?.click()} style={{ ...segBtn(false), borderRadius: 999, marginTop: 4 }}>{photoUrl ? 'Change my photo' : 'Add my photo'}</button>
+      <input ref={fileRef} type="file" accept="image/*" aria-label="Business photo" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(URL.createObjectURL(f)) }} />
+      {opts.style.image && !photoUrl && <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Add a photo to see this style.</div>}
+      <div style={label}>Captions</div>
+      <Chips name="Captions" items={[NONE, ...CAPTION_CHOICES]} value={opts.style.captions ?? null} onPick={(id) => setStyle('captions', id)} />
+    </div>
+  )
+}
+
 function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const state = useSyncExternalStore(store.subscribe, store.get, store.get)
-  const [view, setView] = useState('after')
-  const [studio, setStudio] = useState(false)
+  const [photoUrl, setPhotoUrl] = useState('')
+  // The card is too small for the advanced viewer's chrome, so the practice view opens the full-size studio.
+  const studio = true
   const [tab, setTab] = useState('style')
-  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1 })
+  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, style: { ...EMPTY_STYLE } })
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
-  const after = useMemo(() => buildPracticeInput(clip, state, opts), [clip, state.inputs, state.brand, state.website, opts])
-  const inputProps = useMemo(() => (view === 'before' ? buildBeforeInputProps(after) : after), [view, after])
+  const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
+  const inputProps = after
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') (studio ? setStudio(false) : onClose()) }
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [onClose, studio])
+  }, [onClose])
   // The studio is a large view over the page; the card itself is too small to edit in.
   const rootStyle = studio
     ? { position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(3,5,8,.96)', display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16, overflow: 'auto', alignItems: 'flex-start', justifyContent: 'center' }
     : { position: 'absolute', inset: 0, background: '#05070b' }
   const stageStyle = studio
-    ? { position: 'relative', flex: '1 1 560px', maxWidth: 'min(960px, 100%)', aspectRatio: '16 / 9', background: '#05070b', borderRadius: 12, overflow: 'hidden' }
+    ? { position: 'relative', flex: '1 1 560px', maxWidth: 'min(960px, 100%)', paddingTop: 34 }
     : { position: 'absolute', inset: 0 }
   // A transformed card traps `position: fixed`, so the studio is drawn on the page body, not inside the card.
   const wrap = (node) => (studio ? createPortal(node, document.body) : node)
   return wrap(
     <div style={rootStyle} role={studio ? 'dialog' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
       <div style={stageStyle}>
-        <div style={{ position: 'absolute', inset: 0 }}>
-          <PersonalizationPlayer inputProps={inputProps} autoPlay loop ariaLabel={view === 'before' ? 'Original demo' : 'Your personalized version'} />
+        {/* The modal's own Before/After viewer: Compare (synced split) or Switch, no provider needed. */}
+        <div style={studio ? undefined : { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 6px 6px', boxSizing: 'border-box' }}>
+          <div style={{ width: '100%' }}>
+            <BeforeAfterPreview key={studio ? 'studio' : 'card'} inputProps={inputProps} defaultMode={studio ? 'split' : 'toggle'} initialSide="after" />
+          </div>
         </div>
-        <div style={{ position: 'absolute', top: studio ? 8 : 34, left: 8, right: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 5, pointerEvents: 'none' }}>
-          <div role="group" aria-label="Compare" style={{ display: 'inline-flex', borderRadius: 999, overflow: 'hidden', pointerEvents: 'auto' }}>
-            <button type="button" aria-pressed={view === 'before'} onClick={() => setView('before')} style={segBtn(view === 'before')}>Before</button>
-            <button type="button" aria-pressed={view === 'after'} onClick={() => setView('after')} style={segBtn(view === 'after')}>After</button>
-          </div>
-          <div style={{ display: 'flex', gap: 6, pointerEvents: 'auto' }}>
-            {!studio && <button type="button" onClick={() => setStudio(true)} style={{ ...segBtn(false), borderRadius: 999 }}>Edit</button>}
-            <button type="button" onClick={studio ? () => setStudio(false) : onClose} aria-label={studio ? 'Close the studio' : 'Back to the demo'} style={{ ...segBtn(false), borderRadius: 999 }}>{studio ? 'Close' : 'Back'}</button>
-          </div>
+        <div style={{ position: 'absolute', top: studio ? 8 : 4, right: 8, display: 'flex', gap: 6, zIndex: 5 }}>
+                    <button type="button" onClick={onClose} aria-label="Close the studio" style={{ ...segBtn(false), borderRadius: 999 }}>Close</button>
         </div>
       </div>
       {studio && (
         <div style={{ flex: '0 1 340px', minWidth: 260, color: '#fff', font: '13px system-ui' }}>
           <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
-            {[['style', 'Style'], ['edit', 'Edit'], ['make', 'Make']].map(([id, name]) => (
+            {[['style', 'Style'], ['scenes', 'Scenes and effects'], ['edit', 'Edit'], ['make', 'Make']].map(([id, name]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={chip(tab === id)}>{name}</button>
             ))}
           </div>
@@ -170,6 +220,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
               </label>
             </div>
           )}
+          {tab === 'scenes' && <ScenesTab opts={opts} set={set} photoUrl={photoUrl} onPhoto={setPhotoUrl} />}
           {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
         </div>

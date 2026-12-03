@@ -11,6 +11,7 @@ import { settingsForAspect } from '../shared/personalization/preview/exportForma
 import { closestAspectRatio } from '../shared/personalization/preview/fitSettingsToClip';
 import { DEFAULT_PREVIEW_BRAND_COLORS } from '../shared/personalization/preview/types';
 import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming';
+import { applyReelStyle } from './reelStyle.js';
 
 /** Longest practice video: keeps the in-browser render quick. */
 export const MAX_PRACTICE_SECONDS = 30;
@@ -48,7 +49,7 @@ export function clientProfileFrom({ inputs = {}, website = '' } = {}) {
  * @param {{videoUrl:string, poster?:string, title?:string, width?:number, height?:number}} clip
  * @param {{inputs?:object, brand?:object, website?:string}} state
  * @param {{layout?:string, look?:string, aspect?:string, shade?:number, animation?:string, headline?:string,
- *          showEndCard?:boolean, trimStart?:number, length?:number, rate?:number}} [options]  the visitor's practice choices
+ *          showEndCard?:boolean, style?:object, photoUrl?:string, trimStart?:number, length?:number, rate?:number}} [options]  the visitor's practice choices
  */
 export function buildPracticeInput(clip, state, options = {}) {
   const brand = state.brand || {};
@@ -96,11 +97,17 @@ export function buildPracticeInput(clip, state, options = {}) {
       }),
     };
   }
+  const profile = clientProfileFrom(state);
+  settings = applyReelStyle(settings, options.style, {
+    businessName: profile.businessName, headline: options.headline || profile.productService || profile.offer,
+    offer: profile.offer, cta: profile.callToAction, tagline: profile.productService, phone: '', website: profile.website,
+    logoUrl: brand.logo || '', photoUrl: options.photoUrl || '',
+  });
   return buildPreviewInput({
     source: null,
     previewSettings: settings,
     previewVideo: { url: clip.videoUrl, poster: clip.poster || null, title: clip.title || 'Demo', kind: 'demo' },
-    clientForm: clientProfileFrom(state),
+    clientForm: profile,
     assets: emptyAssets(brand.logo),
   });
 }
