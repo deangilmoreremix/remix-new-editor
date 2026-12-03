@@ -34,6 +34,15 @@ describe('PersonalizationOptions', () => {
     expect(screen.getByTestId('options-review-translate').textContent).toMatch(/Separate download, not part of the approved video/)
   })
 
+  it('does not tell the visitor to add spoken audio when no spoken option is ticked', () => {
+    render(<PersonalizationOptions mode="review" />)
+    act(() => { toggleFeature('demo-1', 'translate') })
+    expect(screen.getByTestId('options-review')).toBeTruthy()
+    expect(screen.queryByTestId('options-review-hint')).toBeNull()
+    act(() => { toggleFeature('demo-1', 'spoken-variables') })
+    expect(screen.getByTestId('options-review-hint').textContent).toMatch(/Set up and add the spoken audio in step 3/)
+  })
+
   it('marks spoken audio as part of the preview once a personalized soundtrack is in the mix', () => {
     h.tracks = [{ id: 't1', name: 'Hi, I made this video for Zed.wav', kind: 'voiceover' }]
     render(<PersonalizationOptions mode="review" />)

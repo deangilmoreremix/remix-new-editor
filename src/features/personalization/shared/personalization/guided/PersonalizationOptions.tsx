@@ -75,9 +75,11 @@ export function PersonalizationOptions({ mode }: { mode: 'choose' | 'review' }):
       {ctx.setGuidedStep && (
         <button type="button" data-testid="options-edit" onClick={() => ctx.setGuidedStep?.(3)} style={secondaryButtonStyle}>Change these options in step 3</button>
       )}
-      <div style={hintStyle}>
-        {hasSpeechInVideo ? 'The spoken audio you added is part of this preview, so approving covers it. Changing it later clears the approval.' : 'Set up and add the spoken audio in step 3 to hear it in this preview before you approve.'}
-      </div>
+      {(hasSpeechInVideo || rows.some((r) => r.kind === 'audio')) && (
+        <div data-testid="options-review-hint" style={hintStyle}>
+          {hasSpeechInVideo ? 'The spoken audio you added is part of this preview, so approving covers it. Changing it later clears the approval.' : 'Set up and add the spoken audio in step 3 to hear it in this preview before you approve.'}
+        </div>
+      )}
     </div>
   )
 }

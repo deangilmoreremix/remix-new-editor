@@ -38,8 +38,8 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const media = source?.sourceMedia as unknown
   const sourceUrl = typeof media === 'string' ? media : (media as { url?: string } | null | undefined)?.url
   // demo videos on remote hosts only load through the same-origin proxy (CORS / Referer), same as the preview player
-  // after a Recast the audible soundtrack is the performance clip's own audio, not the original demo's
-  const videoUrl = toPlayablePreviewMediaUrl(previewVideo?.audioUrl || sourceUrl || previewVideo?.url || '')
+  // the video picked in step 2 (an upload or another demo) wins over the one that was opened; after a Recast the audible soundtrack is the performance clip's own audio
+  const videoUrl = toPlayablePreviewMediaUrl(previewVideo?.audioUrl || previewVideo?.url || sourceUrl || '')
   const [tokens, setTokens] = useState<ScriptToken[]>([])
   const [anchor, setAnchor] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)
@@ -72,15 +72,16 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const variableIndexes = tokens.flatMap((t, i) => (t.type === 'variable' ? [i] : []))
   // let the Preview and approve step play original versus personalized without this editor being open
   const sourceKey = String((source as { id?: string } | null | undefined)?.id ?? 'default')
+  const published = useRef(false)
   useEffect(() => {
-    if (!built || stale || !videoUrl) { clearCompare(sourceKey); return }
+    if (!built || stale || !videoUrl) { if (published.current) { clearCompare(sourceKey); published.current = false }; return }
     publishCompare(sourceKey, {
       originalUrl: videoUrl,
       personalizedUrl: built.url,
       windows: built.windows,
       labels: built.windows.map((w, i) => `${variableIndexes[i] !== undefined ? (tokens[variableIndexes[i]] as VariableToken).originalText : w.variable} → ${valueFor(w.variable) ?? ''}`),
     })
-    return () => clearCompare(sourceKey)
+    published.current = true
     // eslint-disable-next-line react-hooks/exhaustive-deps -- republish only when the built audio, its freshness or the video changes
   }, [built, stale, videoUrl, sourceKey])
 
