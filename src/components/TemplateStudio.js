@@ -22,7 +22,7 @@ import { sanitizeUrl } from '../lib/security.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
 import { arrangeWorkbench } from './studio/studioWorkbench.js';
-import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
 import { segmentizeAll } from './studio/segmentedSelect.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
@@ -1708,6 +1708,12 @@ export function TemplateStudio(templateId) {
     // "Regenerate" already sits next to Download; this row adds Extend.
     resultActions.element.querySelector('[data-action="regenerate"]').classList.add('hidden');
     resultArea.firstElementChild.appendChild(resultActions.element);
+    const savedNote = buildSavedToLibraryNote({ onOpen: () => navigate('library') });
+    savedNote.classList.add('mt-3');
+    resultArea.firstElementChild.appendChild(savedNote);
+
+    // Below xl only one zone shows at a time: bring the finished result into view.
+    workbench.showOutput();
 
     setTimeout(() => {
       const againBtn = document.getElementById('generateAgainBtn');

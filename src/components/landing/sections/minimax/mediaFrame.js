@@ -148,15 +148,23 @@ function ensureVideo(frame, state) {
     video.setAttribute('aria-hidden', 'true');
   }
 
-  const webm = document.createElement('source');
-  webm.src = state.demo.videoSrc;
-  webm.type = 'video/webm';
-  video.appendChild(webm);
+  if (/\.mp4$/i.test(state.demo.videoSrc)) {
+    // mp4-only demo: one correctly typed source (no webm rendition exists).
+    const only = document.createElement('source');
+    only.src = state.demo.videoSrc;
+    only.type = 'video/mp4';
+    video.appendChild(only);
+  } else {
+    const webm = document.createElement('source');
+    webm.src = state.demo.videoSrc;
+    webm.type = 'video/webm';
+    video.appendChild(webm);
 
-  const mp4 = document.createElement('source');
-  mp4.src = mp4SiblingFor(state.demo.videoSrc);
-  mp4.type = 'video/mp4';
-  video.appendChild(mp4);
+    const mp4 = document.createElement('source');
+    mp4.src = mp4SiblingFor(state.demo.videoSrc);
+    mp4.type = 'video/mp4';
+    video.appendChild(mp4);
+  }
 
   video.addEventListener(
     'loadeddata',

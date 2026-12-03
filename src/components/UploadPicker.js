@@ -457,6 +457,8 @@ export function createUploadPicker({
     };
 
     const fireOnSelect = () => {
+        // Lets a stock-pick chip next to this picker (stockPickChip.js) hide itself.
+        trigger.dispatchEvent(new CustomEvent('upload-picker-select', { bubbles: true }));
         if (frameMode) {
             const start = frameEntries.start?.uploadedUrl || null;
             const end = frameEntries.end?.uploadedUrl || null;
@@ -1625,5 +1627,9 @@ export function createUploadPicker({
         updateTrigger();
     };
 
-    return { trigger, panel, reset, setMaxImages, getSelectedUrls, setImage, selectAsset, uploadFile, setFrames };
+    // Reset AND run the studio's onClear (reset alone is silent): used by the
+    // stock "✕ remove" control so the studio reverts exactly as for any clear.
+    const clear = () => { reset(); onClear?.(); };
+
+    return { trigger, panel, reset, clear, setMaxImages, getSelectedUrls, setImage, selectAsset, uploadFile, setFrames };
 }

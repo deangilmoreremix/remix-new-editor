@@ -7,6 +7,7 @@
 // from code (presets, share links, examples) updates the highlighted segment.
 
 import { WORKBENCH_THEME } from '../../lib/workbenchTheme.js';
+import { resolveStudioHelp } from '../../lib/help/studioHelp.js';
 
 // Null outside a DOM (SSR / prerender / no-DOM test runners): segmentizeSelect then no-ops.
 const valueDescriptor = typeof window !== 'undefined' && window.HTMLSelectElement
@@ -27,6 +28,10 @@ export function segmentizeSelect(select, opts) {
   group.className = WORKBENCH_THEME.segmentGroup;
   group.setAttribute('role', 'radiogroup');
   if (select.id) group.setAttribute('aria-label', select.id);
+  // Hover help: the field's name ("aspect ratio") resolves to the shared copy; otherwise a generic line.
+  const fieldName = (select.id || '').replace(/^.*?(?:field-|-)(?=[^-]+$)/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase();
+  if (fieldName && resolveStudioHelp(fieldName)) group.dataset.help = fieldName;
+  else if (fieldName) { group.dataset.helpName = fieldName.replace(/^./, (c) => c.toUpperCase()); group.dataset.helpText = 'Click an option to choose it.'; }
 
   const buttons = Array.from(select.options).map((option) => {
     const btn = document.createElement('button');

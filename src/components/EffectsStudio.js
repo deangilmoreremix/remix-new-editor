@@ -285,6 +285,9 @@ async function EffectsCatalogStudio() {
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Effects Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-effects-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
         // Pexels photos are not Asset Library rows — drop any previously

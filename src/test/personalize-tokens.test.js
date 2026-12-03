@@ -39,6 +39,8 @@ function makeProfile(overrides = {}) {
       company: 'Analytical Engines',
       title: 'Chief Mathematician',
       location: 'London',
+      state: 'England',
+      country: 'UK',
       avatarUrl: 'https://img.example/ada.png',
     },
     company: {
@@ -66,6 +68,13 @@ function makeProfile(overrides = {}) {
     },
     // Images saved by the Personalize window's image finder.
     personalization: {
+      business: {
+        productName: 'Difference Engine',
+        serviceName: 'Engine Tuning',
+        discount: '15%',
+        price: '$99',
+        bookingUrl: 'https://analytical.dev/book',
+      },
       assets: {
         identities: [{ id: 'p1', role: 'presenter_identity', url: 'https://cdn.example/ada-presenter.png' }],
         primaryIdentityId: 'p1',

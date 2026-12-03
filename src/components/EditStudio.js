@@ -1,4 +1,6 @@
 import { muapi } from '../lib/muapi.js';
+import { runFreeEdit, isFreeEditTool, FILL_MODES, UPSCALE_METHODS, FREE_ENGINE_TOOLS } from '../lib/freeImageEdit/index.js';
+import { extForType } from '../lib/freeImageEdit/exportImage.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { registerGeneration } from '../lib/generationHistory.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
@@ -7,13 +9,14 @@ import { createUploadPicker } from './UploadPicker.js';
 import { getToolThumbnail, createThumbnailImg, createStudioHeader } from '../lib/thumbnails.js';
 import { replaceTokensInPrompt } from './personalize/personalizePopover.js';
 import {
-  AI_EDIT_MODEL_IDS, UPSCALE_MODEL_IDS, PRODUCT_MODEL_IDS,
+  AI_EDIT_MODEL_IDS, PRODUCT_MODEL_IDS,
   EFFECT_MODEL_IDS, ANGLE_MODEL_IDS, CHARACTER_MODEL_IDS,
   getModelSpec, getModelInfo,
 } from './edit/editModels.js';
 import { showToast } from '../lib/loading.js';
 import { createMediaRemoveButton } from '../lib/studioHelpers.js';
 import { createMaskPainter } from './edit/maskPainter.js';
+import { createBatchView } from './edit/batchView.js';
 import { createCameraAngleControl } from './edit/cameraAngleControl.js';
 import {
   EDIT_APPS, getEditAppBySlug, getEditAppGroups, buildAppPrompt, splitAppControlValues, validateAppInputs, formatAppCost,
@@ -30,7 +33,8 @@ export const EDIT_TOOLS = [
   {
     id: 'ai-object-eraser',
     slug: 'remove-object',
-    howTo: 'Upload a photo, paint over what you want gone, then apply.',
+    local: true,
+    howTo: 'Upload a photo, paint over what you want gone, then apply. Free: an on-device AI model fills the gap, no credits. The first use downloads a 200 MB model.',
     secondary: { key: 'mask_image_url', label: 'Mask image (optional)', hint: 'Upload a mask instead of painting: white = remove, black = keep.', optional: true },
     name: 'Remove Object',
     description: 'Erase unwanted objects from images',
@@ -40,7 +44,8 @@ export const EDIT_TOOLS = [
   {
     id: 'ai-background-remover',
     slug: 'remove-background',
-    howTo: 'Upload a photo and get a clean cut-out with a transparent background.',
+    local: true,
+    howTo: 'Upload a photo and get a clean cut-out with a transparent background. Free: runs on your device.',
     name: 'Remove Background',
     description: 'Clean background removal',
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 3l18 18"/></svg>',
@@ -74,16 +79,15 @@ export const EDIT_TOOLS = [
   {
     id: 'ideogram-v3-reframe',
     slug: 'reframe',
-    howTo: 'Upload a photo and pick a new aspect ratio; AI fills the new space.',
+    local: true,
+    howTo: 'Upload a photo and pick a new aspect ratio. Free: runs on your device, fills the new space with a blurred copy, black bars, or crops.',
     name: 'Reframe',
-    description: 'Change aspect ratio intelligently',
+    description: 'Change the aspect ratio, free on your device',
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><rect x="6" y="6" width="12" height="12" rx="1"/></svg>',
     hasPrompt: false,
     controls: [
-      { type: 'select', key: 'aspect_ratio', label: 'Aspect Ratio', options: ['16:9', '9:16', '1:1', '4:3', '3:4'], default: '1:1' },
-      { type: 'select', key: 'render_speed', label: 'Render Speed', options: ['Turbo', 'Balanced', 'Quality'], default: 'Balanced' },
-      { type: 'select', key: 'style', label: 'Style', options: ['Auto', 'General', 'Realistic', 'Design'], default: 'Auto' },
-      { type: 'number', key: 'num_images', label: 'Variations', min: 1, max: 4, step: 1, default: 1 },
+      { type: 'select', key: 'aspect_ratio', label: 'Aspect Ratio', options: ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'], default: '1:1' },
+      { type: 'select', key: 'fill', label: 'New space', options: FILL_MODES.map(f => f.label), default: FILL_MODES[0].label },
     ],
   },
   {
@@ -117,7 +121,8 @@ export const EDIT_TOOLS = [
   {
     id: 'add-image-watermark',
     slug: 'add-watermark',
-    howTo: 'Upload a photo and your logo, then choose where it sits.',
+    local: true,
+    howTo: 'Upload a photo and your logo, then choose where it sits. Free: runs on your device.',
     secondary: { key: 'watermark_image_url', label: 'Watermark / logo image', hint: 'A PNG with a transparent background works best.' },
     name: 'Add Watermark',
     description: 'Overlay watermark on images',
@@ -132,8 +137,12 @@ export const EDIT_TOOLS = [
   {
     id: 'ai-image-upscaler',
     slug: 'upscale',
-    models: UPSCALE_MODEL_IDS,
-    howTo: 'Upload a photo to sharpen it and increase its resolution.',
+    local: true,
+    controls: [
+      { type: 'select', key: 'scale', label: 'Scale', options: ['2x', '4x'], default: '2x' },
+      { type: 'select', key: 'method', label: 'Method', options: UPSCALE_METHODS.map(m => m.label), default: UPSCALE_METHODS[0].label },
+    ],
+    howTo: 'Upload a photo to sharpen it and increase its resolution. Free: runs on your device. Fast is instant; AI detail is slower and for small photos.',
     name: 'Upscale',
     description: 'AI image upscaling to higher resolution',
     icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
@@ -229,6 +238,7 @@ const SIZE_KEYS = new Set(['width', 'height']);
  * schema alone.
  */
 export function getSchemaControls(tool, modelId = tool.id) {
+  if (tool.local) return []; // free on-device tools list their own controls only
   const properties = getModelSpec(modelId)?.inputs || {};
   const covered = modelId === tool.id ? new Set((tool.controls || []).map(c => c.key)) : new Set();
   const controls = [];
@@ -260,12 +270,34 @@ export function getEditToolBySlug(slug) {
   return EDIT_TOOLS.find(tool => tool.slug === slug) || null;
 }
 
+// Free on-device tools from the Free Image Editing Engine (src/lib/freeImageEdit/tools.js), shaped like
+// the tools above so the same studio view runs them. They are listed in their own "Free tools" section.
+export const FREE_STUDIO_TOOLS = FREE_ENGINE_TOOLS.map(t => ({
+  id: t.slug, slug: t.slug, name: t.name, description: t.description, howTo: t.howTo, controls: t.controls,
+  local: true, free: true, group: t.group, iconSvg: t.icon, hasPrompt: false,
+  // A second picture some free tools need (e.g. Background Studio's own background); `showWhen` limits it to the modes that use it.
+  ...(t.secondary ? { secondary: { key: 'secondary', hint: t.secondary.hint || '', ...t.secondary } } : {}),
+}));
+export function getFreeToolBySlug(slug) {
+  return FREE_STUDIO_TOOLS.find(tool => tool.slug === slug) || null;
+}
+
 /** First missing input for a tool, or null when it can run. */
-export function validateEditInputs(tool, { sourceUrl, secondaryUrl, hasPaintedMask, prompt, modelId }) {
+/** Does a `showWhen: { key, in | notIn }` rule hold for these control values? (No rule = always.) */
+export function showWhenHolds(rule, values = {}) {
+  if (!rule) return true;
+  const v = values[rule.key];
+  const has = (list) => list.some((x) => x === v || String(x) === String(v));
+  if (Array.isArray(rule.in)) return has(rule.in);
+  if (Array.isArray(rule.notIn)) return !has(rule.notIn);
+  return true;
+}
+
+export function validateEditInputs(tool, { sourceUrl, secondaryUrl, hasPaintedMask, prompt, modelId, values }) {
   if (!sourceUrl) return 'Upload a source image first.';
   if (tool.id === 'ai-object-eraser') {
     if (!hasPaintedMask && !secondaryUrl) return 'Paint over the object you want removed (or upload a mask).';
-  } else if (tool.secondary && !tool.secondary.optional && !secondaryUrl) {
+  } else if (tool.secondary && !tool.secondary.optional && !secondaryUrl && showWhenHolds(tool.secondary.showWhen, values)) {
     return `Upload the ${tool.secondary.label.toLowerCase()}.`;
   }
   const promptKey = getModelSpec(modelId || tool.id)?.promptKey;
@@ -278,10 +310,18 @@ export function validateEditInputs(tool, { sourceUrl, secondaryUrl, hasPaintedMa
 function readToolFromUrl() {
   try {
     const slug = new URLSearchParams(window.location.search).get('tool');
-    return getEditToolBySlug(slug) || getEditAppBySlug(slug);
+    return getEditToolBySlug(slug) || getFreeToolBySlug(slug) || getEditAppBySlug(slug);
   } catch {
     return null;
   }
+}
+
+const BATCH_SLUG = 'batch';
+function isBatchInUrl() {
+  try { return new URLSearchParams(window.location.search).get('tool') === BATCH_SLUG; } catch { return false; }
+}
+function setBatchInUrl(on) {
+  setToolInUrl(on ? { slug: BATCH_SLUG } : null);
 }
 
 function setToolInUrl(tool) {
@@ -335,13 +375,27 @@ export function EditStudio({ embed = false } = {}) {
   function buildToolCard(tool) {
     const card = document.createElement('button');
     card.type = 'button';
-    if (tool.isApp) card.dataset.editApp = tool.slug; else card.dataset.editTool = tool.slug;
+    if (tool.isApp) card.dataset.editApp = tool.slug; else if (tool.free) card.dataset.editFreeTool = tool.slug; else card.dataset.editTool = tool.slug;
     card.setAttribute('aria-label', `Open ${tool.name}`);
     card.className = 'text-left bg-white/[0.03] border border-white/5 rounded-2xl overflow-hidden hover:bg-white/[0.06] hover:border-primary/40 hover:-translate-y-0.5 transition-all group focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary';
     const thumbWrapper = document.createElement('div');
     thumbWrapper.className = 'thumb-hero relative aspect-video bg-white/5 overflow-hidden';
     thumbWrapper.innerHTML = '<div class="thumb-skeleton absolute inset-0"></div>';
     const thumbSrc = tool.thumbnail || getToolThumbnail(tool.id);
+    if (!thumbSrc && tool.iconSvg) {
+      thumbWrapper.querySelector('.thumb-skeleton')?.remove();
+      const iconBox = document.createElement('div');
+      iconBox.className = 'absolute inset-0 flex items-center justify-center text-primary/80 group-hover:text-primary transition-colors bg-gradient-to-br from-white/[0.06] to-transparent';
+      iconBox.innerHTML = tool.iconSvg.replace('width="20" height="20"', 'width="40" height="40"');
+      thumbWrapper.appendChild(iconBox);
+    }
+    if (tool.local) {
+      const freeChip = document.createElement('span');
+      freeChip.dataset.freeChip = 'true';
+      freeChip.className = 'absolute top-2 left-2 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary';
+      freeChip.textContent = 'FREE';
+      thumbWrapper.appendChild(freeChip);
+    }
     if (thumbSrc) thumbWrapper.appendChild(createThumbnailImg(thumbSrc, tool.name, 'absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500'));
     if (tool.isApp) {
       const kind = document.createElement('span');
@@ -369,6 +423,38 @@ export function EditStudio({ embed = false } = {}) {
   }
   EDIT_TOOLS.forEach(tool => toolGrid.appendChild(buildToolCard(tool)));
   galleryView.appendChild(toolGrid);
+
+  // ── Free tools (on-device) ───────────────────────────────────────────
+  const freeSection = document.createElement('section');
+  freeSection.dataset.editFreeSection = 'true';
+  freeSection.className = 'mt-10';
+  freeSection.innerHTML = '<h2 class="text-lg font-black text-white">Free tools</h2><p class="text-xs text-muted mt-0.5">Run on your own device: no credits, no API key, nothing uploaded.</p>';
+  const editorCard = document.createElement('button');
+  editorCard.type = 'button';
+  editorCard.dataset.openPhotoEditor = 'card';
+  editorCard.setAttribute('aria-label', 'Open the SmartVid Photo Editor');
+  editorCard.className = 'mt-4 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
+  editorCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">SmartVid Photo Editor</span><span class="block text-[11px] text-muted mt-0.5">Layers, masks, blend modes, brushes, text, shapes, collage, effects, undo/redo, save projects and export, all on your device.</span></span><span class="text-xs font-black text-primary">Open →</span>';
+  editorCard.onclick = () => openLayeredEditor(null);
+  freeSection.appendChild(editorCard);
+  const batchCard = document.createElement('button');
+  batchCard.type = 'button';
+  batchCard.dataset.editBatch = 'card';
+  batchCard.setAttribute('aria-label', 'Open Batch: run one free tool over many pictures');
+  batchCard.className = 'mt-3 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
+  batchCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">Batch</span><span class="block text-[11px] text-muted mt-0.5">Resize, convert, colour-grade or clean the metadata of many pictures at once (JPG, PNG, WebP, TIFF, PSD), then download them all as a ZIP.</span></span><span class="text-xs font-black text-primary">Open →</span>';
+  batchCard.onclick = () => openBatch();
+  freeSection.appendChild(batchCard);
+  [...new Set(FREE_STUDIO_TOOLS.map(t => t.group))].forEach(groupName => {
+    const head = document.createElement('h3');
+    head.className = 'mt-5 mb-2 text-[11px] font-black uppercase tracking-wider text-secondary';
+    head.textContent = groupName;
+    const grid = document.createElement('div');
+    grid.className = toolGrid.className;
+    FREE_STUDIO_TOOLS.filter(t => t.group === groupName).forEach(tool => grid.appendChild(buildToolCard(tool)));
+    freeSection.append(head, grid);
+  });
+  galleryView.appendChild(freeSection);
 
   // ── Apps (muapi Studio apps) ───────────────────────────────────────────
   const CHIP_ON = 'bg-primary/20 text-primary border-primary/30';
@@ -487,7 +573,10 @@ export function EditStudio({ embed = false } = {}) {
   toolTitle.className = 'text-xl font-black text-white';
   const toolHowTo = document.createElement('p');
   toolHowTo.className = 'text-xs text-muted';
-  titleText.append(toolTitle, toolHowTo);
+  const freeBadge = document.createElement('span');
+  freeBadge.className = 'hidden mt-1 w-fit rounded-md border border-primary/40 bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary';
+  freeBadge.textContent = 'Free · runs on your device · no credits';
+  titleText.append(toolTitle, toolHowTo, freeBadge);
   titleWrap.append(titleThumb, titleText);
   const switchLabel = document.createElement('label');
   switchLabel.className = 'flex items-center gap-2 text-xs text-muted';
@@ -501,6 +590,17 @@ export function EditStudio({ embed = false } = {}) {
     option.textContent = tool.name;
     toolSwitch.appendChild(option);
   });
+  [...new Set(FREE_STUDIO_TOOLS.map(t => t.group))].forEach(groupName => {
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = `Free · ${groupName}`;
+    FREE_STUDIO_TOOLS.filter(t => t.group === groupName).forEach(tool => {
+      const option = document.createElement('option');
+      option.value = tool.slug;
+      option.textContent = tool.name;
+      optgroup.appendChild(option);
+    });
+    toolSwitch.appendChild(optgroup);
+  });
   getEditAppGroups().forEach(group => {
     const optgroup = document.createElement('optgroup');
     optgroup.label = `Apps · ${group.label}`;
@@ -512,7 +612,7 @@ export function EditStudio({ embed = false } = {}) {
     });
     toolSwitch.appendChild(optgroup);
   });
-  toolSwitch.onchange = () => openTool(getEditToolBySlug(toolSwitch.value) || getEditAppBySlug(toolSwitch.value));
+  toolSwitch.onchange = () => openTool(getEditToolBySlug(toolSwitch.value) || getFreeToolBySlug(toolSwitch.value) || getEditAppBySlug(toolSwitch.value));
   switchLabel.appendChild(toolSwitch);
   studioTop.append(backBtn, titleWrap, switchLabel);
   if (embed) { backBtn.classList.add('hidden'); switchLabel.classList.add('hidden'); }
@@ -589,6 +689,8 @@ export function EditStudio({ embed = false } = {}) {
     browsePexelsImages({
       title: 'Select Photo to Edit',
       studioName: 'Edit Studio',
+      button: pexelsBtn,
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         const url = asset.src?.large || asset.src?.original || asset.url;
         if (url) setSource({ url, assetId: null });
@@ -601,6 +703,97 @@ export function EditStudio({ embed = false } = {}) {
   sourceClear.textContent = 'Remove';
   sourceClear.onclick = () => { picker.reset(); setSource(null); };
   sourceRow.append(pexelsBtn, sourceHint, sourceClear);
+
+  // PSD / TIFF / HEIC: the shared upload picker only takes browser-native formats, so these open here:
+  // decoded on this device and used as the source as a PNG.
+  // Free tools run on this device, so their pictures never go through the shared uploader (which stores the
+  // file in the Asset Library / MuAPI and needs sign-in). A browser-readable picture is used as is; PSD, TIFF
+  // and HEIC are decoded here first.
+  async function localImageBlob(file) {
+    try { const bmp = await createImageBitmap(file); bmp.close?.(); return file; } catch { /* not browser-readable */ }
+    const { decodeAnyImage } = await import('../lib/freeImageEdit/importFormats.js');
+    const { canvasToBlob } = await import('../lib/freeImageEdit/canvasOps.js');
+    const decoded = await decodeAnyImage(file);
+    const png = await canvasToBlob(decoded, 'image/png');
+    decoded.close?.();
+    return png;
+  }
+  const specialInput = document.createElement('input');
+  specialInput.type = 'file';
+  specialInput.accept = 'image/*,.psd,.psb,.tif,.tiff,.heic,.heif';
+  specialInput.className = 'hidden';
+  specialInput.dataset.specialFormatInput = 'true';
+  const specialBtn = document.createElement('button');
+  specialBtn.type = 'button';
+  specialBtn.dataset.openSpecialFormat = 'true';
+  specialBtn.className = 'hidden w-fit text-[11px] font-bold text-primary hover:underline';
+  specialBtn.textContent = 'Use a file from this device (not uploaded; also PSD, TIFF, HEIC)…';
+  specialBtn.onclick = () => specialInput.click();
+  specialInput.onchange = async () => {
+    const file = specialInput.files && specialInput.files[0];
+    specialInput.value = '';
+    if (!file) return;
+    try {
+      sourceHint.textContent = `Opening ${file.name}…`;
+      const png = await localImageBlob(file);
+      picker.reset();
+      setSource({ url: URL.createObjectURL(png), assetId: null });
+      sourceHint.textContent = `${file.name} opened`;
+    } catch (err) {
+      sourceHint.textContent = sourcePrompt();
+      showError(err?.message || 'This file could not be opened.');
+    }
+  };
+  // Photo info (EXIF) for the Remove Metadata tool: what is in the picture before it is cleaned.
+  const metaInfo = document.createElement('div');
+  metaInfo.dataset.metaInfo = 'true';
+  metaInfo.className = 'hidden rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-white/80';
+  let metaToken = 0;
+  function renderMetaInfo(summary, removedText) {
+    metaInfo.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'font-bold text-white mb-1';
+    head.textContent = removedText ? 'Found in the original photo' : 'Hidden info in this photo';
+    metaInfo.appendChild(head);
+    if (!summary.fields.length) {
+      const none = document.createElement('div');
+      none.textContent = 'No location, camera or date information found.';
+      metaInfo.appendChild(none);
+    }
+    summary.fields.forEach(f => {
+      const row = document.createElement('div');
+      row.className = 'flex justify-between gap-3';
+      const k = document.createElement('span');
+      k.className = 'text-muted';
+      k.textContent = f.label;
+      const v = document.createElement('span');
+      v.className = `text-right ${f.label === 'GPS location' ? 'text-amber-300 font-bold' : ''}`;
+      v.textContent = f.value;
+      row.append(k, v);
+      metaInfo.appendChild(row);
+    });
+    if (removedText) {
+      const done = document.createElement('div');
+      done.className = 'mt-2 font-bold text-emerald-400';
+      done.dataset.metaRemoved = 'true';
+      done.textContent = removedText;
+      metaInfo.appendChild(done);
+    }
+    metaInfo.classList.remove('hidden');
+  }
+  async function refreshMetaInfo() {
+    const token = ++metaToken;
+    if (activeTool?.slug !== 'remove-metadata' || !source?.url) { metaInfo.classList.add('hidden'); return; }
+    try {
+      const { readExif, summarizeMetadata } = await import('../lib/freeImageEdit/metadata.js');
+      const res = await fetch(source.url);
+      const tags = await readExif(await res.blob());
+      if (token === metaToken) renderMetaInfo(summarizeMetadata(tags));
+    } catch {
+      if (token === metaToken) metaInfo.classList.add('hidden');
+    }
+  }
+  sourcePanel.append(specialBtn, specialInput, metaInfo);
 
   // More reference images, for models that accept several (Nano Banana 2 takes 14).
   const extrasPanel = document.createElement('div');
@@ -709,7 +902,30 @@ export function EditStudio({ embed = false } = {}) {
     onClear: () => setSecondary(null),
   });
   secondaryVideoPicker.trigger.classList.add('hidden');
+  // Free tools: the second picture also stays on this device (no upload, no sign-in).
+  const secondaryLocalInput = document.createElement('input');
+  secondaryLocalInput.type = 'file';
+  secondaryLocalInput.accept = 'image/*,.psd,.psb,.tif,.tiff,.heic,.heif';
+  secondaryLocalInput.className = 'hidden';
+  secondaryLocalInput.dataset.secondaryLocalInput = 'true';
+  const secondaryLocalBtn = document.createElement('button');
+  secondaryLocalBtn.type = 'button';
+  secondaryLocalBtn.dataset.secondaryLocal = 'true';
+  secondaryLocalBtn.className = 'hidden w-fit text-[11px] font-bold text-primary hover:underline';
+  secondaryLocalBtn.textContent = 'Use a file from this device (not uploaded)…';
+  secondaryLocalBtn.onclick = () => secondaryLocalInput.click();
+  secondaryLocalInput.onchange = async () => {
+    const file = secondaryLocalInput.files && secondaryLocalInput.files[0];
+    secondaryLocalInput.value = '';
+    if (!file) return;
+    try {
+      const blob = await localImageBlob(file);
+      secondaryPicker.reset();
+      setSecondary({ url: URL.createObjectURL(blob), assetId: null });
+    } catch (err) { showError(err?.message || 'This file could not be opened.'); }
+  };
   secondaryRow.append(secondaryPicker.trigger, secondaryVideoPicker.trigger, secondaryPreview, secondaryHint, secondaryClear);
+  secondaryPanel.append(secondaryLocalBtn, secondaryLocalInput);
   container.appendChild(secondaryPicker.panel);
   container.appendChild(secondaryVideoPicker.panel);
 
@@ -905,7 +1121,13 @@ export function EditStudio({ embed = false } = {}) {
     setSource({ url: resultUrl, assetId: null });
     showToast('Result is now the source image', 'success');
   };
-  resultActions.append(downloadBtn, regenBtn, reuseBtn);
+  const editorBtn = document.createElement('button');
+  editorBtn.type = 'button';
+  editorBtn.dataset.openPhotoEditor = 'result';
+  editorBtn.className = `flex-1 min-w-[120px] ${BTN_GHOST}`;
+  editorBtn.textContent = 'Open in SmartVid Photo Editor';
+  editorBtn.onclick = () => { if (resultUrl) openLayeredEditor(resultUrl); };
+  resultActions.append(downloadBtn, regenBtn, reuseBtn, editorBtn);
 
   const historyPanel = document.createElement('div');
   historyPanel.className = 'hidden flex flex-col gap-2';
@@ -970,6 +1192,28 @@ export function EditStudio({ embed = false } = {}) {
     errorState.classList.add('hidden');
   }
 
+  // Open the full layered Photo Editor (layers, masks, brushes, text, collage…) on a picture. When the user
+  // clicks "Use this image", the result becomes this studio's source.
+  async function openLayeredEditor(imageUrl) {
+    try {
+      const { openPhotoEditor } = await import('./photo-editor/index.js');
+      openPhotoEditor({
+        imageUrl,
+        title: 'SmartVid Photo Editor',
+        onDone: ({ blob }) => {
+          const url = URL.createObjectURL(blob);
+          if (!activeTool) { showToast('Saved. Open a tool to keep editing.', 'success'); return; }
+          picker.reset();
+          setSource({ url, assetId: null });
+          showToast('Edited image is now the source', 'success');
+        },
+      });
+    } catch (err) {
+      console.error('[EditStudio] Photo Editor failed to open:', err);
+      showToast('Could not open the SmartVid Photo Editor', 'error');
+    }
+  }
+
   function setSource(next) {
     source = next;
     formError.classList.add('hidden');
@@ -985,6 +1229,7 @@ export function EditStudio({ embed = false } = {}) {
       sourceClear.classList.add('hidden');
       showEmpty();
     }
+    refreshMetaInfo();
     if (activeTool?.id === 'ai-object-eraser') {
       maskPainter.setImage(next?.url || null);
       maskPainter.element.classList.toggle('hidden', !next?.url);
@@ -1041,6 +1286,7 @@ export function EditStudio({ embed = false } = {}) {
     resultUrl = url;
     resultKind = kind;
     reuseBtn.classList.toggle('hidden', kind === 'video');
+    editorBtn.classList.toggle('hidden', kind === 'video' || /\.svg(\?|$)/i.test(url));
     if (kind === 'video') {
       showVideo(url, 'RESULT');
       resultActions.classList.remove('hidden');
@@ -1049,6 +1295,7 @@ export function EditStudio({ embed = false } = {}) {
       return;
     }
     hideVideoBox();
+    downloadBtn.setAttribute('download', '');
     beforeImg.src = beforeUrl || url;
     afterImg.src = url;
     emptyState.classList.add('hidden');
@@ -1115,11 +1362,38 @@ export function EditStudio({ embed = false } = {}) {
     const controls = [...handWritten, ...getSchemaControls(tool, modelId)];
     controls.forEach(ctrl => {
       const factory = CONTROL_FACTORIES[ctrl.type];
-      if (factory) controlsContainer.appendChild(factory(ctrl));
+      if (!factory) return;
+      const el = factory(ctrl);
+      el.dataset.controlWrap = ctrl.key;
+      if (ctrl.showWhen) el._showWhen = ctrl.showWhen;
+      controlsContainer.appendChild(el);
     });
     settingsPanel.classList.toggle('hidden', controls.length === 0);
     settingsLabel.textContent = 'Settings';
+    refreshShowWhen();
   }
+
+  // A control with `showWhen: { key, in: [...] }` (or `notIn`) is visible only while another control has such a value.
+  function refreshShowWhenIn(root) {
+    const wraps = [...root.querySelectorAll('[data-control-wrap]')].filter(w => w._showWhen);
+    if (!wraps.length) return;
+    const values = readValuesFrom(root);
+    const matches = (list, v) => list.some(x => x === v || String(x) === String(v));
+    wraps.forEach(w => {
+      const { key, in: inList, notIn } = w._showWhen;
+      const v = values[key];
+      const visible = inList ? matches(inList, v) : !matches(notIn || [], v);
+      w.classList.toggle('hidden', !visible);
+    });
+  }
+  function refreshShowWhen() {
+    refreshShowWhenIn(controlsContainer);
+    // a second picture that only some modes need (Background Studio's "Your image")
+    const rule = activeTool?.secondary?.showWhen;
+    if (rule) secondaryPanel.classList.toggle('hidden', !showWhenHolds(rule, readValuesFrom(controlsContainer)));
+  }
+  ['input', 'change'].forEach(evt => controlsContainer.addEventListener(evt, refreshShowWhen));
+  controlsContainer.addEventListener('click', () => setTimeout(refreshShowWhen, 0));
 
   // ── muapi apps ───────────────────────────────────────────────────────────
   let applyingPreset = false;
@@ -1263,6 +1537,7 @@ export function EditStudio({ embed = false } = {}) {
   }
 
   function showTool(tool) {
+    batchView?.close();
     activeTool = tool;
     toolSwitch.value = tool.slug;
     toolTitle.textContent = tool.name;
@@ -1322,9 +1597,24 @@ export function EditStudio({ embed = false } = {}) {
       appLabel = null;
       clearTimeout(costTimer);
       editBtn.textContent = 'Apply Edit';
-      buildModelSelect(tool);
-      applyModel(tool.id);
+      if (tool.free) {
+        activeModelId = tool.id;
+        renderControls(tool, tool.id);
+      } else {
+        buildModelSelect(tool);
+        applyModel(tool.id);
+      }
+      if (tool.local) {
+        // On-device tool: no paid model to pick, no prompt, no extra reference images.
+        modelPanel.classList.add('hidden');
+        promptPanel.classList.add('hidden');
+        extrasPanel.classList.add('hidden');
+      }
     }
+    freeBadge.classList.toggle('hidden', !tool.local);
+    specialBtn.classList.toggle('hidden', !tool.local);
+    secondaryLocalBtn.classList.toggle('hidden', !(tool.local && tool.secondary));
+    refreshMetaInfo();
     formError.classList.add('hidden');
     updateProgress(null);
     if (source?.url) showBefore(source.url); else showEmpty();
@@ -1335,7 +1625,29 @@ export function EditStudio({ embed = false } = {}) {
     container.scrollTop = 0;
   }
 
+  // ── Batch view (one free tool over many pictures) ───────────────────────
+  let batchView = null;
+  function openBatch(push = true) {
+    if (!batchView) {
+      batchView = createBatchView({ mountControls: mountToolControls, onBack: closeBatch, toast: (message, type) => showToast(message, type) });
+      container.appendChild(batchView.element);
+    }
+    activeTool = null;
+    galleryView.classList.add('hidden');
+    studioView.classList.add('hidden');
+    studioView.classList.remove('flex');
+    batchView.open();
+    container.scrollTop = 0;
+    if (push) setBatchInUrl(true);
+  }
+  function closeBatch() {
+    batchView?.close();
+    showGallery();
+    setBatchInUrl(false);
+  }
+
   function showGallery() {
+    batchView?.close();
     activeTool = null;
     studioView.classList.add('hidden');
     studioView.classList.remove('flex');
@@ -1356,16 +1668,19 @@ export function EditStudio({ embed = false } = {}) {
 
   const onPopState = () => {
     if (!container.isConnected) return;
+    if (isBatchInUrl()) { openBatch(false); return; }
     const tool = readToolFromUrl();
     if (tool) showTool(tool); else showGallery();
   };
   window.addEventListener('popstate', onPopState);
-  container.cleanup = () => window.removeEventListener('popstate', onPopState);
+  container.cleanup = () => { window.removeEventListener('popstate', onPopState); batchView?.destroy(); };
 
   // ── Apply ──────────────────────────────────────────────────────────────
   let progressPoll = null;
+  let localAbort = null;
   cancelBtn.onclick = () => {
     runId++;
+    localAbort?.abort();
     if (progressPoll) { clearInterval(progressPoll); progressPoll = null; }
     updateProgress(null);
     editBtn.disabled = false;
@@ -1385,8 +1700,12 @@ export function EditStudio({ embed = false } = {}) {
       hasPaintedMask: maskPainter.hasMask(),
       prompt: promptField.value,
       modelId: activeModelId,
+      values: readValuesFrom(controlsContainer),
     });
     if (problem) { showError(problem); return; }
+
+    // Free tools run on this device: no API key, no sign-in prompt, no credits.
+    if (tool.local && isFreeEditTool(tool.slug)) return runLocal(tool);
 
     const apiKey = localStorage.getItem('muapi_key');
     if (!apiKey) { AuthModal(() => editBtn.click()); return; }
@@ -1470,6 +1789,57 @@ export function EditStudio({ embed = false } = {}) {
     }
   };
 
+  // Run a free on-device tool (see src/lib/freeImageEdit): same progress / preview / history flow.
+  async function runLocal(tool) {
+    inFlight = true;
+    const myRun = ++runId;
+    const cancelled = () => myRun !== runId;
+    const abort = new AbortController();
+    localAbort = abort;
+    formError.classList.add('hidden');
+    errorState.classList.add('hidden');
+    editBtn.disabled = true;
+    editBtn.innerHTML = '<span class="animate-spin inline-block mr-2">&#9711;</span> Processing...';
+    runningState.classList.remove('hidden');
+    updateProgress(0, 'Starting...');
+    cancelBtn.classList.remove('hidden');
+    const beforeUrl = source.url;
+    try {
+      const maskBlob = tool.id === 'ai-object-eraser' && maskPainter.hasMask() ? await maskPainter.toBlob() : undefined;
+      if (tool.id === 'ai-object-eraser' && !maskBlob && !secondary?.url) throw new Error('Paint over the object you want removed (or upload a mask).');
+      const out = await runFreeEdit(tool.slug, {
+        sourceUrl: source.url,
+        secondaryUrl: secondary?.url,
+        maskBlob,
+        values: readControlValues(),
+        signal: abort.signal,
+        onProgress: ({ progress, message }) => { if (!cancelled()) updateProgress(Math.round(progress * 100), message); },
+      });
+      if (cancelled()) { URL.revokeObjectURL(out.url); return; }
+      updateProgress(null);
+      addToHistory(out.url, beforeUrl);
+      if (activeTool === tool) {
+        showResult(out.url, beforeUrl);
+        downloadBtn.setAttribute('download', `${tool.slug}-${Date.now()}.${extForType(out.type)}`);
+      }
+      if (out.note) showToast(out.note, 'success');
+      if (out.removed && activeTool === tool) renderMetaInfo(out.removed.before, out.removed.text);
+    } catch (err) {
+      if (cancelled()) return;
+      updateProgress(null);
+      errorState.textContent = err?.message || 'Something went wrong. Please try again.';
+      errorState.classList.remove('hidden');
+    } finally {
+      if (!cancelled()) {
+        inFlight = false;
+        editBtn.disabled = false;
+        editBtn.textContent = idleLabel();
+        cancelBtn.classList.add('hidden');
+        runningState.classList.add('hidden');
+      }
+    }
+  }
+
   // Run a muapi app: the same upload / progress / preview flow as the tools, but the prompt is built
   // from the app's base text + chosen style + adjustments, and the call depends on the app's route.
   async function runApp(tool) {
@@ -1547,9 +1917,9 @@ export function EditStudio({ embed = false } = {}) {
     }
   }
 
-  function readControlValues() {
+  function readValuesFrom(root) {
     const values = {};
-    controlsContainer.querySelectorAll('[data-control-key]').forEach(el => {
+    root.querySelectorAll('[data-control-key]').forEach(el => {
       const key = el.dataset.controlKey;
       if (el.tagName === 'BUTTON') {
         values[key] = el.getAttribute('aria-pressed') === 'true';
@@ -1562,6 +1932,24 @@ export function EditStudio({ embed = false } = {}) {
       }
     });
     return values;
+  }
+  function readControlValues() { return readValuesFrom(controlsContainer); }
+
+  // Render a tool's own controls into any container (the Batch view uses this) and read them back.
+  function mountToolControls(target, tool) {
+    (tool.controls || []).forEach(ctrl => {
+      const factory = CONTROL_FACTORIES[ctrl.type];
+      if (!factory || ctrl.type === 'camera3d') return;
+      const node = factory(ctrl);
+      node.dataset.controlWrap = ctrl.key;
+      if (ctrl.showWhen) node._showWhen = ctrl.showWhen;
+      target.appendChild(node);
+    });
+    const refresh = () => refreshShowWhenIn(target);
+    ['input', 'change'].forEach(evt => target.addEventListener(evt, refresh));
+    target.addEventListener('click', () => setTimeout(refresh, 0));
+    refresh();
+    return { read: () => readValuesFrom(target) };
   }
 
   // ── Control factories ──────────────────────────────────────────────────
@@ -1659,9 +2047,29 @@ export function EditStudio({ embed = false } = {}) {
     return wrapper;
   }
 
+  function createColorControl(control) {
+    const { wrapper } = fieldWrapper(control);
+    const row = document.createElement('div');
+    row.className = 'flex items-center gap-3';
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = control.default || '#ffffff';
+    input.className = 'h-10 w-14 cursor-pointer rounded-lg border border-white/10 bg-white/5 p-1';
+    input.dataset.controlKey = control.key;
+    input.setAttribute('aria-label', control.label);
+    const hex = document.createElement('span');
+    hex.className = 'text-xs text-muted font-mono';
+    hex.textContent = input.value;
+    input.addEventListener('input', () => { hex.textContent = input.value; });
+    row.append(input, hex);
+    wrapper.appendChild(row);
+    return wrapper;
+  }
+
   function createTextControl(control) {
     const { wrapper } = fieldWrapper(control);
     const textarea = document.createElement('textarea');
+    if (control.default) textarea.value = control.default;
     textarea.placeholder = control.placeholder || '';
     textarea.className = 'w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-primary/50 transition-colors resize-y';
     textarea.rows = 2;
@@ -1708,6 +2116,42 @@ export function EditStudio({ embed = false } = {}) {
     return wrapper;
   }
 
+  // A file picker whose chosen file is read as TEXT and becomes the control's value (e.g. a .cube LUT).
+  function createFileControl(control) {
+    const { wrapper } = fieldWrapper(control);
+    const hidden = document.createElement('input');
+    hidden.type = 'hidden';
+    hidden.dataset.controlKey = control.key;
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.accept = control.accept || '';
+    picker.dataset.fileControl = control.key;
+    picker.setAttribute('aria-label', control.label);
+    picker.className = 'w-full text-xs text-white/80 file:mr-3 file:rounded-lg file:border-0 file:bg-white/10 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white';
+    const status = document.createElement('p');
+    status.className = 'text-[11px] text-muted';
+    status.textContent = 'No file chosen';
+    picker.addEventListener('change', async () => {
+      const file = picker.files && picker.files[0];
+      if (!file) { hidden.value = ''; status.textContent = 'No file chosen'; hidden.dispatchEvent(new Event('change', { bubbles: true })); return; }
+      try {
+        hidden.value = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(file);
+        });
+        status.textContent = `${file.name} loaded`;
+      } catch {
+        hidden.value = '';
+        status.textContent = `Could not read ${file.name}`;
+      }
+      hidden.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    wrapper.append(hidden, picker, status);
+    return wrapper;
+  }
+
   // The 3D camera control (Angles / Zooms). It is bound to the sliders after they are rendered.
   function createCameraControl(control) {
     cameraWidget = createCameraAngleControl({ label: control.label });
@@ -1722,11 +2166,14 @@ export function EditStudio({ embed = false } = {}) {
     number: createNumberControl,
     toggle: createToggleControl,
     text: createTextControl,
+    color: createColorControl,
+    file: createFileControl,
   };
 
   // Deep link: /?tool=<slug>#/edit opens that tool straight away.
   const initialTool = readToolFromUrl();
-  if (initialTool) showTool(initialTool);
+  if (!embed && isBatchInUrl()) openBatch(false);
+  else if (initialTool) showTool(initialTool);
   if (embed) flashEmbedNote(); // sets the 'Open in Edit Studio' link for the tool in the URL
 
   return container;

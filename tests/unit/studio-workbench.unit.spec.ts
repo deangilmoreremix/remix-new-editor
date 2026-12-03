@@ -5,7 +5,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { arrangeWorkbench } from '../../src/components/studio/studioWorkbench.js';
 import { segmentizeSelect, segmentizeAll, isSegmentable } from '../../src/components/studio/segmentedSelect.js';
-import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from '../../src/components/studio/studioSections.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from '../../src/components/studio/studioSections.js';
+import { resolveStudioHelp } from '../../src/lib/help/studioHelp.js';
+import { findHelp } from '../../src/components/studio/tooltipLayer.js';
+import { saveGeneration, loadGenerationHistory } from '../../src/lib/generationHistory.js';
 
 const node = (tag: string, id: string, tab?: string) => {
   const el = document.createElement(tag);
@@ -306,5 +309,91 @@ describe('shared sections', () => {
     (element.querySelector('[data-tile="niche"]') as HTMLTextAreaElement).value = 'set from code';
     element.dispatchEvent(new Event('ws:refresh'));
     expect((element.querySelector('[data-tile-toggle="niche"] [data-tile-preview]') as HTMLElement).textContent).toBe('set from code');
+  });
+});
+
+describe('finished results: preview + Library', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  it('showOutput() brings the Output zone to the front below xl and leaves Inputs/Advanced for the nav', () => {
+    const { wb, rightPanel } = build();
+    expect(rightPanel.classList.contains('hidden')).toBe(true); // phones start on Inputs
+    wb.showOutput();
+    expect(rightPanel.classList.contains('hidden')).toBe(false);
+    expect(wb.inputsZone.classList.contains('hidden')).toBe(true);
+    expect(wb.tabsZone.classList.contains('hidden')).toBe(true);
+    // Every zone keeps xl:block, so on desktop all three stay visible.
+    expect([wb.inputsZone, wb.tabsZone, rightPanel].every((z) => z.classList.contains('xl:block'))).toBe(true);
+  });
+
+  it('both studios bring a finished result into view and tell the user it is saved to the Library', () => {
+    const tpl = readFileSync(resolve(__dirname, '../../src/components/TemplateStudio.js'), 'utf8');
+    const cin = readFileSync(resolve(__dirname, '../../src/components/CinemaTemplateStudio.js'), 'utf8');
+    expect(tpl).toMatch(/workbench\.showOutput\(\)/);
+    expect(tpl).toMatch(/buildSavedToLibraryNote\(\{ onOpen: \(\) => navigate\('library'\)/);
+    expect(cin).toMatch(/buildSavedToLibraryNote\(\{ onOpen: \(\) => navigate\('library'\)/);
+  });
+
+  it('the saved note links to the Library', () => {
+    const onOpen = (() => { let n = 0; const f = () => { n++; }; (f as any).count = () => n; return f; })();
+    const note = buildSavedToLibraryNote({ onOpen });
+    expect(note.textContent).toContain('Saved to your Library');
+    (note.querySelector('button') as HTMLButtonElement).click();
+    expect((onOpen as any).count()).toBe(1);
+  });
+
+  it('a completed generation is saved to history and listed for the Library (images and videos)', async () => {
+    localStorage.clear();
+    saveGeneration({ studio: 'template', type: 'video', url: 'https://cdn.example/v.mp4', prompt: 'p', model: 'm', parameters: { template_id: 't' } });
+    saveGeneration({ studio: 'cinema', type: 'image', url: 'https://cdn.example/i.png', prompt: 'q', model: 'm', parameters: { template_id: 'c' } });
+    const all = await loadGenerationHistory();
+    const byUrl = Object.fromEntries(all.map((i: any) => [i.url, i]));
+    expect(byUrl['https://cdn.example/v.mp4']?.type).toBe('video');
+    expect(byUrl['https://cdn.example/i.png']?.type).toBe('image');
+  });
+});
+
+describe('hover help (tooltips) on the workbench controls', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  it('every tab, mode and zone control resolves to written help', () => {
+    const { wb } = build();
+    document.body.appendChild(wb.mobileNav);
+    document.body.appendChild(wb.modeToggle);
+    const controls = [
+      ...wb.tabsZone.querySelectorAll('[data-ws-tab-btn]'),
+      ...wb.modeToggle.querySelectorAll('[data-ws-mode]'),
+      ...wb.mobileNav.querySelectorAll('button'),
+    ] as HTMLElement[];
+    expect(controls.length).toBeGreaterThanOrEqual(7);
+    controls.forEach((c) => {
+      const found = findHelp(c);
+      expect(found?.entry.summary, c.textContent || c.dataset.help).toBeTruthy();
+    });
+  });
+
+  it('every workbench tab the studios use has help copy', () => {
+    ['intent', 'model', 'media', 'enhancer', 'intelligence', 'timeline'].forEach((id) => {
+      expect(resolveStudioHelp(`workbench tab ${id}`)?.summary).toBeTruthy();
+    });
+  });
+
+  it('the action-bar and form buttons the studios label resolve to help', () => {
+    ['✨ Try an example', '🔗 Copy link with these inputs', '💬 Add AI Captions', 'Save as…', 'Generate', 'Enhance'].forEach((label) => {
+      expect(resolveStudioHelp(label)?.summary, label).toBeTruthy();
+    });
+  });
+
+  it('segmented controls get help: the shared copy for known fields, a generic line otherwise', () => {
+    const mk = (id: string) => {
+      const s = document.createElement('select');
+      s.id = id;
+      ['a', 'b'].forEach((v) => s.add(new Option(v, v)));
+      document.body.appendChild(s);
+      segmentizeSelect(s);
+      return document.querySelector(`[role="radiogroup"][aria-label="${id}"] button`) as HTMLElement;
+    };
+    expect(findHelp(mk('ts-field-aspect_ratio'))?.entry.name).toBe('Aspect Ratio');
+    expect(findHelp(mk('vi-tone'))?.entry.summary).toBeTruthy();
   });
 });

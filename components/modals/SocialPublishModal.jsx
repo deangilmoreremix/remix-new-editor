@@ -423,8 +423,16 @@ function ThumbnailZone({
 
 // Simple platform chrome frames. Each renders the chosen thumbnail as the post
 // media plus a headline line + caption chrome. Lightweight & reactive.
-function DevicePreview({ platform, mediaUrl, form, thumbnail }) {
+// <img> cannot draw a video link (it shows a broken-image icon), so until a thumbnail is chosen a video shows its first frame.
+function PreviewMedia({ src, isVideo, radius }) {
+  const style = { width: '100%', height: '100%', objectFit: 'cover', borderRadius: radius, display: 'block' };
+  if (isVideo) return <video src={`${src}#t=0.1`} muted playsInline preload="metadata" style={style} />;
+  return <img src={src} alt="preview" style={style} />;
+}
+
+function DevicePreview({ platform, mediaUrl, mediaType, form, thumbnail }) {
   const img = thumbnail?.imageUrl || mediaUrl;
+  const isVideo = !thumbnail?.imageUrl && mediaType === 'video';
   const headline = (form.title || form.caption || '').split('\n')[0].slice(0, 60) || 'Your headline';
   const caption = (platform === 'youtube' ? form.description : form.caption) || '';
 
@@ -445,7 +453,7 @@ function DevicePreview({ platform, mediaUrl, form, thumbnail }) {
           <rect x="0" y="0" rx="34" fill={platform === 'tiktok' ? '#000' : '#1a1a1a'} stroke="#444" strokeWidth="1" />
           <foreignObject x="6" y="6" width={w - 12} height={h - 12} overflow="visible">
             <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: '100%', height: '100%', position: 'relative' }}>
-              <img src={img} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 26, display: 'block' }} />
+              <PreviewMedia src={img} isVideo={isVideo} radius={26} />
               <div style={{
                 position: 'absolute', bottom: 0, left: 0, right: 0,
                 background: 'linear-gradient(transparent,rgba(0,0,0,0.7))',
@@ -470,7 +478,7 @@ function DevicePreview({ platform, mediaUrl, form, thumbnail }) {
         <rect x="0" y="0" rx="14" fill="#1a1a1a" stroke="#333" strokeWidth="1" />
         <foreignObject x="4" y="4" width={w - 8} height={h - 8} overflow="visible">
           <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: '100%', height: '100%', position: 'relative' }}>
-            <img src={img} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 12, display: 'block' }} />
+            <PreviewMedia src={img} isVideo={isVideo} radius={12} />
             {platform === 'youtube' && (
               <div style={{
                 position: 'absolute', top: 6, left: 6, right: 6,
@@ -1378,6 +1386,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
               <DevicePreview
                 platform={platformOfSelected}
                 mediaUrl={mediaUrl}
+                mediaType={mediaType}
                 form={form}
                 thumbnail={form.thumbnail}
               />
