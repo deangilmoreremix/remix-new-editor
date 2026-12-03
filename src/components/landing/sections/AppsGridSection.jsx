@@ -16,7 +16,7 @@ const APP_CLIPS = {
   'ai-vfx': ['c11b-ai-vfx', 'AI VFX Studio effect picker'],
   vfx: ['c11b-ai-vfx', 'AI VFX Studio effect picker'],
   effects: ['c11c-effects', 'Effects Studio'],
-  'video-agent': ['c13-video-agent', 'Video Agent prompt screen'],
+  'video-agent': ['c13-video-agent', 'The Video Agent studio'],
   'website-builder': ['c14-website-builder', 'Website Builder studio prompt screen'],
   templates: ['c12-templates', 'The template library']
 };
