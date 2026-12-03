@@ -55,4 +55,12 @@ describe('buildPracticeInput', () => {
     expect(input.settings.videoMuted).toBe(true);
     expect(buildPracticeInput(clip, state, {}).settings.audioTracks ?? []).toHaveLength(0);
   });
+
+  it('adds a voice-over track and captions from the demo speech', () => {
+    const words = [{ text: ' Hello', startMs: 0, endMs: 500 }, { text: ' world', startMs: 500, endMs: 1000 }];
+    const input = buildPracticeInput(clip, state, { music: { url: 'blob:m', volume: 0.4 }, voice: { url: 'blob:v' }, captionWords: words });
+    expect(input.settings.audioTracks.map((x) => x.kind)).toEqual(['music', 'voiceover']);
+    expect(input.settings.captions.enabled).toBe(true);
+    expect(input.settings.captions.cues[0].text).toBe('Hello world');
+  });
 });

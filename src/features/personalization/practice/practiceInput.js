@@ -13,6 +13,8 @@ import { DEFAULT_PREVIEW_BRAND_COLORS } from '../shared/personalization/preview/
 import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming';
 import { applyReelStyle } from './reelStyle.js';
 import { newAudioTrack } from '../shared/personalization/preview/audioMix';
+import { DEFAULT_CAPTION_STYLE } from '../shared/personalization/preview/captions';
+import { cuesFromWords } from './soundExtras.js';
 
 /** Longest practice video: keeps the in-browser render quick. */
 export const MAX_PRACTICE_SECONDS = 30;
@@ -50,7 +52,7 @@ export function clientProfileFrom({ inputs = {}, website = '' } = {}) {
  * @param {{videoUrl:string, poster?:string, title?:string, width?:number, height?:number}} clip
  * @param {{inputs?:object, brand?:object, website?:string}} state
  * @param {{layout?:string, look?:string, aspect?:string, shade?:number, animation?:string, headline?:string,
- *          showEndCard?:boolean, style?:object, photoUrl?:string, music?:{url:string,name?:string,volume?:number}, videoMuted?:boolean, trimStart?:number, length?:number, rate?:number}} [options]  the visitor's practice choices
+ *          showEndCard?:boolean, style?:object, photoUrl?:string, music?:{url:string,name?:string,volume?:number}, videoMuted?:boolean, voice?:{url:string}, captionWords?:object[], trimStart?:number, length?:number, rate?:number}} [options]  the visitor's practice choices
  */
 export function buildPracticeInput(clip, state, options = {}) {
   const brand = state.brand || {};
@@ -103,6 +105,10 @@ export function buildPracticeInput(clip, state, options = {}) {
     const vol = Math.min(1, Math.max(0, Number.isFinite(options.music.volume) ? options.music.volume : 0.5));
     settings = { ...settings, audioTracks: [newAudioTrack({ url: options.music.url, name: options.music.name || 'Music', kind: 'music', volume: vol, fadeIn: 1, fadeOut: 1.5 })] };
   }
+  if (options.voice?.url) {
+    const track = newAudioTrack({ url: options.voice.url, name: 'Voice-over', kind: 'voiceover', volume: 1, fadeOut: 0.3 });
+    settings = { ...settings, audioTracks: [...(settings.audioTracks || []), track] };
+  }
   if (options.videoMuted) settings = { ...settings, videoMuted: true };
   const profile = clientProfileFrom(state);
   settings = applyReelStyle(settings, options.style, {
@@ -110,6 +116,11 @@ export function buildPracticeInput(clip, state, options = {}) {
     offer: profile.offer, cta: profile.callToAction, tagline: profile.productService, phone: '', website: profile.website,
     logoUrl: brand.logo || '', photoUrl: options.photoUrl || '',
   });
+  // Captions made from the demo's own speech (opt-in model download). They replace the sample caption line.
+  if (Array.isArray(options.captionWords) && options.captionWords.length) {
+    const cues = cuesFromWords(options.captionWords, { trimStart: options.trimStart || 0, rate: options.rate || 1, maxDuration: settings.durationInFrames / settings.fps });
+    if (cues.length) settings = { ...settings, captions: { enabled: true, cues, style: settings.captions?.style || DEFAULT_CAPTION_STYLE } };
+  }
   return buildPreviewInput({
     source: null,
     previewSettings: settings,

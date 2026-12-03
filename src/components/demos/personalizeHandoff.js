@@ -30,7 +30,7 @@ export async function assetForFrame(frame) {
   }
   const video = frame.querySelector('video');
   const card = frame.closest('.mmx-card');
-  const title = card?.querySelector('h3')?.textContent?.trim() || 'Demo';
+  const title = card?.querySelector('h3')?.textContent?.trim() || video?.getAttribute('aria-label') || 'Demo';
   const videoSrc = video?.currentSrc || video?.getAttribute('src') || frame.querySelector('source')?.getAttribute('src') || '';
   const posterSrc = video?.getAttribute('poster') || frame.querySelector('img')?.getAttribute('src') || '';
   if (!videoSrc) return null;
