@@ -13,6 +13,7 @@ import { APP_COUNT } from '../appsData.js';
 import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
 import { openDemoReelModal } from './DemoReelModal.js';
+import { VSL_VIDEO } from '../../../data/vslVideo.js';
 
 const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
 
@@ -81,7 +82,7 @@ export function CinematicVideoHero() {
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
               <circle cx="12" cy="12" r="9" stroke-width="1.6"/>
             </svg>
-            Watch What You Can Make
+            Watch the 11-Minute Walkthrough
           </button>
         </div>
 
@@ -169,8 +170,15 @@ export function CinematicVideoHero() {
     }
   };
 
+  // Fallback if the walkthrough cannot be loaded: jump to its section on the page.
+  const scrollToVsl = () => {
+    const target = document.getElementById('vsl');
+    if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    else scrollToShowcase();
+  };
+
   secondary.addEventListener('click', () => {
-    openDemoReelModal(secondary, { onUnavailable: scrollToShowcase });
+    openDemoReelModal(secondary, { source: VSL_VIDEO, title: VSL_VIDEO.title, onUnavailable: scrollToVsl });
   });
 
   /* ---------------------------------------------------------------- reveal in */

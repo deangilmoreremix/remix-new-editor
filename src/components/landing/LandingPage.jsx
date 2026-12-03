@@ -153,6 +153,10 @@ export default async function LandingPage() {
       container.appendChild(cinematicHeroEl);
     }
 
+    // NEW: bordered free-walkthrough (VSL) section, placed right before the legacy hero.
+    const { VslSection } = await import('./sections/VslSection.jsx');
+    container.appendChild(VslSection());
+
     const { HeroSection } = await import('./sections/HeroSection.jsx');
     const heroEl = HeroSection();
     if (ENABLE_CINEMATIC_HERO) demoteLegacyHero(heroEl);

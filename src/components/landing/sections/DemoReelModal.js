@@ -24,10 +24,14 @@ function clock(seconds) {
 /**
  * @param {HTMLElement} [trigger] element that opened it (focus returns here)
  * @param {object} [options]
+ * @param {object} [options.source] {src, poster, captions, chapters}; defaults to the studio-tour reel
+ * @param {string} [options.title] heading shown above the video
  * @param {function(): void} [options.onUnavailable] called if the video fails to load
  */
 export function openDemoReelModal(trigger, options = {}) {
   injectMinimaxStyles();
+  const source = options.source || DEMO_REEL;
+  const title = options.title || 'What you can make';
   if (activeModal) activeModal.close(true);
 
   const backdrop = document.createElement('div');
@@ -45,7 +49,7 @@ export function openDemoReelModal(trigger, options = {}) {
       <div class="flex min-w-0 flex-1 flex-col">
         <header class="flex shrink-0 items-center gap-4 border-b border-white/10 px-4 py-3 sm:px-6">
           <h2 id="demo-reel-title" class="min-w-0 flex-1 truncate text-base font-bold text-white sm:text-lg">
-            What you can make
+            ${escapeHtml(title)}
           </h2>
           <button type="button" data-reel-close aria-label="Close video"
             class="shrink-0 rounded-lg border border-white/10 p-2 text-white/60 transition hover:border-white/25 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70">
@@ -56,9 +60,9 @@ export function openDemoReelModal(trigger, options = {}) {
         </header>
         <div class="relative aspect-[8/5] max-h-[55vh] w-full lg:max-h-[80vh] shrink-0 bg-black">
           <video data-reel-video class="absolute inset-0 h-full w-full" controls playsinline preload="none"
-            poster="${escapeHtml(DEMO_REEL.poster)}" crossorigin="anonymous">
-            <source src="${escapeHtml(DEMO_REEL.src)}" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="${escapeHtml(DEMO_REEL.captions)}" default>
+            poster="${escapeHtml(source.poster)}" crossorigin="anonymous">
+            <source src="${escapeHtml(source.src)}" type="video/mp4">
+            <track kind="captions" srclang="en" label="English" src="${escapeHtml(source.captions)}" default>
           </video>
         </div>
       </div>
@@ -94,7 +98,7 @@ export function openDemoReelModal(trigger, options = {}) {
   };
   video.addEventListener('error', onMediaError, true);
 
-  fetch(DEMO_REEL.chapters)
+  fetch(source.chapters)
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
     .then((reel) => {
       // Chapters with a non-numeric start time are dropped rather than rendered broken.
