@@ -216,7 +216,7 @@ const ok1 = await runScene('01-editor-scenes', true, async (page, shot) => {
 });
 if (!ok1) await abort('scene 01 failed');
 
-// ---------------- 03 video page: upload, design, publish, Retarget on ----------------
+// ---------------- 03 video page: choose a video, design, publish, Retarget on ----------------
 await runScene('03-video-page', true, async (page, shot) => {
   // The one confirm() the app shows is "publish with sample content?": accept that, dismiss anything else.
   page.removeAllListeners('dialog');

@@ -76,7 +76,7 @@ viewing sessions are created and the alert threshold is never touched.
 |---|---|
 | `01-editor-scenes` | Timeline Editor: new project, add a video, drop it on V1, the "needs at least two scenes" note, Blade (B) twice, publish, map the three scenes. |
 | `02-library-retarget` | Library: open a finished video and press Retarget, then type its sections by time. |
-| `03-video-page` | Video Pages: upload, pick "Editable landing page", save, publish, then "Turn on Retarget" for the page's video. |
+| `03-video-page` | Video Pages: the designs open first, then "Choose a video" and upload, pick "Editable landing page", save, publish, then "Turn on Retarget" for the page's video. |
 
 Run order: `signin.mjs`, then `record-before.mjs`, then `cleanup-before.mjs`, then delete `<workdir>/state.json`.
 Output goes to `<workdir>/before-out/clips` and `before-out/before-full.mp4`.
