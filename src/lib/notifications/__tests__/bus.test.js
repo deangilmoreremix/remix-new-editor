@@ -236,6 +236,9 @@ describe('web and e-mail addresses never reach a notification', () => {
   it('scrub also removes scheme-less website addresses, and leaves ratios, sizes and file names alone', () => {
     expect(scrub('Could not crawl prospect.example.com/about')).toBe('Could not crawl');
     expect(scrub('Failed for acme-dental.io: timeout')).toBe('Failed for: timeout');
+    expect(scrub('Could not crawl prospect.museum/about')).toBe('Could not crawl');
+    expect(scrub('Could not crawl prospect.example/about')).toBe('Could not crawl');
+    expect(scrub('Saved render.webm and notes.txt')).toBe('Saved render.webm and notes.txt');
     expect(scrub('Ratio 16:9, 4.5 MB, clip.mp4, v1.2 done')).toBe('Ratio 16:9, 4.5 MB, clip.mp4, v1.2 done');
   });
   it('scrub removes addresses and leaves everything else exactly as it was', () => {
@@ -266,10 +269,11 @@ describe('progress toasts that are already on screen are always finished', () =>
   function mk2(envOver = {}, prefs = {}) {
     const shown = []; const dismissed = []; const nativeShown = [];
     const env = { document: { visibilityState: 'visible' }, navigator: { onLine: true, vibrate: vi.fn(() => true), serviceWorker: { getRegistration: async () => ({ showNotification: async (...a) => { nativeShown.push(a); } }) } }, location: loc('/video'), Notification: Object.assign(function N() {}, { permission: 'granted' }), ...envOver };
+    const sound = { play: vi.fn(() => true) };
     const showToast = vi.fn((text) => { const el = { spans: [{ textContent: '' }, { textContent: text }], querySelectorAll: () => el.spans }; shown.push({ text, el }); return el; });
     let t = 1000;
-    const n = createNotifier({ env, getClient: async () => ({ rpc: vi.fn(async () => ({ error: null })) }), getUserId: () => 'u1', showToast, dismissToast: (el) => dismissed.push(el), crossTab: null, sound: { play: vi.fn(() => true) }, now: () => t, getPrefs: () => ({ toasts: true, desktop: true, vibrate: true, sound: {}, ...prefs }) });
-    return { n, env, shown, dismissed, nativeShown, showToast, tick: (ms) => { t += ms; } };
+    const n = createNotifier({ env, getClient: async () => ({ rpc: vi.fn(async () => ({ error: null })) }), getUserId: () => 'u1', showToast, dismissToast: (el) => dismissed.push(el), crossTab: null, sound, now: () => t, getPrefs: () => ({ toasts: true, desktop: true, vibrate: true, sound: {}, ...prefs }) });
+    return { n, sound, env, shown, dismissed, nativeShown, showToast, tick: (ms) => { t += ms; } };
   }
   const P = { type: 'studio.export.progress', category: 'video_production', title: 'Exporting', route: '/timeline', awayOnly: true, dedupe: 'e1' };
 
@@ -288,6 +292,13 @@ describe('progress toasts that are already on screen are always finished', () =>
     const out = await s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 }).shown;
     expect(out.native).toBe(true); expect(s.nativeShown).toHaveLength(1);
     vi.advanceTimersByTime(4100); expect(s.dismissed).toEqual([s.shown[0].el]); vi.useRealTimers();
+  });
+  it('toasts off, sound and vibration on: twenty progress ticks make no sound and no vibration; the finish does', async () => {
+    const s = mk2({ location: loc('/video') }, { toasts: false });
+    for (let i = 0; i < 20; i += 1) { await s.n.notify({ ...P, progress: i / 25 }).shown; s.tick(1100); }
+    expect(s.shown).toHaveLength(0); expect(s.env.navigator.vibrate).not.toHaveBeenCalled(); expect(s.sound.play).not.toHaveBeenCalled();
+    await s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 }).shown;
+    expect(s.sound.play).toHaveBeenCalledTimes(1);        // the result itself is still announced
   });
   it('a failure that is silent (HyperFrames already told the person) still closes the job\'s progress toast', async () => {
     const s = mk2({ location: loc('/video') });

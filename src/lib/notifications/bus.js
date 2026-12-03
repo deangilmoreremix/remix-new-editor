@@ -32,12 +32,13 @@ const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
  * (crawl and provider errors often contain a web address or an e-mail address). Every web address and e-mail address is removed here,
  * once, so no hook can leak one however it builds its text.
  */
+const FILE_EXT = /^(?:mp4|mov|avi|mkv|webm|wav|mp3|m4a|aac|ogg|flac|png|jpe?g|gif|webp|avif|svg|bmp|tiff?|json|jsx?|tsx?|mjs|cjs|css|html?|txt|csv|pdf|zip|srt|vtt|md|xml|yaml|yml|log|exe)$/i;
 export function scrub(text) {
   return String(text ?? '')
     .replace(/\b(?:https?|ftp):\/\/[^\s<>"')]+/gi, '')
     .replace(/\bwww\.[^\s<>"')]+/gi, '')
-    .replace(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|co|app|dev|ai|biz|info|us|uk|ca|de|fr|es|it|nl|au|in|xyz|me|tv|ly|site|online|shop|store|agency|studio|tech|cloud|pro)\b(?:\/[^\s<>"')]*)?/gi, '')
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '')
+    .replace(/\b(?:[a-z0-9-]+\.)+([a-z]{2,24})\b(?:\/[^\s<>"')]*)?/gi, (m, tld) => (FILE_EXT.test(tld) ? m : '')) // scheme-less web addresses (any ending), but not file names like clip.webm
     .replace(/\(\s*\)|\[\s*\]/g, '')
     .replace(/\s+([:;,.])/g, '$1').replace(/([:;,])\s*(?=[:;,.]|$)/g, '')
     .replace(/\s+/g, ' ').trim();
@@ -160,6 +161,9 @@ export function createNotifier({
   }
 
   async function showNew(evt, prefs, text, out) {
+    // A running-progress tick is only ever a toast: no sound or vibration per tick, and nothing at all when toasts are off.
+    const tick = evt.progress != null && evt.progress < 1;
+    if (tick && (prefs.toasts === false || typeof showToast !== 'function')) return out;
     crossTab?.post({ t: 'shown', key: evt.key });
 
     if (visible()) {
@@ -172,8 +176,8 @@ export function createNotifier({
       }
       const kind = kindFor(evt);
       const catOn = prefs.sound?.categories?.[evt.category];
-      if (catOn !== false && sound) out.sound = sound.play(kind);
-      if (prefs.vibrate !== false) out.vibrate = vibrate(kind, env);
+      if (!tick && catOn !== false && sound) out.sound = sound.play(kind);
+      if (!tick && prefs.vibrate !== false) out.vibrate = vibrate(kind, env);
     } else if (prefs.desktop !== false && getPermission(env) === 'granted') {
       out.native = await nativeNotify(evt);
     }

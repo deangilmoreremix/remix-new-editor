@@ -787,6 +787,8 @@ export interface ShapeExportState {
 export type DemoPersonalizeContextValue = {
   // Modal
   isOpen: boolean
+  /** Live open state that outlives the modal's own views (they unmount when it closes); read by long-running work that reports later. */
+  isOpenRef: { readonly current: boolean }
   source: PersonalizationSource | null
   sourceTypeLabel?: string
   openPersonalize: (opts: OpenPersonalizeOptions) => void
@@ -6881,6 +6883,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const ctxValue: DemoPersonalizeContextValue = {
     // Modal
     isOpen,
+    isOpenRef,
     source,
     sourceTypeLabel,
     openPersonalize,
