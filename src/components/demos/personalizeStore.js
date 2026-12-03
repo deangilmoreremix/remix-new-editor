@@ -12,19 +12,40 @@ const snapshotOf = (s) => JSON.stringify([s.inputs, s.brand?.accent || '', s.bra
 /** True when the visitor approved, then changed something. */
 export const isApprovalStale = (s) => s.approved === true && s.approvedSnapshot !== snapshotOf(s);
 
+const DEMO_PEOPLE = [
+  { firstName: 'Alex', company: 'Acme Co', title: 'Founder', painPoint: 'Cut your editing time in half' },
+  { firstName: 'Sam', company: 'Globex', title: 'Marketing lead', painPoint: 'Book 3x more demos' },
+  { firstName: 'Priya', company: 'Northwind', title: 'CEO', painPoint: 'Your next launch, personalized' },
+];
+
 const BLANK = { firstName: '', company: '', title: '', painPoint: '' };
 
 export function createPersonalizeStore({ load = readDraft, save = writeDraft } = {}) {
   let state = load();
   const subs = new Set();
 
-  const commit = (next) => {
+  const commit = (next, { persist = true } = {}) => {
     state = next;
-    save(state);
+    if (persist) save(state);
     subs.forEach((fn) => fn(state));
   };
 
-  return {
+  // First-touch auto-demo: cycles a few sample people over the videos so a visitor sees the effect
+  // before typing anything. Nothing is saved, and any real action restores the visitor's state first.
+  let demoTimer = 0;
+  let before = null;
+  const stopDemo = () => {
+    clearTimeout(demoTimer);
+    demoTimer = 0;
+    if (before) {
+      const s = before;
+      before = null;
+      commit({ ...s, demoing: false }, { persist: false });
+    }
+  };
+  const act = (fn) => (...args) => { stopDemo(); return fn(...args); };
+
+  const api = {
     get: () => state,
     subscribe(fn) {
       subs.add(fn);
@@ -75,6 +96,21 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
       if (state.enabled !== true) commit({ ...state, enabled: true });
     },
   };
+  for (const k of ['setInput', 'setWebsite', 'applyBrand', 'setAccent', 'useSample', 'clear', 'setView', 'setSplit', 'approve', 'enable']) api[k] = act(api[k]);
+  api.stopDemo = stopDemo;
+  api.startDemo = () => {
+    if (demoTimer || before || state.enabled !== null) return;
+    before = state;
+    let i = 0;
+    const step = () => {
+      if (i >= DEMO_PEOPLE.length * 2) { stopDemo(); return; }
+      commit({ ...before, enabled: true, demoing: true, inputs: { ...DEMO_PEOPLE[i % DEMO_PEOPLE.length] } }, { persist: false });
+      i += 1;
+      demoTimer = setTimeout(step, 1500);
+    };
+    step();
+  };
+  return api;
 }
 
 export const personalizeStore = createPersonalizeStore();

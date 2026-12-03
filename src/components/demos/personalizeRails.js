@@ -17,6 +17,34 @@ import { personalizeStore } from './personalizeStore.js';
 import { onRouteChange } from '../../lib/routeUrl.js';
 
 let running = null;
+let autoDemoDone = false;
+
+/** Small status chip: confirms every demo on the page changed, and resets them. */
+function createStatusChip(store, countRails) {
+  const chip = document.createElement('div');
+  chip.setAttribute('data-pz-chip', '');
+  chip.setAttribute('role', 'status');
+  Object.assign(chip.style, {
+    position: 'fixed', left: '50%', bottom: '16px', transform: 'translateX(-50%)', zIndex: '60', display: 'none',
+    alignItems: 'center', gap: '10px', padding: '7px 12px', borderRadius: '999px', font: '600 12px/1 system-ui, sans-serif',
+    color: '#fff', background: 'rgba(13,13,16,.92)', border: '1px solid rgba(217,255,0,.45)', boxShadow: '0 6px 24px rgba(0,0,0,.45)',
+  });
+  const text = document.createElement('span');
+  const reset = document.createElement('button');
+  reset.type = 'button';
+  reset.textContent = 'Reset';
+  Object.assign(reset.style, { background: 'none', border: '0', color: '#d9ff00', cursor: 'pointer', font: 'inherit', textDecoration: 'underline', padding: '0' });
+  reset.addEventListener('click', () => store.clear());
+  chip.append(text, reset);
+  document.body.appendChild(chip);
+  const sync = () => {
+    const s = store.get();
+    const n = countRails();
+    chip.style.display = s.enabled === true && !s.demoing && n > 0 ? 'flex' : 'none';
+    text.textContent = `Showing your details on ${n} demo${n === 1 ? '' : 's'}`;
+  };
+  return { el: chip, sync, destroy: () => chip.remove() };
+}
 
 function applyOverlays(manager, { inputs, brand, enabled, view, splitPos }) {
   const next = { inputs, brand, view, splitPos };
@@ -28,24 +56,41 @@ function applyOverlays(manager, { inputs, brand, enabled, view, splitPos }) {
 export function startPersonalizeRails({ root = document, store = personalizeStore } = {}) {
   if (running || typeof document === 'undefined') return;
 
+  let chip = null;
   const manager = createOverlayManager({ root, onSplit: (pos) => store.setSplit(pos) });
   const rails = new Map(); // frame -> rail
   let timer = 0;
 
   const scan = () => {
     for (const frame of root.querySelectorAll(CARD_FRAME_SELECTOR)) {
-      if (!rails.has(frame)) rails.set(frame, createPersonalizeRail(frame, { store }));
+      if (!rails.has(frame)) {
+        rails.set(frame, createPersonalizeRail(frame, { store }));
+        watchForAutoDemo(frame);
+      }
     }
+    chip?.sync();
     for (const [frame, rail] of rails) {
       if (!frame.isConnected || frame.closest('[data-no-personalize]')) { rail.destroy(); rails.delete(frame); }
     }
   };
+  // First time a card is mostly on screen, show the effect once without the visitor doing anything.
+  function watchForAutoDemo(frame) {
+    if (autoDemoDone || typeof IntersectionObserver !== 'function') return;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting) || autoDemoDone) return;
+      autoDemoDone = true;
+      io.disconnect();
+      setTimeout(() => store.startDemo?.(), 1000);
+    }, { threshold: 0.6 });
+    io.observe(frame);
+  }
   const schedule = () => { clearTimeout(timer); timer = setTimeout(scan, 100); };
 
   const observer = new MutationObserver(schedule);
   observer.observe(root.body || root, { childList: true, subtree: true });
 
-  const unsubscribe = store.subscribe((state) => applyOverlays(manager, state));
+  chip = createStatusChip(store, () => rails.size);
+  const unsubscribe = store.subscribe((state) => { applyOverlays(manager, state); chip.sync(); });
   const initial = store.get();
   if (initial.enabled === true) applyOverlays(manager, initial);
   scan();
@@ -55,10 +100,11 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
     setTimeout(() => { if (running && !root.querySelector('.mmx-card')) stopPersonalizeRails(); }, 300);
   });
 
-  running = { manager, rails, observer, unsubscribe, stopRoute, cancel: () => clearTimeout(timer) };
+  running = { chip, manager, rails, observer, unsubscribe, stopRoute, cancel: () => clearTimeout(timer) };
 }
 
 export function stopPersonalizeRails() {
+  autoDemoDone = false;
   const r = running;
   if (!r) return;
   running = null;
@@ -67,6 +113,7 @@ export function stopPersonalizeRails() {
   r.unsubscribe();
   r.stopRoute();
   r.manager.stop();
+  r.chip?.destroy();
   r.rails.forEach((rail) => rail.destroy());
   r.rails.clear();
 }

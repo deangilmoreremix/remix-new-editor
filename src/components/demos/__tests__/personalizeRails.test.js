@@ -178,3 +178,43 @@ describe('Before / After / Split preview and approve', () => {
     expect(before).toBeTruthy();
   });
 });
+
+describe('first-touch demo, one-field start and status chip', () => {
+  it('cycles sample people without saving, then restores; a real action stops it', async () => {
+    const saves = [];
+    store = createPersonalizeStore({ load: () => ({ ...defaultDraft(), enabled: null }), save: (s) => saves.push(s) });
+    store.startDemo();
+    expect(store.get().demoing).toBe(true);
+    const first = store.get().inputs.firstName;
+    await tick(1600);
+    expect(store.get().inputs.firstName).not.toBe(first);
+    expect(saves).toHaveLength(0);
+    store.setInput('firstName', 'Dana');
+    expect(store.get().demoing).toBe(false);
+    expect(store.get().inputs.firstName).toBe('Dana');
+    await tick(5000);
+    expect(store.get().inputs.firstName).toBe('Dana');
+  });
+
+  it('does not run when the visitor already chose', () => {
+    store = createPersonalizeStore({ load: () => ({ ...defaultDraft(), enabled: false }), save: () => {} });
+    store.startDemo();
+    expect(store.get().demoing).toBeUndefined();
+  });
+
+  it('opens with website + first name only, and shows a chip counting the demos', async () => {
+    document.body.innerHTML = CARD() + CARD();
+    startPersonalizeRails({ store });
+    const panel = document.querySelector('[data-pz-rail] [role=group]');
+    const more = [...panel.children].find((c) => c.style.display === 'none' && c.querySelector('input[placeholder="Acme Co"]'));
+    expect(more).toBeTruthy();
+    expect(panel.querySelector(':scope > div input[placeholder="Alex"]')).not.toBeNull();
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    const chip = document.querySelector('[data-pz-chip]');
+    expect(chip.style.display).toBe('flex');
+    expect(chip.textContent).toContain('2 demos');
+    chip.querySelector('button').click();
+    expect(chip.style.display).toBe('none');
+  });
+});

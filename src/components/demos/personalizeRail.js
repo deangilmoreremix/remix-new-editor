@@ -104,7 +104,17 @@ export function createPersonalizeRail(frame, { store }) {
   // Brand colour swatches (shown after a website lookup found more than one colour).
   const swatchRow = el('div', { display: 'none', gap: '6px', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap' });
   panel.append(header, siteWrap, status, swatchRow);
-  FIELDS.forEach((f) => panel.appendChild(field(f.key, f.label, f.placeholder).wrap));
+  const moreWrap = el('div', { display: 'none' });
+  const moreBtn = el('button', { background: 'none', border: '0', color: NEON, cursor: 'pointer', fontSize: '10.5px', fontWeight: '700', padding: '2px 0 6px' }, { type: 'button', textContent: 'More details +' });
+  moreBtn.setAttribute('aria-expanded', 'false');
+  moreBtn.addEventListener('click', () => {
+    const show = moreWrap.style.display === 'none';
+    moreWrap.style.display = show ? 'block' : 'none';
+    moreBtn.setAttribute('aria-expanded', String(show));
+    moreBtn.textContent = show ? 'Fewer details −' : 'More details +';
+  });
+  FIELDS.forEach((f, i) => (i === 0 ? panel : moreWrap).appendChild(field(f.key, f.label, f.placeholder).wrap));
+  panel.append(moreBtn, moreWrap);
 
   const footer = el('div', { display: 'flex', gap: '10px', paddingTop: '2px' });
   const sampleBtn = el('button', { background: 'none', border: '0', color: '#9aa0aa', textDecoration: 'underline', cursor: 'pointer', fontSize: '10px', padding: '0' }, { type: 'button', textContent: 'Use sample data' });
@@ -140,7 +150,7 @@ export function createPersonalizeRail(frame, { store }) {
   }
   function syncBar() {
     const { enabled, view } = store.get();
-    bar.style.display = enabled && !open ? 'flex' : 'none';
+    bar.style.display = enabled && !open && !store.get().demoing ? 'flex' : 'none';
     for (const [key, b] of viewBtns) {
       b.setAttribute('aria-pressed', String(key === view));
       b.style.background = key === view ? NEON : 'transparent';
@@ -182,6 +192,7 @@ export function createPersonalizeRail(frame, { store }) {
     tab.setAttribute('aria-expanded', String(open));
     syncBar();
     if (open) {
+      store.stopDemo?.();
       store.enable();
       if (focus) (inputs.get('firstName') || siteInput).focus();
     } else if (focus) {
@@ -220,6 +231,8 @@ export function createPersonalizeRail(frame, { store }) {
 
   // ---- events ---------------------------------------------------------------
   tab.addEventListener('click', () => setOpen(true));
+  tab.addEventListener('pointerenter', () => store.startDemo?.());
+  tab.addEventListener('focus', () => store.startDemo?.());
   closeBtn.addEventListener('click', () => setOpen(false));
   for (const [key, input] of inputs) input.addEventListener('input', () => store.setInput(key, input.value));
   siteInput.addEventListener('input', () => store.setWebsite(siteInput.value));

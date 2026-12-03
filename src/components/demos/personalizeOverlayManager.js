@@ -58,6 +58,8 @@ function boxElement(box, accent) {
     whiteSpace: box.kind === 'badge' ? 'nowrap' : 'normal',
     overflowWrap: 'anywhere',
     background: tinted ? accent : box.kind === 'cta' ? '#d9ff00' : 'rgba(0,0,0,.72)',
+    // Brand-colour edge on the lower-third once a website colour is known.
+    borderLeft: accent && HEX.test(accent) && box.kind === 'lower-third' ? `0.25em solid ${accent}` : '0',
     color: tinted || box.kind === 'cta' ? '#0b0b0b' : '#fff',
   });
   return el;
