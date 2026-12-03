@@ -41,8 +41,9 @@ export function clientProfileFrom({ inputs = {}, website = '' } = {}) {
   return {
     name: t(inputs.firstName),
     businessName: t(inputs.company),
-    productService: t(inputs.role),
-    offer: t(inputs.offer),
+    // The sidebar saves Role as `title` and the offer or message as `painPoint`.
+    productService: t(inputs.title),
+    offer: t(inputs.painPoint),
     callToAction: t(inputs.painPoint),
     website: t(website),
   };

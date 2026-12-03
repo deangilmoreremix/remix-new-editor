@@ -6,7 +6,7 @@ import { buildPracticeInput } from './practiceInput.js';
 import { STYLE_KINDS, designChoices, IMAGE_STYLE_CHOICES, CAPTION_CHOICES, REEL_RECIPES, styleFromRecipe, WINDOWS } from './reelStyle.js';
 
 const clip = { videoUrl: '/media/demo.mp4', title: 'Demo', width: 1920, height: 1080, duration: 10 };
-const state = { inputs: { firstName: 'Dana', company: 'Globex', offer: '20% off' }, brand: { accent: '#ff3366', logo: '/logo.png' }, website: 'globex.com' };
+const state = { inputs: { firstName: 'Dana', company: 'Globex', painPoint: '20% off' }, brand: { accent: '#ff3366', logo: '/logo.png' }, website: 'globex.com' };
 const lookup = Object.fromEntries(STYLE_KINDS.map((k) => [k.key, designChoices(k.key)]));
 
 describe('reel style (parity with the before/after reels)', () => {

@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { buildPracticeInput, clientProfileFrom } from './practiceInput.js';
 
 const clip = { videoUrl: '/media/demo.mp4', poster: '/p.jpg', title: 'Demo', width: 1920, height: 1080 };
-const state = { inputs: { firstName: ' Dana ', company: 'Globex', offer: '20% off' }, brand: { accent: '#ff3366', logo: '/logo.png' }, website: 'globex.com' };
+const state = { inputs: { firstName: ' Dana ', company: 'Globex', painPoint: '20% off' }, brand: { accent: '#ff3366', logo: '/logo.png' }, website: 'globex.com' };
 
 describe('buildPracticeInput', () => {
   it('maps the sidebar details to the modal client profile', () => {

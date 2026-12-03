@@ -170,7 +170,7 @@ function SoundTab({ opts, set, clip, state }) {
   const [voiceStage, setVoiceStage] = useState('idle')
   const [voiceNote, setVoiceNote] = useState('')
   const inputs = state?.inputs || {}
-  const script = voiceScript({ firstName: inputs.firstName, company: inputs.company, offer: inputs.offer, headline: opts.headline })
+  const script = voiceScript({ firstName: inputs.firstName, company: inputs.company, offer: inputs.painPoint, headline: opts.headline })
   const makeCaptions = async () => {
     setCapBusy(true); setCapNote('')
     try {
@@ -352,6 +352,7 @@ export function closePractice(frame) {
   const entry = live.get(frame)
   if (!entry) return
   live.delete(frame)
+  clearInterval(entry.watch)
   entry.root.unmount()
   entry.host.remove()
   const video = frame.querySelector('video')
@@ -377,7 +378,10 @@ export async function openPractice(frame, store) {
   Object.assign(host.style, { position: 'absolute', inset: '0', zIndex: '40' })
   for (const ev of ['click', 'dblclick', 'pointerdown', 'mousedown', 'touchstart', 'keydown', 'keyup', 'focusin']) host.addEventListener(ev, (e) => e.stopPropagation())
   frame.appendChild(host)
+  // The studio is drawn on <body>, so it would outlive its page (Back button, route change). Close it when its frame leaves the page.
+  if (!frame.isConnected) { host.remove(); return }
   const root = createRoot(host)
-  live.set(frame, { root, host })
+  const watch = setInterval(() => { if (!frame.isConnected) closePractice(frame) }, 500)
+  live.set(frame, { root, host, watch })
   root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => { closePractice(frame); import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null)) }} />)
 }
