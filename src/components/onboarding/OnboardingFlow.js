@@ -3,7 +3,7 @@
 // The app-wide SmartVideo onboarding, in the layout of the reference screenshots, built in the application's own colours and outline-only buttons
 // (styles: src/styles/onboarding.css). One question per screen with a progress bar, Back and Skip.
 //   1 what to do first (two large cards)   2 team size   3 videos per month   4 where you work   5 how you heard
-//   6 what to make first: the kind of video, then the studios (all 38, grouped like the side menu, with images)
+//   6 what to make first: the kind of video, then the studios (all 40, grouped like the side menu, with images)
 // Every answer goes to onChange (saved at once by the caller), so leaving half-way resumes at the same step.
 import { TEAM_SIZES, VOLUMES, SOURCES } from '../../lib/outreach/onboarding.js';
 import { APP_ONBOARDING_STEPS, cleanAppOnboarding, workReady, normalizeWebsite } from '../../lib/onboarding/store.js';
@@ -261,9 +261,9 @@ export function mountOnboarding(host, { name = '', initial = null, onChange = ()
     content.append(grid, actions);
   }
 
-  // 6b -- all 38 studios, grouped like the side menu; recommended ones first
+  // 6b -- all 40 studios, grouped like the side menu; recommended ones first
   function step6Tools() {
-    titles('Choose your studios', 'All 38, grouped by what they help you do. Pick the ones you want to start with, or press Open to go straight in.');
+    titles('Choose your studios', 'All 40, grouped by what they help you do. Pick the ones you want to start with, or press Open to go straight in.');
     const rec = recommendedTools(a.videoTypes);
     const cards = new Map();
     const toggle = (id) => {

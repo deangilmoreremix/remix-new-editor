@@ -1,27 +1,22 @@
 // src/lib/studioDirectory.js
 //
-// Every studio SmartVideo has, in one list (38): its route id, name, one-line description, group and image.
-// The Apps page and the onboarding picker are both built from it, so they always show the same studios.
-//   - The side menu (NAV_GROUPS) stays the source of truth for the 31 studios and pages that are in it
-//     (the Apps hub itself is the page that lists them, so it is not one of the 38).
-//   - EXTRA_STUDIOS adds the 7 studios that exist in the app but are not in the side menu.
+// Every studio SmartVideo has, in one list (40): its route id, name, one-line description and image. The onboarding
+// studio picker, "Your studios" and the favorites are built from it. It does not depend on how the side menu groups
+// things (that changes), only on which studios exist; the picker groups them by purpose (toolCatalog.js).
 // Images: the guide screenshot (public/guides/<slug>/overview.webp, src/lib/guideImages.js), falling back to the
 // studio's existing thumbnail (src/lib/thumbnails.js). Video Pages and Website Builder have no guide screenshot.
-import { NAV_GROUPS, STUDIO_ROUTES, getStudioIcon } from './studioRoutes.js';
+import { STUDIO_ROUTES, getStudioIcon } from './studioRoutes.js';
 import { getStudioThumbnail, getHeroThumbnail } from './thumbnails.js';
 import { getGuideOverview } from './guideImages.js';
 
-export const STUDIO_GROUPS = Object.freeze(['Discover', 'Image', 'Video', 'Agents', 'My Work']);
-
-// Studios that are not in the side menu today (their group follows STUDIO_ROUTES' category).
-export const EXTRA_STUDIOS = Object.freeze([
-  { id: 'influencer', group: 'Image' },
-  { id: 'motion-director', group: 'Agents' },
-  { id: 'leadfinder', group: 'Agents' },
-  { id: 'outreach', group: 'Agents' },
-  { id: 'recorder', group: 'Agents' },
-  { id: 'find-my-brand', group: 'Agents' },
-  { id: 'render', group: 'Agents' },
+// All studios, in display order. (Apps itself is the page that lists them, so it is not one of them.)
+export const STUDIO_IDS = Object.freeze([
+  'explore', 'templates', 'academy',
+  'image', 'edit', 'upscale', 'character', 'commercial', 'brand', 'influencer',
+  'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
+  'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'workbench', 'viral', 'personalizer', 'website-builder',
+  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'recorder', 'find-my-brand', 'render', 'media-hub',
+  'library', 'content-library',
 ]);
 
 // route id -> guide folder (public/guides/<slug>). Video Pages and Website Builder have none.
@@ -36,6 +31,7 @@ export const SLUG_BY_ROUTE = Object.freeze({
   workbench: 'workbench', viral: 'smart-video-viral', personalizer: 'personalizer',
   'motion-director': 'motion-director', leadfinder: 'lead-finder', outreach: 'video-outreach', recorder: 'recorder',
   'find-my-brand': 'find-my-brand', render: 'video-render', library: 'library', 'content-library': 'content-library',
+  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', 'media-hub': 'smartviddownloader',
 });
 
 const DESCRIPTIONS = Object.freeze({
@@ -77,15 +73,17 @@ const DESCRIPTIONS = Object.freeze({
   render: 'Render, caption, dub and finish your videos with AI',
   library: 'Everything you have generated, in one place',
   'content-library': 'Browse and reuse your saved content',
+  'smart-video-studio': 'Every model in one studio: pick a model or app, fill the form and generate',
+  smartwarmupai: 'Email warmup, cold outreach, inbox, CRM and reply automations',
+  'media-hub': 'Download videos and audio from links, with transcripts and AI tools',
 });
 
-function entry(id, group) {
+function entry(id) {
   const slug = SLUG_BY_ROUTE[id] || null;
   const fallback = getStudioThumbnail(id) || getHeroThumbnail(id) || null;
   return {
     id,
     slug,
-    group,
     name: STUDIO_ROUTES[id]?.label || id,
     description: DESCRIPTIONS[id] || '',
     image: getGuideOverview(slug) || fallback, // the guide screenshot, else the existing thumbnail
@@ -95,21 +93,7 @@ function entry(id, group) {
   };
 }
 
-function build() {
-  const out = [];
-  NAV_GROUPS.forEach((g, i) => {
-    const group = i === 0 ? 'Discover' : g.title;
-    g.items.forEach((it) => { if (it.id !== 'apps') out.push(entry(it.id, group)); });
-  });
-  EXTRA_STUDIOS.forEach((x) => out.push(entry(x.id, x.group)));
-  // Keep the groups in display order, items in the order they were added (side menu first, then the extras).
-  return STUDIO_GROUPS.flatMap((title) => out.filter((s) => s.group === title));
-}
-
-/** The 38 studios, grouped in display order (Discover, Image, Video, Agents, My Work). */
-export const STUDIO_DIRECTORY = Object.freeze(build());
+/** The 40 studios in display order. */
+export const STUDIO_DIRECTORY = Object.freeze(STUDIO_IDS.map(entry));
 
 export const getStudio = (id) => STUDIO_DIRECTORY.find((s) => s.id === id) || null;
-
-/** [{ title, items }] in display order. */
-export const directoryByGroup = () => STUDIO_GROUPS.map((title) => ({ title, items: STUDIO_DIRECTORY.filter((s) => s.group === title) }));

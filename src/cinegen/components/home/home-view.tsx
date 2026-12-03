@@ -1,8 +1,10 @@
+import { goTo } from '../../../lib/routeUrl.js'
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { ProjectCard } from './project-card';
 import type { ProjectMeta } from '../../electron.d';
 import { createAvailableProject, deleteAvailableProject, listAvailableProjects } from '@cinegen/lib/cloud/projects';
 import { PublishedOverview } from '@cinegen/components/overview/published-overview'; // [remix]
+import { HelpTooltipLayer } from '@cinegen/components/ui/help-tooltip-layer'; // [remix] hover help (with the demo clips) on the Project Manager too
 
 interface HomeViewProps {
   onOpenProject: (id: string, useSqlite: boolean) => void;
@@ -17,7 +19,9 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
   const [view, setView] = useState<'projects' | 'videos'>('projects'); // [remix] 'videos' = published videos overview
   useEffect(() => { // [remix] the header bell opens the overview on the project with unread alerts
     const open = () => setView('videos');
-    try { if (sessionStorage.getItem('remix_open_projects')) setView('videos'); } catch { /* ignore */ } // the overview clears the flag once it has shown the alerts
+    // The overview clears the flag once it has shown the alerts. A studio's Retarget button leaves the project to open under its own key:
+    // without this the page lands on "All projects" and the overview that reads that key is never shown.
+    try { if (sessionStorage.getItem('remix_open_projects') || sessionStorage.getItem('remix_open_retarget_project')) setView('videos'); } catch { /* ignore */ }
     window.addEventListener('remix:open-projects', open);
     return () => window.removeEventListener('remix:open-projects', open);
   }, []);
@@ -83,6 +87,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
 
   return (
     <div className="pm-backdrop">
+      <HelpTooltipLayer />
       <div className="pm-window">
 
         {/* ── Title bar ── */}
@@ -91,8 +96,8 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
             <div className="pm-titlebar__dots">
               <button
                 className="pm-titlebar__dot pm-titlebar__dot--close"
-                onClick={() => { window.location.hash = '#/home'; }} /* [remix] leaves the editor */
-                title="Close"
+                onClick={() => { goTo('home'); }} /* [remix] leaves the editor */
+                title="Leave the editor"
               />
               <div className="pm-titlebar__dot pm-titlebar__dot--min" />
               <div className="pm-titlebar__dot pm-titlebar__dot--max" />

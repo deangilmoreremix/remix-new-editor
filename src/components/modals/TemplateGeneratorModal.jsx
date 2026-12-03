@@ -16,7 +16,7 @@ import {
 import {
   PROVIDERS, MEDIA_FILTERS, STOCK_HOME, createStockClient, remoteItem, probeVideo, kindFromUrlOrType,
 } from './template-generator/stock.js';
-import { loadTemplateCatalog, searchTemplateClips, TEMPLATE_SOURCE } from './template-generator/videoTemplates.js';
+import { loadTemplateCatalog, searchTemplateClips, safeHttpUrl, TEMPLATE_SOURCE } from './template-generator/videoTemplates.js';
 import { LOWER_THIRD_TEMPLATES, buildLowerThirdLottie, LT_HOLD_FRAME } from '../../lib/editor/addons/lowerThirds.js';
 import { snapshotTemplate, restoreTemplate, splitDurable } from './template-generator/templates.js';
 import { createSyncedTemplateStore, SYNC_STATUS } from './template-generator/sync.js';
@@ -258,7 +258,7 @@ export class TemplateGeneratorModal extends BaseModal {
   }
 
   _afterPaint() {
-    if (this.s.started && this.s.step === STEPS.PREVIEW) this._mountPlayer();
+    if (this.s.started && (this.s.step === STEPS.PREVIEW || this.s.step === STEPS.VOICE)) this._mountPlayer();
     if (this.ui.toast) this._showToast(this.ui.toast, true);
     this._loadTransitionThumbs();
     this._mountLowerThirdPreviews();
@@ -267,10 +267,10 @@ export class TemplateGeneratorModal extends BaseModal {
 
   /** The start collage and the script cards use real footage stills from the catalog; fetch it once, then fill them in. */
   _loadCatalogStills() {
-    if (this.ui.tplCatalog || !((!this.s.started && this.ui.view === 'start') || (this.s.started && this.s.step === STEPS.SCRIPT))) return;
+    if (this.ui.tplCatalog || !((!this.s.started && this.ui.view === 'start') || (this.s.started && this.s.step === STEPS.TEMPLATE))) return;
     this._ensureCatalog().then((c) => {
       if (!c || !this.overlay) return;
-      if (this.s.started && this.s.step === STEPS.SCRIPT) this._setHTML('#tg-script-list', this.renderScriptCards());
+      if (this.s.started && this.s.step === STEPS.TEMPLATE) this._setHTML('#tg-script-list', this.renderScriptCards());
       else if (!this.s.started && this.ui.view === 'start') this.paint();
     });
   }
@@ -405,7 +405,7 @@ export class TemplateGeneratorModal extends BaseModal {
   renderWizard() {
     const { step } = this.s;
     const disabled = nextDisabled(this.s, step, this.ui.busy);
-    const last = step === STEPS.PREVIEW;
+    const last = step === STEPS.ADD;
     return `
       <div class="template-generator-modal content tg-wizard">
         <header class="tg-head">
@@ -426,7 +426,7 @@ export class TemplateGeneratorModal extends BaseModal {
           <div class="tg-step" id="tg-step">${this.renderStep()}</div>
         </div>
         <footer class="tg-foot">
-          <button type="button" class="tg-btn tg-btn--ghost" data-act="back" ${step === STEPS.VIDEO ? 'disabled' : ''}>← Back</button>
+          <button type="button" class="tg-btn tg-btn--ghost" data-act="back" ${step === STEPS.NICHE ? 'disabled' : ''}>← Back</button>
           <div class="tg-summary" id="tg-summary">${this.renderSummary()}</div>
           <span class="tg-stepcount" id="tg-stepcount">Step ${step + 1} of ${STEP_LABELS.length}</span>
  ${last ? this.renderExportButton() : ''}
@@ -457,9 +457,14 @@ export class TemplateGeneratorModal extends BaseModal {
 
   renderStep() {
     switch (this.s.step) {
+      case STEPS.NICHE: return this.renderNicheStep();
       case STEPS.SCRIPT: return this.renderScriptStep();
+      case STEPS.TEMPLATE: return this.renderTemplateStep();
       case STEPS.OVERLAY: return this.renderOverlayStep();
+      case STEPS.VOICE: return this.renderSimpleStep('Voice, music and captions', 'Optional. AI narration of your script, background music, and styled captions.', `${this.renderLivePreview()}${this.renderPanelBody('captions', '💬 Styled captions', `<div id="tg-captions">${this.renderCaptionFields()}</div>`)}${this.renderPanelBody('voice', '🎙️ Voice narration', `<div id="tg-voice">${this.renderVoiceFields()}</div>`)}${this.renderPanelBody('mix', '🎚️ Music and volume', this.renderMixFields())}`);
+      case STEPS.PERSONALIZE: return this.renderSimpleStep('Personalization', 'Optional. Make the video unique for each viewer, and add a call button.', `${this.renderCallPanel()}${this.renderPanelBody('personalization', '👤 Personalization', this.renderPersonalizationFields())}`);
       case STEPS.PREVIEW: return this.renderPreviewStep();
+      case STEPS.ADD: return this.renderAddStep();
       default: return this.renderVideoStep();
     }
   }
@@ -732,7 +737,7 @@ export class TemplateGeneratorModal extends BaseModal {
 
   scriptCards() {
     const q = this.ui.scriptQuery.trim().toLowerCase();
-    return ALL_NICHE_TEMPLATES.filter((t) => (this.ui.scriptNiche === 'all' || t.niche === this.ui.scriptNiche)
+    return ALL_NICHE_TEMPLATES.filter((t) => (!this.s.niche || t.niche === this.s.niche)
       && (!q || `${t.name} ${t.description} ${t.niche}`.toLowerCase().includes(q)));
   }
 
@@ -748,19 +753,7 @@ export class TemplateGeneratorModal extends BaseModal {
     const sel = this.s.selectedScript;
     return `
       <div class="tg-script">
-        <div class="tg-script-left">
-          <div class="search">
-            <h4 class="search-title">Choose your script</h4>
-            <div class="library__search-box search-box tg-searchbox"><span aria-hidden="true">🔍</span>
-              <input type="search" id="tg-script-query" data-query="script" placeholder="Search scripts…" value="${esc(u.scriptQuery)}" aria-label="Search scripts"></div>
-            <div class="tg-chips">
-              <button type="button" class="tg-chip${u.scriptNiche === 'all' ? ' is-active' : ''}" data-act="niche" data-id="all">All</button>
-              ${this.niches.map((n) => `<button type="button" class="tg-chip${u.scriptNiche === n ? ' is-active' : ''}" data-act="niche" data-id="${esc(n)}">${esc(n)}</button>`).join('')}
-            </div>
-          </div>
-          <div class="generator-list niche-scripts-list"><div class="list-items" id="tg-script-list">${this.renderScriptCards()}</div></div>
-        </div>
-        <aside class="tg-script-right">
+        <aside class="tg-script-right tg-script-wide">
           <h4>Your script ${sel ? `<span class="tg-meta">· ${esc(sel.name)}</span>` : ''}</h4>
           <p class="tg-hint">Pick a template on the left to start from its written script (one line per scene), or write your own. Each line becomes a caption on its scene.</p>
           <fieldset class="tg-details" aria-label="Your details">
@@ -788,6 +781,76 @@ export class TemplateGeneratorModal extends BaseModal {
           </div>
           ${u.scriptError ? `<p class="tg-status tg-status--error">${esc(u.scriptError)}</p>` : ''}
         </aside>
+      </div>`;
+  }
+
+  renderTemplateStep() {
+    const u = this.ui;
+    return `
+      <div class="tg-script">
+        <div class="tg-script-left">
+          <div class="search">
+            <h4 class="search-title">Choose your template</h4>
+            <div class="library__search-box search-box tg-searchbox"><span aria-hidden="true">🔍</span>
+              <input type="search" id="tg-script-query" data-query="script" placeholder="Search scripts…" value="${esc(u.scriptQuery)}" aria-label="Search scripts"></div>
+            <p class="tg-hint">${this.s.niche ? `Templates for ${esc(this.s.niche)}.` : 'All templates.'} <button type="button" class="tg-link" data-act="tab" data-step="${STEPS.NICHE}">Change niche</button></p>
+          </div>
+          <div class="generator-list niche-scripts-list"><div class="list-items" id="tg-script-list">${this.renderScriptCards()}</div></div>
+        </div>
+      </div>`;
+  }
+
+  renderNicheStep() {
+    const cur = this.s.niche;
+    return `
+      <div class="tg-niche">
+        <div class="search"><h4 class="search-title">Choose your niche</h4>
+          <p class="tg-hint">Select the industry that best matches your content. It tailors your templates and your AI script.</p></div>
+        <div class="generator-list niche-scripts-list"><div class="list-items">
+          ${this.niches.map((n) => `
+            <button type="button" class="niche-script${n === cur ? ' active' : ''}" data-act="niche-pick" data-id="${esc(n)}" aria-pressed="${n === cur}">
+              ${n === cur ? '<span class="preview__select" aria-hidden="true">✓</span>' : ''}
+              <span class="niche-script__title"><span>${esc(n)}</span></span>
+            </button>`).join('')}
+        </div></div>
+      </div>`;
+  }
+
+  /** A step that is just a title, a hint and one or more optional panels. */
+  renderSimpleStep(title, hint, inner) {
+    return `<div class="tg-simple"><div class="search"><h4 class="search-title">${esc(title)}</h4><p class="tg-hint">${esc(hint)}</p></div><div class="tg-simple__body">${inner}</div></div>`;
+  }
+
+  /** A small player so captions, voice and music can be heard and seen while they are being set. */
+  renderLivePreview() {
+    const { preview, error } = this.buildPreview();
+    const playlist = preview ? playlistFromPreview(preview) : [];
+    this._playlist = playlist;
+    return `<div class="tg-voice-preview">${error ? `<div class="tg-player tg-player--empty">${esc(error)}</div>` : renderPlayerHTML(playlist)}</div>`;
+  }
+
+  renderPanelBody(id, title, inner) {
+    return `<section class="tg-panel is-open"><div class="tg-panel__head tg-panel__head--static">${title}</div><div class="tg-panel__body">${inner}</div></section>`;
+  }
+
+  renderAddStep() {
+    const s = this.s;
+    const tr = this.transitions.find((t) => t.id === s.selectedTransition?.type);
+    const rows = [
+      ['Niche', s.niche || '—'],
+      ['Template', s.selectedScript?.name || 'Your own script'],
+      ['Clips', s.selectedVideos.map((v) => v.title).join(', ') || '—'],
+      ['Transition', tr ? tr.name : 'Plain cuts'],
+      ['Motion', s.selectedAnimations.length ? String(s.selectedAnimations.length) : 'None'],
+      ['Voice narration', s.voice.enabled ? 'On' : 'Off'],
+      ['Personalization', s.personalization.enabled ? 'On' : 'Off'],
+    ];
+    return `
+      <div class="tg-simple">
+        <div class="search"><h4 class="search-title">Add to Timeline</h4>
+          <p class="tg-hint">Everything below is added to your timeline as editable clips; one Undo removes it. You can also save it as a template or export it.</p></div>
+        <dl class="tg-summarylist">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        <div id="tg-exportstatus" class="tg-bgstatus">${this.renderExportStatus()}</div>
       </div>`;
   }
 
@@ -906,8 +969,6 @@ export class TemplateGeneratorModal extends BaseModal {
     const playlist = preview ? playlistFromPreview(preview) : [];
     this._playlist = playlist;
     const hasOverlayTab = s.selectedVideos.length >= 2;
-    const voiceOpen = this.ui.openPanels.voice;
-    const persOpen = this.ui.openPanels.personalization;
     const tr = this.transitions.find((t) => t.id === s.selectedTransition?.type);
     return `
       <div class="tg-preview">
@@ -939,9 +1000,8 @@ export class TemplateGeneratorModal extends BaseModal {
               </div>
             </div>
             <div id="tg-bgstatus" class="tg-bgstatus">${this.renderCutoutStatus()}</div>
-            <div id="tg-exportstatus" class="tg-bgstatus">${this.renderExportStatus()}</div>
             <div class="preview-tab__content-scripts">
-              <div class="niche-script" role="button" tabindex="0" data-act="tab" data-step="${STEPS.SCRIPT}">
+              <div class="niche-script" role="button" tabindex="0" data-act="tab" data-step="${STEPS.TEMPLATE}">
                 ${(() => { const still = s.selectedVideos.map((v) => stillOf(v)).find(Boolean); return still ? `<span class="niche-script__still" style="background-image:${cssUrl(still)}" aria-hidden="true"></span>` : ''; })()}
                 <div class="niche-script__title"><img class="niche-script__title-icon" src="${ICON('niche-script')}" alt=""><span>${esc(s.selectedScript?.name || 'Your script')}</span></div>
                 <span class="tg-meta">${esc(sceneNames(s).length)} scenes</span>
@@ -953,13 +1013,6 @@ export class TemplateGeneratorModal extends BaseModal {
             ${error ? `<div class="tg-player tg-player--empty">${esc(error)}</div>` : renderPlayerHTML(playlist)}
             ${preview ? this.renderLanes(preview) : ''}
           </div>
-        </div>
-        <div class="tg-extras">
-          ${this.renderCallPanel()}
-          ${this.renderPanel('captions', '💬 Styled captions (optional)', this.ui.openPanels.captions, `<div id="tg-captions">${this.renderCaptionFields()}</div>`)}
-          ${this.renderPanel('voice', '🎙️ Voice narration (optional)', voiceOpen, `<div id="tg-voice">${this.renderVoiceFields()}</div>`)}
-          ${this.renderPanel('mix', '🎚️ Music and volume (optional)', this.ui.openPanels.mix, this.renderMixFields())}
-          ${this.renderPanel('personalization', '👤 Personalization (optional)', persOpen, this.renderPersonalizationFields())}
         </div>
       </div>`;
   }
@@ -1339,8 +1392,9 @@ export class TemplateGeneratorModal extends BaseModal {
       const it = this.itemsById.get(p.id);
       if (!it) return '';
       const selected = this.s.selectedVideos.some((v) => v.id === it.id);
-      const credit = it.source === TEMPLATE_SOURCE ? (it.user || it.pageURL ? `Original by ${esc(it.user || 'the author')}${it.pageURL ? ` · <a href="${esc(it.pageURL)}" target="_blank" rel="noopener">original post</a>` : ''}` : '')
-        : it.user ? `${it.kind === 'video' ? 'Video' : 'Photo'} by ${esc(it.user)}${it.source === 'pexels' || it.source === 'pixabay' ? ` on <a href="${esc(it.pageURL || STOCK_HOME[it.source])}" target="_blank" rel="noopener">${it.source === 'pexels' ? 'Pexels' : 'Pixabay'}</a>` : ''}` : '';
+      const creditLink = safeHttpUrl(it.pageURL);
+      const credit = it.source === TEMPLATE_SOURCE ? (it.user || it.pageURL ? `Original by ${esc(it.user || 'the author')}${creditLink ? ` · <a href="${esc(creditLink)}" target="_blank" rel="noopener">original post</a>` : ''}` : '')
+        : it.user ? `${it.kind === 'video' ? 'Video' : 'Photo'} by ${esc(it.user)}${it.source === 'pexels' || it.source === 'pixabay' ? ` on <a href="${esc(safeHttpUrl(it.pageURL) || STOCK_HOME[it.source])}" target="_blank" rel="noopener">${it.source === 'pexels' ? 'Pexels' : 'Pixabay'}</a>` : ''}` : '';
       return `
         <div class="tg-popup" role="dialog" aria-modal="true" aria-label="Preview ${esc(it.title)}" data-act="popup-backdrop">
           <div class="tg-popup__card">
@@ -1634,7 +1688,7 @@ export class TemplateGeneratorModal extends BaseModal {
       case 'upload-click': this.overlay.querySelector('#tg-file')?.click(); break;
       case 'remote-add': this.addRemote(); break;
       case 'ai-generate': this.runAiImage(); break;
-      case 'niche': this.ui.scriptNiche = id; this.paint(); break;
+      case 'niche-pick': this.pickNiche(id); break;
       case 'script-pick': this.pickScript(id); break;
       case 'script-preview': this.setPopup({ kind: 'script', id }); break;
       case 'ai-script': this.runScriptAction(el.dataset.kind); break;
@@ -1670,31 +1724,40 @@ export class TemplateGeneratorModal extends BaseModal {
 
   goTo(target) {
     if (target === this.s.step) return;
-    if (target > this.s.step || target === STEPS.PREVIEW) {
+    if (target > this.s.step) {
       const warn = guardStep(this.s, target);
       if (warn) { this.toast(warn); return; }
     }
+    this._enter(target);
+  }
+
+  _enter(target) {
     this.s.step = target;
     this.paint();
     if (target === STEPS.VIDEO && !this.ui.results.length && !this.ui.loading) this.runSearch(true);
   }
 
+  pickNiche(id) {
+    this.s.niche = this.s.niche === id ? null : id;
+    if (this.s.selectedScript && this.s.selectedScript.niche !== this.s.niche) this.s.selectedScript = null;
+    this.paint();
+  }
+
   goBack() {
     const { step } = this.s;
-    if (step <= STEPS.VIDEO) return;
-    // Mirror Next: Overlay is skipped when there are fewer than 2 clips.
-    this.goTo(step === STEPS.PREVIEW && this.s.selectedVideos.length < 2 ? STEPS.SCRIPT : step - 1);
+    if (step <= STEPS.NICHE) return;
+    // Mirror Next: Overlays are skipped when there are fewer than 2 clips.
+    this.goTo(step === STEPS.VOICE && this.s.selectedVideos.length < 2 ? STEPS.VIDEO : step - 1);
   }
 
   async goNext() {
     const { step } = this.s;
     if (this.ui.busy || nextDisabled(this.s, step)) return;
-    if (step === STEPS.PREVIEW) { await this.addToTimeline(); return; }
+    if (step === STEPS.ADD) { await this.addToTimeline(); return; }
     const target = nextStepIndex(this.s, step);
     const warn = guardStep(this.s, target);
     if (warn) { this.toast(warn); return; }
-    this.s.step = target;
-    this.paint();
+    this._enter(target);
   }
 
   pickVideo(id) {
@@ -1820,7 +1883,7 @@ export class TemplateGeneratorModal extends BaseModal {
     const disabled = nextDisabled(this.s, this.s.step, this.ui.busy);
     btn.disabled = disabled;
     btn.classList.toggle('disabled', disabled);
-    btn.textContent = this.ui.busy ? 'Adding…' : `${nextLabel(this.s.step)}${this.s.step === STEPS.PREVIEW ? '' : ' →'}`;
+    btn.textContent = this.ui.busy ? 'Adding…' : `${nextLabel(this.s.step)}${this.s.step === STEPS.ADD ? '' : ' →'}`;
     const sum = this.overlay?.querySelector('#tg-summary');
     if (sum) sum.innerHTML = this.renderSummary();
     const save = this.overlay?.querySelector('#tg-save');

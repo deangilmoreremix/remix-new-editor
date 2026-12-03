@@ -52,7 +52,7 @@ function SignInCard() {
         routing="path"
         path="/signin"
         signUpUrl="/signup"
-        afterSignInUrl="/#/image"
+        afterSignInUrl="/image"
         afterSignUpUrl="/#/onboarding"
       />
     </div>
@@ -66,7 +66,7 @@ function SignUpCard() {
         routing="path"
         path="/signup"
         signInUrl="/signin"
-        afterSignInUrl="/#/image"
+        afterSignInUrl="/image"
         afterSignUpUrl="/#/onboarding"
       />
     </div>

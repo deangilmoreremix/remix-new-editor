@@ -30,11 +30,18 @@ export default defineConfig({
     // .agents/skills/media-use/scripts tests are Node test-runner scripts (`node:test`) plus a custom
     // self-executing harness (not Vitest suites); they run/pass via `node --test`, so keep them out of
     // this Vitest collector. **/.git/** is never test source — exclude it defensively.
-    exclude: ['**/node_modules/**', '**/tests/e2e/**', '**/tests/visual/**', 'tests/integration/**/*.mjs', '**/e2e/**', '**/dist/**', '**/.kilo/**', '**/tests/studio-demo/**', 'backend/__tests__/**', '__tests__/**', 'backend/tests/**', 'apps/vimax/**', 'apps/cinegen/**', '.agents/skills/media-use/**', '**/.git/**'],
+    exclude: ['**/node_modules/**', '**/tests/e2e/**', '**/tests/visual/**', 'tests/integration/**/*.mjs', '**/e2e/**', '**/dist/**', '**/.kilo/**', '**/tests/studio-demo/**', 'backend/__tests__/**', '__tests__/**', 'backend/tests/**', 'apps/vimax/**', 'apps/cinegen/**', 'apps/vidbee/**', 'apps/warmbly-web/**', 'apps/warmbly-server/**', 'apps/smartwarmupai-help/**', 'apps/smartwarmupai-brand/**', '.agents/skills/media-use/**', '**/.git/**'],
   },
   resolve: {
     alias: {
       '../../lib/socialPublishHelpers': path.resolve(__dirname, 'src/lib/socialPublishHelpers.js'),
+      // components/modals/SocialPublishModal.jsx reaches src/lib through the app's `lib/` resolver
+      // (vite.config.js); mirror the modules the modal imports so it can be rendered under test.
+      '../../lib/socialPublishing': path.resolve(__dirname, 'src/lib/socialPublishing.js'),
+      '../../lib/socialSchedule': path.resolve(__dirname, 'src/lib/socialSchedule.js'),
+      '../../lib/socialPostEnhancer': path.resolve(__dirname, 'src/lib/socialPostEnhancer.js'),
+      '../../lib/socialPublisherThumbnail': path.resolve(__dirname, 'src/lib/socialPublisherThumbnail.js'),
+      '../../lib/config/openaiConfig.js': path.resolve(__dirname, 'src/lib/config/openaiConfig.js'),
       '@ohb': path.resolve(__dirname, 'src/features/personalization'),
       // tests/unit/timeline-*.unit.spec.ts import through the `@/` layout:
       // `@` is the PROJECT ROOT, so `@/src/components/Timeline` resolves to

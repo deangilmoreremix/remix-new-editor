@@ -18,6 +18,7 @@ import { createDefaultTimeline } from '@cinegen/lib/editor/timeline-operations';
 import { migrateSequenceToTimelines } from '@cinegen/lib/editor/timeline-migration';
 import { migrateLoadedTimelines, PROJECT_SCHEMA_VERSION } from '@cinegen/lib/editor/project-migrations'; // [remix] Fix E: versioned load migrations
 import { TopTabs, type LlmCopilotNavStatus } from './top-tabs';
+import { requestRetarget } from '@cinegen/lib/leads/open-retarget';
 import { WorkspaceLoadingState } from './workspace-loading-state';
 import { useCloudAuthRecovery } from './use-cloud-auth-recovery';
 import { ElementsTab } from '@cinegen/components/elements/elements-tab';
@@ -79,6 +80,7 @@ import { historyReducer } from './workspace-history';
 import { useMcpBridge } from './use-mcp-bridge';
 import { useCrashRecovery, recoverySliceFromState } from './use-crash-recovery'; // [remix] Stage 11 (+ Fix N: full slice)
 import { HelpTooltipLayer } from '@cinegen/components/ui/help-tooltip-layer'; // [remix] hover help for every control
+import { FeatureDemosModal, OPEN_FEATURE_DEMOS_EVENT } from './feature-demos-modal'; // [remix] the Timeline Editor's demo clips
 
 /* ------------------------------------------------------------------
    Actions
@@ -332,6 +334,20 @@ export function WorkspaceShell({ projectId, useSqlite = false, onBackToHome }: {
       setLlmCopilotStatus((current) => ({ ...current, hasUnreadResponse: false }));
     }
     wrappedDispatch({ type: 'SET_TAB', tab });
+  }, [wrappedDispatch]);
+
+  // [remix] The header's Watch demos button (or the cinegen:open-feature-demos event) opens the feature demo clips.
+  const [demosOpen, setDemosOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setDemosOpen(true);
+    window.addEventListener(OPEN_FEATURE_DEMOS_EVENT, open);
+    return () => window.removeEventListener(OPEN_FEATURE_DEMOS_EVENT, open);
+  }, []);
+
+  // [remix] The header's Retarget button: Analytics > Retarget for the video that is open.
+  const handleOpenRetarget = useCallback(() => {
+    requestRetarget(); // before the tab switch: a tab that mounts afterwards reads the request on mount
+    wrappedDispatch({ type: 'SET_TAB', tab: 'analytics' });
   }, [wrappedDispatch]);
 
   // [remix] The header bell (alerts) opens this project's Analytics tab, which shows the alerts.
@@ -1420,7 +1436,10 @@ export function WorkspaceShell({ projectId, useSqlite = false, onBackToHome }: {
         }}
         voiceDirectorOpen={voiceDirectorOpen}
         onToggleVoiceDirector={toggleVoiceDirector}
+        onOpenRetarget={handleOpenRetarget}
+        onOpenDemos={() => setDemosOpen(true)}
       />
+      {demosOpen && <FeatureDemosModal onClose={() => setDemosOpen(false)} />}
       <main className="workspace-content" aria-busy={!hydrationComplete}>
         {hydrationError ? (
           <WorkspaceLoadingState

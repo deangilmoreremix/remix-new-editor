@@ -63,4 +63,25 @@ export default [
       { title: 'Start render', body: 'When you are ready, press Start Render. Your queue shows progress.', target: ['.start-render-btn', byText('button', /start render/i)], side: 'top', wait: 800 },
     ],
   },
+  {
+    id: 'smart-video-studio', route: 'smart-video-studio', version: 1,
+    steps: [
+      { title: 'Smart Video Studio', body: 'Every model in one studio: pick a model or app, fill in its form and generate.', target: null, side: 'over' },
+      { title: 'Pick, fill, generate', body: 'Choose what you want to make, fill the form that appears, then press Generate. Your results are saved to the Library.', target: null, side: 'over' },
+    ],
+  },
+  {
+    id: 'smartwarmupai', route: 'smartwarmupai', version: 1,
+    steps: [
+      { title: 'SmartWarmupAI', body: 'Warm up your email, run cold outreach, read your inbox and automate replies, all in one place.', target: null, side: 'over' },
+      { title: 'Start with a warmup', body: 'Connect a mailbox first, then build a sequence. Each section on the page walks you through its own settings.', target: null, side: 'over' },
+    ],
+  },
+  {
+    id: 'media-hub', route: 'media-hub', version: 1,
+    steps: [
+      { title: 'SmartVidDownloader', body: 'Paste a link to download a video or its audio, then get a transcript and use AI tools on it.', target: null, side: 'over' },
+      { title: 'Paste a link', body: 'Add the link, pick the format, and download. Only download what you have the right to use.', target: null, side: 'over' },
+    ],
+  },
 ];

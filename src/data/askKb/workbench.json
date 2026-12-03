@@ -34,7 +34,12 @@
     "Export video renders MP4 in your browser and saves it to your library.",
     "Export JSON and Import for the project file; Undo and Redo; Reset to the sample project.",
     "Interface language: English, Chinese or Russian.",
-    "Autosave in your browser."
+    "Autosave in your browser.",
+    "Preview player with Play / Pause, timecode, Loop, frame stepping and a clickable ruler.",
+    "Click any library item to preview it on its own, then go Back to project.",
+    "Keyboard shortcuts: Space, S, Ctrl/Cmd+D, Delete, Ctrl/Cmd+Z, arrow keys.",
+    "Themes tab: presets, Replace colors editor, and Save, Import and Export palette.",
+    "Drag the dividers to resize panels; right panel tabs Inspector and AI Chat."
   ],
   "featureExplanations": [
     {
@@ -81,27 +86,62 @@
     },
     {
       "feature": "Upload from computer",
-      "explanation": "Drop or choose a video, image or audio file in the Media tab. It is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.",
+      "explanation": "Drop or choose a video, image or audio file in the Media tab ('Upload from computer' area), or use the top bar Upload button, or drag files onto the timeline or anywhere else in the editor. It is stored so the clip keeps working after reload. The status text shows 'Uploading <name>...' then '<name> saved', or 'Couldn't save <name> - <reason>'.",
       "whyToUse": "Use your own footage, pictures or music.",
       "inputRequired": "A media file.",
       "restrictions": "Maximum sizes are 50 MB for video, 10 MB for images and 10 MB for audio. Wrong types show '<name> isn't a video, image or audio file.' and large files show '<name> is too large (max N MB for <type>).' Accepted extensions include mp4, mov, webm, m4v, mkv, ogv, 3gp (video), jpg, jpeg, png, gif, webp, svg, bmp, avif, heic (image) and mp3, wav, aac, ogg, flac, m4a, opus, aiff, aif (audio)."
     },
     {
       "feature": "Export video",
-      "explanation": "The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%', then 'Exported - Download again'; on failure 'Export failed - Retry' or 'Export failed to start'. The finished MP4 is also uploaded to your library, with status text 'Saving export to your library...' then 'Export saved to your library'.",
+      "explanation": "The top bar Export video button renders the project to MP4 in your browser (tooltip 'Render the current project to MP4 in your browser'). It shows 'Exporting N%' with a Cancel button next to it, then 'Exported - Download again' (plus an Export again button); on failure 'Export failed - Retry' or 'Export failed to start'. The file also downloads to your computer and the finished MP4 is uploaded to your library, with status text 'Saving export to your library...' then 'Export saved to your library'.",
       "whyToUse": "Get your finished video.",
       "inputRequired": "A project with clips.",
       "restrictions": "Runs in your browser tab, so keep it open. If the upload fails you see 'Export downloaded - couldn't save to library (<reason>)'."
     },
     {
       "feature": "Project tools",
-      "explanation": "Project name (click to edit), Undo and Redo (Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z), Export JSON, Import (project JSON) and Reset to sample. Interface language selector. Changes autosave in your browser.",
+      "explanation": "Project name (click to edit), Undo and Redo (Ctrl/Cmd+Z and Shift+Ctrl/Cmd+Z), Export JSON, Import (project JSON) and Reset demo (asks 'Reset to the demo project? Current content will be replaced (undoable).'). An Interface language selector offers English, Chinese and Russian. Changes autosave in your browser.",
       "whyToUse": "Back up and manage your project.",
       "inputRequired": "A project JSON for Import.",
       "restrictions": "Invalid files show 'Import failed: not a valid project JSON'."
+    },
+    {
+      "feature": "Preview player and playback controls",
+      "explanation": "The centre of the editor shows a live preview of the whole project at its own size, with a bar below it: a go-to-start button, Play / Pause (Space), a timecode showing the current time and the total length, a Loop checkbox and the project size and frame rate (for example 1920x1080 and 30fps). Clicking the picture also plays or pauses. Left and Right arrow keys step one frame, and Shift plus an arrow steps ten frames. Click or drag the ruler at the top of the timeline to jump the playhead.",
+      "whyToUse": "Check timing and the look of the edit before you export.",
+      "inputRequired": "None.",
+      "restrictions": "Loop is on by default. The frame-step keys and Space do nothing while you are typing in a text box."
+    },
+    {
+      "feature": "Preview a library item",
+      "explanation": "Clicking any item in the Library (a motion card, video, image or sound) replaces the preview with just that item playing on a loop, with a 'Preview' tag, the item name, the hint 'Drag media onto the timeline to add it' and a 'Back to project' button. Audio items show a small audio player. Audio cards show 'Audio card'.",
+      "whyToUse": "Listen to or watch an item before you add it to the timeline.",
+      "inputRequired": "Click an item in the Library.",
+      "restrictions": "The playback bar for the project is hidden while an item preview is open. Opening the Themes tab returns you to the project preview."
+    },
+    {
+      "feature": "Keyboard shortcuts",
+      "explanation": "Space plays or pauses; Left and Right arrows step one frame (Shift for ten); S splits the selected clip at the playhead; Ctrl/Cmd+D duplicates the selected clip; Delete or Backspace removes it; Ctrl/Cmd+Z undoes and Shift+Ctrl/Cmd+Z redoes. The Properties panel lists the main ones when nothing is selected.",
+      "whyToUse": "Edit faster without reaching for buttons.",
+      "inputRequired": "A selected clip for split, duplicate and delete.",
+      "restrictions": "Shortcuts are ignored while you type in a text field, number box or drop-down."
+    },
+    {
+      "feature": "Themes and palette editor",
+      "explanation": "The Themes tab shows Presets (the project's styles, with a tick on the active one), then 'My themes' (palettes you saved), then a 'Replace colors' editor with a colour swatch and HEX box for Background, Card, Text, Secondary text, Accent, Light fill and Border. It also has an optional Palette name box and the buttons Save palette, Import palette (a JSON file under 64 KB) and Export palette, plus Reset preset. Palette changes apply to preview and export and can be undone; colours you set on an individual clip win over the palette.",
+      "whyToUse": "Restyle a whole film in one place and keep palettes you like.",
+      "inputRequired": "A project that provides themes; a HEX colour like #RRGGBB.",
+      "restrictions": "If the project has no themes the tab says 'This project provides no themes yet.' Saved palettes live only in this browser (up to 50: '50 palettes saved. Delete unused ones first.'). Switching presets resets the palette, and the original paper theme keeps its screenshots, so its full palette is not editable."
+    },
+    {
+      "feature": "Resizable panels and side tabs",
+      "explanation": "The editor has the Library on the left, the preview in the middle, a right-hand panel and the timeline at the bottom. Drag the dividers to resize the library width, the right panel width or the timeline height (tooltips 'Drag to resize the library', 'Drag to resize the properties panel', 'Drag to resize the timeline'); sizes are remembered. The right panel has two tabs, 'Inspector' (the Properties editor) and 'AI Chat'.",
+      "whyToUse": "Give the timeline or preview more room, and switch between manual and AI editing.",
+      "inputRequired": "None.",
+      "restrictions": "Panels have minimum and maximum sizes, so they cannot be dragged to zero."
     }
   ],
-  "howToUse": "1. Open Workbench from the Agents group in the side menu (#/workbench). Or click Edit in Workbench in a studio's generation notification. 2. Click + Add your generations, select the videos, images or audio you want and click Add to timeline. You can also use Upload from computer in the Media tab. 3. Click an item in the Media, Motion, Sound or Themes tabs to preview it, and drag it onto a track to add it. 4. Click a clip on the timeline and use Properties to change text, colors, Start, Duration, Speed, Opacity, Scale and position. 5. Drag clip edges to trim, press S to split at the playhead, Ctrl/Cmd+D to duplicate, Delete to remove. 6. To edit by chatting, open Edit with AI, type an instruction such as 'Trim the first clip to 3 seconds' and send it; press Ctrl/Cmd+Z if you do not like the result. 7. Press Space to play the preview. 8. Click Export video, wait for 'Exporting N%' to finish and download the MP4 (it is also saved to your library).",
+  "howToUse": "1. Open Workbench from the Editors group in the side menu (#/workbench). Or click Edit in Workbench in a studio's generation notification. 2. Click + Add your generations, select the videos, images or audio you want and click Add to timeline. You can also use Upload from computer in the Media tab. 3. Click an item in the Media, Motion, Sound or Themes tabs to preview it, and drag it onto a track to add it. 4. Click a clip on the timeline and use Properties to change text, colors, Start, Duration, Speed, Opacity, Scale and position. 5. Drag clip edges to trim, press S to split at the playhead, Ctrl/Cmd+D to duplicate, Delete to remove. 6. To edit by chatting, open Edit with AI, type an instruction such as 'Trim the first clip to 3 seconds' and send it; press Ctrl/Cmd+Z if you do not like the result. 7. Press Space to play the preview. 8. Click Export video, wait for 'Exporting N%' to finish and download the MP4 (it is also saved to your library).",
   "howToSteps": [
     "Open Workbench or choose Edit in Workbench from a generation notification.",
     "Add media with + Add your generations or Upload from computer.",
@@ -118,9 +158,27 @@
     "Try the suggestion buttons in Edit with AI to see how chat editing works.",
     "Learn four shortcuts: Space, S, Delete, Ctrl/Cmd+Z."
   ],
-  "inputs": ["Generations from your library", "Uploaded files", "Motion cards", "Audio", "Theme palette", "AI chat message", "Project JSON"],
-  "requiredInputs": ["At least one clip or card on the timeline to export"],
-  "optionalInputs": ["Generations from your library", "Uploaded files", "Motion cards", "Audio", "Theme palette", "AI chat message (needs OpenAI key)", "Project JSON"],
+  "inputs": [
+    "Generations from your library",
+    "Uploaded files",
+    "Motion cards",
+    "Audio",
+    "Theme palette",
+    "AI chat message",
+    "Project JSON"
+  ],
+  "requiredInputs": [
+    "At least one clip or card on the timeline to export"
+  ],
+  "optionalInputs": [
+    "Generations from your library",
+    "Uploaded files",
+    "Motion cards",
+    "Audio",
+    "Theme palette",
+    "AI chat message (needs OpenAI key)",
+    "Project JSON"
+  ],
   "inputDetails": [
     {
       "name": "Generations from your library",
@@ -151,7 +209,11 @@
       "restrictions": "Must be a valid project file."
     }
   ],
-  "generationModes": ["Manual timeline editing", "Edit with AI (chat edits)", "Library hand-off"],
+  "generationModes": [
+    "Manual timeline editing",
+    "Edit with AI (chat edits)",
+    "Library hand-off"
+  ],
   "modeExplanations": [
     {
       "mode": "Manual timeline editing",
@@ -169,7 +231,7 @@
       "useCase": "Bringing in material from other studios."
     }
   ],
-  "modelCapabilities": "Workbench itself does not generate images or video. Only the Edit with AI chat uses a model: it calls the OpenAI Responses API with your own OpenAI key. The default model in the code is gpt-5.6-sol, and a deployment can override it with the environment variable OPENAI_RESPONSES_TEXT_MODEL. The model returns a short reply plus a list of edit operations (update clip, set text props, add clip, remove clip, split clip, move to track, add or remove track, set project name or background). The app validates every operation before applying it. Rendering uses Remotion in your browser.",
+  "modelCapabilities": "Workbench itself does not generate images or video. Only the Edit with AI chat uses a model: it calls the OpenAI Responses API with your own OpenAI key. The default model in the code is gpt-6.1-sol (OpenAI GPT-6.1 Sol), and a deployment can override it with the environment variable OPENAI_RESPONSES_TEXT_MODEL. The model returns a short reply plus a list of edit operations (update clip, set text props, add clip, remove clip, split clip, move to track, add or remove track, set project name or background). The app validates every operation before applying it. Rendering uses Remotion in your browser.",
   "outputs": [
     "A multi-track edited project (autosaved in your browser)",
     "An MP4 exported from your browser and saved to your library",
@@ -357,7 +419,17 @@
     "Make AI edits one at a time so you can undo cleanly.",
     "Keep the tab open during export."
   ],
-  "relatedStudios": ["timeline", "library", "video", "image", "audio", "video-agent", "motion-director", "director", "content-library"],
+  "relatedStudios": [
+    "timeline",
+    "library",
+    "video",
+    "image",
+    "audio",
+    "video-agent",
+    "motion-director",
+    "director",
+    "content-library"
+  ],
   "relatedStudioGuidance": [
     {
       "studio": "library",
@@ -386,7 +458,7 @@
     "Whether the aspect ratio and frame rate can be changed by the user and what the defaults are.",
     "The older apps/shotcraft guide describes a local developer workflow (dev server, Finder export); the hosted app instead exports in the browser, and only browser behavior is described here.",
     "The studio registry describes Workbench as a node-based workspace; the code shows a multi-track timeline editor, and the code was trusted.",
-    "The exact model used in production, because the default gpt-5.6-sol can be overridden by an environment variable."
+    "The exact model used in production, because the default gpt-6.1-sol can be overridden by an environment variable."
   ],
   "sourceFiles": [
     "src/components/studios/WorkbenchStudio/WorkbenchStudio.js",

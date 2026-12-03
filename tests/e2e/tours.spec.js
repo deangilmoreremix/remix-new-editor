@@ -7,8 +7,8 @@ const ROUTES = [
   'apps', 'explore', 'templates', 'academy',
   'image', 'edit', 'upscale', 'character', 'commercial', 'brand',
   'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
-  'video-agent', 'zackd', 'director', 'timeline', 'workbench', 'viral', 'personalizer', 'video-pages', 'website-builder', 'outreach',
-  'influencer', 'motion-director', 'leadfinder', 'recorder', 'find-my-brand', 'render',
+  'video-agent', 'zackd', 'director', 'timeline', 'workbench', 'viral', 'personalizer', 'website-builder', 'outreach',
+  'influencer', 'motion-director', 'leadfinder', 'recorder', 'render',
   'library', 'content-library',
 ];
 // Steps that may legitimately be missing in a signed-out, empty, offline test run (they depend on data or iframes).
@@ -75,7 +75,7 @@ test.describe('Guided tours: app tour, replay and settings', () => {
       await page.waitForTimeout(400); // driver.js animates between steps
       if (done) break;
     }
-    expect(seen).toEqual(expect.arrayContaining(['Image tools', 'Video tools', 'Agents', 'My Work', 'All apps', 'Settings and API keys', 'Replay this any time']));
+    expect(seen).toEqual(expect.arrayContaining(['Image tools', 'Video tools', 'AI Agents', 'My Work', 'All apps', 'Settings and API keys', 'Replay this any time']));
     // Straight on to the Image Studio tour.
     await page.waitForFunction(() => document.querySelector('.driver-popover-title')?.textContent === 'Image Studio', null, { timeout: 15_000 });
     const progress = await page.locator('.driver-popover-progress-text').first().textContent();

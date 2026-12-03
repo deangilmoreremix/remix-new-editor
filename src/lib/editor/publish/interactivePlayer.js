@@ -15,9 +15,9 @@ import { normalizeListBuilder, leadFormToOptin } from '../addons/listBuilder.js'
 import { pickVariant, applyVariant, hasVariantB } from '../addons/abTest.js';
 import { addonOptions } from '../addons/registry.js';
 import { timelineToComposition } from '../remotion/timelineToComposition.js';
-import { showLeadForm, ctaElement, linkBoxElement, hotspotElement } from './viewerOverlays.js';
+import { showLeadForm, ctaElement, linkBoxElement, hotspotElement, pathChoiceElement } from './viewerOverlays.js';
 import { ctaTarget } from '../addons/ctaLink.js';
-import { profileWithAnswers } from '../personalize/perContact.js';
+import { profileWithAnswers, resolveLineFor } from '../personalize/perContact.js';
 
 const TEXT_KEYS = new Set(['text', 'name', 'title', 'heading', 'body']);
 
@@ -76,24 +76,39 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
   const layer = ensureOverlayLayer(frame);
   layer.classList.add('wf-layer');
   let currentProfile = profile;
+  const baseline = profile; // the details the link was prevoiced for
   const voices = new Map(); // clip id → personalized audio URL
+  const voiceKeys = new Map(); // clip id → the details that audio was generated for
+  const voiceKey = (clip) => `${clip.id}|${JSON.stringify(currentProfile?.variables || {})}`;
+  // A prevoiced variant is only right while the line it says is unchanged. If
+  // the viewer's own details change what the line says, the old voice is stale.
+  const variantStale = (clip) => !!clip?.tts?.variants
+    && resolveLineFor(clip.tts.text, currentProfile) !== resolveLineFor(clip.tts.text, baseline);
+  const voiced = (c) => {
+    let out = c;
+    if (variantStale(c)) out = { ...out, tts: { ...out.tts, variants: undefined } };
+    if (voices.has(String(c.id))) out = { ...out, src: voices.get(String(c.id)) };
+    return out;
+  };
   // The project with personalized Smart Speech audio swapped in.
-  const voicedProject = () => (voices.size ? {
+  const voicedProject = () => ({
     ...project,
     tracks: (project.tracks || []).map((t) => ({
       ...t,
-      ...(t.items ? { items: t.items.map((c) => (voices.has(String(c.id)) ? { ...c, src: voices.get(String(c.id)) } : c)) } : {}),
-      ...(t.clips ? { clips: t.clips.map((c) => (voices.has(String(c.id)) ? { ...c, src: voices.get(String(c.id)) } : c)) } : {}),
+      ...(t.items ? { items: t.items.map(voiced) } : {}),
+      ...(t.clips ? { clips: t.clips.map(voiced) } : {}),
     })),
-  } : project);
+  });
   let model = buildViewerModel(voicedProject(), currentProfile, { fps });
   let playing = false;
   let time = 0;
   let gateOpen = false;
+  let pathCard = null; // "Choose your path" card on screen; it goes when the viewer picks or leaves the decision point
+  let route = null; // "Choose your path": { until, then } of the route being played
   let resumeTimer = null;
   let destroyed = false;
 
-  const emit = () => onChange?.({ playing, time, duration: model.durationInFrames / fps, gating: gateOpen });
+  const emit = () => onChange?.({ playing, time, duration: model.durationInFrames / fps, gating: gateOpen || !!pathCard }); // an open card, like a form, hides the big play button so it cannot cover the choices
 
   const interactiveClips = clips.filter((c) => c.type === 'click-to-call' || c.type === 'addon-hotspot' || ctaTarget(addonOptions(c)));
   const onCall = ({ clip, phone }) => {
@@ -127,6 +142,15 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
       if (playing) {
         const prev = time;
         time = now;
+        if (route && prev < route.until && route.until <= now) {
+          const to = route.then;
+          route = null;
+          seekEngine(to);
+          runtime.handleSeek(time, clips, T); // events ahead of the destination fire again
+          updateInteractive(time);
+          emit();
+          return;
+        }
         if (apply(runtime.tick(prev, now, { clips, timelineSeconds: T, listBuilder }))) return;
       } else {
         time = now;
@@ -134,7 +158,20 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
       updateInteractive(time);
       emit();
     },
-    onEnded: () => { playing = false; emit(); },
+    onEnded: () => {
+      // A route that runs to the very end of the video still continues where it was told to (the last frame is never `>= until`).
+      if (route && route.then < T - 0.05) {
+        const to = route.then;
+        route = null;
+        seekEngine(to);
+        runtime.handleSeek(time, clips, T);
+        play();
+        return;
+      }
+      route = null;
+      playing = false;
+      emit();
+    },
     onReady: () => engine?.seekToFrame?.(Math.round(time * fps)),
     onError: (err) => console.warn('[watch] playback error', err),
   });
@@ -152,6 +189,28 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
     if (gateOpen) return;
     seek(sec);
     play();
+  }
+
+  // "Choose your path": the card pauses the video; a pick jumps to that route and, if the route has an end,
+  // playback hops on to the clip's "continue at" time when it gets there.
+  const closePathCard = () => { pathCard?.remove(); pathCard = null; };
+  function openPathChoice(clip) {
+    closePathCard();
+    const el = pathChoiceElement(clip, {
+      onPick: ({ choice, label }) => {
+        closePathCard();
+        onHotspot?.({ clip, action: 'path', label: `Path: ${label}`, time });
+        const then = Number(addonOptions(clip).thenTime) || 0;
+        route = choice.until ? { until: choice.until, then } : null;
+        seekEngine(choice.from);
+        runtime.handleSeek(time, clips, T);
+        // A choice that starts right at the card has answered it: seeking there re-armed the card, which would stop playback again at once.
+        if (Math.abs(choice.from - clipTimeRange(clip, T).start) <= 0.05) runtime.firedPauses.add(String(clip.id));
+        play();
+      },
+    });
+    if (el) { layer.appendChild(el); pathCard = el; }
+    else play(); // fewer than two usable choices: nothing to ask
   }
 
   function pauseInternal() {
@@ -178,6 +237,8 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
         interrupted = true;
         if (action.overlay === 'pause-continue') {
           showPauseOverlay(layer, { text: addonOptions(action.clip).continueText || 'Click to continue', onContinue: () => play() });
+        } else if (action.overlay === 'path-choice') {
+          openPathChoice(action.clip);
         } else if (action.overlay === 'lead-form') {
           openLeadForm(action.clip);
         } else if (action.overlay === 'list-builder') {
@@ -192,6 +253,14 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
   /** Put what the viewer typed into the video: {{tokens}} fill in at once. */
   function applyAnswers(data) {
     currentProfile = profileWithAnswers(currentProfile, data);
+    // Drop audio made for the previous details; the fallback plays until the new voice arrives.
+    for (const [id, k] of [...voiceKeys]) {
+      if (k !== voiceKey({ id })) {
+        voices.delete(id);
+        voiceKeys.delete(id);
+        requested.delete(k); // so coming back to those details asks for the voice again
+      }
+    }
     model = buildViewerModel(voicedProject(), currentProfile, { fps });
     engine?.update(model);
     loadVoices();
@@ -273,7 +342,9 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
   }
 
   function seek(sec) {
-    if (gateOpen) return; // no scrubbing past an open form
+    if (gateOpen) return;
+    route = null; // a scrub cancels the route being followed
+    closePathCard(); // ...and leaves the decision point
     clearTimeout(resumeTimer);
     seekEngine(sec);
     runtime.handleSeek(time, clips, T);
@@ -285,14 +356,17 @@ export function createInteractivePlayer({ project, stage, frame, createEngine, p
   const requested = new Set();
   function loadVoices() {
     if (!voiceFor) return;
-    // Clips already voiced for this contact (personal links) need no request.
-    clips.filter((c) => c.tts?.personalized && !c.tts?.variants?.[String(currentProfile?.id)]).forEach((clip) => {
-      const key = `${clip.id}|${JSON.stringify(currentProfile?.variables || {})}`;
+    // Clips already voiced for this contact (personal links) need no request,
+    // unless the viewer's own details changed what the line says.
+    clips.filter((c) => c.tts?.personalized && (!c.tts?.variants?.[String(currentProfile?.id)] || variantStale(c))).forEach((clip) => {
+      const key = voiceKey(clip);
       if (requested.has(key)) return;
       requested.add(key);
       Promise.resolve(voiceFor(clip, currentProfile)).then((url) => {
-        if (!url || destroyed) return;
+        // Ignore a late answer for details the viewer has since changed.
+        if (!url || destroyed || key !== voiceKey(clip)) return;
         voices.set(String(clip.id), url);
+        voiceKeys.set(String(clip.id), key);
         model = buildViewerModel(voicedProject(), currentProfile, { fps });
         engine?.update(model);
       }).catch(() => {});

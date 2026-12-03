@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { initRouter, navigate, isKnownPage } from '../../../lib/router.js';
-import { ACADEMY_LESSONS } from '../../../data/academy/catalog.js';
+import { ACADEMY_LESSONS } from '../../../data/academy/catalogExtended.js';
 import { getAppForLesson } from '../../../data/academyApps.js';
 
 const T07 = '07-ai-product-photography';
@@ -73,7 +73,7 @@ describe('clicking the button opens the studio with the right URL', () => {
     [...area.querySelectorAll('button')].find((b) => b.textContent.trim() === 'See').click();
     await vi.waitFor(() => expect(area.textContent).toContain('Open Edit Studio (Change Dress)'));
     [...area.querySelectorAll('button')].find((b) => b.textContent.includes('Open Edit Studio')).click();
-    expect(window.location.hash).toBe('#/edit');
+    expect(window.location.pathname).toBe('/edit');
     expect(new URLSearchParams(window.location.search).get('tool')).toBe('change-dress');
   });
 });

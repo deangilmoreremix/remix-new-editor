@@ -20,7 +20,6 @@ import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateReso
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
-import { openMonetizationHub } from '../lib/monetizationIntegration.js';
 import { showToast } from '../lib/loading.js';
 import { createActionRow, arrangeActionRow, createAdvancedPanel, createStudioActionBar } from './studio/actionRow.js';
 
@@ -211,6 +210,9 @@ const pexelsBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Character Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-character-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
         const attrContainer = document.getElementById('pexels-character-attribution');
@@ -263,7 +265,7 @@ const pexelsBtn = document.createElement('button');
   }
   buildDynamicControls();
 
-    // Enhancement tools overflow menu (GTM Boost, Recipes, Monetize, Prompts)
+    // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
     const enhanceMenu = document.createElement('div');
     enhanceMenu.className = 'overflow-menu shrink-0';
     enhanceMenu.innerHTML = `
@@ -273,7 +275,6 @@ const pexelsBtn = document.createElement('button');
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
         <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
-        <button type="button" class="overflow-menu__item" data-enhance="monetize">💼 Monetize</button>
         <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
@@ -304,11 +305,8 @@ const pexelsBtn = document.createElement('button');
           }).catch(() => {});
         } else if (action === 'recipe') {
           openRecipeModal({
-            onRunRecipe: (url) => {
-            }
+            studio: 'character'
           }).catch(() => {});
-        } else if (action === 'monetize') {
-          openMonetizationHub().catch(() => {});
         } else if (action === 'prompts') {
           openPromptGallery({
             appTheme: 'character-studio',
@@ -532,7 +530,7 @@ const pexelsBtn = document.createElement('button');
   };
 
 
-    const galleryAssets = getAssetsForStudio('character');
+    const galleryAssets = getAssetsForStudio('character', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'character', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

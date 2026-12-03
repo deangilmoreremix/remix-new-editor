@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // New form field types (dropdown, checkbox, URL, validated phone) and the consent checkbox, for both forms.
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   defaultListBuilder, listBuilderFields, ensureOverlayLayer, showOptinOverlay, renderAddonEditor, leadFormToOptin, applyOptinToLeadForm, FORM_FIELD_TYPES, LEAD_FIELD_TYPES,
 } from '../index.js';
@@ -137,15 +137,40 @@ describe('editor and Lead Generator clip', () => {
 });
 
 describe('auto-reply settings', () => {
+  // Auto-replies belong to a signed-in account (see accountGate.js and guestFields.test.js).
+  beforeEach(() => { globalThis.window.Clerk = { user: { id: 'user_1' } }; });
+  afterEach(() => { delete globalThis.window.Clerk; });
   it('are offered on the Integrations tab once switched on, and kept on the Lead Generator clip', async () => {
     const { listBuilderFields: fields, defaultListBuilder: dflt, applyOptinToLeadForm: apply, leadFormToOptin: back } = await import('../index.js');
     const shown = (o) => fields(o).filter((f) => !f.showIf || f.showIf(o)).map((f) => f.key);
     expect(shown(dflt())).toContain('autoReplyEnabled');
     expect(shown(dflt())).not.toContain('autoReplyBody');
-    expect(shown({ ...dflt(), autoReplyEnabled: true })).toEqual(expect.arrayContaining(['autoReplySubject', 'autoReplyBody']));
+    expect(shown({ ...dflt(), autoReplyEnabled: true })).toEqual(expect.arrayContaining(['autoReplySubject', 'autoReplyBody', 'autoReplyReplyTo']));
     const clip = { fields: [] };
     apply(clip, { elements: [{ id: 'e', type: 'email', label: 'Email' }], autoReplyEnabled: true, autoReplySubject: 'Thanks', autoReplyBody: 'Hi {{first_name}}' });
     expect(clip).toMatchObject({ autoReplyEnabled: true, autoReplySubject: 'Thanks', autoReplyBody: 'Hi {{first_name}}' }); // flat on the clip, where the server reads it
     expect(back(clip)).toMatchObject({ autoReplyEnabled: true });
+  });
+});
+
+describe('form ids for view counting', () => {
+  it('the wall counts as "list-builder"; a Lead Generator uses its clip id; the editor preview is not counted', () => {
+    const wall = showOptinOverlay(layerOf(), cfg([{ id: 0, label: 'Email', token: 'EMAIL', type: 'email' }]), { onSubmit: vi.fn() });
+    expect(wall.querySelector('form').dataset.ctaId).toBe('list-builder');
+    const lg = showOptinOverlay(layerOf(), cfg([{ id: 0, label: 'Email', token: 'EMAIL', type: 'email' }]), { onSubmit: vi.fn(), name: 'lead-form', ctaId: 'ov-123' });
+    expect(lg.querySelector('form').dataset.ctaId).toBe('ov-123');
+    const bare = showOptinOverlay(layerOf(), cfg([{ id: 0, label: 'Email', token: 'EMAIL', type: 'email' }]), { onSubmit: vi.fn(), name: 'lead-form' });
+    expect(bare.querySelector('form').dataset.ctaId).toBeUndefined();
+    const preview = showOptinOverlay(layerOf(), cfg([{ id: 0, label: 'Email', token: 'EMAIL', type: 'email' }]), { onSubmit: vi.fn(), preview: true });
+    expect(preview.querySelector('form').dataset.ctaId).toBeUndefined();
+  });
+});
+
+describe('submit button keeps the creator\'s colour', () => {
+  it('opts out of the app-wide outline-only button rule (data-keep-fill) and carries the chosen background', () => {
+    const el = showOptinOverlay(layerOf(), cfg([{ id: 0, label: 'Email', token: 'EMAIL', type: 'email' }], { buttonBackground: '#12a150' }), { onSubmit: vi.fn() });
+    const btn = el.querySelector('button[type="submit"]');
+    expect(btn.hasAttribute('data-keep-fill')).toBe(true);
+    expect(btn.style.background).toMatch(/rgb\(18, 161, 80\)|#12a150/i);
   });
 });

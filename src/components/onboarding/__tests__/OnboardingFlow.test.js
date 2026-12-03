@@ -39,8 +39,8 @@ describe('app onboarding flow', () => {
     expect($$('[data-onb-group]').map((s) => s.getAttribute('data-onb-group'))).toEqual(['Create', 'Enhance', 'Produce', 'Localize', 'Automate', 'Scale']);
     expect($$('[data-onb-jump-to]').map((b) => b.getAttribute('data-onb-jump-to'))).toEqual(['Create', 'Enhance', 'Produce', 'Localize', 'Automate', 'Scale']);
     expect($('[data-onb-group="Create"] .ob-gdesc').textContent).toMatch(/images, videos and characters/);
-    expect($$('[data-onb-tool]')).toHaveLength(38);
-    expect($$('[data-onb-open]')).toHaveLength(38);
+    expect($$('[data-onb-tool]')).toHaveLength(40);
+    expect($$('[data-onb-open]')).toHaveLength(40);
     expect($('[data-onb-open="avatar"]').getAttribute('href')).toBe('#/avatar');
     const localize = $$('[data-onb-group="Localize"] [data-onb-tool]').map((c) => c.getAttribute('data-onb-tool'));
     expect(localize[0]).toBe('avatar'); // recommended for "talking", so first in its group
@@ -155,6 +155,6 @@ describe('app onboarding flow', () => {
     expect(calls).toEqual(['Automate']);
     expect($('[data-onb-jump-to="Automate"]').getAttribute('aria-current')).toBe('true');
     expect($('[data-onb-jump-to="Create"]').getAttribute('aria-current')).toBeNull();
-    expect($$('[data-onb-tool]')).toHaveLength(38); // the jump bar never hides a studio
+    expect($$('[data-onb-tool]')).toHaveLength(40); // the jump bar never hides a studio
   });
 });

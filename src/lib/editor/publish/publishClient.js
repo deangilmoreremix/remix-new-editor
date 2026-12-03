@@ -9,15 +9,27 @@
  */
 
 import { cleanTranscript } from '../../outreach/transcript.js';
+import { isUnreplacedMergeTag } from '../personalize/emailMergeLink.js';
 import { isImageTokenKey, shareableImageValue } from '../../personalization/imageReadiness.js';
+import { canonicalTokenKey } from '../../../components/personalize/tokenSchema.js';
 
 export const PROJECT_VERSION = 1;
 export const SLUG_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 
-/** Unguessable share id (10 chars ≈ 57 bits). */
+/**
+ * Unguessable share id (10 chars ≈ 57 bits). Every character is equally likely: a random byte is used only when it
+ * falls in the largest multiple of the alphabet size (`byte % 57` would favour the first 28 letters).
+ */
+const SLUG_LIMIT = 256 - (256 % SLUG_ALPHABET.length);
 export function makeSlug(length = 10, rand = (n) => crypto.getRandomValues(new Uint8Array(n))) {
-  const bytes = rand(length);
-  return Array.from(bytes, (b) => SLUG_ALPHABET[b % SLUG_ALPHABET.length]).join('');
+  let out = '';
+  for (let round = 0; out.length < length && round < 50; round += 1) {
+    for (const b of rand(Math.max(8, (length - out.length) * 2))) {
+      if (b < SLUG_LIMIT && out.length < length) out += SLUG_ALPHABET[b % SLUG_ALPHABET.length];
+    }
+  }
+  if (out.length < length) throw new Error('No randomness available to make an id');
+  return out;
 }
 
 export const watchUrl = (id, origin = globalThis.location?.origin || '') => `${origin}/watch/${encodeURIComponent(id)}`;
@@ -57,12 +69,28 @@ export function canonicalUrl(video, origin = globalThis.location?.origin || '') 
   return watchUrl(video.id, origin);
 }
 
+/** The link on the business's own domain, or null until a domain is set. Live only once it is verified (customDomainVerified). */
+export const customDomainUrl = (video) => (video?.customDomain && video?.slug ? `https://${video.customDomain}/${encodeURIComponent(video.slug)}` : null);
+
+/**
+ * The Personalization modal's Email tab prefills its "Video link" from this key, so after publishing
+ * (or renaming the link) the user doesn't have to paste it. Same key EmailLinkPanel reads.
+ */
+export const EMAIL_LINK_STORAGE_KEY = 'pz-email-link-base';
+export function rememberPublishedLink(video, origin = globalThis.location?.origin || '') {
+  if (!video?.id) return;
+  try { globalThis.localStorage?.setItem(EMAIL_LINK_STORAGE_KEY, canonicalUrl(video, origin)); } catch { /* storage unavailable */ }
+}
+
 const SLUG_ERRORS = {
   slug_taken: 'That name is already taken. Try another.',
   invalid_slug: 'That name is not allowed. Use 3-48 lowercase letters, numbers and hyphens.',
   business_required: 'Choose a business name first.',
   not_found: 'Publish the video first.',
   not_authenticated: 'Sign in to change your link.',
+  domain_taken: 'That domain is already approved for another business.',
+  rate_limited: 'You changed the domain too many times. Try again in an hour.',
+  invalid_domain: 'Enter a domain like videos.yourbusiness.com (no https:// or path).',
 };
 const slugFail = (error) => {
   if (!error) return;
@@ -168,7 +196,9 @@ export function cleanLanding(landing = {}) {
     let url = null;
     try { const u = new URL(String(landing.cta.url)); if (u.protocol === 'https:') url = u.toString(); } catch { url = null; }
     const label = str(landing.cta.label, 60);
-    if (url && label) cta = { label, url, ...(landing.cta.embed === true ? { embed: true } : {}) };
+    // A second button text (for a text test) is kept only when it really differs from the first.
+    const labelB = typeof landing.cta.labelB === 'string' ? str(landing.cta.labelB, 60) : '';
+    if (url && label) cta = { label, url, ...(landing.cta.embed === true ? { embed: true } : {}), ...(labelB && labelB.toLowerCase() !== label.toLowerCase() ? { labelB } : {}) };
   }
   return { header: str(landing.header, 200), message: String(landing.message ?? '').trim().slice(0, 1000), fallbacks, cta };
 }
@@ -232,14 +262,14 @@ export async function getMyVideo(client, id) {
   const { data, error } = await client.from('published_videos').select('id, title, published, view_count, updated_at, slug, privacy, revision').eq('id', id).maybeSingle();
   fail(error, 'Could not load the video');
   if (!data) return data;
-  const { business } = await getMyBusiness(client).catch(() => ({ business: null }));
-  return { ...data, business };
+  const { business, customDomain, customDomainVerified } = await getMyBusiness(client).catch(() => ({ business: null, customDomain: null, customDomainVerified: false }));
+  return { ...data, business, customDomain, customDomainVerified };
 }
 
 export async function getMyBusiness(client) {
-  const { data, error } = await client.from('video_owner_profiles').select('business_slug, display_name').maybeSingle();
+  const { data, error } = await client.from('video_owner_profiles').select('business_slug, display_name, custom_domain, custom_domain_verified').maybeSingle();
   fail(error, 'Could not load your business name');
-  return { business: data?.business_slug || null, displayName: data?.display_name || null };
+  return { business: data?.business_slug || null, displayName: data?.display_name || null, customDomain: data?.custom_domain || null, customDomainVerified: !!data?.custom_domain_verified };
 }
 
 export async function claimBusinessSlug(client, slug, displayName = null) {
@@ -252,6 +282,21 @@ export async function setVideoSlug(client, id, slug) {
   const { data, error } = await client.rpc('set_video_slug', { p_video_id: id, p_slug: slug });
   slugFail(error);
   return data;
+}
+
+/** Hostname for a business's own video domain, or null when it is not a plain domain. */
+export function normalizeDomain(raw) {
+  const d = String(raw ?? '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+  return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(d) && !/(^|\.)(smartvid\.app|netlify\.app|netlify\.com|localhost)$/.test(d) ? d : null;
+}
+
+/** Set (or clear with an empty value) the business's own domain. Resolves to the saved hostname or null. */
+export async function setCustomDomain(client, domain) {
+  const d = String(domain ?? '').trim() ? normalizeDomain(domain) : null;
+  if (String(domain ?? '').trim() && !d) throw new Error(SLUG_ERRORS.invalid_domain);
+  const { data, error } = await client.rpc('set_custom_domain', { p_domain: d });
+  slugFail(error);
+  return data || null;
 }
 
 export async function setVideoPrivacy(client, id, privacy) {
@@ -331,9 +376,138 @@ export async function fetchPersonalization(id, { url, key, fetchImpl = fetch } =
   return data && typeof data === 'object' ? data : null;
 }
 
+// ------------------------------------------------------------------ recipient details (email campaigns)
+// The sender uploads a list (recipient id as their provider emits it + first name, company, ...), the email link then
+// carries only ?c=<recipient id> and the player looks the details up (video_recipient_values), so names stay out of the URL.
+
+export const RECIPIENT_MAX_ROWS = 20000;
+export const RECIPIENT_MAX_CHARS = 2 * 1024 * 1024;
+const RECIPIENT_ID_RE = /^[A-Za-z0-9_-]{1,80}$/;
+// Never uploaded: they would be readable through the public lookup. (The database drops them too.)
+const RECIPIENT_PRIVATE_RE = /(mail|phone|tel|mobile|fax|address|ssn|passw|token|secret|card)/i;
+
+/** Minimal RFC-4180 reader: quoted cells, "" escapes, CRLF/LF, commas or tabs (pasted from a spreadsheet). */
+function csvRows(text) {
+  const src = String(text || '').replace(/^\uFEFF/, '');
+  const delim = (src.split('\n', 1)[0].match(/\t/g) || []).length > (src.split('\n', 1)[0].match(/,/g) || []).length ? '\t' : ',';
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < src.length; i += 1) {
+    const c = src[i];
+    if (quoted) {
+      if (c === '"' && src[i + 1] === '"') { cell += '"'; i += 1; } else if (c === '"') quoted = false; else cell += c;
+    } else if (c === '"' && cell === '') quoted = true; // quotes only open at the start of a cell
+    else if (c === delim) { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && src[i + 1] === '\n') i += 1;
+      row.push(cell); cell = '';
+      if (row.some((x) => x.trim() !== '')) rows.push(row);
+      row = [];
+    } else cell += c;
+  }
+  row.push(cell);
+  if (row.some((x) => x.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+/**
+ * Parse pasted/uploaded recipient data. First column = recipient id (exactly what the provider's id tag fills in);
+ * the other columns are token names (first name, firstName, company, ...). Returns
+ * { rows: [{ id, details }], columns: [canonical token], skippedColumns: [header], invalid: n, duplicates: n, truncated }.
+ */
+export function parseRecipientsCsv(text) {
+  const out = { rows: [], columns: [], skippedColumns: [], invalid: 0, duplicates: 0, truncated: false, error: '' };
+  const raw = String(text || '');
+  if (!raw.trim()) { out.error = 'Paste a list: the first column is the recipient id, the others are details like firstName.'; return out; }
+  if (raw.length > RECIPIENT_MAX_CHARS) { out.error = 'That list is too large (over 2 MB). Split it into smaller files.'; return out; }
+  const all = csvRows(raw);
+  if (all.length < 2) { out.error = 'Add a header row (recipient id, then the detail names) and at least one recipient.'; return out; }
+  const header = all[0].map((h) => h.trim());
+  const cols = header.slice(1).map((h) => {
+    if (!h) return null;
+    const key = canonicalTokenKey(h) || h.replace(/[^A-Za-z0-9]+(.)?/g, (_, ch) => (ch ? ch.toUpperCase() : '')).replace(/^[^A-Za-z]+/, '');
+    if (!key || RECIPIENT_PRIVATE_RE.test(key) || RECIPIENT_PRIVATE_RE.test(h) || isImageTokenKey(key)) { out.skippedColumns.push(h); return null; }
+    return key;
+  });
+  out.columns = [...new Set(cols.filter(Boolean))];
+  if (!out.columns.length) { out.error = 'No usable detail columns. Email, phone and image columns are not uploaded.'; return out; }
+  const seen = new Set();
+  for (const r of all.slice(1)) {
+    if (out.rows.length >= RECIPIENT_MAX_ROWS) { out.truncated = true; break; }
+    const id = String(r[0] ?? '').trim();
+    if (!RECIPIENT_ID_RE.test(id)) { out.invalid += 1; continue; }
+    if (seen.has(id)) { out.duplicates += 1; continue; }
+    const details = {};
+    cols.forEach((key, i) => {
+      const v = String(r[i + 1] ?? '').trim().slice(0, 200);
+      if (key && v) details[key] = v;
+    });
+    if (!Object.keys(details).length) { out.invalid += 1; continue; }
+    seen.add(id);
+    out.rows.push({ id, details });
+  }
+  if (!out.rows.length) out.error = 'No valid rows. Recipient ids may use letters, numbers, _ and - (up to 80 characters).';
+  return out;
+}
+
+/** Owner: save recipients for one of their videos (batches of 1000; replace=true swaps the whole list). Resolves to how many were saved. */
+export async function saveRecipients(client, videoId, rows, { replace = false } = {}) {
+  if (replace) {
+    const { error } = await client.rpc('clear_video_recipients', { p_video_id: videoId });
+    fail(error, 'Could not replace the recipient list');
+  }
+  let saved = 0;
+  for (let i = 0; i < rows.length; i += 1000) {
+    const { data, error } = await client.rpc('save_video_recipients', { p_video_id: videoId, p_rows: rows.slice(i, i + 1000), p_replace: false });
+    fail(error, 'Could not save the recipients');
+    saved += Number(data) || 0;
+  }
+  return saved;
+}
+
+/** Owner: how many recipients a video has. */
+export async function countRecipients(client, videoId) {
+  const { count, error } = await client.from('video_recipients').select('recipient_id', { count: 'exact', head: true }).eq('video_id', videoId);
+  fail(error, 'Could not count the recipients');
+  return count || 0;
+}
+
+/**
+ * Viewer: the details of one recipient of a published video (name-like values only), or null. Never throws and gives up
+ * after timeoutMs, so a slow or missing lookup never blocks the video (it just plays with its default values).
+ */
+export async function fetchRecipientValues(videoId, recipientId, { url, key, fetchImpl = fetch, timeoutMs = 2500 } = env()) {
+  if (!url || !key || !/^[A-Za-z0-9_-]{8,32}$/.test(String(videoId)) || !RECIPIENT_ID_RE.test(String(recipientId))) return null;
+  try {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
+    const res = await fetchImpl(`${url}/rest/v1/rpc/video_recipient_values`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ p_video_id: videoId, p_recipient_id: recipientId }),
+      ...(ctl ? { signal: ctl.signal } : {}),
+    });
+    if (timer) clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+    const out = {};
+    for (const [k, v] of Object.entries(data)) if (typeof v === 'string' && v && /^[A-Za-z][A-Za-z0-9_]{0,39}$/.test(k)) out[k] = v.slice(0, 200);
+    return Object.keys(out).length ? out : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Owner: totals per contact for one of their videos. */
 export async function fetchVideoStats(client, id) {
-  const { data, error } = await client.rpc('video_events_by_contact', { video_id: id });
+  // v2 adds how far each contact got and how long they watched; older databases only have the first one.
+  let { data, error } = await client.rpc('video_events_by_contact_v2', { video_id: id });
+  if (error && (error.code === 'PGRST202' || /video_events_by_contact_v2/.test(String(error.message || '')))) {
+    ({ data, error } = await client.rpc('video_events_by_contact', { video_id: id }));
+  }
   if (error) throw error;
   return (Array.isArray(data) ? data : []).map((r) => ({
     contactId: r.contact_id || null,
@@ -342,12 +516,15 @@ export async function fetchVideoStats(client, id) {
     completes: Number(r.completes) || 0,
     ctaClicks: Number(r.cta_clicks) || 0,
     leads: Number(r.leads) || 0,
+    // Furthest point reached, 0-100 (from the viewing sessions; older databases don't return it).
+    progress: Math.max(0, Math.min(100, Math.round(Number(r.max_progress) || 0))),
+    watchSeconds: Math.max(0, Math.round(Number(r.watch_seconds) || 0)),
     lastSeen: r.last_seen || null,
   }));
 }
 
 /** Submit a viewer's lead for a published video (stored for its owner). */
-export async function submitViewerLead({ publishedId, clipId, kind, data, attribution = {}, signals = null, variant = '' }, { url, key, fetchImpl = fetch } = env()) {
+export async function submitViewerLead({ publishedId, clipId, kind, data, attribution = {}, signals = null, variant = '', session = null }, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key) return { stored: false, error: 'Lead service is not configured' };
   try {
     const res = await fetchImpl(`${url}/functions/v1/lead-capture`, {
@@ -355,6 +532,7 @@ export async function submitViewerLead({ publishedId, clipId, kind, data, attrib
       headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         publishedId, clipId: clipId != null ? String(clipId) : null, kind, data,
+        ...(signals && typeof signals.turnstile === 'string' && signals.turnstile ? { 'cf-turnstile-response': signals.turnstile.slice(0, 2048) } : {}),
         ...(signals && typeof signals === 'object' ? { signals: { hp: String(signals.hp ?? ''), ...(Number.isFinite(Number(signals.ms)) && signals.ms !== undefined ? { ms: Number(signals.ms) } : {}) } } : {}),
         source: {
           page: globalThis.location?.href || null,
@@ -362,11 +540,12 @@ export async function submitViewerLead({ publishedId, clipId, kind, data, attrib
           ...(attribution.utm ? { utm: attribution.utm } : {}),
           ...(attribution.referrer ? { referrer: attribution.referrer } : {}),
           ...(variant === 'A' || variant === 'B' ? { variant } : {}),
+          ...(typeof session === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(session) ? { session } : {}),
         },
       }),
     });
     const body = await res.json().catch(() => ({}));
-    return res.ok && body.ok ? { stored: !!body.stored, error: null } : { stored: false, error: body.error || `HTTP ${res.status}`, fix: res.status === 400 && body.error ? String(body.error) : null }; // `fix`: a short message the viewer can act on
+    return res.ok && body.ok ? { stored: !!body.stored, ...(body.duplicate ? { duplicate: true } : {}), error: null } : { stored: false, error: body.error || `HTTP ${res.status}`, fix: res.status === 400 && body.error ? String(body.error) : null }; // `fix`: a short message the viewer can act on
   } catch (err) {
     return { stored: false, error: err?.message || String(err) };
   }
@@ -398,7 +577,9 @@ function profileFromParams(params, { maxText = 200 } = {}) {
     (style[m[1]] ||= {})[m[2]] = v;
   });
   params.forEach((v, k) => {
-    if (['embed', 'autoplay', 't', 'c', 'p', 'src'].includes(k) || k.length > 40) return;
+    if (['embed', 'autoplay', 't', 'c', 'p', 'src', 'preload'].includes(k) || /^utm_/i.test(k) || k.length > 40) return;
+    // An email merge tag the provider never replaced ("*|FNAME|*") must not be shown as text.
+    if (isUnreplacedMergeTag(v)) return;
     if (/__(f|l)$/.test(k) && isImageTokenKey(k.replace(/__(f|l)$/, ''))) return;
     // Image URLs from personal links ({{logoUrl}}, …) are kept whole — a cut
     // URL is a broken image — but only http(s) ones of sane length.

@@ -8,10 +8,14 @@ import { toFileUrl } from '@cinegen/lib/utils/file-url';
 import type { PlaybackProxyMode } from '@cinegen/lib/editor/playback-engine';
 import type { OverlayClip } from '@cinegen/types/workspace';
 import { OverlayLayer } from './overlay-layer';
+import { PreviewAsPicker } from './preview-as-picker';
+import { usePreviewContact } from '@cinegen/lib/personalize/preview-contact';
 import { resolveFit, aspectRatio, frameFor } from '@cinegen/lib/occ/frame-geometry';
+import { overlayPaintRanks, designsBelowSandbox } from '@cinegen/lib/overlays/overlays';
 import { GlGroupLayer } from './gl-group-layer';
 import { GlClipLayer } from './gl-clip-layer';
 import { CaptionsPreviewLayer } from './captions-preview-layer';
+import { StudioDesignPreviewLayer } from './studio-design-preview-layer';
 import { zoomAt } from '../../../openchatcut/editor/zoom';
 import type { Clip } from '@cinegen/types/timeline';
 
@@ -87,6 +91,11 @@ export function TimelineViewer({
   inspectorVisible,
   onToggleInspector,
 }: TimelineViewerProps) {
+  const previewContact = usePreviewContact(); // [remix] the contact whose details the overlays show
+  // [remix] Studio design previews are stacked with the other overlays in the published paint order
+  const designRanks = overlayPaintRanks(overlays ?? []);
+  const designsBelow = designsBelowSandbox(overlays ?? [], designRanks);
+  const designPreview = (mode: 'inside' | 'below') => <StudioDesignPreviewLayer overlays={overlays ?? []} ranks={designRanks} below={designsBelow} mode={mode} profile={previewContact.profile} profileVersion={previewContact.version} currentTime={currentTime} timelineSeconds={duration} aspect={timeline?.aspect} />;
   const scrubRef = useRef<HTMLDivElement>(null);
   const scrubDragging = useRef(false);
 
@@ -187,6 +196,7 @@ export function TimelineViewer({
     >
       <div className="timeline-viewer__header">
         <span className="timeline-viewer__title">Timeline Viewer</span>
+        <PreviewAsPicker contact={previewContact} />
         <button
           className={`timeline-viewer__source-toggle ${sourceViewerVisible ? 'timeline-viewer__source-toggle--active' : ''}`}
           onClick={onToggleSourceViewer}
@@ -240,7 +250,10 @@ export function TimelineViewer({
         {glTransition?.outClip && glTransition.inClip
           ? [glTransition.outClip, glTransition.inClip].map((c) => <CaptionsPreviewLayer key={c.id} captions={c.captions ?? null} currentTime={currentTime} aspect={aspectRatio(timeline?.aspect)} />)
           : <CaptionsPreviewLayer captions={activeClip?.captions ?? null} currentTime={currentTime} aspect={aspectRatio(timeline?.aspect)} />}
-        <OverlayLayer overlays={overlays} currentTime={currentTime} isPlaying={isPlaying} onPause={onPlayPause} onResume={onPlayPause} onEditText={onOverlayText} onGeometry={onOverlayGeometry} frame={frameFor(timeline?.aspect)} />
+        {designPreview('below')}
+        <OverlayLayer overlays={overlays} profile={previewContact.profile} profileVersion={previewContact.version} currentTime={currentTime} isPlaying={isPlaying} onPause={onPlayPause} onResume={onPlayPause} onEditText={onOverlayText} onGeometry={onOverlayGeometry} frame={frameFor(timeline?.aspect)}
+          /* [remix] Studio designs drawn for real: stacked with the other overlays (the labelled box above them only moves and resizes) */
+          behind={designPreview('inside')} />
         </div>
         {timeline && timeline.clips.length === 0 && !overlays?.length && <EmptyStart />}{/* [remix] blank project: three ways to start */}
       </div>

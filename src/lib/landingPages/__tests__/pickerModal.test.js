@@ -112,9 +112,15 @@ describe('openLandingPagePicker', () => {
   const btn = (text) => [...document.querySelectorAll('button')].find((b) => b.textContent === text);
   const LIB = [{ key: 'gen:1', url: 'https://cdn.test/made.mp4', posterUrl: null, title: 'Made in Video', duration: 8, source: { kind: 'generation', studio: 'video' }, permanent: false }];
 
-  it('without a usable video it opens the video chooser; a link must be https', async () => {
-    openLandingPagePicker({ video: { url: 'http://x/a.mp4' }, deps: { loadVideoSources: async () => [] } });
-    expect(document.querySelector('[data-video-chooser]')).not.toBeNull();
+  it('without a usable video the designs still load and open in the editor; a link must be https', async () => {
+    openLandingPagePicker({ video: { url: 'http://x/a.mp4' }, deps: { loadVideoSources: async () => [], mountPageEditor: vi.fn(() => ({ destroy() {} })) } });
+    expect(grid(), 'designs show even with no video').not.toBeNull();
+    expect(document.querySelector('[data-my-pages]'), 'My pages stays reachable').not.toBeNull();
+    grid().querySelector('button').click();
+    await tick();
+    expect(document.querySelector('[data-editor-host]'), 'the editor opens without a video').not.toBeNull();
+    expect(btn('Save as my page').disabled).toBe(true);
+    btn('Choose a video').click();
     expect(document.body.textContent).toContain('Choose a video first');
     const input = document.querySelector('input[aria-label="Video link"]');
     input.value = 'http://nope/a.mp4';
@@ -123,20 +129,22 @@ describe('openLandingPagePicker', () => {
     input.value = 'https://cdn.test/ok.mp4';
     btn('Use link').click();
     expect(document.querySelector('[data-video-chooser]')).toBeNull();
-    expect(grid()).not.toBeNull();
-    expect(document.querySelector('[data-picker-video]').textContent).toContain('ok');
+    expect(document.querySelector('[data-editor-host]')).not.toBeNull();
+    expect(btn('Save as my page').disabled).toBe(false);
   });
 
   it('pick a video you already made, then save: that video goes on the page', async () => {
     const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: 'abcd123456', config: { template: o.template }, video_url: v.url }));
     const mountPageEditor = vi.fn(() => ({ destroy() {} }));
     openLandingPagePicker({ deps: { loadVideoSources: async () => LIB, mountPageEditor, createPageFromVideo, updatePage: async (_c, id) => ({ id, published: false }) } });
+    grid().querySelector('button').click();
+    await tick();
+    btn('Choose a video').click();
     await vi.waitFor(() => expect(document.querySelector('[data-video-source="gen:1"]')).not.toBeNull());
     expect(document.body.textContent).toContain('will be copied');
     document.querySelector('[data-video-source="gen:1"]').click();
-    grid().querySelector('button').click();
     await tick();
-    expect(mountPageEditor.mock.calls[0][1].page.video_url).toBe('https://cdn.test/made.mp4');
+    expect(mountPageEditor.mock.calls.at(-1)[1].page.video_url).toBe('https://cdn.test/made.mp4');
     btn('Save as my page').click();
     await tick(); await tick();
     expect(createPageFromVideo.mock.calls[0][1]).toMatchObject({ url: 'https://cdn.test/made.mp4', title: 'Made in Video' });
@@ -148,16 +156,43 @@ describe('openLandingPagePicker', () => {
     const mountPageEditor = vi.fn(() => ({ destroy() {} }));
     openLandingPagePicker({ deps: { loadVideoSources: async () => [], mountPageEditor, createPageFromVideo, updatePage: async (_c, id) => ({ id }) } });
     const f = new File(['x'], 'My pitch.mp4', { type: 'video/mp4' });
+    grid().querySelector('button').click();
+    await tick();
+    btn('Choose a video').click();
     const input = document.querySelector('input[type="file"]');
     Object.defineProperty(input, 'files', { value: [f] });
     input.dispatchEvent(new Event('change'));
-    expect(document.querySelector('[data-picker-video]').textContent).toContain('My pitch');
-    grid().querySelector('button').click();
     await tick();
-    expect(mountPageEditor.mock.calls[0][1].page.video_url).toBe('blob:local-1');
+    expect(mountPageEditor.mock.calls.at(-1)[1].page.video_url).toBe('blob:local-1');
     btn('Save as my page').click();
     await tick(); await tick();
     expect(createPageFromVideo.mock.calls[0][1].file).toBe(f);
+  });
+
+  it('a picture file is accepted from the computer and shows as a picture; an oversize one is refused', async () => {
+    globalThis.URL.createObjectURL = vi.fn(() => 'blob:pic-1');
+    openLandingPagePicker({ deps: { loadVideoSources: async () => [], mountPageEditor: vi.fn(() => ({ destroy() {} })) } });
+    grid().querySelector('button').click();
+    await tick();
+    btn('Choose a video').click();
+    const input = document.querySelector('input[type="file"]');
+    expect(input.accept).toContain('image/*');
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'Sunset.png', { type: 'image/png' })], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    await tick();
+    expect(document.querySelector('[data-editor-host]')).not.toBeNull();
+    expect(toPickerVideo({ url: 'blob:pic-1', type: 'image', title: 'Sunset' }).isPicture).toBe(true);
+  });
+
+  it('your studio pictures are listed too and stay pictures (a signed link has no file extension)', async () => {
+    const pic = { key: 'gen:2', url: 'https://cdn.test/signed?token=abc', posterUrl: null, title: 'Made in Image', source: { kind: 'generation', studio: 'image' }, permanent: false, isPicture: true };
+    expect(toPickerVideo(pic).isPicture).toBe(true);
+    openLandingPagePicker({ deps: { loadVideoSources: async () => [pic], mountPageEditor: vi.fn(() => ({ destroy() {} })) } });
+    grid().querySelector('button').click();
+    await tick();
+    btn('Choose a video').click();
+    await vi.waitFor(() => expect(document.querySelector('[data-video-source="gen:2"]')).not.toBeNull());
+    expect(document.querySelector('[data-video-source="gen:2"] img')?.getAttribute('src')).toBe('https://cdn.test/signed?token=abc');
   });
 
   it('Change video in the editor keeps the edits and shows the new video', async () => {

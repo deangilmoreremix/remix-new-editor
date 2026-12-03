@@ -8,6 +8,16 @@ const open = async (page, url = OPEN) => {
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[data-onboarding]', { timeout: 30_000 });
 };
+// The app uses clean paths (/avatar) and still reads the old #/avatar form: ask "which page is this?" either way.
+const pageIs = (name) => {
+  const h = location.hash.startsWith('#/') ? location.hash.slice(2) : location.pathname.replace(/^\//, '');
+  return h.split(/[?#]/)[0] === name;
+};
+const currentPage = () => {
+  const h = location.hash.startsWith('#/') ? location.hash.slice(2) : location.pathname.replace(/^\//, '');
+  return h.split(/[?#]/)[0];
+};
+
 const stepText = (page) => page.locator('[data-onboarding]').getByText(/^Step \d of 6$/);
 
 async function answerUpToSource(page) {
@@ -44,8 +54,8 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-onb-jump-to="Scale"]'); // the jump bar brings a group into view
     await expect(page.locator('[data-onb-jump-to="Scale"]')).toHaveAttribute('aria-current', 'true');
     await expect.poll(() => page.locator('[data-onb-group="Scale"]').evaluate((e) => e.getBoundingClientRect().top < window.innerHeight * 0.5)).toBe(true);
-    expect(await page.locator('[data-onb-tool]').count()).toBe(38);
-    expect(await page.locator('[data-onb-open]').count()).toBe(38);
+    expect(await page.locator('[data-onb-tool]').count()).toBe(40);
+    expect(await page.locator('[data-onb-open]').count()).toBe(40);
     await page.locator('[data-onb-tool]').last().scrollIntoViewIfNeeded();
     await expect.poll(() => page.locator('[data-onb-tool] img').evaluateAll((imgs) => imgs.filter((i) => i.complete && i.naturalWidth === 0).length)).toBe(0);
 
@@ -71,7 +81,7 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-onb-key-test]');
     await expect(page.locator('[data-onb-key-connected]')).toContainText('25 credits');
     await page.click('[data-onb-finish]');
-    await page.waitForFunction(() => location.hash === '#/lipsync', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'lipsync', { timeout: 30_000 });
     await expect(page.locator('[data-onboarding]')).toHaveCount(0);
     // the setup popup does not cover the studio, and the sample prompt is waiting in its prompt box
     await expect(page.locator('[data-studio-prompt]')).toHaveValue(/Acme Inc\./, { timeout: 30_000 });
@@ -92,7 +102,7 @@ test.describe('App-wide onboarding', () => {
     await page.keyboard.press('Escape');
     await page.evaluate(() => document.querySelector('[data-upgrade] button[aria-label="Close"]')?.click());
     await page.click('[data-onb-ready-skip]');
-    await page.waitForFunction(() => location.hash === '#/avatar', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'avatar', { timeout: 30_000 });
     await expect(page.locator('[data-redo-onboarding], [data-auth-modal]')).toHaveCount(0);
   });
 
@@ -100,7 +110,7 @@ test.describe('App-wide onboarding', () => {
     await open(page);
     await expect(page.locator('[data-onb-goal]')).toHaveCount(2);
     await page.click('[data-onb-academy]');
-    await page.waitForFunction(() => location.hash === '#/academy', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'academy', { timeout: 30_000 });
     await expect(page.locator('[data-onboarding]')).toHaveCount(0);
     // going back to the onboarding link shows it again: someone who skipped has not finished it
     await page.goto(OPEN, { waitUntil: 'domcontentloaded' });
@@ -127,10 +137,10 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-onb-all-tools]');
     await page.click('[data-onb-start]'); // nothing selected: Explore all tools
     await page.click('[data-onb-finish]');
-    await page.waitForFunction(() => location.hash === '#/apps', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'apps', { timeout: 30_000 });
 
     await page.goto(OPEN, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => location.hash === '#/apps', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'apps', { timeout: 30_000 });
     await expect(page.locator('[data-onboarding]')).toHaveCount(0);
 
     await open(page, '/?dev&redo=1#/onboarding');
@@ -140,7 +150,7 @@ test.describe('App-wide onboarding', () => {
     await expect(page.locator('[data-onb-goal="ai-video"]')).toHaveAttribute('aria-pressed', 'true');
     // abandoning the redo leaves the earlier completion in place
     await page.goto(OPEN, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => location.hash === '#/apps', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'apps', { timeout: 30_000 });
   });
 
   test('works on a phone-sized screen', async ({ page }) => {
@@ -167,7 +177,7 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-onb-tool="image"]');
     await page.click('[data-onb-start]');
     await page.click('[data-onb-ready-skip]');
-    await page.waitForFunction(() => location.hash === '#/avatar', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'avatar', { timeout: 30_000 });
     await page.waitForSelector('[data-sidebar-group="Your studios"]', { state: 'attached', timeout: 30_000 });
     await expect(page.locator('[data-sidebar-yours-item]')).toHaveCount(2);
 
@@ -175,10 +185,10 @@ test.describe('App-wide onboarding', () => {
     await page.waitForSelector('[data-your-studios]', { timeout: 30_000 });
     const ids = await page.locator('[data-reco-card]').evaluateAll((n) => n.map((e) => e.getAttribute('data-reco-card')));
     expect(ids.slice(0, 2)).toEqual(['avatar', 'image']);
-    await expect(page.locator('[data-studio-card]')).toHaveCount(38);
+    await expect(page.locator('[data-app-section] [data-studio="image"]')).toHaveCount(1); // the page's own sections are unchanged
 
     // un-star Image on its section card: the row and the side menu both drop it
-    await page.locator('[data-studio-card="image"] [data-fav-toggle]').click();
+    await page.locator('[data-app-section] [data-studio="image"] [data-fav-toggle]').click();
     await expect(page.locator('[data-sidebar-yours-item="image"]')).toHaveCount(0);
     await expect(page.locator('[data-reco-card="image"]')).toHaveCount(0); // not recommended for "talking" either
     await expect(page.locator('[data-reco-card="avatar"]')).toHaveCount(1);
@@ -195,7 +205,7 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-onb-continue]');
     await page.click('[data-onb-start]');
     await page.click('[data-onb-ready-skip]');
-    await page.waitForFunction(() => location.hash === '#/apps', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'apps', { timeout: 30_000 });
     const chip = page.locator('[data-checklist-chip]');
     await expect(chip).toContainText('0/4'); // the ?dev placeholder key is not a real key
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('generation:saved', { detail: {} })));
@@ -206,7 +216,7 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-checklist-hide]');
     await expect(page.locator('[data-checklist]')).toBeHidden();
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.waitForSelector('[data-studio-total]', { timeout: 30_000 });
+    await page.waitForSelector('[data-app-section]', { timeout: 30_000 });
     await expect(page.locator('[data-checklist]')).toBeHidden();
   });
 
@@ -233,7 +243,7 @@ test.describe('App-wide onboarding', () => {
     await page.goto(GATED('library'), { waitUntil: 'domcontentloaded' }); // not #/image or #/apps
     await page.waitForSelector('[data-onboarding]', { timeout: 30_000 });
     await page.click('[data-onb-academy]');
-    await page.waitForFunction(() => location.hash === '#/academy', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'academy', { timeout: 30_000 });
     await expect(page.locator('[data-onboarding]')).toHaveCount(0);
     // same session: not nagged again, on any page
     await page.goto(GATED('video'), { waitUntil: 'domcontentloaded' });
@@ -254,12 +264,12 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-onb-all-tools]'); // no studio picked
     await page.click('[data-onb-start]');
     await page.click('[data-onb-finish]');
-    await page.waitForFunction(() => location.hash === '#/library', null, { timeout: 30_000 });
+    await page.waitForFunction(pageIs, 'library', { timeout: 30_000 });
     await page.evaluate(() => sessionStorage.clear());
     await page.goto(GATED('avatar'), { waitUntil: 'domcontentloaded' });
     await page.waitForTimeout(1500);
     await expect(page.locator('[data-onboarding]')).toHaveCount(0);
-    expect(await page.evaluate(() => location.hash)).toBe('#/avatar');
+    expect(await page.evaluate(currentPage)).toBe('avatar');
   });
 
   test('the gate is off by default under ?dev, so the existing flows are untouched', async ({ page }) => {

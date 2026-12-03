@@ -1,26 +1,26 @@
 // src/lib/onboarding/toolCatalog.js
 //
-// What the onboarding tool picker shows: all 38 studios (src/lib/studioDirectory.js, the same list as the Apps page)
+// What the onboarding tool picker shows: all 40 studios (src/lib/studioDirectory.js)
 // with name, one-line description, image and link. Here: the goals, the "video type" -> recommended studios map used
 // to sort the picker, and the helpers around them.
 import { getStudio } from '../studioDirectory.js';
 
 /**
- * The picker's groups: what each studio helps you accomplish, in the landing page's six groups (Create, Enhance,
- * Produce, Localize, Automate, Scale; see src/components/landing/sections/AppsGridSection.jsx). Every one of the 38
- * studios is in exactly one group (a test guards it). The Apps page and the side menu keep their own grouping.
+ * The picker's groups: what each studio helps you accomplish (Create, Enhance, Produce, Localize, Automate, Scale).
+ * Every one of the 40 studios is in exactly one group (a test guards it). The Apps page and the side menu keep their
+ * own grouping.
  */
 export const PURPOSE_GROUPS = Object.freeze([
-  { title: 'Create', blurb: 'Make new images, videos and characters from an idea.', ids: ['image', 'video', 'cinema', 'cinema-template', 'character', 'influencer', 'commercial', 'brand', 'animate'] },
+  { title: 'Create', blurb: 'Make new images, videos and characters from an idea.', ids: ['image', 'video', 'cinema', 'cinema-template', 'character', 'influencer', 'commercial', 'brand', 'animate', 'smart-video-studio'] },
   { title: 'Enhance', blurb: 'Improve what you already have: effects, edits, sharper quality.', ids: ['effects', 'ai-vfx', 'edit', 'upscale'] },
-  { title: 'Produce', blurb: 'Plan, cut, voice and render a finished video.', ids: ['storyboard', 'director', 'motion-director', 'timeline', 'render', 'videotools', 'audio', 'recorder'] },
+  { title: 'Produce', blurb: 'Plan, cut, voice and render a finished video.', ids: ['storyboard', 'director', 'motion-director', 'timeline', 'render', 'videotools', 'audio', 'recorder', 'media-hub'] },
   { title: 'Localize', blurb: 'Give your video a face and a voice.', ids: ['lipsync', 'avatar'] },
   { title: 'Automate', blurb: 'Let an AI agent do the work.', ids: ['video-agent', 'zackd', 'viral', 'workbench', 'find-my-brand'] },
-  { title: 'Scale', blurb: 'Reach more people: templates, outreach, pages and your library.', ids: ['explore', 'templates', 'academy', 'library', 'content-library', 'outreach', 'personalizer', 'leadfinder', 'video-pages', 'website-builder'] },
+  { title: 'Scale', blurb: 'Reach more people: templates, outreach, pages and your library.', ids: ['explore', 'templates', 'academy', 'library', 'content-library', 'outreach', 'smartwarmupai', 'personalizer', 'leadfinder', 'website-builder'] },
 ]);
 
 /** The picker's menu: [{ title, blurb, items: [{ id, label, name, description, thumb, fallback, icon, group, href }] }].
- *  All 38 studios from the studio directory (src/lib/studioDirectory.js), grouped by what they accomplish. */
+ *  All 40 studios from the studio directory (src/lib/studioDirectory.js), grouped by what they accomplish. */
 export function buildToolGroups() {
   return PURPOSE_GROUPS.map((g) => ({
     title: g.title,
@@ -54,7 +54,7 @@ export const VIDEO_TYPES = Object.freeze([
   { id: 'cinematic', title: 'Cinematic scenes and trailers', text: 'Camera control, storyboards and ready-made cinema templates.', tools: ['cinema', 'cinema-template', 'storyboard', 'zackd'] },
   { id: 'effects', title: 'Effects and VFX', text: 'Motion effects, camera moves and AI VFX.', tools: ['effects', 'ai-vfx', 'animate', 'videotools'] },
   { id: 'product', title: 'Product and ad videos', text: 'Product shots, brand content and ad creative.', tools: ['commercial', 'brand', 'video-agent', 'viral', 'find-my-brand'] },
-  { id: 'outreach', title: 'Personalised outreach videos', text: 'One recording, a personal version per prospect.', tools: ['outreach', 'personalizer', 'video-pages', 'recorder', 'leadfinder', 'avatar', 'website-builder'] },
+  { id: 'outreach', title: 'Personalised outreach videos', text: 'One recording, a personal version per prospect.', tools: ['outreach', 'personalizer', 'recorder', 'leadfinder', 'avatar', 'website-builder'] },
   { id: 'agent-edit', title: 'Let an agent make or edit it', text: 'Describe the video and let an AI agent build or cut it.', tools: ['video-agent', 'director', 'motion-director', 'workbench', 'timeline', 'render'] },
   { id: 'images', title: 'Images and photos', text: 'Generate, edit, upscale and brand pictures.', tools: ['image', 'edit', 'upscale', 'character', 'commercial', 'brand', 'influencer'] },
 ]);

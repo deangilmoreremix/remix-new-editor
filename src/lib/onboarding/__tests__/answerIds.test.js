@@ -25,7 +25,7 @@ describe('funnel answer ids are never dropped', () => {
         expect(normalizeEvent({ event: 'complete', seq: 2, props: { [field]: id } })?.props, `complete ${field}=${id}`).toEqual({ [field]: id });
       }
     }
-    const types = VIDEO_TYPES.map((t) => t.id); const tools = toolIds();
+    const types = VIDEO_TYPES.map((t) => t.id); const tools = toolIds().slice(0, 40); // the saved list is capped at 40
     expect(normalizeEvent({ event: 'complete', seq: 3, props: { types, tools, primary: tools[0] } }).props).toEqual({ types, tools, primary: tools[0] });
   });
   it('still rejects anything that is not an id', () => {

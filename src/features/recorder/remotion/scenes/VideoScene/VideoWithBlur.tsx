@@ -24,8 +24,8 @@ export const VideoWithBlur: React.FC<
     return (
       <AbsoluteFill>
         <Video
+          objectFit="cover"
           style={{
-            objectFit: "cover",
             ...outerStyle,
             position: "absolute",
           }}
@@ -37,7 +37,7 @@ export const VideoWithBlur: React.FC<
 
   return (
     <AbsoluteFill style={outerStyle}>
-      {needsBlur ? <Video style={blurStyle} {...props} muted /> : null}
+      {needsBlur ? <Video objectFit="cover" style={{ ...blurStyle, objectFit: undefined }} {...props} muted /> : null}
       <Video style={innerStyle} {...props} />
     </AbsoluteFill>
   );

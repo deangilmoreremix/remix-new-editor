@@ -5,6 +5,7 @@ import { uploadFileToStorage } from './supabase.js';
 import { validateMuAPIUpload, uploadImageToMuAPI, uploadVideoToMuAPI, uploadFileToMuapi } from './muapiUpload.js';
 import { analytics } from './analytics.js';
 import { rateLimiter } from './services/RateLimiter.js';
+import { getVideoToolOptionDefinitions } from './videoToolCapabilities.js';
 import {
   validateEffectParams,
   validateEffectName,
@@ -43,6 +44,12 @@ function schemaForModel(modelInfo) {
       : base,
   };
 }
+
+// Second images some edit tools take next to the source: the outfit (Change
+// Dress), a mask (Remove Object), a logo (Add Watermark). Those models list no
+// such input, so they are forwarded by name whenever a studio provides them.
+// (The new face of Face Swap goes through the model's `swapField` instead.)
+const AUX_IMAGE_PARAMS = ['mask_image_url', 'garment_image_url', 'watermark_image_url'];
 
 async function acquireRateLimitToken() {
     try {
@@ -114,6 +121,22 @@ function checkOutputIntegrity(result) {
       throw new OutputIntegrityError(`Static/demo URL detected: ${matched}`, url);
     }
   }
+}
+
+/**
+ * Settings an app passes explicitly (`params.extraParams`) for a model whose bundled schema does not
+ * list them (e.g. Video Background Remover's background colour). They only fill keys the client has not
+ * already set, and only plain string / number / boolean values under simple names, so they can never
+ * replace a validated field or smuggle in nested data.
+ */
+function mergeExtraParams(finalPayload, extra) {
+    if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return finalPayload;
+    for (const [key, value] of Object.entries(extra)) {
+        if (key in finalPayload || value === undefined || value === null || value === '') continue;
+        if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(key)) continue;
+        if (['string', 'number', 'boolean'].includes(typeof value)) finalPayload[key] = value;
+    }
+    return finalPayload;
 }
 
 export class MuapiClient {
@@ -225,6 +248,15 @@ export class MuapiClient {
         const result = await this.pollForResult(requestId, maxAttempts, interval, effectiveSignal);
         const url = result.outputs?.[0] || result.url || result.output?.url;
         return { ...result, id: result.id || requestId, request_id: requestId, url };
+    }
+
+    /**
+     * Public wrapper around _submitAndPoll for callers that build their own payload.
+     * opts: { signal, onRequestId, generationType, studioType, maxAttempts, interval }
+     */
+    submitAndPoll(endpoint, payload, opts = {}) {
+        const { signal, onRequestId, ...pollOpts } = opts;
+        return this._submitAndPoll(endpoint, payload, { onRequestId }, signal, pollOpts);
     }
 
     /** Vibe Motion: generate a motion-graphics clip from a prompt. */
@@ -878,6 +910,11 @@ export class MuapiClient {
             if (value === undefined || value === null || value === '') continue;
             finalPayload[key] = value;
         }
+        for (const key of AUX_IMAGE_PARAMS) {
+            if (typeof params[key] === 'string' && params[key]) finalPayload[key] = params[key];
+        }
+
+        mergeExtraParams(finalPayload, params.extraParams);
 
         try {
             const response = await fetch(this.proxyUrl, {
@@ -1022,6 +1059,8 @@ export class MuapiClient {
 
         // Native audio (Phase 7)
         if (params.native_audio) finalPayload.native_audio = params.native_audio;
+
+        mergeExtraParams(finalPayload, params.extraParams);
 
         try {
              const response = await fetch(this.proxyUrl, {
@@ -1205,6 +1244,8 @@ export class MuapiClient {
             finalPayload[key] = value;
         }
 
+        mergeExtraParams(finalPayload, params.extraParams);
+
         try {
              const response = await fetch(this.proxyUrl, {
                  method: 'POST',
@@ -1256,6 +1297,7 @@ export class MuapiClient {
 
         if (params.model) finalPayload.model = params.model;
         if (params.video_url) finalPayload.video_url = params.video_url;
+        if (params.image_url) finalPayload.image_url = params.image_url;
         if (params.audio_url) finalPayload.audio_url = params.audio_url;
         if (params.prompt) finalPayload.prompt = params.prompt;
         // A local-only (data:) thumbnail is a studio preview, not a hosted URL the API can use.
@@ -1636,11 +1678,13 @@ export class MuapiClient {
         return null;
     }
 
-    async text(prompt, model = 'gpt-5-nano', signal) {
+    // MuAPI dashed GPT-6 ids: gpt-6-luna is the cheap text model (no image
+    // input); gpt-6-1-sol accepts `image_url`, so vision defaults to it.
+    async text(prompt, model = 'gpt-6-luna', signal) {
         return MuapiClient.extractText(await this._runPrediction(model, { prompt }, signal));
     }
 
-    async vision(prompt, imageUrl, model = 'gpt-5-nano', signal) {
+    async vision(prompt, imageUrl, model = 'gpt-6-1-sol', signal) {
         return MuapiClient.extractText(await this._runPrediction(model, { prompt, image_url: imageUrl }, signal));
     }
 
@@ -2033,6 +2077,9 @@ export class MuapiClient {
         const modelInputKeys = new Set(
             Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
         );
+        // Options the video-tool capability table declares (e.g. translate's target `language`)
+        // are not always listed in the model's own `inputs`, so allow them too.
+        for (const def of getVideoToolOptionDefinitions(modelInfo)) modelInputKeys.add(def.key);
         const alreadyForwarded = new Set([
             'model', 'video_url', 'image_url', 'prompt', 'thumbnail_url', 'webhook_url',
             'native_audio', 'reference_images', 'reference_videos', 'reference_audios',

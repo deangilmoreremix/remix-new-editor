@@ -12,6 +12,8 @@ export interface HelpEntry {
   how: string[];
   /** Keyboard shortcut, if there is one. */
   shortcut?: string;
+  /** Id of a Timeline Editor demo clip (src/data/timelineClips.json, served from /timeline-demo/<id>.mp4) shown in the expanded card. */
+  video?: string;
 }
 
 const e = (name: string, summary: string, what: string, how: string[], shortcut?: string): HelpEntry => ({ name, summary, what, how, shortcut });
@@ -26,6 +28,7 @@ export const SELECTOR_HELP: Array<[string, string | ((el: Element) => string)]> 
   ['.track-row__label-text', 'track name'],
   ['.mp__asset-item', 'media pool item'],
   ['.library-panel .cc-resource-card', 'library item'],
+  ['.pm-titlebar__title', 'project manager'],
 ];
 
 export const HELP: Record<string, HelpEntry> = {
@@ -69,6 +72,10 @@ export const HELP: Record<string, HelpEntry> = {
   'ai and stock media': e('AI & stock media', 'Generate AI media or add free stock footage and photos.',
     'Opens a browser with AI-generated videos and images first, then free Pexels and Pixabay videos and photos, organised into categories. Click a result to place it on the timeline at the playhead. AI generation needs your MuAPI key in Settings.',
     ['Open the browser and pick AI videos, AI images, or a Pexels / Pixabay tab.', 'Choose a group and category, or search (stock) or describe it (AI).', 'Click a card to add it at the playhead; for AI press Generate first.']),
+  'image quality': e('Image quality', 'Size of the AI image.', 'Standard is 1024 px on the long side; HD is 1536 px and Max is 2048 px. Larger images take a little longer.', ['Pick a size before pressing Generate.']),
+  'video resolution': e('Video resolution', 'Resolution of the AI video.', '480p is fastest, 720p is the default and 1080p gives the sharpest result.', ['Pick a resolution before pressing Generate.']),
+  'video length': e('Video length', 'Length of the AI video.', 'Choose 5, 8 or 10 seconds. Longer clips take longer to generate.', ['Pick a length before pressing Generate.']),
+  'load more': e('Load more', 'Show more results.', 'Fetches the next page of Pexels or Pixabay results for the current search.', ['Press the button at the bottom of the results.']),
   'close media browser': e('Close media browser', 'Close the AI & stock media browser.', 'Hides the media browser without adding anything.', ['Press the button or Esc.']),
   'record a voice-over at the playhead': e('Record voice-over', 'Record your microphone straight onto the timeline.',
     'Records from your microphone and places the recording on an audio track starting at the playhead. Your browser will ask for microphone permission the first time.',
@@ -108,6 +115,8 @@ export const HELP: Record<string, HelpEntry> = {
 
   // ── Timeline bar & tracks ────────────────────────────────────────────────
   'new timeline': e('New timeline', 'Add another timeline to the project.', 'Creates an empty timeline in a new tab. A project can hold several versions or sequences.', ['Press the + button next to the timeline name.', 'Switch between timelines with the tabs.']),
+  'link audio': e('Link audio', 'Make a video and its audio move together.', 'Links the selected video clip to the selected audio clip, so dragging, trimming or deleting one carries the other.', ['Select the video, then Shift-click its audio.', 'Right-click and choose Link Audio (Ctrl or Cmd + L).'], 'Ctrl+L'),
+  'unlink audio': e('Unlink audio', 'Let a video and its audio move separately.', 'Breaks the link between a video clip and its audio, so you can move or trim either one on its own.', ['Select the video, then Shift-click its audio.', 'Right-click and choose Unlink Audio (Ctrl or Cmd + L).'], 'Ctrl+L'),
   'snap': e('Snap', 'Make clips stick to edges and the playhead.', 'When on, clips and edits snap to nearby clip edges, markers and the playhead so things line up exactly. Turn it off for free placement.', ['Press the button to turn snapping on or off.'], 'S'),
   // ── Stage 1: source marks, insert / overwrite, groups, compound clips, speed ramps, shuttle ─────────────
   'mark in': e('Mark in', 'Set where the part you want starts.', 'Marks the start of the range of this source clip that Insert and Overwrite will use. Without marks the whole clip is used.', ['Open a clip from the media pool in the Clip Viewer.', 'Move to the first frame you want.', 'Press I or the button.'], 'I'),
@@ -198,6 +207,9 @@ export const HELP: Record<string, HelpEntry> = {
   'search motion graphics': e('Search motion graphics', 'Filter the motion graphics.', 'Narrows the motion graphics to those whose name, description or category contains what you type.', ['Type a word and the list updates as you type.']),
   'motion graphics categories': e('Motion graphics categories', 'Browse motion graphics by kind.', 'Each chip shows one category with its count. All shows every motion graphic.', ['Press a chip to filter the list.']),
   'smart speech': e('Smart Speech', 'Make personalized speech.', 'Opens the Smart Speech window to turn text into a voiceover (with personalization tokens) and place it on an audio track at the playhead.', ['Press the microphone button in the Overlays lane header.', 'Write the line, choose a voice and add it.']),
+  'preview as contact': e('Preview as', 'Choose whose details the preview shows.', 'Smart Text, Personalized Images and Studio designs are filled in for one contact at a time. Pick a contact from the Personalization Studio to see their name, company and picture on the video; "No contact" shows the {{tokens}} as chips. It only changes the preview: exports and links are made per contact in the Export tab.', ['Make contacts in the Personalize window (button on the Overlays lane).', 'Pick one here.']),
+  'make all video ready': e('Make all Video Ready', "Clean up every contact's picture this video uses.", "Runs the image finder's cleanup (background removal, fixes and a quality check) on each contact's picture for the slots your Personalized Images use, one after the other, so every contact's video looks right. Each picture is a paid AI call on your own OpenAI key. Pictures that need a human look are listed afterwards.", ['Add a Personalized Image and make some contacts.', 'Press the button and let it run.', 'Open the Personalize window\'s image finder for any it could not finish.']),
+  'preset name': e('Preset name', 'Name this overlay look.', 'The name shown for the saved preset in the Add to timeline window (My presets tab). Presets are kept in this browser and can be added to any project.', ['Type a short name, for example "Gold headline".', 'Press Enter or Save. Find it under Add to timeline, My presets.']),
   'smart speech: personalized speech': e('Smart Speech', 'Make personalized speech.', 'Opens the Smart Speech window to turn text into a voiceover and place it on an audio track at the playhead.', ['Press the button, write the line, choose a voice and add it.']),
   'template generator': e('Template Generator', 'Generate a templated video from a prompt.', 'Opens the Template Generator wizard, which builds a composition (clips, text and overlays) from your idea and your media.', ['Press the sparkle button in the Overlays lane header.', 'Follow the steps and confirm to apply it to the timeline.']),
   'template generator: generate a templated video from a prompt': e('Template Generator', 'Generate a templated video from a prompt.', 'Opens the Template Generator wizard, which builds a composition from your idea and your media.', ['Press the button and follow the steps.']),
@@ -384,11 +396,13 @@ export const HELP: Record<string, HelpEntry> = {
   'iteration mode': e('Iteration mode', 'Refine step by step.', 'Controls whether new results build on the previous one or start fresh.', ['Pick a mode.']),
   'output type': e('Output type', 'What the tool produces.', 'Chooses the kind of result, such as an image or a video clip.', ['Pick a type.']),
   'model': e('Model', 'Which AI model to use.', 'Different models trade speed, quality and cost. The list shows the models available with your keys.', ['Open the list and pick one.']),
-  'frame chat': e('Frame chat', 'Ask about or edit the current frame.', 'Opens a chat about the exact frame you are viewing, to describe it, remix it or send it to a generation.', ['Move to a frame and press the button.']),
+  'frame chat': e('Frame chat', 'Ask about or edit the current frame.', 'Opens a chat about the exact frame you are viewing, to describe it, remix it or send it to a generation.', ['Park the playhead on a clip.', 'Press Ctrl or Cmd + Shift + Space (there is no button).']),
   'open full timeline': e('Open full timeline', 'Go to the Edit tab.', 'Opens the complete timeline editor for this project.', ['Press the button.']),
   'open ai assistant': e('Assistant', 'Ask the AI to help.', 'Opens the AI assistant drawer.', ['Press the button.']),
   'open voice director': e('Voice Director', 'Speak commands to the editor.', 'Starts voice control. Needs microphone permission.', ['Press the button and speak.']),
   'open app settings': e('Settings', 'Keys and defaults.', 'Opens the application settings.', ['Press the button.']),
+  'open retarget': e('Retarget', 'Follow up with the people who watched this video.', 'Opens Analytics > Retarget for the video that is open: suggestions based on what viewers watched and clicked, a map of which part of your video is about what, and a button that turns a suggestion into a follow-up video. The video must be published first.', ['Press the button.', 'Pick a suggestion and press Create follow-up.']),
+  'retarget': e('Retarget', 'Follow up with the people who watched this video.', 'Opens Analytics > Retarget for the video that is open: suggestions based on what viewers watched and clicked, a map of which part of your video is about what, and a button that turns a suggestion into a follow-up video. The video must be published first.', ['Press the button.', 'Pick a suggestion and press Create follow-up.']),
   'open skill builder': e('Skill builder', 'Create reusable AI actions.', 'Lets you describe a repeatable editing task and save it as a skill the assistant can run.', ['Press the button and describe the skill.']),
   'new chat': e('New chat', 'Start a fresh conversation.', 'Clears the context so the assistant starts over.', ['Press the button.']),
   'clear conversation': e('Clear conversation', 'Erase this chat.', 'Deletes the messages in this conversation.', ['Press the button.']),
@@ -417,6 +431,19 @@ export const HELP: Record<string, HelpEntry> = {
   'add a keyframe for all eight corner values at the playhead': e('Key corners', 'Save all four corners at this moment.', 'Adds a keyframe for every corner position at the playhead, so you can move the corners at another time and the picture animates between the two.', ['Move the playhead and press Key corners.', 'Move the playhead to another time and drag the corners.']),
   'pen: click on the preview to add points, drag to pull bezier handles': e('Pen tool', 'Draw the mask outline on the preview.', 'With the pen on, each click on the preview adds a point to the mask outline; dragging while you click pulls out smooth bezier handles. Fewer than three points means no mask.', ['Turn the pen on.', 'Click on the preview to add points.', 'Turn the pen off to move or delete points.']),
   'add a keyframe for every point at the playhead; then move the points at other times': e('Key points', 'Save every mask point at this moment.', 'Adds a keyframe for each point of the mask at the playhead. Move the points at another time and the mask outline animates between the two shapes.', ['Move the playhead and press Key points.', 'Move the playhead and drag points on the preview.']),
+  // [remix] Demo-clip help: the Add to timeline cards, the overlay settings header, the Project Manager and the top tabs.
+  'lower thirds': e('Lower Thirds', 'A name and title bar over your video.', 'Adds an animated name and title bar. Pick a template and style, type the name and the title, and set when it appears.', ['Click the card to place it at the playhead.', 'Type the name and the title in the settings panel.', 'Set its start and end seconds, then pick a style and an in and out animation.']),
+  'lead generator': e('Lead Generator', 'An opt-in form inside the video.', 'Puts a sign-up form over the video that asks for names and emails. Pick a design, write the headline and button, and choose when it shows.', ['Click a design to place it at the playhead.', 'Write the headline, button text and success message on the Text tab.', 'Choose the form boxes on Fields, and when it shows (at its place, at the end, or on pause).']),
+  'list builder': e('List Builder', 'An email gate at the start of the video.', 'Viewers fill in a short form before the video plays, so every viewer joins your list. A video has one list builder.', ['Click the card to add it at the start of the video.', 'Write the caption, the play button text and the success message.', 'Choose the form boxes, and turn on the skip button or an A/B test if you want them.']),
+  'lower thirds settings': e('Lower Thirds settings', 'Edit this name and title bar.', 'Set the start and end seconds, pick a template, and type the name and the title. The Style tab changes the font and colours.', ['Type the name and the title.', 'Set the start and end seconds.', 'Open Style to change the font and colours.']),
+  'lead generator settings': e('Lead Generator settings', 'Edit this opt-in form.', 'Text, Design, Styles, Fields, Pointer and Integrations tabs control what the form says, how it looks, what it asks for and the tracking pixels.', ['Write the headline and button on Text.', 'Choose the boxes on Fields.', 'Pick when it shows, then publish the video to collect real leads.']),
+  'list builder settings': e('List Builder settings', 'Edit this email gate.', 'Text, Design, Styles, Fields, Pointer and Integrations tabs control the caption and button, the look, the required boxes and the tracking pixels.', ['Write the caption and the play button text on Text.', 'Choose the required boxes on Fields.', 'Publish the video so viewers fill it in before it plays.']),
+  'project manager': e('Project Manager', 'All your Timeline Editor projects.', 'The list of your projects. Create one with New Project, give it a name, and open it to start editing.', ['Choose New Project.', 'Type a name and choose Create.', 'Open the project, then use the Edit tab to add your video.']),
+  'leave the editor': e('Leave the editor', 'Go back to SmartVideo home.', 'Closes the Timeline Editor and returns to the SmartVideo home page. Your projects stay saved.', ['Press the red dot in the title bar.']),
+  'watch demos': e('Watch demos', 'Short screen recordings of every feature.', 'Opens a window with one short demo clip per Timeline Editor feature: lower thirds, lead forms, list builders, captions, export and more.', ['Choose Demos in the top bar.', 'Pick a clip on the left to watch it.', 'Use the links at the bottom for the full guide and the lesson.']),
+  'watch feature demos': e('Watch demos', 'Short screen recordings of every feature.', 'Opens a window with one short demo clip per Timeline Editor feature: lower thirds, lead forms, list builders, captions, export and more.', ['Choose Demos in the top bar.', 'Pick a clip on the left to watch it.', 'Use the links at the bottom for the full guide and the lesson.']),
+  'publish': e('Publish', 'Share the video and collect leads.', 'Publish the video and share its link, see the leads from your forms, post to social networks, and email your contacts.', ['Open the tab.', 'Choose Publish video.', 'Use Share & Leads, Social, Contacts or Email.']),
+  'analytics': e('Analytics', 'See how the published video performs.', 'Plays, watch time, clicks, audience and alerts for the published video.', ['Publish the video first.', 'Open the tab to see the numbers.']),
   // [remix] Fix G: pixel sort effect
   'pixel sort': e('Pixel Sort', 'Glitch-art streaks: sorts pixels along rows or columns.', 'Pixels whose brightness, hue or saturation falls between Threshold low and high are sorted along each row (or column). Length is how many passes run, i.e. how far a pixel can travel (up to 64); long lengths are slower to preview and export. Strength mixes the sorted picture with the original; Invert mask sorts the pixels outside the window instead.', ['Add the Pixel Sort effect to a clip.', 'Set Threshold low and high to choose which pixels are sorted.', 'Raise Length to lengthen the streaks.', 'Use Axis, Sort key and Ascending to change the look; keyframe Length to animate it.']),
 };
@@ -432,6 +459,8 @@ const PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => HelpEntry]> = [
   [/^find silences/i, () => HELP['find silences (speech-aware)']],
   [/^normalize to/i, () => HELP['normalize to -14 lufs']],
   [/^snap (on|off)$/i, () => HELP.snap],
+  [/^lead generator: /i, () => HELP['lead generator']], // the design cards in the Add to timeline window
+  [/^list builder: /i, () => HELP['list builder']],
   [/^playback mode:/i, () => HELP['playback mode: auto (original first, switch to proxy if needed)']],
   [/^gain\b/i, () => e('Clip gain', 'Volume level of the clip.', 'Shows the clip’s volume in decibels. Drag the line on the clip’s waveform up or down to change it.', ['Drag the gain line or knob on the clip.'])],
   [/^volume:/i, () => e('Track volume', 'Loudness of the whole track.', 'Sets the volume for every clip on this track.', ['Drag the volume control on the track header.'])],
@@ -455,6 +484,72 @@ export function helpKey(label: string): { key: string; shortcut?: string } {
 }
 
 /** Help for a control label, or null if there is none. */
+/**
+ * Which demo clip each help card shows (control label -> clip id from src/data/timelineClips.json).
+ * Applied below, so the entries themselves stay plain text; src/test/timelineClips.test.js checks every id exists.
+ */
+export const HELP_CLIPS: Record<string, string> = {
+  'add to timeline': 'overlays-and-addons',
+  'add to timeline: animations, motion graphics, overlays, forms and end screens': 'overlays-and-addons',
+  'add an overlay at the playhead': 'overlays-and-addons',
+  'library overlays': 'overlays-and-addons',
+  'library animations': 'library',
+  'animations': 'library',
+  'motion graphics templates': 'library',
+  'library sounds': 'library',
+  'library stock': 'library',
+  'blade tool': 'timeline-basics',
+  'ripple trim': 'trim-and-slip-tools',
+  'roll trim': 'trim-and-slip-tools',
+  'slip': 'trim-and-slip-tools',
+  'slide': 'trim-and-slip-tools',
+  'nest selected clips into a compound clip': 'trim-and-slip-tools',
+  'link audio': 'clip-menu-and-linking',
+  'unlink audio': 'clip-menu-and-linking',
+  'snap': 'snap-and-markers',
+  'add marker': 'snap-and-markers',
+  'new timeline': 'multiple-timelines',
+  'frame chat': 'frame-chat-and-assistant',
+  'assistant': 'frame-chat-and-assistant',
+  'open ai assistant': 'frame-chat-and-assistant',
+  'fill gap tool': 'editing-tools-and-ai',
+  'fill gap': 'editing-tools-and-ai',
+  'extend tool': 'trim-and-slip-tools',
+  'extend clip': 'trim-and-slip-tools',
+  'mask tool': 'editing-tools-and-ai',
+  'music tool': 'trim-and-slip-tools',
+  'sound effects library': 'editing-tools-and-ai',
+  'ai & stock media (pexels, pixabay)': 'editing-tools-and-ai',
+  'ai and stock media': 'editing-tools-and-ai',
+  'show inspector': 'clip-properties',
+  'caption style': 'clip-properties',
+  'caption preset': 'clip-properties',
+  'caption font': 'clip-properties',
+  'caption motion': 'clip-properties',
+  'caption language': 'clip-properties',
+  'generate captions': 'clip-properties',
+  'translate captions': 'clip-properties',
+  'captions: drag to move, drag edges to trim, shift-click to select several, delete, ctrl/cmd+c / v': 'clip-properties',
+  'export': 'export-and-publish',
+  'lower thirds': 'lower-thirds',
+  'lower thirds settings': 'lower-thirds',
+  'lead generator': 'lead-generator',
+  'lead generator settings': 'lead-generator',
+  'list builder': 'list-builder',
+  'list builder settings': 'list-builder',
+  'new project': 'project-and-media',
+  'project manager': 'project-and-media',
+  'elements': 'workspace-tabs',
+  'spaces': 'workspace-tabs',
+  'director': 'workspace-tabs',
+  'llm': 'workspace-tabs',
+  'publish': 'export-and-publish',
+  'analytics': 'export-and-publish',
+};
+for (const [label, clip] of Object.entries(HELP_CLIPS)) {
+  if (HELP[label]) HELP[label].video = clip;
+}
+
 export function resolveHelp(label: string | null | undefined): HelpEntry | null {
   if (!label) return null;
   const { key, shortcut } = helpKey(label);

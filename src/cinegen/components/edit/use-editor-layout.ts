@@ -9,7 +9,7 @@ function loadLayout(): EditorLayout {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return { ...DEFAULT_EDITOR_LAYOUT, ...JSON.parse(raw), ...(window.matchMedia?.('(max-width: 767px)').matches ? { sourceViewerVisible: false } : {}) };
   } catch {}
-  return DEFAULT_EDITOR_LAYOUT;
+  return window.matchMedia?.('(max-width: 767px)').matches ? { ...DEFAULT_EDITOR_LAYOUT, sourceViewerVisible: false } : DEFAULT_EDITOR_LAYOUT; // [remix] phones start single
 }
 
 function saveLayout(layout: EditorLayout): void {

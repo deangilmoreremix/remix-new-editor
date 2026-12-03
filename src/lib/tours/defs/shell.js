@@ -9,7 +9,7 @@ export default [
       { title: 'Welcome to SmartVideo', body: 'A quick tour of the app. It takes about a minute, and you can replay it any time from the <b>?</b> button at the top.', target: null },
       { title: 'Image tools', body: 'Image Studio, Edit, Upscale, Character, Product Shot and Brand: everything for pictures and brand content.', target: '[data-sidebar-group="Image"]', side: 'right', sidebar: true },
       { title: 'Video tools', body: 'Video, Cinema, Storyboard, Effects, Lip Sync, Avatar, Audio and more: generate and finish video here.', target: '[data-sidebar-group="Video"]', side: 'right', sidebar: true },
-      { title: 'Agents', body: 'AI agents that work for you: Video Agent, Director, Timeline editor, Workbench, Personalizer, Video Pages and the Website Builder.', target: '[data-sidebar-group="Agents"]', side: 'right', sidebar: true },
+      { title: 'AI Agents', body: 'AI agents that work for you: the Animation Agent, Motion Director and Director. Editors, Marketing and Utilities follow below.', target: '[data-sidebar-group="AI Agents"]', side: 'right', sidebar: true },
       { title: 'My Work', body: 'Everything you generate is saved to your Library automatically. Content keeps what you saved and uploaded.', target: '[data-sidebar-group="My Work"]', side: 'right', sidebar: true },
       { title: 'Apps, Explore and Templates', body: 'The top of the menu: Apps shows every tool at a glance, Explore is for inspiration, Templates are ready-made starts, and the Academy teaches the craft.', target: '[data-sidebar-item="apps"]', side: 'right', sidebar: true },
       { title: 'All apps', body: 'Click the logo any time to return to the Apps page.', target: '[aria-label="All apps"]', side: 'bottom', align: 'start' },

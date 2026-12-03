@@ -13,7 +13,7 @@
  * page's compositor can diff them and other overlays (pause prompt, List
  * Builder) are never cleared by mistake.
  */
-import { resolveToken, TOKEN_PATTERN } from '../../../components/personalize/tokenSchema.js';
+import { resolveTokensInText } from '../../../components/personalize/tokenSchema.js';
 import { personalizedImageLook } from '../../personalization/imageStyle.js';
 import { getAddon, addonOptions } from './registry.js';
 import { ensureFormFont } from './addonOverlay.js';
@@ -21,6 +21,7 @@ import { applyLottieEdits } from '../../../cinegen/lib/editor/stage2/lottie-edit
 import { buildLowerThirdLottie, lowerThirdFrame } from './lowerThirds.js';
 import { loadGlTransitions, createTransitionRenderer } from './glTransitionRenderer.js';
 import { ctaTarget } from './ctaLink.js';
+import { tokensToHtml } from './tokenChips.js';
 
 export const OVERLAY_TAG = 'overlay-clip';
 export const PERSONALIZED_PLACEHOLDER = '/static/images/personalized-image-placeholder.svg';
@@ -30,31 +31,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // ---------------------------------------------------------------- tokens
 
-/**
- * Resolve upstream token syntax against a personalization profile:
- *   {{firstname}}            value (any spelling resolveToken accepts)
- *   {{up firstname}}         upper-cased value
- *   {{d firstname "Friend"}} value, or the quoted fallback
- * Unresolved plain tokens are left as written so the editor shows them.
- */
-export function resolveOverlayText(text, profile) {
-  if (text == null) return '';
-  return String(text).replace(TOKEN_PATTERN, (match, raw) => {
-    const body = raw.trim();
-    const fallbackMatch = body.match(/^(?:d|default)\s+(\S+)\s+(["'])(.*)\2$/);
-    if (fallbackMatch) {
-      const value = profile ? resolveToken(profile, fallbackMatch[1]) : null;
-      return value ?? fallbackMatch[3];
-    }
-    const upMatch = body.match(/^(?:up|uppercase)\s+(\S+)$/);
-    if (upMatch) {
-      const value = profile ? resolveToken(profile, upMatch[1]) : null;
-      return value === null ? match : value.toUpperCase();
-    }
-    const value = profile ? resolveToken(profile, body) : null;
-    return value === null ? match : value;
-  });
-}
+/** Token resolution lives in tokenSchema.js (shared with Smart Speech and the personalization registry); re-exported under its original name. */
+export const resolveOverlayText = resolveTokensInText;
 
 /** http(s) and tel: only (upstream's "URL (Call-to-action)" accepted both). */
 export function safeHref(url) {
@@ -215,7 +193,9 @@ function buildText(opts, ctx) {
   });
   const span = document.createElement('span');
   span.className = 'personalizer-input';
-  span.textContent = resolveOverlayText(opts.text, ctx.profile);
+  const shown = resolveOverlayText(opts.text, ctx.profile);
+  // Editor preview: a token with no contact to fill it is shown as a chip, as upstream's editor does (the player and export keep the text).
+  if (ctx.editor && /\{\{/.test(shown)) span.innerHTML = tokensToHtml(shown); else span.textContent = shown;
   row.appendChild(wrapLink(span, opts, ctx.editor));
   inner.appendChild(row);
   el.appendChild(inner);
@@ -432,6 +412,11 @@ function hotspotPlaceholder(o) {
   return buildPlaceholder('hotspot', { title: `🎯 ${o.label || 'Hotspot'}`, sub: `Viewers click here · ${what} · not visible in the video` });
 }
 
+function pathPlaceholder(o) {
+  const names = ['1', '2', '3', '4'].map((n) => String(o[`choice${n}Label`] || '').trim()).filter(Boolean);
+  return buildPlaceholder('path', { title: `🔀 ${o.heading || 'Choose your path'}`, sub: `${names.join(' · ') || 'Add at least two choices'} · pauses the video on the published link` });
+}
+
 function designPlaceholder(o, ctx) {
   const texts = Object.values(o.slots || {})
     .map((v) => resolveOverlayText(String(v ?? ''), ctx.profile).replace(/\{\{[^}]*\}\}/g, '').trim())
@@ -446,6 +431,7 @@ function designPlaceholder(o, ctx) {
 const BUILDERS = {
   // Hotspot: clickable only on the published page, so in the editor it is a box you can place.
   'addon-hotspot': (o) => hotspotPlaceholder(o),
+  'addon-path-choice': (o) => pathPlaceholder(o),
   // Studio design: the player draws the design; this box lets you move and resize it.
   'overlay-studio-design': (o, ctx) => designPlaceholder(o, ctx || {}),
   'overlay-transition': (o) => buildOverlayTransition(o),
@@ -655,6 +641,8 @@ export function setOverlayPlaying(layer, playing) {
 export function playInAnimation(el, animation) {
   const a = animation || {};
   if (!a.in && !a.idle) return;
+  // replaying on the same element (Play after Pause): a leftover idle class would win over the entrance in the stylesheet
+  el.classList.remove('infinite', ...[a.in, a.idle].filter(Boolean));
   el.classList.add('animated');
   const startIdle = () => {
     if (a.in) el.classList.remove(a.in);

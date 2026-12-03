@@ -5,8 +5,17 @@ import socialPublishing, {
   YOUTUBE_CATEGORIES,
   getExternalUserId,
 } from '../../lib/socialPublishing';
+import {
+  SCHEDULE_PRESETS,
+  createScheduledPost,
+  resolveScheduleTime,
+  validateScheduleTime,
+} from '../../lib/socialSchedule';
 
 import { enhanceSocialPostText, TONALITIES } from '../../lib/socialPostEnhancer';
+// Pure payload builder (muapi field names and limits per platform), shared with the personalization publisher.
+import { toPublicThumbnailUrl } from '../../src/lib/socialThumbnail.js';
+import { buildPublishPayload } from '../../src/features/personalization/shared/api/socialPayloads';
 import openaiConfig from '../../lib/config/openaiConfig.js';
 // Same palette as the "Personalize this demo" window (black, lime accent, 22px shell), so every publishing window looks like one app.
 import { C } from '../../src/features/personalization/shared/personalization/guided/tokens';
@@ -34,6 +43,9 @@ import { seedThumbnailFieldsFromSocialCopy } from '../../lib/socialPublisherThum
 // sites; here we only read its `onApply({ imageUrl, revisedPrompt })` result
 // into local form state so a single thumbnail step drives the live preview.
 // ---------------------------------------------------------------------------
+
+// Platforms whose payload comes from the shared builder (YouTube, TikTok and Instagram have their own forms).
+const BUILDER_PLATFORMS = ['facebook'];
 
 const PLATFORM_BY_ID = Object.fromEntries(SOCIAL_PLATFORMS.map((p) => [p.id, p]));
 
@@ -417,8 +429,16 @@ function ThumbnailZone({
 
 // Simple platform chrome frames. Each renders the chosen thumbnail as the post
 // media plus a headline line + caption chrome. Lightweight & reactive.
-function DevicePreview({ platform, mediaUrl, form, thumbnail }) {
+// <img> cannot draw a video link (it shows a broken-image icon), so until a thumbnail is chosen a video shows its first frame.
+function PreviewMedia({ src, isVideo, radius }) {
+  const style = { width: '100%', height: '100%', objectFit: 'cover', borderRadius: radius, display: 'block' };
+  if (isVideo) return <video src={`${src}#t=0.1`} muted playsInline preload="metadata" style={style} />;
+  return <img src={src} alt="preview" style={style} />;
+}
+
+function DevicePreview({ platform, mediaUrl, mediaType, form, thumbnail }) {
   const img = thumbnail?.imageUrl || mediaUrl;
+  const isVideo = !thumbnail?.imageUrl && mediaType === 'video';
   const headline = (form.title || form.caption || '').split('\n')[0].slice(0, 60) || 'Your headline';
   const caption = (platform === 'youtube' ? form.description : form.caption) || '';
 
@@ -439,7 +459,7 @@ function DevicePreview({ platform, mediaUrl, form, thumbnail }) {
           <rect x="0" y="0" rx="34" fill={platform === 'tiktok' ? '#000' : '#1a1a1a'} stroke="#444" strokeWidth="1" />
           <foreignObject x="6" y="6" width={w - 12} height={h - 12} overflow="visible">
             <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: '100%', height: '100%', position: 'relative' }}>
-              <img src={img} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 26, display: 'block' }} />
+              <PreviewMedia src={img} isVideo={isVideo} radius={26} />
               <div style={{
                 position: 'absolute', bottom: 0, left: 0, right: 0,
                 background: 'linear-gradient(transparent,rgba(0,0,0,0.7))',
@@ -464,7 +484,7 @@ function DevicePreview({ platform, mediaUrl, form, thumbnail }) {
         <rect x="0" y="0" rx="14" fill="#1a1a1a" stroke="#333" strokeWidth="1" />
         <foreignObject x="4" y="4" width={w - 8} height={h - 8} overflow="visible">
           <div xmlns="http://www.w3.org/1999/xhtml" style={{ width: '100%', height: '100%', position: 'relative' }}>
-            <img src={img} alt="preview" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 12, display: 'block' }} />
+            <PreviewMedia src={img} isVideo={isVideo} radius={12} />
             {platform === 'youtube' && (
               <div style={{
                 position: 'absolute', top: 6, left: 6, right: 6,
@@ -516,6 +536,12 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
   const [lastResponseIds, setLastResponseIds] = useState({}); // field -> responseId
   const [errorMsg, setErrorMsg] = useState(null);
   const [resultUrl, setResultUrl] = useState('');
+  // When to publish: 'now' or a SCHEDULE_PRESETS id. Callers (e.g. the Smart
+  // Video Scheduler) open the modal with mode: 'schedule' to start on a preset.
+  const [scheduleMode, setScheduleMode] = useState(opts.mode === 'schedule' ? '1h' : 'now');
+  const [customWhen, setCustomWhen] = useState('');
+  const [scheduledFor, setScheduledFor] = useState(null);
+  const [noteMsg, setNoteMsg] = useState(''); // non-fatal follow-up result, e.g. the YouTube thumbnail
 
   const [enhancing, setEnhancing] = useState(null); // field currently being AI-enhanced
   const [renamingId, setRenamingId] = useState(null); // account id being renamed
@@ -537,6 +563,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
     caption: '',
     media_type: initialType === 'image' ? 'IMAGE' : 'VIDEO',
     placement: 'reels',
+    alt_placement: 'timeline', // Facebook
     share_to_feed: true,
     cover_url: '',
     thumb_offset: '',
@@ -555,7 +582,8 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
     setAccountsError(null);
     try {
       const list = await socialPublishing.listAccounts(externalUserId);
-      setAccounts(Array.isArray(list) ? list : []);
+      // Only platforms this window can publish to; accounts for others (connected in the muapi dashboard) are left out.
+      setAccounts(Array.isArray(list) ? list.filter((a) => PLATFORM_BY_ID[a.platform_name]) : []);
     } catch (e) {
       setAccountsError(e.message || 'Could not load connected accounts.');
     } finally {
@@ -788,9 +816,20 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
 
   const updateForm = (key, value) => setForm((f) => ({ ...f, [key]: value }));
 
+  // Facebook: build and validate with the shared per-platform builder.
+  const buildNewPlatform = useMemo(() => (platform) => buildPublishPayload({
+    platform,
+    accountId: selectedAccountId,
+    mediaUrl,
+    mediaType: mediaType === 'image' ? 'image' : 'video',
+    copy: { caption: form.caption, title: form.title, description: form.description },
+    settings: { placement: form.alt_placement },
+  }), [selectedAccountId, mediaUrl, mediaType, form]);
+
   const buildPayload = useMemo(() => {
     const platform = platformOfSelected;
-    return (platform) => {
+    return (platform, coverUrl = '') => {
+      if (BUILDER_PLATFORMS.includes(platform)) return buildNewPlatform(platform).payload || {};
       const base = { account_id: Number(selectedAccountId), media_url: mediaUrl };
       if (platform === 'youtube') {
         const tags = form.tags.split(',').map((t) => t.trim()).filter(Boolean);
@@ -822,13 +861,15 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         share_to_feed: !!form.share_to_feed,
       };
       if (form.caption.trim()) payload.caption = form.caption.trim();
-      if (form.cover_url.trim()) payload.cover_url = form.cover_url.trim();
+      // A hand-typed cover wins; otherwise the thumbnail from step 2 is the video's cover.
+      const cover = form.cover_url.trim() || coverUrl;
+      if (cover) payload.cover_url = cover;
       if (form.thumb_offset !== '' && Number(form.thumb_offset) >= 0) {
         payload.thumb_offset = Number(form.thumb_offset);
       }
       return payload;
     };
-  }, [selectedAccountId, mediaUrl, form, platformOfSelected]);
+  }, [selectedAccountId, mediaUrl, form, platformOfSelected, buildNewPlatform]);
 
   const handlePublish = useCallback(async () => {
     if (!isValidMediaUrl(mediaUrl)) {
@@ -848,14 +889,29 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       setErrorMsg('Add a thumbnail to make your post pop (your media preview still works without one).');
       return;
     }
+    if (BUILDER_PLATFORMS.includes(platform)) {
+      const built = buildNewPlatform(platform);
+      if (built.errors.length) {
+        setErrorMsg(built.errors.join(' '));
+        return;
+      }
+    }
 
     setStatus('publishing');
     setErrorMsg(null);
+    setNoteMsg('');
     setProgress('Submitting…');
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const result = await socialPublishing.publishAndPoll(platform, buildPayload(platform), {
+      const thumbUrl = form.thumbnail?.imageUrl || '';
+      let coverUrl = '';
+      if (platform === 'instagram' && form.media_type === 'VIDEO' && !form.cover_url.trim() && thumbUrl) {
+        setProgress('Uploading thumbnail…');
+        coverUrl = await toPublicThumbnailUrl(thumbUrl);
+        setProgress('Submitting…');
+      }
+      const result = await socialPublishing.publishAndPoll(platform, buildPayload(platform, coverUrl), {
         onStatus: (s) => setProgress(statusLabel(s)),
         signal: controller.signal,
       });
@@ -870,6 +926,29 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         result?.publish_id ||
         '';
       setResultUrl(typeof link === 'string' ? link : '');
+      // YouTube takes the thumbnail in a second call once the video exists (youtube-set-thumbnail).
+      // The video is already live, so a failure here is a note, never a failed publish.
+      let note = '';
+      if (platform === 'youtube' && thumbUrl) {
+        try {
+          setProgress('Setting thumbnail…');
+          const { extractYouTubeVideoId } = await import('../../src/features/personalization/shared/api/publishOrchestrator');
+          const videoId = extractYouTubeVideoId(result?.output || result);
+          if (!videoId) {
+            note = 'The thumbnail was not set because YouTube did not return the video ID. Set it in YouTube Studio.';
+          } else {
+            const thumbnailUrl = await toPublicThumbnailUrl(thumbUrl);
+            await socialPublishing.setYouTubeThumbnail(
+              { account_id: Number(selectedAccountId), video_id: videoId, thumbnail_url: thumbnailUrl },
+              { signal: controller.signal },
+            );
+            note = 'Thumbnail set on YouTube.';
+          }
+        } catch (thumbErr) {
+          note = `The thumbnail could not be set: ${thumbErr.message || thumbErr} (JPEG or PNG under 2 MB; custom thumbnails also need a verified YouTube channel).`;
+        }
+      }
+      setNoteMsg(note);
       setStatus('success');
       if (typeof opts.onPublished === 'function') {
         opts.onPublished({ platform, url: typeof link === 'string' ? link : '', raw: result });
@@ -878,7 +957,60 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       setErrorMsg(e.message || 'Publishing failed.');
       setStatus('error');
     }
-  }, [mediaUrl, selectedAccount, form, opts, buildPayload]);
+  }, [mediaUrl, selectedAccount, form, opts, buildPayload, buildNewPlatform]);
+
+  const handleSchedule = useCallback(async () => {
+    if (!isValidMediaUrl(mediaUrl)) {
+      setErrorMsg('Enter a valid public http(s) media URL.');
+      return;
+    }
+    if (!/^https:\/\//.test(mediaUrl)) {
+      setErrorMsg('Scheduled posts need an https media URL.');
+      return;
+    }
+    if (!selectedAccount) {
+      setErrorMsg('Select a destination account.');
+      return;
+    }
+    const platform = selectedAccount.platform_name;
+    if ((platform === 'youtube' || platform === 'tiktok') && !form.title.trim()) {
+      setErrorMsg(`${PLATFORM_BY_ID[platform]?.label || platform} requires a title.`);
+      return;
+    }
+    const when = resolveScheduleTime(scheduleMode, customWhen);
+    const timeError = validateScheduleTime(when);
+    if (timeError) {
+      setErrorMsg(timeError);
+      return;
+    }
+
+    setStatus('publishing');
+    setErrorMsg(null);
+    setProgress('Scheduling…');
+    try {
+      // buildPayload also carries account_id/media_url; the server stores those
+      // as their own columns and rebuilds the call from them.
+      const { account_id: _a, media_url: _m, ...payload } = buildPayload(platform);
+      const thumb = form.thumbnail?.imageUrl;
+      const post = await createScheduledPost({
+        platform,
+        accountId: selectedAccount.id,
+        mediaUrl,
+        thumbnailUrl: /^https:\/\//.test(thumb || '') ? thumb : null,
+        runAt: when,
+        payload,
+      });
+      setScheduledFor(when);
+      setStatus('scheduled');
+      if (typeof opts.onScheduled === 'function') opts.onScheduled({ platform, post });
+    } catch (e) {
+      setErrorMsg(e.message || 'Could not schedule the post.');
+      setStatus('error');
+    }
+  }, [mediaUrl, selectedAccount, form, opts, buildPayload, scheduleMode, customWhen]);
+
+  const isScheduling = scheduleMode !== 'now';
+  const handlePrimary = isScheduling ? handleSchedule : handlePublish;
 
   // --- draft / preview helpers ----------------------------------------------
   const handleSaveDraft = () => {
@@ -931,7 +1063,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       }
       if (e.key === 'Enter' && mod && !publishDisabled) {
         e.preventDefault();
-        handlePublish();
+        handlePrimary();
       }
       if ((e.key === 'g' || e.key === 'G') && mod && selectedAccount) {
         e.preventDefault();
@@ -941,7 +1073,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, enhancing, publishDisabled, selectedAccount]);
+  }, [form, enhancing, publishDisabled, selectedAccount, handlePrimary]);
 
   // --- render ---------------------------------------------------------------
 
@@ -1153,6 +1285,26 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
               )}
             </>
           )}
+
+          {platformOfSelected === 'facebook' && (
+            <>
+              <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 10 }}>
+                <textarea
+                  style={{ ...inputStyle, flex: 1, minHeight: 56, resize: 'vertical' }}
+                  placeholder="Caption (supports #hashtags)"
+                  value={form.caption}
+                  onChange={(e) => updateForm('caption', e.target.value)}
+                />
+                <EnhanceButton active={enhancing === 'caption'} disabled={!form.caption.trim()} onClick={() => handleEnhance('caption')} />
+                <RerollMenu field="caption" enhancing={enhancing} disabled={!form.caption.trim()} onReroll={handleReroll} currentText={form.caption} />
+              </div>
+              <select style={{ ...inputStyle, marginTop: 10 }} value={form.alt_placement} onChange={(e) => updateForm('alt_placement', e.target.value)}>
+                <option value="timeline">Timeline</option>
+                <option value="reels">Reels</option>
+                <option value="stories">Stories</option>
+              </select>
+            </>
+          )}
         </div>
       )}
 
@@ -1298,6 +1450,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
               <DevicePreview
                 platform={platformOfSelected}
                 mediaUrl={mediaUrl}
+                mediaType={mediaType}
                 form={form}
                 thumbnail={form.thumbnail}
               />
@@ -1319,6 +1472,7 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
       {status === 'success' && (
         <div role="status" style={{ color: C.green, fontSize: 14, margin: '0 0 12px', padding: '12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.35)', borderRadius: 10 }}>
           ✅ Published!
+          {noteMsg && <div style={{ marginTop: 6, fontSize: 13, opacity: 0.85 }}>{noteMsg}</div>}
           {resultUrl && (
             <div style={{ marginTop: 8 }}>
               <a href={resultUrl} target="_blank" rel="noreferrer" style={{ color: C.accent, textDecoration: 'underline', wordBreak: 'break-all' }}>
@@ -1326,6 +1480,21 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
               </a>
             </div>
           )}
+        </div>
+      )}
+
+      {status === 'success' && thumbWarning && (
+        <div role="status" style={{ color: '#fcd34d', fontSize: 13, margin: '0 0 12px', padding: '10px 12px', background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.35)', borderRadius: 10 }}>
+          {thumbWarning}
+        </div>
+      )}
+
+      {status === 'scheduled' && scheduledFor && (
+        <div role="status" style={{ color: C.green, fontSize: 14, margin: '0 0 12px', padding: '12px', background: 'rgba(34,197,94,0.1)', border: '1px solid rgba(34,197,94,0.35)', borderRadius: 10 }}>
+          🗓️ Scheduled for {scheduledFor.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.
+          <div style={{ marginTop: 6, fontSize: 12, opacity: 0.8 }}>
+            Your Muapi key is stored encrypted until this post has published, then removed.
+          </div>
         </div>
       )}
 
@@ -1338,6 +1507,43 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
 
       </div>
 
+      {/* When to publish */}
+      {status !== 'success' && status !== 'scheduled' && (
+        <div style={{ padding: '10px 28px 0' }}>
+          <div style={{ ...labelStyle, margin: '0 0 8px' }}>When</div>
+          <div role="radiogroup" aria-label="When to publish" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            {SCHEDULE_PRESETS.map((preset) => {
+              const active = scheduleMode === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setScheduleMode(preset.id)}
+                  style={{
+                    ...ghostBtn, minHeight: 34, padding: '0 12px', fontSize: 12,
+                    borderColor: active ? C.accent : undefined,
+                    color: active ? C.accent : undefined,
+                  }}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+          {scheduleMode === 'custom' && (
+            <input
+              type="datetime-local"
+              aria-label="Publish date and time"
+              value={customWhen}
+              onChange={(e) => setCustomWhen(e.target.value)}
+              style={{ ...inputStyle, marginTop: 8, maxWidth: 260 }}
+            />
+          )}
+        </div>
+      )}
+
       {/* Footer actions: secondary buttons, then the lime Publish button */}
       <div style={{
         display: 'flex', gap: 10, justifyContent: 'flex-end', alignItems: 'center', marginTop: 8, padding: '14px 28px',
@@ -1347,11 +1553,13 @@ const SocialPublishModal = ({ options = {}, handleClose }) => {
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleSaveDraft}>Save draft (⌘S)</button>
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px', opacity: canPreview ? 1 : 0.5 }} disabled={!canPreview} onClick={() => setActiveStep('preview')}>Preview</button>
         <button type="button" style={{ ...ghostBtn, minHeight: 40, padding: '0 16px' }} onClick={handleClose}>Close</button>
-        {status === 'success' ? (
+        {status === 'success' || status === 'scheduled' ? (
           <button type="button" style={primaryBtn(false)} onClick={handleClose}>Done</button>
         ) : (
-          <button type="button" style={primaryBtn(publishDisabled)} disabled={publishDisabled} onClick={handlePublish}>
-            {status === 'publishing' ? 'Publishing…' : 'Publish (⌘Enter)'}
+          <button type="button" style={primaryBtn(publishDisabled)} disabled={publishDisabled} onClick={handlePrimary}>
+            {status === 'publishing'
+              ? (isScheduling ? 'Scheduling…' : 'Publishing…')
+              : (isScheduling ? 'Schedule (⌘Enter)' : 'Publish (⌘Enter)')}
           </button>
         )}
       </div>

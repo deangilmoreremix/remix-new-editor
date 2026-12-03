@@ -7,10 +7,17 @@ import { useWorkspace } from '@cinegen/components/workspace/workspace-shell';
 import { usePublished, getClient } from '@cinegen/components/leads/use-publish';
 import { buildPublishState } from '@cinegen/lib/leads/publish-state';
 import { PublishedOverview } from '@cinegen/components/overview/published-overview';
+import { SampleAnalytics } from './sample-analytics';
+import { AccountAlerts } from './account-alerts';
+import { DemoVideos, DemoRestore, useDemosHidden } from './demo-videos';
 import { captureRowThumbnail } from '@cinegen/lib/leads/thumbnail';
 import { ensureProjectRow, linkVideoToProject, linkedProjectId, rowName } from '@cinegen/lib/leads/project-link';
+import { openCinegenFollowup } from '@cinegen/lib/leads/followup-project';
+import { OPEN_RETARGET_EVENT } from '@cinegen/lib/leads/open-retarget';
 // @ts-expect-error plain JS
 import { audienceTab, retargetTab, notificationsTab } from '../../../lib/editor/projectLibrary/projectTabs.js';
+// @ts-expect-error plain JS
+import { friendlyPublishError } from '../../../lib/editor/publish/guestMessages.js';
 // @ts-expect-error plain JS
 import { mountAnalyticsTab } from '../../../lib/editor/projectLibrary/analytics/mountAnalyticsTab.jsx';
 import '../../../../styles/smartvideo-analytics.css';
@@ -21,6 +28,43 @@ type View = 'analytics' | 'audience' | 'retarget' | 'notifications';
 const VIEWS: [View, string][] = [['analytics', 'Analytics'], ['audience', 'Audience'], ['retarget', 'Retarget'], ['notifications', 'Alerts']];
 const OPEN_FLAG = 'remix_open_projects'; // set by the header bell
 
+/**
+ * Analytics for someone publishing without an account. There is no cloud project row to link, so the existing Analytics view is
+ * mounted straight onto the published video (found by its id); Audience, Retarget and Alerts need an account.
+ */
+function GuestAnalytics({ pub, onPublish }: { pub: ReturnType<typeof usePublished>; onPublish: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!host.current || !pub.id) return undefined;
+    let stop: (() => void) | null = null; let cancelled = false;
+    const panel = document.createElement('div');
+    host.current.replaceChildren(panel);
+    getClient().then((client) => {
+      if (cancelled) return;
+      stop = mountAnalyticsTab(panel, { project: { id: null, name: pub.title, videoId: pub.id }, card: { id: null, published: true, publishedId: pub.id } }, { client, onPublish });
+    }).catch((e: Error) => {
+      if (cancelled) return;
+      const msg = document.createElement('p');
+      msg.textContent = friendlyPublishError(e, 'Analytics is not available right now.');
+      const again = document.createElement('button');
+      again.type = 'button'; again.className = 'cg-analytics__btn'; again.textContent = 'Try again';
+      again.addEventListener('click', () => setAttempt((n) => n + 1));
+      panel.replaceChildren(msg, again);
+    });
+    return () => { cancelled = true; try { stop?.(); } catch { /* already unmounted */ } };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- remount only for a different video, or when the viewer retries
+  }, [pub.id, attempt]);
+  return (
+    <>
+      <p className="cg-analytics__toast" role="note" data-testid="guest-analytics-note">
+        You are viewing analytics without an account. Audience, Retarget and Alerts need an account; sign in to use them and to keep your videos.
+      </p>
+      <div ref={host} className="cg-analytics__host" data-testid="guest-analytics" />
+    </>
+  );
+}
+
 export function AnalyticsTab() {
   const { state, projectId, dispatch } = useWorkspace();
   const pub = usePublished();
@@ -30,6 +74,8 @@ export function AnalyticsTab() {
   const [toast, setToast] = useState('');
   const [rowId, setRowId] = useState<string | null>(null); // this timeline's project row (one per published timeline)
   const [retry, setRetry] = useState(0);
+  const [demosHidden] = useDemosHidden();
+  const [demoId, setDemoId] = useState<string | null>(null); // the demo video that is open (its own Analytics screen), if any
   const hostRef = useRef<HTMLDivElement>(null);
   const tl = state.timelines.find((t) => t.id === state.activeTimelineId) ?? state.timelines[0];
   const latest = useRef({ tl, state, title: pub.title }); latest.current = { tl, state, title: pub.title };
@@ -38,7 +84,7 @@ export function AnalyticsTab() {
 
   // The header bell opens the alerts for the project that is open.
   useEffect(() => {
-    try { if (sessionStorage.getItem(OPEN_FLAG)) { sessionStorage.removeItem(OPEN_FLAG); setView('notifications'); } } catch { /* storage unavailable */ }
+    try { const flag = sessionStorage.getItem(OPEN_FLAG); if (flag) { sessionStorage.removeItem(OPEN_FLAG); setView(flag === 'retarget' ? 'retarget' : 'notifications'); } } catch { /* storage unavailable */ }
   }, []);
 
   // Bell clicked while this tab is already open: the shell only re-selects this tab, so switch the sub-view here too.
@@ -46,6 +92,13 @@ export function AnalyticsTab() {
     const open = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } setOpts({}); setView('notifications'); };
     window.addEventListener('remix:open-projects', open);
     return () => window.removeEventListener('remix:open-projects', open);
+  }, []);
+
+  // The header's Retarget button, clicked while this tab is already open (when it was not, the flag above carries 'retarget').
+  useEffect(() => {
+    const open = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } setOpts({}); setView('retarget'); };
+    window.addEventListener(OPEN_RETARGET_EVENT, open);
+    return () => window.removeEventListener(OPEN_RETARGET_EVENT, open);
   }, []);
 
   // Make sure the published video is tied to this project (older publications were not).
@@ -88,6 +141,7 @@ export function AnalyticsTab() {
       navigate: (page: string) => import('../../../lib/router.js').then((m) => m.navigate(page)),
       onToast: (msg: string) => setToast(msg),
       onUnreadChanged: () => window.dispatchEvent(new Event('remix:notifications-changed')),
+      openFollowup: openCinegenFollowup, // Create follow-up builds a CineGen project and opens it (the classic editor keeps the Personalizer handoff)
     };
     let stop: (() => void) | null = null; let cancelled = false;
     if (view === 'analytics') {
@@ -108,10 +162,14 @@ export function AnalyticsTab() {
     return () => { cancelled = true; try { stop?.(); } catch { /* already unmounted */ } };
   }, [view, opts, linked, rowId, pub.id, dispatch, openView]);
 
-  const empty = (title: string, text: string) => (
+  const empty = (title: string, text: string, sample = false) => (
     <>
       <div className="cg-analytics__empty"><h3>{title}</h3><p>{text}</p>
         <button type="button" className="cg-analytics__btn" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Open Publish &amp; Leads</button></div>
+      {/* Nothing to measure yet: show what this tab will look like, clearly labelled as sample data. */}
+      {sample && <SampleAnalytics />}
+      {/* Alert preferences and push belong to the account: reachable before anything is published. */}
+      {pub.signedIn && <AccountAlerts />}
       {/* Not published yet: still show how all your published videos are doing. */}
       {pub.signedIn && <PublishedOverview onPublish={() => dispatch({ type: 'SET_TAB', tab: 'leads' })} />}
     </>
@@ -123,9 +181,17 @@ export function AnalyticsTab() {
 
   return (
     <div className="cg-analytics" data-testid="analytics-tab">
-      {!pub.signedIn ? empty('Sign in to see analytics', 'Viewer data belongs to your account.')
+      {/* [remix] Three demo videos with sample viewers, so the screens can be tried before anything is published. */}
+      {demosHidden ? <DemoRestore /> : <DemoVideos openId={demoId} onOpen={setDemoId} />}
+      {!demosHidden && demoId ? null
+        : pub.guest ? (
+          !pub.loaded ? <div className="cg-analytics__empty" aria-busy="true"><p>Loading…</p></div>
+            : !pub.info ? empty('Publish this video first', 'Viewer data is collected on the published video page. Publish it, share the link, and plays, watch time, clicks and forms show up here. No account needed.', true)
+              : <GuestAnalytics pub={pub} onPublish={() => dispatch({ type: 'SET_TAB', tab: 'leads' })} />
+        )
+        : !pub.signedIn ? empty('Sign in to see analytics for your own videos', 'Viewer data belongs to your account. Until then, open a demo video above or look at the sample below to see what Analytics and Heatmaps show.', true)
         : !pub.loaded || linked === 'checking' ? <div className="cg-analytics__empty" aria-busy="true"><p>Loading…</p></div>
-        : !pub.info ? empty('Publish this video first', 'Viewer data is collected on the published video page. Publish it, share the link, and plays, watch time, clicks and forms show up here.')
+        : !pub.info ? empty('Publish this video first', 'Viewer data is collected on the published video page. Publish it, share the link, and plays, watch time, clicks and forms show up here.', true)
         : linked === 'unavailable' ? failed(toast || 'This project could not be linked to its published video.')
         : (
           <>

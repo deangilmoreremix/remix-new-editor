@@ -15,10 +15,15 @@ const ALLOWED_FILES = new Set([
   'src/lib/models.js', 'src/lib/muapi/liveModels.json', 'src/features/personalization/packages/studio/src/models.js',
   'src/cinegen/adapters/web-elevenlabs.ts', 'src/cinegen/__tests__/adapters/elevenlabs.test.ts', SELF,
   'src/cinegen/components/edit/stage4/local-audio-panel.tsx', // Kokoro's own voice id (am_puck), a value the speech model needs
+  'src/lib/editor/agent/localVoices.js', // the same Kokoro voice list for Smart Speech's Local voice (am_puck is the id the model needs)
+  'styles/page-editor-theme.css', // skins the editor library through its own CSS variable names (--puck-color-*), which are not ours to rename
 ]);
 const TEXT = /\.(js|jsx|ts|tsx|mjs|cjs|css|json|md|html)$/;
 const ROOTS = ['src', 'styles', 'scripts', 'docs', 'netlify', 'public'];
 const SKIP_DIR = new Set(['node_modules', '.git']);
+// Not source we write: base64-encoded fonts (random letters can spell the word, e.g. "…PPUckhjY…") and the SmartWarmupAI app's
+// build output (gitignored; only present after a local build, and its bundled word list includes the word).
+const SKIP_PATHS = ['src/lib/captionStudio/fonts/data', 'public/smartwarmupai-app'];
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -37,7 +42,7 @@ describe('the old landing-editor name is gone from the code', () => {
   for (const r of ROOTS) {
     for (const file of walk(join(root, r))) {
       const rel = relative(root, file);
-      if (ALLOWED_FILES.has(rel)) continue;
+      if (ALLOWED_FILES.has(rel) || SKIP_PATHS.some((p) => rel.startsWith(`${p}/`))) continue;
       if (WORD.test(rel.split('/').pop())) names.push(rel);
       if (!TEXT.test(file) || statSync(file).size > 2_000_000) continue;
       const text = readFileSync(file, 'utf8')

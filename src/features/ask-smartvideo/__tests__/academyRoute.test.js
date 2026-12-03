@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { initRouter, navigate, getCurrentPage, academyKey } from '../../../lib/router.js';
-import { ACADEMY_TRACKS, ACADEMY_LESSONS } from '../../../data/academy/catalog.js';
+import { ACADEMY_TRACKS, ACADEMY_LESSONS } from '../../../data/academy/catalogExtended.js';
 import { STUDIO_ACADEMY, academyLessonUrl, academyTrackUrl } from '../../../data/askAcademyMap.js';
 
 const index = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../data/askIndex.json'), 'utf8'));
@@ -44,6 +44,12 @@ describe('academy route', () => {
     expect(academyKey('academy/track/02-ai-filmmaking')).toBe('academy');
     expect(academyKey('image')).toBe('image');
     expect(academyKey('academyfoo')).toBe('academyfoo');
+  });
+
+  it('opens nested SmartWarmupAI Help deep links in the studio, not the placeholder', () => {
+    expect(academyKey('smartwarmupai/help/guides/mailboxes/')).toBe('smartwarmupai');
+    expect(academyKey('smartwarmupai/help')).toBe('smartwarmupai');
+    expect(academyKey('smartwarmupaifoo')).toBe('smartwarmupaifoo');
   });
 
   it('mounts the Academy hub for #/academy', async () => {

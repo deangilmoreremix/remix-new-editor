@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
+import { STEPS } from '../components/modals/template-generator/rules.js';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import fixture from './fixtures/template-video-catalog.json';
 import { TemplateGeneratorModal } from '../components/modals/TemplateGeneratorModal.jsx';
 import { createTemplateStore } from '../components/modals/template-generator/templates.js';
 import {
-  normalizeClip, normalizeCatalog, loadTemplateCatalog, searchTemplateClips, resetTemplateCatalogCache, orientationOf, TEMPLATE_CATALOG_URL,
+  normalizeClip, normalizeCatalog, loadTemplateCatalog, searchTemplateClips, resetTemplateCatalogCache, orientationOf, safeHttpUrl, TEMPLATE_CATALOG_URL,
 } from '../components/modals/template-generator/videoTemplates.js';
 
 // `fixture` is a small slice of real entries from the public demo-template-videos catalog.
@@ -39,7 +40,8 @@ describe('video templates catalog', () => {
     const ok = vi.fn(async () => ({ ok: true, json: async () => fixture }));
     await loadTemplateCatalog({ fetchImpl: ok }); await loadTemplateCatalog({ fetchImpl: ok });
     expect(ok).toHaveBeenCalledTimes(1);
-    expect(ok.mock.calls[0]).toEqual([TEMPLATE_CATALOG_URL]);
+    expect(ok.mock.calls[0][0]).toBe(TEMPLATE_CATALOG_URL);
+    expect(Object.keys(ok.mock.calls[0][1] || {})).toEqual(['signal']); // only an abort signal: no headers, no key, no body
     resetTemplateCatalogCache();
     const bad = vi.fn(async () => ({ ok: false, status: 503 }));
     await expect(loadTemplateCatalog({ fetchImpl: bad })).rejects.toThrow(/503/);
@@ -51,7 +53,7 @@ describe('Template Generator — Video templates in step 1', () => {
   afterEach(() => { document.body.innerHTML = ''; });
   const open = (extra = {}) => {
     const m = new TemplateGeneratorModal({ templateStore: createTemplateStore(memory()), stockSearch: async () => ({ items: [], hasMore: false }), templateCatalog: async () => catalog, ...extra });
-    m.open(); m.s.started = true; m.paint(); m.runSearch(true);
+    m.open(); m.s.started = true; m.s.step = STEPS.VIDEO; m.paint(); m.runSearch(true);
     return m;
   };
 
@@ -104,7 +106,7 @@ describe('Template Generator — real footage instead of text', () => {
   const make = (extra = {}) => new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateStore: createTemplateStore(memory()), stockSearch: async () => ({ items: [], hasMore: false }), templateCatalog: async () => catalog, ...extra });
 
   it('the selected strip shows each clip\'s real poster (and an animation\'s real still), not just its name', () => {
-    const m = make(); m.open(); m.s.started = true;
+    const m = make(); m.open(); m.s.started = true; m.s.step = STEPS.VIDEO;
     m.s.selectedVideos = [{ id: 'a', kind: 'video', source: 'template-video', title: 'Jet', url: 'https://x/a.webm', poster: 'https://x/a.webp', duration: 6 }, { id: 'b', kind: 'video', source: 'upload', title: 'Mine', url: 'https://x/b.mp4', duration: 5 }];
     m.s.selectedAnimations = [{ id: 'anim:1', source: 'animations', title: 'Bar chart', thumb: '/hyperframes/thumbs/bar-chart-race.jpg', duration: 6 }];
     m.paint();
@@ -117,18 +119,18 @@ describe('Template Generator — real footage instead of text', () => {
   });
 
   it('script cards and the script preview show real footage stills once the catalog is loaded, and none when it is not', async () => {
-    const m = make(); m.open(); m.s.started = true; m.s.step = 1; m.ui.scriptNiche = 'Luxury & Premium'; m.paint();
+    const m = make(); m.open(); m.s.started = true; m.s.step = STEPS.TEMPLATE; m.s.niche = 'Luxury & Premium'; m.paint();
     await vi.waitFor(() => expect(document.querySelector('.niche-script__still')).toBeTruthy());
     expect(document.querySelector('.niche-script__still').style.backgroundImage).toMatch(/posters\//);
     m.s.selectedVideos = [{ id: 'a', kind: 'video', source: 'x', title: 'A', url: 'https://x/a.mp4', poster: 'https://x/a.webp', duration: 5 }];
     m.setPopup({ kind: 'script', id: document.querySelector('.niche-script').dataset.id });
     expect(document.querySelectorAll('.tg-scene-stills span')).toHaveLength(1);                 // the user's own picked clips, in order
     // a niche with no fitting footage in the library gets no still, rather than a misleading one
-    m.ui.scriptNiche = 'Real Estate'; m.paint();
+    m.s.niche = 'Real Estate'; m.paint();
     expect(document.querySelectorAll('.niche-script').length).toBeGreaterThan(0);
     expect(document.querySelector('.niche-script__still')).toBeNull();
     m.destroy(); document.body.innerHTML = '';
-    const off = make({ templateCatalog: async () => { throw new Error('offline'); } }); off.open(); off.s.started = true; off.s.step = 1; off.ui.scriptNiche = 'Luxury & Premium'; off.paint();
+    const off = make({ templateCatalog: async () => { throw new Error('offline'); } }); off.open(); off.s.started = true; off.s.step = STEPS.TEMPLATE; off.s.niche = 'Luxury & Premium'; off.paint();
     await new Promise((r) => setTimeout(r, 30));
     expect(document.querySelector('.niche-script__still')).toBeNull();
     expect(document.querySelectorAll('.niche-script').length).toBeGreaterThan(0);          // the cards still work
@@ -144,5 +146,50 @@ describe('Template Generator — real footage instead of text', () => {
     expect(document.querySelector('.tg-start__collage')).toBeNull();
     expect(document.querySelector('[data-act="start"]')).toBeTruthy();
     off.destroy();
+  });
+});
+
+describe('catalog links and timeout', () => {
+  beforeEach(() => resetTemplateCatalogCache());
+  afterEach(() => vi.useRealTimers());
+
+  it('only http(s) pages are kept as links', () => {
+    expect(safeHttpUrl('https://example.com/post/1')).toBe('https://example.com/post/1');
+    expect(safeHttpUrl('http://example.com/')).toBe('http://example.com/');
+    ['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,<b>x</b>', 'vbscript:x', '//evil.example/x', '/relative', 'blob:https://x/1', '', null, undefined, 42].forEach((u) => expect(safeHttpUrl(u)).toBe(''));
+  });
+  it('a catalog entry with a javascript: credit link loses the link but keeps its name', () => {
+    const clip = normalizeClip({ id: 'x1', videoUrl: 'https://v.example/x.mp4', credit: { author: 'Ann', url: 'javascript:alert(1)' } });
+    expect(clip.pageURL).toBe('');
+    expect(clip.user).toBe('Ann');
+    expect(normalizeClip({ id: 'x2', videoUrl: 'https://v.example/y.mp4', credit: { url: 'https://example.com/p' } }).pageURL).toBe('https://example.com/p');
+  });
+  it('a catalog host that never answers fails after the timeout and is not cached', async () => {
+    vi.useFakeTimers();
+    const hang = vi.fn(() => new Promise(() => {}));
+    const first = loadTemplateCatalog({ fetchImpl: hang, timeoutMs: 1000 });
+    const caught = expect(first).rejects.toThrow(/took too long/);
+    await vi.advanceTimersByTimeAsync(1001);
+    await caught;
+    vi.useRealTimers();
+    const ok = vi.fn(async () => ({ ok: true, json: async () => fixture }));
+    await expect(loadTemplateCatalog({ fetchImpl: ok })).resolves.toBeTruthy(); // the next try asks again
+    expect(hang).toHaveBeenCalledTimes(1); expect(ok).toHaveBeenCalledTimes(1);
+  });
+  it('a host that sends headers but stalls on the body also times out, and is not cached', async () => {
+    vi.useFakeTimers();
+    const stall = vi.fn(async () => ({ ok: true, json: () => new Promise(() => {}) }));
+    const first = loadTemplateCatalog({ fetchImpl: stall, timeoutMs: 1000 });
+    const caught = expect(first).rejects.toThrow(/took too long/);
+    await vi.advanceTimersByTimeAsync(1001);
+    await caught;
+    vi.useRealTimers();
+    const ok = vi.fn(async () => ({ ok: true, json: async () => fixture }));
+    await expect(loadTemplateCatalog({ fetchImpl: ok })).resolves.toBeTruthy();
+  });
+  it('passes an abort signal to the request', async () => {
+    const ok = vi.fn(async () => ({ ok: true, json: async () => fixture }));
+    await loadTemplateCatalog({ fetchImpl: ok });
+    expect(ok.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
   });
 });
