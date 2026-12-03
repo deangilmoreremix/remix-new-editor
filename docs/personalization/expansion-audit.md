@@ -124,3 +124,28 @@ Consequences built into the product: the transcript editor defaults to the more 
 - Preview/export parity of the added voiceover track beyond the existing audio mixer's own tests.
 - Translation quality beyond one marketing sentence per pair, and any language pair other than the six listed.
 - Everything in "Not built in this change".
+
+### Modal parity with SmartVideo GO (added later)
+
+- The picker is now offered in **step 3 (Personalize)** and a "Your personalization options" block in **step 4 (Preview and approve)** says what is part of the approved video and what is a separate download, with the original/personalized speech compare when speech is built. Same component and tests in both apps (`guided/PersonalizationOptions.tsx`).
+- Ported to SmartVideo GO: "My templates" and the website brand kit; ported here: the "From the website" colour swatches. Both apps now show the raw footage on the Before side.
+- Still different on purpose: remix opens the host Smart Speech modal (it also offers paid voices, chosen explicitly), SmartVideo GO uses the in-panel local Kokoro voice. Colours are each app's own.
+- Not verified: the new blocks in a real browser with real built speech, translation or talking-photo output.
+
+
+## Browser test results (steps 3 and 4)
+
+Real Chromium, landing "Personalize this demo", each option ticked in step 3 and reviewed in step 4.
+
+| Option | Result |
+| --- | --- |
+| Spoken line through Smart Speech on Local, add, approve, stale after change | Pass |
+| Translate (en to fr, `{{business_name}}` resolved, "Separate download" in step 4) | Pass |
+| Talking photo practice (face found, "AI-generated" label, no upload) | Pass |
+| Batch speech (3 contacts, finished, Clear, interrupted batch offered again after reload) | Pass. Pause and Cancel were too fast to hit in the browser; covered by queue unit tests |
+| Transcript variables, build, add, A/B compare in step 4 | Pass with a generated speech clip (the demo clip only has music) |
+| Advanced editing, Overlays & Create shows the picker and panels; step 4 does not mount them twice | Pass |
+| Batch videos | Not run in a browser; unit tests only |
+| Anonymous visitor | Same flow with no bypass cookie; the app allows it, gating not otherwise probed |
+
+Bugs found and fixed: transcript editor used the opened demo instead of the video picked in step 2; the before/after comparison vanished when leaving step 3; step 4 asked for spoken audio when only translate was ticked.

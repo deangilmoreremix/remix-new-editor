@@ -1207,6 +1207,7 @@ export function LipSyncStudio() {
 
             const resolutions = getResolutionsForLipSyncModel(selectedModel);
             if (resolutions.length > 0) lipsyncParams.resolution = selectedResolution;
+            if (nativeAudio && model?.inputs?.native_audio) lipsyncParams.native_audio = true;
 
             const res = await muapi.processLipSync(lipsyncParams);
             if (res && res.url) {

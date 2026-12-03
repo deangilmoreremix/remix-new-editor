@@ -6,9 +6,10 @@ vi.mock('@ohb/shared/api/openai', () => ({ callOpenAIChat: vi.fn() }))
 import { callOpenAIChat } from '@ohb/shared/api/openai'
 import { personalizePrompt } from '../promptPersonalizer'
 import { clientFormFromBusiness } from '../DemoPersonalizeProvider'
-import { businessAddressLine, businessProofPromptLines, clientRatingLine, proofEnabled } from '../businessProof'
+import { businessAddressLine, businessProofPromptLines, clientRatingLine, proofEnabled, usableOpeningHours } from '../businessProof'
 import { AUTO_FILL_KEYS, autoFilledKeysOf, clearAutoFilledContent, mergeAutoFilledContent } from '../businessContentFromResearch'
 import { BusinessDetailsCard } from '../FinderEnhancements'
+import { FP, matchColor, tint } from '../finderPalette'
 import { EMPTY_ASSET_LIBRARY, EMPTY_CLIENT } from '../types'
 import type { BusinessDiscoveryRecord } from '../types'
 
@@ -73,6 +74,29 @@ describe('auto-fill merge/clear with the new facts', () => {
   })
 })
 
+describe('opening hours safety', () => {
+  it('rejects live open/closed status and anything carrying a phone number', () => {
+    expect(usableOpeningHours('Closed · Opens 8 AM Thu · (813) 879-0000')).toBeUndefined()
+    expect(usableOpeningHours('Open ⋅ Closes 11 PM')).toBeUndefined()
+    expect(usableOpeningHours('Opens 9 AM')).toBeUndefined()
+    expect(usableOpeningHours('Mo-Fr 09:00-17:00 (813) 555-0100')).toBeUndefined()
+    expect(usableOpeningHours('')).toBeUndefined()
+    expect(usableOpeningHours(undefined)).toBeUndefined()
+  })
+  it('keeps real schedules', () => {
+    expect(usableOpeningHours('Mo-Fr 08:30-16:30')).toBe('Mo-Fr 08:30-16:30')
+    expect(usableOpeningHours('Monday 9 AM-5 PM; Tuesday 9 AM-5 PM')).toBe('Monday 9 AM-5 PM; Tuesday 9 AM-5 PM')
+  })
+  it('does not autofill, show or prompt with a status line', () => {
+    const status = { ...maps, openingHours: 'Closed · Opens 8 AM Thu · (813) 879-0000' }
+    expect(clientFormFromBusiness(status).openingHours).toBeUndefined()
+    expect(businessProofPromptLines({ openingHours: status.openingHours })).toEqual([])
+    render(<BusinessDetailsCard business={status} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(status) }} />)
+    const text = screen.getAllByTestId('pz-business-details').at(-1)!.textContent || ''
+    expect(text).not.toMatch(/Hours|Closed|Opens 8/)
+  })
+})
+
 describe('business proof lines', () => {
   it('formats a rating and never invents one', () => {
     expect(clientRatingLine({ rating: '4.9', reviewCount: '120' })).toBe('4.9 ★ · 120 reviews')
@@ -133,6 +157,24 @@ describe('BusinessDetailsCard', () => {
     expect(card.textContent).toContain('OpenStreetMap + Google Maps')
     expect(screen.getByRole('link', { name: 'Open in Maps' }).getAttribute('href')).toBe(maps.placeUrl)
   })
+  it('puts an icon on every row and a header with the business name', () => {
+    render(<BusinessDetailsCard business={maps} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(maps) }} />)
+    const card = screen.getAllByTestId('pz-business-details').at(-1)!
+    expect(card.querySelectorAll('svg[aria-hidden="true"]').length).toBeGreaterThanOrEqual(8)
+    expect(card.querySelector('[data-testid="pz-details-header"]')?.textContent).toContain('Jackson Dental')
+  })
+  it('color-codes every row with its own tinted icon chip, and keeps the labels as text', () => {
+    render(<BusinessDetailsCard business={maps} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(maps) }} />)
+    const card = screen.getAllByTestId('pz-business-details').at(-1)!
+    const colors = Array.from(card.querySelectorAll('svg[aria-hidden="true"]')).map((n) => n.getAttribute('stroke'))
+    for (const c of [FP.category, FP.address, FP.phone, FP.website, FP.rating, FP.found]) expect(colors).toContain(c)
+    for (const word of ['Category', 'Address', 'Phone', 'Website', 'Rating', 'Found via']) expect(card.textContent).toContain(word)
+    // Header carries the business name plus the rating and source pills.
+    const header = card.querySelector('[data-testid="pz-details-header"]')!
+    expect(header.textContent).toContain('Jackson Dental')
+    expect(header.textContent).toContain('4.9')
+    expect(header.textContent).toContain('Maps')
+  })
   it('shows only what exists for an OSM-only business', () => {
     render(<BusinessDetailsCard business={osmOnly} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(osmOnly) }} />)
     const text = screen.getByTestId('pz-business-details').textContent || ''
@@ -140,5 +182,19 @@ describe('BusinessDetailsCard', () => {
     expect(text).not.toContain('Rating')
     expect(text).not.toContain('Hours')
     expect(text).toContain('OpenStreetMap')
+  })
+})
+
+describe('finder palette', () => {
+  it('tint converts hex to rgba and leaves non-hex alone', () => {
+    expect(tint('#ff8000', 0.5)).toBe('rgba(255, 128, 0, 0.5)')
+    expect(tint('red', 0.5)).toBe('red')
+  })
+  it('colors the match score by strength', () => {
+    expect(matchColor(88)).toBe(FP.open)
+    expect(matchColor(75)).toBe(FP.open)
+    expect(matchColor(62)).toBe(FP.lime)
+    expect(matchColor(41)).toBe(FP.hours)
+    expect(matchColor(undefined)).toBe(FP.hours)
   })
 })
