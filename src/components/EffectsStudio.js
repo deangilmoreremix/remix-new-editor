@@ -1253,7 +1253,7 @@ generateBtn.type = 'button';
       denoise_strength: advancedSettings.denoiseStrength,
       effect_strength: advancedSettings.effectStrength,
       cfg_scale: advancedSettings.cfgScale,
-      studioType: 'effects',
+      studioType: activeTab.type === 'i2i' ? 'effects-image' : 'effects',
     };
 
     let profiles = null;

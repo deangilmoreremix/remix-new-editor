@@ -375,4 +375,10 @@ describe('a burst of progress ticks creates one toast, and nothing is left on sc
     expect(open(s).map((el) => el.spans[1].textContent)).toEqual(['Export failed']); // the failure itself (a normal toast), no orphaned progress toast
     vi.useRealTimers();
   });
+  it('a running tick whose tab goes to the background while it waits for the claim sends no desktop alert', async () => {
+    const s = setup({ visible: true });
+    s.crossTab.claim = vi.fn(async () => { s.env.document.visibilityState = 'hidden'; return true; });
+    const out = await s.n.notify({ ...EVT, type: 'studio.export.progress', progress: 0.4, dedupe: 'bg1' }).shown;
+    expect(out.native).toBe(false); expect(s.sw.showNotification).not.toHaveBeenCalled();
+  });
 });

@@ -87,6 +87,7 @@ describe('every announced studio points at a real page', () => {
   });
   it('Template Studio and AI VFX jobs are announced (live and recovered)', () => {
     expect(jobEvents('template-studio', { rid: 'r', url: 'u' })).toMatchObject({ type: 'studio.template_studio.completed', route: '/templates' });
+    expect(jobEvents('effects-image', { rid: 'r', url: 'u' })).toMatchObject({ type: 'studio.effects_image.completed', category: 'image_production', title: 'Effects image ready' });
     expect(jobEvents('ai-vfx', { rid: 'r', error: 'x' })).toMatchObject({ type: 'studio.ai_vfx.failed', route: '/ai-vfx' });
   });
   it('failure and success events share the one job key family used by resumed jobs', () => {

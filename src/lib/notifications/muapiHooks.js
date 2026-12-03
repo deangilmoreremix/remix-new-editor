@@ -24,6 +24,7 @@ export const STUDIO_NOTICES = Object.freeze({
   avatar: { label: 'Avatar video', category: 'video_production', route: '/avatar' },
   lipsync: { label: 'Lip-sync video', category: 'video_production', route: '/lipsync' },
   effects: { label: 'Effects video', category: 'video_production', route: '/effects' },
+  'effects-image': { label: 'Effects image', category: 'image_production', route: '/effects' },
   edit: { label: 'Edit', category: 'image_production', route: '/edit' },
   'video-tools': { label: 'Video tool result', category: 'video_production', route: '/videotools' },
   commercial: { label: 'Product shot', category: 'image_production', route: '/commercial' },

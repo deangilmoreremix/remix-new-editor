@@ -153,7 +153,7 @@ export function createNotifier({
     }
     try {
       if (!(await (crossTab ? crossTab.claim(evt.key) : true))) return out; // another tab presents this one
-      if (isTick && (ended.has(evt.key) || toasts.has(evt.key))) return out;  // the job ended (or another tick won) while we waited
+      if (isTick && (ended.has(evt.key) || toasts.has(evt.key) || !visible())) return out;  // the job ended, another tick won, or the tab went to the background while we waited
       return await showNew(evt, prefs, text, out);
     } finally {
       if (isTick) starting.delete(evt.key);
