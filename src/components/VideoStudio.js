@@ -38,6 +38,7 @@ import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateReso
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { downloadMedia } from '../lib/resultActions/download.js';
 import { createResultBar } from './studio/resultBar.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { getCharacterReference, saveCharacterReference } from '../lib/characterConsistency.js';
@@ -1572,7 +1573,11 @@ generateBtn.type = 'button';
     const videoContainer = document.createElement('div');
     videoContainer.className = 'relative group';
 
-    const resultVideo = document.createElement('video');
+    // `plainVideo` is the studio's own element; `resultVideo` is whichever element shows the result (the shared viewer's <video>
+    // once it is up, the plain one if the viewer cannot start), so the caption, Render and scrubber code below keeps working.
+    const plainVideo = document.createElement('video');
+    let resultVideo = plainVideo;
+    let resultViewerHandle = null;
     resultVideo.className = 'max-h-[60vh] max-w-[80vw] rounded-3xl shadow-3xl border border-white/10 interactive-glow object-contain';
     resultVideo.controls = true;
     resultVideo.loop = true;
@@ -1699,6 +1704,14 @@ generateBtn.type = 'button';
         extendBtn.classList.toggle('hidden', continuationTargets.length === 0);
         extendBtn.textContent = continuationTargets.length === 1 ? `↗ ${continuationLabel(continuationTargets[0])}` : '↗ Extend / 4K';
 
+        // The finished video plays in the shared viewer (its own seek bar and frame stepping replace the plain scrubber).
+        releaseResultViewer(resultViewerHandle);
+        resultViewerHandle = null;
+        if (plainVideo.parentNode !== videoContainer) { videoContainer.querySelectorAll('.video-studio-result-viewer').forEach((h) => h.remove()); videoContainer.insertBefore(plainVideo, videoContainer.firstChild); }
+        resultVideo = plainVideo;
+        scrubberRow.classList.remove('hidden');
+        resultViewerHandle = upgradeResultVideo(plainVideo, { url: videoUrl, label: 'Generated video', holderClass: 'video-studio-result-viewer' });
+        if (resultViewerHandle) { resultVideo = resultViewerHandle.media; scrubberRow.classList.add('hidden'); }
         resultVideo.onloadeddata = () => {
             if (token !== canvasLoadToken) return;
             canvas.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
@@ -1707,7 +1720,7 @@ generateBtn.type = 'button';
             canvasControls.classList.remove('opacity-0');
             canvasControls.classList.add('opacity-100');
         };
-        resultVideo.src = videoUrl; // after onloadeddata is attached (load-token guard)
+        if (!resultViewerHandle) resultVideo.src = videoUrl; // after onloadeddata is attached (load-token guard); the viewer already set it
         captionSourceUrl = videoUrl;
         const shownEntry = generationHistory.find((e) => e.url === videoUrl);
         resultBar.setUrl(videoUrl, {
