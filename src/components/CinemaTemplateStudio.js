@@ -56,6 +56,7 @@ import { createAbortAwareGenerateButton, startGenerationProgress } from '../lib/
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
 import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 /**
  * Resolve the `W:H` aspect ratio for a generation request.
@@ -3223,7 +3224,12 @@ const firstChild = storyboardRoot.firstElementChild;
   // ================================
   // PREVIEW VIEW
   // ================================
+  // The finished video plays in the shared viewer; a re-render releases the last one (no leaks). Images stay an <img>.
+  let resultViewerHandle = null;
+
   function renderPreviewView() {
+    releaseResultViewer(resultViewerHandle);
+    resultViewerHandle = null;
     const preview = document.createElement('div');
     preview.className = 'flex-1 flex flex-col items-center justify-center p-8';
 
@@ -3288,11 +3294,12 @@ const firstChild = storyboardRoot.firstElementChild;
     actions.appendChild(retargetBtn);
 
     preview.appendChild(resultMedia);
+    if (isVideoOutput) resultViewerHandle = upgradeResultVideo(resultMedia, { url: generationResult || resultMedia.src, label: 'Generated video', holderClass: 'max-w-full' });
     // Frame scrubber (Video Studio).
     if (isVideoOutput) {
       const scrubberWrap = document.createElement('div');
       scrubberWrap.className = 'w-full max-w-3xl';
-      scrubberWrap.appendChild(createFrameScrubber(resultMedia));
+      scrubberWrap.appendChild(createFrameScrubber(resultViewerHandle?.media || resultMedia));
       preview.appendChild(scrubberWrap);
     }
     preview.appendChild(actions);
