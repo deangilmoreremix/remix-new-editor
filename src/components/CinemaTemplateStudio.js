@@ -16,6 +16,7 @@ import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
 import { segmentizeAll } from './studio/segmentedSelect.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { muapi } from '../lib/muapi.js';
 import { navigate } from '../lib/router.js';
 import { StoryboardStudio } from './StoryboardStudio.js';
@@ -302,7 +303,7 @@ export function CinemaTemplateStudio() {
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3" data-browse-actions>
         <button id="favorites-btn" data-filter="favorites" class="px-3 py-1.5 text-sm rounded-lg transition-colors flex items-center gap-2 ${browseFilter === 'favorites' ? 'bg-primary text-black font-bold' : 'bg-white/5 hover:bg-white/10 text-secondary'}">
           <span>❤️</span> <span class="favorites-label">Favorites${favCount > 0 ? ` (${favCount})` : ''}</span>
         </button>
@@ -318,6 +319,7 @@ export function CinemaTemplateStudio() {
     bannerRow.className = 'px-4 pt-4 shrink-0';
     // the page below already has its own heading (CINEMATIC TEMPLATES)
     bannerRow.appendChild(demoteBannerHeading(createStudioHeader('cinema-template', 'Cinema Template Studio', 'Ready-made cinematic templates: pick one, add your media and generate')));
+    header.querySelector('[data-browse-actions]').appendChild(createStudioVideoPagesButton({ studioId: 'cinema-template', getResult: () => generationResult || '', getAsset: () => ({ type: 'video' }) }));
     container.appendChild(bannerRow);
     container.appendChild(header);
 container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favorites'; render(); };

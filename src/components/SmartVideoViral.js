@@ -4,6 +4,7 @@ import { showToast } from '../lib/loading.js';
 import { navigate } from '../lib/router.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { MediaDetailView } from './MediaDetailView.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { YOUMIND_VIRAL_OVERFLOW } from '../data/youmindViralOverflow.js';
 
 const VPF_JSON_URL = 'https://raw.githubusercontent.com/Hanyuyu/visual-prompt-feed/main/data/prompts.json';
@@ -485,6 +486,7 @@ export function SmartVideoViral() {
   const modelSelect = controlsBar.querySelector('#viral-model');
   const sortSelect = controlsBar.querySelector('#viral-sort');
   const langToggle = controlsBar.querySelector('#viral-lang-toggle');
+  langToggle.after(createStudioVideoPagesButton({ studioId: 'viral' }));
   let catOptions = '';
   CATEGORIES.forEach(c => {
     catOptions += `<option value="${c}">${escapeHtml(CATEGORY_LABELS[c] || c.charAt(0).toUpperCase() + c.slice(1))}</option>`;
