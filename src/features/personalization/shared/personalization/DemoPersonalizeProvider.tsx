@@ -19,6 +19,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useRouter } from '@ohb/lib/navigation'
+import { personalizationRunNotice } from './runNotice'
 import PersonalizationModal from './PersonalizationModal'
 import { readHandoff, writeHandoff, TARGET_SLUG, type StudioTarget } from '@ohb/shared/crossStudio'
 import { SocialPublishContext } from '@ohb/components/SocialPublishProvider'
@@ -1573,6 +1574,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // and must never trigger a re-render; they are cleared on close so a stale
   // callback can never fire on the next open.
   const originStudioRef = useRef<string | null>(null)
+  const isOpenRef = useRef(false) // read by run notifications: the modal's own progress is on screen while it is open
   const initialAssetsRef = useRef<AssetLibrary | null>(null)
   const onCompleteRef = useRef<((completion: PersonalizationCompletion) => void) | null>(null)
   const returnToRef = useRef<StudioTarget | null>(null)
@@ -1829,6 +1831,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // Guided Simple Mode + free Remotion preview
   const [viewMode, setViewMode] = useState<PersonalizationViewMode>('simple')
+  const viewModeRef = useRef<PersonalizationViewMode>('simple')
+  viewModeRef.current = viewMode // notifications read the mode without making the run callbacks depend on it
+  isOpenRef.current = isOpen
   const [advancedTab, setAdvancedTab] = useState<AdvancedEditingTab>('client')
   const [advancedSections, setAdvancedSections] = useState<AdvancedEditingSections>(DEFAULT_ADVANCED_SECTIONS)
   const setAdvancedSection = useCallback((tab: AdvancedEditingTab, section: string) => {
@@ -5590,6 +5595,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
     setGeneration({ ...EMPTY_GENERATION_STATE, status: 'generating', progress: 5, progressMessage: 'Preparing assets...' })
     setResult(null)
+    const notice = personalizationRunNotice({ flow: 'generate', viewMode: viewModeRef.current, runId: `${source?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
     try {
       // Capabilities for the model this mode really calls (see optionsForGeneration).
@@ -5844,6 +5850,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setResult(resultWithPostProcessing)
       setResultTab('prompt')
       setGeneration({ ...EMPTY_GENERATION_STATE, status: 'complete', progress: 100, progressMessage: 'Complete' })
+      notice.complete({ kind: resultWithPostProcessing.type })
 
       // Register shared media
       const entry = registerSharedMedia({
@@ -5899,6 +5906,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       completeRun(resultWithPostProcessing, finalPrompt)
     } catch (error) {
       if (stale()) return
+      notice.fail(error, 'Generation')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
@@ -5950,6 +5958,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (!originalUrl || !postProcessingInput) return
 
     setGeneration({ ...EMPTY_GENERATION_STATE, status: 'generating', progress: 85, progressMessage: 'Retrying branding...' })
+    const notice = personalizationRunNotice({ flow: 'branding', viewMode: viewModeRef.current, runId: `${source?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
     try {
       const postResult = await applyPostProcessing({
@@ -5980,14 +5989,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       lastResultRef.current = updatedResult
       setResult(updatedResult)
       setGeneration({ ...EMPTY_GENERATION_STATE, status: 'complete', progress: 100, progressMessage: 'Branding updated' })
+      notice.complete({ kind: lastResult.type })
     } catch (error) {
+      notice.fail(error, 'Branding')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',
         errorMessage: error instanceof Error ? error.message : 'Branding retry failed',
       })
     }
-  }, [apiKey])
+  }, [apiKey, source?.id])
 
   // ── Guided Simple Mode + free preview actions ──────────────────────────────
   //
@@ -6462,6 +6473,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
     setResult(null)
     setResultTab('prompt')
+    const notice = personalizationRunNotice({ flow: 'final', viewMode: viewModeRef.current, runId: `${frozenSource?.id ?? 'p'}:${Date.now().toString(36)}`, isModalOpen: () => isOpenRef.current })
 
     // A render started in one modal session must never report into the next:
     // closePersonalize() moves restoreSessionRef on (and cancels the export).
@@ -6496,6 +6508,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           setGeneration({ ...EMPTY_GENERATION_STATE, status: 'idle' })
           return
         }
+        notice.fail(exported.error, 'Render')
         setGeneration({
           ...EMPTY_GENERATION_STATE,
           status: 'error',
@@ -6540,6 +6553,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         progress: 100,
         progressMessage: 'Branded video ready',
       })
+      notice.complete({ kind: 'video', downloaded: true }) // the file was handed to the device above
       // Hand the rendered result back to whoever opened the modal (studio
       // hand-off) and, when a return destination was requested, to that studio.
       completeRun(brandedResult, promptState.edited || promptState.personalized || promptState.original, {
@@ -6550,6 +6564,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       })
     } catch (error) {
       if (stale()) return
+      notice.fail(error, 'Render')
       setGeneration({
         ...EMPTY_GENERATION_STATE,
         status: 'error',

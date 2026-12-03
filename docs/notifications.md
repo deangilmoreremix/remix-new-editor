@@ -83,4 +83,34 @@ service-role only. Public landing pages cannot create notifications; their leads
   real device (see `docs/SETUP_CHECKLIST.md`, section 5).
 * Push text can appear on a lock screen. It contains an alert title and summary, never keys or tokens. Alerts that name a
   prospect (Video Outreach) still put that name in the summary; a "hide details on lock screen" option is not built yet.
-* Studio / export / personalization events are added in a follow-up (they call `notify()` from the shared choke points).
+* A job that runs in a tab (a generation the page polls, a browser render, an export) can notify only while that tab is alive. Only the
+  Lead Finder / Asset Finder website discovery runs on the server and reports with the tab closed.
+
+## Which events exist (and where they come from)
+
+Every event is recorded in the notification center. A toast / sound / desktop alert is shown only when the person is NOT looking at
+the thing (the tab is hidden, or they are on another page), so a studio that already shows its own result is never doubled.
+
+| Event | Hook (one place, not per studio) | Link |
+|---|---|---|
+| Image / video / audio / avatar / lip-sync / effects / cinema / product shot ready or failed | `src/lib/notifications/muapiHooks.js` wraps the `muapi` singleton once (installed from `Header.js`). Reported only for a job that really started; a cancellation says nothing; resumed jobs use the same key (`job:<requestId>`) | the Library (success), the studio (failure) |
+| A generation that finished while the page was closed | `resumePendingJobs` in `src/lib/pendingJobs.js` (same key, so recorded once; a recovered job that failed is now reported too) | the Library |
+| Timeline export (progress, ready, failed, batch with errors) | the export job state machine in `src/cinegen/adapters/web-api.ts` via `src/cinegen/lib/export/export-notify.ts` (it keeps running after leaving the Export tab) | the project |
+| Render queue and the Render page's export results | `renderQueueStore.js` (progress, completed, failed) and `RenderPage.js` (`renderNotice`, the same messages as before, now recorded) | `/render` |
+| Workflow run (one record per run, from the target node's last result; a quick success is not recorded) | `executeFromNodeOnce` in `src/cinegen/lib/workflows/execute.ts` via `run-notify.ts` | the project |
+| Personalization: video / image ready or failed (Simple and Advanced), branded render, branding retry, Recast, "Make video ready" batch | `DemoPersonalizeProvider.tsx`, `PersonalizationModal.tsx`, `recast/useRecastJob.ts` via `personalization/runNotice.ts` | `/personalizer` |
+| Landing page published | `updatePage` in `src/lib/landingPages/client.js` | the page (`/p/<id>`) |
+| Website discovery finished or failed (**works with the tab closed**, and can push to a phone) | `personalization-browser-discovery.cjs` through `_shared/discoveryAlert.cjs`; one alert per job from its final stored state; signed-out visitors' jobs are never announced | `/leadfinder` |
+
+Rules that apply to all of them: a notification never carries prompt text, a business name or a website address (push text can appear on a
+lock screen); links are same-site paths only; the file of a finished export is downloaded, never linked (it is a `blob:` URL that lives
+only in that tab); progress updates one toast at most once a second and records only the final state; a notification problem never
+reaches the feature that raised it.
+
+### Not covered yet
+* Generation alerts for jobs that finish on the server with no tab open (`muapi-webhook`): the webhook has no Clerk user id to notify.
+  Fixing that needs the client to store the Clerk id with the job first.
+* Social scheduler, Warmbly (opens, clicks, replies, bounces), booking and purchase confirmations, server-side workflow runs and
+  browser memory warnings: no backend event exists for them, so there is nothing real to notify about.
+* The personalization package keeps its own copy of the muapi client (`@ohb/packages/studio/src/muapi`); only Recast is covered there
+  (from its job hook). The other calls in that modal are covered by the run notices above.

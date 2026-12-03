@@ -85,6 +85,7 @@ import ImageEditorModal, {
   type PersonalizationImageEditorAsset,
 } from './image-editor/ImageEditorModal'
 import { makeDiscoveredAssetVideoReady } from './image-editor/batchVideoReady'
+import { personalizationRunNotice } from './runNotice'
 import { isImageEditSupported } from './image-editor/imageEditSupport'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredAssetGrid'
 import { ResumeProjectBanner } from './ResumeProjectBanner'
@@ -2750,6 +2751,8 @@ function ConfigurationView(props: any) {
       error: failures.length ? failures.join(' • ') : null,
     })
     batchVideoReadyRunningRef.current = false
+    // One record for the whole batch (the banner above is the live view while the modal is open).
+    personalizationRunNotice({ flow: 'assets', runId: `batch:${Date.now().toString(36)}`, isModalOpen: () => true }).batch({ count: selected.length, failed: failures.length })
   }, [clientForm.businessName, clientForm.industry, clientForm.name, discoveredAssets, setDiscoveredAssets])
 
     const advancedTabsDone: Partial<Record<AdvancedEditingTab, boolean>> = {
