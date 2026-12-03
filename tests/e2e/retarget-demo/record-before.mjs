@@ -231,6 +231,11 @@ await runScene('03-video-page', true, async (page, shot) => {
   await sleep(2500);
   await glide(page, page.getByRole('button', { name: '+ New page' }));
   await sleep(2500);
+  // The designs open first and say "No video yet"; the video is chosen next.
+  await caption(page, 'The designs open first. Choose the video for the page');
+  await sleep(2200);
+  await glide(page, page.getByRole('button', { name: 'Choose a video' }));
+  await sleep(2000);
   await caption(page, 'Upload a video');
   await page.locator('[data-video-chooser] input[type=file]').first().setInputFiles(PAGE_CLIP);
   await page.getByRole('button', { name: 'Change video' }).waitFor({ timeout: 60000 });
