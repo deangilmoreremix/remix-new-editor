@@ -50,6 +50,8 @@ export async function startTour(def, { onFinish = () => {}, replay = false } = {
     if (finished) return;
     finished = true;
     window.removeEventListener('hashchange', onRoute);
+    window.removeEventListener('popstate', onRoute);
+    window.removeEventListener('sv:route-changed', onRoute);
     document.body.classList.remove('sv-tour-active');
     if (active?.id === def.id) active = null;
     if (isMobile()) setSidebar(false);
@@ -57,6 +59,8 @@ export async function startTour(def, { onFinish = () => {}, replay = false } = {
   };
   const onRoute = () => { abort.abort(); lastReason = 'route'; try { drv?.destroy(); } catch { /* ignore */ } finish('route'); };
   window.addEventListener('hashchange', onRoute);
+  window.addEventListener('popstate', onRoute);
+  window.addEventListener('sv:route-changed', onRoute);
   const controller = { stop: (reason = 'skipped') => { abort.abort(); lastReason = reason; try { drv?.destroy(); } catch { /* ignore */ } finish(reason); } };
   active = { id: def.id, controller };
 

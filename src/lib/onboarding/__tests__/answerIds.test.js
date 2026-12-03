@@ -25,8 +25,14 @@ describe('funnel answer ids are never dropped', () => {
         expect(normalizeEvent({ event: 'complete', seq: 2, props: { [field]: id } })?.props, `complete ${field}=${id}`).toEqual({ [field]: id });
       }
     }
-    const types = VIDEO_TYPES.map((t) => t.id); const tools = toolIds().slice(0, 40); // the saved list is capped at 40
+    const types = VIDEO_TYPES.map((t) => t.id); const tools = toolIds().slice(0, 12); // the event carries at most 12 studios (keeps props under the 512 B DB limit)
     expect(normalizeEvent({ event: 'complete', seq: 3, props: { types, tools, primary: tools[0] } }).props).toEqual({ types, tools, primary: tools[0] });
+  });
+  it('a complete event with every answer maxed out fits the 512 byte props limit', () => {
+    const types = VIDEO_TYPES.map((t) => t.id); const tools = toolIds().slice(0, 40);
+    const props = normalizeEvent({ event: 'complete', seq: 4, props: { goal: 'personal', team: '100+', volume: '100+', heard: 'other', types, tools, primary: tools[0], company: true, website: true, jobTitle: true } }).props;
+    expect(props.tools).toHaveLength(12);
+    expect(Buffer.byteLength(JSON.stringify(props))).toBeLessThanOrEqual(512);
   });
   it('still rejects anything that is not an id', () => {
     expect(safeProps({ v: 'Acme Corp' })).toEqual({});

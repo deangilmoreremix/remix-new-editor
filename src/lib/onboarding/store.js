@@ -166,7 +166,10 @@ export async function persistAppOnboarding(userId, a) {
 export async function needsOnboarding(userId, { guest = false } = {}) {
   if (!userId) return guest ? shouldPromptOnboarding(loadLocalAppOnboarding('')) : false; // signed-out: only for the ?dev test gate
   const local = loadLocalAppOnboarding(userId);
-  if (local && !shouldPromptOnboarding(local)) return false;
+  if (local && !shouldPromptOnboarding(local)) {
+    void loadBestAppOnboarding(userId).catch(() => {}); // finished: no prompt, but refresh studio picks from the account in the background
+    return false;
+  }
   return shouldPromptOnboarding(await loadBestAppOnboarding(userId));
 }
 

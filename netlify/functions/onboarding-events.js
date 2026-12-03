@@ -53,7 +53,7 @@ function shapeProps(event, p) {
   } else if (event === 'complete') {
     for (const k of ['goal', 'team', 'volume', 'heard', 'primary']) { const v = choice(p[k]); if (v) o[k] = v; }
     const types = choices(p.types, 8); if (types) o.types = types;
-    const tools = choices(p.tools, 40); if (tools) o.tools = tools;
+    const tools = choices(p.tools, 12); if (tools) o.tools = tools;
     for (const k of ['company', 'website', 'jobTitle']) if (typeof p[k] === 'boolean') o[k] = p[k];
   } else if (event === 'leave' || event === 'skip_step') {
     if (TO.has(p.to)) o.to = p.to;

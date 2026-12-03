@@ -65,6 +65,16 @@ describe('tour runner', () => {
     expect(onFinish).toHaveBeenCalledWith('route', expect.anything());
     expect(isTourActive()).toBe(false);
   });
+  it('stops on clean-URL navigation (popstate and the app route event), not only hashchange', async () => {
+    for (const ev of ['popstate', 'sv:route-changed']) {
+      add('<button id="a">A</button>');
+      const onFinish = vi.fn();
+      await startTour({ id: `t-${ev}`, steps: [{ title: 'A', body: '', target: '#a' }] }, { onFinish });
+      window.dispatchEvent(new Event(ev));
+      expect(onFinish, ev).toHaveBeenCalledWith('route', expect.anything());
+      expect(isTourActive()).toBe(false);
+    }
+  });
   it('does not start when no target exists, and never clicks anything', async () => {
     const onFinish = vi.fn();
     const res = await startTour({ id: 't4', steps: [{ title: 'x', body: '', target: '#nothing' }] }, { onFinish });

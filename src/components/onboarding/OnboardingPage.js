@@ -70,7 +70,7 @@ export async function mountOnboardingPage(host, { redo = false } = {}) {
     onFinish: async (a) => {
       track('complete', {
         props: {
-          goal: a.goal, team: a.team, volume: a.volume, heard: a.heard, types: a.videoTypes, tools: a.tools, primary: a.primaryTool,
+          goal: a.goal, team: a.team, volume: a.volume, heard: a.heard, types: a.videoTypes, tools: (a.tools || []).slice(0, 12), primary: a.primaryTool,
           company: !!a.company, website: !!a.website, jobTitle: !!a.jobTitle,
         },
       });
