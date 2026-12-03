@@ -9,6 +9,7 @@ import { clientFormFromBusiness } from '../DemoPersonalizeProvider'
 import { businessAddressLine, businessProofPromptLines, clientRatingLine, proofEnabled, usableOpeningHours } from '../businessProof'
 import { AUTO_FILL_KEYS, autoFilledKeysOf, clearAutoFilledContent, mergeAutoFilledContent } from '../businessContentFromResearch'
 import { BusinessDetailsCard } from '../FinderEnhancements'
+import { FP, matchColor, tint } from '../finderPalette'
 import { EMPTY_ASSET_LIBRARY, EMPTY_CLIENT } from '../types'
 import type { BusinessDiscoveryRecord } from '../types'
 
@@ -160,7 +161,19 @@ describe('BusinessDetailsCard', () => {
     render(<BusinessDetailsCard business={maps} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(maps) }} />)
     const card = screen.getAllByTestId('pz-business-details').at(-1)!
     expect(card.querySelectorAll('svg[aria-hidden="true"]').length).toBeGreaterThanOrEqual(8)
-    expect(card.querySelector('[data-testid="pz-details-header"]')?.textContent).toBe('Jackson Dental')
+    expect(card.querySelector('[data-testid="pz-details-header"]')?.textContent).toContain('Jackson Dental')
+  })
+  it('color-codes every row with its own tinted icon chip, and keeps the labels as text', () => {
+    render(<BusinessDetailsCard business={maps} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(maps) }} />)
+    const card = screen.getAllByTestId('pz-business-details').at(-1)!
+    const colors = Array.from(card.querySelectorAll('svg[aria-hidden="true"]')).map((n) => n.getAttribute('stroke'))
+    for (const c of [FP.category, FP.address, FP.phone, FP.website, FP.rating, FP.found]) expect(colors).toContain(c)
+    for (const word of ['Category', 'Address', 'Phone', 'Website', 'Rating', 'Found via']) expect(card.textContent).toContain(word)
+    // Header carries the business name plus the rating and source pills.
+    const header = card.querySelector('[data-testid="pz-details-header"]')!
+    expect(header.textContent).toContain('Jackson Dental')
+    expect(header.textContent).toContain('4.9')
+    expect(header.textContent).toContain('Maps')
   })
   it('shows only what exists for an OSM-only business', () => {
     render(<BusinessDetailsCard business={osmOnly} client={{ ...EMPTY_CLIENT, ...clientFormFromBusiness(osmOnly) }} />)
@@ -169,5 +182,19 @@ describe('BusinessDetailsCard', () => {
     expect(text).not.toContain('Rating')
     expect(text).not.toContain('Hours')
     expect(text).toContain('OpenStreetMap')
+  })
+})
+
+describe('finder palette', () => {
+  it('tint converts hex to rgba and leaves non-hex alone', () => {
+    expect(tint('#ff8000', 0.5)).toBe('rgba(255, 128, 0, 0.5)')
+    expect(tint('red', 0.5)).toBe('red')
+  })
+  it('colors the match score by strength', () => {
+    expect(matchColor(88)).toBe(FP.open)
+    expect(matchColor(75)).toBe(FP.open)
+    expect(matchColor(62)).toBe(FP.lime)
+    expect(matchColor(41)).toBe(FP.hours)
+    expect(matchColor(undefined)).toBe(FP.hours)
   })
 })

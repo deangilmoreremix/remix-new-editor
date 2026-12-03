@@ -97,6 +97,7 @@ import { C } from './guided/tokens'
 import { StockMediaPicker } from './StockMediaPicker'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
 import { applyFinderFilters } from './finderEnhancement'
+import { matchColor } from './finderPalette'
 import type { FinderFilters } from './finderEnhancement'
 
 // ── Design tokens: shared remix palette (see guided/tokens.ts) ──────────────
@@ -3317,7 +3318,7 @@ function ConfigurationView(props: any) {
                             <span style={ownershipBadgeStyle(business.ownership)}>{ownershipLabel(business.ownership)}</span>
                           )}
                           <div
-                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: C.cyan }}
+                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: matchColor(business.leadScore) }}
                             title={businessOpportunityTitle(business)}
                           >
                             {Math.round(business.leadScore || 0)}% match
