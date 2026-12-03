@@ -1,5 +1,6 @@
 import { NextResponse } from '../../../../shims/next-server'
 import { overpassHealth } from '../../../../src/server/businessDiscovery/overpassProvider'
+import { mapsHealth, mapsSourceEnabled } from '../../../../src/server/businessDiscovery/googleMapsProvider'
 import { nominatimHealth } from '../../../../src/server/businessDiscovery/nominatimSearchProvider'
 
 export const dynamic = 'force-dynamic'
@@ -22,7 +23,8 @@ export function summarizeProviders(
 }
 
 export async function GET() {
-  const providers = summarizeProviders(overpassHealth(), nominatimHealth())
+  const providers: Record<string, ProviderState> = summarizeProviders(overpassHealth(), nominatimHealth())
+  if (mapsSourceEnabled()) providers.maps = mapsHealth().state === 'ok' ? 'ok' : 'cooling-down'
   return NextResponse.json(
     { ok: true, providers, scope: 'this server instance', checkedAt: new Date().toISOString() },
     { headers: { 'Cache-Control': 'no-store' } },

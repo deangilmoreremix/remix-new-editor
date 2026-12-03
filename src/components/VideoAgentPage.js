@@ -404,6 +404,9 @@ export function VideoAgentPage() {
             browsePexelsVideos({
                 title: 'Use Sample Video',
                 studioName: 'VideoAgent',
+                button: pexelsVideoBtn,
+                attribution: pexelsVideoAttr,
+                onRemove: () => { videoUrl = null; renderVideoPreview(); loadStatus.textContent = ''; },
                 onSelect: (asset) => {
                     videoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
                     renderVideoPreview();

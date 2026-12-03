@@ -447,7 +447,7 @@ export function SmartVideoViral() {
   controlsBar.id = 'viral-controls';
   controlsBar.className = 'viral-controls-sticky w-full max-w-6xl mx-auto mb-4 px-4 md:px-0';
   controlsBar.innerHTML = `
-    <div class="flex flex-col sm:flex-row gap-3 items-stretch py-3">
+    <div class="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-stretch py-3">
       <div class="relative flex-1">
         <input id="viral-search" type="text" placeholder="Search prompts, tags, or authors… (press /)"
           class="w-full bg-card-bg/90 border border-zinc-700/80 rounded-xl px-4 py-2.5 pl-10 text-sm text-zinc-200 placeholder-zinc-400 focus:border-primary focus:outline-none transition-all" />
@@ -794,7 +794,7 @@ export function SmartVideoViral() {
                ${catTags.map(c => `<span class="text-[9px] px-1.5 py-0.5 bg-white/5 border border-zinc-700/80 rounded text-zinc-400">${escapeHtml(CATEGORY_LABELS[c] || c)}</span>`).join('')}
              </div>
            ` : ''}
-            <div class="mt-auto flex gap-2">
+            <div class="mt-auto flex flex-wrap gap-2">
               <button class="copy-prompt-btn btn-primary-modern" data-id="${item.imglumeId}" title="Copy prompt to clipboard">Copy Prompt</button>
               <button class="personalize-demo-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Personalize this demo for a business" aria-haspopup="dialog">Personalize This Demo</button>
               <button class="create-style-btn btn-secondary-modern" data-id="${item.imglumeId}" title="Create this style in studio">Create This Style</button>

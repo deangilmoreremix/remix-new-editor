@@ -1,3 +1,4 @@
+import type { AttachedImage } from './attachments'
 import {
   AGENT_SYSTEM_PROMPT,
   AGENT_TOOLS,
@@ -129,6 +130,8 @@ export interface AgentRunInput {
   onProgress?: (event: AgentProgressEvent) => void
   /** Prior conversation turns from previous runs in this session. Injected after the preamble so the model has full context without re-reading every file. */
   history?: LlmMessage[]
+  /** Pictures the user attached to this request. Sent to the model with the main prompt (only models that read images should be given any). */
+  images?: AttachedImage[]
   /** Current project id — required for backend (set_schema) operations. */
   projectId?: string
   /** True when this project has a connected Supabase backend. */
@@ -204,6 +207,20 @@ interface LlmContentBlock {
   /** For type 'thinking' (Anthropic extended thinking — must be replayed). */
   thinking?: string
   signature?: string
+}
+
+/**
+ * Replace picture data in saved conversation history with a short note, so base64 images are not stored
+ * with the project or re-sent on every later turn.
+ */
+export function stripImagesFromHistory(history: LlmMessage[]): LlmMessage[] {
+  const hasImage = (m: LlmMessage) => Array.isArray(m.content) && m.content.some((b) => b.type === 'image')
+  if (!history.some(hasImage)) return history
+  return history.map((m) =>
+    hasImage(m) && Array.isArray(m.content)
+      ? { ...m, content: m.content.map((b): LlmContentBlock => (b.type === 'image' ? { type: 'text', text: '[an attached picture was shown here]' } : b)) }
+      : m,
+  )
 }
 
 interface ToolCall {
@@ -1187,16 +1204,22 @@ export async function runOpenThornAgent(input: AgentRunInput): Promise<AgentRunR
   }
 
   // Main user prompt
+  const mainPrompt = buildUserPrompt(
+    input.prompt,
+    input.title,
+    input.files,
+    mode,
+    isNewProject,
+    smallRefine,
+  )
   messages.push({
     role: 'user',
-    content: buildUserPrompt(
-      input.prompt,
-      input.title,
-      input.files,
-      mode,
-      isNewProject,
-      smallRefine,
-    ),
+    content: input.images?.length
+      ? [
+          { type: 'text', text: mainPrompt },
+          ...input.images.map((img): LlmContentBlock => ({ type: 'image', image: { base64: img.base64, mediaType: img.mediaType } })),
+        ]
+      : mainPrompt,
   })
 
   let turnCount = 0

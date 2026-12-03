@@ -8,10 +8,13 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { layoutOnVideo } from '../preview/designAddons'
 import { buildCtaSuggestions, ratingLine } from '../preview/ctaSuggestions'
+import { clientRatingLine, proofEnabled, ratingSourceLabel } from '../businessProof'
 import { designPrimarySlotUpdates } from '../preview/designSlots'
 import { C, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, softPanelStyle } from './tokens'
 import { ColorField } from './editor/ColorField'
 import { LayoutThumbnails } from './LayoutThumbnails'
+import { CaptionsPanel } from './CaptionsPanel'
+import { buildPreviewInput } from './buildPreviewInput'
 import type { ClientProfile } from '../types'
 import type { PreviewLayerKind, PreviewLayoutId } from '../preview/types'
 
@@ -68,6 +71,8 @@ export function StepPersonalize({
 }: StepPersonalizeProps = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
+    source,
+    previewVideo,
     clientForm = {},
     selectedBusiness = null,
     updateClientForm,
@@ -140,9 +145,11 @@ export function StepPersonalize({
     website: clientForm.website || selectedBusiness?.website,
     email: clientForm.email || selectedBusiness?.email,
     instagram: clientForm.instagram || selectedBusiness?.instagram,
-    openingHours: selectedBusiness?.openingHours,
+    openingHours: proofEnabled(clientForm) ? clientForm.openingHours || selectedBusiness?.openingHours : undefined,
   })
 
+  const businessRatingText = proofEnabled(clientForm) ? clientRatingLine(clientForm) : ''
+  const hasProofFacts = !!(clientRatingLine(clientForm) || clientForm.openingHours)
   const foundRating = ctx.foundSignals?.rating
   const foundRatingLine = ratingLine(foundRating)
 
@@ -162,7 +169,7 @@ export function StepPersonalize({
       <div>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>Personalize automatically</h2>
         <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
-          SmartVideo GO AI places your real logo, photos and details on your video — edit anything you see.
+          SmartVid AI places your real logo, photos and details on your video — edit anything you see.
         </p>
       </div>
 
@@ -204,7 +211,28 @@ export function StepPersonalize({
               style={inputStyle}
             />
             <p style={hintStyle}>Optional — leave it empty if you would rather not show one.</p>
-            {foundRatingLine && foundRating && (
+            {hasProofFacts && (
+              <label data-testid="pz-use-proof" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: C.text, marginTop: 6 }}>
+                <input
+                  type="checkbox"
+                  checked={proofEnabled(clientForm)}
+                  onChange={(event) => updateClientForm({ ...clientForm, useBusinessProof: event.target.checked })}
+                />
+                Mention their rating and opening hours in the video
+              </label>
+            )}
+            {businessRatingText && (
+              <button
+                type="button"
+                data-testid="pz-business-rating-chip"
+                title={ratingSourceLabel(clientForm) ? `From ${ratingSourceLabel(clientForm)}` : undefined}
+                onClick={() => setField('brandDescription', businessRatingText, 'tagline')}
+                style={{ ...softPanelStyle, cursor: 'pointer', padding: '3px 9px', fontSize: 11, color: C.text, marginTop: 4 }}
+              >
+                Use “{businessRatingText}”{ratingSourceLabel(clientForm) ? ` — from ${ratingSourceLabel(clientForm)}` : ''}
+              </button>
+            )}
+            {foundRatingLine && foundRating && !businessRatingText && (
               <button
                 type="button"
                 data-testid="pz-rating-chip"
@@ -337,6 +365,18 @@ export function StepPersonalize({
             setPreviewLayout(layoutId)
           }}
         />
+      </div>
+
+      {/* ── Captions (optional): the free on-device Caption Studio, the same one as in the Step 4 editor ── */}
+      <div style={softPanelStyle} data-testid="step3-captions">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Captions (optional)</span>
+          <span style={{ marginLeft: 'auto', color: C.green, fontSize: 10 }}>Free · no credits</span>
+        </div>
+        <p style={{ ...hintStyle, marginTop: 6, marginBottom: 0 }}>
+          Add animated captions to your video now. They are made on this device from the video&apos;s speech, or from your own subtitles, and you can keep editing them in the next step.
+        </p>
+        <CaptionsPanel inputProps={buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })} />
       </div>
 
       {/* ── What will be placed ─────────────────────────────────────────── */}

@@ -49,7 +49,8 @@ describe('knowledge base coverage', () => {
     for (const id of kbIds) {
       const kb = JSON.parse(fs.readFileSync(path.join(KB, `${id}.json`), 'utf8'));
       expect(kb.id).toBe(id);
-      expect(kb.route).toBe(`#/${id}`);
+      // A feature guide that lives inside another page (openRoute) points at that page; a studio's route is its own id.
+      expect(kb.route).toBe(`#/${kb.openRoute || id}`);
       expect(kb.sourceFiles?.length, `sourceFiles ${id}`).toBeGreaterThan(0);
       expect(kb.verification?.status, `verification ${id}`).toBeTruthy();
       expect(kb.howToUse, `howToUse ${id}`).toBeTruthy();
@@ -59,8 +60,8 @@ describe('knowledge base coverage', () => {
     for (const [id, a] of Object.entries(STUDIO_ACADEMY)) {
       for (const l of a.lessons) expect(fs.existsSync(path.join(ROOT, 'src/content/academy', l.track, 'lessons', `${l.lesson}.md`)), `${id}: ${l.track}/${l.lesson}`).toBe(true);
     }
-    expect(Object.keys(TRACK_TITLES)).toHaveLength(15);
-    expect(Object.keys(TRACK_INTENTS)).toHaveLength(15);
+    expect(Object.keys(TRACK_TITLES)).toHaveLength(16);
+    expect(Object.keys(TRACK_INTENTS)).toHaveLength(16);
     expect(SYNONYM_GROUPS.length).toBeGreaterThan(15);
   });
   it('index holds studio, academy, model and app content', () => {

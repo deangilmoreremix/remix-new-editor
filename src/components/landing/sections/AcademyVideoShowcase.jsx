@@ -41,7 +41,7 @@ const TRACK_ROUTES = {
 
 /** Only assets that have an actual video or gif source. */
 const VIDEO_ASSETS = ACADEMY_ASSETS.filter(
-  (a) => a.type === 'video' || a.type === 'gif'
+  (a) => !a.walkthrough && (a.type === 'video' || a.type === 'gif')
 );
 
 /** Build a lookup: track slug -> track meta. */

@@ -39,7 +39,7 @@ export const CUSTOMER_LOAD_LIMIT_MS = 5000;
 export const CHIPS = Object.freeze([
   { id: 'all', label: 'All', match: () => true },
   { id: 'saas', label: 'SaaS & outreach', match: (id) => /^editable-(starter|leadiq|lead|reach|mono|poster|enterprise|neon|pb-(pro|agency|enterprise|analytics|creator))$/.test(id) },
-  { id: 'local', label: 'Local business', match: (id) => /^editable-(local|persona|spark|pb-(eats|auto|health|shop)|pa-(bistro|motors|local|spa|fitness)|pc-gym|pc-(grooming|drone)-short|pd-(grooming|drone|bees)-long|pd-restaurant)$/.test(id) },
+  { id: 'local', label: 'Local business', match: (id) => /^editable-(local|persona|spark|pb-(eats|auto|health|shop)|pa-(bistro|motors|local|spa|fitness)|pc-gym|pc-(grooming|drone)-short|pc-bees-short|pd-(grooming|drone|bees)-long|pd-restaurant)$/.test(id) },
   { id: 'real', label: 'Property & travel', match: (id) => /^editable-(pb-agent|pa-(estate|travel)|pc-realestate|realtor|dreamhome)$/.test(id) },
   { id: 'trades', label: 'Home services', match: (id) => /^editable-pc-(plumbing|pest|landscape|cleaning|moving|solar|roofing|hvac|detailing|(septic|radon|crawl|tub|pool)-(long|short))$|^editable-pd-(grease-long|backflow-long|septic-pumping|crawl-worker|crawl-neon)$|^editable-pc-(crawl-beforeafter|septic-elite)$/.test(id) },
   { id: 'care', label: 'Health, beauty & kids', match: (id) => /^editable-pc-(vet|vision|preschool)$/.test(id) || /^editable-pd-(dental|chiro|medspa|salon)$/.test(id) },
@@ -54,7 +54,7 @@ export function filterTemplates(list, { q = '', chip = 'all' } = {}) {
 }
 
 /** Pure: accept a loose {url, title|name, posterUrl|thumbnail_url, studio, file} or a normalized source; null when unusable. */
-const isPicture = (input) => input.type === 'image' || input.kind === 'image' || /\.(png|jpe?g|webp|gif|avif)$/i.test(String(input.url || '').split(/[?#]/)[0]);
+const isPicture = (input) => input.isPicture === true || input.type === 'image' || input.kind === 'image' || /\.(png|jpe?g|webp|gif|avif)$/i.test(String(input.url || '').split(/[?#]/)[0]);
 
 export function toPickerVideo(input) {
   if (!input || typeof input !== 'object') return null;
@@ -354,13 +354,13 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     });
     row.append(link, use);
 
-    const libHead = el('h3', 'text-xs font-black uppercase tracking-widest', 'Or pick a video you already made');
+    const libHead = el('h3', 'text-xs font-black uppercase tracking-widest', 'Or pick a video or picture you already made');
     const lib = el('div', 'grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4');
     lib.style.cssText = 'display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))';
     lib.dataset.videoLibrary = '';
     const note = (t) => { const n = el('p', 'text-sm text-secondary', t); n.style.gridColumn = '1 / -1'; n.style.opacity = '.7'; return n; };
     lib.appendChild(note('Loading your videos…'));
-    (sources ? Promise.resolve(sources) : Promise.resolve().then(() => (deps.loadVideoSources || loadVideoSources)())).then((list) => {
+    (sources ? Promise.resolve(sources) : Promise.resolve().then(() => (deps.loadVideoSources || (() => loadVideoSources({ pictures: true })))())).then((list) => {
       sources = Array.isArray(list) ? list : [];
       if (view !== 'video') return;
       lib.replaceChildren();
@@ -372,7 +372,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         t.dataset.videoSource = v.key;
         const media = el('div', 'aspect-video bg-black');
         media.style.cssText = 'aspect-ratio:16/9;background:#000';
-        if (v.posterUrl) { const i = el('img'); i.src = v.posterUrl; i.alt = ''; i.loading = 'lazy'; i.style.cssText = 'width:100%;height:100%;object-fit:cover'; media.appendChild(i); }
+        if (v.posterUrl || v.isPicture) { const i = el('img'); i.src = v.posterUrl || v.url; i.alt = ''; i.loading = 'lazy'; i.style.cssText = 'width:100%;height:100%;object-fit:cover'; media.appendChild(i); }
         else { const m = el('video'); m.muted = true; m.preload = 'metadata'; m.src = `${v.url}#t=0.5`; m.style.cssText = 'width:100%;height:100%;object-fit:cover'; media.appendChild(m); }
         const cap = el('div', 'p-2');
         cap.style.padding = '8px';
@@ -390,7 +390,6 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
   async function showEdit(templateId, { keep = false, plain = false } = {}) {
     destroyEditor();
     clearPreviews();
-    if (!src && !onEdit) { back = () => showEdit(templateId); showVideos(); return; }
     const same = (keep && chosen?.id === templateId && data) || (!chosen && data);
     chosen = getTemplate(templateId);
     const sel = selected();
@@ -412,11 +411,11 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     const saveBtn = el('button', BTN_PRIMARY, onEdit ? saveLabel : 'Save as my page');
     saveBtn.type = 'button';
     saveBtn.disabled = !src && !onEdit;
-    const change = el('button', BTN, 'Change video');
+    const change = el('button', BTN, src ? 'Change video' : 'Choose a video');
     change.type = 'button';
     change.addEventListener('click', () => { if (busy) return; back = () => showEdit(chosen.id, { keep: true }); showVideos(); });
     setHead(chosen.name, onEdit ? [saveBtn] : [change, saveBtn]);
-    const hint = el('p', 'px-4 md:px-6 pt-2 text-xs text-secondary', 'Click any text to edit it. Use the left panel to add, remove or reorder sections.');
+    const hint = el('p', 'px-4 md:px-6 pt-2 text-xs text-secondary', src || onEdit ? 'Click any text to edit it. Use the left panel to add, remove or reorder sections.' : 'Edit the page freely. Choose a video (top right) when you are ready to save it.');
     let noteEl = null;
     if (sel.length) {
       const note = el('div', 'px-4 md:px-6 pt-1 text-xs');
@@ -630,10 +629,8 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
     Promise.race([loaded, limit]).then(() => { clearTimeout(timer); if (overlay.isConnected) showEdit(template); });
   } else {
     if (!onEdit) void cp.load();
-    // With a video: designs first. With none yet: straight to "upload / pick / paste a link"; choosing one then shows the
-    // designs (every design needs a video, so starting on the designs only bounced people back to this chooser).
-    if (src || onEdit) showGrid();
-    else { back = () => showGrid(); showVideos(); }
+    // The designs always load first, with or without a video; a video is only needed to save (see "Choose a video").
+    showGrid();
   }
   dialog.focus();
   return { close, element: overlay };

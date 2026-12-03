@@ -290,3 +290,46 @@ describe('push + key endpoint', () => {
     expect(calls[0].url).toContain('auto_publish=eq.true')
   })
 })
+
+describe('YouTube custom thumbnail follow-up', () => {
+  const ytJob = (o = {}) => job({ jobs: [{ platform: 'youtube', account_id: 9, payload: { account_id: 9, media_url: 'https://cdn/v.mp4', title: 't' }, thumbnail_url: 'https://cdn/cover.jpg', ...o }] })
+  const respond = (thumbReply) => (url) => {
+    if (url.includes('youtube-publish')) return json(200, { request_id: 'p1' })
+    if (url.includes('youtube-set-thumbnail')) return thumbReply
+    if (url.includes('predictions/p1')) return json(200, { status: 'completed', output: { url: 'https://www.youtube.com/watch?v=abcDEF12345' } })
+    return json(200, { status: 'completed' })
+  }
+
+  it('sets the thumbnail once, after the video is live, using the video id', async () => {
+    const { fetchImpl, calls } = harness(respond(json(200, { request_id: 't1' })))
+    const { s } = await run(ytJob(), fetchImpl)
+    const set = calls.filter((c) => c.url.includes('youtube-set-thumbnail'))
+    expect(set).toHaveLength(1)
+    expect(set[0].body).toEqual({ account_id: 9, video_id: 'abcDEF12345', thumbnail_url: 'https://cdn/cover.jpg' })
+    expect(s.final).toBe(true)
+    expect(s.outcome).toBe('published')
+  })
+
+  it('a failed thumbnail never fails the published post, and is never resent', async () => {
+    const { fetchImpl, calls } = harness(respond(json(403, { detail: 'not verified' })))
+    const { s, saves } = await run(ytJob(), fetchImpl)
+    expect(s.outcome).toBe('published')
+    expect(calls.filter((c) => c.url.includes('youtube-set-thumbnail'))).toHaveLength(1)
+    expect(saves.at(-1)[0]).toMatchObject({ status: 'published', thumb: 'failed' })
+  })
+
+  it('does not repeat a thumbnail call that was interrupted', async () => {
+    const row = ytJob()
+    row.results = [{ platform: 'youtube', account_id: 9, status: 'published', video_id: 'abcDEF12345', thumb: 'submitting' }]
+    const { fetchImpl, calls } = harness(respond(json(200, {})))
+    const { s } = await run(row, fetchImpl)
+    expect(calls.filter((c) => c.url.includes('youtube-set-thumbnail'))).toHaveLength(0)
+    expect(s.outcome).toBe('published')
+  })
+
+  it('refuses a non-https thumbnail link', async () => {
+    const { fetchImpl, calls } = harness(respond(json(200, {})))
+    await run(ytJob({ thumbnail_url: 'http://cdn/cover.jpg' }), fetchImpl)
+    expect(calls.some((c) => c.url.includes('youtube-set-thumbnail'))).toBe(false)
+  })
+})

@@ -76,7 +76,7 @@ const RESULT_URL_REVOKE_DELAY_MS = 60000;
 
 export function RenderPage() {
   const container = document.createElement('div');
-  container.className = 'min-h-screen w-full bg-[#0a0a0b] p-4 text-white md:p-8 overflow-y-auto custom-scrollbar';
+  container.className = 'h-full min-h-0 w-full bg-[#0a0a0b] p-4 text-white md:p-8 overflow-y-auto custom-scrollbar';
   mountStudioChrome(container, { currentRoute: 'render' });
 
   const style = document.createElement('style');

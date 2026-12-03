@@ -4,6 +4,8 @@ import type { BusinessDiscoveryRecord, OwnershipType } from '../../../../src/ser
 import { getNicheMapping, getSupportedNiches } from '../../../../src/server/businessDiscovery/index'
 import { createStageDeadline, withDeadline, DeadlineExceededError, ROUTE_DEADLINE_MS } from '../../../../src/server/businessDiscovery/deadline'
 import { runBackfill, planBackfillStages, mergeDuplicates, BACKFILL_TARGET } from '../../../../src/server/businessDiscovery/backfill'
+import { withWebsiteType } from '../../../../src/server/businessDiscovery/websiteType'
+import { mapsSourceEnabled } from '../../../../src/server/businessDiscovery/googleMapsProvider'
 import { clientIpFromHeaders } from '../../../../src/server/clientIp'
 import { logPersonalization, createCorrelationId } from '../../../../src/server/personalizationLog'
 import { rateLimit, rateLimit429, resolveRateLimitKey } from '../../../../lib/rateLimit'
@@ -179,7 +181,7 @@ function processDiscoveryBatch(
   // scoreAndSort assigns every score field itself; enriching again would just
   // recompute identical values (the double-source pattern behind the old
   // "displayed score ≠ ranked score" bug).
-  const enriched = scoreAndSort(pool)
+  const enriched = withWebsiteType(scoreAndSort(pool))
   return { enriched, stats: buildStats(classified, excluded.length, pool) }
 }
 
@@ -464,6 +466,7 @@ export async function POST(req: NextRequest) {
         providerUsed: 'OPENSTREETMAP',
         durationMs: 0,
         cached: true,
+        ...(mapsSourceEnabled() ? { enhanceAvailable: true } : {}),
       })
     }
 
@@ -835,6 +838,7 @@ export async function POST(req: NextRequest) {
         correlationId,
         ...(backfillMeta ? { backfill: backfillMeta } : {}),
         ...(partial ? { partial } : {}),
+        ...(mapsSourceEnabled() ? { enhanceAvailable: true } : {}),
       },
       { headers: { 'x-correlation-id': correlationId } },
     )

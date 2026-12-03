@@ -8,8 +8,9 @@ import { onRouteChange, goTo } from '../../lib/routeUrl.js';
 import { apiKeyManager } from '../../lib/apiKeyManager.js';
 import { openaiKeyHeader } from '../../lib/openaiKeyHeader.js';
 import { ENDPOINT, studioLabel, studioForRoute, renderAnswer, parseSSE, starterPrompts, pickChips, pageOf, isAcademyUrl, journeyPrompts } from './askCore.js';
-import { guideForStudio, searchGuides, guideUrl, tourVideoFor } from './askGuides.js';
+import { guideForStudio, searchGuides, guideUrl, tourVideoFor, studioOpenUrl, walkthroughFor } from './askGuides.js';
 import { clipsForQuestion, formatClipDuration } from '../../lib/timelineClips.js';
+import { personalizationVideos, PERSONALIZATION_GUIDE_SLUGS, formatTourDuration } from '../../data/personalizationTour.js';
 
 const STORE = 'askSmartVideo:v1';
 const MAX_LEN = 1500;
@@ -179,7 +180,7 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     const links = el('div', 'flex flex-wrap gap-1.5 pt-1');
     const link = (label, url, guide) => { const b = el('button', guide ? 'rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-[11px] text-primary hover:border-primary' : 'rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] text-white hover:border-primary/50', label); b.type = 'button'; b.dataset.askUrl = url; links.appendChild(b); };
     if (!g.unlisted) link('Feature guide', guideUrl(g, f), true);
-    link(`Open ${g.name}`, `#/${g.route}`, false);
+    link(`Open ${g.name}`, studioOpenUrl(g), false);
     body.appendChild(links);
     d.appendChild(body);
     return d;
@@ -211,6 +212,45 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     }
     // Studios with per-feature demo clips (so far the Timeline Editor): a strip of them under the tour. Pick one and it plays above.
     if (g.clips && g.clips.length && into.isConnected && studioId() === id) box.appendChild(clipStrip(g.clips));
+    // The Personalization walkthrough (full tour plus the chapters that cover this studio), for the studios that use
+    // the personalization modal. Nothing downloads until the viewer presses play.
+    if (PERSONALIZATION_GUIDE_SLUGS.includes(g.slug)) {
+      const vids = personalizationVideos().filter((x) => !x.guideSlugs || x.key === 'full-tour' || x.guideSlugs.includes(g.slug) || x.order === 0);
+      if (vids.length) {
+        const wrap = el('div', 'pt-2');
+        const cap = el('div', 'pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted', 'Watch the personalization walkthrough');
+        const v = el('video', 'w-full aspect-[16/10] rounded-lg border border-white/10 bg-black');
+        v.controls = true; v.preload = 'none'; v.playsInline = true;
+        const pick = el('select', 'mt-1.5 w-full rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-white');
+        pick.setAttribute('aria-label', 'Choose a walkthrough video');
+        vids.forEach((x) => { const o = el('option', '', `${x.order ? `${x.order}. ` : ''}${x.title} · ${formatTourDuration(x.seconds)}`); o.value = x.key; pick.appendChild(o); });
+        const note = el('p', 'pt-1 text-xs text-secondary');
+        const show = (key) => {
+          const x = vids.find((i) => i.key === key) || vids[0];
+          v.poster = x.poster; v.src = x.mp4; v.setAttribute('aria-label', `${x.title} video`); note.textContent = x.summary;
+        };
+        pick.addEventListener('change', () => { show(pick.value); });
+        show(vids[0].key);
+        wrap.append(cap, v, pick, note);
+        box.appendChild(wrap);
+      }
+    }
+    // A walkthrough that covers a feature spanning studios (for example Video Analytics & Retarget in the Timeline Editor).
+    // Same player as the tour: not fetched until play. The rest are on the guide page.
+    const walk = walkthroughFor(g);
+    if (walk && !g.unlisted) {
+      const wrap = el('div', 'pt-3');
+      const wh = el('div', 'flex items-center justify-between gap-2 pb-1');
+      wh.appendChild(el('div', 'text-[11px] font-semibold uppercase tracking-wide text-muted', `Watch: ${walk.title} · ${Math.floor(walk.seconds / 60)}:${String(walk.seconds % 60).padStart(2, '0')}`));
+      const more = el('button', 'text-[11px] text-primary hover:underline', 'More videos ↗'); more.type = 'button'; more.dataset.askUrl = `${guideUrl(g)}#walkthroughs`;
+      wh.appendChild(more);
+      wrap.appendChild(wh);
+      const wv = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+      wv.controls = true; wv.preload = 'none'; wv.playsInline = true; wv.poster = walk.poster; wv.src = walk.src;
+      wv.setAttribute('aria-label', walk.title);
+      wrap.appendChild(wv);
+      box.appendChild(wrap);
+    }
     const list = el('div', 'flex flex-col gap-1.5 pt-2');
     g.features.forEach((f) => list.appendChild(featureCard(g, f)));
     box.appendChild(list);

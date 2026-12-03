@@ -35,20 +35,20 @@ describe('timeline clip manifest', () => {
   });
 
   it('only lists feature ids that exist in the Timeline Editor guide', () => {
-    const guide = buildGuides({ timeline: timelineKb }, {}, {}, null, null, manifest).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
+    const guide = buildGuides({ timeline: timelineKb }, {}, {}, null, null, null, manifest).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
     expect(guide).toBeTruthy();
     const featureIds = new Set(guide.features.map((f) => f.id));
     for (const c of manifest.clips) for (const id of c.featureIds) expect(featureIds.has(id), `${c.id} -> ${id}`).toBe(true);
   });
 
   it('attaches the clips to the guide and to each of its features', () => {
-    const guide = buildGuides({ timeline: timelineKb }, {}, {}, null, null, manifest).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
+    const guide = buildGuides({ timeline: timelineKb }, {}, {}, null, null, null, manifest).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
     expect(guide.clips).toHaveLength(manifest.clips.length);
     const lower = guide.features.find((f) => f.id === 'lower-thirds');
     expect(lower.clips.map((c) => c.id)).toEqual(['lower-thirds']);
     expect(lower.clips[0].video).toBe('/timeline-demo/lower-thirds.mp4');
     // Studios without clips are untouched.
-    const other = buildGuides({ timeline: timelineKb }, {}, {}, null, null, { ...manifest, studio: 'something-else' }).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
+    const other = buildGuides({ timeline: timelineKb }, {}, {}, null, null, null, { ...manifest, studio: 'something-else' }).find((g) => g.slug === TIMELINE_STUDIO_SLUG);
     expect(other.clips).toEqual([]);
   });
 
@@ -94,7 +94,7 @@ describe('the clips stay inside the Timeline Editor', () => {
 
   it('only attaches clips to the Timeline Editor guide', () => {
     const kb = { timeline: timelineKb, image: { id: 'image', name: 'Image Studio', route: 'image', featureExplanations: [{ feature: 'Export', explanation: 'x' }] } };
-    const guides = buildGuides(kb, {}, {}, null, null, manifest);
+    const guides = buildGuides(kb, {}, {}, null, null, null, manifest);
     for (const g of guides) {
       if (g.slug === TIMELINE_STUDIO_SLUG) continue;
       expect(g.clips, g.slug).toEqual([]);
