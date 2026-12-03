@@ -87,3 +87,9 @@ Nothing was checked visually except the effects library (rendered with the real 
   size (mockups use gradients as stand-ins).
 - Keyboard and a11y: focus trap, `role="dialog"`, Esc, visible focus ring.
 - Mockups are static HTML, not the real components; final spacing may shift slightly.
+
+## Decisions recorded (follow-up PR)
+- **Accent colour:** the shared shell and the catalog modals use the CineGen/app accent token (`--accent` in the Edit tab, `--primary` in the studios),
+  not hard-coded cyan or lime. Changing the look is a token change (`theme-remix.css`), not a per-modal edit.
+- **businessTemplates.js:** kept (guarded by `template-protection.test.js`), marked as unused. Delete it and its floor entry, or move it into Academy, when decided.
+- **Still on the old pattern on purpose:** extend / fill-gap / frame-chat modals (already class-based on tokens, no inline styles or hex).
