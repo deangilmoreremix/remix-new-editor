@@ -1,0 +1,20 @@
+{
+  "voice": "clear, friendly guide",
+  "note": "One spoken line per chapter of the full tour. `at` is where the line starts: the chapter's start, or `fromEnd` seconds before the chapter ends. `maxWords` keeps each line inside its chapter (about 2.4 words a second). Plain spoken English: no symbols, URLs or numerals that read badly.",
+  "lines": [
+    { "key": "entry", "chapter": "entry", "maxWords": 12, "text": "Open the personalization modal from Lead Finder, or from any studio." },
+    { "key": "find-by-location", "chapter": "find-by-location", "maxWords": 32, "text": "Search for a local business by type and place, choose how far to look, and results come back with each business ready to use." },
+    { "key": "scrape-website", "chapter": "scrape-website", "maxWords": 21, "text": "Or paste a business website. One click reads its real logo, photos and contact details. Nothing is charged." },
+    { "key": "review-assets", "chapter": "review-assets", "maxWords": 81, "text": "Here is what it found: the business name, phone, logo and photos. Choose which images to bring in. You can also turn on automatic background removal, or save the business to come back to it later." },
+    { "key": "advanced", "chapter": "advanced", "maxWords": 61, "text": "Advanced Editing gives you full control. Its tabs hold saved clients, your six asset slots, recasting and the engine options. Simple Mode is one click away." },
+    { "key": "choose-video", "chapter": "choose-video", "maxWords": 47, "text": "Now choose a video. Browse the AI demos, pick a Motion Studio template, or upload your own clip." },
+    { "key": "personalize", "chapter": "personalize", "maxWords": 87, "text": "Your real logo and photos are placed for you. Type a headline, a tagline, an offer and a call to action, or let it suggest wording. Add the phone number for the ending card, and shade the video behind your text." },
+    { "key": "preview-edit", "chapter": "preview-edit", "maxWords": 82, "text": "Preview the result and compare it with the original. Try other layouts, then add an opening scene and a closing scene from the design gallery." },
+    { "key": "editor", "chapter": "editor", "maxWords": 94, "text": "In the editor, select a layer and drag it to change the order. Undo and redo are always one click away, and you can preview at any speed. Your brand kit, saved looks and caption studio are here too." },
+    { "key": "format", "chapter": "format", "maxWords": 18, "text": "Choose the shape, the frame rate and the length in seconds." },
+    { "key": "approve-render", "chapter": "approve-render", "maxWords": 40, "text": "Approve the layout, confirm you have the rights to the clip, then render. The branded render runs in your browser and costs no credits." },
+    { "key": "approve-render-done", "chapter": "approve-render", "fromEnd": 6, "maxWords": 10, "text": "When it finishes, the video downloads automatically." },
+    { "key": "paid-options", "chapter": "paid-options", "maxWords": 18, "text": "Generate with AI and Remove branding use credits, so they always show the cost first." },
+    { "key": "result", "chapter": "result", "maxWords": 56, "text": "And here is the finished video: the business's own logo, name and offer over your video, ready to download and share." }
+  ]
+}
