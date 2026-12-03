@@ -4,8 +4,9 @@ import { PERSONALIZATION_CATEGORIES, type PersonalizationFeature } from '../regi
 import { useSelectedFeatures } from '../registry/selectionStore'
 import { useCompare } from '../localAI/audio/compareStore'
 import { PersonalizationTypePicker } from './PersonalizationTypePicker'
+import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
 import { SpeechCompare } from './SpeechCompare'
-import { C, badgeStyle, hintStyle, panelStyle } from './tokens'
+import { C, badgeStyle, hintStyle, panelStyle, secondaryButtonStyle } from './tokens'
 
 /** These make their own file (a text list, a spreadsheet of audio, a practice video); they are not part of the video that gets approved. */
 const STANDALONE = new Set(['translate', 'batch-queue', 'talking-photo', 'batch-video'])
@@ -30,7 +31,7 @@ export const optionRows = (selected: readonly string[]): Row[] => {
  * Both read the same per-video selection, so ticking an option in one place shows in the other.
  */
 export function PersonalizationOptions({ mode }: { mode: 'choose' | 'review' }): React.JSX.Element | null {
-  const ctx = useDemoPersonalize() as { source?: { id?: string }; previewSettings?: { audioTracks?: ReadonlyArray<{ id: string; name?: string }>; videoMuted?: boolean } }
+  const ctx = useDemoPersonalize() as { setGuidedStep?: (step: 3) => void; source?: { id?: string }; previewSettings?: { audioTracks?: ReadonlyArray<{ id: string; name?: string }>; videoMuted?: boolean } }
   const sourceKey = String(ctx.source?.id ?? 'default')
   const selected = useSelectedFeatures(sourceKey)
   const rows = useMemo(() => optionRows(selected), [selected])
@@ -44,6 +45,7 @@ export function PersonalizationOptions({ mode }: { mode: 'choose' | 'review' }):
         <h3 style={{ margin: 0, fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Voice, language and more (optional)</h3>
         <div style={hintStyle}>Say a name out loud, translate, or make a talking-photo practice clip. Free ones run in your browser. You set each one up in the next step.</div>
         <PersonalizationTypePicker sourceKey={sourceKey} />
+        <PersonalizationOptionPanels />
       </div>
     )
   }
@@ -69,6 +71,9 @@ export function PersonalizationOptions({ mode }: { mode: 'choose' | 'review' }):
           <div style={{ fontSize: 11, fontWeight: 700, color: C.text }}>Hear the speech before and after</div>
           <SpeechCompare originalUrl={compare.originalUrl} personalizedUrl={compare.personalizedUrl} windows={compare.windows} labels={compare.labels} />
         </div>
+      )}
+      {ctx.setGuidedStep && (
+        <button type="button" data-testid="options-edit" onClick={() => ctx.setGuidedStep?.(3)} style={secondaryButtonStyle}>Change these options in step 3</button>
       )}
       <div style={hintStyle}>
         {hasSpeechInVideo ? 'The spoken audio you added is part of this preview, so approving covers it. Changing it later clears the approval.' : 'Build the spoken audio in the editor below to hear it in this preview before you approve.'}

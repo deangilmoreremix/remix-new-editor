@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({ tracks: [] as Array<{ id: string; name: string }> 
 vi.mock('../../DemoPersonalizeProvider', () => ({
   useDemoPersonalize: () => ({ source: { id: 'demo-1' }, previewSettings: { audioTracks: h.tracks } }),
 }))
+vi.mock('../PersonalizationOptionPanels', () => ({ PersonalizationOptionPanels: () => <div data-testid="option-panels" /> }))
 vi.mock('../SpeechCompare', () => ({ SpeechCompare: (p: { personalizedUrl: string }) => <div data-testid="speech-compare">{p.personalizedUrl}</div> }))
 
 import { PersonalizationOptions, optionRows } from '../PersonalizationOptions'
@@ -21,6 +22,8 @@ describe('PersonalizationOptions', () => {
     render(<PersonalizationOptions mode="choose" />)
     expect(screen.getByTestId('options-choose')).toBeTruthy()
     expect(screen.getByTestId('ptype-toggle')).toBeTruthy()
+    // the set-up panels for ticked options live in step 3 too, under the picker
+    expect(screen.getByTestId('options-choose').contains(screen.getByTestId('option-panels'))).toBe(true)
   })
 
   it('step 4 shows nothing until an option was ticked, then says whether each one is part of the video', () => {
