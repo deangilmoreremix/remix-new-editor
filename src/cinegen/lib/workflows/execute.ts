@@ -627,10 +627,10 @@ async function executeFromNodeOnce(
     (e) => upstream.includes(e.source) && upstream.includes(e.target),
   );
 
-  const order = topologicalSort(subgraphNodes, subgraphEdges);
   // [remix] one notification per run (finished / failed), from the target node's last recorded result (see run-notify.ts)
   const tracker = trackWorkflowRun(dispatch, { id: targetNodeId, label: nodes.find((n) => n.id === targetNodeId)?.data?.label });
   try {
+    const order = topologicalSort(subgraphNodes, subgraphEdges); // a cycle throws here: that failure is recorded too
     await runNodes(order, nodes, edges, tracker.dispatch, targetNodeId);
   } catch (error) {
     tracker.finish(error);

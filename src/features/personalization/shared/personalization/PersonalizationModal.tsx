@@ -2629,6 +2629,9 @@ function ConfigurationView(props: any) {
   const logoInputRef = useRef<HTMLInputElement>(null)
   const productInputRef = useRef<HTMLInputElement>(null)
   const brandRefInputRef = useRef<HTMLInputElement>(null)
+  const { isOpen: modalIsOpen } = useDemoPersonalize()
+  const isOpenLiveRef = useRef(modalIsOpen) // read when the batch ends, which can be after the person closed the modal
+  isOpenLiveRef.current = modalIsOpen
   const [batchVideoReady, setBatchVideoReady] = useState<{
     running: boolean
     current: number
@@ -2752,7 +2755,7 @@ function ConfigurationView(props: any) {
     })
     batchVideoReadyRunningRef.current = false
     // One record for the whole batch (the banner above is the live view while the modal is open).
-    personalizationRunNotice({ flow: 'assets', runId: `batch:${Date.now().toString(36)}`, isModalOpen: () => true }).batch({ count: selected.length, failed: failures.length })
+    personalizationRunNotice({ flow: 'assets', runId: `batch:${Date.now().toString(36)}`, isModalOpen: () => isOpenLiveRef.current }).batch({ count: selected.length, failed: failures.length })
   }, [clientForm.businessName, clientForm.industry, clientForm.name, discoveredAssets, setDiscoveredAssets])
 
     const advancedTabsDone: Partial<Record<AdvancedEditingTab, boolean>> = {

@@ -36,6 +36,7 @@ export function scrub(text) {
   return String(text ?? '')
     .replace(/\b(?:https?|ftp):\/\/[^\s<>"')]+/gi, '')
     .replace(/\bwww\.[^\s<>"')]+/gi, '')
+    .replace(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|co|app|dev|ai|biz|info|us|uk|ca|de|fr|es|it|nl|au|in|xyz|me|tv|ly|site|online|shop|store|agency|studio|tech|cloud|pro)\b(?:\/[^\s<>"')]*)?/gi, '')
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '')
     .replace(/\(\s*\)|\[\s*\]/g, '')
     .replace(/\s+([:;,.])/g, '$1').replace(/([:;,])\s*(?=[:;,.]|$)/g, '')

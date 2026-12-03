@@ -85,6 +85,10 @@ describe('every announced studio points at a real page', () => {
     }
     expect(Object.keys(STUDIO_ROUTES)).toContain('library');
   });
+  it('Template Studio and AI VFX jobs are announced (live and recovered)', () => {
+    expect(jobEvents('template-studio', { rid: 'r', url: 'u' })).toMatchObject({ type: 'studio.template_studio.completed', route: '/templates' });
+    expect(jobEvents('ai-vfx', { rid: 'r', error: 'x' })).toMatchObject({ type: 'studio.ai_vfx.failed', route: '/ai-vfx' });
+  });
   it('failure and success events share the one job key family used by resumed jobs', () => {
     expect(jobEvents('image', { rid: 'r', url: 'u' }).dedupe).toBe('job:r'); expect(jobEvents('image', { rid: 'r', error: 'e' }).dedupe).toBe('job:r:failed');
     expect(jobEvents('nope', { rid: 'r', url: 'u' })).toBeNull();

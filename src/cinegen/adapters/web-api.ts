@@ -169,7 +169,7 @@ export function registerWebApi() {
               const who = String(per.contactName(contacts[i]));
               job.label = `Video ${i + 1} of ${contacts.length} \u00b7 ${who}`;
               try {
-                const part = await exportModel(await buildModel(contacts[i]), { container: 'mp4', quality, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(((i + pr) / contacts.length) * 100); nt.progress(job.progress, job.label); } });
+                const part = await exportModel(await buildModel(contacts[i]), { container: 'mp4', quality, ...(a.videoBitrate ? { videoBitrate: a.videoBitrate } : {}), onProgress: (pr: number) => { job.progress = Math.round(((i + pr) / contacts.length) * 100); nt.progress(job.progress, `Video ${i + 1} of ${contacts.length}`); } });
                 let base = `${title} - ${who.replace(/[^a-z0-9 _-]+/gi, '').trim() || String(contacts[i].id)}`;
                 if (used.has(base.toLowerCase())) base = `${base} (${String(contacts[i].id).slice(0, 8)})`;
                 used.add(base.toLowerCase());
@@ -179,7 +179,7 @@ export function registerWebApi() {
               } catch (err) { (job.failures ??= []).push(`${who}: ${err instanceof Error ? err.message : String(err)}`); }
             }
             job.label = undefined;
-            if (!job.done) throw new Error(job.failures?.[0] || 'No video could be made');
+            if (!job.done) throw Object.assign(new Error(job.failures?.[0] || 'No video could be made'), { notifyMessage: 'No video could be made.' }); // the failure text names a contact: the export tab shows it, the notification does not
             job.progress = 100;
             job.status = 'complete';
             job.completedAt = new Date().toISOString();

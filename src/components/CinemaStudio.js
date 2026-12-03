@@ -1726,6 +1726,7 @@ export function CinemaStudio() {
                 // First/last-frame: pin both the start and end of the clip.
                 res = await muapi.generateI2V({
                     ...dynamicPayload,
+                    studioType: 'cinema',
                     model: resolvedModel,
                     firstFrameUrl,
                     lastFrameUrl,
@@ -1763,7 +1764,7 @@ export function CinemaStudio() {
                     ),
                   );
                 }
-                res = await muapi.generateI2V({ ...dynamicPayload, ...i2vParams, onRequestId: pendingJob.onRequestId });
+                res = await muapi.generateI2V({ ...dynamicPayload, ...i2vParams, studioType: 'cinema', onRequestId: pendingJob.onRequestId });
             } else {
                 let t2vParams = {
                     model: resolvedModel,
@@ -1787,7 +1788,7 @@ export function CinemaStudio() {
                     ),
                   );
                 }
-                res = await muapi.generateVideo({ ...dynamicPayload, ...t2vParams, onRequestId: pendingJob.onRequestId });
+                res = await muapi.generateVideo({ ...dynamicPayload, ...t2vParams, studioType: 'cinema', onRequestId: pendingJob.onRequestId });
             }
 
 

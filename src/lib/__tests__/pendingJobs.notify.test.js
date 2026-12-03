@@ -24,6 +24,12 @@ describe('recovered generations are recorded in the notification center', () => 
     expect(notify.mock.calls[0][0]).toMatchObject({ type: 'studio.image.failed', dedupe: 'job:req-bad:failed' });
     expect(getPendingJobs('image')).toHaveLength(0);
   });
+  it('a result callback that throws is not reported as a failed generation', async () => {
+    savePendingJob(job({ requestId: 'cb' }));
+    await resumePendingJobs('video', { poll: vi.fn().mockResolvedValue({ url: 'https://cdn/v.mp4' }), onResult: () => { throw new Error('ui broke'); } });
+    expect(notify.mock.calls.some((c) => /failed/.test(c[0].type))).toBe(false);
+    expect(getPendingJobs('video')).toHaveLength(0); // and the job is still cleared
+  });
   it('a cancelled recovery, an expired job and a studio we do not announce record nothing', async () => {
     savePendingJob(job({ requestId: 'c1' }));
     await resumePendingJobs('video', { poll: vi.fn().mockRejectedValue(new Error('Request cancelled')), onResult: vi.fn() });

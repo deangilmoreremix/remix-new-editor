@@ -17,7 +17,7 @@ describe('render queue notifications', () => {
     expect(calls.filter((e) => e.type === 'studio.render.progress').map((e) => e.progress)).toEqual([0.4, 0.9]);
     const done = calls.filter((e) => e.type === 'studio.render.completed');
     expect(done).toHaveLength(1);
-    expect(done[0]).toMatchObject({ title: 'Render ready', message: 'Spring promo finished.', category: 'video_production', url: '/render', route: '/render', awayOnly: true, progress: 1, dedupe: `render.queue:${job.id}`, resourceId: job.id });
+    expect(done[0]).toMatchObject({ title: 'Render ready', message: 'Your video render finished.', category: 'video_production', url: '/render', route: '/render', awayOnly: true, progress: 1, dedupe: `render.queue:${job.id}`, resourceId: job.id });
     expect(listRenderQueue()[0].status).toBe('completed');
   });
   it('a failed render is reported as high priority and closes its progress toast', async () => {
@@ -25,7 +25,7 @@ describe('render queue notifications', () => {
     const job = enqueueRender({ videoUrl: 'blob:in', label: 'Promo' });
     processNextJob(); await settle();
     const failed = notify.mock.calls.map((c) => c[0]).find((e) => e.type === 'studio.render.failed');
-    expect(failed).toMatchObject({ title: 'Render failed', message: 'Promo: encoder crashed', priority: 'high', replaces: `render.queue:${job.id}`, dedupe: `render.queue:${job.id}:failed` });
+    expect(failed).toMatchObject({ title: 'Render failed', message: 'Your video render: encoder crashed', priority: 'high', replaces: `render.queue:${job.id}`, dedupe: `render.queue:${job.id}:failed` });
     expect(notify.mock.calls.some((c) => c[0].type === 'studio.render.completed')).toBe(false);
   });
   it('no renderer available is a real failure and is reported, never a fake success', async () => {
@@ -49,8 +49,12 @@ describe('render queue notifications', () => {
     expect(listRenderQueue()[0].status).toBe('completed');
     expect(renderQueueEvent('completed', { id: 'z' })).toBeNull(); notify.mockImplementation(() => ({ id: 'x' }));
   });
-  it('long titles and error text are clipped', () => {
+  it('long error text is clipped', () => {
     renderQueueEvent('failed', { id: 'j', title: 'T'.repeat(300) }, 'E'.repeat(500));
-    const e = notify.mock.calls[0][0]; expect(e.message.length).toBeLessThanOrEqual(80 + 2 + 100);
+    const e = notify.mock.calls[0][0]; expect(e.message.length).toBeLessThanOrEqual(40 + 2 + 100);
+  });
+  it('the job title is the prompt: it never reaches any notification', () => {
+    for (const kind of ['progress', 'completed', 'failed']) renderQueueEvent(kind, { id: 'p', title: 'Make a spot for Acme Dental', label: 'Acme Dental' }, 'boom');
+    for (const [e] of notify.mock.calls) expect(JSON.stringify(e)).not.toMatch(/Acme|spot/i);
   });
 });

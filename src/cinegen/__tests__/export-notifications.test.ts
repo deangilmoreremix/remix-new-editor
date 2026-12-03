@@ -93,6 +93,11 @@ describe('exportNotifier', () => {
     expect(sent[0].url).toBe('/timeline'); expect(sent[1].url).toBe('/timeline?project=p%20q&storage=db');
     expect((sent[2].message as string).length).toBeLessThanOrEqual(140); expect(sent[2].silent).toBe(true);
   });
+  it('a failure that carries a notification message uses it instead of the (contact-naming) error text', () => {
+    const sent: Array<Record<string, unknown>> = [];
+    exportNotifier('a', { notify: (e) => { sent.push(e); } }).fail(Object.assign(new Error('Ann Smith Dental: render crashed'), { notifyMessage: 'No video could be made.' }));
+    expect(sent[0].message).toBe('No video could be made.');
+  });
   it('running progress never claims 100 percent (only the final event does) and tolerates odd values', () => {
     const sent: Array<Record<string, unknown>> = []; const x = exportNotifier('a', { notify: (e) => { sent.push(e); } });
     x.progress(100); x.progress(-5); x.progress(NaN); x.progress(50, 'Video 1 of 2 · Ann');

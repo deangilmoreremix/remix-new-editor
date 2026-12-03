@@ -30,6 +30,8 @@ export const STUDIO_NOTICES = Object.freeze({
   cinema: { label: 'Cinema shot', category: 'video_production', route: '/cinema' },
   'cinema-template': { label: 'Cinema template video', category: 'video_production', route: '/cinema-template' },
   storyboard: { label: 'Storyboard', category: 'image_production', route: '/storyboard' },
+  'template-studio': { label: 'Template video', category: 'video_production', route: '/templates' },
+  'ai-vfx': { label: 'AI VFX video', category: 'video_production', route: '/ai-vfx' },
   zackd: { label: 'Zack D video', category: 'video_production', route: '/zackd' },
   'personalize-recast': { label: 'Recast video', category: 'personalization', route: '/personalizer' },
   'personalize-faceswap': { label: 'Face-swap video', category: 'personalization', route: '/personalizer' },

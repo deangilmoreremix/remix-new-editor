@@ -11,7 +11,7 @@ const listeners = new Set();
  */
 export function renderQueueEvent(kind, job, detail) {
   try {
-    const name = String(job?.title || job?.label || 'Render').slice(0, 80);
+    const name = 'Your video render'; // never the job title: it is the prompt
     const key = `render.queue:${job?.id}`;
     const base = { category: 'video_production', route: '/render', url: '/render', resourceType: 'render', resourceId: String(job?.id || ''), awayOnly: true };
     if (kind === 'progress') return notifyOwner({ ...base, type: 'studio.render.progress', title: 'Rendering video', message: name, progress: Math.min(0.99, Math.max(0, Number(detail) / 100 || 0)), dedupe: key });

@@ -1,7 +1,10 @@
 // [remix] One notification per workflow run, from the target node's last result (the run never rejects on a node failure).
 import { describe, it, expect, vi } from 'vitest';
+const busSent: Array<Record<string, unknown>> = [];
+vi.mock('../../lib/notifications/index.js', () => ({ notify: (e: Record<string, unknown>) => { busSent.push(e); return { id: 'x' }; } }));
 import { trackWorkflowRun, SLOW_RUN_MS } from '../lib/workflows/run-notify';
 import type { WorkflowDispatch } from '../lib/workflows/execute';
+import { executeFromNode } from '../lib/workflows/execute';
 
 function setup(projectId: string | null = 'proj-1') {
   const sent: Array<Record<string, unknown>> = [];
@@ -73,5 +76,14 @@ describe('workflow run notifications', () => {
     a.tick(10); const second = trackWorkflowRun(a.dispatch, { id: 'n1' }, { notify: (e) => { a.sent.push(e); }, now: () => 1_000_010 });
     second.dispatch.setNodeResult('n1', { status: 'error', error: 'e' } as never); second.finish();
     expect(new Set(a.sent.map((e) => e.dedupe)).size).toBe(2); expect(b.sent).toHaveLength(0);
+  });
+  it('a graph that cannot even start (a cycle) is recorded as a failed run and still throws to the caller', async () => {
+    busSent.length = 0;
+    const node = (id: string) => ({ id, position: { x: 0, y: 0 }, data: { label: id } }) as never;
+    const nodes = [node('a'), node('b')];
+    const edges = [{ id: 'e1', source: 'a', target: 'b' }, { id: 'e2', source: 'b', target: 'a' }] as never;
+    const dispatch = { setNodeRunning: vi.fn(), setNodeResult: vi.fn(), addGeneration: vi.fn(), addAsset: vi.fn(), getElements: () => [] } as unknown as WorkflowDispatch;
+    await expect(executeFromNode('b', nodes, edges, dispatch)).rejects.toThrow();
+    expect(busSent.some((e) => e.type === 'workflow.run.failed')).toBe(true);
   });
 });

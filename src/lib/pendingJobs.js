@@ -107,11 +107,12 @@ export function resumePendingJobs(studioType, { poll, onResult, now = Date.now()
         const attemptsLeft = Math.max(1, (job.maxAttempts || 300) - elapsedAttempts);
         inFlight.add(job.requestId);
         try {
-            const url = resultUrlOf(await poll(job.requestId, attemptsLeft, interval));
+            let url;
+            try { url = resultUrlOf(await poll(job.requestId, attemptsLeft, interval)); }
+            catch (err) { notifyResumedFailure(notify, job, err); throw err; } // a recovered job that failed used to vanish without a word
             if (url) { onResult?.(url, job); notifyResumedJob(notify, job, url); } // same key as the live path: recorded once
             return url;
-        } catch (err) {
-            notifyResumedFailure(notify, job, err); // a recovered job that failed used to vanish without a word
+        } catch {
             return null;
         } finally {
             inFlight.delete(job.requestId);

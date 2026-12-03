@@ -5989,7 +5989,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       lastResultRef.current = updatedResult
       setResult(updatedResult)
       setGeneration({ ...EMPTY_GENERATION_STATE, status: 'complete', progress: 100, progressMessage: 'Branding updated' })
-      notice.complete({ kind: lastResult.type })
+      if (postResult.failed) notice.fail(new Error(`Branding failed at ${postResult.failed}`), 'Branding')
+      else notice.complete({ kind: lastResult.type })
     } catch (error) {
       notice.fail(error, 'Branding')
       setGeneration({

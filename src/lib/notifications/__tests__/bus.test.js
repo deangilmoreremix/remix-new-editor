@@ -233,6 +233,11 @@ describe('shared-hook options: awayOnly, silent, replaces, progress', () => {
 import { scrub } from '../bus.js';
 
 describe('web and e-mail addresses never reach a notification', () => {
+  it('scrub also removes scheme-less website addresses, and leaves ratios, sizes and file names alone', () => {
+    expect(scrub('Could not crawl prospect.example.com/about')).toBe('Could not crawl');
+    expect(scrub('Failed for acme-dental.io: timeout')).toBe('Failed for: timeout');
+    expect(scrub('Ratio 16:9, 4.5 MB, clip.mp4, v1.2 done')).toBe('Ratio 16:9, 4.5 MB, clip.mp4, v1.2 done');
+  });
   it('scrub removes addresses and leaves everything else exactly as it was', () => {
     expect(scrub('Failed to crawl https://prospect.example/about: ECONNRESET')).toBe('Failed to crawl ECONNRESET');
     expect(scrub('Could not reach www.acme-dental.com now')).toBe('Could not reach now');
