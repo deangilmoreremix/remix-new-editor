@@ -10,9 +10,18 @@ describe('waitForBackend', () => {
   it('does nothing on the demo build (no live config)', async () => {
     const fetchImpl = vi.fn().mockResolvedValue(down());
     const onWaiting = vi.fn();
-    await waitForBackend({ onWaiting, fetchImpl, sleep: noSleep });
+    await expect(waitForBackend({ onWaiting, fetchImpl, sleep: noSleep })).resolves.toBe(false);
     expect(onWaiting).not.toHaveBeenCalled();
     expect(fetchImpl).toHaveBeenCalledTimes(1); // only the config probe, never the backend
+  });
+
+  it('treats the shipped live config (demo only with ?swai_demo=1) as live', async () => {
+    const { readFileSync } = await import('node:fs');
+    const shipped = readFileSync(`${process.cwd()}/apps/smartwarmupai-brand/live-config.js`, 'utf8');
+    const fetchImpl = vi.fn().mockResolvedValueOnce(ok(shipped)).mockResolvedValueOnce(ok());
+    const onWaiting = vi.fn();
+    await expect(waitForBackend({ onWaiting, fetchImpl, sleep: noSleep })).resolves.toBe(true);
+    expect(onWaiting).toHaveBeenCalledTimes(1);
   });
 
   it('does nothing when the config keeps demo on', async () => {
@@ -30,15 +39,15 @@ describe('waitForBackend', () => {
       .mockResolvedValueOnce(ok());
     const onWaiting = vi.fn();
     const sleep = vi.fn(noSleep);
-    await waitForBackend({ onWaiting, fetchImpl, sleep });
+    await expect(waitForBackend({ onWaiting, fetchImpl, sleep })).resolves.toBe(true);
     expect(onWaiting).toHaveBeenCalledTimes(1);
     expect(fetchImpl.mock.calls[1][0]).toBe('/smartwarmupai-api/health');
     expect(sleep).toHaveBeenCalledTimes(2);
   });
 
-  it('gives up after the limit so the dashboard can show its own message', async () => {
+  it('gives up after the limit and says so (false)', async () => {
     const fetchImpl = vi.fn().mockImplementation(async (url) => (String(url).endsWith('config.js') ? liveConfig : down()));
-    await expect(waitForBackend({ fetchImpl, maxMs: 30, stepMs: 10, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) })).resolves.toBeUndefined();
+    await expect(waitForBackend({ fetchImpl, maxMs: 30, stepMs: 10, sleep: (ms) => new Promise((r) => setTimeout(r, ms)) })).resolves.toBe(false);
   });
 
   it('does not let a request that never answers outlive the limit', async () => {

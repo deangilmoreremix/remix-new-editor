@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SmartWarmupAIStudio } from '../SmartWarmupAIStudio.js';
 
-const flush = async () => { for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0)); };
+const flush = async () => { for (let i = 0; i < 8; i += 1) await new Promise((r) => setTimeout(r, 0)); };
 const res = (text = '') => ({ ok: true, text: async () => text });
 
 // The backend is "asleep": its health request stays pending until released.
@@ -19,40 +19,44 @@ function stubNetwork() {
   return release;
 }
 
-describe('SmartWarmupAIStudio while the backend wakes', () => {
+const buyer = { loaded: true, user: { publicMetadata: { legacy_access: true } } };
+const visitor = { loaded: true, user: null };
+const frame = (el, k) => el.querySelector(`iframe[data-frame="${k}"]`);
+
+describe('SmartWarmupAIStudio for everyone', () => {
   afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; });
 
-  it('keeps Help usable during the wait and keeps the chosen tab afterwards', async () => {
-    const release = stubNetwork();
+  it('shows a visitor the dashboard at once on sample data, with Sign in and no waiting screen', async () => {
+    stubNetwork();
+    vi.stubGlobal('Clerk', visitor);
     const el = SmartWarmupAIStudio();
     document.body.append(el);
     await flush();
-
-    const frame = (k) => el.querySelector(`iframe[data-frame="${k}"]`);
-    expect(frame('help')).toBeTruthy();   // Help loads at once...
-    expect(frame('app')).toBeNull();      // ...the dashboard waits for the backend
-    expect(el.textContent).toMatch(/Starting SmartWarmupAI/); // and says so
-
-    el.querySelector('button[data-tab="help"]').click();
-    expect(frame('help').style.display).toBe('block'); // Help is visible during the wait
-
-    release();
-    await flush();
-    expect(frame('app')).toBeTruthy();                  // the dashboard loads once the backend answers
-    expect(frame('help').style.display).toBe('block');  // and the person stays on Help
-    expect(frame('app').style.display).toBe('none');
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(frame(el, 'app').style.display).toBe('block');
+    expect(el.textContent).not.toMatch(/Starting SmartWarmupAI/);
+    expect(el.querySelector('[data-swai-status]').textContent).toMatch(/sample data.*Sign in/);
+    expect(fetch.mock.calls.some(([u]) => String(u).endsWith('/smartwarmupai-api/health'))).toBe(false); // never wakes the backend
     el.cleanup();
   });
 
-  it('shows the dashboard when the person stays on it', async () => {
+  it('shows a buyer the sample screens at once, then their live data once the backend wakes, keeping the tab', async () => {
     const release = stubNetwork();
+    vi.stubGlobal('Clerk', buyer);
     const el = SmartWarmupAIStudio();
     document.body.append(el);
     await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(frame(el, 'help')).toBeTruthy();
+    expect(el.querySelector('[data-swai-status]').textContent).toMatch(/live data connects/);
+
+    el.querySelector('button[data-tab="help"]').click();
     release();
     await flush();
-    expect(el.querySelector('iframe[data-frame="app"]').style.display).toBe('block');
-    expect(el.textContent).not.toMatch(/Starting SmartWarmupAI/);
+    expect(frame(el, 'app').src).toContain('swai_demo=0');              // live data now
+    expect(el.querySelectorAll('iframe[data-frame="app"]').length).toBe(1); // the sample frame is gone
+    expect(frame(el, 'help').style.display).toBe('block');              // and the person stays on Help
+    expect(el.querySelector('[data-swai-status]').style.display).toBe('none');
     el.cleanup();
   });
 });
