@@ -127,8 +127,10 @@ export function createNotifier({
         if (evt.progress >= 1) { // finished: leave the final text a moment, then close
           const el = toasts.get(evt.key); toasts.delete(evt.key); lastProgress.delete(evt.key);
           setTimeout(() => closeToast(el), finishedToastMs);
-        }
-        return out;
+          // The tab went to the background while the job ran: nobody sees that toast, so the result must still be announced
+          // natively. Carry on through the filters below (the final event is never a tick, so it is presented like any new result).
+          if (visible()) return out;
+        } else return out;
       }
     }
 

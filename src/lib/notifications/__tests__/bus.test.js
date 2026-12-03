@@ -276,6 +276,14 @@ describe('progress toasts that are already on screen are always finished', () =>
     expect(s.shown).toHaveLength(1); expect(s.shown[0].el.spans[1].textContent).toBe('Export ready (100%)');
     vi.advanceTimersByTime(4100); expect(s.dismissed).toEqual([s.shown[0].el]); vi.useRealTimers();
   });
+  it('toast shown while away, tab then hidden before the job ends: the final result is still announced natively and the toast closes', async () => {
+    vi.useFakeTimers(); const s = mk2({ location: loc('/video') });
+    await s.n.notify({ ...P, progress: 0.2 }).shown; expect(s.shown).toHaveLength(1);
+    s.env.document.visibilityState = 'hidden';
+    const out = await s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 }).shown;
+    expect(out.native).toBe(true); expect(s.nativeShown).toHaveLength(1);
+    vi.advanceTimersByTime(4100); expect(s.dismissed).toEqual([s.shown[0].el]); vi.useRealTimers();
+  });
   it('a failure that is silent (HyperFrames already told the person) still closes the job\'s progress toast', async () => {
     const s = mk2({ location: loc('/video') });
     await s.n.notify({ ...P, progress: 0.4 }).shown;
