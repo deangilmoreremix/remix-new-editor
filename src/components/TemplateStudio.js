@@ -1693,10 +1693,10 @@ export function TemplateStudio(templateId) {
             : `<img src="${safeUrl}" alt="Generated result" class="w-full rounded-xl" />`
           }
         </div>
-        <div class="flex flex-wrap gap-3 mt-4">
-          <a href="${sanitizeUrl(url)}" download="${template.id}-${Date.now()}" class="flex-1 min-w-[8rem] px-4 whitespace-nowrap bg-white text-black py-3 rounded-xl font-bold text-sm text-center hover:opacity-90 transition">Download</a>
-          <button type="button" class="publish-social-btn flex-1 min-w-[8rem] px-4 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-3 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
-          <button id="generateAgainBtn" class="flex-1 min-w-[8rem] px-4 border border-white/10 bg-white/[0.04] text-white py-3 rounded-xl font-bold text-sm hover:bg-white/[0.08] transition">↻ Regenerate</button>
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+          <a href="${sanitizeUrl(url)}" download="${template.id}-${Date.now()}" class="btn-secondary-modern px-6 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-glow active:scale-95 whitespace-nowrap text-center">Download</a>
+          <button type="button" class="publish-social-btn bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white px-6 py-2.5 rounded-2xl text-xs font-bold transition-all hover:shadow-glow whitespace-nowrap">Publish to Social</button>
+          <button id="generateAgainBtn" class="bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white whitespace-nowrap">↻ Regenerate</button>
         </div>
       </div>
     `;

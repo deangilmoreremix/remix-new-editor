@@ -3182,7 +3182,7 @@ const firstChild = storyboardRoot.firstElementChild;
     }
 
     const actions = document.createElement('div');
-    actions.className = 'mt-6 flex items-center gap-3';
+    actions.className = 'mt-6 flex flex-wrap items-center justify-center gap-3';
 
     const backBtn = document.createElement('button');
     backBtn.id = 'back-btn';
@@ -3196,13 +3196,13 @@ const firstChild = storyboardRoot.firstElementChild;
     const newTabBtn = document.createElement('a');
     newTabBtn.href = generationResult || '#';
     newTabBtn.target = '_blank';
-    newTabBtn.className = 'px-4 py-2 bg-white/5 hover:bg-white/10 text-white text-sm rounded-lg transition-colors';
+    newTabBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white whitespace-nowrap';
     newTabBtn.textContent = 'Open in new tab';
 
     const downloadBtn = document.createElement('a');
     downloadBtn.href = generationResult || '#';
     downloadBtn.download = '';
-    downloadBtn.className = 'px-4 py-2 bg-primary text-black text-sm font-bold rounded-lg hover:scale-105 transition-transform';
+    downloadBtn.className = 'btn-secondary-modern px-6 py-2.5 rounded-2xl text-xs font-bold transition-all shadow-glow active:scale-95 whitespace-nowrap';
     downloadBtn.textContent = 'Download';
 
     actions.appendChild(backBtn);
@@ -3212,7 +3212,7 @@ const firstChild = storyboardRoot.firstElementChild;
     const mediaType = currentTemplate?.outputType === 'video' ? 'video' : 'image';
     const publishBtn = document.createElement('button');
     publishBtn.type = 'button';
-    publishBtn.className = 'publish-social-btn px-4 py-2 bg-gradient-to-r from-(--publish-from) to-(--publish-to) text-white text-sm font-bold rounded-lg hover:scale-105 transition-transform';
+    publishBtn.className = 'publish-social-btn bg-gradient-to-r from-(--publish-from) to-(--publish-to) text-white px-6 py-2.5 rounded-2xl text-xs font-bold transition-all hover:shadow-glow whitespace-nowrap';
     publishBtn.textContent = 'Publish to Social';
     publishBtn.onclick = () => {
       const target = generationResult || resultMedia.src || '';
