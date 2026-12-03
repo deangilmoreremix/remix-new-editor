@@ -40,6 +40,23 @@ describe('SmartWarmupAIStudio for everyone', () => {
     el.cleanup();
   });
 
+  it('moves a buyer who signs in on the page to live data without a reload', async () => {
+    const release = stubNetwork();
+    let notify = () => {};
+    const clerk = { loaded: true, user: null, addListener: (cb) => { notify = cb; return () => {}; } };
+    vi.stubGlobal('Clerk', clerk);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    clerk.user = { publicMetadata: { legacy_access: true } };
+    notify();
+    release();
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=0');
+    el.cleanup();
+  });
+
   it('shows a buyer the sample screens at once, then their live data once the backend wakes, keeping the tab', async () => {
     const release = stubNetwork();
     vi.stubGlobal('Clerk', buyer);

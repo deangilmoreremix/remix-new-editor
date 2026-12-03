@@ -193,6 +193,7 @@ export function SmartWarmupAIStudio() {
 
   // A buyer: wake their backend quietly, then swap the sample screens for their live data.
   let goingLive = false;
+  let stopListening = null;
   const goLive = async () => {
     if (goingLive || disposed) return;
     goingLive = true;
@@ -230,11 +231,17 @@ export function SmartWarmupAIStudio() {
     loadApp(withDemoFlag(appSrc, true));
     const clerk = await whenClerkReady();
     if (disposed) return;
-    if (hasPaidAccess(clerk || undefined)) goLive();
-    else offerUnlock(!!clerk?.user);
+    const decide = (c) => {
+      if (disposed || goingLive || frames.app?.src.includes('swai_demo=0')) return;
+      if (hasPaidAccess(c || undefined)) goLive();
+      else offerUnlock(!!c?.user);
+    };
+    decide(clerk);
+    // Signing in (from the Sign in button or anywhere else) or buying later changes the answer without a reload.
+    try { stopListening = (clerk || globalThis.window?.Clerk)?.addListener?.(() => decide(globalThis.window?.Clerk || clerk)) || null; } catch { /* Clerk not ready */ }
   })();
 
-  container.cleanup = () => { disposed = true; window.removeEventListener('resize', fit); };
+  container.cleanup = () => { disposed = true; try { stopListening?.(); } catch { /* ignore */ } window.removeEventListener('resize', fit); };
   return container;
 }
 
