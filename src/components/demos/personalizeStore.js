@@ -7,6 +7,11 @@
 import { SAMPLE_INPUTS, sanitizeField } from './personalizeLiveRecipes.js';
 import { EMPTY_BRAND, readDraft, writeDraft } from './personalizeDraft.js';
 
+export const VIEWS = ['before', 'after', 'split'];
+const snapshotOf = (s) => JSON.stringify([s.inputs, s.brand?.accent || '', s.brand?.logo || '']);
+/** True when the visitor approved, then changed something. */
+export const isApprovalStale = (s) => s.approved === true && s.approvedSnapshot !== snapshotOf(s);
+
 const BLANK = { firstName: '', company: '', title: '', painPoint: '' };
 
 export function createPersonalizeStore({ load = readDraft, save = writeDraft } = {}) {
@@ -51,7 +56,19 @@ export function createPersonalizeStore({ load = readDraft, save = writeDraft } =
     },
     /** Empties the fields and removes the overlays. */
     clear() {
-      commit({ ...state, enabled: false, inputs: { ...BLANK }, brand: { ...EMPTY_BRAND } });
+      commit({ ...state, enabled: false, inputs: { ...BLANK }, brand: { ...EMPTY_BRAND }, view: 'after', approved: false, approvedSnapshot: '' });
+    },
+    /** Before = the clip as is, After = with the personalization, Split = draggable divider. */
+    setView(view) {
+      if (VIEWS.includes(view)) commit({ ...state, view });
+    },
+    setSplit(pos) {
+      const n = Number(pos);
+      if (Number.isFinite(n)) commit({ ...state, splitPos: Math.max(5, Math.min(95, Math.round(n))) });
+    },
+    /** Pin the current details ("Approve and keep"). */
+    approve() {
+      commit({ ...state, approved: true, approvedSnapshot: snapshotOf(state) });
     },
     /** Make sure the preview is on (first time a sidebar is opened). */
     enable() {

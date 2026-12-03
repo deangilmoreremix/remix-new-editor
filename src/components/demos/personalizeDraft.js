@@ -11,7 +11,7 @@ const KEY = 'sv:personalize-sidebar:v1';
 export const EMPTY_BRAND = Object.freeze({ logo: '', accent: '', palette: [] });
 
 export function defaultDraft() {
-  return { inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND }, website: '', enabled: null };
+  return { inputs: { ...SAMPLE_INPUTS }, brand: { ...EMPTY_BRAND }, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' };
 }
 
 /** `enabled`: null = never chosen (opening the drawer turns it on), true/false = the visitor's choice. */

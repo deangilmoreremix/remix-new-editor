@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createPersonalizeStore } from '../personalizeStore.js';
 import { startPersonalizeRails, stopPersonalizeRails } from '../personalizeRails.js';
 import { defaultDraft } from '../personalizeDraft.js';
+import { isApprovalStale } from '../personalizeStore.js';
 
 const CARD = (extra = '', frameExtra = '') => `
   <article class="mmx-card" ${extra}>
@@ -117,5 +118,63 @@ describe('personalize sidebar on template cards', () => {
     startPersonalizeRails({ store });
     startPersonalizeRails({ store });
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
+  });
+});
+
+describe('Before / After / Split preview and approve', () => {
+  const setup = async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    return document.querySelector('.mmx-frame');
+  };
+  const layer = (f) => f.querySelector('[data-pz-overlay]');
+
+  it('shows a compare bar on the video once details exist, and hides the overlays on Before', async () => {
+    const frame = await setup();
+    const bar = frame.querySelector('[data-pz-viewbar]');
+    expect(bar.style.display).toBe('flex');
+    expect(layer(frame).style.visibility).toBe('visible');
+    [...bar.querySelectorAll('button')].find((b) => b.textContent === 'Before').click();
+    await tick(10);
+    expect(layer(frame).style.visibility).toBe('hidden');
+    [...bar.querySelectorAll('button')].find((b) => b.textContent === 'After').click();
+    await tick(10);
+    expect(layer(frame).style.visibility).toBe('visible');
+  });
+
+  it('Split clips the overlays at the divider and the divider moves from the keyboard', async () => {
+    const frame = await setup();
+    store.setView('split');
+    await tick(10);
+    expect(layer(frame).style.clipPath).toBe('inset(0 0 0 50%)');
+    const handle = frame.querySelector('[data-pz-divider] [role=slider]');
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await tick(10);
+    expect(store.get().splitPos).toBe(55);
+    expect(layer(frame).style.clipPath).toBe('inset(0 0 0 55%)');
+    store.setView('after');
+    await tick(10);
+    expect(frame.querySelector('[data-pz-divider]')).toBeNull();
+  });
+
+  it('approve pins the details and flags a later change', async () => {
+    await setup();
+    store.approve();
+    expect(store.get().approved).toBe(true);
+    expect(isApprovalStale(store.get())).toBe(false);
+    store.setInput('company', 'Globex');
+    expect(isApprovalStale(store.get())).toBe(true);
+  });
+
+  it('the compare bar leaves the card buttons alone', async () => {
+    const before = document.body.innerHTML = CARD();
+    const actions = document.querySelector('[data-mmx-card-actions]').outerHTML;
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    expect(document.querySelector('[data-mmx-card-actions]').outerHTML).toBe(actions);
+    expect(before).toBeTruthy();
   });
 });

@@ -75,7 +75,7 @@ function logoElement(src) {
   return img;
 }
 
-export function createOverlayManager({ root = document } = {}) {
+export function createOverlayManager({ root = document, onSplit = null } = {}) {
   let state = null; // { inputs, brand } while active, null when off
   let mutationObs = null;
   let intersectionObs = null;
@@ -94,6 +94,63 @@ export function createOverlayManager({ root = document } = {}) {
     Object.assign(layer.style, {
       left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`,
     });
+    applyView(frame);
+  }
+
+  function buildDivider(frame) {
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-pz-divider', '');
+    Object.assign(wrap.style, { position: 'absolute', zIndex: '9', pointerEvents: 'none' });
+    const line = document.createElement('div');
+    Object.assign(line.style, { position: 'absolute', top: '0', bottom: '0', left: '-1px', width: '2px', background: '#fff', boxShadow: '0 0 6px rgba(0,0,0,.5)' });
+    const handle = document.createElement('div');
+    handle.setAttribute('role', 'slider');
+    handle.setAttribute('tabindex', '0');
+    handle.setAttribute('aria-label', 'Before and after position');
+    handle.setAttribute('aria-valuemin', '5');
+    handle.setAttribute('aria-valuemax', '95');
+    Object.assign(handle.style, { position: 'absolute', top: '50%', left: '-14px', width: '28px', height: '28px', marginTop: '-14px', borderRadius: '50%', background: 'rgba(0,0,0,.7)', border: '2px solid #fff', color: '#fff', font: '700 12px/24px system-ui', textAlign: 'center', cursor: 'ew-resize', pointerEvents: 'auto', touchAction: 'none' });
+    handle.textContent = '↔';
+    const tag = (text, side) => {
+      const s = document.createElement('span');
+      s.textContent = text;
+      Object.assign(s.style, { position: 'absolute', top: 'calc(50% + 22px)', [side]: '10px', font: '700 9px/1 system-ui', letterSpacing: '.08em', textTransform: 'uppercase', color: '#fff', background: 'rgba(0,0,0,.65)', borderRadius: '5px', padding: '3px 5px', whiteSpace: 'nowrap' });
+      return s;
+    };
+    wrap.append(line, tag('Original', 'right'), tag('Personalized', 'left'), handle);
+    const move = (clientX) => {
+      const layer = layerOf(frame);
+      if (!layer || !onSplit) return;
+      const rect = layer.getBoundingClientRect();
+      if (rect.width > 0) onSplit(((clientX - rect.left) / rect.width) * 100);
+    };
+    handle.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); handle.setPointerCapture?.(e.pointerId); move(e.clientX); });
+    handle.addEventListener('pointermove', (e) => { if (e.buttons === 1) move(e.clientX); });
+    handle.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowLeft' ? -5 : e.key === 'ArrowRight' ? 5 : 0;
+      if (step && onSplit) { e.preventDefault(); onSplit((state?.splitPos ?? 50) + step); }
+      e.stopPropagation();
+    });
+    ['click', 'dblclick', 'mousedown', 'touchstart', 'keyup', 'keypress'].forEach((type) => handle.addEventListener(type, (e) => e.stopPropagation()));
+    frame.appendChild(wrap);
+    return wrap;
+  }
+
+  /** Before / After / Split for one frame (cheap: safe to call while dragging). */
+  function applyView(frame) {
+    const layer = layerOf(frame);
+    if (!layer || !state) return;
+    const view = state.view || 'after';
+    const pos = state.splitPos ?? 50;
+    layer.style.visibility = view === 'before' ? 'hidden' : 'visible';
+    layer.style.clipPath = view === 'split' ? `inset(0 0 0 ${pos}%)` : 'none';
+    let div = frame.querySelector(':scope > [data-pz-divider]');
+    if (view !== 'split') { div?.remove(); return; }
+    if (!div) div = buildDivider(frame);
+    const left = parseFloat(layer.style.left) || 0;
+    const width = parseFloat(layer.style.width) || 0;
+    Object.assign(div.style, { left: `${left + (width * pos) / 100}px`, top: layer.style.top || '0px', height: layer.style.height || '100%' });
+    div.querySelector('[role=slider]').setAttribute('aria-valuenow', String(pos));
   }
 
   function render(frame) {
@@ -124,6 +181,7 @@ export function createOverlayManager({ root = document } = {}) {
       items.forEach((b) => group.appendChild(boxElement(b, state.brand?.accent)));
       layer.appendChild(group);
     }
+    applyView(frame);
   }
 
   function track(frame) {
@@ -162,7 +220,10 @@ export function createOverlayManager({ root = document } = {}) {
 
   /** Re-render with new input (call on every keystroke; debounced). */
   function update(next) {
+    const sameContent = state && next.inputs === state.inputs && next.brand === state.brand;
     state = next;
+    // View / divider changes are cheap and must follow a drag immediately.
+    if (sameContent) { for (const f of frames) if (visible.has(f)) applyView(f); return; }
     clearTimeout(renderTimer);
     renderTimer = setTimeout(renderVisible, 120);
   }
@@ -175,7 +236,7 @@ export function createOverlayManager({ root = document } = {}) {
     intersectionObs?.disconnect();
     resizeObs?.disconnect();
     mutationObs = intersectionObs = resizeObs = null;
-    for (const f of frames) layerOf(f)?.remove();
+    for (const f of frames) { layerOf(f)?.remove(); f.querySelector(':scope > [data-pz-divider]')?.remove(); }
     frames.clear();
   }
 

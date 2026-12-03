@@ -15,6 +15,7 @@
 
 import { fetchBrandFromUrl, normalizeWebsiteUrl } from './brandDiscovery.js';
 import { MAX_FIELD_LENGTH } from './personalizeLiveRecipes.js';
+import { isApprovalStale } from './personalizeStore.js';
 
 const NEON = '#d9ff00';
 const TAB_W = 26;
@@ -111,7 +112,48 @@ export function createPersonalizeRail(frame, { store }) {
   footer.append(sampleBtn, clearBtn);
   panel.appendChild(footer);
 
+  // Approve and keep (light version of the full modal's "Preview and approve" step).
+  const approveRow = el('div', { display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '8px', flexWrap: 'wrap' });
+  const approveBtn = el('button', miniBtn, { type: 'button', textContent: 'Approve and keep' });
+  const approveNote = el('span', { fontSize: '10px', color: '#9aa0aa' });
+  approveNote.setAttribute('role', 'status');
+  approveRow.append(approveBtn, approveNote);
+  panel.appendChild(approveRow);
+
   root.append(tab, panel);
+
+  // Before / After / Split bar: floats on the video while the panel is closed, so the
+  // visitor can compare the original clip with their personalized one.
+  const bar = el('div', {
+    position: 'absolute', top: '8px', left: '50%', transform: 'translateX(-50%)', zIndex: '30', display: 'none',
+    background: 'rgba(0,0,0,.6)', backdropFilter: 'blur(6px)', border: `1px solid ${NEON}73`, borderRadius: '999px', padding: '2px', gap: '2px',
+  });
+  bar.setAttribute('data-pz-viewbar', '');
+  bar.setAttribute('role', 'group');
+  bar.setAttribute('aria-label', 'Compare original and personalized');
+  const viewBtns = new Map();
+  for (const [key, label] of [['before', 'Before'], ['after', 'After'], ['split', 'Split']]) {
+    const b = el('button', { border: '0', background: 'transparent', color: '#fff', font: '700 10px/1 system-ui', padding: '5px 8px', borderRadius: '999px', cursor: 'pointer' }, { type: 'button', textContent: label });
+    b.addEventListener('click', () => store.setView(key));
+    viewBtns.set(key, b);
+    bar.appendChild(b);
+  }
+  function syncBar() {
+    const { enabled, view } = store.get();
+    bar.style.display = enabled && !open ? 'flex' : 'none';
+    for (const [key, b] of viewBtns) {
+      b.setAttribute('aria-pressed', String(key === view));
+      b.style.background = key === view ? NEON : 'transparent';
+      b.style.color = key === view ? '#0b0b0b' : '#fff';
+    }
+  }
+  function syncApprove() {
+    const s = store.get();
+    const stale = isApprovalStale(s);
+    approveBtn.disabled = s.approved && !stale;
+    approveBtn.textContent = s.approved && !stale ? 'Approved ✓' : stale ? 'Approve again' : 'Approve and keep';
+    approveNote.textContent = stale ? 'Changed since you approved.' : '';
+  }
 
   // ---- layout ---------------------------------------------------------------
   function layout() {
@@ -138,6 +180,7 @@ export function createPersonalizeRail(frame, { store }) {
     panel.style.display = open ? 'block' : 'none';
     tab.style.display = open ? 'none' : 'flex';
     tab.setAttribute('aria-expanded', String(open));
+    syncBar();
     if (open) {
       store.enable();
       if (focus) (inputs.get('firstName') || siteInput).focus();
@@ -169,9 +212,11 @@ export function createPersonalizeRail(frame, { store }) {
       swatchRow.appendChild(b);
     }
   }
-  const unsubscribe = store.subscribe(() => { sync(); renderSwatches(); });
+  const unsubscribe = store.subscribe(() => { sync(); renderSwatches(); syncBar(); syncApprove(); });
   sync();
   renderSwatches();
+  syncBar();
+  syncApprove();
 
   // ---- events ---------------------------------------------------------------
   tab.addEventListener('click', () => setOpen(true));
@@ -181,6 +226,7 @@ export function createPersonalizeRail(frame, { store }) {
   siteInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); fillBtn.click(); } });
   sampleBtn.addEventListener('click', () => store.useSample());
   clearBtn.addEventListener('click', () => store.clear());
+  approveBtn.addEventListener('click', () => store.approve());
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;
@@ -206,12 +252,12 @@ export function createPersonalizeRail(frame, { store }) {
 
   // The card is clickable (and `role=button`) in some places: nothing that
   // happens in the sidebar may reach it, or typing a space would open the demo.
-  ['click', 'dblclick', 'pointerdown', 'mousedown', 'touchstart', 'keydown', 'keyup', 'keypress', 'focusin'].forEach((type) => {
-    root.addEventListener(type, (e) => {
+  [root, bar].forEach((node) => ['click', 'dblclick', 'pointerdown', 'mousedown', 'touchstart', 'keydown', 'keyup', 'keypress', 'focusin'].forEach((type) => {
+    node.addEventListener(type, (e) => {
       if (type === 'keydown' && e.key === 'Escape' && open) setOpen(false);
       e.stopPropagation();
     });
-  });
+  }));
 
   let resizeObs = null;
   if (typeof window.ResizeObserver === 'function') {
@@ -222,6 +268,7 @@ export function createPersonalizeRail(frame, { store }) {
   if (getComputedStyle(frame).position === 'static') frame.style.position = 'relative';
   layout();
   frame.appendChild(root);
+  frame.appendChild(bar);
 
   return {
     el: root,
@@ -233,6 +280,7 @@ export function createPersonalizeRail(frame, { store }) {
       unsubscribe();
       resizeObs?.disconnect();
       root.remove();
+      bar.remove();
     },
   };
 }

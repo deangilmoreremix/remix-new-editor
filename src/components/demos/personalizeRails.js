@@ -18,16 +18,17 @@ import { onRouteChange } from '../../lib/routeUrl.js';
 
 let running = null;
 
-function applyOverlays(manager, { inputs, brand, enabled }) {
+function applyOverlays(manager, { inputs, brand, enabled, view, splitPos }) {
+  const next = { inputs, brand, view, splitPos };
   if (!enabled) manager.stop();
-  else if (manager.isActive()) manager.update({ inputs, brand });
-  else manager.start({ inputs, brand });
+  else if (manager.isActive()) manager.update(next);
+  else manager.start(next);
 }
 
 export function startPersonalizeRails({ root = document, store = personalizeStore } = {}) {
   if (running || typeof document === 'undefined') return;
 
-  const manager = createOverlayManager({ root });
+  const manager = createOverlayManager({ root, onSplit: (pos) => store.setSplit(pos) });
   const rails = new Map(); // frame -> rail
   let timer = 0;
 
