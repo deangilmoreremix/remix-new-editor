@@ -13,7 +13,7 @@ import { resolveTemplate } from '../lib/showcaseTemplateResolver.js';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
 import { arrangeWorkbench } from './studio/studioWorkbench.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
-import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
 import { segmentizeAll } from './studio/segmentedSelect.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { muapi } from '../lib/muapi.js';
@@ -3237,6 +3237,7 @@ const firstChild = storyboardRoot.firstElementChild;
       preview.appendChild(scrubberWrap);
     }
     preview.appendChild(actions);
+    preview.appendChild(buildSavedToLibraryNote({ onOpen: () => navigate('library') }));
 
     // Regenerate / Extend (Video Studio) — same model as the last run.
     const entry = (currentResultEntry && currentResultEntry.url === generationResult)
