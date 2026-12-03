@@ -43,6 +43,10 @@ export function createDemoPlayer({ label, poster, fallbackPoster, src, captions,
   frame.className = `demo-player relative overflow-hidden bg-black aspect-video ${className}`.trim();
   frame.setAttribute('data-demo-player', '');
   frame.setAttribute('data-pz-frame', '');
+  // No <video> exists until Play, so keep what the Personalize rail needs to use this clip before then.
+  frame.dataset.pzSrc = src;
+  frame.dataset.pzPoster = poster || '';
+  frame.dataset.pzTitle = label || '';
   ensurePersonalizeRails();
 
   const img = document.createElement('img');

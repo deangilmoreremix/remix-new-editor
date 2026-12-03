@@ -46,6 +46,8 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
   const seconds = inputProps.settings.durationInFrames / (inputProps.settings.fps || 30)
   const [status, setStatus] = useState({ phase: 'idle', pct: 0, message: '' })
   const abortRef = useRef(null)
+  // Leaving the Make tab (or closing the studio) stops a render in progress instead of letting it download later.
+  useEffect(() => () => abortRef.current?.abort(), [])
   const run = async () => {
     const ctl = new AbortController()
     abortRef.current = ctl
@@ -377,5 +379,5 @@ export async function openPractice(frame, store) {
   frame.appendChild(host)
   const root = createRoot(host)
   live.set(frame, { root, host })
-  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null))} />)
+  root.render(<PracticeOverlay clip={clip} store={store} onClose={() => closePractice(frame)} onFullEditor={() => { closePractice(frame); import('../../../components/demos/personalizeHandoff.js').then((m) => m.openPreviewAndApprove(frame, store.get(), null)) }} />)
 }

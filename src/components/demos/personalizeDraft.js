@@ -29,6 +29,11 @@ export function readDraft() {
       },
       website: typeof raw.website === 'string' ? raw.website.slice(0, 120) : '',
       enabled: typeof raw.enabled === 'boolean' ? raw.enabled : null,
+      view: 'after',
+      // The compare view always starts on After; the divider position and the approval (with what was approved) are remembered.
+      splitPos: Number.isFinite(raw.splitPos) ? Math.max(5, Math.min(95, Math.round(raw.splitPos))) : base.splitPos,
+      approved: raw.approved === true && typeof raw.approvedSnapshot === 'string',
+      approvedSnapshot: typeof raw.approvedSnapshot === 'string' ? raw.approvedSnapshot.slice(0, 2000) : '',
     };
   } catch {
     return base;
