@@ -27,6 +27,21 @@ const SAME_SITE = /^\/[^/\\]/;
 const TOAST_BY_PRIORITY = { low: 'info', normal: 'info', high: 'warning', urgent: 'error' };
 const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 
+/**
+ * Titles and messages are shown on lock screens (push) and kept in the notification center, and hooks pass error text through
+ * (crawl and provider errors often contain a web address or an e-mail address). Every web address and e-mail address is removed here,
+ * once, so no hook can leak one however it builds its text.
+ */
+export function scrub(text) {
+  return String(text ?? '')
+    .replace(/\b(?:https?|ftp):\/\/[^\s<>"')]+/gi, '')
+    .replace(/\bwww\.[^\s<>"')]+/gi, '')
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '')
+    .replace(/\(\s*\)|\[\s*\]/g, '')
+    .replace(/\s+([:;,.])/g, '$1').replace(/([:;,])\s*(?=[:;,.]|$)/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+
 export function createNotifier({
   env = globalThis, getClient, getUserId = () => '', showToast = null, store = null, crossTab = null, sound = null, queue = null,
   getPrefs = () => ({ toasts: true, desktop: true, vibrate: true, highPriorityOnly: false, sound: {} }),
@@ -137,7 +152,7 @@ export function createNotifier({
   function notify(raw = {}) {
     try {
       const type = String(raw.type || '');
-      const title = clip(raw.title, 200);
+      const title = clip(scrub(raw.title), 200);
       if (!TYPE_RE.test(type) || !title) return null;
       const category = CAT_RE.test(String(raw.category || '')) ? raw.category : 'system';
       const priority = ['low', 'normal', 'high', 'urgent'].includes(raw.priority) ? raw.priority : 'normal';
@@ -145,7 +160,7 @@ export function createNotifier({
       const key = clip(raw.dedupe, 120) || `${type}:${Math.random().toString(36).slice(2, 10)}`;
       const route = typeof raw.route === 'string' && SAME_SITE.test(raw.route) && raw.route.length <= 120 ? raw.route.replace(/\/+$/, '') : null;
       const routeInvalid = raw.route != null && !route;
-      const evt = { type, category, priority, title, message: clip(raw.message, 600), url, key, toast: raw.toast, progress: typeof raw.progress === 'number' ? raw.progress : null,
+      const evt = { type, category, priority, title, message: clip(scrub(raw.message), 600), url, key, toast: raw.toast, progress: typeof raw.progress === 'number' ? raw.progress : null,
         awayOnly: raw.awayOnly === true, silent: raw.silent === true, route, routeInvalid, replaces: clip(raw.replaces, 120) || null,
         resourceType: clip(raw.resourceType, 40) || null, resourceId: clip(raw.resourceId, 120) || null, metrics: raw.metrics && typeof raw.metrics === 'object' ? raw.metrics : {} };
       const last = seen.get(key);

@@ -7,12 +7,13 @@
  *
  *   - only a real account is told: jobs by signed-out visitors are owned by `anon-<ip>` / `anon`, which match no person
  *   - one alert per job (dedupe key `discovery:<jobId>`), so a repeated dispatch updates it instead of adding another
- *   - no website address and no business name in the message (push text can appear on a lock screen)
+ *   - no website address and no business name in the message (push text can appear on a lock screen): a failure uses a fixed
+ *     sentence, never the stored error text, which often contains the address
  *   - never throws and never changes the worker's response: a failed alert must not fail a finished job
  */
 const JOB_ID = /^[A-Za-z0-9_-]{6,64}$/;
 
-const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
+const clip = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n); // for log lines only
 
 /** The notification for a finished job row, or null when nothing should be sent. */
 function discoveryAlertFor(job, jobId) {
@@ -24,8 +25,10 @@ function discoveryAlertFor(job, jobId) {
     return { ...base, p_type: 'finder.discovery.completed', p_title: 'Website discovery finished', p_summary: 'Your assets are ready. Open Lead Finder to review them.', p_priority: 'normal', p_dedupe: `discovery:${jobId}` };
   }
   if (job.status === 'error') {
-    const why = clip(job.error_message, 100);
-    return { ...base, p_type: 'finder.discovery.failed', p_title: 'Website discovery did not finish', p_summary: why ? `${why}. Open Lead Finder to try again.` : 'Open Lead Finder to try again.', p_priority: 'high', p_dedupe: `discovery:${jobId}:failed` };
+    // The stored error text is NOT used: crawl errors routinely contain the prospect's web address ("Failed to crawl https://..."), and
+    // push text can appear on a lock screen. The reason is one of a few fixed sentences chosen from the error code instead.
+    const why = job.error_code === 'SSRF_BLOCKED' ? 'That website address cannot be scanned.' : 'The website could not be scanned.';
+    return { ...base, p_type: 'finder.discovery.failed', p_title: 'Website discovery did not finish', p_summary: `${why} Open Lead Finder to try again.`, p_priority: 'high', p_dedupe: `discovery:${jobId}:failed` };
   }
   return null; // still running / pending: not an outcome
 }
@@ -44,7 +47,7 @@ async function announceDiscoveryOutcome({ supabase, getSupabase, event, response
     try { jobId = String(JSON.parse(event.body || '{}').jobId || ''); } catch { return false; }
     if (!JOB_ID.test(jobId)) return false;
     const db = supabase || getSupabase(); // fetched only now: with no database settings this must not break the plain responses
-    const { data: job, error } = await db.from('lead_finder_discovery_jobs').select('status, clerk_user_id, error_message').eq('id', jobId).single();
+    const { data: job, error } = await db.from('lead_finder_discovery_jobs').select('status, clerk_user_id, error_code').eq('id', jobId).single();
     if (error || !job) return false;
     const args = discoveryAlertFor(job, jobId);
     if (!args) return false;

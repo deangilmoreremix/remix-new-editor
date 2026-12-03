@@ -47,11 +47,13 @@ describe('discoveryAlertFor', () => {
     expect(a).toMatchObject({ p_owner: 'user_1', p_type: 'finder.discovery.completed', p_category: 'personalization', p_action_url: '/leadfinder', p_resource_type: 'discovery_job', p_resource_id: 'job_1', p_dedupe: 'discovery:job_1', p_priority: 'normal' });
     expect(JSON.stringify(a)).not.toContain('secret-prospect');
   });
-  it('a failed job is high priority and carries a short, clipped reason', () => {
-    const a = discoveryAlertFor({ status: 'error', clerk_user_id: 'user_1', error_message: `Timed out   waiting ${'x'.repeat(300)}` }, 'job_2');
-    expect(a).toMatchObject({ p_type: 'finder.discovery.failed', p_priority: 'high', p_dedupe: 'discovery:job_2:failed' });
-    expect(a.p_summary.length).toBeLessThanOrEqual(140); expect(a.p_summary).toContain('Open Lead Finder');
-    expect(discoveryAlertFor({ status: 'error', clerk_user_id: 'user_1' }, 'j').p_summary).toBe('Open Lead Finder to try again.');
+  it('a failed job is high priority and NEVER repeats the stored error text (it often contains the prospect\'s address)', () => {
+    const leaky = 'Failed to crawl https://prospect.example/about: ECONNRESET for owner@prospect.example (Acme Dental)';
+    const a = discoveryAlertFor({ status: 'error', clerk_user_id: 'user_1', error_message: leaky, error_code: 'CRAWL_FAILED' }, 'job_2');
+    expect(a).toMatchObject({ p_type: 'finder.discovery.failed', p_priority: 'high', p_dedupe: 'discovery:job_2:failed', p_summary: 'The website could not be scanned. Open Lead Finder to try again.' });
+    for (const secret of ['prospect.example', 'owner@', 'Acme', 'ECONNRESET', 'https://']) expect(JSON.stringify(a)).not.toContain(secret);
+    expect(discoveryAlertFor({ status: 'error', clerk_user_id: 'user_1', error_message: leaky, error_code: 'SSRF_BLOCKED' }, 'j').p_summary).toBe('That website address cannot be scanned. Open Lead Finder to try again.');
+    expect(discoveryAlertFor({ status: 'error', clerk_user_id: 'user_1' }, 'j').p_summary).toBe('The website could not be scanned. Open Lead Finder to try again.');
   });
   it('says nothing for a running job, a signed-out visitor, a missing owner or garbage', () => {
     for (const job of [{ status: 'running', clerk_user_id: 'user_1' }, { status: 'pending', clerk_user_id: 'user_1' }, { status: 'complete', clerk_user_id: 'anon-1.2.3.4' }, { status: 'complete', clerk_user_id: 'anon' }, { status: 'complete', clerk_user_id: '' }, { status: 'complete' }, { status: 'complete', clerk_user_id: 42 }, null, 'x']) {

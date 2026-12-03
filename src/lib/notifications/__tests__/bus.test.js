@@ -229,3 +229,29 @@ describe('shared-hook options: awayOnly, silent, replaces, progress', () => {
     expect(s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 })).toBeNull(); // a repeated final is still a duplicate
   });
 });
+
+import { scrub } from '../bus.js';
+
+describe('web and e-mail addresses never reach a notification', () => {
+  it('scrub removes addresses and leaves everything else exactly as it was', () => {
+    expect(scrub('Failed to crawl https://prospect.example/about: ECONNRESET')).toBe('Failed to crawl ECONNRESET');
+    expect(scrub('Could not reach www.acme-dental.com now')).toBe('Could not reach now');
+    expect(scrub('Send to owner@prospect.example failed')).toBe('Send to failed');
+    expect(scrub('See (https://a.test/x?y=1) and http://b.test, then retry.')).toBe('See and then retry.');
+    expect(scrub('Failed: https://secret.example/a')).toBe('Failed');
+    for (const plain of ['Render failed: encoder crashed', 'Generation failed: content policy (code 12)', 'Plain message with no address', 'Ratio 16:9, 4.5 MB']) expect(scrub(plain)).toBe(plain);
+    expect(scrub(null)).toBe(''); expect(scrub(undefined)).toBe('');
+  });
+  it('is applied to the title and message of every event, so no hook can leak one however it builds its text', async () => {
+    const s = setup();
+    const r = s.n.notify({ type: 'studio.image.failed', title: 'Failed: https://secret.example/a', message: 'Error for owner@secret.example at www.secret.example', dedupe: 'leak1' });
+    await r.shown; await r.persisted;
+    const sent = s.client.rpc.mock.calls[0][1];
+    expect(sent.p_title).toBe('Failed'); expect(sent.p_summary).toBe('Error for at');
+    expect(JSON.stringify(s.showToast.mock.calls)).not.toContain('secret.example');
+    expect(JSON.stringify(s.client.rpc.mock.calls)).not.toContain('secret.example');
+  });
+  it('an event whose whole title was an address is dropped: nothing readable is left to show', () => {
+    expect(setup().n.notify({ type: 'a.b', title: 'https://only-an-address.example', dedupe: 'leak2' })).toBeNull();
+  });
+});
