@@ -9,7 +9,7 @@ import { businessAddressLine, clientRatingLine, ratingSourceLabel, usableOpening
 import { FP, tint } from './finderPalette'
 
 const chip: CSSProperties = { fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.03em' }
-const btn: CSSProperties = { minHeight: 32, padding: '0 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,.18)', background: 'transparent', color: 'inherit', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', cursor: 'pointer' }
+const btn: CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 5, whiteSpace: 'nowrap', minHeight: 32, padding: '0 12px', borderRadius: 8, border: '1px solid rgba(255,255,255,.18)', background: 'transparent', color: 'inherit', fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', cursor: 'pointer' }
 
 const SOURCE_LABEL: Record<string, string> = { GOOGLE_MAPS: 'Maps', CSV_IMPORT: 'CSV' }
 
@@ -69,7 +69,7 @@ export function CsvImportButton({ onImport, category }: { onImport: (records: Bu
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
       <input ref={inputRef} type="file" accept=".csv,text/csv" data-testid="pz-csv-import-input" style={{ display: 'none' }} onChange={(e) => { void onFile(e.target.files?.[0]) }} />
-      <button type="button" data-testid="pz-csv-import" style={{ ...btn, color: FP.category, background: tint(FP.category, 0.1), border: `1px solid ${tint(FP.category, 0.45)}` }} onClick={() => inputRef.current?.click()} title="Add businesses from a CSV, such as the output of the local-business-scraper desktop app"><Upload size={12} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 5 }} />Import CSV</button>
+      <button type="button" data-testid="pz-csv-import" style={{ ...btn, color: FP.category, background: tint(FP.category, 0.1), border: `1px solid ${tint(FP.category, 0.45)}` }} onClick={() => inputRef.current?.click()} title="Add businesses from a CSV, such as the output of the local-business-scraper desktop app"><Upload size={12} aria-hidden="true" />Import CSV</button>
       {message && <span role="status" style={{ fontSize: 10, opacity: 0.8 }}>{message}</span>}
     </span>
   )
@@ -102,7 +102,7 @@ export function FinderFilterBar({ value, onChange, total, shown }: { value: Find
       {active && (
         <>
           <span style={{ opacity: 0.7 }}>{shown} of {total} shown</span>
-          <button type="button" style={{ ...btn, minHeight: 28, color: FP.hours, border: `1px solid ${tint(FP.hours, 0.4)}` }} onClick={() => onChange({})}><X size={12} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 4 }} />Clear filters</button>
+          <button type="button" style={{ ...btn, minHeight: 28, color: FP.hours, border: `1px solid ${tint(FP.hours, 0.4)}` }} onClick={() => onChange({})}><X size={12} aria-hidden="true" />Clear filters</button>
         </>
       )}
     </div>
