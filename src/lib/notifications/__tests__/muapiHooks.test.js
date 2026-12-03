@@ -38,7 +38,7 @@ describe('installMuapiNotifications', () => {
   it('reports a failure only for a job that really started, with a high priority and the studio route', async () => {
     const notify = vi.fn(); const m = fakeMuapi({ err: new Error('Generation failed: content policy') }); installMuapiNotifications({ muapi: m, notify });
     await expect(m.generateImage({ prompt: 'p' })).rejects.toThrow('Generation failed: content policy');
-    expect(notify.mock.calls[0][0]).toMatchObject({ type: 'studio.image.failed', priority: 'high', url: '/image', dedupe: 'job:rq1:failed', message: 'Generation failed: content policy' });
+    expect(notify.mock.calls[0][0]).toMatchObject({ type: 'studio.image.failed', priority: 'high', url: '/image', dedupe: 'job:rq1:failed', message: 'The generation did not finish. Open the studio for details.' });
   });
   it('says nothing for a cancellation, and nothing for an error before the job started', async () => {
     const notify = vi.fn();
@@ -93,6 +93,7 @@ describe('every announced studio points at a real page', () => {
     expect(jobEvents('image', { rid: 'r', url: 'u' }).dedupe).toBe('job:r'); expect(jobEvents('image', { rid: 'r', error: 'e' }).dedupe).toBe('job:r:failed');
     expect(jobEvents('nope', { rid: 'r', url: 'u' })).toBeNull();
     expect(jobEvents('image', { rid: 'r', error: 'x'.repeat(500) }).message.length).toBeLessThanOrEqual(140);
+    expect(jobEvents('image', { rid: 'r', error: 'Could not crawl prospect.example/about' }).message).not.toMatch(/prospect|crawl/);
   });
 });
 

@@ -32,7 +32,7 @@ const clip = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
  * (crawl and provider errors often contain a web address or an e-mail address). Every web address and e-mail address is removed here,
  * once, so no hook can leak one however it builds its text.
  */
-const FILE_EXT = /^(?:mp4|mov|avi|mkv|webm|wav|mp3|m4a|aac|ogg|flac|png|jpe?g|gif|webp|avif|svg|bmp|tiff?|json|jsx?|tsx?|mjs|cjs|css|html?|txt|csv|pdf|zip|tar|gz|bz2|7z|rar|srt|vtt|md|xml|yaml|yml|toml|ini|log|exe|heic|heif|woff2?|ttf|otf|py|map|wasm|bin|sql|docx?|xlsx?|pptx?|mpe?g|m4v|opus|wmv|3gp)$/i;
+const FILE_EXT = /^(?:mp4|avi|mkv|webm|wav|mp3|m4a|aac|ogg|flac|png|jpe?g|gif|webp|avif|svg|bmp|tiff?|json|jsx?|tsx?|mjs|cjs|css|html?|txt|csv|pdf|tar|gz|bz2|7z|rar|srt|vtt|md|xml|yaml|yml|toml|ini|log|exe|heic|heif|woff2?|ttf|otf|py|map|wasm|bin|sql|docx?|xlsx?|pptx?|mpe?g|m4v|opus|wmv|3gp)$/i;
 export function scrub(text) {
   return String(text ?? '')
     .replace(/\b(?:https?|ftp):\/\/[^\s<>"')]+/gi, '')

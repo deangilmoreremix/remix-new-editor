@@ -54,7 +54,7 @@ export function jobEvents(studioType, { rid, url, error } = {}) {
   if (!info) return null;
   const base = { category: info.category, route: info.route, awayOnly: true, resourceType: 'generation', resourceId: rid || undefined };
   if (error) {
-    return { ...base, type: `studio.${typeKey(studioType)}.failed`, priority: 'high', title: `${info.label} failed`, message: clip(error, 140) || 'The generation did not finish.', url: info.route, dedupe: `job:${rid}:failed` };
+    return { ...base, type: `studio.${typeKey(studioType)}.failed`, priority: 'high', title: `${info.label} failed`, message: 'The generation did not finish. Open the studio for details.', url: info.route, dedupe: `job:${rid}:failed` };
   }
   return { ...base, type: `studio.${typeKey(studioType)}.completed`, priority: 'normal', title: `${info.label} ready`, message: 'Your generation finished. Open the Library to see it.', url: '/library', dedupe: rid ? `job:${rid}` : undefined };
 }

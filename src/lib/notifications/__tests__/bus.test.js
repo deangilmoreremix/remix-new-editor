@@ -241,6 +241,7 @@ describe('web and e-mail addresses never reach a notification', () => {
     expect(scrub('Saved render.webm and notes.txt')).toBe('Saved render.webm and notes.txt');
     expect(scrub('Ratio 16:9, 4.5 MB, clip.mp4, v1.2 done')).toBe('Ratio 16:9, 4.5 MB, clip.mp4, v1.2 done');
     expect(scrub('Saved archive.tar and photo.heic, map.js.map')).toBe('Saved archive.tar and photo.heic, map.js.map');
+    expect(scrub('Could not reach prospect.zip/about or shop.mov')).toBe('Could not reach or');
   });
   it('scrub removes addresses and leaves everything else exactly as it was', () => {
     expect(scrub('Failed to crawl https://prospect.example/about: ECONNRESET')).toBe('Failed to crawl ECONNRESET');
