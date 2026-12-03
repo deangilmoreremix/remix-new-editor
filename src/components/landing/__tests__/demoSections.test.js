@@ -118,4 +118,11 @@ describe('landing demo sections', () => {
     expect(tags.length).toBeGreaterThan(0);
     tags.forEach((a) => expect(a.className).not.toMatch(/opacity-0/));
   });
+
+  it('footer only links to pages that exist (no /privacy, /terms, /docs, /community shells)', () => {
+    const hrefs = Array.from(StudioGuidesSection().querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    for (const dead of ['/privacy', '/terms', '/docs', '/community']) expect(hrefs).not.toContain(dead);
+    expect(hrefs).toContain('/apps');
+    expect(hrefs).toContain('/studios/');
+  });
 });

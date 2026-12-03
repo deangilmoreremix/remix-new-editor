@@ -3,6 +3,13 @@
 // which injects it into dist/index.html as <noscript> for crawlers that skip JS) share it.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Only links that go to a real page. /privacy, /terms, /docs and /community were removed: they opened an
+// empty app shell (or redirected to /explore). Add Privacy and Terms back here once real URLs exist.
+export const FOOTER_LINKS = [
+  { href: '/apps', label: 'Explore All Apps' },
+  { href: '/studios/', label: 'Studio Feature Guides' },
+];
+
 export function studioGuidesFooterInner(index) {
   const total = index.reduce((n, c) => n + c.guides.length, 0);
   const features = index.reduce((n, c) => n + c.guides.reduce((m, g) => m + g.features, 0), 0);
@@ -26,12 +33,7 @@ export function studioGuidesFooterInner(index) {
       </div>
       <div class="border-t border-white/10 mt-10 pt-8">
         <div class="flex flex-wrap justify-center gap-6 text-sm text-gray-400">
-          <a href="/apps" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Explore All Apps</a>
-          <a href="/studios/" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Studio Feature Guides</a>
-          <a href="/docs" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Documentation</a>
-          <a href="/community" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Community</a>
-          <a href="/privacy" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Privacy Policy</a>
-          <a href="/terms" class="hover:text-cyan-400 hover:underline transition-colors duration-200">Terms of Service</a>
+          ${FOOTER_LINKS.map((l) => `<a href="${l.href}" class="hover:text-cyan-400 hover:underline transition-colors duration-200">${esc(l.label)}</a>`).join('')}
         </div>
         <div class="text-xs text-gray-500 mt-4 text-center">© 2026 Smart Video AI Studio.</div>
       </div>

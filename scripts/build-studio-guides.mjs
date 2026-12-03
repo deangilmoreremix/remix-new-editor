@@ -33,6 +33,7 @@ const videos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/guideVideos.
 const appsMap = JSON.parse(fs.readFileSync(path.join(root, 'src/data/muapiStudioAppsMap.json'), 'utf8'));
 const guides = buildGuides(kb, shots, {}, videos, appsMap);
 const groups = groupByCategory(guides);
+const featuresTotal = guides.reduce((n, g) => n + g.features.length, 0);
 
 // Small index for the landing page section (the full guide data is ~1MB).
 const index = groups.map((c) => ({
@@ -86,7 +87,6 @@ if (!template.includes('data-studio-guides-static')) {
   // The page's real message for crawlers that skip JS (wording from CinematicVideoHero.jsx).
   const intro = '<header class="py-16 px-4 text-center bg-[#020205]"><h1 class="text-4xl font-black text-white">Create Anything. Personalize Everything.</h1><p class="mt-4 text-lg text-gray-300">Create personalized cinematic images, videos, ads, characters, commercials and viral social media content with AI.</p></header>';
   const footer = `<noscript data-studio-guides-static>${intro}${goals}<footer ${STUDIO_GUIDES_FOOTER_ATTRS}>${studioGuidesFooterInner(index)}</footer></noscript>`;
-  const featuresTotal = guides.reduce((n, g) => n + g.features.length, 0);
   const featured = [...new Set(STUDIO_GOALS.flatMap((x) => x.slugs))].map((slug) => guides.find((g) => g.slug === slug)).filter(Boolean);
   const landingHead = {
     title: `${SITE_NAME}: ${guides.length} AI Video, Image and Marketing Studios`,
@@ -126,6 +126,16 @@ fs.writeFileSync(path.join(dist, 'sitemap-video.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${videoGuides
     .map((g) => `  <url><loc>${origin}/studios/${g.slug}/</loc><video:video><video:thumbnail_loc>${xml(/^\/guides\//.test(g.overview || '') ? origin + g.overview : g.tour.poster)}</video:thumbnail_loc><video:title>${xml(`${g.name} tour`)}</video:title><video:description>${xml(`A captioned walkthrough of ${g.name}: ${g.shortDescription || g.description}`)}</video:description><video:content_loc>${xml(g.tour.video)}</video:content_loc><video:duration>${g.tour.seconds}</video:duration><video:publication_date>${videoUploadDate()}</video:publication_date></video:video></url>`)
     .join('\n')}\n</urlset>\n`);
+
+// llms.txt / llms-full.txt: a plain-text map of every studio guide for AI search and answer engines.
+const llmsIntro = `# ${SITE_NAME}\n\n> ${SITE_NAME} is an all-in-one AI video and image platform: ${guides.length} studios and ${featuresTotal} features to generate, edit, upscale, brand and publish. Every studio has a feature guide with a video tour.\n`;
+const one = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+fs.writeFileSync(path.join(dist, 'llms.txt'), `${llmsIntro}\n${groups
+  .map((c) => `## ${c.title}\n\n${c.guides.map((g) => `- [${g.name}](${origin}/studios/${g.slug}/): ${one(g.shortDescription || g.description)}`).join('\n')}\n`)
+  .join('\n')}\n## Optional\n\n- [All studio guides](${origin}/studios/)\n- [Sitemap](${origin}/sitemap.xml)\n`);
+fs.writeFileSync(path.join(dist, 'llms-full.txt'), `${llmsIntro}\n${guides
+  .map((g) => `## ${g.name}\n\nURL: ${origin}/studios/${g.slug}/\n\n${one(g.description)}\n${g.bestFor ? `\nBest for: ${one(g.bestFor)}\n` : ''}\nFeatures:\n${g.features.map((f) => `- ${one(f.name)}: ${one(f.definition)}`).join('\n')}\n`)
+  .join('\n')}`);
 
 const robots = path.join(dist, 'robots.txt');
 if (fs.existsSync(robots)) {
