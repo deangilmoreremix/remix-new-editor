@@ -404,7 +404,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           muted={false}
           volume={sourceGain}
           onError={handleMediaError}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
+          objectFit="cover"
+          style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
     }

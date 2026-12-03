@@ -22,12 +22,13 @@ import { sanitizeUrl } from '../lib/security.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
 import { arrangeWorkbench } from './studio/studioWorkbench.js';
-import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
 import { segmentizeAll } from './studio/segmentedSelect.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
+import { createResultBar } from './studio/resultBar.js';
+import { openLandingPageFor } from './studio/landingPageAction.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
@@ -186,13 +187,16 @@ export function TemplateStudio(templateId) {
 
   // Create full-page wrapper
   const container = document.createElement('div');
-  // Below xl the container is the scroller (scroll-pb-28 keeps a control scrolled
-  // into view clear of the sticky Generate bar); on xl each zone scrolls itself.
-  container.className = 'template-studio min-h-screen bg-[#0a0a0b] text-white scroll-pb-28 max-xl:h-screen max-xl:overflow-y-auto xl:h-screen xl:overflow-hidden';
+  // The studio fills whatever box its parent gives it (the app shell's content
+  // area sits below a top bar, so viewport units like h-screen would overflow it
+  // and push the sticky Generate bar out of view). The studio itself never
+  // scrolls: below xl the workbench column (centeredContainer, see below) is the
+  // scroller, on xl each zone scrolls itself.
+  container.className = 'template-studio h-full min-h-0 overflow-hidden bg-[#0a0a0b] text-white';
 
   // Create app shell row
   const appShell = document.createElement('div');
-  appShell.className = 'flex min-h-screen xl:h-screen';
+  appShell.className = 'flex h-full min-h-0';
 
   // Left rail spacer
   const leftRail = document.createElement('aside');
@@ -203,7 +207,7 @@ export function TemplateStudio(templateId) {
   const main = document.createElement('main');
   // min-w-0 lets this flex child shrink to the viewport instead of growing to
   // its widest content (which pushed the form off-screen on phones).
-  main.className = 'flex min-w-0 flex-1 flex-col';
+  main.className = 'flex min-h-0 min-w-0 flex-1 flex-col';
 
   // Workbench column: header, tip, zones, sticky action bar
   const contentArea = document.createElement('div');
@@ -217,9 +221,13 @@ export function TemplateStudio(templateId) {
   backBtn.onclick = () => navigate('templates');
   const tipStrip = createTipStrip();
 
-  // Full-width workbench container
+  // Full-width workbench container. Below xl it is a plain block that scrolls
+  // (same structure as Cinema): the sticky Generate bar is its last child, so
+  // the bar's containing block spans all the content and it stays pinned to the
+  // bottom however long the zone is. scroll-pb-28 keeps a control scrolled into
+  // view clear of that bar. On xl it is a flex column and each zone scrolls itself.
   const centeredContainer = document.createElement('div');
-  centeredContainer.className = 'flex min-h-0 flex-1 flex-col';
+  centeredContainer.className = 'min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
   // Compact hero (thumbnail + title + pills) shown in the header bar
   const heroSection = document.createElement('div');
@@ -1686,13 +1694,23 @@ export function TemplateStudio(templateId) {
             : `<img src="${safeUrl}" alt="Generated result" class="w-full rounded-xl" />`
           }
         </div>
-        <div class="flex gap-3 mt-4">
-          <a href="${sanitizeUrl(url)}" download="${template.id}-${Date.now()}" class="flex-1 bg-white text-black py-3 rounded-xl font-bold text-sm text-center hover:opacity-90 transition">Download</a>
-          <button type="button" class="publish-social-btn flex-1 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-3 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
-          <button id="generateAgainBtn" class="flex-1 border border-white/10 bg-white/[0.04] text-white py-3 rounded-xl font-bold text-sm hover:bg-white/[0.08] transition">↻ Regenerate</button>
-        </div>
+        <div data-result-bar-slot class="mt-4"></div>
       </div>
     `;
+
+    // The shared result bar (same as Video Studio): Download, Get link, Publish to Social, plus Create landing page and Regenerate.
+    const mediaType = isVideoResult ? 'video' : 'image'; // the shown result's own type (history can hold another template's result)
+    const resultBar = createResultBar({
+      kind: mediaType,
+      filename: template.id,
+      studio: 'template',
+      extraActions: [
+        { id: 'generateAgainBtn', label: '↻ Regenerate', onClick: () => regenerateShown() },
+        { id: 'template-landing-page', label: 'Create landing page', onClick: (u) => { if (u) void openLandingPageFor({ url: u, type: mediaType, studio: 'template' }); } },
+      ],
+    });
+    resultBar.setUrl(url, { filename: `${template.id}-${Date.now()}`, title: currentResultEntry.prompt || template.title || template.id });
+    resultArea.querySelector('[data-result-bar-slot]').appendChild(resultBar.el);
 
     // Frame scrubber + Extend (Video Studio) under the result.
     const resultVideo = resultArea.querySelector('video');
@@ -1701,19 +1719,13 @@ export function TemplateStudio(templateId) {
     // "Regenerate" already sits next to Download; this row adds Extend.
     resultActions.element.querySelector('[data-action="regenerate"]').classList.add('hidden');
     resultArea.firstElementChild.appendChild(resultActions.element);
+    const savedNote = buildSavedToLibraryNote({ onOpen: () => navigate('library') });
+    savedNote.classList.add('mt-3');
+    resultArea.firstElementChild.appendChild(savedNote);
 
-    setTimeout(() => {
-      const againBtn = document.getElementById('generateAgainBtn');
-      if (againBtn) {
-        againBtn.onclick = () => regenerateShown();
-      }
-      const publishBtn = resultArea.querySelector('.publish-social-btn');
-      if (publishBtn) {
-        // The shown result's own type (history can hold another template's result).
-        const mediaType = isVideoResult ? 'video' : 'image';
-        publishBtn.onclick = () => openSocialPublish({ mediaUrl: url, mediaType });
-      }
-    }, 0);
+    // Below xl only one zone shows at a time: bring the finished result into view.
+    workbench.showOutput();
+
   }
 
   /**

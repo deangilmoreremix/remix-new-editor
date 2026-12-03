@@ -110,8 +110,6 @@ export function VideoStudio() {
     // Style presets
     let selectedStyle = 'None';
 
-    // Guidance scale / CFG
-    let guidanceScale = 7.5;
 
     // Read gallery / deep-link params and apply them as studio defaults.
     // This lets "Create This Style" from ExampleGallery pre-fill the studio.
@@ -245,6 +243,9 @@ export function VideoStudio() {
       browsePexelsImages({
         title: 'Select Reference Image for Video',
         studioName: 'Video Studio',
+        button: pexelsImageBtn,
+        attribution: 'pexels-video-image-attribution',
+        onRemove: () => picker.clear(),
         onSelect: (asset) => {
           uploadedImageUrl = asset.src?.large || asset.url || asset.original;
           if (v2vMode) {
@@ -517,6 +518,9 @@ export function VideoStudio() {
       browsePexelsVideos({
         title: 'Select Source Video',
         studioName: 'Video Studio',
+        button: pexelsVideoBtn,
+        attribution: 'pexels-video-video-attribution',
+        onRemove: () => clearVideoUpload(),
         onSelect: (asset) => {
           uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
           if (imageMode) {
@@ -1127,13 +1131,6 @@ generateBtn.type = 'button';
                     <input id="v-camera-speed-slider" type="range" min="1" max="10" value="${cameraSpeed}" class="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary">
                 </div>
 
-                <div class="flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-medium text-white/70">Guidance Scale</label>
-                        <span id="v-guidance-value" class="text-xs font-bold text-primary">${guidanceScale}</span>
-                    </div>
-                    <input id="v-guidance-slider" type="range" min="1" max="20" step="0.5" value="${guidanceScale}" class="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary">
-                </div>
 
                 <div class="flex flex-col gap-2">
                     <label class="text-xs font-medium text-white/70">Style Preset</label>
@@ -1173,15 +1170,6 @@ generateBtn.type = 'button';
         };
     }
 
-    // Guidance scale slider
-    const vGuidanceSlider = motionStylePanel.querySelector('#v-guidance-slider');
-    const vGuidanceValue = motionStylePanel.querySelector('#v-guidance-value');
-    if (vGuidanceSlider && vGuidanceValue) {
-        vGuidanceSlider.oninput = (e) => {
-            guidanceScale = parseFloat(e.target.value);
-            vGuidanceValue.textContent = guidanceScale;
-        };
-    }
 
     // Style preset buttons
     const vStylePresetBtns = motionStylePanel.querySelectorAll('.v-style-preset-btn');
@@ -1988,7 +1976,7 @@ generateBtn.type = 'button';
             const intensity = motionStrength <= 30 ? 'subtle' : motionStrength <= 70 ? 'moderate' : 'intense';
             motionModifiers.push(`${intensity} motion intensity (${motionStrength}%)`);
         }
-        if (cameraSpeed > 0 && cameraMovement !== 'Static') {
+        if (cameraSpeed !== 5) { // 5 is the default: only describe the speed when the user changed it
             const speedDesc = cameraSpeed <= 3 ? 'slow' : cameraSpeed <= 7 ? 'medium' : 'fast';
             motionModifiers.push(`${speedDesc} camera speed (${cameraSpeed}/10)`);
         }

@@ -40,6 +40,7 @@ import { NextRequest, NextResponse } from './_personalization/shims/next-server'
 type Context = { waitUntil?: (promise: Promise<unknown>) => void }
 type Config = { path: string | string[] }
 
+import * as findBusinessesEnhance from './_personalization/app/api/personalization/find-businesses/enhance/route'
 import * as findBusinesses from './_personalization/app/api/personalization/find-businesses/route'
 import * as leads from './_personalization/app/api/personalization/leads/route'
 import * as leadById from './_personalization/app/api/personalization/leads/[id]/route'
@@ -78,6 +79,7 @@ type RouteModule = Partial<Record<'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', H
 
 const STATIC_ROUTES: Record<string, RouteModule> = {
   '/api/personalization/find-businesses': findBusinesses as RouteModule,
+  '/api/personalization/find-businesses/enhance': findBusinessesEnhance as unknown as RouteModule,
   '/api/personalization/leads': leads as RouteModule,
   '/api/personalization/research-business': researchBusiness as RouteModule,
   '/api/personalization/discover-assets': discoverAssets as RouteModule,

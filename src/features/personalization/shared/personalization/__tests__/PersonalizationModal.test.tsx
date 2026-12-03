@@ -782,5 +782,17 @@ describe('PersonalizationModal', () => {
     expect(screen.getByText('Sunset Realty')).toBeTruthy()
     expect(screen.getByText('80% match')).toBeTruthy()
     expect(screen.getByText('1 businesses found for Real Estate near Tampa, FL')).toBeTruthy()
+
+    // Compact layout: the results header and filters are pinned, the card actions share one row, and the
+    // Find My Brand box folds away (one click brings it back).
+    expect((screen.getByTestId('pz-results-sticky') as HTMLElement).style.position).toBe('sticky')
+    expect(screen.getByTestId('pz-finder-filters')).toBeTruthy()
+    expect(screen.getByTestId('pz-card-actions')).toBeTruthy()
+    const toggle = screen.getByTestId('pz-brand-toggle') as HTMLButtonElement
+    expect(toggle.getAttribute('aria-expanded')).toBe('false')
+    expect((screen.getByTestId('find-my-brand') as HTMLElement).style.display).toBe('none')
+    await act(async () => { toggle.click() })
+    expect((screen.getByTestId('pz-brand-toggle') as HTMLButtonElement).getAttribute('aria-expanded')).toBe('true')
+    expect((screen.getByTestId('find-my-brand') as HTMLElement).style.display).not.toBe('none')
   })
 });

@@ -45,6 +45,8 @@ interface TopTabsProps {
   onToggleVoiceDirector?: () => void;
   /** [remix] Opens Analytics > Retarget for the video that is open (shown on every tab when provided). */
   onOpenRetarget?: () => void;
+  /** [remix] Opens the Feature demos dialog (the Timeline Editor's demo clips), shown on every tab when provided. */
+  onOpenDemos?: () => void;
 }
 
 export function TopTabs({
@@ -60,6 +62,7 @@ export function TopTabs({
   voiceDirectorOpen = false,
   onToggleVoiceDirector,
   onOpenRetarget,
+  onOpenDemos,
 }: TopTabsProps) {
   const isSettingsActive = activeTab === 'settings';
   const [pageMenuOpen, setPageMenuOpen] = useState(false);
@@ -168,6 +171,20 @@ export function TopTabs({
       <div className="top-nav__actions">
         {/* [remix] The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
         <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
+        {onOpenDemos && (
+          <button
+            className="top-nav__demos"
+            onClick={onOpenDemos}
+            title="Watch demos"
+            aria-label="Watch feature demos"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M10 8.5v7l5.5-3.5z" fill="currentColor" />
+            </svg>
+            <span className="top-nav__demos-label">Demos</span>
+          </button>
+        )}
         {onOpenRetarget && (
           <button
             className="top-nav__retarget"

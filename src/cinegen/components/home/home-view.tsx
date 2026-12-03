@@ -4,6 +4,7 @@ import { ProjectCard } from './project-card';
 import type { ProjectMeta } from '../../electron.d';
 import { createAvailableProject, deleteAvailableProject, listAvailableProjects } from '@cinegen/lib/cloud/projects';
 import { PublishedOverview } from '@cinegen/components/overview/published-overview'; // [remix]
+import { HelpTooltipLayer } from '@cinegen/components/ui/help-tooltip-layer'; // [remix] hover help (with the demo clips) on the Project Manager too
 
 interface HomeViewProps {
   onOpenProject: (id: string, useSqlite: boolean) => void;
@@ -86,6 +87,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
 
   return (
     <div className="pm-backdrop">
+      <HelpTooltipLayer />
       <div className="pm-window">
 
         {/* ── Title bar ── */}
@@ -95,7 +97,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
               <button
                 className="pm-titlebar__dot pm-titlebar__dot--close"
                 onClick={() => { goTo('home'); }} /* [remix] leaves the editor */
-                title="Close"
+                title="Leave the editor"
               />
               <div className="pm-titlebar__dot pm-titlebar__dot--min" />
               <div className="pm-titlebar__dot pm-titlebar__dot--max" />

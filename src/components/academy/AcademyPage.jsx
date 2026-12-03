@@ -13,17 +13,22 @@ import {
   getLessonById,
   getTemplateMeta,
   getAssetById,
-} from '../../data/academy/catalog.js';
+} from '../../data/academy/catalogExtended.js';
+import { STUDIO_TOURS_SLUG } from '../../data/academy/studioTours.js';
 import { ACADEMY_LESSONS as RICH_LESSONS } from '../../data/academy/lessons.js';
 import { getAssetsForLesson } from '../../data/academyAssets.js';
 import { getAppForLesson, getTrackAppName } from '../../data/academyApps.js';
 import { executeRecipe } from '../../lib/recipes/executor.js';
 import { getTemplateRecipeId } from '../../data/academy/template-recipes/index.js';
 import { TemplateEditor, AssetGallery, StudioSeeTab, isStudioMedia } from './InteractiveTemplates.jsx';
+import { LessonVideos } from './LessonVideos.jsx';
 import { StepList, clearStepProgress } from './StudioSteps.jsx';
 import { cardCls, GhostBtn, ProgressBar } from './ui.jsx';
 import { Markdown } from './Markdown.jsx';
 import { Icon } from './icons.jsx';
+import { StudioVideosHub, StudioVideoView } from './StudioVideos.jsx';
+import { LessonClips } from './LessonClips.jsx';
+import { TIMELINE_LESSON_ID } from '../../data/academy/extraCatalog.js';
 
 const BOOKMARKS_KEY = 'academy_bookmarks';
 const STORAGE_KEY = 'academy_progress';
@@ -217,8 +222,9 @@ function Bullets({ title, items, accent }) {
   );
 }
 
-function FullLesson({ rawPath }) {
-  const [open, setOpen] = useState(false);
+function FullLesson({ rawPath, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
+  if (!rawPath) return null; // a hand-written lesson (extraCatalog.js) has no markdown file
   return (
     <div className="mt-3">
       <GhostBtn onClick={() => setOpen((v) => !v)}>
@@ -371,16 +377,21 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
               <p className="text-sm text-white/70 leading-relaxed">{lesson.summary}</p>
             </div>
           )}
-          <FullLesson rawPath={lesson.rawPath} />
+          {lesson.trackSlug === STUDIO_TOURS_SLUG ? <LessonVideos assetIds={lesson.relatedAssetIds} /> : null}
+          <FullLesson rawPath={lesson.rawPath} defaultOpen={lesson.trackSlug === STUDIO_TOURS_SLUG} />
         </div>
       ) : null}
 
   {tab === 'see' ? (
     <div>
-      <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
-      {lesson.relatedAssetIds.some((id) => { const a = getAssetById(id); return a && isStudioMedia(a); })
-        ? <StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} studioRoute={lesson.openRoute} />
-        : <AssetGallery assetIds={lesson.relatedAssetIds} />}
+          {lesson.id === TIMELINE_LESSON_ID ? <LessonClips /> : (
+            <>
+              <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
+              {lesson.relatedAssetIds.some((id) => { const a = getAssetById(id); return a && isStudioMedia(a); })
+                ? <StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} studioRoute={lesson.openRoute} />
+                : <AssetGallery assetIds={lesson.relatedAssetIds} />}
+            </>
+          )}
       {(() => {
         const appInfo = lesson.trackSlug ? getAppForLesson(lesson.trackSlug, lesson.id) : null;
         if (!appInfo) return null;
@@ -560,7 +571,7 @@ function TrackView({ track, onOpenLesson, onOpenTemplate, onBackToHub, bookmarks
   );
 }
 
-function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressApi }) {
+function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, onOpenStudio, progressApi }) {
   const bookmarkedLessons = ACADEMY_LESSONS.filter((l) => bookmarks.includes(l.id));
   const { overallProgress, resetProgress, getTrackProgress } = progressApi;
 
@@ -657,6 +668,7 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
           );
         })}
       </div>
+      <StudioVideosHub onOpenStudio={onOpenStudio} />
     </div>
   );
 }
@@ -664,6 +676,8 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
 function parseAcademyHash() {
   if (typeof window === 'undefined') return null;
   const hash = routeHash();
+  const studio = hash.match(/^#\/academy\/studio\/([^/]+)$/);
+  if (studio) return { type: 'studio', slug: decodeURIComponent(studio[1]) };
   const match = hash.match(/^#\/academy(?:\/track\/([^/]+))(?:\/(lesson|template)\/([^/]+))?$/);
   if (!match) return null;
   const [, trackSlug, kind, itemId] = match;
@@ -676,6 +690,7 @@ function parseAcademyHash() {
 function buildAcademyPath(selection) {
   if (selection.type === 'hub') return '/academy';
   if (selection.type === 'track') return `/academy/track/${selection.slug}`;
+  if (selection.type === 'studio') return `/academy/studio/${selection.slug}`;
   if (selection.type === 'lesson') {
     const trackSlug = selection.trackSlug || getLessonById(selection.id)?.trackSlug;
     return trackSlug ? `/academy/track/${trackSlug}/lesson/${selection.id}` : '/academy';
@@ -688,7 +703,7 @@ function buildAcademyPath(selection) {
 }
 
 function validateSelection(selection) {
-  if (selection.type === 'hub') return selection;
+  if (selection.type === 'hub' || selection.type === 'studio') return selection;
   if (selection.type === 'track') {
     const track = ACADEMY_TRACKS.find((t) => t.slug === selection.slug);
     return track ? selection : { type: 'hub' };
@@ -736,6 +751,7 @@ function AcademyApp() {
   }, []);
 
   const openTrack = useCallback((slug) => pushAcademyHash({ type: 'track', slug }), [pushAcademyHash]);
+  const openStudio = useCallback((slug) => pushAcademyHash({ type: 'studio', slug }), [pushAcademyHash]);
   const openLesson = useCallback((id) => {
     progressApi.markInProgress(id);
     const lesson = getLessonById(id);
@@ -755,9 +771,13 @@ function AcademyApp() {
         bookmarks={bookmarksApi.bookmarks}
         onToggleBookmark={bookmarksApi.toggleBookmark}
         onOpenLesson={openLesson}
+        onOpenStudio={openStudio}
         progressApi={progressApi}
       />
     );
+  } else if (selection.type === 'studio') {
+    crumb = `${selection.slug.replace(/-/g, ' ')} video guide`;
+    body = <StudioVideoView slug={selection.slug} onBack={() => pushAcademyHash({ type: 'hub' })} />;
   } else if (selection.type === 'track') {
     const track = ACADEMY_TRACKS.find((t) => t.slug === selection.slug);
     crumb = track ? track.title : crumb;
@@ -772,7 +792,7 @@ function AcademyApp() {
         progressApi={progressApi}
       />
     ) : (
-      <Hub onOpenTrack={openTrack} bookmarks={bookmarksApi.bookmarks} onToggleBookmark={bookmarksApi.toggleBookmark} onOpenLesson={openLesson} progressApi={progressApi} />
+      <Hub onOpenTrack={openTrack} bookmarks={bookmarksApi.bookmarks} onToggleBookmark={bookmarksApi.toggleBookmark} onOpenLesson={openLesson} onOpenStudio={openStudio} progressApi={progressApi} />
     );
   } else if (selection.type === 'lesson') {
     const lesson = getLessonById(selection.id);

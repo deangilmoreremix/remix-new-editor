@@ -33,7 +33,7 @@ import {
   NetworkSafetyError,
   safeRequestConfig,
 } from '../../src/lib/networkSafety'
-import { researchBusiness } from '../../src/server/businessDiscovery/researchProvider'
+import { decodeHtmlText, researchBusiness } from '../../src/server/businessDiscovery/researchProvider'
 import { createServerClient } from '../../src/lib/supabase'
 
 // ---------------------------------------------------------------------------
@@ -709,8 +709,9 @@ export function sanitizeDemoDiscoveryPayload(value: unknown): DemoDiscoveryPaylo
     assets.push({ kind, url, source })
   }
 
-  const title = typeof record.title === 'string' ? record.title.trim() || null : null
-  const description = typeof record.description === 'string' ? record.description.trim() || null : null
+  // Decoded again here so an entry cached before the entity fix (up to DEMO_CACHE_TTL_MS old) is shown correctly too.
+  const title = typeof record.title === 'string' ? decodeHtmlText(record.title).trim() || null : null
+  const description = typeof record.description === 'string' ? decodeHtmlText(record.description).trim() || null : null
   const logo = typeof record.logo === 'string' ? safeAssetUrl(record.logo, 'https://demo.invalid/') : null
   const url = typeof record.url === 'string' ? safeAssetUrl(record.url, 'https://demo.invalid/') : null
   if (!url) return null

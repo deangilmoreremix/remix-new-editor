@@ -13,7 +13,7 @@ import { resolveTemplate } from '../lib/showcaseTemplateResolver.js';
 import { createActionRow, createAdvancedButton, setActionPillLabel, styleThumbnailButton, arrangeActionRow } from './studio/actionRow.js';
 import { arrangeWorkbench } from './studio/studioWorkbench.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
-import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from './studio/studioSections.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
 import { segmentizeAll } from './studio/segmentedSelect.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
@@ -42,7 +42,6 @@ import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateTh
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { AuthModal } from './AuthModal.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { loadTemplatePrompt } from '../lib/showcaseTemplateResolver.js';
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
@@ -59,8 +58,9 @@ import { createTemplateVideoTools } from '../lib/templateVideoTools.js';
 import { createResultHistory, createResultActions, createFrameScrubber, buildExtendParams, canExtend, snapshotGenerationParams, snapshotFormInputs } from '../lib/templateResultTools.js';
 import { createAbortAwareGenerateButton, startGenerationProgress } from '../lib/studioHelpers.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
-import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
-import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
+import { openLandingPageFor } from './studio/landingPageAction.js';
+import { retargetFor } from './studio/retargetAction.js';
+import { createResultBar } from './studio/resultBar.js';
 
 /**
  * Resolve the `W:H` aspect ratio for a generation request.
@@ -588,7 +588,10 @@ container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favo
     // Output tab bar.
     const content = document.createElement('div');
     // scroll-pb-28 keeps a control scrolled into view clear of the sticky Generate bar.
-    content.className = 'studio-short-body min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
+    // Deliberately NOT `studio-short-body`: that class pins the height to 85vh
+    // (src/style.css), which overflows the studio on phones / short screens and
+    // pushes the Generate bar out of view. The workbench fills the space instead.
+    content.className = 'min-h-0 flex-1 scroll-pb-28 overflow-y-auto xl:flex xl:flex-col xl:overflow-hidden';
 
     const centeredContainer = content;
     const tipStrip = createTipStrip();
@@ -3181,7 +3184,7 @@ const firstChild = storyboardRoot.firstElementChild;
     }
 
     const actions = document.createElement('div');
-    actions.className = 'mt-6 flex items-center gap-3';
+    actions.className = 'mt-6 flex flex-wrap items-start justify-center gap-3';
 
     const backBtn = document.createElement('button');
     backBtn.id = 'back-btn';
@@ -3195,37 +3198,25 @@ const firstChild = storyboardRoot.firstElementChild;
     const newTabBtn = document.createElement('a');
     newTabBtn.href = generationResult || '#';
     newTabBtn.target = '_blank';
-    newTabBtn.className = 'px-4 py-2 bg-white/5 hover:bg-white/10 text-white text-sm rounded-lg transition-colors';
+    newTabBtn.className = 'bg-white/10 hover:bg-white/20 px-6 py-2.5 rounded-2xl text-xs font-bold transition-all border border-white/5 backdrop-blur-lg text-white whitespace-nowrap';
     newTabBtn.textContent = 'Open in new tab';
-
-    const downloadBtn = document.createElement('a');
-    downloadBtn.href = generationResult || '#';
-    downloadBtn.download = '';
-    downloadBtn.className = 'px-4 py-2 bg-primary text-black text-sm font-bold rounded-lg hover:scale-105 transition-transform';
-    downloadBtn.textContent = 'Download';
 
     actions.appendChild(backBtn);
     actions.appendChild(newTabBtn);
-    actions.appendChild(downloadBtn);
 
-    const mediaType = currentTemplate?.outputType === 'video' ? 'video' : 'image';
-    const publishBtn = document.createElement('button');
-    publishBtn.type = 'button';
-    publishBtn.className = 'publish-social-btn px-4 py-2 bg-gradient-to-r from-(--publish-from) to-(--publish-to) text-white text-sm font-bold rounded-lg hover:scale-105 transition-transform';
-    publishBtn.textContent = 'Publish to Social';
-    publishBtn.onclick = () => {
-      const target = generationResult || resultMedia.src || '';
-      if (target) openSocialPublish({ mediaUrl: target, mediaType });
-    };
-    actions.appendChild(publishBtn);
-    // Create landing page: same look as this row's Download button
-    const landingBtn = createLandingPageButton({ like: downloadBtn });
-    landingBtn.onclick = () => { const url = generationResult || resultMedia.src || ''; if (url) void openLandingPageFor({ url, type: isVideoOutput ? 'video' : 'image', studio: 'cinema-template' }); };
-    actions.appendChild(landingBtn);
-    const retargetBtn = createRetargetButton({ like: downloadBtn, toast: (m) => showToast(m, 'info') });
-    retargetBtn.onclick = () => { const url = generationResult || resultMedia.src || ''; if (url && isVideoOutput) void retargetFor({ url, type: 'video', studio: 'cinema-template' }, { toast: (m) => showToast(m, 'info') }); };
-    retargetBtn.hidden = !isVideoOutput;
-    actions.appendChild(retargetBtn);
+    // The shared result bar (same as Video Studio): Download, Get link, Publish to Social, plus Create landing page / Retarget.
+    const mediaType = isVideoOutput ? 'video' : 'image';
+    const resultBar = createResultBar({
+      kind: mediaType,
+      filename: currentTemplate?.id || 'cinema-template',
+      studio: 'cinema-template',
+      extraActions: [
+        { id: 'cinema-template-landing-page', label: 'Create landing page', onClick: (url) => { if (url) void openLandingPageFor({ url, type: mediaType, studio: 'cinema-template' }); } },
+        { id: 'cinema-template-retarget', label: 'Retarget', when: (kind) => kind === 'video', onClick: (url) => { if (url) void retargetFor({ url, type: 'video', studio: 'cinema-template' }, { toast: (m) => showToast(m, 'info') }); } },
+      ],
+    });
+    resultBar.setUrl(generationResult || resultMedia.src || '', { filename: `${currentTemplate?.id || 'cinema-template'}-${Date.now()}`, title: shownEntry?.prompt || currentTemplate?.title || '' });
+    actions.appendChild(resultBar.el);
 
     preview.appendChild(resultMedia);
     // Frame scrubber (Video Studio).
@@ -3236,6 +3227,7 @@ const firstChild = storyboardRoot.firstElementChild;
       preview.appendChild(scrubberWrap);
     }
     preview.appendChild(actions);
+    preview.appendChild(buildSavedToLibraryNote({ onOpen: () => navigate('library') }));
 
     // Regenerate / Extend (Video Studio) — same model as the last run.
     const entry = (currentResultEntry && currentResultEntry.url === generationResult)

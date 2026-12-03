@@ -29,10 +29,16 @@
     "Per-model controls: aspect ratio, duration (shown like '5s'), resolution (default label '720p' if the model gives none) and quality (default label 'basic'). Only the values the selected model supports are offered.",
     "Attachment buttons for start frame, end frame, image, video; a button to browse stock photos for the reference image, one to browse stock videos for video-to-video, and a button that pulls the last frame out of a video file for image-to-video.",
     "Advanced panel with 'Native Audio' and 'Character Lock' toggles plus extra model-specific controls such as negative prompt and seed when the model supports them.",
-    "Motion & Style panel with 'Camera Speed', 'Guidance Scale' and a Style Preset row (None, Cinematic, Anime, Realistic, Watercolor, Noir).",
+    "Motion & Style panel with a 'Camera Speed' slider and a Style Preset row (None, Cinematic, Anime, Realistic, Watercolor, Noir).",
     "Prompt helpers in a three-dot menu: GTM Boost, Recipes, Prompts. Also a Personalize button and a Thumbnail button.",
     "Result screen: Regenerate, Download, Extend (or Upscale to 4K), Open in Render, + New, Publish to Social, Add AI Captions, a scrubber and a History strip.",
-    "Interrupted jobs are recovered: if a generation finished while you were away, a toast says 'Recovered a generation that finished while you were away'."
+    "Interrupted jobs are recovered: if a generation finished while you were away, a toast says 'Recovered a generation that finished while you were away'.",
+    "Source button (tooltip 'Video source / workflow') whose menu holds the seven workflows; a model picker with category tabs, provider filter and 'Search models...'.",
+    "Generate button with cost estimate ('≈ N credits' for video-to-video), progress overlay and Cancel; on failure it turns into '↻ Retry' with an inline error.",
+    "Start-frame helpers: stock photo button ('Browse stock photos for i2v reference'), 'Use last frame of a video as I2V source' and the end-frame button.",
+    "Result screen extras: 'Get link' (file link + watch page), 'Create landing page', frame scrubber and a right-hand History strip with Download and Delete on each thumbnail.",
+    "Example Gallery with 'View Prompt' and 'Create This Style', and a 'MiniMax H3 Example Styles' rail at the bottom of the page.",
+    "Prefill from other places: a prompt from the studio landing pages or GTM Boost, a sketch from Image Studio, template / academy links, and 'Edit in Video Studio' hand-offs (optionally starting Generate automatically)."
   ],
   "featureExplanations": [
     {
@@ -80,33 +86,82 @@
     {
       "feature": "Extend / Upscale to 4K",
       "explanation": "After a result appears, an Extend button shows when a compatible continuation model exists for the model you used. With one target it is labelled for that target (for example 'Upscale to 4K' or 'Extend (Seedance 2.0)'); with several it reads 'Extend / 4K' and opens a small menu. For Seedance 2.0 a banner reads 'Extending previous Seedance 2.0 generation - add an optional prompt to guide the continuation'.",
-      "whyToUse": "Make a clip longer or higher resolution without starting over.",
+      "whyToUse": "Make a clip longer or higher resolution without starting over. Clicking Extend does not generate by itself: it puts the continuation model into the prompt bar (prompt placeholder 'Optional: describe how to continue the video...') and you press Generate. With several targets the menu is titled 'Continue this video'.",
       "inputRequired": "A finished generation from a supported model. Otherwise: 'No Seedance 2.0 generation found to extend. Generate a video first.'",
       "restrictions": "Not every model has a continuation model. If the continuation model is missing from the catalog you get 'Extend model not found in catalog'."
     },
     {
       "feature": "Advanced: Native Audio and Character Lock",
-      "explanation": "Open the Advanced button to reveal two toggles. Native Audio asks audio-capable models to produce sound. Character Lock reuses a stored character reference so the same character carries across clips.",
+      "explanation": "Open the Advanced button to reveal two toggles. Native Audio asks audio-capable models to produce sound. Character Lock reuses a stored character reference so the same character carries across clips: switching it on while a start frame image is attached stores that image as the reference, and later runs send it along as a reference image. Native Audio is hidden for models without an audio input and in video-to-video mode; Character Lock is hidden for models without character or reference-image input.",
       "whyToUse": "Keep a character consistent or ask for generated sound.",
       "inputRequired": "None, just switch them on.",
       "restrictions": "Only has an effect on models that support the matching input; which models do is not confirmed here."
     },
     {
       "feature": "Motion & Style panel",
-      "explanation": "Opens with Camera Speed (1-10, default 5), Guidance Scale (1-20, step 0.5, default 7.5) and Style Preset buttons (None, Cinematic, Anime, Realistic, Watercolor, Noir). A chosen style adds text like 'cinematic style' to your prompt for text and image runs.",
+      "explanation": "The panel button reads 'Motion & Style' (and 'Less' while open). It opens with a Camera Speed slider (1-10, default 5) and Style Preset buttons (None, Cinematic, Anime, Realistic, Watercolor, Noir). A chosen style adds text like 'cinematic style' to your prompt for text and image runs. Moving Camera Speed away from 5 adds a phrase such as 'slow camera speed (2/10)' to the prompt.",
       "whyToUse": "Quick style nudge without rewriting the prompt.",
       "inputRequired": "None.",
-      "restrictions": "The style is appended to the prompt text, so it is a suggestion to the model, not a guarantee."
+      "restrictions": "Both are added to the prompt text, so they are suggestions to the model, not guarantees. They are not added for Extend or video-to-video runs. Models that have their own Guidance Scale show it as a slider in their model settings instead."
     },
     {
       "feature": "Result actions",
-      "explanation": "Regenerate re-runs, Download saves the file, Open in Render saves the video as an asset and opens Render, + New returns to the prompt bar, Publish to Social opens the social publish dialog, Add AI Captions adds captions and updates the preview ('Preview updated with captions').",
+      "explanation": "Regenerate re-runs, Download (the 'Download MP4' button) saves the file, Get link saves it to your library and shows a File link, a Watch page and your link, with Copy and Open buttons, Create landing page opens the landing-page builder with the clip, Open in Render saves the video as an asset and opens Render, + New returns to the prompt bar, Publish to Social opens the social publish dialog, Add AI Captions adds captions and updates the preview ('Preview updated with captions').",
       "whyToUse": "Finish, share or continue editing your clip.",
       "inputRequired": "A completed result.",
       "restrictions": "Open in Render can fail with 'Could not open in Render: ...' followed by the reason."
+    },
+    {
+      "feature": "Source button and model picker",
+      "explanation": "The pill labelled 'Source' (tooltip 'Video source / workflow') opens the menu titled 'Source' with the seven workflows. The model button (tooltip 'Select AI video model') opens a split-pane picker with category tabs All, Text to Video, Image to Video and Video Tools, an 'All Providers' filter and a 'Search models...' box. Choosing a model in another tab switches the studio between text, image and video modes and refreshes the ratio, duration, resolution and quality buttons.",
+      "whyToUse": "Move between modes without leaving the page and find a model quickly.",
+      "inputRequired": "None.",
+      "restrictions": "The Seedance entries also offer a speed (Standard speed or Fast) and profile choices (such as International, VIP, Mini, Spicy). Typing in the search box resets the provider filter to All."
+    },
+    {
+      "feature": "Aspect ratio, duration, resolution and quality buttons",
+      "explanation": "Up to four buttons next to the model button: aspect ratio (tooltip 'Change aspect ratio'), duration ('Set video duration', shown like '5s'), resolution ('Set output resolution', '720p' when the model gives none) and quality ('Set output quality', 'basic' by default). Each opens a small list of the values the selected model supports.",
+      "whyToUse": "Choose shape, length and sharpness before generating.",
+      "inputRequired": "Optional; the first value of the model is picked automatically when you change model.",
+      "restrictions": "A button is hidden when the model has no such option. In video-to-video mode all four are hidden. Duration and resolution are only sent when the model has them."
+    },
+    {
+      "feature": "Start frame helpers (stock photos, last frame, end frame)",
+      "explanation": "Next to the image picker are three helpers: a stock photo button (tooltip 'Browse stock photos for i2v reference'), a button that takes a video file and uses its last frame as the start image (tooltip 'Use last frame of a video as I2V source'; toast 'Last frame loaded for I2V'), and the end-frame button ('Upload end frame image for I2V'; toast 'End frame loaded'). A video button ('Browse stock videos for v2v input') offers stock clips for video-to-video.",
+      "whyToUse": "Get a start image without leaving the studio, or chain clips by reusing the last frame.",
+      "inputRequired": "An image or a video file, or a stock pick.",
+      "restrictions": "Frame extraction can fail with 'Failed to extract last frame: ...'; end-frame upload errors read 'Failed to upload end frame: ...'. Uploading these files needs an API key or sign-in; otherwise the sign-in window opens."
+    },
+    {
+      "feature": "Generate, cost estimate, Cancel and Retry",
+      "explanation": "Generate ✨ starts the job after a plan-access check. A 'Generating video...' overlay with a progress bar and the line 'Generating video (this may take a few minutes)...' appears and the button gets a Cancel option. For video-to-video runs an estimate like '≈ 3 credits' (or the currency the service returns) shows beside the button when it can be calculated. If a run fails, an inline error appears and the button reads '↻ Retry'.",
+      "whyToUse": "Start, stop and retry a generation and see the cost before spending.",
+      "inputRequired": "See the individual workflows for what is needed.",
+      "restrictions": "The estimate is best-effort and only appears for video-to-video tools. Prompt messages: 'Please enter a prompt to generate a video.', 'Please upload a start frame image first.', 'Please upload a video first.'. If the page is reloaded mid-run, the finished clip is recovered into History."
+    },
+    {
+      "feature": "Result screen: History strip, scrubber and links",
+      "explanation": "The finished clip plays on a canvas (muted, looping) with a 'Frame' scrubber and a time readout. A 'History' strip on the right lists this visit's clips; hovering a thumbnail shows Download and Delete (asks for confirmation), clicking one shows that clip again with its Extend options. Under the player are ↻ Regenerate, ↗ Extend, 🎬 Open in Render, + New, 💬 Add AI Captions, Download MP4, Get link, Publish to Social and Create landing page.",
+      "whyToUse": "Compare clips, scrub frames and share or reuse a result.",
+      "inputRequired": "A finished generation.",
+      "restrictions": "Get link saves the clip to your library first. The History strip shows clips from this visit; Delete asks for confirmation and then removes the thumbnail. Created clips are also saved to your general generation history."
+    },
+    {
+      "feature": "Example Gallery and MiniMax H3 Example Styles",
+      "explanation": "Below the prompt bar, an Example Gallery ('Click any card to view the prompt or create in this style') offers sorting, tag chips, View Prompt, Create This Style and Personalize This Demo on each card. A 'MiniMax H3 Example Styles' rail ('Click any clip for details, or create in this style') sits at the bottom.",
+      "whyToUse": "Start from a proven look and see its prompt.",
+      "inputRequired": "A click on a card.",
+      "restrictions": "Create This Style fills the prompt and settings; you still press Generate. The gallery hides while a result is showing."
+    },
+    {
+      "feature": "Prefill and hand-offs",
+      "explanation": "Video Studio can open with things already filled in: a prompt and model chosen on the Text to Video / Image to Video / Video to Video pages or in GTM Boost, a sketch sent from Image Studio as the start frame, links with template, academy-template, prompt, style, aspect_ratio or duration, and 'Edit in Video Studio' hand-offs that can carry a start image, a 9:16 or 16:9 ratio and even start Generate automatically.",
+      "whyToUse": "Continue work from another studio without retyping.",
+      "inputRequired": "None.",
+      "restrictions": "A model name that Video Studio does not have is ignored and the default model is used. The remembered prompt is used once."
     }
   ],
-  "howToUse": "1. Open Video Studio from the side menu (#/video). 2. Type what you want in the prompt box ('Describe the video you want to create'), or attach a start-frame image, or attach a video. 3. Optionally open the workflow menu and pick 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' or 'Motion transfer'. 4. Click the model button (tooltip 'Select AI video model') and pick a model. 5. Set the aspect ratio, duration, resolution and quality buttons that the model offers. 6. Optionally open Advanced (Native Audio, Character Lock, extra controls) or Motion & Style (Camera Speed, Guidance Scale, Style Preset). 7. Click Generate. A progress overlay with a cancel option appears while the clip renders. 8. When the result appears use Regenerate, Download, Extend, Open in Render, Publish to Social or Add AI Captions, or click + New to start another.",
+  "howToUse": "1. Open Video Studio from the side menu (#/video). 2. Type what you want in the prompt box ('Describe the video you want to create'), or attach a start-frame image, or attach a video. 3. Optionally open the workflow menu and pick 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video' or 'Motion transfer'. 4. Click the model button (tooltip 'Select AI video model') and pick a model. 5. Set the aspect ratio, duration, resolution and quality buttons that the model offers. 6. Optionally open Advanced (Native Audio, Character Lock, extra controls) or Motion & Style (Camera Speed, Style Preset). 7. Click Generate. A progress overlay with a cancel option appears while the clip renders. 8. When the result appears use Regenerate, Download, Extend, Open in Render, Publish to Social or Add AI Captions, or click + New to start another.",
   "howToSteps": [
     "Open Video Studio (#/video) from the side menu.",
     "Type your prompt in 'Describe the video you want to create', or attach media first.",
@@ -247,7 +302,7 @@
     "Which of the catalog's models are enabled on a given account or shown in the upstream model picker.",
     "Whether every upload button enforces the shared 10MB image / 50MB video limits.",
     "What Character Lock and Native Audio do on each individual model.",
-    "Whether the Camera Speed slider and Guidance Scale change the output: in the code the camera movement is fixed at Static (so no speed phrase is added) and the Motion & Style panel adds a style phrase and a fixed motion-intensity phrase to the prompt; whether Guidance Scale is sent to the model was not verified.",
+    "Whether the Motion & Style phrases (camera speed, style, motion intensity) change the generated clip: they are appended to the prompt text only.",
     "The landing-page text for #/video in studioLandingPages.js mentions avatars, neural TTS, lip-sync and bulk personalization, which does not match the studio's actual controls; it was not treated as fact.",
     "The 'resolution 480p to 1080p, duration 3-10 seconds, 1-3 minutes' wording in the built-in help is generic and may not match every model.",
     "Marketing text on the alias pages quotes '40+ AI models' and the hero says '15+ models'; the real catalog is larger."

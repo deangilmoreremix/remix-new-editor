@@ -1,9 +1,14 @@
 // Unit tests for the shared studio workbench shell and its helpers
 // (src/components/studio/studioWorkbench.js, segmentedSelect.js, studioSections.js).
 import { describe, it, expect, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { arrangeWorkbench } from '../../src/components/studio/studioWorkbench.js';
 import { segmentizeSelect, segmentizeAll, isSegmentable } from '../../src/components/studio/segmentedSelect.js';
-import { buildAiEnhancerSection, buildCreativeIntelligenceSection } from '../../src/components/studio/studioSections.js';
+import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from '../../src/components/studio/studioSections.js';
+import { resolveStudioHelp } from '../../src/lib/help/studioHelp.js';
+import { findHelp } from '../../src/components/studio/tooltipLayer.js';
+import { saveGeneration, loadGenerationHistory } from '../../src/lib/generationHistory.js';
 
 const node = (tag: string, id: string, tab?: string) => {
   const el = document.createElement(tag);
@@ -134,6 +139,39 @@ describe('arrangeWorkbench', () => {
   it('the action bar is sticky (the studios add scroll padding so controls clear it)', () => {
     const { wb } = build();
     expect(wb.actionBar.className).toContain('sticky');
+  });
+});
+
+describe('studios size to their parent, not the viewport', () => {
+  // The app shell puts the studio under a top bar, so viewport units (h-screen /
+  // min-h-screen) make it taller than its box and push the sticky Generate bar
+  // out of view. jsdom has no layout, so guard the class strings directly.
+  const read = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8');
+
+  it('Template Studio container, shell row and main column use h-full / min-h-0, never screen units', () => {
+    const src = read('src/components/TemplateStudio.js');
+    const lines = ['container.className = ', 'appShell.className = ', 'main.className = ']
+      .map((needle) => src.split('\n').find((l) => l.includes(needle)) || '');
+    lines.forEach((line) => {
+      expect(line).not.toBe('');
+      expect(line).not.toMatch(/(^|[\s'"])(xl:|max-xl:)?(min-)?h-screen/);
+    });
+    expect(lines[0]).toContain('h-full');
+    expect(lines[1]).toContain('h-full');
+  });
+
+  it('Template Studio: the workbench column (not the studio) scrolls below xl, so the sticky Generate bar stays pinned', () => {
+    // The bar is the last child of the scrolling column, so its containing block
+    // spans all the content. If the studio container scrolled instead, the bar's
+    // column would stay one screen tall and the bar would scroll away with the form.
+    const src = read('src/components/TemplateStudio.js');
+    const line = (needle: string) => src.split('\n').find((l) => l.includes(needle)) || '';
+    const studio = line('container.className = \'template-studio');
+    const column = line('centeredContainer.className = ');
+    expect(studio).toContain('overflow-hidden');
+    expect(studio).not.toContain('overflow-y-auto');
+    expect(column).toContain('overflow-y-auto');
+    expect(column).toContain('scroll-pb-28');
   });
 });
 
@@ -271,5 +309,104 @@ describe('shared sections', () => {
     (element.querySelector('[data-tile="niche"]') as HTMLTextAreaElement).value = 'set from code';
     element.dispatchEvent(new Event('ws:refresh'));
     expect((element.querySelector('[data-tile-toggle="niche"] [data-tile-preview]') as HTMLElement).textContent).toBe('set from code');
+  });
+});
+
+describe('finished results: preview + Library', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  it('showOutput() brings the Output zone to the front below xl and leaves Inputs/Advanced for the nav', () => {
+    const { wb, rightPanel } = build();
+    expect(rightPanel.classList.contains('hidden')).toBe(true); // phones start on Inputs
+    wb.showOutput();
+    expect(rightPanel.classList.contains('hidden')).toBe(false);
+    expect(wb.inputsZone.classList.contains('hidden')).toBe(true);
+    expect(wb.tabsZone.classList.contains('hidden')).toBe(true);
+    // Every zone keeps xl:block, so on desktop all three stay visible.
+    expect([wb.inputsZone, wb.tabsZone, rightPanel].every((z) => z.classList.contains('xl:block'))).toBe(true);
+  });
+
+  it('both studios bring a finished result into view and tell the user it is saved to the Library', () => {
+    const tpl = readFileSync(resolve(__dirname, '../../src/components/TemplateStudio.js'), 'utf8');
+    const cin = readFileSync(resolve(__dirname, '../../src/components/CinemaTemplateStudio.js'), 'utf8');
+    expect(tpl).toMatch(/workbench\.showOutput\(\)/);
+    expect(tpl).toMatch(/buildSavedToLibraryNote\(\{ onOpen: \(\) => navigate\('library'\)/);
+    expect(cin).toMatch(/buildSavedToLibraryNote\(\{ onOpen: \(\) => navigate\('library'\)/);
+  });
+
+  it('the saved note links to the Library', () => {
+    const onOpen = (() => { let n = 0; const f = () => { n++; }; (f as any).count = () => n; return f; })();
+    const note = buildSavedToLibraryNote({ onOpen });
+    expect(note.textContent).toContain('Saved to your Library');
+    (note.querySelector('button') as HTMLButtonElement).click();
+    expect((onOpen as any).count()).toBe(1);
+  });
+
+  it('a completed generation is saved to history and listed for the Library (images and videos)', async () => {
+    localStorage.clear();
+    saveGeneration({ studio: 'template', type: 'video', url: 'https://cdn.example/v.mp4', prompt: 'p', model: 'm', parameters: { template_id: 't' } });
+    saveGeneration({ studio: 'cinema', type: 'image', url: 'https://cdn.example/i.png', prompt: 'q', model: 'm', parameters: { template_id: 'c' } });
+    const all = await loadGenerationHistory();
+    const byUrl = Object.fromEntries(all.map((i: any) => [i.url, i]));
+    expect(byUrl['https://cdn.example/v.mp4']?.type).toBe('video');
+    expect(byUrl['https://cdn.example/i.png']?.type).toBe('image');
+  });
+});
+
+describe('hover help (tooltips) on the workbench controls', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+
+  it('every tab, mode and zone control resolves to written help', () => {
+    const { wb } = build();
+    document.body.appendChild(wb.mobileNav);
+    document.body.appendChild(wb.modeToggle);
+    const controls = [
+      ...wb.tabsZone.querySelectorAll('[data-ws-tab-btn]'),
+      ...wb.modeToggle.querySelectorAll('[data-ws-mode]'),
+      ...wb.mobileNav.querySelectorAll('button'),
+    ] as HTMLElement[];
+    expect(controls.length).toBeGreaterThanOrEqual(7);
+    controls.forEach((c) => {
+      const found = findHelp(c);
+      expect(found?.entry.summary, c.textContent || c.dataset.help).toBeTruthy();
+    });
+  });
+
+  it('every workbench tab the studios use has help copy', () => {
+    ['intent', 'model', 'media', 'enhancer', 'intelligence', 'timeline'].forEach((id) => {
+      expect(resolveStudioHelp(`workbench tab ${id}`)?.summary).toBeTruthy();
+    });
+  });
+
+  it('the action-bar and form buttons the studios label resolve to help', () => {
+    ['✨ Try an example', '🔗 Copy link with these inputs', '💬 Add AI Captions', 'Save as…', 'Generate', 'Enhance'].forEach((label) => {
+      expect(resolveStudioHelp(label)?.summary, label).toBeTruthy();
+    });
+  });
+
+  it('segmented controls get help: the shared copy for known fields, a generic line otherwise', () => {
+    const mk = (id: string) => {
+      const s = document.createElement('select');
+      s.id = id;
+      ['a', 'b'].forEach((v) => s.add(new Option(v, v)));
+      document.body.appendChild(s);
+      segmentizeSelect(s);
+      return document.querySelector(`[role="radiogroup"][aria-label="${id}"] button`) as HTMLElement;
+    };
+    expect(findHelp(mk('ts-field-aspect_ratio'))?.entry.name).toBe('Aspect Ratio');
+    expect(findHelp(mk('vi-tone'))?.entry.summary).toBeTruthy();
+  });
+});
+
+describe('generation toast + result row layout classes', () => {
+  it('toast wraps its buttons and keeps a minimum text width', async () => {
+    const m = await import('../../src/components/studio/generationNotifications.js');
+    m.__resetGenerationNotifications();
+    m.mountGenerationNotifications(() => {});
+    window.dispatchEvent(new CustomEvent('generation:saved', { detail: { studio: 'template', entry: { type: 'image', url: 'https://x.test/a.png', prompt: 'p', id: '1' } } }));
+    const card = document.querySelector('[data-notification]') as HTMLElement;
+    expect(card.className).toContain('flex-wrap');
+    expect(card.querySelector('.truncate')!.parentElement!.className).toContain('basis-32');
+    m.__resetGenerationNotifications();
   });
 });

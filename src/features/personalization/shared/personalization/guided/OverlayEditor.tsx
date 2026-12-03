@@ -27,6 +27,8 @@ import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
 import { LookPanel } from './LookPanel'
 import { AudioPanel } from './AudioPanel'
+import { PersonalizationTypePicker } from './PersonalizationTypePicker'
+import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
 import { CaptionsPanel } from './CaptionsPanel'
 import { LayerEffectsControls } from './editor/LayerEffectsControls'
 import { CutoutPanel } from './CutoutPanel'
@@ -249,6 +251,8 @@ export interface OverlayEditorProps {
   liveStage?: boolean
   /** Shows an "Add a design" button that opens the full template library (all layouts and designs) above the stage. */
   addDesigns?: boolean
+  /** Inside the guided steps the picker and set-up panels live in step 3; the editor then leaves them out. */
+  showOptionPanels?: boolean
 }
 
 /**
@@ -278,7 +282,7 @@ const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
   { id: 'timing', label: 'Timing' },
 ]
 
-export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false }: OverlayEditorProps): React.JSX.Element {
+export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true }: OverlayEditorProps): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -295,6 +299,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     assets,
   } = ctx
   const settings: PersonalizationPreviewSettings = previewSettings
+  // "What to personalize": the picker's selection is shared by Simple and Advanced mode; the spoken-personalization tools appear once a voice or language feature is ticked.
+  const pickerSourceKey = String((ctx as { source?: { id?: string } }).source?.id ?? 'default')
   const fieldPrefix = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const stageWidth = useStageWidth(stageRef)
@@ -1081,7 +1087,9 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
+          {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
+          {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
           <CutoutPanel inputProps={inputProps} />
           <div style={labelStyle}>Layers</div>

@@ -91,6 +91,7 @@ export function arrangeWorkbench({ leftPanel, rightPanel, tabs, storageKey = 'st
     btn.type = 'button';
     btn.setAttribute('role', 'tab');
     btn.dataset.wsTabBtn = t.id;
+    btn.dataset.help = `workbench tab ${t.id}`; // hover help copy: lib/help/studioHelp.js
     btn.onclick = () => select(t.id);
     const dot = el('span', WB.dot);
     dot.dataset.wsDot = '';
@@ -133,6 +134,7 @@ export function arrangeWorkbench({ leftPanel, rightPanel, tabs, storageKey = 'st
     const b = el('button', WB.segmentBtn, m === 'quick' ? 'Quick' : 'Advanced');
     b.type = 'button';
     b.dataset.wsMode = m;
+    b.dataset.help = `workbench mode ${m}`;
     b.onclick = () => setMode(m);
     modeBtns[m] = b;
     seg.appendChild(b);
@@ -153,6 +155,7 @@ export function arrangeWorkbench({ leftPanel, rightPanel, tabs, storageKey = 'st
   [['inputs', 'Inputs'], ['advanced', 'Advanced'], ['output', 'Output']].forEach(([id, label]) => {
     const b = el('button', WB.tab, label);
     b.type = 'button';
+    b.dataset.help = `workbench zone ${id}`;
     b.onclick = () => { mobileActive = id; applyMobile(); };
     mobileBtns[id] = b;
     mobileNav.appendChild(b);
@@ -207,5 +210,15 @@ export function arrangeWorkbench({ leftPanel, rightPanel, tabs, storageKey = 'st
     select(id);
   };
 
-  return { grid, actionBar, modeToggle: seg, mobileNav, openTab, setMode, getMode: () => mode, inputsZone, tabsZone };
+  /**
+   * Bring the Output zone to the front (phones/tablets show one zone at a time, so a finished result would otherwise
+   * land in a hidden zone). A no-op on xl, where all zones are always visible.
+   */
+  const showOutput = () => {
+    mobileActive = 'output';
+    applyMobile();
+    rightPanel.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+
+  return { grid, actionBar, modeToggle: seg, mobileNav, openTab, showOutput, setMode, getMode: () => mode, inputsZone, tabsZone };
 }

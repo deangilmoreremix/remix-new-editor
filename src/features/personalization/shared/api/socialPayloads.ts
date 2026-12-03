@@ -219,7 +219,7 @@ export function describePublishError(err: any, platformLabel = 'this platform'):
   let detail = data?.detail || data?.error || data?.message
   if (detail && typeof detail === 'object') detail = JSON.stringify(detail)
   if (status === 401) return 'MuAPI rejected your API key. Check it in the API keys settings.'
-  if (status === 403) return 'Your account is not allowed to publish. Check your SmartVideo GO access and MuAPI balance.'
+  if (status === 403) return 'Your account is not allowed to publish. Check your SmartVid access and MuAPI balance.'
   if (status === 404) return `This ${platformLabel} account was not found for your key. Reconnect it and try again.`
   if (status === 409) return `This ${platformLabel} account is disconnected. Reconnect it, then publish again.`
   if (status === 402) return 'Your MuAPI balance is too low to publish. Add credit and try again.'
