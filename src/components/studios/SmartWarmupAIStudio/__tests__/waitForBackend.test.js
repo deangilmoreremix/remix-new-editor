@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { waitForBackend } from '../SmartWarmupAIStudio.js';
 
 const ok = (body = '') => ({ ok: true, text: async () => body });
-const down = () => ({ ok: false, text: async () => '' });
+const down = (status = 404) => ({ ok: false, status, text: async () => '' });
 const liveConfig = ok('window.__WARMBLY_ENV__ = { DEMO: "0", HOST_SESSION: "1" };');
 const noSleep = () => Promise.resolve();
 
@@ -21,6 +21,8 @@ describe('waitForBackend', () => {
     expect(onDemoBuild).toHaveBeenCalledTimes(1);
     const unreached = vi.fn();
     await waitForBackend({ onDemoBuild: unreached, fetchImpl: vi.fn().mockRejectedValue(new Error('offline')), sleep: noSleep });
+    // A server error on the config is a failed probe too, so the caller can try again, not a demo build.
+    await waitForBackend({ onDemoBuild: unreached, fetchImpl: vi.fn().mockResolvedValue(down(503)), sleep: noSleep });
     expect(unreached).not.toHaveBeenCalled();
   });
 

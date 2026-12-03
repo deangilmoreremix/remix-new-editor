@@ -74,7 +74,9 @@ export async function waitForBackend({ onWaiting, onDemoBuild, maxMs = 120000, s
 
   const live = await withinMs(Math.min(maxMs, 10000), async (signal) => {
     const res = await fetchImpl(`${APP}/config.js`, { cache: 'no-store', signal });
-    return res.ok && /DEMO:\s*["']0["']/.test(await res.text());
+    if (res.status === 404) return false; // no config: a demo build
+    if (!res.ok) throw new Error(`config ${res.status}`); // a server error says nothing about the build: unknown, retryable
+    return /DEMO:\s*["']0["']/.test(await res.text());
   });
   if (live === false) { onDemoBuild?.(); return false; } // demo build or no config
   if (!live) return false; // the probe failed or ran out of time: unknown, not demo
@@ -212,6 +214,14 @@ export function SmartWarmupAIStudio() {
   let goingLive = false;
   let noLiveData = false;
   let stopListening = null;
+  let clerkRef = null;
+  const access = () => {
+    const c = globalThis.window?.Clerk || clerkRef;
+    return { paid: hasPaidAccess(c || undefined), signedIn: !!c?.user };
+  };
+  const currentView = () => {
+    try { return frames.app?.contentWindow?.location?.pathname || ''; } catch { return ''; }
+  };
   const goLive = async () => {
     if (goingLive || disposed) return;
     goingLive = true;
@@ -220,13 +230,14 @@ export function SmartWarmupAIStudio() {
     const up = await waitForBackend({ onDemoBuild: () => { demoBuild = true; } });
     if (disposed) return;
     goingLive = false;
+    // They may have signed out while the backend woke: what the studio shows follows their access as it is now.
+    const now = access();
+    if (!now.paid) { offerUnlock(now.signedIn); return; }
     // Only a backend that answered gets the live address; anything else keeps the sample screens showing.
     if (up) {
       setStatus('');
       // Keep the view they moved to while the backend woke (same-origin frame, so its address is readable).
-      let here = '';
-      try { here = frames.app?.contentWindow?.location?.pathname || ''; } catch { /* not readable: start view */ }
-      loadApp(withDemoFlag(liveViewSrc(here, appSrc), false));
+      loadApp(withDemoFlag(liveViewSrc(currentView(), appSrc), false));
       return;
     }
     // A demo-only build has no live data to move to: the sample screens are all there is, so stop here for good.
@@ -260,13 +271,37 @@ export function SmartWarmupAIStudio() {
     const clerk = await whenClerkReady();
     if (disposed) return;
     const decide = (c) => {
-      if (disposed || goingLive || noLiveData || frames.app?.src.includes('swai_demo=0')) return;
-      if (hasPaidAccess(c || undefined)) goLive();
-      else offerUnlock(!!c?.user);
+      if (disposed) return;
+      const isLive = !!frames.app?.src.includes('swai_demo=0');
+      if (hasPaidAccess(c || undefined)) {
+        if (!goingLive && !isLive && !noLiveData) goLive();
+        return;
+      }
+      if (goingLive) return; // goLive checks access again before it shows live data
+      // Signed out or no longer entitled: back to the sample screens, on the same view.
+      if (isLive) loadApp(withDemoFlag(liveViewSrc(currentView(), appSrc), true));
+      offerUnlock(!!c?.user);
     };
     decide(clerk);
     // Signing in (from the Sign in button or anywhere else) or buying later changes the answer without a reload.
-    try { stopListening = (clerk || globalThis.window?.Clerk)?.addListener?.(() => decide(globalThis.window?.Clerk || clerk)) || null; } catch { /* Clerk not ready */ }
+    const subscribe = (c) => {
+      try { stopListening = c?.addListener?.(() => decide(globalThis.window?.Clerk || c)) || null; } catch { /* Clerk not ready */ }
+    };
+    const present = clerk || globalThis.window?.Clerk;
+    if (present) { clerkRef = present; subscribe(present); return; }
+    // Clerk can load later than the first wait on a slow connection: keep looking, quietly, until it appears,
+    // the studio closes, or 10 minutes pass.
+    const until = Date.now() + 10 * 60 * 1000;
+    while (!disposed && Date.now() < until) {
+      await new Promise((r) => setTimeout(r, 2000));
+      const late = globalThis.window?.Clerk;
+      if (!late) continue;
+      if (disposed) return;
+      clerkRef = late;
+      subscribe(late);
+      if (late.loaded || late.user) decide(late);
+      return;
+    }
   })();
 
   container.cleanup = () => { disposed = true; try { stopListening?.(); } catch { /* ignore */ } window.removeEventListener('resize', fit); };

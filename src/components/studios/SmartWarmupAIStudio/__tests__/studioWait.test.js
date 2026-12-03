@@ -14,7 +14,7 @@ function stubNetwork({ config = res('window.__WARMBLY_ENV__ = { DEMO: "0", HOST_
     if (u.endsWith('/smartwarmupai-help/index.html')) return res('<a href="/smartwarmupai-help/">');
     if (u.endsWith('/config.js')) { if (config instanceof Error) throw config; return config; }
     if (u.endsWith('/smartwarmupai-api/health')) return health;
-    return { ok: false, text: async () => '' };
+    return { ok: false, status: 404, text: async () => '' };
   }));
   return release;
 }
@@ -78,7 +78,7 @@ describe('SmartWarmupAIStudio for everyone', () => {
   });
 
   it('keeps a buyer on the sample screens when the build has no live data', async () => {
-    stubNetwork({ config: { ok: false, text: async () => '' } });
+    stubNetwork({ config: { ok: false, status: 404, text: async () => '' } });
     vi.stubGlobal('Clerk', buyer);
     const el = SmartWarmupAIStudio();
     document.body.append(el);
@@ -111,5 +111,68 @@ describe('SmartWarmupAIStudio for everyone', () => {
     await flush();
     expect(frame(el, 'app').src).toContain('/smartwarmupai-app/app/contacts?swai_demo=0');
     el.cleanup();
+  });
+  it('keeps Try again when the config answers with a server error, instead of calling it a demo build', async () => {
+    stubNetwork({ config: { ok: false, status: 503, text: async () => '' } });
+    vi.stubGlobal('Clerk', buyer);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(el.querySelector('[data-swai-status]').textContent).toMatch(/still starting.*Try again/);
+    el.cleanup();
+  });
+
+  it('does not show live data to someone who signed out while the backend woke', async () => {
+    const release = stubNetwork();
+    const clerk = { loaded: true, user: { publicMetadata: { legacy_access: true } }, addListener: () => () => {} };
+    vi.stubGlobal('Clerk', clerk);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    clerk.user = null;
+    release();
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(el.querySelector('[data-swai-status]').textContent).toMatch(/sample data.*Sign in/);
+    el.cleanup();
+  });
+
+  it('returns to the sample screens when a buyer signs out with live data showing', async () => {
+    const release = stubNetwork();
+    let notify = () => {};
+    const clerk = { loaded: true, user: { publicMetadata: { legacy_access: true } }, addListener: (cb) => { notify = cb; return () => {}; } };
+    vi.stubGlobal('Clerk', clerk);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    release();
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=0');
+    clerk.user = null;
+    notify();
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(el.querySelector('[data-swai-status]').textContent).toMatch(/sample data.*Sign in/);
+    el.cleanup();
+  });
+
+  it('still listens to Clerk when it loads after the first wait', async () => {
+    vi.useFakeTimers();
+    try {
+      stubNetwork();
+      const el = SmartWarmupAIStudio();
+      document.body.append(el);
+      await vi.advanceTimersByTimeAsync(20000); // past the first 15-second wait, with no Clerk on the page
+      let notify = null;
+      const clerk = { loaded: true, user: null, addListener: (cb) => { notify = cb; return () => {}; } };
+      vi.stubGlobal('Clerk', clerk);
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(notify).toBeTypeOf('function');
+      expect(el.querySelector('[data-swai-status]').textContent).toMatch(/sample data.*Sign in/);
+      el.cleanup();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
