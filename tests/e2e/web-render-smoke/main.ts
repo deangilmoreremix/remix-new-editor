@@ -7,13 +7,14 @@ import {
 
 type Aspect = '16:9' | '9:16' | '1:1' | '4:5'
 
-;(window as unknown as { runExport: (a: Aspect, videoUrl: string) => Promise<unknown> }).runExport = async (aspectRatio, videoUrl) => {
+;(window as unknown as { runExport: (a: Aspect, videoUrl: string, videoCodec?: 'h264' | 'vp9' | 'vp8' | null) => Promise<unknown> }).runExport = async (aspectRatio, videoUrl, videoCodec = null) => {
   const settings = createDefaultPreviewSettings({
     durationInFrames: 60,
     aspectRatio,
     ...getCompositionDimensions(aspectRatio),
   } as never)
   const res = await exportPersonalizedVideo({
+    videoCodec,
     inputProps: {
       videoUrl,
       posterUrl: null,
