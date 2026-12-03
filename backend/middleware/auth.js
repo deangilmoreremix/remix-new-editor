@@ -23,6 +23,9 @@
  */
 
 import crypto from 'node:crypto';
+import { createClerkVerifier } from '../services/clerkSession.js';
+
+const clerk = createClerkVerifier();
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
@@ -51,6 +54,13 @@ function extractToken(req) {
   if (!header.startsWith('Bearer ')) return null;
   const token = header.slice(7).trim();
   return token || null;
+}
+
+async function verifyToken(token) {
+  // Clerk session tokens (RS256) are what signed-in app users hold; anything else is a Supabase Auth JWT.
+  const user = await clerk.verify(token);
+  if (user) return { ok: true, user: { id: user.id, email: user.email } };
+  return verifySupabaseToken(token);
 }
 
 async function verifySupabaseToken(token) {
@@ -111,7 +121,7 @@ export async function auth(req, res, next) {
     log('warn', 'auth.rejected', { requestId, reason: 'missing_or_malformed_authorization_header' });
     return res.status(401).json({ error: 'Unauthorized', requestId });
   }
-  const result = await verifySupabaseToken(token);
+  const result = await verifyToken(token);
   if (!result.ok) {
     log('warn', 'auth.rejected', { requestId, reason: result.reason, status: result.status });
     return res.status(401).json({ error: 'Unauthorized', requestId });
@@ -128,7 +138,7 @@ export async function optionalAuth(req, _res, next) {
     log('info', 'auth.skipped', { requestId, reason: 'no_token' });
     return next();
   }
-  const result = await verifySupabaseToken(token);
+  const result = await verifyToken(token);
   if (!result.ok) {
     log('warn', 'auth.rejected', { requestId, reason: result.reason, status: result.status });
     return next();

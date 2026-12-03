@@ -1,6 +1,6 @@
 // Browser client for the OpenGrab media downloader. Talks only to this app's own backend (/api/media-download/*),
 // never to the worker: the backend checks the sign-in and adds the worker credentials.
-import { getSupabaseAccessToken } from './supabase.js';
+import { getClerkSessionToken, getSupabaseAccessToken } from './supabase.js';
 
 const ACTIVE = ['queued', 'downloading', 'processing', 'uploading'];
 export const isActive = (status) => ACTIVE.includes(status);
@@ -101,7 +101,8 @@ const MESSAGES = {
 export const describeError = (code) => MESSAGES[code] || 'Something went wrong. Try again.';
 
 async function request(method, path, body, { signal } = {}) {
-  const token = await getSupabaseAccessToken().catch(() => null);
+  // The backend verifies the Clerk session token; the minted Supabase token is only a fallback.
+  const token = (await getClerkSessionToken().catch(() => null)) || (await getSupabaseAccessToken().catch(() => null));
   if (!token) throw new MediaDownloadError('Unauthorized', 401);
   let base = await resolveBackendBase();
   let res;

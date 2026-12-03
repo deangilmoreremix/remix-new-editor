@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const registryRow = { url: null };
 vi.mock('../lib/supabase.js', () => ({
-  getSupabaseAccessToken: vi.fn(async () => 'tok-123'),
+  getClerkSessionToken: vi.fn(async () => 'tok-123'),
+  getSupabaseAccessToken: vi.fn(async () => 'tok-supabase'),
   supabase: { from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: registryRow.url ? { url: registryRow.url } : null }) }) }) }) },
 }));
 vi.mock('../lib/loading.js', () => ({ showToast: vi.fn() }));

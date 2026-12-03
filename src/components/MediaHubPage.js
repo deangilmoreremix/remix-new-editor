@@ -16,8 +16,8 @@ const backendBase = () => {
 
 async function accessToken() {
   try {
-    const { getSupabaseAccessToken } = await import('../lib/supabase.js');
-    return await getSupabaseAccessToken();
+    const { getClerkSessionToken, getSupabaseAccessToken } = await import('../lib/supabase.js');
+    return (await getClerkSessionToken()) || (await getSupabaseAccessToken());
   } catch {
     return null;
   }
