@@ -26,7 +26,11 @@
     "Prompt bar with Generate (Enter to send)",
     "Generations list with type filters and search",
     "Retry, Use as input and Delete on each generation",
-    "Credit balance in the header"
+    "Credit balance in the header",
+    "Upload, Stock, Library and URL tabs on file fields (the Library tab is a placeholder).",
+    "Seed with randomize button, negative prompt, LoRA and camera motion fields.",
+    "Create landing page button on finished image and video results.",
+    "Result previews play in place, with Open output for other file kinds."
   ],
   "featureExplanations": [
     {
@@ -94,7 +98,7 @@
     },
     {
       "feature": "Generation actions",
-      "explanation": "Completed generations have 🔄 Retry (runs the same model and settings again) and ↗️ Use as input; every generation has 🗑️ Delete, which asks 'Are you sure you want to delete this generation?'.",
+      "explanation": "Completed generations have 🔄 Retry (runs the same model and settings again), ↗️ Use as input and, for https image or video results, a ▤ 'Create landing page' button (see that feature); every generation has 🗑️ Delete, which asks 'Are you sure you want to delete this generation?'.",
       "whyToUse": "Rerun or tidy up results.",
       "inputRequired": "A generation in the list.",
       "restrictions": "Use as input does not do anything visible yet. Delete only removes the card from the list."
@@ -105,6 +109,34 @@
       "whyToUse": "Know how many credits you have left.",
       "inputRequired": "Signed in.",
       "restrictions": "Hidden when the balance cannot be loaded."
+    },
+    {
+      "feature": "Image, video and file inputs",
+      "explanation": "A field that takes an image, video or audio file has up to four tabs: Upload (drop a file or click, with prompts such as 'Drop image or click to upload'), Stock ('Browse Stock Media' for Pexels, Pixabay and Giphy images, or Pexels and Pixabay videos), Library and URL (paste a link such as https://example.com/image.jpg and press 'Add URL'). Picked files show as small thumbnails with a remove button.",
+      "whyToUse": "Give image-to-video, edit and lip-sync models their source pictures, clips or sounds.",
+      "inputRequired": "A file, a stock pick or a web address.",
+      "restrictions": "The Library tab currently only shows four placeholder tiles (IMG 1 to IMG 4) and does not list your real media. Which tabs appear depends on the field type."
+    },
+    {
+      "feature": "Seed, negative prompt and LoRA fields",
+      "explanation": "Models that support them show a Seed box (placeholder 'Random') with a dice button 'Randomize seed', a negative prompt box ('Enter negative prompt...') and a LoRA box ('LoRA model name or URL'). Camera motion fields offer a drop-down such as none, zoom-in, zoom-out, pan-left and pan-right.",
+      "whyToUse": "Repeat a look with the same seed, steer away from unwanted things, or apply a trained style.",
+      "inputRequired": "None, all optional.",
+      "restrictions": "Only shown for models whose schema includes them; the LoRA name or URL must be valid for that model."
+    },
+    {
+      "feature": "Create landing page",
+      "explanation": "On a completed image or video generation with an https link, the ▤ button (tooltip 'Create landing page') opens the landing-page picker and editor with that result loaded, along with your recent pictures and videos.",
+      "whyToUse": "Turn a result into a shareable web page.",
+      "inputRequired": "A finished image or video result.",
+      "restrictions": "If the result has no shareable link yet you see 'This result has no shareable link yet.' Audio and 3D results do not get the button."
+    },
+    {
+      "feature": "Result previews",
+      "explanation": "Each generation card plays its result in place: an image, a video with player controls, or an audio player, with a status (for example Generating... or Failed). Results of any other kind show an 'Open output' link that opens the file in a new tab.",
+      "whyToUse": "Check results without leaving the page.",
+      "inputRequired": "A generation.",
+      "restrictions": "A job with no output yet says 'Generating...', and a finished one without a file says 'No output'."
     }
   ],
   "howToUse": "1. Open SmartVideo Studio (#/smart-video-studio). 2. Pick a mode on the left rail (Image, Video, Audio, Avatar, 3D or AI Tools). 3. Open the Model picker, search and choose a model. 4. Fill the model's settings; open Advanced if needed and check the '~N credits' estimate. 5. Type your prompt in the bottom bar and press Generate (or Enter). 6. Find the result in the generations list, filter or search it, and Retry or Delete.",

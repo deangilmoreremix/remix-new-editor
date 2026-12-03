@@ -32,7 +32,8 @@
     "Lesson tabs: Learn, See, Create.",
     "Template editor tabs: Create, See, Learn.",
     "\"Create With Smart Video\" and \"Use Template\" buttons on templates; \"Try this in <Studio>\" on example media.",
-    "\"Reset progress\" button on the hub."
+    "\"Reset progress\" button on the hub.",
+    "Template editor fields: each Track 01 worksheet has its own fields, checklists and buttons."
   ],
   "featureExplanations": [
     {
@@ -93,7 +94,7 @@
     },
     {
       "feature": "Template editor",
-      "explanation": "Opening a template shows its kind, title and description with tabs Create, See and Learn. Track 01 has seven interactive editors: UGC Script Template (ugc-script), Ad Brief Checklist (ad-brief), Batch Matrix Template (batch-matrix), Character Consistency Checklist, Outreach Template, Retainer Proposal Template and Ad Teardown Worksheet. Each has a \"Show example\" toggle (becomes \"Clear example\") that fills in a sample, and a button: \"Create With Smart Video\" (UGC script, ad brief, batch matrix) opens a brief dialog with \"Copy brief\" and \"Open in Studio\"; \"Use Template\" copies the filled text to your clipboard (button shows \"Copied!\"). Templates in tracks 02-15 are shown as a document with \"Use Template\" (copies the raw Markdown), \"Open linked lesson\" and, where a recipe exists, \"Create With Smart Video\". The Learn tab has an \"Open linked lesson\" button.",
+      "explanation": "Opening a template shows its kind, title and description with tabs Create, See and Learn. Track 01 has seven interactive editors: UGC Script Template (ugc-script), Ad Brief Checklist (ad-brief), Batch Matrix Template (batch-matrix), Character Consistency Checklist, Outreach Template, Retainer Proposal Template and Ad Teardown Worksheet. Each has a \"Show example\" toggle (becomes \"Clear example\") that fills in a sample, and a button: \"Create With Smart Video\" (UGC script, ad brief, batch matrix), \"Create Consistent Character\" (Character Consistency Checklist) or \"Plan With Smart Video\" (Ad Teardown Worksheet) opens a brief dialog with \"Copy brief\" and \"Open in Studio\"; \"Use Template\" copies the filled text to your clipboard (button shows \"Copied!\"). Templates in tracks 02-15 are shown as a document with \"Use Template\" (copies the raw Markdown), \"Open linked lesson\" and, where a recipe exists, \"Create With Smart Video\". The Learn tab has an \"Open linked lesson\" button.",
       "whyToUse": "Get a working checklist, script or proposal quickly.",
       "inputRequired": "Fill the fields (track 01) or just read/copy (others).",
       "restrictions": "What you type in template editors is not saved when you leave the page."
@@ -216,6 +217,13 @@
       "whyToUse": "Recreate an example yourself.",
       "inputRequired": "Open an example image/video.",
       "restrictions": "Pre-fills the studio; you still generate there, and generation uses that studio's own rules and credits."
+    },
+    {
+      "feature": "Template editor fields by template",
+      "explanation": "Each Track 01 editor has its own fields. UGC Script Template: Product, Target length, four beat boxes (Hook, Problem / Pitch, Proof / Demo, Call To Action, each with a timing and a hint, \"Write the line…\") and a \"Pre-ship checklist\" of tick boxes. Ad Brief Checklist: Product / service, Target platform(s) / aspect ratio, Number of variants needed, Tone, Brand / legal constraints, Existing brand assets and Deadline / revision rounds. Character Consistency Checklist: \"Anchor character description\" and a \"Drift check — per shot\" list (Shot 1, Shot 2 ...) with pass/fail rows; its AI button is \"Create Consistent Character\". Batch Matrix Template: Product, \"Constants (held across every ad)\" and numbered \"Ad\" cards with Hook angle, Selling angle and Notes; \"Add ad row\" adds one and \"Remove\" deletes a card (at least one must stay). Ad Teardown Worksheet: Ad category / product type, How long running, a \"What was done\" and \"Why it might work\" pair per layer, and a \"Structural takeaway\"; its AI button is \"Plan With Smart Video\". Outreach Template (Brand, Contact name, Product, Sample ad link, Turnaround (days), Your name) and Retainer Proposal Template (Client, Scope, Price, Includes, Turnaround, Term, Why this works) show a live Preview and only have \"Use Template\".",
+      "whyToUse": "Know what each worksheet asks for and which button copies or launches it.",
+      "inputRequired": "Your own text for the fields",
+      "restrictions": "Typed text is not saved. \"Use Template\" copies a plain-text version of what you typed; the AI buttons open a brief dialog first (\"Copy brief\" and \"Open in Studio\")."
     }
   ],
   "howToUse": "1. Open Academy from the side menu (#/academy). 2. Click a track card under \"Tracks\". 3. Click a lesson under \"Lessons (N)\" to open it (it is marked in-progress). 4. On the Learn tab read the content, work through the numbered steps in the studio lessons and tick each one, and click \"Read full lesson\" for the whole text. 5. Open the See tab for example media; click an example and \"Try this in <Studio>\" to open the matching studio. 6. Open the Create tab and click \"Open template\" for a linked template, then fill it in and click \"Use Template\" (copies it) or \"Create With Smart Video\". 7. Click the round check button (\"Mark as completed\") when done. 8. Click \"Bookmark for later\" (star) to save it and \"Copy link\" to share it. 9. Click \"Back to track\" or \"All tracks\" to continue.",
