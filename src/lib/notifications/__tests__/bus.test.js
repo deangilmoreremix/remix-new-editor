@@ -304,3 +304,49 @@ describe('a background tab gets one desktop alert for a job, not one per progres
     expect(nativeShown).toHaveLength(1); expect(nativeShown[0][0]).toBe('Export ready');
   });
 });
+
+describe('a burst of progress ticks creates one toast, and nothing is left on screen when the job ends', () => {
+  function slowClaim() {
+    const shown = []; const dismissed = [];
+    const env = { document: { visibilityState: 'visible' }, navigator: { onLine: true }, location: { pathname: '/video' } };
+    const showToast = vi.fn((text) => { const el = { spans: [{ textContent: '' }, { textContent: text }], querySelectorAll: () => el.spans }; shown.push(el); return el; });
+    const crossTab = { claim: vi.fn(async () => { await new Promise((r) => setTimeout(r, 40)); return true; }), post: vi.fn(), onMessage: vi.fn() }; // the real claim waits 40 ms
+    const n = createNotifier({ env, getClient: async () => ({ rpc: vi.fn(async () => ({ error: null })) }), getUserId: () => 'u1', showToast, dismissToast: (el) => dismissed.push(el), crossTab, sound: { play: vi.fn() }, getPrefs: () => ({ toasts: true, sound: {} }), progressEveryMs: 0 });
+    return { n, shown, dismissed, showToast };
+  }
+  const P = { type: 'studio.export.progress', category: 'video_production', title: 'Exporting', route: '/timeline', awayOnly: true, dedupe: 'burst1' };
+  const open = (s) => s.shown.filter((el) => !s.dismissed.includes(el));
+
+  it('three ticks before the first toast exists make ONE toast, and completing the job closes it', async () => {
+    vi.useFakeTimers();
+    const s = slowClaim();
+    const a = s.n.notify({ ...P, progress: 0.1 }); const b = s.n.notify({ ...P, progress: 0.2 }); const c = s.n.notify({ ...P, progress: 0.3 });
+    await vi.advanceTimersByTimeAsync(100); await Promise.all([a.shown, b.shown, c.shown]);
+    expect(s.shown).toHaveLength(1);
+    await s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 }).shown;
+    await vi.advanceTimersByTimeAsync(4100);
+    expect(open(s)).toHaveLength(0);
+    vi.useRealTimers();
+  });
+  it('the job finishing while the first toast is still being created leaves no stray toast', async () => {
+    vi.useFakeTimers();
+    const s = slowClaim();
+    const first = s.n.notify({ ...P, progress: 0.1 });                               // waiting on the claim
+    const done = s.n.notify({ ...P, type: 'studio.export.completed', title: 'Export ready', progress: 1 });
+    await vi.advanceTimersByTimeAsync(200); await Promise.all([first.shown, done.shown]);
+    await vi.advanceTimersByTimeAsync(4100);
+    expect(open(s)).toHaveLength(0);                                                 // the progress toast was never created, the final one closed itself
+    vi.useRealTimers();
+  });
+  it('a failure while the first toast is still being created also leaves nothing behind, and a late tick is ignored', async () => {
+    vi.useFakeTimers();
+    const s = slowClaim();
+    const first = s.n.notify({ ...P, progress: 0.1 });
+    const failed = s.n.notify({ type: 'studio.export.failed', category: 'video_production', title: 'Export failed', priority: 'high', replaces: 'burst1', dedupe: 'burst1:failed' });
+    await vi.advanceTimersByTimeAsync(200); await Promise.all([first.shown, failed.shown]);
+    const late = s.n.notify({ ...P, progress: 0.9 }); await vi.advanceTimersByTimeAsync(200); await late.shown;
+    await vi.advanceTimersByTimeAsync(4100);
+    expect(open(s).map((el) => el.spans[1].textContent)).toEqual(['Export failed']); // the failure itself (a normal toast), no orphaned progress toast
+    vi.useRealTimers();
+  });
+});

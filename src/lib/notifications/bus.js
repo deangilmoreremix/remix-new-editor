@@ -52,6 +52,9 @@ export function createNotifier({
   const shownKeys = new Set(); // keys presented in this browser (the live bell skips its own toast for these)
   const toasts = new Map();    // dedupe key -> toast element for progress updates
   const lastProgress = new Map(); // dedupe key -> time of the last shown progress update
+  const starting = new Set();     // keys whose FIRST progress toast is being created (so ticks that arrive meanwhile do not create more)
+  const ended = new Set();        // keys of jobs that have finished or failed (a late tick must never create a toast that nothing will close)
+  const markEnded = (key) => { if (!key) return; ended.add(key); if (ended.size > 300) ended.delete(ended.values().next().value); };
   const visible = () => (env?.document?.visibilityState ?? 'visible') === 'visible';
   const remember = (key) => { seen.set(key, now()); shownKeys.add(key); if (seen.size > 300) { seen.delete(seen.keys().next().value); } if (shownKeys.size > 600) shownKeys.delete(shownKeys.values().next().value); };
   crossTab?.onMessage((m) => { if (m?.t === 'shown' && m.key) shownKeys.add(String(m.key)); });
@@ -109,6 +112,7 @@ export function createNotifier({
     const prefs = getPrefs() || {};
     const out = { toast: false, native: false, sound: false, vibrate: false };
     const text = evt.message ? `${evt.title}: ${evt.message}` : evt.title;
+    if ((evt.progress != null && evt.progress >= 1) || evt.replaces) { markEnded(evt.replaces || evt.key); markEnded(evt.key); } // synchronous, before any await below
 
     // 1. Ending or updating a toast that is ALREADY on screen comes first and ignores every filter below (silent, high-priority-only,
     //    "away only"). Otherwise a job that ends while the person has come back to the page, or one that fails silently, would leave
@@ -135,7 +139,24 @@ export function createNotifier({
     // A running-progress tick is only ever a toast. A desktop alert, sound or vibration for every tick would be one per renderer
     // callback (dozens a second) in a background tab; the final result is what gets announced there.
     if (evt.progress != null && evt.progress < 1 && !visible()) return out;
-    if (!(await (crossTab ? crossTab.claim(evt.key) : true))) return out; // another tab presents this one
+
+    // Running-progress ticks can arrive many at once before the first toast exists (the claim below takes a moment). Exactly one of
+    // them may create it, and none may create one after the job has ended: a progress toast has no timer, so a stray one never closes.
+    const isTick = evt.progress != null && evt.progress < 1;
+    if (isTick) {
+      if (starting.has(evt.key) || ended.has(evt.key) || toasts.has(evt.key)) return out;
+      starting.add(evt.key);
+    }
+    try {
+      if (!(await (crossTab ? crossTab.claim(evt.key) : true))) return out; // another tab presents this one
+      if (isTick && (ended.has(evt.key) || toasts.has(evt.key))) return out;  // the job ended (or another tick won) while we waited
+      return await showNew(evt, prefs, text, out);
+    } finally {
+      if (isTick) starting.delete(evt.key);
+    }
+  }
+
+  async function showNew(evt, prefs, text, out) {
     crossTab?.post({ t: 'shown', key: evt.key });
 
     if (visible()) {
