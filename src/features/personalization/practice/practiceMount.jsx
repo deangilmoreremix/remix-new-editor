@@ -11,7 +11,9 @@ import { buildBeforeInputProps } from '../shared/personalization/preview/BeforeA
 import { PREVIEW_LAYOUTS, PREVIEW_ANIMATIONS } from '../shared/personalization/preview/presets'
 import { LOOK_PRESETS } from '../shared/personalization/preview/effects'
 import { PREVIEW_ASPECT_RATIOS } from '../shared/personalization/preview/types'
-import { buildPracticeInput } from './practiceInput.js'
+import { buildPracticeInput, MAX_PRACTICE_SECONDS } from './practiceInput.js'
+import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
+import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
 
 const live = new WeakMap() // frame -> { root, host }
@@ -77,12 +79,36 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
   )
 }
 
+const RATE_ITEMS = [0.5, 1, 1.5, 2].map((r) => ({ id: r, label: `${r}x` }))
+
+/** Trim, length and speed of the demo clip. Needs the clip's real length. */
+function EditTab({ clip, opts, set }) {
+  const dur = clip.duration || 0
+  if (!(dur > 0)) return <p style={{ color: 'rgba(255,255,255,.7)' }}>This clip's length could not be read, so trimming is unavailable.</p>
+  const rate = opts.rate || 1
+  const start = Math.min(opts.trimStart || 0, Math.max(0, dur - 0.5))
+  const cap = Math.min(MAX_PRACTICE_SECONDS, maxOutputSeconds(dur, start, rate))
+  const length = Math.min(cap, opts.length ?? cap)
+  const fmt = (n) => `${n.toFixed(1)}s`
+  return (
+    <div>
+      <div style={label}>Start at: {fmt(start)}</div>
+      <input aria-label="Start at" type="range" min="0" max={Math.max(0, dur - 0.5)} step="0.1" value={start} onChange={(e) => set({ trimStart: Number(e.target.value), length: null })} style={{ width: '100%' }} />
+      <div style={label}>Length: {fmt(length)} (max {fmt(cap)})</div>
+      <input aria-label="Length" type="range" min="0.5" max={Math.max(0.5, cap)} step="0.1" value={length} onChange={(e) => set({ length: Number(e.target.value) })} style={{ width: '100%' }} />
+      <div style={label}>Speed</div>
+      <Chips name="Speed" items={RATE_ITEMS} value={rate} onPick={(id) => set({ rate: id, length: null })} />
+      <button type="button" onClick={() => set({ trimStart: 0, length: null, rate: 1 })} style={{ ...segBtn(false), borderRadius: 999, marginTop: 8 }}>Reset</button>
+    </div>
+  )
+}
+
 function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const state = useSyncExternalStore(store.subscribe, store.get, store.get)
   const [view, setView] = useState('after')
   const [studio, setStudio] = useState(false)
   const [tab, setTab] = useState('style')
-  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true })
+  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1 })
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
   const after = useMemo(() => buildPracticeInput(clip, state, opts), [clip, state.inputs, state.brand, state.website, opts])
   const inputProps = useMemo(() => (view === 'before' ? buildBeforeInputProps(after) : after), [view, after])
@@ -120,7 +146,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
       {studio && (
         <div style={{ flex: '0 1 340px', minWidth: 260, color: '#fff', font: '13px system-ui' }}>
           <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
-            {[['style', 'Style'], ['make', 'Make']].map(([id, name]) => (
+            {[['style', 'Style'], ['edit', 'Edit'], ['make', 'Make']].map(([id, name]) => (
               <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={chip(tab === id)}>{name}</button>
             ))}
           </div>
@@ -144,6 +170,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
               </label>
             </div>
           )}
+          {tab === 'edit' && <EditTab clip={clip} opts={opts} set={set} />}
           {tab === 'make' && <MakeTab inputProps={after} clipTitle={clip.title} onFullEditor={onFullEditor} />}
         </div>
       )}
@@ -167,9 +194,12 @@ export async function openPractice(frame, store) {
   if (!found) return
   const { asset } = found
   const video = frame.querySelector('video')
+  // The clip's real length and shape come from its metadata (the card's own <video> may not be loaded yet).
+  const meta = await readClipMetadata(asset.videoSrc).catch(() => null)
   const clip = {
     videoUrl: asset.videoSrc, poster: asset.posterSrc || null, title: asset.title,
-    width: video?.videoWidth || 0, height: video?.videoHeight || 0,
+    width: meta?.width || video?.videoWidth || 0, height: meta?.height || video?.videoHeight || 0,
+    duration: meta?.durationSeconds || (Number.isFinite(video?.duration) ? video.duration : 0),
   }
   if (video && !video.paused) { video.dataset.pzPaused = '1'; video.pause() }
   const host = document.createElement('div')

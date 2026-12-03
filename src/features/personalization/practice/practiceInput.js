@@ -10,6 +10,10 @@ import { applyLookPreset } from '../shared/personalization/preview/effects';
 import { settingsForAspect } from '../shared/personalization/preview/exportFormats';
 import { closestAspectRatio } from '../shared/personalization/preview/fitSettingsToClip';
 import { DEFAULT_PREVIEW_BRAND_COLORS } from '../shared/personalization/preview/types';
+import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming';
+
+/** Longest practice video: keeps the in-browser render quick. */
+export const MAX_PRACTICE_SECONDS = 30;
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
@@ -44,7 +48,7 @@ export function clientProfileFrom({ inputs = {}, website = '' } = {}) {
  * @param {{videoUrl:string, poster?:string, title?:string, width?:number, height?:number}} clip
  * @param {{inputs?:object, brand?:object, website?:string}} state
  * @param {{layout?:string, look?:string, aspect?:string, shade?:number, animation?:string, headline?:string,
- *          showEndCard?:boolean}} [options]  the visitor's practice choices (Style tab)
+ *          showEndCard?:boolean, trimStart?:number, length?:number, rate?:number}} [options]  the visitor's practice choices
  */
 export function buildPracticeInput(clip, state, options = {}) {
   const brand = state.brand || {};
@@ -63,6 +67,19 @@ export function buildPracticeInput(clip, state, options = {}) {
   if (options.look && options.look !== 'none') {
     const look = applyLookPreset(options.look);
     if (look) settings = { ...settings, look };
+  }
+  // Edit: where playback starts, how long the video runs, and its speed. Needs the clip's real length.
+  if (clip.duration > 0) {
+    const rate = Math.min(4, Math.max(0.25, options.rate || 1));
+    const start = Math.min(Math.max(0, options.trimStart || 0), Math.max(0, clip.duration - 0.5));
+    const cap = Math.min(MAX_PRACTICE_SECONDS, maxOutputSeconds(clip.duration, start, rate));
+    const length = Math.min(cap, Math.max(0.5, options.length ?? cap));
+    settings = {
+      ...settings,
+      durationInFrames: Math.max(1, Math.round(length * settings.fps)),
+      ...(start > 0 ? { videoTrimStart: start } : {}),
+      ...(rate !== 1 ? { videoRate: rate } : {}),
+    };
   }
   if (typeof options.showEndCard === 'boolean') settings = { ...settings, showEndCard: options.showEndCard };
   if (options.animation || options.headline) {

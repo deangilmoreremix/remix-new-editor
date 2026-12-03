@@ -35,4 +35,16 @@ describe('buildPracticeInput', () => {
     expect(headline.text).toBe('Hello Dana');
     expect(headline.animation).toBe('pop');
   });
+
+  it('uses the clip length, capped, and applies trim and speed without running past the source', () => {
+    const long = { ...clip, duration: 15 };
+    expect(buildPracticeInput(long, state).settings.durationInFrames).toBe(15 * 30);
+    expect(buildPracticeInput({ ...clip, duration: 90 }, state).settings.durationInFrames).toBe(30 * 30);
+    const edited = buildPracticeInput(long, state, { trimStart: 5, rate: 2 }).settings;
+    expect(edited.videoTrimStart).toBe(5);
+    expect(edited.videoRate).toBe(2);
+    expect(edited.durationInFrames).toBe(5 * 30); // 10 source seconds left at 2x = 5 output seconds
+    expect(buildPracticeInput(long, state, { length: 3 }).settings.durationInFrames).toBe(3 * 30);
+    expect(buildPracticeInput(long, state).settings.videoRate).toBeUndefined();
+  });
 });
