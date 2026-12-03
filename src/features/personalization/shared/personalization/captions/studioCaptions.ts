@@ -21,6 +21,8 @@ export interface StudioCaptionStyle {
   backgroundColor: string
   /** One of the five weights; absent = the look's own (bold 800, otherwise 500). */
   weight?: WeightName
+  /** Weight motion: the spoken word is bold and the rest light (or the reverse); absent = none. */
+  weightTransition?: 'light-to-bold' | 'bold-to-light'
   bold: boolean
   italic: boolean
   uppercase: boolean
@@ -62,6 +64,7 @@ function cleanStyle(raw: unknown): StudioCaptionStyle {
     strokeColor: color(r.strokeColor, '#000000'),
     backgroundColor: color(r.backgroundColor, 'rgba(0,0,0,0.6)'),
     ...(typeof r.weight === 'string' && Object.prototype.hasOwnProperty.call(WEIGHTS, r.weight) ? { weight: r.weight as WeightName } : {}),
+    ...(r.weightTransition === 'light-to-bold' || r.weightTransition === 'bold-to-light' ? { weightTransition: r.weightTransition } : {}),
     bold: flag(r.bold, true), italic: flag(r.italic, false), uppercase: flag(r.uppercase, false),
     stroke: flag(r.stroke, true), background: flag(r.background, false), highlightActive: flag(r.highlightActive, true),
     combineMs: clamp(num(r.combineMs) ?? 900, 100, 6000),

@@ -8,7 +8,7 @@
  * so an overlapping run may send a duplicate summary but a summary is never lost.
  * Never logs endpoints, keys or payload bodies.
  */
-import { inQuietHours } from './emailAdapter.js';
+import { inQuietHours, inDnd } from './emailAdapter.js';
 import {
   CATEGORY_BY_TYPE, DEEP_LINK, vapidFrom, prepareWebPush, pushTypeBlock, loadSubscriptions, sendToSubscriptions,
 } from './pushAdapter.js';
@@ -21,12 +21,12 @@ export const PAGE_SIZE = 1000;
 export const MAX_PAGES = 10; // at most 10,000 deferred rows are looked at per run; the rest wait for the next run
 const DELETE_CHUNK = 50;
 
-const LABELS = [['New lead', 'new lead', 'new leads'], ['Retarget', 'retarget alert', 'retarget alerts'], ['Video', 'video update', 'video updates']];
+const LABELS = [['New lead', 'new lead', 'new leads'], ['Retarget', 'retarget alert', 'retarget alerts'], ['Video', 'video update', 'video updates'], ['Other', 'other alert', 'other alerts']];
 
 /** Notification types -> counts per category. */
 export function summaryCounts(types) {
   const counts = {};
-  for (const t of types) { const c = CATEGORY_BY_TYPE[t]; if (c) counts[c] = (counts[c] || 0) + 1; }
+  for (const t of types) { if (t === 'daily_digest') continue; const c = CATEGORY_BY_TYPE[t] || 'Other'; counts[c] = (counts[c] || 0) + 1; }
   return counts;
 }
 
@@ -75,7 +75,9 @@ async function deleteRows(call, ids) {
 /** What to do with one owner's deferred rows: { action: 'hold' | 'drop' | 'send', counts? } */
 export function planFlush(prefs, types, now) {
   if (!prefs) return { action: 'drop', why: 'no_preferences' };
-  if (inQuietHours(prefs.quiet_hours, now)) return { action: 'hold' };
+  // Do Not Disturb pauses this summary push too. These rows were deferred earlier by quiet hours, so they are kept (not
+  // dropped) and sent as one summary once Do Not Disturb and quiet hours are both over.
+  if (inDnd(prefs, now) || inQuietHours(prefs.quiet_hours, now)) return { action: 'hold' };
   if (prefs.push !== true) return { action: 'drop', why: 'push_disabled' };
   if (prefs.quiet_hours?.summary === false) return { action: 'drop', why: 'summary_off' };
   const counts = summaryCounts(types.filter((t) => !pushTypeBlock(prefs, t)));

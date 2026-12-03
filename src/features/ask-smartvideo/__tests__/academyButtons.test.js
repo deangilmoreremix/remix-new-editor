@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { initRouter, navigate, isKnownPage } from '../../../lib/router.js';
-import { ACADEMY_LESSONS } from '../../../data/academy/catalogMerged.js';
+import { ACADEMY_LESSONS } from '../../../data/academy/catalogExtended.js';
 import { getAppForLesson } from '../../../data/academyApps.js';
 
 const T07 = '07-ai-product-photography';

@@ -171,6 +171,8 @@ const triggerBtn = document.createElement('button');
       accept: ['image', 'video'],
       title: 'Select Source Media',
       studioName: 'Avatar Studio',
+      button: pexelsVideoBtn,
+      onRemove: () => videoPicker.clear(),
       onSelect: (asset) => {
         const isVideo = asset.type === 'video' || !!asset.video_files;
         const url = isVideo
@@ -253,7 +255,12 @@ const triggerBtn = document.createElement('button');
   promptInput.rows = 2;
   promptInput.placeholder = 'Describe the animation you want...';
   promptInput.setAttribute('aria-label', 'Avatar prompt');
-  promptInput.oninput = (e) => { prompt = e.target.value; };
+  promptInput.oninput = (e) => {
+    prompt = e.target.value;
+    // A template (or the Prompts menu) fills this box even when the selected
+    // model does not use a prompt; show it so the user can see and edit it.
+    if (e.target.value.trim()) promptGroup.classList.remove('hidden');
+  };
   promptGroup.appendChild(promptInput);
 
   // Enhancement tools overflow menu (GTM Boost, Recipes, Prompts)
@@ -440,7 +447,8 @@ const triggerBtn = document.createElement('button');
     // Show/hide prompt
     // Show the prompt for any model that accepts one (FLUX 3 Avatar has inputs.prompt but no hasPrompt flag).
     const needsPrompt = selectedModel.hasPrompt === true || Boolean(selectedModel.inputs?.prompt);
-    promptGroup.classList.toggle('hidden', !needsPrompt);
+    // Keep it visible while it holds text, so changing the model does not hide an applied template.
+    promptGroup.classList.toggle('hidden', !(needsPrompt || promptInput.value.trim() !== ''));
 
     // Show/hide native audio toggle based on model
     const supportsNativeAudio = selectedModel.inputs?.native_audio;
@@ -554,7 +562,7 @@ const triggerBtn = document.createElement('button');
   };
 
   updateFormVisibility();
-    const galleryAssets = getAssetsForStudio('avatar');
+    const galleryAssets = getAssetsForStudio('avatar', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'avatar', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

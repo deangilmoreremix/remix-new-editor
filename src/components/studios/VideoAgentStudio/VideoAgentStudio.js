@@ -38,7 +38,8 @@ async function getClerkToken() {
 
 export function VideoAgentStudio() {
   const container = document.createElement('div');
-  container.className = 'w-full flex flex-col overflow-hidden bg-app-bg';
+  // studio-short-scroll / studio-short-host (src/style.css): on a short screen the studio scrolls as a whole and the embedded app keeps a usable height.
+  container.className = 'studio-short-scroll w-full flex flex-col overflow-hidden bg-app-bg';
   // The app shell grows to the sidebar's height; pin the agent to the viewport instead.
   const fit = () => {
     const header = document.querySelector('#app > header, header');
@@ -61,7 +62,7 @@ export function VideoAgentStudio() {
   topbar.appendChild(status);
 
   const body = document.createElement('div');
-  body.className = 'relative flex-1 min-h-0';
+  body.className = 'relative flex-1 min-h-0 studio-short-host';
   container.appendChild(body);
 
   const iframe = document.createElement('iframe');

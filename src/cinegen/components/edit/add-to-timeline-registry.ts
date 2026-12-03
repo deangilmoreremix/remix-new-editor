@@ -38,8 +38,17 @@ const spanOf = (clips: OverlayClip[]) => Math.max(1, ...clips.map((c) => c.end))
  *  overlaps the form and reads as jumbled text, so the preview copy turns it off. The overlay that is really added is made by createOverlay and keeps it. */
 const forPreview = (clips: OverlayClip[]): OverlayClip[] => clips.map((c) => (c.type === 'list-builder' ? { ...c, config: { ...(c.config as object), pointerEnabled: false } } : c));
 
+/** Playback behaviours (pause / skip / loop) draw nothing on the video in the editor, so a card made from the real overlay would be an empty picture.
+ *  Their preview is a short caption saying what they do (a stand-in clip; the overlay that is really added is still made by createOverlay). */
+const BEHAVIOUR_CAPTION: Partial<Record<OverlayKind, string>> = { 'addon-pause': 'Pauses the video here', 'addon-skip': 'Skips this section', 'addon-loop': 'Repeats this section' };
+const captionClip = (text: string): OverlayClip => {
+  const c = createOverlay('overlay-text', 0, 6) as OverlayClip & { addon?: Record<string, unknown> };
+  return { ...c, addon: { ...(c.addon ?? {}), text } } as OverlayClip;
+};
+
 const kindPreview = (kind: OverlayKind, designId?: string): CardPreview => {
-  const make = () => forPreview(fromZero([createOverlay(kind, 0, 6, designId)]));
+  const caption = BEHAVIOUR_CAPTION[kind];
+  const make = () => (caption ? fromZero([captionClip(caption)]) : forPreview(fromZero([createOverlay(kind, 0, 6, designId)])));
   const d = spanOf(make());
   // forms are shown at once; animated overlays are shown a little way in
   return { kind: 'overlay', build: make, duration: d, still: kind === 'lead-form' || kind === 'list-builder' ? 0.2 : Math.min(d * 0.5, 2.5) };

@@ -1,6 +1,6 @@
 // Ask SmartVideo — pure helpers for the panel (no DOM, unit-testable).
 import { getStudioLabel, getNavItemForRoute } from '../../lib/studioRoutes.js';
-import { STUDIO_ACADEMY, TRACK_TITLES } from '../../data/askAcademyMap.js';
+import { STUDIO_ACADEMY, TRACK_TITLES, STUDIO_TRACK_TITLES } from '../../data/askAcademyMap.js';
 import JOURNEYS from '../../data/askJourneyList.json';
 import GUIDE_INDEX from '../../data/studioGuideIndex.json';
 
@@ -153,7 +153,7 @@ export function pickChips(answer, sources) {
     const g = s.studioId && STUDIO_ACADEMY[s.studioId]?.lessons?.[0];
     if (s.kind === 'studio' && g) {
       const url = '#/academy/track/' + g.track;
-      if (!seen.has(url)) { seen.add(url); chips.push({ label: 'Academy: ' + (TRACK_TITLES[g.track] || 'course'), url, academy: true }); }
+      if (!seen.has(url)) { seen.add(url); chips.push({ label: 'Academy: ' + (TRACK_TITLES[g.track] || STUDIO_TRACK_TITLES[g.track] || 'course'), url, academy: true }); }
     }
   }
   return { cited: picked.length > 0, chips };

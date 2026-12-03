@@ -190,4 +190,71 @@ describe('RecipeModal', () => {
       expect(signalSeen.aborted).toBe(true);
     });
   });
+
+  describe('reference upload races', () => {
+    const deferred = () => { let resolve, reject; const p = new Promise((res, rej) => { resolve = res; reject = rej; }); return { p, resolve, reject }; };
+    const pick = (name) => {
+      const input = document.querySelector('[data-reference-file]');
+      const file = new File(['x'], name, { type: 'image/jpeg' });
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      return file;
+    };
+
+    it('a slower, older upload cannot overwrite a newer one', async () => {
+      const a = deferred(); const b = deferred();
+      muapi.uploadFile.mockImplementationOnce(() => a.p).mockImplementationOnce(() => b.p);
+      modal = await openRecipeModal({ basePrompt: 'x' });
+      document.querySelector('[data-select-recipe="product-commercial"]').click();
+      pick('a.jpg');
+      pick('b.jpg');
+      b.resolve('https://cdn/B.jpg');
+      await vi.waitFor(() => expect(modal.referenceUrl).toBe('https://cdn/B.jpg'));
+      a.resolve('https://cdn/A.jpg'); // arrives last, but is stale
+      await new Promise((r) => setTimeout(r, 20));
+      expect(modal.referenceUrl).toBe('https://cdn/B.jpg');
+      expect(document.querySelector('.recipe-reference__preview img').getAttribute('src')).toBe('https://cdn/B.jpg');
+    });
+
+    it('an upload finishing after a pasted link or a removal does not replace it', async () => {
+      const a = deferred();
+      muapi.uploadFile.mockImplementationOnce(() => a.p);
+      modal = await openRecipeModal({ basePrompt: 'x' });
+      document.querySelector('[data-select-recipe="product-commercial"]').click();
+      pick('a.jpg');
+      const url = document.querySelector('[data-reference-url]');
+      url.value = 'https://cdn/pasted.jpg';
+      url.dispatchEvent(new Event('input', { bubbles: true }));
+      url.dispatchEvent(new Event('change', { bubbles: true }));
+      a.resolve('https://cdn/A.jpg');
+      await new Promise((r) => setTimeout(r, 20));
+      expect(modal.referenceUrl).toBe('https://cdn/pasted.jpg');
+
+      // Same for a removal while a new upload is in flight.
+      const c = deferred();
+      muapi.uploadFile.mockImplementationOnce(() => c.p);
+      document.querySelector('[data-action="clear-reference"]').click();
+      pick('c.jpg');
+      expect(document.querySelector('[data-action="run-recipe"]').disabled).toBe(true); // nothing chosen while the new upload runs
+      modal._setReferenceUrl('');
+      c.resolve('https://cdn/C.jpg');
+      await new Promise((r) => setTimeout(r, 20));
+      expect(modal.referenceUrl).toBe('');
+    });
+
+    it('a stale upload failure does not show an error over a newer good upload', async () => {
+      const a = deferred(); const b = deferred();
+      muapi.uploadFile.mockImplementationOnce(() => a.p).mockImplementationOnce(() => b.p);
+      modal = await openRecipeModal({ basePrompt: 'x' });
+      document.querySelector('[data-select-recipe="product-commercial"]').click();
+      pick('a.jpg');
+      pick('b.jpg');
+      b.resolve('https://cdn/B.jpg');
+      await vi.waitFor(() => expect(modal.referenceStatus).toBe('ready'));
+      a.reject(new Error('too big'));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(modal.referenceStatus).toBe('ready');
+      expect(document.querySelector('.recipe-reference__error')).toBeNull();
+    });
+  });
 });

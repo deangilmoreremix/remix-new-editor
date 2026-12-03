@@ -493,7 +493,7 @@ export function ZackDStudio() {
           media.appendChild(img);
         } else {
           const poster = el('div', 'flex flex-col items-center justify-center gap-2 p-6 text-center');
-          poster.style.cssText = 'width:100%;aspect-ratio:9/16;max-height:320px;background:radial-gradient(circle at 30% 20%,rgba(217,255,0,.18),transparent 55%),linear-gradient(160deg,#2a1a3a,#0a0a14)';
+          poster.style.cssText = 'width:100%;height:100%;background:radial-gradient(circle at 30% 20%,rgba(217,255,0,.18),transparent 55%),linear-gradient(160deg,#2a1a3a,#0a0a14)';
           poster.append(el('div', 'text-[10px] font-bold tracking-widest text-primary uppercase', 'Script'), el('div', 'text-lg font-black text-white leading-tight', t.topic));
           media.appendChild(poster);
         }

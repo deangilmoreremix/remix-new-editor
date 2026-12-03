@@ -364,6 +364,9 @@ const report = (kind, name, err) => {
  * define live in a per-instance store, and DOMContentLoaded/load callbacks fire without patching the real
  * document/window. Everything not overridden falls through to the real globals.
  */
+/** Test hook: raises a report the same way the adapter does. */
+export const reportForTest = (kind, name, err) => report(kind, name, err);
+
 export function createScope(host) {
   const store = { __timelines: {} };
   const cleanups = [];

@@ -3,7 +3,7 @@
     "selector": "button:text-is(\"Calendar\")"
   },
   "publish-tab": {
-    "selector": "button:text-is(\"Publish\")",
+    "selector": "button:text-is(\"Schedule\")",
     "click": true
   },
   "analytics-tab": {
