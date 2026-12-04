@@ -266,9 +266,19 @@ export function MediaHubPage({ clerkWait } = {}) {
   preview.setStatus('muted', 'Loading SmartVidDownloader…');
   container.appendChild(preview);
 
+  // The OpenGrab panel belongs to the account that opened it: closed (watchers stopped) on sign-out or a change of account.
+  let panelUser = '';
+  const dropPanel = () => {
+    if (!panel) return;
+    panel.cleanup?.();
+    panel.replaceWith(preview);
+    panel = null;
+    panelUser = '';
+  };
   // Back to the preview from the real app.
   const showPreview = () => {
     if (iframe) { iframe.replaceWith(preview); iframe = null; }
+    dropPanel();
   };
   const showStarting = (text = 'Starting SmartVidDownloader…') => {
     mode = 'starting';
@@ -315,6 +325,8 @@ export function MediaHubPage({ clerkWait } = {}) {
     if (now === seen || left) return;
     seen = now;
     if (!now) { showLocked(false); return; } // signed out: the app closes, the preview stays
+    // Another account: never leave the previous account's downloads on screen (the same account buying keeps its panel).
+    if (panel && userId() !== panelUser) { dropPanel(); mode = 'checking'; }
     startFresh();
   };
   const subscribe = (c) => {
@@ -361,6 +373,7 @@ export function MediaHubPage({ clerkWait } = {}) {
         const { MediaDownloader } = await import('./media-download/MediaDownloader.js');
         if (left || panel) return;
         panel = MediaDownloader({ importFile: uploadToContentLibrary });
+        panelUser = userId();
         mode = 'live';
         preview.replaceWith(panel);
         return;

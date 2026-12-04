@@ -264,6 +264,28 @@ describe('SmartVidDownloader access', () => {
     page.cleanup();
     expect(mounted.cleanup).toHaveBeenCalledTimes(1);
   });
+
+  it('closes the OpenGrab panel when the account changes or signs out, so nobody sees another account\'s downloads', async () => {
+    mediaDownloadEnabled.mockResolvedValue(true);
+    const first = Object.assign(document.createElement('div'), { cleanup: vi.fn() });
+    const second = Object.assign(document.createElement('div'), { cleanup: vi.fn() });
+    mediaDownloader.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    page = await open();
+    await settle();
+    expect(page.contains(first)).toBe(true);
+    window.Clerk.user = { id: 'user_2' };
+    window.Clerk.emit();
+    await settle();
+    expect(first.cleanup).toHaveBeenCalledTimes(1);
+    expect(page.contains(first)).toBe(false);
+    expect(page.contains(second)).toBe(true);
+    window.Clerk.user = null;
+    window.Clerk.emit();
+    await settle();
+    expect(second.cleanup).toHaveBeenCalledTimes(1);
+    expect(page.contains(second)).toBe(false);
+    expect(page.querySelector('[data-vidbee-locked]')).not.toBeNull();
+  });
 });
 
 describe('whenClerkReady', () => {
