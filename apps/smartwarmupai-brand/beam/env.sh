@@ -1,13 +1,23 @@
-# Development-only settings for a Docker-less local stack (the keys below are upstream's published dev defaults, never use them in production).
-# Usage: source this file, then run the binaries built by `npm run server:build`. See apps/warmbly-server/UPSTREAM.md.
-export APP_ENV=dev AWS_CONFIG_ENABLED=false EVENTBUS_PROVIDER=nats NATS_URL=nats://localhost:4222 CODEC_PROVIDER=json KMS_PROVIDER=local
-export KMS_LOCAL_MASTER_KEY=Xr0JA7gqF2POy29a7MRByyqddivTNt8WOyKsOXklazk= CREDENTIALS_ENCRYPTION_KEY=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
-export BLOB_PROVIDER=filesystem BLOB_FS_ROOT=/tmp/warmbly-blobs BLOB_PUBLIC_BASE_URL=http://localhost:8080/public TASKS_PROVIDER=local BILLING_PROVIDER=none CAPTCHA_PROVIDER=none PUBSUB_ENABLED=false ENCRYPTED_KEYS_PROVIDER=postgres
-export PRIMARY_DB='postgres://warmbly:warmbly@localhost:15432/warmbly_dev?sslmode=disable' REDIS=redis://localhost:16379
-export MAIL_TRANSPORT=smtp EMAIL_NAME='Warmbly Dev' EMAIL_ADDRESS=dev@warmbly.local SMTP_HOST=localhost SMTP_PORT=11025 SMTP_SECURITY=none
-export API_HOST=0.0.0.0:8080 FORMS_DOMAIN=localhost:8090 PORTAL_DOMAIN=localhost:8095 PORTAL_EDGE_TOKEN=local-dev-portal-edge-token-0123456789abcdef GIN_MODE=release
-export APP_URL=http://localhost:5173 CORS_ALLOW_ORIGINS=http://localhost:5173 WEBSOCKET_URL=ws://localhost:4000/socket/websocket AUTH_SECRET=local-dev-auth-secret-minimum-32-characters-long
-export EMAIL_BRAND_NAME=SmartWarmupAI
-export TRACKING_DOMAIN=localhost:3000 AUTH_LOGIN_CODE=off INTERNAL_API_TOKEN=local-dev-internal-token MAILVENDOR_SANDBOX_URL=
-mkdir -p /tmp/warmbly-blobs
-export GEODB_PATH=data/GeoLite2-City.mmdb
+# Production settings for the SmartWarmupAI Beam Pod. Sourced by entrypoint.sh after the services start.
+# Holds no secrets: every key, token and password comes from Beam secrets (see README.md), and entrypoint.sh refuses to
+# start without them. The local development stack has its own file (../native-stack/env.sh) with upstream's dev keys.
+export APP_ENV=prod GIN_MODE=release AWS_CONFIG_ENABLED=false DEPLOYMENT_MODE=self_hosted
+export EVENTBUS_PROVIDER=nats NATS_URL=nats://127.0.0.1:4222 CODEC_PROVIDER=json KMS_PROVIDER=local ENCRYPTED_KEYS_PROVIDER=postgres
+export TASKS_PROVIDER=local BILLING_PROVIDER=none CAPTCHA_PROVIDER=none PUBSUB_ENABLED=false REDIS=redis://127.0.0.1:16379
+# The API is reached through the SmartVideo site, which proxies /smartwarmupai-api/* to this pod.
+export API_HOST=0.0.0.0:8080 API_PUBLIC_URL=https://smartvid.app/smartwarmupai-api
+export BLOB_PROVIDER=filesystem BLOB_PUBLIC_BASE_URL=https://smartvid.app/smartwarmupai-api/public
+# The dashboard is served by the same site (APP_ORIGIN is where a mailbox OAuth window hands its result back; empty would
+# mean any page). An APP_URL or STUDIO_ORIGINS Beam secret overrides or adds to these.
+export APP_URL=https://smartvid.app/smartwarmupai-app APP_ORIGIN=https://smartvid.app CORS_ALLOW_ORIGINS=https://smartvid.app
+# No separate hosts exist yet for hosted forms, the client portal or the realtime socket, so those features stay off.
+# Open and click tracking also stays off: it needs a tracking hostname from the owner and upstream's separate tracking
+# service (apps/warmbly-server/tracking, not part of this pod) answering on it. Setting TRACKING_DOMAIN without that service
+# would break every link in sent mail (see README.md, "Still needed from the owner").
+unset WEBSOCKET_URL FORMS_DOMAIN PORTAL_DOMAIN TRACKING_DOMAIN
+# Nobody registers or signs in with a password here: everyone arrives through their SmartVideo (Clerk) login, and the
+# backend checks SmartVideo full access on every request (SMARTVIDEO_ENTITLEMENT, forced to required by entrypoint.sh).
+export SSO_AUTO_PROVISION=true DISABLE_REGISTRATION=true DISABLE_PASSWORD_LOGIN=true AUTH_LOGIN_CODE=off
+# Platform mail (sign-in notices, alerts) is written to the log until SMTP secrets are set; entrypoint.sh decides.
+export MAIL_TRANSPORT=log EMAIL_NAME=SmartWarmupAI EMAIL_ADDRESS=no-reply@smartvid.app EMAIL_BRAND_NAME=SmartWarmupAI
+export UPDATE_CHECK_ENABLED=false MAILVENDOR_SANDBOX_URL=
