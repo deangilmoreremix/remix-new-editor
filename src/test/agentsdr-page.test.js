@@ -231,6 +231,39 @@ describe('AgentSDRPage: buyers', () => {
     expect(status()).toBe('Preview — unlock SmartAgentSDR to use it');
   });
 
+  it('never opens one buyer\'s workspace for another buyer who signed in while it was being fetched', async () => {
+    const clerk = fakeClerk({ features: ['smartagentsdr'] });
+    window.Clerk = clerk;
+    const URL_A = `${POD}/api/auth/sso/exchange?token=for-a`;
+    const URL_B = `${POD}/api/auth/sso/exchange?token=for-b`;
+    let releaseA;
+    const fetchMock = vi.fn()
+      .mockImplementationOnce(() => new Promise((r) => { releaseA = () => r({ ok: true, status: 200, json: async () => ({ url: URL_A }) }); }))
+      .mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ url: URL_B }) }));
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // Buyer A signs out and buyer B signs in before A's answer arrives.
+    clerk.signOut();
+    clerk.emit();
+    clerk.signIn({ features: ['smartagentsdr'] });
+    clerk.user.id = 'user_2';
+    clerk.emit();
+    await flush();
+    releaseA();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(frame()?.src).toBe(URL_B);
+    expect(page.innerHTML).not.toContain('for-a');
+  });
+
+  it('lets the frame use the microphone (voice rehearsal and calls)', async () => {
+    window.Clerk = fakeClerk({ features: ['smartagentsdr'] });
+    vi.stubGlobal('fetch', respond(200, { url: URL1 }));
+    await mount();
+    expect(frame().getAttribute('allow')).toContain('microphone');
+  });
+
   it('ignores Clerk events that change nothing (token refreshes)', async () => {
     const clerk = fakeClerk({ features: ['smartagentsdr'] });
     window.Clerk = clerk;

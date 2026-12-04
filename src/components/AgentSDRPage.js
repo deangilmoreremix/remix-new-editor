@@ -268,7 +268,10 @@ export function AgentSDRPage() {
   let closed = false;
   let iframe = null;
   let frameOrigin = '';
+  let frameUser = ''; // the Clerk user whose workspace the frame shows
   let inFlight = null;
+  let inFlightUser = '';
+  let ticket = 0; // only the newest sign-in request may open the frame
   let recent = [];
   let lastKey = '';
   let upgrading = false;
@@ -282,23 +285,31 @@ export function AgentSDRPage() {
     iframe?.remove();
     iframe = null;
     frameOrigin = '';
+    frameUser = '';
   };
-  const lock = () => { dropFrame(); showPreview('locked'); };
+  const userIdNow = () => clerkNow()?.user?.id || '';
+  // Forget any request still on its way, so its answer cannot open a workspace for whoever is signed in by then.
+  const cancelRequest = () => { ticket += 1; inFlight = null; inFlightUser = ''; };
+  const lock = () => { cancelRequest(); dropFrame(); showPreview('locked'); };
 
-  const open = async () => {
+  const open = async (mine, user) => {
     if (!iframe) showPreview('opening');
     const result = await requestSignInUrl(clerkNow());
-    if (closed) return;
+    // A newer request (another user, a retry, a sign-out) has taken over: this answer belongs to nobody now.
+    if (closed || mine !== ticket) return;
     // Signed out (or lost the purchase) while we were asking: back to the preview.
     if (isLocked(agentsdrAccess(clerkNow()))) { lock(); return; }
+    // Someone else signed in while we were asking: never show them this workspace; ask again for them.
+    if (userIdNow() !== user) { cancelRequest(); dropFrame(); start(); return; }
     if (result.url) {
       frameOrigin = new URL(result.url).origin;
+      frameUser = user;
       if (iframe) { iframe.src = result.url; return; }
       const frame = document.createElement('iframe');
       frame.title = 'SmartAgentSDR';
       frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none;background:#09090b;display:block;';
-      // Own origin; clipboard (copy buttons) and fullscreen are the only permissions the frame needs.
-      frame.setAttribute('allow', 'clipboard-write; fullscreen');
+      // Own origin; clipboard (copy buttons), fullscreen, and the microphone for voice rehearsal and calls.
+      frame.setAttribute('allow', 'clipboard-write; fullscreen; microphone');
       // The pod may be waking from zero: keep the preview on top until the workspace's first page has loaded, then swap.
       frame.addEventListener('load', () => { if (iframe === frame) preview.remove(); }, { once: true });
       frame.src = result.url;
@@ -312,8 +323,16 @@ export function AgentSDRPage() {
     showPreview('error', ERROR_LINES[result.error] || GENERIC_ERROR);
   };
   const start = () => {
-    if (!inFlight) inFlight = open().finally(() => { inFlight = null; });
-    return inFlight;
+    const user = userIdNow();
+    if (inFlight && inFlightUser === user) return inFlight;
+    // A frame left from another account goes before anything is asked for this one.
+    if (iframe && frameUser !== user) dropFrame();
+    ticket += 1;
+    const mine = ticket;
+    inFlightUser = user;
+    const request = open(mine, user).finally(() => { if (inFlight === request) { inFlight = null; inFlightUser = ''; } });
+    inFlight = request;
+    return request;
   };
 
   /** Looks at Clerk and moves between the preview and the workspace. `force` asks again even if nothing seems to have changed. */
