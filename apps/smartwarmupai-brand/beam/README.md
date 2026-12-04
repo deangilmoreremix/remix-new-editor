@@ -74,7 +74,7 @@ What the first boot of the new image does to an existing `/data/pg` (checked aga
 There is no first-user step any more: Clerk creates each account on its first visit. Do not run `cmd/seed` here (it creates accounts with a published password, and refuses to run outside `APP_ENV=dev` anyway).
 
 ## Checks
-`boot-lib.sh` holds the secret checks and the Postgres setup, so they can be run on their own: `bash -c '. boot-lib.sh; swai_check_secrets'` with the secrets in the environment prints what is wrong and exits non-zero.
+`boot-lib.sh` holds the secret checks and the Postgres setup, so they can be run on their own: `bash -c '. boot-lib.sh; swai_check_secrets'` with the secrets in the environment prints what is wrong and exits non-zero. `npm run test:smartwarmupai-beam` (from the repo root) checks those refusals, including that every development default in `../native-stack/env.sh` is still on the published-value list.
 
 ## Still needed from the owner
 - **Tracking hostname.** Open and click tracking needs a hostname (for example `t.smartvid.app`) and upstream's separate tracking service (`apps/warmbly-server/tracking`) running behind it; neither exists yet. Until then mail goes out without a pixel and with unwrapped links. Do not set `TRACKING_DOMAIN` before the service answers on it: it would break every link in sent mail.
