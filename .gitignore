@@ -9,6 +9,8 @@ build/
 # Local model downloads (e.g. Piper TTS voices, fetched at runtime — not source)
 *.onnx
 *.onnx.json
+# ...except the small Silero voice-activity model the studio ships (MIT; see public/models/silero-vad/NOTICE.txt)
+!public/models/silero-vad/silero_vad.onnx
 
 # Test/IDE
 .pytest_cache/
@@ -223,3 +225,6 @@ verify-out/
 
 # Personalization tour recordings (large, regenerable)
 tests/e2e/personalization-tour/out/
+
+# Landing reel posters are real assets (the *.jpg rule above would otherwise drop them)
+!public/landing/personalized/*.jpg

@@ -12,6 +12,7 @@
 // navigation in-app.
 import { navigate } from "../../../lib/router.js";
 import { guideHrefFor } from '../guideLinks.js';
+import { createSmartVidLogo } from '../../brand/SmartVidLogo.js';
 
 // The standalone landing route never calls initRouter() (src/main.js returns
 // early before the app shell is built), so the in-app navigate() is a no-op
@@ -166,6 +167,9 @@ export function LandingHeader() {
     a.textContent = item.label;
     rightActions.appendChild(a);
   });
+
+  // The animated SmartVid logo in the top-right corner (plays on load and again on hover).
+  rightActions.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
 
   nav.appendChild(rightActions);
   header.appendChild(nav);

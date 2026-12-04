@@ -1,5 +1,6 @@
 'use client'
 
+import { FixCenter } from './FixCenter'
 import { AddDesignsPanel } from './AddDesignsPanel'
 import { ShapeExportPanel } from './ShapeExportPanel'
 import { useEffect, useState } from 'react'
@@ -23,6 +24,8 @@ import { PREVIEW_ASPECT_RATIOS } from '../preview/types'
 import { PREVIEW_LAYOUTS } from '../preview/presets'
 import { chooseFinalOutputPath } from '../finalOutput'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
+import { FinalChecksPanel } from './SmartTools'
+import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
 
 /**
@@ -82,7 +85,10 @@ export function StepPreviewApprove(): React.JSX.Element {
   const quality = useLayoutQuality(inputProps)
   // Only a CONFIRMED critical rendering failure blocks the branded render; layout
   // judgments (Needs adjustment / Review required) only warn.
-  const exportBlocked = quality.report.blocksExport
+  // A raw placeholder such as {{firstname}} must never reach a finished video: approval and export wait until it is filled or removed.
+  const rawTokens = collectTokens({ layers: previewSettings?.layers ?? [], brand: (inputProps?.brand ?? {}) as never, clientForm: (clientForm ?? {}) as Record<string, unknown> })
+  const tokenGate = rawTokens.length > 0
+  const exportBlocked = quality.report.blocksExport || tokenGate
   const [rightsConfirmed, setRightsConfirmed] = useState(false)
   // True while "Also export other shapes" renders: the main render shares its renderer, so it waits.
   const [extraRunning, setExtraRunning] = useState(false)
@@ -306,6 +312,9 @@ export function StepPreviewApprove(): React.JSX.Element {
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 
+      <FixCenter inputProps={inputProps} quality={quality} />
+      <FinalChecksPanel inputProps={inputProps} quality={quality} mediaUrl={result?.url ?? null} />
+
       {/* ── Approve & create ────────────────────────────────────────────── */}
       <div style={{ ...panelStyle, border: `1px solid ${previewApproved ? 'rgba(34,197,94,.45)' : C.border}` }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
@@ -324,7 +333,8 @@ export function StepPreviewApprove(): React.JSX.Element {
           <button
             type="button"
             onClick={() => approvePersonalization()}
-            disabled={generating || previewApproved}
+            disabled={generating || previewApproved || tokenGate}
+            title={tokenGate ? `Fill or remove ${rawTokens.join(', ')} first` : undefined}
             style={{ ...secondaryButtonStyle, opacity: previewApproved ? 0.6 : 1 }}
           >
             {previewApproved ? 'Approved ✓' : 'Approve this personalization'}
@@ -424,7 +434,12 @@ export function StepPreviewApprove(): React.JSX.Element {
                   </span>
                 </label>
               )}
-              {exportBlocked && (
+              {tokenGate && (
+                <p data-testid="guided-token-blocked" style={{ ...hintStyle, color: C.danger }}>
+                  Not ready: {rawTokens.join(', ')} {rawTokens.length === 1 ? 'is' : 'are'} still a raw placeholder and would show as typed. Fill {rawTokens.length === 1 ? 'it' : 'them'} in under Final checks.
+                </p>
+              )}
+              {quality.report.blocksExport && (
                 <p data-testid="guided-export-blocked" style={{ ...hintStyle, color: C.danger }}>
                   The render is blocked: {quality.report.issues.filter((i) => i.severity === 'critical').map((i) => i.message).join(' ')}
                 </p>

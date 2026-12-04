@@ -8,6 +8,7 @@ import { getTemplateThumbnail, createThumbnailImg, createStudioHeader } from '..
 import { CURATED_PROMPTS } from '../data/curatedPrompts.js';
 import { createInlineInstructions } from './InlineInstructions.js';
 import { TemplateThumbnailModal, mountThumbnailModal } from './modals/TemplateThumbnailModal.jsx';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const FAVORITES_FILTER = '★ Favorites';
 const RECENT_FILTER = '🕒 Recent';
@@ -76,6 +77,9 @@ export function TemplatesPage() {
   });
 
   controlsRow.appendChild(filterRow);
+  const videoPagesBtn = createStudioVideoPagesButton({ studioId: 'templates' });
+  videoPagesBtn.classList.add('shrink-0', 'self-start', 'sm:self-center');
+  controlsRow.appendChild(videoPagesBtn);
   inner.appendChild(controlsRow);
   const inlineInstructions = createInlineInstructions('templates');
    inlineInstructions.classList.add('mb-8');

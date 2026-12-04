@@ -11,6 +11,7 @@ import { AuthModal } from './AuthModal.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
 import { createLoadingOverlay, showToast } from '../lib/loading.js';
 import { navigate, isIframeMode } from '../lib/brandNavigation.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 export function BrandStudio() {
   const container = document.createElement('div');
@@ -104,6 +105,7 @@ export function BrandStudio() {
 
   inputRow.appendChild(input);
   inputRow.appendChild(submitBtn);
+  inputRow.appendChild(createStudioVideoPagesButton({ studioId: 'brand' }));
   form.appendChild(inputRow);
 
   const errorEl = document.createElement('div');

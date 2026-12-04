@@ -4,6 +4,7 @@ import { createSafeVideo, createSafeImage, safeSetText } from '../lib/security.j
 import { listContentLibrary, saveContentLibraryEntry, deleteFromContentLibrary } from '../lib/contentLibrary.js';
 import { showToast } from '../lib/loading.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 export function ContentLibraryPage() {
   const container = document.createElement('div');
@@ -54,6 +55,7 @@ export function ContentLibraryPage() {
     });
   };
   controls.appendChild(pexelsBtn);
+  controls.appendChild(createStudioVideoPagesButton({ studioId: 'content-library' }));
 
   topBar.appendChild(controls);
   container.appendChild(topBar);

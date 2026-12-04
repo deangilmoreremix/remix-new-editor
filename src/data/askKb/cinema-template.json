@@ -159,6 +159,13 @@
       "whyToUse": "Keep work and know your key is connected.",
       "inputRequired": "None.",
       "restrictions": "Saved projects live in this browser."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "A generated video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.",
+      "whyToUse": "To check a result closely before you download, publish or extend it.",
+      "inputRequired": "A finished video result.",
+      "restrictions": "Viewing-only: the downloaded file is not changed. Picture results stay a plain image."
     }
   ],
   "howToUse": "1. Open Cinema Templates (#/cinema-template). 2. Browse the grid (or use Favorites, Recent, My Templates) and click a template card. 3. Choose 'Quick Mode' for the essentials or 'Advanced' for more fields. 4. Optionally set the Video Intent panel (Video Type, Aspect Ratio, Tone, Style Preset, Lighting Preset, Color Grade, Target Audience, CTA, Subject, Premise). 5. Fill the template fields under 'Basic Information' (and 'Brand Context' if shown). 6. Under 'Media Sources' add a start image (needed for most cinematic templates) or a source video. 7. Check the model (model picker) and leave AI Enhancer on. 8. Optionally edit the Enhanced Prompt, Scene Beats, Voiceover or Negative Prompt tabs in the Output panel and adjust the Scene Timeline. 9. Click Generate. 10. On the preview screen use Download, Open in new tab, Publish to Social, Regenerate or Extend. Use the Save button to keep the project.",

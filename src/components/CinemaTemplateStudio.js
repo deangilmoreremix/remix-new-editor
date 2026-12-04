@@ -16,6 +16,7 @@ import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { buildAiEnhancerSection, buildCreativeIntelligenceSection, buildSavedToLibraryNote } from './studio/studioSections.js';
 import { segmentizeAll } from './studio/segmentedSelect.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { muapi } from '../lib/muapi.js';
 import { navigate } from '../lib/router.js';
 import { StoryboardStudio } from './StoryboardStudio.js';
@@ -60,6 +61,7 @@ import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.j
 import { openLandingPageFor } from './studio/landingPageAction.js';
 import { retargetFor } from './studio/retargetAction.js';
 import { createResultBar } from './studio/resultBar.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 /**
  * Resolve the `W:H` aspect ratio for a generation request.
@@ -302,7 +304,7 @@ export function CinemaTemplateStudio() {
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3" data-browse-actions>
         <button id="favorites-btn" data-filter="favorites" class="px-3 py-1.5 text-sm rounded-lg transition-colors flex items-center gap-2 ${browseFilter === 'favorites' ? 'bg-primary text-black font-bold' : 'bg-white/5 hover:bg-white/10 text-secondary'}">
           <span>❤️</span> <span class="favorites-label">Favorites${favCount > 0 ? ` (${favCount})` : ''}</span>
         </button>
@@ -318,6 +320,7 @@ export function CinemaTemplateStudio() {
     bannerRow.className = 'px-4 pt-4 shrink-0';
     // the page below already has its own heading (CINEMATIC TEMPLATES)
     bannerRow.appendChild(demoteBannerHeading(createStudioHeader('cinema-template', 'Cinema Template Studio', 'Ready-made cinematic templates: pick one, add your media and generate')));
+    header.querySelector('[data-browse-actions]').appendChild(createStudioVideoPagesButton({ studioId: 'cinema-template', getResult: () => generationResult || '', getAsset: () => ({ type: 'video' }) }));
     container.appendChild(bannerRow);
     container.appendChild(header);
 container.querySelector('#favorites-btn').onclick = () => { browseFilter = 'favorites'; render(); };
@@ -3166,7 +3169,12 @@ const firstChild = storyboardRoot.firstElementChild;
   // ================================
   // PREVIEW VIEW
   // ================================
+  // The finished video plays in the shared viewer; a re-render releases the last one (no leaks). Images stay an <img>.
+  let resultViewerHandle = null;
+
   function renderPreviewView() {
+    releaseResultViewer(resultViewerHandle);
+    resultViewerHandle = null;
     const preview = document.createElement('div');
     preview.className = 'flex-1 flex flex-col items-center justify-center p-8';
 
@@ -3219,11 +3227,12 @@ const firstChild = storyboardRoot.firstElementChild;
     actions.appendChild(resultBar.el);
 
     preview.appendChild(resultMedia);
+    if (isVideoOutput) resultViewerHandle = upgradeResultVideo(resultMedia, { url: generationResult || resultMedia.src, label: 'Generated video', holderClass: 'max-w-full' });
     // Frame scrubber (Video Studio).
     if (isVideoOutput) {
       const scrubberWrap = document.createElement('div');
       scrubberWrap.className = 'w-full max-w-3xl';
-      scrubberWrap.appendChild(createFrameScrubber(resultMedia));
+      scrubberWrap.appendChild(createFrameScrubber(resultViewerHandle?.media || resultMedia));
       preview.appendChild(scrubberWrap);
     }
     preview.appendChild(actions);
@@ -3307,6 +3316,9 @@ const firstChild = storyboardRoot.firstElementChild;
     view = 'preview';
     render();
   }
+
+  // Leaving the studio releases the result viewer (its listeners and mini-player).
+  container.cleanup = () => { releaseResultViewer(resultViewerHandle); resultViewerHandle = null; };
 
   return container;
 }

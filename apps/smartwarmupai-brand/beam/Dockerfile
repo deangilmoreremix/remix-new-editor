@@ -5,7 +5,7 @@ WORKDIR /src
 COPY apps/warmbly-server/go.mod apps/warmbly-server/go.sum ./
 RUN go mod download
 COPY apps/warmbly-server/ ./
-RUN CGO_ENABLED=0 go build -o /out/ ./cmd/backend ./cmd/migrate ./cmd/warmblyctl
+RUN CGO_ENABLED=0 go build -o /out/ ./cmd/backend ./cmd/consumer ./cmd/worker ./cmd/migrate ./cmd/warmblyctl
 
 FROM nats:2-alpine AS nats
 

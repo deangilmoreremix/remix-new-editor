@@ -169,6 +169,8 @@ export function TopTabs({
       </div>
 
       <div className="top-nav__actions">
+        {/* [remix] The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
+        <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
         {onOpenDemos && (
           <button
             className="top-nav__demos"

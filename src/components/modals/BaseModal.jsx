@@ -949,4 +949,7 @@ export class ConfirmModal extends BaseModal {
   }
 }
 
+// For components that reuse modal-styled controls without opening a modal (e.g. the embedded media viewer).
+export { injectStyles as ensureModalStyles };
+
 export default BaseModal;

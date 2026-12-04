@@ -27,7 +27,7 @@ Retarget follows a published video, and it follows the video's scenes or section
 
 * **Timeline Editor.** Press **New Project**, add a video in the **Edit** tab and drag it onto the video track. One clip is one scene and Retarget needs at least two, so press **B** for the Blade tool and click the clip twice to cut it into three scenes (**V** returns to Select). On the **Publish** tab press **Publish video**. Each scene becomes a row in **Map sections to interests**, named after its clip, so use the Label to say what each part is about.
 * **Library or a studio.** Open a finished video in the **Library**, or a studio's result, and press **Retarget**. A single clip has no scenes, so type its sections by time and press **Save sections**.
-* **Video Page.** In **My Video Pages** choose **+ New page**, upload a video, pick a design, press **Save as my page** and then **Publish and copy link**. In the page's editor, press **Turn on Retarget** if it is not already on.
+* **Video Page.** In **My Video Pages** choose **+ New page**. The designs open first: press **Choose a video** and upload one, then pick a design, press **Save as my page** and then **Publish and copy link**. In the page's editor, press **Turn on Retarget** if it is not already on.
 
 The steps below start from a video that is ready to publish.
 

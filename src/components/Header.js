@@ -6,6 +6,7 @@ import { createNotificationCenter } from './notifications/NotificationCenter.js'
 import { showToast } from '../lib/loading.js';
 import { supabase, rawClient, primeSupabaseIdentity, getSupabaseAccessToken, getClerkUserId } from '../lib/supabase.js';
 import { createChecklistChip } from './ChecklistChip.js';
+import { createSmartVidLogo } from './brand/SmartVidLogo.js';
 
 // App top bar: logo, credit balance, API key and account.
 // Studio navigation lives only in the left side menu (src/components/Sidebar.js),
@@ -129,6 +130,11 @@ export function Header(navigate) {
   headerAuthSlot.className = 'flex items-center';
   headerAuthSlot.setAttribute('data-tour', 'account'); // guided tours (src/lib/tours)
   rightPart.appendChild(headerAuthSlot);
+
+  // The animated SmartVid logo in the top-right corner (plays on load and again on hover); it opens the home page.
+  const brandLogo = createSmartVidLogo({ href: '/', size: 28 });
+  brandLogo.classList.add('ml-1');
+  rightPart.appendChild(brandLogo);
 
   navBar.appendChild(leftPart);
   navBar.appendChild(rightPart);

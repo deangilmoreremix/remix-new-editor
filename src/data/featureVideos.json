@@ -5,7 +5,7 @@
       "description": "From a video file to what viewers did: split a video into scenes or start from your Library or a Video Page, publish with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. Eight steps in one video.",
       "src": "/landing-videos/retarget-journey.mp4",
       "poster": "/landing-videos/retarget-journey.poster.webp",
-      "seconds": 381
+      "seconds": 385
     },
     "before-editor-scenes": {
       "title": "Get a video to publish: the Timeline Editor",
@@ -25,10 +25,10 @@
     },
     "before-video-page": {
       "title": "Get a video to publish: from a Video Page",
-      "description": "Upload a video to a new Video Page, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
+      "description": "Open a new Video Page, choose and upload a video, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
       "src": "/landing-videos/before-3-video-page.mp4",
       "poster": "/landing-videos/before-3-video-page.poster.webp",
-      "seconds": 65,
+      "seconds": 69,
       "group": "before"
     },
     "retarget-full": {
