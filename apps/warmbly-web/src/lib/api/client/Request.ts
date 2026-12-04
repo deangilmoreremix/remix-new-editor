@@ -203,8 +203,9 @@ export default async function Request<T>(config: AuthRequestConfig): Promise<T> 
             return reviveDates(res.data);
         }
 
-        // SmartVideo paid access ended mid-session: the host studio shows its upgrade screen (hostSessionAccess.ts).
-        if (HOST_SESSION && isNotEntitled(appErr)) tellHostNotEntitled();
+        // SmartVideo paid access ended mid-session: the host studio shows its upgrade screen (hostSessionAccess.ts). That is
+        // the one popup, so the generic permission-denied one below is skipped once the host has been told.
+        if (HOST_SESSION && isNotEntitled(appErr) && tellHostNotEntitled()) throw error;
 
         // The balance ran out: one app-wide dialog offers to add money in place.
         if (config.authorization && isInsufficientBalance(appErr)) openInsufficientBalance();
