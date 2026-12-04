@@ -27,9 +27,9 @@ Create these once with `beam secret create NAME "value"`. `entrypoint.sh` refuse
 | `INTERNAL_API_TOKEN` | yes | `openssl rand -hex 32` | Worker to API; at least 32 characters. |
 | `PORTAL_EDGE_TOKEN` | yes | `openssl rand -hex 32` | At least 32 characters. |
 | `POSTGRES_APP_PASSWORD` | yes | `openssl rand -hex 24` | Password of the database role `warmbly` (letters and digits, at least 24). Can be changed: it is applied at every boot. |
-| `CLERK_ISSUER` | yes | your Clerk Frontend API URL | Clerk dashboard > API keys. |
-| `CLERK_SECRET_KEY` | yes | `sk_live_...` | Reads each user's `public_metadata` (legacy access). If Clerk cannot be reached, sign-in fails closed. |
-| `CLERK_AUTHORIZED_PARTIES` | yes | `https://smartvid.app` | Origins allowed to present Clerk tokens. |
+| `CLERK_ISSUER` | yes | your Clerk Frontend API URL | Clerk dashboard > API keys. Must be `https://clerk.<domain>` or `https://<name>.clerk.accounts.dev`, with no path. |
+| `CLERK_SECRET_KEY` | yes | `sk_live_...` | Reads each user's `public_metadata` (legacy access). If Clerk cannot be reached, sign-in fails closed. Must start `sk_live_` or `sk_test_`. |
+| `CLERK_AUTHORIZED_PARTIES` | yes | `https://smartvid.app` | Origins allowed to present Clerk tokens: comma-separated `https://` origins, no path. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_ADDRESS` | with `SWAI_SMTP=1` | your mail provider's | Platform mail (notices, alerts). Without them mail is written to the log only. |
 | `BOX_GOOGLE_CLIENT_ID`, `BOX_GOOGLE_CLIENT_SECRET` | with `SWAI_GOOGLE=1` | Google Cloud OAuth client | Connecting Gmail mailboxes. Redirect URI: `https://smartvid.app/smartwarmupai-api/addresses/google/callback`. |
 | `BOX_OUTLOOK_CLIENT_ID`, `BOX_OUTLOOK_CLIENT_SECRET` | with `SWAI_OUTLOOK=1` | Microsoft Entra app | Connecting Outlook mailboxes. Redirect URI: `https://smartvid.app/smartwarmupai-api/addresses/outlook/callback`. |
@@ -74,7 +74,7 @@ What the first boot of the new image does to an existing `/data/pg` (checked aga
 There is no first-user step any more: Clerk creates each account on its first visit. Do not run `cmd/seed` here (it creates accounts with a published password, and refuses to run outside `APP_ENV=dev` anyway).
 
 ## Checks
-`boot-lib.sh` holds the secret checks and the Postgres setup, so they can be run on their own: `bash -c '. boot-lib.sh; swai_check_secrets'` with the secrets in the environment prints what is wrong and exits non-zero.
+`boot-lib.sh` holds the secret checks and the Postgres setup, so they can be run on their own: `bash -c '. boot-lib.sh; swai_check_secrets'` with the secrets in the environment prints what is wrong and exits non-zero. `npm run test:smartwarmupai-beam` (from the repo root) checks those refusals, including that every development default in `../native-stack/env.sh` is still on the published-value list.
 
 ## Still needed from the owner
 - **Tracking hostname.** Open and click tracking needs a hostname (for example `t.smartvid.app`) and upstream's separate tracking service (`apps/warmbly-server/tracking`) running behind it; neither exists yet. Until then mail goes out without a pixel and with unwrapped links. Do not set `TRACKING_DOMAIN` before the service answers on it: it would break every link in sent mail.
@@ -85,5 +85,5 @@ There is no first-user step any more: Clerk creates each account on its first vi
 ## Cautions
 - The pod's own URL is public (`authorized=False`) because the browser reaches it through Netlify. Postgres, Redis and NATS listen on localhost only.
 - Beam notes that writes since the last disk snapshot can be lost if the machine is lost. Take your own `pg_dump` regularly.
-- Revoked access stops interactive use within 24 hours (immediately at the next exchange) and background work within 7 days. Mailboxes already loaded on the worker keep syncing until the pod restarts.
+- Revoked access stops interactive use within 24 hours (immediately at the next exchange) and background work within 7 days. Mailboxes already loaded on the worker are dropped at their next reconciler turn, within about 30 minutes.
 - Cold start: the first request after scale-to-zero may time out while everything boots. If requests fail, start the pod first and retry.

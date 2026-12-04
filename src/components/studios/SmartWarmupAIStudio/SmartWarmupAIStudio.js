@@ -272,7 +272,9 @@ export function SmartWarmupAIStudio() {
       // A demo-only build has no live data to move to: the sample screens are all there is, so stop here for good.
       if (demoBuild) { noLiveData = true; setStatus(''); return; }
       setStatus('Your live data is still starting.', actionButton('Try again', () => goLive()));
-    } catch {
+    } catch (err) {
+      // The error alone (its message), never the request or token that led to it.
+      console.warn('SmartWarmupAI: going live failed:', err?.message || String(err));
       if (!disposed) setStatus('Your live data could not connect.', actionButton('Try again', () => goLive()));
     } finally {
       goingLive = false;

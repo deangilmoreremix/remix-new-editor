@@ -234,7 +234,7 @@ describe("SmartVideo paid access refused (not_entitled)", () => {
 
     it("says it needs SmartVideo full access, with no retry, and tells the host studio", () => {
         document.body.innerHTML = '<div id="root"></div>';
-        const parent = { postMessage: vi.fn() };
+        const parent = { postMessage: vi.fn(), location: { origin: window.location.origin } };
         vi.spyOn(window, "parent", "get").mockReturnValue(parent as unknown as Window);
         showHostSessionFailure(refusal);
         const root = document.getElementById("root")!;
@@ -253,5 +253,22 @@ describe("SmartVideo paid access refused (not_entitled)", () => {
 
     it("does not post anywhere when the dashboard is opened on its own", () => {
         expect(tellHostNotEntitled()).toBe(false);
+    });
+
+    it("does not post to a host on another origin", () => {
+        const crossOrigin = {
+            postMessage: vi.fn(),
+            get location(): Location {
+                throw new DOMException("Blocked a frame from accessing a cross-origin frame.", "SecurityError");
+            },
+        };
+        vi.spyOn(window, "parent", "get").mockReturnValue(crossOrigin as unknown as Window);
+        expect(tellHostNotEntitled()).toBe(false);
+        expect(crossOrigin.postMessage).not.toHaveBeenCalled();
+        const otherOrigin = { postMessage: vi.fn(), location: { origin: "https://elsewhere.example" } };
+        vi.spyOn(window, "parent", "get").mockReturnValue(otherOrigin as unknown as Window);
+        expect(tellHostNotEntitled()).toBe(false);
+        expect(otherOrigin.postMessage).not.toHaveBeenCalled();
+        vi.restoreAllMocks();
     });
 });

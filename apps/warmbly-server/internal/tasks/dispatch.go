@@ -33,7 +33,7 @@ func (s *tasksService) HandleTask(task *proto.ProcessTask) *errx.Error {
 	if rec == nil {
 		return errx.ErrNotFound
 	}
-	if rec.Status != "pending" || rec.ScheduledAt != nil && rec.ScheduledAt.After(time.Now()) {
+	if rec.Status != "pending" || (rec.ScheduledAt != nil && rec.ScheduledAt.After(time.Now())) {
 		return nil
 	}
 	if deferred, xerr := s.deferUnentitled(rec); deferred || xerr != nil {
