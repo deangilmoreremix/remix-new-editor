@@ -17,9 +17,19 @@ declare -A SWAI_PUBLISHED_SHA256=(
   [POSTGRES_APP_PASSWORD]=147e12317a47271134248e16d627610482534945ed2135f32599b815c55894bb
 )
 
+# Formats of the Clerk settings. A DNS label is lower-case letters, digits and inner hyphens.
+SWAI_LABEL='[a-z0-9]([a-z0-9-]*[a-z0-9])?'
+# The Frontend API origin: https://clerk.<domain> in production, https://<name>.clerk.accounts.dev in development; an
+# optional trailing slash (the backend trims it) and nothing else after the host: no path, query, port or user part.
+SWAI_CLERK_ISSUER_RE="^https://(clerk\.($SWAI_LABEL\.)+[a-z]{2,}|($SWAI_LABEL\.)+clerk\.accounts\.dev)/?\$"
+SWAI_CLERK_SECRET_KEY_RE='^sk_(live|test)_[[:graph:]]+$'
+# One origin of CLERK_AUTHORIZED_PARTIES: https://host[:port], no path.
+SWAI_ORIGIN_RE="^https://($SWAI_LABEL\.)*$SWAI_LABEL(:[0-9]{1,5})?\$"
+
 # swai_check_secrets prints one line per problem and returns non-zero if there is any.
 swai_check_secrets() {
-  local v val bad=0 hash
+  local v val bad=0 hash party ok
+  local -a parties
   for v in "${SWAI_REQUIRED_SECRETS[@]}"; do
     val="${!v:-}"
     if [ -z "$val" ]; then echo "missing required secret $v" >&2; bad=1; continue; fi
@@ -43,6 +53,22 @@ swai_check_secrets() {
       POSTGRES_APP_PASSWORD)
         # Letters and digits only, so it goes into the connection URL and the SQL below without quoting.
         [[ "$val" =~ ^[A-Za-z0-9]{24,}$ ]] || { echo "secret $v must be at least 24 letters or digits (openssl rand -hex 24)" >&2; bad=1; } ;;
+      CLERK_ISSUER)
+        [[ "$val" =~ $SWAI_CLERK_ISSUER_RE ]] ||
+          { echo "secret $v must be the Clerk Frontend API URL (https://clerk.<domain> or https://<name>.clerk.accounts.dev, no path)" >&2; bad=1; } ;;
+      CLERK_SECRET_KEY)
+        [[ "$val" =~ $SWAI_CLERK_SECRET_KEY_RE ]] ||
+          { echo "secret $v must be a Clerk secret key (sk_live_... or sk_test_...) with no spaces" >&2; bad=1; } ;;
+      CLERK_AUTHORIZED_PARTIES)
+        # Comma-separated; the backend trims spaces around each origin, so this does too. No empty entries.
+        ok=1
+        [[ "$val" == *, || "$val" == *[[:cntrl:]]* ]] && ok=0
+        IFS=, read -r -a parties <<<"$val"
+        for party in "${parties[@]}"; do
+          party="${party#"${party%%[![:space:]]*}"}"; party="${party%"${party##*[![:space:]]}"}"
+          [[ "$party" =~ $SWAI_ORIGIN_RE ]] || ok=0
+        done
+        [ "$ok" = 1 ] || { echo "secret $v must be comma-separated origins like https://smartvid.app (https, no path)" >&2; bad=1; } ;;
     esac
   done
   return "$bad"

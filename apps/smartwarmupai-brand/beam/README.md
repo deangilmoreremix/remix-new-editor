@@ -27,9 +27,9 @@ Create these once with `beam secret create NAME "value"`. `entrypoint.sh` refuse
 | `INTERNAL_API_TOKEN` | yes | `openssl rand -hex 32` | Worker to API; at least 32 characters. |
 | `PORTAL_EDGE_TOKEN` | yes | `openssl rand -hex 32` | At least 32 characters. |
 | `POSTGRES_APP_PASSWORD` | yes | `openssl rand -hex 24` | Password of the database role `warmbly` (letters and digits, at least 24). Can be changed: it is applied at every boot. |
-| `CLERK_ISSUER` | yes | your Clerk Frontend API URL | Clerk dashboard > API keys. |
-| `CLERK_SECRET_KEY` | yes | `sk_live_...` | Reads each user's `public_metadata` (legacy access). If Clerk cannot be reached, sign-in fails closed. |
-| `CLERK_AUTHORIZED_PARTIES` | yes | `https://smartvid.app` | Origins allowed to present Clerk tokens. |
+| `CLERK_ISSUER` | yes | your Clerk Frontend API URL | Clerk dashboard > API keys. Must be `https://clerk.<domain>` or `https://<name>.clerk.accounts.dev`, with no path. |
+| `CLERK_SECRET_KEY` | yes | `sk_live_...` | Reads each user's `public_metadata` (legacy access). If Clerk cannot be reached, sign-in fails closed. Must start `sk_live_` or `sk_test_`. |
+| `CLERK_AUTHORIZED_PARTIES` | yes | `https://smartvid.app` | Origins allowed to present Clerk tokens: comma-separated `https://` origins, no path. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `EMAIL_ADDRESS` | with `SWAI_SMTP=1` | your mail provider's | Platform mail (notices, alerts). Without them mail is written to the log only. |
 | `BOX_GOOGLE_CLIENT_ID`, `BOX_GOOGLE_CLIENT_SECRET` | with `SWAI_GOOGLE=1` | Google Cloud OAuth client | Connecting Gmail mailboxes. Redirect URI: `https://smartvid.app/smartwarmupai-api/addresses/google/callback`. |
 | `BOX_OUTLOOK_CLIENT_ID`, `BOX_OUTLOOK_CLIENT_SECRET` | with `SWAI_OUTLOOK=1` | Microsoft Entra app | Connecting Outlook mailboxes. Redirect URI: `https://smartvid.app/smartwarmupai-api/addresses/outlook/callback`. |
