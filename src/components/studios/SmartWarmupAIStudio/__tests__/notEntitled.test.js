@@ -36,14 +36,20 @@ describe('isNotEntitledMessage', () => {
 
 describe('SmartWarmupAIStudio when the backend refuses paid access', () => {
   beforeEach(() => { document.cookie = '__client_uat=1733000000; path=/'; });
-  afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ''; document.cookie = '__client_uat=; path=/; max-age=0'; });
+  // The studio's own cleanup runs even when a test fails part way, so no listener outlives its test.
+  let el;
+  afterEach(() => {
+    el?.cleanup();
+    el = undefined;
+    vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.innerHTML = ''; document.cookie = '__client_uat=; path=/; max-age=0';
+  });
 
   it('goes back to the sample screens with Unlock, and stays there, when the dashboard reports not_entitled', async () => {
     const release = stubNetwork();
     let notify = () => {};
     // Clerk in the browser says "bought" (e.g. a stale claim); the server says otherwise and wins.
     vi.stubGlobal('Clerk', { loaded: true, user: { publicMetadata: { legacy_access: true } }, addListener: (cb) => { notify = cb; return () => {}; } });
-    const el = SmartWarmupAIStudio();
+    el = SmartWarmupAIStudio();
     document.body.append(el);
     release();
     await flush();
@@ -57,20 +63,18 @@ describe('SmartWarmupAIStudio when the backend refuses paid access', () => {
     notify(); // a Clerk token refresh must not take them back to live data
     await flush();
     expect(frame(el, 'app').src).toContain('swai_demo=1');
-    el.cleanup();
   });
 
   it('ignores the same words from anywhere but the dashboard frame', async () => {
     const release = stubNetwork();
     vi.stubGlobal('Clerk', { loaded: true, user: { publicMetadata: { legacy_access: true } } });
-    const el = SmartWarmupAIStudio();
+    el = SmartWarmupAIStudio();
     document.body.append(el);
     release();
     await flush();
     window.dispatchEvent(new window.MessageEvent('message', { data: refusal, origin: window.location.origin, source: window }));
     await flush();
     expect(frame(el, 'app').src).toContain('swai_demo=0');
-    el.cleanup();
   });
 
   it('never gets stuck going live when something throws, and Try again still works', async () => {
@@ -82,7 +86,7 @@ describe('SmartWarmupAIStudio when the backend refuses paid access', () => {
       return cookie.get.call(this);
     });
     vi.stubGlobal('Clerk', { loaded: true, user: { publicMetadata: { legacy_access: true } } });
-    const el = SmartWarmupAIStudio();
+    el = SmartWarmupAIStudio();
     document.body.append(el);
     await flush();
     expect(status(el)).toMatch(/could not connect.*Try again/);
@@ -92,6 +96,5 @@ describe('SmartWarmupAIStudio when the backend refuses paid access', () => {
     el.querySelector('[data-swai-status] button').click();
     await flush();
     expect(frame(el, 'app').src).toContain('swai_demo=0');
-    el.cleanup();
   });
 });
