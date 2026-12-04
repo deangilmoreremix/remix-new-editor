@@ -689,12 +689,14 @@ describe('recipient details for email campaign links', () => {
     const calls = [];
     const client = {
       rpc: vi.fn(async (name, args) => { calls.push([name, args.p_rows?.length]); return { data: args.p_rows ? args.p_rows.length : null, error: null }; }),
-      from: () => ({ select: () => ({ eq: async () => ({ count: 42, error: null }) }) }),
+      from: vi.fn(() => ({ select: () => ({ eq: async () => ({ count: 42, error: null }) }) })),
     };
     const rows = Array.from({ length: 2500 }, (_, i) => ({ id: `r${i}`, details: { firstName: 'N' } }));
     expect(await saveRecipients(client, 'abcdefgh12', rows, { replace: true })).toBe(2500);
     expect(calls).toEqual([['clear_video_recipients', undefined], ['save_video_recipients', 1000], ['save_video_recipients', 1000], ['save_video_recipients', 500]]);
     expect(await countRecipients(client, 'abcdefgh12')).toBe(42);
+    // production already has an unrelated public.video_recipients table: the count must read OUR table
+    expect(client.from).toHaveBeenCalledWith('video_campaign_recipients');
     await expect(saveRecipients({ rpc: async () => ({ data: null, error: { message: 'too_many_rows' } }) }, 'abcdefgh12', rows.slice(0, 1))).rejects.toBeTruthy();
   });
 

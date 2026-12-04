@@ -12,13 +12,15 @@ beam deploy backend/beam-gate/app.py:pod        # from the repository root
 Secrets (Beam, all required before deploying): `VIDBEE_GATE_TOKEN` (**the same value the downloader pod was started with**),
 `VIDBEE_SESSION_SECRET`, `VIDBEE_WEB_URL` (the pod's address, `https://<pod stub id>-3000.app.beam.cloud`; update it and redeploy the gate whenever
 the pod is redeployed), `VIDBEE_ALLOWED_USERS` (still listed so existing deploys keep working, but no longer read), `SUPABASE_URL`,
-`SUPABASE_ANON_KEY` (the public key the web app already ships), `SUPABASE_JWT_SECRET` (the same value Netlify uses to mint the sign-in token
-from the Clerk session; without it every sign-in fails, because Supabase's `/auth/v1/user` rejects those tokens with a 400).
+`SUPABASE_ANON_KEY` (the public key the web app already ships), `SUPABASE_JWT_SECRET` (**the same value as on the Netlify site**: the app's
+sign-in token is minted by `netlify/functions/supabase-token.js` from the Clerk session and signed with it, and Supabase's own `/auth/v1/user`
+answers 400 to it, so the gate checks the signature itself (`jwt-auth.mjs`, then `middleware/auth.js`); a gate without it answers
+"Unauthorized" to every signed-in user).
 
 Who gets in: anyone who bought SmartVideo full access. Netlify's token exchange (`netlify/functions/supabase-token.js`) checks the
 purchase (Clerk Billing feature `smartvideo_full_access`, or `legacy_access`) and writes `sv_paid: true` into the token; the gate accepts
-only those tokens, and only with `VIDBEE_PER_USER=1` so each buyer has a private library. Everyone else gets a 403 with `upgrade: true`,
-and the page offers the upgrade.
+only those tokens (never anonymous guest tokens), and only with `VIDBEE_PER_USER=1` so each buyer has a private library. Everyone else
+gets a 403 with `upgrade: true`, and the page offers the upgrade.
 
 ## Route it from the site
 Netlify forwards `/api/vidbee/*` and `/vidbee/*` to this service's address (a rule in `public/_redirects`), so the cookie stays first-party.

@@ -469,7 +469,7 @@ export async function saveRecipients(client, videoId, rows, { replace = false } 
 
 /** Owner: how many recipients a video has. */
 export async function countRecipients(client, videoId) {
-  const { count, error } = await client.from('video_recipients').select('recipient_id', { count: 'exact', head: true }).eq('video_id', videoId);
+  const { count, error } = await client.from('video_campaign_recipients').select('recipient_id', { count: 'exact', head: true }).eq('video_id', videoId);
   fail(error, 'Could not count the recipients');
   return count || 0;
 }

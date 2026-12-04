@@ -13,7 +13,7 @@ SECRETS = [
     "VIDBEE_ALLOWED_USERS",    # no longer read: access goes to buyers of SmartVideo full access (sv_paid in the minted token)
     "SUPABASE_URL",
     "SUPABASE_ANON_KEY",       # the public (publishable) key, as shipped in the web app
-    "SUPABASE_JWT_SECRET",     # verifies the token smartvid.app mints from the Clerk session (same value as Netlify's)
+    "SUPABASE_JWT_SECRET",     # the same value as on Netlify: the app's sign-in token is signed with it, and the gate checks that signature (and its sv_paid claim)
 ]
 
 pod = Pod(

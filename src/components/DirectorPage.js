@@ -2,6 +2,7 @@ import { navigate } from '../lib/router.js';
 import { showToast } from '../lib/loading.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { supabase } from '../lib/supabase.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
@@ -744,6 +745,8 @@ export function DirectorPage() {
     const resultPreview = container.querySelector('#result-preview');
     const activeAgentsEl = container.querySelector('#active-agents');
     const actionHistoryEl = container.querySelector('#action-history');
+
+    container.querySelector('#clear-chat-btn').after(createStudioVideoPagesButton({ studioId: 'director', getAsset: () => ({ type: 'video' }) }));
 
     // ── Event Handlers ────────────────────────────────────────────────
     container.querySelector('#back-btn').onclick = () => {

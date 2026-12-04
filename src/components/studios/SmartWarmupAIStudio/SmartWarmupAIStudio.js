@@ -1,4 +1,5 @@
 import { routeHash } from '../../../lib/routeUrl.js';
+import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
 // SmartWarmupAI studio: email warmup, cold outreach, unified inbox, CRM and automations.
 //
 // Hosts the vendored upstream dashboard (apps/warmbly-web, rebranded at build time and built to public/smartwarmupai-app by
@@ -46,10 +47,17 @@ function frameBackground() {
   }
 }
 
+// SmartWarmupAI has no sign-in of its own. A visitor with a SmartVideo (Clerk) session gets the live backend; anyone else gets the
+// dashboard on recorded demo data (apps/smartwarmupai-brand/live-config.js makes the same call from the same cookie).
+export function hasHostSession(cookie = document.cookie) {
+  return /(?:^|;\s*)__client_uat(?:_[^=;]*)?=(?!0(?:;|$))[^;]+/.test(cookie);
+}
+
 // With the live backend (apps/smartwarmupai-brand/live-config.js turns demo off) the service scales to zero when idle and takes up to
 // a minute to wake. Wake it while the person watches, instead of letting their first sign-in time out. A demo build has no backend and
 // skips this. Gives up after `maxMs` and loads the dashboard anyway, which then shows its own retry message.
-export async function waitForBackend({ onWaiting, maxMs = 120000, stepMs = 3000, fetchImpl = fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+export async function waitForBackend({ onWaiting, maxMs = 120000, stepMs = 3000, fetchImpl = fetch, signedIn = hasHostSession(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  if (!signedIn) return; // demo data: there is no backend to wait for
   const until = Date.now() + maxMs;
   // Everything here is bounded by the same budget: a request that stalls (headers, body or the whole connection) must
   // never keep the dashboard from loading. `withinMs` gives up on the work itself, so it holds even for a fetch that
@@ -65,7 +73,7 @@ export async function waitForBackend({ onWaiting, maxMs = 120000, stepMs = 3000,
 
   const live = await withinMs(Math.min(maxMs, 10000), async (signal) => {
     const res = await fetchImpl(`${APP}/config.js`, { cache: 'no-store', signal });
-    return res.ok && /DEMO:\s*["']0["']/.test(await res.text());
+    return res.ok && /HOST_SESSION:\s*["']1["']/.test(await res.text());
   });
   if (!live) return; // demo build, no config, or the probe ran out of time: load the dashboard as it is
   onWaiting?.();
@@ -104,7 +112,7 @@ export function SmartWarmupAIStudio() {
   // Public feature pages for SmartWarmupAI (built by scripts/build-warmup-pages.mjs), one click from the studio.
   const features = document.createElement('a'); features.href = '/email-warmup/'; features.textContent = 'Features';
   Object.assign(features.style, { marginLeft: 'auto', padding: '4px 12px', borderRadius: '8px', color: 'inherit', textDecoration: 'none', fontSize: '13px', opacity: '.7' });
-  bar.append(features);
+  bar.append(features, createStudioVideoPagesButton({ studioId: 'smartwarmupai' }));
   const host = document.createElement('div');
   Object.assign(host.style, { position: 'relative', flex: '1 1 0%', minHeight: '0', height: '100%' });
   container.append(bar, host);

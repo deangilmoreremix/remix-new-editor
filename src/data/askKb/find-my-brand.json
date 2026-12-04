@@ -2,9 +2,9 @@
   "id": "find-my-brand",
   "name": "Find My Brand",
   "route": "#/find-my-brand",
-  "description": "A free brand discovery tool. Paste a business website and SmartVideo reads the page it already has and shows the logo, photos, products and branding found on it, ready to review.",
-  "shortDescription": "Free: paste a website and pull its logo, photos and branding.",
-  "fullDescription": "Find My Brand (#/find-my-brand, not in the side menu) is a simple page with the label 'SmartVideo - Free Discovery', the title Find My Brand and a button '✦ Find My Brand'. It opens the shared personalization modal in anonymous mode and opens it automatically when you arrive. In the modal you paste your website (placeholder https://yourbusiness.com), or search for a business instead, and the tool surfaces the logos, photos, products and branding already on the page for you to review and arrange. Per the page text, nothing is generated, nothing is charged and nothing is saved.",
+  "description": "A free brand discovery tool. Paste a business website and SmartVideo reads the public page and shows its logo, colors, copy and images, ready to review, save as a Brand Kit and turn into a video project.",
+  "shortDescription": "Free: paste a website, pull its logo, colors and images, then make a video.",
+  "fullDescription": "Find My Brand (#/find-my-brand, not in the side menu) is a simple page with the label 'SmartVideo - Free Discovery', the title Find My Brand and a button '✦ Find My Brand'. It opens the Brand Kit modal (titled 'Find My Brand') automatically when you arrive. In the modal you paste a business website (placeholder https://yourbusiness.com) and press 'Find brand'. It shows the logo, brand colors, a short description and the images found, lets you edit the business name, offer and call to action, drop images you do not want, optionally 'Scan more pages' for fonts, tone, offers and customer quotes, 'Save Brand Kit', and start a video project from it with 'Make with', 'Length' and 'Shape' pickers. Nothing is generated or charged, and nothing is saved until you press Save Brand Kit.",
   "bestFor": "Business owners, freelancers and agencies who want to quickly see and collect the real brand assets on a website, without signing in or paying.",
   "whenToUse": [
     "You want your business logo, photos and products pulled from your own site.",
@@ -20,97 +20,189 @@
   "keyFeatures": [
     "Free and signed-out",
     "Opens automatically when you arrive",
-    "Paste a website URL or search for a business",
-    "Shows logos, photos, products and branding found on the page",
-    "Review and arrange the assets into sections",
-    "Nothing is generated, charged or saved"
+    "Paste a website URL with Find brand / Find again",
+    "Shows logo, brand colors, description and images found on the page",
+    "Edit business name, offer and call to action",
+    "Click images to keep or drop them",
+    "Scan more pages for fonts, tone, offers and customer quotes",
+    "Save Brand Kit",
+    "Make a video, Cinema, Storyboard or Animation Agent project from the kit with a length and shape",
+    "Nothing is generated or charged"
   ],
   "featureExplanations": [
     {
       "feature": "Find My Brand button",
-      "explanation": "The big button '✦ Find My Brand' opens the discovery modal. The modal also opens by itself the first time you land on the page.",
+      "explanation": "The big button '✦ Find My Brand' opens the Brand Kit modal. The modal also opens by itself when you land on the page, and only one copy is ever open at a time. Close it with the ✕ button, the Escape key or a click on the dark backdrop.",
       "whyToUse": "Starts discovery.",
       "inputRequired": "None.",
       "restrictions": "If the modal is closed you can click the button to reopen it."
     },
     {
       "feature": "Website URL discovery",
-      "explanation": "Type or paste your website in the field (placeholder https://yourbusiness.com) and click '✦ Find My Brand'. While it runs the button reads 'Finding...'. Found assets appear to review.",
+      "explanation": "Type or paste your website in the 'Business website' field (placeholder https://yourbusiness.com) and press 'Find brand' (or Enter). While it runs the button reads 'Finding…'. Afterwards the button reads 'Find again'. Found logo, colors, description and images appear below. The page says nothing is generated or charged and only the public page is read.",
       "whyToUse": "Collect real brand assets.",
       "inputRequired": "A website URL.",
-      "restrictions": "Results depend on what the page contains."
+      "restrictions": "Results depend on what the page contains. An empty field shows 'Enter a business website'."
     },
     {
-      "feature": "Search for a business instead",
-      "explanation": "If you do not have the website, you can search for a business and then use its website for discovery. If a result has no website you are told: 'No website is listed for this business. Paste one in the Website field and use Find My Brand.'",
-      "whyToUse": "Handy when you only know the business name and place.",
-      "inputRequired": "Business details.",
-      "restrictions": "Business search data comes from OpenStreetMap and may be incomplete."
+      "feature": "Find again",
+      "explanation": "After a first result the 'Find brand' button becomes 'Find again'. Press it to read a different or corrected website. It clears the dropped images, the saved flag and the scan result and starts over with the new page.",
+      "whyToUse": "Try another address without closing the modal.",
+      "inputRequired": "A website URL.",
+      "restrictions": "Edits you typed in Business name, Offer and Call to action are reset by the new search."
     },
     {
-      "feature": "Review and arrange",
-      "explanation": "Discovered images appear in a Discovered section; you can drag them into the section you want (for example logos, products, brand references, other images), open a viewer with Previous and Next, edit or revert images and remove ones you do not want.",
-      "whyToUse": "Keep only the useful assets.",
+      "feature": "Review, edit and keep or drop images",
+      "explanation": "The found card shows the logo, business name, industry and site address, color dots for the brand colors and a short description. Three fields let you edit 'Business name', 'Offer (optional)' (for example 20% off your first order) and 'Call to action (optional)' (for example Book today). Under 'Images' every found image is a tile labelled with its type; click a tile to drop it (it dims) or click again to keep it. The heading counts how many are kept.",
+      "whyToUse": "Keep only the useful assets and add your own wording.",
       "inputRequired": "Discovery results.",
-      "restrictions": "Importing and saving assets to a library requires sign in; the page says discovery is free and nothing is saved when signed out."
+      "restrictions": "Only images that load are shown; ones that fail to load are hidden. Dropped images are left out of the saved kit."
+    },
+    {
+      "feature": "Scan more pages",
+      "explanation": "The 'Scan more pages' button saves the kit and then reads the site's About, Products/Services and Reviews pages for fonts, tone, offers and customer quotes. While running it reads 'Scanning pages…', then '✓ Scanned — scan again' with a note such as 'Read 3 pages'. Results show as Fonts, Tone (marked as inferred from the site's wording), Offers and Customer quote lines.",
+      "whyToUse": "Gets a richer brand profile than the home page alone.",
+      "inputRequired": "A found brand (run Find brand first).",
+      "restrictions": "Needs the scan service; failures show 'Could not scan that website'. Scanning also saves the kit."
+    },
+    {
+      "feature": "Save Brand Kit",
+      "explanation": "The 'Save Brand Kit' button stores the kit, with your edits and kept images, in your Brand Kits and then reads '✓ Saved'. Saving the same website again updates the existing kit instead of making a copy.",
+      "whyToUse": "Reuse the brand in later projects.",
+      "inputRequired": "A found brand.",
+      "restrictions": "If saving fails you see \"Couldn't save your Brand Kit.\"."
+    },
+    {
+      "feature": "Make a project from the kit",
+      "explanation": "Pick a destination in 'Make with' (Video Studio, Cinema Studio, Storyboard Studio or Animation Agent), a 'Length' (8s, 15s or 30s) and a 'Shape' (Vertical 9:16 or Widescreen 16:9), then press the main button: 'Make a 15s ad →' for Video Studio, or 'Open in <studio> →' for the others. It saves the kit, fills that studio with an ad brief built from the site and closes the modal. Hover the button to read the brief. Nothing is generated until you start it in that studio.",
+      "whyToUse": "Go from a website straight to a video brief.",
+      "inputRequired": "A found brand.",
+      "restrictions": "Choosing Animation Agent shows the note 'Animation Agent starts writing right away, using your own OpenAI key.'"
     }
   ],
-  "howToUse": "1. Open Find My Brand from #/find-my-brand; the modal opens automatically. 2. If it is closed, click '✦ Find My Brand'. 3. Paste your business website in the field (https://yourbusiness.com). 4. Click '✦ Find My Brand' and wait while the button shows 'Finding...'. 5. Review the Discovered Assets. 6. Drag assets into the sections you want and remove any you do not need.",
+  "howToUse": "1. Open Find My Brand from #/find-my-brand; the modal opens automatically. 2. If it is closed, click '✦ Find My Brand'. 3. Paste your business website in the 'Business website' field and press 'Find brand'. 4. Review the logo, colors and images; click images to drop or keep them and edit Business name, Offer and Call to action. 5. Optionally press 'Scan more pages'. 6. Press 'Save Brand Kit', or choose 'Make with', 'Length' and 'Shape' and press the make button to start a project.",
   "howToSteps": [
     "Open #/find-my-brand.",
-    "Paste the website address.",
-    "Click Find My Brand.",
-    "Review and arrange the results."
+    "Paste the website address and press Find brand.",
+    "Review, edit and drop images you do not want.",
+    "Optionally Scan more pages and Save Brand Kit.",
+    "Pick Make with, Length and Shape, then press the make button."
   ],
   "gettingStarted": [
     "Use the full website address, for example https://yourbusiness.com.",
     "Start with the home page, which usually has the logo and best photos."
   ],
-  "inputs": ["Website URL", "Business search (optional)"],
-  "requiredInputs": ["Website URL"],
-  "optionalInputs": ["Business search"],
+  "inputs": [
+    "Website URL",
+    "Business name, offer and call to action (optional edits)"
+  ],
+  "requiredInputs": [
+    "Website URL"
+  ],
+  "optionalInputs": [
+    "Business name, offer and call to action"
+  ],
   "inputDetails": [
-    {"name": "Website URL", "description": "The business website to read.", "required": true, "whenToUse": "Always, unless you search for a business first.", "restrictions": "The site must be reachable and not too slow."}
+    {
+      "name": "Website URL",
+      "description": "The business website to read.",
+      "required": true,
+      "whenToUse": "Always, unless you search for a business first.",
+      "restrictions": "The site must be reachable and not too slow."
+    }
   ],
   "generationModes": [],
   "modeExplanations": [],
   "modelCapabilities": "",
-  "outputs": ["Found logo, photos, products and branding shown for review"],
+  "outputs": [
+    "Found logo, colors, description and images shown for review",
+    "A saved Brand Kit",
+    "A prefilled Video, Cinema, Storyboard or Animation Agent project"
+  ],
   "limitations": [
-    "Only finds what is already on the page.",
-    "Nothing is saved when signed out.",
-    "Slow or blocking sites may time out."
+    "Only finds what is already on the public page.",
+    "Nothing is saved until you press Save Brand Kit.",
+    "Slow or blocking sites may fail."
   ],
   "limitationDetails": [
-    {"limitation": "Depends on the page", "impact": "Few or no assets if the site is sparse.", "workaround": "Try another page or upload your own images in Personalizer."},
-    {"limitation": "Nothing saved", "impact": "Results are gone when you leave.", "workaround": "Sign in and import assets, or download what you need."}
+    {
+      "limitation": "Depends on the page",
+      "impact": "Few or no assets if the site is sparse.",
+      "workaround": "Try another page address."
+    },
+    {
+      "limitation": "Nothing saved until Save",
+      "impact": "Results are gone when you close the modal if you did not save.",
+      "workaround": "Press Save Brand Kit before leaving."
+    }
   ],
   "troubleshooting": [
-    "Enter a website URL: the field was empty; paste the address.",
-    "No assets found on that page: try another page of the site.",
-    "Discovery timed out. The site may be too slow: try again.",
-    "The discovery service is busy: wait a moment and retry.",
-    "Discovery service unavailable: try again later.",
+    "Enter a business website: the field was empty; paste the address.",
+    "Nothing was found on that website. Try another URL.",
+    "Website research failed. Please try again.",
+    "Too many lookups right now. Please try again in a minute.",
+    "Could not scan that website: the Scan more pages step failed; try again later.",
     "Modal did not open: click the Find My Brand button."
   ],
   "troubleshootingSteps": [
-    {"issue": "Nothing is found", "steps": ["Check the address is correct and starts with https://.", "Try the home page.", "Try again later in case the site was slow."]},
-    {"issue": "Asked to sign in", "steps": ["Sign in to import assets into your library.", "Run Find My Brand again."]}
+    {
+      "issue": "Nothing is found",
+      "steps": [
+        "Check the address is correct and starts with https://.",
+        "Try the home page.",
+        "Try again later in case the site was slow."
+      ]
+    }
   ],
   "commonProblems": [
-    {"problem": "Wrong or missing logo", "whyItHappens": "The page does not mark its logo clearly.", "howToFix": "Choose a different image or upload your own."},
-    {"problem": "Results lost after leaving", "whyItHappens": "Nothing is saved while signed out.", "howToFix": "Sign in and import the assets you want."}
+    {
+      "problem": "Wrong or missing logo",
+      "whyItHappens": "The page does not mark its logo clearly.",
+      "howToFix": "Drop wrong images; try another page address."
+    },
+    {
+      "problem": "Results lost after closing",
+      "whyItHappens": "Nothing is saved until you press Save Brand Kit.",
+      "howToFix": "Press Save Brand Kit first."
+    }
   ],
   "exampleWorkflows": [
-    {"title": "Grab brand assets", "steps": ["Open #/find-my-brand.", "Paste https://yourbusiness.com.", "Click Find My Brand.", "Drag the logo and best photos into place."]}
+    {
+      "title": "Grab brand assets and make an ad",
+      "steps": [
+        "Open #/find-my-brand.",
+        "Paste https://yourbusiness.com and press Find brand.",
+        "Drop unwanted images.",
+        "Press Save Brand Kit.",
+        "Choose Make with, Length and Shape and press Make a 15s ad."
+      ]
+    }
   ],
   "useCases": [
-    {"title": "Prepare a client video", "description": "See a client's real assets before making content.", "steps": ["Paste the client site.", "Review logo and photos.", "Move on to Personalizer or Video."], "expectedOutput": "A set of reviewed brand assets."}
+    {
+      "title": "Prepare a client video",
+      "description": "See a client's real assets before making content.",
+      "steps": [
+        "Paste the client site.",
+        "Review logo and images.",
+        "Save the Brand Kit and make a video from it."
+      ],
+      "expectedOutput": "A set of reviewed brand assets."
+    }
   ],
   "faqs": [
-    {"question": "Is it free?", "answer": "Yes. The page says nothing is generated, nothing is charged and nothing is saved."},
-    {"question": "Do I need to sign in?", "answer": "No, it is a free, signed-out tool. Importing assets into your library needs sign in."},
-    {"question": "What does it find?", "answer": "The logo, photos, products and branding already on the business page."}
+    {
+      "question": "Is it free?",
+      "answer": "Yes. Nothing is generated or charged."
+    },
+    {
+      "question": "Where are saved kits kept?",
+      "answer": "In this browser's saved Brand Kits (stored locally), not in your account."
+    },
+    {
+      "question": "What does it find?",
+      "answer": "The logo, brand colors, description and images on the business page, plus fonts, tone, offers and quotes if you scan more pages."
+    }
   ],
   "glossary": {
     "Discovery": "Reading a web page to find its images and branding.",
@@ -124,22 +216,36 @@
     "Check you have the right to use the assets you find.",
     "Keep your own copy of important images."
   ],
-  "relatedStudios": ["leadfinder", "personalizer", "brand", "website-builder", "video"],
+  "relatedStudios": [
+    "leadfinder",
+    "personalizer",
+    "brand",
+    "website-builder",
+    "video"
+  ],
   "relatedStudioGuidance": [
-    {"studio": "leadfinder", "relationship": "Finds businesses to run discovery on", "whenToMove": "You need prospects.", "why": "Searches by niche and location."},
-    {"studio": "personalizer", "relationship": "Uses the assets", "whenToMove": "You want to build a page.", "why": "It places assets and tokens on a canvas."}
+    {
+      "studio": "leadfinder",
+      "relationship": "Finds businesses to run discovery on",
+      "whenToMove": "You need prospects.",
+      "why": "Searches by niche and location."
+    },
+    {
+      "studio": "personalizer",
+      "relationship": "Uses the assets",
+      "whenToMove": "You want to build a page.",
+      "why": "It places assets and tokens on a canvas."
+    }
   ],
   "notConfirmed": [
     "Maximum number of images discovered.",
     "Rate limits for signed-out use.",
-    "Exact list of file types returned."
+    "Whether the discovery service requires sign in."
   ],
   "sourceFiles": [
     "src/components/FindMyBrandPage.js",
-    "src/features/personalization/shared/personalization/PersonalizationModal.tsx",
-    "src/features/personalization/shared/personalization/demoSources.ts",
-    "src/components/personalize/PersonalizationHubPanel.js",
-    "src/components/LeadFinderStudio.js"
+    "src/components/modals/BrandKitModal.js",
+    "src/lib/brandKit.js"
   ],
   "verification": {
     "status": "code-review",
