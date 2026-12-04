@@ -1,0 +1,83 @@
+/* SmartVid animated lockup (SmartVidLogo.js): the 2b "Viewfinder" mark and the SmartVid wordmark.
+ * Scenes, from the logo animation design: the corner frame draws itself on in a wide 16:9 shape (0.7s),
+ * snaps into the square while the play triangle pops in (0.9s), then the mark slides left and the
+ * wordmark wipes in (0.9s). Only transform, opacity, stroke offset and clip-path animate, so the
+ * header never reflows. The resting state is the finished lockup; `.sv-logo--play` runs the scenes. */
+.sv-logo {
+  --sv-lime: #d4ec4f;
+  --sv-ink: #050505;
+  --sv-size: 32px;
+  --sv-slide: 0px;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--sv-size) * 0.22);
+  flex-shrink: 0;
+  text-decoration: none;
+  line-height: 1;
+  border-radius: 6px;
+}
+.sv-logo:focus-visible {
+  outline: 2px solid var(--sv-lime);
+  outline-offset: 4px;
+}
+
+.sv-logo__mark {
+  display: block;
+  width: var(--sv-size);
+  height: var(--sv-size);
+  overflow: visible;
+}
+.sv-logo__tile,
+.sv-logo__play,
+.sv-logo__corner {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sv-logo__corner path {
+  fill: none;
+  stroke: var(--sv-lime);
+  stroke-width: 9;
+  stroke-dasharray: 1;
+}
+/* Where each corner sits in the wide 16:9 frame before it snaps into the square. */
+.sv-logo__corner--tl { --dx: -14px; --dy: 10px; }
+.sv-logo__corner--tr { --dx: 14px; --dy: 10px; }
+.sv-logo__corner--br { --dx: 14px; --dy: -10px; }
+.sv-logo__corner--bl { --dx: -14px; --dy: -10px; }
+
+.sv-logo__word {
+  font-family: 'Archivo', 'Inter', system-ui, sans-serif;
+  font-size: calc(var(--sv-size) * 0.62);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: #ffffff;
+}
+.sv-logo__smart { font-weight: 400; }
+.sv-logo__vid { font-weight: 800; color: var(--sv-lime); }
+
+/* Scene 1, Frame (0 to 0.7s): the viewfinder draws itself on. */
+.sv-logo--play .sv-logo__corner path { animation: sv-logo-draw 0.7s cubic-bezier(0.65, 0, 0.35, 1) both; }
+/* Scene 2, Mark (0.7s to 1.6s): the frame snaps into the square and the play triangle pops in. */
+.sv-logo--play .sv-logo__corner { animation: sv-logo-snap 0.35s 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.sv-logo--play .sv-logo__tile { animation: sv-logo-tile 0.35s 0.7s ease-out both; }
+.sv-logo--play .sv-logo__play { animation: sv-logo-pop 0.45s 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+/* Scene 3, Word (1.6s to 2.5s): the mark slides left and the wordmark wipes in. */
+.sv-logo--play .sv-logo__mark { animation: sv-logo-slide 0.6s 1.6s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.sv-logo--play .sv-logo__word { animation: sv-logo-wipe 0.6s 1.75s cubic-bezier(0.65, 0, 0.35, 1) both; }
+
+@keyframes sv-logo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes sv-logo-snap { from { transform: translate(var(--dx), var(--dy)); } to { transform: none; } }
+@keyframes sv-logo-tile { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes sv-logo-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: none; } }
+@keyframes sv-logo-slide { from { transform: translateX(var(--sv-slide)); } to { transform: none; } }
+@keyframes sv-logo-wipe { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }
+
+/* Phones: the mark alone, so the header's sign-in buttons keep their room. */
+@media (max-width: 767px) {
+  .sv-logo__word { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sv-logo--play *,
+  .sv-logo--play .sv-logo__corner path { animation: none !important; }
+}
