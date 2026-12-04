@@ -31,11 +31,14 @@ func (s *PGStore) Record(ctx context.Context, clerkSubject string, userID *uuid.
 	return err
 }
 
+// UserAccess and MailboxOwnerAccess read the newest row for an account. Two
+// rows (one account under two Clerk subjects) stamped the same instant are
+// ordered refusal first, so the answer is fixed and fails closed.
 func (s *PGStore) UserAccess(ctx context.Context, userID uuid.UUID) (*Access, error) {
 	var a Access
 	err := s.db.QueryRow(ctx, `
 		SELECT entitled, checked_at FROM public.smartvideo_access
-		WHERE user_id = $1 ORDER BY checked_at DESC LIMIT 1`, userID).Scan(&a.Entitled, &a.CheckedAt)
+		WHERE user_id = $1 ORDER BY checked_at DESC, entitled ASC LIMIT 1`, userID).Scan(&a.Entitled, &a.CheckedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -55,7 +58,7 @@ func (s *PGStore) MailboxOwnerAccess(ctx context.Context, mailboxID uuid.UUID) (
 		LEFT JOIN LATERAL (
 			SELECT s.entitled, s.checked_at FROM public.smartvideo_access s
 			WHERE s.user_id = COALESCE(o.owner_user_id, ea.user_id)
-			ORDER BY s.checked_at DESC LIMIT 1
+			ORDER BY s.checked_at DESC, s.entitled ASC LIMIT 1
 		) sa ON true
 		WHERE ea.id = $1`, mailboxID).Scan(&entitled, &checkedAt)
 	if errors.Is(err, pgx.ErrNoRows) {

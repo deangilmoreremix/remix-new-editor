@@ -231,3 +231,12 @@ func TestClerkVerifierWithoutASecretKeyTrustsOnlyTheTokenFeature(t *testing.T) {
 		t.Fatalf("no secret key, yet the Backend API was called %d times", f.calls)
 	}
 }
+
+func TestIsLowerAlphaRefusesEmpty(t *testing.T) {
+	if isLowerAlpha("") {
+		t.Fatal(`isLowerAlpha("") = true, want false`)
+	}
+	if !isLowerAlpha("u") || isLowerAlpha("U") || isLowerAlpha("u1") {
+		t.Fatal("isLowerAlpha misjudges a scope prefix")
+	}
+}
