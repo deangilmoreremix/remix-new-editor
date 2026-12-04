@@ -57,6 +57,8 @@ vi.mock('../../src/components/modals/TemplateThumbnailModal', () => ({
   mountThumbnailModal: () => {},
 }));
 
+// The test is about the modal itself, so it imports it directly (app code opens it through openSocialPublish()).
+// eslint-disable-next-line no-restricted-imports
 import SocialPublishModal from '../../components/modals/SocialPublishModal.jsx';
 
 const baseOptions = {
