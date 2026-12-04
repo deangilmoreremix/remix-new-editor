@@ -4,7 +4,7 @@
   "route": "#/muapi-studio",
   "description": "SmartVid Studio is one workspace for generating images, video, audio, avatars, 3D models and more with hundreds of AI models. Pick a model, fill in the form that model needs, see the price, and generate. You use your own MuAPI key.",
   "shortDescription": "One workspace for hundreds of AI models across image, video, audio, avatar and 3D, using your own MuAPI key.",
-  "fullDescription": "SmartVid Studio (in the Image group of the side menu; address #/muapi-studio) is opened from the side menu. It has a left rail of eight modes: Image, Video, Audio, Avatar, 3D, Tools, Text and More. Each mode lists the models of that kind from the live MuAPI catalog (more than 800 in total, and the list changes as models are added). Choose a model and the studio builds the form that model needs: a prompt, reference images or videos, aspect ratio, resolution, duration and other options. The price for your exact settings is shown on the Generate button before you spend anything, and a batch of 1, 2, 4, 6 or 8 can be run in one click. In Image and Video modes a Models / Apps switch lets you pick one of 76 ready-made apps (such as camera angles, face swap, product shots and transitions) instead of a raw model. Results appear in My Generations on the right with download, approve, reject, reuse, re-run and copy-link actions. Everything runs with your own MuAPI API key, which you add in Settings; the studio asks for it the first time you open it.",
+  "fullDescription": "SmartVid Studio (address #/muapi-studio) is not a separate side-menu entry: the menu's top group has Smart Video Studio (#/smart-video-studio), and this page is reached by its address or a link. It has a left rail of eight modes: Image, Video, Audio, Avatar, 3D, Tools, Text and More. Each mode lists the models of that kind from the live MuAPI catalog (more than 800 in total, and the list changes as models are added). Choose a model and the studio builds the form that model needs: a prompt, reference images or videos, aspect ratio, resolution, duration and other options. The price for your exact settings is shown on the Generate button before you spend anything, and a batch of 1, 2, 4, 6 or 8 can be run in one click. In Image and Video modes a Models / Apps switch lets you pick one of 76 ready-made apps (such as camera angles, face swap, product shots and transitions) instead of a raw model. Results appear in My Generations on the right with download, approve, reject, reuse, re-run and copy-link actions. Everything runs with your own MuAPI API key, which you add in Settings; the studio asks for it the first time you open it.",
   "bestFor": "Creators and teams who want to try many different AI models in one place, compare results side by side, and pay per generation with their own MuAPI account.",
   "whenToUse": [
     "You want to try or compare many AI models (image, video, audio, avatar, 3D) from one screen.",
@@ -33,7 +33,11 @@
     "Uploads by drag and drop onto a field, drop anywhere on the form, paste, or the upload button, with per-file status, Retry and a Recent uploads list.",
     "An inline 3D viewer for .glb and .gltf results.",
     "Your own MuAPI key: added in Settings, used only for your own requests.",
-    "Requests go through the app's own secure proxy with your key, and saved generations are kept per key, so another key never shows yours."
+    "Requests go through the app's own secure proxy with your key, and saved generations are kept per key, so another key never shows yours.",
+    "Mode rail: Image, Video, Audio, Avatar, 3D, Tools, Text and More generators.",
+    "Model favourites with a heart, and sort by Popular, A-Z, price, My Most Used or Favourites.",
+    "Apps give a short form of uploads, sliders, presets and Prompt refinement for each ready-made effect.",
+    "My Generations: search, previews on or off, Load more history, and Delete or Hide a result."
   ],
   "featureExplanations": [
     {
@@ -45,7 +49,7 @@
     },
     {
       "feature": "Live price and batch",
-      "explanation": "The Generate button shows the price for your current settings and the batch size (for example 'Generate x4'). The price is checked with MuAPI for your exact settings, and falls back to the catalog price if that check is unavailable.",
+      "explanation": "The Generate button shows the price for your current settings and the batch size (for example 'Generate x4'). The price is checked with MuAPI for your exact settings, and falls back to the catalog price if that check is unavailable. A 'Generations per click' control sets the batch to 1, 2, 4, 6 or 8 (default 4). When one click would cost more than $0.25 in total you are asked to 'Confirm spend' first, and Re-run also asks before it spends.",
       "whyToUse": "You see what a run costs before you spend anything, and can change the settings to bring it down.",
       "inputRequired": "None. The batch buttons 1, 2, 4, 6 and 8 are above the results.",
       "restrictions": "If one click would cost more than $0.25 in total, the studio shows the amount and asks you to confirm. If the exact price cannot be checked, it always asks."
@@ -106,11 +110,39 @@
     {
       "feature": "Per-account history",
       "explanation": "Your saved generations are stored per key. If you change to a different MuAPI key the studio reloads and shows that account's generations instead."
+    },
+    {
+      "feature": "Mode rail",
+      "explanation": "The left rail switches between eight modes: Image (Image Generator), Video (Video Generator), Audio (Audio Generator), Avatar (Avatar Generator), 3D (3D Generator), Tools (Tools Generator), Text (Text Generator) and More (More Tools). Each mode lists only the models and apps of its kind, for example Video also holds video tools, video editing and AI effects, and More covers utility and other catalog groups. Switching modes loads a default model for that mode.",
+      "whyToUse": "Choose the kind of output you want before picking a model.",
+      "inputRequired": "None.",
+      "restrictions": "A mode only shows models that are enabled in the live MuAPI catalog; if none are, it says 'No models available in this mode.' The Key button at the bottom of the rail changes your MuAPI key."
+    },
+    {
+      "feature": "Favourites and sorting models",
+      "explanation": "In the model picker, the sort menu has Popular, A-Z, Price: low to high, Price: high to low, My Most Used and Favourites. Tap the heart on a model ('Add favorite' / 'Remove favorite') to keep it in Favourites ('No favourites yet. Tap the heart on a model.'). My Most Used ranks models by how often you have generated with them ('No usage yet. Models you generate with appear here.'). The picker can also be filtered by provider (for example Google, OpenAI, Kling AI, ByteDance, Runway and many others) or 'All providers', and searched with 'Search models...'.",
+      "whyToUse": "Get back quickly to the few models you actually use, or find the cheapest one.",
+      "inputRequired": "None.",
+      "restrictions": "The Favourites sort stays empty until you tap a heart on at least one model, and My Most Used stays empty until you have generated with a model."
+    },
+    {
+      "feature": "App controls",
+      "explanation": "Inside an app (opened from the Models / Apps switch) the form is a short list of controls that depend on the app: upload fields such as 'Your photo', 'Your selfie', 'Outfit reference' or 'Ending frame image', sliders with a 'Reset All' button (for example brightness, contrast, saturation, exposure, sharpness, film grain or color temperature in the color grading and relight apps), presets and angle choices, and an optional 'Prompt refinement' box ('e.g. cinematic lighting, detailed background...'). Many apps also offer Aspect Ratio, Resolution, Quality Level and Duration. Face swap apps add Target Face Index (and, for video, a gender filter). The Video Background Remover offers Background Color, Output Container & Codec (MP4, MOV, MKV or WebM with alpha) and an Audio Track switch. Each app's button is named for it, such as 'Generate Face Swap'.",
+      "whyToUse": "Get a finished effect, such as a headshot, outfit swap, camera angle or ad scene, with just a picture and a few choices.",
+      "inputRequired": "The files the app asks for.",
+      "restrictions": "Some apps remind you: 'Only use photos and videos of people who have agreed, or that you have the rights to use.' Controls differ for each app."
+    },
+    {
+      "feature": "Search, previews and loading more generations",
+      "explanation": "The My Generations list has a 'Search prompts or models...' box, a Show previews / Hide previews switch, and a 'Load more history' button for older results. Results can also be filtered All, Approved, Rejected or Unlabeled. On a finished result, Delete ('Delete the generated files from muapi? This cannot be undone.') removes the files from MuAPI, while Hide only removes the card from this view. 'Generate again with the same settings' re-runs one.",
+      "whyToUse": "Find an earlier result and clean up what you no longer need.",
+      "inputRequired": "None.",
+      "restrictions": "Delete is permanent and only appears on completed results. If a run is interrupted before it is sent you see 'Interrupted before it was sent. Check your account activity, then run it again.' The media library button from the original studio is hidden in this app."
     }
   ],
-  "howToUse": "Open SmartVid Studio from the Image group in the side menu. If asked, add your MuAPI key in Settings. Pick a mode in the left rail, choose a model, fill in the form, check the price on the Generate button, and click Generate. Your results appear in My Generations on the right.",
+  "howToUse": "Open #/muapi-studio by its address or a link (the side menu's Smart Video Studio entry opens #/smart-video-studio). If asked, add your MuAPI key in Settings. Pick a mode in the left rail, choose a model, fill in the form, check the price on the Generate button, and click Generate. Your results appear in My Generations on the right.",
   "howToSteps": [
-    "Open 'SmartVid Studio' in the Image group of the side menu (#/muapi-studio).",
+    "Open #/muapi-studio by its address or a link (it is not a side-menu entry; the menu's Smart Video Studio opens #/smart-video-studio).",
     "If the API keys window opens, paste your MuAPI key and click Save; the studio then loads by itself. If you closed it, click Open API keys.",
     "Pick a mode in the left rail (Image, Video, Audio, Avatar, 3D, Tools, Text or More).",
     "Choose a model with the model button, or in Image / Video switch to Apps to pick a ready-made app.",
@@ -369,7 +401,7 @@
   "faqs": [
     {
       "question": "Where do I find it?",
-      "answer": "In the side menu under Image, labelled 'SmartVid Studio'. It opens at #/muapi-studio."
+      "answer": "It is not in the side menu: it opens at #/muapi-studio by address or link. The menu's Smart Video Studio entry (top group) opens a different page, #/smart-video-studio."
     },
     {
       "question": "Do I need an account or key?",
@@ -431,7 +463,8 @@
     "edit",
     "upscale",
     "audio",
-    "avatar"
+    "avatar",
+    "video-analytics-retarget"
   ],
   "relatedStudioGuidance": [
     {
@@ -457,7 +490,8 @@
       "relationship": "Increase resolution",
       "whenToMove": "When the image is right but needs more pixels.",
       "why": "It runs dedicated upscaling models."
-    }
+    },
+    {"studio": "video-analytics-retarget", "relationship": "Following up on a finished video", "whenToMove": "You made a video and want to see who watches it.", "why": "A finished video has a Retarget button that publishes it as a tracked video."}
   ],
   "notConfirmed": [
     "Exact prices: they come from MuAPI per request and vary with the model and settings.",

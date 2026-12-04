@@ -1,6 +1,6 @@
-// Smart Video Academy — browses ALL imported tracks (15) from the cloned
-// upstream academy. Lessons/Templates are catalog-driven; track 01 keeps its
-// rich interactive editors, the other 14 render as documents via the Markdown
+// Smart Video Academy — browses every track in the catalog: the 15 imported creator-academy tracks, the Studio Guides
+// track (16) and the studio-by-studio course (17-23, generated from the studio guides). Lessons/Templates are
+// catalog-driven; track 01 keeps its rich interactive editors, the others render as documents via the Markdown
 // renderer. Mounted by the router as the `academy` route.
 import { routeHash } from '../../lib/routeUrl.js';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -12,17 +12,24 @@ import {
   ACADEMY_TEMPLATE_META,
   getLessonById,
   getTemplateMeta,
-} from '../../data/academy/catalog.js';
+  getAssetById,
+} from '../../data/academy/catalogExtended.js';
+import { STUDIO_TOURS_SLUG } from '../../data/academy/studioTours.js';
 import { ACADEMY_LESSONS as RICH_LESSONS } from '../../data/academy/lessons.js';
 import { getAssetsForLesson } from '../../data/academyAssets.js';
 import { getAppForLesson, getTrackAppName } from '../../data/academyApps.js';
 import { executeRecipe } from '../../lib/recipes/executor.js';
 import { getTemplateRecipeId } from '../../data/academy/template-recipes/index.js';
-import { TemplateEditor, AssetGallery } from './InteractiveTemplates.jsx';
+import { TemplateEditor, AssetGallery, StudioSeeTab, isStudioMedia } from './InteractiveTemplates.jsx';
+import { LessonVideos } from './LessonVideos.jsx';
+import { StepList, clearStepProgress } from './StudioSteps.jsx';
+import { cardCls, GhostBtn, ProgressBar } from './ui.jsx';
 import { Markdown } from './Markdown.jsx';
 import { Icon } from './icons.jsx';
+import { StudioVideosHub, StudioVideoView } from './StudioVideos.jsx';
+import { LessonClips } from './LessonClips.jsx';
+import { TIMELINE_LESSON_ID } from '../../data/academy/extraCatalog.js';
 
-const cardCls = 'rounded-2xl border border-white/10 bg-white/[0.03] p-4';
 const BOOKMARKS_KEY = 'academy_bookmarks';
 const STORAGE_KEY = 'academy_progress';
 
@@ -87,6 +94,7 @@ function useAcademyProgress() {
 
   const resetProgress = useCallback(() => {
     save({});
+    clearStepProgress(); // ticked steps in the studio lessons are part of the same progress
   }, [save]);
 
   const getStatus = useCallback(
@@ -214,8 +222,9 @@ function Bullets({ title, items, accent }) {
   );
 }
 
-function FullLesson({ rawPath }) {
-  const [open, setOpen] = useState(false);
+function FullLesson({ rawPath, defaultOpen = false }) {
+  const [open, setOpen] = useState(defaultOpen);
+  if (!rawPath) return null; // a hand-written lesson (extraCatalog.js) has no markdown file
   return (
     <div className="mt-3">
       <GhostBtn onClick={() => setOpen((v) => !v)}>
@@ -230,26 +239,25 @@ function FullLesson({ rawPath }) {
   );
 }
 
-function GhostBtn({ onClick, children }) {
+// A clickable row that holds its own buttons (check, bookmark, remove). A <button> cannot contain buttons, so the row is a
+// focusable role="button" div: Enter and Space open it, but only when the row itself has focus, never an inner control.
+function RowButton({ onClick, className, children, ...rest }) {
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
-      className="inline-flex items-center gap-2 rounded-xl border border-white/15 text-white text-sm px-3 py-2 hover:bg-white/5 transition"
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick(e);
+        }
+      }}
+      className={'cursor-pointer ' + className}
+      {...rest}
     >
       {children}
-    </button>
-  );
-}
-
-function ProgressBar({ completed, total, size = 'sm' }) {
-  const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
-  const height = size === 'sm' ? 'h-1.5' : 'h-2.5';
-  return (
-    <div className={`w-full ${height} rounded-full bg-white/10 overflow-hidden`}>
-      <div
-        className="h-full rounded-full bg-emerald-400 transition-all duration-300"
-        style={{ width: `${pct}%` }}
-      />
     </div>
   );
 }
@@ -356,8 +364,12 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
                 <p className="text-sm text-white/70 leading-relaxed">{rich.problem}</p>
               </div>
               <Bullets title="The concept" items={rich.concept} accent="bg-sky-400" />
-              <Bullets title="Do it" items={rich.doIt} accent="bg-emerald-400" />
-              <Bullets title="Launch it (get paid)" items={rich.launchIt} accent="bg-amber-400" />
+              {Array.isArray(rich.steps) && rich.steps.length ? (
+                <StepList lessonId={lesson.id} steps={rich.steps} openRoute={lesson.openRoute} status={status} onToggleCompleted={onToggleCompleted} />
+              ) : (
+                <Bullets title="Do it" items={rich.doIt} accent="bg-emerald-400" />
+              )}
+              <Bullets title={rich.launchTitle || 'Launch it (get paid)'} items={rich.launchIt} accent="bg-amber-400" />
               <Bullets title="Exercises" items={rich.exercises} />
             </>
           ) : (
@@ -365,14 +377,21 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
               <p className="text-sm text-white/70 leading-relaxed">{lesson.summary}</p>
             </div>
           )}
-          <FullLesson rawPath={lesson.rawPath} />
+          {lesson.trackSlug === STUDIO_TOURS_SLUG ? <LessonVideos assetIds={lesson.relatedAssetIds} /> : null}
+          <FullLesson rawPath={lesson.rawPath} defaultOpen={lesson.trackSlug === STUDIO_TOURS_SLUG} />
         </div>
       ) : null}
 
   {tab === 'see' ? (
     <div>
-      <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
-      <AssetGallery assetIds={lesson.relatedAssetIds} />
+          {lesson.id === TIMELINE_LESSON_ID ? <LessonClips /> : (
+            <>
+              <p className="text-sm text-white/60 mb-3">Example media referenced in this lesson.</p>
+              {lesson.relatedAssetIds.some((id) => { const a = getAssetById(id); return a && isStudioMedia(a); })
+                ? <StudioSeeTab assetIds={lesson.relatedAssetIds} lessonId={lesson.id} trackSlug={lesson.trackSlug} studioRoute={lesson.openRoute} />
+                : <AssetGallery assetIds={lesson.relatedAssetIds} />}
+            </>
+          )}
       {(() => {
         const appInfo = lesson.trackSlug ? getAppForLesson(lesson.trackSlug, lesson.id) : null;
         if (!appInfo) return null;
@@ -441,6 +460,15 @@ function LessonView({ lesson, trackSlug, onOpenTemplate, onBackToTrack, isBookma
               </div>
             </div>
           ))}
+          {lesson.openRoute ? (
+            <div className={cardCls + ' flex items-center justify-between gap-4'}>
+              <div>
+                <p className="text-sm font-semibold text-white">Try it in the studio</p>
+                <p className="text-xs text-white/50 mt-0.5">Open the real studio and make your first result.</p>
+              </div>
+              <GhostBtn onClick={() => navigate(lesson.openRoute)} icon="ArrowRight">Open studio</GhostBtn>
+            </div>
+          ) : null}
           {relatedTemplates.length === 0 ? <p className="text-sm text-white/40">No linked templates.</p> : null}
         </div>
       ) : null}
@@ -482,8 +510,9 @@ function TrackView({ track, onOpenLesson, onOpenTemplate, onBackToHub, bookmarks
               const isBookmarked = bookmarks.includes(l.id);
               const status = progressApi.getStatus(l.id);
               return (
-                <button
+                <RowButton
                   key={l.id}
+                  data-lesson-row=""
                   onClick={() => {
                     progressApi.markInProgress(l.id);
                     onOpenLesson(l.id);
@@ -511,7 +540,7 @@ function TrackView({ track, onOpenLesson, onOpenTemplate, onBackToHub, bookmarks
                     </button>
                   )}
                   <Icon name="ChevronRight" size={16} className="text-white/40 shrink-0" />
-                </button>
+                </RowButton>
               );
             })}
           </div>
@@ -542,7 +571,7 @@ function TrackView({ track, onOpenLesson, onOpenTemplate, onBackToHub, bookmarks
   );
 }
 
-function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressApi }) {
+function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, onOpenStudio, progressApi }) {
   const bookmarkedLessons = ACADEMY_LESSONS.filter((l) => bookmarks.includes(l.id));
   const { overallProgress, resetProgress, getTrackProgress } = progressApi;
 
@@ -555,7 +584,7 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
             <h1 className="text-3xl font-black text-white tracking-tight mt-1">AI Creator Academy</h1>
             <p className="text-sm text-white/60 mt-2 max-w-2xl">
               {ACADEMY_TRACKS.length} tracks, {ACADEMY_LESSONS.length} lessons and {ACADEMY_TEMPLATE_META.length} templates
-              imported from the creator academy. Learn the concept, see the real examples, then create with SmartVideo's studios.
+              from the creator academy and a lesson, with tour video and screenshots, for every studio. Learn the concept, see the real examples, then create with SmartVideo's studios.
             </p>
           </div>
           {overallProgress.total > 0 ? (
@@ -585,7 +614,7 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
           <p className="text-sm font-semibold text-white mb-3">Bookmarks ({bookmarkedLessons.length})</p>
           <div className="space-y-2">
             {bookmarkedLessons.map((l) => (
-              <button
+              <RowButton
                 key={l.id}
                 onClick={() => onOpenLesson(l.id)}
                 className={cardCls + ' w-full text-left hover:border-white/25 transition flex items-center gap-3'}
@@ -602,7 +631,7 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
                 >
                   Remove
                 </button>
-              </button>
+              </RowButton>
             ))}
           </div>
         </div>
@@ -639,6 +668,7 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
           );
         })}
       </div>
+      <StudioVideosHub onOpenStudio={onOpenStudio} />
     </div>
   );
 }
@@ -646,6 +676,8 @@ function Hub({ onOpenTrack, bookmarks, onToggleBookmark, onOpenLesson, progressA
 function parseAcademyHash() {
   if (typeof window === 'undefined') return null;
   const hash = routeHash();
+  const studio = hash.match(/^#\/academy\/studio\/([^/]+)$/);
+  if (studio) return { type: 'studio', slug: decodeURIComponent(studio[1]) };
   const match = hash.match(/^#\/academy(?:\/track\/([^/]+))(?:\/(lesson|template)\/([^/]+))?$/);
   if (!match) return null;
   const [, trackSlug, kind, itemId] = match;
@@ -658,6 +690,7 @@ function parseAcademyHash() {
 function buildAcademyPath(selection) {
   if (selection.type === 'hub') return '/academy';
   if (selection.type === 'track') return `/academy/track/${selection.slug}`;
+  if (selection.type === 'studio') return `/academy/studio/${selection.slug}`;
   if (selection.type === 'lesson') {
     const trackSlug = selection.trackSlug || getLessonById(selection.id)?.trackSlug;
     return trackSlug ? `/academy/track/${trackSlug}/lesson/${selection.id}` : '/academy';
@@ -670,7 +703,7 @@ function buildAcademyPath(selection) {
 }
 
 function validateSelection(selection) {
-  if (selection.type === 'hub') return selection;
+  if (selection.type === 'hub' || selection.type === 'studio') return selection;
   if (selection.type === 'track') {
     const track = ACADEMY_TRACKS.find((t) => t.slug === selection.slug);
     return track ? selection : { type: 'hub' };
@@ -718,6 +751,7 @@ function AcademyApp() {
   }, []);
 
   const openTrack = useCallback((slug) => pushAcademyHash({ type: 'track', slug }), [pushAcademyHash]);
+  const openStudio = useCallback((slug) => pushAcademyHash({ type: 'studio', slug }), [pushAcademyHash]);
   const openLesson = useCallback((id) => {
     progressApi.markInProgress(id);
     const lesson = getLessonById(id);
@@ -737,9 +771,13 @@ function AcademyApp() {
         bookmarks={bookmarksApi.bookmarks}
         onToggleBookmark={bookmarksApi.toggleBookmark}
         onOpenLesson={openLesson}
+        onOpenStudio={openStudio}
         progressApi={progressApi}
       />
     );
+  } else if (selection.type === 'studio') {
+    crumb = `${selection.slug.replace(/-/g, ' ')} video guide`;
+    body = <StudioVideoView slug={selection.slug} onBack={() => pushAcademyHash({ type: 'hub' })} />;
   } else if (selection.type === 'track') {
     const track = ACADEMY_TRACKS.find((t) => t.slug === selection.slug);
     crumb = track ? track.title : crumb;
@@ -754,7 +792,7 @@ function AcademyApp() {
         progressApi={progressApi}
       />
     ) : (
-      <Hub onOpenTrack={openTrack} bookmarks={bookmarksApi.bookmarks} onToggleBookmark={bookmarksApi.toggleBookmark} onOpenLesson={openLesson} progressApi={progressApi} />
+      <Hub onOpenTrack={openTrack} bookmarks={bookmarksApi.bookmarks} onToggleBookmark={bookmarksApi.toggleBookmark} onOpenLesson={openLesson} onOpenStudio={openStudio} progressApi={progressApi} />
     );
   } else if (selection.type === 'lesson') {
     const lesson = getLessonById(selection.id);
@@ -800,7 +838,9 @@ function AcademyApp() {
             <span className="text-sm text-white/70 truncate max-w-[60%]">{crumb}</span>
           </>
         ) : null}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-3">
+          {/* The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
+          <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
           <button
             onClick={() => navigate('apps')}
             data-help-text="Leave the Academy and go to Apps."

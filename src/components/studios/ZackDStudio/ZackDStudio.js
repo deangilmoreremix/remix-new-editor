@@ -19,6 +19,8 @@ import { call, runJob, pollJob, pool } from '../../../lib/zackd/api.js';
 import { runAssembly, buildSrt, DEFAULT_TRANSITION_SEC } from '../../../lib/zackd/assemble.js';
 import { TEMPLATES, TEMPLATE_ATTRIBUTION, templateToProject } from '../../../lib/zackd/templates.js';
 import { openLandingPageFor } from '../../studio/landingPageAction.js';
+import { canRetarget, retargetFor } from '../../studio/retargetAction.js';
+import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
 import {
   SEED_TOPICS, LOOKS, DEFAULT_LOOK, TTS_VOICES, DEFAULT_VOICE, DEFAULT_TTS_SPEED, UPSTREAM_VOICE, DEFAULT_EXTRAS,
   characterSheetPrompt, keyframePrompt, clipPrompt, narrationText, allShots, totalDuration,
@@ -162,7 +164,9 @@ export function ZackDStudio() {
   ratioBtn.title = 'Zack D shorts are always vertical 9:16';
   const templatesBtn = controlBtn(ICON.templates, 'Templates', 'z-templates-btn', 'Start from an upstream template');
   const advancedBtn = controlBtn(ICON.advanced, 'Advanced', 'z-advanced-btn', 'Show advanced options');
-  controlsLeft.append(lookBtn, voiceBtn, ratioBtn, templatesBtn, advancedBtn);
+  const videoPagesBtn = createStudioVideoPagesButton({ studioId: 'zackd', getAsset: () => ({ type: 'video' }) });
+  videoPagesBtn.classList.add('shrink-0');
+  controlsLeft.append(lookBtn, voiceBtn, ratioBtn, templatesBtn, advancedBtn, videoPagesBtn);
 
   const generateBtn = el('button', GENERATE_BTN);
   generateBtn.type = 'button';
@@ -300,6 +304,7 @@ export function ZackDStudio() {
     if (url) {
       actions.push(['Download', ICON.download, () => { const a = el('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.download = `${key.replace(/[^a-z0-9]+/gi, '-')}.${kind === 'video' ? 'mp4' : 'png'}`; a.click(); }]);
       if (/^https:\/\//i.test(String(url))) actions.push(['Landing page', ICON.page, () => { void openLandingPageFor({ url, type: kind === 'video' ? 'video' : 'image', prompt, studio: 'zackd' }); }]);
+      if (canRetarget({ url, type: kind === 'video' ? 'video' : 'image' })) actions.push(['Retarget', ICON.page, () => { void retargetFor({ url, type: 'video', prompt, studio: 'zackd' }); }]);
       if (prompt) actions.push(['Copy prompt', ICON.copy, () => { navigator.clipboard?.writeText(prompt).then(() => showToast('Prompt copied', 'success', 1800)).catch(() => {}); }]);
     }
     if (onRedo) actions.push([url ? 'Redo' : 'Generate', ICON.redo, onRedo]);
@@ -491,7 +496,7 @@ export function ZackDStudio() {
           media.appendChild(img);
         } else {
           const poster = el('div', 'flex flex-col items-center justify-center gap-2 p-6 text-center');
-          poster.style.cssText = 'width:100%;aspect-ratio:9/16;max-height:320px;background:radial-gradient(circle at 30% 20%,rgba(217,255,0,.18),transparent 55%),linear-gradient(160deg,#2a1a3a,#0a0a14)';
+          poster.style.cssText = 'width:100%;height:100%;background:radial-gradient(circle at 30% 20%,rgba(217,255,0,.18),transparent 55%),linear-gradient(160deg,#2a1a3a,#0a0a14)';
           poster.append(el('div', 'text-[10px] font-bold tracking-widest text-primary uppercase', 'Script'), el('div', 'text-lg font-black text-white leading-tight', t.topic));
           media.appendChild(poster);
         }

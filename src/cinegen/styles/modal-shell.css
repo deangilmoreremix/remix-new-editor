@@ -107,3 +107,6 @@
 }
 .cg-card__thumb { width: 100%; aspect-ratio: 16 / 10; border-radius: 7px; overflow: hidden; position: relative; background: var(--bg-input); }
 .cg-card__name { font-size: 11.5px; font-weight: 500; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 2px; }
+
+/* Native checkboxes / radios / range inputs follow the accent instead of the browser blue. */
+.cg-modal input[type='checkbox'], .cg-modal input[type='radio'], .cg-modal input[type='range'] { accent-color: var(--accent); }

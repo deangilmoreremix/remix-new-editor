@@ -227,6 +227,9 @@ export default function SmartVideoStudio() {
           }, 'SmartVideo Studio')
         ),
         h('div', { className: 'smart-video-studio-header-actions' },
+          // The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js); React
+          // renders no children into it, so it never removes the button.
+          h('span', { 'data-video-pages-slot': '', style: { display: 'inline-flex' } }),
           userBalance !== null && h('div', { className: 'smart-video-balance' },
             h('span', { className: 'smart-video-balance-label' }, 'Balance:'),
             h('span', { className: 'smart-video-balance-value' }, userBalance.toFixed(2)),

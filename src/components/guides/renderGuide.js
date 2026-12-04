@@ -58,8 +58,35 @@ export const GUIDE_CSS = `
 .sg-play::before{content:"";width:0;height:0;border-style:solid;border-width:17px 0 17px 28px;border-color:transparent transparent transparent #0a0a0c;margin-left:7px}
 .sg-play:hover,.sg-play:focus-visible{transform:translate(-50%,-50%) scale(1.07);box-shadow:0 12px 44px rgba(0,0,0,.65),0 0 0 10px rgba(217,255,0,.3)}
 .sg-play[hidden]{display:none}
+.sg-vids .sg-tour{max-width:none}
+.sg-vids .sg-tour video{aspect-ratio:16/9}
+.sg-vids .sg-play{width:68px;height:68px}
+.sg-vids .sg-play::before{border-width:12px 0 12px 20px;margin-left:5px}
+.sg-vids .sg-card h3{margin:14px 0 6px}
+.sg-vids .sg-card:first-child{grid-column:1/-1}
 .sg-tour-len{position:absolute;left:16px;top:16px;padding:6px 12px;border-radius:999px;background:rgba(10,10,12,.82);border:1px solid rgba(217,255,0,.45);color:#f4ffcc;font-size:13px;font-weight:700;letter-spacing:.04em;pointer-events:none}
 .sg-play[hidden]~.sg-tour-len{display:none}
+.sg-clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin:0}
+.sg-clip{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:16px;overflow:hidden}
+.sg-clip video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.sg-clip figcaption{padding:14px 16px 16px}
+.sg-clip strong{display:block;font-size:16px}
+.sg-clip-len{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.sg-clip p{margin:6px 0 0;color:#c7cbd3;font-size:14px}
+.sg-fclips{display:grid;gap:14px;margin-top:18px}
+.sg-fclips .sg-clip{border-radius:12px}
+.sg-wt{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start}
+.sg-wt .sg-tour video{aspect-ratio:16/9}
+.sg-wt-now{max-width:960px;margin-top:16px}
+.sg-wt-now h3{margin:0 0 6px}
+.sg-wt-now p{margin:0;color:#c7cbd3}
+.sg-wt-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:560px;overflow:auto}
+.sg-wt-item{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;padding:8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;cursor:pointer}
+.sg-wt-item img{display:block;width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}
+.sg-wt-item:hover,.sg-wt-item:focus-visible,.sg-wt-item[aria-pressed="true"]{border-color:var(--accent)}
+.sg-wt-item b{display:block;font-size:14px;line-height:1.3}
+.sg-wt-item small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
+@media(max-width:860px){.sg-wt{grid-template-columns:1fr}.sg-wt-list{max-height:none}}
 .sg-overview p{color:#c7cbd3;max-width:860px}
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
@@ -186,6 +213,14 @@ function section(id, title, sub, body) {
   return `<section class="sg-sec" id="${id}" aria-labelledby="${id}-h"><h2 id="${id}-h">${esc(title)}</h2>${sub ? `<p class="sg-sub">${esc(sub)}</p>` : ''}${body}</section>`;
 }
 
+const clipTime = (sec) => `${Math.floor((sec || 0) / 60)}:${String((sec || 0) % 60).padStart(2, '0')}`;
+
+/** One demo clip: a plain captioned <video> (no script needed, so it also works in the prerendered page). */
+function clipCard(c) {
+  return `<figure class="sg-clip"><video controls preload="none" playsinline poster="${esc(c.poster)}" src="${esc(c.video)}" aria-label="${esc(c.title)} demo video"></video>
+  <figcaption><strong>${esc(c.title)}<span class="sg-clip-len">${clipTime(c.seconds)}</span></strong>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}</figcaption></figure>`;
+}
+
 function featureCard(g, f, i) {
   const rows = [
     f.whyToUse && `<div class="why"><dt>Why use it</dt><dd>${esc(f.whyToUse)}</dd></div>`,
@@ -195,7 +230,7 @@ function featureCard(g, f, i) {
   return `<article class="sg-feature" id="feature-${esc(f.id)}">
   <figure class="sg-shot" style="margin:0"><a href="${esc(f.screenshot)}" target="_blank" rel="noopener" title="Open full-size screenshot">${img(f.screenshot, `${f.name} in ${g.name}`)}</a><figcaption class="sg-cap">${esc(f.name)}${f.hasOwnScreenshot ? '' : ` · ${esc(g.name)}`}</figcaption></figure>
   <div><div class="sg-num">FEATURE ${String(i + 1).padStart(2, '0')}</div><h3>${esc(f.name)}</h3>
-  <p class="sg-def"><strong>What it is:</strong> ${esc(f.definition)}</p><dl class="sg-dl">${rows}</dl></div></article>`;
+  <p class="sg-def"><strong>What it is:</strong> ${esc(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
 }
 
 /** The Edit Studio's apps: filterable cards (plain HTML so it prerenders) plus the preview dialog the page script opens. */
@@ -215,6 +250,24 @@ function appsShowcase(g) {
       <button type="button" data-pv-prev aria-label="Previous app">←</button><button type="button" data-pv-next aria-label="Next app">→</button>
       <a class="sg-btn ghost" data-pv-open href="/edit" target="_top">Open in Edit Studio</a><button type="button" data-pv-close aria-label="Close preview">✕</button></div>
       <iframe class="sg-pv-frame" data-pv-frame title="Live app preview" loading="lazy"></iframe></div></div>`);
+}
+
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+
+/** The personalization walkthrough: one player and a list of every video in it (src/data/personalizationTour.js). */
+function walkthroughSection(g) {
+  const videos = g.walkthrough.videos;
+  const first = videos[0];
+  const items = videos.map((v, i) => `<li><button type="button" class="sg-wt-item" aria-pressed="${i === 0}" data-src="${esc(v.mp4)}" data-poster="${esc(v.poster)}" data-captions="${esc(v.captions || '')}" data-title="${esc(v.title)}" data-summary="${esc(v.summary)}" data-len="${clock(v.seconds)}"><img src="${esc(v.poster)}" alt="" width="208" height="117" loading="lazy" decoding="async"><span><b>${v.order ? `${v.order}. ` : ''}${esc(v.title)}</b><small>${clock(v.seconds)}</small></span></button></li>`).join('');
+  return section('walkthrough', 'Personalization walkthrough: from a website to a finished video',
+    `The Personalization modal is where you turn a business website into a personalized video. Watch the whole thing, or pick one of its ${videos.length - 1} steps below. Each video is explained in the text under the player.`,
+    `<div class="sg-wt" data-wt>
+      <div>
+        <div class="sg-tour"><video controls preload="none" playsinline poster="${esc(first.poster)}" src="${esc(first.mp4)}" aria-label="${esc(first.title)}"><track kind="captions" label="English" srclang="en" src="${esc(first.captions)}" default></video><button type="button" class="sg-play" aria-label="Play the walkthrough video, ${clock(first.seconds)}"></button><span class="sg-tour-len">VIDEO · ${clock(first.seconds)}</span></div>
+        <div class="sg-wt-now" aria-live="polite"><h3 data-wt-title>${esc(first.title)}</h3><p data-wt-summary>${esc(first.summary)}</p></div>
+      </div>
+      <ol class="sg-wt-list" aria-label="Walkthrough videos">${items}</ol>
+    </div>`);
 }
 
 /**
@@ -237,6 +290,44 @@ export function wireTourVideo(root = document) {
   });
 }
 
+/**
+ * Make the walkthrough's chapter list work: choosing an item loads that video into the page's player, updates the
+ * explanation under it and starts playing. Bound here (not inline) for the same content-security-policy reason as
+ * wireTourVideo. Call it after the guide HTML is in the page. Safe to call twice.
+ */
+export function wireWalkthrough(root = document) {
+  root.querySelectorAll('[data-wt]').forEach((box) => {
+    if (box.dataset.wired) return;
+    box.dataset.wired = '1';
+    const video = box.querySelector('video');
+    const play = box.querySelector('.sg-play');
+    const title = box.querySelector('[data-wt-title]');
+    const summary = box.querySelector('[data-wt-summary]');
+    const len = box.querySelector('.sg-tour-len');
+    const items = Array.from(box.querySelectorAll('.sg-wt-item'));
+    if (!video || !items.length) return;
+    items.forEach((item) => item.addEventListener('click', () => {
+      items.forEach((i) => i.setAttribute('aria-pressed', String(i === item)));
+      video.pause();
+      video.poster = item.dataset.poster || '';
+      video.querySelectorAll('track').forEach((t) => t.remove());
+      if (item.dataset.captions) {
+        // Captions are the same file for the whole tour, so only that video has them.
+        const track = document.createElement('track');
+        track.kind = 'captions'; track.label = 'English'; track.srclang = 'en'; track.src = item.dataset.captions; track.default = true;
+        video.appendChild(track);
+      }
+      video.src = item.dataset.src;
+      video.setAttribute('aria-label', item.dataset.title);
+      if (title) title.textContent = item.dataset.title;
+      if (summary) summary.textContent = item.dataset.summary;
+      if (len) len.textContent = `VIDEO · ${item.dataset.len}`;
+      if (play) play.hidden = true;
+      video.play().catch((err) => { if (play) play.hidden = false; console.warn('[guide] walkthrough video could not start:', err && err.message); });
+    }));
+  });
+}
+
 /** Full HTML (inside #app) for one studio guide. */
 export function renderGuideHtml(g, allCount) {
   const toc = [];
@@ -248,6 +339,29 @@ export function renderGuideHtml(g, allCount) {
     // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
     // thumbnail elsewhere, so use the tour's own frame instead.
     `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(/^\/guides\//.test(g.overview || '') ? g.overview : g.tour.poster)}" src="${esc(g.tour.video)}" aria-label="${esc(g.name)} tour video"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} tour video, ${mm}"></button><span class="sg-tour-len">VIDEO · ${mm}</span></div>`));
+
+  add('demos', `Feature demos (${(g.clips || []).length})`, g.clips && g.clips.length && section('demos', `${g.name} feature demos`,
+    `${g.clips.length} short silent screen recordings, one per feature, made in the real editor with real typing. Each one also appears next to its feature below.`,
+    `<div class="sg-clips">${g.clips.map(clipCard).join('')}</div>`));
+  add('walkthrough', 'Walkthrough', g.walkthrough && walkthroughSection(g));
+  // Walkthrough videos for the feature (src/data/featureVideos.json). Same player as the tour; the wiring handles every .sg-tour.
+  const vids = arr(g.videos);
+  const mmss = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+  // Videos that carry a `group` (featureVideos.json) get a sub-heading per group, in the order they first appear; the rest show as one grid.
+  const GROUP_LABELS = { before: 'Get a video to publish', retarget: 'Retarget' };
+  const vidCard = (v) => `<div class="sg-card"><div class="sg-tour"><video controls preload="none" playsinline poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(v.title)}"></video><button type="button" class="sg-play" aria-label="Play: ${esc(v.title)}, ${mmss(v.seconds)}"></button><span class="sg-tour-len">VIDEO · ${mmss(v.seconds)}</span></div><h3>${esc(v.title)}</h3><p>${esc(v.description)}</p></div>`;
+  const vidGroups = [];
+  for (const v of vids) {
+    const key = v.group || '';
+    let grp = vidGroups.find((x) => x.key === key);
+    if (!grp) { grp = { key, items: [] }; vidGroups.push(grp); }
+    grp.items.push(v);
+  }
+  const GROUP_ORDER = Object.keys(GROUP_LABELS);
+  const groupRank = (key) => (!key ? -1 : GROUP_ORDER.includes(key) ? GROUP_ORDER.indexOf(key) : GROUP_ORDER.length); // videos without a group lead, with no heading
+  vidGroups.sort((a, b) => groupRank(a.key) - groupRank(b.key)); // stable: groups outside the list keep their order
+  const vidsHtml = vidGroups.map((grp) => `${grp.key && vidGroups.length > 1 ? `<h3 class="sg-vidgroup" style="margin:${grp === vidGroups[0] ? '0' : '28px'} 0 12px">${esc(GROUP_LABELS[grp.key] || grp.key)}</h3>` : ''}<div class="sg-grid sg-vids">${grp.items.map(vidCard).join('')}</div>`).join('');
+  add('walkthroughs', `Video walkthroughs (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.', vidsHtml));
 
   add('overview', 'Overview', section('overview', `What is ${g.name}?`, '', `<div class="sg-overview">
     <p>${esc(g.fullDescription || g.description)}</p>
@@ -297,12 +411,12 @@ export function renderGuideHtml(g, allCount) {
     ${g.shortDescription ? `<p class="sg-tag">${esc(g.shortDescription)}</p>` : ''}
     <p class="sg-lead">${esc(g.description)}</p>
     ${g.bestFor ? `<p class="sg-best"><strong>Best for:</strong> ${esc(g.bestFor)}</p>` : ''}
-    <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.route)}">Open ${esc(g.name)} →</a>${g.tour ? `<a class="sg-btn ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour · ${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}</a>` : ''}<a class="sg-btn ghost" href="#features">See all ${g.features.length} features</a></div>
+    <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)} →</a>${g.tour ? `<a class="sg-btn ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour · ${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}</a>` : ''}<a class="sg-btn ghost" href="#features">See all ${g.features.length} features</a>${g.slug === 'smartwarmupai' ? '<a class="sg-btn ghost" href="/email-warmup/">Feature pages</a>' : ''}</div>
   </div><figure class="sg-shot" style="margin:0">${img(g.overview, `${g.name} screenshot`, true)}</figure></section>
   <nav class="sg-toc" aria-label="On this page"><strong>On this page</strong><ul>${toc.map(([id, l]) => `<li><a href="#${id}">${esc(l)}</a></li>`).join('')}</ul></nav>
   ${parts.join('')}
   <div class="sg-band"><h2>Try ${esc(g.name)} now</h2><p>Open the studio and put these features to work, or browse the guides for all ${allCount} studios.</p>
-  <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.route)}">Open ${esc(g.name)}</a><a class="sg-btn ghost" href="/studios/">All studio guides</a></div></div>
+  <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)}</a><a class="sg-btn ghost" href="/studios/">All studio guides</a></div></div>
   </main>${footer(allCount)}</div>`;
 }
 

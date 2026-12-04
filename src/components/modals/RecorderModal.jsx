@@ -1,9 +1,11 @@
 import { BUILTIN_BACKGROUNDS, effectsActive, loadEffects, saveEffects, applyCameraEffects } from '../../lib/recorder/effects.js';
 import { BaseModal } from './BaseModal.jsx';
+import { EmbeddedMediaViewer } from './EmbeddedMediaViewer.jsx';
 import { keepAwake } from '../../lib/recorder/wakeLock.js';
 import { mediaPermissions, permissionMessage, watchMediaPermissions } from '../../lib/recorder/permissions.js';
 import { COLORS as DRAW_COLORS, pointOnPicture } from '../../lib/recorder/annotate.js';
 import { createTeleprompterClock, loadTeleprompter, readingPosition, saveTeleprompter, scriptLines, teleprompterSettings } from '../../lib/recorder/teleprompter.js';
+import { openMonitorWindow, monitorSupported } from '../../lib/recorder/monitorWindow.js';
 import { createLevelMeter, levelHint, loadAudioSettings, mixAudioTracks, recordMicTest, saveAudioSettings } from '../../lib/recorder/audio.js';
 import { createCountdown } from '../../lib/recorder/countdown.js';
 
@@ -96,10 +98,11 @@ const RECORDER_STYLES = `
   .quality-btn.active { border-color: var(--primary); color: var(--primary); }
   .quality-res { color: var(--muted); font-size: 11px; }
   .recorder-notice { font-size: 13px; color: var(--muted); text-align: center; max-width: 720px; }
-  .rec-review-video { width: min(100%, calc((100vh - 330px) * 16 / 9)); max-height: calc(100vh - 330px); border-radius: 14px; background: #000; border: 1px solid var(--border); }
+  .rec-review-host { width: min(100%, 900px); --pm-max-h: max(200px, calc(100vh - 480px)); }
   .rec-busy { display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--muted); font-size: 14px; }
   .rec-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--primary); animation: rec-spin .8s linear infinite; }
   @keyframes rec-spin { to { transform: rotate(360deg); } }
+  .rec-transcribe { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; width: min(100%, 720px); font-size: 12px; color: var(--muted); }
   .rec-trim { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; width: min(100%, 720px); font-size: 12px; color: var(--muted); }
   .rec-trim-track { position: relative; height: 28px; }
   .rec-trim-track input { position: absolute; inset: 0; width: 100%; margin: 0; background: transparent; pointer-events: none; -webkit-appearance: none; appearance: none; }
@@ -185,6 +188,9 @@ export class RecorderModal extends BaseModal {
     this.recordedBlob = null;
     this.previewUrl = null;
     this.takeLength = 0;            // seconds of the finished take
+    this.reviewTranscript = null;   // on-device transcript of this take: memory only, never saved or uploaded
+    this.transcribeStatus = '';
+    this.transcribeAbort = null;
     this.trim = { start: 0, end: null };
     // Raw per-source recordings from a Both take, kept so a later editor can
     // re-layout screen and camera independently. { screen?: Blob, camera?: Blob }
@@ -332,7 +338,7 @@ export class RecorderModal extends BaseModal {
     return `
       ${audioOnly
         ? `<div class="audio-preview" style="padding:40px 0;">${icon('audio', 44)}<audio class="recorded-playback" src="${this.getPreviewUrl()}" controls style="width:min(520px,100%);"></audio></div>`
-        : `<video class="recorded-playback rec-review-video" src="${this.getPreviewUrl()}" controls playsinline></video>`}
+        : `<div class="rec-review-host" data-review-host data-src="${this.getPreviewUrl()}"></div>`}
       ${len > 1 ? `
         <div class="rec-trim" data-trim>
           <span>Trim</span>
@@ -343,7 +349,20 @@ export class RecorderModal extends BaseModal {
             <input type="range" min="0" max="${len.toFixed(2)}" step="0.1" value="${end}" data-trim-end aria-label="Trim end">
           </div>
           <span data-trim-label>${this.formatTime(Math.round(start))} – ${this.formatTime(Math.round(end))}</span>
-        </div>` : ''}`;
+        </div>` : ''}
+      ${this.renderTranscribe(audioOnly)}`;
+  }
+
+  /** Optional, on-device transcript of the take for the viewer's Chapters/transcript tool. Video takes only. */
+  renderTranscribe(audioOnly) {
+    if (audioOnly) return '';
+    const busy = !!this.transcribeAbort;
+    return `
+      <div class="rec-transcribe" data-transcribe>
+        <button type="button" class="rec-btn" data-action="transcribe" ${busy ? 'disabled' : ''} data-tooltip="Make a searchable transcript of this take. It runs on this computer and nothing is uploaded or saved.">${this.reviewTranscript ? 'Transcribe again' : 'Transcribe on this device'}</button>
+        <button type="button" class="rec-btn" data-action="transcribe-cancel" ${busy ? '' : 'hidden'}>Stop</button>
+        <span data-transcribe-status role="status" aria-live="polite">${escAttr(this.transcribeStatus)}</span>
+      </div>`;
   }
 
   renderSidePanel(phase) {
@@ -375,6 +394,7 @@ export class RecorderModal extends BaseModal {
         ${sw('noiseSuppression', 'Noise suppression', 'Removes steady background noise like fans, hum and keyboard clicks.')}
         ${sw('echoCancellation', 'Echo cancellation', 'Stops sound from your speakers coming back through the microphone. Leave on unless you use headphones and want the most natural sound.')}
         ${sw('autoGainControl', 'Automatic volume', 'Evens out loud and quiet speech. Turn off if your volume pumps up and down.')}
+        ${sw('voiceLeveler', 'Even out my voice', 'Turns room hiss down between sentences, lifts a quiet voice and stops loud moments from distorting, as you record. If your browser cannot do this, the take is recorded as usual.')}
         ${this.usesScreen() ? sw('systemAudio', 'Include computer sound', 'Records the sound of the tab or screen you share, mixed with your voice. In the share picker, tick "Share tab audio" or "Share system audio".') : ''}
         <div style="display:flex;flex-direction:column;gap:6px;">
           <button type="button" class="preview-toggle" data-action="mic-test" ${this.micTesting ? 'disabled' : ''} style="align-self:flex-start;">${icon('audio', 14)} ${this.micTesting ? 'Recording… speak now' : 'Test my microphone'}</button>
@@ -428,6 +448,7 @@ export class RecorderModal extends BaseModal {
           </div>
           <div class="rec-bar-right">
             <span class="rec-keys">Space pause · Esc stop</span>
+            ${monitorSupported() ? `<button type="button" class="rec-btn" data-action="monitor" data-tooltip="A small window that stays on top of other windows, with the time, your sound level, Pause and Stop">${this.monitorWin ? 'Close floating controls' : 'Float controls'}</button>` : ''}
             <button type="button" class="rec-btn danger" data-action="delete-take" data-tooltip="Stop and throw this take away">${icon('trash')} Delete</button>
           </div>
         </div>`;
@@ -533,6 +554,7 @@ export class RecorderModal extends BaseModal {
   // Delete: stop and throw the take away. Restart: the same, then record again.
   async discardTake({ restart = false } = {}) {
     if (!this.session) return;
+    this.closeMonitorWindow(); // its Stop would have nothing left to stop
     clearInterval(this.recordingInterval);
     const session = this.session;
     this.session = null;
@@ -589,6 +611,7 @@ export class RecorderModal extends BaseModal {
   async openPrompterWindow() {
     const api = globalThis.window?.documentPictureInPicture;
     if (!api || this.pipWin) return;
+    this.closeMonitorWindow(); // one floating window per tab
     try {
       const w = await api.requestWindow({ width: 520, height: 240 });
       w.document.title = 'Teleprompter';
@@ -675,11 +698,91 @@ export class RecorderModal extends BaseModal {
     await this.refreshPreviewEffects();
   }
 
+  /**
+   * The review player is the shared media viewer. It renders into a host and keeps the old element's class, so the trim
+   * controls (seek, play inside the kept part) keep working on the very same <video>. The recorder redraws often, so
+   * the previous viewer is always released before a new one is made.
+   */
+  mountReviewViewer() {
+    this.unmountReviewViewer();
+    const host = this.overlay?.querySelector('[data-review-host]');
+    if (!host) return;
+    this.reviewViewer = new EmbeddedMediaViewer({ mediaUrl: host.dataset.src, mediaType: 'video', mediaClass: 'recorded-playback', compact: true, ...(this.reviewTranscript ? { transcript: this.reviewTranscript } : null) });
+    this.reviewViewer.mount(host);
+  }
+
+  unmountReviewViewer() {
+    try { this.reviewViewer?.unmount(); } catch { /* host already gone with the redraw */ }
+    this.reviewViewer = null;
+  }
+
+  setTranscribeStatus(message) {
+    this.transcribeStatus = message;
+    const el = this.overlay?.querySelector('[data-transcribe-status]');
+    if (el) el.textContent = message;
+  }
+
+  /** Stops a running transcription and forgets any transcript: used when the take goes away or the recorder closes. */
+  cancelTranscribe() {
+    try { this.transcribeAbort?.abort(); } catch { /* already stopped */ }
+    this.transcribeAbort = null;
+  }
+
+  /**
+   * Transcribes the take with Whisper in this browser (src/lib/captionStudio/transcribeClient.js, which asks before
+   * downloading the speech model). Nothing is uploaded, nothing is saved, and the server transcriber is never used.
+   * The whole take is transcribed, because the viewer's timeline is the untrimmed take.
+   */
+  async transcribeTake() {
+    if (this.transcribeAbort || !this.recordedBlob) return;
+    const controller = new AbortController();
+    this.transcribeAbort = controller;
+    this.rerender();
+    this.setTranscribeStatus('Starting on this device…');
+    try {
+      const [{ transcribeInBrowser }, { transcriptLines }] = await Promise.all([
+        import('../../lib/captionStudio/transcribeClient.js'),
+        import('../../lib/outreach/transcript.js'),
+      ]);
+      const { captions } = await transcribeInBrowser(this.getPreviewUrl(), {
+        signal: controller.signal,
+        onProgress: (p) => this.setTranscribeStatus(p?.stage === 'download' ? `Downloading the speech model… ${Math.round((p.progress || 0) * 100)}%` : 'Transcribing on this device…'),
+      });
+      if (this.destroyed || this.transcribeAbort !== controller) return; // closed, retaken or stopped while it ran
+      const lines = transcriptLines(captions);
+      if (!lines.length) { this.transcribeAbort = null; this.rerender(); this.setTranscribeStatus('No speech was found in this take.'); return; }
+      this.reviewTranscript = { lang: 'en', lines, translations: {} };
+      this.transcribeAbort = null;
+      this.rerenderKeepingPlace();
+      this.setTranscribeStatus(`Transcript ready: ${lines.length} lines. Open Chapters in the viewer to search or jump.`);
+    } catch (err) {
+      if (this.destroyed || (this.transcribeAbort && this.transcribeAbort !== controller)) return;
+      this.transcribeAbort = null;
+      const msg = String(err?.message || '');
+      const text = err?.name === 'AbortError'
+        ? (/declined/i.test(msg) ? 'The speech model was not downloaded, so nothing was transcribed. You can try again any time.' : 'Stopped.')
+        : /no audio/i.test(msg) ? 'This take has no audio to transcribe.' : "Couldn't transcribe this take on this device.";
+      this.rerender();
+      this.setTranscribeStatus(text);
+    }
+  }
+
+  /** Redraws the review (which re-binds the trim controls to the new viewer) and puts playback back where it was. */
+  rerenderKeepingPlace() {
+    const old = this.overlay?.querySelector('video.recorded-playback');
+    const t = old ? old.currentTime : 0;
+    this.rerender();
+    const next = this.overlay?.querySelector('video.recorded-playback');
+    if (next && t > 0) next.addEventListener('loadedmetadata', () => { try { next.currentTime = t; } catch { /* not seekable yet */ } }, { once: true });
+  }
+
   setupEventListeners() {
     super.setupEventListeners();
     const on = (sel, ev, fn) => this.overlay.querySelector(sel)?.addEventListener(ev, fn);
     const onAll = (sel, ev, fn) => this.overlay.querySelectorAll(sel).forEach((el) => el.addEventListener(ev, (e) => fn(el, e)));
 
+    on('[data-action="transcribe"]', 'click', () => this.transcribeTake());
+    on('[data-action="transcribe-cancel"]', 'click', () => this.transcribeAbort?.abort());
     on('[data-action="delete-take"]', 'click', () => this.discardTake());
     on('[data-action="restart-take"]', 'click', () => this.discardTake({ restart: true }));
     on('[data-action="spotlight"]', 'click', () => this.toggleSpotlight());
@@ -779,10 +882,12 @@ export class RecorderModal extends BaseModal {
     on('[data-action="pause"]', 'click', () => this.pauseRecording());
     on('[data-action="resume"]', 'click', () => this.resumeRecording());
     on('[data-action="stop"]', 'click', () => this.stopRecording());
+    on('[data-action="monitor"]', 'click', () => this.toggleMonitorWindow());
     on('[data-action="discard"]', 'click', () => this.discardRecording());
     on('[data-action="save"]', 'click', () => this.saveRecording());
     on('[data-action="use-recording"]', 'click', () => this.useRecording());
 
+    this.mountReviewViewer(); // creates the .recorded-playback <video> the trim controls below look for
     const trimStart = this.overlay.querySelector('[data-trim-start]');
     const trimEnd = this.overlay.querySelector('[data-trim-end]');
     const seek = (t) => { const v = this.overlay.querySelector('.recorded-playback'); if (v && Number.isFinite(t)) { try { v.currentTime = t; } catch { /* not ready */ } } };
@@ -910,6 +1015,7 @@ export class RecorderModal extends BaseModal {
   // Before recording it listens to its own microphone stream (with the chosen device and switches);
   // while recording it listens to the take's own sound.
   paintMeter(level, peak, clipped = false) {
+    if (this.monitor) this.paintMonitor(level, clipped);
     this.overlay?.querySelectorAll('[data-mic-level]').forEach((el) => {
       el.style.width = `${Math.round(level * 100)}%`;
       el.style.background = clipped ? '#ef4444' : level > 0.85 ? '#f5a524' : '#2fb344';
@@ -1145,8 +1251,24 @@ export class RecorderModal extends BaseModal {
     this.releaseMeter();
     if (this.micTestUrl) { URL.revokeObjectURL(this.micTestUrl); this.micTestUrl = null; }
     try {
-      const sources = await this.buildSources();
+      let sources = await this.buildSources();
+      // Register what was acquired first, so closing the window during any later step can still release the camera and microphone.
       this.liveStreams = sources.map(s => s.stream);
+      this.levelerStops?.forEach((f) => f()); this.levelerStops = [];
+      if (this.audio.voiceLeveler && sources.some((s) => s.stream?.getAudioTracks?.().length)) {
+        try {
+          const { levelSources } = await import('../../lib/recorder/levelStream.js');
+          const leveled = await levelSources(sources);
+          if (this.destroyed) { leveled.stops.forEach((f) => f()); this.stopAllStreams(); return; }
+          sources = leveled.sources; this.levelerStops = leveled.stops;
+          this.liveStreams = sources.map(s => s.stream);
+          if (leveled.failed) this.notice = 'Even out my voice is not available in this browser, so this take uses your normal sound.';
+        } catch {
+          // The optional module would not load: carry on with the normal sound rather than lose the take.
+          this.notice = 'Even out my voice is not available right now, so this take uses your normal sound.';
+        }
+      }
+      if (this.destroyed) { this.stopAllStreams(); return; }
       this.hasAudio = sources.some(s => s.stream.getAudioTracks().length > 0);
       if (this.micEnabled && !this.hasAudio) this.notice = 'Microphone was unavailable, so this take has no sound.';
       this.liveCam = sources.find(s => s.prefix === 'webcam')?.stream || null;
@@ -1168,9 +1290,11 @@ export class RecorderModal extends BaseModal {
       }
 
       const { startSession } = await import('../../lib/recorder/session.js');
+      if (this.destroyed) { this.stopAllStreams(); return; }
       this.session = await startSession(sources);
       // Like Recorder: when any track ends (e.g. the browser's "Stop sharing" button), stop everything.
-      for (const s of this.liveStreams) for (const t of s.getTracks()) t.addEventListener('ended', () => { if (this.isRecording) this.stopRecording(); }, { once: true });
+      // A leveled stream has a processed track, so also watch the original microphone: if it is unplugged, the take stops instead of recording silence.
+      for (const s of this.liveStreams) for (const t of [...s.getTracks(), ...(s.sourceTracks || [])]) t.addEventListener('ended', () => { if (this.isRecording) this.stopRecording(); }, { once: true });
 
       this.isRecording = true;
       this.isPaused = false;
@@ -1189,6 +1313,7 @@ export class RecorderModal extends BaseModal {
         if (!this.isPaused) {
           this.recordingTime++;
           this.overlay?.querySelectorAll('.rec-time').forEach((el) => { el.textContent = this.formatTime(this.recordingTime); });
+          this.paintMonitor();
         }
       }, 1000);
       this.rerender();
@@ -1215,6 +1340,29 @@ export class RecorderModal extends BaseModal {
     }
   }
 
+  // The floating recording controls (src/lib/recorder/monitorWindow.js). One floating window per tab, so opening these
+  // closes the floating script, and the other way round.
+  async toggleMonitorWindow() {
+    if (this.monitorWin) { this.closeMonitorWindow(); this.rerender(); return; }
+    if (this.pipWin) this.closePrompterWindow();
+    const opened = await openMonitorWindow({ onStop: () => this.stopRecording(), onPause: () => this.pauseRecording(), onResume: () => this.resumeRecording() });
+    if (!opened) return;
+    this.monitorWin = opened.win; this.monitor = opened.monitor;
+    opened.win.addEventListener('pagehide', () => { this.monitorWin = null; this.monitor = null; if (!this.destroyed) this.rerender(); });
+    this.paintMonitor();
+    this.rerender();
+  }
+
+  closeMonitorWindow() {
+    try { this.monitorWin?.close(); } catch { /* gone */ }
+    this.monitorWin = null; this.monitor = null;
+  }
+
+  paintMonitor(level = this.lastLevel || 0, clipped = this.lastClipped || false) {
+    this.lastLevel = level; this.lastClipped = clipped;
+    this.monitor?.update({ seconds: this.recordingTime || 0, level, clipped, paused: !!this.isPaused });
+  }
+
   pauseRecording() {
     if (!this.session || this.isPaused) return;
     this.session.pause();
@@ -1223,6 +1371,7 @@ export class RecorderModal extends BaseModal {
     this.activeSince = null;
     this.prompterClock.pause();
     this.prompterRunning = false;
+    this.paintMonitor();
     this.rerender();
   }
 
@@ -1233,12 +1382,14 @@ export class RecorderModal extends BaseModal {
     this.activeSince = performance.now();
     this.prompterClock.start();
     this.prompterRunning = true;
+    this.paintMonitor();
     this.rerender();
   }
 
   async stopRecording() {
     if (!this.session || this.stopping) return;
     this.stopping = true;
+    this.closeMonitorWindow();
     this.stopFollowing();
     if (this.spotlightOn()) this.spotlights[this.spotlights.length - 1].end = this.takeSeconds();
     this.takeLength = this.takeSeconds();
@@ -1264,6 +1415,12 @@ export class RecorderModal extends BaseModal {
       } else {
         this.trackBlobs = {};
         this.recordedBlob = blobs.audio || blobs.webcam || blobs.display || null;
+      }
+      // MediaRecorder leaves the length out of WebM files: write it in, so a downloaded take seeks
+      // and shows its length everywhere (unchanged for MP4 or a file that cannot be patched safely).
+      if (this.recordedBlob) {
+        const { withWebmDuration } = await import('../../lib/recorder/webmDuration.js');
+        this.recordedBlob = await withWebmDuration(this.recordedBlob, (this.recordingTime || 0) * 1000);
       }
     } catch (err) {
       console.error('Stopping the recording failed:', err);
@@ -1311,6 +1468,8 @@ export class RecorderModal extends BaseModal {
 
   stopAllStreams() {
     this.liveCam = null;
+    this.levelerStops?.forEach((f) => f());
+    this.levelerStops = [];
     this.annotator?.stop();
     this.annotator = null;
     [...(this.liveStreams || []), ...(this.extraStreams || []), this.webcamStream].forEach((s) => {
@@ -1328,6 +1487,10 @@ export class RecorderModal extends BaseModal {
   // screen capture, otherwise the browser's recording indicators stay on.
   destroy() {
     this.destroyed = true;
+    this.cancelTranscribe();
+    this.reviewTranscript = null;
+    this.unmountReviewViewer();
+    this.closeMonitorWindow();
     this.counting?.cancel();
     clearInterval(this.recordingInterval);
     this.releaseWake?.();
@@ -1361,6 +1524,9 @@ export class RecorderModal extends BaseModal {
 
   // Retake: back to the camera, ready to record again.
   discardRecording() {
+    this.cancelTranscribe();
+    this.reviewTranscript = null;
+    this.transcribeStatus = '';
     this.recordedBlob = null;
     this.trackBlobs = {};
     this.trim = { start: 0, end: null };

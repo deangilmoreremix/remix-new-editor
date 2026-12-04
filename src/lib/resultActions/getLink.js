@@ -60,10 +60,10 @@ async function stillThere(url, verify) {
 }
 
 /**
- * @param {object} o { url, kind, title, durationHint, deps } - deps are for tests:
+ * @param {object} o { url, kind, title, durationHint, chapters, deps } - deps are for tests:
  *   { ownerKey, guestSalt, copy, getClient, signedIn, probe, cache, verifyFile }
  */
-export async function getLink({ url, kind = 'video', title = 'AI video', durationHint, deps = {} } = {}) {
+export async function getLink({ url, kind = 'video', title = 'AI video', durationHint, chapters, deps = {} } = {}) {
   if (!url) throw new LinkError('no_url', 'There is no result to link yet.');
   const isIn = deps.signedIn ?? isSignedIn;
   const signedIn = !!isIn();
@@ -107,7 +107,7 @@ export async function getLink({ url, kind = 'video', title = 'AI video', duratio
       if (!page) {
         const probe = durationHint ? { duration: durationHint } : await (deps.probe || probeVideo)(fileUrl);
         if (!probe?.duration) throw new Error('the video could not be read to build a page');
-        const project = preparePublishProject(buildMinimalProject({ fileUrl, title, durationSec: probe.duration, width: probe.width, height: probe.height }), { title });
+        const project = preparePublishProject(buildMinimalProject({ fileUrl, title, durationSec: probe.duration, width: probe.width, height: probe.height, chapters }), { title });
         await publishVideo(client, { id, project });
         page = id;
         canonical = null;

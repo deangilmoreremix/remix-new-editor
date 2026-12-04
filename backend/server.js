@@ -22,6 +22,7 @@ import giphyProxyService from './services/giphyProxyService.js';
 import templateService from './services/templateService.js';
 import openmontageProxy from './services/openmontageProxy.js';
 import { installVidBee } from './services/vidbeeProxy.js';
+import { createMediaDownloadRouter } from './services/mediaDownloadProxy.js';
 import { auth, optionalAuth } from './middleware/auth.js';
 import chatRouter from './routes/chat.js';
 import setupChatWebSocket from './websocket/chat.js';
@@ -60,6 +61,8 @@ const giphySearchLimiter = rateLimit({ windowMs: 60 * 1000, max: 30, standardHea
 //   - DirectorPage (frontend) wraps fetch calls with withRetry (maxAttempts=3)
 //     and shows user-facing toast notifications on each retry.
 //   - No additional express retry middleware is needed; services own retry.
+// OpenGrab media downloader (feature-flagged: MEDIA_DOWNLOADER=opengrab). Server-to-server to services/opengrab-worker.
+app.use('/api/media-download', createMediaDownloadRouter({ auth }));
 app.use('/api/ai-agent', optionalAuth, aiAgentService);
 app.use('/api/scene-detection', optionalAuth, sceneDetectionService);
 app.use('/api/semantic-search', optionalAuth, semanticSearchService);

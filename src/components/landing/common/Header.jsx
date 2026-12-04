@@ -12,6 +12,7 @@
 // navigation in-app.
 import { navigate } from "../../../lib/router.js";
 import { guideHrefFor } from '../guideLinks.js';
+import { createSmartVidLogo } from '../../brand/SmartVidLogo.js';
 
 // The standalone landing route never calls initRouter() (src/main.js returns
 // early before the app shell is built), so the in-app navigate() is a no-op
@@ -61,17 +62,13 @@ const NAV_ITEMS = [
   { label: 'Upscale',       route: 'upscale' },
   { label: 'Audio',         route: 'audio' },
   { label: 'Avatar',        route: 'avatar' },
-  { label: 'Training',      route: 'training' },
   { label: 'Video Tools',   route: 'videotools' },
   { label: 'Render',        route: 'render' },
   { label: 'Director',      route: 'director' },
   { label: 'Timeline',      route: 'timeline' },
-  { label: 'Chat',          route: 'chat' },
   { label: 'Commercial',    route: 'commercial' },
   { label: 'Templates',     route: 'templates' },
   { label: 'Library',       route: 'library' },
-  { label: 'Community',     route: 'community' },
-  { label: 'Assist',        route: 'assist' },
   { label: 'AI VFX',        route: 'ai-vfx' },
   { label: 'Apps',          route: 'apps', isNew: true },
 ];
@@ -170,6 +167,9 @@ export function LandingHeader() {
     a.textContent = item.label;
     rightActions.appendChild(a);
   });
+
+  // The animated SmartVid logo in the top-right corner (plays on load and again on hover).
+  rightActions.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
 
   nav.appendChild(rightActions);
   header.appendChild(nav);

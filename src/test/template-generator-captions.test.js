@@ -253,7 +253,7 @@ describe('Preview step — styled captions panel', () => {
   afterEach(() => { vi.clearAllMocks(); document.body.innerHTML = ''; });
   const open = (extra = {}) => {
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), ...extra });
-    m.open(); Object.assign(m.s, wizard()); m.s.started = true; m.s.step = STEPS.PREVIEW; m.ui.openPanels = { captions: true }; m.paint();
+    m.open(); Object.assign(m.s, wizard()); m.s.started = true; m.s.step = STEPS.VOICE; m.ui.openPanels = { captions: true }; m.paint();
     return m;
   };
 
@@ -352,7 +352,7 @@ describe('Preview step — engines and automatic captions', () => {
   afterEach(() => { vi.clearAllMocks(); document.body.innerHTML = ''; });
   const open = (extra = {}) => {
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), ...extra });
-    m.open(); Object.assign(m.s, wizard()); m.s.started = true; m.s.step = STEPS.PREVIEW; m.ui.openPanels = { captions: true }; m.paint();
+    m.open(); Object.assign(m.s, wizard()); m.s.started = true; m.s.step = STEPS.VOICE; m.ui.openPanels = { captions: true }; m.paint();
     return m;
   };
 

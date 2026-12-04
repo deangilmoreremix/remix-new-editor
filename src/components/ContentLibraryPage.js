@@ -4,10 +4,11 @@ import { createSafeVideo, createSafeImage, safeSetText } from '../lib/security.j
 import { listContentLibrary, saveContentLibraryEntry, deleteFromContentLibrary } from '../lib/contentLibrary.js';
 import { showToast } from '../lib/loading.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 export function ContentLibraryPage() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden';
+  container.className = 'studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-hidden';
 
   let activeFilter = 'all';
   let searchQuery = '';
@@ -54,6 +55,7 @@ export function ContentLibraryPage() {
     });
   };
   controls.appendChild(pexelsBtn);
+  controls.appendChild(createStudioVideoPagesButton({ studioId: 'content-library' }));
 
   topBar.appendChild(controls);
   container.appendChild(topBar);
@@ -95,7 +97,7 @@ export function ContentLibraryPage() {
 
   // Grid area
   const gridArea = document.createElement('div');
-  gridArea.className = 'flex-1 overflow-y-auto px-4 md:px-8 pb-8';
+  gridArea.className = 'studio-short-body flex-1 overflow-y-auto px-4 md:px-8 pb-8';
   container.appendChild(gridArea);
 
   // Preview overlay

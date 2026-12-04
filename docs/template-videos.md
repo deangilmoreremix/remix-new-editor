@@ -60,3 +60,8 @@ Paste this into the other app's `CLAUDE.md` / docs so it knows where to look:
 
 To refresh the catalog after changing the library: `node scripts/generate-template-video-library.mjs`, then re-upload `catalog.json` and
 `README.txt` with `node scripts/upload-template-videos.mjs` (needs `SUPABASE_SERVICE_ROLE_KEY`; it only writes to `demo-template-videos`).
+
+## Bucket cleanup
+Nothing in `clips/` or `posters/` is retired: the 17 objects dropped from the first 184-clip library after the early audits are back in the
+539-clip library as **Has logo** clips (and are used by both modals), so do not delete them. The only leftover to clean up is the disabled Edge Function
+`demo-templates-import` (Supabase dashboard → Edge Functions), which only returns 410.

@@ -3,6 +3,7 @@ import { getStudioThumbnail, getHeroThumbnail, createThumbnailImg } from '../lib
 import { NAV_GROUPS } from '../lib/studioRoutes.js';
 import { COLLAB_APPS } from '../lib/collabSuite.js';
 import { getStudioIcon } from '../lib/studioRoutes.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const CORE_STUDIOS = [
   { id: 'image', name: 'Image Studio', description: 'Generate images with 20+ AI models', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>', badge: '20+ models', color: 'bg-primary/10 text-primary border-primary/20' },
@@ -44,7 +45,7 @@ const MENU_APPS = [
   { id: 'director', name: 'Director', description: 'AI editor that cuts and directs your footage', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6l4-4h4l4 4"/><path d="M2 6h20v14a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>', badge: 'AI Editor', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
   { id: 'timeline', name: 'Timeline Editor', description: 'Multi-track timeline for editing and rendering', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/></svg>', badge: 'Editor', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
   { id: 'workbench', name: 'Workbench', description: 'Node-based workspace to chain generations together', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="13" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>', badge: 'Workflow', color: 'bg-violet-500/10 text-violet-400 border-violet-500/20' },
-  { id: 'smartwarmupai', name: 'SmartWarmupAI', description: 'Email warmup, cold outreach, inbox, CRM and reply automations', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
+  { id: 'smartwarmupai', name: 'SmartWarmupAI', description: 'Email warmup, cold outreach, inbox, CRM and reply automations', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' , extraLink: { label: 'Feature pages →', href: '/email-warmup/' } },
   { id: 'website-builder', name: 'Website Builder', description: 'Generate and publish a site from a prompt', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="2" y1="7" x2="22" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/></svg>', badge: 'Websites', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
   { id: 'library', name: 'Library', description: 'Everything you have generated, in one place', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>', badge: 'My work', color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
   { id: 'content-library', name: 'Content', description: 'Browse and reuse your saved content', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>', badge: 'My work', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
@@ -100,7 +101,9 @@ export function AppsHub() {
     </span>
     <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-3">Every creative tool, one place</h1>
     <p class="text-white/50 text-sm md:text-base max-w-xl mb-8">Studios, effects, editors and AI apps. Pick one and start creating.</p>
-    <button type="button" data-apps-guide class="mb-8 text-sm font-bold text-primary hover:underline">New here? Open the Get started guide &rarr;</button>
+    <div class="mb-8 flex items-center justify-center gap-3 flex-wrap" data-apps-actions>
+      <button type="button" data-apps-guide class="text-sm font-bold text-primary hover:underline">New here? Open the Get started guide &rarr;</button>
+    </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-4xl text-left">
       ${[
         ['1', 'Choose an app', 'Image, video, cinema, audio and more — each studio is tuned for one job.'],
@@ -115,6 +118,7 @@ export function AppsHub() {
     </div>
   `;
   heroSection.querySelector('[data-apps-guide]').onclick = () => navigate('guide');
+  heroSection.querySelector('[data-apps-actions]').appendChild(createStudioVideoPagesButton({ studioId: 'apps' }));
   inner.appendChild(heroSection);
 
   const searchWrapper = document.createElement('div');
@@ -222,7 +226,6 @@ export function createSection(title, items, isStudio = false) {
       ${item.badge ? `<div class="text-[10px] font-bold text-muted mt-1 ml-11">${item.badge}</div>` : ''}
     `;
     card.appendChild(content);
-
     card.onclick = item.onClick;
     card.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -230,7 +233,21 @@ export function createSection(title, items, isStudio = false) {
         item.onClick();
       }
     };
-    grid.appendChild(card);
+    if (item.extraLink) {
+      // A second link (e.g. SmartWarmupAI's public feature pages) sits beside the card, not inside it, so no interactive
+      // element is nested in the role="button" card. The wrapper carries the search text so filtering hides both together.
+      const holder = document.createElement('div');
+      holder.dataset.searchable = card.dataset.searchable;
+      delete card.dataset.searchable;
+      const extra = document.createElement('a');
+      extra.href = item.extraLink.href;
+      extra.textContent = item.extraLink.label;
+      extra.className = 'block text-[11px] font-bold text-primary hover:underline px-1 pt-1.5';
+      holder.append(card, extra);
+      grid.appendChild(holder);
+    } else {
+      grid.appendChild(card);
+    }
   });
 
   section.appendChild(grid);

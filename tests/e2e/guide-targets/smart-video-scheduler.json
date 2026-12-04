@@ -2,8 +2,8 @@
   "calendar-tab": {
     "selector": "button:text-is(\"Calendar\")"
   },
-  "schedule-tab": {
-    "selector": "button:text-is(\"Publish\")",
+  "publish-tab": {
+    "selector": "button:text-is(\"Schedule\")",
     "click": true
   },
   "analytics-tab": {

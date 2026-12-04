@@ -67,7 +67,7 @@ export const RETIRED_ROUTES = {
   assist: 'apps',
   community: 'explore',
   'pexels-media': 'library',
-  'video-pages': 'library',   // Video Pages is a modal now (Library > My Video Pages, the header button, or any studio's Create landing page)
+  'video-pages': 'library',   // Video Pages is a modal now (Library > My Video Pages, or any studio's inline Video Pages button)
 };
 
 const pageLoaders = {
@@ -176,6 +176,7 @@ export const isKnownPage = (page) => typeof page === 'string' && (page.startsWit
 
 let currentPage = null;
 let currentPageEl = null;
+let videoPagesFallback = null;
 let contentArea = null;
 let onNavigateCallback = null;
 let isNavigating = false;
@@ -226,6 +227,8 @@ export async function navigate(page, params = {}, opts = {}) {
 
   currentPageEl?.cleanup?.();
   currentPageEl = null;
+  videoPagesFallback?.stop();
+  videoPagesFallback = null;
   contentArea.innerHTML = '';
 
   const loading = document.createElement('div');
@@ -255,6 +258,14 @@ export async function navigate(page, params = {}, opts = {}) {
     contentArea.innerHTML = '';
     contentArea.appendChild(element);
     currentPageEl = element;
+    // Every studio gets a Video Pages button: this adds one where the studio does not show its own.
+    if (pageLoaders[academyKey(page)] || page.startsWith('template/')) {
+      import('../components/studio/videoPagesFallback.js')
+        .then(({ mountVideoPagesFallback }) => {
+          if (currentPageEl === element && !videoPagesFallback) videoPagesFallback = mountVideoPagesFallback(contentArea, page);
+        })
+        .catch(() => { /* the studio still works without it */ });
+    }
   } catch (err) {
     contentArea.innerHTML = '';
     currentPageEl?.cleanup?.();

@@ -1,15 +1,6 @@
-# Remotion Prompt to Motion Graphics
+# Animation Agent
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
-</p>
-
-AI-powered motion graphics generator that transforms natural language prompts into Remotion code.
+AI-powered animation generator that turns natural language prompts into live, renderable animations.
 
 ## Architecture
 

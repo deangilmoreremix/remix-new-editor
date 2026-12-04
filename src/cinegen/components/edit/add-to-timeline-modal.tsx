@@ -29,7 +29,8 @@ type Tab = AddModalTab;
 
 // The hover-help layer also opens a card when a field gets keyboard focus. These two fields are focused automatically, so a help card would pop up
 // over the cards every time a tab opens; their labels are constants (not literals) so no help entry is looked up for them.
-const SEARCH_LABEL = 'Search';
+// not plain 'Search': the hover-help layer has an entry for that word and would pop a card over the cards when this field is auto-focused
+const SEARCH_LABEL = 'Search the catalog';
 const PHONE_LABEL = 'Phone number';
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const SECTIONS: Array<{ tab: CatalogTab; title: string }> = [
@@ -143,6 +144,7 @@ export function AddToTimelineModal({ onClose, actions }: { onClose: () => void; 
       <style>{CARD_CSS}</style>
       <ModalShell
         title={MODAL_TITLE}
+        ariaLabel="Add to timeline window" // not the bare title: the hover-help layer has an entry for "Add to timeline" (the lane button) and would pop it over the window
         subtitle="Animations, motion graphics, overlays, forms and end screens. Hover a card to preview it, click to place it at the playhead, then edit it in the panel."
         icon="＋"
         width="min(1480px, 96vw)"

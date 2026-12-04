@@ -29,6 +29,7 @@ import type {
 import type React from 'react'
 import type { PreviewInputProps } from './preview/types'
 import { PersonalizationComposition } from './preview/PersonalizationComposition'
+import { keepViewerAdjustments, stripViewerOverride } from './preview/viewerOverride'
 import { totalDurationInFrames } from './preview/presets'
 import {
   PERSONALIZATION_COMPOSITION_ID,
@@ -40,6 +41,9 @@ import {
   type WebExportPlan,
   type WebRenderCodecSupport,
 } from './finalOutput'
+
+const REMOTION_LICENSE_KEY: string =
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY || 'free-license'
 
 /** Video codecs the export engine can ask the renderer for. */
 export type WebExportVideoCodec = 'h264' | 'vp9' | 'vp8'
@@ -67,6 +71,11 @@ export interface WebExportOptions {
   onProgress?: (progress: number) => void
   /** Aborting cancels the render and releases the renderer. */
   signal?: AbortSignal
+  /**
+   * Only when the person ticked "Include my changes in the download": keep their (sanitised) viewing-only picture, caption
+   * and cover changes in the file. Default false: the file is exactly the project's design.
+   */
+  applyViewerAdjustments?: boolean
 }
 
 export interface WebExportSuccess {
@@ -127,6 +136,7 @@ type LoadedWebRenderer = {
     videoCodec: WebRendererVideoCodec
     audioCodec: WebRendererAudioCodec | null
     muted: boolean
+    licenseKey: string
     signal: AbortSignal
     onProgress: (progress: RendererProgress) => void
   }) => Promise<RendererResult>
@@ -245,6 +255,19 @@ function renderBlocksNewOne(): boolean {
 }
 
 /** True while an export is running. */
+/**
+ * Lets another renderer (a single-frame capture) share the export's "one render at a time" rule without touching
+ * the export itself. Returns null while a render is running or still unwinding; otherwise the caller owns the slot
+ * until it calls `release()`.
+ */
+export function claimRenderSlot(): { controller: AbortController, release: () => void } | null {
+  if (renderBlocksNewOne()) return null
+  const controller = new AbortController()
+  activeController = controller
+  cancelRequestedAt = 0
+  return { controller, release: () => { if (activeController === controller) activeController = null } }
+}
+
 export function isExportActive(): boolean {
   return activeController !== null
 }
@@ -337,7 +360,8 @@ export async function exportPersonalizedVideo(
 
   // The web renderer cannot draw SVG images, so SVG logos and photos are
   // turned into PNGs first; the preview already shows them either way.
-  const inputProps = await rasterizeSvgImages(rawInputProps)
+  // A viewer's own picture/caption adjustments are viewing-only and must never be rendered into a file.
+  const inputProps = await rasterizeSvgImages(options.applyViewerAdjustments ? keepViewerAdjustments(rawInputProps) : stripViewerOverride(rawInputProps))
   const settings = inputProps.settings
   const width = evenDimension(settings?.width ?? 0)
   const height = evenDimension(settings?.height ?? 0)
@@ -470,6 +494,9 @@ export async function exportPersonalizedVideo(
       videoCodec: plan.profile.videoCodec,
       audioCodec: plan.audioCodec,
       muted: plan.muted,
+      // Remotion 4.x asks every web render for a licence key. A company licence can be supplied through
+      // VITE_REMOTION_LICENSE_KEY; otherwise the free licence applies (same as the recorder and export runner).
+      licenseKey: REMOTION_LICENSE_KEY,
       signal: controller.signal,
       onProgress: (progress) => {
         onProgress?.(clampProgress(progress.progress))

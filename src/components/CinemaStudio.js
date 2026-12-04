@@ -38,6 +38,7 @@ import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { createAttachmentToolbar } from '../lib/attachmentToolbar.js';
 import { getCharacterReference, saveCharacterReference } from '../lib/characterConsistency.js';
 import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 // Camera movements promised by the Cinema Studio intro copy
 // ("Select camera movement … dolly, crane, orbit, FPV drone").
@@ -70,7 +71,7 @@ const FILM_LOOKS = {
 
 export function CinemaStudio() {
     const container = document.createElement('div');
-    container.className = 'w-full h-full flex flex-col items-center justify-start bg-app-bg relative overflow-hidden';
+    container.className = 'w-full h-full flex flex-col items-center justify-start bg-app-bg relative overflow-y-auto overflow-x-hidden custom-scrollbar';
   mountStudioChrome(container, { currentRoute: 'cinema' });
 
     // --- State ---
@@ -334,7 +335,8 @@ export function CinemaStudio() {
 
     // 1. Input Area
     const inputRow = document.createElement('div');
-    inputRow.className = 'flex items-start gap-5 px-2';
+    // Phones and tablets: wrap, with the prompt on its own full-width line; lg and up stay one row.
+    inputRow.className = 'flex flex-wrap lg:flex-nowrap items-start gap-3 lg:gap-5 px-2';
 
 
 
@@ -342,7 +344,7 @@ export function CinemaStudio() {
     const textarea = document.createElement('textarea');
     textarea.setAttribute('data-studio-prompt', '');
     textarea.placeholder = 'Describe your scene - use @ to add characters & props';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full lg:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.style.height = 'auto'; // Auto-grow check
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Cinema prompt');
@@ -411,6 +413,8 @@ export function CinemaStudio() {
       </button>
       <div class="overflow-menu__panel">
         <button type="button" class="overflow-menu__item" data-enhance="gtm">🎯 GTM Boost</button>
+        <button type="button" class="overflow-menu__item" data-enhance="recipe">📋 Recipes</button>
+        <button type="button" class="overflow-menu__item" data-enhance="prompts">📚 Prompts</button>
       </div>
     `;
     const enhanceTrigger = enhanceMenu.querySelector('.overflow-menu__trigger');
@@ -450,6 +454,18 @@ export function CinemaStudio() {
               textarea.focus();
             }, { basePrompt: textarea.value });
           }).catch((err) => console.error('[CinemaStudio] GTM Boost failed:', err));
+        } else if (action === 'recipe') {
+          openRecipeModal({ studio: 'cinema', basePrompt: textarea.value.trim() })
+            .catch((err) => console.error('[CinemaStudio] Recipes failed:', err));
+        } else if (action === 'prompts') {
+          openPromptGallery({
+            appTheme: 'cinema-studio',
+            onSelect: (prompt) => {
+              textarea.value = prompt;
+              textarea.dispatchEvent(new Event('input', { bubbles: true }));
+              textarea.focus();
+            }
+          }).catch((err) => console.error('[CinemaStudio] Prompt gallery failed:', err));
         }
         enhanceMenu.classList.remove('is-open');
       });
@@ -548,6 +564,9 @@ export function CinemaStudio() {
       browsePexelsImages({
         title: 'Select Reference Scene',
         studioName: 'Cinema Studio',
+        button: pexelsRefBtn,
+        attribution: 'pexels-cinema-attribution',
+        onRemove: () => uploadPicker.clear(),
         onSelect: (asset) => {
           currentSettings.referenceUrl = asset.src?.large || asset.url;
           // Pexels scenes are not Asset Library rows — drop any previously
@@ -1228,7 +1247,7 @@ export function CinemaStudio() {
 
     // Canvas Controls
     const canvasControls = document.createElement('div');
-    canvasControls.className = 'mt-8 flex gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
+    canvasControls.className = 'mt-8 flex flex-wrap gap-3 opacity-0 transition-opacity delay-500 duration-500 justify-center';
 
     const createActionBtn = (label, primary = false) => {
         const btn = document.createElement('button');
@@ -1307,6 +1326,9 @@ export function CinemaStudio() {
     canvasControls.appendChild(publishBtn);
     const landingBtn = createLandingPageButton({ like: downloadBtn });
     canvasControls.appendChild(landingBtn);
+    const retargetBtn = createRetargetButton({ like: downloadBtn, toast: (m) => showToast(m, 'info') });
+    retargetBtn.hidden = true; // shown for video results only
+    canvasControls.appendChild(retargetBtn);
 
     canvas.appendChild(canvasControls);
 
@@ -1454,6 +1476,8 @@ export function CinemaStudio() {
 
         publishBtn.onclick = () => { const mediaUrl = currentResultUrl; if (mediaUrl) { const isVid = /\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(mediaUrl); openSocialPublish({ mediaUrl, mediaType: isVid ? 'video' : 'image' }); } };
         landingBtn.onclick = () => { const url = currentResultUrl; if (url) void openLandingPageFor({ url, type: /\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(url) ? 'video' : 'image', studio: 'cinema' }); };
+        retargetBtn.hidden = !/\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(String(url));
+        retargetBtn.onclick = () => { const u = currentResultUrl; if (u) void retargetFor({ url: u, type: 'video', studio: 'cinema' }, { toast: (m) => showToast(m, 'info') }); };
         if (/\.(mp4|webm|mov|m4v)(\?|$)|video\//i.test(url)) {
           const captionBtn = document.createElement('button');
           captionBtn.type = 'button';
@@ -1807,7 +1831,7 @@ export function CinemaStudio() {
         },
     });
 
-    const galleryAssets = getAssetsForStudio('cinema');
+    const galleryAssets = getAssetsForStudio('cinema', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'cinema', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

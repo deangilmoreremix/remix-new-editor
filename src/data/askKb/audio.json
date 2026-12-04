@@ -34,7 +34,14 @@
     "Waveform player with Play, Mute, Volume, time display and 'Download Audio'.",
     "Audio Editor with Trim and End sliders, Fade In, Fade Out, Apply Edits and Reset.",
     "History grid of your last 30 results and recovery of jobs still running after a page reload.",
-    "Thumbnail button (square cover art), more-tools menu (GTM Boost, Recipes, Prompts) and Personalize."
+    "Thumbnail button (square cover art), more-tools menu (GTM Boost, Recipes, Prompts) and Personalize.",
+    "Generate Audio button with sign-in, prompt check and a 'Generating...' overlay.",
+    "More tools menu: GTM Boost, Recipes and Prompts to fill the prompt box.",
+    "Personalize: fill {{placeholders}} in the prompt from a chosen contact.",
+    "Thumbnail button: make square cover art for your tracks.",
+    "Attachment toolbar: IMAGE, VIDEO and AUDIO references, with Clear on uploaded tracks.",
+    "Click a history card to reopen that track; results are also saved to the library.",
+    "MiniMax H3 Example Styles rail with Create This Style."
   ],
   "featureExplanations": [
     {
@@ -99,6 +106,55 @@
       "whyToUse": "Do not lose long jobs.",
       "inputRequired": "None.",
       "restrictions": "Stored locally in this browser."
+    },
+    {
+      "feature": "Generate Audio button",
+      "explanation": "The 'Generate Audio' button starts the job. While it runs the button reads 'Generating...' and a 'Generating audio...' overlay covers the page. Before it starts, the studio checks that you are signed in with an active plan; if the model uses a prompt and the box is empty you get 'Please enter a prompt for this model.'. On success the toast 'Audio generated successfully!' appears and the track shows in the waveform player.",
+      "whyToUse": "One click to run the chosen model with every setting you have filled in.",
+      "inputRequired": "A prompt (for models that use one) and, for models that need it, an uploaded audio track.",
+      "restrictions": "Needs sign-in and credits; if you are not signed in the sign-in window opens and the generation continues after you sign in. Some models have no prompt box and do not need one. There is no cancel button while it runs."
+    },
+    {
+      "feature": "Prompt tools menu (More tools)",
+      "explanation": "The three-dot 'More tools' menu next to the prompt box has three items: 'GTM Boost' (opens a prompt helper seeded with your current text and writes the result into the prompt box), 'Recipes' (opens the recipe picker for the audio studio) and 'Prompts' (opens the prompt gallery; choosing one fills the prompt box).",
+      "whyToUse": "Get a ready-made or improved prompt instead of starting from a blank box.",
+      "inputRequired": "None.",
+      "restrictions": "Only fills or replaces the prompt text; you still click Generate Audio. Hidden for models that have no prompt."
+    },
+    {
+      "feature": "Personalize",
+      "explanation": "The 'Personalize' button opens the personalization window (contact finder). When a contact is selected, placeholders such as {{firstName}} written in your prompt are replaced with that contact's details when you generate.",
+      "whyToUse": "Make a personalised voice message or jingle for a specific person without retyping the text.",
+      "inputRequired": "A selected contact and a prompt that uses placeholders.",
+      "restrictions": "Placeholders are replaced only at generation time; the prompt box keeps the placeholder text."
+    },
+    {
+      "feature": "Thumbnail (cover art)",
+      "explanation": "The '🖼 Thumbnail' button opens the thumbnail maker for this studio with a square 1:1 format for audio cover art. Applying an image saves it as this studio's custom thumbnail in your browser; Clear removes it.",
+      "whyToUse": "Give your tracks square cover art for players and social posts.",
+      "inputRequired": "None.",
+      "restrictions": "The thumbnail is stored in this browser only and is not part of the audio file."
+    },
+    {
+      "feature": "Reference attachments (IMAGE, VIDEO, AUDIO)",
+      "explanation": "Under the prompt box a toolbar has IMAGE, VIDEO and AUDIO buttons. Each opens a file picker (IMAGE and VIDEO accept several files) or accepts files dropped on it; a 'Reference uploaded' toast confirms. The audio file is sent as the audio input, the images as reference images and the videos as reference videos. Uploaded audio tracks inside a model's own controls have a 'Clear' button to remove them.",
+      "whyToUse": "Provide source material for models that clone, extend or remix existing sound.",
+      "inputRequired": "A file. Audio uploads are limited to 20MB.",
+      "restrictions": "Only models that understand the reference use it. An audio attachment needs sign-in. Failed uploads show the upload error message."
+    },
+    {
+      "feature": "Reopen a past result",
+      "explanation": "The 'Generation History' grid shows one card per result with the model name and the prompt or title. Clicking a card loads that track into the waveform player and the Audio Editor. Every new result is also added to your shared library so you can send it on to the Workbench.",
+      "whyToUse": "Compare takes and return to an earlier track without regenerating.",
+      "inputRequired": "At least one finished generation.",
+      "restrictions": "The grid keeps the last 30 results in this browser."
+    },
+    {
+      "feature": "MiniMax H3 Example Styles",
+      "explanation": "At the bottom of the page a rail called 'MiniMax H3 Example Styles' ('Examples for this studio - click any clip, or create in this style') shows demo clips. A clip opens a detail window with a 'Create This Style' button that opens this studio pre-filled with that style.",
+      "whyToUse": "Hear what the models can do and start from a working example.",
+      "inputRequired": "None.",
+      "restrictions": "Only appears when example styles exist for this studio."
     }
   ],
   "howToUse": "1. Open Audio Studio from the side menu (#/audio). 2. Use the model picker at the top to choose a model: a music model for songs, a speech model for narration, or a sound-effects model for effects. 3. Type your text in the 'Prompt' box ('Describe the music or speech you want to generate...'). For speech, write the exact words to be spoken. 4. Set the controls that appear: Style (music), Duration (15s/30s/60s/120s), Voice (MiniMax speech), and any model-specific options. 5. For models that need audio, upload an 'Upload audio track' file or drop an audio file on the page. 6. Optionally open Advanced to change Speed for speech. If you want a particular tone or emotion, describe it in the prompt. 7. Click 'Generate Audio'. The button shows 'Generating...' with a loading overlay. 8. When the toast 'Audio generated successfully!' appears, press Play on the waveform, then click 'Download Audio'. 9. Use the Audio Editor (Trim, End, Fade In, Fade Out) if you want, or pick an earlier result from the history grid.",
