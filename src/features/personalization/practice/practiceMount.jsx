@@ -17,6 +17,7 @@ import { STYLE_KINDS, EMPTY_STYLE, REEL_RECIPES, designChoices, styleFromRecipe,
 import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
 import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
+import { trapFocus } from '../../../lib/outreach/focusTrap.js'
 
 const live = new WeakMap() // frame -> { root, host }
 const pending = new WeakSet() // frames whose studio is still opening (metadata is awaited)
@@ -315,6 +316,9 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
+  // Keyboard focus moves into the studio, Tab and Shift+Tab stay inside it, and closing gives focus back to what opened it.
+  const dialogRef = useRef(null)
+  useEffect(() => (studio && dialogRef.current ? trapFocus(dialogRef.current) : undefined), [studio])
   // The studio is a large view over the page; the card itself is too small to edit in.
   const rootStyle = studio
     ? { position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(3,5,8,.96)', display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16, overflow: 'auto', alignItems: 'flex-start', justifyContent: 'center' }
@@ -325,7 +329,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // A transformed card traps `position: fixed`, so the studio is drawn on the page body, not inside the card.
   const wrap = (node) => (studio ? createPortal(node, document.body) : node)
   return wrap(
-    <div style={rootStyle} role={studio ? 'dialog' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
+    <div ref={dialogRef} style={rootStyle} role={studio ? 'dialog' : undefined} aria-modal={studio ? 'true' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
       <div style={stageStyle}>
         {/* The modal's own Before/After viewer: Compare (synced split) or Switch, no provider needed. */}
         <div style={studio ? undefined : { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 6px 6px', boxSizing: 'border-box' }}>
