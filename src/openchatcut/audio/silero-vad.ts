@@ -7,6 +7,9 @@ import * as ort from 'onnxruntime-web/wasm';
 import { registerVadRunner, type VadRunResult } from './vad';
 import type { VadTimeSpan } from '../persist/vadEvidenceStore';
 const MODEL_URL = '/models/silero-vad/silero_vad.onnx';
+// [remix] The .onnx is git-ignored, so a deployed build has no local copy. The MIT model (onnx-community/silero-vad) is fetched from
+// Hugging Face instead, once, and only because the person chose to refine silence with speech detection.
+const REMOTE_MODEL_URL = 'https://huggingface.co/onnx-community/silero-vad/resolve/main/onnx/model.onnx';
 // The ort backend loader + wasm binary sit beside the model in public/ so no
 // node_modules subpath (blocked by the package exports map) is ever imported.
 const WASM_PATH = '/models/silero-vad/';
@@ -28,7 +31,11 @@ function loadSession(): Promise<ort.InferenceSession> {
         mjs: `${WASM_PATH}ort-wasm-simd-threaded.mjs`,
         wasm: `${WASM_PATH}ort-wasm-simd-threaded.wasm`,
       };
-      return ort.InferenceSession.create(MODEL_URL, { executionProviders: ['wasm'] });
+      try {
+        return await ort.InferenceSession.create(MODEL_URL, { executionProviders: ['wasm'] });
+      } catch {
+        return ort.InferenceSession.create(REMOTE_MODEL_URL, { executionProviders: ['wasm'] });
+      }
     })().catch((error) => {
       sessionPromise = null;
       throw error;
@@ -103,7 +110,7 @@ export function vadSpansFromProbabilities(
   return { spans, confidence };
 }
 
-async function runSileroVad(
+export async function runSileroVad(
   samples: Float32Array,
   sampleRate: number,
   threshold: number,

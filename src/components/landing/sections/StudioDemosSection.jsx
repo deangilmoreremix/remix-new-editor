@@ -5,6 +5,7 @@
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
 import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.js';
 import { attachClipPreviews, startClip, stopClip } from '../common/clipPreview.js';
+import { onAnchorClick } from '../common/scrollToSection.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -69,7 +70,10 @@ export function StudioDemosSection() {
             <h3 data-demo-name class="text-xl font-bold text-white"></h3>
             <p data-demo-desc class="text-sm text-gray-400 mt-1"></p>
           </div>
-          <a data-demo-guide href="#" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">Read the full guide →</a>
+          <span class="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <a data-demo-features href="#timeline-editor-demos" hidden class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">See all feature demos →</a>
+            <a data-demo-guide href="#" class="text-sm font-semibold text-cyan-300 hover:text-cyan-200 whitespace-nowrap">Read the full guide →</a>
+          </span>
         </div>
       </div>
 
@@ -89,6 +93,9 @@ export function StudioDemosSection() {
   const nameEl = section.querySelector('[data-demo-name]');
   const descEl = section.querySelector('[data-demo-desc]');
   const guideEl = section.querySelector('[data-demo-guide]');
+  // The Timeline Editor also has one demo clip per feature (the Timeline Editor section below): link to it from its tile.
+  const featuresEl = section.querySelector('[data-demo-features]');
+  featuresEl.addEventListener('click', onAnchorClick('timeline-editor-demos'));
   const picker = section.querySelector('[data-demo-picker]');
   const tabButtons = Array.from(section.querySelectorAll('[data-demo-tab]'));
   let current = null;
@@ -122,6 +129,7 @@ export function StudioDemosSection() {
     nameEl.textContent = `${guide.name} · ${formatDuration(tour.seconds)}`;
     descEl.textContent = guide.shortDescription || '';
     guideEl.href = `/studios/${guide.slug}/`;
+    featuresEl.hidden = guide.slug !== 'timeline-editor';
     markSelected();
   };
 

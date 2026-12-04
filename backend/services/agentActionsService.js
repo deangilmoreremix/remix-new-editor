@@ -146,9 +146,17 @@ async function tryDirector(message, agents) {
     try {
       const r = await fetchWithTimeout(`${DIRECTOR_API_URL}/chat`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(process.env.DIRECTOR_GATE_SECRET ? { 'X-Director-Gate': process.env.DIRECTOR_GATE_SECRET } : {}),
+        },
         body: JSON.stringify({ message, agents }),
       });
+      if (r.status === 401 || r.status === 403) {
+        // The Beam gate refused us: retrying cannot help. `false` (not null) stops withRetryOrNull and the caller falls back.
+        console.warn('[agent-actions:director-api] Director refused the request; check that DIRECTOR_GATE_SECRET matches the Director deployment.');
+        return false;
+      }
       if (!r.ok) return null;
       return await r.json();
     } catch (_) {

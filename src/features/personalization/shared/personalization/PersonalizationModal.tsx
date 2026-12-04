@@ -54,7 +54,7 @@ import { openStatus } from '../../../../../netlify/functions/_personalization/sr
 import { useBusinessEnrichment, mergeCardContacts } from './useBusinessEnrichment'
 import EmailLinkPanel from './EmailLinkPanel'
 import { tokensInText, tokensWithoutDefault } from './emailMergeLink'
-import { DEFAULT_ADVANCED_SECTIONS, useDemoPersonalize } from './DemoPersonalizeProvider'
+import { DEFAULT_ADVANCED_SECTIONS, publishableUrl, useDemoPersonalize } from './DemoPersonalizeProvider'
 import type { AutoFillKey } from './businessContentFromResearch'
 import type { AdvancedEditingSections, AdvancedEditingTab } from './types'
 import {
@@ -90,6 +90,10 @@ import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from './DiscoveredA
 import { ResumeProjectBanner } from './ResumeProjectBanner'
 import { SimpleModeWizard } from './guided/SimpleModeWizard'
 import { OverlayEditor } from './guided/OverlayEditor'
+import { MediaViewerEmbed } from '../../../../components/modals/MediaViewerEmbed'
+import { saveToRemixAssetLibrary } from '../../lib/remixAssetLibrary'
+import { chaptersFromSettings } from '../../lib/chaptersFromSettings'
+import { captionsToTranscript } from '../../lib/captionsToTranscript'
 import { buildPreviewInput } from './guided/buildPreviewInput'
 import { BeforeAfterPreview } from './preview/BeforeAfterPreview'
 import { isOwnedWebsite } from './websiteClassification'
@@ -97,6 +101,7 @@ import { C } from './guided/tokens'
 import { StockMediaPicker } from './StockMediaPicker'
 import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote, FinderFilterBar } from './FinderEnhancements'
 import { applyFinderFilters } from './finderEnhancement'
+import { matchColor } from './finderPalette'
 import type { FinderFilters } from './finderEnhancement'
 
 // ── Design tokens: shared remix palette (see guided/tokens.ts) ──────────────
@@ -1644,6 +1649,8 @@ export default function PersonalizationModal() {
               canPublish={ctx.canPublish}
               publishNote={ctx.publishNote}
               canEditInVideoStudio={ctx.canEditInVideoStudio}
+              captions={ctx.previewSettings?.captions}
+              previewSettings={ctx.previewSettings}
               result={result}
               resultTab={resultTab}
               setResultTab={setResultTab}
@@ -1909,8 +1916,53 @@ export function ResultView(props: any) {
     generateAgain, returnToEditing, retryBranding, outputType, setOutputType, download,
     editInImageStudio, editInVideoStudio, publish,
     sharedMediaCount, isVideo, eligibleModes, mode, setMode,
-    canPublish = true, canEditInVideoStudio = true, publishNote = '',
+    canPublish = true, canEditInVideoStudio = true, publishNote = '', captions, previewSettings,
   } = props
+  // The captions the video was made with become the viewer's transcript (none if it has no captions).
+  const viewerTranscript = useMemo(() => captionsToTranscript(captions), [captions])
+  // Chapters only when this video IS the rendered composition (its layers were added in this browser): then its opening scene,
+  // the video, the end card and a closing scene are real parts of it. A plain AI clip has none, so it gets none.
+  const rendered = (result?.metadata as { exportStatus?: { render?: string } } | undefined)?.exportStatus?.render === 'ok'
+  const viewerChapters = useMemo(() => chaptersFromSettings(previewSettings, { rendered }), [previewSettings, rendered])
+  // "Get share link" publishes a one-clip public watch page, only when the person clicks it.
+  const [share, setShare] = useState<{ busy: boolean; url: string; message: string }>({ busy: false, url: '', message: '' })
+  const getShareLink = useCallback(async () => {
+    // The provider's own rule for "what may leave this browser": an explicitly empty publishUrl (layers or sound could not be
+    // saved with the video) means do not share, even when the result has a web address.
+    const meta = (result?.metadata ?? {}) as Record<string, unknown>
+    const candidate = publishableUrl(result)
+    const web = /^https:\/\//i.test(candidate) ? candidate : ''
+    if (!web) {
+      const blocked = 'publishUrl' in meta
+      setShare({
+        busy: false, url: '',
+        message: blocked
+          ? "This video has no saved copy to share yet, because its layers or sound could not be saved with it. Create the final video again to get a link."
+          : 'This video only exists in this browser right now, so it has no web address to share. Download it, or create the final video again to save a copy.',
+      })
+      return
+    }
+    setShare({ busy: true, url: '', message: 'Creating your link…' })
+    try {
+      const { getLink } = await import('../../../../lib/resultActions/getLink.js')
+      const out = await getLink({ url: web, kind: 'video', title: source?.title || 'Personalized video', chapters: viewerChapters })
+      if (out.watchUrl) setShare({ busy: false, url: out.canonicalUrl || out.watchUrl, message: 'Your public link is ready.' })
+      else setShare({ busy: false, url: '', message: out.pageError || 'The page link could not be created.' })
+    } catch (error) {
+      setShare({ busy: false, url: '', message: (error as { message?: string } | null)?.message || 'The link could not be created. Please try again.' })
+    }
+  }, [result, source, viewerChapters])
+  // "Use this frame" saves the frame as an image in the user's own Asset Library (free storage, signed-in only).
+  const saveFrameToLibrary = useCallback(async ({ blob, time }: { blob: Blob; time: number }) => {
+    const file = new File([blob], `frame-${Math.round(time * 1000)}ms.png`, { type: blob.type || 'image/png' })
+    try {
+      await saveToRemixAssetLibrary(file, { source: 'personalization' })
+    } catch (error) {
+      const signedOut = (error as { code?: string } | null)?.code === 'ASSET_SIGN_IN_REQUIRED'
+      throw new Error(signedOut ? 'Sign in to save this frame to your library.' : 'The frame could not be saved to your library. Please try again.')
+    }
+    return 'Saved to your library.'
+  }, [])
   const emailText = promptState?.edited || promptState?.personalized || promptState?.original || ''
   const emailTokens = useMemo(() => tokensInText(emailText), [emailText])
   const emailNoDefaults = useMemo(() => tokensWithoutDefault(emailText), [emailText])
@@ -2010,16 +2062,24 @@ export function ResultView(props: any) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-white/10 overflow-hidden">
               <div className="p-2 border-b border-white/10"><span className="text-xs font-semibold text-white/40">ORIGINAL</span></div>
-              {source.sourceMedia && <video src={source.sourceMedia} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />}
+              {source.sourceMedia && <MediaViewerEmbed src={source.sourceMedia} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Original video" onUseFrame={saveFrameToLibrary} />}
             </div>
             <div className="rounded-xl border overflow-hidden" style={{ borderColor: C.cyanBorder }}>
               <div className="p-2 border-b" style={{ borderColor: C.cyanBorder }}><span className="text-xs font-semibold" style={{ color: C.cyan }}>PERSONALIZED</span></div>
-              <video src={result.url} controls autoPlay muted playsInline loop className="w-full" style={{ maxHeight: '50vh' }} />
+              <MediaViewerEmbed src={result.url} autoplay loop maxHeight="50vh" className="w-full" ariaLabel="Personalized video" transcript={viewerTranscript} chapters={viewerChapters.length ? viewerChapters : undefined} shareUrl={share.url || undefined} onUseFrame={saveFrameToLibrary} />
             </div>
           </div>
+          {share.message && (
+            <p data-testid="share-link-status" role="status" className="text-xs text-white/60">
+              {share.message} {share.url && <a href={share.url} target="_blank" rel="noopener noreferrer" className="underline" style={{ color: C.cyan }}>{share.url}</a>}
+            </p>
+          )}
           <div className="flex flex-wrap gap-2">
             <button onClick={download} className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5">
               <Download size={14} /> Download
+            </button>
+            <button data-testid="get-share-link" onClick={getShareLink} disabled={share.busy} title="Creates a public page for this video. Nothing is published until you click." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold border border-white/10 text-white hover:bg-white/5 disabled:opacity-60">
+              {share.busy ? 'Creating link…' : share.url ? 'Link ready' : 'Get share link'}
             </button>
             {/* Video Studio needs a stored video and a presenter photo (not a
                 video rendered in this browser). */}
@@ -3317,7 +3377,7 @@ function ConfigurationView(props: any) {
                             <span style={ownershipBadgeStyle(business.ownership)}>{ownershipLabel(business.ownership)}</span>
                           )}
                           <div
-                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: C.cyan }}
+                            style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', color: matchColor(business.leadScore) }}
                             title={businessOpportunityTitle(business)}
                           >
                             {Math.round(business.leadScore || 0)}% match
@@ -3540,7 +3600,7 @@ function ConfigurationView(props: any) {
           {/* Selected Business Summary — also shown for the Find My Brand
               workflow, whose result arrives here rather than on a second screen. */}
           {businessSearchMode === 'selected' && selectedBusiness && (
-            <div style={{ marginBottom: 18, padding: 14, border: `1px solid ${C.cyan}`, borderRadius: 10, background: 'rgba(217,255,0,.06)' }}>
+            <div data-testid="pz-selected-business" style={{ marginBottom: 18, padding: 14, border: `1px solid ${C.cyan}`, borderRadius: 10, background: C.panelSoft }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                 <span style={{ color: C.cyan, fontSize: 14 }}>✓</span>
                 <span style={{ color: C.text, fontSize: 12, fontWeight: 700 }}>Selected: {selectedBusiness.name}</span>
@@ -5326,30 +5386,33 @@ function ConfigurationView(props: any) {
           <div
             className="relative"
             style={{
-              aspectRatio: '16 / 10',
+              aspectRatio: source.mediaType === 'video' && source.sourceMedia ? undefined : '16 / 10',
               borderRadius: 13,
               overflow: 'hidden',
               background: 'linear-gradient(rgba(0,0,0,.24), rgba(0,0,0,.38)), linear-gradient(135deg, #3a3a3a, #101010 70%)',
               border: `1px solid ${C.border}`,
             }}
           >
-            {source.aspectRatio && (
+            {source.aspectRatio && !(source.mediaType === 'video' && source.sourceMedia) && (
               <div className="absolute" style={{ right: 10, top: 10, fontSize: 10, padding: '4px 6px', borderRadius: 6, background: 'rgba(0,0,0,.55)' }}>
                 {source.aspectRatio}
               </div>
             )}
             {source.mediaType === 'video' && source.sourceMedia ? (
-              <video
-                src={source.sourceMedia}
-                poster={source.poster || undefined}
-                controls
-                autoPlay
-                muted
-                playsInline
-                loop
-                className="w-full h-full"
-                style={{ maxHeight: '50vh', objectFit: 'contain' }}
-              />
+              <>
+                {source.aspectRatio && (
+                  <div data-testid="source-aspect-ratio" style={{ textAlign: 'right', fontSize: 10, padding: '4px 8px', color: C.muted }}>{source.aspectRatio}</div>
+                )}
+                <MediaViewerEmbed
+                  src={source.sourceMedia}
+                  poster={source.poster || undefined}
+                  autoplay
+                  loop
+                  maxHeight="50vh"
+                  className="w-full"
+                  ariaLabel="Source video"
+                />
+              </>
             ) : source.mediaType === 'image' && source.sourceMedia ? (
               <img
                 src={source.sourceMedia}

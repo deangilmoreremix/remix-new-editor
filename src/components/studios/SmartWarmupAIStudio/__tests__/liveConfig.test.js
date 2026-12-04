@@ -11,10 +11,12 @@ const memory = (data) => ({
   removeItem: (k) => { delete data[k]; },
 });
 
-function load(search, saved = {}) {
+const SIGNED_IN = '__client_uat=1733000000';
+
+function load(search, saved = {}, cookie = SIGNED_IN) {
   const local = { ...saved };
   const session = {};
-  const win = { location: { search } };
+  const win = { location: { search }, document: { cookie } };
   const realLocal = memory(local);
   const realSession = memory(session);
   Object.defineProperty(win, 'localStorage', { configurable: true, enumerable: true, get: () => realLocal });
@@ -44,5 +46,21 @@ describe('SmartWarmupAI live config', () => {
     expect(win.__WARMBLY_ENV__.DEMO).toBe('0');
     win.localStorage.setItem('warmbly-storage', 'live workspace');
     expect(local['warmbly-storage']).toBe('live workspace');
+  });
+
+  it('gives a signed-in visitor the live backend when no flag is set', () => {
+    const { win } = load('');
+    expect(win.__WARMBLY_ENV__).toEqual({ DEMO: '0', HOST_SESSION: '1', API_URL: 'https://smartvid.app/smartwarmupai-api', APP_URL: 'https://smartvid.app' });
+  });
+
+  it('gives a visitor with no SmartVideo session the demo, with no sign-in, even with ?swai_demo=0', () => {
+    for (const search of ['', '?swai_demo=0']) {
+      for (const cookie of ['', 'a=1; __client_uat=0']) {
+        const { win, local } = load(search, { 'warmbly-storage': 'live workspace' }, cookie);
+        expect(win.__WARMBLY_ENV__).toEqual({ DEMO: '1', HOST_SESSION: '0' });
+        expect(win.localStorage.getItem('warmbly-storage')).toBeNull();
+        expect(local['warmbly-storage']).toBe('live workspace');
+      }
+    }
   });
 });

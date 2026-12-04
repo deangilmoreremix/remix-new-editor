@@ -27,7 +27,8 @@ import { segmentizeAll } from './studio/segmentedSelect.js';
 import { WORKBENCH_THEME } from '../lib/workbenchTheme.js';
 import { mountPersonalizeTrigger } from './personalize/personalizePopover.js';
 import { getGtmContext } from '../lib/gtmContextStore.js';
-import { openSocialPublish } from '../lib/socialPublishHelpers.js';
+import { createResultBar } from './studio/resultBar.js';
+import { openLandingPageFor } from './studio/landingPageAction.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { addCaptionButton } from '../lib/editor/captionActions.js';
@@ -37,6 +38,7 @@ import { createResultHistory, createResultActions, createFrameScrubber, buildExt
 import { createAbortAwareGenerateButton, startGenerationProgress } from '../lib/studioHelpers.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { getTemplateStudioAsset } from '../lib/personalizerAdapters.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 export function TemplateStudio(templateId) {
   let template = getTemplateById(templateId);
@@ -1667,7 +1669,21 @@ export function TemplateStudio(templateId) {
     showToast('Inputs loaded. Edit anything, then press Generate.', 'info');
   }
 
+  // The shared viewer shows a finished video in both places; a new result releases the last ones (no leaks).
+  let previewViewerHandle = null;
+  let resultViewerHandle = null;
+  globalCleanups.push(() => { // leaving the studio releases both viewers (listeners, mini-player)
+    releaseResultViewer(previewViewerHandle);
+    releaseResultViewer(resultViewerHandle);
+    previewViewerHandle = null;
+    resultViewerHandle = null;
+  });
+
   function showResult(url, entry) {
+    releaseResultViewer(previewViewerHandle);
+    releaseResultViewer(resultViewerHandle);
+    previewViewerHandle = null;
+    resultViewerHandle = null;
     lastGeneratedUrl = url;
     currentResultEntry = entry || resultHistory.find(url) || { url, type: template.outputType === 'video' ? 'video' : 'image', templateId: template.id };
     resultHistory.setActive(url);
@@ -1677,6 +1693,7 @@ export function TemplateStudio(templateId) {
       const safeUrl = sanitizeUrl(url);
       if (isVideoResult) {
         previewArea.innerHTML = `<video src="${safeUrl}" controls autoplay loop class="w-full h-full object-contain rounded-xl"></video>`;
+        previewViewerHandle = upgradeResultVideo(previewArea.querySelector('video'), { url: safeUrl, label: 'Generated video', holderClass: 'w-full h-full' });
       } else {
         previewArea.innerHTML = `<img src="${safeUrl}" alt="Generated result" class="w-full h-full object-contain rounded-xl" />`;
       }
@@ -1693,17 +1710,31 @@ export function TemplateStudio(templateId) {
             : `<img src="${safeUrl}" alt="Generated result" class="w-full rounded-xl" />`
           }
         </div>
-        <div class="flex gap-3 mt-4">
-          <a href="${sanitizeUrl(url)}" download="${template.id}-${Date.now()}" class="flex-1 bg-white text-black py-3 rounded-xl font-bold text-sm text-center hover:opacity-90 transition">Download</a>
-          <button type="button" class="publish-social-btn flex-1 bg-gradient-to-r from-[#6d5efc] to-[#a855f7] text-white py-3 rounded-xl font-bold text-sm text-center hover:shadow-glow transition-all">Publish to Social</button>
-          <button id="generateAgainBtn" class="flex-1 border border-white/10 bg-white/[0.04] text-white py-3 rounded-xl font-bold text-sm hover:bg-white/[0.08] transition">↻ Regenerate</button>
-        </div>
+        <div data-result-bar-slot class="mt-4"></div>
       </div>
     `;
 
+    // The shared result bar (same as Video Studio): Download, Get link, Publish to Social, plus Create landing page and Regenerate.
+    const mediaType = isVideoResult ? 'video' : 'image'; // the shown result's own type (history can hold another template's result)
+    const resultBar = createResultBar({
+      kind: mediaType,
+      filename: template.id,
+      studio: 'template',
+      extraActions: [
+        { id: 'generateAgainBtn', label: '↻ Regenerate', onClick: () => regenerateShown() },
+        { id: 'template-landing-page', label: 'Create landing page', onClick: (u) => { if (u) void openLandingPageFor({ url: u, type: mediaType, studio: 'template' }); } },
+      ],
+    });
+    resultBar.setUrl(url, { filename: `${template.id}-${Date.now()}`, title: currentResultEntry.prompt || template.title || template.id });
+    resultArea.querySelector('[data-result-bar-slot]').appendChild(resultBar.el);
+
     // Frame scrubber + Extend (Video Studio) under the result.
     const resultVideo = resultArea.querySelector('video');
-    if (resultVideo) resultVideo.closest('div').appendChild(createFrameScrubber(resultVideo));
+    if (resultVideo) {
+      const resultBox = resultVideo.closest('div'); // the card the scrubber sits in (not the viewer's own wrappers)
+      resultViewerHandle = upgradeResultVideo(resultVideo, { url: safeUrl, label: 'Generated video' });
+      resultBox.appendChild(createFrameScrubber(resultViewerHandle?.media || resultVideo));
+    }
     resultActions.setEntry(currentResultEntry);
     // "Regenerate" already sits next to Download; this row adds Extend.
     resultActions.element.querySelector('[data-action="regenerate"]').classList.add('hidden');
@@ -1715,18 +1746,6 @@ export function TemplateStudio(templateId) {
     // Below xl only one zone shows at a time: bring the finished result into view.
     workbench.showOutput();
 
-    setTimeout(() => {
-      const againBtn = document.getElementById('generateAgainBtn');
-      if (againBtn) {
-        againBtn.onclick = () => regenerateShown();
-      }
-      const publishBtn = resultArea.querySelector('.publish-social-btn');
-      if (publishBtn) {
-        // The shown result's own type (history can hold another template's result).
-        const mediaType = isVideoResult ? 'video' : 'image';
-        publishBtn.onclick = () => openSocialPublish({ mediaUrl: url, mediaType });
-      }
-    }, 0);
   }
 
   /**

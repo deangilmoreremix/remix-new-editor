@@ -27,7 +27,7 @@ export function aspectFromSize(width, height) {
  * @returns {object} state for preparePublishProject()
  * @throws when the file has no https address (a blob: URL cannot be published)
  */
-export function buildMinimalProject({ fileUrl, title = 'Untitled video', durationSec, width, height } = {}) {
+export function buildMinimalProject({ fileUrl, title = 'Untitled video', durationSec, width, height, chapters } = {}) {
   if (!/^https:\/\//i.test(String(fileUrl || ''))) throw Object.assign(new Error('The file needs a web address before it can be published.'), { code: 'bad_source' });
   const seconds = Math.max(1, Math.min(3600, Math.ceil(Number(durationSec) || 0) || 10));
   const aspect = aspectFromSize(width, height);
@@ -36,6 +36,8 @@ export function buildMinimalProject({ fileUrl, title = 'Untitled video', duratio
     projectTitle: name,
     timelineSeconds: seconds,
     ...(aspect && aspect !== '16:9' ? { aspect } : {}),
+    // Optional real chapters (preparePublishProject keeps them only when there are at least two).
+    ...(Array.isArray(chapters) && chapters.length > 1 ? { chapters } : {}),
     tracks: [{
       id: 'track-main', name: 'Video', type: 'video', muted: false, solo: false,
       items: [{ id: 'clip-1', name, type: 'video', src: fileUrl, left: 0, width: 100, trimIn: 0, volume: 1 }],

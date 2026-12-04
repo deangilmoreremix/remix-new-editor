@@ -365,7 +365,7 @@ export function Personalizer() {
   recordBtn.dataset.testid = 'personalizer-record';
   recordBtn.className = 'px-4 py-1.5 rounded-full text-xs font-bold border border-white/10 text-secondary hover:text-white hover:border-primary/60 transition-colors';
   recordBtn.textContent = 'Record a video';
-  recordBtn.title = 'Record your screen and camera, then use the video here';
+  recordBtn.title = 'Open the Recorder to record your screen and camera';
   recordBtn.onclick = () => navigate('recorder');
   const topbarEl = chromeContainer.querySelector('.studio-topbar');
   if (topbarEl) {

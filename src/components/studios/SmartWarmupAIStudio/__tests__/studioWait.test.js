@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SmartWarmupAIStudio } from '../SmartWarmupAIStudio.js';
 
 const flush = async () => { for (let i = 0; i < 8; i += 1) await new Promise((r) => setTimeout(r, 0)); };
@@ -24,7 +24,9 @@ const visitor = { loaded: true, user: null };
 const frame = (el, k) => el.querySelector(`iframe[data-frame="${k}"]`);
 
 describe('SmartWarmupAIStudio for everyone', () => {
-  afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; });
+  // A SmartVideo (Clerk) session cookie, as a signed-in person has; tests for signed-out visitors clear it.
+  beforeEach(() => { document.cookie = '__client_uat=1733000000; path=/'; });
+  afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; document.cookie = '__client_uat=; path=/; max-age=0'; });
 
   it('shows a visitor the dashboard at once on sample data, with Sign in and no waiting screen', async () => {
     stubNetwork();
@@ -174,5 +176,30 @@ describe('SmartWarmupAIStudio for everyone', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('loads the dashboard at once for a visitor with no SmartVideo session (demo data, no wait)', async () => {
+    document.cookie = '__client_uat=0; path=/';
+    stubNetwork(); // the backend never answers; a signed-out visitor must not depend on it
+    vi.stubGlobal('Clerk', visitor);
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(el.textContent).not.toMatch(/Starting SmartWarmupAI/);
+    expect(fetch.mock.calls.some(([u]) => String(u).endsWith('/smartwarmupai-api/health'))).toBe(false);
+    el.cleanup();
+  });
+
+  it('keeps a signed-in person who has not bought on the sample screens, with Unlock', async () => {
+    stubNetwork();
+    vi.stubGlobal('Clerk', { loaded: true, user: { publicMetadata: {} }, session: { checkAuthorization: () => false } });
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    expect(frame(el, 'app').src).toContain('swai_demo=1');
+    expect(el.querySelector('[data-swai-status]').textContent).toMatch(/sample data.*Unlock/);
+    expect(fetch.mock.calls.some(([u]) => String(u).endsWith('/smartwarmupai-api/health'))).toBe(false);
+    el.cleanup();
   });
 });
