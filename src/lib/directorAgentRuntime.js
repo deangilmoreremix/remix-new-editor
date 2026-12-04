@@ -7,6 +7,7 @@ import { supabase } from './supabase.js';
 import { browserVideoProcessor } from './browserVideoProcessor.js';
 import { videoDb } from './videoDb.js';
 import { clerkAuthHeaders } from './clerkEntitlements.js';
+import { clearDirectorPass, directorPassHeaders } from './directorPass.js';
 
 // Storyboard presets from the React code
 const STORYBOARD_PRESETS = [
@@ -607,13 +608,23 @@ class DirectorAgentRuntime {
         ...params,
       };
 
-      // 1) Local Express /api/agents
+      // 1) Local Express /api/agents. Agents run for buyers only, so the request carries a Director pass
+      //    (src/lib/directorPass.js). A non-buyer gets the upgrade screen and an error here, and no fallback
+      //    runs the agent anyway.
+      let passHeaders = null;
       try {
+        passHeaders = await directorPassHeaders();
+      } catch (e) {
+        if (e?.upgrade) throw e;
+        console.warn('[DirectorRuntime] Could not get a Director pass:', e?.message);
+      }
+      if (passHeaders) try {
         const r = await fetch(`/api/agents/agent/${encodeURIComponent(command.action)}`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...passHeaders },
           body: JSON.stringify(body),
         });
+        if (r.status === 401) clearDirectorPass(); // expired or refused: the next call asks for a fresh one
         if (r.ok) {
           result = await r.json();
           source = 'express';

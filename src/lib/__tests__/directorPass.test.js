@@ -56,4 +56,39 @@ describe('directorPassHeaders: a buyer pass for the videoagent backend', () => {
     await expect(directorPassHeaders(opts)).rejects.toMatchObject({ status: 503, upgrade: false });
     expect(await directorPassHeaders(opts)).toEqual({ Authorization: 'Bearer ok' });
   });
+
+  it('never reuses one account\'s pass after an account switch or sign-out', async () => {
+    let session = 'sess_a';
+    let n = 0;
+    const opts = {
+      sessionId: () => session,
+      authHeaders: async () => ({ Authorization: `Bearer clerk-${session}` }),
+      fetchImpl: async (url, init) => { n += 1; return json(200, { token: `pass-for-${init.headers.Authorization.slice(13)}`, expires_in: 300 }); },
+    };
+    expect(await directorPassHeaders(opts)).toEqual({ Authorization: 'Bearer pass-for-sess_a' });
+    session = 'sess_b';
+    expect(await directorPassHeaders(opts)).toEqual({ Authorization: 'Bearer pass-for-sess_b' });
+    session = 'sess_b';
+    expect(await directorPassHeaders(opts)).toEqual({ Authorization: 'Bearer pass-for-sess_b' });
+    expect(n).toBe(2);
+  });
+
+  it('drops a pass still being fetched when the account changes meanwhile', async () => {
+    let session = 'sess_a';
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    let n = 0;
+    const opts = {
+      sessionId: () => session,
+      authHeaders: async () => ({}),
+      fetchImpl: async () => { n += 1; if (n === 1) await gate; return json(200, { token: `p${n}`, expires_in: 300 }); },
+    };
+    const first = directorPassHeaders(opts);
+    session = 'sess_b';
+    const second = directorPassHeaders(opts); // must not share the first account's request
+    release();
+    await expect(first).rejects.toMatchObject({ status: 409 });
+    expect(await second).toEqual({ Authorization: 'Bearer p2' });
+    expect(await directorPassHeaders(opts)).toEqual({ Authorization: 'Bearer p2' }); // p1 was never cached
+  });
 });
