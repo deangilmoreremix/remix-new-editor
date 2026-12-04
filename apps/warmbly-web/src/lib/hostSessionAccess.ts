@@ -15,14 +15,17 @@ export function isNotEntitled(err: unknown): boolean {
 }
 
 /**
- * Tells the host page (same origin only) to show its upgrade screen. Returns false when there is no host to tell, as when
- * the dashboard is opened on its own.
+ * Tells the host page to show its upgrade screen, only when that page is on this same origin (reading its location throws
+ * otherwise), and only to that origin. Returns false when there is no same-origin host to tell, as when the dashboard is
+ * opened on its own or framed by another site.
  */
 export function tellHostNotEntitled(win: Window = window): boolean {
     try {
         const host = win.parent;
         if (!host || host === win) return false;
-        host.postMessage(NOT_ENTITLED_MESSAGE, win.location.origin);
+        const origin = win.location.origin;
+        if (!origin || origin === "null" || host.location.origin !== origin) return false;
+        host.postMessage(NOT_ENTITLED_MESSAGE, origin);
         return true;
     } catch {
         return false;
