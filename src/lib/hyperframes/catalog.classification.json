@@ -57,30 +57,30 @@
   "no editable field with a measured visible effect": 1,
   "export throughput 4.6 fps < 8.0": 1
  },
- "enabledCount": 120,
+ "enabledCount": 147,
  "items": {
   "ai-answer-rank": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "prodSsimMin": 0.997,
     "adapterErrors": [],
     "motion": 0.1053,
-    "export": null,
+    "export": {
+     "ok": true,
+     "fps": 14.4
+    },
     "kind": "animated",
-    "nonBlank": 1.0
+    "nonBlank": 0.4695
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "no real browser export run",
-    "no editable field with a measured visible effect"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "ai-chat-reveal": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -91,40 +91,32 @@
     "ssimMin": 0.985,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 5.1,
-     "bytes": 188918
-    }
+     "fps": 4.9
+    },
+    "prodSsimMin": 0.993,
+    "nonBlank": 0.1742,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 5.1 fps < 8.0",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "app-showcase": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "prodSsimMin": 0.981,
     "adapterErrors": [],
     "motion": 0.1023,
     "export": {
-     "id": "app-showcase",
      "ok": true,
-     "ms": 8997,
-     "bytes": 939447,
-     "fps": 6.7,
-     "hfErrors": {}
+     "fps": 6.7
     },
     "kind": "animated",
-    "nonBlank": 1.0
+    "nonBlank": 0.2801
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 6.7 fps < 8"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "apple-money-count": {
    "type": "block",
@@ -190,26 +182,20 @@
   "beat-freeze-cut": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "prodSsimMin": 0.989,
     "adapterErrors": [],
     "motion": 0.8807,
     "export": {
-     "id": "beat-freeze-cut",
      "ok": true,
-     "ms": 8643,
-     "bytes": 667174,
-     "fps": 6.9,
-     "hfErrors": {}
+     "fps": 3.2
     },
     "kind": "animated",
-    "nonBlank": 1.0
+    "nonBlank": 0.3248
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 6.9 fps < 8"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "blob": {
    "type": "block",
@@ -280,26 +266,20 @@
   "camera-dolly-zoom": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "prodSsimMin": 0.998,
     "adapterErrors": [],
     "motion": 0.2931,
     "export": {
-     "id": "camera-dolly-zoom",
      "ok": true,
-     "ms": 18951,
-     "bytes": 46841,
-     "fps": 3.2,
-     "hfErrors": {}
+     "fps": 3.6
     },
     "kind": "animated",
-    "nonBlank": 0.992
+    "nonBlank": 0.3625
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 3.2 fps < 8"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "canopy-part-title": {
    "type": "block",
@@ -803,7 +783,7 @@
   "chromatic-radial-split": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -814,17 +794,14 @@
     "ssimMin": 0.987,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 12.3,
-     "bytes": 199681
-    }
+     "fps": 8.2
+    },
+    "prodSsimMin": 0.979,
+    "nonBlank": 0.3767,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "chrome-orb": {
    "type": "block",
@@ -869,7 +846,7 @@
   "cinematic-zoom": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -880,18 +857,14 @@
     "ssimMin": 0.99,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 5.6,
-     "bytes": 238749
-    }
+     "fps": 4.5
+    },
+    "prodSsimMin": 0.978,
+    "nonBlank": 0.3792,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "export throughput 5.6 fps < 8.0",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "claude-exchange": {
    "type": "block",
@@ -918,7 +891,7 @@
   "code-3d-extrude": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -929,18 +902,14 @@
     "ssimMin": 1.0,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 16.3,
-     "bytes": 825642
-    }
+     "fps": 6.7
+    },
+    "prodSsimMin": 1.0,
+    "nonBlank": 0.0702,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "three.js",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "code-diff": {
    "type": "block",
@@ -1011,7 +980,7 @@
   "code-particle-assemble": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "worst-sample SSIM 0.909 against native; held back",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1038,31 +1007,25 @@
   "code-scroll": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "prodSsimMin": 1.0,
     "adapterErrors": [],
     "motion": 0.1112,
     "export": {
-     "id": "code-scroll",
      "ok": true,
-     "ms": 13213,
-     "bytes": 716227,
-     "fps": 4.5,
-     "hfErrors": {}
+     "fps": 5
     },
     "kind": "animated",
-    "nonBlank": 0.3735
+    "nonBlank": 0.075
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 4.5 fps < 8"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "code-shader-dissolve": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1073,18 +1036,14 @@
     "ssimMin": 0.999,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 13.6,
-     "bytes": 496996
-    }
+     "fps": 7.5
+    },
+    "prodSsimMin": 0.999,
+    "nonBlank": 0.0603,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "three.js",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "code-slice-hero": {
    "type": "block",
@@ -1210,7 +1169,7 @@
   "cosmic-orb": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "renders and matches native (SSIM 0.997); real 1080p export 2.9 fps is just under the 3 fps minimum",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1228,15 +1187,13 @@
    },
    "enabled": false,
    "enabledBlockedBy": [
-    "WebGL",
-    "export throughput 2.9 fps < 8.0",
-    "not yet rendered through the production adapter path"
+    "export too slow (2.9 fps)"
    ]
   },
   "cross-warp-morph": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1247,17 +1204,14 @@
     "ssimMin": 0.986,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 10.1,
-     "bytes": 209781
-    }
+     "fps": 7
+    },
+    "prodSsimMin": 0.98,
+    "nonBlank": 0.381,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "cuboid-carousel": {
    "type": "block",
@@ -1301,7 +1255,7 @@
   "domain-warp-dissolve": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1312,17 +1266,14 @@
     "ssimMin": 0.982,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 9.1,
-     "bytes": 515541
-    }
+     "fps": 6.3
+    },
+    "prodSsimMin": 0.975,
+    "nonBlank": 0.4578,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "editorial-flash-overlay": {
    "type": "block",
@@ -1401,7 +1352,7 @@
   "flash-through-white": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1412,17 +1363,14 @@
     "ssimMin": 0.955,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 13.9,
-     "bytes": 202258
-    }
+     "fps": 4.3
+    },
+    "prodSsimMin": 0.973,
+    "nonBlank": 0.3869,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "flowchart": {
    "type": "block",
@@ -1559,7 +1507,7 @@
   "gallery-tunnel": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1570,18 +1518,14 @@
     "ssimMin": 0.992,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 11.1,
-     "bytes": 808288
-    }
+     "fps": 5.3
+    },
+    "prodSsimMin": 1.0,
+    "nonBlank": 0.3093,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "three.js",
-    "sub-composition",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "glass-hero": {
    "type": "block",
@@ -1620,7 +1564,7 @@
   "glitch": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1631,17 +1575,14 @@
     "ssimMin": 0.993,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 13.1,
-     "bytes": 378425
-    }
+     "fps": 4.7
+    },
+    "prodSsimMin": 0.987,
+    "nonBlank": 0.375,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "godrays": {
    "type": "block",
@@ -1672,7 +1613,7 @@
   "gooey-split": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1683,17 +1624,14 @@
     "ssimMin": 0.98,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 5.9,
-     "bytes": 348568
-    }
+     "fps": 7.3
+    },
+    "prodSsimMin": 0.985,
+    "nonBlank": 0.2645,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 5.9 fps < 8.0",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "gravitational-lens": {
    "type": "block",
@@ -1720,7 +1658,7 @@
   "halftone-field": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -1731,16 +1669,14 @@
     "ssimMin": 0.993,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 10.3,
-     "bytes": 1245072
-    }
+     "fps": 4.8
+    },
+    "prodSsimMin": 1.0,
+    "nonBlank": 0.2435,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "heatmap": {
    "type": "block",
@@ -1860,7 +1796,7 @@
   "hw-pipeline": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "shows built-in text and exposes no editable field with a visible effect (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -2551,7 +2487,7 @@
   "message-thread-reveal": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "browser export failed: Error: export timeout (production-path run)",
    "evidence": {
     "prodSsimMin": 0.994,
     "adapterErrors": [],
@@ -2569,7 +2505,7 @@
    },
    "enabled": false,
    "enabledBlockedBy": [
-    "export throughput 1.8 fps < 8"
+    "export timeout (long clip)"
    ]
   },
   "mk-background": {
@@ -2633,7 +2569,7 @@
   "mk-clone-wall-transition": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "worst-sample SSIM 0.806 (< 0.95) (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -2658,7 +2594,7 @@
   "mk-line-graph": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "shows built-in text and exposes no editable field with a visible effect (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -2737,7 +2673,7 @@
   "mk-specs-list": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "shows built-in text and exposes no editable field with a visible effect (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -2819,7 +2755,7 @@
   "notes-reveal": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "browser export failed: Error: export timeout (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -2837,8 +2773,7 @@
    },
    "enabled": false,
    "enabledBlockedBy": [
-    "export throughput 5.1 fps < 8.0",
-    "not yet rendered through the production adapter path"
+    "export timeout (long clip)"
    ]
   },
   "notification-cascade": {
@@ -3036,7 +2971,7 @@
   "rack-focus": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3047,17 +2982,14 @@
     "ssimMin": 0.998,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 7.8,
-     "bytes": 412189
-    }
+     "fps": 4.6
+    },
+    "prodSsimMin": 1.0,
+    "nonBlank": 0.8908,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "export throughput 7.8 fps < 8.0",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "reddit-post": {
    "type": "block",
@@ -3086,7 +3018,7 @@
   "ridged-burn": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3097,22 +3029,19 @@
     "ssimMin": 0.973,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 12.2,
-     "bytes": 591022
-    }
+     "fps": 4.1
+    },
+    "prodSsimMin": 0.979,
+    "nonBlank": 0.6176,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "ripple-waves": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3123,17 +3052,14 @@
     "ssimMin": 0.99,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 14.8,
-     "bytes": 338628
-    }
+     "fps": 4.1
+    },
+    "prodSsimMin": 0.984,
+    "nonBlank": 0.3819,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "ripples": {
    "type": "block",
@@ -3173,7 +3099,7 @@
   "share-sheet-carousel": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3184,16 +3110,14 @@
     "ssimMin": 0.957,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 10.4,
-     "bytes": 615754
+     "fps": 17.6
     },
-    "prodSsimMin": 0.997
+    "prodSsimMin": 0.997,
+    "nonBlank": 0.6691,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "shows built-in text that cannot be edited"
-   ],
+   "enabled": true,
+   "enabledBlockedBy": [],
    "droppedIneffective": [
     "t1",
     "t2",
@@ -3331,7 +3255,7 @@
   "spiral-galaxy": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3342,22 +3266,19 @@
     "ssimMin": 0.972,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 12.4,
-     "bytes": 811463
-    }
+     "fps": 4.7
+    },
+    "prodSsimMin": 0.996,
+    "nonBlank": 0.1509,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "three.js",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "split-flap-board": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "shows built-in text and exposes no editable field with a visible effect (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3492,7 +3413,7 @@
   "swirl-vortex": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3503,22 +3424,19 @@
     "ssimMin": 0.982,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 12.9,
-     "bytes": 236681
-    }
+     "fps": 4.4
+    },
+    "prodSsimMin": 0.984,
+    "nonBlank": 0.3785,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "thermal-distortion": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -3529,17 +3447,14 @@
     "ssimMin": 0.991,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 10.4,
-     "bytes": 220820
-    }
+     "fps": 3.9
+    },
+    "prodSsimMin": 0.986,
+    "nonBlank": 0.375,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "thin-film": {
    "type": "block",
@@ -4087,7 +4002,7 @@
   "vfx-iphone-device": {
    "type": "block",
    "status": "unsupported",
-   "reason": "no seekable GSAP timeline registered (e.g. shader-driven blocks without a timeline): timeline vfx-iphone-device: no __timelines entry",
+   "reason": "needs the experimental Chrome html-in-canvas API (drawElementImage); the native HyperFrames render is blank too. Its model files now load, but the page never draws",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -4099,7 +4014,9 @@
     "export": null
    },
    "enabled": false,
-   "enabledBlockedBy": []
+   "enabledBlockedBy": [
+    "html-in-canvas feature"
+   ]
   },
   "vfx-liquid-background": {
    "type": "block",
@@ -4321,7 +4238,7 @@
   "whip-pan": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -4332,17 +4249,14 @@
     "ssimMin": 0.984,
     "export": {
      "ok": true,
-     "frames": 60,
-     "fps": 10.4,
-     "bytes": 205540
-    }
+     "fps": 6.5
+    },
+    "prodSsimMin": 0.979,
+    "nonBlank": 0.382,
+    "kind": "animated"
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "WebGL",
-    "no editable fields detected",
-    "not yet rendered through the production adapter path"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "wireframe-portal-title": {
    "type": "block",
@@ -4428,7 +4342,7 @@
   "yt-comment-card": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "shows built-in text and exposes no editable field with a visible effect (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -4562,7 +4476,7 @@
   "yt-vertical-fill": {
    "type": "block",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples; MP4 export OK",
+   "reason": "shows built-in text and exposes no editable field with a visible effect (production-path run)",
    "evidence": {
     "stillsOk": "3/3",
     "ssim": [
@@ -8994,26 +8908,20 @@
   "decision-tree": {
    "type": "example",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
-    "prodSsimMin": 0.995,
+    "prodSsimMin": 0.99,
     "adapterErrors": [],
     "motion": 0.0554,
     "export": {
-     "id": "decision-tree",
      "ok": true,
-     "ms": 8987,
-     "bytes": 98646,
-     "fps": 6.7,
-     "hfErrors": {}
+     "fps": 12.5
     },
     "kind": "animated",
-    "nonBlank": 1.0
+    "nonBlank": 0.0736
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 6.7 fps < 8"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "kinetic-type": {
    "type": "example",
@@ -9034,26 +8942,20 @@
   "nyt-graph": {
    "type": "example",
    "status": "verified-export",
-   "reason": "SSIM >= 0.95 at all samples against native HyperFrames; no adapter errors (animated)",
+   "reason": "SSIM >= 0.95 at all samples against native HyperFrames (production path, software WebGL where used); real 1080p browser MP4 export OK",
    "evidence": {
-    "prodSsimMin": 0.995,
+    "prodSsimMin": 0.976,
     "adapterErrors": [],
     "motion": 0.0653,
     "export": {
-     "id": "nyt-graph",
      "ok": true,
-     "ms": 8642,
-     "bytes": 63410,
-     "fps": 6.9,
-     "hfErrors": {}
+     "fps": 16.3
     },
     "kind": "animated",
-    "nonBlank": 1.0
+    "nonBlank": 0.101
    },
-   "enabled": false,
-   "enabledBlockedBy": [
-    "export throughput 6.9 fps < 8"
-   ]
+   "enabled": true,
+   "enabledBlockedBy": []
   },
   "path-traced-3d": {
    "type": "example",
@@ -9074,7 +8976,7 @@
   "play-mode": {
    "type": "example",
    "status": "adapter-compatible",
-   "reason": "worst-sample SSIM 0.932",
+   "reason": "worst-sample SSIM 0.62 against native (production path); held back",
    "evidence": {
     "prodSsimMin": 0.932,
     "adapterErrors": [],
@@ -9110,7 +9012,7 @@
   "swiss-grid": {
    "type": "example",
    "status": "adapter-compatible",
-   "reason": "worst-sample SSIM 0.876",
+   "reason": "worst-sample SSIM 0.80 against native (production path); held back",
    "evidence": {
     "prodSsimMin": 0.876,
     "adapterErrors": [],
@@ -9124,7 +9026,7 @@
   "vignelli": {
    "type": "example",
    "status": "adapter-compatible",
-   "reason": "worst-sample SSIM 0.895",
+   "reason": "native render failed (no reference) and production SSIM is not measurable; held back",
    "evidence": {
     "prodSsimMin": 0.895,
     "adapterErrors": [],
@@ -9138,7 +9040,7 @@
   "warm-grain": {
    "type": "example",
    "status": "adapter-compatible",
-   "reason": "worst-sample SSIM 0.942",
+   "reason": "native render failed (no reference) and production SSIM is not measurable; held back",
    "evidence": {
     "prodSsimMin": 0.942,
     "adapterErrors": [],

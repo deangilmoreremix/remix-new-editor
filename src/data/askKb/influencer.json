@@ -2,7 +2,7 @@
   "id": "influencer",
   "name": "AI Influencer",
   "route": "#/influencer",
-  "description": "AI Influencer Studio lets you design a consistent-looking AI character by picking visual attributes (face, body, style), a style preset and an output format, then generates a portrait from your reference photo. It is reachable at #/influencer but is not shown in the side menu.",
+  "description": "AI Influencer Studio lets you design a consistent-looking AI character by picking visual attributes (face, body, style), a style preset and an output format, then generates a portrait from your reference photo. It is listed as AI Influencer in the Audio & Avatars group of the side menu (#/influencer).",
   "shortDescription": "Design a consistent AI influencer and their content",
   "fullDescription": "AI Influencer Studio (route #/influencer; the page title is 'AI Influencer Studio' and the app's route list calls it 'AI Influencer' in the Image category) is an image-to-image character builder. You upload a reference photo (or video, or a Pexels stock photo), then build the character with a 'Visual Attributes' panel split into Face, Body and Style tabs, each with picture-card options (character type, gender, ethnicity/origin, eye color and type, mouth, ears, horns, skin conditions, skin material and pattern, body type, arms and legs, hair, accessories and rendering style). Shuffle randomises all attributes and Reset clears them. You also choose one of 20 Style Presets and one of four Output Formats, optionally add instructions, and click Generate Content. Results appear in a 3:4 preview with a Save button and a History strip of your last 50 images. It makes still images only: there is no voice, script or video in this studio.",
   "bestFor": "Creators and brands who want to invent a stylised virtual influencer or character look (realistic, anime, cartoon or 2D) and produce social-ready portraits, and who like building a character from picture options rather than writing long prompts.",
@@ -29,10 +29,16 @@
     "4 Output Formats: Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3), plus quick ratio buttons 3:4, 1:1, 9:16, 16:9 above the preview.",
     "Style Intensity slider (0-100%, default 70%) and Seed lock toggle in the Advanced panel.",
     "Optional 'Additional instructions' text box.",
-    "Model selector listing the app's image-to-image models.",
+    "Model picker: pill that opens a searchable split-pane list of photo-plus-prompt models.",
     "History strip of up to 50 generated characters with download and delete.",
-    "Thumbnail, Personalize, GTM Boost, Recipes, Monetize and Prompts helpers.",
-    "Example Gallery at the bottom."
+    "Thumbnail, Personalize, GTM Boost, Recipes and Prompts helpers.",
+    "Example Gallery at the bottom.",
+    "Model pill: opens a split-pane picker (provider list, 'Search models...', All / Text to Image / Image to Image tabs) limited to models that take one photo plus a prompt.",
+    "Reference picker: Upload new, From URL, drop/paste and earlier uploads.",
+    "Generate Content button with photo and sign-in checks.",
+    "Thumbnail button for a custom cover image.",
+    "More tools menu (GTM Boost, Recipes, Prompts) and Personalize.",
+    "Example gallery and pre-filled start from 'Create This Style'."
   ],
   "featureExplanations": [
     {
@@ -97,9 +103,51 @@
       "whyToUse": "See and keep results.",
       "inputRequired": "None.",
       "restrictions": "The preview shows a placeholder until the first result."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The pill at the top left of the form (it shows the current model name, default 'Influencer Image'; tooltip 'Model') opens the same split-pane model picker used in the image studios (dialog 'Select model'). It has a provider list on the left ('All Providers' plus each provider), a 'Search models...' box, and 'All', 'Text to Image' and 'Image to Image' tabs. Click a model to use it for the next generation; the pill then shows its name and the picker closes. Clicking the pill again closes the picker.",
+      "whyToUse": "Try a different image model for a different look or quality.",
+      "inputRequired": "None.",
+      "restrictions": "Only models that take one photo plus a prompt are listed. Tools that need a second image (such as face swap or outfit change) or no prompt at all are left out; they live in their own studios. A model may ignore Style Intensity or Seed lock. An example's 'Create This Style' button sets the pill to that example's model."
+    },
+    {
+      "feature": "Reference picker (Upload new, From URL, paste)",
+      "explanation": "The upload button under 'Your Photo' opens a panel with 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load'), and drag-and-drop or paste (Ctrl+V / Cmd+V). Earlier uploads are listed so you can pick one again and each can be removed with 'Remove from history'.",
+      "whyToUse": "Reuse a face you already uploaded without sending it again.",
+      "inputRequired": "One photo or video.",
+      "restrictions": "Only one reference is used at a time; choosing another replaces it."
+    },
+    {
+      "feature": "Generate Content button",
+      "explanation": "'Generate Content' (and the 'Generate' button above the preview) builds the prompt from your chosen attributes, style preset and additional instructions, then makes one image. It checks your plan, then that a photo is set ('Upload a photo first') and that you are signed in. While running the button shows 'Generating...'; on success the toast says 'Influencer content generated!' and the image appears in the preview, the History strip and your generation history.",
+      "whyToUse": "Runs the whole character recipe in one click.",
+      "inputRequired": "A reference photo.",
+      "restrictions": "Needs sign-in and credits. One image per click. The text box note under the preview reads 'Add details in the prompt field above, then generate.'"
+    },
+    {
+      "feature": "Thumbnail",
+      "explanation": "The '🖼 Thumbnail' button opens the thumbnail maker in the aspect ratio of the output format you selected (1:1 if none). Applying an image stores it in your browser and it is sent with the next generation as the thumbnail; Clear removes it.",
+      "whyToUse": "Give the result a cover picture of your choice.",
+      "inputRequired": "None.",
+      "restrictions": "Stored in this browser only."
+    },
+    {
+      "feature": "More tools menu and Personalize",
+      "explanation": "The three-dot 'More tools' menu under the instructions box has 'GTM Boost' (a prompt helper that fills the 'Additional instructions' box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery; choosing one fills the box). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in your instructions are replaced when you generate.",
+      "whyToUse": "Write or personalise the extra instructions faster.",
+      "inputRequired": "None.",
+      "restrictions": "Placeholders are only replaced at generation time."
+    },
+    {
+      "feature": "Example gallery and Create This Style",
+      "explanation": "At the bottom of the page a gallery of sample influencer images is shown (up to 28 cards). If you arrive from an example's 'Create This Style' button, the studio opens with that example's model and prompt already filled in.",
+      "whyToUse": "Start from an example instead of a blank form.",
+      "inputRequired": "None.",
+      "restrictions": "Only shown when sample assets exist for this studio."
     }
   ],
-  "howToUse": "1. Go to #/influencer (it is not in the side menu). 2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button). 3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want; click Shuffle for random choices or Reset to clear them. 4. Under Style Preset pick a look such as Realistic or Quiet luxury. 5. Under Output Format pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3). 6. Optionally open Advanced to set Style Intensity or turn on the seed lock. 7. Optionally type extra instructions in 'Additional instructions (optional)'. 8. Click Generate Content (or the Generate button above the preview). 9. Click Save to download, or use the History strip to review past results.",
+  "howToUse": "1. Open AI Influencer from the Audio & Avatars group of the side menu (#/influencer). 2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button). 3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want; click Shuffle for random choices or Reset to clear them. 4. Under Style Preset pick a look such as Realistic or Quiet luxury. 5. Under Output Format pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3). 6. Optionally open Advanced to set Style Intensity or turn on the seed lock. 7. Optionally type extra instructions in 'Additional instructions (optional)'. 8. Click Generate Content (or the Generate button above the preview). 9. Click Save to download, or use the History strip to review past results.",
   "howToSteps": [
     "Open #/influencer.",
     "Upload a reference photo.",
@@ -190,7 +238,7 @@
       "useCase": "Creating a stylised influencer or character portrait."
     }
   ],
-  "modelCapabilities": "The studio starts with an internal model id 'higgsfield-soul-image-to-image' labelled 'Influencer Image' and also shows the app's full list of image-to-image models in a model selector. That default id does not appear in the model catalog, descriptions or comparison files read, so its provider, price, speed and quality cannot be stated. The built prompt asks for an 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail' followed by your chosen attributes and style preset; choosing Anime, Cartoon or 2D Illustration under Rendering Style adds that wording. No per-model prices or rankings are given in the files read.",
+  "modelCapabilities": "The studio starts with an internal model id 'higgsfield-soul-image-to-image' labelled 'Influencer Image' and also offers a model picker (a split-pane list with provider filter and search) of the app's image-to-image models that take one photo and a prompt. That default id does not appear in the model catalog, descriptions or comparison files read, so its provider, price, speed and quality cannot be stated. The built prompt asks for an 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail' followed by your chosen attributes and style preset; choosing Anime, Cartoon or 2D Illustration under Rendering Style adds that wording. No per-model prices or rankings are given in the files read.",
   "outputs": [
     "One still image per run",
     "Preview with Save",
@@ -204,7 +252,7 @@
     "Seed and intensity may not be honoured by every model.",
     "History is stored in this browser only.",
     "No batch generation; one image per click.",
-    "Not shown in the side menu."
+    "Sits in the Audio & Avatars group of the side menu, not the Image group."
   ],
   "limitationDetails": [
     {
@@ -340,8 +388,8 @@
       "answer": "No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylised character from attribute options and style presets."
     },
     {
-      "question": "Why is it not in the side menu?",
-      "answer": "It is reachable at #/influencer; the menu does not list it."
+      "question": "Where is it in the side menu?",
+      "answer": "Under Audio & Avatars, labelled AI Influencer. It opens at #/influencer."
     },
     {
       "question": "Can it clone a voice or make videos?",
@@ -425,7 +473,7 @@
     "SMARTVIDEO_UIUX_RECOVERY_REPORT.md lists features (e.g. Character Studio seed lock) that are only present in Influencer Studio in the code.",
     "Exact side-menu visibility rules were not traced beyond the studio route list.",
     "Credits and prices are not in the files read.",
-    "Which models appear in the model selector depends on the app's image-to-image model list (about 88 in the catalog); individual model behaviour was not checked."
+    "Which models appear in the model picker depends on the app's image-to-image model list filtered to models that take one photo plus a prompt; the exact count and individual model behaviour were not checked."
   ],
   "sourceFiles": [
     "src/components/InfluencerStudio.js",
@@ -441,7 +489,7 @@
   "verification": {
     "status": "code-review",
     "evidence": "Read InfluencerStudio.js (attributes, presets, generate handler, history), studioLandingPages.js influencer entry, studioRoutes.js, the audit docs and muapi.generateI2I; no influencer entry in instructions.js.",
-    "verifiedAt": "2026-11-12",
+    "verifiedAt": "2026-12-02",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

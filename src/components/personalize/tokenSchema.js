@@ -83,6 +83,7 @@ export const TOKEN_DEFS = [
     aliases: ['summary'],
   },
   { key: 'brandColor', label: 'Brand Color', paths: ['brand.colors.primary'], aliases: ['primaryColor'] },
+  { key: 'accentColor', label: 'Accent Color', paths: ['brand.colors.accent'], aliases: ['secondaryColor'] },
   // Image tokens. `resolve` reads the images saved by the Personalize
   // window's image finder (profile.personalization.assets) live, so a logo
   // replaced or edited there shows up immediately; `paths` keep older
@@ -110,6 +111,8 @@ export const TOKEN_DEFS = [
   { key: 'ctaImageUrl', label: 'CTA Graphic', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).ctaGraphic), aliases: ['ctaImage', 'ctaGraphic'] },
   { key: 'firstFrameUrl', label: 'Opening Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).firstFrame), aliases: ['firstFrame'] },
   { key: 'lastFrameUrl', label: 'Closing Frame', kind: 'image', resolve: (p) => assetUrl(personalizationAssets(p).lastFrame), aliases: ['lastFrame'] },
+  // A screenshot of the contact's website (Video Outreach studio: the background behind the presenter).
+  { key: 'websiteShotUrl', label: 'Website Screenshot', kind: 'image', paths: ['website.screenshotUrl'], aliases: ['websiteShot', 'websiteScreenshot', 'siteShot'] },
   { key: 'github', label: 'GitHub', paths: ['social.github'] },
   { key: 'linkedin', label: 'LinkedIn', paths: ['social.linkedin'] },
   { key: 'twitter', label: 'X / Twitter', paths: ['social.twitter'], aliases: ['x'] },
@@ -121,6 +124,15 @@ export const TOKEN_DEFS = [
   { key: 'ctaHeadline', label: 'CTA Headline', paths: ['personalization.business.ctaHeadline', 'intelligence.summary', 'company.summary'] },
   { key: 'callToAction', label: 'Call To Action', paths: ['personalization.business.callToAction', 'personalization.business.ctaHeadline', 'intelligence.summary', 'company.summary'], aliases: ['cta'] },
   { key: 'brandDescription', label: 'Brand Description', paths: ['personalization.business.brandDescription', 'company.summary'] },
+  // Added for the expanded Personalization Modal (spoken + visual + interactive personalization share these keys).
+  // `{{first_name}}`-style snake_case spellings already resolve through normalizeTokenName, so only genuinely new keys are here.
+  { key: 'state', label: 'State', paths: ['contact.state', 'personalization.business.state'], aliases: ['region', 'province'] },
+  { key: 'country', label: 'Country', paths: ['contact.country', 'personalization.business.country'] },
+  { key: 'productName', label: 'Product Name', paths: ['personalization.business.productName', 'intelligence.products.0'] },
+  { key: 'serviceName', label: 'Service Name', paths: ['personalization.business.serviceName', 'intelligence.services.0'] },
+  { key: 'discount', label: 'Discount', paths: ['personalization.business.discount'], aliases: ['promoDiscount'] },
+  { key: 'price', label: 'Price', paths: ['personalization.business.price'], aliases: ['pricing'] },
+  { key: 'bookingUrl', label: 'Booking URL', paths: ['personalization.business.bookingUrl'], aliases: ['bookingLink', 'calendarUrl', 'calendarLink'] },
 ];
 
 /** Canonical key -> display label. Mirrors the old TOKEN_LABELS map. */
@@ -298,4 +310,31 @@ export function extractTokens(prompt) {
     found.push(raw);
   }
   return found;
+}
+
+/**
+ * Resolve upstream token syntax against a personalization profile (shared by text overlays, Smart Speech lines, captions and the
+ * personalization registry, so every surface resolves a token identically):
+ *   {{firstname}}            value (any spelling resolveToken accepts)
+ *   {{up firstname}}         upper-cased value
+ *   {{d firstname "Friend"}} value, or the quoted fallback
+ * Unresolved plain tokens are left as written so the editor shows them.
+ */
+export function resolveTokensInText(text, profile) {
+  if (text == null) return '';
+  return String(text).replace(TOKEN_PATTERN, (match, raw) => {
+    const body = raw.trim();
+    const fallbackMatch = body.match(/^(?:d|default)\s+(\S+)\s+(["'])(.*)\2$/);
+    if (fallbackMatch) {
+      const value = profile ? resolveToken(profile, fallbackMatch[1]) : null;
+      return value ?? fallbackMatch[3];
+    }
+    const upMatch = body.match(/^(?:up|uppercase)\s+(\S+)$/);
+    if (upMatch) {
+      const value = profile ? resolveToken(profile, upMatch[1]) : null;
+      return value === null ? match : value.toUpperCase();
+    }
+    const value = profile ? resolveToken(profile, body) : null;
+    return value === null ? match : value;
+  });
 }

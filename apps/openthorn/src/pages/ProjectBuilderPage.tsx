@@ -8,7 +8,7 @@ import JSZip from 'jszip'
 import { useAuth } from '../lib/AuthContext'
 import { supabase } from '../lib/supabase'
 import { describeAgentError, getErrorMessage, isAbortError, logError, type AgentErrorInfo } from '../lib/errors'
-import { deploySite } from '../lib/deploy'
+import { deploySite, CloudflareNotConnectedError } from '../lib/deploy'
 import { ConnectBackend } from '../components/ConnectBackend/ConnectBackend'
 import { buildPreview, escapeHtml } from '../lib/preview-bundle'
 import { capturePreviewThumbnail } from '../lib/preview-screenshot'
@@ -20,7 +20,8 @@ import {
   resolveOeidPath,
   type EditSelection,
 } from '../lib/preview-edit'
-import { runOpenThornAgent, type AgentCodeFile, type LlmMessage, type SelectedAgentModel } from '../lib/agent'
+import { runOpenThornAgent, stripImagesFromHistory, type AgentCodeFile, type LlmMessage, type SelectedAgentModel } from '../lib/agent'
+import type { AttachedImage } from '../lib/attachments'
 import {
   normalizeThinkingLevel,
   type AgentThinkingLevel,
@@ -33,6 +34,10 @@ import { T, RPC, PREVIEW_BUCKET } from '../lib/tables'
 
 interface ProjectRouteState {
   prompt?: string
+  /** What the chat shows for the first message (the typed prompt plus the names of attached files). */
+  displayPrompt?: string
+  /** Pictures attached on the dashboard, sent with the first request. */
+  images?: AttachedImage[]
   title?: string
   selectedModel?: SelectedAgentModel | null
   thinkingLevel?: AgentThinkingLevel
@@ -381,7 +386,7 @@ export default function ProjectBuilderPage() {
     // Only create initial user message if we have a fresh prompt from dashboard
     // Otherwise wait for chat history to load from Supabase
     if (state.prompt) {
-      return [{ id: 'initial-user', role: 'user', content: state.prompt, timeline: [] }]
+      return [{ id: 'initial-user', role: 'user', content: state.displayPrompt ?? state.prompt, timeline: [] }]
     }
     return []
   })
@@ -389,7 +394,7 @@ export default function ProjectBuilderPage() {
   const [reconnecting, setReconnecting] = useState(false)
   const [remoteGenerating, setRemoteGenerating] = useState(false)
   const remoteGeneratingPrevRef = useRef(false)
-  const handleAgentRequestRef = useRef<((request: string, selectedModel: SelectedAgentModel | null, thinkingLevel?: AgentThinkingLevel, options?: { reuseInitialUser?: boolean; mode?: 'create' | 'refine' }) => Promise<void>) | null>(null)
+  const handleAgentRequestRef = useRef<((request: string, selectedModel: SelectedAgentModel | null, thinkingLevel?: AgentThinkingLevel, options?: { reuseInitialUser?: boolean; mode?: 'create' | 'refine'; displayContent?: string; images?: AttachedImage[] }) => Promise<void>) | null>(null)
   const [agentStatus, setAgentStatus] = useState('')
   const [firstRunComplete, setFirstRunComplete] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('preview')
@@ -418,6 +423,7 @@ export default function ProjectBuilderPage() {
   const [deployState, setDeployState] = useState<'idle' | 'deploying' | 'deployed' | 'error'>('idle')
   const [deployUrl, setDeployUrl] = useState('')
   const [deployError, setDeployError] = useState('')
+  const [deployNeedsCloudflare, setDeployNeedsCloudflare] = useState(false)
   const [deployModalOpen, setDeployModalOpen] = useState(false)
   const [publishModalOpen, setPublishModalOpen] = useState(false)
   const [publishDescription, setPublishDescription] = useState('')
@@ -448,9 +454,10 @@ export default function ProjectBuilderPage() {
   // Tracks whether the agent has already produced a turn for this project. The agent may
   // auto-name the project only on its very first run; after that the title is "owned".
   const agentHasRunRef = useRef(false)
-  const pendingRequestRef = useRef<{ prompt: string; model: SelectedAgentModel | null; thinkingLevel: AgentThinkingLevel } | null>(null)
+  const pendingRequestRef = useRef<{ prompt: string; model: SelectedAgentModel | null; thinkingLevel: AgentThinkingLevel; images?: AttachedImage[] } | null>(null)
   const [filesLoaded, setFilesLoaded] = useState(false)
   const promptRef = useRef(prompt)
+  const initialImagesRef = useRef(state.images)
   const selectedModelRef = useRef(state.selectedModel)
   const thinkingLevelRef = useRef(initialThinkingLevel)
   const isTemplateProjectRef = useRef(Boolean(state.isTemplate))
@@ -1075,6 +1082,7 @@ export default function ProjectBuilderPage() {
   const handleDeploy = useCallback(async () => {
     setDeployState('deploying')
     setDeployError('')
+    setDeployNeedsCloudflare(false)
     setDeployModalOpen(true)
 
     try {
@@ -1107,6 +1115,7 @@ export default function ProjectBuilderPage() {
       }
       setDeployState('deployed')
     } catch (err) {
+      setDeployNeedsCloudflare(err instanceof CloudflareNotConnectedError)
       setDeployError(err instanceof Error ? err.message : 'Deploy failed')
       setDeployState('error')
     }
@@ -1349,7 +1358,7 @@ export default function ProjectBuilderPage() {
     request: string,
     selectedModel: SelectedAgentModel | null,
     thinkingLevel: AgentThinkingLevel = activeThinkingLevel,
-    options: { reuseInitialUser?: boolean; mode?: 'create' | 'refine'; displayContent?: string } = {},
+    options: { reuseInitialUser?: boolean; mode?: 'create' | 'refine'; displayContent?: string; images?: AttachedImage[] } = {},
   ) => {
     if (!user || isViewOnly) return
 
@@ -1357,7 +1366,7 @@ export default function ProjectBuilderPage() {
 
     // Queue if agent is running locally or on another collaborator's client
     if (agentAbortRef.current || remoteGenerating) {
-      pendingRequestRef.current = { prompt: request, model: selectedModel, thinkingLevel }
+      pendingRequestRef.current = { prompt: request, model: selectedModel, thinkingLevel, images: options.images }
       setMessages((current) => [
         ...current,
         { id: `user-queued-${Date.now()}`, role: 'user' as const, content: options.displayContent ?? request, timeline: [] },
@@ -1483,6 +1492,7 @@ export default function ProjectBuilderPage() {
         selectedModel: chosenModel,
         thinkingLevel: chosenThinkingLevel,
         mode: options.mode ?? 'refine',
+        images: options.images,
         signal: controller.signal,
         history: agentHistoryRef.current.length > 0 ? agentHistoryRef.current : undefined,
         projectId,
@@ -1599,11 +1609,13 @@ export default function ProjectBuilderPage() {
 
       setProjectFiles(result.files)
       if (result.filesMutated) setFirstRunComplete(true)
-      agentHistoryRef.current = result.conversationHistory
+      // Keep picture data out of the saved history: later turns see a short note instead.
+      const savedHistory = stripImagesFromHistory(result.conversationHistory)
+      agentHistoryRef.current = savedHistory
       if (projectId && !isViewOnly) {
         // Chained behind pending chat writes so an out-of-order completion can't
         // overwrite the empty state written by "New Chat".
-        const historyToSave = result.conversationHistory
+        const historyToSave = savedHistory
         chatSaveChainRef.current = chatSaveChainRef.current
           .then(async () => {
             const { error } = await supabase
@@ -1706,7 +1718,7 @@ export default function ProjectBuilderPage() {
       const pending = pendingRequestRef.current
       if (pending) {
         pendingRequestRef.current = null
-        void handleAgentRequestRef.current?.(pending.prompt, pending.model, pending.thinkingLevel, { reuseInitialUser: true })
+        void handleAgentRequestRef.current?.(pending.prompt, pending.model, pending.thinkingLevel, { reuseInitialUser: true, images: pending.images })
       }
     }
   }, [activeThinkingLevel, firstRunComplete, isViewOnly, projectFiles, projectId, state.selectedModel, title, updateAssistantMessage, user])
@@ -1783,7 +1795,7 @@ export default function ProjectBuilderPage() {
       const pending = pendingRequestRef.current
       if (pending) {
         pendingRequestRef.current = null
-        void handleAgentRequestRef.current?.(pending.prompt, pending.model, pending.thinkingLevel, { reuseInitialUser: true })
+        void handleAgentRequestRef.current?.(pending.prompt, pending.model, pending.thinkingLevel, { reuseInitialUser: true, images: pending.images })
       }
     }
   }, [remoteGenerating, agentRunning])
@@ -1802,7 +1814,7 @@ export default function ProjectBuilderPage() {
 
     // Small delay to ensure all state is settled before invoking the agent
     const timer = setTimeout(() => {
-      void handleAgentRequest(currentPrompt, currentModel ?? null, currentThinkingLevel, { reuseInitialUser: true, mode: 'create' })
+      void handleAgentRequest(currentPrompt, currentModel ?? null, currentThinkingLevel, { reuseInitialUser: true, mode: 'create', images: initialImagesRef.current })
     }, 100)
 
     return () => clearTimeout(timer)
@@ -2182,9 +2194,15 @@ export default function ProjectBuilderPage() {
               {deployState === 'error' && (
                 <div className={styles.deployStatus}>
                   <p className={styles.deployError}>{deployError}</p>
-                  <button className={styles.deployBtn} type="button" onClick={handleDeploy}>
-                    Retry
-                  </button>
+                  {deployNeedsCloudflare ? (
+                    <button className={styles.deployBtn} type="button" onClick={() => navigate('/settings?tab=hosting')}>
+                      Connect Cloudflare to publish
+                    </button>
+                  ) : (
+                    <button className={styles.deployBtn} type="button" onClick={handleDeploy}>
+                      Retry
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -2396,7 +2414,9 @@ export default function ProjectBuilderPage() {
                 isRunning={agentRunning}
                 onCancel={handleCancelAgent}
                 disabled={reconnecting || remoteGenerating}
-                onSubmit={(nextPrompt, selectedModel, thinkingLevel) => { void handleAgentRequest(nextPrompt, selectedModel, thinkingLevel) }}
+                onSubmit={(nextPrompt, selectedModel, thinkingLevel, attachments) => {
+                  void handleAgentRequest(nextPrompt, selectedModel, thinkingLevel, attachments ? { displayContent: attachments.displayPrompt, images: attachments.images } : undefined)
+                }}
               />
             )}
           </div>

@@ -1,4 +1,5 @@
 import { contractFor, layerZIndex, roleForLayer } from './mediaRoles'
+import { CutoutBackdrop } from './cutout/CutoutBackdrop'
 import { ownText, resolveLayerImageUrl, resolveLayerText } from './layerContent'
 import { endCardFrames } from './endCard'
 import { exitFactors, revealFactors } from './imageStyle'
@@ -16,15 +17,23 @@ import {
   useVideoConfig,
 } from 'remotion'
 import { Video, Audio } from '@remotion/media'
-import { fontStackById, isImageLayerKind, toBox } from './presets'
+import { designSlotOf, fontStackById, isImageLayerKind, isSceneLayer, sceneLengths, toBox } from './presets'
+import { darkenColor } from '../templates/designs/shared'
 import { entranceFor, exitFor, itemEntrance, usesWordEntrance, wordEntrance } from './motion'
 import { rotateCss, rotatedExtent } from './rotation'
+import { isNeutralKeyframeState, keyframeStateFor, keyframeTransformParts } from './keyframes'
+import { layerEffectsFilter, lookFilter } from './effects'
+import { LookLayers } from './LookLayers'
+import { hasFocus } from './focusTrack'
+import { FocusBackdrop } from './FocusBackdrop'
+import { effectiveTracks, isAudible, trackGainAt, trackWindow, videoGainAt } from './audioMix'
 import { accentRuleStyle, ctaPillStyle, endCardBackground, isSingleLineBox, layerTextStyle, textAlignFor, type TextStyleKind } from './textStyle'
 import { hasTextScrim, scrimForBox, scrimPeakAt, scrimStyle } from './scrim'
 import { layerBoxMetrics } from '../guided/overlayGeometry'
 import { resolveDesignSlotValues } from './designSlots'
 import { toPlayablePreviewMediaUrl } from './remoteMedia'
 import { CaptionsLayer } from './CaptionsLayer'
+import { composePictureFilter, coverRect } from './viewerOverride'
 import {
   clearPreviewMediaFailure,
   emitPreviewMediaFailure,
@@ -231,6 +240,25 @@ const EndCard: React.FC<{
           {contactLine}
         </div>
       ) : null}
+      {brand.contactExtra ? (
+        <div
+          data-testid="pz-endcard-extra"
+          style={{
+            fontFamily: fontStackById(),
+            color: onPrimary,
+            fontSize: Math.round(settings.height * 0.028),
+            fontWeight: 600,
+            lineHeight: 1.2,
+            letterSpacing: '0.02em',
+            textAlign: 'center',
+            width: '90%',
+            wordBreak: 'break-word',
+            ...item(2),
+          }}
+        >
+          {brand.contactExtra}
+        </div>
+      ) : null}
       {ctaText ? (
         <div style={{ width: '100%', textAlign: 'center', ...item(3) }}>
           <span
@@ -261,8 +289,15 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   settings,
   brand,
   lumaSamples,
+  viewerOverride,
 }) => {
-  const frame = useCurrentFrame()
+  const compFrame = useCurrentFrame()
+  // Timeline: opening scene, then the video, then the closing scene. `frame` is the VIDEO's own clock (0 when the video
+  // starts), so every overlay, keyframe, caption and entrance below runs on it; the video's content sits in one Sequence
+  // shifted by the opening scene's length, which also gives child hooks (captions, cutout) the same clock.
+  const { intro: introLen, outro: outroLen } = sceneLengths(settings)
+  const mainLen = Math.max(1, Math.round(settings.durationInFrames))
+  const frame = compFrame - introLen
   const videoConfig = useVideoConfig()
   const compW = settings.width > 0 ? settings.width : videoConfig.width
   const compH = settings.height > 0 ? settings.height : videoConfig.height
@@ -304,14 +339,67 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
     clearPreviewMediaFailure()
   }, [videoUrl])
 
+  // Keyframes move, scale, tilt and fade a layer on top of its own animation. They are applied by wrapping whatever the
+  // layer draws, about the layer's own center, and only while a keyframe is actually changing something, so a layer
+  // without keyframes is drawn exactly as before.
+  const withKeyframes = (layer: PreviewLayer, node: React.ReactNode): React.ReactNode => {
+    if (!node || layer.kind === 'design' || !layer.keyframes?.length) return node
+    const state = keyframeStateFor(layer.keyframes, frame)
+    if (isNeutralKeyframeState(state)) return node
+    const m = layerBoxMetrics(layer, compW, compH, isImageLayerKind(layer.kind) ? undefined : resolveLayerText(layer, brand))
+    const cx = m.leftPx + m.widthPx / 2
+    const cy = m.topPx + m.heightPx / 2
+    return (
+      <AbsoluteFill
+        key={layer.id}
+        style={{
+          zIndex: layerZIndex(roleForLayer(layer), visibleLayers.indexOf(layer)),
+          transform: keyframeTransformParts(state, compW, compH).join(' ') || undefined,
+          transformOrigin: `${cx}px ${cy}px`,
+          opacity: state.opacity,
+          pointerEvents: 'none',
+        }}
+      >
+        {node}
+      </AbsoluteFill>
+    )
+  }
+  // The footage's look: a filter on the picture itself, plus color overlays and a vignette drawn over it (LookLayers).
+  // A viewer's own picture adjustment (viewing only) is added after the project's look; with none, this is just the look.
+  const lookCss = composePictureFilter(lookFilter(settings.look), viewerOverride?.pictureCss)
+  const cutoutActive = Boolean(settings.cutout?.enabled && videoUrl && !isImageSource && !mediaFailed)
+
+  // The audio mix: the video's own sound and any number of tracks, each with its own gain per frame (volume, fades, start,
+  // mute and solo). The same numbers drive the live Player and the browser export.
+  const mixTracks = effectiveTracks(settings, audioUrl)
+
   const renderBackground = () => {
+    if (cutoutActive && videoUrl && settings.cutout) {
+      // The presenter is cut out of every frame and drawn over the chosen background by CutoutBackdrop.
+      // It draws pixels only, so the source's own sound is kept with an audio-only element.
+      return (
+        <>
+          <CutoutBackdrop videoUrl={videoUrl} cutout={settings.cutout} width={compW} height={compH} filter={lookCss} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+        </>
+      )
+    }
     if (isImageSource && !videoUrl) {
       if (!posterUrl) return null
       return (
         <Img
           src={posterUrl}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
+      )
+    }
+    if (videoUrl && !mediaFailed && hasFocus(settings)) {
+      // The crop follows the subject: the footage is drawn by FocusBackdrop (same code in preview and export); sound plays alongside.
+      return (
+        <>
+          <FocusBackdrop videoUrl={videoUrl} width={compW} height={compH} videoFocus={settings.videoFocus} videoFocusTrack={settings.videoFocusTrack} filter={lookCss} />
+          <Audio src={toPlayablePreviewMediaUrl(videoUrl)} volume={(f: number) => videoGainAt(settings, f)} />
+        </>
       )
     }
     if (videoUrl && !mediaFailed) {
@@ -327,8 +415,10 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
           // streamed through the same-origin /api/media/remote proxy.
           src={toPlayablePreviewMediaUrl(videoUrl)}
           muted={false}
+          volume={(f: number) => videoGainAt(settings, f)}
           onError={handleMediaError}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          objectFit="cover"
+          style={{ width: '100%', height: '100%', filter: lookCss }}
         />
       )
     }
@@ -336,7 +426,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       return (
         <Img
           src={posterUrl}
-          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', filter: lookCss }}
         />
       )
     }
@@ -383,6 +473,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
     (layer) =>
       layer.visible &&
       layer.kind !== 'endCard' &&
+      !isSceneLayer(layer) &&
       frame >= layer.startFrame &&
       (layer.endFrame === undefined || frame <= layer.endFrame),
   )
@@ -395,6 +486,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
       resolveLayerText(layer, brand).trim().toLowerCase() === brandName &&
       layer.opacity * entranceFor(layer, frame, settings.fps).opacity > 0,
   )
+  const sceneLayers = settings.layers.filter((layer) => layer.visible && isSceneLayer(layer))
 
   const drawnFallbackText = new Set<string>()
   // Text the customer (or the layout seed) set on a layer explicitly. A layer
@@ -409,8 +501,38 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
   return (
     <MaybeSequenceManager>
     <AbsoluteFill style={{ background: '#05070a' }}>
+      {/* The opening scene plays first; the video and everything on it live on the video's own clock, which starts after it. */}
+      <Sequence from={introLen} durationInFrames={mainLen} layout="none" name="Your video">
       {renderBackground()}
-      {audioUrl ? <Audio src={toPlayablePreviewMediaUrl(audioUrl)} /> : null}
+      {(() => {
+        // A viewer's own strip over captions that are part of the source footage. Sits above the video, below every overlay.
+        const cover = coverRect(viewerOverride?.cover)
+        if (!cover) return null
+        return (
+          <div
+            data-testid="viewer-cover"
+            style={{
+              position: 'absolute', left: 0, right: 0, top: `${cover.top * 100}%`, height: `${cover.height * 100}%`, pointerEvents: 'none',
+              ...(cover.mode === 'solid' ? { background: '#000' } : { backdropFilter: 'blur(22px)', WebkitBackdropFilter: 'blur(22px)', background: 'rgba(0,0,0,0.25)' }),
+            }}
+          />
+        )
+      })()}
+      <LookLayers look={settings.look} />
+      {mixTracks.map((track) => {
+        // A muted (or not soloed) track mounts nothing, so it costs nothing and cannot leak into the export.
+        const w = trackWindow(track, settings.fps, settings.durationInFrames)
+        if (!isAudible(track, settings.audioSolo)) return null
+        return (
+          <Sequence key={track.id} from={w.startFrame} durationInFrames={w.endFrame !== undefined ? w.endFrame - w.startFrame : undefined} layout="none">
+            <Audio
+              src={toPlayablePreviewMediaUrl(track.url)}
+              trimBefore={w.trimFrames || undefined}
+              volume={(localFrame: number) => trackGainAt(track, localFrame + w.startFrame, settings.fps, settings.durationInFrames, settings.audioSolo)}
+            />
+          </Sequence>
+        )
+      })}
       <AbsoluteFill
           style={{
             background: '#000',
@@ -418,7 +540,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             pointerEvents: 'none',
           }}
         />
-        {visibleLayers.map((layer) => {
+        {visibleLayers.map((layer) => withKeyframes(layer, (() => {
           const isImage = isImageLayerKind(layer.kind)
           const isText = TEXT_LAYER_KINDS.includes(layer.kind)
           const isDesign = layer.kind === 'design'
@@ -477,6 +599,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             transform: transformParts.length > 0 ? transformParts.join(' ') : undefined,
             opacity: layer.opacity * entrance.opacity * exit.opacity,
             pointerEvents: 'none',
+            filter: layerEffectsFilter(layer.effects),
           }
 
           if (isDesign) {
@@ -535,6 +658,7 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
                     opacity={layer.opacity}
                     color={textColor}
                     fontFamily={layer.fontFamily}
+                    logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
                   />
                 </Sequence>
               </AbsoluteFill>
@@ -711,8 +835,8 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
               ) : null}
             </React.Fragment>
           )
-        })}
-        <CaptionsLayer captions={settings.captions} videoUrl={videoUrl ?? null} settings={settings} width={compW} height={compH} />
+        })()))}
+        <CaptionsLayer captions={settings.captions} compH={compH} viewerCaptions={viewerOverride?.captions} />
         {settings.showEndCard ? (
           // zIndex: layers are stacked up to stackOrder 65 * 100 + 99 (see layerZIndex), so
           // the end card needs a higher level to stay on top of layers that run to the end.
@@ -720,6 +844,65 @@ export const PersonalizationComposition: React.FC<PreviewInputProps> = ({
             <EndCard settings={settings} brand={brand} />
           </Sequence>
         ) : null}
+      </Sequence>
+        {sceneLayers.map((layer) => {
+          const design = layer.designId ? getRemotionDesignTemplate(layer.designId) : undefined
+          if (!design) {
+            warnMissingDesignOnce(layer.designId)
+            return null
+          }
+          const isIntro = designSlotOf(layer) === 'intro'
+          const length = isIntro ? introLen : outroLen
+          const from = isIntro ? 0 : introLen + mainLen
+          if (length <= 0) return null
+          const DesignComponent = design.component
+          const slots = resolveDesignTextSlots(design, layer, brand)
+          const primarySlot =
+            (Array.isArray(design.textSlots) ? design.textSlots : []).find((slot) => slot && slot.primary) ??
+            (Array.isArray(design.textSlots) ? design.textSlots : [])[0]
+          const designProps = (design.defaultProps ?? {}) as Partial<RemotionDesignComponentProps>
+          // A full-screen scene fills the frame; any other design keeps its own
+          // box and plays on a full-frame backdrop in the brand colour.
+          const isFullScene = design.role === 'scene'
+          const box = isFullScene
+            ? { leftPx: 0, topPx: 0, widthPx: compW, heightPx: compH, fontSizePx: 0 }
+            : toBox(layer, compW, compH)
+          return (
+            <Sequence key={layer.id} from={from} durationInFrames={length} name={isIntro ? 'Opening scene' : 'Closing scene'}>
+              <AbsoluteFill
+                data-remotion-scene={isIntro ? 'intro' : 'outro'}
+                style={{ background: isFullScene ? '#05070a' : darkenColor(settings.brandColors.primary, 0.14) }}
+              >
+                <AbsoluteFill
+                  data-remotion-design-id={design.id}
+                  style={{ left: box.leftPx, top: box.topPx, width: box.widthPx, height: box.heightPx ?? compH, pointerEvents: 'none' }}
+                >
+                  <DesignComponent
+                    {...designProps}
+                    text={primarySlot ? (slots[primarySlot.key] ?? '') : ''}
+                    textSlots={slots}
+                    colors={{
+                      primary: settings.brandColors.primary,
+                      accent: settings.brandColors.accent,
+                      text: settings.brandColors.text,
+                      backgroundDim: settings.brandColors.backgroundDim,
+                    }}
+                    media={resolveDesignMedia(design, layer, brand)}
+                    box={{ leftPx: box.leftPx, topPx: box.topPx, widthPx: box.widthPx, heightPx: box.heightPx ?? compH }}
+                    width={compW}
+                    height={compH}
+                    frame={Math.max(0, compFrame - from)}
+                    fps={settings.fps}
+                    opacity={1}
+                    color={layer.color ?? settings.brandColors.text}
+                    fontFamily={layer.fontFamily}
+                    logoIsLight={Boolean(brand.logoUrl && settings.imageHints?.[brand.logoUrl]?.lightLogo)}
+                  />
+                </AbsoluteFill>
+              </AbsoluteFill>
+            </Sequence>
+          )
+        })}
       </AbsoluteFill>
     </MaybeSequenceManager>
   )

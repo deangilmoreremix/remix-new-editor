@@ -4,7 +4,7 @@
   "route": "#/website-builder",
   "description": "Website Builder (branded Smart Website Builder) lets you describe a website in plain language and have an AI agent write the code, preview it live in your browser and deploy it to a public address. You bring your own AI provider key.",
   "shortDescription": "Build and publish a full website from a prompt using your own AI key.",
-  "fullDescription": "Website Builder is an embedded app (the OpenThorn builder, shown as Smart Website Builder) inside SmartVideo. You sign in with your normal SmartVideo account, land on the builder Dashboard, type what you want in the prompt box ('What do you want to build?'), choose an AI model from a provider you have a key for, and the agent writes the site, previews it live in the browser and lets you keep chatting to change it. When you are happy you click Deploy to publish it to a public address (Cloudflare Pages), or download the code as a ZIP. Both free and paid SmartVideo accounts can use it. The builder manages its own provider keys inside the studio (Settings, Providers), so you pay your AI provider directly at their normal rates; it does not use SmartVideo credits for the AI. It builds websites, not videos.",
+  "fullDescription": "Website Builder is an embedded app (the OpenThorn builder, shown as Smart Website Builder) inside SmartVideo. It uses your normal SmartVid account automatically (there is no separate sign-in), land on the builder Dashboard, type what you want in the prompt box ('What do you want to build?'), choose an AI model from a provider you have a key for, and the agent writes the site, previews it live in the browser and lets you keep chatting to change it. When you are happy you click Deploy to publish it to a public address on your own Cloudflare Pages account (connected in Settings, Hosting), or download the code as a ZIP. Both free and paid SmartVideo accounts can use it. The builder manages its own provider keys inside the studio (Settings, Providers), so you pay your AI provider directly at their normal rates; it does not use SmartVideo credits for the AI. It builds websites, not videos.",
   "bestFor": "Founders, creators and small businesses who want a landing page, portfolio or small website built by AI quickly, are comfortable bringing their own AI provider API key, and want to download or publish the result.",
   "whenToUse": [
     "You want a landing page, portfolio or small website generated from a description.",
@@ -26,29 +26,39 @@
     "Follow-up chat to change the site.",
     "Model selector: you choose a provider and model you have a key for.",
     "Agent thinking level control in the prompt box.",
-    "Attach files to the prompt (Upload files).",
-    "Deploy button that publishes the site (Cloudflare Pages, per the app documentation).",
+    "Upload files (+) button in the prompt box: text and code files, PDFs, zips and pictures are read in your browser and sent with your prompt (limits below).",
+    "Deploy button that publishes the site to your own Cloudflare Pages account (connect it in Settings, Hosting).",
     "Download code as a ZIP.",
     "Dashboard with your projects, search and sort (Recent, Starred).",
     "Templates page and Community publishing ('Publish to Community').",
     "Settings with Account, Providers (API Keys and Model Providers), Knowledge and Danger Zone, including deleting your builder data.",
     "Multiple AI providers with automatic fallback to another provider on rate limits (per the app documentation).",
-    "Signs in automatically with your SmartVideo account; works on free and paid accounts."
+    "Signs in automatically with your SmartVideo account; works on free and paid accounts.",
+    "Example idea chips under the prompt box.",
+    "Templates page with live previews and 'Use this template'.",
+    "Providers page to add, test, enable and remove your AI keys, including your own models.",
+    "Settings, Hosting to connect Cloudflare for Deploy.",
+    "Settings, Knowledge: custom instructions applied to every project.",
+    "Share button to invite collaborators (view or edit) and an invite link.",
+    "Backend button to connect your Supabase project.",
+    "Device preview, fullscreen preview and click-to-edit mode, plus a read-only Code view.",
+    "Project actions: star, rename, open in new tab, publish, delete; grid or list view.",
+    "Profile page with your published apps and a Danger Zone to delete your builder data."
   ],
   "featureExplanations": [
     {
       "feature": "Sign-in and access",
-      "explanation": "In SmartVideo, anyone signed in gets in automatically, paid or not, and lands on the builder Dashboard. While it checks you see 'Loading Website Builder...'. If you are signed out you see 'Sign in to use Smart Website Builder - Smart Website Builder uses your SmartVideo account.' with a Sign in button that goes to the sign-in page.",
+      "explanation": "In SmartVideo, anyone signed in gets in automatically, paid or not, and lands on the builder Dashboard. While it connects you see 'Connecting your SmartVid account…', and the builder opens by itself a moment later. There is no separate sign-in or Sign in button.",
       "whyToUse": "No separate account is needed.",
       "inputRequired": "A SmartVideo account.",
       "restrictions": "The builder links your account by your verified primary email address; an unverified email is not linked."
     },
     {
       "feature": "Prompt box",
-      "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labelled 'Describe your website idea'. It has an Upload files button, an 'Agent thinking level' control, a model selector and a send button (it becomes 'Cancel message' while the agent is running).",
+      "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labelled 'Describe your website idea'. Press Enter to send (Shift+Enter adds a new line). Below it are a + button ('Upload files'), a model selector, an 'Agent thinking level' control and a send button (it becomes 'Cancel message' while the agent is running). When empty and not focused, the box shows rotating typed example ideas.",
       "whyToUse": "This is where you start every project.",
       "inputRequired": "A description and a selected model.",
-      "restrictions": "If no model is selected you see 'Please select a model first.' Models are only available for providers whose key you have added."
+      "restrictions": "If no model is selected you see 'Please select a model first.' Models are only available for providers whose key you have added. Files you add with + appear as removable chips and a count badge, and each file is read in your browser and sent with your prompt. Accepted: text and code files (.txt, .md, .csv, .json, .js, .ts, .jsx, .tsx, .py, .html, .css, up to 100 KB each); PDFs (up to 10 MB, the text of the first 30 pages; a scanned PDF with no selectable text is refused); zips (up to 10 MB; the text and code files inside are added, other files, hidden files and node_modules are skipped); and pictures (.png, .jpg, .jpeg, .gif, .webp, shrunk to at most 1600 px and sent as pictures, up to 4). Attached text in total is limited to 250 KB. Pictures are only accepted when the selected model can read them (OpenAI, Anthropic, Gemini, or DeepSeek's vision model); otherwise you are told to pick another model. Anything refused is listed under the chips with the reason. The chat shows your prompt and the names of the files, and the chips clear after a successful send."
     },
     {
       "feature": "Model and provider keys",
@@ -66,36 +76,127 @@
     },
     {
       "feature": "Deploy",
-      "explanation": "A Deploy button in the project builder opens a 'Deploy project' dialog, shows 'Deploying...' and then returns a public URL; after deploy the button opens the live site. Errors show 'Deploy failed'.",
+      "explanation": "The Deploy button in the project builder's top bar opens a 'Deploy project' dialog that shows 'Bundling and deploying your project…', then 'Your site is live!' with the public link and a 'View site' button; afterwards the top-bar button itself reads 'View site'. If deploying fails the dialog shows the error with a Retry button. If you have not connected Cloudflare it shows 'Connect Cloudflare to publish', which opens Settings, Hosting.",
       "whyToUse": "Get a public address in one click.",
-      "inputRequired": "A finished project.",
-      "restrictions": "Deployment uses a shared platform account, so you do not need your own hosting account, per the app documentation."
+      "inputRequired": "A finished project (Deploy is disabled until the first build is done or while the agent is working) and a connected Cloudflare account.",
+      "restrictions": "The site is published to your own free Cloudflare Pages account, which you connect in Settings, Hosting (see the Hosting feature). If publishing is not set up on this installation you see 'Publishing isn't set up on this site yet.'"
     },
     {
       "feature": "Download code",
-      "explanation": "Download the generated source as a ZIP at any time. SmartVideo allows downloads from the embedded builder so this works inside the page.",
+      "explanation": "The download icon in the top bar ('Download project as ZIP') saves all project files as a ZIP named after the project. SmartVideo allows downloads from the embedded builder so this works inside the page.",
       "whyToUse": "Own your code or host it yourself.",
       "inputRequired": "A project.",
-      "restrictions": "Per the documentation there is no paywall on code export."
+      "restrictions": "Disabled until the first build is finished and while the agent is working. Per the documentation there is no paywall on code export."
     },
     {
       "feature": "Dashboard and projects",
-      "explanation": "Your projects are listed with a 'Search projects...' box and a sort menu (for example Recent, Starred). A 'Launch checklist' onboarding panel may appear.",
+      "explanation": "Your projects are listed with a 'Search projects…' box, a sort menu (Recent, Name, Starred) and Grid view / List view buttons. Each project has a star button ('Star project' / 'Unstar project') and a 'Project actions' menu with Star, Rename (inline, Enter to save), Open in new tab, Publish to Community and Delete. Projects shared with you carry a 'Shared' label. A 'Launch checklist' (Add provider, Choose model, Create project, Deploy) shows your progress until all four are done.",
       "whyToUse": "Find and reopen earlier sites.",
       "inputRequired": "None.",
-      "restrictions": "Projects are stored in the builder's own account tied to your email."
+      "restrictions": "Projects are stored in the builder's own account tied to your email. Delete is immediate and cannot be undone from the page. The first-visit spotlight tour is not shown inside SmartVideo."
     },
     {
       "feature": "Publish to Community",
-      "explanation": "A dialog titled 'Publish to Community' lets you add a short description ('What did you build? Add a short description...') and share your project in the community gallery.",
+      "explanation": "From a project's 'Project actions' menu on the Dashboard, or the Publish button in the project top bar, a 'Publish to Community' dialog lets you add an optional description of up to 280 characters ('What did you build? Add a short description…') and press 'Publish →'. A snapshot of your files is saved with the post and a confirmation says '\"<name>\" published to Community'.",
       "whyToUse": "Share your work or start from others' templates.",
       "inputRequired": "A project and an optional description.",
-      "restrictions": "Community content may be moderated; details were not confirmed."
+      "restrictions": "The top-bar Publish button is disabled until the project is built ('Build the project first before publishing'). The community gallery page itself is not part of this embedded builder, so published posts are visible on your Profile page. Community moderation details were not confirmed."
+    },
+    {
+      "feature": "Example ideas",
+      "explanation": "Under the prompt box, chips fill the box with a ready-made idea: Portfolio, SaaS Landing Page, Restaurant Menu and Personal Blog. A 'More…' chip reveals Task Dashboard, Online Course, Marketplace and Event Booking.",
+      "whyToUse": "Get started quickly when you are not sure what to write.",
+      "inputRequired": "None.",
+      "restrictions": "A chip only fills the box; you still choose a model and press send."
+    },
+    {
+      "feature": "Agent thinking level",
+      "explanation": "The 'Agent thinking level' control in the prompt box offers Low ('Faster run with concise planning and essential checks.'), Medium (default, 'Balanced planning, building, and verification.'), High ('More deliberate planning with extra attention to polish and edge cases.') and Extra High ('Maximum planning and verification for complex builds.'). Higher levels allow the agent more steps and more planning time.",
+      "whyToUse": "Trade speed for care on simple or complex sites.",
+      "inputRequired": "None; Medium is used if you do nothing.",
+      "restrictions": "Higher levels take longer and use more of your provider's tokens."
+    },
+    {
+      "feature": "Model selector",
+      "explanation": "The model selector in the prompt box lists the providers you have enabled and, on hover or click, their models. Some models carry a 'Recommended' or 'Cheap' badge. The text 'No providers enabled' shows if none are enabled. Your last choice on the Dashboard is remembered in this browser.",
+      "whyToUse": "Pick which AI writes your site.",
+      "inputRequired": "At least one enabled provider with an API key.",
+      "restrictions": "Failures show 'Failed to load models'."
+    },
+    {
+      "feature": "Templates",
+      "explanation": "The Templates page (sidebar, 'Templates') shows 'Start from a template: Production-quality starting points. Customize with AI.' Each card has a live thumbnail, name, category badge and description. Click a card to open a full-screen preview with Desktop, Tablet and Phone buttons, a 'What's included' list, an optional 'Select model to customize with' picker and 'Use this template →', which creates a project from the template. Esc or ✕ closes the preview.",
+      "whyToUse": "Start from a finished design instead of a blank prompt.",
+      "inputRequired": "A template (a model is optional).",
+      "restrictions": "The button reads 'Starting…' while the project is created."
+    },
+    {
+      "feature": "Providers page",
+      "explanation": "The Providers page (sidebar, 'Providers') lists your connected AI providers with an enable toggle and the number of models configured. With none it offers 'Start with Google Gemini' ('Free to start - no credit card needed') or 'or choose another provider'. In the editor you can set a provider name, 'API key' (with show/hide), a 'Base URL' for custom endpoints, view the models, and under 'Advanced options' add your own model by name and ID with a context limit (32k to 2M tokens). Buttons: 'Test connection', 'Save provider' and 'Remove'. The picker lists providers such as OpenAI, Anthropic, Google Gemini, DeepSeek, Mistral AI, Groq, xAI, Perplexity, OpenRouter, Ollama and Cerebras, plus Custom.",
+      "whyToUse": "Add and manage the keys the builder uses.",
+      "inputRequired": "An API key from your provider.",
+      "restrictions": "You cannot enable a provider without a key ('Set an API key first before enabling'). Some providers cannot be tested from the browser and show a note instead. Test results read 'Connection looks good.' or 'Connection failed.'."
+    },
+    {
+      "feature": "Hosting (Cloudflare)",
+      "explanation": "Settings, Hosting ('Publish your sites to your own Cloudflare account') lets you connect a free Cloudflare account so Deploy publishes there. It shows the steps (sign in at dash.cloudflare.com, copy your Account ID, create a custom API token with Account, Cloudflare Pages, Edit), two fields ('Account ID' and 'API token') and a 'Connect Cloudflare' button ('Checking with Cloudflare…' while it verifies). Once connected it shows the token's last four characters and the account, with a 'Disconnect Cloudflare' button.",
+      "whyToUse": "You own the published sites and Deploy works.",
+      "inputRequired": "Cloudflare Account ID and an API token.",
+      "restrictions": "The token is stored encrypted and never shown again."
+    },
+    {
+      "feature": "Knowledge (custom instructions)",
+      "explanation": "Settings, Knowledge ('Custom instructions applied to every project you build') has a text box of up to 2000 characters that is included in every agent run, plus quick-add chips ('Always use Tailwind CSS', 'Prefer dark mode by default', 'Use TypeScript strictly', 'Keep components small') and a 'Save instructions' button (shows 'Saved').",
+      "whyToUse": "Set preferences once instead of repeating them in every prompt.",
+      "inputRequired": "None.",
+      "restrictions": "Save is enabled only after you change the text."
+    },
+    {
+      "feature": "Account, Profile and Danger Zone",
+      "explanation": "Settings, Account shows the email you are signed in with and notes that email and password are changed in your SmartVideo account settings. The Profile page shows your name (edit with the pencil, Enter saves, Esc cancels), the join date and your published apps with likes. Settings, Danger Zone offers 'Permanently delete builder data' after you type 'delete my builder data'; it deletes your builder projects, saved API keys and community posts but not your SmartVideo account.",
+      "whyToUse": "Manage your identity and remove your builder data.",
+      "inputRequired": "For deletion, the exact confirmation phrase.",
+      "restrictions": "Deleting builder data is permanent and cannot be undone. A wrong phrase shows 'Type the confirmation phrase exactly.'"
+    },
+    {
+      "feature": "Sidebar and navigation",
+      "explanation": "The sidebar has Home, Templates and Providers, a Projects group (All projects, Starred, Created by me, Shared with me), up to 8 Recent projects, a bell with 'What's new' notifications and a profile menu (Home, Templates, Profile, Settings). On phones it opens with the menu button.",
+      "whyToUse": "Move around the builder and filter your projects.",
+      "inputRequired": "None.",
+      "restrictions": "An Admin entry only shows for builder administrators."
+    },
+    {
+      "feature": "Project builder layout and chat",
+      "explanation": "A project opens with a chat panel on the left and the preview on the right. The chat shows your messages, the agent's progress steps and tool calls, error cards with a 'Tip', a summary and a badge such as 'Built in 5 turns'. Type 'Ask Smart Website Builder for a change...' to keep editing, press the model or thinking controls, or cancel a running request. The + button at the top of the chat ('Start a new conversation') clears the chat. The project name can be clicked to rename it (Enter saves, Esc cancels).",
+      "whyToUse": "Iterate on the site by conversation.",
+      "inputRequired": "A message.",
+      "restrictions": "Starting a new conversation is disabled while the agent runs. View-only collaborators see 'View-only access. Ask the owner for edit permission to make changes.' and cannot send messages."
+    },
+    {
+      "feature": "Preview toolbar, edit mode and Code view",
+      "explanation": "The top bar switches between Preview and Code. In Preview, three device buttons (Desktop, Tablet, Phone preview) resize the page, 'Fullscreen preview' enlarges it, and 'Edit elements' turns on edit mode: click any element and a small panel shows the tag, a 'Text' box with 'Update text' (instant) and 'Ask AI' with chips Restyle, Spacing and Delete, a 'Describe a change…' box and 'Apply with AI'. Esc leaves edit mode. Code view shows an Explorer file tree and a read-only, syntax-highlighted file viewer with line numbers.",
+      "whyToUse": "Check the site on different screens and make small changes without writing a full prompt.",
+      "inputRequired": "A built preview.",
+      "restrictions": "Edit mode is disabled while the agent works or the preview is not ready. A failed compile shows 'Build error' with the messages. The code viewer cannot be edited by hand."
+    },
+    {
+      "feature": "Share and collaborators",
+      "explanation": "The Share button opens 'Share <project>' with an 'Invite by email' field (teammate@company.com), a View / Edit toggle and an Invite button, an Invite link with a Copy button, and a 'People with access' list showing the Owner and each collaborator with a 'Can view / Can edit' menu and a remove button. Collaborators who are online appear as avatars in the top bar.",
+      "whyToUse": "Work on a site together or share it for review.",
+      "inputRequired": "The collaborator's email.",
+      "restrictions": "Only the owner manages invitations. The person must already have a Smart Website Builder account ('No Smart Website Builder account found for that email.'); other messages are 'Enter a valid email address.', 'You already own this project.' and 'That collaborator is already invited.'"
+    },
+    {
+      "feature": "Backend (Supabase)",
+      "explanation": "The Backend button in the top bar opens a dialog to add a database and user accounts to the site by connecting your own Supabase project: 'Authorize Supabase', then pick one of your projects or '+ Add new project' (type a 'New project name' and Create), and later 'Disconnect'. When connected the button reads 'Backend ✓' and the dialog says 'Backend connected ✓'.",
+      "whyToUse": "Give the generated site saved data and sign-ups.",
+      "inputRequired": "A Supabase account.",
+      "restrictions": "New Supabase projects take a minute or two to set up and cannot be chosen until ready."
     }
   ],
-  "howToUse": "1. Open Website Builder from the Agents group in the side menu (#/website-builder). 2. If you see 'Sign in to use Smart Website Builder', click Sign in with your SmartVideo account. 3. On the Dashboard, open Settings, then Providers, and add an API key for the AI provider you want to use. 4. Back on the Dashboard, type your idea into the box labelled 'Describe your website idea' under 'What do you want to build?'. 5. Choose a model in the model selector (otherwise you get 'Please select a model first.'), optionally set the agent thinking level and attach files. 6. Send it and watch the agent write the site and show a live preview. 7. Keep chatting to change things. 8. Click Deploy to publish and open the public address, or download the code as a ZIP.",
+  "howToUse": "1. Open Website Builder from the Marketing & Outreach group in the side menu (labelled Website, #/website-builder). 2. Wait a moment while it connects your SmartVid account (it opens by itself). 3. On the Dashboard, open Settings, then Providers, and add an API key for the AI provider you want to use. 4. Back on the Dashboard, type your idea into the box labelled 'Describe your website idea' under 'What do you want to build?'. 5. Choose a model in the model selector (otherwise you get 'Please select a model first.'), optionally set the agent thinking level and attach files. 6. Send it and watch the agent write the site and show a live preview. 7. Keep chatting to change things. 8. To publish, first connect Cloudflare in Settings, then Hosting; then click Deploy to publish and open the public address, or download the code as a ZIP.",
   "howToSteps": [
-    "Open Website Builder; sign in if asked.",
+    "Open Website Builder; it connects your SmartVid account by itself.",
     "Add your AI provider key in Settings, Providers.",
     "Describe your website in the prompt box and pick a model.",
     "Send and review the live preview.",
@@ -108,9 +209,25 @@
     "Start with a small site and add pages later.",
     "Check the preview before you deploy."
   ],
-  "inputs": ["Website idea (prompt)", "Model and provider key", "Agent thinking level", "Attached files", "Follow-up chat messages", "Community description"],
-  "requiredInputs": ["Website idea (prompt)", "A selected model with a saved provider API key", "SmartVideo sign-in"],
-  "optionalInputs": ["Agent thinking level", "Attached files", "Follow-up chat messages", "Community description"],
+  "inputs": [
+    "Website idea (prompt)",
+    "Model and provider key",
+    "Agent thinking level",
+    "Attached files",
+    "Follow-up chat messages",
+    "Community description"
+  ],
+  "requiredInputs": [
+    "Website idea (prompt)",
+    "A selected model with a saved provider API key",
+    "SmartVideo sign-in"
+  ],
+  "optionalInputs": [
+    "Agent thinking level",
+    "Attached files",
+    "Follow-up chat messages",
+    "Community description"
+  ],
   "inputDetails": [
     {
       "name": "Website idea (prompt)",
@@ -141,7 +258,11 @@
       "restrictions": "Available levels depend on the chosen provider and were not confirmed."
     }
   ],
-  "generationModes": ["Prompt to site", "Chat iteration", "Template start"],
+  "generationModes": [
+    "Prompt to site",
+    "Chat iteration",
+    "Template start"
+  ],
   "modeExplanations": [
     {
       "mode": "Prompt to site",
@@ -163,7 +284,7 @@
   "outputs": [
     "A website project with source code",
     "A live in-browser preview",
-    "A public deployed address (URL)",
+    "A public deployed address (URL) on your Cloudflare Pages account",
     "A downloadable ZIP of the source code",
     "Optional community-published project"
   ],
@@ -173,7 +294,8 @@
     "A model must be selected before sending.",
     "It builds websites; it does not create videos.",
     "Only allow-listed packages work in the preview.",
-    "Unlike most studios it does not show the provider key setup popup; keys are managed inside the builder."
+    "Unlike most studios it does not show the provider key setup popup; keys are managed inside the builder.",
+    "Deploy publishes to your own Cloudflare Pages account, which you must connect in Settings, Hosting."
   ],
   "limitationDetails": [
     {
@@ -184,23 +306,29 @@
     {
       "limitation": "Sign-in required",
       "impact": "Signed-out visitors see a sign-in card instead of the builder.",
-      "workaround": "Click Sign in and use your SmartVideo account."
+      "workaround": "It connects with your SmartVid account automatically; if it keeps showing 'Connecting your SmartVid account…', reload the page."
     },
     {
       "limitation": "Preview restrictions",
       "impact": "Sites that rely on packages outside the allow-list may not preview or build.",
       "workaround": "Ask the agent to use plain HTML, CSS and common libraries."
+    },
+    {
+      "limitation": "Cloudflare account needed to Deploy",
+      "impact": "Deploy shows 'Connect Cloudflare to publish' until you connect one.",
+      "workaround": "Open Settings, Hosting and enter your Cloudflare Account ID and API token, or download the ZIP and host it yourself."
     }
   ],
   "troubleshooting": [
     "Stuck on 'Loading Website Builder...': reload the page; check your connection.",
-    "'Sign in to use Smart Website Builder': click Sign in and use your SmartVideo account.",
+    "'Connecting your SmartVid account…' stays on screen: reload the page; the builder opens by itself once your SmartVid account has loaded.",
     "'Please select a model first.': pick a model in the model selector; if none appear add a provider key in Settings, Providers.",
     "The agent does not respond or errors: check the provider key is valid, has credit and is not rate limited; try another provider or model.",
     "Blank iframe or content fails to load: reload; if you are on a local development setup the builder runs on a separate dev server.",
     "Deploy failed: open the 'Deploy project' dialog message, retry, and make sure the preview works first.",
     "Download does nothing: allow downloads in your browser; the embedded builder permits downloads.",
-    "A popup blocked the live site: allow popups for SmartVideo so the deployed link can open in a new tab."
+    "A popup blocked the live site: allow popups for SmartVideo so the deployed link can open in a new tab.",
+    "'Connect Cloudflare to publish' in the Deploy dialog: open Settings, Hosting and connect your Cloudflare account."
   ],
   "troubleshootingSteps": [
     {
@@ -223,7 +351,7 @@
     {
       "issue": "I cannot get in",
       "steps": [
-        "Sign in to SmartVideo.",
+        "Reload the page and wait a few seconds for it to connect.",
         "Ensure your primary email is verified.",
         "Reload #/website-builder."
       ]
@@ -334,7 +462,15 @@
     "Check on a phone-size window in the preview.",
     "Use Starred projects to keep your best builds handy."
   ],
-  "relatedStudios": ["brand", "find-my-brand", "video-agent", "motion-director", "commercial", "image", "viral"],
+  "relatedStudios": [
+    "brand",
+    "find-my-brand",
+    "video-agent",
+    "motion-director",
+    "commercial",
+    "image",
+    "viral"
+  ],
   "relatedStudioGuidance": [
     {
       "studio": "motion-director",
@@ -380,7 +516,15 @@
     "src/lib/studioRoutes.js",
     "src/main.js",
     "src/components/AppsHub.js",
-    "src/features/ask-smartvideo/studioRegistry.js"
+    "src/features/ask-smartvideo/studioRegistry.js",
+    "apps/openthorn/src/pages/TemplatesPage.tsx",
+    "apps/openthorn/src/pages/ProvidersPage.tsx",
+    "apps/openthorn/src/pages/ProfilePage.tsx",
+    "apps/openthorn/src/components/ModelSelector/ModelSelector.tsx",
+    "apps/openthorn/src/components/PreviewEditPopover/PreviewEditPopover.tsx",
+    "apps/openthorn/src/components/ConnectBackend/ConnectBackend.tsx",
+    "apps/openthorn/src/components/DashboardSidebar/DashboardSidebar.tsx",
+    "apps/openthorn/src/lib/agent-thinking.ts"
   ],
   "verification": {
     "status": "code-review",

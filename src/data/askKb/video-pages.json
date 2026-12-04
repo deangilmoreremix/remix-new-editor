@@ -2,240 +2,218 @@
   "id": "video-pages",
   "name": "Video Pages",
   "route": "#/video-pages",
-  "description": "Video Pages turns a video into a shareable landing page with a call to action, an optional lead form and view analytics, and can make a personalized link for each contact.",
-  "shortDescription": "Landing pages for your videos, with a lead form, personal links and analytics.",
-  "fullDescription": "Video Pages (route #/video-pages) is headed \"Landing pages for your videos - Turn any generated or uploaded video into a branded page with a call to action, a lead form and view analytics.\" It needs the cloud connection and a signed-in account; otherwise it says \"Video pages need the Supabase connection, which is not configured here.\" or \"Sign in to create and manage video landing pages.\" The list shows your pages as cards with a Live or Draft badge and a view count, and a Copy link button. \"New video page\" lets you choose a video (upload one, paste a video link, or pick one you already made) and a template, then press \"Create page\". The page editor has three tabs: Design, Contacts and Analytics. A new page is a draft that only you can see; press Publish to get a shareable link (and Copy embed for an embed code), or Unpublish to take it offline. Save keeps your edits (a tag shows \"Unsaved changes\" or \"Saved\"), and \"Delete this page\" removes it.",
-  "bestFor": "Sending a video to prospects or customers on a page of its own, with a button, a form to capture leads and numbers on who watched.",
+  "description": "Video Pages turns a generated or uploaded video into a branded landing page with a call to action, a lead form and analytics. The page is public at /p/<slug>.",
+  "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
+  "fullDescription": "Any video or picture you made can become a landing page from any studio: press the inline Video Pages button in the studio's own action row (next to Personalize where the studio has it; it opens the design grid with your latest creation loaded, and the top bar has no Video Pages button), or choose Create landing page on a video (Library, a finished generation, or the media preview), pick a page design, and a page is built around it. My Video Pages (the button next to the filters in Library, or the My pages button in the design picker) is where your pages are listed and managed. You need to be signed in to save and publish pages. You can edit the page sections, apply your brand, add a call to action and a lead form, and attach a customer so the page is personalised with tokens such as the first name and company. Pages are published at /p/<slug>; you can copy the link or an embed code, view page statistics, and manage the contacts collected. An AI rewrite option proposes new copy for the page sections that you can accept or reject.",
+  "bestFor": "Creators and agencies who want a shareable page around a video, with a lead form and basic analytics, without building a website.",
   "whenToUse": [
-    "You want a branded page around a video instead of sending a bare file.",
-    "You want a lead form and a call-to-action button next to the video.",
-    "You want to see views, plays and clicks.",
-    "You want a different link per recipient so each can be greeted by name."
+    "You have a finished video and want a page you can send or embed.",
+    "You want to collect leads (name, email) next to a video.",
+    "You want a page personalised for one customer using tokens like first name and company.",
+    "You want to see how many people viewed a page."
   ],
   "whenToUseAnother": [
-    "To find the people to send to, use Lead Finder (#/leadfinder).",
-    "To make the video itself, use Video, Avatar or Timeline.",
-    "For a full multi-page website, use Website Builder (#/website-builder)."
+    "Use Website Builder (#/website-builder) when you need a full multi-page website.",
+    "Use Timeline (#/timeline) to edit the video itself before publishing.",
+    "Use Personalizer (#/personalizer) to generate one video per contact."
   ],
   "keyFeatures": [
-    "Create from an uploaded video, a pasted video link, or one you already made.",
-    "Many templates: editable landing pages, page structures and layouts (for example Clean, Dark, Bold hero, Minimal, Sales, Personal intro, Cinema, Corporate, Neon Tech, Pitch page).",
-    "Editor with click-to-edit text, add/remove/reorder sections, button settings, brand name, tagline and colours.",
-    "Calls to action: link, calendar, phone, text message, download or form.",
-    "Optional lead form with Name, Email, Phone and Message fields.",
-    "Optional Like button, transcript panel and countdown.",
-    "\"Rewrite with AI\" for page text, with an undo.",
-    "Contacts tab with personal links, and tokens such as {{firstname|there}} to greet each viewer.",
-    "Analytics tab: Views, Plays, Play rate, Watched to end, CTA clicks, Likes, Leads.",
-    "Publish / Unpublish, Copy link, Copy embed."
+    "Page designs (templates) with a live preview.",
+    "Video from your library, from generated videos, or uploaded from your computer.",
+    "Brand styling from your saved brands.",
+    "Call to action and lead form on the page.",
+    "Customer panel: personalise the page for one customer with tokens such as first name and company.",
+    "Public link at /p/<slug> and an embed code.",
+    "Page statistics and a contacts list (CSV import).",
+    "AI copy rewrite for page sections with accept or reject."
   ],
   "featureExplanations": [
     {
-      "feature": "Publish and share",
-      "explanation": "A new page is a draft. Press Publish to make it public; the row then shows the shareable link and a Copy embed button.",
-      "whyToUse": "Only publish when the page is ready.",
-      "inputRequired": "A saved page.",
-      "restrictions": "Draft pages are visible only to you."
+      "feature": "Page design",
+      "explanation": "Choose a template; the preview shows how your video and sections look.",
+      "whyToUse": "Start from a layout instead of a blank page.",
+      "inputRequired": "A video."
     },
     {
-      "feature": "Personal links",
-      "explanation": "In the Contacts tab you add contacts; each gets their own link, and tokens like {{firstname|there}} in the headline greet them by name. When you create a page for a chosen customer from the new-page screen, personal links are made for the selected customers (a message says how many).",
-      "whyToUse": "Outreach where every recipient sees their own name and details.",
-      "inputRequired": "Contacts.",
-      "restrictions": "Sample names, numbers and quotes in some designs are placeholders; the editor warns you before you save if sample content is left."
+      "feature": "Customer personalisation",
+      "explanation": "Attach a customer so tokens in the page text are replaced with that customer's details.",
+      "whyToUse": "Send one page per prospect.",
+      "inputRequired": "Customer details."
     },
     {
-      "feature": "Analytics",
-      "explanation": "Cards for Views, Plays, Play rate, Watched to end, CTA clicks, Likes and Leads.",
-      "whyToUse": "See whether the video and button work.",
-      "inputRequired": "A published page.",
-      "restrictions": "The tab says \"Publish the page to start collecting views.\" until the page is published."
-    },
-    {
-      "feature": "Rewrite with AI",
-      "explanation": "A panel in the editor rewrites page text from your instruction, for the whole page or one section, and an \"Undo last rewrite\" button restores the earlier text.",
-      "whyToUse": "Change tone or wording quickly.",
-      "inputRequired": "An instruction.",
-      "restrictions": "If the AI returns nothing usable the editor says so."
+      "feature": "Lead form",
+      "explanation": "Visitors can leave their details next to the video; they show up in your contacts.",
+      "whyToUse": "Collect leads from a video.",
+      "inputRequired": "None."
     }
   ],
-  "howToUse": "Open Video Pages from the left menu and sign in. Press the button to make a new page, choose or upload a video and a template, then press Create page. Edit the text, button and form in the Design tab, press Save, then Publish and copy the link. Use Contacts for personal links and Analytics to watch results.",
+  "howToUse": "1. Press the Video Pages button in the action row of a studio that has one (or open a video in your Library and choose Create landing page); or open My Video Pages from Library (the #/video-pages link now just opens Library) and press + New page. 2. Choose a video if none is attached: from your library, a generated video, or upload one. 3. Pick a page design. 4. Edit the sections, add your call to action and lead form, and apply a brand if you want one. 5. Optionally attach a customer to personalise the page. 6. Publish, then copy the page link (/p/<slug>) or the embed code. 7. Open the page statistics and contacts to see views and leads.",
   "howToSteps": [
-    "Open Video Pages from the left side menu (you must be signed in).",
-    "Start a new video page.",
-    "Choose a video: upload one, paste a video link, or pick one you already made.",
-    "Choose a template.",
-    "Press \"Create page\".",
-    "In the Design tab edit the headline, button, form and sections; press Save.",
-    "Press Publish, then Copy link (or Copy embed).",
-    "Use the Contacts tab for personal links and the Analytics tab to see views and clicks."
+    "Choose or upload a video.",
+    "Pick a page design.",
+    "Edit sections, CTA and lead form.",
+    "Publish the page.",
+    "Copy the link or embed code.",
+    "Check statistics and contacts."
   ],
   "gettingStarted": [
-    "Press the new page button, pick a video and the Clean template, press Create page, then Publish."
+    "Start with a short video from your library.",
+    "Use a design preview to compare layouts before editing.",
+    "Publish, then open the public link in a private window to see what visitors see."
   ],
   "inputs": [
     "Video",
-    "Template",
-    "Page text and button",
-    "Lead form settings",
-    "Contacts"
+    "Page design",
+    "Page text and sections",
+    "Call to action",
+    "Brand (optional)",
+    "Customer (optional)"
   ],
   "requiredInputs": [
-    "A signed-in account",
-    "A video"
+    "Video",
+    "Page design"
   ],
   "optionalInputs": [
-    "Template choice",
-    "Brand name and tagline",
-    "Calls to action",
-    "Lead form",
-    "Contacts",
-    "Transcript",
-    "Countdown"
+    "Brand",
+    "Customer",
+    "Lead form settings",
+    "AI rewrite"
   ],
   "inputDetails": [
     {
-      "name": "Video link",
-      "description": "A link to a video you host elsewhere.",
-      "required": false,
-      "whenToUse": "When the video is already online.",
-      "restrictions": "The page needs a permanent https video link."
-    },
-    {
-      "name": "Page title",
-      "description": "The title shown for your page.",
-      "required": false,
-      "whenToUse": "Any time.",
-      "restrictions": "Titles are cut at 200 characters."
+      "name": "Video",
+      "description": "The video the page is built around.",
+      "required": true,
+      "whenToUse": "Always.",
+      "restrictions": "Uploaded files are limited in size; very large files are rejected."
     }
   ],
-  "generationModes": [],
-  "modeExplanations": [],
-  "modelCapabilities": "",
+  "generationModes": [
+    "Page from a video"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Page from a video",
+      "description": "Builds a landing page from one video and a design.",
+      "useCase": "Share or embed a video with a lead form."
+    }
+  ],
+  "modelCapabilities": "The AI rewrite proposes copy changes for page sections. Which model is used is not described here.",
   "outputs": [
-    "A landing page with a public link when published",
+    "A public landing page at /p/<slug>",
     "An embed code",
-    "Personal links per contact",
-    "View and engagement numbers"
+    "Page statistics",
+    "A contacts list"
   ],
   "limitations": [
-    "Needs the cloud connection and a signed-in account.",
-    "Pages are drafts until you publish them.",
-    "Video must have a permanent https link."
+    "Uploaded video files have a maximum size.",
+    "Statistics depend on visitors loading the public page."
   ],
   "limitationDetails": [
     {
-      "limitation": "Not available when signed out",
-      "impact": "The studio shows a sign-in message instead of your pages.",
-      "workaround": "Sign in, then reopen Video Pages."
+      "limitation": "Video size",
+      "impact": "Files over the limit are rejected.",
+      "workaround": "Compress or trim the video first."
     }
   ],
   "troubleshooting": [
-    "\"Video pages need the Supabase connection\": the deployment has no cloud connection configured.",
-    "\"Sign in to create and manage video landing pages\": sign in first.",
-    "\"That is not a video file\": choose a video file.",
-    "\"Choose a video first\": pick a video before pressing Create page.",
-    "Analytics empty: publish the page and share the link."
+    "The page does not show a video: check that the video has a public https link.",
+    "No statistics yet: share the public link and open it, then refresh."
   ],
   "troubleshootingSteps": [
     {
-      "issue": "Page link does not work for other people",
+      "issue": "Upload fails",
       "steps": [
-        "Open the page in Video Pages.",
-        "Check the badge: Draft pages are only visible to you.",
-        "Press Publish.",
-        "Copy the link again."
+        "Check the file size.",
+        "Try a smaller or compressed file.",
+        "Upload again."
       ]
     }
   ],
   "commonProblems": [
     {
-      "problem": "Sample names appear on the page",
-      "whyItHappens": "Some designs include made-up names, numbers and quotes as example content.",
-      "howToFix": "Replace them in the Design tab; the editor warns you on save if sample content remains."
+      "problem": "My page link does not open",
+      "whyItHappens": "The page may not be published yet.",
+      "howToFix": "Publish the page, then copy its link again."
     }
   ],
   "exampleWorkflows": [
     {
-      "title": "Send a video to one prospect",
+      "title": "A landing page for a sales video",
       "steps": [
-        "Create a page from your video.",
-        "Add the prospect as a contact.",
-        "Publish and send their personal link.",
-        "Check Analytics for views and plays."
+        "Pick the video.",
+        "Choose a design.",
+        "Add the CTA and lead form.",
+        "Publish and send the link."
       ]
     }
   ],
   "useCases": [
     {
-      "title": "Sales video with a booking button",
-      "description": "Put a calendar link under your video.",
+      "title": "Video lead page",
+      "description": "A page with your video and a form to capture leads.",
       "steps": [
-        "Create the page.",
-        "Add a call to action that opens a calendar.",
-        "Publish and share."
+        "Choose a video.",
+        "Add the lead form.",
+        "Publish."
       ],
-      "expectedOutput": "A page that plays the video and offers a booking button."
+      "expectedOutput": "A public page that collects contacts."
     }
   ],
   "faqs": [
     {
-      "question": "What is a Video Page?",
-      "answer": "A branded page that shows your video with a call to action, optional lead form and analytics."
+      "question": "Where is my page published?",
+      "answer": "At /p/<slug> on your site; copy the link from the studio."
     },
     {
-      "question": "Is my page public right away?",
-      "answer": "No. It starts as a draft only you can see until you press Publish."
-    },
-    {
-      "question": "Can each recipient get their own link?",
-      "answer": "Yes, through contacts and personal links."
+      "question": "Can I personalise a page for one customer?",
+      "answer": "Yes, attach a customer and tokens such as first name and company are filled in."
     }
   ],
   "glossary": {
-    "Draft": "A page that is not published.",
-    "Live": "A published page with a public link.",
-    "Personal link": "A link for one contact so the page can greet them by name.",
-    "CTA": "Call to action, the button on the page."
+    "Slug": "The last part of the page address.",
+    "CTA": "Call to action: the button or message that tells the viewer what to do next.",
+    "Token": "A placeholder such as the first name that is replaced for each customer."
   },
   "tips": [
-    "Publish only after replacing sample content.",
-    "Use {{firstname|there}} in the headline for personal links."
+    "Keep the CTA to one clear action.",
+    "Preview as a customer before sending.",
+    "Your latest creations ride along in the editor's content tray ('From your studio'): in any picture or video field, tap one to use it, and it is saved to your account so the link never expires.",
+    "Every picture field has Create with AI (Images 2.6), and every text field can write copy that fits its box."
   ],
   "bestPractices": [
-    "Check the Draft/Live badge before sharing a link.",
-    "Check Analytics after sending to see if the video is played."
+    "Publish, then test the public link yourself before sharing."
   ],
   "relatedStudios": [
-    "video",
-    "leadfinder",
+    "timeline",
     "personalizer",
     "website-builder",
-    "timeline"
+    "library",
+    "video-analytics-retarget"
   ],
   "relatedStudioGuidance": [
     {
-      "studio": "leadfinder",
-      "relationship": "Find the people to send to",
-      "whenToMove": "You need prospects first.",
-      "why": "Lead Finder searches local businesses."
-    }
+      "studio": "timeline",
+      "relationship": "Edit the video before building a page.",
+      "whenToMove": "When the video needs changes.",
+      "why": "The page uses the finished video."
+    },
+    {"studio": "video-analytics-retarget", "relationship": "Viewer analytics and follow-up for a page's video", "whenToMove": "You want to see who watched the page's video and what to follow up on.", "why": "A Video Page's video also records viewing and can be followed up with Retarget."}
   ],
   "notConfirmed": [
-    "Where a public page's lead-form submissions are delivered or how they are shown beyond the Leads count is not described here.",
-    "Limits on page count, video length or traffic are not stated in the app.",
-    "Exact list and look of every template is not described; only some names are listed.",
-    "The page needs the cloud connection; whether your deployment has it configured is not confirmed."
+    "Maximum upload size.",
+    "Which AI model writes the copy rewrite."
   ],
   "sourceFiles": [
     "src/components/LandingPagesStudio.js",
+    "src/lib/landingPages/ingest.js",
     "src/lib/landingPages/client.js",
-    "src/lib/landingPages/templates.js"
+    "src/pages/VideoPage.jsx"
   ],
   "verification": {
     "status": "code-review",
-    "evidence": "Read: LandingPagesStudio.js, landingPages/client.js, landingPages/templates.js",
-    "verifiedAt": "2026-11-23",
+    "evidence": "Read the header and imports of LandingPagesStudio.js and the landingPages library file names.",
+    "verifiedAt": "2026-11-17",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

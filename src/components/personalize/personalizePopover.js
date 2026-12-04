@@ -23,6 +23,7 @@
 // functions below are intentionally tiny so they can be inlined without
 // pulling in src/lib/contactStore.js.
 import { resolveToken, extractTokens, TOKEN_PATTERN } from './tokenSchema.js';
+import { createStudioVideoPagesButton } from '../studio/studioVideoPagesButton.js';
 
 const CONTACTS_KEY = 'remix_contacts';
 const PROFILES_KEY = 'remix_contact_profiles';
@@ -175,6 +176,7 @@ export function inspectPromptTokens(prompt, profile) {
    getProject,
    getPersonalizableFields,
    getPreview,
+   getResult,
    onApply,
    onClear,
    onSendToPersonalizer,
@@ -255,6 +257,11 @@ export function inspectPromptTokens(prompt, profile) {
     });
   };
 
+  // Video Pages sits in the same row, right after Personalize: it opens the landing page picker with this
+  // studio's current video or picture loaded (else your newest creation), with the lime accent of the studio's main buttons.
+  const pagesBtn = createStudioVideoPagesButton({ studioId, getResult, getAsset, getTextarea });
+  button.after(pagesBtn);
+
   button.onclick = (e) => {
     e.stopPropagation();
     open();
@@ -293,6 +300,7 @@ export function inspectPromptTokens(prompt, profile) {
   // window listener doesn't leak one entry per mount.
   const destroy = () => {
     window.removeEventListener('remix:contact-changed', refresh);
+    pagesBtn.remove();
     button.remove();
   };
 

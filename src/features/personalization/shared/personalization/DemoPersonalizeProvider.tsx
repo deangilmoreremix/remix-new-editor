@@ -6,6 +6,10 @@
 
 'use client'
 
+import { retargetFocusTrack } from './preview/focusTrack'
+import { assignImportedAssets } from './assignImported'
+import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
+import { pickBestLogo } from './logoScoring'
 import {
   createContext,
   useCallback,
@@ -24,7 +28,7 @@ import { useAuthConfig } from '@ohb/lib/authConfig'
 import { getMotionTemplate, motionTemplateTitle, type MotionTemplate } from '@ohb/data/motionRecipeCatalog'
 
 /** Safe accessor for SocialPublishContext — returns null when not wrapped in a provider. */
-function useOptionalSocialPublish(): null | { openPublish: (opts: { mediaUrl: string; mediaType?: 'image' | 'video'; title?: string; caption?: string }) => void; closePublish: () => void; openSocialPublisher: (opts: { asset: unknown }) => void } {
+function useOptionalSocialPublish() {
   return useContext(SocialPublishContext)
 }
 import type {
@@ -59,11 +63,12 @@ import type {
   PreviewLayoutId,
   PreviewBrandColors,
   PreviewAspectRatio,
+  DesignSlot,
 } from './types'
 import { EMPTY_GENERATION_STATE } from './types'
-import type { PreviewCaptions, ProtectedZone } from './preview/types'
-import { applyCaptionsPatch } from './captions/captionStyle'
-import { measureImageHints } from './preview/imageHintsLoader'
+import type { ProtectedZone } from './preview/types'
+import { measureImageHints, measureLogoTrim } from './preview/imageHintsLoader'
+import { getIncludedViewerOverride, withIncludedViewerAdjustments } from './preview/viewerAdjustStore'
 import { normalizePersonalizationSource, getEligibility } from './sourceNormalizer'
 import {
   loadClients,
@@ -93,14 +98,19 @@ import { runGeneration } from './generationRouter'
 import { fitToModel, optionsForGeneration, resolveModelCapabilities, resolveAssetsForModel } from './modelCapabilityResolver'
 import { applyPostProcessing, generateEndCardImage } from './postProcessor'
 import type { BusinessDiscoveryRecord } from './types'
+import { mergeEnhancement } from './finderEnhancement'
+import { businessAddressLine, usableOpeningHours } from './businessProof'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from './websiteClassification'
+import { enrichmentToAutoFill, foundSignalsOf, type ContactSources, type FoundSignals } from './businessEnrichmentToClient'
 import { uploadPersonalizationAsset } from './assetUploadService'
 import { cancelActiveExport } from './webExport'
+import { ALL_ASPECT_RATIOS, exportAllAspects } from './exportAllAspects'
 import { persistEditedPersonalizationAsset } from './editedAssetPersistence'
 
 import { normalizeUrl, TRACKING_PARAMS } from './urlNormalizer'
 import { createProjectPersistence, durableAssetUrls, loadProject, resolveRestoredAssetUrl, type LoadProjectResult, type PersonalizationProjectState } from './supabaseProjectPersistence'
 import { imageLoadsInBrowser } from './imageLoadProbe'
+import { downloadImagesForImport, PUBLIC_DOWNLOAD_ROUTE } from './importDownload'
 import { prefetchBackgroundRemovalModel, cancelBackgroundRemovalPrefetch } from './backgroundRemoval/backgroundRemovalClient'
 import { findAlreadyImported } from './backgroundRemoval/importDedupe'
 import { useAutoCutout, shouldHoldAutoImport, AUTO_IMPORT_CUTOUT_WAIT_MS, type AutoCutoutControls } from './backgroundRemoval/useAutoCutout'
@@ -108,20 +118,20 @@ import { buildPreviewInput } from './guided/buildPreviewInput'
 import { reorderLayers } from './preview/layerOrder'
 import { normalizeAngle } from './preview/rotation'
 import { fitSettingsToClip, readClipMetadata } from './preview/fitSettingsToClip'
-import { chooseFinalOutputPath } from './finalOutput'
+import { chooseFinalOutputPath, type FinalOutputPath } from './finalOutput'
 import {
   createDefaultPreviewSettings,
   applyLayoutPreset,
   applyDesignTemplate,
   addDesignTemplate,
-  removeDesignLayer,
   resetLayoutToDefaults,
-  resetPreviewDesign,
+  removeDesignSlot,
+  retimeScenes,
   normalizePreviewSettings,
   getCompositionDimensions,
   reflowLayersForAspect,
 } from './preview/presets'
-import { addDesignWithRules, moveDesignLayer } from './preview/designAddons'
+import { addDesignWithRules, moveDesignLayer, removeDesignKeepingLayout } from './preview/designAddons'
 import {
   applyResearchedBrandColors,
   firstParagraphOf,
@@ -438,9 +448,6 @@ function toAdvancedSections(value: unknown): AdvancedEditingSections {
   }
   return next
 }
-/** The download route accepts at most this many URLs per request. */
-const DOWNLOAD_BATCH_SIZE = 20
-
 /**
  * Build the localStorage key for the preview mirror. The key is scoped to the
  * current user so two visitors sharing a browser never see each other's
@@ -738,7 +745,7 @@ export function pickAutoImportAssets(discovered: DiscoveredAsset[], library: Ass
   const ranked = [...usable].sort((a, b) => discoveredAssetRank(b) - discoveredAssetRank(a))
   const picked: DiscoveredAsset[] = []
   if (library.logos.length === 0) {
-    const logo = ranked.find((asset) => asset.category === 'logo')
+    const logo = pickBestLogo(ranked.filter((asset) => asset.category === 'logo'))
     if (logo) picked.push({ ...logo, assignedSection: 'logo' })
   }
   const cards: Array<{ section: 'products' | 'brand'; empty: boolean }> = [
@@ -766,6 +773,17 @@ export interface WebsiteLookupState {
 export interface ImportDiscoveredAssetsOptions {
   ids?: string[]
   section?: AssignedSection
+}
+
+export interface ShapeExportItem {
+  aspect: string
+  status: 'waiting' | 'rendering' | 'done' | 'failed' | 'cancelled'
+  progress: number
+  error?: string
+}
+export interface ShapeExportState {
+  status: 'idle' | 'running' | 'finished'
+  items: ShapeExportItem[]
 }
 
 export type DemoPersonalizeContextValue = {
@@ -913,11 +931,21 @@ export type DemoPersonalizeContextValue = {
     error?: string
   }
   findBusinesses: (niche: string, location: string, radiusMiles: number) => Promise<void>
+  /** True while optional Google Maps details are being added to the current results. */
+  businessEnhancing: boolean
+  /** Merges extra records (for example an imported CSV) into the current results; returns how many were added or enriched. */
+  importBusinessRecords: (records: BusinessDiscoveryRecord[]) => number
   selectBusiness: (business: BusinessDiscoveryRecord) => void
   /** Client-form fields still holding a value the business finder filled in. */
   autoFilledKeys: Set<AutoFillKey>
   /** What finding the current business loaded, for the one-line summary. */
   businessLoadSummary: BusinessLoadSummary | null
+  /** Where each contact value found on the business's own website came from (for the "found on" tooltips). */
+  contactSources: ContactSources
+  /** What the business's own site publishes (booking link, video) — used only to suggest a video goal. */
+  foundSignals: FoundSignals
+  /** Removes a found contact value from the profile (a wrong or unwanted one). */
+  clearContactValue: (key: 'email' | 'facebook' | 'instagram' | 'linkedin' | 'youtube' | 'tiktok') => void
   /**
    * Finds a selected business's OWN website when OpenStreetMap lists only a
    * social page (or nothing). Resolves the verified URL or `null`.
@@ -955,14 +983,16 @@ export type DemoPersonalizeContextValue = {
   // Generation
   generate: () => Promise<void>
   retry: () => Promise<void>
+  /** Leaves an error or result screen and goes back to editing. Sends nothing; every edit is kept. */
+  returnToEditing: () => void
   generateAgain: () => Promise<void>
   retryBranding: () => Promise<void>
   generation: GenerationState
 
   // Result
   result: GenerationResult | null
-  resultTab: 'prompt' | 'images' | 'videos'
-  setResultTab: (tab: 'prompt' | 'images' | 'videos') => void
+  resultTab: 'prompt' | 'images' | 'videos' | 'email'
+  setResultTab: (tab: 'prompt' | 'images' | 'videos' | 'email') => void
   editInImageStudio: () => void
   editInVideoStudio: () => void
   openImageEditor?: (asset: {
@@ -1057,9 +1087,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-  /** Burned-in captions: merge a patch over them, or `null` to remove them. Counts for undo/redo, saves with the project. */
-  updatePreviewCaptions: (patch: Partial<PreviewCaptions> | null) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -1068,8 +1096,13 @@ export type DemoPersonalizeContextValue = {
    remotionDesignTemplates: RemotionDesignTemplate[]
    /** Id of the design currently applied to the preview, or null. */
    activeRemotionDesignId: string | null
-   /** Applies a design, or clears the applied design when given null. */
-   setRemotionDesign: (designId: string | null) => void
+   /** Ids of the opening and closing scenes, or null. */
+   activeRemotionSceneIds: { intro: string | null; outro: string | null }
+   /**
+    * Applies a design to a slot (on top of the video by default, or as the opening/closing scene), or clears that slot
+    * when given null.
+    */
+   setRemotionDesign: (designId: string | null, slot?: DesignSlot) => void
   /** Adds a design on top of the current layout (every existing layer is kept), instead of replacing it. */
   addRemotionDesign: (designId: string) => void
   /** Takes one design layer off the video, leaving the other layers. */
@@ -1084,6 +1117,10 @@ export type DemoPersonalizeContextValue = {
    /** Why the last `setRemotionDesign` call failed, or null. */
    remotionDesignError: string | null
    previewApproved: boolean
+  /** One-click export of every video shape (16:9, 9:16, 1:1, 4:5) in the browser. */
+  shapeExport: ShapeExportState
+  exportAllShapes: () => Promise<void>
+  cancelShapeExport: () => void
   /** The approval was cleared by a later change (approve again). */
   approvalStale?: boolean
    approvePersonalization: () => void
@@ -1091,10 +1128,13 @@ export type DemoPersonalizeContextValue = {
     * Creates the final video. `approveNow` is the customer pressing the create button in Advanced Editing, where the live
     * preview sits beside the controls and there is no separate approve step: that click approves what is on screen.
     */
-   createFinalVideo: (options?: { approveNow?: boolean }) => Promise<void>
+   createFinalVideo: (options?: { approveNow?: boolean; path?: FinalOutputPath }) => Promise<void>
    cancelExport: () => void
    apiKey: string
    setPreviewAudio: (file: File) => Promise<void>
+   /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
+   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
+   removeAudioTrack: (id: string) => void
    removePreviewAudio: () => void
    previewAudioError: string | null
   /** Set when the prompt was filled in without the AI (the AI call failed). */
@@ -1252,6 +1292,27 @@ function updateAssetInLibrary(library: AssetLibrary, asset: PersonalizationAsset
 }
 
 
+/**
+ * Points every preview layer that shows one of `oldUrls` at `newUrl`, so an
+ * edited image replaces the original in the video preview and the export.
+ * Returns the same object when nothing changes.
+ */
+export function retargetLayerImages(
+  settings: PersonalizationPreviewSettings,
+  oldUrls: string[],
+  newUrl: string,
+): PersonalizationPreviewSettings {
+  const old = new Set(oldUrls.filter(Boolean))
+  if (old.size === 0 || !newUrl) return settings
+  let changed = false
+  const layers = settings.layers.map((layer) => {
+    if (!layer.imageUrl || !old.has(layer.imageUrl)) return layer
+    changed = true
+    return { ...layer, imageUrl: newUrl }
+  })
+  return changed ? { ...settings, layers } : settings
+}
+
 function replaceAssetInLibrary(library: AssetLibrary, asset: PersonalizationAsset): AssetLibrary {
   switch (asset.role) {
     case 'presenter_identity':
@@ -1301,6 +1362,23 @@ export function clientFormFromBusiness(business: BusinessDiscoveryRecord): Parti
     // directory listing has none of its brand assets (older saved leads may
     // still carry one in `website`).
     website: isOwnedWebsite(business.website) ? business.website : undefined,
+    // Facts the finder already holds, so the form, the details card and the video prompt all see them.
+    address: businessAddressLine(business) || undefined,
+    openingHours: usableOpeningHours(business.openingHours),
+    ...businessRatingFields(business),
+  }
+}
+
+/** Rating facts only when the record really has them (Google Maps or an imported CSV); never from OSM, never invented. */
+export function businessRatingFields(business: BusinessDiscoveryRecord): Partial<ClientProfile> {
+  const rating = business.rating
+  if (typeof rating !== 'number' || !(rating > 0) || rating > 5) return {}
+  const count = business.reviewCount
+  const sources = business.sources ?? [business.source]
+  return {
+    rating: rating.toFixed(1),
+    ...(typeof count === 'number' && Number.isInteger(count) && count >= 1 ? { reviewCount: String(count) } : {}),
+    ratingSource: sources.includes('GOOGLE_MAPS') ? 'google_maps' : sources.includes('CSV_IMPORT') ? 'csv' : undefined,
   }
 }
 
@@ -1461,6 +1539,16 @@ function brandColorsOf(value: unknown): { brandColors?: { primary?: string; acce
 /** Turns a shared research result into the business-record shape the mapping consumes. */
 // ── Provider ─────────────────────────────────────────────────────────────────
 
+/**
+ * When the current output was generated. The stamp is taken the first time an output appears and kept
+ * while the same output stays; a restored project brings its own stamp (see `restoreProject`).
+ */
+function stampOutput(ref: { current: { key: string; at: string } }, urls: string[]): string {
+  const key = urls.join('|')
+  if (key !== ref.current.key) ref.current = { key, at: key ? new Date().toISOString() : '' }
+  return ref.current.at
+}
+
 export function DemoPersonalizeProvider({ children, testMode, access: accessProp, userScope: userScopeProp }: DemoPersonalizeProviderProps) {
   // Navigation & publish integration
   const router = useRouter()
@@ -1520,6 +1608,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // Discovered-asset ids that were placed automatically for this business.
   const autoImportedDiscoveredIdsRef = useRef<Set<string>>(new Set())
   const [businessLoadSummary, setBusinessLoadSummary] = useState<BusinessLoadSummary | null>(null)
+  const [contactSources, setContactSources] = useState<ContactSources>({})
+  const [foundSignals, setFoundSignals] = useState<FoundSignals>({})
 
   // Saved client assets (persisted per-client library)
   const [savedClientAssets, setSavedClientAssets] = useState<ClientAssetLibrary>(() =>
@@ -1665,6 +1755,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // Business search state
   const [businessSearchMode, setBusinessSearchMode] = useState<'idle' | 'searching' | 'results' | 'selected' | 'error'>('idle')
   const [businessSearchResults, setBusinessSearchResults] = useState<BusinessDiscoveryRecord[]>([])
+  const [businessEnhancing, setBusinessEnhancing] = useState(false)
   const [businessSearchError, setBusinessSearchError] = useState<string | null>(null)
   const [businessSearchQuery, setBusinessSearchQuery] = useState<{ niche: string; location: string; radiusMiles: number } | null>(null)
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessDiscoveryRecord | null>(null)
@@ -1699,7 +1790,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // Result
   const [result, setResult] = useState<GenerationResult | null>(null)
-  const [resultTab, setResultTab] = useState<'prompt' | 'images' | 'videos'>('prompt')
+  const [resultTab, setResultTab] = useState<'prompt' | 'images' | 'videos' | 'email'>('prompt')
 
   // Shared media
   const [sharedMediaEntries, setSharedMediaEntries] = useState<SharedMediaEntry[]>(getSharedMedia)
@@ -1895,6 +1986,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [assets.presenterVideos, preRecastVideo, source?.sourceMedia, fitPreviewLengthToVideo])
   const [previewApproved, setPreviewApproved] = useState(false)
+  const [shapeExport, setShapeExport] = useState<ShapeExportState>({ status: 'idle', items: [] })
+  const shapeExportAbortRef = useRef<AbortController | null>(null)
   /** True when an approval was cleared because something changed after it. */
   const [approvalStale, setApprovalStale] = useState(false)
   /** Shown under the prompt when it was filled in without the AI. */
@@ -1921,7 +2014,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const lastRunWasFinalVideoRef = useRef(false)
   /** Object URL of the last layered video, revoked when a newer one replaces it. */
   const lastLayeredVideoUrlRef = useRef<string | null>(null)
-  const createFinalVideoRef = useRef<((options?: { approveNow?: boolean }) => Promise<void>) | null>(null)
+  const createFinalVideoRef = useRef<((options?: { approveNow?: boolean; path?: FinalOutputPath }) => Promise<void>) | null>(null)
 
   // Guards async uploads against writing state (and revoking blobs) after the
   // provider has unmounted, which would double-revoke blobs released on unmount.
@@ -1974,6 +2067,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   // closed) is discarded, so a late source-A response can never apply A's data
   // to source B or point B's autosaves at A's row.
   const restoreSessionRef = useRef(0)
+  const outputStampRef = useRef({ key: '', at: '' })
 
   // ── Derived ────────────────────────────────────────────────────────────────
 
@@ -2036,6 +2130,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     businessSearchRequestRef.current += 1
     setSelectedBusiness(null)
     setBusinessSearchResults([])
+    setBusinessEnhancing(false)
     setBusinessSearchQuery(null)
     setBusinessSearchError(null)
     setBusinessLoadSummary(null)
@@ -2196,13 +2291,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const seen = new Set(before)
       return now.filter((asset) => !seen.has(asset))
     }
+    // An in-memory copy (a signed-out visitor's image, or one a public route served) stays in the job and is never
+    // written to the saved library, where it would come back as a dead link.
+    const savable = (asset: PersonalizationAsset) => !asset.memoryOnly
+    const savablePrimary = (asset: PersonalizationAsset | null) => (asset && savable(asset) ? asset : null)
     const delta: ClientAssetLibrary = {
-      identities: changed(current.identities, last.assets.identities),
-      primaryIdentity: current.primaryIdentity !== last.assets.primaryIdentity ? current.primaryIdentity : null,
-      logos: changed(current.logos, last.assets.logos),
-      primaryLogo: current.primaryLogo !== last.assets.primaryLogo ? current.primaryLogo : null,
-      products: changed(current.products, last.assets.products),
-      brandReferences: changed(current.brandReferences, last.assets.brandReferences),
+      identities: changed(current.identities, last.assets.identities).filter(savable),
+      primaryIdentity: current.primaryIdentity !== last.assets.primaryIdentity ? savablePrimary(current.primaryIdentity) : null,
+      logos: changed(current.logos, last.assets.logos).filter(savable),
+      primaryLogo: current.primaryLogo !== last.assets.primaryLogo ? savablePrimary(current.primaryLogo) : null,
+      products: changed(current.products, last.assets.products).filter(savable),
+      brandReferences: changed(current.brandReferences, last.assets.brandReferences).filter(savable),
     }
     const nothing =
       !delta.identities.length && !delta.logos.length && !delta.products.length && !delta.brandReferences.length &&
@@ -2271,6 +2370,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // the stored copy (the blob would be stripped before saving).
     outputUrls: result?.urls || (projectOutputUrl(result) ? [projectOutputUrl(result)] : []),
     outputType,
+    outputGeneratedAt: stampOutput(outputStampRef, result?.urls || (projectOutputUrl(result) ? [projectOutputUrl(result) as string] : [])),
     clientId: selectedClientId || null,
     status: generation.status === 'complete' ? 'complete' : 'draft',
     ctaHeadline: clientForm.ctaHeadline || null,
@@ -2644,6 +2744,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (Array.isArray(entry.outputUrls) && entry.outputUrls.length > 0) {
       const durableUrls = entry.outputUrls.filter((u) => typeof u === 'string' && !u.startsWith('blob:'))
       if (durableUrls.length > 0) {
+        // The restored output keeps the stamp it was saved with (empty for rows saved before stamps existed).
+        outputStampRef.current = { key: durableUrls.join('|'), at: entry.outputGeneratedAt || '' }
         setResult({
           type: entry.outputType as GenerationResult['type'],
           urls: durableUrls,
@@ -2758,7 +2860,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (normalized) {
       const label =
         normalized.sourceType === 'go-ai-viral-prompt' || normalized.sourceType === 'go-ai-viral-video'
-          ? 'SmartVideo GO AI'
+          ? 'SmartVid AI'
           : undefined
       setSourceTypeLabel(label)
       setAccess(opts.access || accessProp || 'authenticated')
@@ -2840,6 +2942,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setSelectedBusiness(null)
     setBusinessSearchMode((mode) => (mode === 'selected' || mode === 'searching' ? 'idle' : mode))
     setBusinessResearch({ status: 'idle' })
+    // The output on screen was made for the previous customer. Autosave writes it under the selected
+    // customer's id, so keep it only while the same customer stays selected.
+    if (id !== selectedClientId) setResult(null)
     setSelectedClientId(id)
     if (!id) {
       setCurrentClientId(null)
@@ -2851,7 +2956,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setCurrentClientId(id)
       setClientForm({ ...found })
     }
-  }, [clients])
+  }, [clients, selectedClientId])
 
   const createClientRecord = useCallback((partial: Partial<ClientProfile>): ClientProfile => {
     return createClient(partial)
@@ -2867,13 +2972,16 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         saved = createClient(partial)
         // A brand-new client takes the assets already in the job; switching to
         // an existing client never copies anything (see the persist effect).
+        // In-memory copies stay in the job (see `memoryOnly` in types.ts).
+        const keep = (list: PersonalizationAsset[]) => list.filter((asset) => !asset.memoryOnly)
+        const keepPrimary = (asset: PersonalizationAsset | null) => (asset && !asset.memoryOnly ? asset : null)
         const library = mergeIntoClientLibrary(loadClientAssets(saved.id), {
-          identities: assets.identities,
-          primaryIdentity: assets.primaryIdentity,
-          logos: assets.logos,
-          primaryLogo: assets.primaryLogo,
-          products: assets.products,
-          brandReferences: assets.brandReferences,
+          identities: keep(assets.identities),
+          primaryIdentity: keepPrimary(assets.primaryIdentity),
+          logos: keep(assets.logos),
+          primaryLogo: keepPrimary(assets.primaryLogo),
+          products: keep(assets.products),
+          brandReferences: keep(assets.brandReferences),
         })
         saveClientAssets(saved.id, library)
         setSavedClientAssets(library)
@@ -2935,6 +3043,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // picked colours (then theirs win). Colours auto-applied for an earlier
     // business are replaced, never mistaken for the visitor's choice.
     const researchedColors = researchBrandColors(research.brandColors)
+    // The same colours are kept on the client record (the form feeds both save paths and resets when the
+    // visitor switches client), so the timeline editor can tint designs for this business.
+    if (researchedColors) {
+      setClientForm((prev) => ({ ...prev, brandColors: { ...(prev.brandColors ?? {}), ...researchedColors } }))
+    }
     // Read once, outside the updater, so a re-run updater (StrictMode) sees
     // the same input and produces the same result.
     const previouslyAutoApplied = autoAppliedBrandColorsRef.current
@@ -3251,7 +3364,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       ...target,
       name: file.name,
       url: localUrl,
-      uploadedUrl: target.uploadedUrl,
+      // The old upload is the UNEDITED image. Keeping it would make the video
+      // preview (which prefers uploadedUrl) keep showing the original; the
+      // edited upload replaces it once it is saved below.
+      uploadedUrl: undefined,
       file,
       mimeType: file.type,
       uploadStatus: 'local',
@@ -3278,6 +3394,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
 
     setAssets((prev) => replaceAssetInLibrary(prev, editedAsset))
+    // Video layers copied the image address when the layout was applied:
+    // point every layer that showed the original at the edited image.
+    const previousUrls = [target.url, target.uploadedUrl, target.editedDataUrl].filter(Boolean) as string[]
+    setPreviewSettings((prev) => retargetLayerImages(prev, previousUrls, localUrl))
 
     let supabaseUrl: string | undefined
     try {
@@ -3328,11 +3448,15 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
             logos: updater(prev.logos),
             products: updater(prev.products),
             brandReferences: updater(prev.brandReferences),
+            primaryLogo: prev.primaryLogo?.id === editedAsset.id ? { ...prev.primaryLogo, url: supabaseUrl!, uploadedUrl: supabaseUrl!, uploadStatus: 'ready' as const } : prev.primaryLogo,
+            primaryIdentity: prev.primaryIdentity?.id === editedAsset.id ? { ...prev.primaryIdentity, url: supabaseUrl!, uploadedUrl: supabaseUrl!, uploadStatus: 'ready' as const } : prev.primaryIdentity,
             firstFrame: prev.firstFrame?.id === editedAsset.id ? { ...prev.firstFrame, url: supabaseUrl!, uploadedUrl: supabaseUrl!, uploadStatus: 'ready' as const } : prev.firstFrame,
             lastFrame: prev.lastFrame?.id === editedAsset.id ? { ...prev.lastFrame, url: supabaseUrl!, uploadedUrl: supabaseUrl!, uploadStatus: 'ready' as const } : prev.lastFrame,
             ctaGraphic: prev.ctaGraphic?.id === editedAsset.id ? { ...prev.ctaGraphic, url: supabaseUrl!, uploadedUrl: supabaseUrl!, uploadStatus: 'ready' as const } : prev.ctaGraphic,
           }
         })
+        // The saved copy replaces the temporary browser copy in the video too.
+        setPreviewSettings((prev) => retargetLayerImages(prev, [localUrl], supabaseUrl!))
       }
     } catch {
       // Supabase persistence failed — fall back to MuAPI upload below
@@ -4129,57 +4253,36 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const downloadedByUrl = new Map<string, string>()
     let partialDownloadError: string | null = null
 
+    // Images the public route served: it needs no sign-in, so they are never stored (see the upload step).
+    const publicServed = new Set<string>()
     if (remoteItems.length > 0) {
-      // The download route takes at most 20 URLs per request, so a full
-      // import goes out in batches.
-      const urls = remoteItems.map((a) => a.previewUrl)
-      const results: Array<{ ok?: boolean; url?: string; dataUrl?: string }> = []
-      for (let start = 0; start < urls.length; start += DOWNLOAD_BATCH_SIZE) {
-        let downloadRes: Response
-        try {
-          downloadRes = await fetch('/api/personalization/download-image', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ urls: urls.slice(start, start + DOWNLOAD_BATCH_SIZE) }),
-            credentials: 'same-origin',
-          })
-        } catch (err) {
-          setDiscoveryError(err instanceof Error ? err.message : 'Failed to reach download service')
-          setDiscoveryStatus('reviewing')
-          return []
-        }
-
-        if (!downloadRes.ok) {
-          let data: Record<string, unknown>
-          try {
-            data = await downloadRes.json()
-          } catch {
-            data = {}
-          }
-          const status = downloadRes.status
-          if (status === 401) {
-            setDiscoveryError('Authentication required. Please sign in to continue.')
-          } else if (status === 403) {
-            setDiscoveryError('You do not have access to this feature. Contact your administrator.')
-          } else {
-            setDiscoveryError(typeof data?.error === 'string' ? data.error : `Download failed (HTTP ${status})`)
-          }
-          setDiscoveryStatus('reviewing')
-          return []
-        }
-
-        const downloadData = await downloadRes.json()
-        if (Array.isArray(downloadData?.results)) results.push(...downloadData.results)
-      }
+      // Signed-in users download through the personalization route, visitors through the public one
+      // (see importDownload.ts, which also batches to each route's limit).
+      const outcome = await downloadImagesForImport(remoteItems.map((a) => a.previewUrl), { anonymous: access === 'anonymous' })
       const failedDownloads: string[] = []
-      for (const result of results) {
+      for (const result of outcome.results) {
         if (result?.ok && result?.url && result?.dataUrl) {
           downloadedByUrl.set(result.url, result.dataUrl)
+          if (result.route === PUBLIC_DOWNLOAD_ROUTE) publicServed.add(result.url)
         } else if (result?.url) {
           failedDownloads.push(result.url)
         }
       }
-      const importedCount = downloadedByUrl.size + linkedItems.length
+      // An edited image imports from its in-memory edit and needs no download, so it counts as importable.
+      const editedCount = toImport.length - untouched.length
+      if (!outcome.ok) {
+        // A later batch failed. Keep every image that already arrived and count the rest as not downloaded, so
+        // they stay in the review to retry. Only when nothing at all can be imported is the whole import stopped.
+        if (downloadedByUrl.size + linkedItems.length + editedCount === 0) {
+          setDiscoveryError(outcome.error)
+          setDiscoveryStatus('reviewing')
+          return []
+        }
+        for (const item of remoteItems) {
+          if (!downloadedByUrl.has(item.previewUrl) && !failedDownloads.includes(item.previewUrl)) failedDownloads.push(item.previewUrl)
+        }
+      }
+      const importedCount = downloadedByUrl.size + linkedItems.length + editedCount
       if (failedDownloads.length > 0 && importedCount > 0) {
         partialDownloadError = `${failedDownloads.length} of ${untouched.length} assets failed to download. ${importedCount} assets were imported.`
       } else if (failedDownloads.length > 0) {
@@ -4188,6 +4291,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         return []
       }
     }
+
+    // Items whose image the public download route served: nothing can store them (it needs no sign-in).
+    const publicServedIds = new Set(toImport.filter((item) => publicServed.has(item.previewUrl)).map((item) => item.id))
 
     // 2. Build assets: linked website images carry no file; edited and
     // downloaded images carry the bytes to store.
@@ -4238,6 +4344,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         sourceCategory: item.category,
         sourceType: item.sourceType,
         sourceDiscoveredAssetId: item.id,
+        // A downloaded copy nothing will store stays in this tab (see `memoryOnly` in types.ts).
+        ...(blob && (access === 'anonymous' || publicServedIds.has(item.id)) ? { memoryOnly: true } : {}),
       }
       // A linked image's permanent address is its address on the site.
       const asset = blob ? createOwnedAsset(blob, role, shared) : createAssetFromUrl(websiteUrl, role, shared)
@@ -4255,10 +4363,31 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       return next
     })
 
+    // 3b. Importing is only half of "Use N assets": put the best new product picture on the product layer when that slot is
+    // empty, so it is in the video and not just in the library. A picture the customer chose, or a locked or hand-placed
+    // layer, is never replaced.
+    {
+      const quality: Record<string, number> = {}
+      for (const { item } of assetsToCreate) quality[item.id] = (item.qualityScore ?? 0) + (item.relevanceScore ?? 0)
+      setPreviewSettings((prev) => assignImportedAssets(prev, createdAssets, quality).settings)
+    }
+
     // 4. Store the assets that carry bytes; linked website images are ready.
     const uploadErrors: string[] = []
-    const storedAssets = createdAssets.filter((asset) => asset.file)
+    // Free (signed-out) visitors cannot store files: a downloaded image stays their in-memory copy (a blob
+    // URL, which the video renderer can read), so there is nothing to upload and no sign-in to ask for.
+    // The same goes for an image the public route served, even when a signed-in session started the import (the
+    // signed-in route refused it): storing needs a verified identity, so it stays an in-memory copy too.
+    const storedAssets = access === 'anonymous'
+      ? []
+      : createdAssets.filter((asset) => asset.file && !(asset.sourceDiscoveredAssetId && publicServedIds.has(asset.sourceDiscoveredAssetId)))
     for (const asset of storedAssets) {
+      // A signed-out visitor has no storage owner, so an image they downloaded stays in this session
+      // (its local copy) instead of attempting an upload that can only fail with a sign-in error.
+      if (access === 'anonymous') {
+        setAssetUploadStatus(asset.id, 'ready', null)
+        continue
+      }
       try {
         await uploadAsset(asset)
       } catch (e) {
@@ -4310,7 +4439,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       clientName: clientForm.businessName || clientForm.name || undefined,
     })
     return createdAssets.map((asset) => asset.sourceDiscoveredAssetId).filter((id): id is string => Boolean(id))
-  }, [discoveredAssets, setAssets, uploadAsset, clientForm, createOwnedAsset, access])
+  }, [discoveredAssets, setAssets, uploadAsset, setAssetUploadStatus, clientForm, createOwnedAsset, access])
 
   /** Remove assets that were placed automatically for the previous business. */
   const removeAutoImportedAssets = useCallback(() => {
@@ -4454,10 +4583,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         if (!res.ok) {
           const status = res.status
           if (status === 401) {
-            throw new Error('Authentication required. Please sign in to use SmartVideo GO Vision.')
+            throw new Error('Authentication required. Please sign in to use SmartVid Vision.')
           }
           if (status === 403) {
-            throw new Error('You do not have the SmartVideo GO entitlement. Contact your administrator.')
+            throw new Error('You do not have the SmartVid entitlement. Contact your administrator.')
           }
           throw new Error(typeof data?.message === 'string' ? data.message : typeof data?.error === 'string' ? data.error : `Vision analysis failed (HTTP ${status})`)
         }
@@ -4561,6 +4690,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const searchSession = businessSessionRef.current
     const searchRequest = ++businessSearchRequestRef.current
     const stale = () => searchSession !== businessSessionRef.current || searchRequest !== businessSearchRequestRef.current
+    setBusinessEnhancing(false)
     setBusinessSearchError(null)
     setBusinessSearchMode('searching')
     setBusinessSearchQuery({ niche, location, radiusMiles })
@@ -4621,12 +4751,43 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         break // a network error in the continuation keeps the results already shown
        }
       }
+
+      // Optional enhancement: the server advertises it only when the Google Maps source is switched on. It adds
+      // details to the list already on screen and can never remove or replace a result; any failure is silent.
+      if (data?.enhanceAvailable === true && !stale()) {
+        setBusinessEnhancing(true)
+        try {
+          const enh = await fetch('/api/personalization/find-businesses/enhance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ niche, location }),
+            credentials: 'same-origin',
+          })
+          if (enh.ok && !stale()) {
+            const extra = await enh.json().catch(() => null)
+            const added = Array.isArray(extra?.businesses) ? (extra.businesses as BusinessDiscoveryRecord[]) : []
+            if (added.length > 0 && !stale()) setBusinessSearchResults((prev) => mergeEnhancement(prev, added))
+          }
+        } catch {
+          // keep the results already shown
+        } finally {
+          if (!stale()) setBusinessEnhancing(false)
+        }
+      }
     } catch (err) {
       if (stale()) return
       const message = err instanceof Error ? err.message : 'Business search failed'
       setBusinessSearchError(message)
       setBusinessSearchMode('error')
     }
+  }, [])
+
+  const importBusinessRecords = useCallback((records: BusinessDiscoveryRecord[]): number => {
+    if (records.length === 0) return 0
+    setBusinessSearchResults((prev) => mergeEnhancement(prev, records))
+    setBusinessSearchMode((m) => (m === 'idle' || m === 'error' ? 'results' : m))
+    setBusinessSearchError(null)
+    return records.length
   }, [])
 
   const resolveBusinessWebsite = useCallback(async (business: BusinessDiscoveryRecord): Promise<string | null> => {
@@ -4669,6 +4830,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const resolveBusinessWebsiteRef = useRef(resolveBusinessWebsite)
   resolveBusinessWebsiteRef.current = resolveBusinessWebsite
 
+  const clearContactValue = useCallback((key: 'email' | 'facebook' | 'instagram' | 'linkedin' | 'youtube' | 'tiktok') => {
+    setClientForm((prev) => ({ ...prev, [key]: '' }))
+    setContactSources((prev) => { const next = { ...prev }; delete next[key]; return next })
+  }, [])
+
   const selectBusiness = useCallback((business: BusinessDiscoveryRecord) => {
     businessSessionRef.current += 1
     setSelectedBusiness(business)
@@ -4694,6 +4860,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     removeAutoImportedAssets()
     autoImportPendingRef.current = false
     setBusinessLoadSummary(null)
+    setContactSources({})
+    setFoundSignals({})
     placeholderNameRef.current = business.id.startsWith('url:') ? business.name : ''
 
     // Populate client form from business, through the single shared mapping
@@ -4720,6 +4888,46 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       autoFilledRef.current = filled
       return next
     })
+
+    // Contact details the business published on its OWN website (email, social profiles, a missing phone).
+    // Looked up once for the chosen business and merged into EMPTY fields only: anything typed, or already filled
+    // from OpenStreetMap, wins. A pick that is no longer current when the answer arrives is dropped.
+    const enrichmentSession = businessSessionRef.current
+    if (isOwnedWebsite(business.website)) {
+      void (async () => {
+        try {
+          const res = await fetch('/api/personalization/enrich-business', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ businesses: [{ id: business.id, website: business.website }] }),
+          })
+          if (!res.ok) return
+          const body = (await res.json().catch(() => null)) as { results?: Array<{ ok?: boolean; enrichment?: Parameters<typeof enrichmentToAutoFill>[0] }> } | null
+          const enrichment = body?.results?.[0]?.ok ? body.results[0].enrichment : null
+          if (!enrichment || enrichmentSession !== businessSessionRef.current) return
+          setFoundSignals(foundSignalsOf(enrichment))
+          const { values, sources } = enrichmentToAutoFill(enrichment)
+          if (!Object.keys(values).length) return
+          setClientForm((prev) => {
+            // EMPTY fields only. `mergeAutoFilledContent` would also replace a value an earlier auto-fill put there
+            // (e.g. the OpenStreetMap phone); website-found contacts must never displace that.
+            const emptyOnly: Record<string, string> = {}
+            for (const [k, v] of Object.entries(values)) {
+              if (!String((prev as Record<string, unknown>)[k] ?? '').trim()) emptyOnly[k] = v as string
+            }
+            const merged = mergeAutoFilledContent(prev, emptyOnly, autoFilledRef.current, { placeholderName: placeholderNameRef.current })
+            autoFilledRef.current = merged.autoFilled
+            return merged.form
+          })
+          // Sources are kept per found value; the UI shows one only while the profile still holds that exact value,
+          // so a value the user typed instead (or an OpenStreetMap one) never gets a "found on the website" label.
+          setContactSources((prev) => ({ ...prev, ...sources }))
+        } catch {
+          /* enrichment is a bonus: a failed lookup leaves the form exactly as it was */
+        }
+      })()
+    }
 
     // OpenStreetMap often lists only a Facebook/Instagram page. Look for the
     // business's own website in the background and fill the form when it is
@@ -5186,6 +5394,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     businessSearchRequestRef.current += 1
     setBusinessSearchMode('idle')
     setBusinessSearchResults([])
+    setBusinessEnhancing(false)
     setBusinessSearchError(null)
     setBusinessSearchQuery(null)
     setSelectedBusiness(null)
@@ -5251,7 +5460,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
    * Both halves are opt-in: without an `onComplete` callback and without a
    * `returnTo` target this is a no-op, so the demo flow is unchanged.
    */
-  const completeRun = useCallback((result: GenerationResult, personalizedPrompt: string) => {
+  const completeRun = useCallback((result: GenerationResult, personalizedPrompt: string, overlay?: PersonalizationCompletion['overlay']) => {
     const callback = onCompleteRef.current
     const target = returnToRef.current
     if (!callback && !target) return
@@ -5271,6 +5480,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       projectId: loadedProjectIdRef.current,
       originStudio: originStudioRef.current || undefined,
       sourceId: source?.id,
+      ...(overlay ? { overlay } : {}),
     })
 
     if (!target) return
@@ -5417,7 +5627,20 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         resolved = { ...resolved, directInputs: { ...resolved.directInputs, video_url: chosenVideoUrl } }
       }
 
-      const finalPrompt = promptState.edited || promptState.personalized || promptState.original
+      // A video picked straight from the demo library may carry no prompt:
+      // describe the personalization from the business details instead of
+      // sending the model an empty prompt.
+      const businessName = (clientForm.businessName || clientForm.name || '').trim()
+      const fallbackPrompt = [
+        `Recreate this video as a short promotional clip${businessName ? ` for ${businessName}` : ''}.`,
+        clientForm.offer ? `Feature the offer: ${clientForm.offer}.` : '',
+        clientForm.callToAction ? `End on: ${clientForm.callToAction}.` : '',
+        'Keep the original style, pacing and camera movement.',
+      ]
+        .filter(Boolean)
+        .join(' ')
+      const finalPrompt =
+        promptState.edited || promptState.personalized || promptState.original || source.fullPrompt || fallbackPrompt
 
       // Pre-generate CTA end card if exact end-card handling is requested
       if (!burnInLayers && options.exactCtaHandling === 'final-end-card' && source.mediaType !== 'prompt-only') {
@@ -5453,6 +5676,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         mode,
         options,
         apiKey,
+        openaiKey,
         // Only the final-video render puts the source audio back on.
         restoresSourceAudio: burnInLayers,
         onProgress: (percent, message) => {
@@ -5703,10 +5927,25 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   // Retry / Generate Again repeat the same kind of run: a final video goes
   // through createFinalVideo again, so its layers (or branded render) are kept.
+  // One retry at a time: a second click (or a click while a run is already going) is ignored, so a failed paid
+  // operation can never be started twice. It repeats the SAME kind of run, never a different one.
+  const retryInFlightRef = useRef(false)
   const retry = useCallback(async () => {
-    if (lastRunWasFinalVideoRef.current && createFinalVideoRef.current) await createFinalVideoRef.current()
-    else await generate()
+    if (retryInFlightRef.current) return
+    retryInFlightRef.current = true
+    try {
+      if (lastRunWasFinalVideoRef.current && createFinalVideoRef.current) await createFinalVideoRef.current()
+      else await generate()
+    } finally {
+      retryInFlightRef.current = false
+    }
   }, [generate])
+
+  // Back to editing from an error or a result screen. Only the generation status resets: the client, assets, footage,
+  // template and every edit stay exactly as they were, and nothing is sent anywhere.
+  const returnToEditing = useCallback(() => {
+    setGeneration({ ...EMPTY_GENERATION_STATE, status: 'idle' })
+  }, [])
 
   const generateAgain = useCallback(async () => {
     if (lastRunWasFinalVideoRef.current && createFinalVideoRef.current) await createFinalVideoRef.current()
@@ -5782,17 +6021,18 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
    * Applies a registered Remotion design to the preview, or clears the applied
    * design when given null.
    *
-   * The design replaces the preview's layer list with its own `design` layer;
-   * brand colours, aspect ratio, fps and duration are untouched. An unknown
+   * The design is added as a `design` layer on top of the layout's layers
+   * (null removes only that layer); brand colours, aspect ratio, fps and
+   * duration are untouched. An unknown
    * design id is refused and reported through `remotionDesignError` instead of
    * silently doing nothing.
    */
-  const setRemotionDesign = useCallback((designId: string | null) => {
+  const setRemotionDesign = useCallback((designId: string | null, slot: DesignSlot = 'overlay') => {
     markSessionStarted()
     if (designId === null) {
       remotionDesignErrorIdRef.current = null
       setRemotionDesignError(null)
-      setPreviewSettings((prev) => resetPreviewDesign(prev, previewSeedRef.current))
+      setPreviewSettings((prev) => removeDesignSlot(prev, slot))
       return
     }
     if (!getRemotionDesignTemplate(designId)) {
@@ -5802,7 +6042,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
     remotionDesignErrorIdRef.current = null
     setRemotionDesignError(null)
-    setPreviewSettings((prev) => applyDesignTemplate(prev, designId, previewSeedRef.current))
+    setPreviewSettings((prev) => applyDesignTemplate(prev, designId, previewSeedRef.current, slot))
   }, [])
 
   const addRemotionDesign = useCallback((designId: string) => {
@@ -5834,7 +6074,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   const removePreviewDesignLayer = useCallback((layerId: string) => {
     markSessionStarted()
-    setPreviewSettings((prev) => removeDesignLayer(prev, layerId))
+    setPreviewSettings((prev) => removeDesignKeepingLayout(prev, layerId, previewSeedRef.current))
   }, [])
 
   // ── Undo / redo for edits to the preview ─────────────────────────────────
@@ -5919,10 +6159,30 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // No stale-result guard: the merge is idempotent, and a URL is only measured once.
     void measureImageHints(urls).then((measured) => {
       if (!Object.keys(measured).length) return
-      setPreviewSettings((prev) => ({ ...prev, imageHints: { ...(prev.imageHints ?? {}), ...measured } }))
+      // Merged per URL so a late measurement never drops a trimmed-logo copy that landed first.
+      setPreviewSettings((prev) => {
+        const merged = { ...(prev.imageHints ?? {}) }
+        for (const [u, hint] of Object.entries(measured)) merged[u] = { ...merged[u], ...hint }
+        return { ...prev, imageHints: merged }
+      })
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [assignedImageUrlsKey])
+
+  // A transparent logo with a lot of empty padding renders small. Make ONE trimmed copy (the original is untouched)
+  // and keep it as a hint, so the preview, the gallery and the export all draw the same cropped logo.
+  const logoSourceUrl = assets.primaryLogo?.uploadedUrl || assets.primaryLogo?.url || ''
+  const trimmedLogoUrlsRef = useRef<Set<string>>(new Set())
+  useEffect(() => {
+    const url = logoSourceUrl
+    if (!url || trimmedLogoUrlsRef.current.has(url) || previewSettings.imageHints?.[url]?.trimmedUrl) return
+    trimmedLogoUrlsRef.current.add(url)
+    void measureLogoTrim(url).then((trimmedUrl) => {
+      if (!trimmedUrl) return
+      setPreviewSettings((prev) => ({ ...prev, imageHints: { ...(prev.imageHints ?? {}), [url]: { ...(prev.imageHints?.[url] ?? {}), trimmedUrl } } }))
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [logoSourceUrl])
 
   const reorderPreviewLayers = useCallback((orderedIds: string[]) => {
     markSessionStarted()
@@ -5986,22 +6246,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }))
   }, [])
 
-  const updatePreviewCaptions = useCallback((patch: Partial<PreviewCaptions> | null) => {
-    markSessionStarted()
-    setPreviewSettings((prev) => {
-      const captions = applyCaptionsPatch(prev.captions, patch)
-      if (!captions) {
-        if (!prev.captions) return prev
-        const { captions: _removed, ...rest } = prev
-        void _removed
-        return rest
-      }
-      return { ...prev, captions }
-    })
-  }, [])
-
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
@@ -6012,7 +6258,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           // Untouched layout layers follow the new shape's default geometry;
           // anything the customer moved or resized is left exactly where it is.
           next = reflowLayersForAspect(next, prev.aspectRatio, patch.aspectRatio)
+          // A follow-the-subject crop is planned for one video shape: re-plan it for the new one (never keep a wrong one).
+          if (!patch.videoFocusTrack) next = retargetFocusTrack(next, { w: next.width, h: next.height })
         }
+        // A new length or frame rate moves the closing scene to the new end.
+        if (patch.durationInFrames !== undefined || patch.fps !== undefined) return retimeScenes(next)
         return next
       })
     },
@@ -6089,15 +6339,57 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [previewApproved, approvalSignature])
 
-  const createFinalVideo = useCallback(async (options?: { approveNow?: boolean }) => {
+  const cancelShapeExport = useCallback(() => {
+    shapeExportAbortRef.current?.abort()
+    cancelActiveExport()
+  }, [])
+
+  const exportAllShapes = useCallback(async () => {
+    if (!previewApproved || shapeExportAbortRef.current) return
+    const controller = new AbortController()
+    shapeExportAbortRef.current = controller
+    const inputProps = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })
+    const includedForShapes = getIncludedViewerOverride() // before any state change unmounts the player that published it
+    const items: ShapeExportItem[] = ALL_ASPECT_RATIOS.map((aspect) => ({ aspect, status: 'waiting', progress: 0 }))
+    const update = (aspect: string, patch: Partial<ShapeExportItem>) =>
+      setShapeExport((prev) => ({ ...prev, items: prev.items.map((i) => (i.aspect === aspect ? { ...i, ...patch } : i)) }))
+    setShapeExport({ status: 'running', items })
+    try {
+      const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
+      const stamp = Date.now().toString(36)
+      const included = includedForShapes
+      await exportAllAspects({
+        inputProps,
+        signal: controller.signal,
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: included ? { ...props, viewerOverride: included } : props, applyViewerAdjustments: !!included, onProgress, signal: controller.signal }),
+        onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
+        onResult: ({ aspect, result }) => {
+          if (result.ok) {
+            downloadWebExportBlob(result.blob, `personalized-${aspect.replace(':', 'x')}-${stamp}.${result.extension}`)
+            update(aspect, { status: 'done', progress: 1 })
+          } else {
+            update(aspect, { status: result.reason === 'cancelled' ? 'cancelled' : 'failed', error: result.error })
+          }
+        },
+      })
+    } finally {
+      shapeExportAbortRef.current = null
+      setShapeExport((prev) => ({ status: 'finished', items: prev.items.map((i) => (i.status === 'waiting' ? { ...i, status: 'cancelled' } : i)) }))
+    }
+  }, [previewApproved, source, previewSettings, previewVideo, clientForm, assets])
+
+  const createFinalVideo = useCallback(async (options?: { approveNow?: boolean; path?: FinalOutputPath }) => {
     lastRunWasFinalVideoRef.current = true
     const approved = previewApproved || options?.approveNow === true
     // Overlay-only personalizations (branding on the EXISTING selected video)
     // export through the local Remotion render pipeline — never through MuAPI
     // generation. Personalizations that genuinely need AI-generated imagery or
     // video keep the existing generate() flow exactly.
-    if (access !== 'authenticated' || !source) return
-    const finalPath = chooseFinalOutputPath({ personalizationMode: mode || null })
+    //
+    // The branded render runs entirely in the visitor's browser (no server, no storage, no paid request), so it needs
+    // no account. AI generation runs on the visitor's own key (kept in their browser), so it needs none either.
+    if (!source) return
+    const finalPath = options?.path ?? chooseFinalOutputPath({ personalizationMode: mode || null })
 
     if (finalPath === 'ai-generation') {
       const hasLogo = previewSettings.layers.some(
@@ -6177,6 +6469,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       clientForm: frozenClientForm,
       assets: frozenAssets,
     })
+    // Read the person's "Include in download" choice NOW. Starting the render swaps the editor for the progress view and the
+    // player (which published it) unmounts and withdraws it before the lazy export import below has finished.
+    const includedViewerAdjustments = withIncludedViewerAdjustments(inputProps)
 
     setGeneration({
       ...EMPTY_GENERATION_STATE,
@@ -6197,8 +6492,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       if (stale()) return
 
+      // Only when the person ticked "Include my changes in the download" in the player; otherwise exactly the design.
+      const included = includedViewerAdjustments
       const exported = await exportPersonalizedVideo({
-        inputProps,
+        inputProps: included.props,
+        applyViewerAdjustments: included.apply,
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the
@@ -6266,7 +6564,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       })
       // Hand the rendered result back to whoever opened the modal (studio
       // hand-off) and, when a return destination was requested, to that studio.
-      completeRun(brandedResult, promptState.edited || promptState.personalized || promptState.original)
+      completeRun(brandedResult, promptState.edited || promptState.personalized || promptState.original, {
+        layers: inputProps.settings.layers,
+        fps: inputProps.settings.fps,
+        durationInFrames: inputProps.settings.durationInFrames,
+        brand: inputProps.brand,
+      })
     } catch (error) {
       if (stale()) return
       setGeneration({
@@ -6338,6 +6641,58 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       }))
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
+
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind) => {
+    markSessionStarted()
+    setPreviewAudioError(null)
+    const blobUrl = URL.createObjectURL(file)
+    const track = newAudioTrack({ url: blobUrl, name: file.name, kind })
+    const audioAsset: PersonalizationAsset = {
+      id: `asset_${track.id}`,
+      role: 'audio_reference',
+      name: file.name,
+      url: blobUrl,
+      isPrimary: false,
+      mimeType: file.type || '',
+      createdAt: new Date().toISOString(),
+      uploadStatus: 'local',
+      uploadError: null,
+      file,
+    }
+    setAssets((prev) => ({ ...prev, audio: [...prev.audio, audioAsset] }))
+    setPreviewSettings((prev) => ({ ...prev, audioTracks: [...(prev.audioTracks ?? []), track].slice(0, MAX_AUDIO_TRACKS) }))
+    registerOwnedBlobUrl(audioAsset.id, blobUrl)
+    try {
+      const { url: durableUrl } = await uploadPersonalizationAsset(apiKey, { file })
+      setAssets((prev) => ({
+        ...prev,
+        audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadedUrl: durableUrl, uploadStatus: 'ready' as const, url: durableUrl } : a)),
+      }))
+      setPreviewSettings((prev) => ({ ...prev, audioTracks: (prev.audioTracks ?? []).map((t) => (t.id === track.id ? { ...t, url: durableUrl } : t)) }))
+      releaseJobBlobUrls(audioAsset.id, audioAsset, { superseded: [blobUrl] })
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Upload failed'
+      setPreviewAudioError(message)
+      setAssets((prev) => ({
+        ...prev,
+        audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadStatus: 'error' as const, uploadError: message } : a)),
+      }))
+    }
+  }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
+
+  const removeAudioTrack = useCallback((id: string) => {
+    setAssets((prev) => {
+      const gone = prev.audio.find((a) => a.id === `asset_${id}`)
+      if (gone) releaseJobBlobUrls(gone.id, gone, { dropOriginal: true })
+      return { ...prev, audio: prev.audio.filter((a) => a.id !== `asset_${id}`) }
+    })
+    setPreviewSettings((prev) => {
+      const rest = (prev.audioTracks ?? []).filter((t) => t.id !== id)
+      const next = { ...prev, audioTracks: rest.length ? rest : undefined }
+      if (prev.audioSolo === id) next.audioSolo = undefined
+      return next
+    })
+  }, [releaseJobBlobUrls])
 
   const removePreviewAudio = useCallback(() => {
     setAssets((prev) => {
@@ -6627,9 +6982,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     selectedBusiness,
     businessResearch,
     findBusinesses,
+    businessEnhancing,
+    importBusinessRecords,
     selectBusiness,
     autoFilledKeys,
     businessLoadSummary,
+    contactSources,
+    foundSignals,
+    clearContactValue,
     resolveBusinessWebsite,
     websiteLookup,
     researchBusiness,
@@ -6657,6 +7017,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     // Generation
     generate,
     retry,
+    returnToEditing,
     generateAgain,
     retryBranding,
     generation,
@@ -6709,11 +7070,14 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setPreviewProtectedZones,
     applyPreviewPlacements,
     updatePreviewBrandColors,
-    updatePreviewCaptions,
     updatePreviewComposition,
     resetPreviewLayout,
     remotionDesignTemplates,
     activeRemotionDesignId: previewSettings.remotionDesignId ?? null,
+    activeRemotionSceneIds: {
+      intro: previewSettings.remotionSceneIds?.intro ?? null,
+      outro: previewSettings.remotionSceneIds?.outro ?? null,
+    },
     setRemotionDesign,
     addRemotionDesign,
     removePreviewDesignLayer,
@@ -6724,12 +7088,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     canRedoPreview: historyRef.current.future.length > 0,
     remotionDesignError,
     previewApproved,
+    shapeExport,
+    exportAllShapes,
+    cancelShapeExport,
     approvalStale,
     approvePersonalization,
      createFinalVideo,
      cancelExport,
      apiKey,
      setPreviewAudio,
+     addAudioTrack,
+     removeAudioTrack,
      removePreviewAudio,
      previewAudioError,
     promptNotice,

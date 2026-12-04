@@ -86,6 +86,9 @@ export function assembleBrand({ id, url, site, text, vision = {}, screenshotUrl 
     fonts: site.fonts,
     logoUrl,
     screenshotUrl,
+    // Media found on the site, kept so Photo Studio / Animate can offer it as source material.
+    siteImages: site.images || [],
+    siteVideos: site.videos || [],
     imageryStyle: asString(vision.imagery_style) || asString(text.imagery_style),
     layoutStyle: asString(vision.layout_style) || asString(text.layout_style),
     createdAt: now,

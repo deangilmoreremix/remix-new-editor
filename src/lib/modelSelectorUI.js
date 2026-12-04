@@ -347,7 +347,13 @@ export function mountTemplateModelSelector({
     const spaceAbove = rect.top - gap - getPickerTopLimit();
     const spaceBelow = viewportHeight - rect.bottom - gap - margin;
     const openAbove = spaceAbove >= naturalHeight || spaceAbove >= 240 || spaceAbove >= spaceBelow;
-    const available = Math.max(160, Math.min(viewportHeight * 0.7, openAbove ? spaceAbove : spaceBelow));
+    // Floor of 280px (not 160) so the model list keeps a usable height on short screens,
+    // but never taller than the room between the header and the bottom edge.
+    const room = Math.max(120, viewportHeight - getPickerTopLimit() - margin);
+    const available = Math.min(
+      room,
+      Math.max(Math.min(280, room), Math.min(viewportHeight * 0.7, openAbove ? spaceAbove : spaceBelow)),
+    );
 
     panel.style.maxHeight = `${available}px`;
     panel.style.overflow = "hidden";
@@ -356,7 +362,7 @@ export function mountTemplateModelSelector({
       // Panel has p-3.5 (14px each side) padding plus the "Model" header.
       const header = panel.querySelector(".model-picker-header");
       const headerHeight = header ? header.offsetHeight + 8 : 0;
-      const innerMax = Math.max(120, available - 28 - headerHeight);
+      const innerMax = Math.max(80, available - 28 - headerHeight);
       inner.style.maxHeight = `${innerMax}px`;
       inner.style.minHeight = `${Math.min(350, innerMax)}px`;
     }
@@ -369,6 +375,16 @@ export function mountTemplateModelSelector({
       panel.style.top = `${rect.bottom + gap}px`;
       panel.classList.remove("origin-bottom-left");
       panel.classList.add("origin-top-left");
+    }
+    // The trigger can itself be near/over an edge: keep the whole panel on screen.
+    {
+      const h = panel.offsetHeight;
+      const limit = getPickerTopLimit();
+      const topEdge = openAbove ? rect.top - gap - h : rect.bottom + gap;
+      if (topEdge < limit || topEdge + h > viewportHeight - margin) {
+        panel.style.bottom = "";
+        panel.style.top = `${Math.max(limit, Math.min(topEdge, viewportHeight - margin - h))}px`;
+      }
     }
 
     // Horizontal positioning
@@ -770,7 +786,7 @@ export function mountModelSelector(container, options = {}) {
       padding: 8px 12px;
       border: 1px solid ${isSelected ? '#3b82f6' : 'transparent'};
       border-radius: 8px;
-      background: ${isSelected ? '#1e3a5f' : 'transparent'};
+      background: transparent;
       color: #e5e7eb;
       font-size: 13px;
       cursor: pointer;
@@ -849,7 +865,7 @@ export function renderModelList(models = [], selectedModelId = null, showProvide
   const items = models.map(m => {
     const isSelected = m.id === selectedModelId || m.name === selectedModelId;
     const providerBadge = showProviderName && m.provider_name ? `<span style="margin-left: auto; font-size: 11px; color: #6b7280;">${m.provider_name}</span>` : '';
-    return `<button data-model-id="${m.id}" data-model-name="${m.name}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 1px solid ${isSelected ? '#3b82f6' : 'transparent'}; border-radius: 8px; background: ${isSelected ? '#1e3a5f' : 'transparent'}; color: #e5e7eb; font-size: 13px; cursor: pointer; text-align: left;">${m.name || m.id}${providerBadge}</button>`;
+    return `<button data-model-id="${m.id}" data-model-name="${m.name}" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 1px solid ${isSelected ? '#3b82f6' : 'transparent'}; border-radius: 8px; background: transparent; color: #e5e7eb; font-size: 13px; cursor: pointer; text-align: left;">${m.name || m.id}${providerBadge}</button>`;
   }).join('');
   return `<div style="display: flex; flex-direction: column; gap: 4px;">${items}</div>`;
 }

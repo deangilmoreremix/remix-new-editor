@@ -45,7 +45,7 @@ function render() {
 function card(c) {
   const el = document.createElement('div');
   el.dataset.notification = c.type;
-  el.className = 'w-full rounded-xl border border-primary/40 bg-white text-black shadow-2xl p-3 flex items-start gap-3 pointer-events-auto animate-slide-in-right';
+  el.className = 'w-full rounded-xl border border-primary/40 bg-white text-black shadow-2xl p-3 flex flex-wrap items-start gap-x-3 gap-y-2 pointer-events-auto animate-slide-in-right';
   const icon = document.createElement('div');
   icon.className = `w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${c.type === 'error' ? 'bg-red-100 text-red-600' : 'bg-black text-primary'}`;
   icon.innerHTML = c.type === 'running'
@@ -54,7 +54,7 @@ function card(c) {
       ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>'
       : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>';
   const body = document.createElement('div');
-  body.className = 'min-w-0 flex-1';
+  body.className = 'min-w-0 flex-1 basis-32';
   const title = document.createElement('div');
   title.className = 'text-sm font-bold truncate';
   title.textContent = c.label || 'Generation';
@@ -67,8 +67,11 @@ function card(c) {
     const edit = document.createElement('button');
     edit.type = 'button';
     edit.dataset.action = 'edit-in-workbench';
-    edit.className = 'text-xs font-bold shrink-0 self-center rounded-lg bg-black text-primary px-2 py-1';
+    edit.className = 'text-xs font-bold shrink-0 self-center rounded-lg bg-transparent text-black border border-black/60 hover:bg-black/10 px-2 py-1 transition-colors';
     edit.textContent = 'Edit in Workbench';
+    // A global !important button rule otherwise tints these lime on the white card.
+    edit.style.setProperty('color', '#000', 'important');
+    edit.style.setProperty('border-color', 'rgba(0,0,0,.6)', 'important');
     edit.onclick = () => { dismiss(c.id); openInWorkbench([c.workbench], { navigate: navigateFn || undefined }); };
     el.appendChild(edit);
   }
@@ -76,11 +79,16 @@ function card(c) {
     const lp = document.createElement('button');
     lp.type = 'button';
     lp.dataset.action = 'create-landing-page';
-    lp.className = 'text-xs font-bold shrink-0 self-center rounded-lg border border-black/30 px-2 py-1';
+    lp.className = 'text-xs font-bold shrink-0 self-center rounded-lg bg-transparent text-black border border-black/30 hover:bg-black/10 px-2 py-1 transition-colors';
     lp.textContent = 'Create landing page';
+    lp.style.setProperty('color', '#000', 'important');
+    lp.style.setProperty('border-color', 'rgba(0,0,0,.3)', 'important');
     lp.onclick = async () => {
-      const { openVideoPageFor } = await import('../../lib/landingPages/handoff.js');
-      if (await openVideoPageFor(c.landing)) dismiss(c.id);
+      // The same design picker as the library's "Create landing page": every design, the editor, then "Save as my page".
+      const { openLandingPagePicker, toPickerVideo } = await import('../../lib/landingPages/pickerModal.js');
+      if (!toPickerVideo(c.landing)) return;
+      openLandingPagePicker({ video: c.landing });
+      dismiss(c.id);
     };
     el.appendChild(lp);
   }
@@ -130,8 +138,8 @@ function handle({ phase, id, studio, label, url, message }) {
  *  or add one. Director / Timeline / Video Agent keep their own editors. */
 function handleSaved({ entry, studio } = {}) {
   if (!entry?.url) return;
-  // Any studio's finished video can become a landing page (the studios all save through saveGeneration()).
-  const landing = entry.type === 'video' && /^https:\/\//i.test(entry.url) ? { url: entry.url, type: 'video', prompt: entry.prompt || '', studio: entry.studio || '', thumbnail_url: entry.thumbnail_url || '' } : null;
+  // Any studio's finished video or picture can become a landing page (the studios all save through saveGeneration()).
+  const landing = (entry.type === 'video' || entry.type === 'image') && /^https:\/\//i.test(entry.url) ? { url: entry.url, type: entry.type, prompt: entry.prompt || '', studio: entry.studio || '', thumbnail_url: entry.thumbnail_url || '' } : null;
   const eligible = isWorkbenchEligible(studio);
   if (!eligible && !landing) return;
   const workbench = eligible ? { url: entry.url, type: entry.type, prompt: entry.prompt || '', parameters: entry.parameters || {} } : null;

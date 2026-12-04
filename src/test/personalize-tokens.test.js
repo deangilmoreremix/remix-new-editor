@@ -39,6 +39,8 @@ function makeProfile(overrides = {}) {
       company: 'Analytical Engines',
       title: 'Chief Mathematician',
       location: 'London',
+      state: 'England',
+      country: 'UK',
       avatarUrl: 'https://img.example/ada.png',
     },
     company: {
@@ -46,14 +48,14 @@ function makeProfile(overrides = {}) {
       industry: 'Computing',
       summary: 'Builds programmable engines.',
     },
-    brand: { colors: { primary: '#d9ff00', secondary: '#111111' } },
+    brand: { colors: { primary: '#d9ff00', secondary: '#111111', accent: '#ff5a00' } },
     social: {
       github: 'https://github.com/ada',
       linkedin: 'https://linkedin.com/in/ada',
       twitter: 'https://x.com/ada',
       website: 'https://analytical.dev',
     },
-    website: { url: 'https://analytical.dev', title: 'Analytical Engines' },
+    website: { url: 'https://analytical.dev', title: 'Analytical Engines', screenshotUrl: 'https://cdn.example/site.jpg' },
     assets: { avatar: ['https://img.example/ada.png'], logos: ['https://img.example/logo.svg'] },
     intelligence: {
       summary: 'Pioneer of general-purpose computing.',
@@ -66,6 +68,13 @@ function makeProfile(overrides = {}) {
     },
     // Images saved by the Personalize window's image finder.
     personalization: {
+      business: {
+        productName: 'Difference Engine',
+        serviceName: 'Engine Tuning',
+        discount: '15%',
+        price: '$99',
+        bookingUrl: 'https://analytical.dev/book',
+      },
       assets: {
         identities: [{ id: 'p1', role: 'presenter_identity', url: 'https://cdn.example/ada-presenter.png' }],
         primaryIdentityId: 'p1',

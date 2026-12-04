@@ -2,6 +2,8 @@
  * Shared Personalization System — Types
  */
 
+import type { PreviewLayer, PreviewInputProps } from './preview/types'
+
 export type PersonalizationSourceType =
   | 'landing-demo'
   | 'go-ai-viral-prompt'
@@ -56,7 +58,7 @@ export type PersonalizationAccessMode = 'anonymous' | 'authenticated'
 
 export interface BusinessDiscoveryRecord {
   id: string
-  source: 'OPENSTREETMAP'
+  source: 'OPENSTREETMAP' | 'GOOGLE_MAPS' | 'CSV_IMPORT'
   osmType?: 'node' | 'way' | 'relation'
   osmId?: string
   name: string
@@ -98,6 +100,14 @@ export interface BusinessDiscoveryRecord {
   videoOpportunity?: { hasPromoVideo: boolean | 'unknown'; signals: string[] }
   websiteStatus: 'confirmed' | 'unknown' | 'not_found_after_research'
   verificationStatus: 'unverified' | 'researching' | 'verified'
+  /** Google Maps / CSV enrichment (all optional, additive). */
+  rating?: number
+  reviewCount?: number
+  placeUrl?: string
+  /** How the business's listed website presents: a real site, a social page, a directory listing, or none. */
+  websiteType?: 'legit_website' | 'social_media' | 'directory_listing' | 'no_website'
+  /** Every source that contributed to this record after merging. */
+  sources?: Array<'OPENSTREETMAP' | 'GOOGLE_MAPS' | 'CSV_IMPORT'>
   rawSource?: Record<string, unknown>
 }
 
@@ -138,7 +148,32 @@ export interface ClientProfile {
   callToAction: string
   phone: string
   website: string
+  /**
+   * Contact details found on the business's OWN website by the finder's enrichment (never invented, never
+   * verified). Optional so older saved projects and every existing consumer keep working.
+   */
+  email?: string
+  facebook?: string
+  instagram?: string
+  linkedin?: string
+  youtube?: string
+  tiktok?: string
+  /**
+   * Facts about the business from the finder (OpenStreetMap / Google Maps / CSV) and its own site. Always real,
+   * sourced values, never invented. Strings so they share the form's auto-fill/undo handling.
+   */
+  address?: string
+  openingHours?: string
+  /** Star rating on a 5 scale, e.g. "4.9". */
+  rating?: string
+  reviewCount?: string
+  /** Where the rating came from: 'google_maps' | 'osm' | 'csv' | 'website'. */
+  ratingSource?: string
+  /** When false, rating/hours are kept out of the video prompt and end card (default: used when present). */
+  useBusinessProof?: boolean
   brandDescription: string
+  /** The business's own brand colors (researched from its site, or chosen); lets the timeline editor tint designs per contact. */
+  brandColors?: { primary?: string; accent?: string }
   createdAt: string
   updatedAt: string
 }
@@ -215,6 +250,12 @@ export interface PersonalizationAsset {
   sourceCategory?: DiscoveredAssetCategory
   sourceType?: SourceType
   sourceDiscoveredAssetId?: string
+  /**
+   * True for a downloaded copy that only exists in this tab (a blob URL that nothing stored): a signed-out
+   * visitor's image, or one a public download route served. It is used for the current job but is never written
+   * to a client's saved library, where it would come back as a dead link after a reload.
+   */
+  memoryOnly?: boolean
 }
 
 export interface AssetLibrary {
@@ -357,6 +398,16 @@ export interface PersonalizationCompletion {
   originStudio?: string
   /** The source id the run was keyed on. */
   sourceId?: string
+  /**
+   * The approved overlay layers of a branded render (not set for AI-generated
+   * runs). Lets a studio such as the timeline place them as its own clips.
+   */
+  overlay?: {
+    layers: PreviewLayer[]
+    fps: number
+    durationInFrames: number
+    brand: PreviewInputProps['brand']
+  }
 }
 
 export interface ImageStudioHandoff {
@@ -654,11 +705,13 @@ export type {
   PreviewBrandColors,
   PreviewVideoRef,
   PersonalizationPreviewSettings,
+  DesignSlot,
 } from './preview/types'
 
 // ── Shared Remotion design registry ──────────────────────────────────────────
 
 export type {
+  RemotionDesignRole,
   RemotionDesignCategory,
   RemotionDesignColorBinding,
   RemotionDesignColorRole,

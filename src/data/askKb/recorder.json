@@ -1,0 +1,286 @@
+{
+  "id": "recorder",
+  "name": "Recorder",
+  "route": "#/recorder",
+  "description": "The Remotion Recorder in your browser: record up to four sources at once (webcam, screen and two more cameras), then edit the video with scenes, captions, chapters, B-roll, music and an end card, and export it, without installing anything.",
+  "shortDescription": "Record webcam and screen together, add captions and scenes, export a finished video.",
+  "fullDescription": "Recorder (#/recorder) is not a side-menu entry: it opens from Video Outreach's Full Recorder button and from Personalizer's Record a video button, and it has three tabs. Record: pick a camera and microphone for Webcam, a screen or second camera for Display, and up to two more views with Show more views; each view has resolution, mirror, rotate and crop options, a volume meter and Rescan devices. Start recording (or press R), Stop recording, then Save to <project> keeps the take (it is converted in the browser and captions are made automatically), or discard it. Edit: the whole video plays in a preview; the Scenes list sets the layout (landscape or square), theme (light or dark) and platform, and each scene's type: Video (a take), Title, Table of contents, End card or Recorder intro, with webcam position, chapter titles, start and end trims, B-roll images or videos, music and transitions. Takes & captions lists every take with its screen and extra angles, makes or redoes captions, and imports outside videos. Click any caption word in the preview to fix it. Export renders the whole video in the browser to MP4 (Chrome and Edge) or WebM, with Download and Download captions (SRT). From Video Outreach, Full Recorder opens the same studio full screen and Use this video sends the export back as the campaign video. From Personalizer, Record a video opens it as a normal page.",
+  "bestFor": "People who record talking-head, tutorial or screen-share videos and want captions, chapters and a polished end card without a video editor.",
+  "whenToUse": [
+    "You want to record your webcam and screen at the same time.",
+    "You want automatic captions you can correct word by word.",
+    "You want a finished video with title, chapters, B-roll and an end card.",
+    "You want a better-produced video for a Video Outreach campaign."
+  ],
+  "whenToUseAnother": [
+    "Use Video Outreach (#/outreach) to send one video to many contacts with their names spoken in your voice.",
+    "Use the Timeline Editor for free-form editing of any clips.",
+    "Use Avatar (#/avatar) for an AI presenter instead of recording yourself."
+  ],
+  "keyFeatures": [
+    "Up to four sources at once: Webcam, Display and two alternative views",
+    "Device pickers, Rescan devices, resolution limit, mirror, rotate and crop indicator",
+    "Volume meter, timer, R to start or stop",
+    "Save or discard each take; projects keep your takes in this browser",
+    "Captions made in the browser (Whisper), editable word by word, SRT download",
+    "Automatic trim to the first and last spoken word, with start and end offsets",
+    "Scenes: video takes, title, table of contents, end card, Recorder intro",
+    "Landscape (1920×1080) or square (1080×1080) layouts, light or dark theme",
+    "Chapters, B-roll images and videos, music with fades, transitions",
+    "End card with your own avatar, social handles and links",
+    "Export to MP4 or WebM in the browser",
+    "Camera effects on the webcam view: blur, virtual backgrounds, your own background image, touch-up",
+    "Teleprompter on the webcam view: script, speed, font size; scrolls while recording",
+    "Projects: create, switch and delete; 'my-video' is created automatically",
+    "Show more views / Show Less, Screen capture with or without audio, Clear and Rescan devices",
+    "Save to project with Download as file, Download without conversion and Preview",
+    "Preview player with Play / Pause, position slider and caption editor (Arrow keys, Ctrl or Cmd+I, Esc)",
+    "Hover a video scene to Delete recording",
+    "B-roll files added in scene settings or dropped on the preview",
+    "Takes & captions panel: Watch, Delete, add angles, Generate or Redo captions, Import a video as a take",
+    "Export tab: Download MP4 or WEBM, Download captions (SRT)",
+    "Opens from Video Outreach (Full Recorder button, with Use this video) and from Personalizer (Record a video button); it is not a side-menu entry."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Record",
+      "explanation": "Choose devices for each view, then Start recording. Every view is recorded as its own file. Save to <project> keeps them and makes captions.",
+      "whyToUse": "Recording separate files lets the editor lay out webcam and screen for you.",
+      "inputRequired": "Camera, microphone and screen permission.",
+      "restrictions": "Recording needs a recent Chrome, Edge or Firefox; takes stay in this browser."
+    },
+    {
+      "feature": "Scenes",
+      "explanation": "Each scene is a take, a title, a table of contents, an end card or a Recorder intro. In the Edit tab, the Scenes list shows every scene with a type menu, ▶ (Play from here), ↑ and ↓ (Move up, Move down), Edit / Done and ✕ (Delete scene). Pick a type under 'New scene type' and press '+ Add scene' to add one. Above the list, Layout, Theme and Platform menus apply to the whole project.",
+      "whyToUse": "Build a full video from your takes.",
+      "inputRequired": "At least one scene.",
+      "restrictions": "Video scenes use takes in recording order. Changing a scene's type resets its other settings but keeps its music and transition choice."
+    },
+    {
+      "feature": "Captions",
+      "explanation": "Captions are made in your browser after each take, or with Generate captions. Click a word in the preview to correct it; changes save at once.",
+      "whyToUse": "Readable videos and trimmed silences.",
+      "inputRequired": "A take with sound.",
+      "restrictions": "The first run downloads the speech model (about 80 MB)."
+    },
+    {
+      "feature": "Export",
+      "explanation": "The Export tab renders the whole project (scenes, captions, chapters, B-roll, music, end card) into one video in the browser. Press 'Export video' (it shows 'Exporting… N%' with a progress bar and a Stop button). When done a preview player appears with 'Download MP4' or 'Download WEBM' and, if the project has captions, 'Download captions (SRT)'. When Recorder is opened from another studio (such as Video Outreach) a 'Use this video' button also appears.",
+      "whyToUse": "Get a finished video to download or use in Video Outreach.",
+      "inputRequired": "A project with scenes.",
+      "restrictions": "MP4 needs Chrome or Edge; other browsers export WebM. When Recorder is opened from Personalizer there is no 'Use this video' button and nothing is sent back automatically: download the export instead."
+    },
+    {
+      "feature": "Camera effects",
+      "explanation": "On the Webcam view, click ✨ and pick None, Blur, Office, Studio, Gradient or Upload, and set Touch-up. The camera restarts with the effect, and it is recorded into the take. The Mirror button stays a preview-only mirror, as in Remotion Recorder.",
+      "whyToUse": "Hide your room or look more polished.",
+      "inputRequired": "A camera source on the Webcam view.",
+      "restrictions": "Runs on your device."
+    },
+    {
+      "feature": "Teleprompter",
+      "explanation": "On the Webcam view, click 📜, tick Show the teleprompter, and paste your script. It shows over the camera preview, highlights the current line and scrolls at the chosen speed while you record. It shares the script with Video Outreach's recorder. Tick Follow my voice to have it scroll to where you are as you speak instead of at a set speed (speech is recognised on your device with the Moonshine model, downloaded once, about 50 MB).",
+      "whyToUse": "Read your script while looking at the camera.",
+      "inputRequired": "A script.",
+      "restrictions": "Shown on screen only; not recorded."
+    },
+    {
+      "feature": "Projects",
+      "explanation": "Everything lives in a project (a named folder of takes and scene settings). On the Record tab, a project menu and the 'New project' item (which opens a 'New Folder' dialog with the placeholder 'my-video') choose or create one. On the Edit and Export tabs a 'Project' menu, a 'New project name' box (placeholder 'new-project') and a Create button do the same, and a red 'Delete project' link (asks 'Delete the project ... and all its takes?') appears when there is more than one. The first time you open Recorder a project called 'my-video' is created for you. 'Edit video' on the Record tab jumps to the Edit tab for the current project.",
+      "whyToUse": "Keep separate videos apart and come back to them later.",
+      "inputRequired": "A project name for new projects.",
+      "restrictions": "Names cannot contain spaces or special symbols ('Project names can't contain spaces or special symbols.'). Projects are stored in this browser only. A 'Close' button shows only when Recorder is opened from another studio."
+    },
+    {
+      "feature": "Sources, devices and view controls",
+      "explanation": "The Record tab shows up to four views: webcam, display and two alternative views ('Show more views' reveals all four, 'Show Less' hides the extras; the choice is remembered). Each view has a picker: 'Select video' lets you choose a camera, 'Screen capture' or 'Screen capture with audio'; 'Select audio' (webcam view only) chooses the microphone; 'Clear' empties it; 'Rescan devices' ('Rescanning...') looks for newly plugged in devices. A top bar for each view shows the current device, its resolution and frame rate, and toggles for the crop indicator, Mirror, Rotate (when the camera supports it) and the Limit resolution / Minimum frame rate dialogs ('Full resolution' or 'Limit to ...', 'At least N FPS'). The webcam view also has a volume meter. The record button reads 'Select video to record', 'Start recording', 'Stop recording' (press R) and, after a take, 'Discard and retake', with a counter of cameras and microphones in use. While recording, a blinking dot and timer show and the views get a red outline.",
+      "whyToUse": "Set up exactly the cameras, screen and microphone you want before recording.",
+      "inputRequired": "Browser permission for camera, microphone and screen.",
+      "restrictions": "A video source must be chosen on the webcam view to record. Device pickers are locked while recording. If the camera is busy you see 'The selected device is not readable. This could be due to another app using this camera.' A browser without the needed file API shows 'Browser not supported'."
+    },
+    {
+      "feature": "Save a take",
+      "explanation": "After you stop, a 'Save to <project>' button keeps the recording in the project (each view is converted in your browser and its captions are made). Its dropdown also offers 'Download as file', 'Download without conversion' and 'Preview <view>' (opens the recording in a new tab).",
+      "whyToUse": "Keep good takes and download raw files if you want them.",
+      "inputRequired": "A finished recording and a selected project.",
+      "restrictions": "If conversion fails the original video is downloaded as a backup ('Failed to convert video. Downloaded original video for backup.')."
+    },
+    {
+      "feature": "Preview player and caption editor",
+      "explanation": "The Edit tab shows the project in a player with a Play / Pause button, a 'Position' slider, the time and a line such as '1920×1080 · 24.5 s'. Hover a video scene to show 'Delete recording', which removes that scene and its files after you confirm. Click a caption in the preview to open the caption editor: a list with MILLISECONDS and TEXT columns where you retype words; Arrow Up and Arrow Down move between lines, Ctrl or Cmd+I wraps a line as monospace, and Enter, Esc or 'Done' closes it. Changes are saved at once.",
+      "whyToUse": "Check the result and fix mis-heard words.",
+      "inputRequired": "A project with a recorded scene.",
+      "restrictions": "'Delete recording' cannot be undone. The caption editor warns not to edit the caption file manually while it is open."
+    },
+    {
+      "feature": "Scene settings",
+      "explanation": "'Edit' on a scene opens its settings. Video scenes: 'Webcam position' (previous, top-left, top-right, bottom-left, bottom-right), 'New chapter' (a title that starts a chapter), 'Start offset (frames)' and 'End offset (frames)' to trim, and 'Stop chapters after this scene'. Title scenes: Title and Subtitle. End card scenes: Channel (custom, jonny, remotion) and, for custom, an 'Avatar image URL', YouTube, LinkedIn, X, Instagram and Discord handles, 'LinkedIn is a company page', and a Links list with '+ Add link' and Remove. Title, table of contents, end card and Recorder intro scenes have 'Length (frames)' (30 frames is 1 second); every scene has a Music menu (previous, soft, epic, euphoric, none) and a 'Transition to the next scene'.",
+      "whyToUse": "Control timing, music, chapters and the end card.",
+      "inputRequired": "None.",
+      "restrictions": "Layout is landscape (1920×1080) or square (1080×1080); Theme is light or dark; Platform picks the social platform shown on the end card."
+    },
+    {
+      "feature": "B-roll",
+      "explanation": "In a video scene's settings, '+ Add B-roll' picks images or videos to show over the take; each shows its file name with 'From (frame)' and 'Frames' fields and a Remove button. You can also drop files onto the video preview.",
+      "whyToUse": "Cover parts of the take with pictures or clips.",
+      "inputRequired": "Image or video files.",
+      "restrictions": "A new B-roll defaults to 90 frames starting at frame 30."
+    },
+    {
+      "feature": "Takes and captions panel",
+      "explanation": "Under 'Takes & captions' in the Edit tab each take shows its date and size, with Watch (opens the file) and Delete (confirms 'Delete this take and its files?'). Badges show Webcam, Screen, Angle 2 and Angle 3; a missing angle shows '+ Screen', '+ Angle 2' or '+ Angle 3' to add a video file for it. 'Generate captions' makes captions for a take that has none, and 'Redo captions' regenerates them; progress shows with a Stop button. 'Import a video as a take' adds a video recorded elsewhere as a new take. The panel explains that captions are made in your browser (Whisper, downloaded once, about 80 MB).",
+      "whyToUse": "Manage recordings, add outside footage and regenerate captions.",
+      "inputRequired": "Take files.",
+      "restrictions": "Imported takes need a video file. With no takes it says 'No takes yet. Record one in the Record tab, or import a video.'"
+    },
+    {
+      "feature": "Opening the Recorder from other studios",
+      "explanation": "The Recorder is not a side-menu entry; you reach it from the studios that need a video. In Video Outreach's Record step, 'Or open the Full Recorder (captions, scenes, B-roll) →' opens it full screen over the studio; its Export tab then shows 'Use this video', which closes the Recorder and sets the export as the campaign video, and a Close button leaves without one. In Personalizer's top bar, 'Record a video' (tooltip 'Open the Recorder to record your screen and camera') opens the Recorder as an ordinary page. You can also go to #/recorder directly.",
+      "whyToUse": "Record and polish a video, then bring it into the studio that needs it.",
+      "inputRequired": "None to open; camera, microphone and screen permission to record.",
+      "restrictions": "'Use this video' only appears when the Recorder is opened from Video Outreach. Opened from Personalizer, the Recorder does not hand the video back: export it and use Download. Projects and takes stay in this browser."
+    }
+  ],
+  "howToUse": "Open Recorder, pick your camera and microphone (and Screen capture in Display), press Start recording (or R), then press Save to the project. Use Edit video (or the Edit tab) to arrange scenes under Scenes, fix captions under Takes & captions or by clicking them in the preview, then open the Export tab and press Export video.",
+  "howToSteps": [
+    "Open the Recorder: Video Outreach's Full Recorder button, Personalizer's Record a video button, or go to #/recorder.",
+    "Under Webcam pick your camera and microphone; under Display pick Screen capture.",
+    "Click Start recording (or press R), talk, then Stop recording.",
+    "Click Save to <project>; captions are made automatically.",
+    "Open Edit: set the layout and add a Title or End card scene.",
+    "Click a caption word to fix it.",
+    "Open Export and click Export video, then Download."
+  ],
+  "gettingStarted": [
+    "Allow camera, microphone and screen access when asked.",
+    "A project called my-video is created for you; create more in Edit."
+  ],
+  "inputs": [
+    "Camera",
+    "Microphone",
+    "Screen",
+    "Video files to import",
+    "B-roll images or videos"
+  ],
+  "requiredInputs": [
+    "A camera or a video file"
+  ],
+  "optionalInputs": [
+    "Screen",
+    "Extra cameras",
+    "B-roll",
+    "End card avatar and handles"
+  ],
+  "inputDetails": [
+    {
+      "name": "Webcam",
+      "description": "Your main camera and microphone.",
+      "required": true,
+      "whenToUse": "Always.",
+      "restrictions": "One microphone per take."
+    }
+  ],
+  "generationModes": [
+    "Landscape",
+    "Square"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Landscape",
+      "explanation": "1920×1080 with SRT-style captions and chapter labels."
+    },
+    {
+      "mode": "Square",
+      "explanation": "1080×1080 with animated boxed captions."
+    }
+  ],
+  "modelCapabilities": "Captions use a Whisper speech model that runs in your browser. Nothing is uploaded and there is no cost.",
+  "outputs": [
+    "MP4 or WebM video",
+    "SRT captions",
+    "Take files (webcam, screen and angle views) kept in the project"
+  ],
+  "limitations": [
+    "Takes and projects are stored in this browser only.",
+    "MP4 export needs Chrome or Edge.",
+    "Deleting a recording, take or project cannot be undone."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Projects stay in this browser",
+      "impact": "Another computer or a cleared browser won't have them.",
+      "workaround": "Export and download the video."
+    }
+  ],
+  "troubleshooting": [
+    "If no devices show, click Rescan devices and allow permissions.",
+    "If export says the browser cannot export, use Chrome or Edge."
+  ],
+  "troubleshootingSteps": [
+    "Allow camera and microphone in the browser's site settings, then Rescan devices."
+  ],
+  "commonProblems": [
+    "Captions contain words you didn't say during silence: delete them in the caption editor or use the start and end offsets."
+  ],
+  "exampleWorkflows": [
+    "Record a product demo with webcam and screen, add a Title and End card, export MP4."
+  ],
+  "useCases": [
+    "Tutorials",
+    "Product demos",
+    "Sales videos for Video Outreach"
+  ],
+  "faqs": [
+    {
+      "question": "Do I need to install anything?",
+      "answer": "No. Recording, captions and export all run in the browser."
+    },
+    {
+      "question": "Where are my takes saved?",
+      "answer": "In this browser, per project. Export to keep a copy."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Take",
+      "definition": "One recording, with a file for each view."
+    },
+    {
+      "term": "Scene",
+      "definition": "One part of the final video: a take, a title, a table of contents, an end card or an intro."
+    }
+  ],
+  "tips": [
+    "Start talking a moment after you press record; Recorder trims the silence."
+  ],
+  "bestPractices": [
+    "Record each topic as its own take so each becomes its own scene and chapter."
+  ],
+  "relatedStudios": [
+    "outreach",
+    "personalizer"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "Video Outreach",
+      "relationship": "Full Recorder in its Record step opens this studio.",
+      "whenToMove": "When you want to send the video to many contacts."
+    },
+    {
+      "studio": "Personalizer",
+      "relationship": "Its Record a video button opens this studio.",
+      "whenToMove": "When you need a video for a personalized page and have none yet."
+    }
+  ],
+  "notConfirmed": [],
+  "sourceFiles": [
+    "src/features/recorder/",
+    "src/components/RecorderStudioPage.js"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Written from src/features/recorder; recording, captions (in-browser Whisper), scene editing, the caption editor and export were run in a local Chromium build with fake devices.",
+    "verifiedAt": "2026-11-15",
+    "verifiedBy": "Code review (LLM-assisted)"
+  }
+}

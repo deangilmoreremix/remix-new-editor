@@ -1,5 +1,13 @@
 'use client'
 
+import { SafeZoneOverlay } from './SafeZoneOverlay'
+import { FixCenterAuto } from './FixCenter'
+import { SubjectTrackingPanel } from './SmartTools'
+import { ProtectedZonesEditor, SafeZoneControls, TranscriptToolsPanel } from './SmartTools'
+import { VideoCheckPanel } from './SmartTools'
+import { SavedStylesBar } from './SavedStylesBar'
+import { PLAYBACK_RATES } from '../preview/playbackRate'
+import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
 import { Fragment, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Eye, EyeOff, Lock, Move, Pause, Play, RotateCcw, Unlock } from 'lucide-react'
 import { ImageCollage, SplitPanel, StyledBusinessImage } from '../preview/StyledBusinessImage'
@@ -10,10 +18,25 @@ import { ImageStyleControls } from './ImageStyleControls'
 import { ColorField } from './editor/ColorField'
 import { SortableRow } from './editor/SortableRow'
 import { Tip } from './editor/Tip'
+import { CaptionDragHandle } from './CaptionDragHandle'
+import { captionAvoid, clearOf } from './captionAvoid'
+import { withPositionY } from '../captions/studioCaptions'
+import { studioBandRect } from '../captions/studioClearance'
 import { PersonalizationPlayer } from '../preview/PersonalizationPlayer'
 import type { PlayerRef } from '@remotion/player'
 import { Timeline } from './editor/Timeline'
 import { EditorTour } from './editor/EditorTour'
+import { KeyframePanel } from './editor/KeyframePanel'
+import { moveKeyframe } from '../preview/keyframes'
+import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from '../preview/keyframes'
+import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
+import { LookPanel } from './LookPanel'
+import { AudioPanel } from './AudioPanel'
+import { PersonalizationTypePicker } from './PersonalizationTypePicker'
+import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
+import { CaptionsPanel } from './CaptionsPanel'
+import { LayerEffectsControls } from './editor/LayerEffectsControls'
+import { CutoutPanel } from './CutoutPanel'
 import { HANDLES, cursorForHandle, resizeFromHandle, rotationFromPointer, type HandleId, type TransformBox } from './editor/transform'
 import { isRotated, normalizeAngle, rotateCss, rotatedExtent } from '../preview/rotation'
 import type { EditorTipId } from './editor/editorTips'
@@ -29,6 +52,8 @@ import {
   PREVIEW_FONTS,
   PREVIEW_POSITIONS,
   isImageLayerKind,
+  isSceneLayer,
+  sceneLengths,
 } from '../preview/presets'
 import { accentRuleStyle, ctaPillStyle, isSingleLineBox, isTextStyleKind, layerTextStyle, textAlignFor } from '../preview/textStyle'
 import { hasTextScrim, scrimForBox, scrimStyle } from '../preview/scrim'
@@ -231,6 +256,8 @@ export interface OverlayEditorProps {
   liveStage?: boolean
   /** Shows an "Add a design" button that opens the full template library (all layouts and designs) above the stage. */
   addDesigns?: boolean
+  /** Inside the guided steps the picker and set-up panels live in step 3; the editor then leaves them out. */
+  showOptionPanels?: boolean
 }
 
 /**
@@ -260,7 +287,7 @@ const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
   { id: 'timing', label: 'Timing' },
 ]
 
-export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false }: OverlayEditorProps): React.JSX.Element {
+export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true }: OverlayEditorProps): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -277,6 +304,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     assets,
   } = ctx
   const settings: PersonalizationPreviewSettings = previewSettings
+  // "What to personalize": the picker's selection is shared by Simple and Advanced mode; the spoken-personalization tools appear once a voice or language feature is ticked.
+  const pickerSourceKey = String((ctx as { source?: { id?: string } }).source?.id ?? 'default')
   const fieldPrefix = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const stageWidth = useStageWidth(stageRef)
@@ -292,7 +321,17 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   const liveOn = liveStage && liveWanted
   const playerRef = useRef<PlayerRef | null>(null)
   const [playFrame, setPlayFrame] = useState(0)
+  // The player plays: opening scene, then the video, then the closing scene. `playFrame` is the player's own frame; the
+  // timeline, captions and keyframes work on the VIDEO's clock, which starts after the opening scene.
+  const { intro: introLen, outro: outroLen } = sceneLengths(settings)
+  const mainLen = Math.max(1, Math.round(settings.durationInFrames))
+  const totalLen = introLen + mainLen + outroLen
+  const videoPlayFrame = Math.max(0, Math.min(mainLen - 1, playFrame - introLen))
+  const sceneNow: 'intro' | 'outro' | null = playFrame < introLen ? 'intro' : playFrame >= introLen + mainLen ? 'outro' : null
+  const seekPlayer = (frame: number) => { try { playerRef.current?.pause(); playerRef.current?.seekTo(Math.max(0, Math.min(totalLen - 1, Math.round(frame)))) } catch { /* no player */ } }
+  const seekVideo = (frame: number) => seekPlayer(frame + introLen)
   const [playing, setPlaying] = useState(false)
+  const [playRate, setPlayRate] = useState<number>(1)
   const [guides, setGuides] = useState<{ x: number[]; y: number[] }>({ x: [], y: [] })
   // Layers list reorder: top of the list = frontmost, so the list is the layer array reversed.
   const sensors = useSensors(
@@ -330,7 +369,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
   // One factor for both axes: stagePx = compositionPx * (stageWidth / compW).
   const factor = stageScaleFactor(stageWidth, compW)
 
-  const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard')
+  // Opening/closing scenes fill the whole frame and have no handles to drag; they are managed from the layer list.
+  const editableLayers = settings.layers.filter((layer) => layer.kind !== 'endCard' && !isSceneLayer(layer))
   const selected = settings.layers.find((layer) => layer.id === selectedId) || settings.layers[0] || null
   const selectedDesign =
     selected?.kind === 'design' && selected.designId
@@ -341,7 +381,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     selectedDesign?.textSlots?.find((slot) => slot && slot.primary)?.label ?? 'Text'
   // Every slot the selected design declares, with the value each one shows.
   const selectedSlots: RemotionDesignTextSlot[] =
-    selectedDesign && Array.isArray(selectedDesign.textSlots) ? selectedDesign.textSlots : []
+    selectedDesign && Array.isArray(selectedDesign.textSlots) ? selectedDesign.textSlots.filter((slot) => !slot?.hidden) : []
   const selectedSlotValues: Record<string, string | undefined> =
     selectedDesign && selected ? resolveDesignSlotValues(selectedDesign, selected, brand) : {}
 
@@ -633,11 +673,30 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   playerRefOverride={playerRef}
                   onFrameChange={setPlayFrame}
                   onPlayingChange={setPlaying}
+                  playbackRate={playRate}
                   ariaLabel="Live preview of your video"
                 />
               </div>
               {/* Shield: clicks on empty stage must not reach the Player (it would toggle play). Layers sit above it. */}
               <div aria-hidden data-testid="editor-live-shield" style={{ position: 'absolute', inset: 0 }} />
+              {/* Captions made in the Caption Studio: a grip level with them, to drag them up or down (saved as their height). */}
+              {ctx.previewSettings.captions?.enabled && ctx.previewSettings.captions.studio && (() => {
+                const studio = ctx.previewSettings.captions.studio
+                const band = studioBandRect(studio, compW, compH)
+                return (
+                  <CaptionDragHandle
+                    y={(band.top + band.bottom) / 2}
+                    onChange={(y) => { const c = ctx.previewSettings.captions; if (c?.studio) ctx.updatePreviewComposition({ captions: { ...c, studio: withPositionY(c.studio, y) } }) }}
+                    // Let go over other text and the captions stop just short of it.
+                    onRelease={() => {
+                      const c = ctx.previewSettings.captions
+                      const a = captionAvoid(ctx.previewSettings, inputProps.brand)
+                      const out = a ? clearOf(a) : null
+                      if (c?.studio && out?.overlapped && out.cleared) ctx.updatePreviewComposition({ captions: { ...c, studio: withPositionY(c.studio, out.positionY) } })
+                    }}
+                  />
+                )
+              })()}
             </>
           ) : (
             <>
@@ -645,13 +704,17 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
             <img
               src={inputProps.posterUrl}
               alt=""
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85, filter: lookFilter(settings.look) }}
             />
           ) : (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.muted, fontSize: 12 }}>
               Your video
             </div>
           )}
+          {lookOverlays(settings.look).map((o) => <div key={o.key} aria-hidden style={{ position: 'absolute', inset: 0, background: o.color, pointerEvents: 'none' }} />)}
+          {settings.look && settings.look.vignette > 0 ? (
+            <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: `radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,${vignetteStops(settings.look.vignette)[2].alpha}) 100%)` }} />
+          ) : null}
           <div style={{ position: 'absolute', inset: 0, background: '#000', opacity: settings.brandColors.backgroundDim, pointerEvents: 'none' }} />
             </>
           )}
@@ -666,6 +729,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
               pointerEvents: 'none',
             }}
           />
+
+          <SafeZoneOverlay aspect={settings.aspectRatio} />
 
           {guides.x.map((x) => (
             <div key={`gx-${x}`} aria-hidden data-testid="snap-guide-x" style={{ position: 'absolute', top: 0, bottom: 0, left: `${x * 100}%`, width: 1, background: '#ff4fd8', opacity: 0.85, pointerEvents: 'none', zIndex: 50 }} />
@@ -793,6 +858,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                 </>
               )
 
+              const kfState = isDesign ? NEUTRAL_KEYFRAME_STATE : keyframeStateFor(layer.keyframes, videoPlayFrame)
+              const boxTransform = [...keyframeTransformParts(kfState, compW * factor, compH * factor), rotateCss(layer.rotation)].filter(Boolean).join(' ')
               let toolbarTop = 0
               let rotateInside = false
               if (isSelected) {
@@ -831,10 +898,10 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                     outlineOffset: 2,
                     // The selected layer's handles must stay grabbable even where another layer's box overlaps them.
                     ...(isSelected ? { zIndex: 3 } : {}),
-                    opacity: layer.opacity,
+                    opacity: layer.opacity * kfState.opacity,
                     userSelect: 'none',
-                    // The box turns with the layer (about its own center), and so do its handles.
-                    ...(isDesign || !rotateCss(layer.rotation) ? {} : { transform: rotateCss(layer.rotation), transformOrigin: 'center center' }),
+                    // The box follows the layer's keyframes at the playhead and turns with the layer (about its own center), and so do its handles.
+                    ...(isDesign || !boxTransform ? {} : { transform: boxTransform, transformOrigin: 'center center' }),
                   }}
                 >
                   {liveOn ? (
@@ -937,7 +1004,7 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                           onClick={a.run}
                           style={{
                             width: 26, height: 24, display: 'grid', placeItems: 'center', borderRadius: 6, border: 'none', cursor: a.disabled ? 'default' : 'pointer',
-                            background: a.pressed ? C.cyanSoft : 'transparent', color: a.disabled ? C.muted2 : a.pressed ? C.cyan : C.text, opacity: a.disabled ? 0.5 : 1,
+                            background: a.pressed ? 'transparent' : 'transparent', color: a.disabled ? C.muted2 : a.pressed ? C.cyan : C.text, opacity: a.disabled ? 0.5 : 1,
                           }}
                         >
                           {a.icon}
@@ -970,14 +1037,24 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   data-testid="editor-scrubber"
                   aria-label="Preview position"
                   min={0}
-                  max={Math.max(1, Math.round(settings.durationInFrames) - 1)}
-                  value={Math.min(playFrame, Math.max(1, Math.round(settings.durationInFrames) - 1))}
-                  onChange={(event) => { try { playerRef.current?.pause(); playerRef.current?.seekTo(Number(event.target.value)) } catch { /* no player */ } }}
+                  max={Math.max(1, totalLen - 1)}
+                  value={Math.min(playFrame, Math.max(1, totalLen - 1))}
+                  onChange={(event) => seekPlayer(Number(event.target.value))}
                   style={{ flex: 1, accentColor: C.cyan }}
                 />
                 <span data-testid="editor-timecode" style={{ ...hintStyle, margin: 0, fontVariantNumeric: 'tabular-nums', minWidth: 74, textAlign: 'right' }}>
-                  {(playFrame / Math.max(1, settings.fps)).toFixed(1)} / {(settings.durationInFrames / Math.max(1, settings.fps)).toFixed(1)} s
+                  {(playFrame / Math.max(1, settings.fps)).toFixed(1)} / {(totalLen / Math.max(1, settings.fps)).toFixed(1)} s
                 </span>
+                {sceneNow ? (
+                  <span data-testid="editor-scene-note" style={{ ...hintStyle, margin: 0, whiteSpace: 'nowrap' }}>
+                    {sceneNow === 'intro' ? `Opening scene · your video starts at ${(introLen / Math.max(1, settings.fps)).toFixed(1)}s` : 'Closing scene · plays after your video'}
+                  </span>
+                ) : null}
+                <div role="group" aria-label="Preview speed" style={{ display: 'inline-flex', gap: 3 }}>
+                  {PLAYBACK_RATES.map((r) => (
+                    <button key={r} type="button" data-testid={`editor-speed-${r}`} aria-pressed={playRate === r} onClick={() => setPlayRate(r)} style={{ ...chipStyle(playRate === r), minHeight: 28, fontSize: 10, padding: '0 6px' }}>{r}×</button>
+                  ))}
+                </div>
               </>
             )}
             <span style={{ flex: liveOn ? undefined : 1 }} />
@@ -1003,13 +1080,31 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           selectedId={selected?.id ?? ''}
           onSelect={setSelectedId}
           onChange={(id, patch) => updatePreviewLayer(id, patch)}
-          playheadFrame={liveOn ? playFrame : undefined}
-          onSeek={liveOn ? (f) => { try { playerRef.current?.pause(); playerRef.current?.seekTo(f) } catch { /* no player */ } } : undefined}
+          playheadFrame={liveOn ? videoPlayFrame : undefined}
+          audio={(settings.audioTracks ?? []).map((t) => ({ id: t.id, name: t.name, start: t.start, length: t.length, muted: t.muted }))}
+          onAudioChange={(id, patch) => updatePreviewComposition({ audioTracks: (settings.audioTracks ?? []).map((t) => (t.id === id ? { ...t, start: patch.start, length: patch.length } : t)) })}
+          onKeyframeMove={(id, from, to) => {
+            const layer = settings.layers.find((l) => l.id === id)
+            if (layer) updatePreviewLayer(id, { keyframes: moveKeyframe(layer.keyframes, from, to, settings.durationInFrames) })
+          }}
+          onSeek={liveOn ? seekVideo : undefined}
         />
         </div>
 
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+          <LookPanel inputProps={inputProps} />
+          {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
+          <AudioPanel />
+          {showOptionPanels && <PersonalizationOptionPanels />}
+          <CaptionsPanel inputProps={inputProps} />
+          <FixCenterAuto inputProps={inputProps} />
+          <SafeZoneControls advanced />
+          <VideoCheckPanel advanced />
+          <SubjectTrackingPanel advanced />
+          <TranscriptToolsPanel />
+          <ProtectedZonesEditor />
+          <CutoutPanel inputProps={inputProps} />
           <div style={labelStyle}>Layers</div>
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onReorderEnd}>
           <SortableContext items={[...settings.layers].reverse().map((l) => l.id)} strategy={verticalListSortingStrategy}>
@@ -1218,6 +1313,19 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                 </>
               )}
 
+              {TEXT_KINDS.includes(selected.kind) && selected.kind !== 'design' && (
+                <SavedStylesBar
+                  kind="text"
+                  idPrefix="layer"
+                  styles={settings.textStyles ?? []}
+                  onStylesChange={(next) => updatePreviewComposition({ textStyles: next.length ? next : undefined })}
+                  capture={() => captureTextStyle(selected, settings.brandColors)}
+                  applyDisabled={Boolean(selected.locked)}
+                  defaultName={`${LAYER_LABELS[selected.kind]} style`}
+                  onApply={(s) => { if (s.kind === 'text') updatePreviewLayer(selected.id, applyTextStyle(s.style, settings.brandColors)) }}
+                />
+              )}
+
               {isImageLayerKind(selected.kind) && (
                 <div>
                   <label style={labelStyle} htmlFor={controlId('image')}>Image</label>
@@ -1299,6 +1407,15 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   style={{ width: '100%', accentColor: C.cyan }}
                 />
               </div>
+
+              {selected.kind !== 'design' && (
+                <LayerEffectsControls
+                  layer={selected}
+                  onChange={(effects) => updatePreviewLayer(selected.id, { effects })}
+                  brand={settings.brandColors}
+                  posterUrl={inputProps.posterUrl}
+                />
+              )}
 
               {contractOf(selected).userRotatable && selected.kind !== 'design' && (
                 <div>
@@ -1387,6 +1504,17 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
                   />
                 </div>
               </div>
+
+              {selected.kind !== 'design' && contractOf(selected).userMovable && (
+                <KeyframePanel
+                  layer={selected}
+                  playFrame={videoPlayFrame}
+                  fps={settings.fps}
+                  durationInFrames={settings.durationInFrames}
+                  onChange={(keyframes) => updatePreviewLayer(selected.id, { keyframes })}
+                  onSeek={liveOn ? seekVideo : undefined}
+                />
+              )}
 
               </div>
 

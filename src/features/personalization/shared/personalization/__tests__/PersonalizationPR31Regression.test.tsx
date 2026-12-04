@@ -117,9 +117,9 @@ describe('PR #31 Regression Tests', () => {
       )
     })
 
-    expect(screen.getByText('SmartVideo GO Image Editor')).toBeTruthy()
+    expect(screen.getByText('SmartVid Image Editor')).toBeTruthy()
 
-    const closeButton = screen.getByLabelText('Close SmartVideo GO image editor')
+    const closeButton = screen.getByLabelText('Close SmartVid image editor')
     await act(async () => {
       closeButton.click()
     })
@@ -154,7 +154,7 @@ describe('PR #31 Regression Tests', () => {
     })
 
     // Verify the editor renders with output format controls
-    expect(screen.getByText('SmartVideo GO Image Editor')).toBeTruthy()
+    expect(screen.getByText('SmartVid Image Editor')).toBeTruthy()
     // Verify the asset category badge is rendered (confirms the editor is fully mounted)
     expect(screen.getByText('Discovered Asset')).toBeTruthy()
   })

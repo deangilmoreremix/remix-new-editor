@@ -9,6 +9,7 @@
 
 import { PAID_FEATURE } from '../lib/clerkEntitlements.js';
 import { createEditorBanner } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const isDev = import.meta.env.DEV;
 const OPENTHORN_DEV_URL = 'http://localhost:5173/dashboard';
@@ -62,7 +63,8 @@ function createNotice({ title, text, actionLabel, onAction }) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.textContent = actionLabel;
-    btn.style.cssText = 'width:100%;padding:11px 16px;border:none;border-radius:8px;background:#d9ff00;color:#050505;font-weight:600;font-size:14px;cursor:pointer;';
+    // App buttons are outline-only (outline-buttons.css clears fills), so use lime border + lime text, never dark text.
+    btn.style.cssText = 'width:100%;padding:11px 16px;border:1px solid #d9ff00;border-radius:8px;background:transparent;color:#d9ff00;font-weight:600;font-size:14px;cursor:pointer;';
     btn.addEventListener('click', onAction);
     card.appendChild(btn);
   }
@@ -86,6 +88,11 @@ export function OpenThornStudio() {
   container.style.cssText = 'width:100%;height:100%;display:flex;flex-direction:column;background:#050505;';
   // The banner replaces the old thin title row (same title and "bring your own key" note).
   container.appendChild(createEditorBanner('website-builder', 'Smart Website Builder', 'Build a full website from a prompt. Bring your own AI key.'));
+  // Action row above the builder: Video Pages.
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 24px;flex-shrink:0;';
+  actions.appendChild(createStudioVideoPagesButton({ studioId: 'website-builder' }));
+  container.appendChild(actions);
 
   // Local dev talks to the standalone sub-app dev server; no Clerk gate.
   if (isDev) {
@@ -93,21 +100,25 @@ export function OpenThornStudio() {
     return container;
   }
 
-  const loading = createNotice({ title: 'Loading Website Builder…' });
+  // No separate sign-in: free and paid SmartVid accounts both get the builder, which signs itself in with
+  // the SmartVid account. Until that account is loaded we only show a connecting message.
+  const loading = createNotice({ title: 'Connecting your SmartVid account…' });
   container.appendChild(loading);
 
-  resolveAccess().then((access) => {
-    // Free and paid SmartVideo accounts both get the builder.
-    const next = access === 'signed_out'
-      ? createNotice({
-          title: 'Sign in to use Smart Website Builder',
-          text: 'Smart Website Builder uses your SmartVideo account.',
-          actionLabel: 'Sign in',
-          onAction: () => { window.location.href = '/signin'; },
-        })
-      : createIframe();
-    loading.replaceWith(next);
+  const open = () => { if (loading.isConnected) loading.replaceWith(createIframe()); };
+  let cancelWait = null;
+  let closed = false;
+  resolveAccess().then(async (access) => {
+    if (closed) return;
+    if (access !== 'signed_out') { open(); return; }
+    try {
+      const { whenClerkUser } = await import('../lib/clerkInit.js');
+      if (closed || !loading.isConnected) return;
+      // One-shot, with a bounded retry if Clerk is unavailable; removed when the page closes.
+      cancelWait = whenClerkUser(() => open());
+    } catch { /* Clerk unavailable: stay on the connecting message */ }
   });
+  container.cleanup = () => { closed = true; if (cancelWait) cancelWait(); };
 
   return container;
 }

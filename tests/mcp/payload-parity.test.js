@@ -53,12 +53,10 @@ const CALLS = {
 
 // Model-specific fields the app's own client does not forward (its UI never sets them) while the MCP follows the model's schema.
 // An entry here is a documented gap in the app, not in the MCP. The test fails if the app starts (or stops) sending them.
+// (gpt4o-edit's mask_image_url is no longer a gap: the app client forwards mask / garment / watermark images by name.)
 const APP_GAPS = {
   "ai-dance-effects": [
     "prompt"
-  ],
-  "gpt4o-edit": [
-    "mask_image_url"
   ],
   "gemini-2-5-pro-tts": [
     "dialogue_turns",
@@ -98,7 +96,6 @@ const APP_GAPS = {
 // (changing the app's studio UI is a product decision, not an MCP one). "app-candidate" = worth adding to the app UI if wanted.
 const APP_GAP_DECISIONS = {
   'ai-dance-effects': { decision: 'mcp-only', why: 'The app picks a preset dance; the model also accepts a free-text prompt.' },
-  'gpt4o-edit': { decision: 'mcp-only', why: 'Optional mask for targeted edits; the app edits the whole image.' },
   'gemini-2-5-pro-tts': { decision: 'mcp-only', why: 'Multi-speaker turns and speaker voices are optional; the app sends one voice.' },
   'gemini-3-1-flash-tts': { decision: 'mcp-only', why: 'Multi-speaker turns and speaker voices are optional; the app sends one voice.' },
   'ltx-2.3-video-extend': { decision: 'mcp-only', why: 'Optional prompt to steer the extension; the app extends without one.' },

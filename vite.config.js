@@ -430,7 +430,8 @@ function securityHeaders() {
         configureServer(server) {
             server.middlewares.use((req, res, next) => {
                 const url = req.url || '';
-                if (url.startsWith('/ai-vfx')) {
+                // The bare /ai-vfx path is the in-app studio route (the SPA); only /ai-vfx/* is the vendored sub-app.
+                if (url.startsWith('/ai-vfx/')) {
                     return next();
                 }
                 // The Remotion export runner sets its own (stricter) CSP via
@@ -474,7 +475,7 @@ function securityHeaders() {
                   `font-src 'self' data: https://fonts.gstatic.com${clerkHostSrc}`,
                   // https: so the Remotion Player (@remotion/media) can fetch clip
                   // media from stock/storage CDNs, as production (no CSP) allows.
-                  "connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://localhost:8888 https://*.supabase.co " + (process.env.VITE_MUAPI_URL || 'https://api.muapi.ai') + " https://api.openai.com https://api.muapi.ai https://clerk.smartvid.app https://clerk-telemetry.com https://challenges.cloudflare.com https://raw.githubusercontent.com http://localhost:8787" + (process.env.VITE_CINEGEN_WEB_URL ? ' ' + new URL(process.env.VITE_CINEGEN_WEB_URL).origin : '') + clerkHostSrc,
+                  "connect-src 'self' https: blob: data: ws://localhost:3001 http://localhost:3001 ws://localhost:8000 http://localhost:8000 ws://localhost:8888 http://localhost:8888 https://*.supabase.co wss://*.supabase.co " + (process.env.VITE_MUAPI_URL || 'https://api.muapi.ai') + " https://api.openai.com https://api.muapi.ai https://clerk.smartvid.app https://clerk-telemetry.com https://challenges.cloudflare.com https://raw.githubusercontent.com http://localhost:8787" + (process.env.VITE_CINEGEN_WEB_URL ? ' ' + new URL(process.env.VITE_CINEGEN_WEB_URL).origin : '') + clerkHostSrc,
                   `frame-src 'self'${clerkHostSrc} https://clerk.smartvid.app https://challenges.cloudflare.com http://localhost:5173 http://localhost:3000 http://localhost:5199 http://localhost:5174 http://localhost:8787 https://ai-vfx.smartvid.app https://video-agent.smartvid.app${process.env.VITE_CINEGEN_WEB_URL ? ' ' + new URL(process.env.VITE_CINEGEN_WEB_URL).origin : ''}${bookingFrameSrc}`,
                   "media-src 'self' https: blob: data:", // data: so a video picked while storage is unavailable (stored in the project as a data URL) plays, as in production (no CSP)
                 ].join('; ');
@@ -500,9 +501,10 @@ function securityHeaders() {
                 
                 // Permissions Policy
                 // [remix] microphone=(self): the timeline's voice-over recorder and Voice Director use the mic (same origin only)
+                // camera=(self): the Video Outreach studio and the recorders record the webcam (same origin only)
                 res.setHeader(
                     'Permissions-Policy',
-                    'camera=(), microphone=(self)'
+                    'camera=(self), microphone=(self)'
                 );
                 
                 next();
@@ -888,6 +890,22 @@ function gtmBoostDevPlugin() {
  * file removes a 404 path and matches the production behavior (Netlify
  * serves the same file as a static rewrite).
  */
+// Dev server: client-side routes of the embedded SmartWarmupAI dashboard (built to public/smartwarmupai-app) serve its own index.html,
+// and Help pages (public/smartwarmupai-help/**/index.html) resolve their directory URLs.
+function smartwarmupaiFallbackPlugin() {
+  return {
+    name: 'smartwarmupai-spa-fallback',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const url = (req.url || '').split('?')[0];
+        if (url.startsWith('/smartwarmupai-app/') && !/\.[a-z0-9]+$/i.test(url)) req.url = '/smartwarmupai-app/index.html';
+        else if (url.startsWith('/smartwarmupai-help/') && url.endsWith('/')) req.url = `${url}index.html`;
+        next();
+      });
+    },
+  };
+}
+
 function modelCatalogDevPlugin() {
   const CATALOG_PATH = path.join(PROJECT_ROOT, 'public', 'api', 'model-catalog.json');
   return {
@@ -1053,6 +1071,7 @@ export default defineConfig({
         },
     },
     plugins: [
+      smartwarmupaiFallbackPlugin(),
         // [remix] OpenChatCut's dev-only plugin (config/vite.config.ts `serveOrtWasmLoader`): serve the prebuilt onnxruntime loader
         // module from public/models/silero-vad verbatim, since Vite refuses to import JS from /public.
         {
@@ -1151,7 +1170,7 @@ export default defineConfig({
 
             server.middlewares.use((req, res, next) => {
               const url = req.url || '';
-              if (url.startsWith('/ai-vfx/') || url === '/ai-vfx') {
+              if (url.startsWith('/ai-vfx/')) {
                 const relativePath = url.replace('/ai-vfx', '').replace(/^\//, '') || 'index.html';
                 const filePath = path.join(aiVfxOutDir, relativePath);
                 if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
@@ -1264,6 +1283,9 @@ export default defineConfig({
             '@emotion/react', '@emotion/styled', 'framer-motion',
             'interactjs', 'lottie-web', 'mitt', 'lodash', 'gl-transitions',
             'react-dropzone', 'mobx', 'mobx-react',
+            // Pulled in lazily by the HyperFrames / Remotion animations in the timeline's Add to timeline window: without these the first
+            // animation a session adds discovers one, Vite re-optimizes and reloads the whole page (a flaky mid-test reload in the e2e spec).
+            'gsap', 'gsap/TextPlugin', 'lodash/isEqual', '@remotion/zod-types', '@remotion/google-fonts/Inter', '@remotion/paths',
         ],
         // Some legacy app modules (e.g. components/common/ImglyImageEditor*.js)
         // are authored as .js but contain JSX. Vite's dep scanner otherwise
@@ -1292,6 +1314,8 @@ export default defineConfig({
         exclude: [/\.tsx?$/, /node_modules[\\/](kokoro-js|phonemizer)[\\/]/],
         jsx: 'automatic',
         tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
+        // Replaces terser's `drop_debugger` now that the build minifies with esbuild.
+        drop: ['debugger'],
     },
     // Worker bundles are built by a separate pipeline that does not include plugin-react (which strips the types of .ts/.tsx here: the
     // esbuild option above only covers .js/.jsx). Without this, a TypeScript worker such as
@@ -1325,10 +1349,16 @@ export default defineConfig({
             ignored: ['**/.playwright-mcp/**', '**/.kilo/**'],
         },
         proxy: {
+            // Media Hub: vendored VidBee, gated by the Express backend (see backend/services/vidbeeProxy.js).
+            '/vidbee': { target: process.env.VITE_BACKEND_PROXY || 'http://localhost:3001', changeOrigin: true },
+            '/api/vidbee': { target: process.env.VITE_BACKEND_PROXY || 'http://localhost:3001', changeOrigin: true },
+            // `/ai-vfx` is also a studio route of the SPA (/ai-vfx?public=1 on the landing page): a
+            // page load of the bare path belongs to the SPA; everything under /ai-vfx/ is the sub-app.
             '/ai-vfx': {
                 target: 'http://localhost:3000',
                 changeOrigin: true,
                 ws: true,
+                bypass: (req) => (/^\/ai-vfx\/?(\?|$)/.test(req.url || '') && (req.headers.accept || '').includes('text/html') ? '/index.html' : undefined),
             },
             '/_next/static': {
                 target: 'http://localhost:3000',
@@ -1420,6 +1450,10 @@ export default defineConfig({
                 target: process.env.VITE_INTELLIGENCE_API_URL || 'http://localhost:8888',
                 changeOrigin: true,
             },
+            '/api/brand-kit': {
+                target: process.env.VITE_INTELLIGENCE_API_URL || 'http://localhost:8888',
+                changeOrigin: true,
+            },
             '/api/demo/discover': {
                 target: process.env.VITE_INTELLIGENCE_API_URL || 'http://localhost:8888',
                 changeOrigin: true,
@@ -1445,6 +1479,10 @@ export default defineConfig({
                 target: process.env.VITE_INTELLIGENCE_API_URL || 'http://localhost:8888',
                 changeOrigin: true,
             },
+            '/api/proxy/thumbnail-generate': {
+                target: process.env.VITE_INTELLIGENCE_API_URL || 'http://localhost:8888',
+                changeOrigin: true,
+            },
             // OpenHiggsBolt MuAPI proxy, upload route and template preview clips,
             // served by the same personalization function.
             '/api/api/v1/': {
@@ -1466,6 +1504,11 @@ export default defineConfig({
             },
             // Motion Director: director chat + page capture (netlify/functions/personalization-api.mts).
             '/api/motion-studio/': {
+                target: process.env.VITE_INTELLIGENCE_API_URL || 'http://localhost:8888',
+                changeOrigin: true,
+            },
+            // Video Outreach: website screenshots for backgrounds (netlify/functions/personalization-api.mts).
+            '/api/outreach/': {
                 target: process.env.VITE_INTELLIGENCE_API_URL || 'http://localhost:8888',
                 changeOrigin: true,
             },
@@ -1506,19 +1549,15 @@ export default defineConfig({
     },
     build: {
         target: 'esnext',
-        minify: 'terser',
+        // esbuild instead of terser: terser runs last, over every chunk, and was a main cause of the
+        // Netlify build being OOM-killed (exit 137) while rendering chunks.
+        minify: 'esbuild',
     esbuild: {
         jsx: 'automatic',
         loader: 'tsx',
         include: /\.(jsx|tsx|ts)$/,
         tsconfigRaw: { compilerOptions: { experimentalDecorators: true } },
     },
-        terserOptions: {
-            compress: {
-                drop_console: false,
-                drop_debugger: true
-            }
-        },
         rollupOptions: {
             // Second HTML entry: the sandboxed Remotion export runner.
             input: {
@@ -1542,8 +1581,11 @@ export default defineConfig({
                 assetFileNames: 'assets/[name]-[hash].[ext]'
             }
         },
-        sourcemap: process.env.NODE_ENV !== 'production',
-        chunkSizeWarningLimit: 1000
+        sourcemap: false,
+        chunkSizeWarningLimit: 1000,
+        // Gzipping every multi-MB chunk just to print sizes pushed the Netlify build past its
+        // memory limit (OOM-killed, exit 137, right after "computing gzip size...").
+        reportCompressedSize: false
     },
     preview: {
         port: 3000,

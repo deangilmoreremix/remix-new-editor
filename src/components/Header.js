@@ -1,7 +1,11 @@
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { muapi } from '../lib/muapi.js';
 import { createNotificationsBell } from '../lib/notificationsBell.js';
-import { supabase, primeSupabaseIdentity } from '../lib/supabase.js';
+import { initNotifications } from '../lib/notifications/index.js';
+import { createNotificationCenter } from './notifications/NotificationCenter.js';
+import { showToast } from '../lib/loading.js';
+import { supabase, rawClient, primeSupabaseIdentity, getSupabaseAccessToken, getClerkUserId } from '../lib/supabase.js';
+import { createSmartVidLogo } from './brand/SmartVidLogo.js';
 
 // App top bar: logo, credit balance, API key and account.
 // Studio navigation lives only in the left side menu (src/components/Sidebar.js),
@@ -71,11 +75,38 @@ export function Header(navigate) {
   window.addEventListener('muapi:job-finished', refreshBalance);
   window.addEventListener('focus', refreshBalanceOnFocus);
 
-  // Unread video alerts (owner-only; hidden when signed out).
+  // Notifications: one place raises, stores and presents them (toast, sound, desktop, badge, cross-tab, offline).
+  const getNotifyClient = async () => { await primeSupabaseIdentity(); return supabase; };
+  let center = null;
+  const notifications = initNotifications({
+    getClient: getNotifyClient, getUserId: () => getClerkUserId() || '', showToast, navigate,
+    viewing: () => !!center?.isOpen(), // the list is open and updating live: no toast on top of it
+  });
+  center = createNotificationCenter({ store: notifications.store, notifications, navigate, getClient: getNotifyClient, getUserId: () => getClerkUserId() || '' });
+
+  // Unread alerts (owner-only; hidden when signed out). The bell opens the notification center.
   const bell = createNotificationsBell({
     navigate,
+    onOpen: (btn) => center.toggle(btn),
+    // A new alert arrived live (this or another device / a server event): refresh the counts and present it once.
+    onInsertRow: (row) => {
+      notifications.store.refresh();
+      if (notifications.isShownHere(row.dedupe_key)) return; // this browser already presented it when it raised it
+      notifications.notify({ type: row.type, category: row.category || 'system', priority: row.priority, title: row.title || row.summary || 'New alert', message: row.title ? row.summary : '', url: row.action_url, dedupe: row.dedupe_key || row.id, persist: false });
+    },
     getClient: async () => { await primeSupabaseIdentity(); return supabase; },
+    // The signed-in owner's id, read synchronously, so the bell drops alerts for a previous account immediately.
+    getCurrentUserId: getClerkUserId,
+    // Live alerts: the Realtime socket is authenticated with the same minted token as REST calls (null -> polling only).
+    getRealtime: async () => {
+      const userId = getClerkUserId();
+      const token = userId ? await getSupabaseAccessToken() : null;
+      if (!userId || !token || typeof rawClient?.channel !== 'function') return null;
+      await rawClient.realtime.setAuth(token);
+      return { client: rawClient, userId, token };
+    },
   });
+  notifications.store.subscribe(({ total }) => bell.setCount(total));
   rightPart.appendChild(bell.element);
   rightPart.appendChild(balanceChip);
   rightPart.appendChild(keyBtn);
@@ -83,6 +114,11 @@ export function Header(navigate) {
   const headerAuthSlot = document.createElement('div');
   headerAuthSlot.className = 'flex items-center';
   rightPart.appendChild(headerAuthSlot);
+
+  // The animated SmartVid logo in the top-right corner (plays on load and again on hover); it opens the home page.
+  const brandLogo = createSmartVidLogo({ href: '/', size: 28 });
+  brandLogo.classList.add('ml-1');
+  rightPart.appendChild(brandLogo);
 
   navBar.appendChild(leftPart);
   navBar.appendChild(rightPart);

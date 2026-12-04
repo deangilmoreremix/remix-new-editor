@@ -3,6 +3,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import type { PlayerRef } from '@remotion/player'
 import { PersonalizationPlayer } from './PersonalizationPlayer'
+import { ViewerMirrorProvider } from './viewerMirror'
 import type { PreviewInputProps } from './types'
 
 export type BeforeAfterMode = 'toggle' | 'split'
@@ -132,6 +133,10 @@ export function buildBeforeInputProps(inputProps: PreviewInputProps, beforeVideo
       ...inputProps.settings,
       layers: inputProps.settings.layers.map((layer) => ({ ...layer, visible: false })),
       showEndCard: false,
+      // "Before" is the footage as it was: no colour look, no background removal, no burned-in captions.
+      look: undefined,
+      cutout: undefined,
+      captions: undefined,
     },
   }
   // Guard: the comparison is only honest when both panes show one source —
@@ -203,8 +208,8 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
     padding: '6px 12px',
     borderRadius: 999,
     border: `1px solid ${active ? '#d9ff00' : 'rgba(161,161,170, 0.35)'}`,
-    background: active ? 'rgba(217,255,0, 0.15)' : 'rgba(10,10,10, 0.8)',
-    color: active ? '#f7ffd6' : '#d4d4d8',
+    background: 'transparent',
+    color: active ? '#d9ff00' : '#d4d4d8',
     fontSize: 13,
     fontWeight: 600,
     cursor: 'pointer',
@@ -305,6 +310,8 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
   return (
     <div style={{ ...stageStyle, display: 'flex', flexDirection: 'column', gap: 12 }}>
       {modeSwitch}
+      {/* Before follows the After's viewing-only picture filter and zoom, so the two panes stay comparable. */}
+      <ViewerMirrorProvider>
       <div
         style={{
           display: 'grid',
@@ -322,6 +329,7 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
               inputProps={beforeInputProps}
               playerRefOverride={beforeRef}
               hideTransport
+              mirrorViewer
               ariaLabel="Before: original video"
               onFrameChange={handleBeforeFrame}
               onPlayingChange={handleBeforePlaying}
@@ -341,6 +349,7 @@ export function BeforeAfterPreview(props: BeforeAfterPreviewProps): React.JSX.El
           </div>
         </div>
       </div>
+      </ViewerMirrorProvider>
     </div>
   )
 }

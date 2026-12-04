@@ -188,6 +188,19 @@ export function HelpTooltipLayer() {
               <ol className="help-tip__how">{entry.how.map((h, i) => <li key={i}>{h}</li>)}</ol>
             </>
           )}
+          {entry.video && (
+            <video
+              className="help-tip__video"
+              src={`/timeline-demo/${entry.video}.mp4`}
+              poster={`/timeline-demo/${entry.video}.poster.webp`}
+              muted
+              loop
+              autoPlay
+              playsInline
+              preload="none"
+              aria-label={`${entry.name} demo video`}
+            />
+          )}
         </div>
       ) : (
         <span className="help-tip__hint">Keep hovering for details</span>

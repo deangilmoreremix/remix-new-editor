@@ -5,11 +5,11 @@
 import { muapi } from './muapi.js';
 import { generateId } from './brandStore.js';
 import { PLATFORMS } from './platforms.js';
-import { CAMPAIGN_GOALS, buildConceptsPrompt, buildCopyPrompt, buildImagePrompt, parseJSON, truncateToWordCap, normalizeConcepts, normalizeCopy } from './campaignPrompts.js';
+import { CAMPAIGN_GOALS, buildConceptsPrompt, buildCopyPrompt, buildImagePrompt, parseJSON, truncateToWordCap, goalLabel, normalizeConcepts, normalizeCopy } from './campaignPrompts.js';
 import { defaultLayout } from './layout.js';
 import { usableImageRefs } from './imageRefs.js';
 
-export { CAMPAIGN_GOALS, buildConceptsPrompt, buildCopyPrompt, buildImagePrompt, parseJSON, truncateToWordCap, normalizeConcepts, normalizeCopy };
+export { CAMPAIGN_GOALS, buildConceptsPrompt, buildCopyPrompt, buildImagePrompt, parseJSON, truncateToWordCap, goalLabel, normalizeConcepts, normalizeCopy };
 
 export async function generateCampaignConcepts(brand, goal, direction = '') {
   const raw = await muapi.text(buildConceptsPrompt(brand, goal, direction));

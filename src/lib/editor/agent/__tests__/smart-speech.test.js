@@ -62,6 +62,52 @@ describe('Smart Speech', () => {
     expect(document.querySelector('.speech-modal')).toBeNull(); // closes after adding
   });
 
+  it('Stop or close while generating never adds to the timeline', async () => {
+    const contacts = [{ id: 'c-ann', variables: { firstname: 'Ann' } }, { id: 'c-bob', variables: { firstname: 'Bob' } }];
+    const gate = () => { let go; const p = new Promise((r) => { go = r; }); return { p, go }; };
+    const setup = (extra) => {
+      const add = vi.fn();
+      const m = openSmartSpeechModal({ add, storage: memory(), resolveTokens: () => 'Hi Ann', tokens: [['firstname', 'First name']], listContacts: () => contacts, ...extra });
+      const set = (k, v) => { const t = m.el.querySelector(`[data-k="${k}"]`); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); };
+      set('text', 'Hi {{firstname}}');
+      set('fallback', 'Hi there');
+      return { m, add };
+    };
+    // Stop while the last contact's voice is being made.
+    const last = gate();
+    const generate = vi.fn(async (req) => { if (req.text === 'Hi Bob') await last.p; return { url: `https://a/${req.text}.mp3`, duration: 1 }; });
+    const a = setup({ generate });
+    a.m.el.querySelector('[data-act="add"]').click();
+    a.m.el.querySelector('[data-act="voice-all"]').click();
+    await vi.waitFor(() => expect(generate.mock.calls.map((c) => c[0].text)).toContain('Hi Bob'));
+    a.m.el.querySelector('[data-act="stop"]').click();
+    last.go();
+    await vi.waitFor(() => expect(a.m.el.textContent).toMatch(/Stopped\. Nothing was added/));
+    expect(a.add).not.toHaveBeenCalled();
+    a.m.close();
+    // Close while the fallback-only voice is being made.
+    const fb = gate();
+    const b = setup({ listContacts: () => [], generate: async () => { await fb.p; return { url: 'u', duration: 1 }; } });
+    b.m.el.querySelector('[data-act="add"]').click();
+    b.m.el.querySelector('[data-act="voice-all"]').click();
+    b.m.close();
+    fb.go();
+    await new Promise((r) => setTimeout(r, 5));
+    expect(b.add).not.toHaveBeenCalled();
+    // Close while a plain line's "Add to timeline" is generating.
+    const one = gate();
+    const add = vi.fn();
+    const c = openSmartSpeechModal({ add, storage: memory(), generate: async () => { await one.p; return { url: 'u', duration: 1 }; } });
+    const t = c.el.querySelector('[data-k="text"]');
+    t.value = 'Hello there';
+    t.dispatchEvent(new Event('input', { bubbles: true }));
+    c.el.querySelector('[data-act="add"]').click();
+    c.close();
+    one.go();
+    await new Promise((r) => setTimeout(r, 5));
+    expect(add).not.toHaveBeenCalled();
+  });
+
   it('switches provider settings, steps voices and shows the missing-key note', () => {
     const m = openSmartSpeechModal({ storage: memory(), hasKey: (p) => p === 'minimax' });
     const el = m.el;
@@ -131,5 +177,97 @@ describe('personalized voice on /watch', () => {
     await vi.waitFor(() => expect(updates.length).toBe(1));
     expect(JSON.stringify(updates[0])).toContain('https://cdn/ann.mp3');
     player.destroy();
+  });
+
+  describe('a viewer changing their details on a personal link', () => {
+    const setup = (voiceFor) => {
+      const updates = [];
+      const engine = { play() {}, pause() {}, seekToFrame() {}, update: (m) => updates.push(JSON.stringify(m)), destroy() {} };
+      const clip = { id: 's1', type: 'audio', src: 'https://x/fallback.mp3', start: 0, end: 2, tts: { personalized: true, text: 'Hi {{firstname}}', variants: { 'c-ann': { url: 'https://x/ann-old.mp3' } } } };
+      const project = {
+        timelineSeconds: 10,
+        listBuilder: { enabled: true, kind: 'personalizer', elements: [{ id: 'firstname', type: 'singleline', label: 'First name' }], caption: 'Your name' },
+        tracks: [{ type: 'audio', name: 'Voiceover', items: [clip] }],
+      };
+      const frame = document.createElement('div');
+      const player = createInteractivePlayer({ project, stage: document.createElement('div'), frame, createEngine: () => engine, profile: { id: 'c-ann', variables: { firstname: 'Ann' } }, voiceFor, onLead: async () => ({ stored: true }) });
+      const submit = async (name) => {
+        const form = frame.querySelector('form');
+        form.querySelector('input').value = name;
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+        await new Promise((r) => setTimeout(r, 0));
+      };
+      return { player, updates, submit, frame };
+    };
+
+    it('regenerates the voice and stops playing the old contact’s audio', async () => {
+      const voiceFor = vi.fn(async () => 'https://cdn/zoe.mp3');
+      const { player, updates, submit } = setup(voiceFor);
+      expect(voiceFor).not.toHaveBeenCalled(); // prevoiced for this contact
+      expect(JSON.stringify(player.model)).toContain('ann-old.mp3');
+      await submit('Zoe');
+      await vi.waitFor(() => expect(voiceFor).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(updates.some((u) => u.includes('zoe.mp3'))).toBe(true));
+      expect(JSON.stringify(player.model)).not.toContain('ann-old.mp3');
+      player.destroy();
+    });
+
+    it('plays the fallback, not the old voice, while the new one is on its way', async () => {
+      const { player, submit } = setup(() => new Promise(() => {}));
+      await submit('Zoe');
+      expect(JSON.stringify(player.model)).toContain('fallback.mp3');
+      expect(JSON.stringify(player.model)).not.toContain('ann-old.mp3');
+      player.destroy();
+    });
+
+    it('asks again when the viewer goes back to earlier details (Bob → Cy → Bob)', async () => {
+      const voiceFor = vi.fn(async (clip, profile) => `https://cdn/${profile.variables.firstname}.mp3`);
+      const updates = [];
+      const engine = { play() {}, pause() {}, seekToFrame() {}, update: (m) => updates.push(JSON.stringify(m)), destroy() {} };
+      const forms = [1, 2, 3].map((n) => ({ id: `lf${n}`, type: 'lead-form', trigger: 'pause', left: '5%', width: '1%', heading: 'Hi', fields: [{ id: 'firstname', type: 'text', label: 'First name' }], ctaText: 'Send' }));
+      const voiceClip = { id: 's1', type: 'audio', src: 'https://x/fallback.mp3', start: 0, end: 2, tts: { personalized: true, text: 'Hi {{firstname}}' } };
+      const project = { timelineSeconds: 10, tracks: [{ type: 'audio', name: 'Voiceover', items: [voiceClip, ...forms] }] };
+      const frame = document.createElement('div');
+      const player = createInteractivePlayer({ project, stage: document.createElement('div'), frame, createEngine: () => engine, profile: { id: 'c-ann', variables: { firstname: 'Ann' } }, voiceFor, onLead: async () => ({ stored: true }) });
+      const answer = async (name) => {
+        if (!player.playing) player.play();
+        player.pause(); // the viewer pauses: the next Lead Generator appears
+        const form = frame.querySelector('form');
+        form.querySelector('input').value = name;
+        form.dispatchEvent(new Event('submit', { cancelable: true }));
+        await new Promise((r) => setTimeout(r, 0));
+      };
+      await answer('Bob');
+      await vi.waitFor(() => expect(JSON.stringify(player.model)).toContain('cdn/Bob.mp3'));
+      await answer('Cy');
+      await vi.waitFor(() => expect(JSON.stringify(player.model)).toContain('cdn/Cy.mp3'));
+      await answer('Bob');
+      await vi.waitFor(() => expect(voiceFor).toHaveBeenCalledTimes(4)); // Ann on load, then Bob, Cy, Bob again
+      await vi.waitFor(() => expect(JSON.stringify(player.model)).toContain('cdn/Bob.mp3'));
+      player.destroy();
+    });
+
+    it('keeps the prevoiced voice when the details still say the same line', async () => {
+      const voiceFor = vi.fn(async () => 'https://cdn/x.mp3');
+      const { player, submit } = setup(voiceFor);
+      await submit('Ann');
+      expect(voiceFor).not.toHaveBeenCalled();
+      expect(JSON.stringify(player.model)).toContain('ann-old.mp3');
+      player.destroy();
+    });
+  });
+});
+
+describe('Smart Speech with a cloned voice', () => {
+  it('keeps a valid cloned voice id for MiniMax, in the request and the clip metadata', () => {
+    const d = { provider: 'minimax', voice: 'Wise_Woman', cloneVoiceId: 'voice_abc123', speed: 1, text: 'Hi {{firstname}}', fallback: 'Hi there' };
+    expect(speechRequest(d, 'Hi Mike')).toMatchObject({ voice: 'voice_abc123', cloneVoiceId: 'voice_abc123', text: 'Hi Mike' });
+    expect(ttsMeta(d)).toMatchObject({ voice: 'voice_abc123', cloneVoiceId: 'voice_abc123', personalized: true });
+  });
+
+  it('ignores a malformed clone id, and clone ids on OpenAI voices', () => {
+    expect(speechRequest({ provider: 'minimax', voice: 'Calm_Woman', cloneVoiceId: '../x' }, 'Hi')).not.toHaveProperty('cloneVoiceId');
+    expect(speechRequest({ provider: 'minimax', voice: 'Calm_Woman', cloneVoiceId: '../x' }, 'Hi').voice).toBe('Calm_Woman');
+    expect(speechRequest({ provider: 'openai', voice: 'marin', cloneVoiceId: 'voice_abc123' }, 'Hi')).not.toHaveProperty('cloneVoiceId');
   });
 });
