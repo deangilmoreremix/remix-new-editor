@@ -5,7 +5,7 @@ Status: **the image has not been built or deployed from this change.** The boot 
 ## What it is
 One Beam Pod (`app.py`) runs Postgres 16, Redis, NATS JetStream, `migrate`, the API (`backend`), the `consumer` (processes mailbox and job events) and the `worker` (connects to mailboxes and sends). Postgres, Redis, NATS streams and uploaded files live on a Beam `DurableDisk` at `/data`. Only port 8080 (the API) is exposed; the SmartVideo site forwards `https://smartvid.app/smartwarmupai-api/*` to it (`public/_redirects`), so the browser only ever talks to smartvid.app.
 
-The pod scales to zero after 3 idle minutes (`keep_warm_seconds=180`). Scheduled sends and warmup only run while it is awake; continuous warmup needs `keep_warm_seconds=-1`, which bills around the clock.
+The pod is always on (`keep_warm_seconds=-1`, owner decision of 2026-12-04), because scheduled sends, warmup and mailbox sync run inside it and stop whenever it sleeps. It bills around the clock from the day it is deployed, about $102 a month on the performance tier whatever the customer count, and that cost is priced into what buyers pay. Workspaces without SmartVideo access stay held: the backend runs no sends, sync or warmup for them.
 
 ## Who can use it
 There are no separate accounts. Everyone arrives through their SmartVideo (Clerk) login, and the backend itself checks SmartVideo full access, the same rule as the rest of SmartVideo: the Clerk feature `smartvideo_full_access` on the session, or `public_metadata.legacy_access = true` on the Clerk user.

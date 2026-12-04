@@ -45,6 +45,8 @@ pod = Pod(
     # with SmartVideo full access (checked by the backend on every request). Direct registration and password sign-in
     # stay closed (env.sh).
     env={"SSO_AUTO_PROVISION": "true"},
-    keep_warm_seconds=180,  # scales to zero after 3 idle minutes
+    # Always on (owner decision, 2026-12-04): warmup, scheduled sends and mailbox sync run inside the pod, so it never sleeps.
+    # About $102 a month on the performance tier, priced into what buyers pay. -1 is Beam's "never spin down".
+    keep_warm_seconds=-1,
     authorized=False,  # the dashboard calls the API from the browser, so the URL must be public; the API has its own auth
 )
