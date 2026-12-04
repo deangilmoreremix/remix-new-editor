@@ -53,12 +53,8 @@ func (s *JobsService) drainDueEngagements(ctx context.Context) error {
 		if account.Status != "active" {
 			continue
 		}
-		// SmartVideo paid access (local to this deployment): a workspace
-		// whose owner lost it, or an answer we cannot get, sends no signals.
-		if s.Entitlement != nil {
-			if allowed, gerr := s.Entitlement.MailboxAllowed(cctx, account.ID); gerr != nil || !allowed {
-				continue
-			}
+		if !s.warmupEngagementAllowed(cctx, account.ID) {
+			continue
 		}
 		action.Actions = account.PermittedWarmupActions(action.Actions)
 		if len(action.Actions) == 0 {
