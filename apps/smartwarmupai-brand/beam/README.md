@@ -5,7 +5,7 @@ Status: **written but not deployed or tested on Beam.** The Docker image could n
 ## What it is
 One Beam Pod (`app.py`) runs Postgres 16, Redis, NATS JetStream and the vendored Go backend. Postgres data, Redis and uploaded blobs live on a Beam `DurableDisk` mounted at `/data`, which Beam documents as surviving restarts. Only port 8080 (the API) is exposed. The Pod scales to zero after `keep_warm_seconds` (600) with no connections, so you pay only while it runs.
 
-Only `backend` and `migrate` run. The `worker` and `consumer` services (warmup sending, scheduling, mailbox sync) are not started, so this setup is for browsing and testing live data, not for sending mail. Add them to `entrypoint.sh` and the Dockerfile build line when you want real warmup (that needs an always-on Pod, `keep_warm_seconds=-1`).
+The pod runs `migrate`, the API (`backend`), the `consumer` (processes mailbox and job events) and the `worker` (connects to mailboxes and sends), so mailboxes can sync and send once connected. Nothing here has sent real mail yet: connect a mailbox and watch the worker's logs (`beam logs`) before relying on it. Gmail and Outlook token refresh also needs the optional `BOX_GOOGLE_CLIENT_ID`/`BOX_GOOGLE_CLIENT_SECRET` and `BOX_OUTLOOK_CLIENT_ID`/`BOX_OUTLOOK_CLIENT_SECRET` secrets (add their names to `SECRETS` in `app.py`). The pod scales to zero after 10 idle minutes, so scheduled warmup only runs while it is awake; continuous warmup needs `keep_warm_seconds=-1` in `app.py`, which bills around the clock.
 
 ## Deploy
 1. Install the Beam CLI and log in (`beam configure`).

@@ -3,6 +3,7 @@ import { getStudioThumbnail, getHeroThumbnail, createThumbnailImg } from '../lib
 import { NAV_GROUPS } from '../lib/studioRoutes.js';
 import { COLLAB_APPS } from '../lib/collabSuite.js';
 import { getStudioIcon } from '../lib/studioRoutes.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const CORE_STUDIOS = [
   { id: 'image', name: 'Image Studio', description: 'Generate images with 20+ AI models', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>', badge: '20+ models', color: 'bg-primary/10 text-primary border-primary/20' },
@@ -102,7 +103,9 @@ export function AppsHub() {
     </span>
     <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-3">Every creative tool, one place</h1>
     <p class="text-white/50 text-sm md:text-base max-w-xl mb-8">Studios, effects, editors and AI apps. Pick one and start creating.</p>
-    <button type="button" data-apps-guide class="mb-8 text-sm font-bold text-primary hover:underline">New here? Open the Get started guide &rarr;</button>
+    <div class="mb-8 flex items-center justify-center gap-3 flex-wrap" data-apps-actions>
+      <button type="button" data-apps-guide class="text-sm font-bold text-primary hover:underline">New here? Open the Get started guide &rarr;</button>
+    </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-4xl text-left">
       ${[
         ['1', 'Choose an app', 'Image, video, cinema, audio and more — each studio is tuned for one job.'],
@@ -117,6 +120,7 @@ export function AppsHub() {
     </div>
   `;
   heroSection.querySelector('[data-apps-guide]').onclick = () => navigate('guide');
+  heroSection.querySelector('[data-apps-actions]').appendChild(createStudioVideoPagesButton({ studioId: 'apps' }));
   inner.appendChild(heroSection);
 
   const searchWrapper = document.createElement('div');

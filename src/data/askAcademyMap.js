@@ -1,5 +1,5 @@
 // Ask SmartVideo: which Academy tracks/lessons are worth suggesting per studio.
-// Plain data, no imports. Every track/lesson below exists under src/content/academy.
+// Plain data; the only import is the small generated route -> lesson lookup. Every track/lesson below exists under src/content/academy.
 
 // Verified deep-link form (src/components/academy/AcademyPage.jsx parseAcademyHash / buildAcademyHash):
 //   #/academy/track/<trackFolderSlug>                      -> track page
@@ -7,6 +7,8 @@
 // lessonId (catalog.js ACADEMY_LESSONS[].id): track 01 uses the file slug WITHOUT the NN- prefix
 // (e.g. 'how-ugc-works'); tracks 02..15 use '<trackFolderSlug>::<NN-file-slug>'.
 // NOT query params. Use academyLessonUrl()/academyTrackUrl() below.
+import { STUDIO_LESSON_REFS } from './academy/studioRefs.generated.js';
+
 export const ACADEMY_URL_FORMAT =
   '#/academy/track/<trackSlug>/lesson/<lessonId>; lessonId = file slug minus "NN-" for track 01, else "<trackSlug>::<NN-file-slug>"';
 
@@ -35,6 +37,19 @@ export const TRACK_TITLES = {
   '13-ai-tools-mastery': 'AI Tools Mastery',
   '14-ai-freelancing-and-agency-business': 'AI Freelancing & Agency Business',
   '15-ai-agents-and-vibe-coding': 'AI Agents & Vibe-Coding for Creators',
+  '16-studio-tours': 'Studio Tours',
+};
+
+// Titles for tracks 16-23 (kept apart so TRACK_TITLES stays the original 15).
+export const STUDIO_TRACK_TITLES = {
+  'studio-guides': 'Studio Guides',
+  '17-image-studios': 'Image Studios',
+  '18-video-studios': 'Video Studios',
+  '19-quick-generators': 'Quick Generators',
+  '20-brand-and-campaigns': 'Brand & Campaigns',
+  '21-agents-and-automation': 'AI Agents & Automation',
+  '22-getting-started-and-library': 'Getting Started & Your Library',
+  '23-start-to-finish-workflows': 'Start-to-Finish Workflows',
 };
 
 const T01 = '01-ai-video-ads-ugc';
@@ -51,6 +66,7 @@ const T11 = '11-ai-print-on-demand-and-merch';
 const T12 = '12-ai-stock-content-and-licensing';
 const T13 = '13-ai-tools-mastery';
 const T14 = '14-ai-freelancing-and-agency-business';
+const T16 = '16-studio-tours';
 
 export const STUDIO_ACADEMY = {
   image: {
@@ -192,6 +208,7 @@ export const STUDIO_ACADEMY = {
   timeline: {
     tracks: [T02],
     lessons: [
+      { track: T02, lesson: 'timeline-editor-feature-tour', why: 'A feature-by-feature tour of the Timeline Editor with a short screen recording of each feature.' },
       { track: T02, lesson: '04-assembling-short-film', why: 'Assemble clips, sound and music into a finished video.' },
       { track: T03, lesson: '02-narration-and-pacing', why: 'Match narration length to your cuts.' },
     ],
@@ -206,14 +223,17 @@ export const STUDIO_ACADEMY = {
     ],
   },
   personalizer: {
-    tracks: [T01],
+    tracks: [T16, T01],
     lessons: [
+      { track: T16, lesson: '03-choose-a-video-and-personalize', why: 'Choose a video and set the headline, offer and call to action with videos for each step.' },
+      { track: T16, lesson: '04-preview-edit-and-format', why: 'Preview, refine layers and pick the format before you render.' },
       { track: T01, lesson: '03-building-an-ad-batch', why: 'Produce many variations from one template.' },
     ],
   },
   leadfinder: {
-    tracks: [T14],
+    tracks: [T16, T14],
     lessons: [
+      { track: T16, lesson: '01-find-your-business', why: 'Open the modal and find a business by name and place or from its website, with videos.' },
       { track: T14, lesson: '03-finding-and-closing-clients', why: 'Find and win clients for your services.' },
       { track: T09, lesson: '03-selling-to-realtors-and-agencies', why: 'Example of selling to a specific local niche.' },
     ],
@@ -224,8 +244,19 @@ export const STUDIO_ACADEMY = {
       { track: T14, lesson: '03-finding-and-closing-clients', why: 'Turn a video into a page that brings in leads and clients.' },
     ],
   },
-  'find-my-brand': { tracks: [], lessons: [] },
-  outreach: { tracks: [], lessons: [] },
+  'find-my-brand': {
+    tracks: [T16],
+    lessons: [
+      { track: T16, lesson: '01-find-your-business', why: 'Paste a website and pull its real logo and photos, with a video of the scan.' },
+      { track: T16, lesson: '02-review-what-was-found', why: 'Choose which images to use and save the business.' },
+    ],
+  },
+  outreach: {
+    tracks: [T16],
+    lessons: [
+      { track: T16, lesson: '05-approve-and-render', why: 'Approve and render the personalized video you then send to contacts.' },
+    ],
+  },
   recorder: { tracks: [], lessons: [] },
   'website-builder': { tracks: [], lessons: [] },
   render: { tracks: [], lessons: [] },
@@ -260,3 +291,16 @@ STUDIO_ACADEMY['smart-video-scheduler'] = { tracks: [], lessons: [] };
 STUDIO_ACADEMY['media-hub'] = STUDIO_ACADEMY.video;
 STUDIO_ACADEMY.smartwarmupai = { tracks: [], lessons: [] };
 STUDIO_ACADEMY.agentsdr = { tracks: [], lessons: [] };
+
+// Studio-by-studio course (tracks 17-23): every studio's own lesson, generated by scripts/gen-studio-academy.mjs.
+// Added after the curated entries so existing suggestions keep their order; studios with none get theirs first.
+for (const [route, ref] of Object.entries(STUDIO_LESSON_REFS)) {
+  if (route.startsWith('journey:')) continue;
+  const cur = STUDIO_ACADEMY[route] || { tracks: [], lessons: [] };
+  if (cur.lessons.some((l) => l.track === ref.track && l.lesson === ref.lesson)) continue;
+  STUDIO_ACADEMY[route] = {
+    ...cur,
+    tracks: cur.tracks.includes(ref.track) ? cur.tracks : [...cur.tracks, ref.track],
+    lessons: [...cur.lessons, ref],
+  };
+}

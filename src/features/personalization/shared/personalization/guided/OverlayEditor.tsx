@@ -1,5 +1,10 @@
 'use client'
 
+import { SafeZoneOverlay } from './SafeZoneOverlay'
+import { FixCenterAuto } from './FixCenter'
+import { SubjectTrackingPanel } from './SmartTools'
+import { ProtectedZonesEditor, SafeZoneControls, TranscriptToolsPanel } from './SmartTools'
+import { VideoCheckPanel } from './SmartTools'
 import { SavedStylesBar } from './SavedStylesBar'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
@@ -27,6 +32,8 @@ import { NEUTRAL_KEYFRAME_STATE, keyframeStateFor, keyframeTransformParts } from
 import { lookFilter, lookOverlays, vignetteStops } from '../preview/effects'
 import { LookPanel } from './LookPanel'
 import { AudioPanel } from './AudioPanel'
+import { PersonalizationTypePicker } from './PersonalizationTypePicker'
+import { PersonalizationOptionPanels } from './PersonalizationOptionPanels'
 import { CaptionsPanel } from './CaptionsPanel'
 import { LayerEffectsControls } from './editor/LayerEffectsControls'
 import { CutoutPanel } from './CutoutPanel'
@@ -249,6 +256,8 @@ export interface OverlayEditorProps {
   liveStage?: boolean
   /** Shows an "Add a design" button that opens the full template library (all layouts and designs) above the stage. */
   addDesigns?: boolean
+  /** Inside the guided steps the picker and set-up panels live in step 3; the editor then leaves them out. */
+  showOptionPanels?: boolean
 }
 
 /**
@@ -278,7 +287,7 @@ const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
   { id: 'timing', label: 'Timing' },
 ]
 
-export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false }: OverlayEditorProps): React.JSX.Element {
+export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true }: OverlayEditorProps): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -295,6 +304,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
     assets,
   } = ctx
   const settings: PersonalizationPreviewSettings = previewSettings
+  // "What to personalize": the picker's selection is shared by Simple and Advanced mode; the spoken-personalization tools appear once a voice or language feature is ticked.
+  const pickerSourceKey = String((ctx as { source?: { id?: string } }).source?.id ?? 'default')
   const fieldPrefix = useId()
   const stageRef = useRef<HTMLDivElement>(null)
   const stageWidth = useStageWidth(stageRef)
@@ -719,6 +730,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
             }}
           />
 
+          <SafeZoneOverlay aspect={settings.aspectRatio} />
+
           {guides.x.map((x) => (
             <div key={`gx-${x}`} aria-hidden data-testid="snap-guide-x" style={{ position: 'absolute', top: 0, bottom: 0, left: `${x * 100}%`, width: 1, background: '#ff4fd8', opacity: 0.85, pointerEvents: 'none', zIndex: 50 }} />
           ))}
@@ -1081,8 +1094,16 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
         {/* ── Layer list + controls ─────────────────────────────────────── */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
           <LookPanel inputProps={inputProps} />
+          {showOptionPanels && <PersonalizationTypePicker sourceKey={pickerSourceKey} />}
           <AudioPanel />
+          {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
+          <FixCenterAuto inputProps={inputProps} />
+          <SafeZoneControls advanced />
+          <VideoCheckPanel advanced />
+          <SubjectTrackingPanel advanced />
+          <TranscriptToolsPanel />
+          <ProtectedZonesEditor />
           <CutoutPanel inputProps={inputProps} />
           <div style={labelStyle}>Layers</div>
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onReorderEnd}>

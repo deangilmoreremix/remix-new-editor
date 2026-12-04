@@ -18,7 +18,19 @@ beforeEach(() => {
   host = document.createElement('div');
   document.body.appendChild(host);
   root = createRoot(host);
-  act(() => { root.render(<><button id="blade" title="Blade Tool (B)">B</button><button id="nohelp" title="No help written for this">x</button><HelpTooltipLayer /></>); });
+  act(() => {
+    root.render(
+      <>
+        <button id="blade" title="Blade Tool (B)">B</button>
+        <button id="nohelp" title="No help written for this">x</button>
+        <div role="button" id="lt-card" aria-label="Lower Thirds">Lower Thirds</div>
+        <div role="button" id="lead-design" aria-label="Lead Generator: Glass Split">Lead Generator: Glass Split</div>
+        <div role="button" id="lb-card" aria-label="List Builder">List Builder</div>
+        <span id="panel-title" data-help="lead generator settings">Lead Generator overlay</span>
+        <HelpTooltipLayer />
+      </>,
+    );
+  });
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -56,6 +68,23 @@ describe('HelpTooltipLayer', () => {
     act(() => { vi.advanceTimersByTime(1500); });
     expect(document.querySelector('.help-tip')).toBeNull();
     expect(n.getAttribute('title')).toBe('No help written for this');
+  });
+
+  // Each of these controls plays its demo clip (src/data/timelineClips.json) in the expanded card.
+  it.each([
+    ['lt-card', 'lower-thirds'],
+    ['lead-design', 'lead-generator'],
+    ['lb-card', 'list-builder'],
+    ['panel-title', 'lead-generator'],
+  ])('%s shows the %s demo clip once expanded', (id, clip) => {
+    hover(document.getElementById(id)!);
+    act(() => { vi.advanceTimersByTime(400); });
+    expect(document.querySelector('.help-tip__video')).toBeNull();               // short form: no video yet
+    act(() => { vi.advanceTimersByTime(700); });
+    const video = document.querySelector('.help-tip__video') as HTMLVideoElement;
+    expect(video).not.toBeNull();
+    expect(video.getAttribute('src')).toBe(`/timeline-demo/${clip}.mp4`);
+    expect(video.muted).toBe(true);
   });
 
   it('Escape closes the card', () => {

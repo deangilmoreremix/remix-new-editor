@@ -227,6 +227,8 @@ import { LESSONS_13 } from './lessons/13-ai-tools-mastery';
 import { LESSONS_14 } from './lessons/14-ai-freelancing-and-agency-business';
 import { LESSONS_15 } from './lessons/15-ai-agents-and-vibe-coding';
 import { LESSONS_16 } from './lessons/16-studio-guides';
+import { LESSONS_STUDIO } from './studioRichLessons.generated.js';
+import { LESSONS_16 as LESSONS_TIMELINE } from './lessons/16-timeline-editor';
 
 export const ACADEMY_LESSONS = [
   ...ACADEMY_LESSONS_TRACK01,
@@ -245,6 +247,8 @@ export const ACADEMY_LESSONS = [
   ...LESSONS_14,
   ...LESSONS_15,
   ...LESSONS_16,
+  ...LESSONS_STUDIO,
+  ...LESSONS_TIMELINE,
 ];
 
 export function getLessonById(id) {

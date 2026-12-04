@@ -15,6 +15,10 @@ export type State =
   | { renderId: string | null; status: "error"; error: Error }
   | { url: string; size: number; status: "done" };
 
+const REMOTION_LICENSE_KEY: string =
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY ||
+  "free-license";
+
 const WIDTH = 1920;
 const HEIGHT = 1080;
 
@@ -46,6 +50,7 @@ export const useRendering = (inputProps: z.infer<typeof CompositionProps>) => {
         },
         container: "mp4",
         videoBitrate: "high",
+        licenseKey: REMOTION_LICENSE_KEY,
         onProgress: (p) =>
           setState({ status: "rendering", progress: Math.min(1, Math.max(0, p.progress)), renderId: "web", bucketName: "" }),
       });

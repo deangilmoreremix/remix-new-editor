@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import getToken from "./helper/getToken";
 import exchangeClerk from "./api/client/auth/exchangeClerk";
-import { bootHostSession, isHostSessionExempt, showHostSessionFailure, signOutOfHost, syncHostToken } from "./hostSession";
+import { bootHostSession, describeHostSessionFailure, isHostSessionExempt, showHostSessionFailure, signOutOfHost, syncHostToken } from "./hostSession";
 
 vi.mock("./api/client/auth/exchangeClerk", () => ({ default: vi.fn() }));
 
@@ -95,6 +95,52 @@ describe("host session (one login)", () => {
         expect(root.querySelector('[role="alert"]')?.textContent).toMatch(/couldn't connect you/);
         expect(root.querySelector("button")?.textContent).toBe("Try again");
         expect(root.classList.contains("app-ready")).toBe(true); // visible, not left at opacity 0
+    });
+
+    describe("says why it could not connect", () => {
+        it("a network error or timeout: the service did not answer, and waiting may help", () => {
+            expect(describeHostSessionFailure({ error: "Network Error", message: "Please check your connection." }).reason).toMatch(/did not answer.*try again in a moment/i);
+        });
+
+        it("a server error: shows the status and says it may still be starting", () => {
+            const d = describeHostSessionFailure({ error: "Gateway Timeout", message: "x", status: 504, request_id: "req-1" });
+            expect(d.reason).toMatch(/HTTP 504.*still be starting up/);
+            expect(d.reference).toBe("req-1");
+        });
+
+        it("a refusal: quotes the service's reason, says retrying will not help, and gives the reference", () => {
+            const d = describeHostSessionFailure({ error: "Bad Request", message: "Invalid or expired code, please try again.", status: 400, code: "bad_request", request_id: "req-2" });
+            expect(d.reason).toMatch(/refused your sign-in \(HTTP 400\)/);
+            expect(d.reason).toContain("Invalid or expired code");
+            expect(d.reason).toMatch(/will not help/);
+            expect(d.reference).toBe("bad_request · req-2");
+            expect(describeHostSessionFailure({ error: "Unauthorized", message: "m", status: 401 }).reason).toMatch(/HTTP 401/);
+            expect(describeHostSessionFailure({ error: "Forbidden", message: "m", status: 403 }).reason).toMatch(/HTTP 403/);
+        });
+
+        it("any other status: reports it as unexpected", () => {
+            expect(describeHostSessionFailure({ error: "Not Found", message: "nope", status: 404 }).reason).toMatch(/unexpected answer \(HTTP 404\)/);
+        });
+
+        it("a local error (an account needing extra steps) shows its own message", () => {
+            expect(describeHostSessionFailure(new Error("This account needs extra sign-in steps that the host app's sign-in does not cover.")).reason).toMatch(/extra sign-in steps/);
+        });
+
+        it("clips a very long service message", () => {
+            expect(describeHostSessionFailure({ error: "x", message: "a".repeat(500), status: 400 }).reason.length).toBeLessThan(450);
+        });
+
+        it("renders the reason and the reference on the page, as text and not as markup", () => {
+            document.body.innerHTML = '<div id="root"></div>';
+            vi.spyOn(console, "error").mockImplementation(() => {});
+            showHostSessionFailure({ error: "Bad Request", message: "<img src=x onerror=alert(1)>", status: 400, request_id: "req-3" });
+            const alert = document.querySelector('[role="alert"]')!;
+            expect(alert.textContent).toMatch(/couldn't connect you to SmartWarmupAI/);
+            expect(alert.textContent).toMatch(/refused your sign-in \(HTTP 400\)/);
+            expect(alert.textContent).toContain("Reference: req-3");
+            expect(alert.querySelector("img")).toBeNull();
+            expect(alert.querySelector("button")?.textContent).toBe("Try again");
+        });
     });
 
     it("leaves the provider pop-up landing pages alone (they have no host app to read a session from)", () => {

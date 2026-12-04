@@ -53,6 +53,8 @@ export function computeActivityScore(business: BusinessDiscoveryRecord): number 
   if (business.address) score += 10
   if (business.latitude != null && business.longitude != null) score += 10
   if (business.email) score += 10
+  // Review activity from Google Maps / CSV enrichment (absent on OSM-only records, so their scores are unchanged).
+  if ((business.reviewCount ?? 0) >= 10) score += 5
 
   return Math.min(score, 100)
 }

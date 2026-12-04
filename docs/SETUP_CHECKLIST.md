@@ -34,6 +34,7 @@ Prerequisites that should already be applied (check the Migrations list): `20261
 - [ ] 5 applied (Push). **Apply 4 before or together with the Netlify deploy**: the ingest function falls back safely if it is missing, but country data is lost until then.
 - [ ] 7 applied (optional: quiet-hours summary push)
 - [ ] Saving notification preferences now writes a `push` column, so apply **5 before** anyone saves preferences.
+- [ ] 8 applied: `20261202090000_notifications_core.sql` (notification center, generic events, archive/delete, per-category counts, delivery log, Do Not Disturb). See `docs/notifications.md`.
 
 Note: three older migrations already share a version number (`20261013000000`, `20261104120000`,
 `20261115000000`). This predates this work. If Supabase complains when applying, that is why.

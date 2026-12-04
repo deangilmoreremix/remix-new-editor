@@ -16,8 +16,8 @@
       "n": 1,
       "studio": "video-agent",
       "action": "Path A (start here when you have an idea, not a website): describe your animation in Video Agent.",
-      "buttons": ["What do you want to create?", "Prompt Examples", "GPT-5.2 (Low Reasoning)", "Attach images"],
-      "details": "Open Video Agent from the Agents group in the side menu (#/video-agent). On 'What do you want to create?' type a specific description: the words on screen, colors, layout, and any numbers for charts. If you want a starting point, click one of the Prompt Examples chips (Typewriter text, Chat messages, Metric counters, Bar chart) and edit the wording. Leave the model on GPT-5.2 (Low Reasoning) for a first try, and use the paperclip (Attach images) only for looks you want to copy: up to 4 images, 10 MB each, and they are reference only, not placed in the video. If you want a logo in the animation, put its public web address in the prompt. Press Enter or click the arrow button.",
+      "buttons": ["What do you want to create?", "Prompt Examples", "GPT-6.1 Sol (Low Reasoning)", "Attach images"],
+      "details": "Open Video Agent from the Agents group in the side menu (#/video-agent). On 'What do you want to create?' type a specific description: the words on screen, colors, layout, and any numbers for charts. If you want a starting point, click one of the Prompt Examples chips (Typewriter text, Chat messages, Metric counters, Bar chart) and edit the wording. Leave the model on GPT-6.1 Sol (Low Reasoning) for a first try, and use the paperclip (Attach images) only for looks you want to copy: up to 4 images, 10 MB each, and they are reference only, not placed in the video. If you want a logo in the animation, put its public web address in the prompt. Press Enter or click the arrow button.",
       "result": "The agent writes the animation and it starts playing in the live preview.",
       "handoff": "Stay in Video Agent. Go to step 2 to tune it."
     },
@@ -112,7 +112,7 @@
     "Neither studio creates live-action or photoreal AI footage. For that use Video Studio (see the text-to-video journey)."
   ],
   "relatedJourneys": ["product-ad", "text-to-video", "social-shorts"],
-  "academy": { "track": "", "lesson": "" },
+  "academy": { "track": "23-start-to-finish-workflows", "lesson": "01-explainer-promo" },
   "intents": [
     "make an explainer video",
     "make a promo video from my website",

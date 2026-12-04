@@ -24,6 +24,12 @@ export const AUTO_FILL_KEYS = [
   'linkedin',
   'youtube',
   'tiktok',
+  // Facts the finder already carries on the business record (see clientFormFromBusiness).
+  'address',
+  'openingHours',
+  'rating',
+  'reviewCount',
+  'ratingSource',
   'brandDescription',
   'productService',
   'offer',

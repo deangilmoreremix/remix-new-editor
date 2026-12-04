@@ -58,7 +58,7 @@ export function ValueStackSection() {
   section.innerHTML = `
     <div class="container mx-auto max-w-7xl">
       <div class="text-center mb-16">
-        <h2 id="value-heading" class="value-headline text-3xl md:text-4xl lg:text-5xl font-black text-white mb-6 opacity-0">
+        <h2 id="value-heading" class="value-headline text-3xl md:text-4xl lg:text-5xl font-black text-white mb-6">
           You're Not Getting One AI Tool — You're Getting A <span class="text-cyan-400 italic">Full AI Creative Personalization Production Suite</span>
         </h2>
         <p class="text-xl text-gray-300 max-w-4xl mx-auto">

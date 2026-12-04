@@ -340,6 +340,7 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
 
         <RecastPanel caption="Recast result">
           {done && recastJob?.resultUrl ? (
+            <>
             <video
               src={recastJob.resultUrl}
               muted
@@ -357,6 +358,22 @@ export function FullBodyRecastSection({ source }: { source: PersonalizationSourc
               }}
               onPause={() => sourceVideoRef.current?.pause()}
             />
+            {/* The tile is small; the full viewer (picture, captions, zoom, capture...) opens larger on request. */}
+            <button
+              type="button"
+              data-testid="pz-recast-view-larger"
+              onClick={() => {
+                const url = recastJob?.resultUrl
+                if (!url) return
+                void import('../../../../../components/modals/PreviewMediaModal.jsx').then(({ PreviewMediaModal }) => {
+                  new PreviewMediaModal({ mediaUrl: url, mediaType: 'video', title: 'Recast result' }).open()
+                }).catch(() => {})
+              }}
+              style={{ position: 'absolute', right: 8, bottom: 40, zIndex: 2, minHeight: 28, padding: '0 10px', borderRadius: 8, border: `1px solid ${C.cyanBorder}`, background: 'rgba(0,0,0,.7)', color: C.cyan, fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+            >
+              View larger
+            </button>
+            </>
           ) : running ? (
             <div role="status" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, color: '#fff', fontSize: 11, textAlign: 'center', padding: 16 }}>
               <span className="animate-spin" style={{ width: 22, height: 22, borderRadius: 999, border: '2px solid rgba(255,255,255,.2)', borderTopColor: C.cyan }} />
