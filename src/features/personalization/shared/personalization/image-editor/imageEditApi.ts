@@ -47,11 +47,11 @@ export async function editSmartVideoGoImage(params: SmartVideoGoImageEditRequest
   try {
     payload = await response.json()
   } catch {
-    if (!response.ok) throw new Error('SmartVideo GO image edit failed')
+    if (!response.ok) throw new Error('SmartVid image edit failed')
     throw new Error('Unable to parse image edit response')
   }
   if (!response.ok) {
-    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVideo GO image edit failed')
+    throw new Error(typeof payload?.message === 'string' ? payload.message : typeof payload?.error === 'string' ? payload.error : 'SmartVid image edit failed')
   }
 
   return Array.isArray(payload?.data) ? payload.data : []

@@ -32,7 +32,12 @@
     "Result actions: Download, Add to Library, Insert into Timeline, Add AI Captions (video results only), Publish to Social.",
     "Effect Layers with blend modes and opacity (experimental, see limitations).",
     "Motion graphics (Vibe Motion) mode with Generate and Edit (Remix) and a saved gallery of your last 30 results in this browser.",
-    "Extras menu (three dots) with Recipes and Prompts, plus Thumbnail and Personalize buttons."
+    "Extras menu (three dots) with Recipes and Prompts, plus Thumbnail and Personalize buttons.",
+    "Input panel with upload, Pexels photo browser and reference attachments.",
+    "Three-dot menu with Recipes and Prompts; 'Optional prompt...' box.",
+    "Effect search and selected-effect badge.",
+    "Landing page and Retarget buttons on the output actions.",
+    "Effect Layers rows with blend mode and opacity; 🎬 animate toggles beside the Advanced sliders."
   ],
   "featureExplanations": [
     {
@@ -104,6 +109,55 @@
       "whyToUse": "Animated titles, data charts, logo reveals and kinetic typography without a source photo.",
       "inputRequired": "A text description. Edit mode also needs a source generation (Pick source).",
       "restrictions": "You can only edit results whose animation code was saved by the service. Otherwise the studio shows: This generation can't be remixed - the animation code wasn't saved server-side. Generate a new motion graphic first, then remix that result. Your gallery keeps the last 30 results in this browser only."
+    },
+    {
+      "feature": "Source media: upload, Pexels and reference attachments",
+      "explanation": "The Input panel (labelled 'Input') takes your own file through the upload button ('Upload image or video'), or a stock photo through the Pexels button (tooltip 'Browse stock photos from Pexels', window 'Select Reference Photo'), which also shows a photo credit chip. Next to the prompt box an attachment toolbar adds extra reference images and videos; each one shows the toast 'Reference uploaded'.",
+      "whyToUse": "Choose what the effect is applied to and give the model extra references.",
+      "inputRequired": "One source file or one Pexels photo.",
+      "restrictions": "One source file at a time. The toolbar has no start frame, end frame or audio slots here."
+    },
+    {
+      "feature": "Prompt box, Recipes and Prompts",
+      "explanation": "The prompt box ('Optional prompt...') sits beside the Generate button. The three-dot menu (tooltip 'More tools') offers '📋 Recipes' (opens the Recipes window for Effects) and '📚 Prompts' (opens the prompt gallery; picking one fills the prompt box).",
+      "whyToUse": "Add a subject or reuse a saved recipe or prompt.",
+      "inputRequired": "Optional.",
+      "restrictions": "Recipes and Prompts only fill or apply settings; they do not run a generation by themselves."
+    },
+    {
+      "feature": "Effect search and selection",
+      "explanation": "The 'Search effects...' box filters the cards of the current tab by name; if nothing matches it shows 'No effects match your search'. Clicking a card selects it and the badge above the preview changes from 'No effect selected' to the effect name. Switching tab clears the selected effect.",
+      "whyToUse": "Find one preset quickly among dozens.",
+      "inputRequired": "None.",
+      "restrictions": "Search only filters the open tab."
+    },
+    {
+      "feature": "Thumbnail and Personalize",
+      "explanation": "The '🖼 Thumbnail' button opens the thumbnail creator (16:9, image output) and applying stores a custom thumbnail for Effects Studio until cleared. The 'Personalize' button next to the action row lets you use contact-profile tokens in the prompt, which are replaced when you generate.",
+      "whyToUse": "Add a cover picture or personal details to your output.",
+      "inputRequired": "Optional.",
+      "restrictions": "Both are optional extras and do not change which effect is applied."
+    },
+    {
+      "feature": "Landing page and Retarget buttons",
+      "explanation": "Beside the output actions are '▤ Landing page', which builds a landing page from the result, and '↻ Retarget', which turns the finished video into a tracked video with a shareable link, switches Retarget on for it and opens its Retarget view in Analytics (you must be signed in). With no result you see 'No result yet'; Retarget on an image shows 'Retarget works on videos.'",
+      "whyToUse": "Turn a finished effect into a page or a new format.",
+      "inputRequired": "A finished result.",
+      "restrictions": "Retarget only works on video results."
+    },
+    {
+      "feature": "Effect Layers",
+      "explanation": "Under the advanced area, '+ Add Layer' adds a layer row with an editable name, a blend mode menu (normal, multiply, screen, overlay, soft-light, hard-light, color-dodge, color-burn, darken, lighten, difference, exclusion, hue, saturation, color, luminosity), an opacity slider (0 to 1) and a remove button (✕). When any layer exists, Generate runs the base effect plus each layer and composites them. A small preview canvas appears once a source and layers exist.",
+      "whyToUse": "Stack the same effect with different blend settings.",
+      "inputRequired": "Source media and at least one layer.",
+      "restrictions": "Experimental: layers have no per-layer effect or image picker, so each layer repeats the same effect (see notConfirmed)."
+    },
+    {
+      "feature": "Animate toggles on Advanced sliders",
+      "explanation": "A 🎬 button next to the Guidance, Steps, Effect Strength and Denoise Strength sliders (tooltip 'Toggle animation for this property') marks that value as animated and shows the toast 'Animation enabled for <property>'. On video tabs this makes Generate use the keyframe route.",
+      "whyToUse": "Try changing a setting over the clip.",
+      "inputRequired": "A video tab and an Advanced value.",
+      "restrictions": "Experimental: only one keyframe at time 0 is created and no keyframe editor exists, so the visible effect is not confirmed."
     }
   ],
   "howToUse": "1. Open Effects Studio from the side menu (#/effects). 2. Pick a tab: Image Effects, Nano Banana or Kontext Effects for still images, or Video Effects, Motion Controls or Video FX v2 for videos. 3. Use Search effects... to find a preset, then click its card; the name appears at the top right of the preview area instead of No effect selected. 4. Under Input, click the upload button (hint: Upload image or video) to add your photo, or use the compass button to browse Pexels stock photos. 5. Optional: type in the Optional prompt... box. For Kontext Effects describe the change you want. 6. Optional: press Advanced to set Guidance, Steps, Seed, Negative Prompt, Effect Strength or Denoise Strength. 7. Press Generate. The output panel shows Applying and the effect name. Images usually come back within about 90 seconds and videos within about 3 minutes before the studio gives up. 8. Review the Output. Press Compare to see before and after. 9. Use Download, Add to Library, Insert into Timeline, Add AI Captions (video only) or Publish to Social.",

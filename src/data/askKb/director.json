@@ -34,7 +34,11 @@
     "RESULT panel that shows summaries, counts, playable video or audio, and a Download link.",
     "Inline mini-forms for agents that need extra input (for example voice text, two video URLs or a collection id).",
     "Chat history is remembered in your browser; Clear Chat resets it.",
-    "Automatic retry for network errors, 429 and 5xx responses (up to 3 attempts)."
+    "Automatic retry for network errors, 429 and 5xx responses (up to 3 attempts).",
+    "All 48 agents named by category: Analysis, Search, Extract, Translate, Accessibility, Enhance, Audio, Edit, Create, Social.",
+    "Video preview player for the video opened from the Render studio.",
+    "ACTIVE AGENTS shows the running agent; RECENT ACTIONS lists the last 10 commands and re-fills the command box when clicked.",
+    "Suggestion chips and keyword hints appear when a command matches no agent."
   ],
   "featureExplanations": [
     {
@@ -92,6 +96,34 @@
       "whyToUse": "Start fresh, or go back to finishing your video.",
       "inputRequired": "None.",
       "restrictions": "Chat history is stored in this browser only."
+    },
+    {
+      "feature": "The 48 agents by category",
+      "explanation": "Every agent card shows an icon, a name and a one-line description. Analysis: Video Summarizer, Scene Detector, Comparison Agent, Sales Assistant. Search: Video Search, Keyword Search & Compilation, Visual Search. Extract: Clip Creator, Highlight Extractor, Automated Video Highlights. Translate: Video Dubbing. Accessibility: Subtitle Generator, Subtitle Agent. Enhance: B-Roll Adder, Video Enhancer, Color Correction, Video Stabilize, Profanity Remover, Brand Elements. Audio: Voiceover, Voice Cloning, Gen AI Audio Overlays, AI Voiceovers. Edit: Video Editor, Speed Control, Reverse Video. Create: Content Compiler, Meme Generator, Music Video Maker, Trailer Creator, Compilation Builder, Preview Generator, Montage Builder, Story Builder, Intelligent Output Formatting, Thumbnail Agent, Text to Movie, Storyboarding Agent, Faceless Video Creator, AI Ad Films, Trailer Narration, Kids Storyteller, Year in Frames, Dynamic Ads Generator, Intro/Outro Maker. Social: Social Media Clip, Slack Agent, TikTok Lyric Video.",
+      "whyToUse": "Know what each agent is called and which job it does before you run it.",
+      "inputRequired": "A loaded video to run any of them.",
+      "restrictions": "Several agents share the same underlying tool (for example the compile agents), so results can look alike. The agents use your VideoDB and OpenAI keys from Settings; if one is missing you see 'Missing API key. Add your VideoDB + OpenAI keys in Settings to use <agent>.'"
+    },
+    {
+      "feature": "Video preview and loading a video",
+      "explanation": "The centre of the page shows the video Director is working on in a player with standard controls. The video comes from the Render studio: open Director from there (the video address is passed to it). With nothing loaded the player area says 'No video loaded' and 'Open Director with a video URL to load a video'. The header shows 'DIRECTOR', the agent count and a REASONING ENGINE badge, and the chat is labelled 'Powered by VideoDB'.",
+      "whyToUse": "Check the source video while you choose and run agents.",
+      "inputRequired": "A video opened from the Render studio.",
+      "restrictions": "There is no upload box on this page; without a loaded video every agent card, quick action and command is refused with 'No video loaded'."
+    },
+    {
+      "feature": "ACTIVE AGENTS and RECENT ACTIONS",
+      "explanation": "In the left panel, ACTIVE AGENTS lists the agent currently running with a pulsing dot (otherwise 'No agents running'). RECENT ACTIONS lists the commands you ran, newest first, each with a tick and the agent name (otherwise 'No actions yet'). Clicking a recent action puts its command back into the command box so you can run it again.",
+      "whyToUse": "See what is running and repeat a command quickly.",
+      "inputRequired": "None.",
+      "restrictions": "Only the last 10 actions are kept, and each command is shortened to about 30 characters on screen. This list is not saved when you leave the page (unlike the chat history)."
+    },
+    {
+      "feature": "Agent suggestion chips",
+      "explanation": "When your sentence matches no agent, the reply lists suggestion chips for agents you can click to run, and a hint 'Or try keywords like: summarize, search, clip, subtitle, highlight, scene, speed, color, stabilize'.",
+      "whyToUse": "Find the right agent when you do not know its keyword.",
+      "inputRequired": "A loaded video to run the chosen agent.",
+      "restrictions": "Clicking a chip without a loaded video gives 'Please open Director with a video URL before running <agent>.'"
     }
   ],
   "howToUse": "1. Open Director with a video loaded: from the Render studio click through to Director so your video appears in the player (Director reads the video address from the page link). 2. Check Settings: add your VideoDB key and your OpenAI key. 3. Pick what to do: click an agent card in AI AGENTS, click a button under QUICK ACTIONS, or type a command in the box that says 'Type your command (e.g., 'Summarize this video')' and click Send. 4. If a small form appears (for example Text to synthesize or Video A URL), fill it in and click Run. 5. Watch the PROCESSING panel and the Progress bar; click Cancel to stop. 6. Read the result in the chat and in the RESULT panel; use the Download link or the video player. 7. Run more agents or click Clear Chat to start over. 8. Click the back arrow to return to Render.",
@@ -110,9 +142,25 @@
     "Keep your VideoDB and OpenAI keys in Settings; most agents need them.",
     "Use the category filter to narrow the 48 agents."
   ],
-  "inputs": ["Loaded video", "Command text", "Agent card or Quick Action", "Extra fields (Text to synthesize, Audio description / script, Video A URL, Video B URL, VideoDB Collection ID)", "VideoDB key", "OpenAI key"],
-  "requiredInputs": ["Loaded video", "VideoDB key", "OpenAI key", "Active plan"],
-  "optionalInputs": ["Command text", "Extra fields", "MuAPI key for some actions"],
+  "inputs": [
+    "Loaded video",
+    "Command text",
+    "Agent card or Quick Action",
+    "Extra fields (Text to synthesize, Audio description / script, Video A URL, Video B URL, VideoDB Collection ID)",
+    "VideoDB key",
+    "OpenAI key"
+  ],
+  "requiredInputs": [
+    "Loaded video",
+    "VideoDB key",
+    "OpenAI key",
+    "Active plan"
+  ],
+  "optionalInputs": [
+    "Command text",
+    "Extra fields",
+    "MuAPI key for some actions"
+  ],
   "inputDetails": [
     {
       "name": "Loaded video",
@@ -150,7 +198,11 @@
       "restrictions": "Required fields cannot be empty."
     }
   ],
-  "generationModes": ["Backend job agents (VideoDB + OpenAI)", "FFmpeg actions", "VideoDB timeline compile"],
+  "generationModes": [
+    "Backend job agents (VideoDB + OpenAI)",
+    "FFmpeg actions",
+    "VideoDB timeline compile"
+  ],
   "modeExplanations": [
     {
       "mode": "Backend job agents (VideoDB + OpenAI)",
@@ -352,7 +404,16 @@
     "Run one agent at a time and review the RESULT before the next.",
     "Use shorter videos for faster jobs."
   ],
-  "relatedStudios": ["render", "timeline", "videotools", "video-agent", "workbench", "lipsync", "avatar", "library"],
+  "relatedStudios": [
+    "render",
+    "timeline",
+    "videotools",
+    "video-agent",
+    "workbench",
+    "lipsync",
+    "avatar",
+    "library"
+  ],
   "relatedStudioGuidance": [
     {
       "studio": "render",

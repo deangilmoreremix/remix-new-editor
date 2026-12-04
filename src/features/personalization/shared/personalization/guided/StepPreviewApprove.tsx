@@ -26,6 +26,7 @@ import { chooseFinalOutputPath } from '../finalOutput'
 import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
+import { PersonalizationOptions } from './PersonalizationOptions'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -198,6 +199,8 @@ export function StepPreviewApprove(): React.JSX.Element {
         <BeforeAfterPreview inputProps={inputProps} defaultMode="toggle" />
       </div>
 
+      <PersonalizationOptions mode="review" />
+
       {/* ── Quick adjustments ───────────────────────────────────────────── */}
       <div style={panelStyle}>
         <h3 style={{ margin: '0 0 10px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>
@@ -305,6 +308,7 @@ export function StepPreviewApprove(): React.JSX.Element {
       <OverlayEditor
         inputProps={inputProps}
         liveStage
+        showOptionPanels={false}
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 

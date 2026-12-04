@@ -174,6 +174,9 @@ const triggerBtn = document.createElement('button');
     browsePexelsVideos({
       title: 'Select Source Video',
       studioName: 'Video Tools Studio',
+      button: pexelsVideoBtn,
+      attribution: 'pexels-tools-attribution',
+      onRemove: () => videoPicker.clear(),
       onSelect: (asset) => {
         uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
         // Pexels videos are not Asset Library rows — drop any previously

@@ -60,11 +60,16 @@ interface Props {
   onAdd: (item: StockItem, kind: StockKind) => Promise<void | string> | void | string;
   /** Generate AI media from a prompt and add it at the playhead. */
   /** Resolves with an optional warning to show instead of the plain success message (e.g. no durable copy could be saved). */
-  onGenerate: (prompt: string, kind: StockKind, aspect: AiAspect, onProgress: (msg: string) => void, opts: AiOptions) => Promise<void | string>;
+  onGenerate?: (prompt: string, kind: StockKind, aspect: AiAspect, onProgress: (msg: string) => void, opts: AiOptions) => Promise<void | string>;
   /** The project's media pool (AI-generated assets are listed first). */
-  assets: Asset[];
+  assets?: Asset[];
   /** Put an existing pool asset on the timeline at the playhead. */
-  onAddAsset: (asset: Asset) => void;
+  onAddAsset?: (asset: Asset) => void;
+  /** Free stock only (Pexels + Pixabay): no AI tab. Used outside the timeline, e.g. the personalization modal. */
+  stockOnly?: boolean;
+  /** With `stockOnly`: restrict to photos or footage (default: both). */
+  kinds?: StockKind[];
+  title?: string;
 }
 
 const MODAL_TITLE = 'Add media to timeline';
@@ -84,18 +89,21 @@ function Pill({ on, glyph, text, count, onClick, testId, title, role = 'tab', se
   );
 }
 
-export function StockMediaPopup({ onClose, onAdd, onGenerate, assets, onAddAsset }: Props) {
+const NO_ASSETS: Asset[] = [];
+export function StockMediaPopup({ onClose, onAdd, onGenerate, assets = NO_ASSETS, onAddAsset, stockOnly = false, kinds, title }: Props) {
+  const allowedKinds: StockKind[] = stockOnly && kinds?.length ? kinds : ['videos', 'images'];
   const search = useMemo(() => createStockSearch({
     pixabay: { searchImages: searchPixabayImages, searchVideos: searchPixabayVideos },
     pexels: { searchPhotos: searchPexelsPhotos, searchVideos: searchPexelsVideos },
   }) as Search, []);
-  const [source, setSource] = useState<MediaSource>('ai');
-  const [kind, setKind] = useState<StockKind>('videos');
+  const [source, setSource] = useState<MediaSource>(stockOnly ? 'pexels' : 'ai');
+  const [kind, setKind] = useState<StockKind>(allowedKinds[0]);
   const [groupId, setGroupId] = useState<string>('all');
-  const [catId, setCatId] = useState<string | null>(null);
-  const [topic, setTopic] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
-  const [draft, setDraft] = useState('');
+  const firstCat = MEDIA_GROUPS[0].categories[0];
+  const [catId, setCatId] = useState<string | null>(stockOnly ? firstCat.id : null);
+  const [topic, setTopic] = useState<string | null>(stockOnly ? firstCat.topics[0] : null);
+  const [query, setQuery] = useState(stockOnly ? firstCat.topics[0] : '');
+  const [draft, setDraft] = useState(stockOnly ? firstCat.topics[0] : '');
   // `for` records which tab (source:kind) the items were fetched for, so results never show or import under a different media type.
   const [fetched, setFetched] = useState<{ loading: boolean; items: StockItem[]; error: string | null; for: string; page: number; more: boolean; loadingMore: boolean }>({ loading: false, items: [], error: null, for: '', page: 1, more: false, loadingMore: false });
   const [ai, setAi] = useState<AiOptions>(DEFAULT_AI_OPTIONS);
@@ -191,7 +199,7 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets, onAddAsset
       .catch((e: unknown) => { if (mine === seq.current) { setFetched((f) => ({ ...f, loadingMore: false })); setAddError(e instanceof Error ? e.message : 'Could not load more results.'); } });
   };
   const generate = async () => {
-    if (gen.busy || !prompt.trim()) return;
+    if (!onGenerate || gen.busy || !prompt.trim()) return;
     setGen({ busy: true, msg: 'Submitting…', error: null });
     try {
       const note = await onGenerate(prompt.trim(), kind, aspect, (msg) => setGen((g) => ({ ...g, msg })), ai);
@@ -210,8 +218,8 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets, onAddAsset
   return (
     <div ref={wrapRef} style={{ display: 'contents' }} onKeyDown={(e) => { e.stopPropagation(); trapTab(e); }}>
       <ModalShell
-        title={MODAL_TITLE}
-        subtitle="Generate AI videos and images, or add free Pexels and Pixabay footage and photos. Click one to place it at the playhead."
+        title={title ?? (stockOnly ? 'Free stock media' : MODAL_TITLE)}
+        subtitle={stockOnly ? 'Free Pexels and Pixabay footage and photos. Click one to use it.' : 'Generate AI videos and images, or add free Pexels and Pixabay footage and photos. Click one to place it at the playhead.'}
         icon="＋"
         ariaLabel="AI and stock media"
         closeLabel="Close media browser"
@@ -221,7 +229,7 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets, onAddAsset
         onClose={onClose}
         toolbar={(
           <div className="cg-seg cg-seg--wrap" role="tablist" aria-label="Media">
-            {TABS.map(([id, k], i) => (
+            {TABS.filter(([, k]) => allowedKinds.includes(k)).map(([id, k], i) => (
               <span key={`${id}-${k}`} style={{ display: 'contents' }}>
                 {k === 'videos' && i > 0 && <span aria-hidden="true" className="cg-seg__sep" />}
                 <Pill seg on={source === id && kind === k} glyph={k === 'videos' ? '▶' : '▦'} text={`${sourceText[id]} ${k}`} testId={`tab-${id}-${k}`}
@@ -232,7 +240,7 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets, onAddAsset
         )}
         footer={(
           <>
-            <span>{SOURCE_NOTE[source]}</span>
+            <span>{stockOnly ? 'Free stock footage and photos. Click a card to use it.' : SOURCE_NOTE[source]}</span>
             {source !== 'ai' && <span className="cg-stock__credit">{kind === 'videos' ? 'Videos' : 'Photos'} from <a href={home[source] || '#'} target="_blank" rel="noopener noreferrer">{sourceLabel}</a>.</span>}
             <span className="cg-modal__footer-spacer" />
             <span className="cg-kbd" aria-hidden="true">Esc</span>
@@ -246,11 +254,11 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets, onAddAsset
           </div>
 
           <div role="tablist" aria-label="Groups" className="cg-chips">
-            {(['videos', 'images'] as StockKind[]).map((k) => (
+            {!stockOnly && (['videos', 'images'] as StockKind[]).map((k) => (
               <Pill key={`ai-${k}`} on={source === 'ai' && kind === k} glyph="✦" text={`AI ${k}`} testId={`pill-ai-${k}`} title={`Generate or reuse AI ${k}`}
                 count={aiAll.filter((a) => a.type === (k === 'videos' ? 'video' : 'image')).length} onClick={() => openTab('ai', k)} />
             ))}
-            <span aria-hidden="true" className="cg-chips__sep" />
+            {!stockOnly && <span aria-hidden="true" className="cg-chips__sep" />}
             <Pill on={groupId === 'all'} glyph="▦" text="All" count={MEDIA_CATEGORIES.length} testId="group-all" onClick={() => pickGroup('all')} />
             {MEDIA_GROUPS.map((g) => <Pill key={g.id} on={groupId === g.id} glyph={g.glyph} text={g.label} count={g.categories.length} testId={`group-${g.id}`} onClick={() => pickGroup(g.id)} />)}
           </div>
@@ -308,7 +316,7 @@ export function StockMediaPopup({ onClose, onAdd, onGenerate, assets, onAddAsset
           <div className="cg-grid cg-stock__grid">
             {source === 'ai' ? (
               aiAssets.length ? aiAssets.map((a) => (
-                <Card key={a.id} testId={`ai-${a.id}`} badge={`AI ${a.type}`} title={a.name} meta={`${a.type === 'video' ? `${Math.round(a.duration || 0)}s · ` : ''}${String((a.metadata as Record<string, unknown> | undefined)?.aspect ?? '16:9')}`} thumb={a.thumbnailUrl || (a.type === 'image' ? a.url : '')} onClick={() => onAddAsset(a)} />
+                <Card key={a.id} testId={`ai-${a.id}`} badge={`AI ${a.type}`} title={a.name} meta={`${a.type === 'video' ? `${Math.round(a.duration || 0)}s · ` : ''}${String((a.metadata as Record<string, unknown> | undefined)?.aspect ?? '16:9')}`} thumb={a.thumbnailUrl || (a.type === 'image' ? a.url : '')} onClick={() => onAddAsset?.(a)} />
               )) : <span className="cg-empty cg-stock__wide">Nothing generated yet. Describe something above and press Generate. Anything you create in Spaces, Studio or the Director also shows up here.</span>
             ) : state.error ? <span role="alert" className="cg-error cg-stock__wide">{state.error}</span>
               : !state.loading && !state.items.length ? <span className="cg-empty cg-stock__wide">{query ? 'Nothing found. Try another search or category.' : 'Pick a category or search above.'}</span>

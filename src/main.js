@@ -24,6 +24,7 @@ import { mountAskSmartVideo } from './features/ask-smartvideo/AskSmartVideo.js';
 import { mountGenerationNotifications } from './components/studio/generationNotifications.js';
 import { mountStudioTooltips } from './components/studio/tooltipLayer.js';
 import { mountLandingPageButtons } from './components/studio/landingPageAttach.js';
+import { mountStaleVersionGuard } from './lib/staleVersion.js';
 import { ensureClerkLoaded } from './lib/clerkInit.js';
 import { perfMonitor } from './lib/performance.js';
 import { analytics } from './lib/analytics.js';
@@ -39,6 +40,10 @@ console.log('[App] Starting initialization...');
 
 // Track initialization performance
 const initStart = performance.now();
+
+// A tab from before a deploy: "SmartVid was updated. Reload" instead of dead buttons. Mounted here, before any page
+// branch (public pages, sign-in/account pages, the app), so every page gets it.
+mountStaleVersionGuard();
 
 // Global error handlers for uncaught exceptions
 window.addEventListener('error', (event) => {
@@ -88,7 +93,15 @@ window.addEventListener('unhandledrejection', (event) => {
 // Service worker registration for offline support (production)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(err => {
+    navigator.serviceWorker.register('/sw.js').then((reg) => {
+      // A new version of the worker takes over by itself (it skips waiting); tell the person to refresh to get the matching page code.
+      reg.addEventListener('updatefound', () => {
+        const next = reg.installing;
+        next?.addEventListener('statechange', () => {
+          if (next.state === 'installed' && navigator.serviceWorker.controller) showToast('A new version is available. Refresh the page to update.', 'info', 10000);
+        });
+      });
+    }).catch(err => {
       console.log('[SW] Registration failed:', err);
     });
   });

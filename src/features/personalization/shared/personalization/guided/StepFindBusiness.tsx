@@ -12,6 +12,7 @@ import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from '../Discovered
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { SocialIcons } from '../SocialIcons'
 import { foundSocialLinks } from './foundSocialLinks'
+import { BusinessDetailsCard, BusinessEnrichmentDetail, CsvImportButton, EnhancingNote } from '../FinderEnhancements'
 
 // Simple mode has no client-asset section cards on screen, so the grid shows
 // its own drop zones; dropping an asset imports it into that section.
@@ -61,6 +62,9 @@ export function StepFindBusiness({
     assets,
     businessSearchMode,
     businessSearchResults = [],
+    businessSearchQuery,
+    businessEnhancing = false,
+    importBusinessRecords,
     businessSearchError,
     selectedBusiness,
     businessResearch,
@@ -172,7 +176,7 @@ export function StepFindBusiness({
       <div>
         <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: C.text }}>Find your business</h2>
         <p style={{ margin: '4px 0 0', color: C.muted, fontSize: 12, lineHeight: 1.55 }}>
-          Search for your business, enter its website, or pick a saved profile. SmartVideo GO AI uses what your
+          Search for your business, enter its website, or pick a saved profile. SmartVid AI uses what your
           business already has — logo, photos and details — to brand your video.
         </p>
       </div>
@@ -256,28 +260,36 @@ export function StepFindBusiness({
           <p style={{ margin: '10px 0 0', color: C.danger, fontSize: 11 }}>{businessSearchError}</p>
         )}
 
+        <EnhancingNote enhancing={businessEnhancing} />
+        {importBusinessRecords && businessSearchResults.length > 0 && (
+          <div style={{ marginTop: 8 }}>
+            <CsvImportButton onImport={importBusinessRecords} category={businessSearchQuery?.niche} />
+          </div>
+        )}
+
         {businessSearchResults.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+          <div className="grid grid-cols-1 md:grid-cols-2" data-testid="pz-guided-results" style={{ gap: 6, marginTop: 10 }}>
             {businessSearchResults.slice(0, 8).map((business) => {
               const active = selectedBusiness?.id === business.id
               return (
-                <div key={business.id} style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <div key={business.id} style={{ ...softPanelStyle, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 12px' }}>
                   <div style={{ flex: 1, minWidth: 180 }}>
                     <div style={{ color: C.text, fontSize: 13, fontWeight: 700 }}>{businessLabel(business)}</div>
-                    <div style={{ color: C.muted, fontSize: 11, marginTop: 2 }}>
-                      {[business.category, [business.city, business.region].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
+                    <div style={{ color: C.muted, fontSize: 11, marginTop: 1 }}>
+                      {[business.category, [business.city, business.region].filter(Boolean).join(', '), business.phone].filter(Boolean).join(' · ')}
                     </div>
-                    {business.phone && <div style={{ color: C.muted2, fontSize: 11 }}>{business.phone}</div>}
+                    <BusinessEnrichmentDetail business={business} />
                     {!isOwnedWebsite(business.website) && (business.facebook || business.instagram || business.website) && (
                       <div style={{ color: C.muted2, fontSize: 11 }}>Social page only — we'll look for its website</div>
                     )}
                     {business.ownership && (
-                      <div style={{ marginTop: 4 }}>
+                      <div style={{ marginTop: 3 }}>
                         <span style={ownershipBadgeStyle(business.ownership)}>
                           {ownershipLabel(business.ownership)}
                         </span>
                       </div>
-                    )}                  </div>
+                    )}
+                  </div>
                   <button
                     type="button"
                     onClick={() => selectBusiness(business)}
@@ -434,6 +446,7 @@ export function StepFindBusiness({
           {discoveryError && discoveredCount === 0 && (
             <p role="alert" style={{ margin: '0 0 10px', color: C.danger, fontSize: 12 }}>{discoveryError}</p>
           )}
+          {selectedBusiness && <BusinessDetailsCard business={selectedBusiness} client={clientForm} />}
           <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: 10 }}>
             {businessName && (
               <div>

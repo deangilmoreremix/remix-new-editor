@@ -50,7 +50,7 @@ export function toJobRow({ jobs, mediaUrl, mediaType, caption, hashtags = [], st
     time_zone: timeZone || null,
     status: 'scheduled',
     auto_publish: true,
-    jobs: jobs.map((j) => ({ platform: j.platform, account_id: Number(j.account_id), payload: j.payload })),
+    jobs: jobs.map((j) => ({ platform: j.platform, account_id: Number(j.account_id), payload: j.payload, ...(j.thumbnail_url ? { thumbnail_url: j.thumbnail_url } : {}) })),
   };
 }
 

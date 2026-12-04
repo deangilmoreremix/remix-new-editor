@@ -41,3 +41,14 @@ re-check its notices and keep any required attribution and distribution terms.
   Media tools > Local AI (name, size, licence and source URL are shown there). Verified licences: Whisper (Apache-2.0 on the model card of
   `openai/whisper-*`), CLIP ViT-B/32 (`Xenova/clip-vit-base-patch32`, MIT), SmolVLM-256M-Instruct (Apache-2.0). FreeCut's LFM2.5-VL captioner
   (LFM Open License v1.0, revenue-limited commercial use) is listed but disabled. Details: `docs/stage-11/PORT_I1_REPORT.md`.
+
+## Email provider merge-tag list (Email tab / Share panel)
+
+Providers marked "More providers (not checked)" in the email picker were imported from the provider list in
+`lib/constants/campaigns/email-providers.js` of the upstream editor, <https://github.com/strategic-limited/remix-new-editor>
+(author "Digital Strategies"; its `package.json` declares the ISC license, and the repository has no LICENSE file).
+Only provider names and merge-tag syntax (opening/closing characters and the first name / last name / email fields) were
+used. These entries have not been checked against the vendors' own documentation. The providers marked as checked were
+written from vendor documentation instead.
+
+The ISC license requires this notice to be kept with copies of the covered material.

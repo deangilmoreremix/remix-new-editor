@@ -99,12 +99,11 @@ import { EnhancedRecorderModal } from './modals/EnhancedRecorderModal.jsx';
 import { TemplateGeneratorModal } from './modals/TemplateGeneratorModal.jsx';
 import { TemplatePreviewModal } from './modals/TemplatePreviewModal.jsx';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
-import { EmailCampaignModal } from './modals/EmailCampaignModal.jsx';
+import * as shareEmail from '../lib/editor/publish/shareEmailBridge.js';
 import { UrlVideoModal } from './modals/UrlVideoModal.jsx';
 import { PageShotModal } from './modals/PageShotModal.jsx';
 import { ContactImporterModal } from './modals/ContactImporterModal.jsx';
 import { AIVideoCreator } from './modals/AIVideoCreator.jsx';
-import { VideoPersonalizationHub } from './modals/VideoPersonalizationHub.jsx';
 import { LandingPageBuilder } from './modals/LandingPageBuilder.jsx';
 import { LeadGeneratorModal } from './modals/LeadGeneratorModal.jsx';
 import { RetakePanel } from './RetakePanel.jsx';
@@ -6360,14 +6359,14 @@ export function TimelineEditorPage() {
           } catch { /* the /watch/<id> link always works */ }
           showToast('Published — copy the link to share it', 'success');
           captureProjectThumbnail();
-          return { ...(await pub.getMyVideo(client, id).catch(() => info)), published: true };
+          return { ...shareEmail.remember(pub, await pub.getMyVideo(client, id).catch(() => info)), published: true };
         },
         guest: isGuest,
         async saveLink({ business, slug }) {
           const client = await publishOwnerClient();
           if (business) await pub.claimBusinessSlug(client, business);
           await pub.setVideoSlug(client, videoId(), slug);
-          return pub.getMyVideo(client, videoId());
+          return shareEmail.remember(pub, await pub.getMyVideo(client, videoId()));
         },
         async setPrivacy(privacy) { await pub.setVideoPrivacy(await publishOwnerClient(), videoId(), privacy); },
         async listRevisions() { return pub.listRevisions(await publishOwnerClient(), videoId()); },
@@ -6380,6 +6379,7 @@ export function TimelineEditorPage() {
           return Array.isArray(leads) ? leads.length : null;
         },
         copy: (text) => navigator.clipboard.writeText(text),
+        ...shareEmail.panelOptions({ pub, tokens: () => projectTokens(state.tracks), client: publishOwnerClient, videoId }),
         personalLinks: (link) => {
           const tokens = projectTokens(state.tracks);
           const contacts = listContactProfiles(contactStore);
@@ -7767,19 +7767,8 @@ export function TimelineEditorPage() {
       }
     }
 
-    function openEmailCampaignModal(state, showToast) {
-      try {
-        const modal = new EmailCampaignModal({
-          projectData: state,
-          onComplete: (result) => {
-          },
-          onError: (error) => console.log(`Email campaign creation failed: ${error}`, 'error')
-        });
-        modal.open();
-      } catch (error) {
-        console.error('Email campaign creation failed:', error);
-        showToast(`Email campaign creation failed: ${error.message || error}`, 'error');
-      }
+    function openEmailCampaignModal() {
+      openPanel('sharePanel'); // the Share panel holds the email links (merge-tag link, recipient list, per-contact links)
     }
 
     function openUrlVideoModal(state, showToast) {
@@ -7828,28 +7817,27 @@ export function TimelineEditorPage() {
       }
     }
 
+    // Opens the same personalization modal Video Studio opens (shared mount),
+    // loaded with the most recently generated video when there is one.
     function openVideoPersonalizationHubModal(state, showToast) {
-      try {
-        const modal = new VideoPersonalizationHub({
-          preloadedVideo: state.lastGeneratedVideo, // Pass any recently generated video
-          onComplete: (result) => {
-            // After personalization, offer landing page builder
-            if (result && result.generations && result.generations.length > 0) {
-              setTimeout(() => {
-                setTimeout(() => {
-                  openLandingPageBuilderModal(state, showToast);
-                }, 1500);
-              }, 1000);
-            } else {
-            }
-          },
-          onError: (error) => console.log(`Personalization Suite error: ${error}`, 'error')
-        });
-        modal.open();
-      } catch (error) {
-        console.error('Personalization Suite error:', error);
-        showToast(`Personalization Suite error: ${error.message || error}`, 'error');
-      }
+      const last = state.lastGeneratedVideo;
+      const mediaUrl = typeof last === 'string' ? last : (last?.src || last?.url || '');
+      import('../features/personalization/mount.jsx').then((m) => m.openPersonalization({
+        studioId: 'timeline',
+        studioName: 'Timeline Editor',
+        appId: 'ai-video-agent',
+        mediaUrl: /^(blob:|data:)/i.test(mediaUrl) ? '' : mediaUrl,
+        mediaType: mediaUrl ? 'video' : undefined,
+        onComplete: (completion) => {
+          // After personalization, offer the landing page builder
+          if (completion && (completion.overlay || completion.outputs?.videos?.length || completion.outputs?.images?.length)) {
+            setTimeout(() => openLandingPageBuilderModal(state, showToast), 2500);
+          }
+        },
+      })).catch((error) => {
+        console.error('Personalization error:', error);
+        showToast(`Personalization error: ${error.message || error}`, 'error');
+      });
     }
 
     // Make personalization modal accessible globally for toast integration

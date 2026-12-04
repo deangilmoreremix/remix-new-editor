@@ -1,12 +1,14 @@
-import { guideHrefFor } from '../guideLinks.js';
+import { ALL_APPS, APP_COUNT } from '../appsData.js';
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 // Six Creative Engines Section - Animated with parallax and hover effects
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ENGINE_CLIPS = {
   create: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
-  enhance: ['c11-vfx-effects', 'AI VFX and Effects studios'],
+  enhance: ['c11c-effects', 'Effects Studio'],
   produce: ['c06-director', 'The Director studio'],
   localize: ['c10-lip-sync', 'Lip Sync Studio'],
+  automate: ['c13-video-agent', 'The Video Agent studio'],
   scale: ['c12-templates', 'The template library']
 };
 
@@ -18,7 +20,7 @@ export function SixEnginesSection() {
       description: 'Start from scratch with AI-powered generation',
       icon: '🎨',
       gradient: 'from-cyan-500 to-cyan-400',
-      apps: ['Image', 'Video', 'Cinema Studio', 'Character', 'Influencer', 'Commercial'],
+      appIds: ['image', 'video', 'cinema', 'character', 'influencer', 'commercial'],
       color: 'cyan'
     },
     {
@@ -27,7 +29,7 @@ export function SixEnginesSection() {
       description: 'Transform and improve existing content',
       icon: '✨',
       gradient: 'from-emerald-500 to-emerald-400',
-      apps: ['Effects', 'VFX', 'AI-VFX', 'Motion', 'Upscale', 'Edit'],
+      appIds: ['effects', 'ai-vfx', 'animate', 'upscale', 'edit'],
       color: 'emerald'
     },
     {
@@ -36,7 +38,7 @@ export function SixEnginesSection() {
       description: 'Plan, structure, and assemble projects',
       icon: '🎬',
       gradient: 'from-purple-500 to-purple-400',
-      apps: ['Storyboard', 'Director', 'Timeline', 'Render', 'Video Tools', 'Audio'],
+      appIds: ['storyboard', 'director', 'timeline', 'videotools', 'audio', 'workbench'],
       color: 'purple'
     },
     {
@@ -45,7 +47,7 @@ export function SixEnginesSection() {
       description: 'Adapt content for global audiences',
       icon: '🌍',
       gradient: 'from-pink-500 to-pink-400',
-      apps: ['Dubbing', 'Lip Sync', 'Avatar', 'TikTok', 'Social Content'],
+      appIds: ['lipsync', 'avatar', 'personalizer'],
       color: 'pink'
     },
     {
@@ -54,7 +56,7 @@ export function SixEnginesSection() {
       description: 'Streamline workflows with AI assistance',
       icon: '🤖',
       gradient: 'from-yellow-500 to-yellow-400',
-      apps: ['Animation Agent', 'Agents', 'Assist', 'Chat'],
+      appIds: ['video-agent', 'motion-director', 'outreach', 'smartwarmupai', 'website-builder'],
       color: 'yellow'
     },
     {
@@ -63,10 +65,15 @@ export function SixEnginesSection() {
       description: 'Manage, reuse, and grow your creative assets',
       icon: '📊',
       gradient: 'from-indigo-500 to-indigo-400',
-      apps: ['Templates', 'Explore', 'Library', 'Community', 'Training'],
+      appIds: ['templates', 'cinema-template', 'library', 'content-library', 'academy'],
       color: 'indigo'
     }
   ];
+
+  // Each engine lists studio ids; resolve them against the shared app list (built from the side menu) so a
+  // studio removed from the menu drops out of its chips. Kept inside this function, not at module scope.
+  const catalog = new Map(ALL_APPS.map((app) => [app.id, app]));
+  for (const engine of engines) engine.apps = engine.appIds.map((id) => catalog.get(id)).filter(Boolean);
 
   const section = document.createElement('section');
   section.className = 'py-20 px-4 bg-[#05070b] relative overflow-hidden';
@@ -135,14 +142,14 @@ export function SixEnginesSection() {
               <!-- App Tags with stagger animation -->
               <div class="flex flex-wrap gap-2">
                 ${engine.apps.map((app, i) => {
-                  const href = guideHrefFor(app);
+                  const href = app.href;
                   const tag = href ? 'a' : 'span';
                   return `
-                  <${tag} ${href ? `href="${href}" title="${app} feature guide"` : ''}
+                  <${tag} ${href ? `href="${esc(href)}" title="${esc(app.title)} feature guide"` : ''}
                     class="engine-app-tag text-xs px-2 py-1 bg-white/5 rounded-full text-gray-300 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300${href ? ' hover:text-[#d9ff00] hover:bg-white/10' : ''}"
                     style="transition-delay: ${i * 50}ms;"
                   >
-                    ${app}
+                    ${esc(app.title)}
                   </${tag}>`;
                 }).join('')}
               </div>
@@ -161,7 +168,7 @@ export function SixEnginesSection() {
         <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div class="stat-item group">
               <div class="text-3xl md:text-4xl font-black text-cyan-400 mb-2 relative">
-                <span class="counter-number" data-target="34">0</span>
+                <span class="counter-number" data-target="${APP_COUNT}">0</span>
               <div class="absolute -inset-2 bg-cyan-400/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity"></div>
             </div>
             <div class="text-gray-400 text-sm">AI Creative Apps</div>

@@ -1,4 +1,6 @@
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
+import { APP_COUNT } from '../appsData.js';
+import { openDemoReelModal } from './DemoReelModal.js';
 // Hero Section - Smart Video AI Studio
 // Cinematic design with direct-response positioning and premium motion
 
@@ -82,7 +84,7 @@ export function HeroSection() {
       <div class="hero-stats flex flex-wrap justify-center gap-8 md:gap-12 text-sm" role="region" aria-labelledby="stats-heading">
         <h2 id="stats-heading" class="sr-only">Platform Statistics</h2>
         <div class="stat-item text-center transform hover:scale-110 transition-transform duration-200">
-          <div class="text-cyan-400 font-bold text-2xl md:text-3xl mb-1">34</div>
+          <div class="text-cyan-400 font-bold text-2xl md:text-3xl mb-1">${APP_COUNT}</div>
           <div class="text-gray-400">AI Creative Apps</div>
         </div>
         <div class="stat-item text-center transform hover:scale-110 transition-transform duration-200">
@@ -175,7 +177,10 @@ export function HeroSection() {
   `;
 
   // Animate studio thumbnails on scroll
+  // These timers can fire after the visitor has left the landing page (a signed-in visitor is sent on
+  // to the app): do nothing once the hero is no longer on the page.
   setTimeout(() => {
+    if (!section.isConnected || typeof IntersectionObserver === 'undefined') return;
     const thumbObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -192,16 +197,13 @@ export function HeroSection() {
 
   // Typewriter effect for headline
   setTimeout(() => {
-    const parts = [
-      document.getElementById('headline-part-1'),
-      document.getElementById('headline-part-2'),
-      document.getElementById('headline-part-3'),
-      document.getElementById('headline-part-4'),
-      document.getElementById('headline-part-5')
-    ];
+    if (!section.isConnected) return;
+    // Looked up inside this hero, not the whole page, so a missing part is skipped instead of throwing.
+    const parts = [1, 2, 3, 4, 5].map((n) => section.querySelector(`#headline-part-${n}`)).filter(Boolean);
     let delay = 0;
-    parts.forEach((part, index) => {
+    parts.forEach((part) => {
       setTimeout(() => {
+        if (!part.isConnected) return;
         part.style.opacity = '1';
         part.style.transform = 'translateY(0)';
         part.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
@@ -213,15 +215,20 @@ export function HeroSection() {
   const secondaryButton = section.querySelector('.cta-secondary');
   if (secondaryButton) {
     secondaryButton.addEventListener('click', () => {
+      // Fallback if the reel cannot be loaded: jump to the showcase section instead.
       const scrollToShowcase = () => {
         const target = document.getElementById('made-with-smartvideo');
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       };
-      scrollToShowcase();
-      setTimeout(scrollToShowcase, 400);
-      setTimeout(scrollToShowcase, 1200);
+      openDemoReelModal(secondaryButton, {
+        onUnavailable: () => {
+          scrollToShowcase();
+          setTimeout(scrollToShowcase, 400);
+          setTimeout(scrollToShowcase, 1200);
+        },
+      });
     });
   }
 

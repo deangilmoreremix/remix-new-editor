@@ -429,7 +429,7 @@
   "smart-video-scheduler": {
     "features": {
       "calendar-tab": "/guides/smart-video-scheduler/calendar-tab.webp",
-      "schedule-tab": "/guides/smart-video-scheduler/schedule-tab.webp",
+      "publish-tab": "/guides/smart-video-scheduler/publish-tab.webp",
       "analytics-tab": "/guides/smart-video-scheduler/analytics-tab.webp"
     },
     "overview": "/guides/smart-video-scheduler/overview.webp"
@@ -569,8 +569,7 @@
       "import-media-files": "/guides/timeline-editor/import-media-files.webp",
       "export-tab": "/guides/timeline-editor/export-tab.webp",
       "export-fcpxml": "/guides/timeline-editor/export-fcpxml.webp",
-      "leads-tab": "/guides/timeline-editor/leads-tab.webp",
-      "classic-editor-ai-assistant-chat": "/guides/timeline-editor/classic-editor-ai-assistant-chat.webp"
+      "leads-tab": "/guides/timeline-editor/leads-tab.webp"
     },
     "overview": "/guides/timeline-editor/overview.webp"
   },
@@ -719,5 +718,18 @@
       "burn-captions": "/guides/zack-d-studio/burn-captions.webp"
     },
     "overview": "/guides/zack-d-studio/overview.webp"
+  },
+  "video-analytics-retarget": {
+    "features": {
+      "get-a-video-to-publish-the-timeline-editor": "/guides/video-analytics-retarget/get-a-video-to-publish-the-timeline-editor.webp",
+      "get-a-video-to-publish-from-the-library-or-a-studio": "/guides/video-analytics-retarget/get-a-video-to-publish-from-the-library-or-a-studio.webp",
+      "get-a-video-to-publish-from-a-video-page": "/guides/video-analytics-retarget/get-a-video-to-publish-from-a-video-page.webp",
+      "publish-with-retarget-on": "/guides/video-analytics-retarget/publish-with-retarget-on.webp",
+      "choose-when-you-are-alerted": "/guides/video-analytics-retarget/choose-when-you-are-alerted.webp",
+      "what-a-viewer-sees-and-what-is-recorded": "/guides/video-analytics-retarget/what-a-viewer-sees-and-what-is-recorded.webp",
+      "analytics-and-retarget-recommendations": "/guides/video-analytics-retarget/analytics-and-retarget-recommendations.webp",
+      "alerts-and-audience-insights": "/guides/video-analytics-retarget/alerts-and-audience-insights.webp"
+    },
+    "overview": "/guides/video-analytics-retarget/overview.webp"
   }
 }

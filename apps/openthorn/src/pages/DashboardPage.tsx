@@ -7,6 +7,7 @@ import { usePageTitle } from '../lib/usePageTitle'
 import type { AgentThinkingLevel } from '../lib/agent-thinking'
 import DashboardSidebar, { type ProjectFilter, type SidebarNotification } from '../components/DashboardSidebar/DashboardSidebar'
 import PromptInput from '../components/PromptInput/PromptInput'
+import type { PromptAttachments } from '../lib/attachments'
 import FloatingParticles from '../components/FloatingParticles/FloatingParticles'
 import { shouldShowQuickstart } from '../lib/quickstart'
 import { startDashboardTour } from '../lib/dashboard-tour'
@@ -375,6 +376,7 @@ export default function DashboardPage() {
     prompt: string,
     selectedModel: SelectedModel | null,
     thinkingLevel: AgentThinkingLevel,
+    attachments?: PromptAttachments,
   ): Promise<boolean> => {
     if (!selectedModel) {
       setModelError(true)
@@ -413,7 +415,7 @@ export default function DashboardPage() {
     }
 
     navigate(`/projects/${projectId}`, {
-      state: { prompt, title, selectedModel, thinkingLevel },
+      state: { prompt, title, selectedModel, thinkingLevel, images: attachments?.images, displayPrompt: attachments?.displayPrompt },
     })
     return true
   }, [navigate, user])

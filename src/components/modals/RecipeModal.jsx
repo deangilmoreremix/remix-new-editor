@@ -42,6 +42,8 @@ export class RecipeModal extends BaseModal {
     this.referenceName = '';
     this.referenceStatus = '';
     this.referenceError = '';
+    // Bumped on every change to the reference image (upload, paste, remove) so a slower, older upload can never overwrite a newer choice.
+    this._refSeq = 0;
     this.studio = options.studio || 'image';
     this.runs = {};
     this._abort = null;
@@ -163,6 +165,7 @@ export class RecipeModal extends BaseModal {
       // panel mid-typing (a re-render would drop the click on a button that
       // only becomes enabled when the field loses focus).
       refUrl.oninput = (e) => {
+        this._refSeq += 1;
         const v = String(e.target.value || '').trim();
         const ok = /^https?:\/\//i.test(v);
         this.referenceUrl = ok ? v : '';
@@ -175,6 +178,7 @@ export class RecipeModal extends BaseModal {
     }
     root.querySelectorAll('[data-action="clear-reference"]').forEach(btn => {
       btn.onclick = () => {
+        this._refSeq += 1;
         this.referenceUrl = '';
         this.referenceName = '';
         this.referenceStatus = '';
@@ -195,6 +199,7 @@ export class RecipeModal extends BaseModal {
   }
 
   _setReferenceUrl(value) {
+    this._refSeq += 1;
     const url = String(value || '').trim();
     if (!url) {
       this.referenceUrl = '';
@@ -215,19 +220,29 @@ export class RecipeModal extends BaseModal {
   }
 
   async _uploadReference(file) {
+    const seq = ++this._refSeq;
     this.referenceUrl = '';
     this.referenceName = file.name;
     this.referenceStatus = 'uploading';
     this.referenceError = '';
     this._refresh();
+    let url = '';
+    let error = '';
     try {
-      const url = await muapi.uploadFile(file);
-      if (!url) throw new Error('The upload returned no link.');
+      url = await muapi.uploadFile(file);
+      if (!url) error = 'The upload returned no link.';
+    } catch (err) {
+      error = `Upload failed: ${err?.message || err}`;
+    }
+    // A newer upload, pasted link or removal happened while this one was in
+    // flight: its result is stale and must not replace the current choice.
+    if (seq !== this._refSeq) return;
+    if (error) {
+      this.referenceStatus = 'error';
+      this.referenceError = error;
+    } else {
       this.referenceUrl = url;
       this.referenceStatus = 'ready';
-    } catch (err) {
-      this.referenceStatus = 'error';
-      this.referenceError = `Upload failed: ${err?.message || err}`;
     }
     this._refresh();
   }

@@ -275,6 +275,11 @@ export interface PreviewInputProps {
    * Lets text scrims scale with how bright the footage is behind the text. Absent = default strength.
    */
   lumaSamples?: import('./placement/types').LumaSample[]
+  /**
+   * Viewing-only adjustments (Improve Picture, caption controls) set by the viewer of a Player. Never saved and never
+   * exported: see viewerOverride.ts. Absent = the composition renders exactly as it always has.
+   */
+  viewerOverride?: import('./viewerOverride').ViewerOverride
 }
 
 export const DEFAULT_PREVIEW_FPS = 30

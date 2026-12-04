@@ -156,7 +156,7 @@ describe('Preview step — voice, music and mix panels', () => {
   afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; });
   const open = (extra = {}) => {
     const m = new TemplateGeneratorModal({ defaultProvider: 'pixabay', templateCatalog: async () => { throw new Error('offline'); }, stockSearch: async () => ({ items: [], hasMore: false }), templateStore: createTemplateStore(memory()), ...extra });
-    m.open(); Object.assign(m.s, wizard()); m.s.started = true; m.s.step = STEPS.PREVIEW; m.ui.openPanels = { voice: true, mix: true }; m.paint();
+    m.open(); Object.assign(m.s, wizard()); m.s.started = true; m.s.step = STEPS.VOICE; m.ui.openPanels = { voice: true, mix: true }; m.paint();
     return m;
   };
 

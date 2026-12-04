@@ -4,6 +4,7 @@ import { ProjectCard } from './project-card';
 import type { ProjectMeta } from '../../electron.d';
 import { createAvailableProject, deleteAvailableProject, listAvailableProjects } from '@cinegen/lib/cloud/projects';
 import { PublishedOverview } from '@cinegen/components/overview/published-overview'; // [remix]
+import { HelpTooltipLayer } from '@cinegen/components/ui/help-tooltip-layer'; // [remix] hover help (with the demo clips) on the Project Manager too
 
 interface HomeViewProps {
   onOpenProject: (id: string, useSqlite: boolean) => void;
@@ -18,7 +19,9 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
   const [view, setView] = useState<'projects' | 'videos'>('projects'); // [remix] 'videos' = published videos overview
   useEffect(() => { // [remix] the header bell opens the overview on the project with unread alerts
     const open = () => setView('videos');
-    try { if (sessionStorage.getItem('remix_open_projects')) setView('videos'); } catch { /* ignore */ } // the overview clears the flag once it has shown the alerts
+    // The overview clears the flag once it has shown the alerts. A studio's Retarget button leaves the project to open under its own key:
+    // without this the page lands on "All projects" and the overview that reads that key is never shown.
+    try { if (sessionStorage.getItem('remix_open_projects') || sessionStorage.getItem('remix_open_retarget_project')) setView('videos'); } catch { /* ignore */ }
     window.addEventListener('remix:open-projects', open);
     return () => window.removeEventListener('remix:open-projects', open);
   }, []);
@@ -84,6 +87,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
 
   return (
     <div className="pm-backdrop">
+      <HelpTooltipLayer />
       <div className="pm-window">
 
         {/* ── Title bar ── */}
@@ -93,7 +97,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
               <button
                 className="pm-titlebar__dot pm-titlebar__dot--close"
                 onClick={() => { goTo('home'); }} /* [remix] leaves the editor */
-                title="Close"
+                title="Leave the editor"
               />
               <div className="pm-titlebar__dot pm-titlebar__dot--min" />
               <div className="pm-titlebar__dot pm-titlebar__dot--max" />
@@ -116,6 +120,8 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
             <button type="button" role="tab" aria-selected={view === 'videos'} className={`pm-toolbar__btn${view === 'videos' ? ' pm-toolbar__btn--active' : ''}`} onClick={() => setView('videos')} data-testid="home-view-videos" style={{ width: 'auto', padding: '0 10px' }}>Published &amp; analytics</button>
           </div>
           <div className="pm-toolbar__spacer" />
+          {/* [remix] The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
+          <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
           <div className="pm-toolbar__actions">
             <button
               className="pm-toolbar__btn"

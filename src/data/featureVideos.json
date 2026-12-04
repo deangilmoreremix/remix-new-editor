@@ -1,0 +1,145 @@
+{
+  "videos": {
+    "retarget-journey": {
+      "title": "Video Analytics and Retarget: the complete journey",
+      "description": "From a video file to what viewers did: split a video into scenes or start from your Library or a Video Page, publish with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. Eight steps in one video.",
+      "src": "/landing-videos/retarget-journey.mp4",
+      "poster": "/landing-videos/retarget-journey.poster.webp",
+      "seconds": 381
+    },
+    "before-editor-scenes": {
+      "title": "Get a video to publish: the Timeline Editor",
+      "description": "Start a project, add a video, drop it on the video track and split it into scenes with the Blade tool. Retarget needs at least two scenes, and the Publish tab says so until you have them. Then publish and map each scene.",
+      "src": "/landing-videos/before-1-editor-scenes.mp4",
+      "poster": "/landing-videos/before-1-editor-scenes.poster.webp",
+      "seconds": 63,
+      "group": "before"
+    },
+    "before-library-retarget": {
+      "title": "Get a video to publish: from the Library or a studio",
+      "description": "Open a finished video in your Library and press Retarget. A sample video stands in for a studio result in this recording. A single clip has no scenes, so you type its sections by time.",
+      "src": "/landing-videos/before-2-library-retarget.mp4",
+      "poster": "/landing-videos/before-2-library-retarget.poster.webp",
+      "seconds": 39,
+      "group": "before"
+    },
+    "before-video-page": {
+      "title": "Get a video to publish: from a Video Page",
+      "description": "Upload a video to a new Video Page, pick a design, then save and publish it. Turn Retarget on for the page's video, and it appears in Published & analytics.",
+      "src": "/landing-videos/before-3-video-page.mp4",
+      "poster": "/landing-videos/before-3-video-page.poster.webp",
+      "seconds": 65,
+      "group": "before"
+    },
+    "retarget-full": {
+      "title": "Video analytics and Retarget: the full walkthrough",
+      "description": "Publish a video with Retarget on, set when you are alerted, watch it as a viewer, then read the stats, the alert and the Audience view. All five steps in one video.",
+      "src": "/landing-videos/retarget-full.mp4",
+      "poster": "/landing-videos/retarget-full.poster.webp",
+      "seconds": 213,
+      "group": "retarget"
+    },
+    "retarget-attach": {
+      "title": "1. Publish with Retarget on",
+      "description": "Publish a video from the Published & analytics panel, then map its sections to products, services, pricing or a call to action so Retarget knows what each part is about.",
+      "src": "/landing-videos/retarget-01-attach.mp4",
+      "poster": "/landing-videos/retarget-01-attach.poster.webp",
+      "seconds": 52,
+      "group": "retarget"
+    },
+    "retarget-alert-level": {
+      "title": "2. Choose when you are alerted",
+      "description": "Set the High-interest threshold in Notifications. An alert fires when a viewing session's interest score reaches it. The default is 60.",
+      "src": "/landing-videos/retarget-02-alert-level.mp4",
+      "poster": "/landing-videos/retarget-02-alert-level.poster.webp",
+      "seconds": 20,
+      "group": "retarget"
+    },
+    "retarget-viewer": {
+      "title": "3. A viewer watches",
+      "description": "Anyone with the public link can watch, with no account. Plays, watch time and completion are recorded for the video's owner.",
+      "src": "/landing-videos/retarget-03-viewer.mp4",
+      "poster": "/landing-videos/retarget-03-viewer.poster.webp",
+      "seconds": 76,
+      "group": "retarget"
+    },
+    "retarget-stats": {
+      "title": "4. Read the analytics",
+      "description": "Overview shows plays, unique viewers, completion rate and average watch time. The Retarget tab turns the sections viewers watched into recommended follow-ups.",
+      "src": "/landing-videos/retarget-04-stats.mp4",
+      "poster": "/landing-videos/retarget-04-stats.poster.webp",
+      "seconds": 37,
+      "group": "retarget"
+    },
+    "retarget-alert-audience": {
+      "title": "5. Alerts and audience",
+      "description": "A high-interest alert names the viewer's strongest interest and its score. The Audience tab groups anonymous viewing sessions into segments and interests.",
+      "src": "/landing-videos/retarget-05-alert-audience.mp4",
+      "poster": "/landing-videos/retarget-05-alert-audience.poster.webp",
+      "seconds": 29,
+      "group": "retarget"
+    }
+  },
+  "pages": {
+    "video-analytics-retarget": [
+      "retarget-journey",
+      "retarget-full",
+      "before-editor-scenes",
+      "before-library-retarget",
+      "before-video-page",
+      "retarget-attach",
+      "retarget-alert-level",
+      "retarget-viewer",
+      "retarget-stats",
+      "retarget-alert-audience"
+    ],
+    "timeline-editor": [
+      "retarget-journey",
+      "retarget-full",
+      "before-editor-scenes",
+      "before-library-retarget",
+      "before-video-page",
+      "retarget-attach",
+      "retarget-alert-level",
+      "retarget-viewer",
+      "retarget-stats",
+      "retarget-alert-audience"
+    ],
+    "video-pages": [
+      "retarget-journey",
+      "retarget-full",
+      "before-editor-scenes",
+      "before-library-retarget",
+      "before-video-page",
+      "retarget-attach",
+      "retarget-alert-level",
+      "retarget-viewer",
+      "retarget-stats",
+      "retarget-alert-audience"
+    ],
+    "smartvid-studio": [
+      "retarget-journey",
+      "retarget-full",
+      "before-editor-scenes",
+      "before-library-retarget",
+      "before-video-page",
+      "retarget-attach",
+      "retarget-alert-level",
+      "retarget-viewer",
+      "retarget-stats",
+      "retarget-alert-audience"
+    ],
+    "library": [
+      "retarget-journey",
+      "retarget-full",
+      "before-editor-scenes",
+      "before-library-retarget",
+      "before-video-page",
+      "retarget-attach",
+      "retarget-alert-level",
+      "retarget-viewer",
+      "retarget-stats",
+      "retarget-alert-audience"
+    ]
+  }
+}

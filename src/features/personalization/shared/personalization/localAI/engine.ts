@@ -25,6 +25,12 @@ export interface ModelInfo {
  * and matches `WHISPER_MODELS` in `remotion/transcribe.js`.
  */
 export const WHISPER_MODEL_ID = 'onnx-community/whisper-tiny_timestamped'
+/** Word timing is better with the larger models (measured: tiny is ~0.4 s late on word starts, base/small ~0.25 s); the editor offers all three. */
+export const WHISPER_CHOICES: ReadonlyArray<{ id: string; label: string }> = [
+  { id: 'onnx-community/whisper-base_timestamped', label: 'Accurate timing (80 MB)' },
+  { id: 'onnx-community/whisper-tiny_timestamped', label: 'Fast (40 MB)' },
+  { id: 'onnx-community/whisper-small_timestamped', label: 'Best timing (250 MB)' },
+]
 const WHISPER_INFO: ModelInfo = {
   key: 'whisper', label: 'Speech to text (Whisper tiny)', feature: 'Writes captions from the video’s own sound', sizeMB: 40, license: 'MIT',
 }
@@ -104,7 +110,7 @@ export async function upscaleImage(src: string, opts: { onProgress?: (p: Progres
 }
 
 /** Speech to text for a video's audio. Cut into word-level captions (milliseconds from the start). */
-export async function transcribeVideo(src: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal; /** ISO code to transcribe in; leave out to detect it. */ language?: string } = {}): Promise<{ text: string; captions: CaptionLine[] }> {
+export async function transcribeVideo(src: string, opts: { onProgress?: (p: Progress) => void; signal?: AbortSignal; /** ISO code to transcribe in; leave out to detect it. */ language?: string; /** Whisper model id (WHISPER_CHOICES); default is the small, fast one. */ model?: string } = {}): Promise<{ text: string; captions: CaptionLine[] }> {
   const { transcribeInBrowser } = await loadTranscribe()
   const out = await transcribeInBrowser(src, { model: WHISPER_MODEL_ID, ...opts })
   return { text: String(out.text || ''), captions: (out.captions as CaptionLine[]) ?? [] }
