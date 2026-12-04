@@ -91,3 +91,31 @@ describe('directorFetch: only buyers can use Director', () => {
     expect(res.status).toBe(200);
   });
 });
+
+describe('directorFetch: a fresh Clerk token for every send', () => {
+  it('fetches the token after the warm-up and again on each retry, so a cold start never sends an expired one', async () => {
+    const log = [];
+    let n = 0;
+    const seq = [
+      json(503, { starting: true }, { 'Retry-After': '0' }), // warm-up: still starting
+      json(200, { ok: true }), // warm-up: up
+      json(503, { starting: true }, { 'Retry-After': '0' }), // the POST never reached the backend
+      json(200, { done: true }),
+    ];
+    const res = await directorFetch('/render/agent/subtitle', { method: 'POST', body: '{}' }, {
+      paidNow: () => true,
+      onUpgrade: () => { throw new Error('a buyer must not see the upgrade screen'); },
+      authHeaders: async () => { n += 1; log.push(`token ${n}`); return { Authorization: `Bearer t${n}` }; },
+      fetchImpl: async (url, init) => { log.push(`${init.method} ${url} ${new Headers(init.headers).get('authorization')}`); return seq.shift(); },
+    });
+    expect(await res.json()).toEqual({ done: true });
+    expect(log).toEqual([
+      'GET /director-api/health null',
+      'GET /director-api/health null',
+      'token 1',
+      'POST /director-api/render/agent/subtitle Bearer t1',
+      'token 2',
+      'POST /director-api/render/agent/subtitle Bearer t2',
+    ]);
+  });
+});

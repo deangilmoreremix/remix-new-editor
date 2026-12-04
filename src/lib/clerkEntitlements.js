@@ -53,18 +53,22 @@ export function hasPaidAccess(clerk = globalThis.window?.Clerk) {
   try { return clerk.session.checkAuthorization({ feature: PAID_FEATURE }) === true; } catch { return false; }
 }
 
+// Loads and shows the upgrade screen; resolves once it is on screen, with `done` (true once they have access).
+async function showUpgradePrompt(feature) {
+  const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
+  return { done: UpgradePrompt(feature ? { feature } : undefined) };
+}
+
 /** Opens the upgrade screen (sign in with the SmartVideo Clerk account, then buy). Resolves true once they have access. */
 export async function openUpgradePrompt(feature) {
-  const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
-  return UpgradePrompt(feature ? { feature } : undefined);
+  return (await showUpgradePrompt(feature)).done;
 }
 
 export async function requireEntitlement(feature) {
   // Once Clerk is loaded it decides; the cache only covers the moment before it loads.
   const clerk = globalThis.window?.Clerk;
   if (clerk?.loaded || clerk?.user ? hasPaidAccess(clerk) : hasFullAccess()) return true;
-  const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
-  UpgradePrompt(feature ? { feature } : undefined);
+  await showUpgradePrompt(feature); // on screen before this answers, without waiting for it to close
   return false;
 }
 

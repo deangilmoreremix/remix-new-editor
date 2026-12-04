@@ -189,6 +189,20 @@ describe('paid-access check', () => {
     assert.equal(lookups, 1);
   });
 
+  it('keeps the legacy cache small: expired entries go, and it never grows past its cap', async () => {
+    let t = 0;
+    let user = 0;
+    const check = createPaidAccessCheck({
+      verify: async () => ({ userId: `u${++user}`, claims: {} }),
+      secretKey: () => 'sk', fetchImpl: clerkUser(false), now: () => t, cacheMax: 3,
+    });
+    for (let i = 0; i < 5; i++) await check(req('t'));
+    assert.equal(check.cacheSize(), 3);
+    t += 61_000; // every entry has expired
+    await check(req('t'));
+    assert.equal(check.cacheSize(), 1);
+  });
+
   it('signed in without a purchase: 403 PAYMENT_REQUIRED, upgrade:true', async () => {
     const check = createPaidAccessCheck({ verify: async () => ({ userId: 'u3', claims: {} }), secretKey: () => 'sk', fetchImpl: clerkUser(false) });
     const out = await check(req('t'));

@@ -57,6 +57,7 @@ vi.mock('../../src/components/modals/TemplateThumbnailModal', () => ({
   mountThumbnailModal: () => {},
 }));
 
+// eslint-disable-next-line no-restricted-imports -- this test exercises the modal itself
 import SocialPublishModal from '../../components/modals/SocialPublishModal.jsx';
 
 const baseOptions = {

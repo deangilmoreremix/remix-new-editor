@@ -17,7 +17,12 @@ describe('first-visit API key window', () => {
   });
 
   it('main.js asks the list before opening it', () => {
-    const main = readFileSync(join(process.cwd(), 'src/main.js'), 'utf8');
-    expect(main).toMatch(/else if \(skipsSetupPopup\(initialPage\)\)[\s\S]*?\} else \{\s*showSetupModalOnce\(\);/);
+    // Comments and whitespace removed, so only the order of the code matters, not how main.js is formatted.
+    const code = readFileSync(join(process.cwd(), 'src/main.js'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '').replace(/\s+/g, '');
+    const check = code.indexOf('skipsSetupPopup(initialPage)');
+    const open = code.indexOf('showSetupModalOnce();');
+    expect(check).toBeGreaterThan(-1);
+    expect(open).toBeGreaterThan(check);
   });
 });

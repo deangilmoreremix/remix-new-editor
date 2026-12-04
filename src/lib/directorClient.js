@@ -61,8 +61,13 @@ export async function directorFetch(path, init = {}, {
     onUpgrade();
     return upgradeResponse(!!globalThis.window?.Clerk?.user);
   }
-  const headers = new Headers(init.headers || {});
-  if (!headers.has('authorization')) for (const [k, v] of Object.entries(await authHeaders())) headers.set(k, v);
+  // Clerk session tokens last about a minute and the warm-up can take up to 90 s, so a fresh token is fetched for every
+  // send (after the warm-up, and again on each retry), never once up front.
+  const withAuth = async () => {
+    const headers = new Headers(init.headers || {});
+    if (!headers.has('authorization')) for (const [k, v] of Object.entries(await authHeaders())) headers.set(k, v);
+    return headers;
+  };
   try {
     if (!reads) {
       const warm = await directorFetch('/health', { method: 'GET', cache: 'no-store' }, {
@@ -72,7 +77,7 @@ export async function directorFetch(path, init = {}, {
       if (warm.status === 503) return warm; // still starting after wakeMs, or no address registered
     }
     for (;;) {
-      const res = await fetchImpl(`${DIRECTOR_BASE}${path}`, { ...init, headers, signal });
+      const res = await fetchImpl(`${DIRECTOR_BASE}${path}`, { ...init, headers: await withAuth(), signal });
       if (await isUpgradeResponse(res)) { onUpgrade(); return res; }
       if (res.status !== 503 || Date.now() >= until) return res;
       const body = await res.clone().json().catch(() => ({}));

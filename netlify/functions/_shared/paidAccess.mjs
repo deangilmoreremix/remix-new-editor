@@ -15,6 +15,7 @@ export const PAID_FEATURE = 'smartvideo_full_access';
 const CLERK_API = 'https://api.clerk.com/v1';
 const LOOKUP_TIMEOUT_MS = 5000;
 const LEGACY_CACHE_MS = 60_000; // one Clerk lookup per user per minute, not one per request
+const LEGACY_CACHE_MAX = 1000; // a warm function instance never holds more than this many users
 
 /** The `fea` claim is "u:slug,o:slug" (scope prefixes); a JWT template may instead give `features` as slugs or { slug }. */
 export function claimsHavePaidFeature(claims, feature = PAID_FEATURE) {
@@ -45,6 +46,7 @@ export function createPaidAccessCheck({
   fetchImpl = globalThis.fetch,
   secretKey = () => process.env.CLERK_SECRET_KEY || '',
   now = Date.now,
+  cacheMax = LEGACY_CACHE_MAX,
 } = {}) {
   const legacyCache = new Map(); // userId -> { legacy: boolean, until: ms }
 
@@ -60,11 +62,14 @@ export function createPaidAccessCheck({
     if (!res.ok) throw new Error(`Clerk user lookup failed (${res.status})`);
     const user = await res.json();
     const legacy = user?.public_metadata?.legacy_access === true;
-    legacyCache.set(userId, { legacy, until: now() + LEGACY_CACHE_MS });
+    const t = now();
+    for (const [id, entry] of legacyCache) if (entry.until <= t) legacyCache.delete(id); // drop expired entries
+    while (legacyCache.size >= cacheMax) legacyCache.delete(legacyCache.keys().next().value); // oldest first
+    legacyCache.set(userId, { legacy, until: t + LEGACY_CACHE_MS });
     return legacy;
   }
 
-  return async function checkPaidAccess(req) {
+  const checkPaidAccess = async function checkPaidAccess(req) {
     const token = bearerToken(req);
     const auth = token ? await verify(token) : null;
     if (!auth?.userId) {
@@ -81,4 +86,6 @@ export function createPaidAccessCheck({
     if (legacy) return { ok: true, userId: auth.userId };
     return refuse(403, 'PAYMENT_REQUIRED', 'This needs SmartVideo full access.', { upgrade: true, upgradeRequired: true });
   };
+  checkPaidAccess.cacheSize = () => legacyCache.size;
+  return checkPaidAccess;
 }
