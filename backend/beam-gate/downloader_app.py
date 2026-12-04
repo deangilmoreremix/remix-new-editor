@@ -19,7 +19,16 @@ pod = Pod(
     secrets=["VIDBEE_GATE_TOKEN"],
     # One private library per signed-in person (their own downloads, history and settings, under /data/users). The gate sends who is asking
     # in x-smartvid-user; without this every allowed person would share one library. Needs VIDBEE_GATE_TOKEN (start.sh refuses to start without it).
-    env={"VIDBEE_PER_USER": "1"},
-    keep_warm_seconds=600,  # scales to zero when idle
+    # Limits per person (defaults shown; see apps/vidbee/UPSTREAM.md, "Hosted lock-down"): downloads are deleted after
+    # VIDBEE_RETENTION_DAYS, yt-dlp stops at VIDBEE_MAX_FILE_MB and skips videos longer than VIDBEE_MAX_DURATION_S, and each
+    # person runs at most VIDBEE_MAX_CONCURRENT_PER_USER downloads at once.
+    env={
+        "VIDBEE_PER_USER": "1",
+        "VIDBEE_RETENTION_DAYS": "3",
+        "VIDBEE_MAX_FILE_MB": "2048",
+        "VIDBEE_MAX_DURATION_S": "7200",
+        "VIDBEE_MAX_CONCURRENT_PER_USER": "2",
+    },
+    keep_warm_seconds=120,  # scales to zero two minutes after the last request (open tabs no longer hold it: see the gate's idle stream cut)
     authorized=False,       # the pod does its own check: it only answers requests carrying the gate's secret
 )

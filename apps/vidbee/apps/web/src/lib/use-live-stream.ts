@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { IDLE_STREAM_EVENT, pageIdleTracker } from "./host-idle";
 import { apiUrl } from "./orpc-client";
 
 interface LiveHandlers {
@@ -48,6 +49,12 @@ export const useLiveStream = (
 			}
 		});
 		source.onerror = () => setConnected(false);
+		// [host patch] the SmartVid gate ended an idle stream: stay closed until the person does something (lib/host-idle.ts).
+		source.addEventListener(IDLE_STREAM_EVENT, () => {
+			source.close();
+			setConnected(false);
+			pageIdleTracker().sleep();
+		});
 		return () => {
 			source.close();
 			setConnected(false);
