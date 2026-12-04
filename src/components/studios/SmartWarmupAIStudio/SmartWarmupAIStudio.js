@@ -11,7 +11,8 @@ import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButto
 // Everyone sees the dashboard at once, with no sign-in and no waiting: visitors and people who have not bought SmartVideo full
 // access get the recorded demo data (?swai_demo=1, see apps/smartwarmupai-brand/live-config.js) and an Unlock button. Buyers start
 // on the same demo screens while their live backend wakes in the background (it scales to zero when idle), then move to their
-// own data once it answers. The backend itself still requires a paid sign-in for every real action.
+// own data once it answers. The backend itself still requires a paid sign-in for every real action, and when it refuses one
+// (403 not_entitled, passed on by the dashboard) the studio goes back to the sample screens with the Unlock button.
 const APP = '/smartwarmupai-app';
 const HELP = '/smartwarmupai-help';
 
@@ -126,6 +127,15 @@ export function liveViewSrc(pathname, fallback) {
   return view ? `${APP}${view}` : fallback;
 }
 
+/**
+ * True for the dashboard's word that the backend refused this person SmartVideo paid access (403 not_entitled; see
+ * apps/warmbly-web/src/lib/hostSessionAccess.ts). Only the dashboard frame itself, on this origin, can say it.
+ */
+export function isNotEntitledMessage(event, appWindow, origin = globalThis.location?.origin) {
+  return !!event && !!appWindow && event.source === appWindow && event.origin === origin
+    && event.data?.source === 'smartwarmupai' && event.data?.type === 'not_entitled';
+}
+
 // ?swai_demo=1 opens the recorded demo data with no sign-in; ?swai_demo=0 the live data (apps/smartwarmupai-brand/live-config.js).
 const withDemoFlag = (src, on) => `${src}${src.includes('?') ? '&' : '?'}swai_demo=${on ? 1 : 0}`;
 
@@ -224,6 +234,9 @@ export function SmartWarmupAIStudio() {
   // A buyer: wake their backend quietly, then swap the sample screens for their live data.
   let goingLive = false;
   let noLiveData = false;
+  // The backend refused this person (403 not_entitled) even though Clerk in the browser said they bought: the server
+  // decides, so stay on the sample screens with the upgrade offer until they go through it again.
+  let serverRefused = false;
   let stopListening = null;
   let clerkRef = null;
   const access = () => {
@@ -236,31 +249,47 @@ export function SmartWarmupAIStudio() {
   const goLive = async () => {
     if (goingLive || disposed) return;
     goingLive = true;
-    setStatus('Sample data while your live data connects…');
-    let demoBuild = false;
-    const up = await waitForBackend({ onDemoBuild: () => { demoBuild = true; } });
-    if (disposed) return;
-    goingLive = false;
-    // They may have signed out while the backend woke: what the studio shows follows their access as it is now.
-    const now = access();
-    if (!now.paid) { offerUnlock(now.signedIn); return; }
-    // Only a backend that answered gets the live address; anything else keeps the sample screens showing.
-    if (up) {
-      setStatus('');
-      // Keep the view they moved to while the backend woke (same-origin frame, so its address is readable).
-      loadApp(withDemoFlag(liveViewSrc(currentView(), appSrc), false));
-      return;
+    // Whatever happens below (a throw included), the studio must never be left believing it is still going live.
+    try {
+      setStatus('Sample data while your live data connects…');
+      let demoBuild = false;
+      const up = await waitForBackend({ onDemoBuild: () => { demoBuild = true; } });
+      if (disposed) return;
+      // They may have signed out while the backend woke: what the studio shows follows their access as it is now.
+      const now = access();
+      if (!now.paid || serverRefused) { offerUnlock(now.signedIn); return; }
+      // Only a backend that answered gets the live address; anything else keeps the sample screens showing.
+      if (up) {
+        setStatus('');
+        // Keep the view they moved to while the backend woke (same-origin frame, so its address is readable).
+        loadApp(withDemoFlag(liveViewSrc(currentView(), appSrc), false));
+        return;
+      }
+      // A demo-only build has no live data to move to: the sample screens are all there is, so stop here for good.
+      if (demoBuild) { noLiveData = true; setStatus(''); return; }
+      setStatus('Your live data is still starting.', actionButton('Try again', () => goLive()));
+    } catch {
+      if (!disposed) setStatus('Your live data could not connect.', actionButton('Try again', () => goLive()));
+    } finally {
+      goingLive = false;
     }
-    // A demo-only build has no live data to move to: the sample screens are all there is, so stop here for good.
-    if (demoBuild) { noLiveData = true; setStatus(''); return; }
-    setStatus('Your live data is still starting.', actionButton('Try again', () => goLive()));
   };
   const offerUnlock = (signedIn) => {
     setStatus('You are looking at sample data.', actionButton(signedIn ? 'Unlock' : 'Sign in', async () => {
       const { default: UpgradePrompt } = await import('../../UpgradePrompt.js');
-      if (await UpgradePrompt({ feature: 'SmartWarmupAI' })) goLive();
+      if (await UpgradePrompt({ feature: 'SmartWarmupAI' })) { serverRefused = false; goLive(); }
     }));
   };
+
+  // The backend has the last word on paid access: when it refuses (the dashboard says so), go back to the sample screens,
+  // on the same view, with the upgrade offer.
+  const onMessage = (event) => {
+    if (disposed || !isNotEntitledMessage(event, frames.app?.contentWindow)) return;
+    serverRefused = true;
+    if (frames.app?.src.includes('swai_demo=0')) loadApp(withDemoFlag(liveViewSrc(currentView(), appSrc), true));
+    offerUnlock(access().signedIn);
+  };
+  window.addEventListener('message', onMessage);
 
   (async () => {
     const [appBuilt, helpOk] = await Promise.all([isBuilt(APP), isBuilt(HELP)]);
@@ -284,7 +313,7 @@ export function SmartWarmupAIStudio() {
     const decide = (c) => {
       if (disposed) return;
       const isLive = !!frames.app?.src.includes('swai_demo=0');
-      if (hasPaidAccess(c || undefined)) {
+      if (hasPaidAccess(c || undefined) && !serverRefused) {
         if (!goingLive && !isLive && !noLiveData) goLive();
         return;
       }
@@ -315,7 +344,12 @@ export function SmartWarmupAIStudio() {
     }
   })();
 
-  container.cleanup = () => { disposed = true; try { stopListening?.(); } catch { /* ignore */ } window.removeEventListener('resize', fit); };
+  container.cleanup = () => {
+    disposed = true;
+    try { stopListening?.(); } catch { /* ignore */ }
+    window.removeEventListener('resize', fit);
+    window.removeEventListener('message', onMessage);
+  };
   return container;
 }
 

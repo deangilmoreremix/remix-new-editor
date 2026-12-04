@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import getToken from "./helper/getToken";
 import exchangeClerk from "./api/client/auth/exchangeClerk";
 import { bootHostSession, describeHostSessionFailure, isHostSessionExempt, showHostSessionFailure, signOutOfHost, syncHostToken } from "./hostSession";
+import { isNotEntitled, tellHostNotEntitled } from "./hostSessionAccess";
 
 vi.mock("./api/client/auth/exchangeClerk", () => ({ default: vi.fn() }));
 
@@ -225,5 +226,32 @@ describe("host session (one login)", () => {
             await expect(done).resolves.toMatchObject({ status: 504 });
             expect(exchangeClerk).toHaveBeenCalledTimes(4);
         });
+    });
+});
+
+describe("SmartVideo paid access refused (not_entitled)", () => {
+    const refusal = { error: "Forbidden", message: "SmartWarmupAI is included with SmartVideo full access.", status: 403, code: "not_entitled", request_id: "req-9" };
+
+    it("says it needs SmartVideo full access, with no retry, and tells the host studio", () => {
+        document.body.innerHTML = '<div id="root"></div>';
+        const parent = { postMessage: vi.fn() };
+        vi.spyOn(window, "parent", "get").mockReturnValue(parent as unknown as Window);
+        showHostSessionFailure(refusal);
+        const root = document.getElementById("root")!;
+        expect(root.querySelector('[role="alert"]')?.textContent).toMatch(/needs SmartVideo full access/);
+        expect(root.querySelector("button")).toBeNull();
+        expect(parent.postMessage).toHaveBeenCalledWith({ source: "smartwarmupai", type: "not_entitled" }, window.location.origin);
+        vi.restoreAllMocks();
+    });
+
+    it("is told apart from other refusals", () => {
+        expect(isNotEntitled(refusal)).toBe(true);
+        expect(isNotEntitled({ ...refusal, code: "forbidden" })).toBe(false);
+        expect(isNotEntitled({ ...refusal, status: 401 })).toBe(false);
+        expect(describeHostSessionFailure(refusal).reason).toMatch(/SmartVideo full access/);
+    });
+
+    it("does not post anywhere when the dashboard is opened on its own", () => {
+        expect(tellHostNotEntitled()).toBe(false);
     });
 });
