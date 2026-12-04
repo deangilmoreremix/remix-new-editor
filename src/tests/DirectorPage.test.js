@@ -11,12 +11,31 @@ vi.mock('../lib/router.js', () => ({ navigate: vi.fn() }));
 vi.mock('../lib/loading.js', () => ({ showToast: vi.fn() }));
 vi.mock('../lib/security.js', () => ({ escapeHtml: (s) => s }));
 vi.mock('../lib/clerkEntitlements.js', () => ({ requireEntitlement: vi.fn() }));
+// The videoagent backend takes buyers only; the page sends the Director pass (src/lib/directorPass.js) on every call.
+vi.mock('../lib/directorPass.js', () => ({
+    directorPassHeaders: vi.fn(async () => ({ Authorization: 'Bearer test-pass' })),
+    clearDirectorPass: vi.fn(),
+}));
 
 import { runAgentById, DIRECTOR_AGENTS, inferAgentId, KEYWORD_TO_AGENT, agentNeedsVideo } from '../components/DirectorPage.js';
 
 beforeEach(() => {
     vi.clearAllMocks();
     global.fetch = vi.fn();
+});
+
+describe('runAgentById: buyers only', () => {
+    test('every call to the videoagent backend carries the Director pass', async () => {
+        const seen = [];
+        global.fetch = vi.fn().mockImplementation((url, init = {}) => {
+            seen.push({ url: String(url), auth: init.headers?.Authorization });
+            if (String(url).includes('/videoagent/process')) return Promise.resolve({ ok: true, json: () => Promise.resolve({ jobId: 'j1' }) });
+            return Promise.resolve({ ok: true, json: () => Promise.resolve({ status: 'completed', result: {} }) });
+        });
+        await runAgentById('summarizer', { videoId: 'v1', videoUrl: 'https://example.com/a.mp4' }).catch(() => {});
+        expect(seen.length).toBeGreaterThan(0);
+        for (const call of seen) expect(call.auth).toBe('Bearer test-pass');
+    });
 });
 
 describe('runAgentById', () => {
