@@ -17,7 +17,7 @@ import { fetchBrandFromUrl, normalizeWebsiteUrl } from './brandDiscovery.js';
 import { MAX_FIELD_LENGTH } from './personalizeLiveRecipes.js';
 import { isApprovalStale } from './personalizeStore.js';
 // The same tokens the personalization modal uses, so the rail looks like the modal (and follows each app's palette).
-import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as modalInput, chipStyle, primaryButtonStyle, secondaryButtonStyle } from '../../features/personalization/shared/personalization/guided/tokens';
+import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as modalInput } from '../../features/personalization/shared/personalization/guided/tokens';
 
 const NEON = C.cyan;
 const TAB_W = 26;
@@ -83,8 +83,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
 
   const inputStyle = { ...modalInput, minHeight: 30, boxSizing: 'border-box', marginTop: 2, padding: '0 9px', fontSize: 12, borderRadius: 8 };
   const labelStyle = { ...modalLabel, fontSize: 9 };
-  const miniBtn = { ...primaryButtonStyle, minHeight: 30, padding: '0 10px', fontSize: 11, borderRadius: 8 };
-  const softBtn = { ...secondaryButtonStyle, minHeight: 30, padding: '0 10px', fontSize: 11, borderRadius: 8 };
+  // Action buttons wear the internal studios' own classes (outlined, 8px corners, neon for the main action).
+  const studioBtn = (tag, className, style, props) => { const b = el(tag, style, props); b.className = className; return b; };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
@@ -131,16 +131,16 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
 
   // Approve and keep (light version of the full modal's "Preview and approve" step).
   const approveRow = el('div', { display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '8px', flexWrap: 'wrap' });
-  const approveBtn = el('button', softBtn, { type: 'button', textContent: 'Approve and keep' });
+  const approveBtn = studioBtn('button', 'btn-secondary-modern', {}, { type: 'button', textContent: 'Approve and keep' });
   const approveNote = el('span', { ...modalHint, margin: '0' });
   approveNote.setAttribute('role', 'status');
-  const fullBtn = el('button', { ...miniBtn, marginTop: '8px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
+  const fullBtn = studioBtn('button', 'btn-primary-modern', { marginTop: '8px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
   fullBtn.setAttribute('aria-label', 'Open the full Preview and approve step for this video');
-  fullBtn.style.display = onPreviewApprove ? 'block' : 'none';
+  fullBtn.style.display = onPreviewApprove ? 'flex' : 'none';
   // Practice: the REAL personalization engine on this clip (not the quick text overlay), shown over the video.
-  const practiceBtn = el('button', { ...softBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
+  const practiceBtn = studioBtn('button', 'btn-secondary-modern', { marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
   practiceBtn.setAttribute('aria-label', 'Render your details onto this demo with the real personalization engine');
-  practiceBtn.style.display = onPractice ? 'block' : 'none';
+  practiceBtn.style.display = onPractice ? 'flex' : 'none';
   approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
   panel.appendChild(approveRow);
 
@@ -157,7 +157,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   bar.setAttribute('aria-label', 'Compare original and personalized');
   const viewBtns = new Map();
   for (const [key, label] of [['before', 'Before'], ['after', 'After'], ['split', 'Split']]) {
-    const b = el('button', { ...chipStyle(false), minHeight: 22, padding: '0 8px', fontSize: 9 }, { type: 'button', textContent: label });
+    const b = studioBtn('button', 'btn-secondary-modern', { padding: '3px 8px', fontSize: 10 }, { type: 'button', textContent: label });
     b.addEventListener('click', () => store.setView(key));
     viewBtns.set(key, b);
     bar.appendChild(b);
@@ -166,8 +166,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     const { enabled, view } = store.get();
     bar.style.display = enabled && !store.get().demoing ? 'flex' : 'none';
     for (const [key, b] of viewBtns) {
-      b.setAttribute('aria-pressed', String(key === view));
-      Object.assign(b.style, css({ ...chipStyle(key === view), minHeight: 22, padding: '0 8px', fontSize: 9 }));
+      b.setAttribute('aria-pressed', String(key === view)); // the studios' selected look (neon) comes from aria-pressed
     }
   }
   function syncApprove() {
