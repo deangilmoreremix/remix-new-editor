@@ -5,7 +5,11 @@
 import express from 'express';
 import cors from 'cors';
 import { installVidBee } from './services/vidbeeProxy.js';
-import { auth } from './middleware/auth.js';
+import { auth as supabaseAuth } from './middleware/auth.js';
+import { createGateAuth } from './jwt-auth.mjs';
+
+// The app's token is signed with SUPABASE_JWT_SECRET (see jwt-auth.mjs); Supabase's own check is the fallback.
+const auth = createGateAuth(supabaseAuth);
 
 const app = express();
 // No `trust proxy`: the gate reads x-forwarded-proto itself to mark the cookie Secure, and nothing else here needs the client address.

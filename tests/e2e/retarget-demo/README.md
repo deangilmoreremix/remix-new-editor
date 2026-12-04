@@ -46,8 +46,8 @@ threshold is back.
 | `PLAYWRIGHT_MODULE` | the repo's `playwright` | Path to another Playwright install, for machines where the repo's version needs browser builds that are not installed (e.g. `$(npm root -g)/playwright`). |
 
 The default clip is a photoreal commercial, but it is **AI-generated**, not camera footage, and the repo has no
-licence note for it. For truly real footage, point `RETARGET_DEMO_VIDEO` at your own file and set
-`RETARGET_DEMO_SECTIONS` to match its cuts.
+licence note for it. The owner confirmed on 2026-12-02 that publishing it is fine. For camera footage instead, point
+`RETARGET_DEMO_VIDEO` at your own file and set `RETARGET_DEMO_SECTIONS` to match its cuts.
 
 ## Notes
 - Nothing paid is generated and no email is sent. The scripts refuse to run if "Email alerts" is on, and never
@@ -76,7 +76,7 @@ viewing sessions are created and the alert threshold is never touched.
 |---|---|
 | `01-editor-scenes` | Timeline Editor: new project, add a video, drop it on V1, the "needs at least two scenes" note, Blade (B) twice, publish, map the three scenes. |
 | `02-library-retarget` | Library: open a finished video and press Retarget, then type its sections by time. |
-| `03-video-page` | Video Pages: upload, pick "Editable landing page", save, publish, then "Turn on Retarget" for the page's video. |
+| `03-video-page` | Video Pages: the designs open first, then "Choose a video" and upload, pick "Editable landing page", save, publish, then "Turn on Retarget" for the page's video. |
 
 Run order: `signin.mjs`, then `record-before.mjs`, then `cleanup-before.mjs`, then delete `<workdir>/state.json`.
 Output goes to `<workdir>/before-out/clips` and `before-out/before-full.mp4`.
@@ -97,3 +97,17 @@ Output goes to `<workdir>/before-out/clips` and `before-out/before-full.mp4`.
   submit. The lead form is never touched.
 - Before publishing a clip, black out the account header (the QA email shows top right), for example
   `drawbox=x=1560:y=0:w=360:h=60:color=black:t=fill` at 1920x1080, then check frames for private text.
+
+## Voiceover (ElevenLabs)
+
+The nine Retarget videos in `public/landing-videos/` (plus the complete journey) carry a spoken voiceover on top of the
+burned-in captions. The text of each segment is in `voiceover/narration.json`.
+
+- Voice: "Hani Pro" (`KhXm3t0AcUyHJfQaP72B`), model `eleven_v4`, one take per segment (about 2,700 credits for all eight).
+- Mixing: each take starts 1 s into its clip, is loudness-normalised and encoded as mono AAC 64 kbps; the video stream is copied, not
+  re-encoded. For one clip:
+  `ffmpeg -i clip.mp4 -i take.mp3 -filter_complex "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,adelay=1000:all=1,apad[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 64k -ar 44100 -ac 1 -shortest -movflags +faststart out.mp4`
+- `retarget-full.mp4` is the five Retarget clips joined; `retarget-journey.mp4` is the three "before" clips followed by those five
+  (`ffmpeg -f concat -safe 0 -i list.txt -c copy`).
+- The narration starts a second into each clip and is not timed to individual captions. If the on-screen steps change, re-record the clip
+  first, then re-mix its voiceover (the earlier silent clips are in git history before the commit that added the voiceover).

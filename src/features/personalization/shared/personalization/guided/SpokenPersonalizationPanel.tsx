@@ -4,6 +4,7 @@ import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, badgeStyle, hintStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { profileFromClient } from '../registry/variableRegistry'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
+import { MAX_AUDIO_TRACKS } from '../preview/audioMix'
 // The same Smart Speech window the Timeline Editor uses (plain-DOM modal, styled by timeline-addons.css).
 // @ts-ignore -- untyped JS modules
 import { openSmartSpeechModal } from '../../../../../lib/editor/agent/smartSpeechModal.js'
@@ -26,9 +27,9 @@ export interface SpeechRequest { provider: string; text: string; voice: string; 
  * the free Local voice (in-browser, no key) next to the existing MiniMax and OpenAI voices (your own keys, unchanged).
  * Provider choice stays with the person: nothing falls back from local to a paid voice.
  */
-export function SpokenPersonalizationPanel(): React.JSX.Element {
-  const { clientForm = {}, addAudioTrack } = useDemoPersonalize()
-  const [open, setOpen] = useState(false)
+export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
+  const { clientForm = {}, addAudioTrack, previewSettings, previewVideo } = useDemoPersonalize()
+  const [open, setOpen] = useState(defaultOpen)
   const [status, setStatus] = useState<string | null>(null)
   const profile = useMemo(() => profileFromClient(clientForm), [clientForm])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
@@ -36,6 +37,7 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
   const openSpeech = () => {
     setStatus(null)
     openSmartSpeechModal({
+      initialProvider: 'local', // free, in-browser voice first; paid voices are one explicit click away
       hasKey: (provider: string) => {
         const key = provider === 'openai' ? apiKeyManager.getOpenAIKey?.() : apiKeyManager.getMuapiKey?.()
         return !!key && key !== 'dev'
@@ -51,8 +53,18 @@ export function SpokenPersonalizationPanel(): React.JSX.Element {
       async add({ url, tts, name }: { url: string; tts: { variants?: Record<string, { url: string }> }; name: string }) {
         // A personalized line was voiced for this business: that variant is the one to add, not the generic fallback.
         const chosen = tts?.variants?.[CURRENT_BUSINESS_ID]?.url ?? url
+        const existing = previewSettings?.audioTracks ?? []
+        const separate = previewVideo?.audioUrl
+        const needsSoundtrackTrack = !!separate && existing.length === 0
+        if (existing.length + (needsSoundtrackTrack ? 1 : 0) >= MAX_AUDIO_TRACKS) { setStatus(`The audio mix is full (${MAX_AUDIO_TRACKS} tracks). Remove one in the Audio mix first.`); return }
         if (!globalThis.confirm?.('Adding this speech to the video saves a copy of the audio to this project\'s storage. Continue?')) { setStatus('Not added: the speech was kept in this browser only.'); return }
         try {
+          // a Recast's own soundtrack lives outside the audio mix and stops playing once any mix track exists, so bring it into the mix first
+          if (needsSoundtrackTrack && separate) {
+            let own: Blob
+            try { own = await (await fetch(separate)).blob() } catch { setStatus('Could not read the video\'s own soundtrack, so the speech was not added (it would have silenced it).'); return }
+            await addAudioTrack(new File([own], 'Video soundtrack', { type: own.type || 'audio/mpeg' }), 'music')
+          }
           const blob = await (await fetch(chosen)).blob()
           await addAudioTrack(new File([blob], `${name.slice(0, 60) || 'Speech'}.${/wav/.test(blob.type) ? 'wav' : /ogg/.test(blob.type) ? 'ogg' : 'mp3'}`, { type: blob.type || 'audio/mpeg' }), 'voiceover')
           setStatus('Added to the audio mix as a voiceover.')

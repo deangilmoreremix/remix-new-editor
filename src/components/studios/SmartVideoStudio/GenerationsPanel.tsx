@@ -7,6 +7,7 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { type GenerationJob, deleteJob as deleteGenerationJob } from './svStudio/generationGateway';
 import { detectOutputType } from './svStudio/outputRenderer';
+import { MediaViewerEmbed } from '../../modals/MediaViewerEmbed';
 
 interface GenerationsPanelProps {
   jobs: GenerationJob[];
@@ -139,7 +140,8 @@ export default function GenerationsPanel({ jobs, loading, onRetry, onDelete, onU
                     <img src={String(job.output)} alt="Generated" />
                   )}
                   {shownType === 'video' && job.output && (
-                    <video src={String(job.output)} controls />
+                    // The shared viewer (picture, captions, zoom, capture...); same element, controls and src as before.
+                    <MediaViewerEmbed src={String(job.output)} type="video" compact maxHeight="40vh" ariaLabel="Generated video" />
                   )}
                   {shownType === 'audio' && job.output && (
                     <audio src={String(job.output)} controls />
