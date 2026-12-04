@@ -1,8 +1,8 @@
 // scripts/timeline-demo/publish-clips.mjs
 //
 // Turns the recorded Timeline Editor clips into small web copies the site can serve:
-//   input : node_modules/.cache/timeline-demo/{chapters.json,clips/NN-<id>.mp4}   (npm run capture:timeline-demo, then cut:timeline-demo)
-//   output: public/timeline-demo/<id>.mp4 + <id>.poster.webp                       (720p, silent, faststart)
+//   input : node_modules/.cache/timeline-demo/{chapters.json,narrated/NN-<id>.mp4}   (capture:timeline-demo, cut:timeline-demo, then narrate:timeline-demo)
+//   output: public/timeline-demo/<id>.mp4 + <id>.poster.webp                       (720p, mono AAC narration, faststart)
 //           src/data/timelineClips.json  (file, poster and seconds filled in; hand-written fields are kept)
 // Re-running overwrites the copies. Usage: npm run publish:timeline-demo
 import fs from 'node:fs';
@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 const ROOT = process.cwd();
 const CACHE = process.env.TIMELINE_DEMO_DIR || path.join(ROOT, 'node_modules/.cache/timeline-demo');
 const OUT = path.join(ROOT, 'public/timeline-demo');
+const AUDIO_KBPS = process.env.AUDIO_KBPS || '64'; // drop to 48 if the total passes 30 MB
 const MANIFEST = path.join(ROOT, 'src/data/timelineClips.json');
 
 const run = (cmd, args) => {
@@ -28,11 +29,13 @@ let totalBytes = 0;
 chapters.forEach((c, i) => {
   const entry = manifest.clips.find((x) => x.id === c.id);
   if (!entry) { console.log(`skip ${c.id}: not in ${path.relative(ROOT, MANIFEST)}`); return; }
-  const src = path.join(CACHE, 'clips', `${String(i + 1).padStart(2, '0')}-${c.id}.mp4`);
+  const src = path.join(CACHE, 'narrated', `${String(i + 1).padStart(2, '0')}-${c.id}.mp4`);
   const mp4 = path.join(OUT, `${c.id}.mp4`);
   const poster = path.join(OUT, `${c.id}.poster.webp`);
   run('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', 'scale=1280:-2,fps=30', '-c:v', 'libx264', '-preset', 'slow', '-crf', '27',
-    '-pix_fmt', 'yuv420p', '-an', '-movflags', '+faststart', mp4]);
+    '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', `${AUDIO_KBPS}k`, '-ac', '1', '-movflags', '+faststart', mp4]);
+  const streams = run('ffprobe', ['-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', mp4]).trim().split('\n').sort().join(',');
+  if (streams !== 'audio,video') throw new Error(`${c.id}: expected one audio and one video stream, got ${streams}`);
   run('ffmpeg', ['-loglevel', 'error', '-y', '-ss', '2', '-i', mp4, '-frames:v', '1', '-vf', 'scale=1280:-2', '-quality', '82', poster]);
   const seconds = Math.round(Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).trim()));
   entry.file = `${c.id}.mp4`;
@@ -43,7 +46,7 @@ chapters.forEach((c, i) => {
   console.log(`${c.id.padEnd(22)} ${String(seconds).padStart(4)}s  ${(size / 1048576).toFixed(1)} MB`);
 });
 
-// Hover preview for the landing page's Studio Demos tile: a few seconds from three headline clips, silent and small.
+// Hover preview for the landing page's Studio Demos tile: a few seconds from three headline clips, silent (-an, it autoplays on hover) and small.
 // [clip id, start second, length]. Starts are chosen where the clip is showing the feature being used.
 const PREVIEW = [['lower-thirds', 22, 2.4], ['lead-generator', 52, 2.4], ['list-builder', 30, 2.4]];
 if (PREVIEW.every(([id]) => fs.existsSync(path.join(OUT, `${id}.mp4`)))) {

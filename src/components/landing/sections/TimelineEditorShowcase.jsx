@@ -36,7 +36,7 @@ export function TimelineEditorShowcase() {
           Every Timeline Editor feature, <span class="text-cyan-400 italic">shown on screen.</span>
         </h2>
         <p class="text-lg text-gray-300 max-w-3xl mx-auto">
-          ${clips.length} short screen recordings made in the real editor, with real typing: lower thirds, lead forms, list builders, captions, effects, export and more. Pick one to watch.
+          ${clips.length} short screen recordings made in the real editor, with real typing: lower thirds, lead forms, list builders, captions, effects, export and more. Each one includes a voice-over, so turn your sound on. Pick one to watch.
         </p>
       </div>
 
