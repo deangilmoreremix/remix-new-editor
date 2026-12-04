@@ -23,8 +23,11 @@ npm run vidbee:install     # pnpm install (Electron binary download skipped)
 npm run vidbee:setup       # links the server's yt-dlp / ffmpeg / ffprobe / node into apps/vidbee/apps/desktop/resources
 npm run vidbee:build       # esbuild (main process + workers) + Vite (renderer), base path /vidbee
 npm run vidbee:start       # VIDBEE_PORT=3300 VIDBEE_DATA_DIR=… VIDBEE_DOWNLOAD_DIR=…  (optional: VIDBEE_HOST, VIDBEE_BASE_PATH)
-# Express backend: VIDBEE_WEB_URL=http://127.0.0.1:3300 VIDBEE_PER_USER=1
+# Express backend: VIDBEE_WEB_URL=https://<pod stub id>-3000.app.beam.cloud VIDBEE_PER_USER=1   (the per-user Beam pod, see backend/beam-gate/README.md)
 ```
+With `VIDBEE_PER_USER=1`, `VIDBEE_WEB_URL` must point at the per-user Beam pod, **never** at the desktop host started above on port 3300:
+that host has one shared library and ignores the per-user id, so every buyer would share one library. Without `VIDBEE_PER_USER`, the local host
+on port 3300 stays closed to everyone (see below).
 
 ## Access control (important)
 Upstream VidBee is single-user and has no login; it can browse server folders, change its download directory and run an AI agent with tools.

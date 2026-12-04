@@ -55,6 +55,15 @@ export function getTokenExchangeFailure() {
 }
 
 /**
+ * True when the current cached token was issued while the purchase check failed
+ * (the exchange answered `paid_check_failed`): its `sv_paid` is false because
+ * the check could not run, not because the person has not bought.
+ */
+export function getPaidCheckFailed() {
+  return cachedToken?.paidCheckFailed === true;
+}
+
+/**
  * Authenticated user id from the Clerk singleton (null when signed out).
  *
  * Exported so security-sensitive writers (e.g. the Asset Library) can
@@ -213,6 +222,7 @@ export async function getSupabaseAccessToken({ forceRefresh = false } = {}) {
         value,
         subject: identity,
         expiresAt: decodeTokenExpiry(value, ttlSeconds),
+        ...(payload?.paid_check_failed === true ? { paidCheckFailed: true } : {}),
       };
       if (cachedToken.expiresAt > Date.now() + DEFAULT_TOKEN_TTL_MS * 2) {
         // Guard against a bogus far-future expires_in.

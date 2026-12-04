@@ -11,6 +11,9 @@
 //
 // `sv_paid` says whether the user has bought SmartVideo full access (see _shared/paidAccess.js). Services that run
 // paid actions on their own servers (the SmartVidDownloader gate) read it instead of keeping their own list of users.
+// When the purchase lookup itself fails, sv_paid stays false (paid actions stay denied) but the response says
+// `paid_check_failed: true`, so the page offers Retry instead of a purchase. The identity token is still issued: the rest
+// of the app needs it whether or not the purchase could be checked.
 //
 // The client sends the minted token as `Authorization: Bearer <token>` on
 // every Supabase request, and the RLS policies (see
@@ -29,7 +32,7 @@
 
 import { SignJWT } from 'jose';
 import { validateSupabaseTokenClaims, withClerkAuth } from './_shared/clerkAuth.js';
-import { hasPaidAccess } from './_shared/paidAccess.js';
+import { checkPaidAccess } from './_shared/paidAccess.js';
 
 const TOKEN_TTL_SECONDS = 60 * 60; // 1 hour — refreshed client-side well before expiry
 
@@ -80,7 +83,7 @@ async function issueSupabaseToken(event) {
   }
 
   const expiresIn = TOKEN_TTL_SECONDS;
-  const paid = await hasPaidAccess({ claims: auth.claims, userId });
+  const { paid, checkFailed } = await checkPaidAccess({ claims: auth.claims, userId });
   const token = await new SignJWT({
     workspace_id: workspaceId,
     role: 'authenticated',
@@ -100,6 +103,7 @@ async function issueSupabaseToken(event) {
     sub: userId,
     workspace_id: workspaceId,
     paid,
+    ...(checkFailed ? { paid_check_failed: true } : {}),
   });
 }
 

@@ -30,6 +30,16 @@ async function accessToken(opts) {
   }
 }
 
+// True when the token just issued could not check the purchase (sv_paid is false only because the check failed).
+async function paidCheckFailed() {
+  try {
+    const { getPaidCheckFailed } = await import('../lib/supabase.js');
+    return getPaidCheckFailed() === true;
+  } catch {
+    return false;
+  }
+}
+
 // The frame learns our origin from ?parent= so its reconnect message is sent only to us, never to '*'.
 const frameUrl = (url) => {
   const u = new URL(url, window.location.href);
@@ -228,11 +238,15 @@ export function MediaHubPage({ clerkWait } = {}) {
   // yet, or signed out), 'error' (a buyer's session failed) or 'live' (the real app is showing).
   let mode = 'checking';
   let left = false; // set by cleanup: a session that finishes after the page is gone changes nothing
+  // Aborted by cleanup, so a session request still retrying after the page is gone stops instead of setting the gate cookie.
+  const pageAbort = new AbortController();
+  let panel = null; // the OpenGrab downloader, once mounted (it owns job watchers that cleanup must stop)
   // After a purchase the next session request needs a fresh token, because the paid flag (sv_paid) is minted into it.
   let refreshToken = false;
 
   const clerkNow = () => globalThis.window?.Clerk;
   const signedIn = () => !!clerkNow()?.user;
+  const userId = () => clerkNow()?.user?.id || '';
 
   const unlock = async () => {
     const { default: UpgradePrompt } = await import('./UpgradePrompt.js');
@@ -330,15 +344,25 @@ export function MediaHubPage({ clerkWait } = {}) {
   let rerun = false; // access changed while a request was running: ask again, with a fresh token, once it finishes
   const run = async (retried = false) => {
     let forced = false;
+    let runUser = null; // the account this run opens a session for; a different account by the end discards the result
+    let unverified = false; // the token's purchase check failed, so a refusal means "try again", not "buy"
+    // The account changed while this run was waiting: drop the result and ask again for the account signed in now.
+    const accountChanged = () => {
+      if (runUser === null || userId() === runUser) return false;
+      refreshToken = true;
+      rerun = true;
+      return true;
+    };
     try {
       // OpenGrab downloader (feature-flagged on the backend). Off by default: the VidBee iframe below stays the downloader.
+      if (panel) { mode = 'live'; return; } // already mounted: keep it (a second panel would leak the first one's watchers)
       if (!iframe && !devUrl && await mediaDownload.isEnabled()) {
-        if (left) return;
+        if (left || panel) return;
         const { MediaDownloader } = await import('./media-download/MediaDownloader.js');
-        const panel = MediaDownloader({ importFile: uploadToContentLibrary });
+        if (left || panel) return;
+        panel = MediaDownloader({ importFile: uploadToContentLibrary });
         mode = 'live';
         preview.replaceWith(panel);
-        container.cleanup = () => { left = true; stopListening?.(); panel.cleanup?.(); window.removeEventListener('message', onMessage); };
         return;
       }
       if (devUrl) { showFrame(frameUrl(devUrl)); return; }
@@ -348,6 +372,7 @@ export function MediaHubPage({ clerkWait } = {}) {
       // This run reads access as it is now, so a change Clerk reported before this point needs no second run.
       seen = who(clerk || undefined);
       rerun = false;
+      runUser = userId();
       if (clerk && !clerk.user) { showLocked(false); return; }
       // A buyer sees "Starting…"; someone who has not bought sees the locked preview at once while the gate double-checks.
       if (!iframe && clerk?.user) {
@@ -357,12 +382,18 @@ export function MediaHubPage({ clerkWait } = {}) {
       forced = refreshToken;
       const token = await accessToken(forced ? { forceRefresh: true } : undefined);
       refreshToken = false;
-      if (left) return;
-      if (!token) { showLocked(false); return; }
+      if (left || accountChanged()) return;
+      if (!token) {
+        if (!signedIn()) { showLocked(false); return; }
+        // Signed in but no token (the exchange failed or could not be reached): a problem to retry, not a sign-in.
+        throw new Error('SmartVidDownloader could not confirm your sign-in. Try again in a moment.');
+      }
+      unverified = await paidCheckFailed();
       // The gate scales to zero when idle, so the first request can wait on a cold start; say so rather than failing.
       await openVidbeeSession({
         base,
         token,
+        signal: pageAbort.signal,
         onWaiting: () => {
           if (left || iframe || mode === 'locked') return;
           showStarting('Starting SmartVidDownloader… this can take up to a minute after a quiet period.');
@@ -370,12 +401,15 @@ export function MediaHubPage({ clerkWait } = {}) {
       });
       if (left) return; // the person left the page while the gate was waking
       if (clerkNow()?.loaded && !signedIn()) { showLocked(false); return; } // signed out while it was starting
+      if (accountChanged()) return; // another account signed in while it was starting: that session is not theirs
       showFrame(frameUrl(`${base}/vidbee/?brand=remix`));
     } catch (e) {
       // A token cached before the purchase check shipped (or before a purchase) does not say the person paid, so ask
       // for a fresh one once before telling a buyer to buy.
       if (e?.upgrade && !forced && !retried && !left) { refreshToken = true; return run(true); }
-      if (left) return;
+      if (left || accountChanged()) return;
+      // The purchase could not be checked (not "has not bought"): offer Retry rather than the purchase prompt.
+      if (e?.upgrade && unverified) { showError('SmartVidDownloader could not confirm your purchase just now. Try again in a moment.'); return; }
       if (e?.upgrade) { showLocked(true); return; }
       // Someone who has not bought can't use the app whatever went wrong: offer the way in rather than a Retry.
       const c = clerkNow();
@@ -406,7 +440,13 @@ export function MediaHubPage({ clerkWait } = {}) {
     if (iframe && e.source === iframe.contentWindow && e.data?.type === 'smartviddownloader:reconnect') start();
   };
   window.addEventListener('message', onMessage);
-  container.cleanup = () => { left = true; stopListening?.(); window.removeEventListener('message', onMessage); };
+  container.cleanup = () => {
+    left = true;
+    pageAbort.abort();
+    stopListening?.();
+    panel?.cleanup?.();
+    window.removeEventListener('message', onMessage);
+  };
 
   return container;
 }

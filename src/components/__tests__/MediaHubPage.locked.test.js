@@ -4,13 +4,20 @@ const getSupabaseAccessToken = vi.fn();
 const openVidbeeSession = vi.fn();
 const hasPaidAccess = vi.fn(() => false);
 const upgradePrompt = vi.fn();
+const getPaidCheckFailed = vi.fn(() => false);
+const mediaDownloadEnabled = vi.fn(async () => false);
+const mediaDownloader = vi.fn();
 
 vi.mock('../../lib/studioChrome.js', () => ({ mountStudioChrome: () => {} }));
-vi.mock('../../lib/mediaDownloadClient.js', () => ({ mediaDownload: { isEnabled: async () => false } }));
+vi.mock('../../lib/mediaDownloadClient.js', () => ({ mediaDownload: { isEnabled: (...a) => mediaDownloadEnabled(...a) } }));
+vi.mock('../media-download/MediaDownloader.js', () => ({ MediaDownloader: (...a) => mediaDownloader(...a) }));
 vi.mock('../../lib/contentLibrary.js', () => ({ uploadToContentLibrary: () => {} }));
 vi.mock('../../lib/vidbeeSession.js', () => ({ openVidbeeSession: (...a) => openVidbeeSession(...a) }));
 vi.mock('../../lib/clerkEntitlements.js', () => ({ hasPaidAccess: (...a) => hasPaidAccess(...a) }));
-vi.mock('../../lib/supabase.js', () => ({ getSupabaseAccessToken: (...a) => getSupabaseAccessToken(...a) }));
+vi.mock('../../lib/supabase.js', () => ({
+  getSupabaseAccessToken: (...a) => getSupabaseAccessToken(...a),
+  getPaidCheckFailed: (...a) => getPaidCheckFailed(...a),
+}));
 vi.mock('../UpgradePrompt.js', () => ({ default: (...a) => upgradePrompt(...a) }));
 
 const upgradeError = () => Object.assign(new Error('SmartVidDownloader is part of SmartVideo full access.'), { upgrade: true });
@@ -42,6 +49,11 @@ describe('SmartVidDownloader access', () => {
     upgradePrompt.mockReset();
     hasPaidAccess.mockReset();
     hasPaidAccess.mockReturnValue(false);
+    getPaidCheckFailed.mockReset();
+    getPaidCheckFailed.mockReturnValue(false);
+    mediaDownloadEnabled.mockReset();
+    mediaDownloadEnabled.mockResolvedValue(false);
+    mediaDownloader.mockReset();
     window.Clerk = fakeClerk({ id: 'user_1' });
   });
   afterEach(() => {
@@ -176,6 +188,81 @@ describe('SmartVidDownloader access', () => {
     expect(page.querySelector('[data-vidbee-locked="upgrade"]')).not.toBeNull();
     expect(page.querySelector('[data-vidbee-preview]')).not.toBeNull();
     expect(statusText(page)).toContain('Preview — unlock SmartVidDownloader to download');
+  });
+
+  it('shows a signed-in buyer Retry, not the sign-in preview, when no token can be had', async () => {
+    hasPaidAccess.mockReturnValue(true);
+    getSupabaseAccessToken.mockResolvedValueOnce(null).mockResolvedValue('token');
+    openVidbeeSession.mockResolvedValue(undefined);
+    page = await open();
+    await settle();
+    expect(page.querySelector('[data-vidbee-locked]')).toBeNull();
+    expect(page.querySelector('[data-vidbee-status]').getAttribute('data-tone')).toBe('error');
+    expect(openVidbeeSession).not.toHaveBeenCalled();
+    page.querySelector('[data-vidbee-status-action]').click();
+    await settle();
+    expect(page.querySelector('iframe')).not.toBeNull();
+  });
+
+  it('shows Retry, not the purchase prompt, when the purchase could not be checked', async () => {
+    hasPaidAccess.mockReturnValue(true);
+    getSupabaseAccessToken.mockResolvedValue('token');
+    getPaidCheckFailed.mockReturnValue(true);
+    openVidbeeSession.mockRejectedValue(upgradeError());
+    page = await open();
+    await settle();
+    expect(page.querySelector('[data-vidbee-locked]')).toBeNull();
+    expect(page.querySelector('[data-vidbee-status]').getAttribute('data-tone')).toBe('error');
+    expect(statusText(page)).toContain('could not confirm your purchase');
+    expect(upgradePrompt).not.toHaveBeenCalled();
+  });
+
+  it("never shows one account's session to the next account that signs in", async () => {
+    hasPaidAccess.mockReturnValue(true);
+    window.Clerk = fakeClerk({ id: 'user_a' });
+    getSupabaseAccessToken.mockImplementation(async () => `token-${window.Clerk.user?.id}`);
+    const pending = [];
+    openVidbeeSession.mockImplementation(() => new Promise((r) => { pending.push(r); }));
+    page = await open();
+    await settle();
+    expect(openVidbeeSession.mock.calls[0][0].token).toBe('token-user_a');
+    window.Clerk.user = { id: 'user_b' };
+    window.Clerk.emit();
+    pending[0]();
+    await settle();
+    expect(page.querySelector('iframe')).toBeNull();
+    expect(openVidbeeSession).toHaveBeenCalledTimes(2);
+    expect(openVidbeeSession.mock.calls[1][0].token).toBe('token-user_b');
+    pending[1]();
+    await settle();
+    expect(page.querySelector('iframe')).not.toBeNull();
+  });
+
+  it('cancels a session request that is still retrying when the page closes', async () => {
+    hasPaidAccess.mockReturnValue(true);
+    getSupabaseAccessToken.mockResolvedValue('token');
+    openVidbeeSession.mockReturnValue(new Promise(() => {}));
+    page = await open();
+    await settle();
+    const { signal } = openVidbeeSession.mock.calls[0][0];
+    expect(signal.aborted).toBe(false);
+    page.cleanup();
+    expect(signal.aborted).toBe(true);
+  });
+
+  it('keeps one OpenGrab panel when access changes, and cleans up that panel', async () => {
+    mediaDownloadEnabled.mockResolvedValue(true);
+    const mounted = Object.assign(document.createElement('div'), { cleanup: vi.fn() });
+    mediaDownloader.mockReturnValue(mounted);
+    page = await open();
+    await settle();
+    expect(page.contains(mounted)).toBe(true);
+    hasPaidAccess.mockReturnValue(true);
+    window.Clerk.emit();
+    await settle();
+    expect(mediaDownloader).toHaveBeenCalledTimes(1);
+    page.cleanup();
+    expect(mounted.cleanup).toHaveBeenCalledTimes(1);
   });
 });
 

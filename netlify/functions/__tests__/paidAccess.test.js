@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { claimsHaveFeature, hasPaidAccess } from '../_shared/paidAccess.js';
+import { checkPaidAccess, claimsHaveFeature, hasPaidAccess } from '../_shared/paidAccess.js';
 
 const user = (legacy) => ({ ok: true, json: async () => ({ public_metadata: { legacy_access: legacy } }) });
 
@@ -28,6 +28,16 @@ describe('paidAccess', () => {
     expect(await hasPaidAccess({ claims: {}, userId: 'user_1' }, { fetchImpl: vi.fn(async () => ({ ok: false })), secret: 's' })).toBe(false);
     expect(await hasPaidAccess({ claims: {}, userId: 'user_1' }, { fetchImpl: vi.fn(async () => { throw new Error('x'); }), secret: 's' })).toBe(false);
     expect(await hasPaidAccess({ claims: {}, userId: 'user_1' }, { fetchImpl: vi.fn(async () => user('true')), secret: 's' })).toBe(false);
+  });
+
+  it('tells a failed lookup apart from a lookup that found no purchase', async () => {
+    const opts = (fetchImpl) => ({ fetchImpl, secret: 's', timeoutMs: 20 });
+    expect(await checkPaidAccess({ claims: {}, userId: 'user_1' }, opts(vi.fn(async () => user(false))))).toEqual({ paid: false, checkFailed: false });
+    expect(await checkPaidAccess({ claims: {}, userId: 'user_1' }, opts(vi.fn(async () => user(true))))).toEqual({ paid: true, checkFailed: false });
+    expect(await checkPaidAccess({ claims: {}, userId: 'user_1' }, opts(vi.fn(async () => ({ ok: false, status: 503 }))))).toEqual({ paid: false, checkFailed: true });
+    expect(await checkPaidAccess({ claims: {}, userId: 'user_1' }, opts(vi.fn(async () => { throw new Error('x'); })))).toEqual({ paid: false, checkFailed: true });
+    expect(await checkPaidAccess({ claims: {}, userId: 'user_1' }, { fetchImpl: vi.fn(), secret: '' })).toEqual({ paid: false, checkFailed: false });
+    expect(await checkPaidAccess({ claims: { fea: 'u:smartvideo_full_access' }, userId: 'user_1' }, opts(vi.fn()))).toEqual({ paid: true, checkFailed: false });
   });
 
   it('gives up on a Clerk lookup that stalls, so the token exchange still answers', async () => {

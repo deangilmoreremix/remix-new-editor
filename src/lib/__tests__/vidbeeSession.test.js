@@ -50,6 +50,36 @@ describe('openVidbeeSession', () => {
     })).rejects.toThrow('taking too long to start');
   });
 
+  it('stops retrying once its signal aborts, so a later session keeps the gate cookie', async () => {
+    const cookies = [];
+    const gate = (who, replies) => async () => {
+      const r = replies.shift();
+      if (r.ok) cookies.push(who);
+      return r;
+    };
+    let resume;
+    const first = new AbortController();
+    const firstCalls = [];
+    const firstFetch = gate('first', [reply(503), reply(200)]);
+    const pendingFirst = openVidbeeSession({
+      base: 'https://gate', token: 'a', signal: first.signal,
+      sleep: () => new Promise((r) => { resume = r; }),
+      fetchImpl: (...a) => { firstCalls.push(a); return firstFetch(...a); },
+    }).catch((e) => e);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(firstCalls).toHaveLength(1);
+    expect(firstCalls[0][1].signal).toBeDefined();
+    // The page is left (its cleanup aborts), and another person's session completes before the first retry resumes.
+    first.abort();
+    const c = clock();
+    await openVidbeeSession({ base: 'https://gate', token: 'b', ...c, fetchImpl: gate('second', [reply(200)]) });
+    resume();
+    const err = await pendingFirst;
+    expect(err.name).toBe('AbortError');
+    expect(firstCalls).toHaveLength(1);
+    expect(cookies).toEqual(['second']);
+  });
+
   it('gives up on a request that never answers, at the deadline', async () => {
     // Real clock: the stalled request only ends when the limit aborts it (or when it is dropped, if it ignores the abort).
     const started = Date.now();
