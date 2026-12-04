@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-const { createIdleTracker, hasWorkingDownloads, IDLE_AFTER_MS, IDLE_STREAM_EVENT, shouldRefresh, watchActivity } =
+const { createIdleTracker, hasWorkingDownloads, IDLE_AFTER_MS, IDLE_STREAM_EVENT, keepStreamAcrossIdle, shouldRefresh, watchActivity } =
   await import('../src/lib/host-idle.ts')
 
 const clock = () => {
@@ -102,5 +102,68 @@ describe('background refreshes', () => {
     for (const status of ['pending', 'downloading', 'processing']) {
       assert.equal(hasWorkingDownloads([{ status: 'completed' }, { status }]), true, status)
     }
+  })
+  it('do not count a paused download, which the API reports as pending but waits for the person', () => {
+    // As apps/api projects it: legacyDownloadStatusOf('paused') === 'pending', internalStatus and subStatus kept.
+    assert.equal(hasWorkingDownloads([{ status: 'pending', internalStatus: 'paused', subStatus: 'paused' }]), false)
+    assert.equal(hasWorkingDownloads([{ status: 'pending', subStatus: 'paused' }]), false)
+    assert.equal(hasWorkingDownloads([{ status: 'pending', internalStatus: 'paused' }]), false)
+    for (const internalStatus of ['queued', 'running', 'processing', 'retry-scheduled']) {
+      assert.equal(hasWorkingDownloads([{ status: 'pending', internalStatus }]), true, internalStatus)
+    }
+    for (const internalStatus of ['completed', 'failed', 'cancelled']) {
+      assert.equal(hasWorkingDownloads([{ status: 'pending', internalStatus }]), false, internalStatus)
+    }
+  })
+})
+
+describe('live streams ended by the gate for idleness', () => {
+  class FakeSource {
+    listeners = new Map()
+    closed = false
+    addEventListener (type, fn) { this.listeners.set(type, fn) }
+    close () { this.closed = true }
+    fire (type) { this.listeners.get(type)?.() }
+  }
+
+  it('close on smartvid-idle and reopen a fresh stream on the next activity, as often as needed', () => {
+    const tracker = createIdleTracker(clock().now)
+    const opened = []
+    let closedForIdle = 0
+    const stop = keepStreamAcrossIdle(tracker, () => { const s = new FakeSource(); opened.push(s); return s }, () => { closedForIdle++ })
+    assert.equal(opened.length, 1)
+
+    opened[0].fire(IDLE_STREAM_EVENT)
+    assert.equal(opened[0].closed, true)
+    assert.equal(closedForIdle, 1)
+    assert.equal(tracker.isAwake(), false)
+    assert.equal(opened.length, 1, 'nothing reconnects until the person does something')
+
+    tracker.touch()
+    assert.equal(opened.length, 2)
+    assert.equal(opened[1].closed, false)
+    tracker.touch()
+    assert.equal(opened.length, 2, 'activity while connected opens nothing more')
+
+    opened[1].fire(IDLE_STREAM_EVENT)
+    tracker.touch()
+    assert.equal(opened.length, 3)
+
+    stop()
+    assert.equal(opened[2].closed, true)
+    tracker.sleep()
+    tracker.touch()
+    assert.equal(opened.length, 3, 'nothing reopens after stop')
+  })
+
+  it('does not open a second stream when the page wakes for another reason while connected', () => {
+    const tracker = createIdleTracker(clock().now)
+    const opened = []
+    const stop = keepStreamAcrossIdle(tracker, () => { const s = new FakeSource(); opened.push(s); return s })
+    tracker.sleep() // a hidden tab, not the gate
+    tracker.touch()
+    assert.equal(opened.length, 1)
+    assert.equal(opened[0].closed, false)
+    stop()
   })
 })

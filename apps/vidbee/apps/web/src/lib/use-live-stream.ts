@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { IDLE_STREAM_EVENT, pageIdleTracker } from "./host-idle";
+import { keepStreamAcrossIdle, pageIdleTracker } from "./host-idle";
 import { apiUrl } from "./orpc-client";
 
 interface LiveHandlers {
@@ -28,7 +28,6 @@ export const useLiveStream = (
 			setConnected(false);
 			return;
 		}
-		const source = new EventSource(`${apiUrl}/stream?${query}`);
 		const parse = (event: MessageEvent): unknown => {
 			try {
 				return JSON.parse(event.data);
@@ -40,23 +39,24 @@ export const useLiveStream = (
 			setConnected(true);
 			handlersRef.current.onState(parse(event as MessageEvent));
 		};
-		source.addEventListener("snapshot", onState);
-		source.addEventListener("state", onState);
-		source.addEventListener("delta", (event) => {
-			const payload = parse(event as MessageEvent) as { delta?: string } | null;
-			if (payload?.delta) {
-				handlersRef.current.onDelta(payload.delta);
-			}
-		});
-		source.onerror = () => setConnected(false);
-		// [host patch] the SmartVid gate ended an idle stream: stay closed until the person does something (lib/host-idle.ts).
-		source.addEventListener(IDLE_STREAM_EVENT, () => {
-			source.close();
-			setConnected(false);
-			pageIdleTracker().sleep();
-		});
+		const open = () => {
+			const source = new EventSource(`${apiUrl}/stream?${query}`);
+			source.addEventListener("snapshot", onState);
+			source.addEventListener("state", onState);
+			source.addEventListener("delta", (event) => {
+				const payload = parse(event as MessageEvent) as { delta?: string } | null;
+				if (payload?.delta) {
+					handlersRef.current.onDelta(payload.delta);
+				}
+			});
+			source.onerror = () => setConnected(false);
+			return source;
+		};
+		// [host patch] when the SmartVid gate ends an idle stream it stays closed until the person does something, then a
+		// fresh stream opens (its first snapshot resyncs the state) (lib/host-idle.ts).
+		const stop = keepStreamAcrossIdle(pageIdleTracker(), open, () => setConnected(false));
 		return () => {
-			source.close();
+			stop();
 			setConnected(false);
 		};
 	}, [enabled, query]);

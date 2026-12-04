@@ -141,6 +141,8 @@ export const SubscriptionsPage = () => {
 	const directoryPickerRef = useRef<((path: string | null) => void) | null>(
 		null,
 	);
+	// [host patch] whether a download is still running on the server (lib/host-idle.ts); paused ones are not.
+	const workingRef = useRef(false);
 
 	const refreshSubscriptions = useCallback(async () => {
 		const result = await subscriptionsClient.list();
@@ -158,6 +160,7 @@ export const SubscriptionsPage = () => {
 				next.set(item.id, { status: item.status });
 			}
 			setDownloadById(next);
+			workingRef.current = hasWorkingDownloads(active.downloads);
 		} catch {
 			// Keep the last known download map if the queue is temporarily down.
 		}
@@ -166,8 +169,6 @@ export const SubscriptionsPage = () => {
 	// [host patch] An idle tab stops polling and closes its live stream (lib/host-idle.ts) so the hosted pods can scale
 	// to zero; it refreshes and reconnects as soon as the person does something. Running downloads keep polling.
 	const awake = useHostAwake();
-	const workingRef = useRef(false);
-	workingRef.current = hasWorkingDownloads([...downloadById.values()]);
 
 	useEffect(() => {
 		if (awake) {

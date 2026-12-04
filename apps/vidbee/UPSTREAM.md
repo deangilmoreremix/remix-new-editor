@@ -61,8 +61,9 @@ Shown in SmartVid as **SmartVidDownloader**. `brand/rebrand.mjs` rewrites user-f
     container change; today they run as the container user).
   - `apps/web/src/lib/host-idle.ts` (new), `hooks/use-host-awake.ts` (new), `components/pages/download-page.tsx`,
     `subscriptions-page.tsx`, `lib/use-live-stream.ts`: after 10 minutes without pointer / key / scroll / focus, or in a hidden
-    tab, or when the gate ends a stream with `smartvid-idle`, the page stops polling and closes its live streams (running
-    downloads keep polling); it refreshes and reconnects on the next activity. Test: `apps/web/tests/host-idle.nodetest.mjs`.
+    tab, or when the gate ends a stream with `smartvid-idle`, the page stops polling and closes its live streams (queued,
+    running and retry-scheduled downloads keep polling; paused ones do not); it refreshes and reconnects on the next activity,
+    including the AI `/stream` of `use-live-stream.ts`. Test: `apps/web/tests/host-idle.nodetest.mjs`.
 
 ## Changed in the web client
 - `apps/web/src/components/pages/download-page.tsx`: the cookies banner button asked for `history.cookiesTipAction`, which no locale defines (they define `history.cookiesTipCta`), so it showed the raw key. It now uses `history.cookiesTipCta`.

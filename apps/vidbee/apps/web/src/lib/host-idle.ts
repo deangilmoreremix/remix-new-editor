@@ -12,8 +12,29 @@ export const IDLE_STREAM_EVENT = "smartvid-idle";
 
 const ACTIVITY_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart", "focus"] as const;
 
-/** Download states in which the server still works for the person, so the page keeps polling. */
+/**
+ * Download states in which the server still works for the person on its own, so the page keeps polling. A paused
+ * download is not one: it waits for the person, yet the API reports it as legacy `pending` (task-queue projection
+ * `legacyDownloadStatusOf`), so the internal status / sub-status decide when present.
+ */
 const WORKING_STATUSES = new Set(["pending", "downloading", "processing"]);
+const WORKING_INTERNAL_STATUSES = new Set(["queued", "running", "processing", "retry-scheduled"]);
+
+interface DownloadState {
+	status?: string;
+	internalStatus?: string;
+	subStatus?: string;
+}
+
+const isWorking = (record: DownloadState): boolean => {
+	if (record.subStatus === "paused" || record.internalStatus === "paused") {
+		return false;
+	}
+	if (typeof record.internalStatus === "string") {
+		return WORKING_INTERNAL_STATUSES.has(record.internalStatus);
+	}
+	return typeof record.status === "string" && WORKING_STATUSES.has(record.status);
+};
 
 export interface IdleTracker {
 	/** The person did something: the page is awake again (wakes listeners if it was idle). */
@@ -69,9 +90,8 @@ export const createIdleTracker = (
 export const shouldRefresh = (awake: boolean, hasWorkingDownloads: boolean): boolean =>
 	awake || hasWorkingDownloads;
 
-/** Whether any of these records is still being worked on by the server. */
-export const hasWorkingDownloads = (records: ReadonlyArray<{ status?: string }>): boolean =>
-	records.some((record) => typeof record.status === "string" && WORKING_STATUSES.has(record.status));
+/** Whether any of these records is still being worked on by the server (paused ones are not). */
+export const hasWorkingDownloads = (records: ReadonlyArray<DownloadState>): boolean => records.some(isWorking);
 
 interface ActivityTarget {
 	addEventListener: (type: string, listener: () => void, options?: { passive?: boolean }) => void;
@@ -108,6 +128,51 @@ export const watchActivity = (
 		}
 		doc.removeEventListener("visibilitychange", onVisibility);
 		clearTimer(timer);
+	};
+};
+
+/** The part of an EventSource that keepStreamAcrossIdle needs. */
+export interface IdleAwareSource {
+	close: () => void;
+	addEventListener: (type: string, listener: () => void) => void;
+}
+
+/**
+ * Keep a live stream that the gate may end for idleness: when `smartvid-idle` arrives the stream is closed and the page
+ * sleeps; on the person's next activity `open` is called again for a fresh stream (which starts with a snapshot).
+ * `onClosed` runs whenever the stream is closed for idleness. Returns a function that closes everything for good.
+ */
+export const keepStreamAcrossIdle = (
+	tracker: IdleTracker,
+	open: () => IdleAwareSource,
+	onClosed: () => void = () => undefined,
+): (() => void) => {
+	let source: IdleAwareSource | null = null;
+	let stopped = false;
+	const connect = () => {
+		const current = open();
+		source = current;
+		current.addEventListener(IDLE_STREAM_EVENT, () => {
+			if (source !== current) {
+				return;
+			}
+			current.close();
+			source = null;
+			onClosed();
+			tracker.sleep();
+		});
+	};
+	connect();
+	const unsubscribe = tracker.subscribe((awake) => {
+		if (awake && !source && !stopped) {
+			connect();
+		}
+	});
+	return () => {
+		stopped = true;
+		unsubscribe();
+		source?.close();
+		source = null;
 	};
 };
 
