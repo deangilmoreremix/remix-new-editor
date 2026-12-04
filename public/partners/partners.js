@@ -188,15 +188,21 @@
     cells.d.textContent = pad(Math.floor(s / 86400)); cells.h.textContent = pad(Math.floor(s % 86400 / 3600));
     cells.m.textContent = pad(Math.floor(s % 3600 / 60)); cells.s.textContent = pad(s % 60);
   }
-  tick(); setInterval(tick, 1000);
 
-  var tl = $('#tl'), anyLive = false;
+  var tl = $('#tl'), stNodes = [];
   CONFIG.schedule.forEach(function (it) {
-    var ev = el('div', 'ev'), st = el('span', 'st'), n = Date.now(), a = new Date(it.start), e = new Date(it.end);
-    if (n < a) { st.textContent = 'UPCOMING'; st.classList.add('up'); } else if (n < e) { st.textContent = 'LIVE NOW'; st.classList.add('live'); anyLive = true; } else { st.textContent = 'DONE'; }
+    var ev = el('div', 'ev'), st = el('span', 'st'); stNodes.push(st);
     ev.appendChild(st); ev.appendChild(el('h3', '', it.title)); ev.appendChild(el('div', 'd', it.label)); ev.appendChild(el('p', '', it.text)); tl.appendChild(ev);
   });
-  $('#tkTag').textContent = anyLive ? 'Live now' : 'Partner launch';
+  var lastStatus = '';
+  function refreshStatus() {   // re-run every tick so a page left open moves from UPCOMING to LIVE NOW to DONE
+    var n = Date.now(), anyLive = false, sig = '';
+    var states = CONFIG.schedule.map(function (it) { var s = n < new Date(it.start) ? 'up' : n < new Date(it.end) ? 'live' : 'done'; if (s === 'live') anyLive = true; sig += s; return s; });
+    if (sig === lastStatus) return; lastStatus = sig;
+    states.forEach(function (s, i) { var st = stNodes[i]; st.classList.remove('up', 'live'); st.textContent = s === 'up' ? 'UPCOMING' : s === 'live' ? 'LIVE NOW' : 'DONE'; if (s !== 'done') st.classList.add(s); });
+    $('#tkTag').textContent = anyLive ? 'Live now' : 'Partner launch';
+  }
+  tick(); refreshStatus(); setInterval(function () { tick(); refreshStatus(); }, 1000);
   $('#tkDate').textContent = target.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   $('#ics').addEventListener('click', function () {
@@ -264,20 +270,23 @@
       }
       var first = { prompt: d.prompt, steps: d.steps, reply: d.reply, badge: d.badge, img: d.img, label: d.label };
       return turn(first).then(function () { ok(); return turn(d.fu); }).then(function () {
-        if (o.replay) o.replay.classList.add('on');
+        ok(); if (o.replay) o.replay.classList.add('on');
       })['catch'](function (e) { if (e !== 0 && window.console) console.warn(e); });
     };
   }
 
   var wf = CONFIG.workflows;
   var hero = new Player({ body: $('#heroBody'), typed: $('#heroTyped'), send: $('#heroSend') });
-  var heroOn = false;
-  function heroLoop() { if (!heroOn) return; hero.play(wf[0]).then(function () { return wait(3500); }).then(function () { if (heroOn) heroLoop(); }); }
+  var heroOn = false, heroGen = 0;   // each visibility session gets its own generation, so an old loop can never resume
+  function heroLoop(g) {
+    if (!heroOn || g !== heroGen) return;
+    hero.play(wf[0]).then(function () { return wait(3500); }).then(function () { if (heroOn && g === heroGen) heroLoop(g); });
+  }
   if (hasIO) new IntersectionObserver(function (es) {
-    if (es[0].isIntersecting && !heroOn) { heroOn = true; heroLoop(); }
-    else if (!es[0].isIntersecting) { heroOn = false; hero.stop(); }
+    if (es[0].isIntersecting && !heroOn) { heroOn = true; heroLoop(++heroGen); }
+    else if (!es[0].isIntersecting) { heroOn = false; heroGen++; hero.stop(); }
   }, { threshold: 0.25 }).observe($('#heroWin'));
-  else { heroOn = true; heroLoop(); }
+  else { heroOn = true; heroLoop(++heroGen); }
 
   var list = $('#wfList'), wfPlayer = new Player({ body: $('#wfBody'), typed: $('#wfTyped'), send: $('#wfSend'), replay: $('#wfReplay') }), cur = 0;
   function selectWf(i, auto) {
@@ -295,7 +304,7 @@
   var frame = $('#inviteFrame');
   frame.addEventListener('click', function () {
     var v = el('video'); v.src = '/landing-videos/a-hero-loop.mp4'; v.controls = true; v.autoplay = true; v.playsInline = true; v.setAttribute('aria-label', 'Partner brief video');
-    var box = el('div', 'frame'); box.appendChild(v); frame.replaceWith(box); track('demo_play', { demo_id: 'brief' });
+    var box = el('div', 'frame playing'); box.appendChild(v); frame.replaceWith(box); track('demo_play', { demo_id: 'brief' });
   });
 
   /* ---------- studio rail ---------- */

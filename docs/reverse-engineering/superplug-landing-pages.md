@@ -19,7 +19,7 @@ This is a design and structure analysis. Rebuild the *system* (layout, tokens, m
 
 **Funnel logic worth keeping:** front-end (specialv2) → 4 one-time upgrades, each re-skinned in its own accent colour (green→ violet → blue → gold) → bundle page that sells all of them, with a split-payment variant. `world-premiere` just forwards to the bundle.
 
-Note: the Teams screenshot shows large empty bands (y≈3.2k–5k, ≈6.2k). These are scroll-reveal sections that did not fire in a headless full-page capture, so treat them as the same dark/cream alternation as the rest.
+Note: the Teams screenshot shows large empty bands (y≈3.2k–5k, ≈6.2k). These are scroll-reveal sections that did not fire in a headless full-page capture, so their colours and layout are **inferred, not observed**: assume the same dark/cream alternation as the rest until a full capture confirms it.
 
 ## 1. Stack and build approach
 
@@ -195,7 +195,7 @@ Second, fuller REA run. Tools used and what each contributed:
 
 What did **not** work, so nothing below depends on it: `specialv2` fails inside REA's scenario runner (its heavy autoplay video page; only the passive section-9 evidence exists for it, plus my own Playwright capture); REA's launch mode cannot navigate here because it strips the proxy environment, so all scenarios used connect mode; `compare-web-captures` needs same-viewport before/after captures, so it cannot diff desktop and mobile; there is no hover or scroll action, and scenario screenshots are viewport-only; the `bundle` "See what you can create" tabs could not be located in the rendered DOM, so their behaviour comes from the script only. The full-page screenshots behind sections 1–8 were rendered **before** Google Fonts and cdnjs were reachable, so they show fallback type and no GSAP motion. The computed type sizes and tokens in sections 2–3 are still right, but use the REA-retained CSS and fonts below as the typographic source of truth.
 
-Machine-readable tokens: [`superplug-design-tokens.json`](superplug-design-tokens.json) (custom properties, media queries, easings, keyframe names, z-index scales, radii, gradient and shadow samples, class prefixes, DOM statistics per page).
+Machine-readable tokens: [`superplug-design-tokens.json`](superplug-design-tokens.json) (custom properties, media queries, easings, keyframe names, z-index scales, radii, gradient and shadow samples, class prefixes, DOM statistics per page). It covers `bundle-split`, `partners`, `bundle`, `unlimited`, `max`, `agency` and `teams`; it has **no entry for `specialv2`**, because that page failed in REA's scenario runner (see above).
 
 ### 10.1 Typography (verified from retained CSS and font files)
 
