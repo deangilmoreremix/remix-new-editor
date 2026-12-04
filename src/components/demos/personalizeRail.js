@@ -84,7 +84,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   const inputStyle = { ...modalInput, minHeight: 30, boxSizing: 'border-box', marginTop: 2, padding: '0 9px', fontSize: 12, borderRadius: 8 };
   const labelStyle = { ...modalLabel, fontSize: 9 };
   // Action buttons wear the internal studios' own classes (outlined, 8px corners, neon for the main action).
-  const studioBtn = (tag, className, style, props) => { const b = el(tag, style, props); b.className = className; return b; };
+  const studioBtn = (tag, className, style, props) => { const b = el(tag, style, { type: 'button', ...props }); b.className = className; return b; };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
