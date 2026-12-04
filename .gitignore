@@ -228,3 +228,6 @@ tests/e2e/personalization-tour/out/
 
 # Landing reel posters are real assets (the *.jpg rule above would otherwise drop them)
 !public/landing/personalized/*.jpg
+!public/landing/personalized/*/*.jpg
+!public/landing/caption-looks/*.jpg
+!public/landing/design-looks/*.jpg
