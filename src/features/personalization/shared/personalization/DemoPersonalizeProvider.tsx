@@ -6,6 +6,8 @@
 
 'use client'
 
+import { retargetFocusTrack } from './preview/focusTrack'
+import { assignImportedAssets } from './assignImported'
 import { MAX_AUDIO_TRACKS, newAudioTrack, type AudioTrackKind } from './preview/audioMix'
 import { pickBestLogo } from './logoScoring'
 import {
@@ -1085,7 +1087,7 @@ export type DemoPersonalizeContextValue = {
    */
   applyPreviewPlacements: (items: { layerId: string; x: number; y: number; scale?: number }[], options?: { overrideManual?: boolean }) => void
   updatePreviewBrandColors: (patch: Partial<PreviewBrandColors>) => void
-   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => void
+   updatePreviewComposition: (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => void
    resetPreviewLayout: () => void
    /**
     * Every registered Remotion design, in registration order. Empty when no
@@ -4361,6 +4363,15 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       return next
     })
 
+    // 3b. Importing is only half of "Use N assets": put the best new product picture on the product layer when that slot is
+    // empty, so it is in the video and not just in the library. A picture the customer chose, or a locked or hand-placed
+    // layer, is never replaced.
+    {
+      const quality: Record<string, number> = {}
+      for (const { item } of assetsToCreate) quality[item.id] = (item.qualityScore ?? 0) + (item.relevanceScore ?? 0)
+      setPreviewSettings((prev) => assignImportedAssets(prev, createdAssets, quality).settings)
+    }
+
     // 4. Store the assets that carry bytes; linked website images are ready.
     const uploadErrors: string[] = []
     // Free (signed-out) visitors cannot store files: a downloaded image stays their in-memory copy (a blob
@@ -6236,7 +6247,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [])
 
   const updatePreviewComposition = useCallback(
-    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'captions' | 'textStyles'>>) => {
+    (patch: Partial<Pick<PersonalizationPreviewSettings, 'aspectRatio' | 'fps' | 'durationInFrames' | 'showEndCard' | 'look' | 'cutout' | 'audioTracks' | 'videoVolume' | 'videoMuted' | 'audioSolo' | 'videoFocus' | 'videoFocusTrack' | 'videoFocusSrc' | 'videoFadeIn' | 'videoFadeOut' | 'captions' | 'textStyles'>>) => {
       markSessionStarted()
       setPreviewSettings((prev) => {
         let next = { ...prev, ...patch }
@@ -6247,6 +6258,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
           // Untouched layout layers follow the new shape's default geometry;
           // anything the customer moved or resized is left exactly where it is.
           next = reflowLayersForAspect(next, prev.aspectRatio, patch.aspectRatio)
+          // A follow-the-subject crop is planned for one video shape: re-plan it for the new one (never keep a wrong one).
+          if (!patch.videoFocusTrack) next = retargetFocusTrack(next, { w: next.width, h: next.height })
         }
         // A new length or frame rate moves the closing scene to the new end.
         if (patch.durationInFrames !== undefined || patch.fps !== undefined) return retimeScenes(next)

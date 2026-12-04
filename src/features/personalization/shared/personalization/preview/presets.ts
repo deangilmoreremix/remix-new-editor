@@ -9,6 +9,7 @@
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
+import { normalizeFocusTrack } from './focusTrack'
 import { normalizeKeyframes } from './keyframes'
 import { normalizeLayerEffects, normalizeLook } from './effects'
 import { normalizeCutout } from './cutout/cutoutSettings'
@@ -1345,6 +1346,18 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
+  for (const k of ['videoFadeIn', 'videoFadeOut'] as const) {
+    const v = raw[k]
+    if (typeof v === 'number' && Number.isFinite(v) && v > 0) out[k] = Math.min(10, v)
+  }
+  const focusTrack = normalizeFocusTrack(raw.videoFocusTrack)
+  if (focusTrack) out.videoFocusTrack = focusTrack
+  const fsrc = raw.videoFocusSrc as { w?: unknown; h?: unknown } | undefined
+  if (focusTrack && fsrc && typeof fsrc.w === 'number' && typeof fsrc.h === 'number' && fsrc.w > 0 && fsrc.h > 0 && Number.isFinite(fsrc.w) && Number.isFinite(fsrc.h)) out.videoFocusSrc = { w: fsrc.w, h: fsrc.h }
+  const focus = raw.videoFocus as { x?: unknown; y?: unknown } | undefined
+  if (focus && typeof focus.x === 'number' && typeof focus.y === 'number' && Number.isFinite(focus.x) && Number.isFinite(focus.y)) {
+    out.videoFocus = { x: Math.min(1, Math.max(0, focus.x)), y: Math.min(1, Math.max(0, focus.y)) }
+  }
   if (typeof raw.audioSolo === 'string' && raw.audioSolo) out.audioSolo = raw.audioSolo
 
    // The applied Remotion design. Absent in projects saved before the design

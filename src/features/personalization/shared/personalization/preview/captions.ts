@@ -83,7 +83,14 @@ export interface CaptionSettings {
   language?: string
   /** Captions designed in the Caption Studio: its pages and full style, drawn natively. `cues` and `style` stay as the fallback for the list and the downloads. */
   studio?: StudioCaptions
+  /**
+   * Other versions of these captions (the original, translations), each with the SAME start and end times. Switching language swaps
+   * one into `cues`/`studio` and parks the current one here, so a translation never destroys the original.
+   */
+  variants?: Record<string, CaptionVariant>
 }
+
+export interface CaptionVariant { cues: CaptionCue[]; studio?: StudioCaptions }
 
 /** `es`, `haw`, `pt-BR`: a two or three letter code with an optional region. */
 const LANGUAGE_CODE = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/
@@ -225,7 +232,15 @@ export function normalizeCaptions(raw: unknown): CaptionSettings | undefined {
   if (finite(s.positionY)) style.positionY = clamp(s.positionY, 0.04, 0.96)
   Object.assign(style, normalizeCustom(s))
   const studio = cleanStudioCaptions(raw.studio)
-  return { enabled: raw.enabled === true, cues: normalizeCues(raw.cues), style, ...(studio ? { studio } : {}), ...(typeof raw.language === 'string' && LANGUAGE_CODE.test(raw.language) ? { language: raw.language } : {}) }
+  const variants: Record<string, CaptionVariant> = {}
+  if (isRecord(raw.variants)) {
+    for (const [key, v] of Object.entries(raw.variants).slice(0, 8)) {
+      if (!(key === 'original' || LANGUAGE_CODE.test(key)) || !isRecord(v)) continue
+      const vs = cleanStudioCaptions(v.studio)
+      variants[key] = { cues: normalizeCues(v.cues), ...(vs ? { studio: vs } : {}) }
+    }
+  }
+  return { enabled: raw.enabled === true, cues: normalizeCues(raw.cues), style, ...(studio ? { studio } : {}), ...(typeof raw.language === 'string' && LANGUAGE_CODE.test(raw.language) ? { language: raw.language } : {}), ...(Object.keys(variants).length ? { variants } : {}) }
 }
 
 // ── turning a script or subtitles into timed lines ──────────────────────────────────────────────────────────────

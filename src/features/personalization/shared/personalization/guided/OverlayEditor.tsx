@@ -1,5 +1,10 @@
 'use client'
 
+import { SafeZoneOverlay } from './SafeZoneOverlay'
+import { FixCenterAuto } from './FixCenter'
+import { SubjectTrackingPanel } from './SmartTools'
+import { ProtectedZonesEditor, SafeZoneControls, TranscriptToolsPanel } from './SmartTools'
+import { VideoCheckPanel } from './SmartTools'
 import { SavedStylesBar } from './SavedStylesBar'
 import { PLAYBACK_RATES } from '../preview/playbackRate'
 import { applyTextStyle, captureTextStyle } from '../preview/textStyles'
@@ -725,6 +730,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
             }}
           />
 
+          <SafeZoneOverlay aspect={settings.aspectRatio} />
+
           {guides.x.map((x) => (
             <div key={`gx-${x}`} aria-hidden data-testid="snap-guide-x" style={{ position: 'absolute', top: 0, bottom: 0, left: `${x * 100}%`, width: 1, background: '#ff4fd8', opacity: 0.85, pointerEvents: 'none', zIndex: 50 }} />
           ))}
@@ -1091,6 +1098,12 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           <AudioPanel />
           {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
+          <FixCenterAuto inputProps={inputProps} />
+          <SafeZoneControls advanced />
+          <VideoCheckPanel advanced />
+          <SubjectTrackingPanel advanced />
+          <TranscriptToolsPanel />
+          <ProtectedZonesEditor />
           <CutoutPanel inputProps={inputProps} />
           <div style={labelStyle}>Layers</div>
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onReorderEnd}>
