@@ -235,6 +235,33 @@ describe('SmartVidDownloader access (free for signed-in users)', () => {
     expect(page.querySelector('iframe')).not.toBeNull();
   });
 
+  it("opens the next account's session when it clicks while the previous account's request is still running", async () => {
+    window.Clerk = fakeClerk({ id: 'user_a' });
+    getSupabaseAccessToken.mockImplementation(async () => `token-${window.Clerk.user?.id}`);
+    const pending = [];
+    openVidbeeSession.mockImplementation(() => new Promise((r) => { pending.push(r); }));
+    page = await open();
+    await settle();
+    statusButton(page).click();
+    await settle();
+    expect(openVidbeeSession.mock.calls[0][0].token).toBe('token-user_a');
+    window.Clerk.user = { id: 'user_b' };
+    window.Clerk.emit();
+    expect(pageMode(page)).toBe('ready');
+    statusButton(page).click(); // user_a's request has not settled yet
+    expect(pageMode(page)).toBe('starting');
+    await settle();
+    expect(openVidbeeSession).toHaveBeenCalledTimes(1);
+    pending[0]();
+    await settle();
+    // user_a's session is dropped and user_b's own request follows without a second click.
+    expect(openVidbeeSession).toHaveBeenCalledTimes(2);
+    expect(openVidbeeSession.mock.calls[1][0].token).toBe('token-user_b');
+    pending[1]();
+    await settle();
+    expect(page.querySelector('iframe')).not.toBeNull();
+  });
+
   it('takes an open app off the screen the moment the account changes, and keeps it on routine Clerk events', async () => {
     window.Clerk = fakeClerk({ id: 'user_a' });
     getSupabaseAccessToken.mockResolvedValue('token');

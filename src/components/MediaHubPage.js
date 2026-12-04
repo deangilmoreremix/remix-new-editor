@@ -324,6 +324,7 @@ export function MediaHubPage({ clerkWait } = {}) {
   // all fire together; later calls share the running one instead of racing it (and creating duplicate iframes).
   let inFlight = null;
   let rerun = false; // another account asked to open while a request was running: open again for them once it finishes
+  let inFlightUser = ''; // the account the running request was started for
   const run = async () => {
     let runUser = null; // the account this run opens a session for; a different account by the end discards the result
     const accountChanged = () => runUser !== null && userId() !== runUser;
@@ -374,7 +375,11 @@ export function MediaHubPage({ clerkWait } = {}) {
     }
   };
   const start = () => {
+    // Another account's request is still running (it may wait up to 90 s on a cold start) and will be discarded: queue
+    // this account's own request for when it ends. The same account (Retry, Reconnect, the status button) shares it.
+    if (inFlight && inFlightUser !== userId()) { rerun = true; showStarting(); }
     if (!inFlight) {
+      inFlightUser = userId();
       inFlight = run().finally(() => {
         inFlight = null;
         if (rerun && !left) { rerun = false; start(); }

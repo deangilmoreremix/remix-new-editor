@@ -152,8 +152,9 @@ export const cutIdleStream = (upstream, res, upReq, idleMs = streamIdleMs()) => 
 
 export function createVidBeeRouters({ auth }) {
   const session = express.Router();
-  // Credentialed CORS for this one endpoint only (the cookie is scoped to /vidbee and is HttpOnly).
-  const sessionCors = cors({ origin: true, credentials: true });
+  // Credentialed CORS for this one endpoint only (the cookie is scoped to /vidbee and is HttpOnly). X-SmartVid-Disabled is
+  // exposed so a page on another origin can tell "switched off" from a cold start (src/lib/vidbeeSession.js).
+  const sessionCors = cors({ origin: true, credentials: true, exposedHeaders: [DISABLED_HEADER] });
   session.options('/session', sessionCors);
   const refuseWhenDisabled = (_req, res, next) => {
     if (!isDisabled()) return next();

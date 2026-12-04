@@ -64,16 +64,45 @@ const answer = (request, url, status, { text, title, detail, json, headers = {} 
   return new Response(text, { status, headers: { ...base, 'content-type': 'text/plain; charset=utf-8' } });
 };
 
+/**
+ * The session endpoint's CORS, as the gate sends it (credentialed, any origin, X-SmartVid-Disabled readable), for answers
+ * given here instead of by the gate: without it a page on another origin could not read the 503 and would keep retrying.
+ */
+const sessionCorsHeaders = (request) => {
+  const origin = request.headers.get('origin');
+  if (!origin) return {};
+  return {
+    'access-control-allow-origin': origin,
+    'access-control-allow-credentials': 'true',
+    'access-control-expose-headers': DISABLED_HEADER,
+    vary: 'Origin',
+  };
+};
+
 export default async (request, context) => {
   const url = new URL(request.url);
   if (Netlify.env.get('DOWNLOADER_DISABLED') === '1') {
+    const sessionRequest = SESSION_PATH.test(url.pathname);
+    const cors = sessionRequest ? sessionCorsHeaders(request) : {};
+    if (sessionRequest && request.method === 'OPTIONS') {
+      // Answer the preflight here (nothing on Beam wakes), so the POST that follows can read the 503 below.
+      return new Response(null, {
+        status: 204,
+        headers: {
+          ...cors,
+          'access-control-allow-methods': 'POST',
+          'access-control-allow-headers': request.headers.get('access-control-request-headers') || 'authorization',
+          'cache-control': 'no-store',
+        },
+      });
+    }
     const message = 'SmartVidDownloader is switched off for now. Try again later.';
     return answer(request, url, 503, {
       text: message,
-      json: SESSION_PATH.test(url.pathname) ? { error: message, disabled: true } : null,
+      json: sessionRequest ? { error: message, disabled: true } : null,
       title: 'SmartVidDownloader is switched off',
       detail: 'The downloader is switched off for now. Try again later.',
-      headers: { [DISABLED_HEADER]: '1', 'retry-after': '3600' },
+      headers: { ...cors, [DISABLED_HEADER]: '1', 'retry-after': '3600' },
     });
   }
   // A CORS preflight for the session request never carries credentials; the gate answers it.

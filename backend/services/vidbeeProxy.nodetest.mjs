@@ -109,6 +109,18 @@ describe('vidbee gate CORS order', () => {
     assert.equal(headers['access-control-allow-credentials'], 'true');
   });
 
+  it('lets a page on another origin read X-SmartVid-Disabled on the switched-off 503', async () => {
+    await withEnv({ VIDBEE_DISABLED: '1' }, async () => {
+      const app = express();
+      installVidBee(app, { auth, cors: cors() });
+      const { status, headers } = await request(app, 'POST', '/api/vidbee/session', { Origin: 'https://app.example.com', Authorization: 'Bearer t' });
+      assert.equal(status, 503);
+      assert.equal(headers['x-smartvid-disabled'], '1');
+      assert.equal(headers['access-control-allow-origin'], 'https://app.example.com');
+      assert.match(String(headers['access-control-expose-headers']), /X-SmartVid-Disabled/i);
+    });
+  });
+
   it('leaves the rest of the app on the global CORS handler', async () => {
     const app = express();
     installVidBee(app, { auth, cors: cors() });

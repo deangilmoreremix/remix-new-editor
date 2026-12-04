@@ -84,6 +84,27 @@ describe('vidbee-guard edge function', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it('DOWNLOADER_DISABLED=1 answers a cross-origin session request so the app can read "switched off"', async () => {
+    env.DOWNLOADER_DISABLED = '1';
+    const { default: handler } = await load();
+    const next = proxied();
+    const origin = 'https://app.example.com';
+    const pre = await handler(req('/api/vidbee/session', { method: 'OPTIONS', headers: { origin, 'access-control-request-method': 'POST', 'access-control-request-headers': 'authorization' } }), { next });
+    expect(pre.status).toBe(204);
+    expect(pre.headers.get('access-control-allow-origin')).toBe(origin);
+    expect(pre.headers.get('access-control-allow-credentials')).toBe('true');
+    expect(pre.headers.get('access-control-allow-headers')).toBe('authorization');
+    const post = await handler(req('/api/vidbee/session', { method: 'POST', headers: { origin, authorization: 'Bearer t' } }), { next });
+    expect(post.status).toBe(503);
+    expect(post.headers.get('access-control-allow-origin')).toBe(origin);
+    expect(post.headers.get('access-control-expose-headers')).toBe('X-SmartVid-Disabled');
+    expect(post.headers.get('x-smartvid-disabled')).toBe('1');
+    // Only the session endpoint gets CORS; the app's own paths stay same-origin.
+    const app = await handler(req('/vidbee/', { headers: { origin, cookie: 'vidbee_session=v1' } }), { next });
+    expect(app.headers.get('access-control-allow-origin')).toBeNull();
+    expect(next).not.toHaveBeenCalled();
+  });
+
   it('any other value of DOWNLOADER_DISABLED leaves the downloader on', async () => {
     env.DOWNLOADER_DISABLED = '0';
     const { default: handler } = await load();
