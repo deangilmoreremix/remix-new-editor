@@ -189,6 +189,8 @@ export default async function LandingPage() {
     const repoVideoShowcase = createLazySection(() => import('./sections/ShowcaseRepoVideo.jsx'), 'repo-video', {}, 8);
     // NEW: 32 before/after reels, personalized for sample businesses (placed right after the hook section).
     const personalizedReels = createLazySection(() => import('./sections/PersonalizedReelsSection.jsx'), 'personalized-reels', {}, 9);
+    // "Made free in your browser": style counts, caption looks, scenes and transitions (right after the reels).
+    const freeStyles = createLazySection(() => import('./sections/FreeStylesSection.jsx'), 'free-styles', {}, 9);
     // NEW: product demo + studio demos (click-to-play, additive).
     const productDemo = createLazySection(() => import('./sections/ProductDemoSection.jsx'), 'product-demo', {}, 1);
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
@@ -200,6 +202,7 @@ export default async function LandingPage() {
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
     container.appendChild(personalizedReels); // before/after personalization, high on the page
+    container.appendChild(freeStyles);      // style counts and caption/scene/transition galleries
     container.appendChild(productDemo);     // NEW
     container.appendChild(timelineDemos);   // NEW: Timeline Editor feature demos, right after the product demo
     container.appendChild(aiWorkflow);      // NEW

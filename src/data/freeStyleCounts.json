@@ -1,0 +1,62 @@
+[
+  {
+    "id": "designs",
+    "label": "Animated designs",
+    "value": 137,
+    "note": "headlines, logo reveals, lower thirds, effects, transitions, charts and more"
+  },
+  {
+    "id": "scenes",
+    "label": "Full-screen scenes",
+    "value": 29,
+    "note": "intros and outros built from your logo, photos and colours"
+  },
+  {
+    "id": "captions",
+    "label": "Caption looks",
+    "value": 32,
+    "note": "word-by-word highlights in brand and trending styles"
+  },
+  {
+    "id": "transitions",
+    "label": "Transitions",
+    "value": 20,
+    "note": "wipes, flips, zooms and film burns between scenes"
+  },
+  {
+    "id": "headlines",
+    "label": "Animated headlines",
+    "value": 27,
+    "note": "kinetic, typed, glitch and brush-stroke text"
+  },
+  {
+    "id": "logos",
+    "label": "Logo reveals",
+    "value": 15,
+    "note": "your logo, animated in"
+  },
+  {
+    "id": "imageStyles",
+    "label": "Photo styles",
+    "value": 8,
+    "note": "floating card, polaroid, collage, split screen and more"
+  },
+  {
+    "id": "looks",
+    "label": "Colour looks",
+    "value": 6,
+    "note": "warm, cinematic, vivid, cool, vintage, black & white"
+  },
+  {
+    "id": "layouts",
+    "label": "Layouts",
+    "value": 5,
+    "note": "introduction, product, service, offer and branded ending"
+  },
+  {
+    "id": "shapes",
+    "label": "Video shapes",
+    "value": 4,
+    "note": "16:9, 9:16, 1:1 and 4:5 from one personalization"
+  }
+]
