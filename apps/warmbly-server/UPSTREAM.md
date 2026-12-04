@@ -67,3 +67,39 @@ Settings (environment or secret store): `CLERK_ISSUER` (the Clerk Frontend API U
 `email` and `email_verified`), `CLERK_AUTHORIZED_PARTIES` (comma-separated origins of the host app, e.g. `https://smartvid.app`).
 Identities are stored as provider `oidc` with the Clerk issuer, so no migration is needed. An account that needs two-factor or a
 password link has no screen in the embedded dashboard and is refused.
+
+## SmartVideo paid access (server-side entitlement gate)
+
+Added, not rewritten. SmartWarmupAI is part of SmartVideo's paid plan, so the backend enforces the same rule as the host app
+(`src/lib/clerkEntitlements.js`, `netlify/functions/website-builder-session.js` `claimsHaveFeature`): the Clerk Billing feature
+`smartvideo_full_access` in the verified session token's `fea` claim (any lower-case scope prefix such as `u:` or `o:`, comma
+list or array), **or** `public_metadata.legacy_access === true` on the Clerk user. There are no separate accounts: people only
+come in through their SmartVideo (Clerk) login, and every member of a workspace must pass the rule themselves.
+
+| File | Change |
+|---|---|
+| `internal/pkg/idtoken/idtoken.go` | `Claims.Features` (from `fea`), `LegacyAccess`, `Entitled` |
+| `internal/pkg/idtoken/clerk.go`, `clerk_test.go` | `HasFeature`, `SmartVideoFeature`; with a secret key the Clerk user is always read (5 s timeout) for `legacy_access`, and a failed read fails the exchange |
+| `internal/app/entitlement/` | added: the gate (`Gate`, `PGStore`), `SMARTVIDEO_ENTITLEMENT` / `SMARTVIDEO_ACCESS_MAX_AGE` / `SMARTVIDEO_BACKGROUND_MAX_AGE`, `ErrNotEntitled` (403, code `not_entitled`), tests |
+| `internal/infrastructure/db/migrations/000401_smartvideo_access.*` | added: `smartvideo_access(clerk_subject, user_id, entitled, checked_at)`, rewritten on every Clerk exchange |
+| `internal/app/auth/external_idtoken.go`, `service.go`, `clerk_test.go` | `WireEntitlement`; `ClerkTokenAuth` refuses with `not_entitled` **before** any account lookup or creation (no user, workspace or trial) and records the refusal; a grant is recorded before the session is minted, and a failed write fails the sign-in |
+| `internal/api/middleware/entitlement.go`, `entitlement_test.go`, `handler.go`, `auth.go`, `apikey.go`, `mcp.go`, `agency_key.go` | `Handler.Entitlement`; session (`AuthMiddleware`, `CombinedAuthMiddleware`), API key, OAuth app token (REST and MCP) and agency key all need a fresh entitled row for the calling user (or the key's creator); unknown answers are refused |
+| `internal/tasks/dispatch.go`, `service.go`, `dispatch_entitlement_test.go` | `SetEntitlement`; `HandleTask` holds (leaves pending) due tasks whose mailbox's workspace owner is not entitled; the local dispatcher offers them again after its retry delay |
+| `internal/app/email/loader.go`, `service.go` | `WireEntitlement`; `LoadAccountOntoWorker` (reconciler, worker boot reload, onboarding) skips such mailboxes |
+| `internal/app/consumer/service.go`, `warmup_engagement_poller.go` | `JobsService.Entitlement`; the engagement poller sends no signals for such mailboxes |
+| `cmd/backend/main.go`, `cmd/consumer/main.go` | build and wire the gate; refuse to start if it is required but not wired |
+| `internal/config/config_api.go` | `WEBSOCKET_URL` optional (the Beam pod runs no realtime service) |
+
+Settings:
+
+- `SMARTVIDEO_ENTITLEMENT`: `required` (the default, also when unset or unknown). `off` is accepted only with `APP_ENV=dev`;
+  anywhere else the backend and consumer refuse to start. There is no other value.
+- `SMARTVIDEO_ACCESS_MAX_AGE` (Go duration, default and maximum `24h`): how long one exchange keeps interactive access (dashboard,
+  API keys, OAuth apps). The dashboard re-exchanges on every load, so an active buyer's row stays fresh. Can only be shortened.
+- `SMARTVIDEO_BACKGROUND_MAX_AGE` (default and maximum `168h`): how long the workspace owner's last exchange keeps background work
+  (sends, mailbox sync, warmup engagement) running while nobody opens the app. Can only be shortened.
+- The feature name is fixed in code (`idtoken.SmartVideoFeature`); a SmartWarmupAI-specific Clerk feature would be a code change.
+
+Limits: a mailbox already loaded on the worker keeps syncing until the worker restarts (the pod restarts on every wake); held
+tasks run late, not lost, when access comes back. Migration number `000401` follows upstream's sequence; if upstream later adds its
+own `000401`, renumber ours (the embedded-migrations test fails on a collision).
