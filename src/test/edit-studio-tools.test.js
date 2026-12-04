@@ -497,3 +497,18 @@ describe('Edit Studio models inside the studios', () => {
     expect(el.querySelector('[data-control-key="native_audio"]')).toBeNull();
   });
 });
+
+describe('Edit Studio gallery thumbnails', () => {
+  test('every tool card and all 72 app cards render a thumbnail image', () => {
+    window.history.replaceState(null, '', '/#/edit');
+    const el = mount();
+    const apps = [...el.querySelectorAll('[data-edit-app]')];
+    const tools = [...el.querySelectorAll('[data-edit-tool]')];
+    expect(apps.length).toBe(72);
+    expect(tools.length).toBe(16);
+    for (const card of [...apps, ...tools]) {
+      const img = card.querySelector('img');
+      expect(img && img.getAttribute('src'), card.getAttribute('aria-label')).toBeTruthy();
+    }
+  });
+});
