@@ -73,7 +73,15 @@
     "publish:timeline-demo": "node scripts/timeline-demo/publish-clips.mjs",
     "assemble:videos": "node scripts/guide-videos/assemble.mjs",
     "check:narration": "node scripts/guide-videos/validate-narration.mjs",
-    "capture:guides": "playwright test tests/e2e/guide-screenshots.spec.js --config=playwright.screenshots.config.js --trace off --output=node_modules/.cache/guide-capture"
+    "capture:guides": "playwright test tests/e2e/guide-screenshots.spec.js --config=playwright.screenshots.config.js --trace off --output=node_modules/.cache/guide-capture",
+    "mcp:catalog": "node scripts/build-mcp-catalog.mjs",
+    "mcp:start": "node mcp/index.js",
+    "test:mcp": "vitest run tests/mcp",
+    "mcp:bridge-manifest": "node scripts/build-mcp-bridge-manifest.mjs",
+    "mcp:director-agents": "node scripts/build-director-agents.mjs",
+    "mcp:coverage": "node scripts/build-mcp-coverage.mjs",
+    "mcp:smoke": "node scripts/mcp-smoke.mjs",
+    "mcp:preview-checks": "node scripts/mcp-preview-checks.mjs"
   },
   "devDependencies": {
     "@babel/eslint-parser": "^7.29.9",

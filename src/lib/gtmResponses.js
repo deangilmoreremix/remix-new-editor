@@ -292,8 +292,9 @@ function parseStudioResult(text) {
   return normalized;
 }
 
-async function postResponses(body, signal) {
-  const key = getOpenAIKey();
+async function postResponses(body, signal, apiKey) {
+  // `apiKey` lets the MCP gateway run this with the key owner's own stored key; the browser path omits it.
+  const key = apiKey || getOpenAIKey();
   const res = await fetch(RESPONSES_URL, {
     method: 'POST',
     headers: {
@@ -316,9 +317,9 @@ async function postResponses(body, signal) {
  * @param {object} params GTM selections + `appTheme`
  * @returns {Promise<{prompt: object, responseId: string, usage: object}>}
  */
-export async function generateGTMPrompt(params, { signal } = {}) {
+export async function generateGTMPrompt(params, { signal, apiKey } = {}) {
   const body = buildRequestBody({ model: params.model, appTheme: params.appTheme, outputType: params.outputType, input: buildGTMInput(params) });
-  const res = await postResponses(body, signal);
+  const res = await postResponses(body, signal, apiKey);
   const json = await res.json();
   const text = extractOutputText(json);
   if (!text) throw new Error('OpenAI Responses API returned no structured content');
@@ -411,7 +412,7 @@ export async function streamGTMPrompt(params, { onDelta, onDone, onError, signal
  * Multi-turn refine: continue from a previous response using previous_response_id.
  * @returns {Promise<{prompt: object, responseId: string, usage: object}>}
  */
-export async function refineGTMPrompt(previousResponseId, refineInstruction, { signal, model, appTheme, outputType } = {}) {
+export async function refineGTMPrompt(previousResponseId, refineInstruction, { signal, model, appTheme, outputType, apiKey } = {}) {
   const body = buildRequestBody({
     model,
     appTheme,
@@ -419,7 +420,7 @@ export async function refineGTMPrompt(previousResponseId, refineInstruction, { s
     input: [{ role: 'user', content: refineInstruction }],
     previousResponseId,
   });
-  const res = await postResponses(body, signal);
+  const res = await postResponses(body, signal, apiKey);
   const json = await res.json();
   const text = extractOutputText(json);
   if (!text) throw new Error('OpenAI Responses API returned no structured content');
@@ -430,10 +431,10 @@ export async function refineGTMPrompt(previousResponseId, refineInstruction, { s
  * Generate N parallel variants; returns all parsed prompts (caller picks best).
  * @returns {Promise<Array<{prompt: object, responseId: string, usage: object}>>}
  */
-export async function generateGTMVariants(params, { count = 3, signal } = {}) {
+export async function generateGTMVariants(params, { count = 3, signal, apiKey } = {}) {
   const results = await Promise.all(
     Array.from({ length: count }).map(() =>
-      generateGTMPrompt(params, { signal }).catch((err) => ({ error: err.message }))
+      generateGTMPrompt(params, { signal, apiKey }).catch((err) => ({ error: err.message }))
     )
   );
   const ok = results.filter((r) => r && r.prompt);

@@ -163,7 +163,10 @@ const BUILT_IN = [
 ];
 
 // Designs added as one file each (siteDesigns/NN-name.js, default export = a template object), registered automatically.
-const EXTRA = Object.entries(import.meta.glob('./siteDesigns/*.js', { eager: true }))
+// `import.meta.glob` exists only under Vite. Server bundles (the MCP gateway runs this module in a Netlify function) have just the built-in designs.
+let EXTRA_MODULES = {};
+try { EXTRA_MODULES = import.meta.glob('./siteDesigns/*.js', { eager: true }); } catch { /* not running under Vite */ }
+const EXTRA = Object.entries(EXTRA_MODULES)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([, m]) => m.default)
   .filter(Boolean);
