@@ -52,8 +52,9 @@ describe('directorFetch: only buyers can use Director', () => {
       onUpgrade: () => { throw new Error('a buyer must not see the upgrade screen'); },
       fetchImpl: async (url, init) => { seen.push({ url, auth: new Headers(init.headers).get('authorization') }); return json(200, { ok: true }); },
     });
+    // The warm-up is authenticated too: the proxy answers a tokenless /health itself, so only a buyer's warm-up wakes Beam.
     expect(seen).toEqual([
-      { url: '/director-api/health', auth: null },
+      { url: '/director-api/health', auth: 'Bearer clerk-token' },
       { url: '/director-api/render/agent/subtitle', auth: 'Bearer clerk-token' },
     ]);
   });
@@ -82,7 +83,7 @@ describe('directorFetch: only buyers can use Director', () => {
     expect(upgrades).toBe(1);
   });
 
-  it('a non-buyer can still load the health check the page shows', async () => {
+  it('a read is never blocked in the browser: the proxy decides (and answers a visitor without waking Beam)', async () => {
     const res = await directorFetch('/config/check', { method: 'GET' }, {
       paidNow: () => false,
       onUpgrade: () => { throw new Error('no upgrade screen for a read'); },
@@ -110,12 +111,14 @@ describe('directorFetch: a fresh Clerk token for every send', () => {
     });
     expect(await res.json()).toEqual({ done: true });
     expect(log).toEqual([
-      'GET /director-api/health null',
-      'GET /director-api/health null',
       'token 1',
-      'POST /director-api/render/agent/subtitle Bearer t1',
+      'GET /director-api/health Bearer t1',
       'token 2',
-      'POST /director-api/render/agent/subtitle Bearer t2',
+      'GET /director-api/health Bearer t2',
+      'token 3',
+      'POST /director-api/render/agent/subtitle Bearer t3',
+      'token 4',
+      'POST /director-api/render/agent/subtitle Bearer t4',
     ]);
   });
 });

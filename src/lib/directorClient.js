@@ -70,8 +70,9 @@ export async function directorFetch(path, init = {}, {
   };
   try {
     if (!reads) {
+      // The warm-up carries the buyer's token too: the proxy answers a tokenless /health itself and never wakes Beam for it.
       const warm = await directorFetch('/health', { method: 'GET', cache: 'no-store' }, {
-        signal, wakeMs, fetchImpl, authHeaders: async () => ({}), paidNow, onUpgrade,
+        signal, wakeMs, fetchImpl, authHeaders, paidNow, onUpgrade,
         onWaking: (on) => { if (on && !waking) { waking = true; onWaking?.(true); } },
       });
       if (warm.status === 503) return warm; // still starting after wakeMs, or no address registered
@@ -91,7 +92,11 @@ export async function directorFetch(path, init = {}, {
   }
 }
 
-/** Where the chat socket connects: an explicit VITE_DIRECTOR_SOCKET_URL, else the backend's current address from the proxy. */
+/**
+ * Where the chat socket connects: an explicit VITE_DIRECTOR_SOCKET_URL (local development), else the proxy's /_endpoint.
+ * In production the proxy answers /_endpoint with 410: the backend only accepts requests signed by the Netlify gate,
+ * which a browser socket cannot be, so the socket path (invokeDirectorAgent, no production caller) is local-only.
+ */
 export async function resolveDirectorSocketUrl({ signal, fetchImpl, dev = IS_DEV } = {}) {
   if (DIRECTOR_SOCKET_URL_OVERRIDE) return DIRECTOR_SOCKET_URL_OVERRIDE;
   // Vite's dev proxy forwards /director-api (and its socket) straight to the local backend, which has no /_endpoint.
