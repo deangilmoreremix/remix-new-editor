@@ -662,17 +662,19 @@ export function OutreachStudio() {
     removeSilences: async (level) => {
       abort = new AbortController();
       try {
-        setBusy('Finding the pauses…');
-        const { detectSilencesIn } = await import('../lib/outreach/mediaTools.js');
+        setBusy('Listening for the pauses (the first time downloads a voice model of about 16 MB, which your browser then keeps)…');
+        const { detectPauses } = await import('../lib/outreach/speechPauses.js');
         const { speechStart } = await import('../lib/outreach/lipsync.js');
         const opt = SILENCE[level] || SILENCE.normal;
-        const silences = await detectSilencesIn(source().url, { thresholdDb: opt.thresholdDb, signal: abort.signal });
+        // Voice detection (Silero, in this browser) finds pauses even in a noisy room; it falls back to the sound level.
+        const { silences, method, note: why } = await detectPauses(source().url, { thresholdDb: opt.thresholdDb, signal: abort.signal });
         // The greeting plays in the opening pause: keep it.
         const keepStart = draft.kind === 'same' ? 0 : speechStart(silences);
         const cuts = tools.silencesToCuts(silences, { minSec: opt.minSec, keepStart, duration: source().duration });
         edit.cuts = editModule.normalizeCuts([...edit.cuts, ...cuts], source().duration);
         abort = null; busy = '';
-        notice = cuts.length ? `Cut ${cuts.length} pause${cuts.length === 1 ? '' : 's'} (${fmtS(cuts.reduce((n, [a, b]) => n + b - a, 0))}). Undo any of them in the list.` : 'No long pauses found.';
+        const how = method === 'voice' ? ' Found by listening for your voice.' : ` Found by sound level (${why}).`;
+        notice = cuts.length ? `Cut ${cuts.length} pause${cuts.length === 1 ? '' : 's'} (${fmtS(cuts.reduce((n, [a, b]) => n + b - a, 0))}). Undo any of them in the list.${how}` : `No long pauses found.${how}`;
         persist(); render();
       } catch (err) { abort = null; if (err?.name === 'AbortError') { busy = ''; notice = 'Stopped.'; render(); return; } fail(err); }
     },
