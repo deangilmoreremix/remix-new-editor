@@ -104,6 +104,7 @@ export function verifyLocalJwt(token, secret = SUPABASE_JWT_SECRET, nowSeconds =
     return { ok: false, status: 401, reason: 'local jwt: guest token' };
   }
   // sv_paid: netlify/functions/supabase-token.js sets it for buyers of SmartVideo full access (Clerk Billing or legacy).
+  // Kept for routes that read it; SmartVidDownloader (services/vidbeeProxy.js) does not: it is free for every signed-in user.
   return { ok: true, user: { id: payload.sub, email: payload.email || null, paid: payload.sv_paid === true } };
 }
 

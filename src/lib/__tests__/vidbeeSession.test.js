@@ -28,18 +28,27 @@ describe('openVidbeeSession', () => {
     expect(calls).toBe(1);
   });
 
-  it('marks a 403 for someone who has not bought, so the page offers the upgrade', async () => {
+  it('treats a 403 as a plain refusal: no upgrade offer (SmartVidDownloader is free for signed-in users)', async () => {
     const c = clock();
     const err = await openVidbeeSession({
       base: 'https://gate', token: 't', ...c,
-      fetchImpl: async () => reply(403, { error: 'Part of full access', upgrade: true }),
+      fetchImpl: async () => reply(403, { error: 'Sign in with your SmartVid account to use SmartVidDownloader.', upgrade: true }),
     }).catch((e) => e);
-    expect(err.upgrade).toBe(true);
-    const plain = await openVidbeeSession({
+    expect(err.message).toContain('Sign in');
+    expect(err.upgrade).toBeUndefined();
+  });
+
+  it('stops at once when the downloader is switched off, instead of waiting for a cold start', async () => {
+    const c = clock();
+    let calls = 0;
+    const off = { ...reply(503, { error: 'SmartVidDownloader is switched off for now.' }), headers: new Headers({ 'x-smartvid-disabled': '1' }) };
+    const err = await openVidbeeSession({
       base: 'https://gate', token: 't', ...c,
-      fetchImpl: async () => reply(403, { error: 'Refused' }),
+      fetchImpl: async () => { calls += 1; return off; },
     }).catch((e) => e);
-    expect(plain.upgrade).toBeUndefined();
+    expect(calls).toBe(1);
+    expect(err.disabled).toBe(true);
+    expect(err.message).toContain('switched off');
   });
 
   it('gives up after maxMs with a clear message', async () => {

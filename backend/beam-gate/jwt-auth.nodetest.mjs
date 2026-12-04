@@ -1,4 +1,4 @@
-/* global Buffer */
+/* global Buffer, console */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -18,7 +18,28 @@ describe('verifyAppToken', () => {
     assert.deepEqual(verifyAppToken(sign(good), SECRET, NOW), { id: 'user_abc', email: 'a@x.com', paid: false });
     assert.deepEqual(verifyAppToken(sign({ ...good, email: undefined }), SECRET, NOW), { id: 'user_abc', email: null, paid: false });
   });
-  it('marks buyers paid only when the minted token says sv_paid: true', () => {
+  it('rejects a segment with characters outside base64url, even when the rest would verify', () => {
+    const [h, p, sig] = sign(good).split('.');
+    // Buffer.from(…, 'base64url') would skip the stray characters and decode the same JSON.
+    assert.equal(verifyAppToken(`${h}.${p}!!.${sig}`, SECRET, NOW), null);
+    assert.equal(verifyAppToken(`${h}=.${p}.${sig}`, SECRET, NOW), null);
+    assert.equal(verifyAppToken(`${h}.${p}.${sig}*`, SECRET, NOW), null);
+    assert.equal(verifyAppToken(`${h} .${p}.${sig}`, SECRET, NOW), null);
+  });
+  it('logs only the error class when it rejects a malformed token, never token material', () => {
+    const seen = [];
+    const original = console.debug;
+    console.debug = (...args) => seen.push(args.join(' '));
+    try {
+      const [h, p, sig] = sign(good).split('.');
+      assert.equal(verifyAppToken(`${h}%%.${p}.${sig}`, SECRET, NOW), null);
+    } finally {
+      console.debug = original;
+    }
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0], '[vidbee-gate] token rejected: TypeError');
+  });
+  it('keeps the sv_paid claim for other services: paid only when the minted token says sv_paid: true', () => {
     assert.equal(verifyAppToken(sign({ ...good, sv_paid: true }), SECRET, NOW).paid, true);
     assert.equal(verifyAppToken(sign({ ...good, sv_paid: 'true' }), SECRET, NOW).paid, false);
   });

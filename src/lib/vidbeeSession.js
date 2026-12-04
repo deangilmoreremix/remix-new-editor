@@ -53,11 +53,12 @@ export async function openVidbeeSession({
     }
     stopIfAborted();
     if (res && res.ok) return res;
-    if (res && !WAKING.has(res.status)) {
+    // Switched off on purpose (the gate's VIDBEE_DISABLED or Netlify's DOWNLOADER_DISABLED): a 503 that is not a cold start.
+    const disabled = res?.status === 503 && res.headers?.get?.('x-smartvid-disabled') === '1';
+    if (res && (disabled || !WAKING.has(res.status))) {
       const body = await bounded(Math.min(Math.max(deadline - now(), 1000), 10000), () => res.json()).catch(() => ({}));
-      const err = new Error(body.error || `SmartVidDownloader unavailable (${res.status})`);
-      // 403 + upgrade: signed in but has not bought SmartVideo full access (the page offers the upgrade, not an error).
-      if (res.status === 403 && body.upgrade === true) err.upgrade = true;
+      const err = new Error(body.error || (disabled ? 'SmartVidDownloader is switched off for now. Try again later.' : `SmartVidDownloader unavailable (${res.status})`));
+      if (disabled) err.disabled = true;
       throw err;
     }
     if (now() >= deadline) throw tooLong();

@@ -1,16 +1,14 @@
 // SmartVidDownloader (formerly Media Hub) — hosts the vendored upstream VidBee web app (apps/vidbee) in an iframe.
 // Like BrandStudioIframe this is a shell: all download / queue / RSS / transcription UI is upstream's.
-// Access: the backend gate (backend/services/vidbeeProxy.js) issues a short-lived cookie to buyers of SmartVideo full access,
-// and checks it on every request; this page only decides what to show.
-// Everyone sees the app: until it opens (a visitor, someone who has not bought, a buyer while the gate wakes, or a problem)
-// the page shows a preview of SmartVidDownloader's own home screen with one quiet status line. A buyer who is signed in
-// with their SmartVid account goes straight in with no click; anyone else's click on the preview opens the upgrade
-// screen (UpgradePrompt), which also signs people in.
+// Access: SmartVidDownloader is free for every signed-in SmartVid user. The backend gate (backend/services/vidbeeProxy.js)
+// issues a short-lived cookie to any signed-in (non-guest) user and checks it on every request; this page only decides what
+// to show. Everyone sees a preview of SmartVidDownloader's own home screen with one quiet status line. Nothing on Beam is
+// woken by a page view: a signed-in person opens the real downloader with a click ("Open downloader", or any control on the
+// preview); a visitor's click opens the Clerk sign-in ("Sign in to download, free") and the downloader opens once they have.
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { mediaDownload } from '../lib/mediaDownloadClient.js';
 import { uploadToContentLibrary } from '../lib/contentLibrary.js';
 import { openVidbeeSession } from '../lib/vidbeeSession.js';
-import { hasPaidAccess } from '../lib/clerkEntitlements.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const backendBase = () => {
@@ -31,16 +29,6 @@ async function accessToken(opts) {
   }
 }
 
-// True when the token just issued could not check the purchase (sv_paid is false only because the check failed).
-async function paidCheckFailed() {
-  try {
-    const { getPaidCheckFailed } = await import('../lib/supabase.js');
-    return getPaidCheckFailed() === true;
-  } catch {
-    return false;
-  }
-}
-
 // The frame learns our origin from ?parent= so its reconnect message is sent only to us, never to '*'.
 const frameUrl = (url) => {
   const u = new URL(url, window.location.href);
@@ -48,8 +36,8 @@ const frameUrl = (url) => {
   return u.toString();
 };
 
-// Clerk loads after the page. Until it has, nobody looks signed in, so wait for it (behind the preview) before asking for
-// a session; otherwise a buyer who opens /media-hub directly would be shown the locked preview.
+// Clerk loads after the page. Until it has, nobody looks signed in, so wait for it (behind the preview) before deciding
+// between "Open downloader" and "Sign in"; otherwise a signed-in person who opens /media-hub directly would be asked to sign in.
 export async function whenClerkReady({ maxMs = 15000, stepMs = 250, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), getClerk = () => globalThis.window?.Clerk } = {}) {
   const until = Date.now() + maxMs;
   for (;;) {
@@ -62,7 +50,7 @@ export async function whenClerkReady({ maxMs = 15000, stepMs = 250, sleep = (ms)
 
 // ---- The preview: the SmartVidDownloader home screen, drawn here so everyone can see the app before it opens. ----
 // Same layout and labels as the real VidBee screen (apps/vidbee, packages/i18n/src/locales/en.json + brand overrides);
-// nothing in it works. Every control calls onAction, which unlocks, retries or waits depending on where the page is.
+// nothing in it works. Every control calls onAction, which signs in, opens the downloader, retries or waits depending on where the page is.
 const svg = (paths, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths.map((d) => `<path d="${d}"/>`).join('')}</svg>`;
 const ICONS = {
   home: ['m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
@@ -242,37 +230,42 @@ export function MediaHubPage({ clerkWait } = {}) {
   const onLocalhost = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname);
   const devUrl = import.meta.env.DEV && onLocalhost ? import.meta.env.VITE_VIDBEE_DEV_URL : '';
 
-  // What the page is doing: 'checking' (who is this?), 'starting' (a buyer's session is opening), 'locked' (no purchase
-  // yet, or signed out), 'error' (a buyer's session failed) or 'live' (the real app is showing).
+  // What the page is doing: 'checking' (who is this?), 'signin' (signed out: the preview offers sign-in), 'ready' (signed in:
+  // the preview offers "Open downloader"), 'starting' (the session is opening after a click), 'error' (it failed; Retry)
+  // or 'live' (the real app is showing).
   let mode = 'checking';
   let left = false; // set by cleanup: a session that finishes after the page is gone changes nothing
   // Aborted by cleanup, so a session request still retrying after the page is gone stops instead of setting the gate cookie.
   const pageAbort = new AbortController();
   let panel = null; // the OpenGrab downloader, once mounted (it owns job watchers that cleanup must stop)
-  // After a purchase the next session request needs a fresh token, because the paid flag (sv_paid) is minted into it.
-  let refreshToken = false;
+  let wantOpen = false; // the visitor clicked "Sign in to download": open the downloader once they have signed in
 
   const clerkNow = () => globalThis.window?.Clerk;
   const signedIn = () => !!clerkNow()?.user;
   const userId = () => clerkNow()?.user?.id || '';
 
-  const unlock = async () => {
-    const { default: UpgradePrompt } = await import('./UpgradePrompt.js');
-    const paid = await UpgradePrompt({ feature: 'SmartVidDownloader' });
-    if (paid && !left) startFresh();
+  const openSignIn = () => {
+    if (left) return;
+    wantOpen = true;
+    const clerk = clerkNow();
+    if (typeof clerk?.openSignIn === 'function') clerk.openSignIn();
+    else globalThis.location?.assign('/signin');
   };
 
-  // Any click on the preview: unlock when locked, try again after a problem, otherwise just say it is on its way.
+  // Any click on the preview: sign in when signed out, open the downloader when signed in (or after a problem), otherwise
+  // just say it is on its way.
   const onAction = () => {
     if (left) return;
-    if (mode === 'locked') { unlock(); return; }
-    if (mode === 'error') { start(); return; }
+    if (mode === 'signin') { openSignIn(); return; }
+    if (mode === 'ready' || mode === 'error') { start(); return; }
     if (mode === 'starting') preview.setStatus('busy', 'Almost there — SmartVidDownloader is starting…');
-    else preview.setStatus('muted', 'One moment — checking your access…');
+    else preview.setStatus('muted', 'One moment — checking your sign-in…');
   };
   const preview = buildPreview({ onAction });
   preview.setStatus('muted', 'Loading SmartVidDownloader…');
   container.appendChild(preview);
+  const setMode = (next) => { mode = next; preview.setAttribute('data-vidbee-mode', next); };
+  setMode('checking');
 
   // The OpenGrab panel belongs to the account that opened it: closed (watchers stopped) on sign-out or a change of account.
   let panelUser = '';
@@ -289,30 +282,33 @@ export function MediaHubPage({ clerkWait } = {}) {
     dropPanel();
   };
   const showStarting = (text = 'Starting SmartVidDownloader…') => {
-    mode = 'starting';
+    setMode('starting');
     preview.removeAttribute('data-vidbee-locked');
     preview.setStatus('busy', text);
   };
-  // Not signed in, or signed in without SmartVideo full access: the preview with one way in, never an error or a sign-in page.
-  const showLocked = (isSignedIn) => {
-    mode = 'locked';
+  // Signed out: the preview with one way in (sign in, free), never an error.
+  const showSignIn = () => {
+    setMode('signin');
     showPreview();
-    preview.setAttribute('data-vidbee-locked', isSignedIn ? 'upgrade' : 'signin');
-    preview.setStatus(
-      'locked',
-      isSignedIn ? 'Preview — unlock SmartVidDownloader to download' : 'Preview — sign in or unlock SmartVidDownloader to download',
-      { label: 'Unlock', onClick: unlock },
-    );
+    preview.setAttribute('data-vidbee-locked', 'signin');
+    preview.setStatus('locked', 'Preview — sign in to download, free', { label: 'Sign in to download, free', onClick: openSignIn });
   };
-  // A buyer whose session failed: still the preview, with the reason and Retry.
+  // Signed in: the preview with "Open downloader". Only that click (or any control on the preview) starts anything on the server.
+  const showReady = () => {
+    setMode('ready');
+    showPreview();
+    preview.removeAttribute('data-vidbee-locked');
+    preview.setStatus('muted', 'Preview — SmartVidDownloader is free with your SmartVid account', { label: 'Open downloader', onClick: () => start() });
+  };
+  // The session failed: still the preview, with the reason and Retry.
   const showError = (message) => {
-    mode = 'error';
+    setMode('error');
     showPreview();
     preview.removeAttribute('data-vidbee-locked');
     preview.setStatus('error', message || 'SmartVidDownloader could not start.', { label: 'Retry', onClick: () => start() });
   };
   const showFrame = (src) => {
-    mode = 'live';
+    setMode('live');
     iframeUser = userId();
     if (iframe) { iframe.src = src; return; }
     // Light / Dark / System is switched inside VidBee itself (title-bar button, or Settings → Theme).
@@ -324,20 +320,90 @@ export function MediaHubPage({ clerkWait } = {}) {
     preview.replaceWith(iframe);
   };
 
-  // Signing in (from the upgrade screen or anywhere else), signing out or buying later is picked up without a reload.
+  // One session request at a time: the gate page's Reconnect button, the embedded app's reconnect message and Retry can
+  // all fire together; later calls share the running one instead of racing it (and creating duplicate iframes).
+  let inFlight = null;
+  let rerun = false; // another account asked to open while a request was running: open again for them once it finishes
+  const run = async () => {
+    let runUser = null; // the account this run opens a session for; a different account by the end discards the result
+    const accountChanged = () => runUser !== null && userId() !== runUser;
+    try {
+      if (panel) { setMode('live'); return; } // already mounted: keep it (a second panel would leak the first one's watchers)
+      if (devUrl) { showFrame(frameUrl(devUrl)); return; }
+      if (!signedIn()) { showSignIn(); return; }
+      runUser = userId();
+      if (!iframe) showStarting();
+      // OpenGrab downloader (feature-flagged on the backend). Off by default: the VidBee iframe below stays the downloader.
+      // Read only now, after the person's click, so a page view never wakes the backend that answers it.
+      if (!iframe && await mediaDownload.isEnabled()) {
+        if (left || panel || accountChanged()) return;
+        const { MediaDownloader } = await import('./media-download/MediaDownloader.js');
+        if (left || panel || accountChanged()) return;
+        panel = MediaDownloader({ importFile: uploadToContentLibrary });
+        panelUser = runUser;
+        setMode('live');
+        preview.replaceWith(panel);
+        return;
+      }
+      if (left || accountChanged()) return;
+      const token = await accessToken();
+      if (left || accountChanged()) return;
+      if (!token) {
+        if (!signedIn()) { showSignIn(); return; }
+        // Signed in but no token (the exchange failed or could not be reached): a problem to retry, not a sign-in.
+        throw new Error('SmartVidDownloader could not confirm your sign-in. Try again in a moment.');
+      }
+      // The gate scales to zero when idle, so the first request can wait on a cold start; say so rather than failing.
+      await openVidbeeSession({
+        base,
+        token,
+        signal: pageAbort.signal,
+        onWaiting: () => {
+          if (left || iframe || mode !== 'starting') return;
+          showStarting('Starting SmartVidDownloader… this can take up to a minute after a quiet period.');
+        },
+      });
+      if (left) return; // the person left the page while the gate was waking
+      if (clerkNow()?.loaded && !signedIn()) { showSignIn(); return; } // signed out while it was starting
+      if (accountChanged()) return; // another account signed in while it was starting: that session is not theirs
+      showFrame(frameUrl(`${base}/vidbee/?brand=remix`));
+    } catch (e) {
+      if (left || accountChanged()) return;
+      if (clerkNow()?.loaded && !signedIn()) { showSignIn(); return; }
+      showError(e?.message);
+    }
+  };
+  const start = () => {
+    if (!inFlight) {
+      inFlight = run().finally(() => {
+        inFlight = null;
+        if (rerun && !left) { rerun = false; start(); }
+      });
+    }
+    return inFlight;
+  };
+
+  // Signing in, signing out or switching accounts is picked up without a reload.
   let stopListening = null;
-  // Only a new sign-in, a sign-out or a new purchase is worth acting on; Clerk also fires on routine token refreshes.
-  const who = (c = clerkNow()) => (c?.user ? `${c.user.id}:${hasPaidAccess(c)}` : '');
+  // Only a new sign-in, a sign-out or another account is worth acting on; Clerk also fires on routine token refreshes.
+  const who = (c = clerkNow()) => c?.user?.id || '';
   let seen = who();
   const onClerk = () => {
     const now = who();
     if (now === seen || left) return;
     seen = now;
-    if (!now) { showLocked(false); return; } // signed out: the app closes, the preview stays
-    // Another account: never leave the previous account's downloads on screen (the same account buying keeps its panel).
-    const other = userId();
-    if ((panel && other !== panelUser) || (iframe && other !== iframeUser)) { showPreview(); mode = 'checking'; }
-    startFresh();
+    if (!now) { showSignIn(); return; } // signed out: the app closes, the preview stays
+    // Another account: never leave the previous account's downloads on screen. It gets the preview and its own click.
+    if ((panel && now !== panelUser) || (iframe && now !== iframeUser)) showPreview();
+    else if (panel || iframe) return; // the same account's app stays open
+    if (wantOpen) {
+      // They signed in from "Sign in to download": that click was the request to open.
+      wantOpen = false;
+      if (inFlight) rerun = true;
+      else start();
+      return;
+    }
+    showReady();
   };
   const subscribe = (c) => {
     if (stopListening || !c?.addListener) return;
@@ -360,102 +426,16 @@ export function MediaHubPage({ clerkWait } = {}) {
     })();
   }
 
-  // One session request at a time: the gate page's Reconnect button, the embedded app's reconnect message and Retry can
-  // all fire together; later calls share the running one instead of racing it (and creating duplicate iframes).
-  let inFlight = null;
-  let rerun = false; // access changed while a request was running: ask again, with a fresh token, once it finishes
-  const run = async (retried = false) => {
-    let forced = false;
-    let runUser = null; // the account this run opens a session for; a different account by the end discards the result
-    let unverified = false; // the token's purchase check failed, so a refusal means "try again", not "buy"
-    // The account changed while this run was waiting: drop the result and ask again for the account signed in now.
-    const accountChanged = () => {
-      if (runUser === null || userId() === runUser) return false;
-      refreshToken = true;
-      rerun = true;
-      return true;
-    };
-    try {
-      // OpenGrab downloader (feature-flagged on the backend). Off by default: the VidBee iframe below stays the downloader.
-      if (panel) { mode = 'live'; return; } // already mounted: keep it (a second panel would leak the first one's watchers)
-      if (!iframe && !devUrl && await mediaDownload.isEnabled()) {
-        if (left || panel) return;
-        const { MediaDownloader } = await import('./media-download/MediaDownloader.js');
-        if (left || panel) return;
-        panel = MediaDownloader({ importFile: uploadToContentLibrary });
-        panelUser = userId();
-        mode = 'live';
-        preview.replaceWith(panel);
-        return;
-      }
-      if (devUrl) { showFrame(frameUrl(devUrl)); return; }
-      const clerk = await whenClerkReady(clerkWait);
-      if (left) return;
-      subscribe(clerk);
-      // This run reads access as it is now, so a change Clerk reported before this point needs no second run.
-      seen = who(clerk || undefined);
-      rerun = false;
-      runUser = userId();
-      if (clerk && !clerk.user) { showLocked(false); return; }
-      // A buyer sees "Starting…"; someone who has not bought sees the locked preview at once while the gate double-checks.
-      if (!iframe && clerk?.user) {
-        if (hasPaidAccess(clerk)) showStarting();
-        else showLocked(true);
-      }
-      forced = refreshToken;
-      const token = await accessToken(forced ? { forceRefresh: true } : undefined);
-      refreshToken = false;
-      if (left || accountChanged()) return;
-      if (!token) {
-        if (!signedIn()) { showLocked(false); return; }
-        // Signed in but no token (the exchange failed or could not be reached): a problem to retry, not a sign-in.
-        throw new Error('SmartVidDownloader could not confirm your sign-in. Try again in a moment.');
-      }
-      unverified = await paidCheckFailed();
-      // The gate scales to zero when idle, so the first request can wait on a cold start; say so rather than failing.
-      await openVidbeeSession({
-        base,
-        token,
-        signal: pageAbort.signal,
-        onWaiting: () => {
-          if (left || iframe || mode === 'locked') return;
-          showStarting('Starting SmartVidDownloader… this can take up to a minute after a quiet period.');
-        },
-      });
-      if (left) return; // the person left the page while the gate was waking
-      if (clerkNow()?.loaded && !signedIn()) { showLocked(false); return; } // signed out while it was starting
-      if (accountChanged()) return; // another account signed in while it was starting: that session is not theirs
-      showFrame(frameUrl(`${base}/vidbee/?brand=remix`));
-    } catch (e) {
-      // A token cached before the purchase check shipped (or before a purchase) does not say the person paid, so ask
-      // for a fresh one once before telling a buyer to buy.
-      if (e?.upgrade && !forced && !retried && !left) { refreshToken = true; return run(true); }
-      if (left || accountChanged()) return;
-      // The purchase could not be checked (not "has not bought"): offer Retry rather than the purchase prompt.
-      if (e?.upgrade && unverified) { showError('SmartVidDownloader could not confirm your purchase just now. Try again in a moment.'); return; }
-      if (e?.upgrade) { showLocked(true); return; }
-      // Someone who has not bought can't use the app whatever went wrong: offer the way in rather than a Retry.
-      const c = clerkNow();
-      if (c?.user && !hasPaidAccess(c)) showLocked(true);
-      else showError(e?.message);
-    }
-  };
-  const start = () => {
-    if (!inFlight) {
-      inFlight = run().finally(() => {
-        inFlight = null;
-        if (rerun && !left) { rerun = false; start(); }
-      });
-    }
-    return inFlight;
-  };
-  // Access changed (signed in, bought): ask again with a fresh token, after any request that is already running.
-  function startFresh() {
-    refreshToken = true;
-    if (inFlight) { rerun = true; return inFlight; }
-    return start();
-  }
-  start();
+  // On page load: decide what the preview offers. Nothing here calls the gate or the backend.
+  (async () => {
+    if (devUrl) { start(); return; } // a local VidBee server, not Beam
+    const clerk = await whenClerkReady(clerkWait);
+    if (left || mode !== 'checking') return;
+    subscribe(clerk);
+    seen = who(clerk || undefined);
+    if (signedIn()) showReady();
+    else showSignIn();
+  })();
 
   // The gate's error page (expired 8-hour session, service down) has a Reconnect button that posts this message; the embedded
   // app posts it too when an API call gets the gate's 401/502 (X-SmartVid-Reconnect, see apps/vidbee/brand/rebrand.mjs).
