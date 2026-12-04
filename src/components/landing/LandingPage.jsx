@@ -39,7 +39,8 @@ function demoteLegacyHero(heroEl) {
 }
 
 
-function addGlobalStyles() {
+// Also used by the partners page (components/partners/PartnersPage.jsx), which reuses these sections.
+export function addGlobalStyles() {
   if (globalStylesAdded) return;
   globalStylesAdded = true;
 
