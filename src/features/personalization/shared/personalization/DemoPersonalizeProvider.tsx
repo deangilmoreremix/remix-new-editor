@@ -66,6 +66,7 @@ import type {
 import { EMPTY_GENERATION_STATE } from './types'
 import type { ProtectedZone } from './preview/types'
 import { measureImageHints, measureLogoTrim } from './preview/imageHintsLoader'
+import { getIncludedViewerOverride, withIncludedViewerAdjustments } from './preview/viewerAdjustStore'
 import { normalizePersonalizationSource, getEligibility } from './sourceNormalizer'
 import {
   loadClients,
@@ -6335,6 +6336,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     const controller = new AbortController()
     shapeExportAbortRef.current = controller
     const inputProps = buildPreviewInput({ source, previewSettings, previewVideo, clientForm, assets })
+    const includedForShapes = getIncludedViewerOverride() // before any state change unmounts the player that published it
     const items: ShapeExportItem[] = ALL_ASPECT_RATIOS.map((aspect) => ({ aspect, status: 'waiting', progress: 0 }))
     const update = (aspect: string, patch: Partial<ShapeExportItem>) =>
       setShapeExport((prev) => ({ ...prev, items: prev.items.map((i) => (i.aspect === aspect ? { ...i, ...patch } : i)) }))
@@ -6342,10 +6344,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     try {
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       const stamp = Date.now().toString(36)
+      const included = includedForShapes
       await exportAllAspects({
         inputProps,
         signal: controller.signal,
-        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: props, onProgress, signal: controller.signal }),
+        exportOne: (props, onProgress) => exportPersonalizedVideo({ inputProps: included ? { ...props, viewerOverride: included } : props, applyViewerAdjustments: !!included, onProgress, signal: controller.signal }),
         onProgress: ({ aspect, progress }) => update(aspect, { status: 'rendering', progress }),
         onResult: ({ aspect, result }) => {
           if (result.ok) {
@@ -6453,6 +6456,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       clientForm: frozenClientForm,
       assets: frozenAssets,
     })
+    // Read the person's "Include in download" choice NOW. Starting the render swaps the editor for the progress view and the
+    // player (which published it) unmounts and withdraws it before the lazy export import below has finished.
+    const includedViewerAdjustments = withIncludedViewerAdjustments(inputProps)
 
     setGeneration({
       ...EMPTY_GENERATION_STATE,
@@ -6473,8 +6479,11 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const { exportPersonalizedVideo, downloadWebExportBlob } = await import('./webExport')
       if (stale()) return
 
+      // Only when the person ticked "Include my changes in the download" in the player; otherwise exactly the design.
+      const included = includedViewerAdjustments
       const exported = await exportPersonalizedVideo({
-        inputProps,
+        inputProps: included.props,
+        applyViewerAdjustments: included.apply,
         onProgress: (progress) => {
           if (stale()) return
           // Real render progress from the web renderer, mapped into the

@@ -141,6 +141,13 @@
       "whyToUse": "Use all filters on a phone and recover from an empty result or a failed load.",
       "inputRequired": "None",
       "restrictions": "After a fallback the list can be shorter than the full feed until a later refresh succeeds."
+    },
+    {
+      "feature": "Video detail viewer",
+      "explanation": "Opening a video shows it in the shared viewer next to its prompt, with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.",
+      "whyToUse": "To study a viral video closely before you copy its prompt or create the same style.",
+      "inputRequired": "A video from the viral feed.",
+      "restrictions": "Viewing-only. Copy Prompt, Create This Style and the other actions work as before."
     }
   ],
   "howToUse": "1. Open Smart Video Viral from the side menu (#/viral). 2. Look at the hero numbers and the Trending, Categories and Providers rails for ideas. 3. Use the search box ('Search prompts, tags, or authors… (press /)') to find a subject. 4. Narrow results with All / Images / Videos, All Categories, All Models and the sort list (Newest First, Most Popular, Most Likes). 5. Leave 'Exclude Chinese' on, or click it to switch to 'Include Chinese'. 6. Click a card to see it; use 'View Full Prompt ›' for long prompts. 7. Click 'Copy Prompt' to copy it, or click 'Create This Style' to open the right studio with the prompt filled in. 8. In that studio click Generate. 9. Optionally click 'Personalize This Demo' to adapt a demo for a business, or 'Source' to see the original post. 10. Click the refresh button to reload the feed or the export button to download the filtered list as JSON.",

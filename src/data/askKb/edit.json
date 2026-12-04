@@ -215,6 +215,13 @@
       "whyToUse": "Turn an edited picture or app video into a shareable page.",
       "inputRequired": "None (a result or earlier creation to load).",
       "restrictions": "Only finished results with a secure https link are carried over; your source photo is never sent as the output."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "An edited video result plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.",
+      "whyToUse": "To check an edited video closely before you download it.",
+      "inputRequired": "A finished video result.",
+      "restrictions": "Viewing-only: the downloaded file is not changed. The source-video preview stays a plain player."
     }
   ],
   "howToUse": "1. Open Edit Studio from the side menu (Edit). 2. Click the card of the tool you want, for example Remove Background. 3. Under 'Source image' click the upload button (or the Pexels button) and add your photo; it shows in Preview and the hint changes to 'Image ready'. 4. If the tool shows an extra panel (mask painter, 'Outfit image', 'New face photo', 'Watermark / logo image'), fill it in. 5. If a Model dropdown is shown, choose a model; read the note under it. 6. If a Prompt or 'Scene description' box is shown, type what you want. 7. Adjust anything in the Settings panel. 8. Click Apply Edit. 9. Use the Compare slider, or the Before and After buttons, to check the result. 10. Click Download to save, Generate Again to retry, or 'Use result as new source' to keep editing the result with another tool.",

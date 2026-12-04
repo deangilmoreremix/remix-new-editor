@@ -117,6 +117,13 @@
       "whyToUse": "See what the avatar models can produce.",
       "inputRequired": "None.",
       "restrictions": "Only shown when sample assets exist for this studio."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "The avatar video plays in the shared viewer with Improve Picture, captions, zoom, frame stepping, mini-player and frame capture.",
+      "whyToUse": "To check the result closely before you download or publish it.",
+      "inputRequired": "A finished avatar video.",
+      "restrictions": "Viewing-only: the downloaded file is not changed."
     }
   ],
   "howToUse": "1. Open Avatar Studio from the side menu (#/avatar). 2. Click the model button at the top and choose a model. 3. Under 'Source Video/Image', upload your image or video (or browse Pexels). 4. If shown, upload your voice file under 'Audio (for lip sync)'. 5. If a 'Prompt (optional)' box appears, describe the animation you want. 6. If a 'Native Audio' toggle appears, switch it on only if you want the model's own audio. 7. Optionally open Advanced for extra options or click '🖼 Thumbnail' for a custom thumbnail. 8. Click 'Generate Avatar Video'. The button shows 'Generating...'. 9. When the video appears, click 'Download Video', 'Publish to Social' or '💬 Add AI Captions'.",

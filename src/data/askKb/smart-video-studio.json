@@ -137,6 +137,13 @@
       "whyToUse": "Check results without leaving the page.",
       "inputRequired": "A generation.",
       "restrictions": "A job with no output yet says 'Generating...', and a finished one without a file says 'No output'."
+    },
+    {
+      "feature": "Finished video viewer",
+      "explanation": "Videos in the Generations list play in the shared viewer (compact) with Improve Picture, captions, zoom, mini-player and frame capture.",
+      "whyToUse": "To check a generated video without leaving the list.",
+      "inputRequired": "A finished video generation.",
+      "restrictions": "Images and audio generations are unchanged. Viewing-only: downloads are not changed."
     }
   ],
   "howToUse": "1. Open SmartVideo Studio (#/smart-video-studio). 2. Pick a mode on the left rail (Image, Video, Audio, Avatar, 3D or AI Tools). 3. Open the Model picker, search and choose a model. 4. Fill the model's settings; open Advanced if needed and check the '~N credits' estimate. 5. Type your prompt in the bottom bar and press Generate (or Enter). 6. Find the result in the generations list, filter or search it, and Retry or Delete.",

@@ -38,6 +38,7 @@ import { createResultHistory, createResultActions, createFrameScrubber, buildExt
 import { createAbortAwareGenerateButton, startGenerationProgress } from '../lib/studioHelpers.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { getTemplateStudioAsset } from '../lib/personalizerAdapters.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 
 export function TemplateStudio(templateId) {
   let template = getTemplateById(templateId);
@@ -1668,7 +1669,21 @@ export function TemplateStudio(templateId) {
     showToast('Inputs loaded. Edit anything, then press Generate.', 'info');
   }
 
+  // The shared viewer shows a finished video in both places; a new result releases the last ones (no leaks).
+  let previewViewerHandle = null;
+  let resultViewerHandle = null;
+  globalCleanups.push(() => { // leaving the studio releases both viewers (listeners, mini-player)
+    releaseResultViewer(previewViewerHandle);
+    releaseResultViewer(resultViewerHandle);
+    previewViewerHandle = null;
+    resultViewerHandle = null;
+  });
+
   function showResult(url, entry) {
+    releaseResultViewer(previewViewerHandle);
+    releaseResultViewer(resultViewerHandle);
+    previewViewerHandle = null;
+    resultViewerHandle = null;
     lastGeneratedUrl = url;
     currentResultEntry = entry || resultHistory.find(url) || { url, type: template.outputType === 'video' ? 'video' : 'image', templateId: template.id };
     resultHistory.setActive(url);
@@ -1678,6 +1693,7 @@ export function TemplateStudio(templateId) {
       const safeUrl = sanitizeUrl(url);
       if (isVideoResult) {
         previewArea.innerHTML = `<video src="${safeUrl}" controls autoplay loop class="w-full h-full object-contain rounded-xl"></video>`;
+        previewViewerHandle = upgradeResultVideo(previewArea.querySelector('video'), { url: safeUrl, label: 'Generated video', holderClass: 'w-full h-full' });
       } else {
         previewArea.innerHTML = `<img src="${safeUrl}" alt="Generated result" class="w-full h-full object-contain rounded-xl" />`;
       }
@@ -1714,7 +1730,11 @@ export function TemplateStudio(templateId) {
 
     // Frame scrubber + Extend (Video Studio) under the result.
     const resultVideo = resultArea.querySelector('video');
-    if (resultVideo) resultVideo.closest('div').appendChild(createFrameScrubber(resultVideo));
+    if (resultVideo) {
+      const resultBox = resultVideo.closest('div'); // the card the scrubber sits in (not the viewer's own wrappers)
+      resultViewerHandle = upgradeResultVideo(resultVideo, { url: safeUrl, label: 'Generated video' });
+      resultBox.appendChild(createFrameScrubber(resultViewerHandle?.media || resultVideo));
+    }
     resultActions.setEntry(currentResultEntry);
     // "Regenerate" already sits next to Download; this row adds Extend.
     resultActions.element.querySelector('[data-action="regenerate"]').classList.add('hidden');
