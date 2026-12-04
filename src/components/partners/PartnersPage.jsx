@@ -112,6 +112,8 @@ function partnerizeCinematicHero(hero) {
   const primary = rewireButton(hero.querySelector('[data-mmx-hero-primary]'), 'Become a Partner', goToSignup);
   const ctaRow = primary?.parentElement;
   if (ctaRow) {
+    // The partner labels are longer than the homepage's, so keep each button on one line.
+    ctaRow.querySelectorAll('button').forEach((b) => b.classList.add('whitespace-nowrap'));
     const fine = document.createElement('p');
     fine.className = 'mt-4 text-sm text-gray-400';
     fine.textContent = 'Free to join · Paid after the refund window · Swipes and banners included';
@@ -129,10 +131,12 @@ function partnerizeCinematicHero(hero) {
         </dd>
       </div>`;
     const divider = '<div class="h-9 w-px bg-white/10" aria-hidden="true"></div>';
+    // Three stats instead of the homepage's two, so tighten the gap to keep them on one line.
+    stats.classList.replace('gap-x-10', 'gap-x-8');
     stats.innerHTML = [
       stat(COMMISSION_RATE, 'Commission', 'Partner commission'),
       stat(`$${PRIZE_POOL.toLocaleString('en-US')}`, 'Prize Pool', 'Launch prize pool'),
-      stat(APP_COUNT, 'Studios To Share', 'Studios your audience gets'),
+      stat(APP_COUNT, 'Studios', 'Studios your audience gets'),
     ].join(divider);
   }
 }
