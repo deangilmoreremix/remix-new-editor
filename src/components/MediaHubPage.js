@@ -11,6 +11,10 @@ import { uploadToContentLibrary } from '../lib/contentLibrary.js';
 import { openVidbeeSession } from '../lib/vidbeeSession.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
+// SmartVidDownloader shows its screen without Clerk and reacts when Clerk arrives (whenClerkReady below), so the first page load
+// shows it without waiting for Clerk (see appOpensBeforeClerk in lib/router.js, PR #460).
+export const opensBeforeClerk = true;
+
 const backendBase = () => {
   // VITE_VIDBEE_BACKEND_URL points only SmartVidDownloader at the Beam backend; the shared VITE_BACKEND_URL also switches VideoDB, stock media, Director, etc.
   if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_VIDBEE_BACKEND_URL) return import.meta.env.VITE_VIDBEE_BACKEND_URL.replace(/\/$/, '');
