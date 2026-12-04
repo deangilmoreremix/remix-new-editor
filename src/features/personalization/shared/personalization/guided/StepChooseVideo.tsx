@@ -32,6 +32,7 @@ import {
 } from './demoCategories'
 import { DemoCategoryTabs, DemoFilterSelect, DemoSearchInput } from './DemoGalleryControls'
 import { CardPreviewVideo } from './CardPreviewVideo'
+import { ModalVideoViewer } from './ModalVideoViewer'
 import {
   DEMO_LIBRARY_REGISTRY,
   demoCollections,
@@ -674,12 +675,23 @@ export function StepChooseVideo(): React.JSX.Element {
                         }}
                       >
                         <div style={{ position: 'relative' }}>
-                          {/* The selected card IS the player: a real, muted, looping
-                              <video> with controls. Every other card autoplays its
+                          {/* The selected card IS the player: the shared viewer, muted
+                              and looping. Every other card autoplays its
                               own silent clip while on screen, over the poster it
                               falls back to. */}
                           {active ? (
-                            <DemoCardPlayer key={`demo-player-${demo.id}`} demo={demo} />
+                            <>
+                              {/* Badges sit above the viewer, so they never cover its tool rows. */}
+                              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6, marginBottom: 6, flexWrap: 'wrap' }}>
+                                <span style={badgeStyle('green')}>
+                                  <Check size={10} /> Selected
+                                </span>
+                                <span data-branding={demo.branding} role="img" aria-label={brandingLabel(demo.branding)} style={badgeStyle(demo.branding === 'none' ? 'green' : 'muted')}>
+                                  {brandingLabel(demo.branding)}
+                                </span>
+                              </div>
+                              <DemoCardPlayer key={`demo-player-${demo.id}`} demo={demo} />
+                            </>
                           ) : (
                             <CardPreviewVideo
                               src={demo.videoSrc}
@@ -695,8 +707,8 @@ export function StepChooseVideo(): React.JSX.Element {
                             />
                           )}
                           {/* Play overlay — makes the card clearly a playable video, not a static image.
-                              On the selected card it shrinks to a corner badge so it never
-                              covers the native video controls. */}
+                              The selected card is the viewer, which has its own play control. */}
+                          {!active && (
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); pickDemo(demo) }}
@@ -710,24 +722,13 @@ export function StepChooseVideo(): React.JSX.Element {
                               justifyContent: 'center',
                               color: 'white',
                               cursor: 'pointer',
-                              opacity: active || hoveredDemoKey === demo.id ? 1 : 0,
+                              opacity: hoveredDemoKey === demo.id ? 1 : 0,
                               transition: 'opacity .15s ease',
-                              ...(active
-                                ? { top: 6, left: 6, width: 28, height: 28, borderRadius: 999, background: 'rgba(0,0,0,.6)', border: '1px solid rgba(255,255,255,.25)' }
-                                : { inset: 0, borderRadius: 8, background: 'rgba(0,0,0,.35)', border: 'none' }),
+                              inset: 0, borderRadius: 8, background: 'rgba(0,0,0,.35)', border: 'none',
                             }}
                           >
-                            <Play size={active ? 13 : 26} color="#fff" />
+                            <Play size={26} color="#fff" />
                           </button>
-                          {active && (
-                            <span style={{ ...badgeStyle('green'), position: 'absolute', top: 6, right: 6 }}>
-                              <Check size={10} /> Selected
-                            </span>
-                          )}
-                          {active && (
-                            <span data-branding={demo.branding} role="img" aria-label={brandingLabel(demo.branding)} style={{ ...badgeStyle(demo.branding === 'none' ? 'green' : 'muted'), position: 'absolute', top: 34, right: 6 }}>
-                              {brandingLabel(demo.branding)}
-                            </span>
                           )}
                           {/* The "VIDEO" chip sits bottom-left, where the native
                               control bar's play button lives — it is hidden on the
@@ -878,8 +879,9 @@ const DEMO_PLAYER_METADATA_GRACE_MS = 8000
 /**
  * Inline player for the demo card that is currently selected.
  *
- * The card is the player: the poster thumbnail is replaced by a real, muted,
- * looping <video> so the customer immediately sees the demo moving. The
+ * The card is the player: the poster thumbnail is replaced by the shared
+ * viewer, playing the clip muted and looping, so the customer immediately sees
+ * the demo moving and has the same viewing tools as everywhere else. The
  * player is mounted inside the card of the *selected* demo only, so React
  * unmounts the previous player (and stops the previous clip) the moment the
  * selection changes.
@@ -898,22 +900,12 @@ function DemoCardPlayer({
 }: {
   demo: DemoLibraryEntry
 }): React.JSX.Element {
-  const videoRef = useRef<HTMLVideoElement>(null)
-  // Bumped by the Retry button to force a fresh <video> mount (a failed
+  const host = useRef<HTMLDivElement>(null)
+  // Bumped by the Retry button to force a fresh viewer mount (a failed
   // media load is not retried by the browser on its own).
   const [loadAttempt, setLoadAttempt] = useState(0)
   const [playbackFailed, setPlaybackFailed] = useState(false)
   const [metadataSlow, setMetadataSlow] = useState(false)
-
-  useEffect(() => {
-    const el = videoRef.current
-    if (!el) return
-    // `muted` already allows autoplay in every modern browser; this explicit
-    // call is the fallback for the cases where the browser still refuses
-    // (reduced data mode, backgrounded tab on first paint).
-    const attempt = el.play()
-    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {})
-  }, [demo.videoSrc, loadAttempt])
 
   useEffect(() => {
     // Every (re)mount starts clean: a demo change or a Retry re-arms the
@@ -921,7 +913,7 @@ function DemoCardPlayer({
     setPlaybackFailed(false)
     setMetadataSlow(false)
     const timer = window.setTimeout(() => {
-      const el = videoRef.current
+      const el = host.current?.querySelector('video')
       if (el && el.readyState < HTMLMediaElement.HAVE_METADATA && !el.error) setMetadataSlow(true)
     }, DEMO_PLAYER_METADATA_GRACE_MS)
     return () => window.clearTimeout(timer)
@@ -956,26 +948,18 @@ function DemoCardPlayer({
   }
 
   return (
-    <div>
-      <video
-        // The inner key re-mounts the element (and thus reloads the clip)
-        // without disturbing the parent-mounted player lifecycle.
+    <div ref={host}>
+      {/* The shared viewer (picture, captions, zoom, speed, capture...), as everywhere a plain video plays in the modal. */}
+      <ModalVideoViewer
+        // The key re-mounts the viewer (and thus reloads the clip) on a new demo or a Retry.
         key={`demo-player-clip-${demo.videoSrc}-${loadAttempt}`}
-        ref={videoRef}
-        data-testid="demo-player"
         src={demo.videoSrc}
         poster={demo.posterSrc}
-        muted
-        playsInline
-        loop
-        autoPlay
-        controls
-        // Clicking the native controls must not re-trigger the card selection.
-        onClick={(event) => event.stopPropagation()}
+        maxHeight="340px"
+        ariaLabel={`${demo.title} demo video`}
+        videoTestId="demo-player"
         onError={() => setPlaybackFailed(true)}
-        onLoadedMetadata={() => setMetadataSlow(false)}
-        onCanPlay={() => setMetadataSlow(false)}
-        style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'contain', maxHeight: 340, borderRadius: 8, display: 'block', background: '#000' }}
+        onReady={() => setMetadataSlow(false)}
       />
       {metadataSlow && (
         <span style={{ color: C.muted2, fontSize: 10, marginTop: 4, display: 'block' }}>Still loading…</span>

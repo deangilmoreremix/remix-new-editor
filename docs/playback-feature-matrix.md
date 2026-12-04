@@ -116,6 +116,7 @@ One viewer implementation (`PreviewMediaModal`), mounted three ways:
 | Place | How | Reachable in the app? |
 |---|---|---|
 | Personalization modal: Original and Personalized result videos, and the Source Demo fallback | `MediaViewerEmbed` (React wrapper) replacing three bare `<video controls>` | yes (verified in the production bundle) |
+| Personalization modal: the selected demo video (Choose your video), the selected Motion Studio template clip, and the Talking Photo result | `ModalVideoViewer` (`guided/ModalVideoViewer.tsx`, wraps `MediaViewerEmbed`) replacing three more `<video controls>`. Rule: every video a person watches in the modal uses the shared viewer, except the Remotion live preview (its own player) and the small autoplaying card thumbnails and Full Body Recast tiles (the recast result keeps its "View larger" button into this viewer) | yes |
 | Recorder: review of a recorded take | `EmbeddedMediaViewer`, keeps the `.recorded-playback` class so the trim controls drive the same `<video>` | yes |
 | Template generator: stock clip preview popup | `EmbeddedMediaViewer` | yes |
 | Media Preview / Video Player modals | modal classes | no (only the unreachable `TimelineEditorPage.jsx` opens them) |
