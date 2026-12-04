@@ -32,6 +32,7 @@ import { showToast } from './lib/loading.js';
 import { escapeHtml } from './lib/security.js';
 import { isDevBypass, apiKeyManager } from './lib/apiKeyManager.js';
 import { setupGlobalErrorHandlers } from './lib/errorBoundary.js';
+import { skipsSetupPopup } from './lib/setupPopupRoutes.js';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 
 setupGlobalErrorHandlers();
@@ -332,9 +333,8 @@ try {
   // skipped during local dev auth-bypass (a placeholder key is already seeded).
   if (isDevBypass) {
     console.info('[App] Dev auth bypass active — skipping setup popup.');
-  } else if (initialPage === 'website-builder') {
-    // Smart Website Builder manages its own provider keys inside the studio;
-    // nothing should pop up over it. The flag is left unset so the popup can
+  } else if (skipsSetupPopup(initialPage)) {
+    // Apps that open with nothing over them (src/lib/setupPopupRoutes.js). The flag is left unset so the popup can
     // still appear the next time the user lands on another studio.
   } else {
     showSetupModalOnce();

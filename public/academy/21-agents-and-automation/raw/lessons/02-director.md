@@ -265,7 +265,7 @@ Add subtitles for viewers who watch without sound.
 
 - **No video loaded**: Agent cards will not run and show 'No video loaded'. Workaround: Go to the Render studio, load a video, then open Director from there.
 - **Keyword matching**: A sentence without a recognised keyword gets 'I couldn't match that to a specific agent'. Workaround: Click an agent card or use words like summarize, subtitle, dub, highlight, shorts, color or stabilize.
-- **Plan required**: Without an active plan you see 'This feature requires an active subscription. Please check your plan in Settings.' Workaround: Check or upgrade your plan.
+- **Plan required**: Anyone can look around Director, but running an agent needs SmartVideo full access. Without it the upgrade screen opens and the chat says 'Running Director agents needs SmartVideo full access. Sign in or upgrade to continue.' Workaround: Sign in with the SmartVideo account you bought with, or upgrade in that screen.
 
 ## Troubleshooting
 

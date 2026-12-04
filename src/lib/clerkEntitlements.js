@@ -53,11 +53,34 @@ export function hasPaidAccess(clerk = globalThis.window?.Clerk) {
   try { return clerk.session.checkAuthorization({ feature: PAID_FEATURE }) === true; } catch { return false; }
 }
 
-export async function requireEntitlement() {
+/** Opens the upgrade screen (sign in with the SmartVideo Clerk account, then buy). Resolves true once they have access. */
+export async function openUpgradePrompt(feature) {
+  const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
+  return UpgradePrompt(feature ? { feature } : undefined);
+}
+
+export async function requireEntitlement(feature) {
   // Once Clerk is loaded it decides; the cache only covers the moment before it loads.
   const clerk = globalThis.window?.Clerk;
   if (clerk?.loaded || clerk?.user ? hasPaidAccess(clerk) : hasFullAccess()) return true;
   const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
-  UpgradePrompt();
+  UpgradePrompt(feature ? { feature } : undefined);
   return false;
+}
+
+/** `{ Authorization: 'Bearer <Clerk session token>' }` for a signed-in viewer, else `{}`. Never throws. */
+export async function clerkAuthHeaders(clerk = globalThis.window?.Clerk) {
+  try {
+    const token = await clerk?.session?.getToken?.();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A server's "sign in / buy first" answer (401/403 with upgrade:true), read without consuming the response. */
+export async function isUpgradeResponse(res) {
+  if (!res || (res.status !== 401 && res.status !== 403)) return false;
+  const body = await res.clone().json().catch(() => null);
+  return body?.upgrade === true;
 }

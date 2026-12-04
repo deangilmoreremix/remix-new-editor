@@ -1353,9 +1353,11 @@ export function DirectorPage() {
     async function processCommand(command, forcedAgentId) {
         if (!command.trim() || isProcessing) return;
 
-        // Entitlement gate — every agent run checks the user's plan/credits.
-        if (!(await requireEntitlement())) {
-            addMessage('This feature requires an active subscription. Please check your plan in Settings.', { isError: true });
+        // The one gate before any backend call: everyone can look around Director, but running an agent is for buyers.
+        // A non-buyer gets the upgrade screen (sign in with their SmartVideo account, then buy); a signed-in buyer goes
+        // straight on. The /director-api proxy checks the purchase again on the server.
+        if (!(await requireEntitlement('Director'))) {
+            addMessage('Running Director agents needs SmartVideo full access. Sign in or upgrade to continue.', { isError: true });
             return;
         }
 

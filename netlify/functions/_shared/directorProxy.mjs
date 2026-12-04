@@ -10,8 +10,14 @@
  * with Retry-After, so the browser can show a "starting" state and try again instead of failing. It says "starting"
  * only when a retry is safe: for GET/HEAD, or when the connection was never made. A POST that timed out may still be
  * running on the backend (agent runs are not idempotent), so that gets 504 {starting:false} and is never replayed.
+ *
+ * Paid use only: anyone may load the cheap health/config reads the studios show (OPEN_READS). Every other request
+ * (agent runs, uploads, chat, sessions, media, deletes, and the backend's own address for the chat socket) needs a Clerk
+ * session token (Authorization: Bearer) of a SmartVideo buyer; otherwise 401/403 { upgrade: true } and the browser opens
+ * its upgrade screen. The check runs before the backend is looked up or woken, and the token is never forwarded.
  */
 import { createEndpointResolver } from '../../../backend/services/serviceEndpoint.js';
+import { createPaidAccessCheck } from './paidAccess.mjs';
 
 const HOP_BY_HOP = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'host', 'content-length', 'cookie', 'authorization']);
 const PREFIX = '/director-api';
@@ -20,10 +26,23 @@ const PREFIX = '/director-api';
 const CONNECT_CODES = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT']);
 const neverConnected = (err) => CONNECT_CODES.has(err?.cause?.code) || CONNECT_CODES.has(err?.code);
 
-export function createDirectorProxy({ resolver, fetchImpl = globalThis.fetch, timeoutMs = 24_000 } = {}) {
+// Reads that cost nothing and that a visitor's page makes to show the studio: the wake-up ping and the config check.
+const OPEN_READS = new Set(['/health', '/config/check']);
+export function isOpenRequest(method, path) {
+  const m = String(method || 'GET').toUpperCase();
+  if (m === 'OPTIONS') return true;
+  return (m === 'GET' || m === 'HEAD') && OPEN_READS.has(path.replace(/\/+$/, '') || '/');
+}
+
+export function createDirectorProxy({ resolver, fetchImpl = globalThis.fetch, timeoutMs = 24_000, checkAccess = createPaidAccessCheck() } = {}) {
   return async function handle(req) {
     const url = new URL(req.url);
     const rest = url.pathname.startsWith(PREFIX) ? url.pathname.slice(PREFIX.length) || '/' : url.pathname;
+
+    if (!isOpenRequest(req.method, rest)) {
+      const access = await checkAccess(req);
+      if (!access.ok) return Response.json(access.body, { status: access.status, headers: { 'Cache-Control': 'no-store' } });
+    }
 
     let base;
     try { base = await resolver.get(); } catch { base = null; }

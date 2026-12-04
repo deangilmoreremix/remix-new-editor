@@ -6,6 +6,7 @@ import { MuapiClient } from './muapi.js';
 import { supabase } from './supabase.js';
 import { browserVideoProcessor } from './browserVideoProcessor.js';
 import { videoDb } from './videoDb.js';
+import { clerkAuthHeaders } from './clerkEntitlements.js';
 
 // Storyboard presets from the React code
 const STORYBOARD_PRESETS = [
@@ -683,9 +684,10 @@ class DirectorAgentRuntime {
       // 3) Director Python API fallback (direct, by-passing the proxy chain)
       if (!result) {
         try {
+          // The proxy runs Director only for buyers (Clerk session token); anyone else gets 401/403 and the browser fallback below.
           const r = await fetch('/director-api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', ...(await clerkAuthHeaders()) },
             body: JSON.stringify({
               message: params.prompt || `Run ${command.action} on ${params.videoUrl || params.videoId || ''}`,
               agents: [command.action, command.tool].filter(Boolean),
