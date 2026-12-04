@@ -111,6 +111,24 @@ function getObserver() {
   return sharedObserver;
 }
 
+/* ---------------------------------------------------------------------- sound */
+
+/** The one frame allowed to play with sound. */
+let soundingFrame = null;
+
+const SPEAKER_OFF_ICON =
+  '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5z"/><path stroke-linecap="round" d="m17 9 4 6m0-6-4 6"/></svg>';
+const SPEAKER_ON_ICON =
+  '<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H3v6h3l5 4V5z"/><path stroke-linecap="round" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+function setFrameSound(frame, state, on) {
+  state.soundOn = on;
+  if (state.video) state.video.muted = !on;
+  if (on) soundingFrame = frame;
+  else if (soundingFrame === frame) soundingFrame = null;
+  state.paintSound?.();
+}
+
 /* --------------------------------------------------------------- video element */
 
 function mp4SiblingFor(videoSrc) {
@@ -128,7 +146,7 @@ function ensureVideo(frame, state) {
   const video = document.createElement('video');
   video.className =
     `mmx-video absolute inset-0 h-full w-full object-${state.objectFit} opacity-0 transition-opacity duration-700 ease-out`;
-  video.muted = true;
+  video.muted = !state.soundOn;
   video.defaultMuted = true;
   video.loop = true;
   video.playsInline = true;
@@ -211,6 +229,7 @@ function ensureVideo(frame, state) {
  * @param {boolean} [options.priority]   hero media: eager poster, metadata preload
  * @param {string}  [options.objectFit]  'cover' (default) or 'contain'
  * @param {Function} [options.onUnavailable] called when the poster 404s (media missing)
+ * @param {boolean} [options.sound]      adds a speaker button; only one frame plays with sound at a time
  * @returns {HTMLElement} frame element with a `cleanup()` method
  */
 export function createMediaFrame(demo, options = {}) {
@@ -222,6 +241,7 @@ export function createMediaFrame(demo, options = {}) {
     priority = false,
     objectFit = 'cover',
     onUnavailable = null,
+    sound = false,
   } = options;
 
   const reducedMotion = prefersReducedMotion();
@@ -274,6 +294,7 @@ export function createMediaFrame(demo, options = {}) {
     ariaLabel,
     objectFit,
     failed: false,
+    soundOn: false,
   };
   frameState.set(frame, state);
 
@@ -317,6 +338,37 @@ export function createMediaFrame(demo, options = {}) {
     }
   }
 
+  if (sound && !reducedMotion) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className =
+      'mmx-sound absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur transition hover:bg-black/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70';
+    const paint = () => {
+      button.setAttribute('aria-pressed', String(state.soundOn));
+      button.setAttribute('aria-label', state.soundOn ? 'Turn sound off' : 'Turn sound on');
+      button.innerHTML = state.soundOn ? SPEAKER_ON_ICON : SPEAKER_OFF_ICON;
+    };
+    state.paintSound = paint;
+    paint();
+    addListener(button, 'click', (event) => {
+      event.stopPropagation();
+      if (state.soundOn) {
+        setFrameSound(frame, state, false);
+        return;
+      }
+      if (soundingFrame && soundingFrame !== frame) {
+        const other = frameState.get(soundingFrame);
+        if (other) setFrameSound(soundingFrame, other, false);
+      }
+      setFrameSound(frame, state, true);
+      ensureVideo(frame, state);
+      if (state.video) requestPlayback(state.video);
+    });
+    // Keep hover/focus handlers from pausing the clip while the pointer is on the button.
+    addListener(button, 'focusout', (event) => event.stopPropagation());
+    frame.appendChild(button);
+  }
+
   if (priority && !reducedMotion) {
     // Hero: create the element immediately but still after first paint so the
     // video never competes with the headline for the critical path.
@@ -332,6 +384,7 @@ export function createMediaFrame(demo, options = {}) {
   }
 
   frame.cleanup = () => {
+    if (soundingFrame === frame) soundingFrame = null;
     listeners.forEach((off) => off());
     listeners.length = 0;
     if (sharedObserver) sharedObserver.unobserve(frame);
