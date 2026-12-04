@@ -41,6 +41,14 @@ describe('ModalVideoViewer', () => {
     expect(onError).toHaveBeenCalled()
   })
 
+  it('reports a clip that loaded before it started listening', () => {
+    const readyState = vi.spyOn(HTMLMediaElement.prototype, 'readyState', 'get').mockReturnValue(HTMLMediaElement.HAVE_METADATA)
+    const onReady = vi.fn()
+    render(createElement(ModalVideoViewer, { src: 'https://example.com/a.mp4', ariaLabel: 'Demo video', onReady }))
+    expect(onReady).toHaveBeenCalled()
+    readyState.mockRestore()
+  })
+
   it('keeps clicks inside the viewer from reaching a selectable card around it', () => {
     const onCardClick = vi.fn()
     const { container } = render(createElement('div', { onClick: onCardClick }, createElement(ModalVideoViewer, { src: 'https://example.com/a.mp4', ariaLabel: 'Demo video' })))

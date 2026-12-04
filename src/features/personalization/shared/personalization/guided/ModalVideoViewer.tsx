@@ -48,6 +48,10 @@ export function ModalVideoViewer({
     video.addEventListener('error', handleError)
     video.addEventListener('loadedmetadata', handleReady)
     video.addEventListener('canplay', handleReady)
+    // MediaViewerEmbed mounts the <video> before this effect runs, so an early
+    // error or metadata event may already have fired. Read the current state too.
+    if (video.error) handleError()
+    else if (video.readyState >= HTMLMediaElement.HAVE_METADATA) handleReady()
     return () => {
       video.removeEventListener('error', handleError)
       video.removeEventListener('loadedmetadata', handleReady)
