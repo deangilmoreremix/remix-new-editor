@@ -1291,7 +1291,7 @@ Continuously refreshed feed of trending AI prompts from X - copy any prompt into
 
 Route `#/media-hub` · public guide `/studios/smartviddownloader` · 22 features
 
-Download videos and audio from links, then transcribe them and ask AI about them.
+Coming soon: download videos and audio from links, then transcribe them and ask AI about them.
 
 **Best for:** Creators and teams who need to save source videos or audio from the web, keep up with channels, and get searchable transcripts, subtitles or AI summaries of what they downloaded.
 

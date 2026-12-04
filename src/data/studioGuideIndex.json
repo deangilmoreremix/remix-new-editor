@@ -143,7 +143,7 @@
         "slug": "smartviddownloader",
         "name": "SmartVidDownloader",
         "route": "media-hub",
-        "shortDescription": "Download videos and audio from links, then transcribe them and ask AI about them.",
+        "shortDescription": "Coming soon: download videos and audio from links, then transcribe them and ask AI about them.",
         "features": 22,
         "thumbnail": "/guides/smartviddownloader/overview.webp"
       },

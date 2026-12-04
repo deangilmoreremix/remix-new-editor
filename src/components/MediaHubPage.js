@@ -31,10 +31,27 @@ const frameUrl = (url) => {
   return u.toString();
 };
 
+// Flip to false to bring the downloader (OpenGrab panel / VidBee iframe) back.
+const COMING_SOON = true;
+
+function comingSoonPanel() {
+  const el = document.createElement('div');
+  el.className = 'flex-1 flex flex-col items-center justify-center text-center gap-3 p-8';
+  el.innerHTML = '<span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider" style="background:#d9ff00;color:#000">Coming soon</span>'
+    + '<h2 class="text-2xl font-bold text-white">SmartVidDownloader</h2>'
+    + '<p class="text-sm max-w-md" style="color:#a1a1aa">Download videos and audio from links straight into your library. We are putting the finishing touches on it and it will be available soon.</p>';
+  return el;
+}
+
 export function MediaHubPage() {
   const container = document.createElement('div');
   container.className = 'w-full h-full flex flex-col overflow-hidden bg-app-bg';
   mountStudioChrome(container, { currentRoute: 'media-hub' });
+
+  if (COMING_SOON) {
+    container.appendChild(comingSoonPanel());
+    return container;
+  }
 
   // Action row above the downloader: Video Pages.
   const actions = document.createElement('div');
