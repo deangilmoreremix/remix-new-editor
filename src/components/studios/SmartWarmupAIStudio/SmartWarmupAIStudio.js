@@ -1,6 +1,10 @@
 import { routeHash } from '../../../lib/routeUrl.js';
 import { hasPaidAccess } from '../../../lib/clerkEntitlements.js';
 import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
+
+// SmartWarmupAI shows its screen without Clerk and reacts when Clerk arrives (whenClerkReady below), so the first page load
+// shows it without waiting for Clerk (see appOpensBeforeClerk in lib/router.js, PR #460).
+export const opensBeforeClerk = true;
 // SmartWarmupAI studio: email warmup, cold outreach, unified inbox, CRM and automations.
 //
 // Hosts the vendored upstream dashboard (apps/warmbly-web, rebranded at build time and built to public/smartwarmupai-app by
