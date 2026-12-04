@@ -16,7 +16,7 @@ import { COMMISSION_RATE } from './partnersData.js';
 const PRICE_PATTERN = /\$\s?\d|lifetime offer|lifetime access|one-time price|\/\s?month|per month/i;
 
 function textNodes(root) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const walker = document.createTreeWalker(root, window.NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   return nodes;
