@@ -130,3 +130,41 @@ describe('agentNeedsVideo', () => {
         for (const id of ['compiler', 'meme', 'slack_agent', 'dynamic_ads']) expect(ids.has(id)).toBe(true);
     });
 });
+
+describe('DirectorPage commands while Clerk is still loading', () => {
+    const mount = async () => {
+        const { DirectorPage } = await import('../components/DirectorPage.js');
+        const page = DirectorPage();
+        document.body.appendChild(page);
+        const input = page.querySelector('#command-input');
+        const send = page.querySelector('#send-command-btn');
+        return { page, run: (text) => { input.value = text; send.click(); } };
+    };
+
+    test('a second click while the first waits for Clerk starts nothing', async () => {
+        const { requireEntitlement } = await import('../lib/clerkEntitlements.js');
+        let release;
+        requireEntitlement.mockImplementation(() => new Promise((r) => { release = r; }));
+        const { page, run } = await mount();
+        run('summarize this video');
+        run('summarize this video');
+        expect(requireEntitlement).toHaveBeenCalledTimes(1);
+        release(false);
+        await new Promise((r) => setTimeout(r, 0));
+        page.remove();
+    });
+
+    test('a command is dropped when the user left Director during the wait', async () => {
+        const { requireEntitlement } = await import('../lib/clerkEntitlements.js');
+        let release;
+        requireEntitlement.mockImplementation(() => new Promise((r) => { release = r; }));
+        const { page, run } = await mount();
+        run('summarize this video');
+        page.remove();
+        release(true);
+        await new Promise((r) => setTimeout(r, 0));
+        expect(global.fetch).not.toHaveBeenCalled();
+        // Without the check the command would carry on and answer in the page it left (here: "needs a video").
+        expect(page.textContent).not.toContain('works on a video');
+    });
+});
