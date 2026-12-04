@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-        "features": 19,
+        "features": 23,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
