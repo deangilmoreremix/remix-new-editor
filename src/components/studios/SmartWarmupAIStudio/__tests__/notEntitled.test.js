@@ -49,7 +49,7 @@ describe('SmartWarmupAIStudio when the backend refuses paid access', () => {
     await flush();
     expect(frame(el, 'app').src).toContain('swai_demo=0');
 
-    window.dispatchEvent(new MessageEvent('message', { data: refusal, origin: window.location.origin, source: frame(el, 'app').contentWindow }));
+    window.dispatchEvent(new window.MessageEvent('message', { data: refusal, origin: window.location.origin, source: frame(el, 'app').contentWindow }));
     await flush();
     expect(frame(el, 'app').src).toContain('swai_demo=1');
     expect(status(el)).toMatch(/sample data.*Unlock/);
@@ -67,7 +67,7 @@ describe('SmartWarmupAIStudio when the backend refuses paid access', () => {
     document.body.append(el);
     release();
     await flush();
-    window.dispatchEvent(new MessageEvent('message', { data: refusal, origin: window.location.origin, source: window }));
+    window.dispatchEvent(new window.MessageEvent('message', { data: refusal, origin: window.location.origin, source: window }));
     await flush();
     expect(frame(el, 'app').src).toContain('swai_demo=0');
     el.cleanup();
@@ -75,7 +75,7 @@ describe('SmartWarmupAIStudio when the backend refuses paid access', () => {
 
   it('never gets stuck going live when something throws, and Try again still works', async () => {
     const release = stubNetwork();
-    const cookie = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+    const cookie = Object.getOwnPropertyDescriptor(window.Document.prototype, 'cookie');
     let broken = true;
     vi.spyOn(document, 'cookie', 'get').mockImplementation(function get() {
       if (broken) throw new Error('storage blocked');
