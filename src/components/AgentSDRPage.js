@@ -14,6 +14,10 @@
 //     workspace session ends, the frame asks this page for a new sign-in.
 import { mountStudioChrome } from '../lib/studioChrome.js';
 
+// The preview needs nothing from Clerk and the page follows Clerk when it arrives, so the first page load can show it without
+// waiting for Clerk (see appOpensBeforeClerk in lib/router.js, PR #460).
+export const opensBeforeClerk = true;
+
 export const AGENTSDR_FEATURE = 'smartagentsdr';
 const SESSION_ENDPOINT = '/.netlify/functions/smartagentsdr-session';
 const PREVIEW_LINE = 'Preview — unlock SmartAgentSDR to use it';
