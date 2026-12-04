@@ -1,7 +1,6 @@
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { constants as fsConstants } from 'node:fs'
-import { access, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { implement, ORPCError } from '@orpc/server'
@@ -11,14 +10,14 @@ import { resolveAutoVideoDownloadPath } from '@vidbee/downloader-core/output-pat
 import type { Task, TaskStatus } from '@vidbee/task-queue'
 import { apiDataDir, apiDefaultDownloadDir, apiSettingsFilesDir, isPathInside } from './api-paths'
 import { resolveReadableMediaFile } from './managed-files'
+import { lockDownloadPath, lockRuntimeSettings } from './host-lockdown'
 import { APP_VERSION } from './app-version'
 import { getDatabaseFilePath } from './database'
 import { taskQueue } from './downloader'
 import {
   applyEngineDownloadSettings,
   checkEngineUpdates,
-  getEngineStatus,
-  updateYtDlp
+  getEngineStatus
 } from './engines'
 import { projectTaskForApi } from './projection'
 import { applyApiTranscriptionConcurrency, setApiAutoTranscribe, setApiTranscriptionPrefs } from './task-queue-host'
@@ -26,6 +25,16 @@ import { webSettingsStore } from './web-settings-store'
 import { fetchPlaylistInfo, fetchVideoInfo } from './yt-dlp-info'
 
 const os = implement(downloaderContract)
+
+/**
+ * [host patch] Server paths and engines are not the browser's business on SmartVid's shared server (host-lockdown.ts):
+ * browsing or probing server folders, uploading yt-dlp config or cookie files, and replacing yt-dlp are refused.
+ */
+const notOnHostedServer = (what: string): never => {
+  throw new ORPCError('FORBIDDEN', { message: `${what} is not available on SmartVidDownloader.` })
+}
+/** A client's runtime settings with the server-fixed folder, cookies, config and proxy. */
+const lockedSettings = <T extends object>(settings: T | undefined) => lockRuntimeSettings(settings, apiDefaultDownloadDir)
 const WEB_SETTINGS_FILES_DIR = apiSettingsFilesDir
 const MAX_WEB_SETTINGS_FILE_BYTES = 1_000_000
 const MANAGED_SETTINGS_FILE_RETENTION_MS = 30 * 24 * 60 * 60 * 1000
@@ -60,15 +69,6 @@ const runProcess = (command: SystemCommand, args: string[]): Promise<boolean> =>
   new Promise((resolve) => {
     execFile(command, args, { shell: false, windowsHide: true }, (error) => resolve(error === null))
   })
-
-const pathExists = async (targetPath: string): Promise<boolean> => {
-  try {
-    await access(targetPath, fsConstants.F_OK)
-    return true
-  } catch {
-    return false
-  }
-}
 
 const isPathWithinBase = (basePath: string, targetPath: string): boolean =>
   isPathInside(basePath, targetPath) && path.resolve(basePath) !== path.resolve(targetPath)
@@ -115,38 +115,6 @@ const copyFileToClipboardWithSystem = async (targetPath: string): Promise<boolea
     ])
   }
   return false
-}
-
-const listServerDirectories = async (
-  rawPath: string | undefined
-): Promise<{
-  currentPath: string
-  parentPath: string | null
-  directories: { name: string; path: string }[]
-}> => {
-  const requestedPath = rawPath?.trim()
-  const candidatePath =
-    requestedPath && requestedPath.length > 0 ? requestedPath : apiDefaultDownloadDir
-  const currentPath = path.resolve(candidatePath)
-
-  const pathInfo = await stat(currentPath)
-  if (!pathInfo.isDirectory()) {
-    throw new Error('Path is not a directory.')
-  }
-
-  const entries = await readdir(currentPath, { withFileTypes: true })
-  const directories = entries
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => ({
-      name: entry.name,
-      path: path.join(currentPath, entry.name)
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name))
-
-  const parsed = path.parse(currentPath)
-  const parentPath = currentPath === parsed.root ? null : path.dirname(currentPath)
-
-  return { currentPath, parentPath, directories }
 }
 
 const sanitizeUploadedFileName = (fileName: string, fallbackFileName: string): string => {
@@ -288,7 +256,7 @@ export const rpcRouter = os.router({
 
   videoInfo: os.videoInfo.handler(async ({ input }) => {
     try {
-      const video = await fetchVideoInfo(input.url, input.settings)
+      const video = await fetchVideoInfo(input.url, lockedSettings(input.settings))
       return { video }
     } catch (error) {
       throw new ORPCError('INTERNAL_SERVER_ERROR', {
@@ -300,7 +268,7 @@ export const rpcRouter = os.router({
   playlist: {
     info: os.playlist.info.handler(async ({ input }) => {
       try {
-        const playlist = await fetchPlaylistInfo(input.url, input.settings)
+        const playlist = await fetchPlaylistInfo(input.url, lockedSettings(input.settings))
         return { playlist }
       } catch (error) {
         throw new ORPCError('INTERNAL_SERVER_ERROR', {
@@ -310,7 +278,7 @@ export const rpcRouter = os.router({
     }),
     download: os.playlist.download.handler(async ({ input }) => {
       try {
-        const playlist = await fetchPlaylistInfo(input.url, input.settings)
+        const playlist = await fetchPlaylistInfo(input.url, lockedSettings(input.settings))
         const groupId = `${PLAYLIST_GROUP_PREFIX}${Date.now()}_${randomUUID().slice(0, 8)}`
 
         if (playlist.entryCount === 0) {
@@ -364,10 +332,11 @@ export const rpcRouter = os.router({
                 format: input.format,
                 audioFormat: input.audioFormat,
                 audioFormatIds: input.audioFormatIds,
-                customDownloadPath: input.customDownloadPath,
+                // [host patch] the client's folder is ignored: playlists go to this user's download folder.
+                customDownloadPath: undefined,
                 customFilenameTemplate: input.customFilenameTemplate,
                 containerFormat: input.containerFormat,
-                settings: input.settings,
+                settings: lockedSettings(input.settings),
                 title: entry.title,
                 thumbnail: entry.thumbnail,
                 playlistTitle: playlist.title,
@@ -409,16 +378,19 @@ export const rpcRouter = os.router({
     create: os.downloads.create.handler(async ({ input }) => {
       try {
         const storedSettings = await webSettingsStore.get()
-        const customDownloadPath =
-          input.customDownloadPath?.trim() ||
-          (input.playlistId
-            ? undefined
-            : resolveAutoVideoDownloadPath(
-                input.settings?.downloadPath?.trim() || storedSettings.downloadPath,
+        // [host patch] the client's customDownloadPath and settings.downloadPath are ignored: the folder is always this
+        // user's download folder (with upstream's per-channel sub-folder, kept inside it).
+        const customDownloadPath = input.playlistId
+          ? undefined
+          : lockDownloadPath(
+              resolveAutoVideoDownloadPath(
+                apiDefaultDownloadDir,
                 { title: input.title, uploader: input.uploader },
                 input.settings?.downloadWithoutChannelSubfolders ??
                   storedSettings.downloadWithoutChannelSubfolders
-              ))
+              ),
+              apiDefaultDownloadDir
+            )
         const result = await taskQueue.add({
           input: {
             url: input.url,
@@ -437,7 +409,7 @@ export const rpcRouter = os.router({
               customDownloadPath,
               customFilenameTemplate: input.customFilenameTemplate,
               containerFormat: input.containerFormat,
-              settings: input.settings,
+              settings: lockedSettings(input.settings),
               title: input.title,
               thumbnail: input.thumbnail,
               description: input.description,
@@ -573,25 +545,9 @@ export const rpcRouter = os.router({
   },
 
   files: {
-    exists: os.files.exists.handler(async ({ input }) => {
-      try {
-        const resolvedPath = path.resolve(input.path)
-        return { exists: await pathExists(resolvedPath) }
-      } catch (error) {
-        throw new ORPCError('INTERNAL_SERVER_ERROR', {
-          message: toErrorMessage(error, 'Failed to check file existence.')
-        })
-      }
-    }),
-    listDirectories: os.files.listDirectories.handler(async ({ input }) => {
-      try {
-        return await listServerDirectories(input.path)
-      } catch (error) {
-        throw new ORPCError('INTERNAL_SERVER_ERROR', {
-          message: toErrorMessage(error, 'Failed to list server directories.')
-        })
-      }
-    }),
+    // [host patch] probing or browsing server paths is refused (upstream: any path on the server).
+    exists: os.files.exists.handler(() => notOnHostedServer('Checking server paths')),
+    listDirectories: os.files.listDirectories.handler(() => notOnHostedServer('Browsing server folders')),
     openFile: os.files.openFile.handler(async ({ input }) => {
       try {
         // Only files inside the managed download folders may be opened or copied: never an arbitrary path.
@@ -636,26 +592,18 @@ export const rpcRouter = os.router({
     }),
     deleteFile: os.files.deleteFile.handler(async ({ input }) => {
       try {
-        const settings = await webSettingsStore.get()
-        const managedRoots = [apiDefaultDownloadDir, settings.downloadPath.trim()].filter(
-          (root, index, roots) => root.length > 0 && roots.indexOf(root) === index
-        )
-        if (managedRoots.length === 0) {
-          throw new ORPCError('FORBIDDEN', {
-            message: 'Deleting files is disabled until a download path is configured.'
-          })
-        }
+        // [host patch] only a file inside this user's own download folder, after resolving symlinks and `..`.
         const resolvedPath = path.resolve(input.path)
-        if (!managedRoots.some((root) => isPathWithinBase(root, resolvedPath))) {
+        if (!isPathWithinBase(apiDefaultDownloadDir, resolvedPath)) {
           throw new ORPCError('FORBIDDEN', {
             message: 'Refusing to delete files outside the managed download directory.'
           })
         }
-        const exists = await pathExists(resolvedPath)
-        if (!exists) {
+        const realPath = await resolveReadableMediaFile(resolvedPath)
+        if (!realPath) {
           return { success: false }
         }
-        await rm(resolvedPath)
+        await rm(realPath)
         return { success: true }
       } catch (error) {
         throw new ORPCError('INTERNAL_SERVER_ERROR', {
@@ -663,7 +611,12 @@ export const rpcRouter = os.router({
         })
       }
     }),
+    // [host patch] yt-dlp config files can run commands (--exec) and cookie files would never be used (cookiesPath is fixed
+    // empty), so neither is accepted.
     uploadSettingsFile: os.files.uploadSettingsFile.handler(async ({ input }) => {
+      if (input.kind === 'config' || input.kind === 'cookies') {
+        notOnHostedServer(input.kind === 'config' ? 'Uploading a yt-dlp config file' : 'Uploading a cookies file')
+      }
       try {
         const storedPath = await storeWebSettingsFile(input.kind, input.fileName, input.content)
         triggerManagedSettingsFilePrune(input.kind, storedPath)
@@ -709,6 +662,7 @@ export const rpcRouter = os.router({
   engines: {
     status: os.engines.status.handler(async () => getEngineStatus()),
     check: os.engines.check.handler(async () => checkEngineUpdates()),
-    update: os.engines.update.handler(async () => updateYtDlp())
+    // [host patch] the server keeps yt-dlp up to date itself; a browser may not replace it.
+    update: os.engines.update.handler(() => notOnHostedServer('Updating yt-dlp'))
   }
 })

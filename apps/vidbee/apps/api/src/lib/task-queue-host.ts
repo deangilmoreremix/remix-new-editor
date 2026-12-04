@@ -8,7 +8,8 @@
  * Operational env vars (preserved from the pre-NEX-131 surface):
  *   VIDBEE_DOWNLOAD_DIR          – default download dir for new tasks
  *   VIDBEE_DATA_DIR              – settings/sqlite/models (default: $VIDBEE_DOWNLOAD_DIR/.vidbee)
- *   VIDBEE_MAX_CONCURRENT        – Scheduler.maxConcurrency
+ *   VIDBEE_MAX_CONCURRENT        – Scheduler.maxConcurrency ([host patch] default 2, see host-lockdown.ts)
+ *   VIDBEE_MAX_FILE_MB / VIDBEE_MAX_DURATION_S – [host patch] yt-dlp --max-filesize / --match-filter duration
  *   VIDBEE_HISTORY_STORE_PATH    – legacy history sqlite path; only used by
  *                                  scripts/migrate-history.ts now
  *   VIDBEE_PERSIST_QUEUE=0       – keep the queue in memory (SQLite is the default)
@@ -18,7 +19,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { YtDlpExecutor } from '@vidbee/downloader-core'
+import { type DownloadRuntimeSettings, YtDlpExecutor } from '@vidbee/downloader-core'
 import {
   ExecutorRouter,
   MemoryPersistAdapter,
@@ -37,15 +38,21 @@ import {
   TranscriptionExecutor,
   TranscriptStore
 } from '@vidbee/transcription'
-import { apiDataDir, apiDefaultDownloadDir as resolvedDownloadDir, trimEnv } from './api-paths'
+import { apiDataDir, apiDefaultDownloadDir as resolvedDownloadDir } from './api-paths'
+import {
+  assertPublicHttpUrl,
+  downloadLimitArgs,
+  lockRuntimeSettings,
+  lockTaskInput,
+  maxConcurrentDownloads
+} from './host-lockdown'
 import { getDatabaseConnection } from './database'
 import { resolveFfmpegLocation, resolveYtDlpPath } from './engines'
 
 export const apiDefaultDownloadDir = resolvedDownloadDir
 
-const parsedMaxConcurrent = Number(trimEnv('VIDBEE_MAX_CONCURRENT') ?? '')
-export const apiMaxConcurrent =
-  Number.isFinite(parsedMaxConcurrent) && parsedMaxConcurrent > 0 ? parsedMaxConcurrent : 4
+// [host patch] default 2 (upstream: 4): one user's API runs at most this many downloads at once.
+export const apiMaxConcurrent = maxConcurrentDownloads()
 
 const {
   persistent: persistEnabled,
@@ -55,10 +62,28 @@ const {
 
 const unifiedDbDir = apiDataDir
 
-const downloadExecutor = new YtDlpExecutor({
+const ytDlpExecutor = new YtDlpExecutor({
   resolveYtDlpPath,
   resolveFfmpegLocation,
-  defaultDownloadDir: apiDefaultDownloadDir
+  defaultDownloadDir: apiDefaultDownloadDir,
+  // [host patch] size and length limits on every download (host-lockdown.ts).
+  extraArgs: () => downloadLimitArgs(),
+  // [host patch] runs before every attempt, retries included: the URL must reach a public host, and the settings are the
+  // server's own whatever the task stored.
+  prepareSettings: async (input): Promise<DownloadRuntimeSettings> => {
+    await assertPublicHttpUrl(input.url)
+    const options = (input.options ?? {}) as { settings?: DownloadRuntimeSettings }
+    return lockRuntimeSettings(options.settings, apiDefaultDownloadDir)
+  }
+})
+
+/**
+ * [host patch] Every task runs locked (host-lockdown.ts lockTaskInput): no raw yt-dlp argv, the download folder inside this
+ * user's folder, no client cookies / config / proxy. Covers tasks stored before the patch, retries and RSS items.
+ */
+const downloadExecutor: typeof ytDlpExecutor = Object.assign(Object.create(ytDlpExecutor), {
+  run: (...[ctx, events]: Parameters<typeof ytDlpExecutor.run>) =>
+    ytDlpExecutor.run({ ...ctx, input: lockTaskInput(ctx.input, apiDefaultDownloadDir) }, events)
 })
 
 const apiModelsDir = path.join(unifiedDbDir, 'models', 'transcription')

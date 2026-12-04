@@ -1,8 +1,6 @@
-import { lookup } from 'node:dns/promises'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import type { ServerResponse } from 'node:http'
-import net from 'node:net'
 import path from 'node:path'
 import cors from '@fastify/cors'
 import { OpenAPIHandler } from '@orpc/openapi/fastify'
@@ -12,6 +10,7 @@ import { ZodToJsonSchemaConverter } from '@orpc/zod/zod4'
 import Fastify from 'fastify'
 import { startTaskQueue, stopTaskQueue, taskQueue } from './lib/downloader'
 import { startEngines, stopEngines } from './lib/engines'
+import { assertPublicHttpUrl } from './lib/host-lockdown'
 import { resolveReadableMediaFile } from './lib/managed-files'
 import { getAiRun } from './lib/ai-host'
 import { aiRouter } from './lib/ai-router'
@@ -39,75 +38,11 @@ import { transcriptsRouter } from './lib/transcripts-router'
 const MAX_PROXY_IMAGE_BYTES = 10 * 1024 * 1024
 const MAX_PROXY_REDIRECTS = 5
 
-const isPrivateIpv4 = (ip: string): boolean => {
-  const octets = ip.split('.').map((value) => Number.parseInt(value, 10))
-  if (octets.length !== 4 || octets.some((value) => Number.isNaN(value))) {
-    return false
-  }
-
-  const [a, b] = octets
-  if (a === 10) {
-    return true
-  }
-  if (a === 127) {
-    return true
-  }
-  if (a === 169 && b === 254) {
-    return true
-  }
-  if (a === 172 && b >= 16 && b <= 31) {
-    return true
-  }
-  if (a === 192 && b === 168) {
-    return true
-  }
-  return false
-}
-
-const isPrivateIpv6 = (ip: string): boolean => {
-  const normalized = ip.toLowerCase()
-  if (normalized === '::1') {
-    return true
-  }
-  if (normalized.startsWith('fc') || normalized.startsWith('fd')) {
-    return true
-  }
-  if (normalized.startsWith('fe80:')) {
-    return true
-  }
-  return false
-}
-
+// [host patch] one SSRF rule for the whole API: the same check that guards yt-dlp and feed fetches (host-lockdown.ts),
+// which also catches IPv4-mapped IPv6, CGNAT / cloud metadata ranges and odd ports that the upstream check let through.
 const isBlockedHost = async (url: URL): Promise<boolean> => {
-  const hostname = url.hostname.trim().toLowerCase()
-  if (!hostname) {
-    return true
-  }
-
-  if (hostname === 'localhost' || hostname.endsWith('.localhost') || hostname === '0.0.0.0') {
-    return true
-  }
-
-  if (net.isIP(hostname) === 4) {
-    return isPrivateIpv4(hostname)
-  }
-  if (net.isIP(hostname) === 6) {
-    return isPrivateIpv6(hostname)
-  }
-
   try {
-    const records = await lookup(hostname, { all: true, verbatim: true })
-    if (records.length === 0) {
-      return true
-    }
-    for (const record of records) {
-      if (record.family === 4 && isPrivateIpv4(record.address)) {
-        return true
-      }
-      if (record.family === 6 && isPrivateIpv6(record.address)) {
-        return true
-      }
-    }
+    await assertPublicHttpUrl(url.toString())
     return false
   } catch {
     return true
