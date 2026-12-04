@@ -292,13 +292,21 @@ func (s *emailService) LoadAccountOntoWorker(ctx context.Context, accountID uuid
 		return nil
 	}
 	// SmartVideo paid access (local to this deployment): a workspace whose
-	// owner lost it gets no mailbox sessions, so nothing syncs or sends.
+	// owner lost it gets no mailbox sessions, so nothing syncs or sends. A
+	// mailbox already on a worker is told to drop its session too, or it
+	// would keep syncing until that worker restarts; the worker's removal is
+	// idempotent, so repeating it on later reconciler turns is harmless.
 	if s.entitlement != nil {
 		allowed, err := s.entitlement.MailboxAllowed(ctx, acc.ID)
 		if err != nil {
 			return err
 		}
 		if !allowed {
+			if acc.WorkerID != nil {
+				if xerr := s.dropFromWorker(ctx, acc.UserID, acc.ID); xerr != nil {
+					return xerr
+				}
+			}
 			return nil
 		}
 	}
