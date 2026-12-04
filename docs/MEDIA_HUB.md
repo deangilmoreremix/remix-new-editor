@@ -26,13 +26,14 @@ npm run vidbee:start       # VIDBEE_PORT=3300 VIDBEE_DATA_DIR=… VIDBEE_DOWNLOA
 # Express backend: VIDBEE_WEB_URL=https://<pod stub id>-3000.app.beam.cloud VIDBEE_PER_USER=1   (the per-user Beam pod, see backend/beam-gate/README.md)
 ```
 With `VIDBEE_PER_USER=1`, `VIDBEE_WEB_URL` must point at the per-user Beam pod, **never** at the desktop host started above on port 3300:
-that host has one shared library and ignores the per-user id, so every buyer would share one library. Without `VIDBEE_PER_USER`, the local host
+that host has one shared library and ignores the per-user id, so every user would share one library. Without `VIDBEE_PER_USER`, the local host
 on port 3300 stays closed to everyone (see below).
 
 ## Access control (important)
 Upstream VidBee is single-user and has no login; it can browse server folders, change its download directory and run an AI agent with tools.
-The host server is therefore only reachable through `backend/services/vidbeeProxy.js` (Supabase JWT + cookie session). Everything except the built static assets requires a signed-in, allow-listed user
-(buyers of SmartVideo full access, and only when `VIDBEE_PER_USER=1` is set on the backend too; nobody otherwise). The shared desktop host below has one library for everyone, so it stays closed there.
+The host server is therefore only reachable through `backend/services/vidbeeProxy.js` (Supabase JWT + cookie session). Everything except the built static assets requires a signed-in user
+(every SmartVid account, free, never a guest, and only when `VIDBEE_PER_USER=1` is set on the backend too; nobody otherwise). The Media Hub
+page shows guests a preview with "Sign in to download, free"; nothing is started on the server until a signed-in person clicks "Open downloader". The shared desktop host below has one library for everyone, so it stays closed there.
 The Beam web edition can instead give **each user a private library** (`VIDBEE_PER_USER=1`, see `docs/BEAM_DEPLOY.md`): the gate sends an opaque per-user id (`x-smartvid-user`) and each user gets their own API with their own downloads, queue, history and settings.
 The bridge binds to 127.0.0.1 by default; expose it only through the gate.
 
