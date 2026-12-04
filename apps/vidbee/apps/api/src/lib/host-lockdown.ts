@@ -8,15 +8,20 @@
  *     client (a yt-dlp config can run commands with --exec);
  *   - paths: a custom download folder must stay inside the user's download folder, also after following symlinks;
  *   - URLs: only http(s) to public hosts reach yt-dlp or a feed fetch (no loopback, private, link-local or metadata ranges);
- *   - limits: --max-filesize and --match-filter duration, and the per-user download concurrency.
+ *     the server's own fetches (feeds, image proxy) connect only to an address checked at connect time, on every redirect;
+ *   - limits: --max-filesize and --match-filter duration, the per-user download concurrency, and disk space.
  *
  * Only node: imports, so it is tested directly (tests/host-lockdown.nodetest.mjs) without the workspace packages.
  */
 import { lookup as dnsLookup } from 'node:dns/promises'
 import { existsSync, realpathSync, statSync } from 'node:fs'
-import { realpath, stat } from 'node:fs/promises'
+import { lstat, readdir, realpath, stat, statfs } from 'node:fs/promises'
+import http from 'node:http'
+import https from 'node:https'
 import net from 'node:net'
 import path from 'node:path'
+import { Readable } from 'node:stream'
+import zlib from 'node:zlib'
 
 /** Settings that are fixed on the server whatever a client sends. */
 export const LOCKED_RUNTIME_SETTINGS = {
@@ -276,7 +281,8 @@ const defaultLookup: HostLookup = async (host) =>
 
 /**
  * Throw UnsafeUrlError unless `raw` is an http(s) URL to a public host: every address the host resolves to must be public.
- * A first layer only: yt-dlp may still follow redirects chosen by the remote site (see UPSTREAM.md).
+ * For yt-dlp this checks only the link it is given: yt-dlp resolves the name again and follows redirects chosen by the
+ * remote site itself (see UPSTREAM.md). The server's own fetches use fetchPublicHttp, which closes both gaps.
  *
  * @returns The parsed URL.
  */
@@ -323,6 +329,157 @@ export const assertPublicHttpUrl = async (raw: string, lookup: HostLookup = defa
   return url
 }
 
+/** Statuses whose response has no body (the Response constructor refuses one). */
+const NULL_BODY_STATUSES = new Set([101, 204, 205, 304])
+
+type LookupCallback = (
+  error: NodeJS.ErrnoException | null,
+  address?: string | Array<{ address: string; family: number }>,
+  family?: number
+) => void
+
+/**
+ * A dns.lookup stand-in for http(s).request: the name is resolved here, every address must be public, and the socket
+ * connects only to an address returned (and so checked) by this call. A name whose DNS answer changes after an earlier
+ * check (DNS rebinding) cannot lead the connection to a private address.
+ */
+export const publicOnlyLookup =
+  (resolve: HostLookup = defaultLookup) =>
+  (hostname: string, options: unknown, callback?: LookupCallback): void => {
+    const done = (typeof options === 'function' ? options : callback) as LookupCallback
+    const opts = (options && typeof options === 'object' ? options : {}) as { all?: boolean; family?: number | string }
+    const wanted = opts.family === 4 || opts.family === 'IPv4' ? 4 : opts.family === 6 || opts.family === 'IPv6' ? 6 : 0
+    const host = String(hostname).toLowerCase().replace(/\.$/, '').replace(/^\[|\]$/g, '')
+    const resolved = net.isIP(host)
+      ? Promise.resolve([host])
+      : resolve(host).catch(() => {
+          throw new UnsafeUrlError('url_unresolvable')
+        })
+    resolved
+      .then((addresses) => {
+        if (addresses.length === 0) {
+          throw new UnsafeUrlError('url_unresolvable')
+        }
+        if (!addresses.every(isPublicAddress)) {
+          throw new UnsafeUrlError('url_internal')
+        }
+        const records = addresses
+          .map((address) => ({ address, family: net.isIP(address) }))
+          .filter((record) => !wanted || record.family === wanted)
+        if (records.length === 0) {
+          throw new UnsafeUrlError('url_unresolvable')
+        }
+        return records
+      })
+      .then(
+        (records) =>
+          process.nextTick(() =>
+            opts.all ? done(null, records) : done(null, records[0].address, records[0].family)
+          ),
+        (error: NodeJS.ErrnoException) => process.nextTick(() => done(error))
+      )
+  }
+
+export interface PublicFetchOptions {
+  headers?: Record<string, string>
+  signal?: AbortSignal
+  /** Redirects followed (each one checked like the first link); the last redirect response is returned as is. */
+  maxRedirects?: number
+  lookup?: HostLookup
+  /** For tests: stands in for http.request / https.request. */
+  request?: (url: URL, options: http.RequestOptions, onResponse: (res: http.IncomingMessage) => void) => http.ClientRequest
+}
+
+const requestOnce = (
+  url: URL,
+  { headers = {}, signal, lookup = defaultLookup, request }: PublicFetchOptions
+): Promise<http.IncomingMessage> =>
+  new Promise((resolve, reject) => {
+    const send = request ?? (url.protocol === 'https:' ? https.request : http.request)
+    const req = send(
+      url,
+      {
+        method: 'GET',
+        headers,
+        signal,
+        // A fresh connection per request, made only to an address publicOnlyLookup checked. The URL keeps the host name,
+        // so the Host header and the TLS server name stay the site's own.
+        agent: false,
+        lookup: publicOnlyLookup(lookup) as unknown as http.RequestOptions['lookup']
+      },
+      resolve
+    )
+    req.on('error', reject)
+    req.end()
+  })
+
+const toWebResponse = (res: http.IncomingMessage, url: URL): Response => {
+  const status = res.statusCode ?? 0
+  if (status < 200 || status > 599) {
+    res.destroy()
+    throw new Error(`Unexpected status ${status} from ${url.host}`)
+  }
+  const headers = new Headers()
+  for (const [name, value] of Object.entries(res.headers)) {
+    for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
+      headers.append(name, item)
+    }
+  }
+  let body: Readable = res
+  const encoding = String(res.headers['content-encoding'] ?? '').trim().toLowerCase()
+  const decoder =
+    encoding === 'gzip' || encoding === 'x-gzip'
+      ? zlib.createGunzip()
+      : encoding === 'deflate'
+        ? zlib.createInflate()
+        : encoding === 'br'
+          ? zlib.createBrotliDecompress()
+          : null
+  if (decoder) {
+    res.on('error', (error) => decoder.destroy(error))
+    body = res.pipe(decoder)
+    headers.delete('content-encoding')
+    headers.delete('content-length')
+  }
+  if (NULL_BODY_STATUSES.has(status)) {
+    res.resume()
+  }
+  const response = new Response(
+    NULL_BODY_STATUSES.has(status) ? null : (Readable.toWeb(body) as unknown as ReadableStream<Uint8Array>),
+    { status, headers }
+  )
+  Object.defineProperty(response, 'url', { value: url.href })
+  return response
+}
+
+/**
+ * GET a public http(s) URL for the server itself (feeds, the image proxy). Every hop, redirects included, passes
+ * assertPublicHttpUrl, and its connection goes only to an address checked at connect time (publicOnlyLookup), so neither a
+ * redirect nor a DNS answer that changes between the check and the connection reaches a private or internal address.
+ * Throws UnsafeUrlError for a refused hop. Returns a fetch-style Response whose `url` is the final hop.
+ */
+export const fetchPublicHttp = async (raw: string, options: PublicFetchOptions = {}): Promise<Response> => {
+  const maxRedirects = options.maxRedirects ?? 5
+  let current = raw
+  for (let hop = 0; ; hop++) {
+    const url = await assertPublicHttpUrl(current, options.lookup)
+    options.signal?.throwIfAborted()
+    const res = await requestOnce(url, options)
+    const status = res.statusCode ?? 0
+    const location = res.headers.location
+    if (status >= 300 && status < 400 && typeof location === 'string' && location && hop < maxRedirects) {
+      res.destroy()
+      try {
+        current = new URL(location, url).href
+      } catch {
+        throw new UnsafeUrlError('url_invalid')
+      }
+      continue
+    }
+    return toWebResponse(res, url)
+  }
+}
+
 // ---- Limits --------------------------------------------------------------------------------------------------------
 
 type Env = Record<string, string | undefined>
@@ -347,3 +504,86 @@ export const downloadLimitArgs = (env: Env = process.env): string[] => {
 /** Downloads one user's API runs at once (VIDBEE_MAX_CONCURRENT, default 2). */
 export const maxConcurrentDownloads = (env: Env = process.env): number =>
   Math.floor(positive(env.VIDBEE_MAX_CONCURRENT, 2))
+
+const MB = 1024 * 1024
+
+/**
+ * Disk space rules checked before every download attempt: VIDBEE_MAX_USER_MB (default 4096) is the most one user's download
+ * folder may hold; VIDBEE_MIN_FREE_MB (default 2048) is the free space the disk must keep, so one user cannot fill the
+ * shared disk (and everyone's history and settings with it).
+ */
+export const downloadSpaceLimits = (env: Env = process.env) => ({
+  maxUserMb: Math.floor(positive(env.VIDBEE_MAX_USER_MB, 4096)),
+  minFreeMb: Math.floor(positive(env.VIDBEE_MIN_FREE_MB, 2048))
+})
+
+/** Bytes held by the regular files under `dir` (symlinks are counted as links, never followed; a missing folder is 0). */
+export const folderBytes = async (dir: string): Promise<number> => {
+  let total = 0
+  const walk = async (current: string): Promise<void> => {
+    let entries
+    try {
+      entries = await readdir(current, { withFileTypes: true })
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      const full = path.join(current, entry.name)
+      if (entry.isDirectory()) {
+        await walk(full)
+        continue
+      }
+      try {
+        total += (await lstat(full)).size
+      } catch {
+        // removed meanwhile
+      }
+    }
+  }
+  await walk(dir)
+  return total
+}
+
+const freeDiskBytes = async (dir: string): Promise<number | null> => {
+  try {
+    const info = await statfs(dir)
+    return Number(info.bavail) * Number(info.bsize)
+  } catch {
+    return null
+  }
+}
+
+/** A download refused for disk space. `category` is the task queue's, so the task fails at once instead of retrying. */
+export class DownloadSpaceError extends Error {
+  readonly code: 'user_quota' | 'disk_low'
+  readonly category = 'disk-full' as const
+  constructor(code: 'user_quota' | 'disk_low', message: string) {
+    super(message)
+    this.name = 'DownloadSpaceError'
+    this.code = code
+  }
+}
+
+/**
+ * Throw DownloadSpaceError when the user's download folder already holds VIDBEE_MAX_USER_MB or the disk has less than
+ * VIDBEE_MIN_FREE_MB free. Checked before a download starts: a download already running may still take the folder past the
+ * cap by up to its own size (at most VIDBEE_MAX_FILE_MB when yt-dlp knows the size).
+ */
+export const assertDownloadSpace = async (
+  downloadDir: string,
+  env: Env = process.env,
+  measure: { used?: (dir: string) => Promise<number>; free?: (dir: string) => Promise<number | null> } = {}
+): Promise<void> => {
+  const { maxUserMb, minFreeMb } = downloadSpaceLimits(env)
+  const used = await (measure.used ?? folderBytes)(downloadDir)
+  if (used >= maxUserMb * MB) {
+    throw new DownloadSpaceError(
+      'user_quota',
+      `Your downloads use ${Math.ceil(used / MB)} MB of your ${maxUserMb} MB. Delete some files to download more.`
+    )
+  }
+  const free = await (measure.free ?? freeDiskBytes)(downloadDir)
+  if (free !== null && free < minFreeMb * MB) {
+    throw new DownloadSpaceError('disk_low', 'The server is low on space for downloads right now. Try again later.')
+  }
+}

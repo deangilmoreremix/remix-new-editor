@@ -3,17 +3,25 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
+import { EventEmitter } from 'node:events'
+import http from 'node:http'
 import path from 'node:path'
+import { PassThrough } from 'node:stream'
 import { describe, it } from 'node:test'
 
 const {
+  assertDownloadSpace,
   assertPublicHttpUrl,
   downloadLimitArgs,
+  downloadSpaceLimits,
+  fetchPublicHttp,
+  folderBytes,
   isPublicAddress,
   lockDownloadPath,
   lockRuntimeSettings,
   lockTaskInput,
   maxConcurrentDownloads,
+  publicOnlyLookup,
   resolveFileInsideRoots,
   resolveFileInsideRootsSync
 } = await import('../src/lib/host-lockdown.ts')
@@ -159,5 +167,128 @@ describe('download limits', () => {
     assert.deepEqual(downloadLimitArgs({ VIDBEE_MAX_FILE_MB: 'x', VIDBEE_MAX_DURATION_S: '-1' }), ['--max-filesize', '2048M', '--match-filter', 'duration<=7200'])
     assert.equal(maxConcurrentDownloads({}), 2)
     assert.equal(maxConcurrentDownloads({ VIDBEE_MAX_CONCURRENT: '3' }), 3)
+  })
+})
+
+describe("the server's own fetches (feeds, image proxy)", () => {
+  // A stand-in for http.request: answers from `responses` in order and records each request's options.
+  const fakeRequest = (responses) => {
+    const calls = []
+    const request = (url, options, onResponse) => {
+      calls.push({ url: String(url), options })
+      const req = new EventEmitter()
+      req.end = () => {
+        const next = responses.shift()
+        const res = new PassThrough()
+        res.statusCode = next.status
+        res.headers = next.headers ?? {}
+        setImmediate(() => {
+          onResponse(res)
+          res.end(next.body ?? '')
+        })
+      }
+      return req
+    }
+    return { calls, request }
+  }
+  const dns = (table) => async (host) => {
+    if (!(host in table)) throw new Error('ENOTFOUND')
+    return table[host]
+  }
+
+  it('connect through a lookup that refuses private answers and hands the socket only checked addresses', async () => {
+    const lookup = publicOnlyLookup(dns({ 'cdn.example': ['93.184.216.34', '2606:4700::1111'], 'rebind.example': ['93.184.216.34', '127.0.0.1'] }))
+    const call = (host, options) => new Promise((resolve) => lookup(host, options, (error, address, family) => resolve({ error, address, family })))
+    assert.deepEqual(await call('cdn.example', {}), { error: null, address: '93.184.216.34', family: 4 })
+    assert.deepEqual((await call('cdn.example', { all: true })).address, [{ address: '93.184.216.34', family: 4 }, { address: '2606:4700::1111', family: 6 }])
+    assert.deepEqual((await call('cdn.example', { all: true, family: 6 })).address, [{ address: '2606:4700::1111', family: 6 }])
+    assert.equal((await call('rebind.example', {})).error.code, 'url_internal')
+    assert.equal((await call('nowhere.example', {})).error.code, 'url_unresolvable')
+  })
+
+  it('never open a connection when the name resolves to a private address at connect time (real http.request)', async () => {
+    const error = await new Promise((resolve) => {
+      const req = http.request('http://rebind.example:8080/', { lookup: publicOnlyLookup(async () => ['127.0.0.1']), agent: false }, () => resolve(null))
+      req.on('error', resolve)
+      req.end()
+    })
+    assert.equal(error?.code, 'url_internal')
+  })
+
+  it('refuse a name whose DNS answer turns private between the check and the connection (DNS rebinding)', async () => {
+    let calls = 0
+    const rebinding = async () => (++calls === 1 ? ['93.184.216.34'] : ['127.0.0.1'])
+    await assert.rejects(fetchPublicHttp('http://rebind.example/a.png', { lookup: rebinding, maxRedirects: 0 }), { code: 'url_internal' })
+    assert.equal(calls, 2) // the pre-check, then the connection's own lookup, which refused
+  })
+
+  it('check every redirect hop and stop at one that leads to an internal address', async () => {
+    const { calls, request } = fakeRequest([{ status: 302, headers: { location: 'http://inside.example/latest/meta-data' } }])
+    const lookup = dns({ 'feed.example': ['93.184.216.34'], 'inside.example': ['169.254.169.254'] })
+    await assert.rejects(fetchPublicHttp('https://feed.example/rss', { lookup, request }), { code: 'url_internal' })
+    assert.equal(calls.length, 1)
+    const literal = fakeRequest([{ status: 301, headers: { location: 'http://127.0.0.1:3200/health' } }])
+    await assert.rejects(fetchPublicHttp('https://feed.example/rss', { lookup, request: literal.request }), { code: 'url_invalid' }) // port 3200
+    const loopback = fakeRequest([{ status: 307, headers: { location: 'http://[::1]/' } }])
+    await assert.rejects(fetchPublicHttp('https://feed.example/rss', { lookup, request: loopback.request }), { code: 'url_internal' })
+    assert.equal(loopback.calls.length, 1)
+  })
+
+  it('follow public redirects, keep the host name for Host and TLS, and return a fetch-style response', async () => {
+    const { calls, request } = fakeRequest([
+      { status: 301, headers: { location: '/moved' } },
+      { status: 302, headers: { location: 'https://cdn.example/x.xml' } },
+      { status: 200, headers: { 'content-type': 'application/rss+xml' }, body: '<rss/>' }
+    ])
+    const lookup = dns({ 'feed.example': ['93.184.216.34'], 'cdn.example': ['93.184.216.35'] })
+    const res = await fetchPublicHttp('http://feed.example/rss', { lookup, request, headers: { Accept: '*/*' } })
+    assert.equal(res.status, 200)
+    assert.equal(res.ok, true)
+    assert.equal(res.url, 'https://cdn.example/x.xml')
+    assert.equal(res.headers.get('content-type'), 'application/rss+xml')
+    assert.equal(await res.text(), '<rss/>')
+    assert.deepEqual(calls.map((c) => c.url), ['http://feed.example/rss', 'http://feed.example/moved', 'https://cdn.example/x.xml'])
+    for (const { options } of calls) {
+      assert.equal(typeof options.lookup, 'function')
+      assert.equal(options.agent, false)
+      assert.deepEqual(options.headers, { Accept: '*/*' })
+    }
+  })
+
+  it('return the last redirect as is once the redirect budget is spent', async () => {
+    const { calls, request } = fakeRequest([
+      { status: 302, headers: { location: '/1' } },
+      { status: 302, headers: { location: '/2' } }
+    ])
+    const res = await fetchPublicHttp('https://feed.example/', { lookup: dns({ 'feed.example': ['93.184.216.34'] }), request, maxRedirects: 1 })
+    assert.equal(res.status, 302)
+    assert.equal(res.ok, false)
+    assert.equal(calls.length, 2)
+  })
+})
+
+describe('disk space for downloads', () => {
+  const MB = 1024 * 1024
+  it('default to 4096 MB per user and 2048 MB kept free, and follow the environment', () => {
+    assert.deepEqual(downloadSpaceLimits({}), { maxUserMb: 4096, minFreeMb: 2048 })
+    assert.deepEqual(downloadSpaceLimits({ VIDBEE_MAX_USER_MB: '1000', VIDBEE_MIN_FREE_MB: '500' }), { maxUserMb: 1000, minFreeMb: 500 })
+  })
+  it('count the files in a download folder, nested ones too, without following symlinks', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vb-space-'))
+    fs.mkdirSync(path.join(dir, 'sub'))
+    fs.writeFileSync(path.join(dir, 'a.mp4'), Buffer.alloc(1000))
+    fs.writeFileSync(path.join(dir, 'sub', 'b.mp4'), Buffer.alloc(500))
+    fs.symlinkSync(bobVideo, path.join(dir, 'link.mp4'))
+    const total = await folderBytes(dir)
+    assert.ok(total >= 1500 && total < 1500 + 4096, String(total))
+    assert.equal(await folderBytes(path.join(dir, 'missing')), 0)
+  })
+  it('refuse a download once the user folder is full or the disk is low, and allow it otherwise', async () => {
+    const env = { VIDBEE_MAX_USER_MB: '100', VIDBEE_MIN_FREE_MB: '50' }
+    const at = (used, free) => ({ used: async () => used, free: async () => free })
+    await assertDownloadSpace('/x', env, at(99 * MB, 1000 * MB))
+    await assertDownloadSpace('/x', env, at(0, null)) // free space unknown: only the user cap applies
+    await assert.rejects(assertDownloadSpace('/x', env, at(100 * MB, 1000 * MB)), { name: 'DownloadSpaceError', code: 'user_quota', category: 'disk-full' })
+    await assert.rejects(assertDownloadSpace('/x', env, at(0, 49 * MB)), { code: 'disk_low', category: 'disk-full' })
   })
 })

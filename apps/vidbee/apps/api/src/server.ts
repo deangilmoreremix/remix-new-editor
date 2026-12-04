@@ -10,7 +10,7 @@ import { ZodToJsonSchemaConverter } from '@orpc/zod/zod4'
 import Fastify from 'fastify'
 import { startTaskQueue, stopTaskQueue, taskQueue } from './lib/downloader'
 import { startEngines, stopEngines } from './lib/engines'
-import { assertPublicHttpUrl } from './lib/host-lockdown'
+import { fetchPublicHttp, UnsafeUrlError } from './lib/host-lockdown'
 import { resolveReadableMediaFile } from './lib/managed-files'
 import { getAiRun } from './lib/ai-host'
 import { aiRouter } from './lib/ai-router'
@@ -37,17 +37,6 @@ import { transcriptsRouter } from './lib/transcripts-router'
 
 const MAX_PROXY_IMAGE_BYTES = 10 * 1024 * 1024
 const MAX_PROXY_REDIRECTS = 5
-
-// [host patch] one SSRF rule for the whole API: the same check that guards yt-dlp and feed fetches (host-lockdown.ts),
-// which also catches IPv4-mapped IPv6, CGNAT / cloud metadata ranges and odd ports that the upstream check let through.
-const isBlockedHost = async (url: URL): Promise<boolean> => {
-  try {
-    await assertPublicHttpUrl(url.toString())
-    return false
-  } catch {
-    return true
-  }
-}
 
 const parseRemoteImageUrl = (value: string): URL | null => {
   try {
@@ -211,35 +200,19 @@ export const createApiServer = async () => {
       return reply.code(400).send({ message: 'Invalid remote image URL.' })
     }
 
+    // [host patch] every hop (redirects included) must reach a public host, and each connection goes only to an address
+    // checked at connect time, so a DNS answer that changes after the check cannot reach an internal address (host-lockdown.ts).
     let response: Response | null = null
-    let currentUrl = parsedUrl
-
-    for (let redirectCount = 0; redirectCount <= MAX_PROXY_REDIRECTS; redirectCount++) {
-      if (await isBlockedHost(currentUrl)) {
+    try {
+      response = await fetchPublicHttp(parsedUrl.toString(), {
+        signal: AbortSignal.timeout(15_000),
+        maxRedirects: MAX_PROXY_REDIRECTS
+      })
+    } catch (error) {
+      if (error instanceof UnsafeUrlError) {
         return reply.code(400).send({ message: 'Remote host is not allowed.' })
       }
-
-      try {
-        response = await fetch(currentUrl.toString(), {
-          signal: AbortSignal.timeout(15_000),
-          redirect: 'manual'
-        })
-      } catch {
-        return reply.code(502).send({ message: 'Failed to fetch remote image.' })
-      }
-
-      const locationHeader = response.headers.get('location')
-      const isRedirect =
-        response.status >= 300 &&
-        response.status < 400 &&
-        typeof locationHeader === 'string' &&
-        locationHeader.length > 0
-      if (!isRedirect) {
-        break
-      }
-
-      currentUrl = new URL(locationHeader, currentUrl)
-      response.body?.cancel()
+      return reply.code(502).send({ message: 'Failed to fetch remote image.' })
     }
 
     if (!response) {

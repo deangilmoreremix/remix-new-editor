@@ -23,7 +23,7 @@ import {
 import { buildSubscriptionDownloadOptions } from '@vidbee/subscriptions-core/download-options'
 
 import { getDatabaseConnection } from './database'
-import { assertPublicHttpUrl } from './host-lockdown'
+import { assertPublicHttpUrl, fetchPublicHttp } from './host-lockdown'
 import { taskQueue } from './task-queue-host'
 import { toWebDownloadRuntimeSettings, webSettingsStore } from './web-settings-store'
 
@@ -38,7 +38,11 @@ let removeTaskListener: (() => void) | null = null
  * single long-lived better-sqlite3 connection so leader-election CAS runs
  * inside one process's transaction, not split across re-opened handles.
  */
-const rssFetcher = new RssParserFeedFetcher()
+// [host patch] every redirect hop is checked too, and each connection goes only to an address checked at connect time
+// (host-lockdown.ts fetchPublicHttp), so a public feed cannot redirect or rebind the server to an internal address.
+const rssFetcher = new RssParserFeedFetcher({
+  httpGet: (url, init) => fetchPublicHttp(url, { headers: init.headers, signal: init.signal, maxRedirects: 20 })
+})
 const publicFeedFetcher: Pick<RssParserFeedFetcher, 'fetch'> = {
   fetch: async (feedUrl, signal) => {
     await assertPublicHttpUrl(feedUrl)
