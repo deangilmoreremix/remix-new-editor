@@ -40,6 +40,7 @@ import {
 } from '@vidbee/transcription'
 import { apiDataDir, apiDefaultDownloadDir as resolvedDownloadDir } from './api-paths'
 import {
+  assertDownloadSpace,
   assertPublicHttpUrl,
   downloadLimitArgs,
   lockRuntimeSettings,
@@ -68,10 +69,12 @@ const ytDlpExecutor = new YtDlpExecutor({
   defaultDownloadDir: apiDefaultDownloadDir,
   // [host patch] size and length limits on every download (host-lockdown.ts).
   extraArgs: () => downloadLimitArgs(),
-  // [host patch] runs before every attempt, retries included: the URL must reach a public host, and the settings are the
-  // server's own whatever the task stored.
+  // [host patch] runs before every attempt, retries included: the URL must reach a public host, the user's download folder
+  // and the disk must have room (VIDBEE_MAX_USER_MB, VIDBEE_MIN_FREE_MB), and the settings are the server's own whatever
+  // the task stored.
   prepareSettings: async (input): Promise<DownloadRuntimeSettings> => {
     await assertPublicHttpUrl(input.url)
+    await assertDownloadSpace(apiDefaultDownloadDir)
     const options = (input.options ?? {}) as { settings?: DownloadRuntimeSettings }
     return lockRuntimeSettings(options.settings, apiDefaultDownloadDir)
   }

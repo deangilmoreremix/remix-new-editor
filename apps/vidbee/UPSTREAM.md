@@ -53,7 +53,14 @@ Shown in SmartVid as **SmartVidDownloader**. `brand/rebrand.mjs` rewrites user-f
     default 2048) and `--match-filter duration<=N` (`VIDBEE_MAX_DURATION_S`, default 7200); `VIDBEE_MAX_CONCURRENT` defaults to 2.
   - `yt-dlp-info.ts`, `subscriptions-host.ts`, `server.ts` (`/images/proxy`): same public-host check before yt-dlp, feed fetches and
     image fetches (refuses non-http(s), credentials, odd ports, loopback / private / link-local / CGNAT / metadata addresses, including
-    IPv4-mapped IPv6 and names that resolve to them).
+    IPv4-mapped IPv6 and names that resolve to them). Feed fetches and the image proxy go through `fetchPublicHttp`: every redirect
+    hop is checked, and each connection uses a lookup that refuses private answers, so DNS rebinding cannot reach an internal
+    address (`feed-parser.ts` takes the GET as `new RssParserFeedFetcher({ httpGet })`). yt-dlp is only checked on the link it is
+    given (it follows redirects itself); see backend/beam-gate/README.md, "Known limits".
+  - `task-queue-host.ts` + `host-lockdown.ts` `assertDownloadSpace`: no attempt starts once the user's download folder holds
+    `VIDBEE_MAX_USER_MB` (default 4096) or the disk has less than `VIDBEE_MIN_FREE_MB` (default 2048) free; the task fails as
+    `disk-full` (not retried). `downloader-core/yt-dlp-executor.ts`: an attempt cancelled or paused before yt-dlp starts now
+    finishes as `cancelled`, so the queue frees its slot; a `prepareSettings` error carrying `category: 'disk-full'` keeps it.
   - `transcripts-host.ts`: the transcriber reads only a file inside the user's own download folder.
   - `apps/web/user-apis.mjs`: per-user APIs start without the gate's secrets in their environment; downloads older than
     `VIDBEE_RETENTION_DAYS` (default 3) are deleted when a user's API starts and hourly for every user;

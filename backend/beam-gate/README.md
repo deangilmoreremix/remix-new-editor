@@ -34,6 +34,8 @@ downloader ignores it. Guests see the page's preview only; nothing on Beam start
 | `VIDBEE_MAX_FILE_MB` | downloader pod | `2048` | yt-dlp `--max-filesize`. |
 | `VIDBEE_MAX_DURATION_S` | downloader pod | `7200` | yt-dlp `--match-filter "duration<=N"`: longer videos are skipped. |
 | `VIDBEE_MAX_CONCURRENT_PER_USER` | downloader pod | `2` | Downloads one person runs at once. |
+| `VIDBEE_MAX_USER_MB` | downloader pod | `4096` | No new download starts for a person whose download folder already holds this much (checked before each attempt; downloads already running can pass it by up to their own size). |
+| `VIDBEE_MIN_FREE_MB` | downloader pod | `2048` | No new download starts for anyone while the `smartvid-data` disk has less than this free. |
 | `DOWNLOADER_DISABLED` | Netlify site | off | `1`: `netlify/edge-functions/vidbee-guard.js` answers every `/vidbee/*` and `/api/vidbee/*` request with 503, so nothing on Beam wakes. |
 
 Both pods use `keep_warm_seconds=120`: they scale to zero two minutes after the last request.
@@ -42,7 +44,10 @@ Both pods use `keep_warm_seconds=120`: they scale to zero two minutes after the 
 Each person's downloader is locked to their own folder (see `apps/vidbee/UPSTREAM.md`, "Hosted lock-down"): the download folder, yt-dlp
 config, cookies file and proxy are the server's and cannot be changed from the page; files are served, deleted, exported and transcribed only
 from that person's own download folder; folder browsing and yt-dlp updates are off; links must reach a public http(s) host (no localhost,
-private, link-local or cloud-metadata addresses).
+private, link-local or cloud-metadata addresses). The server's own fetches (feeds, the image proxy) check every redirect and connect
+only to an address checked at connect time. yt-dlp is checked on the link it is given only: it resolves the name again and follows
+the remote site's redirects itself, so a public site can still redirect it to an internal address; closing that needs an egress
+rule or filtering proxy on the pod (see Known limits).
 
 ## Route it from the site
 Netlify forwards `/api/vidbee/*` and `/vidbee/*` to this service's address (a rule in `public/_redirects`), so the cookie stays first-party.
@@ -59,6 +64,12 @@ but is not shown to anyone.
 Netlify's proxy cuts a request at about 26 seconds. Normal use (adding links, the queue, transcripts) is unaffected, but burning subtitles into
 a video (`/vidbee/export/video`) answers only when the encoding finishes, so a long one fails through the site, and retrying starts it again.
 Fixing that needs a submit-and-poll flow in the downloader; it is not done here.
+
+yt-dlp follows redirects and resolves names itself, after the server's check of the link it was given. A public site that redirects
+(or whose DNS answer changes) to a loopback, private or cloud-metadata address can still be reached by yt-dlp from inside the pod,
+including the per-user APIs on `127.0.0.1`. Plain `.mp4` links rely on yt-dlp's generic extractor and on redirects, so they are not
+blocked in yt-dlp itself; the fix is a network rule on the pod that blocks those ranges for outgoing connections, or a filtering
+proxy set as yt-dlp's (server-locked) `proxy` setting.
 
 ## Check it
 `GET /health` returns `{"status":"ok"}`. Without a valid cookie `/vidbee/` answers 401 "Open SmartVidDownloader from the app…". A 401 reading
