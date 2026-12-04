@@ -195,6 +195,20 @@ describe('download retention', () => {
     assert.equal(fs.readFileSync(outside, 'utf8'), 'keep')
   })
 
+  it('starts no API for a user stopped while their expired downloads were still being cleaned', async () => {
+    let finishPrune
+    const { pool, started } = makePool({
+      retentionMs: 3 * DAY,
+      pruneDir: () => new Promise((resolve) => { finishPrune = () => resolve(0) })
+    })
+    const pending = pool.acquire(A)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    pool.stopAll() // e.g. the container shutting down
+    finishPrune()
+    await assert.rejects(pending, /stopped before/)
+    assert.deepEqual(started, [])
+  })
+
   it("cleans a user's downloads before their API starts, and everyone's in the sweep", async () => {
     const { root, old, fresh } = layout()
     const bDl = path.join(root, B, 'downloads')

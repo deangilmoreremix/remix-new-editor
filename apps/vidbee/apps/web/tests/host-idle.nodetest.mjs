@@ -89,6 +89,17 @@ describe('page wiring', () => {
     assert.equal(doc.listeners.size, 0)
     assert.equal(cleared, true)
   })
+
+  it('a tab that loads hidden (restored, opened in the background) starts asleep and wakes when shown', () => {
+    const tracker = createIdleTracker(clock().now)
+    const doc = new FakeTarget()
+    doc.visibilityState = 'hidden'
+    watchActivity(tracker, new FakeTarget(), doc, () => 1, () => undefined)
+    assert.equal(tracker.isAwake(), false)
+    doc.visibilityState = 'visible'
+    doc.fire('visibilitychange')
+    assert.equal(tracker.isAwake(), true)
+  })
 })
 
 describe('background refreshes', () => {

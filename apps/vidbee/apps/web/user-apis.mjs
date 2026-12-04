@@ -173,13 +173,14 @@ export const createUserApiPool = ({
       ? pruneDir(dir, keepMs, now()).catch((error) => console.warn('[vidbee] retention cleanup failed:', error?.name))
       : Promise.resolve(0)
   let lastPrune = -Infinity
-  /** @type {Map<string, {id: string, url: string, active: number, lastUsed: number, ready: Promise<void>, handle?: {stop: () => void}}>} */
+  /** @type {Map<string, {id: string, url: string, active: number, lastUsed: number, ready: Promise<void>, stopped?: boolean, handle?: {stop: () => void}}>} */
   const entries = new Map()
   // Ports rotate through a wider range than maxActive so a port that is still shutting down is not reused at once.
   let nextPort = 0
   const takePort = () => basePort + (nextPort++ % (maxActive * 4))
 
   const stopEntry = (entry) => {
+    entry.stopped = true // a start still waiting on its cleanup must not spawn an API nothing would stop
     if (entries.get(entry.id) === entry) entries.delete(entry.id)
     entry.handle?.stop()
   }
@@ -206,6 +207,7 @@ export const createUserApiPool = ({
       try {
         // Expired downloads go before the user's API (and its library) starts.
         await prune(path.join(dataRoot, id, 'downloads'))
+        if (entry.stopped) throw new Error('SmartVidDownloader stopped before this user API started.')
         entry.handle = spawnApi({
           id,
           port,

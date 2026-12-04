@@ -121,6 +121,10 @@ export const watchActivity = (
 		target.addEventListener(type, touch, { passive: true });
 	}
 	doc.addEventListener("visibilitychange", onVisibility);
+	// A tab opened or restored in the background fires no visibilitychange until it is shown: start asleep.
+	if (doc.visibilityState === "hidden") {
+		tracker.sleep();
+	}
 	const timer = setTimer(() => tracker.check(), 30_000);
 	return () => {
 		for (const type of ACTIVITY_EVENTS) {
