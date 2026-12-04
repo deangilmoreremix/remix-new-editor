@@ -1,7 +1,7 @@
 {
   "name": "SmartVideo",
   "short_name": "SmartVideo",
-  "description": "AI video generation studio with 20+ models",
+  "description": "Create personalized AI videos, images, ads and social content from one studio.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#000000",

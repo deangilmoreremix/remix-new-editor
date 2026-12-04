@@ -70,6 +70,9 @@ export default async (request, context) => {
     html = /<title>[\s\S]*?<\/title>/i.test(html)
       ? html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`)
       : html;
+    // Drop the site-wide preview tags from index.html so crawlers see only this page's set
+    // (otherwise the smartvid.app share image and copy can win over the page's own).
+    html = html.replace(/[ \t]*<meta\b[^>]*\b(?:property|name)\s*=\s*["'](?:og:[^"']*|twitter:[^"']*|description)["'][^>]*>[ \t]*\r?\n?/gi, '');
     html = html.replace(/<\/head>/i, `    ${tags}\n  </head>`);
     headers.set('cache-control', 'public, max-age=0, s-maxage=60');
   }

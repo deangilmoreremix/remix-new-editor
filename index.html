@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
     
     <!-- Primary Meta Tags -->
-    <title>SmartVideo — AI Video Generation Studio</title>
-    <meta name="title" content="SmartVideo — AI Video Generation Studio" />
-    <meta name="description" content="SmartVideo — the AI video generation studio. Create stunning AI videos with 20+ models including Flux, SDXL, Ideogram, and more." />
-    <meta name="keywords" content="smartvideo, ai video generator, ai cinema studio, flux ai, ai video generation, open source ai video generation" />
+    <title>SmartVid: AI Creative Personalization Platform</title>
+    <meta name="title" content="SmartVid: AI Creative Personalization Platform" />
+    <meta name="description" content="Create personalized cinematic videos, images, ads, characters, commercials and viral social content with AI, all from one studio with 60+ AI tools." />
+    <meta name="keywords" content="smartvid, smart video ai studio, personalized ai video, ai video generator, ai image generator, ai ads, ai commercials, ai avatars" />
     
     <!-- Theme and PWA -->
     <meta name="theme-color" content="#000000" />
@@ -40,17 +40,27 @@
     <!-- Archivo for the SmartVid wordmark only (src/components/brand/SmartVidLogo.js): just the letters it uses. -->
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;800&text=SmartVid&display=swap" rel="stylesheet" />
     
-    <!-- Open Graph / Social -->
+    <!-- Open Graph / Social (link previews on Facebook, LinkedIn, iMessage, Slack...).
+         Crawlers do not run the app, so these must stay in the served HTML.
+         og:url is left out on purpose: this file is served for every route,
+         and /p/<slug> pages get their own tags from netlify/edge-functions/page-meta.js. -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="SmartVideo" />
-    <meta property="og:description" content="Free, open-source AI image and video generation studio with 20+ models." />
-    <meta property="og:image" content="/thumbnails/heroes/image.webp" />
-    
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content="SmartVideo" />
-    <meta property="twitter:description" content="Free, open-source AI image and video generation studio with 20+ models." />
-    <meta property="twitter:image" content="/thumbnails/heroes/image.webp" />
+    <meta property="og:site_name" content="SmartVid" />
+    <meta property="og:title" content="SmartVid: AI Creative Personalization Platform" />
+    <meta property="og:description" content="Create personalized cinematic videos, images, ads, characters, commercials and viral social content with AI, all from one studio with 60+ AI tools." />
+    <meta property="og:image" content="https://smartvid.app/og-image.png" />
+    <meta property="og:image:secure_url" content="https://smartvid.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SmartVid logo: AI Creative Personalization Platform" />
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SmartVid: AI Creative Personalization Platform" />
+    <meta name="twitter:description" content="Create personalized cinematic videos, images, ads, characters, commercials and viral social content with AI, all from one studio with 60+ AI tools." />
+    <meta name="twitter:image" content="https://smartvid.app/og-image.png" />
+    <meta name="twitter:image:alt" content="SmartVid logo: AI Creative Personalization Platform" />
   </head>
   <body>
     <div id="app"></div>
