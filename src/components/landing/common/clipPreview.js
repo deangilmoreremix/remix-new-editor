@@ -8,12 +8,11 @@ import CLIPS from '../../../data/studioClips.json';
 import { prefersReducedMotion } from './landingVideo.js';
 
 const SLUGS = new Set(CLIPS.slugs || []);
-// Clips hosted with the site itself, by slug (the rest live in the storage bucket under CLIPS.base).
-const LOCAL = CLIPS.local || {};
 
-// Studios whose preview loop ships with the site (public/) instead of the tour-videos bucket.
-// The Timeline Editor's is cut from its feature demos by scripts/timeline-demo/publish-clips.mjs.
-const LOCAL = { 'timeline-editor': '/timeline-demo/timeline-editor-preview.mp4' };
+// Studios whose preview loop ships with the site (public/) instead of the tour-videos bucket: the ones listed under
+// `local` in studioClips.json (e.g. SmartAgentSDR), plus the Timeline Editor's, which is cut from its feature demos by
+// scripts/timeline-demo/publish-clips.mjs.
+const LOCAL = { ...(CLIPS.local || {}), 'timeline-editor': '/timeline-demo/timeline-editor-preview.mp4' };
 
 /** URL of a studio's preview clip, or null when it has none. */
 export function clipUrl(slug) {
