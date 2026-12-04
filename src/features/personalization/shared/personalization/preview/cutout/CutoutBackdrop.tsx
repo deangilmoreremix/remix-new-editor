@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef, useSyncExternalStore } from 'react'
-import { AbsoluteFill, continueRender, delayRender, useCurrentFrame, useVideoConfig } from 'remotion'
+import { AbsoluteFill, useCurrentFrame, useDelayRender, useVideoConfig } from 'remotion'
 import { sharedFrameSource, type FrameSource } from './frameSource'
 import { getMaskAt, masksVersion, subscribeMasks } from './maskStore'
 import { createScratch, paintCutout, prepareBackground, prepareFrame, type BackgroundAssets, type Scratch } from './composeCutout'
@@ -39,6 +39,8 @@ async function loadAssets(cutout: CutoutSettings): Promise<BackgroundAssets> {
 export const CutoutBackdrop: React.FC<{ videoUrl: string; cutout: CutoutSettings; width: number; height: number; /** CSS filter for the picture (the video look), set on the canvas itself because the exporter filters each element on its own. */ filter?: string }> = ({ videoUrl, cutout, width, height, filter }) => {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
+  // The hook form: the browser exporter only waits for handles taken through it (the global delayRender is ignored there).
+  const { delayRender, continueRender } = useDelayRender()
   const version = useSyncExternalStore(subscribeMasks, masksVersion, masksVersion)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const scratchRef = useRef<Scratch | null>(null)
@@ -69,7 +71,7 @@ export const CutoutBackdrop: React.FC<{ videoUrl: string; cutout: CutoutSettings
         continueRender(handle)
       }
     })
-  }, [frame, fps, version, videoUrl, cutout, width, height])
+  }, [frame, fps, version, videoUrl, cutout, width, height, delayRender, continueRender])
 
   return (
     <AbsoluteFill>

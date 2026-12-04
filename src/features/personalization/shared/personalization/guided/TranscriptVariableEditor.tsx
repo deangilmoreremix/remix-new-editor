@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, chipStyle, hintStyle, inputStyle, labelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { resolveTemplate, listVariables, type VariableProfile } from '../registry/variableRegistry'
@@ -11,6 +11,7 @@ import { MIXED_TRACK_WARNING } from '../localAI/audio/audioReplacement'
 import { KOKORO_VOICES, VoiceError } from '../localAI/voice/LocalVoiceEngine'
 import { useLocalVoice } from '../localAI/voice/useLocalVoice'
 import { SpeechCompare } from './SpeechCompare'
+import { clearCompare, publishCompare } from '../localAI/audio/compareStore'
 import type { CompareWindow } from '../localAI/audio/personalizeSoundtrack'
 import { encodeWav } from '../../../../../cinegen/lib/local-ai/wav'
 import { transcribeVideo, WHISPER_CHOICES } from '../localAI/engine'
@@ -37,7 +38,8 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   const media = source?.sourceMedia as unknown
   const sourceUrl = typeof media === 'string' ? media : (media as { url?: string } | null | undefined)?.url
   // demo videos on remote hosts only load through the same-origin proxy (CORS / Referer), same as the preview player
-  const videoUrl = toPlayablePreviewMediaUrl(sourceUrl || previewVideo?.url || '')
+  // the video picked in step 2 (an upload or another demo) wins over the one that was opened; after a Recast the audible soundtrack is the performance clip's own audio
+  const videoUrl = toPlayablePreviewMediaUrl(previewVideo?.audioUrl || previewVideo?.url || sourceUrl || '')
   const [tokens, setTokens] = useState<ScriptToken[]>([])
   const [anchor, setAnchor] = useState<number | null>(null)
   const [focus, setFocus] = useState<number | null>(null)
@@ -68,6 +70,20 @@ export function TranscriptVariableEditor({ profile }: { profile: VariableProfile
   }
   const missingValues = segments.filter((s) => !valueFor(s.variable))
   const variableIndexes = tokens.flatMap((t, i) => (t.type === 'variable' ? [i] : []))
+  // let the Preview and approve step play original versus personalized without this editor being open
+  const sourceKey = String((source as { id?: string } | null | undefined)?.id ?? 'default')
+  const published = useRef(false)
+  useEffect(() => {
+    if (!built || stale || !videoUrl) { if (published.current) { clearCompare(sourceKey); published.current = false }; return }
+    publishCompare(sourceKey, {
+      originalUrl: videoUrl,
+      personalizedUrl: built.url,
+      windows: built.windows,
+      labels: built.windows.map((w, i) => `${variableIndexes[i] !== undefined ? (tokens[variableIndexes[i]] as VariableToken).originalText : w.variable} → ${valueFor(w.variable) ?? ''}`),
+    })
+    published.current = true
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- republish only when the built audio, its freshness or the video changes
+  }, [built, stale, videoUrl, sourceKey])
 
   // Word times from the transcript are approximate (typically 0.2-0.4 s late), so each cut can be nudged and listened to before anything is built.
   const nudge = (index: number, edge: 'start' | 'end', delta: number) => {

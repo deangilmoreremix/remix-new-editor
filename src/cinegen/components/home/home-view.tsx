@@ -120,6 +120,8 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
             <button type="button" role="tab" aria-selected={view === 'videos'} className={`pm-toolbar__btn${view === 'videos' ? ' pm-toolbar__btn--active' : ''}`} onClick={() => setView('videos')} data-testid="home-view-videos" style={{ width: 'auto', padding: '0 10px' }}>Published &amp; analytics</button>
           </div>
           <div className="pm-toolbar__spacer" />
+          {/* [remix] The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
+          <span data-video-pages-slot="" style={{ display: 'inline-flex' }} />
           <div className="pm-toolbar__actions">
             <button
               className="pm-toolbar__btn"

@@ -21,6 +21,7 @@ import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { saveGeneration } from '../lib/generationHistory.js';
 import { showToast } from '../lib/loading.js';
 import { AuthModal } from './AuthModal.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const CATEGORIES = [
   { id: 'ai-video-effects', label: 'AI Effects', icon: '⭐', thumbDir: 'ai-video', numbered: true },
@@ -184,6 +185,9 @@ export function AIVFXPage() {
     selectControl('resolution', 'Size', state.resolution, (v) => { state.resolution = v; }),
     selectControl('quality', 'Quality', state.quality, (v) => { state.quality = v; }),
   );
+  const videoPagesBtn = createStudioVideoPagesButton({ studioId: 'ai-vfx', getAsset: () => ({ type: 'video' }) });
+  videoPagesBtn.classList.add('self-end');
+  controls.appendChild(videoPagesBtn);
 
   const genBtn = document.createElement('button');
   genBtn.type = 'button';
