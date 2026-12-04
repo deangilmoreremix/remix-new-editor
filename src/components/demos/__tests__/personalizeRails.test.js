@@ -263,6 +263,23 @@ describe('Preview and approve hand-off', () => {
     expect(state.inputs.firstName).toBe('Dana');
   });
 
+  it('shows that it is opening, ignores repeat clicks, then restores the button', async () => {
+    document.body.innerHTML = CARD();
+    let finish;
+    const onPreviewApprove = vi.fn(() => new Promise((r) => { finish = r; }));
+    startPersonalizeRails({ store, onPreviewApprove });
+    const btn = [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve'));
+    btn.click();
+    btn.click();
+    expect(onPreviewApprove).toHaveBeenCalledTimes(1);
+    expect(btn.textContent).toBe('Opening…');
+    expect(btn.getAttribute('aria-busy')).toBe('true');
+    finish(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(btn.textContent).toBe('Preview and approve →');
+    expect(btn.disabled).toBe(false);
+  });
+
   it('maps details to the modal client profile', async () => {
     const { clientFromDetails } = await import('../personalizeHandoff.js');
     expect(clientFromDetails({ inputs: { firstName: 'Dana', company: 'Globex', title: 'CEO', painPoint: 'Book more demos' }, website: 'https://globex.com/' }))

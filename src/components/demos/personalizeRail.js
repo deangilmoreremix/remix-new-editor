@@ -268,7 +268,17 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
   practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
-  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
+  // Opening can take a few seconds while an unloaded clip reports its length and shape, so show that it's working.
+  fullBtn.addEventListener('click', () => {
+    if (fullBtn.disabled) return;
+    const label = fullBtn.textContent;
+    fullBtn.disabled = true;
+    fullBtn.setAttribute('aria-busy', 'true');
+    fullBtn.textContent = 'Opening…';
+    Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn))
+      .catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; })
+      .finally(() => { fullBtn.disabled = false; fullBtn.removeAttribute('aria-busy'); fullBtn.textContent = label; });
+  });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;
