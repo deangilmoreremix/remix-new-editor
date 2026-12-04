@@ -199,29 +199,30 @@
   "limitationDetails": [
     {
       "limitation": "Separate add-on",
-      "impact": "Without it the page says SmartAgentSDR is not in your plan.",
-      "workaround": "Add it to your account, then open the page again."
+      "impact": "Without it you see a preview of the app with sample data, and every action asks you to unlock it.",
+      "workaround": "Click anything in the preview, sign in with your SmartVideo account and add SmartAgentSDR. Your workspace opens straight away."
     }
   ],
   "troubleshooting": [
-    "'Sign in to use SmartAgentSDR': sign in to SmartVideo first.",
-    "'SmartAgentSDR is not in your plan': add it to your account.",
-    "'Verify your email first': confirm your email in your SmartVideo account.",
-    "'Could not keep you signed in': try again in a moment."
+    "'Preview — unlock SmartAgentSDR to use it': sign in and add SmartAgentSDR to your account.",
+    "'Confirm your email address in your SmartVideo account': confirm it, then press Retry.",
+    "'Could not open your SmartAgentSDR workspace': press Retry in a moment.",
+    "'SmartAgentSDR did not accept the sign-in': press Retry in a moment."
   ],
   "troubleshootingSteps": [
     {
-      "issue": "The page asks you to sign in",
+      "issue": "You only see a preview with sample data",
       "steps": [
-        "Sign in to SmartVideo.",
-        "Open SmartAgentSDR again."
+        "Click Unlock (or anything in the preview).",
+        "Sign in with your SmartVideo account if asked.",
+        "Add SmartAgentSDR to your account. Your workspace opens without reloading."
       ]
     },
     {
-      "issue": "It says it is not in your plan",
+      "issue": "It says it could not open your workspace",
       "steps": [
-        "Add SmartAgentSDR to your account.",
-        "Reload the page."
+        "Wait a few seconds: the workspace may be waking up.",
+        "Press Retry."
       ]
     }
   ],

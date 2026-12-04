@@ -14,6 +14,8 @@ Customers never sign in to SmartAgentSDR. They open it from inside SmartVideo, a
 3. The page loads it in its iframe. The pod verifies the signature, expiry and that the token was not used before, checks the browser is loading it as an iframe from the same site, then finds or creates the customer's **own private workspace** and starts a session.
 4. When the session ends, the frame asks SmartVideo for a new one.
 
+Everyone can look at it. Visitors and signed-in customers who have not bought it see a **locked preview** of the app (`src/components/AgentSDRPage.js`: the real side menu with sample rows, and a small "Preview — unlock SmartAgentSDR to use it" line). Any click in it opens the shared `UpgradePrompt`, which signs them in with their SmartVideo account and shows the plans. Buyers see the same preview for the few seconds it takes to fetch their sign-in and wake the pod, then their workspace replaces it; signing in or buying later moves them in without a reload.
+
 Email + password, sign-up, password reset, Google sign-in and the first-run `/setup` page are all switched off in the image (and the build fails if any of that did not apply), so a visitor who reaches the pod directly gets nothing. Details: `apps/agentsdr/host/README.md`.
 
 ## 1. Create the Beam secrets
@@ -51,7 +53,7 @@ Netlify environment variables, then redeploy:
 Without them the page says "SmartAgentSDR is not set up yet" and nothing else breaks.
 
 ## 5. Sell it
-In the Clerk dashboard create a Billing **feature** with the key `smartagentsdr` and add it to the plan (or a standalone plan) you sell. Customers who have it, and accounts with `legacy_access`, can open SmartAgentSDR; everyone else sees "SmartAgentSDR is not in your plan".
+In the Clerk dashboard create a Billing **feature** with the key `smartagentsdr` and add it to the plan (or a standalone plan) you sell. Customers who have it, and accounts with `legacy_access`, can open SmartAgentSDR; everyone else gets the locked preview.
 
 ## Optional: customers' Chrome call recorder (WhatsApp calling)
 WhatsApp calls are dialed from the app and recorded by the **Call Recorder** Chrome extension. The image builds it, patched for this app's address and for running inside the SmartVideo frame (`host/README.md`), and the app serves it at `/downloads/call-recorder`. Each customer installs it once (Chrome, "Load unpacked" from the unzipped download) and needs a Cloudflare R2 bucket for recordings. If the address of the pod ever changes, edit `apps/agentsdr/host/hosts.json` and rebuild, so the extension is rebuilt with it.
