@@ -53,9 +53,21 @@ export function hasPaidAccess(clerk = globalThis.window?.Clerk) {
   try { return clerk.session.checkAuthorization({ feature: PAID_FEATURE }) === true; } catch { return false; }
 }
 
+/**
+ * Waits (up to maxMs) for Clerk to finish loading. Some studios open before Clerk has loaded, so a buyer can click before their
+ * sign-in is known: waiting here keeps them from being shown the upgrade window by mistake.
+ */
+export async function waitForClerkLoaded({ maxMs = 8000, stepMs = 100, getClerk = () => globalThis.window?.Clerk, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let waited = 0; ; waited += stepMs) {
+    const clerk = getClerk();
+    if (clerk?.loaded || waited >= maxMs) return clerk;
+    await sleep(stepMs);
+  }
+}
+
 export async function requireEntitlement() {
-  // Once Clerk is loaded it decides; the cache only covers the moment before it loads.
-  const clerk = globalThis.window?.Clerk;
+  // Once Clerk is loaded it decides; the cache only covers a Clerk that never finished loading.
+  const clerk = await waitForClerkLoaded();
   if (clerk?.loaded || clerk?.user ? hasPaidAccess(clerk) : hasFullAccess()) return true;
   const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
   UpgradePrompt();

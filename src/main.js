@@ -19,7 +19,7 @@ const IS_WATCH_PAGE = /^(watch|v|p)\//.test(parseLocation().page);
 
 import { Header } from './components/Header.js';
 import { Sidebar } from './components/Sidebar.js';
-import { initRouter, navigate, getCurrentPage, isCurrentRoute, isKnownPage } from './lib/router.js';
+import { initRouter, navigate, getCurrentPage, isCurrentRoute, isKnownPage, isAppPage, appOpensBeforeClerk, preloadAppPages } from './lib/router.js';
 import { mountAskSmartVideo } from './features/ask-smartvideo/AskSmartVideo.js';
 import { mountGenerationNotifications } from './components/studio/generationNotifications.js';
 import { mountStudioTooltips } from './components/studio/tooltipLayer.js';
@@ -318,20 +318,31 @@ try {
   // in router.js calls waitForClerk() before ClerkProvider has set
   // window.Clerk, causing a false "not signed in" redirect.
   // This is a no-op for landing/auth pages (no Clerk gate) and dev bypass.
+  // The Beam-backed apps (isAppPage) whose pages pick up the sign-in when it arrives open without waiting for Clerk, which loads behind
+  // them.
+  const openAppAtOnce = isAppPage(initialPage);
   if (!isDevBypass && initialPage !== 'landing' && !['signin','signup','forgot-password','reset-password','account','profile'].includes(initialPage)) {
     try {
-      await ensureClerkLoaded();
+      const clerkReady = ensureClerkLoaded();
+      if (openAppAtOnce && await appOpensBeforeClerk(initialPage)) {
+        clerkReady.catch((err) => console.warn('[App] Clerk preload failed, continuing anyway:', err.message));
+      } else {
+        await clerkReady;
+      }
     } catch (err) {
       console.warn('[App] Clerk preload failed, continuing anyway:', err.message);
     }
   }
   navigate(initialPage, initialParams, { history: 'replace' });
+  preloadAppsWhenIdle();
 
   // Show the provider API key setup popup once when the user lands in the app.
   // Gated per-session so it doesn't re-appear on every in-app navigation, and
   // skipped during local dev auth-bypass (a placeholder key is already seeded).
   if (isDevBypass) {
     console.info('[App] Dev auth bypass active — skipping setup popup.');
+  } else if (openAppAtOnce) {
+    // The Beam-backed apps need none of these keys to be seen, so nothing pops up over them on arrival. Settings still has the keys.
   } else if (initialPage === 'website-builder') {
     // Smart Website Builder manages its own provider keys inside the studio;
     // nothing should pop up over it. The flag is left unset so the popup can
@@ -357,6 +368,19 @@ try {
   `;
 }
 })();
+
+/**
+ * Fetches the Beam-backed apps' code once the browser has nothing else to do, so opening one later shows it at once. Skipped when the
+ * visitor has asked their browser to save data.
+ */
+function preloadAppsWhenIdle() {
+  try {
+    if (navigator.connection?.saveData) return;
+  } catch { /* not supported: preload anyway */ }
+  const run = () => { preloadAppPages().catch(() => {}); };
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 5000 });
+  else setTimeout(run, 2000);
+}
 
 /**
  * Show the provider API key setup popup exactly once per browser session.

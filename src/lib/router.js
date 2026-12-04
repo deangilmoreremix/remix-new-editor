@@ -70,6 +70,16 @@ export const RETIRED_ROUTES = {
   'video-pages': 'library',   // Video Pages is a modal now (Library > My Video Pages, or any studio's inline Video Pages button)
 };
 
+// The Beam-backed apps (SmartWarmupAI, Director, SmartVidDownloader, and SmartAgentSDR once it is registered here) open on a screen that
+// needs nothing from their backends. Their code is fetched while the browser is idle (preloadAppPages, called from main.js), so opening
+// one shows it at once instead of a spinner. Fetching code starts no backend.
+const appModules = {
+  smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js'),
+  director: () => import('../components/DirectorPage.js'),
+  'media-hub': () => import('../components/MediaHubPage.js'),
+};
+const APP_PAGE_ALIASES = { smartviddownloader: 'media-hub' };
+
 const pageLoaders = {
   image: () => import('../components/ImageStudio.js').then(m => m.ImageStudio()),
   video: () => import('../components/VideoStudio.js').then(m => m.VideoStudio()),
@@ -125,13 +135,13 @@ const pageLoaders = {
   'video-agent-studio': () => import('../components/studios/VideoAgentStudio/VideoAgentStudio.js').then(m => m.VideoAgentStudio()),
   zackd: () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
   'zackd-studio': () => import('../components/studios/ZackDStudio/ZackDStudio.js').then(m => m.ZackDStudio()),
-  director: () => import('../components/DirectorPage.js').then(m => m.DirectorPage()),
+  director: () => appModules.director().then(m => m.DirectorPage()),
   workbench: () => import('../components/studios/WorkbenchStudio/WorkbenchStudio.js').then(m => m.WorkbenchStudio()),
   // SmartWarmupAI studio: email warmup, outreach, inbox, CRM and automations (apps/warmbly-web, rebranded at build time).
-  smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
+  smartwarmupai: () => appModules.smartwarmupai().then(m => m.SmartWarmupAIStudio()),
   // Deep links into the studio: #/smartwarmupai/<view> and #/smartwarmupai/help[/<docs path>].
   ...Object.fromEntries(['dashboard', 'campaigns', 'inbox', 'contacts', 'pipeline', 'mailboxes', 'deliverability', 'automations', 'integrations', 'settings', 'help']
-    .map(v => [`smartwarmupai/${v}`, () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio())])),
+    .map(v => [`smartwarmupai/${v}`, () => appModules.smartwarmupai().then(m => m.SmartWarmupAIStudio())])),
   // CineGen Studio was replaced by the Workbench; keep old links working.
   cinegen: () => {
     try { window.history.replaceState(null, '', `/workbench${window.location.search}`); } catch { /* ignore */ }
@@ -153,9 +163,9 @@ const pageLoaders = {
   'photo-studio': () => import('../components/PhotoStudioPage.js').then(m => m.PhotoStudioPage()),
   'brand-photo-studio': () => import('../components/PhotoStudioPage.js').then(m => m.PhotoStudioPage()),
   animate: () => import('../components/AnimatePage.js').then(m => m.AnimatePage()),
-  'media-hub': () => import('../components/MediaHubPage.js').then(m => m.MediaHubPage()),
+  'media-hub': () => appModules['media-hub']().then(m => m.MediaHubPage()),
   // SmartVidDownloader (the vendored VidBee app): same page under its product name.
-  smartviddownloader: () => import('../components/MediaHubPage.js').then(m => m.MediaHubPage()),
+  smartviddownloader: () => appModules['media-hub']().then(m => m.MediaHubPage()),
   // Academy: the page parses its own #/academy/track/<track>[/lesson|template/<id>] hash.
   academy: () => import('../components/academy/AcademyPage.jsx').then(m => m.AcademyPage()),
   guide: () => import('../components/GuidePage.js').then(m => m.GuidePage()),
@@ -170,6 +180,29 @@ export const academyKey = (page) => {
   if (page.startsWith('guide/')) return 'guide';
   return page;
 };
+
+const appModuleFor = (page) => {
+  const key = academyKey(RETIRED_ROUTES[page] || page);
+  return appModules[APP_PAGE_ALIASES[key] || key] || null;
+};
+
+/** True for the Beam-backed apps that open without their backends (deep links included): see appModules. */
+export const isAppPage = (page) => Boolean(appModuleFor(page));
+
+/**
+ * True when the app's page picks up the Clerk sign-in by itself once Clerk loads (its module exports `opensBeforeClerk = true`), so the
+ * first page load can show it without waiting for Clerk. Loads the page's code, which opening it needs anyway.
+ */
+export async function appOpensBeforeClerk(page) {
+  const load = appModuleFor(page);
+  if (!load) return false;
+  try { return (await load()).opensBeforeClerk === true; } catch { return false; }
+}
+
+/** Fetches the apps' code ahead of time. Failures are ignored: the page then loads its code when opened, as before. */
+export function preloadAppPages() {
+  return Promise.all(Object.values(appModules).map((load) => load().catch(() => null)));
+}
 
 /** True when navigate(page) opens a real page rather than the placeholder. */
 export const isKnownPage = (page) => typeof page === 'string' && (page.startsWith('template/') || Boolean(pageLoaders[academyKey(RETIRED_ROUTES[page] || page)]));

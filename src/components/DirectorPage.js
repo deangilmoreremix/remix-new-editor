@@ -9,6 +9,10 @@ import { requireEntitlement } from '../lib/clerkEntitlements.js';
 import { createIcons, icons } from 'lucide';
 import { escapeHtml } from '../lib/security.js';
 
+// Director needs nothing from Clerk to show its screen; actions wait for Clerk in requireEntitlement. So the first page load shows it
+// without waiting for Clerk (see appOpensBeforeClerk in lib/router.js).
+export const opensBeforeClerk = true;
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  DIRECTOR AGENTS — 45 production-ready agents wired to the real backend.
 //
