@@ -341,8 +341,6 @@ try {
   // skipped during local dev auth-bypass (a placeholder key is already seeded).
   if (isDevBypass) {
     console.info('[App] Dev auth bypass active — skipping setup popup.');
-  } else if (openAppAtOnce) {
-    // The Beam-backed apps need none of these keys to be seen, so nothing pops up over them on arrival. Settings still has the keys.
   } else if (initialPage === 'website-builder') {
     // Smart Website Builder manages its own provider keys inside the studio;
     // nothing should pop up over it. The flag is left unset so the popup can
