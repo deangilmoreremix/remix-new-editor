@@ -91,7 +91,8 @@ describe('AgentSDRPage: visitors and people who have not bought it', () => {
     await mount();
     pick(page).click();
     await flush();
-    expect(await upgradePrompt()).toHaveBeenCalledWith({ feature: 'SmartAgentSDR' });
+    expect(await upgradePrompt()).toHaveBeenCalledWith(expect.objectContaining({ feature: 'SmartAgentSDR', title: 'Unlock SmartAgentSDR' }));
+    expect((await upgradePrompt()).mock.calls[0][0].pitch).toMatch(/sold on its own.*own Unipile/);
   });
 
   it('shows the locked preview to a signed-in customer who has not bought it, without asking the server', async () => {

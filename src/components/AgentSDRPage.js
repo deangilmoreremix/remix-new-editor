@@ -19,6 +19,13 @@ import { mountStudioChrome } from '../lib/studioChrome.js';
 export const opensBeforeClerk = true;
 
 export const AGENTSDR_FEATURE = 'smartagentsdr';
+// SmartAgentSDR is its own product (owner decision, 2026-12-04): SmartVideo full access does not include it, and buyers bring
+// their own Unipile, Google Workspace and enrichment accounts.
+export const AGENTSDR_UPGRADE = {
+  feature: 'SmartAgentSDR',
+  title: 'Unlock SmartAgentSDR',
+  pitch: 'You can look around freely. SmartAgentSDR is sold on its own, separate from SmartVideo full access: pick the SmartAgentSDR plan below. After you buy, you connect your own Unipile (LinkedIn and WhatsApp), Google Workspace and enrichment accounts in its Settings.',
+};
 const SESSION_ENDPOINT = '/.netlify/functions/smartagentsdr-session';
 const PREVIEW_LINE = 'Preview — unlock SmartAgentSDR to use it';
 const OPENING_LINE = 'Opening your SmartAgentSDR workspace…';
@@ -356,7 +363,7 @@ export function AgentSDRPage() {
     upgrading = true;
     try {
       const { default: UpgradePrompt } = await import('./UpgradePrompt.js');
-      await UpgradePrompt({ feature: 'SmartAgentSDR' });
+      await UpgradePrompt(AGENTSDR_UPGRADE);
     } catch {
       /* the prompt could not load: stay on the preview */
     } finally {
