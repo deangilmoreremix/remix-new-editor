@@ -67,7 +67,7 @@ Drag the logo and best product photos into sections like logos or products. Open
 
 ## What it is
 
-Find My Brand (#/find-my-brand, not in the side menu) is a simple page with the label 'SmartVideo - Free Discovery', the title Find My Brand and a button '✦ Find My Brand'. It opens the shared personalization modal in anonymous mode and opens it automatically when you arrive. In the modal you paste your website (placeholder https://yourbusiness.com), or search for a business instead, and the tool surfaces the logos, photos, products and branding already on the page for you to review and arrange. Per the page text, nothing is generated, nothing is charged and nothing is saved.
+Find My Brand (#/find-my-brand, not in the side menu) is a simple page with the label 'SmartVideo - Free Discovery', the title Find My Brand and a button '✦ Find My Brand'. It opens the Brand Kit modal (titled 'Find My Brand') automatically when you arrive. In the modal you paste a business website (placeholder https://yourbusiness.com) and press 'Find brand'. It shows the logo, brand colors, a short description and the images found, lets you edit the business name, offer and call to action, drop images you do not want, optionally 'Scan more pages' for fonts, tone, offers and customer quotes, 'Save Brand Kit', and start a video project from it with 'Make with', 'Length' and 'Shape' pickers. Nothing is generated or charged, and nothing is saved until you press Save Brand Kit.
 
 **Best for:** Business owners, freelancers and agencies who want to quickly see and collect the real brand assets on a website, without signing in or paying.
 
@@ -81,16 +81,20 @@ Find My Brand (#/find-my-brand, not in the side menu) is a simple page with the 
 
 - Free and signed-out
 - Opens automatically when you arrive
-- Paste a website URL or search for a business
-- Shows logos, photos, products and branding found on the page
-- Review and arrange the assets into sections
-- Nothing is generated, charged or saved
+- Paste a website URL with Find brand / Find again
+- Shows logo, brand colors, description and images found on the page
+- Edit business name, offer and call to action
+- Click images to keep or drop them
+- Scan more pages for fonts, tone, offers and customer quotes
+- Save Brand Kit
+- Make a video, Cinema, Storyboard or Animation Agent project from the kit with a length and shape
+- Nothing is generated or charged
 
 ## Every feature, one by one
 
 ### Find My Brand button
 
-The big button '✦ Find My Brand' opens the discovery modal. The modal also opens by itself the first time you land on the page.
+The big button '✦ Find My Brand' opens the Brand Kit modal. The modal also opens by itself when you land on the page, and only one copy is ever open at a time. Close it with the ✕ button, the Escape key or a click on the dark backdrop.
 
 **Why use it:** Starts discovery.
 
@@ -100,40 +104,71 @@ The big button '✦ Find My Brand' opens the discovery modal. The modal also ope
 
 ### Website URL discovery
 
-Type or paste your website in the field (placeholder https://yourbusiness.com) and click '✦ Find My Brand'. While it runs the button reads 'Finding...'. Found assets appear to review.
+Type or paste your website in the 'Business website' field (placeholder https://yourbusiness.com) and press 'Find brand' (or Enter). While it runs the button reads 'Finding…'. Afterwards the button reads 'Find again'. Found logo, colors, description and images appear below. The page says nothing is generated or charged and only the public page is read.
 
 **Why use it:** Collect real brand assets.
 
 **You need:** A website URL.
 
-**Watch out:** Results depend on what the page contains.
+**Watch out:** Results depend on what the page contains. An empty field shows 'Enter a business website'.
 
-### Search for a business instead
+### Find again
 
-If you do not have the website, you can search for a business and then use its website for discovery. If a result has no website you are told: 'No website is listed for this business. Paste one in the Website field and use Find My Brand.'
+After a first result the 'Find brand' button becomes 'Find again'. Press it to read a different or corrected website. It clears the dropped images, the saved flag and the scan result and starts over with the new page.
 
-**Why use it:** Handy when you only know the business name and place.
+**Why use it:** Try another address without closing the modal.
 
-**You need:** Business details.
+**You need:** A website URL.
 
-**Watch out:** Business search data comes from OpenStreetMap and may be incomplete.
+**Watch out:** Edits you typed in Business name, Offer and Call to action are reset by the new search.
 
-### Review and arrange
+### Review, edit and keep or drop images
 
-Discovered images appear in a Discovered section; you can drag them into the section you want (for example logos, products, brand references, other images), open a viewer with Previous and Next, edit or revert images and remove ones you do not want.
+The found card shows the logo, business name, industry and site address, color dots for the brand colors and a short description. Three fields let you edit 'Business name', 'Offer (optional)' (for example 20% off your first order) and 'Call to action (optional)' (for example Book today). Under 'Images' every found image is a tile labelled with its type; click a tile to drop it (it dims) or click again to keep it. The heading counts how many are kept.
 
-**Why use it:** Keep only the useful assets.
+**Why use it:** Keep only the useful assets and add your own wording.
 
 **You need:** Discovery results.
 
-**Watch out:** Importing and saving assets to a library requires sign in; the page says discovery is free and nothing is saved when signed out.
+**Watch out:** Only images that load are shown; ones that fail to load are hidden. Dropped images are left out of the saved kit.
+
+### Scan more pages
+
+The 'Scan more pages' button saves the kit and then reads the site's About, Products/Services and Reviews pages for fonts, tone, offers and customer quotes. While running it reads 'Scanning pages…', then '✓ Scanned — scan again' with a note such as 'Read 3 pages'. Results show as Fonts, Tone (marked as inferred from the site's wording), Offers and Customer quote lines.
+
+**Why use it:** Gets a richer brand profile than the home page alone.
+
+**You need:** A found brand (run Find brand first).
+
+**Watch out:** Needs the scan service; failures show 'Could not scan that website'. Scanning also saves the kit.
+
+### Save Brand Kit
+
+The 'Save Brand Kit' button stores the kit, with your edits and kept images, in your Brand Kits and then reads '✓ Saved'. Saving the same website again updates the existing kit instead of making a copy.
+
+**Why use it:** Reuse the brand in later projects.
+
+**You need:** A found brand.
+
+**Watch out:** If saving fails you see "Couldn't save your Brand Kit.".
+
+### Make a project from the kit
+
+Pick a destination in 'Make with' (Video Studio, Cinema Studio, Storyboard Studio or Animation Agent), a 'Length' (8s, 15s or 30s) and a 'Shape' (Vertical 9:16 or Widescreen 16:9), then press the main button: 'Make a 15s ad →' for Video Studio, or 'Open in <studio> →' for the others. It saves the kit, fills that studio with an ad brief built from the site and closes the modal. Hover the button to read the brief. Nothing is generated until you start it in that studio.
+
+**Why use it:** Go from a website straight to a video brief.
+
+**You need:** A found brand.
+
+**Watch out:** Choosing Animation Agent shows the note 'Animation Agent starts writing right away, using your own OpenAI key.'
 
 ## How to use it
 
 1. Open #/find-my-brand.
-2. Paste the website address.
-3. Click Find My Brand.
-4. Review and arrange the results.
+2. Paste the website address and press Find brand.
+3. Review, edit and drop images you do not want.
+4. Optionally Scan more pages and Save Brand Kit.
+5. Pick Make with, Length and Shape, then press the make button.
 
 ## Inputs
 
@@ -141,16 +176,19 @@ Discovered images appear in a Discovered section; you can drag them into the sec
 
 ## What you get
 
-- Found logo, photos, products and branding shown for review
+- Found logo, colors, description and images shown for review
+- A saved Brand Kit
+- A prefilled Video, Cinema, Storyboard or Animation Agent project
 
 ## Example workflows
 
-### Grab brand assets
+### Grab brand assets and make an ad
 
 1. Open #/find-my-brand.
-2. Paste https://yourbusiness.com.
-3. Click Find My Brand.
-4. Drag the logo and best photos into place.
+2. Paste https://yourbusiness.com and press Find brand.
+3. Drop unwanted images.
+4. Press Save Brand Kit.
+5. Choose Make with, Length and Shape and press Make a 15s ad.
 
 ## Use cases
 
@@ -159,34 +197,34 @@ Discovered images appear in a Discovered section; you can drag them into the sec
 See a client's real assets before making content.
 
 1. Paste the client site.
-2. Review logo and photos.
-3. Move on to Personalizer or Video.
+2. Review logo and images.
+3. Save the Brand Kit and make a video from it.
 
 **Result:** A set of reviewed brand assets.
 
 ## Limits to know about
 
-- **Depends on the page**: Few or no assets if the site is sparse. Workaround: Try another page or upload your own images in Personalizer.
-- **Nothing saved**: Results are gone when you leave. Workaround: Sign in and import assets, or download what you need.
+- **Depends on the page**: Few or no assets if the site is sparse. Workaround: Try another page address.
+- **Nothing saved until Save**: Results are gone when you close the modal if you did not save. Workaround: Press Save Brand Kit before leaving.
 
 ## Troubleshooting
 
-- **Wrong or missing logo** Why: The page does not mark its logo clearly. Fix: Choose a different image or upload your own.
-- **Results lost after leaving** Why: Nothing is saved while signed out. Fix: Sign in and import the assets you want.
+- **Wrong or missing logo** Why: The page does not mark its logo clearly. Fix: Drop wrong images; try another page address.
+- **Results lost after closing** Why: Nothing is saved until you press Save Brand Kit. Fix: Press Save Brand Kit first.
 
 ## FAQ
 
 **Is it free?**
 
-Yes. The page says nothing is generated, nothing is charged and nothing is saved.
+Yes. Nothing is generated or charged.
 
-**Do I need to sign in?**
+**Where are saved kits kept?**
 
-No, it is a free, signed-out tool. Importing assets into your library needs sign in.
+In this browser's saved Brand Kits (stored locally), not in your account.
 
 **What does it find?**
 
-The logo, photos, products and branding already on the business page.
+The logo, brand colors, description and images on the business page, plus fonts, tone, offers and quotes if you scan more pages.
 
 ## Tips
 

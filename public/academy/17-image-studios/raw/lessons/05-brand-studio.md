@@ -332,6 +332,6 @@ The most recent asset of your current brand's campaigns. If the brand has no ass
 - **Edit Studio**: Retouching Move there when: A generated photo needs fixes.
 - **Animate Studio**: Motion for brand assets Move there when: You want to animate a photo or creative.
 - **Video Studio**: Create AI videos from text, images or existing videos with a large catalog of models.
-- **Find My Brand**: Free: paste a website and pull its logo, photos and branding.
+- **Find My Brand**: Free: paste a website, pull its logo, colors and images, then make a video.
 - **Website Builder**: Build and publish a full website from a prompt using your own AI key.
 - **Upscale Suite**: Enlarge and sharpen images with AI (AI Upscaler, Topaz, Seed Upscale).

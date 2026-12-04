@@ -71,7 +71,7 @@ After you generate in any studio, open Library from the My Work section. The hub
 
 ## What it is
 
-Apps (route #/apps) is a hub page titled "Every creative tool, one place" with the line "Studios, effects, editors and AI apps. Pick one and start creating." and a badge reading "Explore apps". It shows three step cards: "1 Choose an app" (Image, video, cinema, audio and more, each studio is tuned for one job), "2 Create" (Describe what you want, pick a model and press Generate) and "3 Keep it" (Results land in your Library, ready to edit, render or publish). Below that is a "Search apps..." box and the app cards. The cards are built from the side menu itself, so the hub and the left menu list the same tools. There are 26 cards in four sections. Clicking the logo at the top left of the header also goes to the Apps hub (its label is "All apps"). The retired Chat, Assist and Training pages now redirect here.
+Apps (route #/apps) is a hub page titled "Every creative tool, one place" with the line "Studios, effects, editors and AI apps. Pick one and start creating." and a badge reading "Explore apps". It shows three step cards: "1 Choose an app" (Image, video, cinema, audio and more, each studio is tuned for one job), "2 Create" (Describe what you want, pick a model and press Generate) and "3 Keep it" (Results land in your Library, ready to edit, render or publish). Below that is a "Search apps..." box and the app cards. The cards are built from the side menu itself, so the hub and the left menu list the same tools. There are 35 cards: an unnamed first row (Smart Video Studio and Academy) and then one section per side-menu group (Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities, My Work), each with a count. A "Collaboration apps" section is added at the end only on deployments that have a Collab Suite address configured. A link "New here? Open the Get started guide" under the intro opens the Get started guide. Clicking the logo at the top left of the header also goes to the Apps hub (its label is "All apps"). The retired Chat, Assist and Training pages now redirect here.
 
 **Best for:** Finding out what tools exist, jumping to the right studio when you are not sure where to start, and getting back to a tool you used recently.
 
@@ -85,11 +85,13 @@ Apps (route #/apps) is a hub page titled "Every creative tool, one place" with t
 ## Key features
 
 - Search apps box (placeholder "Search apps...") that filters cards by name and description and hides empty sections.
-- Four sections: Image apps, Video apps, Agents apps, My Work, each with a count.
+- Sections that follow the side menu: Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities, My Work (plus an unnamed first row), each with a count.
 - Each card shows a thumbnail, icon, name, one-line description and a small badge.
 - Recently Used row of up to 8 chips (shown only after you have opened a tool from this page).
 - Same tool list as the left side menu (the hub is generated from it).
 - No results message: No apps match "your search".
+- Get started guide link: First-time orientation before you pick a studio.
+- App cards and keyboard opening: Open any tool in one step, with or without a mouse.
 
 ## Every feature, one by one
 
@@ -115,18 +117,38 @@ When you open an app by clicking its card on this page, its name is remembered i
 
 ### Section groups
 
-Image apps, Video apps, Agents apps and My Work match the group headings in the left side menu.
+The first row has no heading (Smart Video Studio and Academy). After it come Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities and My Work, matching the group headings in the left side menu. Each heading shows how many cards it holds. If your deployment has a Collab Suite address configured, a final "Collaboration apps" section lists Teamchat, Calendar, Contacts, Meetings, Email and Signatures; those cards open the Collab Suite in a new browser tab instead of a studio.
 
-**Why use it:** Tells you whether a tool is for pictures, moving video, AI-agent workflows or your saved files.
+**Why use it:** Tells you whether a tool is for pictures, moving video, audio, agents, editing, marketing or your saved files.
 
 **You need:** None
 
-**Watch out:** The first side-menu group (Apps, Explore, Templates) is navigation, not an app, so it has no cards here.
+**Watch out:** Explore and Apps (the first side-menu items) are navigation, so they have no cards here. The Collaboration apps section is hidden when no Collab Suite address is configured.
+
+### Get started guide link
+
+Under the intro text there is a link "New here? Open the Get started guide →" that opens the Get started guide page (#/guide). Below it are three step cards: "1 Choose an app", "2 Create" and "3 Keep it".
+
+**Why use it:** First-time orientation before you pick a studio.
+
+**You need:** None
+
+**Watch out:** The step cards are explanatory only and are not clickable.
+
+### App cards and keyboard opening
+
+Each card shows a thumbnail, an icon, the studio name, a one-line description and a small badge (for example "20+ models" or "Lip Sync"). Click a card, or focus it with Tab and press Enter or Space, to open that studio. Opening a card from this page adds it to Recently Used. Cards for Collaboration apps open the Collab Suite in a new tab and are not added to Recently Used.
+
+**Why use it:** Open any tool in one step, with or without a mouse.
+
+**You need:** None
+
+**Watch out:** Only cards opened from this page are remembered in Recently Used.
 
 ## How to use it
 
 1. Open Apps from the left side menu or click the logo at the top left.
-2. Scan the four sections or type in "Search apps...".
+2. Scan the sections or type in "Search apps...".
 3. Click the card for the tool you want.
 4. To return, click the logo again or use the side menu.
 
@@ -156,7 +178,7 @@ Image apps, Video apps, Agents apps and My Work match the group headings in the 
 
 ### Discover what the app can do
 
-Browse all 26 tools and their one-line descriptions.
+Browse all 35 tools and their one-line descriptions.
 
 1. Open Apps.
 2. Read each section.
@@ -176,11 +198,11 @@ Browse all 26 tools and their one-line descriptions.
 
 **What tools exist in this app?**
 
-The Apps hub lists 26 tools. Image Studio (#/image): Generate images with 20+ AI models. Group: Image apps; badge "20+ models". Edit Studio (#/edit): Remove objects, backgrounds, reframe. Group: Image apps; badge "16 tools". Upscale Suite (#/upscale): AI upscale and enhance images. Group: Image apps; badge "3 methods". Character Studio (#/character): Consistent character generation. Group: Image apps; badge "Face ID". Product Shot Studio (#/commercial): Studio-quality product photos from one image. Group: Image apps; badge "Product" (side-menu label: Product Shot). Brand Studio (#/brand): Brand-consistent content generation. Group: Image apps; badge "Brand". Video Studio (#/video): Create AI videos from text and images. Group: Video apps; badge "15+ models". Cinema Studio (#/cinema): Cinematic shots with camera controls. Group: Video apps; badge "6 cameras". Cinema Templates (#/cinema-template): Ready-made cinematic templates: add your media and generate. Group: Video apps; badge "Templates". Storyboard Studio (#/storyboard): Multi-frame generation for sequences. Group: Video apps; badge "Frames". Effects Studio (#/effects): Apply 200+ motion and visual effects. Group: Video apps; badge "200+ effects". AI VFX Studio (#/ai-vfx): Camera moves, VFX and AI effects from one image. Group: Video apps; badge "VFX". Animate Studio (#/animate): Animate images and create motion graphics. Group: Video apps; badge "Motion". Lip Sync Studio (#/lipsync): Animate portraits or sync lips to audio with AI. Group: Video apps; badge "Lip Sync". Video Tools (#/videotools): Upscale, edit, translate, and enhance videos. Group: Video apps; badge "Video Tools". Avatar Studio (#/avatar): AI avatars and lip sync video generation. Group: Video apps; badge "AI Avatars". Audio Studio (#/audio): Generate music, speech, and sound effects. Group: Video apps; badge "AI Audio". Video Agent (#/video-agent): AI-powered video production assistant. Group: Agents apps; badge "Agent". Director (#/director): AI editor that cuts and directs your footage. Group: Agents apps; badge "AI Editor". Timeline Editor (#/timeline): Multi-track timeline for editing and rendering. Group: Agents apps; badge "Editor" (side-menu label: Timeline). Workbench (#/workbench): Node-based workspace to chain generations together. Group: Agents apps; badge "Workflow". Smart Video Viral (#/viral): AI-powered viral video generation. Group: Agents apps; badge "Viral" (side-menu label: Viral). Personalizer (#/personalizer): Personalize templates and assets with your data. Group: Agents apps; badge "Personalize". Website Builder (#/website-builder): Generate and publish a site from a prompt. Group: Agents apps; badge "Websites" (side-menu label: Website). Library (#/library): Everything you have generated, in one place. Group: My Work; badge "My work". Content (#/content-library): Browse and reuse your saved content. Group: My Work; badge "My work".
+The Apps hub lists 35 tools. Unnamed first row: Smart Video Studio (#/smart-video-studio) and Academy (#/academy). Image apps: Image, Edit, Upscale, Product Shot, Brand. Video apps: Video, Cinema, Templates, Cinema Templates, Storyboard, Animate, Effects, AI VFX, Video Tools. Audio & Avatars: Audio, Lip Sync, Avatar, Character, AI Influencer, Zack D. AI Agents: Animation Agent, Motion Director, Director. Editors: Timeline, Workbench. Marketing & Outreach: Personalizer, Video Outreach, SmartWarmupAI, Website Builder. Utilities: Smart Video Viral, SmartVidDownloader. My Work: Library, Content. Each card shows the studio name, a one-line description and a small badge.
 
 **How many apps are there?**
 
-26 cards: Image apps 6, Video apps 11, Agents apps 7, My Work 2. Apps, Explore and Templates are navigation pages in the side menu, not cards.
+35 cards: unnamed first row 2, Image apps 5, Video apps 9, Audio & Avatars 6, AI Agents 3, Editors 2, Marketing & Outreach 4, Utilities 2, My Work 2. Explore and Apps are navigation pages in the side menu, not cards.
 
 **What is the difference between Apps, Explore and Templates?**
 

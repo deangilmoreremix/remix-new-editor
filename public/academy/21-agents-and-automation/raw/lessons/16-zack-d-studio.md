@@ -96,6 +96,16 @@ You type a topic or question (or pick one of the seed ideas or a template). The 
 - Final cut assembled in the browser; Download MP4 and Download captions (.srt).
 - Free Captions: transcribe the final cut on your device with Whisper, fix any words, pick a look and render the captions into the video (no credits; transcribed and rendered in your browser).
 - History sidebar and a New project button.
+- Topic box (200 characters) with starter idea chips.
+- Look picker: Plasticine clay, Translucent glass, Bright toy studio.
+- Narration voice picker with 13 voices.
+- Advanced panel: keep clip sound, mix narration and music, trim to planned length, consistency boost.
+- Edit narration and scene text per beat; Rewrite script.
+- Per-card actions: Download, Landing page, Retarget, Copy prompt, Redo, full-screen view.
+- Voice and music cards: generate narration and a music track.
+- Final cut actions: Download MP4, Download .srt, Save to library, New project, Render again.
+- Project autosaved in the browser and unfinished generations resume after reload.
+- History sidebar of saved shorts: replay or remove.
 
 ## Modes
 
@@ -136,6 +146,106 @@ Under the final cut, 'Captions on your device' has a 'Free Captions' button ('Ed
 **You need:** A rendered final cut. Free: no credits. Transcription and rendering happen in your browser; 'Save captioned to library' uploads the captioned video to your library.
 
 **Watch out:** Transcription and rendering run in your browser, so long videos depend on your device.
+
+### Topic box and idea chips
+
+The prompt bar at the top takes one curiosity question (placeholder 'Ask one curiosity question, e.g. What happens when you swallow gum?'), up to 200 characters. Under the Templates section there are idea chips (such as 'What Happens When You Swallow Gum?' and 'How Mosquitoes Drink Your Blood'); clicking one fills the topic box.
+
+**Why use it:** Gives the script writer one clear question, and the chips give you a starting idea if you have none.
+
+**You need:** A topic before 'Write script' can run.
+
+**Watch out:** 200 characters maximum. The chips are four built-in starter ideas.
+
+### Look picker
+
+The 'Look' pill in the prompt bar opens a list of three 3D looks: 'Plasticine clay (upstream)' (the default, shown as 'Exactly upstream'), 'Translucent glass' and 'Bright toy studio' (both marked 'Extra look, not in upstream'). The look changes the style text added to the character sheet and keyframe image prompts.
+
+**Why use it:** Change the material and lighting of the whole short without rewriting prompts.
+
+**You need:** None. Choose before generating character sheets and keyframes.
+
+**Watch out:** It only affects images generated after you change it; existing sheets and keyframes are not redrawn until you use Redo.
+
+### Narration voice picker
+
+The voice pill opens 'Narration voice' with 13 voices: Casual Guy (default), Deep Voice Man, Friendly Person, Patient Man, Determined Man, Decent Boy, Wise Woman, Calm Woman, Lively Girl, Inspirational girl, Exuberant Girl, Sweet Girl 2, plus the upstream default voice (hinted 'Upstream default (not verified on MuAPI)'). The chosen voice is used when you generate narration.
+
+**Why use it:** Match the voice-over to the tone of the story.
+
+**You need:** None.
+
+**Watch out:** The voice only matters if you generate narration; narration is not in the video unless 'Mix in the narration and music I generated' is on.
+
+### Advanced options
+
+The 'Advanced' pill shows a 'Final cut and prompts' panel with four checkboxes: "Keep the clips' own sound (Veo audio)" (on by default), 'Mix in the narration and music I generated' (off until narration or music exists, then it switches on by itself), 'Trim each clip to its planned 2-4 s shot length' and 'Add character descriptions to the image prompts (consistency boost)'. The 9:16 pill next to the Look and voice pills is fixed: shorts are always vertical.
+
+**Why use it:** Control what goes into the final cut and how closely the images stick to your characters.
+
+**You need:** None.
+
+**Watch out:** The first option is the upstream behaviour. A changed option applies to the next render or the next image you generate; if you change a clip or narration while a render is encoding, you are asked to render again.
+
+### Edit and rewrite the script
+
+After 'Write script' the Script section shows one card per beat with an editable narration box (up to 400 characters) and one scene-description box per shot (up to 400 characters). Until you approve, a 'Rewrite script' button writes a new script from the topic after a confirmation ('Your edits to this script are replaced').
+
+**Why use it:** Fix the story and visuals before paying for images and video.
+
+**You need:** A topic for Rewrite script.
+
+**Watch out:** Boxes are locked while something is generating. Editing a beat's narration discards any narration audio you already generated, because it would speak the old text, and a cut that mixed it in.
+
+### Character sheet and shot cards
+
+Each character sheet, keyframe and clip is a card. Hover (desktop) or use the buttons under the card (touch) for 'Download', 'Landing page' (only for hosted https files), 'Retarget' where available, 'Copy prompt' and 'Redo' (or 'Generate' when empty). Click the picture or video to open it full screen; Escape closes it. A shot card shows its keyframe first, then switches to its Veo clip. Batches run three items at a time with a progress bar and the generate button turns into a cancel button.
+
+**Why use it:** Check, reuse and redo any single asset without redoing the whole project.
+
+**You need:** An approved script.
+
+**Watch out:** Redo, Generate and Retarget are disabled while another job is running. A clip needs its keyframe first ('Generate the keyframe first.'). Redoing a keyframe clears that shot's clip. If part of a batch fails you see how many failed; use Redo to retry only those.
+
+### Voice and music cards
+
+Once every shot has a clip, a 'Voice and music' section appears with a 'Narration' card (shows the full narration text) and a 'Music' card, each with a player and a button: 'Generate narration', 'Generate music (optional)' or 'Regenerate narration' / 'Regenerate music'. Each asks for confirmation first. The music length is the planned video length plus 5 seconds. Generating either one switches on 'Mix in the narration and music I generated'.
+
+**Why use it:** Add a voice-over and a soundtrack to the final cut.
+
+**You need:** All clips generated.
+
+**Watch out:** Narration over 3,000 characters is refused with a message asking you to shorten some beats. The generated audio is only heard in the cut if the mix option is on.
+
+### Final cut actions
+
+The Final cut section shows the rendered video with 'Download MP4', 'Download captions (.srt)', 'Save to library' (becomes 'Saved to library') and 'New project' (asks first and clears the project from this browser). After a cut exists, the pipeline button reads 'Render again'.
+
+**Why use it:** Export, keep or restart your short.
+
+**You need:** A rendered cut.
+
+**Watch out:** The cut lives only in the page, so download or save it before leaving; the project (script, images, clips) is kept in this browser. New project and Save to library are disabled while a job runs.
+
+### Resume after reload
+
+The project is saved in your browser as you work. Generations that were still running when the page was closed or reloaded are picked up again when you return, and a 'Recovered a generation that was still running' message appears.
+
+**Why use it:** Do not lose paid results if the tab closes.
+
+**You need:** None.
+
+**Watch out:** Stored in this browser only. A result that belongs to an earlier project, or narration made from text you have since edited, is not applied.
+
+### History sidebar
+
+A 'History' strip on the right shows videos you saved to the library (up to 30). Click one to play it full screen; the small cross removes it from the list.
+
+**Why use it:** Quickly replay earlier saved shorts.
+
+**You need:** At least one saved short.
+
+**Watch out:** Only appears once there is an entry; removing it does not delete the library file. Kept in this browser.
 
 ## How to use it
 

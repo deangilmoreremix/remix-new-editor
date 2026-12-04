@@ -6,7 +6,7 @@
 
 - Free and signed-out
 - Opens automatically when you arrive
-- Paste a website URL or search for a business
-- Shows logos, photos, products and branding found on the page
-- Review and arrange the assets into sections
+- Paste a website URL with Find brand / Find again
+- Shows logo, brand colors, description and images found on the page
+- Edit business name, offer and call to action
 - The studio tour video, screenshots and a first-run checklist.
