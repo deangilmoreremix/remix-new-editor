@@ -43,6 +43,7 @@ const DEFAULT_TOKEN_TTL_MS = 60 * 60 * 1000;
 
 let cachedToken = null; // { value, subject, expiresAt }
 let tokenInFlight = null;
+let tokenInFlightFor = null; // the identity the pending exchange belongs to
 let lastExchangeFailure = null; // why the most recent token exchange yielded no token (null after a success)
 
 /**
@@ -191,9 +192,10 @@ export async function getSupabaseAccessToken({ forceRefresh = false } = {}) {
     }
   }
 
-  if (tokenInFlight) return tokenInFlight;
+  // Share a pending exchange only with the same account: after a switch, a new exchange starts for the new one.
+  if (tokenInFlight && tokenInFlightFor === identity) return tokenInFlight;
 
-  tokenInFlight = (async () => {
+  const exchange = (async () => {
     try {
       lastExchangeFailure = null;
       const clerkToken = await fetchClerkSessionToken();
@@ -215,6 +217,8 @@ export async function getSupabaseAccessToken({ forceRefresh = false } = {}) {
         return null;
       }
       const payload = await response.json();
+      // The account changed while this exchange ran: its token may belong to either one, so it is never used or kept.
+      if (getIdentity() !== identity) return null;
       const value = payload?.token;
       if (!value) { lastExchangeFailure = 'The identity service returned no token.'; return null; }
       const ttlSeconds = Number(payload?.expires_in) > 0 ? Number(payload.expires_in) : 3600;
@@ -235,11 +239,14 @@ export async function getSupabaseAccessToken({ forceRefresh = false } = {}) {
       lastExchangeFailure = 'The identity service could not be reached. Check your connection.';
       return null;
     } finally {
-      tokenInFlight = null;
+      // Only this exchange's own slot: a newer exchange for another account keeps its place.
+      if (tokenInFlight === exchange) { tokenInFlight = null; tokenInFlightFor = null; }
     }
   })();
+  tokenInFlight = exchange;
+  tokenInFlightFor = identity;
 
-  return tokenInFlight;
+  return exchange;
 }
 
 /**

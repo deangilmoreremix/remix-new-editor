@@ -236,6 +236,7 @@ export function MediaHubPage({ clerkWait } = {}) {
 
   const base = backendBase();
   let iframe = null;
+  let iframeUser = ''; // the account the open SmartVidDownloader belongs to
   // Dev only: VITE_VIDBEE_DEV_URL (e.g. http://127.0.0.1:3300/) embeds a local VidBee server directly, skipping the gate.
   // Also requires the app itself to be on localhost, so a dev build that ends up deployed never bypasses the gate.
   const onLocalhost = typeof location !== 'undefined' && ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -284,7 +285,7 @@ export function MediaHubPage({ clerkWait } = {}) {
   };
   // Back to the preview from the real app.
   const showPreview = () => {
-    if (iframe) { iframe.replaceWith(preview); iframe = null; }
+    if (iframe) { iframe.replaceWith(preview); iframe = null; iframeUser = ''; }
     dropPanel();
   };
   const showStarting = (text = 'Starting SmartVidDownloader…') => {
@@ -312,6 +313,7 @@ export function MediaHubPage({ clerkWait } = {}) {
   };
   const showFrame = (src) => {
     mode = 'live';
+    iframeUser = userId();
     if (iframe) { iframe.src = src; return; }
     // Light / Dark / System is switched inside VidBee itself (title-bar button, or Settings → Theme).
     iframe = document.createElement('iframe');
@@ -333,7 +335,8 @@ export function MediaHubPage({ clerkWait } = {}) {
     seen = now;
     if (!now) { showLocked(false); return; } // signed out: the app closes, the preview stays
     // Another account: never leave the previous account's downloads on screen (the same account buying keeps its panel).
-    if (panel && userId() !== panelUser) { dropPanel(); mode = 'checking'; }
+    const other = userId();
+    if ((panel && other !== panelUser) || (iframe && other !== iframeUser)) { showPreview(); mode = 'checking'; }
     startFresh();
   };
   const subscribe = (c) => {

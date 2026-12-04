@@ -238,6 +238,38 @@ describe('SmartVidDownloader access', () => {
     expect(page.querySelector('iframe')).not.toBeNull();
   });
 
+  it("takes an open app off the screen the moment the account changes, and keeps it when the same account buys", async () => {
+    hasPaidAccess.mockReturnValue(true);
+    window.Clerk = fakeClerk({ id: 'user_a' });
+    getSupabaseAccessToken.mockImplementation(async () => `token-${window.Clerk.user?.id}`);
+    const pending = [];
+    openVidbeeSession.mockImplementation(() => new Promise((r) => { pending.push(r); }));
+    page = await open();
+    await settle();
+    pending[0]();
+    await settle();
+    const frameA = page.querySelector('iframe');
+    expect(frameA).not.toBeNull();
+    // The same account's access changing again keeps its app open.
+    hasPaidAccess.mockReturnValue(false);
+    window.Clerk.emit();
+    hasPaidAccess.mockReturnValue(true);
+    window.Clerk.emit();
+    expect(page.querySelector('iframe')).toBe(frameA);
+    await settle();
+    pending.splice(0).forEach((r) => r());
+    await settle();
+    // Another account: user_a's app is gone at once, before user_b's session has even started.
+    window.Clerk.user = { id: 'user_b' };
+    window.Clerk.emit();
+    expect(page.querySelector('iframe')).toBeNull();
+    expect(page.querySelector('[data-vidbee-preview]')).not.toBeNull();
+    await settle();
+    pending.splice(0).forEach((r) => r());
+    await settle();
+    expect(page.querySelector('iframe')).not.toBeNull();
+  });
+
   it('cancels a session request that is still retrying when the page closes', async () => {
     hasPaidAccess.mockReturnValue(true);
     getSupabaseAccessToken.mockResolvedValue('token');

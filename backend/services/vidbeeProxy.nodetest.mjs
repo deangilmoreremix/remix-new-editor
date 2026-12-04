@@ -283,3 +283,33 @@ describe('vidbee per-user library id', () => {
     }
   });
 });
+
+describe('vidbee session cookies from before the purchase check', () => {
+  it('refuses a cookie signed the old way (without the version), even with the same secret', async () => {
+    const crypto = await import('node:crypto');
+    const upstream = http.createServer((_req, res) => res.end('ok'));
+    await new Promise((resolve) => upstream.listen(0, '127.0.0.1', resolve));
+    process.env.VIDBEE_SESSION_SECRET = 'same-secret-before-and-after';
+    process.env.VIDBEE_WEB_URL = `http://127.0.0.1:${upstream.address().port}`;
+    process.env.VIDBEE_PER_USER = '1';
+    try {
+      // A fresh module instance, so it reads the secret set above.
+      const { installVidBee: install } = await import('./vidbeeProxy.js?old-cookie');
+      const app = express();
+      install(app, { auth: (req, _res, next) => { req.user = { id: 'u1', paid: true }; next(); }, cors: cors() });
+      const body = `${Buffer.from('u1').toString('base64url')}.${Date.now() + 3600 * 1000}`;
+      const oldSig = crypto.createHmac('sha256', 'same-secret-before-and-after').update(body).digest('hex');
+      const old = await request(app, 'GET', '/vidbee/', { Cookie: `vidbee_session=${body}.${oldSig}` });
+      assert.equal(old.status, 401);
+      const session = await request(app, 'POST', '/api/vidbee/session', {});
+      const cookie = String(session.headers['set-cookie']).split(';')[0];
+      const fresh = await request(app, 'GET', '/vidbee/', { Cookie: cookie });
+      assert.equal(fresh.status, 200);
+    } finally {
+      upstream.close();
+      delete process.env.VIDBEE_SESSION_SECRET;
+      delete process.env.VIDBEE_WEB_URL;
+      delete process.env.VIDBEE_PER_USER;
+    }
+  });
+});

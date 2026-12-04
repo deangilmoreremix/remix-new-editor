@@ -26,7 +26,10 @@ if (!process.env.VIDBEE_SESSION_SECRET && process.env.NODE_ENV === 'production')
 }
 const target = () => new URL(process.env.VIDBEE_WEB_URL || 'http://127.0.0.1:3300');
 
-const sign = (v) => crypto.createHmac('sha256', secret).update(v).digest('hex');
+// Versioned: cookies issued before the purchase check (when an empty allowlist let any signed-in user in) no longer verify,
+// so turning the check on needs no rotation of VIDBEE_SESSION_SECRET. Bump the version to end every session at once.
+const SESSION_VERSION = 'paid-v1';
+const sign = (v) => crypto.createHmac('sha256', secret).update(`${SESSION_VERSION}.${v}`).digest('hex');
 /** Opaque, stable per-user id (32 hex): names the user's data folders and never reveals the account id or email. */
 export const USER_HEADER = 'x-smartvid-user';
 export const userKey = (userId, env = process.env) =>
