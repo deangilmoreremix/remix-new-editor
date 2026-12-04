@@ -430,38 +430,6 @@ export function EditStudio({ embed = false } = {}) {
   EDIT_TOOLS.forEach(tool => toolGrid.appendChild(buildToolCard(tool)));
   galleryView.appendChild(toolGrid);
 
-  // ── Free tools (on-device) ───────────────────────────────────────────
-  const freeSection = document.createElement('section');
-  freeSection.dataset.editFreeSection = 'true';
-  freeSection.className = 'mt-10';
-  freeSection.innerHTML = '<h2 class="text-lg font-black text-white">Free tools</h2><p class="text-xs text-muted mt-0.5">Run on your own device: no credits, no API key, nothing uploaded.</p>';
-  const editorCard = document.createElement('button');
-  editorCard.type = 'button';
-  editorCard.dataset.openPhotoEditor = 'card';
-  editorCard.setAttribute('aria-label', 'Open the SmartVid Photo Editor');
-  editorCard.className = 'mt-4 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
-  editorCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">SmartVid Photo Editor</span><span class="block text-[11px] text-muted mt-0.5">Layers, masks, blend modes, brushes, text, shapes, collage, effects, undo/redo, save projects and export, all on your device.</span></span><span class="text-xs font-black text-primary">Open →</span>';
-  editorCard.onclick = () => openLayeredEditor(null);
-  freeSection.appendChild(editorCard);
-  const batchCard = document.createElement('button');
-  batchCard.type = 'button';
-  batchCard.dataset.editBatch = 'card';
-  batchCard.setAttribute('aria-label', 'Open Batch: run one free tool over many pictures');
-  batchCard.className = 'mt-3 w-full text-left flex items-center gap-4 bg-white/[0.03] border border-primary/30 rounded-2xl p-4 hover:bg-white/[0.06] hover:border-primary/60 transition-all';
-  batchCard.innerHTML = '<span class="shrink-0 text-[10px] font-black rounded px-2 py-0.5 text-black bg-primary">FREE</span><span class="flex-1"><span class="block text-sm font-bold text-white">Batch</span><span class="block text-[11px] text-muted mt-0.5">Resize, convert, colour-grade or clean the metadata of many pictures at once (JPG, PNG, WebP, TIFF, PSD), then download them all as a ZIP.</span></span><span class="text-xs font-black text-primary">Open →</span>';
-  batchCard.onclick = () => openBatch();
-  freeSection.appendChild(batchCard);
-  [...new Set(FREE_STUDIO_TOOLS.map(t => t.group))].forEach(groupName => {
-    const head = document.createElement('h3');
-    head.className = 'mt-5 mb-2 text-[11px] font-black uppercase tracking-wider text-secondary';
-    head.textContent = groupName;
-    const grid = document.createElement('div');
-    grid.className = toolGrid.className;
-    FREE_STUDIO_TOOLS.filter(t => t.group === groupName).forEach(tool => grid.appendChild(buildToolCard(tool)));
-    freeSection.append(head, grid);
-  });
-  galleryView.appendChild(freeSection);
-
   // ── Apps (muapi Studio apps) ───────────────────────────────────────────
   const CHIP_ON = 'bg-primary/20 text-primary border-primary/30';
   const CHIP_OFF = 'bg-white/5 text-secondary border-white/10 hover:bg-white/10';
@@ -595,17 +563,6 @@ export function EditStudio({ embed = false } = {}) {
     option.value = tool.slug;
     option.textContent = tool.name;
     toolSwitch.appendChild(option);
-  });
-  [...new Set(FREE_STUDIO_TOOLS.map(t => t.group))].forEach(groupName => {
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = `Free · ${groupName}`;
-    FREE_STUDIO_TOOLS.filter(t => t.group === groupName).forEach(tool => {
-      const option = document.createElement('option');
-      option.value = tool.slug;
-      option.textContent = tool.name;
-      optgroup.appendChild(option);
-    });
-    toolSwitch.appendChild(optgroup);
   });
   getEditAppGroups().forEach(group => {
     const optgroup = document.createElement('optgroup');

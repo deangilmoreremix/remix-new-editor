@@ -343,20 +343,12 @@ describe('Edit Studio models inside the studios', () => {
     expect(muapi.generateI2I).not.toHaveBeenCalled();
   });
 
-  test('Free tools section: a card for every engine tool (own attribute, FREE chip), plus the Photo Editor card', () => {
+  test('the gallery has no Free tools section (those cards had no thumbnails)', () => {
     window.history.replaceState(null, '', '/#/edit');
     const el = mount();
-    const section = el.querySelector('[data-edit-free-section]');
-    expect(section).toBeTruthy();
-    expect(section.querySelectorAll('[data-edit-free-tool]').length).toBe(FREE_STUDIO_TOOLS.length);
-    expect(FREE_STUDIO_TOOLS.length).toBeGreaterThanOrEqual(16);
-    expect(section.querySelectorAll('[data-free-chip]').length).toBe(FREE_STUDIO_TOOLS.length);
-    expect(el.querySelectorAll('[data-edit-tool]').length).toBe(16); // the paid-tool grid is unchanged
-    expect(section.querySelector('[data-open-photo-editor="card"]')).toBeTruthy();
-    // The Batch card has its own attribute, so it is not counted among the tool cards above.
-    expect(section.querySelector('[data-edit-batch="card"]')).toBeTruthy();
-    expect(FREE_STUDIO_TOOLS.map((t) => t.slug)).toEqual(expect.arrayContaining(['apply-lut', 'remove-metadata']));
-    expect([...section.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(expect.arrayContaining(['Basics', 'Color', 'Looks & effects', 'Finishing', 'Export']));
+    expect(el.querySelector('[data-edit-free-section]')).toBeNull();
+    expect(el.querySelector('[data-edit-free-tool]')).toBeNull();
+    expect(el.querySelectorAll('[data-edit-tool]').length).toBe(16);
   });
 
   test('every free tool opens, hides the paid model picker, and runs on the device with its default settings', async () => {
@@ -416,7 +408,8 @@ describe('Edit Studio models inside the studios', () => {
     window.history.replaceState(null, '', '/#/edit');
     const el = mount();
     const select = el.querySelector('select[aria-label="Switch tool"]');
-    expect([...select.querySelectorAll('option')].map((o) => o.value)).toEqual(expect.arrayContaining(FREE_STUDIO_TOOLS.map((t) => t.slug)));
+    const values = [...select.querySelectorAll('option')].map((o) => o.value);
+    expect(values).not.toContain('adjust-colors');
   });
 
   test('Remove Object is free and on-device: it needs a painted mask, and never asks for an API key', async () => {
