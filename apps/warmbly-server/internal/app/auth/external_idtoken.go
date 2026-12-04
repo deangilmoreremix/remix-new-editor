@@ -129,9 +129,17 @@ func (s *authService) admitEntitled(ctx context.Context, claims *idtoken.Claims)
 	if s.entitlement == nil || claims.Entitled {
 		return nil
 	}
+	// The refusal stands whatever the lookup answers. A failed lookup is
+	// reported, not taken for "no account": the row is keyed by the Clerk
+	// subject, so the refusal below still revokes a grant recorded for this
+	// subject even without the account id.
 	var userID *uuid.UUID
 	if s.identities != nil && claims.Issuer != "" && claims.Subject != "" {
-		if id, ierr := s.identities.FindUserByIdentity(ctx, claims.Issuer, claims.Subject); ierr == nil && id != uuid.Nil {
+		id, ierr := s.identities.FindUserByIdentity(ctx, claims.Issuer, claims.Subject)
+		switch {
+		case ierr != nil:
+			errs.CaptureException(ierr)
+		case id != uuid.Nil:
 			userID = &id
 		}
 	}

@@ -148,3 +148,26 @@ func TestClerkTokenAuthRecordsTheGrantBeforeTheSession(t *testing.T) {
 		t.Fatalf("recorded %+v, want a grant for %s", rec.rows, users.created[0].ID)
 	}
 }
+
+// failingIdentities answers every lookup with an error.
+type failingIdentities struct{ *memoryIdentities }
+
+func (failingIdentities) FindUserByIdentity(context.Context, string, string) (uuid.UUID, error) {
+	return uuid.Nil, errors.New("db down")
+}
+
+// A failed account lookup must not turn the refusal into anything else: the
+// sign-in is still refused with not_entitled and the subject's row revoked.
+func TestClerkTokenAuthRefusalSurvivesAFailedAccountLookup(t *testing.T) {
+	s, users, ids, rec := clerkGateFixture(clerkClaims(false))
+	s.identities = failingIdentities{ids}
+	if _, err := s.ClerkTokenAuth(context.Background(), "valid", "1.2.3.4", "ua"); err != entitlement.ErrNotEntitled {
+		t.Fatalf("err = %v, want ErrNotEntitled", err)
+	}
+	if len(users.created) != 0 || len(ids.linked) != 0 {
+		t.Fatalf("refused sign-in created %d users and linked %d identities", len(users.created), len(ids.linked))
+	}
+	if len(rec.rows) != 1 || rec.rows[0].entitled || rec.rows[0].subject != "user_1" {
+		t.Fatalf("recorded %+v, want one refusal for user_1", rec.rows)
+	}
+}
