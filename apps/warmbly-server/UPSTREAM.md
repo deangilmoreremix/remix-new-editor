@@ -100,6 +100,6 @@ Settings:
   (sends, mailbox sync, warmup engagement) running while nobody opens the app. Can only be shortened.
 - The feature name is fixed in code (`idtoken.SmartVideoFeature`); a SmartWarmupAI-specific Clerk feature would be a code change.
 
-Limits: a mailbox already loaded on the worker keeps syncing until the worker restarts (the pod restarts on every wake); held
-tasks run late, not lost, when access comes back. Migration number `000401` follows upstream's sequence; if upstream later adds its
+Limits: a mailbox already loaded on the worker is dropped at its next reconciler turn (within about 30 minutes), not at once;
+held tasks run late, not lost, when access comes back. Migration number `000401` follows upstream's sequence; if upstream later adds its
 own `000401`, renumber ours (the embedded-migrations test fails on a collision).

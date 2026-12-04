@@ -85,5 +85,5 @@ There is no first-user step any more: Clerk creates each account on its first vi
 ## Cautions
 - The pod's own URL is public (`authorized=False`) because the browser reaches it through Netlify. Postgres, Redis and NATS listen on localhost only.
 - Beam notes that writes since the last disk snapshot can be lost if the machine is lost. Take your own `pg_dump` regularly.
-- Revoked access stops interactive use within 24 hours (immediately at the next exchange) and background work within 7 days. Mailboxes already loaded on the worker keep syncing until the pod restarts.
+- Revoked access stops interactive use within 24 hours (immediately at the next exchange) and background work within 7 days. Mailboxes already loaded on the worker are dropped at their next reconciler turn, within about 30 minutes.
 - Cold start: the first request after scale-to-zero may time out while everything boots. If requests fail, start the pod first and retry.
