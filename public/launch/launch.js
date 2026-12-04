@@ -13,6 +13,13 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function thumb(n) { return '/thumbnails/studios/' + n + '.webp'; }
+  function copyText(t) {   // Clipboard API where allowed, otherwise the old textarea copy; rejects if neither worked
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return new Promise(function (res, rej) {
+      var ta = el('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); if (ok) res(); else rej();
+    });
+  }
 
   /* ---------- tokens ---------- */
   var worth = C.products.reduce(function (a, p) { return a + p.worth; }, 0);
@@ -107,7 +114,11 @@
     }
     if (o.coupon) {
       var chip = el('button', 'coupon'); chip.type = 'button'; chip.appendChild(el('small', '', 'Use code')); chip.appendChild(el('b', '', C.coupon.code)); chip.appendChild(el('span', '', C.coupon.label));
-      chip.addEventListener('click', function () { try { navigator.clipboard.writeText(C.coupon.code); } catch (e) {} chip.classList.add('copied'); chip.querySelector('small').textContent = 'Copied'; track('coupon_copy', { page: page }); });
+      chip.addEventListener('click', function () {
+        var small = chip.querySelector('small');
+        copyText(C.coupon.code).then(function () { chip.classList.add('copied'); small.textContent = 'Copied'; track('coupon_copy', { page: page }); },
+          function () { small.textContent = 'Copy this code'; });
+      });
       inner.appendChild(chip);
     }
     d.appendChild(inner); app.appendChild(d);
@@ -122,7 +133,7 @@
     if (o.video) {
       var fr = el('button', 'frame vfr'); fr.type = 'button'; fr.style.backgroundImage = 'url(' + thumb(o.poster || 'video') + ')'; fr.setAttribute('aria-label', 'Play the video');
       fr.appendChild(el('span', 'cap', 'Watch the video')); var pb = el('span', 'play'); pb.appendChild(svgIcon('M7 4.5v15l13-7.5z')); pb.firstChild.setAttribute('fill', 'currentColor'); fr.appendChild(pb);
-      fr.addEventListener('click', function () { var v = el('video'); v.src = C.videoSrc; v.controls = true; v.autoplay = true; v.playsInline = true; var box = el('div', 'frame vfr'); box.appendChild(v); fr.replaceWith(box); track('video_play', { page: page }); });
+      fr.addEventListener('click', function () { var v = el('video'); v.src = C.videoSrc; v.controls = true; v.autoplay = true; v.playsInline = true; var box = el('div', 'frame vfr playing'); box.appendChild(v); fr.replaceWith(box); track('video_play', { page: page }); });
       rw.appendChild(reveal(fr, 3));
     }
     if (o.cta) {
@@ -190,9 +201,9 @@
       }
       return turn(DEMO).then(function () { ok(); return turn(DEMO.fu); })['catch'](function (e) { if (e !== 0 && window.console) console.warn(e); });
     }
-    var on = false;
-    function loop() { if (!on) return; play().then(function () { return wait(3000); }).then(function () { if (on) loop(); }); }
-    if (hasIO) new IntersectionObserver(function (es) { if (es[0].isIntersecting && !on) { on = true; loop(); } else if (!es[0].isIntersecting) { on = false; run++; } }, { threshold: 0.3 }).observe(win); else { on = true; loop(); }
+    var on = false, gen = 0;   // each visibility session gets its own generation, so an old loop can never resume
+    function loop(g) { if (!on || g !== gen) return; play().then(function () { return wait(3000); }).then(function () { if (on && g === gen) loop(g); }); }
+    if (hasIO) new IntersectionObserver(function (es) { if (es[0].isIntersecting && !on) { on = true; loop(++gen); } else if (!es[0].isIntersecting) { on = false; gen++; run++; } }, { threshold: 0.3 }).observe(win); else { on = true; loop(++gen); }
   };
 
   R.compare = function (o) {

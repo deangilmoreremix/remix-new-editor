@@ -166,6 +166,15 @@ try {
     return;
   }
 
+  // Partners page (/partners/): the homepage's sections with the partner program worked in and
+  // no pricing. Full page, no app shell, no sign-in.
+  if (initialPage === 'partners') {
+    const { default: PartnersPage } = await import('./components/partners/PartnersPage.jsx');
+    app.appendChild(await PartnersPage());
+    console.log('[App] Partners page rendered');
+    return;
+  }
+
   // No-spend preview of one Edit Studio app (/edit-preview?tool=app-<id>), shown in an iframe on the
   // Edit Studio guide page: the real tool UI with no app shell, no sign-in and nothing generated.
   if (initialPage.split(/[?#]/)[0].replace(/\/+$/, '') === 'edit-preview') {

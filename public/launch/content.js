@@ -272,7 +272,7 @@ window.LAUNCH_CONTENT = {
     sections: [
       { t: 'hero', eyebrow: 'Bundle, split payment',
         h1: 'Get every upgrade, every feature and *every bonus.*',
-        sub: 'Unlock everything today for ${payment}, then two more payments. Not a subscription.',
+        sub: 'Unlock everything today with a first payment of ${payment}. Not a subscription.',
         pills: ['All upgrades included', 'Exclusive bonuses', '{payments} easy payments, not a subscription'] },
       { t: 'pay', title: '{payments} easy *payments.*', sub: 'Get the complete SmartVideo AI bundle without paying everything upfront.' },
       { t: 'stack', eyebrow: 'Here is everything', title: 'You are *getting.*', extras: [['2,500 creation credits unlocked instantly', 0], ['All included workflows, training and bonuses', 0], ['Commercial license included', 0]], compact: true },
