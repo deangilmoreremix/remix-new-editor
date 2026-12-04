@@ -52,9 +52,11 @@ the proxy now answers `410`).
 - A Pod has no request-timeout or autoscaler setting. The Netlify proxy gives up after 24 s.
 
 ## Deploy
-1. Create the secrets (values come from you; never paste them into a chat):
+1. Create the secrets (values come from you; never paste them into a chat). Make the gate secret once and keep it in
+   your password manager, because Netlify needs the same value:
    ```bash
-   beam secret create DIRECTOR_GATE_SECRET "$(openssl rand -hex 32)"   # the same value goes into Netlify
+   DIRECTOR_GATE_SECRET="$(openssl rand -hex 32)"
+   beam secret create DIRECTOR_GATE_SECRET "$DIRECTOR_GATE_SECRET"
    beam secret create VIDEO_DB_API_KEY <your VideoDB key>
    beam secret create OPENAI_API_KEY <your OpenAI key>
    beam secret create SERVER_SECRET_KEY "$(openssl rand -hex 32)"
@@ -66,7 +68,11 @@ the proxy now answers `410`).
 3. From the repository root: `beam deploy apps/director/beam/app.py:pod`
 4. Record the new address in `public.service_endpoints` as `director-backend` (the proxy reads it at request time;
    `DIRECTOR_API_URL` in Netlify still wins when set). The address changes on every deploy.
-5. Check it: `GET <url>/health` returns `200 {"status":"ok", ...}`; `GET <url>/session` without the headers returns `401`.
+5. The videoagent backend (`backend/server.js`, the agents the /director and /video-agent pages run) needs its own
+   secret, `VIDEOAGENT_PASS_SECRET` (at least 32 characters, also made once with `openssl rand -hex 32`). Set the same
+   value on that backend and in Netlify (scope including Functions). Netlify's `/api/director-pass` signs a 5-minute
+   pass with it for buyers, and the backend refuses agent runs without one (503 when the secret is missing).
+6. Check it: `GET <url>/health` returns `200 {"status":"ok", ...}`; `GET <url>/session` without the headers returns `401`.
 
 Data (SQLite sessions) lives on the `director-data` disk at `/data`. Beam's docs do not say how a request to a
 scaled-to-zero Pod behaves, so the first request after idle may wait while it boots, or fail after the proxy's 24 s.
