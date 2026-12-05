@@ -20,6 +20,10 @@ re-check its notices and keep any required attribution and distribution terms.
 
 `apps/agentsdr/` contains AgentSDR from https://github.com/Kandid-ai/AgentSDR, licensed under the MIT License (copy in `apps/agentsdr/LICENSE`). See `apps/agentsdr/UPSTREAM.md`.
 
+## Beam (backend hosting)
+
+The Director backend (`apps/director/beam/`) and AgentSDR (`apps/agentsdr/beam/`) run as Beam Pods — serverless containers on https://beam.cloud. Beam is a proprietary platform; its use is governed by Beam's Terms of Service. The container images are built from each app's `beam/Dockerfile` and deployed with `beam deploy <app.py>:pod`.
+
 ## Warmbly dashboard
 
 `apps/warmbly-web/` contains the dashboard from https://github.com/warmbly/warmbly, licensed under the Apache License 2.0 (copy in `apps/warmbly-web/LICENSE`). See `apps/warmbly-web/UPSTREAM.md` for the source commit and the local changes.
