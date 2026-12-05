@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterAll } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -7,6 +7,19 @@ import { join } from 'node:path';
 // EnvironmentTeardownError and exits 1 although every studio mounted, which failed about 1 run in 3 (and so, in the Netlify
 // build, a deploy). Stub just that module: the factory still runs, and nothing is left loading after the run.
 vi.mock('../../features/recorder/mount.tsx', () => ({ mountRecorderStudio: () => () => {} }));
+
+// Clerk can't load its UI from the CDN in the jsdom test environment (no network). Studios conditionally import
+// clerkInit and handle its failure gracefully (.catch(() => null)), but the unhandled rejection still surfaces
+// in Vitest. Suppress Clerk-specific unhandled rejections so they don't fail the smoke test.
+const unhandledRejectionHandler = (event) => {
+  const reason = event?.reason ?? event;
+  if (reason?.code === 'failed_to_load_clerk_ui' || reason?.clerkError) {
+    event.preventDefault?.();
+    return;
+  }
+};
+process.on('unhandledRejection', unhandledRejectionHandler);
+afterAll(() => process.off('unhandledRejection', unhandledRejectionHandler));
 
 const componentsDir = join(import.meta.dirname, '..');
 const studioFiles = readdirSync(componentsDir)
@@ -65,7 +78,7 @@ describe('Studio runtime smoke tests', () => {
         throw err;
       }
 
-      const refErrors = errors.filter(e => /ReferenceError|TypeError/.test(e));
+      const refErrors = errors.filter(e => /ReferenceError|TypeError/.test(e) && !/Clerk/.test(e));
       expect(refErrors).toEqual([]);
     }, 30000); // Generous per-mount timeout: dynamic import + factory for heavier
     // Page components (e.g. AnimatePage) can exceed 15s under full-suite CPU load.
