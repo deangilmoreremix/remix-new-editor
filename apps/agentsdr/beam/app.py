@@ -28,8 +28,6 @@ pod = Pod(
     disks=[DurableDisk(name="agentsdr-data", size="20Gi", mount_path="/data")],
     secrets=SECRETS,
     env={"APP_URL": APP_URL},
-    # Always on (owner decision, 2026-12-04): campaigns, follow-ups and Gmail watch renewals run inside the app, so the pod
-    # never sleeps. About $32 a month on the shared tier, priced into the SmartAgentSDR plan. -1 is Beam's "never spin down".
-    keep_warm_seconds=-1,
+    # Not kept warm: scales to zero when idle and cold-starts on the next request. Never always-on.
     authorized=False,  # the browser reaches it directly (agentsdr.smartvid.app); AgentSDR has its own sign-in
 )
