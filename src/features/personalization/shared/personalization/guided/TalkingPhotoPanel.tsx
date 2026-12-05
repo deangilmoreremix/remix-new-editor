@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Smile } from 'lucide-react'
+import { ModalVideoViewer } from './ModalVideoViewer'
 import { C, badgeStyle, hintStyle, inputStyle, labelStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { FaceTrackingEngine, createMediaPipeDetector, type FaceAssessment, type TrackedFace } from '../localAI/face/FaceTrackingEngine'
 import { AUDIO2FACE, AudioToFaceEngine, createOrtRunner, fetchModelBytes } from '../localAI/face/AudioToFaceEngine'
@@ -126,7 +127,7 @@ export function TalkingPhotoPanel({ defaultOpen = false }: { defaultOpen?: boole
           </div>
           {videoUrl && (
             <div data-testid="talking-result" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <video src={videoUrl} controls style={{ maxWidth: '100%', borderRadius: 8 }} />
+              <ModalVideoViewer src={videoUrl} autoplay={false} loop={false} maxHeight="50vh" ariaLabel="Talking photo video" />
               <a data-testid="talking-download" href={videoUrl} download="talking-photo.webm" style={{ ...hintStyle, color: C.cyan }}>Download video (WebM)</a>
             </div>
           )}

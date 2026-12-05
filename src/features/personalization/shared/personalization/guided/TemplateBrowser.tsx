@@ -55,6 +55,7 @@ import {
 import { C, badgeStyle, hintStyle, inputStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle, softPanelStyle, tileStyle } from './tokens'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { CardPreviewVideo } from './CardPreviewVideo'
+import { ModalVideoViewer } from './ModalVideoViewer'
 
 /** Map a category key to a small lucide icon so the tab bar reads at a glance. */
 const CATEGORY_ICONS: Record<MotionCategoryKey, React.ComponentType<{ size?: number; color?: string }>> = {
@@ -443,7 +444,8 @@ function TemplateCard({
     <div
       data-testid="motion-template-card"
       data-template-id={template.id}
-      style={{ ...tileStyle(active), display: 'flex', flexDirection: 'column', gap: 8 }}
+      // The selected card hosts the viewer, so it takes the whole row and the viewer's tools have room.
+      style={{ ...tileStyle(active), display: 'flex', flexDirection: 'column', gap: 8, ...(showPlayer ? { gridColumn: '1 / -1' } : null) }}
     >
       {showPlayer ? (
         <MotionTemplatePlayer template={template} src={clip!} poster={poster} />
@@ -562,21 +564,16 @@ function MotionTemplatePlayer({
   src: string
   poster: string | null
 }): React.JSX.Element {
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const host = useRef<HTMLDivElement>(null)
   const [attempt, setAttempt] = useState(0)
   const [failed, setFailed] = useState(false)
   const [loadingSlow, setLoadingSlow] = useState(false)
 
   useEffect(() => {
-    const el = videoRef.current
-    if (el) {
-      const play = el.play()
-      if (play && typeof play.catch === 'function') play.catch(() => {})
-    }
     setFailed(false)
     setLoadingSlow(false)
     const deadline = setTimeout(() => {
-      const video = videoRef.current
+      const video = host.current?.querySelector('video')
       // Metadata still absent after the grace period — surface the hint but
       // keep the clip loading (a cold upstream can legitimately take longer).
       if (video && video.readyState < HTMLMediaElement.HAVE_METADATA && !video.error) {
@@ -627,38 +624,25 @@ function MotionTemplatePlayer({
   }
 
   return (
-    <div style={{ position: 'relative', width: '100%' }}>
-      <video
+    <div ref={host} style={{ position: 'relative', width: '100%' }}>
+      {/* The shared viewer (picture, captions, zoom, speed, capture...), as everywhere a plain video plays in the modal. */}
+      <ModalVideoViewer
         key={attempt}
-        ref={videoRef}
-        data-testid="motion-template-player"
-        data-template-id={template.id}
         src={src}
-        poster={poster ?? undefined}
-        muted
-        playsInline
-        loop
-        autoPlay
-        controls
+        poster={poster}
+        maxHeight="50vh"
+        ariaLabel={`${template.nameEn || template.name} preview`}
+        videoTestId="motion-template-player"
+        videoAttributes={{ 'data-template-id': template.id }}
         onError={() => setFailed(true)}
-        onLoadedMetadata={() => setLoadingSlow(false)}
-        onCanPlay={() => setLoadingSlow(false)}
-        style={{
-          width: '100%',
-          aspectRatio: '16 / 9',
-          objectFit: 'contain',
-          borderRadius: 8,
-          display: 'block',
-          background: '#000',
-        }}
+        onReady={() => setLoadingSlow(false)}
       />
       {loadingSlow && (
         <div
           data-testid="motion-template-loading-slow"
           style={{
-            position: 'absolute',
-            bottom: 8,
-            left: 8,
+            // Below the viewer, so it never covers the viewer's controls.
+            marginTop: 6,
             display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
