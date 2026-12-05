@@ -5,7 +5,14 @@
  * `${SUPABASE_URL}/auth/v1/user` with the token. The endpoint returns the
  * user record (id, email, ...) if the JWT is valid.
  *
+ * Tokens minted by netlify/functions/supabase-token.js (Clerk session exchanged
+ * for an HS256 token signed with SUPABASE_JWT_SECRET) are not GoTrue sessions,
+ * so /auth/v1/user rejects them with a 400. When SUPABASE_JWT_SECRET is set,
+ * an HS256 token is verified locally first (signature, exp, aud) and the user
+ * id is its `sub`; any other token still goes to /auth/v1/user.
+ *
  * Environment variables:
+ *   - SUPABASE_JWT_SECRET  (optional)  verifies HS256 tokens locally
  *   - SUPABASE_URL         (required)  e.g. https://xxxx.supabase.co
  *   - SUPABASE_ANON_KEY    (recommended) sent as the `apikey` header
  *   - SUPABASE_SERVICE_KEY (optional)   used instead of the anon key when
@@ -27,6 +34,7 @@ import crypto from 'node:crypto';
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || '';
+const SUPABASE_JWT_SECRET = process.env.SUPABASE_JWT_SECRET || '';
 const AUTH_VERIFY_TIMEOUT_MS = Number(process.env.AUTH_VERIFY_TIMEOUT_MS || 5000);
 
 // Dev bypass: allows testing authenticated routes without a Supabase JWT.
@@ -53,7 +61,56 @@ function extractToken(req) {
   return token || null;
 }
 
+function decodeSegment(segment) {
+  const value = JSON.parse(Buffer.from(segment, 'base64url').toString('utf8'));
+  // A JWT header and payload are JSON objects; anything else is not a token this check can judge.
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('jwt segment is not an object');
+  return value;
+}
+
+// Verifies an HS256 token signed with SUPABASE_JWT_SECRET. Returns null when the
+// token is not HS256 (so the caller falls back to GoTrue), else a verdict.
+export function verifyLocalJwt(token, secret = SUPABASE_JWT_SECRET, nowSeconds = Math.floor(Date.now() / 1000)) {
+  if (!secret) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  let header;
+  let payload;
+  try {
+    header = decodeSegment(parts[0]);
+    payload = decodeSegment(parts[1]);
+  } catch {
+    return null;
+  }
+  if (!header || header.alg !== 'HS256') return null;
+  const expected = crypto.createHmac('sha256', secret).update(`${parts[0]}.${parts[1]}`).digest();
+  const given = Buffer.from(parts[2], 'base64url');
+  if (given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) {
+    return { ok: false, status: 401, reason: 'local jwt: bad signature' };
+  }
+  if (typeof payload.exp !== 'number' || payload.exp <= nowSeconds) {
+    return { ok: false, status: 401, reason: 'local jwt: expired' };
+  }
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!aud.includes('authenticated')) {
+    return { ok: false, status: 401, reason: 'local jwt: wrong audience' };
+  }
+  if (typeof payload.sub !== 'string' || !payload.sub) {
+    return { ok: false, status: 401, reason: 'local jwt: no subject' };
+  }
+  // netlify/functions/guest-token.js signs anonymous guests with the same secret and audience. A guest is not a
+  // signed-in user (GoTrue never knew them either), so this check must not let them through.
+  if (payload.guest === true || payload.sub.startsWith('guest_')) {
+    return { ok: false, status: 401, reason: 'local jwt: guest token' };
+  }
+  // sv_paid: netlify/functions/supabase-token.js sets it for buyers of SmartVideo full access (Clerk Billing or legacy).
+  // Kept for routes that read it; SmartVidDownloader (services/vidbeeProxy.js) does not: it is free for every signed-in user.
+  return { ok: true, user: { id: payload.sub, email: payload.email || null, paid: payload.sv_paid === true } };
+}
+
 async function verifySupabaseToken(token) {
+  const local = verifyLocalJwt(token);
+  if (local) return local;
   if (!SUPABASE_URL) {
     return { ok: false, status: 500, reason: 'SUPABASE_URL not configured' };
   }

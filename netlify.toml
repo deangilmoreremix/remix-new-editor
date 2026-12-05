@@ -258,6 +258,10 @@
 # (header rules below are merged, not overridden, so a rule can't do it).
 # Video landing pages (/p/<slug>) work the same way via
 # netlify/edge-functions/page-meta.js (link-preview tags; framing only for ?embed=1).
+# SmartVidDownloader (/vidbee/*, /api/vidbee/*): netlify/edge-functions/vidbee-guard.js answers
+# requests without a session cookie or sign-in token itself (401), so they never wake the Beam
+# pods; set DOWNLOADER_DISABLED=1 in the site's environment to switch the downloader off (503).
+# The proxy to Beam stays in public/_redirects and applies after the function.
 
 # Security headers
 [[headers]]
