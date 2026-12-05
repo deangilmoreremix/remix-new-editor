@@ -110,9 +110,18 @@ Storyboard Studio has two stages. In the first stage ('Describe your storyboard'
 - Frame image generation for one frame, all frames ('Generate all frames' / 'Stop'), and 'Retry failed'.
 - Toolbar: project name box, Save, Load, Export menu, '+ Add frame', Undo, Redo, Layout, model button, aspect ratio button, 'Send to video studio', Thumbnail, Personalize, and a tools menu.
 - Generation settings panel: Negative prompt, Guidance scale, Steps, Seed and 'Use the previous frame as a reference'.
-- Timeline strip showing the total length and each frame's shot, camera and seconds.
+- Timeline strip showing the total length and each frame's shot, camera and seconds; drag a frame's right edge to change its length (1 to 60 seconds).
 - Compare frames overlay (choose two frames side by side).
 - Autosave after you have saved or loaded a project, and keyboard shortcuts Ctrl+S, Ctrl+Z, Ctrl+Shift+Z.
+- Model button and aspect ratio button (text-to-image models) with settings that follow the model.
+- Reference image per frame by upload, library or Pexels ('Browse a reference frame from Pexels').
+- Drag frame cards to reorder; click a generated image for a full-screen preview.
+- GTM Boost (whole board) and '🎯 Enhance' (single frame).
+- Tools menu also holds Recipes and Prompts.
+- Clickable Timeline strip that jumps to the frame.
+- 'Publish' button on each frame card.
+- Brief helpers: 'or build the frames by hand', 'Edit brief', 'New storyboard', folded 'How it works'.
+- Signed-in projects sync to your account (Save, Load, Delete, cloud marker and sync status), with a prompt before overwriting a copy changed on another device.
 
 ## Modes
 
@@ -194,13 +203,13 @@ A collapsed 'Generation settings' panel. 'Negative prompt' (example: blurry, tex
 
 ### Save, Load and Export
 
-Type a name in 'Project name' and press Save (Ctrl+S) or Load. Saved boards are listed under 'Saved storyboards' with an Open button. Export menu: 'PDF shot sheet', 'CSV shot list', 'JSON'. The PDF opens in a new window ('Popup blocked. Please allow popups to export PDF.' if blocked).
+Type a name in 'Project name' and press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, when you are signed in, to your account too. Saved boards are listed under 'Saved storyboards' with an Open button, and ones that are in your account are marked with a cloud (☁). Load opens the newer of the device copy and the account copy. Delete asks for confirmation and removes the project from this device and your account. A small status next to the buttons says what sync is doing ('☁ Synced', '☁ N in your account', 'Sign in to sync across devices', 'Saved on this device only', 'Offline: saved on this device'). Export menu: 'PDF shot sheet', 'CSV shot list', 'JSON'. The PDF opens in a new window ('Popup blocked. Please allow popups to export PDF.' if blocked).
 
-**Why use it:** Keep and share your plan.
+**Why use it:** Keep your plan, pick it up on another device, and share it.
 
-**You need:** A project name; frames to export ('Nothing to export yet. Generate a storyboard first.').
+**You need:** A project name; frames to export ('Nothing to export yet. Generate a storyboard first.'). Sign in to sync to your account.
 
-**Watch out:** Projects are saved in your browser. If storage is full or blocked: 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved "name" without N large image(s). Export a PDF to keep them.').
+**Watch out:** Account sync needs you to be signed in and online; otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards. Generated images that come back as inline data (for example from OpenAI) are not uploaded: the toast tells you how many stay on this device only. If storage is full or blocked: 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved "name" on this device without N large image(s). Export a PDF to keep them.').
 
 ### Layout, Undo and Redo
 
@@ -231,6 +240,116 @@ In the tools menu choose '⚖ Compare frames' to open an overlay where you selec
 **You need:** A generated image on the frame to animate ('Generate this frame first, then animate it.').
 
 **Watch out:** If browser storage is blocked: 'Could not pass the frame along (browser storage is blocked).'
+
+### Model and aspect ratio buttons
+
+Two buttons in the toolbar open pickers: the model button opens a searchable list of text-to-image models, and the aspect ratio button opens an 'Aspect Ratio' list. Choosing a model whose ratios do not include the current one switches the ratio to the model's first ratio, and the Generation settings panel updates to what that model supports.
+
+**Why use it:** Choose the look and shape of every frame image.
+
+**You need:** None. A model and ratio are preselected.
+
+**Watch out:** The same model and ratio are used for every frame you draw.
+
+### Frame reference image
+
+Each frame card has a reference-image button (upload or library) and a stock-photo button (tooltip 'Browse a reference frame from Pexels', window 'Select Reference Frame'). The chosen picture shows as a small thumbnail with a red remove button (tooltip 'Remove reference'). Pexels picks show a photo credit.
+
+**Why use it:** Guide one frame with a picture you like.
+
+**You need:** One image per frame.
+
+**Watch out:** Only one reference image per frame. It is sent with the frame when the model accepts references.
+
+### Drag to reorder and open a frame full screen
+
+Besides the move earlier / later arrows you can drag a frame card onto another card to move it there (drag from the card edge, not from inside a text box). Clicking a generated frame image opens it in a full-screen preview.
+
+**Why use it:** Reorder the story quickly and inspect a drawing in detail.
+
+**You need:** At least two frames to reorder.
+
+**Watch out:** Reordering can be undone with Undo.
+
+### GTM Boost and per-frame Enhance
+
+The Tools menu item '🎯 GTM Boost' opens the go-to-market concept window; the result is applied as the concept in front of every frame you generate afterwards (toast 'GTM concept will be applied to every frame you generate.'). Each frame also has '🎯 Enhance' (it changes to '🎯 Enhanced' once applied) that does the same for that one frame.
+
+**Why use it:** Make frames follow a marketing concept without rewriting each description.
+
+**You need:** A description is used as the base.
+
+**Watch out:** Enhanced text is used when the frame image is drawn; it does not replace the 'What we see' text.
+
+### Tools menu: Recipes and Prompts
+
+The '⋮ Tools' menu lists '🎯 GTM Boost', '📋 Recipes', '📚 Prompts' and '⚖ Compare frames'. Recipes opens the Recipes window for Storyboard; Prompts opens the prompt gallery and puts the chosen prompt into the story box.
+
+**Why use it:** Start from a saved recipe or a ready-made prompt.
+
+**You need:** None.
+
+**Watch out:** Prompts fill the story box only; press 'Generate storyboard' to use them.
+
+### Thumbnail and Personalize
+
+'🖼 Thumbnail' opens the thumbnail creator (using the current aspect ratio, image output); applying one stores it as the custom thumbnail for Storyboard Studio and it is passed along when frames are drawn. 'Personalize' lets you pick an active contact profile whose tokens in frame text are replaced when frames are drawn.
+
+**Why use it:** Add a cover image or make the board personal to one contact.
+
+**You need:** Optional.
+
+**Watch out:** Both are optional extras.
+
+### Timeline strip
+
+Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds, with its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it. Drag a block's right edge ('Drag a frame's right edge to change its length, or focus the edge and use ← →') to change that frame's length in whole seconds; the card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge (it is a slider labelled 'Frame N length') and press the arrow keys (Shift = 5 seconds), Home or End.
+
+**Why use it:** Retime frames visually and jump to a frame.
+
+**You need:** At least one frame.
+
+**Watch out:** A frame can be 1 to 60 seconds. One drag is one Undo step. Long storyboards scroll sideways inside the strip.
+
+### Publish a frame
+
+The 'Publish' button on a frame card opens the Publish to Social dialog with that frame's image.
+
+**Why use it:** Share a single frame.
+
+**You need:** A generated image ('Generate this frame first.').
+
+**Watch out:** Publishes the still image only, not the whole board.
+
+### Brief helpers: build by hand, Edit brief, New storyboard, How it works
+
+Under the Generate button the link 'or build the frames by hand' starts a board with one blank Wide Shot frame. Once a board exists the brief collapses to a summary with 'Edit brief' and 'New storyboard' buttons. A folded 'How it works' section explains the steps, and an attachment toolbar next to the story box uploads references (toast 'Reference uploaded'). 'Saved storyboards' with an Open button lists your saved projects.
+
+**Why use it:** Skip AI planning, change the brief, or start over.
+
+**You need:** None.
+
+**Watch out:** Whether attachments added at the brief stage are used when planning is not confirmed in the code read.
+
+### Autosave and keyboard shortcuts
+
+Once a project has a name (after Save or Load), edits are saved automatically about 1.5 seconds after you stop. Ctrl+S (or Cmd+S) saves, Ctrl+Z undoes, Ctrl+Shift+Z or Ctrl+Y redoes (undo and redo are left to the text box while you are typing in one), and Escape closes the Compare frames overlay.
+
+**Why use it:** Keep work safe and move faster.
+
+**You need:** A project name for autosave.
+
+**Watch out:** Saved projects live in browser storage.
+
+### Account sync across devices
+
+When you are signed in, saving a storyboard also stores it in your account, and autosave follows about 8 seconds after your last edit for a project you have saved or loaded. If the same project was changed on another device, Save asks 'This storyboard was changed on another device. Overwrite the cloud copy with this version?' and autosave simply pauses with 'Cloud copy changed elsewhere. Press Save to choose.' Your device copy is never lost. The Delete button removes the project from both places; if the account copy cannot be removed, nothing is deleted.
+
+**Why use it:** Continue a storyboard on another computer or phone and keep a backup outside the browser.
+
+**You need:** Being signed in, and a project name.
+
+**Watch out:** Signed out or offline you get 'Sign in to sync across devices' or 'Offline: saved on this device' and local saving keeps working. If cloud sync has not been switched on for the app yet, the studio says 'Cloud sync is not set up yet (saved on this device)'. Inline generated images are not synced.
 
 ## How to use it
 
@@ -339,7 +458,7 @@ Open the Export menu: PDF shot sheet, CSV shot list or JSON.
 
 **Where is my project saved?**
 
-In your browser's storage after you press Save or Load a named project. Export to keep a copy.
+On this device in your browser's storage after you press Save or Load a named project. When you are signed in it is also saved to your account (marked with a cloud) so you can open it on another device. Export to keep a copy.
 
 **What are the shot and camera choices?**
 

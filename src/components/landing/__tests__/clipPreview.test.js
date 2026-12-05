@@ -26,6 +26,11 @@ describe('studio clip previews', () => {
     expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
   });
 
+  it('serves the clips listed under local in the manifest from the site, next to the Timeline Editor one', () => {
+    expect(clipUrl('smartagentsdr')).toBe('/guides/smartagentsdr/clip.mp4');
+    expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
+  });
+
   it('plays a muted looping inline clip on start and pauses on stop, creating it once', () => {
     const t = tile(CLIPS.slugs[0]);
     startClip(t); startClip(t);

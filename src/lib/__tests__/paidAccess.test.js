@@ -52,6 +52,15 @@ describe('SmartVideo full access', () => {
     expect(document.querySelector('[data-upgrade]')).toBeNull();
   });
 
+  it('a product sold on its own shows its own heading and pitch', async () => {
+    const done = UpgradePrompt({ clerk: clerkWith({ plan: false }), title: 'Unlock SmartAgentSDR', pitch: 'Sold on its own.' });
+    expect(document.querySelector('[role="dialog"]').getAttribute('aria-label')).toBe('Unlock SmartAgentSDR');
+    expect(document.body.textContent).toContain('Sold on its own.');
+    expect(document.body.textContent).not.toContain('Unlock SmartVideo full access');
+    document.querySelector('[aria-label="Close"]').click();
+    expect(await done).toBe(false);
+  });
+
   it('signed out: asks to sign in; without the pricing table: says so', async () => {
     const out = clerkWith({ user: null });
     const a = UpgradePrompt({ clerk: out });

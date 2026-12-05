@@ -4,7 +4,9 @@
 
 ## What this lesson covers
 
-- Calendar tab: 'Content Calendar' placeholder
-- Publish tab: 'Publish to Social' button that opens the Publish to Social window (posts right away)
-- Analytics tab: 'Analytics' placeholder
+- Calendar tab: your scheduled posts grouped by day with status, errors and links
+- Schedule tab: opens the Publish to Social window in schedule mode
+- Analytics tab: counts of scheduled, published and failed posts
+- Cancel a post that has not started publishing
+- The AI thumbnail you pick is applied to the post (Instagram cover, or the YouTube thumbnail after upload)
 - The studio tour video, screenshots and a first-run checklist.

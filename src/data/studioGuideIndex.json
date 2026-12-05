@@ -345,6 +345,14 @@
         "thumbnail": "/guides/smart-video-viral/overview.webp"
       },
       {
+        "slug": "smartagentsdr",
+        "name": "SmartAgentSDR",
+        "route": "agentsdr",
+        "shortDescription": "Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM.",
+        "features": 14,
+        "thumbnail": "/guides/smartagentsdr/overview.webp"
+      },
+      {
         "slug": "smartwarmupai",
         "name": "SmartWarmupAI",
         "route": "smartwarmupai",

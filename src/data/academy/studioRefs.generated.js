@@ -155,7 +155,7 @@ export const STUDIO_LESSON_REFS = {
  "find-my-brand": {
   "track": "20-brand-and-campaigns",
   "lesson": "05-find-my-brand",
-  "why": "Full lesson with the tour video and screenshots: Free: paste a website and pull its logo, photos and branding."
+  "why": "Full lesson with the tour video and screenshots: Free: paste a website, pull its logo, colors and images, then make a video."
  },
  "personalizer": {
   "track": "20-brand-and-campaigns",
@@ -225,22 +225,27 @@ export const STUDIO_LESSON_REFS = {
  "smart-video-scheduler": {
   "track": "21-agents-and-automation",
   "lesson": "13-smart-video-scheduler",
-  "why": "Full lesson with the tour video and screenshots: Page with Calendar, Publish and Analytics tabs (preview). The Publish tab opens Publish to Social."
+  "why": "Full lesson with the tour video and screenshots: Schedule posts to YouTube, TikTok and Instagram and see them on a calendar."
  },
  "smartwarmupai": {
   "track": "21-agents-and-automation",
   "lesson": "14-smartwarmupai",
   "why": "Full lesson with the tour video and screenshots: Warm up mailboxes, send cold email sequences and handle replies."
  },
+ "agentsdr": {
+  "track": "21-agents-and-automation",
+  "lesson": "15-smartagentsdr",
+  "why": "Full lesson with the tour video and screenshots: Find leads, enrich them, run email, LinkedIn and WhatsApp outreach, and manage replies in an AI CRM."
+ },
  "zackd": {
   "track": "21-agents-and-automation",
-  "lesson": "15-zack-d-studio",
+  "lesson": "16-zack-d-studio",
   "why": "Full lesson with the tour video and screenshots: One question to a finished short video: script, characters, keyframes, clips and final cut."
  },
  "apps": {
   "track": "22-getting-started-and-library",
   "lesson": "01-apps",
-  "why": "Full lesson with the tour video and screenshots: Searchable grid of all 26 tools. Pick one to open it."
+  "why": "Full lesson with the tour video and screenshots: Searchable grid of all 35 tools. Pick one to open it."
  },
  "explore": {
   "track": "22-getting-started-and-library",
@@ -255,7 +260,7 @@ export const STUDIO_LESSON_REFS = {
  "academy": {
   "track": "22-getting-started-and-library",
   "lesson": "04-smart-video-academy",
-  "why": "Full lesson with the tour video and screenshots: Learn AI creator skills in 23 tracks, 128 lessons and 138 templates, then jump into SmartVideo studios to mak…"
+  "why": "Full lesson with the tour video and screenshots: Learn AI creator skills in 24 tracks, 134 lessons and 138 templates, then jump into SmartVideo studios to mak…"
  },
  "library": {
   "track": "22-getting-started-and-library",
@@ -573,7 +578,12 @@ export const STUDIO_APPS_DATA = {
     "app_name": "SmartWarmupAI",
     "pageId": "smartwarmupai"
    },
-   "21-agents-and-automation::15-zack-d-studio": {
+   "21-agents-and-automation::15-smartagentsdr": {
+    "app_id": "studio-agentsdr",
+    "app_name": "SmartAgentSDR",
+    "pageId": "agentsdr"
+   },
+   "21-agents-and-automation::16-zack-d-studio": {
     "app_id": "studio-zackd",
     "app_name": "Zack D Studio",
     "pageId": "zackd"
