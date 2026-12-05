@@ -56,7 +56,7 @@ export type PersonalizationAccessMode = 'anonymous' | 'authenticated'
 
 export interface BusinessDiscoveryRecord {
   id: string
-  source: 'OPENSTREETMAP'
+  source: 'OPENSTREETMAP' | 'GOOGLE_MAPS' | 'CSV_IMPORT'
   osmType?: 'node' | 'way' | 'relation'
   osmId?: string
   name: string
@@ -98,6 +98,14 @@ export interface BusinessDiscoveryRecord {
   videoOpportunity?: { hasPromoVideo: boolean | 'unknown'; signals: string[] }
   websiteStatus: 'confirmed' | 'unknown' | 'not_found_after_research'
   verificationStatus: 'unverified' | 'researching' | 'verified'
+  /** Google Maps / CSV enrichment (all optional, additive). */
+  rating?: number
+  reviewCount?: number
+  placeUrl?: string
+  /** How the business's listed website presents: a real site, a social page, a directory listing, or none. */
+  websiteType?: 'legit_website' | 'social_media' | 'directory_listing' | 'no_website'
+  /** Every source that contributed to this record after merging. */
+  sources?: Array<'OPENSTREETMAP' | 'GOOGLE_MAPS' | 'CSV_IMPORT'>
   rawSource?: Record<string, unknown>
 }
 
@@ -174,6 +182,8 @@ export type AssetRole =
   | 'background_reference'
   | 'audio_reference'
   | 'saved_reference'
+  /** A Full Body Recast result: the client's person performing in a source clip. */
+  | 'presenter_video'
 
 export interface PersonalizationAsset {
   id: string
@@ -205,6 +215,8 @@ export interface PersonalizationAsset {
     outputFormat?: 'png' | 'jpeg' | 'webp'
     outputCompression?: number | null
     inputFidelity?: 'high' | 'low'
+    /** Full Body Recast: the performance clip it was made from (its sound). */
+    sourceUrl?: string
   }
   visionAnalysis?: PersonalizationVisionAnalysis
   visionValidation?: PersonalizationVisionValidation
@@ -225,6 +237,8 @@ export interface AssetLibrary {
   ctaGraphic: PersonalizationAsset | null
   audio: PersonalizationAsset[]
   savedReferences: PersonalizationAsset[]
+  /** Full Body Recast videos made in Advanced Editing (newest last). */
+  presenterVideos?: PersonalizationAsset[]
 }
 
 export const EMPTY_ASSET_LIBRARY: AssetLibrary = {
@@ -415,6 +429,9 @@ export interface SharedMediaEntry {
   outputUrls: string[]
   outputType: string
   clientId?: string
+  /** The saved video is the generated clip without the on-video layers
+   *  (the layered version could not be stored). */
+  layersMissing?: boolean
   createdAt: string
 }
 
@@ -524,6 +541,14 @@ export interface BusinessResearchResult {
     logoUrl?: string
     imageUrls: string[]
   }
+  /** The site's brand palette (`#rrggbb`), mirrors researchProvider.ts. */
+  brandColors?: {
+    primary?: string
+    accent?: string
+    palette?: string[]
+  }
+  /** The homepage's readable content as Markdown (≤ 8,000 chars). */
+  pageMarkdown?: string
 }
 
 export interface DiscoveredAsset {
@@ -642,3 +667,9 @@ export type {
 export type GuidedStep = 1 | 2 | 3 | 4
 
 export type PersonalizationViewMode = 'simple' | 'advanced'
+
+/** The four tabs of the modal's Advanced Editing workspace. */
+export type AdvancedEditingTab = 'client' | 'assets' | 'recast' | 'create'
+
+/** The section (pill) shown inside each Advanced Editing tab. */
+export type AdvancedEditingSections = Record<AdvancedEditingTab, string>

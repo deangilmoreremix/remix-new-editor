@@ -10,6 +10,14 @@ export default [
       'out',
       'public/static/js/lamejs',
       'dist',
+      // vendored third-party source (RemotionUI, MIT), pinned and hashed in src/lib/remotionui/registry.lock.json
+      'src/lib/editor/remotion/remotionui/vendored',
+      // frozen upstream animation sources (verbatim copies, byte-checked by templates/__tests__/starfieldUpstreamIntegrity.test.tsx)
+      'src/features/personalization/shared/personalization/templates/_upstream',
+      // vendored third-party template repos (MIT), pinned by commit in src/lib/templates/lock.json
+      'src/lib/editor/remotion/templates/free',
+      'src/lib/editor/remotion/templates/video',
+      'src/lib/editor/remotion/templates/rve',
     ],
   },
   js.configs.recommended,
@@ -289,6 +297,21 @@ export default [
       'no-irregular-whitespace': 'off',
       'no-control-regex': 'off',
       'no-useless-escape': 'off',
+    },
+  },
+  {
+    // One publish modal. Studios open it with openSocialPublish() (src/lib/socialPublishHelpers.js); they must not import or
+    // re-implement a publish modal. components/modals/SocialPublishModal.jsx is the live modal (registered in
+    // lib/constants/modals.js) and components/modals/SocialPublisherModal.jsx is the unrelated legacy campaign tool.
+    // Static imports only: ESLint's no-restricted-imports does not see dynamic import().
+    files: ['src/**/*.{js,jsx,ts,tsx}'],
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['**/modals/SocialPublishModal', '**/modals/SocialPublishModal.*', '**/modals/SocialPublisherModal', '**/modals/SocialPublisherModal.*'],
+          message: 'Do not import a publish modal directly. Call openSocialPublish() from src/lib/socialPublishHelpers.js.',
+        }],
+      }],
     },
   },
 ];

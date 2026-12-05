@@ -1,9 +1,7 @@
 import { NextRequest, NextResponse } from '../../../../../shims/next-server'
 import { auth } from '../../../../../shims/clerk-server'
-import {
-  getDiscoveryJobForUser,
-  updateDiscoveryJob,
-} from '../../../../../src/server/discoveryJobs'
+import { updateDiscoveryJob } from '../../../../../src/server/discoveryJobs'
+import { loadJobForCaller } from '../../../../../src/server/discoveryJobAccess'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '../../../../../src/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '../../../../../src/server/discoveryJobResponse'
 
@@ -25,18 +23,16 @@ export async function GET(req: NextRequest) {
 
   const { userId } = await auth()
 
-  // Discovery is FREE, so an anonymous caller may poll its own job — but the
-  // scope is the caller's identity, exactly as the POST handler scopes it:
-  // the signed-in user's id, else `anon-<client ip>`, else plain `anon`.
-  // There is deliberately NO unscoped fallback: a job that belongs to another
-  // user, or to another anonymous caller, is not found (404).
+  // Discovery is FREE, so an anonymous caller may poll its job. A signed-in
+  // user's job is scoped to that user's id; an anonymous job is found by its
+  // id (see loadJobForCaller). A job that belongs to another signed-in user is
+  // not found (404).
   const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || undefined
   const jobOwnerId = userId || (clientIp ? `anon-${clientIp}` : 'anon')
 
-  // Owner-scoped lookup: a job that belongs to another user is not found.
-  let job: Awaited<ReturnType<typeof getDiscoveryJobForUser>>
+  let job: Awaited<ReturnType<typeof loadJobForCaller>>
   try {
-    job = await withDbTimeout(getDiscoveryJobForUser(jobId, jobOwnerId))
+    job = await withDbTimeout(loadJobForCaller(jobId, jobOwnerId))
   } catch (err) {
     if (err instanceof DiscoveryDbTimeoutError) {
       return NextResponse.json({ error: DISCOVERY_BUSY_MESSAGE }, { status: 503, headers: { 'Retry-After': '60' } })
@@ -62,7 +58,7 @@ export async function GET(req: NextRequest) {
       })
 
       if (updated === null) {
-        const current = await getDiscoveryJobForUser(job.id, jobOwnerId)
+        const current = await loadJobForCaller(job.id, jobOwnerId)
         if (current) {
           return NextResponse.json(buildDiscoveryJobResponse(current))
         }

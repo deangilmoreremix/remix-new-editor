@@ -237,7 +237,7 @@ export default function MaskEditor({ imageUrl, active, onMaskChange }: Props) {
       type="button"
       onClick={() => setTool(id)}
       className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-[10px] font-semibold"
-      style={{ background: tool === id ? C.cyanSoft : 'transparent', color: tool === id ? C.cyan : C.muted }}
+      style={{ background: tool === id ? 'transparent' : 'transparent', color: tool === id ? C.cyan : C.muted }}
     >
       {icon} {label}
     </button>
@@ -279,7 +279,7 @@ export default function MaskEditor({ imageUrl, active, onMaskChange }: Props) {
       </div>
 
       <p className="text-[10px] leading-4" style={{ color: C.muted }}>
-        Select the region you want SmartVideo GO AI to change. Brush, box, ellipse and lasso selections are converted into the transparent-alpha edit mask expected by the image-edit API; Erase removes areas from the selection.
+        Select the region you want SmartVid AI to change. Brush, box, ellipse and lasso selections are converted into the transparent-alpha edit mask expected by the image-edit API; Erase removes areas from the selection.
       </p>
     </div>
   )

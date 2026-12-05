@@ -3,6 +3,7 @@
 // lives: IndexedDB in the browser instead of files under CINEGEN_WEB_DATA_ROOT. It backs `project.*`, `db.*` and
 // `elements.{load,save}Library`, the same RPC methods CineGen's web server exposes (buildRpcHandlers).
 import { registerElectronApi } from './electron-shim';
+import { localBlobStore } from '@cinegen/lib/media/local-blob-store';
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/;
 const DB_NAME = 'remix-cinegen-web';
@@ -95,7 +96,7 @@ function createDefaultProjectState(name) {
         {
           id: videoTrackId,
           timeline_id: timelineId,
-          name: 'Video 1',
+          name: 'V1', // [remix] new projects start with four tracks (V1 V2 / A1 A2), as CineGen's own default timeline
           kind: 'video',
           color: '#4A90D9',
           muted: 0,
@@ -108,7 +109,7 @@ function createDefaultProjectState(name) {
         {
           id: audioTrackId,
           timeline_id: timelineId,
-          name: 'Audio 1',
+          name: 'A1',
           kind: 'audio',
           color: '#7ED321',
           muted: 0,
@@ -118,6 +119,8 @@ function createDefaultProjectState(name) {
           volume: 1,
           sort_order: 1,
         },
+        { id: crypto.randomUUID(), timeline_id: timelineId, name: 'V2', kind: 'video', color: '#4A90D9', muted: 0, solo: 0, locked: 0, visible: 1, volume: 1, sort_order: 2 },
+        { id: crypto.randomUUID(), timeline_id: timelineId, name: 'A2', kind: 'audio', color: '#7ED321', muted: 0, solo: 0, locked: 0, visible: 1, volume: 1, sort_order: 3 },
       ],
       clips: [],
       transitions: [],
@@ -364,6 +367,7 @@ const createLegacySnapshot = (state: any) => ({
   elements: state.elements,
   director: state.director ?? state.workflow?.director ?? EMPTY_DIRECTOR,
   sets: state.sets ?? state.workflow?.sets ?? [],
+  projectSchemaVersion: state.projectSchemaVersion ?? state.workflow?.projectSchemaVersion, // [remix] Fix E: versioned load migrations
 });
 
 /** Same method table as CineGen web's buildRpcHandlers (project / db / elements library). */
@@ -383,7 +387,7 @@ export function registerWebStore() {
     createProject: (name: unknown) => store.create(name),
     loadProject: (id: unknown) => store.load(id),
     saveProject: async (id: unknown, state: unknown) => { await store.save(id, state); },
-    deleteProject: (id: unknown) => store.delete(id),
+    deleteProject: async (id: unknown) => { await store.delete(id); void localBlobStore.removeProject(String(id)); }, // [remix] Fix B1
     closeProject: async () => {},
     updateProject: async (id: unknown, data: unknown) => { await store.patchProject(id, data); },
     insertAsset: (asset: unknown) => store.insertAsset(asset),

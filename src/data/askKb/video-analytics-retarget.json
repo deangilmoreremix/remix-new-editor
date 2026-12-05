@@ -1,0 +1,465 @@
+{
+  "id": "video-analytics-retarget",
+  "name": "Video Analytics & Retarget",
+  "route": "#/timeline",
+  "openRoute": "timeline",
+  "description": "Video Analytics & Retarget shows who watched a video you published and what they cared about. It records plays, watch time and completion, scores interest in the sections you map, raises alerts for high-interest viewers and suggests follow-up videos. Viewers stay anonymous.",
+  "shortDescription": "See who watched your published videos, what they cared about, and what to follow up on.",
+  "fullDescription": "Video Analytics & Retarget lives in the Timeline Editor (#/timeline). Its Project Manager has a Published & analytics tab where every published video is a card. Publishing gives a video a public link that records viewing. Analytics shows plays, unique viewers, completion rate, average watch time, clicks and leads. Retarget goes one step further: you map sections of the video to products, services, pricing or a call to action, and the sections a viewer watched become interest scores. Those scores raise alerts, fill the Audience view and turn into recommended follow-up videos. Everything is built from anonymous viewing sessions, not named people, and nothing is sent to anyone automatically.",
+  "bestFor": "Creators, marketers and agencies who publish videos to a link and want to know which parts people watch and what follow-up video to make next.",
+  "whenToUse": [
+    "You sent a video to prospects or customers and want to know whether it was watched, and how far.",
+    "You want to know which part of a video (a product, a service, pricing) viewers paid attention to.",
+    "You want an alert when a viewer shows strong interest, instead of checking stats by hand.",
+    "You want a suggested follow-up video based on what viewers actually watched."
+  ],
+  "whenToUseAnother": [
+    "Use Video Pages (the Video Pages button in a studio's action row, or My Video Pages in Library) when you want a branded landing page with a call to action and a lead form around the video.",
+    "Use Timeline Editor (#/timeline) editing tabs to change the video itself before you publish it.",
+    "Use Personalizer (#/personalizer) to make a separate video for each contact.",
+    "Use SmartVideo Studio (#/muapi-studio) or any studio to make the video first; a finished result has a Retarget button."
+  ],
+  "keyFeatures": [
+    "Publish any video file or link with Retarget turned on.",
+    "Plays, unique viewers, completion rate, average watch time, CTA clicks and leads.",
+    "Audience retention, engagement and heatmap views.",
+    "Map video sections to interests: product, service, offer, topic, pricing or call to action.",
+    "Interest scores built from what viewers actually watched, rewatched or clicked.",
+    "High-interest alerts with a threshold you choose.",
+    "Audience segments and a topic-interest chart.",
+    "Recommended follow-up videos, with the evidence for each one.",
+    "Turn on Retarget for a video you already published.",
+    "A Retarget button on finished video results in the studios and the SmartVideo Studio generations panel.",
+    "A note when a video has fewer than two scenes, and a note when your saved mapping is not on the published video yet."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Get a video to publish: the Timeline Editor",
+      "explanation": "In the Timeline Editor (#/timeline), press New Project, name it and press Enter. Open the Edit tab, use Add video in the media pool to upload a file, then drag it from the media pool onto the video track (V1). On the Publish tab, a single clip shows a note that Retarget needs at least two scenes. Back on the Edit tab, press B for the Blade tool and click the clip where you want a cut; each cut also splits the linked audio, and V returns to the Select tool. Two cuts give three scenes. On the Publish tab the note is gone: press Publish video, and the card says 'Retarget is on for this video: follow-up suggestions appear once viewers watch it.' with an Open Retarget button. Open Retarget shows Map sections to interests with one row per scene. Each row is named after its clip, so scenes cut from one file share its file name; the Label is what Retarget follows, so use it to say what each part is about. None of these steps generates anything. The note on the Publish tab reads 'Retarget ties parts of your video to products or services, so it needs at least two scenes.' If you are signed out the card says Retarget needs an account; if the connection did not work it says 'This video was published, but Retarget could not be connected to it yet.' and asks you to publish again or open the Analytics tab.",
+      "whyToUse": "Retarget follows sections of a video. Cutting a video into scenes is what gives it sections to map.",
+      "inputRequired": "A signed-in account and a video file.",
+      "restrictions": "Only clips on video tracks count as scenes, and Retarget needs at least two; audio clips do not count. A video with fewer than two scenes can be given sections by time instead."
+    },
+    {
+      "feature": "Get a video to publish: from the Library or a studio",
+      "explanation": "Finished videos from the studios are kept in the Library (#/library). Choose the Videos filter, open a video and press Retarget in the preview. SmartVideo publishes the video to a public link, turns Retarget on and opens its Retarget tab in Analytics. The same Retarget button is on the result of a studio. A single clip has no scenes, so the Map sections to interests box asks you to type its sections by time, one per line (for example 0:45 Pricing), and press Save sections. In the recording the video is a sample video standing in for a studio result, because the test account has no generation key; the steps are the same for a video you make in a studio. Studios have the same Retarget button next to Create landing page on finished video results (for example Cinema, Cinema Template, Effects, Lip Sync, Video Agent and Zack D), in the results gallery and in the SmartVideo Studio generations panel. It shows 'Setting up Retarget...', then opens the video's Retarget view in Analytics. If you are signed out it says 'Sign in to use Retarget. It keeps your viewers' data in your account.'",
+      "whyToUse": "It is the quickest way to track a video you have just made: no editing and no upload.",
+      "inputRequired": "A signed-in account and a finished video that has a secure (https) link.",
+      "restrictions": "Pictures and audio cannot be retargeted and get no Retarget button. The button publishes the video to a public link."
+    },
+    {
+      "feature": "Get a video to publish: from a Video Page",
+      "explanation": "Open My Video Pages from the Library (or press Video Pages) and choose + New page. The designs open first and say No video yet: press Choose a video and upload a video (up to 100 MB), then pick a design such as Editable landing page, press Save as my page, then Publish and copy link; if some sections still use sample content, the app asks you to confirm. The page's video is linked to Retarget when the page is made, if its length can be read in time. In the page's editor, ↻ Retarget is on for this page's video means it is linked; if it says ↻ Turn on Retarget instead, press it. The page's video then appears in Published & analytics, and plays on the page are recorded against it. In the recording the link was not made automatically, so the Turn on Retarget button was used. Pages made before the link existed show ↻ Turn on Retarget in the editor; pages made for Video Outreach are skipped because they have their own analytics.",
+      "whyToUse": "You want the video inside a branded page with a call to action, and still want Analytics and Retarget for it.",
+      "inputRequired": "A signed-in account and a video file of up to 100 MB. A short H.264 MP4 is read fastest.",
+      "restrictions": "Retarget is for pages with a video, not a picture. Deleting a page does not delete the video's Retarget project; remove that in the Timeline Editor's Project Manager. Plays on the page's public address (/p/...) are recorded against the video."
+    },
+    {
+      "feature": "Publish with Retarget on",
+      "explanation": "In the Timeline Editor's Project Manager, open the Published & analytics tab and press Add a video from elsewhere. Type a title, upload a video file (up to 200 MB) or paste a link to a video file, and optionally list its sections, one per line, such as 0:00 Intro. Publish with Retarget publishes the video to a public link and turns Retarget on; the form then shows Published with Retarget on, followed by the link. The video appears as a card. Open its Retarget tab and use Map sections to interests: for each section choose a Type (product, service, offer, topic, pricing or cta), name the product, service or topic, and press Save mapping. Videos published from the Timeline Editor, from a finished video in the SmartVideo Studio (the Retarget button) and from a Video Page are linked the same way. If you paste a link to a video page such as YouTube, Vimeo, TikTok, Instagram, Facebook, Loom or Wistia, the form says 'That is a video page, not a video file. Download the video and upload the file, or paste a direct link to an mp4 or webm file.' When you have saved a mapping that is not on the published copy yet, the Retarget tab says 'Your saved mapping is not on the published video yet. Publish the video again so viewers use it.'",
+      "whyToUse": "Retarget can only follow up on what it knows about. Publishing gives the video a link that records viewing, and the mapping tells Retarget what each section is about.",
+      "inputRequired": "A signed-in account, a video file or a link to one, and a title. Sections are optional, but without them Retarget has nothing to map.",
+      "restrictions": "Retarget needs an account, and signed-out visitors are asked to sign in. A video made in the Timeline Editor needs at least two scenes, or you give it sections by time instead. The Retarget tab notes that mapping changes apply to viewers after you publish the video again."
+    },
+    {
+      "feature": "Turn on Retarget for a video you already published",
+      "explanation": "Videos published before Retarget existed, or from another editor, are listed under 'Videos without Retarget' with the note 'These published videos are not connected to Analytics and Retarget yet.' Press 'Turn on Retarget' on one and it joins the list of published videos, where you can open its Retarget tab and map its sections. This panel sits above the video list in the Timeline Editor's Published & analytics view and in the Analytics tab when you are signed in.",
+      "whyToUse": "Follow up on videos you published earlier without publishing them again.",
+      "inputRequired": "A signed-in account and a published video.",
+      "restrictions": "A Video Page made earlier has its own Turn on Retarget button in the page editor. Turning it on does not change the public link."
+    },
+    {
+      "feature": "Choose when you are alerted",
+      "explanation": "Open a video, go to its Notifications tab and scroll to Preferences. High-interest threshold is a number from 10 to 500 and the default is 60: a high-interest alert is raised when a viewing session's top interest score reaches it. You can also choose which alert types appear, set quiet hours, pick a Digest of Off, Daily or Weekly, and turn In-app alerts, Email alerts and browser push on or off. Press Save preferences and the form shows Saved.",
+      "whyToUse": "A lower threshold alerts you sooner and more often; a higher one waits for stronger signals such as a rewatch, a return visit or a click.",
+      "inputRequired": "A number between 10 and 500.",
+      "restrictions": "Preferences apply to all of your videos, not just the one you opened. A section watched almost to its end scores 20, so with the default 60 a single plain viewing does not raise a high-interest alert on its own; lowering the threshold to 20 does."
+    },
+    {
+      "feature": "What a viewer sees and what is recorded",
+      "explanation": "Anyone with the public link can watch, with no account. The page has a What this page records note in plain words. The player records the page opening, play, pause and resume, progress milestones at a quarter, half, three quarters and nine tenths, completion, replays, rewatching a section, and clicks on calls to action, calls and forms. Watch time counts only continuous foreground playback: seeking, pausing or a hidden tab end the current segment. Events are sent in batches: shortly after the first event, then about every 15 seconds, and when the page is hidden.",
+      "whyToUse": "This is the raw material for every number in Analytics and every score in Retarget.",
+      "inputRequired": "Nothing from the viewer.",
+      "restrictions": "If the viewer's browser sends Do Not Track or Global Privacy Control, or the link has consent=off, nothing is recorded. With consent=essential or consent=anonymous, events are sent without a lasting viewer id. The final watch time and completion arrive when the viewer leaves or on the next 15-second flush, so a view can look shorter for a moment."
+    },
+    {
+      "feature": "Analytics and Retarget recommendations",
+      "explanation": "Open the video's Analytics tab and choose Today, 7 days, 30 days, 90 days or a custom range. Overview shows Video plays, Unique viewers, Completion rate, Avg. watch time, CTA clicks and Leads captured, a Video plays over time chart and where viewers come from. Engagement shows Audience retention and where viewers pay attention; Conversions and Heatmaps cover clicks. The Retarget tab shows Recommended follow-ups. Each one comes from a fixed rule for its interest type (for example, a pricing interest suggests Pricing explained) and shows what was Observed next to the Recommendation. Create follow-up starts a follow-up project from it.",
+      "whyToUse": "Analytics tells you whether people watched; Retarget tells you what to make next, with the evidence behind the suggestion.",
+      "inputRequired": "At least one viewing session. Mapped sections for interest-based recommendations.",
+      "restrictions": "Recommendations are suggestions and nothing is sent to anyone automatically. A recommendation appears when at least two viewing sessions show interest in the same mapped section, when one session shows strong interest, or when a session engaged with pricing. Making the follow-up video is a separate step and may use credits."
+    },
+    {
+      "feature": "Alerts and Audience insights",
+      "explanation": "The Notifications tab lists alerts in History. A High-interest viewers alert names the interest and shows its Observed engagement score, and has buttons to View analytics, View engagement, Open Retarget, Create follow-up and Mark as read. The Audience tab, called Audience insights, shows tiles for New viewers, Returning viewers, Highly engaged, Product-interested, Service-interested, Pricing-interested, CTA clickers, Lead form submitters and High-interest sessions, then an Interest in your topics chart of the sections you mapped. Choose 7, 30 or 90 days.",
+      "whyToUse": "Alerts tell you when to look; the Audience view shows what kind of attention the video is getting.",
+      "inputRequired": "A video with viewing sessions. Mapped sections to see interests.",
+      "restrictions": "Alerts are grouped, with at most one per video, interest and hour. Segments describe anonymous viewing sessions, not named people, and older activity counts for less."
+    }
+  ],
+  "howToUse": "1. Open Timeline Editor (#/timeline) and go to Published & analytics. 2. Press Add a video from elsewhere, add a title, a video file or link and its sections, then press Publish with Retarget. 3. Open the video's card and its Retarget tab, map each section to an interest and press Save mapping. 4. Open Notifications, set the High-interest threshold you want and press Save preferences. 5. Share the public link. 6. Come back to Analytics for plays and completion, Retarget for recommended follow-ups, and Notifications and Audience for alerts and segments.",
+  "howToSteps": [
+    "Get a video to publish: cut one into at least two scenes in the Timeline Editor, press Retarget on a finished video in your Library or a studio, or put one on a Video Page.",
+    "Open Timeline Editor (#/timeline) and go to the Published & analytics tab.",
+    "Press Add a video from elsewhere, enter a title, upload a video file or paste a link, and list its sections one per line (for example 0:00 Intro).",
+    "Press Publish with Retarget and copy the public link it shows.",
+    "Open the video's card, go to the Retarget tab, map each section to an interest type and press Save mapping.",
+    "Open the Notifications tab, set the High-interest threshold and press Save preferences.",
+    "Share the public link with the people you want to reach.",
+    "Return to Analytics for plays, completion and watch time, then Retarget, Notifications and Audience to see what viewers cared about."
+  ],
+  "gettingStarted": [
+    "Before you start: you need a signed-in account and a finished video. Get one from the Timeline Editor, from your Library (any studio result) or from a Video Page; the three clips under Get a video to publish show each way, and the complete journey video shows all of it in one go.",
+    "Retarget follows scenes or sections. In the Timeline Editor, split the video into at least two scenes before you publish; for any other video, type its sections by time.",
+    "Start with a short video of one to three minutes and split it into three or four sections that match what you sell or teach.",
+    "Map every section before you share the link, so the first viewers already count.",
+    "Watch your own link once in a private window to see exactly what a viewer sees, and what the page says it records."
+  ],
+  "inputs": [
+    "Video file or link",
+    "Title",
+    "Sections by time",
+    "Interest type and name per section",
+    "High-interest threshold"
+  ],
+  "requiredInputs": [
+    "A signed-in account",
+    "A video file or a link to a video file"
+  ],
+  "optionalInputs": [
+    "Sections by time",
+    "Interest mapping",
+    "Alert preferences",
+    "Quiet hours and digest"
+  ],
+  "inputDetails": [
+    {
+      "name": "Video file or link",
+      "description": "A video file up to 200 MB, or a link to a video file.",
+      "required": true,
+      "whenToUse": "When you publish a video that was made somewhere else.",
+      "restrictions": "The form states the 200 MB limit for uploaded files."
+    },
+    {
+      "name": "Sections",
+      "description": "One section per line, with the time it starts, for example 0:00 Intro, 0:45 Pricing, 1:30 Book a call.",
+      "required": false,
+      "whenToUse": "For any video you want Retarget to follow up on.",
+      "restrictions": "Without sections Retarget has nothing to map."
+    },
+    {
+      "name": "Interest type",
+      "description": "What a section is about: product, service, offer, topic, pricing or cta.",
+      "required": false,
+      "whenToUse": "In the Retarget tab, for each section.",
+      "restrictions": "Each type produces a different recommendation wording."
+    },
+    {
+      "name": "High-interest threshold",
+      "description": "The interest score at which a high-interest alert is raised.",
+      "required": false,
+      "whenToUse": "When you want more or fewer alerts.",
+      "restrictions": "A number from 10 to 500; the default is 60. It applies to all of your videos."
+    }
+  ],
+  "generationModes": [
+    "Analytics",
+    "Audience",
+    "Retarget",
+    "Notifications"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Analytics",
+      "description": "Plays, unique viewers, completion, watch time, retention, clicks and heatmaps for a chosen period.",
+      "useCase": "Checking whether and how far a video was watched."
+    },
+    {
+      "mode": "Retarget",
+      "description": "Maps sections to interests and turns watched sections into recommended follow-ups.",
+      "useCase": "Deciding what video to make next."
+    },
+    {
+      "mode": "Audience",
+      "description": "Anonymous viewer segments and a chart of interest by topic.",
+      "useCase": "Seeing what kind of attention a video gets."
+    },
+    {
+      "mode": "Notifications",
+      "description": "A history of alerts and your alert preferences.",
+      "useCase": "Being told when a viewer shows strong interest."
+    }
+  ],
+  "outputs": [
+    "A public link to the published video.",
+    "Plays, unique viewers, completion rate, average watch time, CTA clicks and leads.",
+    "Interest scores per mapped section.",
+    "High-interest alerts in the app, and optionally by email or push.",
+    "Recommended follow-ups, each with the evidence behind it."
+  ],
+  "limitations": [
+    "Retarget needs a signed-in account.",
+    "Viewers are anonymous sessions, not named people.",
+    "Interest only exists for sections you have mapped.",
+    "Recommendations need at least two sessions, a strong session or a pricing signal.",
+    "Individual viewing sessions are kept for 90 days."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Sign-in required",
+      "impact": "Signed-out visitors see a prompt that Retarget keeps viewers' data in your account.",
+      "workaround": "Sign in, then publish again."
+    },
+    {
+      "limitation": "Anonymous viewing sessions",
+      "impact": "You see how many sessions, what they watched and what they clicked, not who they are. No IP addresses are stored.",
+      "workaround": "Use a lead form or a personalised link if you need to know who someone is."
+    },
+    {
+      "limitation": "Recommendations need evidence",
+      "impact": "With one viewer, only a section mapped as pricing produces a recommendation. Other types need two sessions with the same interest, or one strong session.",
+      "workaround": "Map a section as pricing where it fits, or wait for more viewers."
+    },
+    {
+      "limitation": "Data retention",
+      "impact": "Viewer data is kept for 90 days as individual sessions. Daily totals are kept longer.",
+      "workaround": "Export the numbers you need to keep."
+    },
+    {
+      "limitation": "Deleting a project",
+      "impact": "Deleting a project unpublishes its video, so the public link stops working, but leads and notifications are kept.",
+      "workaround": "Unpublish instead of deleting if you only want the link switched off."
+    },
+    {
+      "limitation": "Scenes come from video tracks",
+      "impact": "In the Timeline Editor only clips on video tracks count as scenes, and Retarget needs at least two. Audio clips do not count, and scenes cut from one file share its file name.",
+      "workaround": "Split the video with the Blade tool (B), name each part in the Label, or give the video sections by time."
+    }
+  ],
+  "troubleshooting": [
+    "No recommendations yet: map the sections in the Retarget tab and let at least one viewer watch.",
+    "Completion shows 0% right after a view: the last watch time arrives when the viewer leaves or on the next 15-second flush.",
+    "No alert appeared: the threshold may be higher than the score. Check High-interest threshold in Notifications."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "The Retarget tab shows no recommendations",
+      "steps": [
+        "Open the Retarget tab and check that each section has a type and a name.",
+        "Press Save mapping.",
+        "Open the public link and watch the whole video.",
+        "Return after a minute and refresh the tab."
+      ]
+    },
+    {
+      "issue": "An expected alert did not arrive",
+      "steps": [
+        "Open the Notifications tab and read the High-interest threshold.",
+        "Lower it, for example to 20, and press Save preferences.",
+        "Make sure In-app alerts is ticked and the alert type is not switched off.",
+        "Watch the video again from a new viewer."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Completion is 0% straight after watching",
+      "whyItHappens": "The final watch time and the completion event are sent when the viewer leaves the page or on the next flush, about every 15 seconds.",
+      "howToFix": "Wait a moment, or close the page, then refresh the Analytics tab."
+    },
+    {
+      "problem": "No high-interest alert for a viewer who watched everything",
+      "whyItHappens": "A fully watched section scores 20, and the default threshold is 60.",
+      "howToFix": "Lower the High-interest threshold in Notifications, or wait for stronger signals such as a rewatch, a return visit or a click."
+    },
+    {
+      "problem": "Retarget shows nothing for a new video",
+      "whyItHappens": "Interest only exists for mapped sections, and a video with fewer than two scenes has no sections to map.",
+      "howToFix": "Add sections by time when you publish, or split the video into scenes before publishing, then map them."
+    },
+    {
+      "problem": "Nothing is recorded for some viewers",
+      "whyItHappens": "Browsers that send Do Not Track or Global Privacy Control are not recorded.",
+      "howToFix": "This is by design. Counts are a floor, not a total."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Follow up on pricing interest",
+      "steps": [
+        "Publish the video and map the pricing section as pricing.",
+        "Share the link.",
+        "When the Retarget tab shows Pricing explained, read the Observed line.",
+        "Press Create follow-up to start a follow-up project."
+      ]
+    },
+    {
+      "title": "Get told about strong interest",
+      "steps": [
+        "Open Notifications and set the High-interest threshold.",
+        "Press Save preferences.",
+        "Share the link.",
+        "Open the alert and press View engagement to see the Audience view."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Sales outreach video",
+      "description": "Send a video to prospects and see whether the pricing section was watched.",
+      "steps": [
+        "Publish the video with a pricing section.",
+        "Map the pricing section as pricing.",
+        "Send the link.",
+        "Check Retarget and Notifications."
+      ],
+      "expectedOutput": "A recommended follow-up and alerts for strong interest."
+    },
+    {
+      "title": "Explainer or course lesson",
+      "description": "See where viewers stop watching and which topic they replay.",
+      "steps": [
+        "Publish the lesson.",
+        "Map each part as a topic.",
+        "Read Engagement and the Audience interest chart."
+      ],
+      "expectedOutput": "Retention and topic interest to plan the next lesson."
+    },
+    {
+      "title": "Agency client reporting",
+      "description": "Show a client how a campaign video performed.",
+      "steps": [
+        "Publish the video for the client.",
+        "Pick a reporting period in Analytics.",
+        "Report plays, completion and watch time."
+      ],
+      "expectedOutput": "Plays, unique viewers, completion and average watch time for a period."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Do viewers need an account?",
+      "answer": "No. Anyone with the public link can watch. You need a signed-in account to publish and to see the results."
+    },
+    {
+      "question": "Can I see who watched?",
+      "answer": "No. Viewing is recorded as anonymous sessions, and no IP addresses are stored. If a viewer chooses to submit a lead form, you receive the details they enter."
+    },
+    {
+      "question": "Does Retarget send anything to viewers?",
+      "answer": "No. Recommendations are suggestions, and nothing is sent to anyone automatically."
+    },
+    {
+      "question": "What does an interest score mean?",
+      "answer": "Scores are calculated from what viewers actually did: watching most of a section, rewatching it, clicking its call to action, asking about pricing, returning or submitting a form. Repeat clicks count once, scores are capped and older activity counts for less."
+    },
+    {
+      "question": "How long is viewer data kept?",
+      "answer": "Individual viewing sessions are kept for 90 days. Daily totals are kept longer."
+    },
+    {
+      "question": "Why is there no alert after one viewing?",
+      "answer": "A fully watched section scores 20 and the default High-interest threshold is 60. Lower the threshold in Notifications to be alerted sooner."
+    },
+    {
+      "question": "Which viewers are not counted?",
+      "answer": "Browsers that send Do Not Track or Global Privacy Control, and links opened with consent=off, are not recorded."
+    },
+    {
+      "question": "Why does Retarget say it needs two scenes?",
+      "answer": "Retarget ties parts of a video to products or services, so it needs sections to map. In the Timeline Editor every clip on a video track is one scene, so a video with one clip has none. Split it with the Blade tool (B) before you publish, or give the video sections by time."
+    },
+    {
+      "question": "Why do my scenes have the same name?",
+      "answer": "Each scene is named after the clip it came from, and clips cut from one file share its file name. Use the Label on each row to say what that part is about; the Label is what Retarget follows."
+    },
+    {
+      "question": "Is the Library video in the recording a real studio result?",
+      "answer": "No. The test account used for the recording has no generation key, so a sample video stands in for a studio result. The Retarget button and the steps after it are the same for a video you make in a studio."
+    }
+  ],
+  "glossary": {
+    "Retarget": "Following up on what viewers showed interest in, using the sections they watched.",
+    "Interest score": "A number built from what a viewing session did with a mapped section. A section watched almost to its end scores 20.",
+    "High-interest threshold": "The score at which a high-interest alert is raised. The default is 60.",
+    "Viewing session": "One anonymous visit to a published video.",
+    "Completion rate": "The share of viewing sessions that watched to the end.",
+    "Segment": "A group of anonymous sessions, such as New viewers or Highly engaged.",
+    "Interest type": "What a mapped section is about: product, service, offer, topic, pricing or cta."
+  },
+  "tips": [
+    "Map every section before you share the link.",
+    "Name interests the way your customers would, such as Roof repair, not Section 2.",
+    "Map the part of the video where you talk about price as pricing; it is the quickest way to get a first recommendation.",
+    "Start with the default threshold, then lower it only if you want earlier alerts."
+  ],
+  "bestPractices": [
+    "Keep the video focused so each section is about one thing.",
+    "Check Analytics after the first few viewers before you change the mapping.",
+    "Treat recommendations as a starting point and read the Observed line before you act."
+  ],
+  "relatedStudios": [
+    "timeline",
+    "video-pages",
+    "muapi-studio",
+    "library"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "timeline",
+      "relationship": "Where this feature lives and where videos are edited and published",
+      "whenToMove": "You need to change the video itself before you publish it.",
+      "why": "The Timeline Editor holds the Project Manager, the Published & analytics tab and the Publish card."
+    },
+    {
+      "studio": "video-pages",
+      "relationship": "Landing page around a video, with a call to action and lead form",
+      "whenToMove": "You want a page, not just a link, so a viewer can act.",
+      "why": "A Video Page's video also records viewing and can be followed up with Retarget."
+    },
+    {
+      "studio": "muapi-studio",
+      "relationship": "Where finished videos are made",
+      "whenToMove": "You want to make a video and then follow its views.",
+      "why": "A finished video there has a Retarget button that publishes it as a tracked video."
+    },
+    {
+      "studio": "library",
+      "relationship": "Everything you have made and saved",
+      "whenToMove": "You are looking for a video to publish.",
+      "why": "Your saved videos are listed there."
+    }
+  ],
+  "notConfirmed": [
+    "Whether Create follow-up spends credits depends on the studio you use to make the follow-up video; the follow-up project itself is only created.",
+    "Whether email alerts are delivered depends on the email service being set up for your deployment.",
+    "Exact accepted video file types for the upload.",
+    "The Library recording uses a sample video in place of a studio result. The same Retarget button is on studio results but was not recorded there.",
+    "Whether a Video Page links its video to Retarget by itself depends on its length being read in time; in the recording the Turn on Retarget button was needed."
+  ],
+  "sourceFiles": [
+    "src/lib/editor/projectLibrary/projectsPanel.js",
+    "src/lib/editor/projectLibrary/projectTabs.js",
+    "src/lib/editor/projectLibrary/retarget/recommendations.js",
+    "src/lib/editor/publish/analyticsClient.js",
+    "src/cinegen/components/leads/publish-card.tsx",
+    "src/components/studio/retargetAction.js",
+    "src/lib/landingPages/retargetLink.js",
+    "supabase/migrations/20261112030000_retargeting_notifications.sql",
+    "src/components/MediaDetailView.js",
+    "src/components/LibraryPage.js",
+    "src/components/LandingPagesStudio.js",
+    "src/lib/landingPages/pickerModal.js",
+    "src/cinegen/components/overview/unlinked-videos.tsx",
+    "src/cinegen/components/overview/external-video-card.tsx",
+    "src/cinegen/components/overview/published-overview.tsx",
+    "src/cinegen/lib/leads/external-video.ts",
+    "src/components/studios/SmartVideoStudio/GenerationsPanel.tsx"
+  ],
+  "verification": {
+    "status": "live-and-code-review",
+    "evidence": "Recorded end to end on production with a test account (the Timeline Editor, Library and Video Page routes to a published video, then publish with Retarget on, set the threshold, watch as a viewer, read Analytics, Retarget, the alert and Audience), and checked against the source files listed in sourceFiles. Re-read against the code on 2026-12-02 for the Turn on Retarget panel, the studio Retarget buttons, the Publish card notes and the stale-mapping note.",
+    "verifiedAt": "2026-12-02",
+    "verifiedBy": "Recorded run and code review (LLM-assisted)"
+  }
+}

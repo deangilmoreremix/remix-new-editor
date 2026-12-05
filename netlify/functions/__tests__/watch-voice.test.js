@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const muapiPost = vi.fn();
-vi.mock('../cinegenProviders.js', async (orig) => ({ ...(await orig()), muapiPost: (...a) => muapiPost(...a) }));
+const muapiResult = vi.fn();
+vi.mock('../cinegenProviders.js', async (orig) => ({ ...(await orig()), muapiPost: (...a) => muapiPost(...a), muapiResult: (...a) => muapiResult(...a) }));
 const { handle, resolveLine, cleanTokenValue, findVoiceClip } = await import('../watch-voice.js');
 
 const project = {
@@ -11,9 +12,11 @@ const project = {
     { id: 'plain', type: 'audio', src: 'https://x/c.mp3', tts: { text: 'Hello', personalized: false } },
   ] }],
 };
-const supabase = () => vi.fn(async (url) => {
-  expect(url).toMatch(/published_videos\?id=eq\.abcd1234&published=eq\.true/);
-  return new Response(JSON.stringify([{ project }]), { status: 200 });
+const supabase = () => vi.fn(async (url, init) => {
+  // The table is not publicly readable: the project comes from the sanitizing RPC.
+  expect(url).toBe('https://sb.test/rest/v1/rpc/get_published_video');
+  expect(JSON.parse(init.body)).toEqual({ p_id: 'abcd1234' });
+  return new Response(JSON.stringify({ id: 'abcd1234', project }), { status: 200 });
 });
 
 describe('watch-voice', () => {
@@ -40,7 +43,7 @@ describe('watch-voice', () => {
     expect(body.cacheKey).toMatch(/^[a-f0-9]{64}$/);
     expect(muapiPost).toHaveBeenCalledWith('/minimax-speech-2.6-hd', expect.objectContaining({ text: 'Hi Ann, welcome!', voice_id: 'Calm_Woman' }));
     // status → done is cached for the next viewer named Ann
-    muapiPost.mockResolvedValueOnce({ status: 'completed', outputs: ['https://cdn.muapi.ai/a.mp3'] });
+    muapiResult.mockResolvedValueOnce({ status: 'completed', outputs: ['https://cdn.muapi.ai/a.mp3'] });
     await handle({ action: 'status', requestId: 'req1', cacheKey: body.cacheKey }, {});
     const again = JSON.parse((await handle({ action: 'submit', publishedId: 'abcd1234', clipId: 'speech-1', tokens: { firstname: 'Ann' } }, { ip: '1.1.1.2', fetchImpl: supabase() })).body);
     expect(again).toMatchObject({ status: 'done', url: 'https://cdn.muapi.ai/a.mp3', cached: true });

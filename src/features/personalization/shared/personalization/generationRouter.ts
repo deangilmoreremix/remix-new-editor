@@ -10,25 +10,27 @@ import {
   generateI2I,
   generateVideo,
   generateI2V,
-  processRecast,
+  processMotionControl,
   processV2V,
   processLipSync,
   uploadFile,
 } from '@ohb/packages/studio/src/muapi'
 import { createPersonalizationOpenAIClient } from './openaiPersonalizationClient'
-import { getOpenAiKey } from '@ohb/lib/authConfig'
+import { clampRecastDuration } from './recast/recastJob'
 import {
   getV2VModelById,
   getRecastModelById,
   getVideoModelById,
-  getI2VModelById,
   getI2IModelById,
+  getI2VModelById,
 } from '@ohb/packages/studio/src/models.js'
 import {
   FACE_SWAP_MODEL,
   FULL_BODY_MODEL,
   DEFAULT_T2V_MODEL,
   DEFAULT_I2I_MODEL,
+  pickImageModel,
+  pickVideoModel,
 } from './modelCapabilityResolver'
 import type {
   PersonalizationSource,
@@ -50,32 +52,21 @@ export interface GenerationInput {
   prompt: string
   mode: ImagePersonalizationMode | VideoPersonalizationMode | null
   options: GenerationOptions
+  /** The visitor's MuAPI key: video generation runs on MuAPI. */
   apiKey: string
+  /** The visitor's OpenAI key: image generation runs on OpenAI, so the MuAPI key is never sent there. */
+  openaiKey?: string
   onProgress?: (percent: number, message: string) => void
+  /**
+   * True when the caller puts the source video's audio back on afterwards
+   * (the final-video render). Only then may a full presenter clip be made
+   * silent for "Keep the original video's sound"; otherwise the model makes
+   * the sound, so the result is never silent.
+   */
+  restoresSourceAudio?: boolean
 }
 
 // ── Logging ──────────────────────────────────────────────────────────────────
-
-function resolveModelId(
-  source: PersonalizationSource,
-  options: GenerationOptions,
-  fallback: string,
-): string {
-  if (options.advancedModel) return options.advancedModel
-  if (options.model) return options.model
-  if (source.model) return source.model
-  return fallback
-}
-
-function pickVideoModel(source: PersonalizationSource, options: GenerationOptions, mode: VideoPersonalizationMode): string {
-  if (mode === 'face_only') return FACE_SWAP_MODEL
-  if (mode === 'full_body') return FULL_BODY_MODEL
-  return resolveModelId(source, options, DEFAULT_T2V_MODEL)
-}
-
-function pickImageModel(source: PersonalizationSource, options: GenerationOptions, mode: ImagePersonalizationMode): string {
-  return resolveModelId(source, options, DEFAULT_I2I_MODEL)
-}
 
 // ── Error Handling ───────────────────────────────────────────────────────────
 
@@ -150,8 +141,17 @@ function getFallbackModel(source: PersonalizationSource, mode: VideoPersonalizat
 
 // ── Main Entry ───────────────────────────────────────────────────────────────
 
+/** Frame shapes Seedance motion control accepts besides 'adaptive' (packages/studio/src/models.js). */
+const MOTION_CONTROL_ASPECT_RATIOS = ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9', '9:21']
+
+/** The approved aspect ratio for a Full Presenter run, or 'adaptive' when the model doesn't offer it. */
+export function motionControlAspectRatio(aspectRatio: string | null | undefined): string {
+  return aspectRatio && MOTION_CONTROL_ASPECT_RATIOS.includes(aspectRatio) ? aspectRatio : 'adaptive'
+}
+
 export async function runGeneration(input: GenerationInput): Promise<GenerationResult> {
-  const { source, resolved, prompt, mode, options, apiKey, onProgress } = input
+  const { source, prompt, mode, options, apiKey, openaiKey, onProgress, restoresSourceAudio } = input
+  let { resolved } = input
 
   onProgress?.(5, 'Preparing assets...')
 
@@ -160,26 +160,94 @@ export async function runGeneration(input: GenerationInput): Promise<GenerationR
   }
 
   if (source.mediaType === 'image') {
+    // Images are made by OpenAI with the visitor's own OpenAI key, never the MuAPI key.
+    if (!openaiKey) throw new Error('Add your OpenAI key to personalize images with AI.')
     return handleImageGeneration({
       source,
       resolved,
       prompt,
       mode: mode as ImagePersonalizationMode | null,
       options,
-      apiKey,
+      apiKey: openaiKey,
       onProgress,
     })
   }
 
+  // MuAPI fetches every input from its own servers, so local and in-browser files are hosted on MuAPI first.
+  const prepared = await prepareRemoteInputs(source, resolved, apiKey)
+  resolved = prepared.resolved
+
   return handleVideoGeneration({
-    source,
+    source: prepared.source,
     resolved,
     prompt,
     mode: mode as VideoPersonalizationMode | null,
     options,
     apiKey,
     onProgress,
+    restoresSourceAudio: Boolean(restoresSourceAudio),
   })
+}
+
+// ── Remote inputs ────────────────────────────────────────────
+
+/**
+ * MuAPI fetches every input URL from its own servers, so it can only use public http(s) URLs. A demo video
+ * (`/media/...`), an uploaded file still in the browser (`blob:`), inline data (`data:`) or anything served by this
+ * page's own host (unreachable from outside while on localhost) is uploaded to MuAPI first, and its hosted URL is used.
+ */
+export function needsUpload(url: string): boolean {
+  if (!url) return false
+  if (/^(blob:|data:)/i.test(url)) return true
+  if (!/^https?:\/\//i.test(url)) return true
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    try {
+      return new URL(url).origin === window.location.origin
+    } catch {
+      return false
+    }
+  }
+  return false
+}
+
+async function uploadForGeneration(url: string, apiKey: string, cache: Map<string, Promise<string>>): Promise<string> {
+  if (!needsUpload(url)) return url
+  const cached = cache.get(url)
+  if (cached) return cached
+  const promise = (async () => {
+    const response = await fetch(url)
+    if (!response.ok) throw new Error(`Could not read ${url} (HTTP ${response.status}).`)
+    const blob = await response.blob()
+    const name = url.split(/[?#]/)[0].split('/').pop() || 'input'
+    const file = new File([blob], name, { type: blob.type || 'application/octet-stream' })
+    const hosted = await uploadFile(apiKey, file)
+    if (!hosted) throw new Error(`Upload of ${name} returned no URL.`)
+    return hosted as string
+  })()
+  cache.set(url, promise)
+  return promise
+}
+
+/** The source media and every direct input, with local URLs replaced by hosted ones. */
+export async function prepareRemoteInputs(
+  source: PersonalizationSource,
+  resolved: ResolvedAssets,
+  apiKey: string,
+): Promise<{ source: PersonalizationSource; resolved: ResolvedAssets }> {
+  const cache = new Map<string, Promise<string>>()
+  const swap = (value: unknown): Promise<unknown> | unknown => {
+    if (typeof value === 'string') return uploadForGeneration(value, apiKey, cache)
+    if (Array.isArray(value)) return Promise.all(value.map((item) => (typeof item === 'string' ? uploadForGeneration(item, apiKey, cache) : item)))
+    return value
+  }
+  const entries = await Promise.all(
+    Object.entries(resolved.directInputs ?? {}).map(async ([key, value]) => [key, await swap(value)] as const),
+  )
+  const sourceMedia = source.sourceMedia ? ((await swap(source.sourceMedia)) as string) : source.sourceMedia
+  return {
+    source: { ...source, sourceMedia },
+    resolved: { ...resolved, directInputs: Object.fromEntries(entries) },
+  }
 }
 
 // ── Image Generation ─────────────────────────────────────────────────────────
@@ -248,13 +316,7 @@ async function handleImageGeneration({
   apiKey: string
   onProgress?: (percent: number, message: string) => void
 }): Promise<GenerationResult> {
-  // `apiKey` is the MuAPI key (useAuthConfig().apiKey). Image generation
-  // talks to OpenAI directly, so it needs the user's OpenAI key from Settings.
-  const openaiKey = getOpenAiKey()
-  if (!openaiKey) {
-    throw new Error('Add your OpenAI API key in Settings to personalize images.')
-  }
-  const openaiClient = createPersonalizationOpenAIClient(openaiKey)
+  const openaiClient = createPersonalizationOpenAIClient(apiKey)
   const imageModel = pickImageModel(source, options, mode || 'recreate')
   const size = mapAspectRatioToSize(options.aspectRatio || source.aspectRatio)
 
@@ -265,9 +327,14 @@ async function handleImageGeneration({
       if (!imageUrl) throw new Error('No source image available for image personalization.')
 
       const imageBlob = await toImageBlob(imageUrl)
+      const referenceUrl = resolved.directInputs.reference_image_url as string | undefined
+      const referenceImages = referenceUrl ? [await toImageBlob(referenceUrl)] : undefined
       const results = await openaiClient.editImage({
-        prompt,
+        prompt: referenceImages
+          ? `${prompt}\n\nPut the person from the second image into the first image${mode === 'replace_face' ? ' (replace only the face)' : ''}, keeping the first image's design, layout and text.`
+          : prompt,
         image: imageBlob,
+        referenceImages,
         model: imageModel,
         size,
         quality: options.quality,
@@ -312,6 +379,7 @@ async function handleVideoGeneration({
   options,
   apiKey,
   onProgress,
+  restoresSourceAudio,
 }: {
   source: PersonalizationSource
   resolved: ResolvedAssets
@@ -320,6 +388,7 @@ async function handleVideoGeneration({
   options: GenerationOptions
   apiKey: string
   onProgress?: (percent: number, message: string) => void
+  restoresSourceAudio?: boolean
 }): Promise<GenerationResult> {
   const videoModel = pickVideoModel(source, options, mode || 'recreate')
 
@@ -357,12 +426,21 @@ async function handleVideoGeneration({
       const identityUrl = resolved.directInputs.image_url as string | undefined
       if (!identityUrl) throw new Error('No identity image provided for full presenter replacement.')
 
-      const result = await processRecast(apiKey, {
+      // Seedance motion control (open-genjutsu): keeps the clip's motion,
+      // camera and location and swaps in the person.
+      const result = await processMotionControl(apiKey, {
         model: videoModel,
         video_url: videoUrl,
-        image_url: identityUrl,
-        prompt: options.preserveAudio ? undefined : prompt,
-        aspect_ratio: options.aspectRatio || source.aspectRatio,
+        images_list: [identityUrl],
+        // The approved frame shape when the model offers it; otherwise the
+        // clip keeps its own shape (the layers are fitted to it afterwards).
+        aspect_ratio: motionControlAspectRatio(options.aspectRatio),
+        duration: clampRecastDuration(options.duration || source.duration || 5),
+        // "Keep the original video's sound" puts the source audio back on in
+        // the final render. Any other run (plain Generate, the assistant)
+        // has nothing to restore it, so the model makes the sound.
+        generate_audio: !(options.preserveAudio && restoresSourceAudio),
+        prompt,
       })
 
       onProgress?.(85, 'Processing...')

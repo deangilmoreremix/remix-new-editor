@@ -62,7 +62,7 @@ export const useLocale = create<{ locale: Locale; setLocale: (l: Locale) => void
 
 // —— 界面 chrome ——
 const EN = {
-  "app.title": "Motion Director · SmartVideo GO",
+  "app.title": "Motion Director · SmartVid",
   "lang.title": "Interface language",
 
   "undo": "↩ Undo",
@@ -238,7 +238,7 @@ const EN = {
 export type StringKey = keyof typeof EN;
 
 const ZH: Record<StringKey, string> = {
-  "app.title": "Motion Studio · SmartVideo GO 动效工作台",
+  "app.title": "Motion Studio · SmartVid 动效工作台",
   "lang.title": "界面语言",
 
   "undo": "↩ 撤销",
@@ -410,7 +410,7 @@ const ZH: Record<StringKey, string> = {
 };
 
 const RU: Record<StringKey, string> = {
-  "app.title": "Motion Studio · Монтажный стол · SmartVideo GO",
+  "app.title": "Motion Studio · Монтажный стол · SmartVid",
   "lang.title": "Язык интерфейса",
 
   "undo": "↩ Отменить",

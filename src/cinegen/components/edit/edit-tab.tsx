@@ -11,10 +11,26 @@ import { TimelineBottomBar } from './timeline-bottom-bar';
 import { ResizeHandle } from './resize-handle';
 import { activeGlTransition } from '@cinegen/lib/occ/transitions';
 import { useRecorder } from '../../../openchatcut/audio/recorder';
+import { LiveCaptionStrip } from './live-caption-strip'; // [remix] live captions while recording (Web Speech API, on this device)
 import { SoundLibraryPopup } from './sound-library-popup';
+import { StockMediaPopup } from './stock-media-popup';
+import { useMediaBrowser } from './use-media-browser';
+import { LibraryPanel, type LibraryActions } from './library-panel'; // [remix] one Library for animations, effects, transitions, looks, overlays & forms, sounds
+import { createOverlay, applyDesignToOverlay, findGate, startAfterGate, createTemplateOverlays, isConnectTemplate } from '@cinegen/lib/overlays/overlays';
+import { createHyperframesOverlay, hyperframesItem } from '@cinegen/lib/hyperframes/overlay';
+import { decodeLibraryDrag, type LibraryDrag, type LibraryDropCtx } from '@cinegen/lib/occ/library-dnd';
+import { loadMgTemplates } from '@cinegen/lib/occ/mg-templates';
+import { availableSounds } from '@cinegen/lib/occ/sound-library';
+import { createMgOverlay } from '@cinegen/lib/occ/mg-templates';
+import { nextClipOnTrack, transitionBetween, transitionHandle, addGlTransition, setGlType, transitionSnapshotFor } from '@cinegen/lib/occ/transitions';
+import { snapshotFor } from '@cinegen/lib/occ/plugins';
+import { primeClipLuts } from '@cinegen/lib/occ/clip-fx';
+import { ALL_FX } from '../../../openchatcut/gl/fx/effects';
+import { t as occT } from '../../../openchatcut/i18n/t';
 import { soundEffectSrc } from '@cinegen/lib/occ/sound-library';
 import { ClipPropertiesPanel } from './clip-properties-panel';
 import { OverlaySettingsPanel } from './overlay-settings-panel';
+import { textEditUpdates } from '@cinegen/lib/overlays/text-edit';
 import { selectOverlay, useSelectedOverlay } from '@cinegen/lib/overlays/selection';
 import { useEditorLayout } from './use-editor-layout';
 import { usePlaybackEngine } from './use-playback-engine';
@@ -37,6 +53,11 @@ import { isMediaDebugEnabled, mediaDebug, mediaDebugError } from '@cinegen/lib/d
 import type { Asset } from '@cinegen/types/project';
 import { directorPoolRelabel } from '@cinegen/lib/director/folders';
 import type { Clip, ToolType, TrackKind, Keyframe, TimelineMarker } from '@cinegen/types/timeline';
+import { findFreeTrack } from '@cinegen/lib/editor/free-track';
+import { placeTemplateVideo, templateVideoAsset } from './template-video-placement';
+import { flattenCompounds, expandSelectionWithGroups } from '@cinegen/lib/editor/stage1'; // [remix] Stage 1
+import { useStage1Editing } from './use-stage1-editing';
+import { Stage4Dock } from './stage4/stage4-dock'; // [remix] Stage 4: audio / scenes / media health
 
 const PROXY_MODE_STORAGE_KEY = 'cinegen_proxy_mode';
 const EDIT_VIEW_STORAGE_PREFIX = 'cinegen_edit_view_v1';
@@ -73,7 +94,7 @@ function loadPersistedEditView(projectId: string): PersistedEditView {
       return {
         pxPerSecond: 50,
         snapEnabled: true,
-        trackHeight: 80,
+        trackHeight: 80, // same as CineGen upstream (110 pushed V2 out of the video section)
         timelineViews: {},
       };
     }
@@ -81,14 +102,14 @@ function loadPersistedEditView(projectId: string): PersistedEditView {
     return {
       pxPerSecond: Number.isFinite(parsed.pxPerSecond) ? Number(parsed.pxPerSecond) : 50,
       snapEnabled: typeof parsed.snapEnabled === 'boolean' ? parsed.snapEnabled : true,
-      trackHeight: Number.isFinite(parsed.trackHeight) ? Number(parsed.trackHeight) : 80,
+      trackHeight: Number.isFinite(parsed.trackHeight) && Number(parsed.trackHeight) !== 110 ? Number(parsed.trackHeight) : 80, // a saved 110 is the old remix default: use 80
       timelineViews: parsed.timelineViews ?? {},
     };
   } catch {
     return {
       pxPerSecond: 50,
       snapEnabled: true,
-      trackHeight: 80,
+      trackHeight: 80, // same as CineGen upstream (110 pushed V2 out of the video section)
       timelineViews: {},
     };
   }
@@ -185,6 +206,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   }, [state.assets]);
 
   // Playback engine (replaces inline RAF loop, video pool, audio mixer)
+  const playTimeline = useMemo(() => flattenCompounds(timeline), [timeline]); // [remix] Stage 1: compound clips play as their content
   const {
     currentTime,
     isPlaying,
@@ -192,11 +214,13 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
     proxyMode,
     setProxyMode,
     togglePlayPause,
+    play, pause, setSpeed,
     seek,
     setVideoContainer,
     setMetadataPreloadEnabled,
     handleSystemWake,
-  } = usePlaybackEngine(timeline, state.assets, {
+    engine, // [remix] Stage 4
+  } = usePlaybackEngine(playTimeline, state.assets, {
     initialProxyMode,
     onProxyFallbackRequest: handleProxyFallbackRequest,
   });
@@ -347,7 +371,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   const [selectedClipIds, setSelectedClipIdsRaw] = useState<Set<string>>(new Set());
   const setSelectedClipIds = useCallback((ids: Set<string>) => {
     if (ids.size === 0) { setSelectedClipIdsRaw(ids); return; }
-    const expanded = new Set(ids);
+    const expanded = expandSelectionWithGroups(timeline.clips, ids); // [remix] Stage 1: groups select together
     for (const id of ids) {
       const clip = timeline.clips.find((c) => c.id === id);
       if (clip?.linkedClipIds) {
@@ -481,6 +505,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
     updatePersistedTimelineView(timeline.id, { vaSplit: Math.max(0.15, Math.min(0.85, vaSplit)) });
   }, [timeline.id, updatePersistedTimelineView]);
 
+  useEffect(() => { void import('@cinegen/lib/occ/user-fonts').then((m) => m.loadUserFonts()).catch(() => undefined); }, []); // [remix] fonts imported earlier (captions, Smart Text) are registered when the editor opens
   // Spacebar / Arrow keys / Tool shortcuts
   useEffect(() => {
     const FRAME_DURATION = 1 / 24;
@@ -714,6 +739,10 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
     if (!sourceViewerEntry) return null;
     return state.assets.find((asset) => asset.id === sourceViewerEntry.asset.id) ?? null;
   }, [sourceViewerEntry, state.assets]);
+  const stage1 = useStage1Editing({
+    timeline, dispatch, selectedClipIds, setSelectedClipIds, currentTime, seek, isPlaying, play, pause, setSpeed,
+    sourceAsset: sourceViewerEntry ? resolvedSourceViewerAsset : null, sourceVisible: layout.sourceViewerVisible,
+  });
   const sourceViewerNativeVideoEnabled = nativeVideoAvailable
     && activeTool !== 'mask'
     && !isHtmlOnlyAsset(resolvedSourceViewerAsset);
@@ -895,26 +924,25 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
     try { const ac = new AudioContext(); seconds = (await ac.decodeAudioData(await blob.arrayBuffer())).duration; void ac.close(); } catch { /* duration is refreshed by the metadata job */ }
     const asset: Asset = { id: imported.assetId, name, type: 'audio', url: imported.filePath, fileRef: imported.filePath, duration: seconds, createdAt: new Date().toISOString(), status: 'processing', metadata: { source: 'openchatcut-recorder', processingJobs: ['extract_metadata', 'compute_waveform'] } };
     dispatch({ type: 'ADD_ASSET', asset });
-    let tl = timeline;
-    let track = tl.tracks.find((t) => t.kind === 'audio' && !t.locked);
-    if (!track) {
-      track = { id: generateId(), name: `Audio ${tl.tracks.filter((t) => t.kind === 'audio').length + 1}`, kind: 'audio', color: '#34d399', muted: false, solo: false, locked: false, visible: true, volume: 1 };
-      tl = { ...tl, tracks: [...tl.tracks, track] };
-    }
-    dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: addClipToTrack(tl, track.id, asset, recordStartRef.current) });
+    const spot = findFreeTrack(timeline, 'audio', recordStartRef.current, seconds); // [remix] a free audio track, never on top of audio already there
+    if (!spot.trackId) return;
+    dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: addClipToTrack(spot.timeline, spot.trackId, asset, recordStartRef.current) });
   }, [dispatch, timeline]);
   const recorder = useRecorder((blob) => { void handleRecorded(blob); });
-  const handleAddSound = useCallback((effect: { id: string; name: string; seconds: number }) => {
-    const asset: Asset = { id: generateId(), name: effect.name, type: 'audio', url: soundEffectSrc(effect.id), duration: effect.seconds, createdAt: new Date().toISOString(), status: 'online', metadata: { source: 'openchatcut-sound-library', soundId: effect.id } };
+  const handleAddSound = useCallback((effect: { id: string; name: string; seconds: number }, ctx?: LibraryDropCtx) => {
+    const asset: Asset = { id: generateId(), name: effect.name, type: 'audio', url: soundEffectSrc(effect.id), fileRef: soundEffectSrc(effect.id), duration: effect.seconds, createdAt: new Date().toISOString(), status: 'online', metadata: { source: 'openchatcut-sound-library', soundId: effect.id } };
     dispatch({ type: 'ADD_ASSET', asset });
-    let tl = timeline;
-    let track = tl.tracks.find((t) => t.kind === 'audio' && !t.locked);
-    if (!track) {
-      track = { id: generateId(), name: `Audio ${tl.tracks.filter((t) => t.kind === 'audio').length + 1}`, kind: 'audio', color: '#34d399', muted: false, solo: false, locked: false, visible: true, volume: 1 };
-      tl = { ...tl, tracks: [...tl.tracks, track] };
-    }
-    dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: addClipToTrack(tl, track.id, asset, Math.max(0, currentTime)) });
-  }, [dispatch, timeline, currentTime]);
+    const at = Math.max(0, ctx?.time ?? currentTime);
+    const spot = findFreeTrack(timeline, 'audio', at, effect.seconds); // [remix] a free audio track, never on top of audio already there
+    if (!spot.trackId) return;
+    const withSound = addClipToTrack(spot.timeline, spot.trackId, asset, at);
+    dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: withSound });
+    const added = withSound.clips.find((c) => c.assetId === asset.id); // [remix] select it so its properties show and it is clear where it went
+    if (added) setSelectedClipIds(new Set([added.id]));
+  }, [dispatch, timeline, currentTime, setSelectedClipIds]);
+
+  // [remix] AI & stock media browser (see use-media-browser.ts)
+  const mediaBrowser = useMediaBrowser({ timeline, currentTime, projectId, dispatch });
 
   const selectedClipAsset = useMemo(() => {
     if (!selectedClip) return null;
@@ -922,12 +950,119 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
   }, [selectedClip, state.assets]);
 
   const handleUpdateClipProps = useCallback(
-    (clipId: string, updates: Partial<Pick<Clip, 'speed' | 'opacity' | 'volume' | 'flipH' | 'flipV' | 'fadeIn' | 'fadeOut' | 'transform' | 'fx' | 'lut' | 'blendMode' | 'zoom' | 'captions'>>) => {
+    (clipId: string, updates: Partial<Pick<Clip, 'speed' | 'opacity' | 'volume' | 'flipH' | 'flipV' | 'fadeIn' | 'fadeOut' | 'transform' | 'fx' | 'lut' | 'blendMode' | 'zoom' | 'captions' | 'anim' | 'keyframes'>>) => {
       const updated = updateClipProperties(timeline, clipId, updates);
       dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: updated });
     },
     [dispatch, timeline],
   );
+
+  // [remix] Library: what clicking a card does. Every action returns a short message that the panel shows ("Select a clip first").
+  const libraryActions = useMemo<LibraryActions>(() => {
+    // A drop names its own clip / row; a click uses the selected clip and the playhead.
+    const pickClip = (ctx?: LibraryDropCtx) => (ctx?.clipId ? timeline.clips.find((c) => c.id === ctx.clipId) : undefined) ?? selectedClip;
+    const withRow = <T extends { [k: string]: unknown }>(o: T, ctx?: LibraryDropCtx): T => (typeof ctx?.row === 'number' ? { ...o, row: ctx.row } : o);
+    const needClip = (what: string) => `Select a clip on the timeline first, then click ${what}.`;
+    return {
+      onAddOverlay: (kind, ctx, designId) => {
+        // a design on a List Builder: one per video, so a design picked for it goes to the one that is there
+        const gate = kind === 'list-builder' && designId ? findGate(state.overlays) : undefined;
+        if (gate && designId) {
+          dispatch({ type: 'UPDATE_OVERLAY', overlayId: gate.id, updates: { config: (applyDesignToOverlay(gate, designId) as { config?: object }).config } });
+          selectOverlay(gate.id);
+          return `Applied the design to your List Builder (a video has one).`;
+        }
+        const at = ctx?.time ?? (designId ? (kind === 'list-builder' ? currentTime : startAfterGate(state.overlays, currentTime)) : currentTime);
+        const overlay = withRow(createOverlay(kind, at, Math.max(sequenceDuration, 10), designId), ctx);
+        dispatch({ type: 'ADD_OVERLAY', overlay });
+        selectOverlay(overlay.id);
+        return `Added ${overlay.name} ${ctx?.time !== undefined ? 'where you dropped it' : 'at the playhead'}. Remove it with the × on the Overlays lane.`;
+      },
+      onAddTemplate: (templateId, ctx) => {
+        const phone = isConnectTemplate(templateId) ? (ctx?.phone ?? '').trim() : ''; // the Library asks for it in its own inline field; a drop leaves it blank to fill in later
+        const made = createTemplateOverlays(templateId, ctx?.time ?? currentTime, Math.max(sequenceDuration, 10), phone ? { phone } : undefined);
+        made.forEach((overlay) => dispatch({ type: 'ADD_OVERLAY', overlay }));
+        if (made.length) selectOverlay(made[made.length - 1].id);
+        return made.length ? `Added ${made.length} overlay${made.length > 1 ? 's' : ''} ${ctx?.time !== undefined ? 'where you dropped it' : 'at the playhead'}.` : 'That template has nothing to add.';
+      },
+      onAddMg: (tpl, ctx) => {
+        const overlay = withRow(createMgOverlay(tpl, ctx?.time ?? currentTime), ctx);
+        dispatch({ type: 'ADD_OVERLAY', overlay });
+        selectOverlay(overlay.id);
+        return `Added “${tpl.name}” ${ctx?.time !== undefined ? 'where you dropped it' : 'at the playhead'}. Edit its text in the panel on the right.`;
+      },
+      onAddHf: (item, ctx) => {
+        const overlay = withRow(createHyperframesOverlay(item, ctx?.time ?? currentTime), ctx);
+        dispatch({ type: 'ADD_OVERLAY', overlay });
+        selectOverlay(overlay.id);
+        return `Added “${item.title}” ${ctx?.time !== undefined ? 'where you dropped it' : 'at the playhead'}. Edit its fields in the panel on the right.`;
+      },
+      onApplyFx: async (id, ctx) => {
+        const selectedClip = pickClip(ctx);
+        if (!selectedClip) return needClip('an effect');
+        const def = await snapshotFor(id);
+        handleUpdateClipProps(selectedClip.id, { fx: [...(selectedClip.fx ?? []), { id, props: {}, ...(def ? { def } : {}) }] });
+        return `Added ${occT(ALL_FX[id]?.name ?? id)} to “${selectedClip.name}”.`;
+      },
+      onApplyLut: async (id, ctx) => {
+        const selectedClip = pickClip(ctx);
+        if (!selectedClip) return needClip('a look');
+        const def = await snapshotFor(id);
+        const next = { id, intensity: selectedClip.lut?.intensity ?? 1, ...(def ? { def } : {}) };
+        void primeClipLuts({ lut: next });
+        handleUpdateClipProps(selectedClip.id, { lut: next });
+        return `Applied the look to “${selectedClip.name}”.`;
+      },
+      onApplyTransition: async (id, ctx) => {
+        const selectedClip = pickClip(ctx);
+        if (!selectedClip) return needClip('a transition');
+        const next = nextClipOnTrack(timeline, selectedClip);
+        if (!next) return 'This clip has no clip after it on its track, so there is no cut to put a transition on.';
+        const snap = id.startsWith('plugin:') ? await transitionSnapshotFor(id) : undefined;
+        const existing = transitionBetween(timeline, selectedClip, next);
+        if (existing) {
+          dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: setGlType(timeline, existing.id, id, snap) });
+          return 'Changed the transition on this cut.';
+        }
+        const handle = transitionHandle(selectedClip, next);
+        if (handle <= 0.05) return 'A transition needs spare footage at the cut: trim the end of this clip and the start of the next one first.';
+        dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: addGlTransition(timeline, selectedClip, next, id, Math.min(0.5, handle), snap) });
+        return 'Added the transition to the cut after this clip.';
+      },
+      // [remix] a template video: asset into the pool, clip on a free video track at the playhead (or drop point), selected; its audio goes with it
+      onAddTemplateVideo: (item, ctx) => {
+        const asset = templateVideoAsset(item);
+        dispatch({ type: 'ADD_ASSET', asset });
+        const next = placeTemplateVideo(timeline, asset, Math.max(0, ctx?.time ?? currentTime));
+        dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: next });
+        const placed = next.clips.find((c) => c.assetId === asset.id && next.tracks.find((t) => t.id === c.trackId)?.kind === 'video');
+        if (placed) setSelectedClipIds(new Set([placed.id]));
+        return `Added “${item.title}” ${ctx?.time !== undefined ? 'where you dropped it' : 'at the playhead'}.`;
+      },
+      onAddSound: (effect, ctx) => { handleAddSound(effect, ctx); return `Added ${effect.name} ${ctx?.time !== undefined ? 'where you dropped it' : 'at the playhead'}.`; },
+      onOpenStock: () => mediaBrowser.setOpen(true),
+    };
+  }, [mediaBrowser.setOpen, currentTime, sequenceDuration, dispatch, selectedClip, timeline, handleUpdateClipProps, handleAddSound, setSelectedClipIds]);
+
+  // [remix] A Library card dropped on the timeline: what it does depends on where it lands (overlay row, track, clip, or cut).
+  const [dropNote, setDropNote] = useState('');
+  const dropNoteTimer = useRef<number | undefined>(undefined);
+  const handleLibraryDrop = useCallback(async (drag: LibraryDrag, ctx: LibraryDropCtx) => {
+    const a = libraryActions;
+    let msg: string | void;
+    try {
+      if (drag.kind === 'overlay') msg = a.onAddOverlay(drag.id as never, ctx);
+      else if (drag.kind === 'template') msg = a.onAddTemplate(drag.id, ctx);
+      else if (drag.kind === 'hf') { const item = hyperframesItem(drag.id); msg = item ? a.onAddHf(item, ctx) : 'That animation is not available.'; }
+      else if (drag.kind === 'mg') { const t = (await loadMgTemplates()).find((x) => x.id === drag.id); msg = t ? a.onAddMg(t, ctx) : 'That animation is not available.'; }
+      else if (drag.kind === 'sound') { const s = availableSounds().find((x) => x.id === drag.id); msg = s ? a.onAddSound(s, ctx) : 'That sound is not available.'; }
+      else if (!ctx.clipId) msg = 'Drop it on a clip' + (drag.kind === 'transition' ? ' (it goes on the cut after that clip).' : '.');
+      else if (drag.kind === 'fx') msg = await a.onApplyFx(drag.id, ctx);
+      else if (drag.kind === 'lut') msg = await a.onApplyLut(drag.id, ctx);
+      else msg = await a.onApplyTransition(drag.id, ctx);
+    } catch (e) { msg = e instanceof Error ? e.message : 'That did not work.'; }
+    if (msg) { setDropNote(msg); window.clearTimeout(dropNoteTimer.current); dropNoteTimer.current = window.setTimeout(() => setDropNote(''), 4000); }
+  }, [libraryActions]);
 
   const handleAddKeyframe = useCallback(
     (clipId: string, property: 'opacity' | 'volume', time: number, value: number) => {
@@ -1019,7 +1154,9 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
         onRemoveAssets={(assetIds) => dispatch({ type: 'REMOVE_ASSETS', assetIds })}
         projectId={projectId}
         onAddAsset={(asset) => dispatch({ type: 'ADD_ASSET', asset })}
+        onOpenStock={() => mediaBrowser.setOpen(true)}
         onAddTimeline={(timeline) => dispatch({ type: 'ADD_TIMELINE', timeline })}
+        libraryNode={<LibraryPanel {...libraryActions} />}
       />
       <ResizeHandle
         direction="horizontal"
@@ -1041,6 +1178,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
               proxyMode={proxyMode}
               activeTool={activeTool}
               onAcceptMaskedVideo={handleAcceptMaskedVideo}
+              {...stage1.sourceProps}
             />
             <div className="edit-tab__viewer-divider" />
           </>
@@ -1055,13 +1193,14 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
           nativeVideoEnabled={timelineNativeVideoEnabled}
           activeAsset={activeAsset}
           glTransition={activeGlTransition(timeline, currentTime)}
+          compoundGroups={playTimeline.groups}
+          playClips={playTimeline.clips}
           activeClip={activeClip ? (timeline.clips.find((c) => c.id === activeClip.id) ?? activeClip) : null}
           currentTime={currentTime}
           onSeek={seek}
           duration={sequenceDuration}
           isPlaying={isPlaying}
           onPlayPause={togglePlayPause}
-          onSeek={seek}
           proxyMode={proxyMode}
           onProxyModeChange={setProxyMode}
           sourceViewerVisible={layout.sourceViewerVisible}
@@ -1070,9 +1209,14 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
           inspectorVisible={layout.inspectorVisible}
           onToggleInspector={handleToggleInspector}
           overlays={state.overlays}
+          onOverlayText={(id, key, value) => {
+            const o = state.overlays.find((x) => x.id === id);
+            if (o) dispatch({ type: 'UPDATE_OVERLAY', overlayId: id, updates: textEditUpdates(o, key, value) });
+          }}
           onOverlayGeometry={(id, geometry) => {
             const o = state.overlays.find((x) => x.id === id);
-            if (o) dispatch({ type: 'UPDATE_OVERLAY', overlayId: id, updates: { addon: { ...((o.addon as Record<string, unknown>) ?? {}), geometry } } });
+            if (o?.type === 'hyperframes') dispatch({ type: 'UPDATE_OVERLAY', overlayId: id, updates: { geom: { ...((o.geom as Record<string, unknown>) ?? {}), ...geometry } } }); // animations: x / y / scale / fit (see lib/hyperframes/placement.js)
+            else if (o) dispatch({ type: 'UPDATE_OVERLAY', overlayId: id, updates: { addon: { ...((o.addon as Record<string, unknown>) ?? {}), geometry } } });
           }}
         />
       </div>
@@ -1086,10 +1230,13 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
 
       {/* Timeline area */}
       <div className="edit-tab__timeline-area">
-        <ToolSidebar activeTool={activeTool} onToolChange={setActiveTool} onOpenSounds={() => setSoundLibrary(true)} recording={recorder.recording} onToggleRecording={() => { if (!recorder.recording) recordStartRef.current = Math.max(0, currentTime); recorder.toggle(); }} />
+        <ToolSidebar activeTool={activeTool} onToolChange={setActiveTool} onOpenSounds={() => setSoundLibrary(true)} onOpenStock={() => mediaBrowser.setOpen(true)} recording={recorder.recording} onToggleRecording={() => { if (!recorder.recording) recordStartRef.current = Math.max(0, currentTime); recorder.toggle(); }} />
+        {dropNote && <div role="status" data-testid="library-drop-note" style={{ position: 'absolute', bottom: 40, left: '50%', transform: 'translateX(-50%)', zIndex: 20, pointerEvents: 'none', background: 'rgba(8,12,18,.92)', border: '1px solid var(--accent, #d9ff00)', color: '#fff', padding: '6px 12px', borderRadius: 6, fontSize: 12 }}>{dropNote}</div>}
         {recorder.error && <div role="alert" data-testid="record-error" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 20, pointerEvents: 'none', background: '#7f1d1d', color: '#fff', padding: '6px 10px', borderRadius: 6, fontSize: 12 }}>{recorder.error}</div>}
         {recorder.recording && <div role="status" data-testid="recording-chip" style={{ position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)', zIndex: 20, pointerEvents: 'none', background: '#0b1016', color: '#f87171', border: '1px solid #f87171', padding: '6px 10px', borderRadius: 6, fontSize: 12 }}>● Recording voice-over… click the mic to stop</div>}
+        <LiveCaptionStrip recording={recorder.recording} />
         {soundLibrary && <SoundLibraryPopup onClose={() => setSoundLibrary(false)} onAdd={handleAddSound} />}
+        {mediaBrowser.open && <StockMediaPopup onClose={() => mediaBrowser.setOpen(false)} onAdd={mediaBrowser.handleAddStock} onGenerate={mediaBrowser.handleGenerateAi} assets={state.assets} onAddAsset={(a) => mediaBrowser.placeAtPlayhead(a)} />}
 
         <div className="edit-tab__timeline-content">
           <TimelineTabs
@@ -1106,8 +1253,12 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
             onAddMarker={handleAddMarker}
           />
 
+          {/* [remix] Clip tools + Media tools: their own row under the tabs, not floating over the tracks */}
+          <div data-testid="edit-tools-row" style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '0 0 auto', minWidth: 0, padding: '1px 6px' }}>{stage1.bar}<Stage4Dock engine={engine} timeline={timeline} dispatch={dispatch} assets={state.assets} selectedClipIds={selectedClipIds} currentTime={currentTime} seek={seek} isPlaying={isPlaying} proxyMode={proxyMode} setProxyMode={setProxyMode} /></div>
+
           {/* Timeline editor -- scrollable track area with integrated ruler */}
           <TimelineEditor
+            onLibraryDrop={handleLibraryDrop}
             currentTime={currentTime}
             isPlaying={isPlaying}
             sequenceDuration={sequenceDuration}
@@ -1172,6 +1323,7 @@ export function EditTab({ llmJumpRequest = null }: { llmJumpRequest?: LlmJumpReq
           timeline={timeline}
           syncTarget={syncTarget}
           currentTime={currentTime}
+          onSeek={seek} /* [remix] caption cue timecodes in the Inspector move the playhead */
           onTimelineEdit={(edit) => dispatch({ type: 'SET_TIMELINE', timelineId: timeline.id, timeline: edit(timeline) })}
         />
       )}

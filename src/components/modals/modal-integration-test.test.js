@@ -4,7 +4,6 @@ import BaseModal from './BaseModal.jsx';
 const MODAL_FILES = [
   { name: 'ConnectModal', path: './ConnectModal.jsx', exportName: 'ConnectModal' },
   { name: 'ContactImporterModal (jsx)', path: './ContactImporterModal.jsx', exportName: 'ContactImporterModal' },
-  { name: 'EmailCampaignModal', path: './EmailCampaignModal.jsx', exportName: 'EmailCampaignModal' },
   { name: 'EndScreenModal', path: './EndScreenModal.jsx', exportName: 'EndScreenModal' },
   { name: 'EnhancedRecorderModal', path: './EnhancedRecorderModal.jsx', exportName: 'EnhancedRecorderModal' },
   { name: 'GTMPromptModal', path: './GTMPromptModal.jsx', exportName: 'GTMPromptModal' },
@@ -14,7 +13,6 @@ const MODAL_FILES = [
   { name: 'RecorderModal', path: './RecorderModal.jsx', exportName: 'RecorderModal' },
   { name: 'SaveProjectModal', path: './SaveProjectModal.jsx', exportName: 'SaveProjectModal' },
   { name: 'SettingsModal (jsx)', path: './SettingsModal.jsx', exportName: 'SettingsModal' },
-  { name: 'SocialPublisherModal', path: './SocialPublisherModal.jsx', exportName: 'SocialPublisherModal' },
   { name: 'TemplateGeneratorModal', path: './TemplateGeneratorModal.jsx', exportName: 'TemplateGeneratorModal' },
   { name: 'TemplatePreviewModal (jsx)', path: './TemplatePreviewModal.jsx', exportName: 'TemplatePreviewModal' },
   { name: 'TemplateThumbnailModal', path: './TemplateThumbnailModal.jsx', exportName: 'TemplateThumbnailModal' },

@@ -1,3 +1,4 @@
+import { getStudioLabel } from './studioRoutes.js';
 // Module-level set of already-assigned thumbnail image paths.
 // getTemplateThumbnailCandidates drains this across successive template renders
 // so that sequential cards in a browse session don't repeat a thumbnail until
@@ -311,9 +312,10 @@ const STUDIO_THUMBNAILS = {
   storyboard: '/thumbnails/studios/storyboard.webp',
   effects: '/thumbnails/studios/effects.webp',
   edit: '/thumbnails/studios/edit.webp',
-  upscale: '/thumbnails/studios/upscale.webp',
+  'muapi-studio': '/thumbnails/studios/muapi-studio.webp',
+  'smart-video-studio': '/thumbnails/studios/muapi-studio.webp',
+  upscale:'/thumbnails/studios/upscale.webp',
   character: '/thumbnails/studios/character.webp',
-  commercial: '/thumbnails/tools/product-shot.webp',
   audio: '/thumbnails/studios/audio.webp',
   avatar: '/thumbnails/studios/avatar.webp',
   training: '/thumbnails/studios/training.webp',
@@ -321,18 +323,37 @@ const STUDIO_THUMBNAILS = {
   lipsync: '/thumbnails/studios/lipsync.webp',
   render: '/thumbnails/studios/render.webp',
   chat: '/thumbnails/studios/chat.webp',
-  viral: '/thumbnails/studios/video.webp',
-  'ai-vfx': '/thumbnails/categories/vfx.webp',
-  animate: '/thumbnails/pages/assist.webp',
-  brand: '/thumbnails/templates/luxury_brand.webp.png',
-  influencer: '/thumbnails/heroes/influencer.webp',
-  personalizer: '/thumbnails/heroes/videoagent.webp.png',
-  'video-agent': '/thumbnails/heroes/videoagent.webp.png',
-  library: '/thumbnails/pages/library.webp',
-  'content-library': '/thumbnails/categories/entertainment.webp',
+  // AI-generated (muapi flux-schnell) via scripts/generate-missing-studio-thumbnails.mjs
+  commercial: '/thumbnails/studios/commercial.webp',
+  'ai-vfx': '/thumbnails/studios/ai-vfx.webp',
+  animate: '/thumbnails/studios/animate.webp',
+  brand: '/thumbnails/studios/brand.webp',
+  viral: '/thumbnails/studios/viral.webp',
+  influencer: '/thumbnails/studios/influencer.webp',
+  personalizer: '/thumbnails/studios/personalizer.webp',
+  'video-agent': '/thumbnails/studios/video-agent.webp',
+  library: '/thumbnails/studios/library.webp',
+  'content-library': '/thumbnails/studios/content-library.webp',
+  templates: '/thumbnails/studios/templates.webp',
+  academy: '/thumbnails/studios/academy.webp',
+  'cinema-template': '/thumbnails/studios/cinema-template.webp',
+  zackd: '/thumbnails/studios/zackd.webp',
+  'media-hub': '/guides/smartviddownloader/overview.webp',
+  smartwarmupai: '/guides/smartwarmupai/overview.webp',
+  director: '/thumbnails/studios/director.webp',
+  timeline: '/thumbnails/studios/timeline.webp',
+  workbench: '/thumbnails/studios/workbench.webp',
+  'website-builder': '/thumbnails/studios/website-builder.webp',
+  'video-pages': '/thumbnails/studios/video-pages.webp',
+  'motion-director': '/thumbnails/studios/motion-director.webp',
+  leadfinder: '/thumbnails/studios/leadfinder.webp',
+  outreach: '/thumbnails/studios/outreach.webp',
+  recorder: '/thumbnails/studios/recorder.webp',
+  'find-my-brand': '/thumbnails/studios/find-my-brand.webp',
 };
 
 const HERO_THUMBNAILS = {
+  zackd: '/thumbnails/heroes/zackd.webp',
   image: '/thumbnails/heroes/image.webp',
   video: '/thumbnails/heroes/video.webp',
   videoagent: '/thumbnails/heroes/videoagent.webp.png',
@@ -370,31 +391,20 @@ const HERO_THUMBNAILS = {
 
 // Where to aim the banner crop (CSS object-position) per page. The default is the
 // centre; pages whose picture has its subject elsewhere are listed here.
+export const STUDIO_BANNER_HEIGHT = 'h-32 md:h-[clamp(176px,14vw,264px)]';
+
+// Studios whose banner picture is a finished composition: skip the left-edge fade in createStudioHeader.
+const NO_EDGE_FADE = new Set(['zackd']);
+
 const BANNER_FOCUS = {
-  // landscape (2.36:1) pictures: a 176px banner shows about a third of the height
-  image: '50% 43%',
-  cinema: '50% 35%',
-  'cinema-template': '50% 35%',
-  effects: '50% 43%',
-  edit: '50% 43%',
-  upscale: '50% 35%',   // keeps the picture, drops the baked-in caption at the bottom
-  character: '50% 20%', // faces are in the upper half
-  commercial: '50% 45%',
-  'ai-vfx': '50% 38%',
-  library: '50% 40%',
-  'content-library': '50% 40%',
-  // square pictures: only a thin strip fits, so aim it at the subject and away from baked-in captions
-  audio: '50% 47%',
-  avatar: '50% 33%',
-  training: '50% 48%',
-  videotools: '50% 44%',
-  timeline: '50% 57%',
-  'video-agent': '50% 45%',
-  brand: '50% 75%',
-  // new 3:1 banners
-  workbench: '50% 58%',
-  personalizer: '50% 67%',
-  'website-builder': '50% 41%',
+  zackd: '50% 19%', // portrait 9:16 keyframe in a wide banner: frame the head and the title card, not the torso
+  // Apps-page (studios/) pictures are ~1.8:1 and the banner box ~2.4:1, so only a
+  // little is cropped; aim at the subject.
+  character: '50% 25%', // faces are in the upper half
+  audio: '50% 40%',
+  avatar: '50% 40%',
+  edit: '50% 40%',
+  lipsync: '50% 40%',
 };
 
 const TOOL_THUMBNAILS = {
@@ -434,6 +444,15 @@ const PAGE_THUMBNAILS = {
   assist: '/thumbnails/pages/assist.webp',
   placeholder: '/thumbnails/pages/placeholder.webp',
 };
+
+// Every studio banner shows the same picture as its Apps-page card (studios/*): clean
+// photo-style art with no baked-in captions. Hero pictures (heroes/*) are only a fallback
+// for pages that have no studio art.
+export function getBannerThumbnail(studioId) {
+  // Zack D keeps its own landscape banner picture (the studio card art is a portrait keyframe).
+  if (studioId === 'zackd') return getHeroThumbnail('zackd');
+  return getStudioThumbnail(studioId) || getHeroThumbnail(studioId) || null;
+}
 
 export function getStudioThumbnail(studioId) {
   return STUDIO_THUMBNAILS[studioId] || null;
@@ -668,17 +687,52 @@ export function createThumbnailImg(src, alt, className = '', fallbackTemplate = 
 }
 
 export function createHeroSection(studioId, className = '') {
-  const src = getHeroThumbnail(studioId);
-  if (!src) return null;
-  const wrapper = document.createElement('div');
-  wrapper.className = `hero-banner relative w-full overflow-hidden rounded-2xl ${className}`;
-  wrapper.innerHTML = '<div class="thumb-skeleton absolute inset-0"></div>';
-  const img = createThumbnailImg(src, `${studioId} studio`, 'w-full h-full object-cover');
-  wrapper.appendChild(img);
+  if (!getBannerThumbnail(studioId)) return null;
+  // Alias pages (text-to-image, upscale-page, ...) lay their own title, text and button over the
+  // banner, so this one carries only the picture. It is the same component, size and crop as
+  // every studio banner; the callers' height classes are ignored.
+  const extra = String(className).split(/\s+/).filter((c) => c && !/^(\w+:)*h-/.test(c)).join(' ');
+  const banner = createStudioHeader(studioId, '', '', extra);
+  banner.querySelector('h1')?.parentElement?.remove();
   const overlay = document.createElement('div');
-  overlay.className = 'absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent';
-  wrapper.appendChild(overlay);
-  return wrapper;
+  overlay.className = 'absolute inset-0 pointer-events-none bg-gradient-to-t from-black/70 via-black/15 to-transparent';
+  banner.appendChild(overlay);
+  return banner;
+}
+
+/**
+ * Every studio banner is exactly as wide as the app's content area minus a fixed gutter, whatever
+ * max-width / padding / centring wrapper its page puts it in. Each page wraps the banner in its own
+ * container, which used to make banners anywhere from 864px to 1828px wide at the same screen size.
+ * The banner is measured from #content-area (not from its parent) and shifted into place, and it
+ * follows the content area when the window or sidebar resizes.
+ */
+const BANNER_GUTTER = { wide: 24, narrow: 12 };
+function alignBannerToContentArea(el) {
+  if (typeof window === 'undefined' || typeof requestAnimationFrame === 'undefined') return;
+  let observer = null;
+  const sync = () => {
+    if (!el.isConnected) { if (observer) { observer.disconnect(); observer = null; } return; }
+    const area = document.getElementById('content-area');
+    if (!area || !area.contains(el)) return;
+    const gutter = window.innerWidth >= 768 ? BANNER_GUTTER.wide : BANNER_GUTTER.narrow;
+    el.style.maxWidth = 'none';
+    el.style.width = `${Math.max(0, area.clientWidth - 2 * gutter)}px`;
+    el.style.left = '0px';
+    const wantLeft = area.getBoundingClientRect().left + area.clientLeft + gutter;
+    el.style.left = `${Math.round(wantLeft - el.getBoundingClientRect().left)}px`;
+  };
+  let tries = 0;
+  const start = () => {
+    if (el.isConnected) {
+      sync();
+      const area = document.getElementById('content-area');
+      if (area && typeof window.ResizeObserver !== 'undefined') { observer = new window.ResizeObserver(sync); observer.observe(area); }
+      return;
+    }
+    if (tries++ < 180) requestAnimationFrame(start);
+  };
+  requestAnimationFrame(start);
 }
 
 /**
@@ -690,37 +744,59 @@ export function createHeroSection(studioId, className = '') {
  * It carries the page's h1. Returns a `.hero-banner` so shared layouts can
  * shrink it further once results exist.
  */
-export function createStudioHeader(studioId, title, subtitle = '', className = '', size = 'default') {
-  const src = getHeroThumbnail(studioId) || getStudioThumbnail(studioId);
+export function createStudioHeader(studioId, title, subtitle = '', className = '') {
+  const src = getBannerThumbnail(studioId);
   const wrapper = document.createElement('div');
-  // 'compact' is for the full-screen editors (Director, Timeline, Workbench, Video Agent,
-  // Website Builder), which need every pixel of height for the editor itself.
-  const height = size === 'compact' ? 'h-20 md:h-24' : 'h-32 md:h-44';
+  // One size for every studio, editors included.
+  const height = STUDIO_BANNER_HEIGHT;
   wrapper.className = `hero-banner studio-header relative w-full ${height} overflow-hidden rounded-2xl border border-white/10 bg-[#0d0d10] shrink-0 ${className}`;
   wrapper.dataset.studioHeader = studioId;
+  // A studio without its own artwork yet still gets the same-size banner: a quiet gradient with the title.
+  if (!src) wrapper.classList.add('bg-gradient-to-br', 'from-[#171b24]', 'to-[#0d0d10]');
   if (src) {
     wrapper.innerHTML = '<div class="thumb-skeleton absolute inset-0"></div>';
+    // Ambient backdrop: the same picture, blurred and dimmed, fills the width so the
+    // banner never shows a hard edge or a dark void next to the sharp picture.
+    const ambient = createThumbnailImg(src, '', 'absolute inset-0 w-full h-full object-cover scale-125 blur-2xl opacity-40');
+    ambient.setAttribute('aria-hidden', 'true');
+    wrapper.appendChild(ambient);
+    // The sharp picture sits on the right at its own shape, so all of it is visible
+    // (a full-width 176px strip showed only ~25% of a 2.4:1 picture). Below md it
+    // goes full-bleed behind the title instead.
+    const pic = document.createElement('div');
+    pic.className = 'absolute inset-0 md:inset-y-0 md:left-auto md:right-0 md:w-auto md:aspect-[2.36/1] md:max-w-[68%]';
     const img = createThumbnailImg(src, '', 'absolute inset-0 w-full h-full object-cover');
-    // Aim the crop at the part of the picture that matters (see BANNER_FOCUS).
     img.style.objectPosition = BANNER_FOCUS[studioId] || '50% 50%';
-    wrapper.appendChild(img);
+    pic.appendChild(img);
+    // Fade the picture's left edge to transparent so it dissolves into the blurred backdrop
+    // (a solid dark overlay showed as a hard edge against the lighter backdrop). md+ only.
+    // Banners that ship as a finished composition (a strip of frames) keep their own edge, so no fade.
+    if (!NO_EDGE_FADE.has(studioId) && typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 768px)').matches) {
+      const fade = 'linear-gradient(to right, transparent 0, #000 140px)';
+      pic.style.webkitMaskImage = fade;
+      pic.style.maskImage = fade;
+    }
+    wrapper.appendChild(pic);
   }
+  // Mobile: lift the title off the picture. Desktop: the picture's left edge is masked to
+  // transparent (above), nothing over the picture itself.
   const shade = document.createElement('div');
-  shade.className = 'absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-black/10';
+  shade.className = 'absolute inset-0 pointer-events-none bg-gradient-to-t from-black/80 via-black/30 to-transparent md:hidden';
   wrapper.appendChild(shade);
   const text = document.createElement('div');
-  text.className = 'absolute inset-y-0 left-0 z-10 flex flex-col justify-center px-5 md:px-7 text-left max-w-[80%]';
+  text.className = `absolute z-10 flex flex-col justify-end md:justify-center inset-x-0 bottom-0 md:inset-y-0 md:right-auto px-5 md:px-7 pb-3 md:pb-0 text-left ${src ? 'md:max-w-[34%]' : 'md:max-w-[70%]'}`;
   const h1 = document.createElement('h1');
   h1.className = 'text-xl md:text-2xl font-black text-white tracking-tight leading-tight';
   h1.textContent = title;
   text.appendChild(h1);
   if (subtitle) {
     const p = document.createElement('p');
-    p.className = 'text-white/65 text-xs md:text-sm mt-1 line-clamp-1';
+    p.className = 'text-white/65 text-xs md:text-sm mt-1 line-clamp-2 md:line-clamp-3';
     p.textContent = subtitle;
     text.appendChild(p);
   }
   wrapper.appendChild(text);
+  alignBannerToContentArea(wrapper);
   return wrapper;
 }
 
@@ -740,12 +816,12 @@ export function demoteBannerHeading(el) {
 }
 
 /**
- * The banner for a full-screen editor: the compact studio banner inside a padded,
+ * The banner for a full-screen editor: the standard studio banner inside a padded,
  * non-shrinking row so it sits above the editor without squeezing it sideways.
  */
 export function createEditorBanner(studioId, title, subtitle = '') {
   const row = document.createElement('div');
-  row.className = 'px-3 pt-3 shrink-0';
-  row.appendChild(createStudioHeader(studioId, title, subtitle, '', 'compact'));
+  row.className = 'px-6 pt-6 shrink-0';
+  row.appendChild(createStudioHeader(studioId, title, subtitle));
   return row;
 }

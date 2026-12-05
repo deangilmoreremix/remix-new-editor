@@ -3,6 +3,10 @@ import { MainComposition } from "../preview/Composition";
 import type { ProjectData } from "../types";
 import { projectEndFrame } from "../types";
 
+const REMOTION_LICENSE_KEY: string =
+  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_REMOTION_LICENSE_KEY ||
+  "free-license";
+
 export interface ExportProgress {
   progress: number; // 0..1
 }
@@ -37,6 +41,7 @@ export const exportProjectOnWeb = async (
     inputProps: { project },
     container: "mp4",
     videoBitrate: "high",
+    licenseKey: REMOTION_LICENSE_KEY,
     onProgress: (p) => onProgress({ progress: Math.min(1, Math.max(0, p.progress)) }),
     signal,
   });

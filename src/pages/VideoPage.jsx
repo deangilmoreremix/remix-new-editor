@@ -1,0 +1,106 @@
+/**
+ * Public video landing page: /p/<slug>  (embed: /p/<slug>?embed=1)
+ *
+ * No app shell, no sign-in. Personalized links:
+ *   /p/<slug>?c=<contactId>             tokens come from that contact's saved fields
+ *   /p/<slug>?firstname=Ann&company=Acme  tokens come from the URL
+ * (a contact's saved fields win over the URL). Viewer events (view, play,
+ * 25/50/75% watched, complete, CTA click, lead) are recorded against the page
+ * and, for personal links, the contact.
+ */
+import '../../styles/video-page.css';
+import {
+  fetchPublicPage, fetchContactTokens, recordPageEvent, recordPageHeat, submitPageLead, CONTACT_ID_RE,
+} from '../lib/landingPages/client.js';
+import { createHeatCollector } from '../lib/landingPages/heat.js';
+import { renderLandingPage } from '../lib/landingPages/render.js';
+import { tokensFromQuery, sanitizeConfig } from '../lib/landingPages/templates.js';
+import { pageVideoId } from '../lib/landingPages/retargetLink.js';
+import { createAnalytics } from '../lib/editor/publish/analyticsClient.js';
+
+function message(container, title, text) {
+  container.replaceChildren();
+  const wrap = document.createElement('main');
+  wrap.className = 'vp-message';
+  const h1 = document.createElement('h1');
+  h1.textContent = title;
+  const p = document.createElement('p');
+  p.textContent = text;
+  wrap.append(h1, p);
+  container.appendChild(wrap);
+}
+
+/**
+ * @param {HTMLElement} container
+ * @param {string} id
+ * @param {object} deps (tests) { fetchPage, fetchTokens, recordEvent, submitLead }
+ */
+export async function mountVideoPage(container, id, deps = {}) {
+  const params = new URLSearchParams(globalThis.location?.search || '');
+  const embed = params.get('embed') === '1';
+  document.documentElement.classList.add('vp-root');
+  if (embed) document.documentElement.classList.add('vp-embed');
+  message(container, 'Loading…', '');
+
+  let page;
+  try {
+    page = await (deps.fetchPage || fetchPublicPage)(id);
+  } catch (err) {
+    message(container, 'Page unavailable', err?.message || 'Please try again later.');
+    return null;
+  }
+  if (!page?.video_url) {
+    message(container, 'Page not found', 'This page was removed or is no longer shared.');
+    return null;
+  }
+
+  const rawContact = params.get('c');
+  const contactId = rawContact && CONTACT_ID_RE.test(rawContact) ? rawContact : null;
+  const fromUrl = tokensFromQuery(globalThis.location?.search || '');
+  const fromContact = contactId ? await (deps.fetchTokens || fetchContactTokens)(page.id, contactId) : {};
+  const tokens = { ...fromUrl, ...fromContact };
+
+  document.title = page.title || 'Video';
+  const track = (kind) => (deps.recordEvent || recordPageEvent)(page.id, { kind, contactId });
+  // The page's video is also a published video: its plays, watch time and retention go to the video analytics that Analytics, Heatmaps
+  // and Retarget read (only for pages whose video was linked when the page was made).
+  const videoId = pageVideoId(page);
+  const analytics = videoId ? (deps.analytics || createAnalytics({ videoId, contactId })) : null;
+  const handlers = {
+    onPlayerChange: (state) => analytics?.onPlayerChange(state),
+    onPlay: () => track('play'),
+    onProgress: (kind) => track(kind),
+    onComplete: () => track('complete'),
+    onCta: () => track('cta_click'),
+    onLike: () => track('like'),
+    onLead: async (data, meta = {}) => {
+      const res = await (deps.submitLead || submitPageLead)({ pageId: page.id, contactId, data, kind: meta.kind });
+      if (!res?.error) track('lead');
+      return res;
+    },
+  };
+  // Heat samples (clicks, scroll depth, watched seconds) for the owner's heat maps. Embeds and previews are skipped.
+  const startHeat = () => {
+    if (deps.noHeat || /(?:^|[?&])embed=1(?:&|$)/.test(globalThis.location?.search || '')) return;
+    const session = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 24).padEnd(8, '0');
+    createHeatCollector({ send: (events) => (deps.recordHeat || recordPageHeat)(page.id, { session, events, contactId }) });
+  };
+  const cfg = sanitizeConfig(page.config);
+  if (cfg.editor) {
+    // Editable page: same video, tokens and tracking, rendered by the responsive component library.
+    const { mountEditablePage } = await import('../lib/landingPages/editor/mount.jsx');
+    container.replaceChildren();
+    const host = document.createElement('div');
+    container.appendChild(host);
+    const view = mountEditablePage(host, { page, data: cfg.editor, tokens, handlers });
+    track('view');
+    startHeat();
+    return view;
+  }
+  const view = renderLandingPage({ page, tokens, handlers });
+
+  container.replaceChildren(view.root);
+  track('view');
+  startHeat();
+  return view;
+}

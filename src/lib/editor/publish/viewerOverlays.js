@@ -4,14 +4,15 @@
  * editor state. The form mirrors the editor's preview of the Lead Generator
  * (TimelineEditorPage.jsx) so a published video looks like its preview.
  */
-import { leadFieldTokens } from '../addons/leadClient.js';
-import { formBackground, ensureFormFont } from '../addons/addonOverlay.js';
+import { showOptinOverlay } from '../addons/addonOverlay.js';
+import { leadFormToOptin } from '../addons/listBuilder.js';
+import { applyVariant } from '../addons/abTest.js';
 import { resolveOverlayText } from '../addons/overlayRender.js';
 import { getAddon, addonOptions } from '../addons/registry.js';
 import { ctaTarget } from '../addons/ctaLink.js';
+import { pathChoices } from '../addons/interactiveAddons.js';
 import { ctaBox } from '../addons/ctaLottie.js';
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Personalized text with unresolved {{tokens}} removed (a viewer never sees raw tokens). */
 export const personalize = (text, profile) => resolveOverlayText(text || '', profile).replace(/\{\{[^}]*\}\}/g, '').replace(/\s{2,}/g, ' ').trim();
@@ -26,104 +27,47 @@ export function isSafeLink(v) {
   }
 }
 
-const inputType = (type) => ({ phone: 'tel', email: 'email', number: 'number', date: 'date' }[type] || 'text');
-
 /**
- * Lead Generator form over the video.
+ * Lead Generator form over the video — the SAME renderer as the List Builder
+ * (addons/addonOverlay.js showOptinOverlay), so a published video looks like
+ * its editor preview. {{tokens}} in the visible text are personalized.
  * @param {HTMLElement} layer
- * @param {object} clip      lead-form clip (flat options)
+ * @param {object} clip      lead-form clip (stored shape; adapted by leadFormToOptin)
  * @param {object} o         { profile, onSubmit(data) → Promise<{ ok, message? }>, onSkip() }
  * @returns {HTMLElement}
  */
-export function showLeadForm(layer, clip, { profile, onSubmit, onSkip } = {}) {
-  layer.querySelector('.wf-card')?.remove();
-  const fields = Array.isArray(clip.fields) && clip.fields.length ? clip.fields.slice(0, 5) : [{ id: 'email', type: 'email', label: 'Email' }];
-  const tokens = leadFieldTokens(fields);
-  const style = clip.style || {};
+export function showLeadForm(layer, clip, { profile, onSubmit, onSkip, onEditText, preview = false, allowRedirect = false, isActive = () => true, variant = 'A' } = {}) {
+  const cfg = applyVariant(leadFormToOptin(clip), variant);
+  cfg.caption = personalize(cfg.caption, profile);
+  cfg.btnText = personalize(cfg.btnText, profile) || 'Submit';
+  cfg.privacyDisclaimer = personalize(cfg.privacyDisclaimer, profile);
+  if (!isSafeLink(cfg.brandLogoSrc)) cfg.brandLogoSrc = '';
+  if (!isSafeLink(cfg.backgroundImage)) cfg.backgroundImage = '';
   const vars = profile?.variables || {};
-  const card = document.createElement('div');
-  card.className = `wf-card wf-card--fields-${fields.length}`;
-  card.setAttribute('role', 'dialog');
-  card.setAttribute('aria-modal', 'false');
-  card.setAttribute('aria-label', personalize(clip.heading, profile) || 'Form');
-  const btnStyle = [
-    style.buttonColor && `background:${esc(style.buttonColor)}`,
-    style.buttonFontColor && `color:${esc(style.buttonFontColor)}`,
-    style.buttonBorderRadius !== undefined && `border-radius:${Number(style.buttonBorderRadius) || 0}px`,
-  ].filter(Boolean).join(';');
-  // Upstream popcorn.form.js sizing: caption and body text are a % of the base size (76 / 60), text colour, and an inner box
-  // (width / height %, colour at opacity %) behind the content.
-  const pct = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
-  const captionScale = pct(style.captionFontSize, 76) / 76;
-  const bodyScale = pct(style.fontSize, 60) / 60;
-  const hexToRgb = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '')); if (!m) return null; const n = parseInt(m[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-  const inner = hexToRgb(style.innerColor);
-  const innerBg = inner ? `rgba(${inner[0]},${inner[1]},${inner[2]},${Math.min(100, Math.max(0, Number(style.innerOpacity) || 0)) / 100})` : 'transparent';
-  card.innerHTML = `
-    <form class="wf-form" novalidate style="font-size:${(13 * bodyScale).toFixed(2)}px;width:${pct(style.innerWidth, 90)}%;min-height:${pct(style.innerHeight, 90) < 90 ? pct(style.innerHeight, 90) : 0}%;background:${innerBg};border-radius:10px;padding:6px 8px;box-sizing:border-box;margin:0 auto">
-      ${isSafeLink(clip.brandLogoUrl) ? `<img class="wf-logo" src="${esc(clip.brandLogoUrl)}" alt=""/>` : ''}
-      ${clip.heading ? `<h2 class="wf-heading" style="text-align:${esc(style.captionAlignment || 'center')};font-size:calc(clamp(16px, 2.4vw, 22px) * ${captionScale.toFixed(3)})">${esc(personalize(clip.heading, profile))}</h2>` : ''}
-      <div class="wf-fields">
-        ${fields.map((f, i) => {
-          const name = esc(tokens[i]);
-          const pre = vars[f.id] ?? vars[String(f.label || '').toLowerCase()] ?? '';
-          const req = f.required ? ' required' : '';
-          const id = `wf-${esc(clip.id)}-${i}`;
-          const input = f.type === 'multiline'
-            ? `<textarea id="${id}" name="${name}" rows="3" maxlength="250"${req}>${esc(pre)}</textarea>`
-            : `<input id="${id}" type="${inputType(f.type)}" name="${name}" value="${esc(pre)}"${f.type === 'email' || f.type === 'date' ? '' : ' maxlength="80"'}${req}/>`;
-          return `<div class="wf-field"><label for="${id}">${esc(f.label || f.type)}</label>${input}</div>`;
-        }).join('')}
-      </div>
-      ${clip.privacyText ? `<p class="wf-privacy">${esc(personalize(clip.privacyText, profile))}</p>` : ''}
-      ${clip.privacyPolicyCaption && isSafeLink(clip.privacyPolicyLink) ? `<a class="wf-privacy-link" href="${esc(clip.privacyPolicyLink)}" target="_blank" rel="noopener noreferrer">${esc(clip.privacyPolicyCaption)}</a>` : ''}
-      <p class="wf-status" role="status" aria-live="polite"></p>
-      <div class="wf-actions">
-        <button type="submit" class="wf-submit" style="${btnStyle}">${esc(personalize(clip.ctaText, profile) || 'Submit')}</button>
-        ${clip.skipButtonEnabled ? '<button type="button" class="wf-skip">Skip</button>' : ''}
-      </div>
-    </form>`;
-  if (isSafeLink(style.backgroundImage)) card.style.backgroundImage = `url("${style.backgroundImage}")`;
-  else if (style.backgroundColor) card.style.background = formBackground({ backgroundColor: style.backgroundColor });
-  if (style.fontColor) card.style.color = style.fontColor;
-  if (style.fontFamily) {
-    ensureFormFont(style.fontFamily);
-    card.style.fontFamily = `"${style.fontFamily}", system-ui, sans-serif`;
-  }
-  if (style.widthPercent) card.style.width = `${Number(style.widthPercent)}%`;
-  card.style.alignSelf = style.position === 'top' ? 'flex-start' : style.position === 'bottom' ? 'flex-end' : 'center';
-  layer.appendChild(card);
-
-  const form = card.querySelector('form');
-  const status = card.querySelector('.wf-status');
-  form.addEventListener('input', (e) => {
-    if (e.target.type === 'number') e.target.value = e.target.value.replace(/[^0-9]/g, '');
+  const prefill = {};
+  cfg.elements.forEach((el) => {
+    const pre = vars[el.id] ?? vars[String(el.label || '').toLowerCase()];
+    if (pre) prefill[el.token] = String(pre);
   });
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!form.checkValidity()) {
-      form.reportValidity?.();
-      return;
-    }
-    const data = Object.fromEntries(new FormData(form).entries());
-    if (!Object.values(data).some((v) => String(v).trim())) {
-      status.textContent = 'Please fill in the form.';
-      return;
-    }
-    const btn = form.querySelector('.wf-submit');
-    btn.disabled = true;
-    status.textContent = 'Sending…';
-    const res = await onSubmit?.(data);
-    if (res && res.ok === false) {
-      btn.disabled = false;
-      status.textContent = res.message || 'Something went wrong — please try again.';
-      return;
-    }
-    card.remove();
+  const wrap = showOptinOverlay(layer, cfg, {
+    name: 'lead-form',
+    ctaId: clip.id,
+    prefill,
+    preview,
+    allowRedirect,
+    isActive,
+    onEditText,
+    onSkip,
+    onSubmit: async (data, signals) => {
+      if (!Object.values(data).some((v) => String(v).trim())) throw new Error('Please fill in the form.');
+      const res = await onSubmit?.(data, signals);
+      if (res && res.ok === false) throw new Error(res.message || 'Something went wrong — please try again.');
+      return '';
+    },
   });
-  card.querySelector('.wf-skip')?.addEventListener('click', () => { card.remove(); onSkip?.(); });
-  setTimeout(() => card.querySelector('input, textarea')?.focus({ preventScroll: true }), 50);
-  return card;
+  // A real viewer lands in the first box. The editor's preview must not: it re-draws on every edit, and would pull the keyboard out of the settings panel the creator is typing in.
+  if (!preview) setTimeout(() => wrap.querySelector('input, textarea')?.focus({ preventScroll: true }), 50);
+  return wrap;
 }
 
 /**
@@ -171,4 +115,78 @@ export function linkBoxElement(clip, { onCall } = {}) {
   Object.assign(a.style, { left: `${g.left}%`, top: `${g.top}%`, width: `${g.width}%`, height: `${g.height}%` });
   a.dataset.clipId = String(clip.id);
   return a;
+}
+
+/**
+ * Hotspot: an invisible clickable area over the video (addon-hotspot). A link or
+ * call hotspot is an <a>; a jump hotspot is a <button> that asks the player to seek.
+ * `onClick({ clip, action, label })` reports the click for analytics (overlay_click);
+ * data-hotspot keeps the page's generic link tracking from counting it a second time.
+ * Returns null when it has nothing to do (no valid link/number).
+ */
+export function hotspotElement(clip, { onSeek, onCall, onClick } = {}) {
+  const o = addonOptions(clip);
+  const g = { left: 35, top: 35, width: 30, height: 30, ...(o.geometry || {}) };
+  const label = String(o.label || '').trim().slice(0, 60);
+  const seek = o.action === 'seek';
+  let el;
+  if (seek) {
+    const to = Number(o.seekTime);
+    if (!Number.isFinite(to) || to < 0) return null;
+    el = document.createElement('button');
+    el.type = 'button';
+    el.addEventListener('click', () => { onClick?.({ clip, action: 'seek', label }); onSeek?.(to); });
+    el.setAttribute('aria-label', label || `Jump to ${Math.round(to)} seconds`);
+  } else {
+    const target = ctaTarget(o);
+    if (!target) return null;
+    el = document.createElement('a');
+    el.href = target.href;
+    if (target.kind === 'url') {
+      el.target = o.linkTarget === '_parent' ? '_top' : '_blank';
+      el.rel = 'noopener noreferrer';
+    }
+    el.addEventListener('click', () => {
+      onClick?.({ clip, action: target.kind === 'phone' ? 'phone' : 'link', label });
+      if (target.kind === 'phone') onCall?.({ clip, phone: target.phone, notify: o.callNotifyAddress || '' });
+    });
+    el.setAttribute('aria-label', label || (target.kind === 'phone' ? `Call ${target.phone}` : 'Open link'));
+  }
+  el.className = `wf-hotspot${o.highlight ? ' wf-hotspot--hint' : ''}`;
+  el.dataset.hotspot = '1';
+  el.dataset.clipId = String(clip.id);
+  Object.assign(el.style, { left: `${g.left}%`, top: `${g.top}%`, width: `${g.width}%`, height: `${g.height}%` });
+  return el;
+}
+
+/**
+ * "Choose your path" card: a question and one button per choice (addon-path-choice).
+ * `onPick({ clip, choice, label })` reports the click; the player does the jump.
+ * Returns null when the clip has fewer than two usable choices.
+ */
+export function pathChoiceElement(clip, { onPick } = {}) {
+  const o = addonOptions(clip);
+  const choices = pathChoices(o);
+  if (choices.length < 2) return null;
+  const box = document.createElement('div');
+  box.className = 'wf-pathchoice';
+  box.dataset.clipId = String(clip.id);
+  box.setAttribute('role', 'group');
+  const q = String(o.heading || '').trim().slice(0, 120);
+  if (q) {
+    const h = document.createElement('p');
+    h.className = 'wf-pathchoice__q';
+    h.textContent = q;
+    box.appendChild(h);
+  }
+  choices.forEach((choice) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'wf-pathchoice__btn';
+    b.dataset.pathChoice = '1';
+    b.textContent = choice.label;
+    b.addEventListener('click', () => onPick?.({ clip, choice, label: choice.label }));
+    box.appendChild(b);
+  });
+  return box;
 }

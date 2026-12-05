@@ -1,0 +1,60 @@
+/**
+ * Free local speech for Smart Speech ("Local voice" provider): runs Kokoro in the user's browser through the shared
+ * LocalVoiceEngine (model consent + cache + queue + WebGPU->WASM fallback come from CineGen's AudioModelManager).
+ * No API key, no per-use cost, and the text never leaves the device. Engine code is imported on first use only.
+ *
+ * The model is never downloaded without an explicit yes: `confirmDownload` is asked once, before the first download.
+ */
+import { LOCAL_MODEL_MB } from './localVoices.js';
+
+/** "Nguyen = win" per line -> { Nguyen: 'win' }. */
+export function parsePronunciations(text) {
+  const out = {};
+  for (const line of String(text || '').split('\n')) {
+    const i = line.indexOf('=');
+    if (i > 0 && line.slice(0, i).trim() && line.slice(i + 1).trim()) out[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  }
+  return out;
+}
+
+let enginePromise = null;
+function getEngine() {
+  enginePromise ??= (async () => {
+    const [{ LocalVoiceEngine }, { idbStore }, { getAudioModelManager }] = await Promise.all([
+      import('../../../features/personalization/shared/personalization/localAI/voice/LocalVoiceEngine'),
+      import('../../../features/personalization/shared/personalization/localAI/voice/voiceCache'),
+      import('../../../cinegen/lib/local-ai/audio-runtime'),
+    ]);
+    return new LocalVoiceEngine({ manager: getAudioModelManager(), cache: idbStore() });
+  })().catch((e) => { enginePromise = null; throw e; });
+  return enginePromise;
+}
+
+const defaultConfirm = ({ sizeMB }) => (typeof globalThis.confirm === 'function'
+  ? globalThis.confirm(`Local voices need a one-time ${sizeMB} MB download (Kokoro voice model, Apache-2.0) to this browser. The text you type stays on your device. Download now?`)
+  : false);
+
+/**
+ * @param {{ text: string, voice?: string, speed?: number }} request  already-resolved text (Smart Speech resolves tokens before this)
+ * @returns {Promise<string>} a blob: URL of a WAV (callers copy it to storage with persistAudio, like any provider's result)
+ */
+export async function generateLocalSpeech(request, { signal, confirmDownload = defaultConfirm } = {}) {
+  const abort = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' });
+  if (signal?.aborted) throw abort();
+  const engine = await getEngine();
+  if (!engine.modelState().consent && !(await confirmDownload({ sizeMB: LOCAL_MODEL_MB }))) {
+    throw Object.assign(new Error('The voice model was not downloaded. Pick another voice provider or try again.'), { name: 'AbortError' });
+  }
+  const onAbort = () => engine.cancelAll();
+  signal?.addEventListener('abort', onAbort, { once: true });
+  try {
+    await engine.prepare();
+    const out = await engine.synthesize({ script: String(request.text || ''), profile: null, voice: request.voice, speed: request.speed, pronunciations: parsePronunciations(request.pronunciation) });
+    return URL.createObjectURL(engine.toWav(out));
+  } catch (e) {
+    if (e?.code === 'cancelled') throw abort();
+    throw e;
+  } finally {
+    signal?.removeEventListener('abort', onAbort);
+  }
+}

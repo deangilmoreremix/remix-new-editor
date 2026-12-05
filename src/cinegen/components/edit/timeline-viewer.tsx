@@ -1,3 +1,4 @@
+import { EmptyStart } from './empty-start';
 import { TimelineOverview } from './timeline-overview';
 import type { Timeline } from '@cinegen/types/timeline';
 import { useState, useCallback, useRef, useEffect } from 'react';
@@ -7,9 +8,14 @@ import { toFileUrl } from '@cinegen/lib/utils/file-url';
 import type { PlaybackProxyMode } from '@cinegen/lib/editor/playback-engine';
 import type { OverlayClip } from '@cinegen/types/workspace';
 import { OverlayLayer } from './overlay-layer';
+import { PreviewAsPicker } from './preview-as-picker';
+import { usePreviewContact } from '@cinegen/lib/personalize/preview-contact';
 import { resolveFit, aspectRatio, frameFor } from '@cinegen/lib/occ/frame-geometry';
+import { overlayPaintRanks, designsBelowSandbox } from '@cinegen/lib/overlays/overlays';
+import { GlGroupLayer } from './gl-group-layer';
 import { GlClipLayer } from './gl-clip-layer';
 import { CaptionsPreviewLayer } from './captions-preview-layer';
+import { StudioDesignPreviewLayer } from './studio-design-preview-layer';
 import { zoomAt } from '../../../openchatcut/editor/zoom';
 import type { Clip } from '@cinegen/types/timeline';
 
@@ -24,6 +30,9 @@ interface TimelineViewerProps {
   /** [remix] clip under the playhead (for OpenChatCut fx preview) */
   activeClip?: Clip | null;
   glTransition?: import('./gl-clip-layer').GlTransitionState | null;
+  /** [remix] Fix E: compounds rendered as one group (flattenCompounds().groups) and the flattened clips */
+  compoundGroups?: import('@cinegen/types/timeline').Clip[];
+  playClips?: import('@cinegen/types/timeline').Clip[];
   currentTime: number;
   duration: number;
   isPlaying: boolean;
@@ -39,6 +48,8 @@ interface TimelineViewerProps {
   /** [remix] Overlays drawn over the video (Lead Generator, List Builder, CTA). */
   overlays?: OverlayClip[];
   onOverlayGeometry?: (id: string, geometry: Record<string, number>) => void;
+  /** click-to-edit text on a form overlay */
+  onOverlayText?: (id: string, key: string, value: string) => void;
 }
 
 /* Reusable SVG transport icons */
@@ -58,13 +69,15 @@ const StepForwardIcon = () => <Ico><polyline points="9 6 15 12 9 18" /></Ico>;
 const FRAME_DURATION = 1 / 24;
 
 export function TimelineViewer({
-  timeline, assets = [], onOpenTimeline, overlays = [], onOverlayGeometry,
+  timeline, assets = [], onOpenTimeline, overlays = [], onOverlayGeometry, onOverlayText,
   videoContainerRef,
   nativeSurfaceRef,
   nativeVideoEnabled = false,
   activeAsset,
   activeClip = null,
   glTransition = null,
+  compoundGroups,
+  playClips,
   currentTime,
   duration,
   isPlaying,
@@ -78,6 +91,11 @@ export function TimelineViewer({
   inspectorVisible,
   onToggleInspector,
 }: TimelineViewerProps) {
+  const previewContact = usePreviewContact(); // [remix] the contact whose details the overlays show
+  // [remix] Studio design previews are stacked with the other overlays in the published paint order
+  const designRanks = overlayPaintRanks(overlays ?? []);
+  const designsBelow = designsBelowSandbox(overlays ?? [], designRanks);
+  const designPreview = (mode: 'inside' | 'below') => <StudioDesignPreviewLayer overlays={overlays ?? []} ranks={designRanks} below={designsBelow} mode={mode} profile={previewContact.profile} profileVersion={previewContact.version} currentTime={currentTime} timelineSeconds={duration} aspect={timeline?.aspect} />;
   const scrubRef = useRef<HTMLDivElement>(null);
   const scrubDragging = useRef(false);
 
@@ -124,6 +142,8 @@ export function TimelineViewer({
   const scrubProgress = duration > 0 ? currentTime / duration : 0;
 
   const [glContainer, setGlContainer] = useState<HTMLElement | null>(null);
+  // [remix] One stable ref callback: an inline arrow would be re-invoked on every render (null, then the element), tearing the video pool down and rebuilding it each tick while playing.
+  const containerRefs = useCallback((el: HTMLDivElement | null) => { setGlContainer(el); videoContainerRef(el); }, [videoContainerRef]);
   const [dragOver, setDragOver] = useState(false);
   const dragCounter = useRef(0);
 
@@ -176,6 +196,7 @@ export function TimelineViewer({
     >
       <div className="timeline-viewer__header">
         <span className="timeline-viewer__title">Timeline Viewer</span>
+        <PreviewAsPicker contact={previewContact} />
         <button
           className={`timeline-viewer__source-toggle ${sourceViewerVisible ? 'timeline-viewer__source-toggle--active' : ''}`}
           onClick={onToggleSourceViewer}
@@ -209,7 +230,7 @@ export function TimelineViewer({
         <div style={{ position: 'absolute', inset: 0, }} data-testid="clip-transform-wrap">
         <div style={{ position: 'absolute', inset: 0, ...zoomStyle }}>
         <div
-          ref={nativeVideoEnabled ? nativeSurfaceRef : (el) => { setGlContainer(el); videoContainerRef(el); }}
+          ref={nativeVideoEnabled ? nativeSurfaceRef : containerRefs}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
         />
         {!nativeVideoEnabled && activeAsset?.type === 'image' && (
@@ -221,12 +242,20 @@ export function TimelineViewer({
             draggable={false}
           />
         )}
+        <GlGroupLayer container={glContainer} groups={compoundGroups} clips={playClips ?? []} currentTime={currentTime} />
         <GlClipLayer container={glContainer} clip={activeClip} assetId={activeAsset?.id ?? null} transition={glTransition} />
         </div>
         </div>
-        <CaptionsPreviewLayer captions={activeClip?.captions ?? null} currentTime={currentTime} aspect={aspectRatio(timeline?.aspect)} />
-        <OverlayLayer overlays={overlays} currentTime={currentTime} isPlaying={isPlaying} onPause={onPlayPause} onGeometry={onOverlayGeometry} frame={frameFor(timeline?.aspect)} />
+        {/* [remix] Fix E: inside a GL transition window both clips' captions show (they are not drawn by the transition canvas) */}
+        {glTransition?.outClip && glTransition.inClip
+          ? [glTransition.outClip, glTransition.inClip].map((c) => <CaptionsPreviewLayer key={c.id} captions={c.captions ?? null} currentTime={currentTime} aspect={aspectRatio(timeline?.aspect)} />)
+          : <CaptionsPreviewLayer captions={activeClip?.captions ?? null} currentTime={currentTime} aspect={aspectRatio(timeline?.aspect)} />}
+        {designPreview('below')}
+        <OverlayLayer overlays={overlays} profile={previewContact.profile} profileVersion={previewContact.version} currentTime={currentTime} isPlaying={isPlaying} onPause={onPlayPause} onResume={onPlayPause} onEditText={onOverlayText} onGeometry={onOverlayGeometry} frame={frameFor(timeline?.aspect)}
+          /* [remix] Studio designs drawn for real: stacked with the other overlays (the labelled box above them only moves and resizes) */
+          behind={designPreview('inside')} />
         </div>
+        {timeline && timeline.clips.length === 0 && !overlays?.length && <EmptyStart />}{/* [remix] blank project: three ways to start */}
       </div>
       {timeline && onOpenTimeline && <TimelineOverview timeline={timeline} assets={assets} duration={duration} currentTime={currentTime} onOpen={onOpenTimeline} />}
       <div className="viewer-scrubber" ref={scrubRef} onMouseDown={handleScrubDown}>

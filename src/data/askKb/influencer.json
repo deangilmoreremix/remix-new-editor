@@ -1,0 +1,495 @@
+{
+  "id": "influencer",
+  "name": "AI Influencer",
+  "route": "#/influencer",
+  "description": "AI Influencer Studio lets you design a consistent-looking AI character by picking visual attributes (face, body, style), a style preset and an output format, then generates a portrait from your reference photo. It is listed as AI Influencer in the Audio & Avatars group of the side menu (#/influencer).",
+  "shortDescription": "Design a consistent AI influencer and their content",
+  "fullDescription": "AI Influencer Studio (route #/influencer; the page title is 'AI Influencer Studio' and the app's route list calls it 'AI Influencer' in the Image category) is an image-to-image character builder. You upload a reference photo (or video, or a Pexels stock photo), then build the character with a 'Visual Attributes' panel split into Face, Body and Style tabs, each with picture-card options (character type, gender, ethnicity/origin, eye color and type, mouth, ears, horns, skin conditions, skin material and pattern, body type, arms and legs, hair, accessories and rendering style). Shuffle randomises all attributes and Reset clears them. You also choose one of 20 Style Presets and one of four Output Formats, optionally add instructions, and click Generate Content. Results appear in a 3:4 preview with a Save button and a History strip of your last 50 images. It makes still images only: there is no voice, script or video in this studio.",
+  "bestFor": "Creators and brands who want to invent a stylised virtual influencer or character look (realistic, anime, cartoon or 2D) and produce social-ready portraits, and who like building a character from picture options rather than writing long prompts.",
+  "whenToUse": [
+    "You want to design a character by choosing options (gender, eye color, hair, body type, rendering style) instead of writing a prompt.",
+    "You want a style preset such as Quiet luxury, Y2K Posters or Tokyo Streetstyle on your portrait.",
+    "You want output sized for Instagram Post, Story / Reel, YouTube Thumb or Pinterest Pin.",
+    "You want to randomise ideas quickly with Shuffle.",
+    "You want a running history of the characters you generated."
+  ],
+  "whenToUseAnother": [
+    "Use Character Studio (#/character) when you must keep a real person's face recognisable; it has face-preserving models (Flux PuLID, Subject Reference) and expression presets.",
+    "Use Image Studio (#/image) for general text-to-image generation with many models.",
+    "Use Avatar Studio (#/avatar) or Lip Sync Studio (#/lipsync) to make your influencer talk.",
+    "Use Audio Studio (#/audio) for voices and music.",
+    "Use Video Studio (#/video), Animate Studio (#/animate) or Cinema Studio (#/cinema) for moving content.",
+    "Use Product Shot Studio (#/commercial) when the product, not the person, is the subject."
+  ],
+  "keyFeatures": [
+    "Reference upload for a photo or video, plus a Pexels stock-photo button.",
+    "Visual Attributes with Face, Body and Style tabs and about 20 sub-categories of picture options.",
+    "Shuffle (randomise) and Reset (clear) buttons.",
+    "20 Style Presets, default Realistic.",
+    "4 Output Formats: Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3), plus quick ratio buttons 3:4, 1:1, 9:16, 16:9 above the preview.",
+    "Style Intensity slider (0-100%, default 70%) and Seed lock toggle in the Advanced panel.",
+    "Optional 'Additional instructions' text box.",
+    "Model picker: pill that opens a searchable split-pane list of photo-plus-prompt models.",
+    "History strip of up to 50 generated characters with download and delete.",
+    "Thumbnail, Personalize, GTM Boost, Recipes and Prompts helpers.",
+    "Example Gallery at the bottom.",
+    "Model pill: opens a split-pane picker (provider list, 'Search models...', All / Text to Image / Image to Image tabs) limited to models that take one photo plus a prompt.",
+    "Reference picker: Upload new, From URL, drop/paste and earlier uploads.",
+    "Generate Content button with photo and sign-in checks.",
+    "Thumbnail button for a custom cover image.",
+    "More tools menu (GTM Boost, Recipes, Prompts) and Personalize.",
+    "Example gallery and pre-filled start from 'Create This Style'."
+  ],
+  "featureExplanations": [
+    {
+      "feature": "Your Photo (reference upload)",
+      "explanation": "An upload button with hint 'Upload reference photo or video' and a Pexels button (tooltip 'Browse stock photos from Pexels'; after picking, the hint reads 'Media from Pexels').",
+      "whyToUse": "The generated character is built from this image.",
+      "inputRequired": "Required. Without it: toast 'Upload a photo first'.",
+      "restrictions": "Shared upload limits: images 10MB, videos 50MB."
+    },
+    {
+      "feature": "Visual Attributes (Face / Body / Style tabs)",
+      "explanation": "Picture cards you click to choose one option per sub-category. Face: Character Type (Human, Elf, Alien, Amphibian, Reptile, Mantis, Bee, Octopus, Crocodile, Iguana, Lizard, Beetle, Ant), Gender, Ethnicity / Origin, Eye Color, Eye Type, Eye Features, Mouth & Teeth, Ears, Horns, Skin Conditions. Body: Face Skin Material, Skin Pattern, Body Type, Left/Right Arm, Left/Right Leg. Style: Hair / Head Growth, Accessories & Markings, Rendering Style (Hyper-Realistic, Anime, Cartoon, 2D Illustration). A tag bar below shows the chosen options ('show more' / 'hide').",
+      "whyToUse": "Build a detailed character without writing a prompt.",
+      "inputRequired": "Optional, but every sub-category starts with its first option selected (for example Human, Female, African, Blue eyes, Normal arms and legs, Bald), and those are sent to the model unless you change or Reset them.",
+      "restrictions": "One option per sub-category. Some options (for example 'no left arm', 'no ears') are literal descriptions."
+    },
+    {
+      "feature": "Shuffle and Reset",
+      "explanation": "Shuffle picks a random option in every sub-category. Reset clears every choice so no attribute wording is sent.",
+      "whyToUse": "Shuffle for ideas; Reset to rely on your photo and text only.",
+      "inputRequired": "None.",
+      "restrictions": "Shuffle changes all sub-categories at once."
+    },
+    {
+      "feature": "Style Preset",
+      "explanation": "Twenty chips: Realistic, DigitalCam, Quiet luxury, FashionShow, 90s Grain, Sunset beach, Amalfi Summer, Bimbocore, Vintage PhotoBooth, Gorpcore, Indie sleaze, Fairycore, Avant-garde, Y2K Posters, Grunge, Coquette core, Tokyo Streetstyle, 2049, Night rider, Glazed doll skin makeup. The preset name is added to the prompt as 'Style preset: <name>'.",
+      "whyToUse": "One-click overall look.",
+      "inputRequired": "Defaults to Realistic.",
+      "restrictions": "Choose one."
+    },
+    {
+      "feature": "Output Format",
+      "explanation": "Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9), Pinterest Pin (2:3). Quick ratio buttons 3:4, 1:1, 9:16 and 16:9 above the preview change the aspect ratio sent.",
+      "whyToUse": "Match the platform.",
+      "inputRequired": "Defaults to Instagram Post (1:1).",
+      "restrictions": "The 3:4 button is the only way to choose 3:4; 2:3 comes from the Pinterest Pin preset."
+    },
+    {
+      "feature": "Style Intensity and Seed lock (Advanced)",
+      "explanation": "Style Intensity is a 0-100% slider in steps of 5, default 70%, sent as 0.0-1.0. Seed lock is a switch ('Toggle seed lock'); when on, a fixed random number shown as '#<number>' is sent as the seed.",
+      "whyToUse": "Intensity to strengthen or soften the style; seed lock to repeat a look.",
+      "inputRequired": "Optional.",
+      "restrictions": "Whether the chosen model honours these settings depends on the model; see notConfirmed."
+    },
+    {
+      "feature": "Additional instructions",
+      "explanation": "Text box with placeholder 'Additional instructions (optional)'. If empty, 'Fashion editorial photo, professional quality' is used.",
+      "whyToUse": "Add pose, outfit, setting or mood.",
+      "inputRequired": "Optional.",
+      "restrictions": "Contact tokens are replaced if a contact profile is selected (Personalize)."
+    },
+    {
+      "feature": "History strip",
+      "explanation": "A side strip labelled 'Generated - N characters' showing up to 50 thumbnails. Hover for Download and Delete; clicking a thumbnail shows it with Download and Generate Again.",
+      "whyToUse": "Compare and re-download earlier results.",
+      "inputRequired": "None.",
+      "restrictions": "Stored in your browser only (key influencer_history)."
+    },
+    {
+      "feature": "Result preview and Save",
+      "explanation": "A 3:4 preview area shows the newest image with a Save button that downloads it. Generate and Generate Content buttons both start a run.",
+      "whyToUse": "See and keep results.",
+      "inputRequired": "None.",
+      "restrictions": "The preview shows a placeholder until the first result."
+    },
+    {
+      "feature": "Model picker",
+      "explanation": "The pill at the top left of the form (it shows the current model name, default 'Influencer Image'; tooltip 'Model') opens the same split-pane model picker used in the image studios (dialog 'Select model'). It has a provider list on the left ('All Providers' plus each provider), a 'Search models...' box, and 'All', 'Text to Image' and 'Image to Image' tabs. Click a model to use it for the next generation; the pill then shows its name and the picker closes. Clicking the pill again closes the picker.",
+      "whyToUse": "Try a different image model for a different look or quality.",
+      "inputRequired": "None.",
+      "restrictions": "Only models that take one photo plus a prompt are listed. Tools that need a second image (such as face swap or outfit change) or no prompt at all are left out; they live in their own studios. A model may ignore Style Intensity or Seed lock. An example's 'Create This Style' button sets the pill to that example's model."
+    },
+    {
+      "feature": "Reference picker (Upload new, From URL, paste)",
+      "explanation": "The upload button under 'Your Photo' opens a panel with 'Upload new' (pick a file), 'From URL' (paste a link and press 'Load'), and drag-and-drop or paste (Ctrl+V / Cmd+V). Earlier uploads are listed so you can pick one again and each can be removed with 'Remove from history'.",
+      "whyToUse": "Reuse a face you already uploaded without sending it again.",
+      "inputRequired": "One photo or video.",
+      "restrictions": "Only one reference is used at a time; choosing another replaces it."
+    },
+    {
+      "feature": "Generate Content button",
+      "explanation": "'Generate Content' (and the 'Generate' button above the preview) builds the prompt from your chosen attributes, style preset and additional instructions, then makes one image. It checks your plan, then that a photo is set ('Upload a photo first') and that you are signed in. While running the button shows 'Generating...'; on success the toast says 'Influencer content generated!' and the image appears in the preview, the History strip and your generation history.",
+      "whyToUse": "Runs the whole character recipe in one click.",
+      "inputRequired": "A reference photo.",
+      "restrictions": "Needs sign-in and credits. One image per click. The text box note under the preview reads 'Add details in the prompt field above, then generate.'"
+    },
+    {
+      "feature": "Thumbnail",
+      "explanation": "The '🖼 Thumbnail' button opens the thumbnail maker in the aspect ratio of the output format you selected (1:1 if none). Applying an image stores it in your browser and it is sent with the next generation as the thumbnail; Clear removes it.",
+      "whyToUse": "Give the result a cover picture of your choice.",
+      "inputRequired": "None.",
+      "restrictions": "Stored in this browser only."
+    },
+    {
+      "feature": "More tools menu and Personalize",
+      "explanation": "The three-dot 'More tools' menu under the instructions box has 'GTM Boost' (a prompt helper that fills the 'Additional instructions' box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery; choosing one fills the box). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in your instructions are replaced when you generate.",
+      "whyToUse": "Write or personalise the extra instructions faster.",
+      "inputRequired": "None.",
+      "restrictions": "Placeholders are only replaced at generation time."
+    },
+    {
+      "feature": "Example gallery and Create This Style",
+      "explanation": "At the bottom of the page a gallery of sample influencer images is shown (up to 28 cards). If you arrive from an example's 'Create This Style' button, the studio opens with that example's model and prompt already filled in.",
+      "whyToUse": "Start from an example instead of a blank form.",
+      "inputRequired": "None.",
+      "restrictions": "Only shown when sample assets exist for this studio."
+    }
+  ],
+  "howToUse": "1. Open AI Influencer from the Audio & Avatars group of the side menu (#/influencer). 2. Under Your Photo, click the upload button and add a reference photo (or use the Pexels button). 3. In Visual Attributes, switch between the Face, Body and Style tabs and click the picture cards you want; click Shuffle for random choices or Reset to clear them. 4. Under Style Preset pick a look such as Realistic or Quiet luxury. 5. Under Output Format pick Instagram Post (1:1), Story / Reel (9:16), YouTube Thumb (16:9) or Pinterest Pin (2:3). 6. Optionally open Advanced to set Style Intensity or turn on the seed lock. 7. Optionally type extra instructions in 'Additional instructions (optional)'. 8. Click Generate Content (or the Generate button above the preview). 9. Click Save to download, or use the History strip to review past results.",
+  "howToSteps": [
+    "Open #/influencer.",
+    "Upload a reference photo.",
+    "Pick attributes in Face, Body and Style tabs (or Shuffle/Reset).",
+    "Choose a Style Preset and Output Format.",
+    "Optionally adjust Style Intensity and Seed lock under Advanced.",
+    "Add optional instructions.",
+    "Click Generate Content and Save the result."
+  ],
+  "gettingStarted": [
+    "Upload a sharp photo of the person or look you want to base the character on.",
+    "Click Reset if you do not want any attribute wording sent, otherwise review the default selections.",
+    "Sign in with an active plan and connect your API key."
+  ],
+  "inputs": [
+    "Your Photo",
+    "Visual Attributes",
+    "Style Preset",
+    "Output Format",
+    "Style Intensity",
+    "Seed lock",
+    "Additional instructions",
+    "Model"
+  ],
+  "requiredInputs": [
+    "Your Photo"
+  ],
+  "optionalInputs": [
+    "Visual Attributes",
+    "Style Preset (default Realistic)",
+    "Output Format (default Instagram Post 1:1)",
+    "Style Intensity (default 70%)",
+    "Seed lock (default off)",
+    "Additional instructions",
+    "Model"
+  ],
+  "inputDetails": [
+    {
+      "name": "Your Photo",
+      "description": "Reference photo or video.",
+      "required": true,
+      "whenToUse": "Always.",
+      "restrictions": "Images up to 10MB, videos up to 50MB."
+    },
+    {
+      "name": "Visual Attributes",
+      "description": "Picture-card choices across Face, Body and Style tabs.",
+      "required": false,
+      "whenToUse": "To define the character.",
+      "restrictions": "Defaults are the first option of each group until you change or Reset them."
+    },
+    {
+      "name": "Style Preset",
+      "description": "One of 20 look presets.",
+      "required": false,
+      "whenToUse": "To set an overall aesthetic.",
+      "restrictions": "One at a time."
+    },
+    {
+      "name": "Output Format",
+      "description": "Four social formats.",
+      "required": false,
+      "whenToUse": "Match your platform.",
+      "restrictions": "None."
+    },
+    {
+      "name": "Style Intensity",
+      "description": "Slider 0-100% (steps of 5).",
+      "required": false,
+      "whenToUse": "To control style strength.",
+      "restrictions": "Default 70%."
+    },
+    {
+      "name": "Seed lock",
+      "description": "Switch that reuses one fixed seed number.",
+      "required": false,
+      "whenToUse": "To repeat a result more closely.",
+      "restrictions": "Seed changes each time you reload the page."
+    }
+  ],
+  "generationModes": [
+    "Image-to-image character portrait"
+  ],
+  "modeExplanations": [
+    {
+      "mode": "Image-to-image",
+      "description": "Your photo plus a prompt built from attributes, style preset and instructions goes to the selected model.",
+      "useCase": "Creating a stylised influencer or character portrait."
+    }
+  ],
+  "modelCapabilities": "The studio starts with an internal model id 'higgsfield-soul-image-to-image' labelled 'Influencer Image' and also offers a model picker (a split-pane list with provider filter and search) of the app's image-to-image models that take one photo and a prompt. That default id does not appear in the model catalog, descriptions or comparison files read, so its provider, price, speed and quality cannot be stated. The built prompt asks for an 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail' followed by your chosen attributes and style preset; choosing Anime, Cartoon or 2D Illustration under Rendering Style adds that wording. No per-model prices or rankings are given in the files read.",
+  "outputs": [
+    "One still image per run",
+    "Preview with Save",
+    "History entry (up to 50 in the browser)",
+    "Generation-history entry (studio: influencer)"
+  ],
+  "limitations": [
+    "Image only: no voice, script, camera or video.",
+    "One reference image only.",
+    "Attribute defaults are applied automatically unless you click Reset.",
+    "Seed and intensity may not be honoured by every model.",
+    "History is stored in this browser only.",
+    "No batch generation; one image per click.",
+    "Sits in the Audio & Avatars group of the side menu, not the Image group."
+  ],
+  "limitationDetails": [
+    {
+      "limitation": "Default attributes are always sent",
+      "impact": "Your result may include features you did not choose (for example 'female', 'african heritage', 'striking blue eyes').",
+      "workaround": "Click Reset, then choose only the attributes you want."
+    },
+    {
+      "limitation": "No voice or video",
+      "impact": "Cannot make a talking influencer here.",
+      "workaround": "Download and use Avatar, Lip Sync, Audio or Video studios."
+    },
+    {
+      "limitation": "Browser-only history",
+      "impact": "History disappears if you clear site data.",
+      "workaround": "Click Save on images you want to keep."
+    }
+  ],
+  "troubleshooting": [
+    "Toast 'Upload a photo first': add a reference photo before clicking Generate Content.",
+    "An upgrade prompt appears: your account needs full access; follow the prompt.",
+    "A key dialog appears: connect your API key, then click Generate again.",
+    "Toast 'Error: ...': read the message and retry; try another model from the model selector if it persists.",
+    "The character has unwanted features: those come from default attribute picks; click Reset and select only what you want.",
+    "Output has the wrong shape: choose another Output Format or the ratio buttons (3:4, 1:1, 9:16, 16:9) above the preview.",
+    "I cannot find the studio in the menu: open #/influencer directly.",
+    "History is empty: it only records images generated on this browser.",
+    "Style looks weak: raise Style Intensity under Advanced, or pick a different Style Preset."
+  ],
+  "troubleshootingSteps": [
+    {
+      "issue": "Generate Content does nothing",
+      "steps": [
+        "Check that a photo is uploaded.",
+        "Complete any upgrade/key dialog.",
+        "Click Generate Content again."
+      ]
+    },
+    {
+      "issue": "The result ignores my attributes",
+      "steps": [
+        "Check the tag bar shows your choices.",
+        "Avoid contradictory options (for example Human character type with Tentacles hair).",
+        "Shorten extra instructions."
+      ]
+    },
+    {
+      "issue": "Same look every time or too random",
+      "steps": [
+        "Turn Seed lock on for repeatability.",
+        "Turn it off for variety."
+      ]
+    }
+  ],
+  "commonProblems": [
+    {
+      "problem": "Unexpected eyes, hair or skin",
+      "whyItHappens": "Default first options are sent.",
+      "howToFix": "Use Reset."
+    },
+    {
+      "problem": "Rendering style not what I wanted",
+      "whyItHappens": "Rendering Style default is Hyper-Realistic.",
+      "howToFix": "Select Anime, Cartoon or 2D Illustration on the Style tab."
+    },
+    {
+      "problem": "Image cropped",
+      "whyItHappens": "Chosen ratio differs from the preview 3:4 box.",
+      "howToFix": "Download the image; the file uses your chosen ratio."
+    }
+  ],
+  "exampleWorkflows": [
+    {
+      "title": "Quiet luxury fashion portrait",
+      "steps": [
+        "Upload a reference photo.",
+        "Click Reset.",
+        "Choose Gender, Hair and Body Type you want.",
+        "Pick Style Preset 'Quiet luxury' and Instagram Post (1:1).",
+        "Click Generate Content, then Save."
+      ]
+    },
+    {
+      "title": "Random character ideas",
+      "steps": [
+        "Upload any photo.",
+        "Click Shuffle several times.",
+        "Click Generate each time and review the History strip."
+      ]
+    },
+    {
+      "title": "Vertical story image",
+      "steps": [
+        "Pick Story / Reel (9:16).",
+        "Add instructions like 'standing on a sunset beach'.",
+        "Generate and Save."
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "title": "Virtual influencer profile images",
+      "description": "Create a recognisable character look.",
+      "steps": [
+        "Define attributes.",
+        "Generate with the same preset repeatedly.",
+        "Pick favourites from History."
+      ],
+      "expectedOutput": "A set of stylised portraits."
+    },
+    {
+      "title": "Fantasy or sci-fi character art",
+      "description": "Use Character Type, Horns, Ears and Eye Features.",
+      "steps": [
+        "Choose Elf or Alien and extras.",
+        "Pick Anime or Cartoon."
+      ],
+      "expectedOutput": "Character concept images."
+    },
+    {
+      "title": "Thumbnail faces",
+      "description": "Generate faces in YouTube Thumb 16:9.",
+      "steps": [
+        "Choose YouTube Thumb.",
+        "Generate."
+      ],
+      "expectedOutput": "16:9 character images."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Is AI Influencer Studio the same as Character Studio?",
+      "answer": "No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylised character from attribute options and style presets."
+    },
+    {
+      "question": "Where is it in the side menu?",
+      "answer": "Under Audio & Avatars, labelled AI Influencer. It opens at #/influencer."
+    },
+    {
+      "question": "Can it clone a voice or make videos?",
+      "answer": "No. This studio only generates images."
+    },
+    {
+      "question": "How many images does History keep?",
+      "answer": "Up to 50, stored in your browser."
+    },
+    {
+      "question": "What does Shuffle do?",
+      "answer": "Randomly selects an option in every attribute group."
+    },
+    {
+      "question": "What does Reset do?",
+      "answer": "Clears all attribute choices."
+    },
+    {
+      "question": "What are the default settings?",
+      "answer": "Style Preset Realistic, Instagram Post (1:1), Style Intensity 70%, Seed lock off."
+    },
+    {
+      "question": "Does the seed lock guarantee identical results?",
+      "answer": "No. It sends a fixed seed, but whether a model repeats results depends on the model."
+    }
+  ],
+  "glossary": {
+    "Visual Attributes": "The picture-card options for building a character.",
+    "Style Preset": "A named overall look added to the prompt.",
+    "Style Intensity": "A 0-100% slider for how strongly the style is applied.",
+    "Seed": "A number that starts the random generator; reusing it can repeat a look.",
+    "Shuffle": "Randomises all attributes.",
+    "Reset": "Clears all attributes.",
+    "History": "Your last 50 generated images stored in this browser."
+  },
+  "tips": [
+    "Click Reset first if you want full control.",
+    "Keep choices consistent with each other.",
+    "Use Shuffle for inspiration, then fine-tune.",
+    "Use the same reference photo and preset for a consistent series."
+  ],
+  "bestPractices": [
+    "Save images you like; history is browser-only.",
+    "Use only photos you have the right to use.",
+    "Check generated images before publishing as a real person's likeness."
+  ],
+  "relatedStudios": [
+    "character",
+    "image",
+    "avatar",
+    "lipsync",
+    "audio",
+    "video",
+    "animate"
+  ],
+  "relatedStudioGuidance": [
+    {
+      "studio": "character",
+      "relationship": "Face-preserving alternative",
+      "whenToMove": "You need a specific real face kept recognisable.",
+      "why": "Character Studio uses Flux PuLID or Subject Reference."
+    },
+    {
+      "studio": "avatar",
+      "relationship": "Next step for speaking characters",
+      "whenToMove": "You want the character to speak.",
+      "why": "Avatar Studio animates a face with audio."
+    },
+    {
+      "studio": "video",
+      "relationship": "Motion",
+      "whenToMove": "You want movement.",
+      "why": "Video Studio makes clips from images."
+    }
+  ],
+  "notConfirmed": [
+    "The default model id 'higgsfield-soul-image-to-image' is not in the catalog files read, so its provider, quality, price and speed are unknown.",
+    "Whether Style Preset, Style Intensity and seed are accepted by the chosen model (the generation helper only forwards parameters a model's schema allows) was not verified.",
+    "The landing page promises voice cloning, lip-sync and batch pipelines; the studio code has none of these.",
+    "INFLUENCER_CONTENT_AUDIT.md describes an older 233-line version without attributes, history or sliders; the code was trusted.",
+    "SMARTVIDEO_UIUX_RECOVERY_REPORT.md lists features (e.g. Character Studio seed lock) that are only present in Influencer Studio in the code.",
+    "Exact side-menu visibility rules were not traced beyond the studio route list.",
+    "Credits and prices are not in the files read.",
+    "Which models appear in the model picker depends on the app's image-to-image model list filtered to models that take one photo plus a prompt; the exact count and individual model behaviour were not checked."
+  ],
+  "sourceFiles": [
+    "src/components/InfluencerStudio.js",
+    "src/data/studioLandingPages.js",
+    "INFLUENCER_CONTENT_AUDIT.md",
+    "SMARTVIDEO_UIUX_RECOVERY_REPORT.md",
+    "src/lib/studioRoutes.js",
+    "src/lib/muapi.js",
+    "src/lib/router.js",
+    "public/api/model-catalog.json",
+    "src/lib/modelDescriptions.js"
+  ],
+  "verification": {
+    "status": "code-review",
+    "evidence": "Read InfluencerStudio.js (attributes, presets, generate handler, history), studioLandingPages.js influencer entry, studioRoutes.js, the audit docs and muapi.generateI2I; no influencer entry in instructions.js.",
+    "verifiedAt": "2026-12-02",
+    "verifiedBy": "Code review (LLM-assisted)"
+  }
+}

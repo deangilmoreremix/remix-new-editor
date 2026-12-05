@@ -4,10 +4,11 @@ import { createSafeVideo, createSafeImage, safeSetText } from '../lib/security.j
 import { listContentLibrary, saveContentLibraryEntry, deleteFromContentLibrary } from '../lib/contentLibrary.js';
 import { showToast } from '../lib/loading.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 export function ContentLibraryPage() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden';
+  container.className = 'studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-hidden';
 
   let activeFilter = 'all';
   let searchQuery = '';
@@ -54,6 +55,7 @@ export function ContentLibraryPage() {
     });
   };
   controls.appendChild(pexelsBtn);
+  controls.appendChild(createStudioVideoPagesButton({ studioId: 'content-library' }));
 
   topBar.appendChild(controls);
   container.appendChild(topBar);
@@ -71,6 +73,7 @@ export function ContentLibraryPage() {
     const btn = document.createElement('button');
     btn.className = 'px-4 py-2 rounded-full text-xs font-bold transition-all';
     safeSetText(btn, f === 'pdfs' ? 'PDFs' : f.charAt(0).toUpperCase() + f.slice(1));
+    btn.dataset.helpText = { all: 'Show every item in your library.', saved: 'Show only items you saved.', images: 'Show only images.', videos: 'Show only videos.', audio: 'Show only audio.', pdfs: 'Show only PDF files.' }[f];
     btn.onclick = () => { activeFilter = f; updateFilters(); renderGrid(); };
     filterBtns[f] = btn;
     controls.appendChild(btn);
@@ -94,7 +97,7 @@ export function ContentLibraryPage() {
 
   // Grid area
   const gridArea = document.createElement('div');
-  gridArea.className = 'flex-1 overflow-y-auto px-4 md:px-8 pb-8';
+  gridArea.className = 'studio-short-body flex-1 overflow-y-auto px-4 md:px-8 pb-8';
   container.appendChild(gridArea);
 
   // Preview overlay
@@ -108,16 +111,21 @@ export function ContentLibraryPage() {
   // Upload picker setup
   const uploadPicker = createUploadPicker({
     anchorContainer: controls,
-    onSelect: async ({ url, urls }) => {
+    onSelect: async ({ url, urls, assets }) => {
       const urlsToSave = urls || (url ? [url] : []);
+      // The picker knows each file's media type; pass it on so an upload whose
+      // storage URL has no usable extension (e.g. ".bin") is still saved as audio.
+      const typeByUrl = new Map((assets || []).map((a) => [a.url, a.type]));
       for (const uploadedUrl of urlsToSave) {
-        await saveContentLibraryEntry(uploadedUrl);
+        const t = typeByUrl.get(uploadedUrl);
+        await saveContentLibraryEntry(uploadedUrl, ['audio', 'video', 'image'].includes(t) ? { type: t } : {});
       }
       await refreshContent();
     },
     onClear: () => {},
     maxImages: 10,
     acceptVideo: true,
+    acceptAudio: true,
   });
 
   // Wire the upload picker trigger into the visible controls

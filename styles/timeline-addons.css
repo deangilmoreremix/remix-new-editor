@@ -54,6 +54,53 @@
 /* ---- Opt-in form (List Builder / Personalizer) ---- */
 .addon-overlay--optin { position: absolute; inset: 0; }
 
+/* ---- Thank-you card shown after a form is sent (button / redirect preview) ---- */
+.addon-overlay--thanks {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 86%;
+  padding: 14px 34px 14px 18px;
+  border-radius: 12px;
+  background: rgba(23, 23, 28, 0.92);
+  color: #fff;
+  font: 600 14px/1.35 Raleway, system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+}
+.addon-thanks__msg, .addon-thanks__note { margin: 0; }
+.addon-thanks__note { font-weight: 500; font-size: 12px; opacity: 0.75; }
+.addon-thanks__btn {
+  display: inline-block;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: #eb5054;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.addon-thanks__btn:hover { background: #d23f43; }
+.addon-thanks__close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+.addon-thanks__close:hover { opacity: 1; }
+
 .addon-overlay-layer .popcorn.retarget-form {
   position: absolute;
   box-sizing: border-box;
@@ -85,15 +132,45 @@
 }
 .addon-overlay-layer .retarget-form .brand-logo { width: 40%; margin-bottom: 3%; }
 .addon-overlay-layer .retarget-form .retarget-caption { padding: 0 0 2% 0; font-weight: bold; }
-.addon-overlay-layer .retarget-form .input-wrapper { padding: 1% 0; display: block; }
+/* One centred block for the boxes + Play (layout: data-layout = inline | stacked | grid; --field-w / --field-gap set by JS) */
 .addon-overlay-layer .retarget-form .input-wrapper-container {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
   width: 100%;
+  gap: var(--field-gap, 0.6em);
   margin-bottom: 2%;
 }
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-align="left"] { align-items: flex-start; }
+.addon-overlay-layer .retarget-form .input-wrapper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--field-gap, 0.6em);
+  width: var(--field-w, 70%);
+  padding: 0;
+  margin: 0;
+}
+.addon-overlay-layer .retarget-form .input-wrapper > * { min-width: 0; margin: 0; }
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="grid"] .input-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* an odd last box is centred under the pair above it (and is as wide as one column) */
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="grid"] .input-wrapper > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - var(--field-gap, 0.6em) / 2);
+}
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="inline"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: var(--field-w, 70%);
+  margin-inline: auto;
+}
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="inline"][data-align="left"] { margin-inline: 0; justify-content: flex-start; }
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="inline"] .input-wrapper { width: auto; flex: 1 1 auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; }
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="inline"] .buttons-inner { width: auto; flex: 0 0 auto; }
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="inline"] .buttons-inner button { padding: 0 1.2em; }
 .addon-overlay-layer .retarget-form textarea,
+.addon-overlay-layer .retarget-form select,
 .addon-overlay-layer .retarget-form input {
   box-sizing: border-box;
   width: 100%;
@@ -106,19 +183,22 @@
 }
 .addon-overlay-layer .retarget-form textarea { resize: none; height: auto; padding-top: 0.5em; }
 .addon-overlay-layer .retarget-form .buttons-inner {
-  display: inline-block;
-  width: 100%;
-  margin: 2% 0;
+  display: block;
+  width: var(--field-w, 70%);
+  max-width: 100%;
+  margin: 0;
   height: auto;
-  max-width: 75%;
 }
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-button="auto"] .buttons-inner { width: auto; }
 .addon-overlay-layer .retarget-form .buttons-inner button {
   position: relative;
   height: 2.5em;
   display: block;
+  width: 100%;
   min-width: 85px;
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 0;
+  padding: 0 1em;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
@@ -127,7 +207,7 @@
   font-family: inherit;
 }
 .addon-overlay-layer .retarget-form .buttons-inner button:disabled { opacity: 0.6; cursor: progress; }
-.addon-overlay-layer .retarget-form .privacy-disclaimer { font-size: 35%; display: inline-block; }
+.addon-overlay-layer .retarget-form .privacy-disclaimer { font-size: 35%; display: block; width: var(--field-w, 70%); text-align: center; }
 .addon-overlay-layer .retarget-form .privacy-policy-link {
   font-size: 35%;
   display: block;
@@ -172,6 +252,34 @@
 .addon-overlay-layer .popcorn-pulse { animation: popcornPulse 1s linear infinite; }
 .addon-overlay-layer .popcorn-bob { animation: popcornBob 1.5s ease-in-out infinite; }
 .addon-overlay-layer .popcorn-buzz { animation: popcornBuzz 0.15s linear 6; }
+@keyframes popcornTyping { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes popcornWobbleD { 16.65% { transform: translate(5px, 5px); } 33.3% { transform: translate(-4px, -4px); } 49.95% { transform: translate(3px, 3px); } 66.6% { transform: translate(-2px, -2px); } 83.25% { transform: translate(1px, 1px); } 100% { transform: none; } }
+@keyframes popcornPush { 50% { transform: scale(0.94); } 100% { transform: scale(1); } }
+@keyframes popcornBuzzOut { 10% { transform: translateX(3px) rotate(2deg); } 20% { transform: translateX(-3px) rotate(-2deg); } 30% { transform: translateX(3px) rotate(2deg); } 40% { transform: translateX(-3px) rotate(-2deg); } 50% { transform: translateX(2px) rotate(1deg); } 60% { transform: translateX(-2px) rotate(-1deg); } 100% { transform: translateX(0); } }
+@keyframes popcornStrokePulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); } 70% { box-shadow: 0 0 0 14px rgba(255, 255, 255, 0); } }
+@keyframes animateFlicker { 0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 1; } 20%, 24%, 55% { opacity: 0.4; } }
+.addon-overlay-layer .popcorn-typing-form { animation: popcornTyping 1.2s steps(24, end) both; }
+.addon-overlay-layer .popcorn-wobble-diagonal { animation: popcornWobbleD 1s ease-in-out both; }
+.addon-overlay-layer .popcorn-push { animation: popcornPush 0.5s ease-out both; }
+.addon-overlay-layer .popcorn-buzz-out { animation: popcornBuzzOut 0.75s linear both; }
+.addon-overlay-layer .popcorn-stroke-pulse { animation: popcornStrokePulse 1.4s ease-out infinite; }
+.addon-overlay-layer .animate-flicker { animation: animateFlicker 1.6s linear infinite; }
+
+/* Play button hover colour (set from the form's options). */
+.addon-overlay-layer .retarget-form .buttons-inner button:hover:not(:disabled) {
+  background: var(--optin-btn-hover, var(--optin-btn-bg, #eb5054)) !important;
+}
+
+/* ---- Pointer: positions, size, animation ---- */
+.addon-overlay-layer .overlay-arrow .arrow-image { transform: scale(var(--arrow-scale, 1)); transform-origin: center; }
+.addon-overlay-layer .overlay-arrow.hint-pos-bottom-left .arrow-image { right: auto; left: 45.8%; transform: scale(calc(-1 * var(--arrow-scale, 1)), var(--arrow-scale, 1)); }
+.addon-overlay-layer .overlay-arrow.hint-pos-top-right .arrow-image { bottom: auto; top: 20%; transform: scale(var(--arrow-scale, 1), calc(-1 * var(--arrow-scale, 1))); }
+.addon-overlay-layer .overlay-arrow.hint-pos-top-left .arrow-image { right: auto; left: 45.8%; bottom: auto; top: 20%; transform: scale(calc(-1 * var(--arrow-scale, 1))); }
+.addon-overlay-layer .overlay-arrow.hint-pos-bottom-left .container-hint,
+.addon-overlay-layer .overlay-arrow.hint-pos-top-left .container-hint { right: auto; left: 1.6%; }
+.addon-overlay-layer .overlay-arrow.hint-pos-top-right .container-hint,
+.addon-overlay-layer .overlay-arrow.hint-pos-top-left .container-hint { bottom: auto; top: 2.7%; }
+
 @media (prefers-reduced-motion: reduce) {
   .addon-overlay-layer [class*="popcorn-"] { animation: none !important; }
 }
@@ -402,6 +510,13 @@
 /* ---- Overlay settings controls (addonEditor.js) ---- */
 .addon-field--tokens textarea { width: 100%; }
 .addon-token-insert { margin-top: 4px; width: 100%; }
+/* Smart Text box: tokens as chips (upstream .personalized-token), plain text typed around them */
+.addon-rich { width: 100%; min-height: 4.2em; max-height: 14em; overflow-y: auto; box-sizing: border-box; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border, rgba(255, 255, 255, 0.14)); background: rgba(255, 255, 255, 0.04); color: inherit; font: inherit; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; outline: none; }
+.addon-rich:focus { border-color: var(--cyan, #22d3ee); }
+.addon-rich .personalized-token { display: inline-block; padding: 1px 7px; margin: 0 1px; border-radius: 4px; border: 1px solid var(--red, #ef4444); line-height: 1.2; font-size: 0.92em; user-select: all; cursor: default; }
+.addon-rich .personalized-token.token-uppercase { text-transform: uppercase; }
+.addon-position-grid .mini-btn { display: inline-flex; align-items: center; justify-content: center; padding: 6px 0; }
+.addon-position-grid .mini-btn img { display: block; width: 14px; height: 14px; pointer-events: none; }
 .addon-image-preview { width: 100%; aspect-ratio: 16 / 9; background: rgba(255, 255, 255, 0.04) center / contain no-repeat; border-radius: 6px; margin-bottom: 6px; border: 1px solid var(--border, rgba(255, 255, 255, 0.1)); }
 .addon-image-actions { display: flex; gap: 6px; margin-top: 6px; }
 .addon-upload-btn { cursor: pointer; }
@@ -988,7 +1103,7 @@
 .tpl-win__frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; border: 1px solid var(--border, rgba(255,255,255,.1)); }
 .tpl-win__stage { position: absolute; inset: 0; }
 .tpl-win__layer { position: absolute; inset: 0; display: flex; justify-content: center; pointer-events: none; z-index: 2; }
-.tpl-win__layer .wf-card { transform: scale(.82); }
+.tpl-win__layer .addon-overlay--optin { transform: scale(.82); }
 .tpl-win__meta { display: flex; align-items: center; gap: 12px; }
 .tpl-win__meta > div { flex: 1; min-width: 0; }
 .tpl-win__name { font-size: 14px; color: var(--text-strong, #fff); }
@@ -1087,9 +1202,23 @@
 .share-personal__head { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .share-personal__head strong { color: var(--text-strong, #fff); }
 .share-personal__head span { color: var(--text-muted, rgba(255,255,255,.6)); flex: 1; }
+.share-guest { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.45; background: rgba(120,160,255,.12); border: 1px solid rgba(120,160,255,.35); color: var(--text, rgba(255,255,255,.9)); }
 .share-personal__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
 .share-personal__list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--text, rgba(255,255,255,.86)); }
 .share-personal__list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Stored personal links: the name gets its own line, the actions wrap under it, and the edit form is never clipped. */
+.share-personal__list--stored { max-height: 70vh; }
+.share-personal__list li.share-link-row { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 6px 0; border-top: 1px solid var(--border-soft, rgba(255,255,255,.06)); }
+.share-personal__list .share-link-row__name { overflow: visible; white-space: normal; font-weight: 600; }
+.share-link-row__actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.share-link-row__actions .mini-btn { white-space: nowrap; padding: 3px 8px; font-size: 11px; }
+.share-personal__list li.share-personal__editor { display: block; border-top: 0; }
+.share-personal__list li.share-personal__editor span { overflow: visible; text-overflow: clip; white-space: normal; }
+.rp-var--2 label { white-space: nowrap; }
+/* Contact rows (Personalized output): the name keeps its width; a long "missing …" chip wraps instead of covering it. */
+.rp-var--2.rp-var--2 { grid-template-columns: auto minmax(0, 1fr); }
+.pz-ui .rp-var--2 > .pz-chip { white-space: normal; justify-self: end; text-align: right; overflow: visible; }
+.share-link-row__actions .share-link-confirm { background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.6); color: #fbbf24; }
 
 /* Bottom-row panels: close button, personalization panels, flash */
 .side-card .panel-close { float: right; width: 24px; height: 24px; margin: -2px 0 0 8px; border-radius: 6px; border: 1px solid var(--border, rgba(255,255,255,.1)); background: var(--surface-2, rgba(255,255,255,.05)); color: var(--text, #fff); font-size: 11px; line-height: 1; cursor: pointer; }
@@ -1151,6 +1280,112 @@
 .mc-tracks, .mc-opts { display: grid; gap: 8px; }
 .mc-actions { display: grid; gap: 6px; }
 
+
+/* ---- Opt-in settings panel (List Builder / Lead Generator): one look ---- */
+.addon-panel__optin .addon-field,
+#clipEditorContainer .addon-field { margin-bottom: 10px; }
+.addon-field > label { display: block; font-size: 12px; color: var(--text-dim, rgba(255, 255, 255, 0.6)); margin-bottom: 4px; }
+.addon-field input[type="text"],
+.addon-field input[type="url"],
+.addon-field input[type="number"],
+.addon-field textarea,
+.addon-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+.addon-field textarea { resize: vertical; min-height: 54px; }
+.addon-field input[type="range"] { accent-color: var(--cyan, #22d3ee); }
+.addon-field input[type="checkbox"] { accent-color: var(--cyan, #22d3ee); width: 16px; height: 16px; margin: 0; }
+.addon-field--toggle label { font-size: 13px; color: #fff; cursor: pointer; }
+.addon-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.addon-designs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.addon-design, .addon-theme {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px 4px; border-radius: 8px; cursor: pointer; color: #fff;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 11px; line-height: 1.2; text-align: center;
+}
+.addon-design:hover, .addon-theme:hover { border-color: rgba(255, 255, 255, 0.35); }
+.addon-design.active { border-color: var(--cyan, #22d3ee); background: rgba(34, 211, 238, 0.1); }
+.addon-themes { display: flex; flex-wrap: wrap; gap: 6px; }
+.addon-theme { flex-direction: row; padding: 5px 8px; }
+.addon-theme__swatch { position: relative; width: 22px; height: 16px; border-radius: 5px; border: 2px solid; display: inline-block; }
+.addon-theme__swatch i { position: absolute; right: 2px; bottom: 2px; width: 7px; height: 7px; border-radius: 50%; }
+
+
+/* ==== Pointer: motions, bubble styles, click demos ======================= */
+/* Direction the arrow points, per corner (translate is unaffected by the mirroring transform). */
+.addon-overlay-layer .overlay-arrow { --dx: -1; --dy: -1; }
+.addon-overlay-layer .overlay-arrow.hint-pos-bottom-left { --dx: 1; --dy: -1; }
+.addon-overlay-layer .overlay-arrow.hint-pos-top-right { --dx: -1; --dy: 1; }
+.addon-overlay-layer .overlay-arrow.hint-pos-top-left { --dx: 1; --dy: 1; }
+.addon-overlay-layer .overlay-arrow .arrow-image svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+@keyframes ptNudge { 0%, 100% { translate: 0 0; } 50% { translate: calc(var(--dx) * 12px) calc(var(--dy) * 8px); } }
+@keyframes ptBounce { 0%, 100% { translate: 0 0; animation-timing-function: cubic-bezier(.2,.7,.4,1); } 30% { translate: calc(var(--dx) * 16px) calc(var(--dy) * 11px); animation-timing-function: cubic-bezier(.6,0,.8,.4); } 55% { translate: 0 0; } 72% { translate: calc(var(--dx) * 6px) calc(var(--dy) * 4px); } 86% { translate: 0 0; } }
+@keyframes ptPulse { 0%, 100% { scale: 1; } 50% { scale: 1.12; } }
+@keyframes ptWiggle { 0%, 45%, 100% { rotate: 0deg; } 10% { rotate: -9deg; } 20% { rotate: 8deg; } 30% { rotate: -6deg; } 40% { rotate: 4deg; } }
+@keyframes ptFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
+.addon-overlay-layer .pt-motion-nudge .arrow-image { animation: ptNudge 1.3s ease-in-out infinite; }
+.addon-overlay-layer .pt-motion-bounce .arrow-image { animation: ptBounce 1.6s linear infinite; }
+.addon-overlay-layer .pt-motion-pulse .arrow-image { animation: ptPulse 1.2s ease-in-out infinite; }
+.addon-overlay-layer .pt-motion-wiggle .arrow-image { animation: ptWiggle 1.8s ease-in-out infinite; transform-origin: 90% 85%; }
+.addon-overlay-layer .pt-motion-float .arrow-image { animation: ptFloat 2.2s ease-in-out infinite; }
+/* Draw itself on: the stroke is drawn (pathLength=1), then the head pops in. Filled shapes just pulse. */
+@keyframes ptDraw { 0% { stroke-dashoffset: 1; } 40%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 1; } }
+@keyframes ptHead { 0%, 32% { opacity: 0; transform: scale(.4); } 46%, 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+.addon-overlay-layer .pt-motion-draw .pt-stroke { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ptDraw 3.2s ease-in-out infinite; }
+.addon-overlay-layer .pt-motion-draw .pt-head { opacity: 0; transform-box: fill-box; transform-origin: center; animation: ptHead 3.2s ease-in-out infinite; }
+.addon-overlay-layer .pt-motion-draw.pt-nostroke .arrow-image { animation: ptPulse 1.2s ease-in-out infinite; }
+/* Ping: a ring ripples out from the arrow's tip. */
+@keyframes ptPing { 0% { opacity: .9; transform: translate(-50%, -50%) scale(.3); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); } }
+.addon-overlay-layer .arrow-image { overflow: visible; }
+.addon-overlay-layer .pt-ping { position: absolute; left: 8%; top: 14%; width: 26%; aspect-ratio: 1; border: 3px solid; border-radius: 50%; box-sizing: border-box; pointer-events: none; animation: ptPing 1.5s ease-out infinite; }
+.addon-overlay-layer .pt-motion-ping .arrow-image { animation: ptNudge 1.5s ease-in-out infinite; }
+
+/* Click demos: cursor / finger / ring placed on the Play button by JS. */
+.addon-overlay-layer .pointer-target { position: absolute; left: -9999px; top: 0; width: 40px; height: 40px; pointer-events: none; }
+.addon-overlay-layer .pointer-cursor { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(2px 4px 3px rgba(0,0,0,.35)); transform-origin: 20% 12%; }
+.addon-overlay-layer .pointer-ring { position: absolute; width: 10px; height: 10px; border: 3px solid; border-radius: 50%; box-sizing: border-box; opacity: 0; transform: translate(-50%, -50%); }
+.addon-overlay-layer .pt-target-mode .arrow-image { display: none; }
+/* Keep the bubble clear of the Play button so the click demo stays visible. */
+.addon-overlay-layer .pt-target-mode .container-hint { right: auto; left: 50%; transform: translateX(-50%); width: 46%; bottom: 3%; top: auto; padding: 2% 3%; }
+.addon-overlay-layer .pt-target-mode .container-fill-out,
+.addon-overlay-layer .pt-target-mode .experience-hint { display: none; }
+.addon-overlay-layer .pt-target-mode.hint-pos-top-right .container-hint,
+.addon-overlay-layer .pt-target-mode.hint-pos-top-left .container-hint { top: 3%; bottom: auto; }
+.addon-overlay-layer .pt-target-mode .pointer-target { z-index: 3; }
+.addon-overlay-layer .pt-target-mode .pointer-cursor { filter: drop-shadow(0 0 4px rgba(0,0,0,.7)) drop-shadow(2px 4px 3px rgba(0,0,0,.45)); }
+
+/* Bubble styles (.container-hint also gets inline colours; variants override as needed). */
+.addon-overlay-layer .pt-style-glass .container-hint { background: rgba(255,255,255,.12) !important; backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-color: rgba(255,255,255,.35) !important; }
+.addon-overlay-layer .pt-style-solid .container-hint { background: var(--pointer-color) !important; border-color: var(--pointer-color) !important; color: var(--hint-bg) !important; }
+.addon-overlay-layer .pt-style-neon .container-hint { box-shadow: 0 0 0 1px var(--hint-border), 0 0 18px 2px var(--hint-border), inset 0 0 14px rgba(255,255,255,.06); border-color: var(--hint-border) !important; }
+.addon-overlay-layer .pt-style-minimal .container-hint { background: transparent !important; border-color: transparent !important; text-shadow: 0 2px 10px rgba(0,0,0,.85); }
+.addon-overlay-layer .pt-style-pill .container-hint { border-radius: 999px !important; padding: 2.2% 4% !important; width: auto; max-width: 60%; }
+.addon-overlay-layer .pt-style-pill .container-hint .container-fill-out,
+.addon-overlay-layer .pt-style-pill .container-hint .experience-hint { display: none; }
+.addon-overlay-layer .pt-style-pill .container-hint h3 { margin-bottom: 2%; }
+.addon-overlay-layer .pt-style-speech .container-hint { position: absolute; overflow: visible; }
+.addon-overlay-layer .pt-style-speech .container-hint::after { content: ''; position: absolute; left: 12%; top: -9px; width: 16px; height: 16px; background: inherit; border-left: 1px solid var(--hint-border); border-top: 1px solid var(--hint-border); transform: rotate(45deg); }
+.addon-overlay-layer .pt-style-speech.hint-pos-top-right .container-hint::after,
+.addon-overlay-layer .pt-style-speech.hint-pos-top-left .container-hint::after { top: auto; bottom: -9px; transform: rotate(225deg); }
+@media (prefers-reduced-motion: reduce) {
+  .addon-overlay-layer .overlay-arrow *, .addon-overlay-layer .overlay-arrow { animation: none !important; }
+  .addon-overlay-layer .pt-motion-draw .pt-stroke { stroke-dashoffset: 0; }
+  .addon-overlay-layer .pt-motion-draw .pt-head { opacity: 1; }
+}
+
+/* Settings: design groups */
+.addon-designs__heading { margin: 10px 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-dim, rgba(255,255,255,.5)); }
 /* Connect Form call setup (number, country code, button text, call alert email) */
 .tpl-win__call { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin: 8px 0; font-size: 11px; }
 .tpl-win__call label { display: flex; flex-direction: column; gap: 3px; opacity: .9; }
@@ -1160,3 +1395,334 @@
 .tg-overlay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
 .tg-overlay-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: inherit; cursor: pointer; }
 .tg-overlay-card.is-selected { border-color: #22d3ee; background: rgba(34,211,238,.14); }
+
+
+/* Placeholder colour (option) and the click-to-edit input */
+.addon-overlay-layer .retarget-form input::placeholder,
+.addon-overlay-layer .retarget-form textarea::placeholder { color: var(--optin-placeholder, #6b7280); opacity: 1; }
+.addon-overlay-layer .is-editable [data-edit-key]:not(input):not(textarea) { cursor: text; outline: 1px dashed transparent; outline-offset: 3px; border-radius: 3px; }
+.addon-overlay-layer .is-editable [data-edit-key]:not(input):not(textarea):hover { outline-color: rgba(34, 211, 238, 0.8); }
+.addon-overlay-layer .is-editable [data-edit-key].is-editing { opacity: 0.25; }
+.addon-overlay-layer .optin-text-edit {
+  box-sizing: border-box; padding: 4px 8px; border-radius: 6px; font: 600 13px/1.3 system-ui, sans-serif;
+  color: #fff; background: #0b1220; border: 2px solid #22d3ee; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); resize: none; outline: none;
+}
+
+.addon-fieldlist__placeholder { grid-column: 1 / -1; }
+
+/* Editing preview (click-to-edit): the pointer overlay must not dim or block the form; only its bubble is clickable */
+.addon-overlay-layer .is-editable .overlay-arrow { background: transparent !important; pointer-events: none; }
+.addon-overlay-layer .is-editable .overlay-arrow .container-hint { pointer-events: auto; }
+.addon-overlay-layer .overlay-arrow .click-text { font-weight: 300 !important; }
+
+/* Editor-only stand-ins for clips the player draws itself (Hotspot, Studio design): a labelled, movable box. */
+.addon-placeholder { box-sizing: border-box; border: 2px dashed rgba(255,255,255,.7); border-radius: 6px; }
+.addon-placeholder--hotspot { background: rgba(251,191,36,.14); border-color: #fbbf24; }
+.addon-placeholder--design { border-color: #22d3ee; }
+.addon-placeholder__tag { position: absolute; left: 12px; top: 6px; max-width: calc(100% - 24px); padding: 2px 7px; border-radius: 4px; background: rgba(0,0,0,.7); color: #fff; font: 600 11px/1.4 system-ui, sans-serif; overflow: hidden; pointer-events: none; }
+.addon-placeholder__tag strong { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.addon-placeholder__tag small { display: block; font-weight: 500; font-size: 10px; color: rgba(255,255,255,.78); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Shown only when the Remotion player is off and cannot draw the design: the text the design will show. */
+.addon-placeholder__preview { position: absolute; inset: 34px 10px 8px; display: flex; align-items: center; justify-content: center; text-align: center; color: rgba(255,255,255,.9); font: 600 clamp(11px, 2.4vw, 20px)/1.3 system-ui, sans-serif; overflow: hidden; pointer-events: none; }
+/* With the Remotion player on, overlay children are hidden (it draws them); the label of these boxes stays. */
+.addon-overlay-layer.engine-on > .addon-overlay-clip > .addon-placeholder__tag.addon-placeholder__tag { visibility: visible; }
+/* dropdown, checkbox field and consent checkbox (they sit with the other boxes) */
+.addon-overlay-layer .retarget-form select { cursor: pointer; font-size: 60%; } /* same size as the text boxes (they are 60% of the form font) */
+.addon-overlay-layer .retarget-form .optin-check,
+.addon-overlay-layer .retarget-form .optin-consent {
+  display: flex; align-items: center; gap: 0.5em; text-align: left; color: inherit; font-size: 0.55em; line-height: 1.35; cursor: pointer;
+}
+.addon-overlay-layer .retarget-form .optin-check input,
+.addon-overlay-layer .retarget-form .optin-consent input { width: 1.1em; height: 1.1em; flex: 0 0 auto; padding: 0; margin: 0; }
+.addon-overlay-layer .retarget-form .optin-consent { width: var(--field-w, 70%); margin: 0.4em auto 0; }
+
+/* multi-step forms */
+.addon-overlay-layer .retarget-form [hidden] { display: none !important; }
+.addon-overlay-layer .retarget-form .optin-back { background: transparent; border: 0; color: inherit; opacity: .75; cursor: pointer; font: inherit; font-size: .8em; text-decoration: underline; padding: .3em .6em; }
+.addon-overlay-layer .retarget-form .optin-steps { display: flex; justify-content: center; gap: .4em; margin-top: .6em; }
+.addon-overlay-layer .retarget-form .optin-steps span { width: .55em; height: .55em; border-radius: 50%; background: currentColor; opacity: .25; }
+.addon-overlay-layer .retarget-form .optin-steps span.on { opacity: .9; background: var(--optin-btn-bg, #eb5054); }
+
+/* Smart Text edited in place on the video (double-click) */
+.addon-overlay-layer .popcorn-text .personalizer-input.is-editing { outline: 2px dashed var(--cyan, #22d3ee); outline-offset: 2px; cursor: text; min-width: 1ch; user-select: text; white-space: pre-wrap; }
+.addon-overlay-layer .popcorn-text .personalized-token { display: inline-block; padding: 0 5px; border: 1px solid var(--red, #ef4444); border-radius: 4px; font-size: 0.85em; }
+
+/* Smart Text Advanced tab (upstream layout): B / I buttons, alignment icons, colour swatches, switch + colour rows */
+.addon-field.is-disabled { opacity: 0.45; }
+.addon-panel .addon-field.addon-field--togglebtn, .clip-editor__field.addon-field--togglebtn { display: inline-block; width: calc(50% - 8px); margin-right: 4px; box-sizing: border-box; }
+.addon-togglebtn { width: 100%; padding: 6px 10px; }
+.addon-togglebtn.is-on, .addon-position-grid .mini-btn.is-on { background: rgba(34, 211, 238, 0.18); border-color: var(--cyan, #22d3ee); box-shadow: inset 0 0 0 1px var(--cyan, #22d3ee); color: #fff; }
+.addon-colorrow { display: flex; gap: 8px; align-items: center; }
+.addon-colorrow input[type="color"] { flex: 0 0 56px; height: 30px; padding: 0; }
+.addon-hex { flex: 1; min-width: 0; font-family: ui-monospace, monospace; text-transform: uppercase; }
+.addon-swatches { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.addon-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.25); padding: 0; cursor: pointer; }
+.addon-swatch.is-on, .addon-swatch:hover { border-color: var(--cyan, #22d3ee); }
+.addon-panel .addon-field.addon-field--togglecolor, .clip-editor__field.addon-field--togglecolor { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+.addon-field--togglecolor > label { display: flex; align-items: center; gap: 8px; margin: 0; flex: 1; }
+.addon-field--togglecolor input[type="checkbox"] { width: auto; flex: 0 0 auto; }
+.addon-field--togglecolor input[type="color"] { flex: 0 0 56px; width: 56px; height: 28px; padding: 0; }
+.addon-field--togglecolor input[type="color"]:disabled { opacity: 0.35; }
+.addon-font-preview { margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.05); font-size: 20px; line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Animation picker: effect tiles that play on hover (upstream's "Add Animation" window) */
+.addon-anim-phase { margin-top: 6px; }
+.addon-anim-browse { margin-top: 4px; width: 100%; }
+.addon-anim-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; max-height: 280px; overflow-y: auto; margin-top: 6px; padding: 2px; }
+.addon-anim-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border, rgba(255, 255, 255, 0.12)); background: rgba(255, 255, 255, 0.04); color: inherit; cursor: pointer; overflow: hidden; }
+.addon-anim-tile:hover, .addon-anim-tile:focus-visible { border-color: var(--cyan, #22d3ee); }
+.addon-anim-tile.is-on { border-color: var(--cyan, #22d3ee); background: rgba(34, 211, 238, 0.16); box-shadow: inset 0 0 0 1px var(--cyan, #22d3ee); }
+.addon-anim-sample { display: block; font-weight: 700; font-size: 18px; line-height: 1.2; }
+.addon-anim-sample.animated { animation-duration: 0.8s; animation-fill-mode: both; }
+.addon-anim-sample.animated.infinite { animation-iteration-count: infinite; }
+.addon-anim-name { font-size: 10px; line-height: 1.2; text-align: center; color: var(--text-dim, rgba(255, 255, 255, 0.7)); }
+
+/* Smart Text effects that Animate.css does not have (src/lib/editor/addons/textEffects.js; the export draws the same motion) */
+@keyframes typing { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes blurIn { from { opacity: 0; filter: blur(14px); } to { opacity: 1; filter: blur(0); } }
+@keyframes flicker { 0%, 8%, 10%, 42%, 44%, 70%, 72%, 100% { opacity: 1; } 8.5% { opacity: 0.3; } 43% { opacity: 0.3; } 71% { opacity: 0.3; } }
+@keyframes blink { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+.addon-overlay-layer .animated.typing, .addon-anim-sample.animated.typing { animation-name: typing; animation-timing-function: steps(20, end); }
+.addon-overlay-layer .animated.blurIn, .addon-anim-sample.animated.blurIn { animation-name: blurIn; }
+.addon-overlay-layer .animated.flicker, .addon-anim-sample.animated.flicker { animation-name: flicker; animation-duration: 2s; }
+.addon-overlay-layer .animated.blink, .addon-anim-sample.animated.blink { animation-name: blink; animation-duration: 1s; animation-timing-function: step-end; }
+
+/* Smart Text style presets */
+.addon-style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.addon-style-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px 6px; border-radius: 8px; border: 1px solid var(--border, rgba(255, 255, 255, 0.12)); background: rgba(255, 255, 255, 0.04); color: inherit; cursor: pointer; overflow: hidden; }
+.addon-style-tile:hover, .addon-style-tile:focus-visible { border-color: var(--cyan, #22d3ee); }
+.addon-style-sample { font-size: 24px; line-height: 1.2; }
+.addon-style-name { font-size: 10px; color: var(--text-dim, rgba(255, 255, 255, 0.7)); }
+
+/* Font import under the Font list (same control the captions have) */
+.addon-font-import { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.addon-font-import .mini-btn { align-self: flex-start; }
+.addon-font-error { font-size: 11px; color: #ff6b6b; }
+
+/* ==== Opt-in designs (src/lib/editor/addons/optinDesigns.js) ============== */
+/* Each design is a preset of ordinary options; this block only adds the layouts
+   (data-dlayout) and the decoration that cannot be expressed as an option
+   (data-design). Colours, radius, card, fields and button all still come from the
+   options, so everything stays editable. */
+.addon-overlay-layer .retarget-form .optin-eyebrow { width: 100%; font-size: 50%; letter-spacing: .2em; text-transform: uppercase; opacity: .85; margin-bottom: .7em; }
+.addon-overlay-layer .retarget-form .optin-subtitle { width: 100%; font-size: 58%; opacity: .8; margin: 0 0 1.4em; line-height: 1.4; }
+.addon-overlay-layer .retarget-form .form-inner::before,
+.addon-overlay-layer .retarget-form .form-inner::after { content: none; position: absolute; pointer-events: none; }
+.addon-overlay-layer .retarget-form .form-scrollable { z-index: 1; }
+
+/* ---- layouts ---- */
+.addon-overlay-layer .retarget-form[data-dlayout="split"] .form-scrollable-inner { flex-direction: row; align-items: center; gap: 6%; padding: 4%; }
+.addon-overlay-layer .retarget-form .optin-side { flex: 1 1 42%; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.addon-overlay-layer .retarget-form .optin-main { flex: 1 1 54%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.addon-overlay-layer .retarget-form .optin-main .input-wrapper-container { width: 100%; }
+.addon-overlay-layer .retarget-form[data-dlayout="side-card"] .form-inner { margin: auto 4% auto auto !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="sheet"] .form-inner { margin: auto auto 3% !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="sheet"] .form-inner::before { content: ""; left: 50%; top: 5px; width: 8%; height: 3px; border-radius: 3px; background: rgba(255,255,255,.35); transform: translateX(-50%); }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .retarget-caption,
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .optin-subtitle { box-sizing: border-box; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px 14px 14px 4px; padding: .7em 1em; text-align: left !important; width: 88%; align-self: flex-start; margin-bottom: .9em; }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .optin-subtitle { order: -1; font-size: 46%; }
+
+/* testimonial + stats (side panel) */
+.addon-overlay-layer .retarget-form .optin-proof { text-align: left; font-size: 74%; width: 100%; }
+.addon-overlay-layer .retarget-form .optin-proof blockquote { margin: 0 0 .6em; font-size: 140%; line-height: 1.35; font-weight: 700; }
+.addon-overlay-layer .retarget-form .optin-proof blockquote::before { content: "\201C"; }
+.addon-overlay-layer .retarget-form .optin-proof blockquote::after { content: "\201D"; }
+.addon-overlay-layer .retarget-form .optin-proof cite { display: block; font-style: normal; opacity: .7; margin-bottom: 1em; }
+.addon-overlay-layer .retarget-form .optin-proof cite::before { content: "\2014\00a0"; }
+.addon-overlay-layer .retarget-form .optin-stats { display: flex; gap: .8em; flex-wrap: wrap; }
+.addon-overlay-layer .retarget-form .optin-stats span { display: flex; flex-direction: column; font-size: 70%; opacity: .85; }
+.addon-overlay-layer .retarget-form .optin-stats b { font-size: 170%; line-height: 1.1; }
+
+/* ---- decoration per design ---- */
+.addon-overlay-layer .retarget-form[data-design]::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.addon-overlay-layer .retarget-form[data-design="aurora-glass"]::before { background: radial-gradient(ellipse 45% 30% at 12% 40%, rgba(52,211,153,.85), transparent 72%), radial-gradient(ellipse 40% 35% at 92% 25%, rgba(34,211,238,.8), transparent 72%), radial-gradient(ellipse 50% 25% at 70% 100%, rgba(163,230,53,.5), transparent 72%); }
+.addon-overlay-layer .retarget-form[data-design="holographic-card"] .form-inner::before { content: ""; inset: -3px; padding: 3px; border-radius: inherit; background: conic-gradient(#22d3ee, #a855f7, #f472b6, #facc15, #22d3ee); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .95; filter: drop-shadow(0 0 6px rgba(126,231,255,.7)); }
+.addon-overlay-layer .retarget-form[data-design="neon-floating-card"] .form-inner::before { content: ""; inset: -12px; border-radius: inherit; border: 2px solid var(--od-accent, #22d3ee); opacity: .75; box-shadow: 0 0 18px var(--od-accent, #22d3ee); }
+.addon-overlay-layer .retarget-form[data-design="neon-spotlight"]::before { background: radial-gradient(ellipse 60% 55% at 30% 45%, rgba(109,76,255,.28), transparent 70%); }
+.addon-overlay-layer .retarget-form[data-design="gradient-mesh"]::before { background: radial-gradient(circle at 90% 85%, rgba(251,146,60,.85), transparent 45%), radial-gradient(circle at 8% 10%, rgba(244,114,182,.55), transparent 40%); }
+.addon-overlay-layer .retarget-form[data-design="floating-pill-inputs"]::before { background: radial-gradient(circle at 9% 18%, #a78bfa 0 4%, transparent 4.3%), radial-gradient(circle at 96% 55%, #6d4cff 0 6%, transparent 6.3%); }
+.addon-overlay-layer .retarget-form[data-design="soft-pastel-frost"]::before { background: radial-gradient(circle at 15% 85%, rgba(255,255,255,.7), transparent 35%), radial-gradient(circle at 85% 15%, rgba(255,255,255,.6), transparent 30%); }
+.addon-overlay-layer .retarget-form[data-design="cosmic-portal"]::before { background: radial-gradient(1.5px 1.5px at 10% 20%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 30% 80%, #fff 50%, transparent), radial-gradient(1px 1px at 55% 12%, #fff 50%, transparent), radial-gradient(1.5px 1.5px at 80% 70%, #fff 50%, transparent), radial-gradient(1px 1px at 92% 25%, #fff 50%, transparent), radial-gradient(1px 1px at 18% 55%, #e9d5ff 50%, transparent), radial-gradient(ellipse 40% 55% at 50% 50%, rgba(217,70,239,.35), transparent 70%); }
+.addon-overlay-layer .retarget-form[data-design="geometric-frames"] .form-inner::before,
+.addon-overlay-layer .retarget-form[data-design="geometric-frames"] .form-inner::after { content: ""; inset: 0; clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%); background: var(--od-accent, #22d3ee); }
+.addon-overlay-layer .retarget-form[data-design="geometric-frames"] .form-inner::after { inset: 3px; background: #170f03; }
+.addon-overlay-layer .retarget-form[data-design="geometric-frames"]::before { background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(251,191,36,.16), transparent 70%); }
+.addon-overlay-layer .retarget-form[data-design="blueprint-grid"]::before { background: linear-gradient(rgba(147,197,253,.16) 1px, transparent 1px) 0 0 / 5% 8.9%, linear-gradient(90deg, rgba(147,197,253,.16) 1px, transparent 1px) 0 0 / 5% 8.9%; }
+.addon-overlay-layer .retarget-form[data-design="blueprint-grid"] .form-inner::before { content: ""; inset: -2%; border: 0; background:
+  linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) top left / 7% 2px no-repeat, linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) top left / 2px 12% no-repeat,
+  linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) top right / 7% 2px no-repeat, linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) top right / 2px 12% no-repeat,
+  linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) bottom left / 7% 2px no-repeat, linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) bottom left / 2px 12% no-repeat,
+  linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) bottom right / 7% 2px no-repeat, linear-gradient(var(--od-accent, #93c5fd), var(--od-accent, #93c5fd)) bottom right / 2px 12% no-repeat; }
+.addon-overlay-layer .retarget-form[data-design="retro-terminal"]::before { background: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 2px, transparent 2px 4px); z-index: 2; }
+.addon-overlay-layer .retarget-form[data-design="retro-terminal"] .retarget-caption::before { content: "> "; }
+.addon-overlay-layer .retarget-form[data-design="retro-terminal"] .form-inner::after { content: ""; right: 4%; top: 3%; width: 1.6em; height: .4em; background: radial-gradient(circle, var(--od-accent, #22c55e) 45%, transparent 50%) 0 0 / 33% 100%; }
+.addon-overlay-layer .retarget-form[data-design="modular-bento"] .form-scrollable { margin-left: 32%; height: 100%; }
+.addon-overlay-layer .retarget-form[data-design="modular-bento"] .form-inner::before { content: ""; left: 3%; top: 8%; bottom: 8%; width: 27%; border-radius: 14px; border: 1px solid rgba(255,255,255,.25); background: linear-gradient(135deg, rgba(168,85,247,.55), rgba(79,70,229,.35)); }
+.addon-overlay-layer .retarget-form[data-design="modular-bento"] .form-inner::after { content: ""; left: 11%; top: 50%; width: 0; height: 0; transform: translateY(-50%); border-style: solid; border-width: 1.1em 0 1.1em 1.8em; border-color: transparent transparent transparent #fff; }
+.addon-overlay-layer .retarget-form[data-design="spotlight-theater"]::before { background: linear-gradient(90deg, #7f1d1d 0, rgba(127,29,29,.0) 13%, rgba(127,29,29,0) 87%, #7f1d1d 100%), radial-gradient(ellipse 28% 80% at 22% 0, rgba(255,255,255,.28), transparent 70%), radial-gradient(ellipse 28% 80% at 78% 0, rgba(255,255,255,.28), transparent 70%), radial-gradient(ellipse 45% 10% at 50% 94%, rgba(239,68,68,.55), transparent 70%); }
+.addon-overlay-layer .retarget-form[data-design="high-contrast-monochrome"]::before { background: linear-gradient(115deg, #fff 0 8%, transparent 8% 11%, #fff 11% 13%, transparent 13%); }
+.addon-overlay-layer .retarget-form[data-design="high-contrast-monochrome"] .retarget-caption { text-transform: uppercase; letter-spacing: .02em; }
+.addon-overlay-layer .retarget-form[data-design="horizontal-ribbon"]::before { background: radial-gradient(circle at 100% 100%, rgba(251,146,60,.7), transparent 40%); }
+.addon-overlay-layer .retarget-form[data-design="horizontal-ribbon"] .buttons-inner button { clip-path: polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%); }
+.addon-overlay-layer .retarget-form[data-design="ticket-invitation"] .optin-side { border-right: 2px dashed var(--od-accent, rgba(245,184,58,.65)); padding-right: 5%; }
+.addon-overlay-layer .retarget-form[data-design="dark-brutalist"]::before { background: linear-gradient(135deg, #dc2626 0 12%, transparent 12%), linear-gradient(315deg, #dc2626 0 4%, transparent 4%); }
+.addon-overlay-layer .retarget-form[data-design="dark-brutalist"] .retarget-caption { text-transform: uppercase; line-height: .98; font-weight: 400; }
+.addon-overlay-layer .retarget-form[data-design="dark-brutalist"] .buttons-inner button { text-transform: uppercase; letter-spacing: .05em; }
+.addon-overlay-layer .retarget-form[data-design="luxe-platinum"]::before { background: linear-gradient(118deg, transparent 56%, var(--od-accent, #c9a24a) 56% 58%, transparent 58% 61%, color-mix(in srgb, var(--od-accent, #e7d08a) 60%, #fff) 61% 62.5%, transparent 62.5%); opacity: .8; }
+.addon-overlay-layer .retarget-form[data-design="vip-access"] .form-inner::before { content: ""; inset: 5px; border: 1px solid var(--od-accent, rgba(201,162,74,.6)); }
+.addon-overlay-layer .retarget-form[data-design="vip-access"] .retarget-caption { letter-spacing: .08em; text-transform: uppercase; }
+.addon-overlay-layer .retarget-form[data-design="vip-access"] .optin-eyebrow::before,
+.addon-overlay-layer .retarget-form[data-design="vip-access"] .optin-eyebrow::after { content: "\25C6"; margin: 0 .6em; font-size: 70%; color: #c9a24a; }
+.addon-overlay-layer .retarget-form[data-design="editorial-minimalist"] .form-inner::before { content: ""; left: 0; top: 6%; bottom: 6%; width: 2px; background: #111; }
+.addon-overlay-layer .retarget-form[data-design="editorial-minimalist"] .form-scrollable { padding-left: 4%; }
+.addon-overlay-layer .retarget-form[data-design="left-rail"] .optin-side { flex: 0 0 28%; }
+.addon-overlay-layer .retarget-form[data-design="left-rail"] .optin-main { flex: 1 1 66%; background: #fff; color: #1f2937; border-radius: 16px; padding: 4%; box-sizing: border-box; }
+.addon-overlay-layer .retarget-form[data-design="social-proof"] .optin-side { flex: 0 0 40%; align-self: stretch; background: #fff; color: #1f2937; border-radius: 12px; padding: 5%; box-sizing: border-box; }
+.addon-overlay-layer .retarget-form[data-design="social-proof"] .optin-main { align-items: center; }
+.addon-overlay-layer .retarget-form[data-design="accordion-form"] .input-wrapper > * { min-height: 2.9em; }
+.addon-overlay-layer .retarget-form[data-design="progress-milestones"] .optin-steps { counter-reset: s; gap: .8em; }
+.addon-overlay-layer .retarget-form[data-design="progress-milestones"] .optin-steps span { counter-increment: s; width: 1.5em; height: 1.5em; opacity: .35; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 70%; font-weight: 700; }
+.addon-overlay-layer .retarget-form[data-design="progress-milestones"] .optin-steps span::before { content: counter(s); }
+.addon-overlay-layer .retarget-form[data-design="progress-milestones"] .optin-steps span.on { opacity: 1; }
+.addon-overlay-layer .retarget-form[data-design="two-step-wizard"] .optin-steps span { width: 1.2em; height: 1.2em; opacity: .3; }
+.addon-overlay-layer .retarget-form[data-design="two-step-wizard"] .optin-steps span.on { opacity: 1; }
+
+/* ---- design pieces from the board (all editable: Text / Design tabs) ---- */
+.addon-overlay-layer .retarget-form[data-decor="off"]::before,
+.addon-overlay-layer .retarget-form[data-decor="off"] .form-inner::before,
+.addon-overlay-layer .retarget-form[data-decor="off"] .form-inner::after { display: none !important; }
+.addon-overlay-layer .retarget-form[data-decor="off"] .optin-side { border-right: 0 !important; }
+.addon-overlay-layer .retarget-form .optin-brand { display: inline-flex; align-items: center; gap: .45em; font-size: 74%; font-weight: 700; letter-spacing: .01em; margin-bottom: 1.4em; align-self: inherit; }
+.addon-overlay-layer .retarget-form .optin-brand svg { width: 1.7em; height: 1.7em; color: var(--od-accent, var(--optin-btn-bg, #8b5cf6)); }
+.addon-overlay-layer .retarget-form[data-dlayout="center"] .optin-brand,
+.addon-overlay-layer .retarget-form[data-dlayout="sheet"] .optin-brand,
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .optin-brand { align-self: center; }
+.addon-overlay-layer .retarget-form .optin-badge { width: 100%; display: flex; justify-content: center; margin-bottom: .5em; color: var(--od-accent, var(--optin-btn-bg, #f2c14e)); }
+.addon-overlay-layer .retarget-form .optin-side .optin-badge { justify-content: flex-start; }
+.addon-overlay-layer .retarget-form .optin-badge svg { width: 2.4em; height: 2.4em; }
+.addon-overlay-layer .retarget-form[data-design="vip-access"] .optin-badge svg { width: 2em; height: 2em; }
+.addon-overlay-layer .retarget-form .optin-paneltitle { width: var(--field-w, 70%); text-align: left; font-weight: 700; font-size: 80%; margin-bottom: .2em; }
+.addon-overlay-layer .retarget-form .optin-panelhint { width: var(--field-w, 70%); text-align: left; font-size: 56%; opacity: .75; margin-bottom: 1em; }
+.addon-overlay-layer .retarget-form .optin-main .optin-paneltitle,
+.addon-overlay-layer .retarget-form .optin-main .optin-panelhint { width: 100%; }
+
+/* labelled stepper: 1 ── 2 ── 3 */
+.addon-overlay-layer .retarget-form .optin-stepper { display: flex; justify-content: center; align-items: flex-start; width: var(--field-w, 70%); margin: 0 0 1.2em; font-size: 58%; }
+.addon-overlay-layer .retarget-form .optin-stepper span { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: .4em; opacity: .65; }
+.addon-overlay-layer .retarget-form .optin-stepper span::before { content: ""; position: absolute; top: 1.2em; right: 50%; width: 100%; height: 2px; background: currentColor; opacity: .3; }
+.addon-overlay-layer .retarget-form .optin-stepper span:first-child::before { display: none; }
+.addon-overlay-layer .retarget-form .optin-stepper i { position: relative; z-index: 1; font-style: normal; font-weight: 700; width: 2.4em; height: 2.4em; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: currentColor; }
+.addon-overlay-layer .retarget-form .optin-stepper i { color: inherit; }
+.addon-overlay-layer .retarget-form .optin-stepper span.on, .addon-overlay-layer .retarget-form .optin-stepper span.done { opacity: 1; }
+.addon-overlay-layer .retarget-form .optin-stepper span.on i, .addon-overlay-layer .retarget-form .optin-stepper span.done i { background: var(--optin-btn-bg, #6d4cff); color: #fff; }
+.addon-overlay-layer .retarget-form .optin-stepper span:not(.on):not(.done) i { background: rgba(127,127,160,.35); color: inherit; }
+.addon-overlay-layer .retarget-form.has-stepper .optin-steps { display: none; }
+
+/* chat question bubbles */
+.addon-overlay-layer .retarget-form .optin-bubble { box-sizing: border-box; align-self: flex-start; width: 88%; text-align: left; font-size: 70%; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 14px 14px 14px 4px; padding: .7em 1em; margin-bottom: .8em; }
+
+/* quiz: dropdown shown as a list of choices */
+.addon-overlay-layer .retarget-form fieldset.optin-choice { border: 0; margin: 0; padding: 0; text-align: left; width: 100%; min-width: 0; }
+.addon-overlay-layer .retarget-form .optin-choice legend { padding: 0; font-weight: 700; font-size: 90%; margin-bottom: .6em; }
+.addon-overlay-layer .retarget-form .optin-choice label { display: flex; align-items: center; gap: .6em; box-sizing: border-box; padding: .55em .8em; margin-bottom: .45em; font-size: 66%; border: 1px solid rgba(255,255,255,.2); border-radius: var(--optin-in-radius, 6px); background: rgba(255,255,255,.05); cursor: pointer; }
+.addon-overlay-layer .retarget-form .optin-choice label:has(input:checked) { border-color: var(--optin-btn-bg, #6d4cff); background: rgba(109,76,255,.25); }
+.addon-overlay-layer .retarget-form .optin-choice input { width: 1.2em; height: 1.2em; flex: 0 0 auto; padding: 0; margin: 0; accent-color: var(--optin-btn-bg, #6d4cff); }
+.addon-overlay-layer .retarget-form .optin-choice input[type="radio"] { background-image: none !important; padding: 0 !important; }
+
+/* Play button icons */
+.addon-overlay-layer .retarget-form .buttons-inner button[data-icon="play"]::before { content: ""; display: inline-block; vertical-align: -.1em; margin-right: .5em; border-style: solid; border-width: .45em 0 .45em .75em; border-color: transparent transparent transparent currentColor; }
+.addon-overlay-layer .retarget-form .buttons-inner button[data-icon="arrow"]::after { content: "\2192"; margin-left: .55em; }
+
+/* box layouts: "cols" = boxes side by side with Play below; "row" reuses inline */
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="cols"] .input-wrapper { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); }
+.addon-overlay-layer .retarget-form .optin-bubble::before { content: "\2726"; display: inline-flex; width: 1.6em; height: 1.6em; align-items: center; justify-content: center; margin-right: .6em; border-radius: 5px; background: rgba(139,92,246,.35); font-size: 80%; vertical-align: middle; }
+.addon-overlay-layer .retarget-form .optin-bubble { margin-bottom: .1em; }
+.addon-overlay-layer .retarget-form .input-wrapper-container[data-layout="inline"] .optin-bubble { display: none; }
+
+.addon-overlay-layer .retarget-form .optin-rating { display: flex; align-items: center; gap: .5em; margin-bottom: .7em; font-size: 80%; }
+.addon-overlay-layer .retarget-form .optin-rating b { color: #f5b83a; letter-spacing: .08em; }
+.addon-overlay-layer .retarget-form .optin-stats span + span { border-left: 1px solid rgba(127,127,160,.35); padding-left: .8em; }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .optin-bubble { font-size: 58%; }
+.addon-overlay-layer .retarget-form .optin-choice label { font-size: 56%; }
+
+.addon-overlay-layer .retarget-form .optin-side .optin-badge svg { width: 3.4em; height: 3.4em; }
+.addon-overlay-layer .retarget-form .optin-stats { flex-wrap: nowrap; }
+.addon-overlay-layer .retarget-form .optin-stats span { font-size: 54%; white-space: nowrap; }
+.addon-overlay-layer .retarget-form .optin-stats span + span { padding-left: .6em; }
+
+/* ---- more layouts: a panel down a side, a card on the left, a corner pop-up, a wide banner ---- */
+.addon-overlay-layer .retarget-form[data-dlayout="drawer-right"] .form-inner { margin: 0 0 0 auto !important; height: 100% !important; border-radius: 0 !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="drawer-left"] .form-inner { margin: 0 auto 0 0 !important; height: 100% !important; border-radius: 0 !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="card-left"] .form-inner { margin: auto auto auto 4% !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="corner"] .form-inner { margin: auto 3% 4% auto !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="banner"] .form-inner { margin: auto !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="drawer-left"] .retarget-caption,
+.addon-overlay-layer .retarget-form[data-dlayout="drawer-right"] .retarget-caption { margin-bottom: .6em; }
+/* the editorial rule runs down the panel's inner edge */
+.addon-overlay-layer .retarget-form[data-design="editorial-minimalist"] .form-inner::before { left: auto; right: 0; top: 0; bottom: 0; width: 3px; }
+
+/* picker tile = a real scaled-down render of the design */
+.addon-designs--live { grid-template-columns: 1fr; gap: 8px; }
+.addon-designs--live .addon-design { padding: 6px; align-items: stretch; }
+.optin-mini-frame { display: block; position: relative; width: 230px; max-width: 100%; height: 129px; margin: 0 auto; overflow: hidden; border-radius: 6px; background: linear-gradient(120deg, #1c2b46, #7a4a2b 60%, #162036); }
+.optin-mini-frame .optin-mini { position: absolute; inset: auto; left: 0; top: 0; width: 640px; height: 360px; zoom: .36; pointer-events: none; }
+.addon-designs--live .addon-design > span:last-child { text-align: center; font-weight: 600; }
+
+/* chat: a question bubble before each box, kept tight so the whole conversation fits */
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .input-wrapper { gap: .35em; }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .optin-bubble { font-size: 50%; padding: .45em .8em; width: 80%; }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .optin-brand { margin-bottom: .6em; }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .privacy-disclaimer { font-size: 30%; }
+
+/* hero: big title, all boxes in one row, no card; scrim-left: left-aligned form over a dark fade */
+.addon-overlay-layer .retarget-form[data-dlayout="hero"] .form-inner { margin: auto !important; }
+.addon-overlay-layer .retarget-form[data-dlayout="scrim-left"] .form-inner { margin: 0 auto 0 0 !important; height: 100% !important; background: linear-gradient(90deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,.6) 65%, rgba(0,0,0,0) 100%); }
+.addon-overlay-layer .retarget-form[data-dlayout="scrim-left"] .form-scrollable-inner { align-items: flex-start; padding-left: 8%; }
+.addon-overlay-layer .retarget-form[data-dlayout="scrim-left"] .input-wrapper-container { align-items: flex-start; margin-inline: 0; }
+
+/* ---- fit work: nothing crosses an oval; chat shows a question beside its box; quiz choices in two columns ---- */
+.addon-overlay-layer .retarget-form[data-shape="oval"] .form-scrollable { height: 74%; margin: 13% 14.5% 0; }
+.addon-overlay-layer .retarget-form[data-design="cosmic-portal"] .form-inner::before { content: ""; inset: -9px; border-radius: 50%; border: 2px solid rgba(251,113,133,.7); box-shadow: 0 0 20px rgba(251,113,133,.5); }
+.addon-overlay-layer .retarget-form[data-design="cosmic-portal"] .form-inner::after { content: ""; inset: -19px; border-radius: 50%; border: 1px solid rgba(217,70,239,.55); box-shadow: 0 0 28px rgba(217,70,239,.5); }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .input-wrapper-container .input-wrapper { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) !important; gap: .35em .6em; align-items: center; }
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .optin-bubble { width: auto; align-self: auto; margin: 0; }
+.addon-overlay-layer .retarget-form[data-design="qualifying-quiz"] fieldset.optin-choice { display: grid; grid-template-columns: 1fr 1fr; gap: .3em .4em; }
+.addon-overlay-layer .retarget-form[data-design="qualifying-quiz"] .optin-choice legend { grid-column: 1 / -1; }
+.addon-overlay-layer .retarget-form[data-design="qualifying-quiz"] .optin-choice label { margin: 0; }
+.addon-overlay-layer .retarget-form .optin-proof blockquote { font-size: 118%; }
+/* ticket: the stub is punched out at both sides */
+.addon-overlay-layer .retarget-form[data-design="ticket-invitation"] .form-inner {
+  -webkit-mask: radial-gradient(circle .95em at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle .95em at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+  mask: radial-gradient(circle .95em at 0 50%, #0000 96%, #000) left / 51% 100% no-repeat, radial-gradient(circle .95em at 100% 50%, #0000 96%, #000) right / 51% 100% no-repeat;
+}
+
+/* ---- compact vertical rhythm for the designs, so more of the card is content and the text can stay larger ---- */
+.addon-overlay-layer .retarget-form[data-design] .form-scrollable-inner { padding: 2%; }
+.addon-overlay-layer .retarget-form[data-design] .input-wrapper input,
+.addon-overlay-layer .retarget-form[data-design] .buttons-inner button { height: 2.25em; }
+.addon-overlay-layer .retarget-form[data-design] .retarget-caption { margin-bottom: .3em !important; padding-bottom: 0; line-height: 1.15; }
+.addon-overlay-layer .retarget-form[data-design] .optin-subtitle { margin-bottom: .8em; line-height: 1.3; }
+.addon-overlay-layer .retarget-form[data-design] .optin-brand { margin-bottom: .7em; }
+.addon-overlay-layer .retarget-form[data-design] .optin-eyebrow { margin-bottom: .45em; }
+.addon-overlay-layer .retarget-form[data-design] .optin-stepper { margin-bottom: .7em; }
+.addon-overlay-layer .retarget-form[data-design] .optin-badge { margin-bottom: .3em; }
+.addon-overlay-layer .retarget-form[data-design] .privacy-disclaimer { line-height: 1.25; margin-top: .3em; }
+.addon-overlay-layer .retarget-form[data-design] .optin-steps { margin-top: .3em; }
+/* keep the ticket's punched notches clear of the content */
+.addon-overlay-layer .retarget-form[data-design="ticket-invitation"] .optin-side { padding-left: 1.6em; }
+.addon-overlay-layer .retarget-form[data-design="ticket-invitation"] .optin-main { padding-right: 1.6em; box-sizing: border-box; }
+
+/* chat: a light assistant widget docked in the corner */
+.addon-overlay-layer .retarget-form[data-dlayout="chat"] .form-inner { margin: auto 3% 3% auto !important; }
+.addon-overlay-layer .retarget-form[data-design="conversational-setup"] .optin-bubble,
+.addon-overlay-layer .retarget-form[data-design="conversational-setup"] .retarget-caption { background: #eef0ff; border-color: #dfe3ff; color: #1f2340; }
+.addon-overlay-layer .retarget-form[data-design="conversational-setup"] .optin-bubble::before { background: rgba(109,76,255,.2); color: #6d4cff; }
+/* split + stepper: the steps run down the left column */
+.addon-overlay-layer .retarget-form[data-dlayout="split"] .optin-side .optin-stepper { flex-direction: column; align-items: flex-start; width: 100%; gap: .7em; margin: .8em 0 0; font-size: 70%; }
+.addon-overlay-layer .retarget-form[data-dlayout="split"] .optin-side .optin-stepper span { flex-direction: row; align-items: center; gap: .6em; }
+.addon-overlay-layer .retarget-form[data-dlayout="split"] .optin-side .optin-stepper span::before { top: auto; right: auto; left: 1.2em; bottom: 100%; width: 2px; height: .8em; }
+.addon-overlay-layer .retarget-form[data-dlayout="split"] .optin-side .optin-stepper span:first-child::before { display: none; }
+
+/* colour scheme tiles (a hue each) */
+.addon-scheme__swatch { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 2px solid rgba(255,255,255,.35); flex: 0 0 auto; }
+.addon-scheme.active { border-color: var(--cyan, #22d3ee); background: rgba(34, 211, 238, 0.1); }

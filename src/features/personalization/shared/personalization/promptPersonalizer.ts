@@ -9,6 +9,7 @@
 
 import { callOpenAIChat } from '@ohb/shared/api/openai'
 import type { ClientProfile, AssetLibrary, PersonalizationAsset } from './types'
+import { businessProofPromptLines, clientRatingLine, proofEnabled } from './businessProof'
 
 function buildVisionAssetIntelligence(assets: AssetLibrary): string {
   const all: Array<{ label: string; asset: PersonalizationAsset }> = []
@@ -40,6 +41,8 @@ export interface PersonalizePromptInput {
   client: ClientProfile
   assets: AssetLibrary
   outputType: string
+  /** Called when the AI call fails and the prompt is filled from the client's details instead. */
+  onAiFailure?: (error: unknown) => void
 }
 
 export async function personalizePrompt({
@@ -47,6 +50,7 @@ export async function personalizePrompt({
   client,
   assets,
   outputType,
+  onAiFailure,
 }: PersonalizePromptInput): Promise<string> {
   const identity = assets.primaryIdentity?.name || assets.identities[0]?.name || ''
   const logo = assets.primaryLogo?.name || ''
@@ -64,6 +68,7 @@ RULES:
 4. Return ONLY the complete personalized prompt — no commentary, no quotes, no markdown.
 5. The output must be a fully-formed generation prompt ready to send to an AI model.
 6. When SmartVideo GO Vision asset intelligence is provided, use it to describe the real available assets accurately and honor its protection cues. Do not invent visual facts that Vision did not identify.
+8. Rating and opening hours, when given, are verified facts: use them only exactly as written (never round up, never add reviews, never promise hours that were not given).
 7. If an asset is marked video ready, prefer using that prepared asset as the intended visual reference rather than asking the generation model to redesign it.`
 
   const userPrompt = `ORIGINAL PROMPT:
@@ -81,6 +86,9 @@ ${client.phone ? `Phone: ${client.phone}` : ''}
 ${client.website ? `Website: ${client.website}` : ''}
 ${client.brandDescription ? `Brand Description: ${client.brandDescription}` : ''}
 ${client.name ? `Contact Name: ${client.name}` : ''}
+${client.address ? `Address: ${client.address}` : ''}
+${client.email ? `Email: ${client.email}` : ''}
+${businessProofPromptLines(client).join('\n')}
 
 ASSETS AVAILABLE:
 ${identity ? `Presenter Identity: ${identity}` : ''}
@@ -108,6 +116,11 @@ Replace generic references with the client's actual details. Keep the entire cre
     return trimmed
   } catch (error) {
     console.error('Prompt personalization failed:', error)
+    if (error instanceof Error && error.message === 'PERSONALIZATION_NOOP') {
+      // The AI answered with the same prompt; not a connection problem.
+    } else {
+      onAiFailure?.(error)
+    }
     let personalized = originalPrompt
     if (client.businessName) personalized = personalized.replace(/\{business_name\}/gi, client.businessName)
     if (client.productService) personalized = personalized.replace(/\{product\}/gi, client.productService)
@@ -117,6 +130,10 @@ Replace generic references with the client's actual details. Keep the entire cre
     if (client.callToAction) personalized = personalized.replace(/\{cta_button\}/gi, client.callToAction)
     if (client.website) personalized = personalized.replace(/\{website\}/gi, client.website)
     if (client.phone) personalized = personalized.replace(/\{phone\}/gi, client.phone)
+    if (client.address) personalized = personalized.replace(/\{address\}/gi, client.address)
+    const proofRating = proofEnabled(client) ? clientRatingLine(client) : ''
+    if (proofRating) personalized = personalized.replace(/\{rating\}/gi, proofRating)
+    if (proofEnabled(client) && client.openingHours) personalized = personalized.replace(/\{hours\}/gi, client.openingHours)
     return personalized
   }
 }

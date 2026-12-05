@@ -1,8 +1,9 @@
 import { navigate } from '../lib/router.js';
-import { getStudioThumbnail, createThumbnailImg } from '../lib/thumbnails.js';
-import { muapi } from '../lib/muapi.js';
-import { showToast } from '../lib/loading.js';
-import { TEMPLATE_APPS, ECOSYSTEM_APPS } from '../data/upstreamApps.js';
+import { getStudioThumbnail, getHeroThumbnail, createThumbnailImg } from '../lib/thumbnails.js';
+import { NAV_GROUPS } from '../lib/studioRoutes.js';
+import { COLLAB_APPS } from '../lib/collabSuite.js';
+import { getStudioIcon } from '../lib/studioRoutes.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const CORE_STUDIOS = [
   { id: 'image', name: 'Image Studio', description: 'Generate images with 20+ AI models', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>', badge: '20+ models', color: 'bg-primary/10 text-primary border-primary/20' },
@@ -13,8 +14,8 @@ const CORE_STUDIOS = [
 
 const TOOL_STUDIOS = [
   { id: 'storyboard', name: 'Storyboard Studio', description: 'Multi-frame generation for sequences', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="6" height="8" rx="1"/><rect x="9" y="3" width="6" height="8" rx="1"/><rect x="16" y="3" width="6" height="8" rx="1"/><rect x="2" y="13" width="6" height="8" rx="1"/><rect x="9" y="13" width="6" height="8" rx="1"/><rect x="16" y="13" width="6" height="8" rx="1"/></svg>', badge: 'Frames', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
-  { id: 'effects', name: 'Effects Studio', description: 'Apply 350+ motion and visual effects', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>', badge: '350+ effects', color: 'bg-orange-500/10 text-orange-400 border-orange-500/20' },
-  { id: 'edit', name: 'Edit Studio', description: 'Remove objects, backgrounds, reframe', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>', badge: '9 tools', color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
+  { id: 'effects', name: 'Effects Studio', description: 'Apply 200+ motion and visual effects', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"/></svg>', badge: '200+ effects', color: 'bg-orange-500/10 text-orange-400 border-orange-500/20' },
+  { id: 'edit', name: 'Edit Studio', description: 'Remove objects, backgrounds, reframe', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>', badge: '16 tools', color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
   { id: 'upscale', name: 'Upscale Suite', description: 'AI upscale and enhance images', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>', badge: '3 methods', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
   { id: 'character', name: 'Character Studio', description: 'Consistent character generation', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>', badge: 'Face ID', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
   { id: 'commercial', name: 'Product Shot Studio', description: 'Studio-quality product photos from one image', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>', badge: 'Product', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
@@ -27,20 +28,62 @@ const AI_APPS = [
   { id: 'videotools', name: 'Video Tools', description: 'Upscale, edit, translate, and enhance videos', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>', badge: 'Video Tools', color: 'bg-violet-500/10 text-violet-400 border-violet-500/20' },
   { id: 'lipsync', name: 'Lip Sync Studio', description: 'Animate portraits or sync lips to audio with AI', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>', badge: 'Lip Sync', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
   { id: 'personalizer', name: 'Personalizer', description: 'Personalize templates and assets with your data', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>', badge: 'Personalize', color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
-  { id: 'video-agent', name: 'Video Agent', description: 'AI-powered video production assistant', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>', badge: 'Agent', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
+  { id: 'video-agent', name: 'Animation Agent', description: 'Describe an animation and the agent writes, previews and renders it', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="23 7 16 12 23 17"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>', badge: 'Agent', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
   { id: 'ai-vfx', name: 'AI VFX Studio', description: 'Camera moves, VFX and AI effects from one image', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.39 6.95H22l-6.19 4.5L18.18 22 12 17.5 5.82 22l2.37-8.55L2 8.95h7.61L12 2z"/><circle cx="12" cy="12" r="3"/></svg>', badge: 'VFX', color: 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/20' },
   { id: 'brand', name: 'Brand Studio', description: 'Brand-consistent content generation', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>', badge: 'Brand', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
 ];
 
-const ALL_APPS = Object.fromEntries([...CORE_STUDIOS, ...TOOL_STUDIOS, ...AI_APPS].map((a) => [a.id, a]));
+// Side-menu apps that have no studio card above.
+const MENU_APPS = [
+  { id: 'influencer', name: 'AI Influencer', description: 'Create a consistent AI persona and post-ready content', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>', badge: 'Influencer', color: 'bg-pink-500/10 text-pink-400 border-pink-500/20' },
+  { id: 'motion-director', name: 'Motion Director', description: 'Chat with an AI to build motion graphics', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>', badge: 'Motion', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
+  { id: 'leadfinder', name: 'Lead Finder', description: 'Find prospects to send personalized videos to', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>', badge: 'Leads', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+  { id: 'outreach', name: 'Video Outreach', description: 'Send personalized video outreach campaigns', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v12H5.17L4 17.17V4z"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
+  { id: 'recorder', name: 'Recorder', description: 'Record your screen and camera', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>', badge: 'Record', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
+  { id: 'find-my-brand', name: 'Find My Brand', description: 'Discover and capture your brand style', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.2L12 16.4 5.7 20.8 8 13.6 2 9.2h7.6z"/></svg>', badge: 'Brand', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
+  { id: 'cinema-template', name: 'Cinema Templates', description: 'Ready-made cinematic templates: add your media and generate', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>', badge: 'Templates', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+  { id: 'director', name: 'Director', description: 'AI editor that cuts and directs your footage', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 6l4-4h4l4 4"/><path d="M2 6h20v14a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>', badge: 'AI Editor', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' },
+  { id: 'timeline', name: 'Timeline Editor', description: 'Multi-track timeline for editing and rendering', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="18" rx="2"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/></svg>', badge: 'Editor', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
+  { id: 'workbench', name: 'Workbench', description: 'Node-based workspace to chain generations together', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="13" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg>', badge: 'Workflow', color: 'bg-violet-500/10 text-violet-400 border-violet-500/20' },
+  { id: 'smartwarmupai', name: 'SmartWarmupAI', description: 'Email warmup, cold outreach, inbox, CRM and reply automations', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>', badge: 'Outreach', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' , extraLink: { label: 'Feature pages →', href: '/email-warmup/' } },
+  { id: 'website-builder', name: 'Website Builder', description: 'Generate and publish a site from a prompt', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="2" y1="7" x2="22" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/></svg>', badge: 'Websites', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+  { id: 'library', name: 'Library', description: 'Everything you have generated, in one place', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>', badge: 'My work', color: 'bg-teal-500/10 text-teal-400 border-teal-500/20' },
+  { id: 'content-library', name: 'Content', description: 'Browse and reuse your saved content', icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>', badge: 'My work', color: 'bg-rose-500/10 text-rose-400 border-rose-500/20' },
+];
+
+// Studios that had no card: Zack D, plus Templates, Academy and Video Render (listed here, not in the menu groups).
+const icon24 = (route) => getStudioIcon(route).replace(/width="18" height="18"/, 'width="24" height="24"');
+const MORE_APPS = [
+  { id: 'zackd', name: 'Zack D Studio', description: 'Turn one question into a 3D animated explainer short', icon: icon24('zackd'), badge: 'Explainers', color: 'bg-amber-500/10 text-amber-400 border-amber-500/20' },
+  { id: 'templates', name: 'Templates', description: 'Ready-to-use image and video templates: pick one, add your media, generate', icon: icon24('templates'), badge: 'Templates', color: 'bg-sky-500/10 text-sky-400 border-sky-500/20' },
+  { id: 'academy', name: 'Academy', description: 'Courses and guides for making AI video, with templates to try', icon: icon24('academy'), badge: 'Learn', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+  { id: 'smart-video-studio', name: 'Smart Video Studio', description: 'Every model in one studio: pick a model or app, fill the form and generate', icon: icon24('smart-video-studio'), badge: 'All models', color: 'bg-primary/10 text-primary border-primary/20' },
+  { id: 'muapi-studio', name: 'SmartVid Studio', description: 'Every model in one studio: pick a model or app, fill the form and generate', icon: icon24('muapi-studio'), badge: 'All models', color: 'bg-primary/10 text-primary border-primary/20' },
+  { id: 'media-hub', name: 'SmartVidDownloader', description: 'Download videos and audio from links, with transcripts and AI tools', icon: icon24('media-hub'), badge: 'Download', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20' },
+  { id: 'render', name: 'Video Render', description: 'Export, queue and publish finished videos', icon: icon24('render'), badge: 'Render', color: 'bg-violet-500/10 text-violet-400 border-violet-500/20' },
+];
+
+const ALL_APPS = Object.fromEntries([...CORE_STUDIOS, ...TOOL_STUDIOS, ...AI_APPS, ...MENU_APPS, ...MORE_APPS].map((a) => [a.id, a]));
 const pick = (ids) => ids.map((id) => ALL_APPS[id]).filter(Boolean);
 
-// Grouped the same way as the side menu.
-const APP_SECTIONS = [
-  ['Image Studios', pick(['image', 'edit', 'upscale', 'character', 'commercial', 'brand'])],
-  ['Video Studios', pick(['video', 'cinema', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio'])],
-  ['Agents & Editors', pick(['video-agent', 'viral', 'personalizer'])],
-];
+// Built from the side menu itself (NAV_GROUPS) so the two can't drift apart.
+// The first group (Apps / Explore / Templates) is navigation, not an app.
+const APP_SECTIONS = NAV_GROUPS.slice(1).map((g) => [['Image', 'Video'].includes(g.title) ? `${g.title} apps` : g.title, pick(g.items.map((it) => it.id))]);
+
+// The side menu's first group (no name) is Explore, Apps, Smart Video Studio and Academy. Explore and Apps are
+// navigation, so the hub shows the other two first, with no section name.
+APP_SECTIONS.unshift(['', pick(['smart-video-studio', 'academy'])]);
+
+if (COLLAB_APPS.length) APP_SECTIONS.push(['Collaboration apps', COLLAB_APPS]);
+
+/** Every studio as a card (thumbnail + click target), shared with the Explore page. */
+export function studioCards() {
+  return APP_SECTIONS.flatMap(([, apps]) => apps).filter((s) => !s.href).map((s) => ({
+    ...s,
+    thumbnail: getStudioThumbnail(s.id) || getHeroThumbnail(s.id),
+    onClick: () => { saveRecent(s.id, s.name); navigate(s.id); },
+  }));
+}
 
 export function AppsHub() {
   const container = document.createElement('div');
@@ -58,19 +101,24 @@ export function AppsHub() {
     </span>
     <h1 class="text-4xl md:text-5xl font-black text-white tracking-tight mb-3">Every creative tool, one place</h1>
     <p class="text-white/50 text-sm md:text-base max-w-xl mb-8">Studios, effects, editors and AI apps. Pick one and start creating.</p>
+    <div class="mb-8 flex items-center justify-center gap-3 flex-wrap" data-apps-actions>
+      <button type="button" data-apps-guide class="text-sm font-bold text-primary hover:underline">New here? Open the Get started guide &rarr;</button>
+    </div>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-4xl text-left">
       ${[
         ['1', 'Choose an app', 'Image, video, cinema, audio and more — each studio is tuned for one job.'],
         ['2', 'Create', 'Describe what you want, pick a model and press Generate.'],
         ['3', 'Keep it', 'Results land in your Library, ready to edit, render or publish.'],
       ].map(([n, t, d]) => `
-        <div class="rounded-2xl p-6 bg-[#111]/80 border border-white/10">
+        <div class="rounded-2xl p-6 bg-card-bg/80 border border-white/10">
           <div class="w-7 h-7 rounded-full bg-primary/15 text-primary text-xs font-black flex items-center justify-center mb-3">${n}</div>
           <div class="text-sm font-bold text-white mb-1">${t}</div>
           <div class="text-xs text-white/50 leading-relaxed">${d}</div>
         </div>`).join('')}
     </div>
   `;
+  heroSection.querySelector('[data-apps-guide]').onclick = () => navigate('guide');
+  heroSection.querySelector('[data-apps-actions]').appendChild(createStudioVideoPagesButton({ studioId: 'apps' }));
   inner.appendChild(heroSection);
 
   const searchWrapper = document.createElement('div');
@@ -78,7 +126,7 @@ export function AppsHub() {
   searchWrapper.style.animationDelay = '0.1s';
   const searchInput = document.createElement('input');
   searchInput.type = 'text';
-  searchInput.placeholder = 'Search tools and templates...';
+  searchInput.placeholder = 'Search apps...';
   searchInput.className = 'w-full max-w-md bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50 transition-colors';
   searchWrapper.appendChild(searchInput);
   inner.appendChild(searchWrapper);
@@ -89,23 +137,14 @@ export function AppsHub() {
   APP_SECTIONS.forEach(([title, apps]) => {
     inner.appendChild(createSection(title, apps.map(s => ({
       ...s,
-      thumbnail: getStudioThumbnail(s.id),
-      onClick: () => { saveRecent(s.id, s.name); navigate(s.id); },
+      thumbnail: getStudioThumbnail(s.id) || getHeroThumbnail(s.id),
+      onClick: () => (s.href ? window.open(s.href, '_blank', 'noopener') : (saveRecent(s.id, s.name), navigate(s.id))),
     })), true));
   });
 
   const noResults = document.createElement('div');
   noResults.className = 'hidden text-center py-16 text-white/50 text-sm';
   inner.appendChild(noResults);
-
-  // Upstream Explore Apps: revenue-ready template apps (GitHub + demo links)
-  // and the wider MuAPI ecosystem (request access).
-  inner.appendChild(createTemplateSection('Revenue-ready templates', 'Fork, add your MuAPI key, deploy — Stripe is pre-wired.', TEMPLATE_APPS, null));
-  inner.appendChild(createTemplateSection('MuAPI ecosystem apps', 'Ask for a template and we\'ll send you the details.', ECOSYSTEM_APPS, (app) => openInterestModal(app)));
-  const comingSoon = document.createElement('div');
-  comingSoon.className = 'flex justify-center pb-10';
-  comingSoon.innerHTML = '<div class="inline-flex items-center gap-3 px-4 py-2 bg-white/5 rounded-full border border-white/5"><span class="block w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="text-[9px] font-black text-white/40 uppercase tracking-widest">MuAPI ecosystem — more templates coming soon</span></div>';
-  inner.appendChild(comingSoon);
 
   container.appendChild(inner);
 
@@ -132,15 +171,18 @@ export function AppsHub() {
   return container;
 }
 
-function createSection(title, items, isStudio = false) {
+export function createSection(title, items, isStudio = false) {
   const section = document.createElement('div');
   section.className = 'mb-10 animate-fade-in-up';
 
-  const heading = document.createElement('h2');
-  heading.className = 'text-lg font-bold text-white mb-4 flex items-center gap-2';
-  heading.innerHTML = `${title} <span class="text-xs font-medium text-muted" data-app-count>${items.length}</span>`;
   section.dataset.appSection = '';
-  section.appendChild(heading);
+  // The first group of the side menu has no name, so its section has no heading either.
+  if (title) {
+    const heading = document.createElement('h2');
+    heading.className = 'text-lg font-bold text-white mb-4 flex items-center gap-2';
+    heading.innerHTML = `${title} <span class="text-xs font-medium text-muted" data-app-count>${items.length}</span>`;
+    section.appendChild(heading);
+  }
 
   const grid = document.createElement('div');
   grid.className = isStudio
@@ -149,8 +191,9 @@ function createSection(title, items, isStudio = false) {
 
   items.forEach(item => {
     const card = document.createElement('div');
-    card.className = 'bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-xl cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all group overflow-hidden';
+    card.className = 'bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-xl cursor-pointer hover:bg-white/[0.06] hover:border-white/10 transition-all group overflow-hidden';
     card.dataset.searchable = `${item.name} ${item.description || ''}`;
+    if (item.id) card.dataset.studio = item.id; // hover help: the studio-level description (components/studio/tooltipLayer.js)
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
 
@@ -183,7 +226,6 @@ function createSection(title, items, isStudio = false) {
       ${item.badge ? `<div class="text-[10px] font-bold text-muted mt-1 ml-11">${item.badge}</div>` : ''}
     `;
     card.appendChild(content);
-
     card.onclick = item.onClick;
     card.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -191,14 +233,26 @@ function createSection(title, items, isStudio = false) {
         item.onClick();
       }
     };
-    grid.appendChild(card);
+    if (item.extraLink) {
+      // A second link (e.g. SmartWarmupAI's public feature pages) sits beside the card, not inside it, so no interactive
+      // element is nested in the role="button" card. The wrapper carries the search text so filtering hides both together.
+      const holder = document.createElement('div');
+      holder.dataset.searchable = card.dataset.searchable;
+      delete card.dataset.searchable;
+      const extra = document.createElement('a');
+      extra.href = item.extraLink.href;
+      extra.textContent = item.extraLink.label;
+      extra.className = 'block text-[11px] font-bold text-primary hover:underline px-1 pt-1.5';
+      holder.append(card, extra);
+      grid.appendChild(holder);
+    } else {
+      grid.appendChild(card);
+    }
   });
 
   section.appendChild(grid);
   return section;
 }
-
-const KNOWN_APP_IDS = new Set([...CORE_STUDIOS, ...TOOL_STUDIOS, ...AI_APPS].map((s) => s.id));
 
 function createRecentRow() {
   try {
@@ -221,10 +275,7 @@ function createRecentRow() {
       chip.className = 'px-4 py-2 bg-white/5 border border-white/10 rounded-full text-xs font-bold text-white hover:bg-white/10 transition-all whitespace-nowrap';
       chip.textContent = r.name;
       chip.onclick = () => {
-        // Studio ids like 'video-agent' or 'ai-vfx' contain dashes too, so only
-        // ids that aren't a known app are treated as templates.
-        if (KNOWN_APP_IDS.has(r.id)) navigate(r.id);
-        else navigate(`template/${r.id}`);
+        navigate(r.id);
       };
       row.appendChild(chip);
     });
@@ -241,111 +292,4 @@ function saveRecent(id, name) {
     filtered.unshift({ id, name });
     localStorage.setItem('recent_tools', JSON.stringify(filtered.slice(0, 12)));
   } catch { /* ignore */ }
-}
-
-
-const LINK_BTN = 'flex-1 py-2 rounded-md text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all border';
-
-/** A grid of external apps. `onRequest` set → both buttons open the access modal; otherwise real links. */
-function createTemplateSection(title, subtitle, apps, onRequest) {
-  const section = document.createElement('div');
-  section.className = 'mb-10 animate-fade-in-up';
-  section.dataset.appSection = '';
-
-  const heading = document.createElement('h2');
-  heading.className = 'text-lg font-bold text-white mb-1 flex items-center gap-2';
-  heading.innerHTML = `${title} <span class="text-xs font-medium text-muted" data-app-count>${apps.length}</span>`;
-  const sub = document.createElement('p');
-  sub.className = 'text-xs text-white/40 mb-4';
-  sub.textContent = subtitle;
-  section.append(heading, sub);
-
-  const grid = document.createElement('div');
-  grid.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4';
-  apps.forEach((app) => {
-    const card = document.createElement('div');
-    card.className = 'group bg-[#0a0a0a] border border-white/5 rounded-lg flex flex-col overflow-hidden transition-all duration-300 hover:border-white/10 hover:bg-[#0f0f0f]';
-    card.dataset.searchable = `${app.name} ${app.description || ''} ${app.category || ''}`;
-
-    const thumb = document.createElement('div');
-    thumb.className = 'relative h-40 w-full overflow-hidden bg-white/5';
-    if (app.thumbnail) {
-      const img = document.createElement('img');
-      img.src = app.thumbnail;
-      img.alt = app.name;
-      img.loading = 'lazy';
-      img.className = 'w-full h-full object-cover transition-transform duration-500 group-hover:scale-110';
-      img.onerror = () => { img.remove(); thumb.classList.add('bg-gradient-to-br', 'from-primary/10', 'to-purple-600/10'); };
-      thumb.appendChild(img);
-    }
-    card.appendChild(thumb);
-
-    const body = document.createElement('div');
-    body.className = 'p-4 flex flex-col flex-1 gap-3';
-    const name = document.createElement('h3');
-    name.className = 'text-sm font-bold text-white truncate';
-    name.textContent = app.name;
-    const cat = document.createElement('p');
-    cat.className = 'text-[10px] text-white/40 font-bold uppercase tracking-widest';
-    cat.textContent = app.category || 'Template';
-    const desc = document.createElement('p');
-    desc.className = 'text-xs text-white/50 leading-relaxed line-clamp-2 min-h-[2.5rem]';
-    desc.textContent = app.description || '';
-    const actions = document.createElement('div');
-    actions.className = 'flex items-center gap-2 pt-1';
-
-    const mk = (label, href) => {
-      const el = document.createElement(onRequest ? 'button' : 'a');
-      if (onRequest) { el.type = 'button'; el.onclick = () => onRequest(app); }
-      else { el.href = href || '#'; el.target = '_blank'; el.rel = 'noopener noreferrer'; }
-      el.className = `${LINK_BTN} ${label === 'GitHub' ? 'bg-white/5 text-white border-white/5 hover:bg-white/10' : 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/20'}`;
-      el.textContent = label;
-      return el;
-    };
-    actions.append(mk('GitHub', app.repo), mk('Demo', app.hosted));
-    body.append(name, cat, desc, actions);
-    card.appendChild(body);
-    grid.appendChild(card);
-  });
-  section.appendChild(grid);
-  return section;
-}
-
-function openInterestModal(app) {
-  const overlay = document.createElement('div');
-  overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center px-6';
-  overlay.innerHTML = `
-    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" data-close></div>
-    <div class="relative bg-[#0a0a0a] border border-white/10 w-full max-w-md rounded-2xl p-8 space-y-6 shadow-2xl" role="dialog" aria-modal="true">
-      <div class="flex flex-col items-center text-center space-y-3">
-        <h2 class="text-2xl font-black text-white uppercase tracking-tight" data-title></h2>
-        <p class="text-sm font-medium text-white/40 leading-relaxed px-4" data-body></p>
-      </div>
-      <div class="space-y-3">
-        <button type="button" data-submit class="w-full py-4 bg-primary text-black rounded-md text-sm font-black uppercase tracking-widest disabled:opacity-50">Get Template</button>
-        <button type="button" data-close class="w-full py-4 bg-white/5 border border-white/10 text-white/60 rounded-md text-sm font-bold uppercase tracking-widest hover:bg-white/10">Maybe Later</button>
-      </div>
-    </div>`;
-  overlay.querySelector('[data-title]').textContent = `Deploy ${app.name}`;
-  overlay.querySelector('[data-body]').textContent = `Enter your details and we'll send you the ${app.name} template along with setup instructions so you can deploy and start earning immediately.`;
-  const close = () => { overlay.remove(); document.removeEventListener('keydown', onKey); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  document.addEventListener('keydown', onKey);
-  overlay.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
-  const submit = overlay.querySelector('[data-submit]');
-  submit.addEventListener('click', async () => {
-    submit.disabled = true;
-    submit.textContent = 'Sending details…';
-    try {
-      await muapi.registerAppInterest(app.name);
-      showToast("Got it! We'll send you the template details shortly.", 'success');
-      setTimeout(close, 1200);
-    } catch (err) {
-      submit.disabled = false;
-      submit.textContent = 'Get Template';
-      const needsKey = /key|auth|401|403/i.test(err.message || '');
-      showToast(needsKey ? 'Add your MuAPI key first, then try again.' : 'Failed to register interest. Please try again later.', 'error', 5000);
-    }
-  });
-  document.body.appendChild(overlay);
 }

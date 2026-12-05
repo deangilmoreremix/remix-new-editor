@@ -7,7 +7,10 @@ import { uploadMediaFile } from '../lib/editor/upload.js';
 import { browserVideoProcessor } from '../lib/browserVideoProcessor.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
+import { directorPassHeaders } from '../lib/directorPass.js';
 import { saveGeneration } from '../lib/generationHistory.js';
+import { createLandingPageButton, openLandingPageFor } from './studio/landingPageAction.js';
+import { createRetargetButton, retargetFor } from './studio/retargetAction.js';
 
 // Backend wiring
 function getBackendBase() {
@@ -18,6 +21,12 @@ function getBackendBase() {
         return window.__BACKEND_URL__.replace(/\/$/, '');
     }
     return '';
+}
+
+// The videoagent backend runs agents for buyers only: requests to it carry a Director pass (src/lib/directorPass.js).
+// The Supabase fallback endpoint gets no pass (it checks its own token).
+async function withAgentPass(url, headers = {}) {
+    return url.startsWith(`${getBackendBase()}/videoagent/`) ? { ...headers, ...(await directorPassHeaders()) } : headers;
 }
 
 const AI_TOOLS = [
@@ -139,7 +148,7 @@ export function VideoAgentPage() {
             <!-- Left: Video Preview + Use Cases -->
             <div class="flex-1 flex flex-col">
                 <!-- Video Preview Card -->
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
                     <div class="aspect-video flex items-center justify-center bg-black rounded-xl overflow-hidden relative" id="video-preview-stage">
                         ${videoUrl ? `
                             <video 
@@ -180,14 +189,14 @@ export function VideoAgentPage() {
                 </div>
                 
                 <!-- Agent Prompt (used by VideoDB + GenAI agents) -->
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] p-4 md:p-6 shadow-3xl mb-6">
                     <label class="block text-xs font-bold text-white/70 mb-2 tracking-wide">AGENT PROMPT <span class="text-muted font-normal">(optional — describe what you want, e.g. "find the moment the product is revealed")</span></label>
                     <textarea id="agent-prompt" rows="2" placeholder="Describe the shot, search, or generation you want…" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder-white/30 focus:outline-none focus:border-primary/50 resize-none"></textarea>
                     <p id="key-status" class="text-[11px] text-muted mt-2"></p>
                 </div>
 
                 <!-- Use Cases -->
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
                     <div class="relative w-full h-28 overflow-hidden">
                         <img src="/thumbnails/videoagent/header-use-cases.png" alt="AI Use Cases" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'" />
                         <div class="absolute inset-0 bg-gradient-to-t from-[#111] via-[#111]/50 to-transparent"></div>
@@ -221,7 +230,7 @@ export function VideoAgentPage() {
             
             <!-- Right Panel - AI Tools -->
             <div class="w-full lg:w-96 flex-shrink-0">
-                <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
+                <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] overflow-hidden shadow-3xl">
                     <!-- Tools Header Banner -->
                     <div class="relative w-full h-28 overflow-hidden">
                         <img src="/thumbnails/videoagent/header-tools.png" alt="AI Processing Tools" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display='none'" />
@@ -318,7 +327,7 @@ export function VideoAgentPage() {
         
         <!-- Processing Modal -->
         <div id="processing-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 hidden">
-            <div class="bg-[#111]/90 backdrop-blur-xl border border-white/10 rounded-3xl p-8 max-w-md w-full mx-4 shadow-3xl">
+            <div class="bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-3xl p-8 max-w-md w-full mx-4 shadow-3xl">
                 <div class="text-center mb-6">
                     <div class="w-16 h-16 mx-auto mb-4 bg-primary/20 rounded-full flex items-center justify-center">
                         <div class="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full"></div>
@@ -402,6 +411,9 @@ export function VideoAgentPage() {
             browsePexelsVideos({
                 title: 'Use Sample Video',
                 studioName: 'VideoAgent',
+                button: pexelsVideoBtn,
+                attribution: pexelsVideoAttr,
+                onRemove: () => { videoUrl = null; renderVideoPreview(); loadStatus.textContent = ''; },
                 onSelect: (asset) => {
                     videoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
                     renderVideoPreview();
@@ -526,7 +538,10 @@ export function VideoAgentPage() {
         isProcessing = false;
         abortController.abort();
         if (currentJobId) {
-            try { await fetch(`${getBackendBase()}/videoagent/cancel/${currentJobId}`, { method: 'POST' }); } catch (_) {}
+            try {
+                const cancelUrl = `${getBackendBase()}/videoagent/cancel/${currentJobId}`;
+                await fetch(cancelUrl, { method: 'POST', headers: await withAgentPass(cancelUrl) });
+            } catch (_) {}
             try {
                 if (isSupabaseConfigured()) {
                     await fetch(`${getSupabaseUrl()}/functions/v1/videoagent/cancel/${currentJobId}`, { method: 'POST' });
@@ -579,7 +594,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'process-tool',
                     tool: tool.id,
@@ -732,7 +747,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'process-usecase',
                     usecase: usecase.id,
@@ -874,7 +889,7 @@ export function VideoAgentPage() {
             return await fetch(endpoint, {
                 method: 'POST',
                 signal: AbortSignal.any([abortController.signal, AbortSignal.timeout(90000)]),
-                headers: { 'Content-Type': 'application/json' },
+                headers: await withAgentPass(endpoint, { 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                     action: 'full-pipeline',
                     videoId,
@@ -1090,6 +1105,17 @@ export function VideoAgentPage() {
                 } catch (_) {}
             };
             resultEl.appendChild(dlBtn);
+            // Create landing page: the same text-link look as "Download result" (videos only)
+            if (!isAudio && /^https:\/\//i.test(String(videoUrl))) {
+                const lpBtn = createLandingPageButton({ like: dlBtn });
+                lpBtn.textContent = '▤ Create landing page';
+                lpBtn.onclick = () => { void openLandingPageFor({ url: String(videoUrl), type: 'video', studio: 'video-agent' }); };
+                resultEl.appendChild(lpBtn);
+                const rtBtn = createRetargetButton({ like: dlBtn });
+                rtBtn.textContent = '\u21BB Retarget';
+                rtBtn.onclick = () => { void retargetFor({ url: String(videoUrl), type: 'video', studio: 'video-agent' }, { toast: (m) => showToast(m, 'info') }); };
+                resultEl.appendChild(rtBtn);
+            }
         }
 
         // TTS that was spoken live in the browser (no downloadable file).
@@ -1243,7 +1269,7 @@ export function VideoAgentPage() {
         for (let i = 0; i < maxAttempts; i++) {
             if (abortSignal?.aborted) return;
             try {
-                const response = await fetch(pollUrl);
+                const response = await fetch(pollUrl, { headers: await withAgentPass(pollUrl) });
                 if (!response.ok) throw new Error(`Poll: ${response.status}`);
                 const result = await response.json();
                 if (result.status === 'completed' || result.status === 'cancelled') {

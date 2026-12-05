@@ -1224,6 +1224,110 @@ describe('DemoPersonalizeProvider generation flows', () => {
   })
 })
 
+describe('DemoPersonalizeProvider AI-failure recovery (S2)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.resetModules()
+    URL.createObjectURL = vi.fn(() => 'blob:http://localhost/test')
+    URL.revokeObjectURL = vi.fn()
+    generationPromiseResolvers.length = 0
+  })
+
+  const renderProvider = async () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    await act(async () => { root.render(<DemoPersonalizeProvider><TestOpener /></DemoPersonalizeProvider>) })
+    return container
+  }
+
+  const openAndFail = async () => {
+    ;(runGeneration as any).mockRejectedValue(new Error('MuAPI is unavailable'))
+    await renderProvider()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({
+        source: { id: 'demo-1', title: 'Test', mediaType: 'video', originalPrompt: 'test', sourceMedia: null, poster: null, fullPrompt: 'test', shortPrompt: 'test', sourceType: 'landing-demo', model: 'kling-o1-video-edit', sourceMetadata: {} },
+      })
+    })
+    await act(async () => {
+      ;(window as any).__personalizationCtx.updateClientForm({ businessName: 'Kept Co', phone: '555-0100' })
+      ;(window as any).__personalizationCtx.setOutputType('video')
+      ;(window as any).__personalizationCtx.setMode('recreate')
+    })
+    await act(async () => { ;(window as any).__personalizationCtx.generate() })
+    await act(async () => { await new Promise((r) => setTimeout(r, 150)) })
+  }
+
+  it('a failed generation keeps everything and Return to editing sends nothing', async () => {
+    await openAndFail()
+    let ctx = (window as any).__personalizationCtx
+    expect(ctx.generation.status).toBe('error')
+    expect(ctx.generation.failedStage).toBe('generation')
+    expect(runGeneration).toHaveBeenCalledTimes(1)
+
+    await act(async () => { ctx.returnToEditing() })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+    ctx = (window as any).__personalizationCtx
+    expect(ctx.generation.status).toBe('idle')
+    expect(ctx.generation.errorMessage).toBeNull()
+    expect(ctx.clientForm.businessName).toBe('Kept Co')
+    expect(ctx.clientForm.phone).toBe('555-0100')
+    expect(ctx.mode).toBe('recreate')
+    expect(runGeneration, 'returning to editing must not start anything').toHaveBeenCalledTimes(1)
+  })
+
+  it('Retry repeats the same operation once per click', async () => {
+    await openAndFail()
+    let ctx = (window as any).__personalizationCtx
+    await act(async () => { await ctx.retry() })
+    expect(runGeneration).toHaveBeenCalledTimes(2)
+    ctx = (window as any).__personalizationCtx
+    expect(ctx.generation.status).toBe('error')
+    await act(async () => { await ctx.retry() })
+    expect(runGeneration).toHaveBeenCalledTimes(3)
+  })
+
+  it('a second Retry while one is running is ignored (a failed paid operation is never started twice)', async () => {
+    await openAndFail()
+    let release: () => void = () => {}
+    ;(runGeneration as any).mockImplementation(() => new Promise((_, reject) => { release = () => reject(new Error('still failing')) }))
+    const ctx = (window as any).__personalizationCtx
+    await act(async () => {
+      const first = ctx.retry()
+      const second = ctx.retry()
+      await Promise.resolve()
+      release()
+      await Promise.allSettled([first, second])
+    })
+    expect(runGeneration).toHaveBeenCalledTimes(2) // the original failure + exactly one retry
+  })
+
+  it('Return to editing is also available from a finished result and changes nothing else', async () => {
+    ;(runGeneration as any).mockResolvedValue({ type: 'video', url: 'https://example.com/v.mp4', metadata: { model: 'm' } })
+    ;(applyPostProcessing as any).mockResolvedValue({ finalUrl: 'https://example.com/v-final.mp4', originalUrl: 'https://example.com/v.mp4', applied: [] })
+    await renderProvider()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({
+        source: { id: 'demo-1', title: 'Test', mediaType: 'video', originalPrompt: 'test', sourceMedia: null, poster: null, fullPrompt: 'test', shortPrompt: 'test', sourceType: 'landing-demo', model: 'kling-o1-video-edit', sourceMetadata: {} },
+      })
+    })
+    await act(async () => {
+      ;(window as any).__personalizationCtx.updateClientForm({ businessName: 'Done Co' })
+      ;(window as any).__personalizationCtx.setOutputType('video')
+      ;(window as any).__personalizationCtx.setMode('recreate')
+    })
+    await act(async () => { ;(window as any).__personalizationCtx.generate() })
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)) })
+    let ctx = (window as any).__personalizationCtx
+    expect(ctx.generation.status).toBe('complete')
+    await act(async () => { ctx.returnToEditing() })
+    ctx = (window as any).__personalizationCtx
+    expect(ctx.generation.status).toBe('idle')
+    expect(ctx.clientForm.businessName).toBe('Done Co')
+    expect(runGeneration).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('DemoPersonalizeProvider asset import / durable upload', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -1420,6 +1524,301 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     fetchSpy.mockRestore()
   })
 
+  it('signed-out visitor: an image this page cannot read is downloaded through the public route and kept in memory, never uploaded', async () => {
+    // The scan's logo displays but its site sends no CORS headers, so the probe fails and it is not linked.
+    imageProbe.loads.mockResolvedValue(false)
+    const { uploadPersonalizationAsset } = await import('../assetUploadService')
+    vi.mocked(uploadPersonalizationAsset).mockClear()
+    const routes: string[] = []
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      routes.push(String(url))
+      if (String(url).includes('/api/demo/download-image')) {
+        const urls: string[] = JSON.parse(String(init?.body)).urls
+        return { ok: true, status: 200, json: async () => ({ ok: true, results: urls.map((u) => ({ url: u, ok: true, dataUrl: 'data:image/png;base64,iVBORw0KGgo=' })) }) } as Response
+      }
+      // Anything else, the signed-in route included, refuses a visitor.
+      return { ok: false, status: 401, json: async () => ({ error: 'Unauthorized' }) } as Response
+    })
+
+    await renderProvider()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({
+        source: { id: 'demo-1', title: 'Test', mediaType: 'video', originalPrompt: 'test', sourceMedia: null, poster: null, fullPrompt: 'test', shortPrompt: 'test', sourceType: 'landing-demo', model: 'kling-o1-video-edit', sourceMetadata: {} },
+        access: 'anonymous',
+      })
+    })
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50))
+    })
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([
+        { id: 'w1', sourceUrl: 'https://nocors.example/logo.png', previewUrl: 'https://nocors.example/logo.png', sourceType: 'WEBSITE', category: 'logo', confidence: 90, selected: true, recommended: true, rejected: false, assignedSection: 'logo', autoAssigned: true, originalPreviewUrl: 'https://nocors.example/logo.png', edited: false, videoReady: false, hasTransparency: false },
+      ])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(routes.some((u) => u.includes('/api/personalization/download-image'))).toBe(false)
+    expect(routes.some((u) => u.includes('/api/demo/download-image'))).toBe(true)
+    expect(uploadPersonalizationAsset).not.toHaveBeenCalled()
+    // Its own in-memory copy, not the site's address (which the renderer cannot read).
+    expect(ctx.assets.primaryLogo?.url).not.toBe('https://nocors.example/logo.png')
+    expect(ctx.assets.primaryLogo?.uploadStatus).toBe('local')
+    expect(ctx.discoveryError ?? '').not.toMatch(/failed|sign in|upload/i)
+
+    fetchSpy.mockRestore()
+  })
+
+  const demoSource = { id: 'demo-1', title: 'Test', mediaType: 'video', originalPrompt: 'test', sourceMedia: null, poster: null, fullPrompt: 'test', shortPrompt: 'test', sourceType: 'landing-demo', model: 'kling-o1-video-edit', sourceMetadata: {} }
+  const discovered = (id: string, url: string, category: string, section: string) => ({ id, sourceUrl: url, previewUrl: url, sourceType: 'WEBSITE', category, confidence: 90, selected: true, recommended: true, rejected: false, assignedSection: section, autoAssigned: true, originalPreviewUrl: url, edited: false, videoReady: false, hasTransparency: false })
+  const okResults = (urls: string[]) => urls.map((u) => ({ url: u, ok: true, dataUrl: 'data:image/png;base64,iVBORw0KGgo=' }))
+
+  it('signed-in session refused by the signed-in route: the public route\'s image stays in memory, never uploaded', async () => {
+    imageProbe.loads.mockResolvedValue(false)
+    const { uploadPersonalizationAsset } = await import('../assetUploadService')
+    vi.mocked(uploadPersonalizationAsset).mockClear()
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (String(url).includes('/api/demo/download-image')) {
+        const urls: string[] = JSON.parse(String(init?.body)).urls
+        return { ok: true, status: 200, json: async () => ({ ok: true, results: okResults(urls) }) } as Response
+      }
+      return { ok: false, status: 401, json: async () => ({ error: 'Unauthorized' }) } as Response
+    })
+
+    await renderProvider()
+    await openSource()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([discovered('w1', 'https://nocors.example/logo.png', 'logo', 'logo')])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+
+    const ctx = (window as any).__personalizationCtx
+    // Storing needs a verified identity, which a session the signed-in route just refused does not have.
+    expect(uploadPersonalizationAsset).not.toHaveBeenCalled()
+    expect(ctx.assets.primaryLogo?.uploadStatus).toBe('local')
+    expect(ctx.discoveryError ?? '').not.toMatch(/failed to upload/i)
+
+    fetchSpy.mockRestore()
+  })
+
+  it('keeps the images that finished downloading when a later batch fails, and leaves the rest to retry', async () => {
+    imageProbe.loads.mockResolvedValue(false)
+    let calls = 0
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      calls += 1
+      if (calls > 1) return { ok: false, status: 503, json: async () => ({ error: 'Service unavailable' }) } as Response
+      const urls: string[] = JSON.parse(String(init?.body)).urls
+      return { ok: true, status: 200, json: async () => ({ ok: true, results: okResults(urls) }) } as Response
+    })
+
+    await renderProvider()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({ source: demoSource, access: 'anonymous' })
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets(
+        Array.from({ length: 6 }, (_, i) => discovered(`p${i}`, `https://nocors.example/p${i}.png`, 'product', 'products')),
+      )
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(ctx.assets.products).toHaveLength(5)
+    expect(ctx.discoveryError).toMatch(/1 of 6 assets failed to download\. 5 assets were imported\./)
+    // The one that did not arrive is still in the review, ready to retry.
+    expect(ctx.discoveredAssets.map((a: any) => a.id)).toEqual(['p5'])
+
+    fetchSpy.mockRestore()
+  })
+
+  it('a signed-out visitor\'s in-memory image is never written to a selected client\'s saved library', async () => {
+    localStorage.clear()
+    const { loadClientAssets } = await import('../clientAssets')
+    const { setCurrentClientId, createClient } = await import('../clientProfile')
+    const clientId = createClient({ businessName: 'Acme Roofing' }).id
+    setCurrentClientId(clientId)
+
+    imageProbe.loads.mockResolvedValue(false)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      const urls: string[] = JSON.parse(String(init?.body)).urls
+      return { ok: true, status: 200, json: async () => ({ ok: true, results: okResults(urls) }) } as Response
+    })
+
+    await renderProvider()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.openPersonalize({ source: demoSource, access: 'anonymous' })
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([discovered('w1', 'https://nocors.example/logo.png', 'logo', 'logo')])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(ctx.selectedClientId).toBe(clientId)
+    // It is in this session's job (so the video can use it)…
+    expect(ctx.assets.primaryLogo?.url).toBeTruthy()
+    // …but a blob URL that only exists in this tab must not be saved where it would come back as a dead link.
+    expect(loadClientAssets(clientId).logos).toEqual([])
+    expect(loadClientAssets(clientId).primaryLogo).toBeNull()
+
+    setCurrentClientId(null)
+    fetchSpy.mockRestore()
+  })
+
+  it('still imports an edited image when the download of another selected image fails', async () => {
+    imageProbe.loads.mockResolvedValue(false)
+    const { uploadPersonalizationAsset } = await import('../assetUploadService')
+    vi.mocked(uploadPersonalizationAsset).mockResolvedValue({ url: 'https://example.com/uploaded-edit.png' } as any)
+    // Every download route fails, so only the edited image (which needs no download) can be imported.
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      ({ ok: false, status: 503, json: async () => ({ error: 'Service unavailable' }) }) as Response)
+
+    await renderProvider()
+    await openSource()
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([
+        { ...discovered('e1', 'https://biz.example/edited.png', 'product', 'products'), edited: true, editedDataUrl: 'data:image/png;base64,iVBORw0KGgo=' },
+        discovered('p1', 'https://nocors.example/p1.png', 'product', 'products'),
+      ])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+
+    const ctx = (window as any).__personalizationCtx
+    // The edited image is imported rather than the whole import stopping, and the one that failed stays to retry.
+    expect(ctx.assets.products).toHaveLength(1)
+    expect(ctx.assets.products[0].originalUrl).toBe('https://biz.example/edited.png')
+    expect(ctx.discoveryError).toMatch(/1 of 1 assets failed to download/)
+    expect(ctx.discoveredAssets.map((a: any) => a.id)).toEqual(['p1'])
+
+    fetchSpy.mockRestore()
+  })
+
+  // A signed-in session whose signed-in download route refused it: the public route serves the image, nothing can
+  // store it, so it stays an in-memory blob and must not be written to any client's saved library.
+  const importViaPublicFallback = async (selectClientId?: string) => {
+    imageProbe.loads.mockResolvedValue(false)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (String(url).includes('/api/demo/download-image')) {
+        const urls: string[] = JSON.parse(String(init?.body)).urls
+        return { ok: true, status: 200, json: async () => ({ ok: true, results: okResults(urls) }) } as Response
+      }
+      return { ok: false, status: 401, json: async () => ({ error: 'Unauthorized' }) } as Response
+    })
+    await renderProvider()
+    await openSource()
+    if (selectClientId) {
+      await act(async () => { ;(window as any).__personalizationCtx.useSavedClient(selectClientId) })
+      await act(async () => { await new Promise((r) => setTimeout(r, 20)) })
+    }
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([discovered('w1', 'https://nocors.example/logo.png', 'logo', 'logo')])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+    return fetchSpy
+  }
+
+  it('public-route fallback in a signed-in session: the in-memory image is not written to the selected client\'s library', async () => {
+    localStorage.clear()
+    const { loadClientAssets } = await import('../clientAssets')
+    const { setCurrentClientId, createClient } = await import('../clientProfile')
+    const clientId = createClient({ businessName: 'Acme Roofing' }).id
+    setCurrentClientId(clientId)
+
+    const fetchSpy = await importViaPublicFallback(clientId)
+
+    const ctx = (window as any).__personalizationCtx
+    expect(ctx.selectedClientId).toBe(clientId)
+    expect(ctx.assets.primaryLogo?.url).toBeTruthy() // still usable in this session
+    expect(loadClientAssets(clientId).logos).toEqual([])
+    expect(loadClientAssets(clientId).primaryLogo).toBeNull()
+
+    setCurrentClientId(null)
+    fetchSpy.mockRestore()
+  })
+
+  it('public-route fallback in a signed-in session: a new client saved from the job does not take the in-memory image', async () => {
+    localStorage.clear()
+    const { loadClientAssets } = await import('../clientAssets')
+    const { setCurrentClientId } = await import('../clientProfile')
+    setCurrentClientId(null)
+
+    const fetchSpy = await importViaPublicFallback()
+
+    let saved: any = null
+    await act(async () => {
+      saved = await (window as any).__personalizationCtx.saveClient()
+    })
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)) })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(saved?.id).toBeTruthy()
+    expect(ctx.assets.primaryLogo?.url).toBeTruthy()
+    expect(loadClientAssets(saved.id).logos).toEqual([])
+    expect(loadClientAssets(saved.id).primaryLogo).toBeNull()
+
+    setCurrentClientId(null)
+    fetchSpy.mockRestore()
+  })
+
+  it('keeps a signed-out visitor\'s downloaded image local: no storage upload, no upload error', async () => {
+    imageProbe.loads.mockResolvedValue(false)
+    const upload = uploadPersonalizationAsset as any
+    upload.mockClear()
+    const requested: string[] = []
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+      if (String(url).includes('/api/demo/download-image')) {
+        const urls: string[] = JSON.parse(String(init?.body)).urls
+        requested.push(...urls)
+        return { ok: true, status: 200, json: async () => ({ ok: true, results: urls.map((u) => ({ url: u, ok: true, dataUrl: 'data:image/png;base64,iVBORw0KGgo=' })) }) } as Response
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response
+    })
+
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <DemoPersonalizeProvider access="anonymous">
+          <TestOpener />
+        </DemoPersonalizeProvider>,
+      )
+    })
+    await openSource()
+    const url = 'https://blocked.example/b.jpg'
+    await act(async () => {
+      ;(window as any).__personalizationCtx.setDiscoveredAssets([{ id: 'bl', sourceUrl: url, previewUrl: url, sourceType: 'WEBSITE', category: 'product', confidence: 90, selected: true, recommended: true, rejected: false, assignedSection: 'products', autoAssigned: true, originalPreviewUrl: url, edited: false, videoReady: false, hasTransparency: false }])
+    })
+    await act(async () => {
+      await (window as any).__personalizationCtx.importDiscoveredAssets()
+    })
+
+    const ctx = (window as any).__personalizationCtx
+    expect(requested).toEqual([url])
+    expect(upload).not.toHaveBeenCalled()
+    expect(ctx.assets.products).toHaveLength(1)
+    expect(ctx.discoveryError ?? '').not.toMatch(/upload|sign in|Authentication/i)
+
+    fetchSpy.mockRestore()
+    await act(async () => { root.unmount() })
+  })
   it('reports and keeps blocked images whose download fails, alongside linked ones', async () => {
     imageProbe.loads.mockImplementation(async (url: string) => !url.includes('blocked'))
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
