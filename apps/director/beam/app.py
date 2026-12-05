@@ -15,7 +15,7 @@ from beam import DurableDisk, Image, Pod
 
 # DIRECTOR_GATE_SECRET is required (the same value as Netlify's DIRECTOR_GATE_SECRET; the app refuses to start without it).
 # The rest are the keys Director's agents read; create only the ones you use and list them here.
-SECRETS = ["DIRECTOR_GATE_SECRET", "VIDEO_DB_API_KEY", "OPENAI_API_KEY", "SERVER_SECRET_KEY"]
+SECRETS = ["DIRECTOR_GATE_SECRET", "OPENAI_API_KEY", "SERVER_SECRET_KEY"]
 
 pod = Pod(
     name="director-backend",
