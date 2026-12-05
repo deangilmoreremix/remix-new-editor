@@ -6,6 +6,7 @@ import (
 	"net/mail"
 
 	"github.com/google/uuid"
+	"github.com/warmbly/warmbly/internal/app/entitlement"
 	"github.com/warmbly/warmbly/internal/app/token"
 	"github.com/warmbly/warmbly/internal/errx"
 	"github.com/warmbly/warmbly/internal/models"
@@ -46,6 +47,18 @@ func (s *authService) WireClerk(verifier IDTokenVerifier) {
 	s.clerkTokens = verifier
 }
 
+// EntitlementRecorder stores the outcome of each Clerk exchange
+// (*entitlement.Gate). See internal/app/entitlement.
+type EntitlementRecorder interface {
+	Record(ctx context.Context, clerkSubject string, userID *uuid.UUID, entitled bool) error
+}
+
+// WireEntitlement turns on the SmartVideo paid-access gate for Clerk sign-in.
+// Pass nil only when the gate is off (development).
+func (s *authService) WireEntitlement(recorder EntitlementRecorder) {
+	s.entitlement = recorder
+}
+
 // ClerkTokenAuth signs a person in from the Clerk session they already hold in
 // the host app. Clerk is just another OpenID issuer, so the account is keyed on
 // (issuer, subject) as the generic OIDC identity; the session records "clerk".
@@ -66,6 +79,14 @@ func (s *authService) externalIDTokenAuth(ctx context.Context, verifier IDTokenV
 	claims, err := verifier.Verify(ctx, rawToken)
 	if err != nil {
 		return nil, errx.ErrExternalCode
+	}
+	// The paid-access gate runs before any account is looked up or made, so a
+	// person without SmartVideo full access gets no user, workspace or trial.
+	gated := sessionProvider == token.AuthProviderClerk
+	if gated {
+		if xerr := s.admitEntitled(ctx, claims); xerr != nil {
+			return nil, xerr
+		}
 	}
 	if claims.Email == "" || !claims.EmailVerified {
 		return nil, errx.ErrExternalEmail
@@ -90,10 +111,55 @@ func (s *authService) externalIDTokenAuth(ctx context.Context, verifier IDTokenV
 	if rerr != nil {
 		return nil, rerr
 	}
+	if gated {
+		if xerr := s.recordEntitled(ctx, claims, res.UserID); xerr != nil {
+			return nil, xerr
+		}
+	}
 
 	// Ban check and the 2FA gate both live in finishLoginAs, so social
 	// sign-in enforces exactly what password login does.
 	return s.finishFederatedLogin(ctx, res, ipaddr, userAgent, sessionProvider)
+}
+
+// admitEntitled refuses a Clerk sign-in without SmartVideo full access, and
+// records the refusal so an account that already exists loses API access at
+// once rather than when its last grant ages out.
+func (s *authService) admitEntitled(ctx context.Context, claims *idtoken.Claims) *errx.Error {
+	if s.entitlement == nil || claims.Entitled {
+		return nil
+	}
+	// The refusal stands whatever the lookup answers. A failed lookup is
+	// reported, not taken for "no account": the row is keyed by the Clerk
+	// subject, so the refusal below still revokes a grant recorded for this
+	// subject even without the account id.
+	var userID *uuid.UUID
+	if s.identities != nil && claims.Issuer != "" && claims.Subject != "" {
+		id, ierr := s.identities.FindUserByIdentity(ctx, claims.Issuer, claims.Subject)
+		switch {
+		case ierr != nil:
+			errs.CaptureException(ierr)
+		case id != uuid.Nil:
+			userID = &id
+		}
+	}
+	if rerr := s.entitlement.Record(ctx, claims.Subject, userID, false); rerr != nil {
+		errs.CaptureException(rerr)
+	}
+	return entitlement.ErrNotEntitled
+}
+
+// recordEntitled writes the grant the API checks on every request. Without it
+// the session would be useless, so a failed write fails the sign-in.
+func (s *authService) recordEntitled(ctx context.Context, claims *idtoken.Claims, userID uuid.UUID) *errx.Error {
+	if s.entitlement == nil {
+		return nil
+	}
+	if rerr := s.entitlement.Record(ctx, claims.Subject, &userID, true); rerr != nil {
+		errs.CaptureException(rerr)
+		return errx.InternalError()
+	}
+	return nil
 }
 
 // federatedResolution is what a verified external identity resolved to. With

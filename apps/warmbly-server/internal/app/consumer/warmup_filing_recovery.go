@@ -42,6 +42,10 @@ func (s *JobsService) retryWarmupFilings(ctx context.Context) error {
 		if !routable {
 			continue
 		}
+		// Held, not dropped: the claim's backoff offers it again later.
+		if !s.warmupEngagementAllowed(ctx, account.ID) {
+			continue
+		}
 		action.Placement, action.TargetFolder = account.WarmupFiling()
 		if action.Placement == models.WarmupPlacementInbox {
 			id, err := uuid.Parse(action.FilingID)
