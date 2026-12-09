@@ -18,7 +18,7 @@ export const PHOTO_ITEMS: StudioItem[] = [
   { id: 's2', beats: 11, render: () => <TapeSlap n={2} R={{ x: 330, y: 190, w: 1340, h: 800 }} k={0.8} bgFile="product-image" dy={50} />, sfx: slap },
   { id: 's3', beats: 12, render: () => <Popup n={3} />, sfx: [{ at: 14, src: 'sweep-short', vol: 0.3 }, { at: 42, src: 'hit-weak', vol: 0.3 }, { at: 63, src: 'hit-weak', vol: 0.35 }] },
   { id: 's4', beats: 12, render: () => <Bloom n={4} R={{ x: 520, y: 415, w: 1060, h: 150 }} k={1.6} />, sfx: [{ at: 8, src: 'air-woosh-quick', vol: 0.4 }, { at: 15, src: 'impact-cine-big', vol: 0.45 }] },
-  { id: 's5', beats: 10, render: () => <Bloom n={5} R={{ x: 520, y: 580, w: 440, h: 120 }} k={2.3} dy={30} />, sfx: [{ at: 8, src: 'air-woosh-quick', vol: 0.4 }, { at: 15, src: 'hit-weak', vol: 0.5 }] },
+  { id: 's5', beats: 10, render: () => <Bloom n={5} R={{ x: 520, y: 580, w: 250, h: 120 }} k={2.7} dy={30} />, sfx: [{ at: 8, src: 'air-woosh-quick', vol: 0.4 }, { at: 15, src: 'hit-weak', vol: 0.5 }] },
   { id: 's6', beats: 11, render: () => <TapeSlap n={6} R={{ x: 520, y: 922, w: 1060, h: 228 }} k={1.25} tw={380} dy={20} />, sfx: slap },
   { id: 'result', beats: 16, render: () => <Hatch n={7} clips={RESULTS} />, sfx: [{ at: 20, src: 'sweep-short', vol: 0.3 }, { at: 66, src: 'sparkle', vol: 0.45 }, { at: 84, src: 'click-camera', vol: 0.4 }] },
   { id: 'close', beats: 10, render: () => <Close />, sfx: [{ at: 14, src: 'riser-cine', vol: 0.4 }, { at: 37, src: 'impact-cine-big', vol: 0.55 }, { at: 62, src: 'sparkle-touch', vol: 0.3 }] },

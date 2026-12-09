@@ -31,15 +31,10 @@ export const CursorClick: React.FC<{ i: number; cfg: CursorCfg }> = ({ i, cfg })
   const rd = interpolate(f, [A.click, A.click + 22], [60, 380], { ...CL, easing: Easing.out(Easing.cubic) });
   const ro = interpolate(f, [A.click, A.click + 26], [0.9, 0], CL);
   const rb = interpolate(f, [A.click, A.click + 22], [9, 3], { ...CL, easing: Easing.out(Easing.cubic) });
-  const c = cfg.ctl, sc = (1 + 0.05 * lift) * press;
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: `${CLK.x}px ${CLK.y}px` }}>
         <GuideImg studio={STUDIO_ID} file={cfg.file} style={{ position: 'absolute', left: PX, top: 0, width: 1728, height: 1080 }} />
-        {/* the control: +5% on hover, 0.94 on press (same pixels, lifted) */}
-        <div style={{ position: 'absolute', left: PX + c.x * S, top: c.y * S, width: c.w * S, height: c.h * S, overflow: 'hidden', borderRadius: c.r * S, transform: `scale(${sc})`, transformOrigin: 'center', opacity: lift }}>
-          <GuideImg studio={STUDIO_ID} file={cfg.file} style={{ position: 'absolute', left: -c.x * S, top: -c.y * S, width: 1728, height: 1080 }} />
-        </div>
         {alive && <div style={{ position: 'absolute', left: CLK.x - rd / 2, top: CLK.y - rd / 2, width: rd, height: rd, borderRadius: '50%', border: `${rb}px solid ${LIME}`, opacity: ro }} />}
         <Cursor x={cur.x} y={cur.y + dip} />
       </div>

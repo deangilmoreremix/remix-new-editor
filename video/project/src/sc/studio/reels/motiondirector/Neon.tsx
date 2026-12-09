@@ -74,7 +74,7 @@ export const Neon: React.FC<{ cfg: NeonCfg }> = ({ cfg }) => {
             <div style={{ width: PW, height: PH, position: 'relative', background: '#07090c', borderRadius: 6 }}>
               {cells.map((c, i) => (
                 <div key={i} style={{ position: 'absolute', left: (c.r.x - R.x) * k, top: (c.r.y - R.y) * k, width: c.r.w * k, height: c.r.h * k }}>
-                  <FloatWrap h={liftOf(drop, c.land, (c.h ?? 72) * 1.7)}><Crop file={file} R={c.r} k={k} /></FloatWrap>
+                  {(() => { const H = (c.h ?? 72) * 1.7, h = liftOf(drop, c.land, H); return <div style={{ opacity: 0.3 + 0.7 * (1 - h / H) }}><FloatWrap h={h}><Crop file={file} R={c.r} k={k} /></FloatWrap></div>; })()}
                 </div>
               ))}
             </div>

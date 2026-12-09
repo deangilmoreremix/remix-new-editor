@@ -1,4 +1,4 @@
-// cycle-glass-node-morph (result, clip 1). Kept (tuned, 257f): f0-61 scene hold, f62-94 subject shrinks 332x134 -> 154x62 (design units) inOutCubic as the SAME element, f66-90 135deg hard-edge
+// cycle-glass-node-morph (result, clip 1). Kept (tuned, 257f): f0-61 scene hold, f62-94 subject shrinks 332x134 -> 154x62 (here 120x50 + 40 low so it clears the nodes) (design units) inOutCubic as the SAME element, f66-90 135deg hard-edge
 // diagonal wipe (stop -40% -> 140%) revealing the mechanism field, f66-110 disk .3->1 outCubic, f84-90 title, f124/129/134 three labels with the 7-frame flash (on-off-off-on-dim-on-dim-lock) then drift
 // to place, f127-176 two arcs draw (dash offset) with arrowheads riding the curve, f176-198 one continuous camera (monotone Hermite through .61/.659/.935/1, shared velocity, no hold),
 // f184/192/200 glass nodes rise 86px (+outBack) every 8f taking the labels over, f208/213/217 three diagnostic markers, f222+ still.
@@ -65,19 +65,20 @@ export const Cycle: React.FC = () => {
   const camX = smoothCamera(f, [6, 5.5, 1, 0]) * X, camY = smoothCamera(f, [-51, -44, -9, 0]) * X;
   const top = quad([68, 98], [185, 4], [302, 98], arrows), bot = quad([302, 100], [185, 190], [68, 100], arrows);
   const stop = interpolate(wipe, [0, 1], [-40, 140]);
-  const subjW = interpolate(veh, [0, 1], [332 * X, 154 * X]), subjH = interpolate(veh, [0, 1], [134 * X, 62 * X]);
+  const subjW = interpolate(veh, [0, 1], [332 * X, 120 * X]), subjH = interpolate(veh, [0, 1], [134 * X, 50 * X]);
   const A = 1200;
   return (
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', isolation: 'isolate', background: `linear-gradient(135deg, transparent 0%, transparent ${stop}%, #0c1118 ${stop + 0.2}%, #0c1118 100%)` }}>
+      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', isolation: 'isolate' }}>
         {/* context scene: the real result screenshot, dimmed; wiped away by the field */}
-        <div style={{ position: 'absolute', inset: 0, zIndex: -1, background: '#05070b' }}>
+        <div style={{ position: 'absolute', inset: 0, zIndex: 0, background: '#05070b' }}>
           <div style={{ position: 'absolute', left: 96, top: 0, filter: 'brightness(0.4)' }}><Shot file={STEPS[5].file} k={1.2} /></div>
         </div>
+        <div style={{ position: 'absolute', inset: 0, zIndex: 1, background: `linear-gradient(135deg, #0c1118 0%, #0c1118 ${stop}%, transparent ${stop + 0.2}%)` }} />
         <div style={{ position: 'absolute', left: 960, top: 143 * X, width: 218 * X, height: 218 * X, borderRadius: '50%', background: 'radial-gradient(circle at 50% 40%, #1c2430, #121820)', opacity: disk, transform: `translate(-50%,-50%) scale(${lerp(disk, 0.3, 1)})`, zIndex: 2 }} />
         <div style={{ position: 'absolute', left: 960, top: 112 * X, width: 140 * X, height: 14 * X, display: 'grid', placeItems: 'center', color: '#fff', fontFamily: BRAND.font, fontWeight: 900, fontSize: 36, letterSpacing: 2, opacity: title * (1 - seg(f, 176, 192, E.outQuad)), transform: `translate(-50%, ${lerp(title, 32, 0)}px)`, zIndex: 4 }}>{NAME}</div>
         {/* subject: real result clip 1, same element throughout */}
-        <div style={{ position: 'absolute', left: 960, top: 154 * X, width: subjW, height: subjH, transform: `translate(-50%,-50%) translateY(${interpolate(veh, [0, 1], [25 * X, 15 * X])}px)`, zIndex: 7, borderRadius: interpolate(veh, [0, 1], [28, 18]), overflow: 'hidden', border: `4px solid ${BRAND.lime}`, boxShadow: `0 0 36px ${BRAND.lime}66, 0 30px 80px rgba(0,0,0,.6)` }}>
+        <div style={{ position: 'absolute', left: 960, top: 154 * X, width: subjW, height: subjH, transform: `translate(-50%,-50%) translateY(${interpolate(veh, [0, 1], [25 * X, 40 * X])}px)`, zIndex: 7, borderRadius: interpolate(veh, [0, 1], [28, 18]), overflow: 'hidden', border: `4px solid ${BRAND.lime}`, boxShadow: `0 0 36px ${BRAND.lime}66, 0 30px 80px rgba(0,0,0,.6)` }}>
           <ResultClip name={RESULTS[0]} style={{ width: '100%', height: '100%' }} />
         </div>
         <div style={{ position: 'absolute', left: 960, top: 151 * X, width: 370 * X, height: 226 * X, transform: `translate(-50%,-50%) translate(${camX}px,${camY}px) scale(${camS})`, transformOrigin: '50% 50%', zIndex: 6 }}>

@@ -48,7 +48,7 @@ export const Cube: React.FC = () => {
               return (
                 <div key={i} style={{ position: 'absolute', left: -H, top: -H, width: S, height: S, transform: fc.tr, backfaceVisibility: 'hidden', borderRadius: 6, overflow: 'hidden', filter: `brightness(${(0.5 + lit * 0.62).toFixed(3)}) saturate(${(0.8 + lit * 0.4).toFixed(2)})` }}>
                   <Crop file={stepFile(fc.n)} x={fc.rect[0]} y={fc.rect[1]} w={460} h={460} ow={S} oh={S} />
-                  <div style={{ position: 'absolute', inset: 0, background: `hsla(${fc.hue},60%,50%,0.2)`, mixBlendMode: 'soft-light' }} />
+                  <div style={{ position: 'absolute', inset: 0, background: `hsla(${fc.hue},60%,50%,0.14)`, mixBlendMode: 'soft-light' }} />
                   <div style={{ position: 'absolute', inset: 0, borderRadius: 6, boxShadow: `inset 0 0 0 1px hsla(${fc.hue},70%,70%,.45)` }} />
                 </div>
               );

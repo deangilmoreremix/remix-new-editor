@@ -22,7 +22,7 @@ export const Shot: React.FC<{ file: string; k?: number; style?: React.CSSPropert
   return (
     <div style={{ position: 'relative', width: 1440 * k, height: 900 * k, ...style }}>
       <GuideImg studio={ST} file={file} style={{ width: 1440 * k, height: 900 * k }} />
-      {p && <div style={{ position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k, background: '#0a0a0a' }} />}
+      {p && <div style={{ position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k, background: file === 'overview' ? '#111111' : '#0a0a0a' }} />}
     </div>
   );
 };

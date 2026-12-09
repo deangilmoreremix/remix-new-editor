@@ -26,7 +26,7 @@ const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 export const MarkerClose: React.FC = () => {
   const f = useCurrentFrame();
   const [a, b] = STUDIO_NAME.split(' ');
-  const FS = 190, sf = FS / 118, LEN = 880;
+  const FS = 190, sf = FS / 118, LEN = 905;
   const enter = interpolate(f, [0, 22], [0, 1], cl);
   const eo = 1 - Math.pow(1 - enter, 3);
   const draw = interpolate(f, [32, 42], [0, 1], cl);
@@ -38,7 +38,7 @@ export const MarkerClose: React.FC = () => {
         <div>{a}</div>
         <div style={{ fontStyle: 'italic', position: 'relative', display: 'inline-block' }}>
           {b}
-          <svg width={LEN} height={44 * sf} viewBox={`0 0 ${LEN} ${44 * sf}`} style={{ position: 'absolute', left: -14, bottom: -20 * sf, overflow: 'visible' }}>
+          <svg width={LEN} height={44 * sf} viewBox={`0 0 ${LEN} ${44 * sf}`} style={{ position: 'absolute', left: 24, bottom: -26 * sf, overflow: 'visible' }}>
             <defs><clipPath id="cm-reveal"><rect x={0} y={-20 * sf} width={drawE * (LEN + 6)} height={60 * sf} /></clipPath></defs>
             {draw > 0 && <path d={buildStroke(LEN, 77, sf)} fill={LIME} clipPath="url(#cm-reveal)" />}
           </svg>

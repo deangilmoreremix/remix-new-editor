@@ -43,12 +43,12 @@ export const ProductCardAssemble: React.FC<{ def: CardDef }> = ({ def }) => {
   const nk = seg(t, F(26), F(26) + 0.12);
   return (
     <AbsoluteFill style={{ background: 'radial-gradient(1200px 800px at 50% 45%, #12151b 0%, #05070b 70%)', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: '50%', top: '50%', width: 1560, height: 860, transform: `translate(-50%,-48%) scale(${lerp(push, 1, 1.06)})`, background: '#0b0d12', borderRadius: 30, border: `2px solid ${LIME}`, boxShadow: `0 0 50px ${LIME}44, 0 30px 80px rgba(0,0,0,.6)`, display: 'flex', padding: 56, boxSizing: 'border-box', gap: 56, fontFamily: BRAND.font }}>
+      <div style={{ position: 'absolute', left: '50%', top: '50%', width: 1560, height: 860, transform: `translate(-50%,-48%) scale(${lerp(push, 1, 1.06)})`, background: '#050608', borderRadius: 30, border: `2px solid ${LIME}`, boxShadow: `0 0 50px ${LIME}44, 0 30px 80px rgba(0,0,0,.6)`, display: 'flex', padding: 56, boxSizing: 'border-box', gap: 56, fontFamily: BRAND.font }}>
         <div style={{ flex: '0 0 520px', borderRadius: 20, overflow: 'hidden', background: '#000', position: 'relative', ...fieldStyle(t, 0) }}>
           <ResultClip name={def.clip} style={{ width: '100%', height: '100%' }} />
         </div>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minWidth: 0 }}>
-          <div style={fieldStyle(t, 4)}><Frame c={def.title} k={def.titleK} r={8} style={{ outline: 'none' }} /></div>
+          <div style={fieldStyle(t, 4)}><Frame c={def.title} k={def.titleK} r={8} style={{ outline: 'none', filter: 'brightness(1.4)' }} /></div>
           <div style={{ display: 'flex', gap: 12 }}>
             {def.chips.map((c, i) => <div key={i} style={fieldStyle(t, 8 + i * 2, 'pop')}><Frame c={c} k={1.9} r={99} /></div>)}
           </div>
@@ -66,7 +66,7 @@ export const ProductCardAssemble: React.FC<{ def: CardDef }> = ({ def }) => {
               <div key={li} style={{ position: 'relative', alignSelf: 'flex-start', ...fieldStyle(t, 30 + li * 2) }}>
                 <Frame c={L.c} k={L.k} />
                 {L.hl && (
-                  <div style={{ position: 'absolute', left: `${L.hl[0] * 100}%`, width: `${L.hl[1] * 100}%`, top: '14%', bottom: '14%', background: 'rgba(217,255,0,0.30)', borderRadius: 6, mixBlendMode: 'screen', transformOrigin: 'left center', transform: `scaleX(${seg(t, F(30 + li * 2 + 4), F(30 + li * 2 + 4) + 0.085, E.outCubic)})` }} />
+                  <div style={{ position: 'absolute', left: `${L.hl[0] * 100}%`, width: `${L.hl[1] * 100}%`, top: '14%', bottom: '14%', background: 'rgba(217,255,0,0.22)', borderRadius: 6, mixBlendMode: 'screen', transformOrigin: 'left center', transform: `scaleX(${seg(t, F(30 + li * 2 + 4), F(30 + li * 2 + 4) + 0.085, E.outCubic)})` }} />
                 )}
               </div>
             ))}
@@ -86,7 +86,7 @@ export const CARD_A: CardDef = {
   clip: 'faceless-clip', speed: 1,
   title: chip('quick-mode-vs-advanced', 526, 338, 461, 58), titleK: 1.8,
   chips: [chip('video-intent-panel', 837, 198, 59, 30), chip('video-intent-panel', 904, 198, 117, 30), chip('video-intent-panel', 1030, 198, 49, 30)],
-  old: chip('video-intent-panel', 900, 368, 262, 38), oldK: [1.45, 1.0],
+  old: chip('video-intent-panel', 896, 362, 270, 58), oldK: [1.25, 0.9],
   neu: chip('result-preview', 518, 603, 472, 50), neuK: 1.2,
   lines: [{ c: chip('editable-output-tabs', 837, 245, 324, 31), k: 1.7, hl: [0.12, 0.42] }, { c: chip('video-intent-panel', 310, 252, 428, 61), k: 1.6, hl: [0.05, 0.4] }, { c: chip('video-intent-panel', 310, 327, 428, 61), k: 1.6 }],
   sw: [chip('result-preview', 387, 767, 79, 79), chip('result-preview', 475, 767, 79, 79), chip('result-preview', 564, 767, 79, 79)], swK: 1.3,
@@ -95,8 +95,8 @@ export const CARD_B: CardDef = {
   clip: 'faceless-niche-intro', speed: 1.45,
   title: chip('storyboard-hand-off', 526, 270, 461, 58), titleK: 1.8,
   chips: [chip('storyboard-hand-off', 662, 378, 59, 30), chip('storyboard-hand-off', 729, 378, 117, 30)],
-  old: chip('storyboard-hand-off', 902, 675, 256, 36), oldK: [1.45, 1.0],
+  old: chip('storyboard-hand-off', 896, 668, 270, 58), oldK: [1.25, 0.9],
   neu: chip('storyboard-hand-off', 308, 482, 432, 68), neuK: 1.3,
-  lines: [{ c: chip('storyboard-hand-off', 310, 641, 428, 56), k: 1.6, hl: [0.06, 0.4] }, { c: chip('storyboard-hand-off', 310, 716, 428, 56), k: 1.6, hl: [0.5, 0.45] }, { c: chip('editable-output-tabs', 837, 245, 324, 31), k: 1.7 }],
+  lines: [{ c: chip('storyboard-hand-off', 310, 631, 428, 66), k: 1.5, hl: [0.06, 0.4] }, { c: chip('storyboard-hand-off', 310, 706, 428, 66), k: 1.5, hl: [0.5, 0.45] }, { c: chip('editable-output-tabs', 837, 245, 324, 31), k: 1.7 }],
   sw: [chip('editable-output-tabs', 289, 786, 61, 46), chip('editable-output-tabs', 351, 786, 62, 46), chip('editable-output-tabs', 423, 786, 54, 46), chip('editable-output-tabs', 487, 786, 54, 46)], swK: 1.9,
 };
