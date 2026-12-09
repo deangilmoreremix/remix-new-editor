@@ -32,7 +32,7 @@ const Floating: React.FC<{ file: string; b: Band; t: number }> = ({ file, b, t }
       {hh > 1.5 ? (
         <div style={{ position: 'absolute', inset: 0, transform: `translate(${hh * 0.22}px, ${hh * 0.42}px) scale(${1 + hh * 0.0011})`, filter: `blur(${3.5 + hh * 0.085}px) brightness(0.32) saturate(0.4)`, opacity: Math.min(0.38, 0.16 + hh * 0.004) * 1.6, pointerEvents: 'none' }}>{body}</div>
       ) : null}
-      <div style={{ transform: `translate(${-hh * 0.34}px, ${-hh * 0.78}px)`, filter: hh > 1.5 ? `brightness(${1 + Math.min(0.3, hh * 0.0025)})` : undefined }}>{body}</div>
+      <div style={{ transform: `translate(${-hh * 0.34}px, ${-hh * 0.78}px)`, filter: hh > 1.5 ? `brightness(${1 + Math.min(0.45, hh * 0.0035)})` : undefined }}>{body}</div>
     </div>
   );
 };
@@ -56,10 +56,10 @@ const Plane: React.FC<{ file: string; s: Seg; t: number }> = ({ file, s, t }) =>
               <div style={{ position: 'absolute', left: col.left, top: col.top - 14, width: col.width, height: 6, background: `linear-gradient(90deg, ${LIME}, #7fd6b0)`, filter: 'blur(3px)', opacity: 0.75 }} />
             </>
           )}
-          <Shot file={file} k={K} style={{ filter: 'brightness(.3) saturate(.8)' }} />
+          <Shot file={file} k={K} style={{ filter: 'brightness(.42) saturate(.85)' }} />
           {s.bands.map((b, i) => <Floating key={i} file={file} b={b} t={t} />)}
           {/* far end darkens */}
-          <div style={{ position: 'absolute', left: 0, top: 0, width: 1440 * K, height: 900 * K, background: s.edge === 'left' ? 'linear-gradient(105deg, rgba(0,0,10,0) 30%, rgba(0,0,10,.35) 75%, rgba(0,0,10,.6) 100%)' : 'linear-gradient(175deg, rgba(0,0,10,0) 35%, rgba(0,0,10,.3) 80%, rgba(0,0,10,.55) 100%)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', left: 0, top: 0, width: 1440 * K, height: 900 * K, background: s.edge === 'left' ? 'linear-gradient(105deg, rgba(0,0,10,0) 30%, rgba(0,0,10,.18) 75%, rgba(0,0,10,.34) 100%)' : 'linear-gradient(175deg, rgba(0,0,10,0) 35%, rgba(0,0,10,.16) 80%, rgba(0,0,10,.32) 100%)', pointerEvents: 'none' }} />
         </div>
       </div>
     </AbsoluteFill>
@@ -96,7 +96,7 @@ export const Graze: React.FC<{ n: number; file: string; segs: Seg[] }> = ({ n, f
     <AbsoluteFill style={{ background: '#05070b' }}>
       <Stage file={file} segs={segs} f={f} />
       <AbsoluteFill style={{ filter: 'blur(16px) brightness(.92)', WebkitMaskImage: mask, maskImage: mask }}><Stage file={file} segs={segs} f={f} /></AbsoluteFill>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 40%, rgba(2,2,6,.55) 78%, rgba(1,1,4,.9) 100%)', pointerEvents: 'none' }} />
+      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 40%, rgba(2,2,6,.4) 78%, rgba(1,1,4,.8) 100%)', pointerEvents: 'none' }} />
       <Pill n={n} from={4} f={f} />
     </AbsoluteFill>
   );

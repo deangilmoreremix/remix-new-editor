@@ -26,7 +26,7 @@ const G3: Group[] = [
 ];
 const TOKEN_YS = [382, 420, 457, 495, 532, 570, 607, 645, 682, 720, 757, 795, 832, 870, 907, 945, 982, 1020, 1057, 1095, 1132, 1170];
 const G5: Group[] = [
-  { start: 20, stagger: 0, boxes: [[112, 315, 437, 347]] },
+  { start: 20, stagger: 0, boxes: [[112, 326, 437, 346]] },
   { start: 26, stagger: 1.5, boxes: TOKEN_YS.map((y) => row(112, 437, y, 34)) },
   { start: 40, stagger: 0, boxes: [[487, 352, 1088, 1250]] },
 ];
@@ -40,9 +40,9 @@ const G7: Group[] = [
 
 // Sakuga cards: 16:10 crops (display px) around the lime-highlighted control of each step
 const C2: R = [90, 340, 650, 690];
-const C4: R = [60, 360, 780, 810];
-const C6: R = [1000, 520, 2000, 1145];
-const C8: R = [88, 750, 888, 1250];
+const C4: R = [96, 360, 816, 810];
+const C6: R = [1220, 330, 2000, 817];
+const C8: R = [96, 750, 896, 1250];
 
 const WIRE_SFX = (at: number) => wireSfx(at);
 export const PERSONALIZER_ITEMS: StudioItem[] = [
@@ -51,7 +51,7 @@ export const PERSONALIZER_ITEMS: StudioItem[] = [
   { id: 's2', beats: 10, render: () => <Sakuga n={2} file={stepFile(2)} crop={C2} />, sfx: sakugaSfx() },
   { id: 's3', beats: 10, render: () => <Wire n={3} file={stepFile(3)} crop={[90, 300, 1210, 1250]} groups={G3} />, sfx: WIRE_SFX(78) },
   { id: 's4', beats: 10, render: () => <Sakuga n={4} file={stepFile(4)} crop={C4} />, sfx: sakugaSfx() },
-  { id: 's5', beats: 10, render: () => <Wire n={5} file={stepFile(5)} crop={[88, 300, 1088, 1250]} groups={G5} />, sfx: WIRE_SFX(90) },
+  { id: 's5', beats: 10, render: () => <Wire n={5} file={stepFile(5)} crop={[88, 322, 1088, 1250]} groups={G5} />, sfx: WIRE_SFX(90) },
   { id: 's6', beats: 10, render: () => <Sakuga n={6} file={stepFile(6)} crop={C6} />, sfx: sakugaSfx() },
   { id: 's7', beats: 10, render: () => <Wire n={7} file={stepFile(7)} crop={[90, 320, 1290, 1250]} groups={G7} />, sfx: WIRE_SFX(88) },
   { id: 's8', beats: 10, render: () => <Sakuga n={8} file={stepFile(8)} crop={C8} />, sfx: sakugaSfx() },

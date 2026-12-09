@@ -50,9 +50,9 @@ export const Close: React.FC = () => {
         <Block rect={[0, 56, 68, 754]} p={ease(f, S.side)} dx={-140} dy={0} />
         <Block rect={[0, 0, 1440, 56]} p={ease(f, S.bar)} dx={0} dy={-60} />
         <Block rect={[68, 56, 1372, 44]} p={ease(f, S.bar)} dx={0} dy={-60} />
-        <Block rect={[300, 440, 840, 80]} p={ease(f, S.search)} dx={0} dy={50} r={40} />
-        <Block rect={[300, 136, 840, 110]} p={ease(f, S.hero)} dx={0} dy={-40} />
-        <Block rect={[300, 250, 840, 180]} p={ease(f, S.steps)} dx={0} dy={30} r={20} />
+        <Block rect={[480, 440, 520, 80]} p={ease(f, S.search)} dx={0} dy={50} r={40} />
+        <Block rect={[296, 136, 920, 110]} p={ease(f, S.hero)} dx={0} dy={-40} />
+        <Block rect={[296, 250, 920, 180]} p={ease(f, S.steps)} dx={0} dy={30} r={20} />
         <Block rect={[68, 100, 616, 36]} p={ease(f, S.hero)} dx={-40} dy={-30} />
         <Block rect={[824, 100, 616, 36]} p={ease(f, S.hero)} dx={40} dy={-30} />
       </div>

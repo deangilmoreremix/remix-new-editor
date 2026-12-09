@@ -16,10 +16,10 @@ const BEAT_LEN = 14.757;
 const FIRST = 29.5; // pre-roll 2 beats
 const THEMES = [
   { pill: '#3b4a0a', bg: '#12160a' },
-  { pill: '#2f8a57', bg: '#0c1812' },
-  { pill: '#6f55c8', bg: '#15112b' },
-  { pill: '#c0405a', bg: '#1c0e15' },
-  { pill: '#2f6fc4', bg: '#0c1526' },
+  { pill: '#1f6b42', bg: '#0c1812' },
+  { pill: '#4b3aa0', bg: '#15112b' },
+  { pill: '#8f2f45', bg: '#1c0e15' },
+  { pill: '#1f4f98', bg: '#0c1526' },
 ];
 const snap = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3.2);
 const mix = (a: string, b: string, t: number) => {
@@ -67,7 +67,7 @@ export const ListCycle: React.FC<{ step: number; spec: ListSpec; beats: number; 
       <div style={{ position: 'absolute', left: VL, top: VT, width: VW, height: VH, overflow: 'hidden' }}>
         <div style={{ position: 'absolute', left: VW / 2 - pillW / 2, top: VH / 2 - pillH / 2, width: pillW, height: pillH, borderRadius: Math.min(pillH / 2, 40), background: pillC, transform: `scale(${pop})`, boxShadow: '0 14px 40px rgba(0,0,0,.35)', outline: `3px solid ${BRAND.lime}`, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', left: -(VW / 2 - pillW / 2), top: -(VH / 2 - pillH / 2) }}>
-            <div style={{ position: 'absolute', left: 0, top: listTop, width: VW, mixBlendMode: 'lighten' }}>{layer(0, 0, 0)}</div>
+            <div style={{ position: 'absolute', left: 0, top: listTop, width: VW, mixBlendMode: 'lighten', filter: 'brightness(1.9) contrast(1.15)' }}>{layer(0, 0, 0)}</div>
           </div>
         </div>
         <div style={{ position: 'absolute', left: 0, top: listTop, width: VW, opacity: 0.36, mixBlendMode: 'lighten', clipPath: undefined }}>{layer(0, 0, 0)}</div>
