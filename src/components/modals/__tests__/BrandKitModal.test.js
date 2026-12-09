@@ -224,4 +224,24 @@ describe('Find My Brand page', () => {
     expect(kit.toneOfVoice).toEqual([]);
     expect(kit.org.phone).toBe('555-0100');
   });
+
+  it('filters images by category and lets you pick the logo', async () => {
+    const data = { ...DISCOVERY, assets: [
+      { kind: 'logo', url: 'https://bluebird-bakery.com/logo-a.png' }, { kind: 'logo', url: 'https://bluebird-bakery.com/logo-b.png' },
+      { kind: 'product', url: 'https://bluebird-bakery.com/a.jpg' }, { kind: 'photo', url: 'https://bluebird-bakery.com/p.jpg' },
+    ] };
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => data }));
+    close = openBrandKitModal();
+    await findBrand();
+    expect(q('brand-kit-image-filter')).not.toBeNull();
+    const grid = () => document.querySelectorAll('[data-testid="brand-kit-found"] button[aria-label$="image, kept"], [data-testid="brand-kit-found"] button[aria-label$="image, dropped"]').length;
+    expect(grid()).toBe(4);
+    [...q('brand-kit-image-filter').querySelectorAll('button')].find((b) => b.textContent.startsWith('product')).click();
+    expect(grid()).toBe(1);
+    const picks = q('brand-kit-logo-picker').querySelectorAll('button');
+    expect(picks).toHaveLength(2);
+    picks[1].click();
+    q('brand-kit-save').click();
+    expect(JSON.parse(localStorage.getItem('sv_brand_kits'))[0].logoUrl).toBe('https://bluebird-bakery.com/logo-b.png');
+  });
 });

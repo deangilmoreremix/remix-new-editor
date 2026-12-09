@@ -12,7 +12,7 @@ import * as cheerio from 'cheerio'
 import { fetchPageWithFinalUrl, fetchStylesheet, fetchTextFile } from './discoverAssets'
 import { robotsFromResponse, type RobotsRules } from './businessEnrichment/robots'
 import { parseBrandHtml } from './brandStaticScrape'
-import { looksJsRendered } from './pageSignals'
+import { extractEmbeddedImageUrls, looksJsRendered } from './pageSignals'
 
 export const MAX_SUBPAGES = 4
 const MAX_IMAGES = 40
@@ -214,7 +214,7 @@ export function extractPageFacts(html: string, pageUrl: string, kind: PageKind):
     const t = clean($(el).text())
     if (t.length >= 3 && t.length <= 90 && !GENERIC_HEADING.test(t) && !CTA_HEADING.test(t) && !NOT_AN_OFFER.test(t) && !headings.includes(t)) headings.push(t)
   })
-  return { url: pageUrl, kind, title: parsed.title, headings: headings.slice(0, 30), quotes: quotes.slice(0, 8), text: parsed.bodyText, images: parsed.images, fonts: parsed.fonts, styleLinks: styleLinks.slice(0, 12), ld }
+  return { url: pageUrl, kind, title: parsed.title, headings: headings.slice(0, 30), quotes: quotes.slice(0, 8), text: parsed.bodyText, images: [...new Set([...parsed.images, ...extractEmbeddedImageUrls(html, pageUrl, 24).map((e) => e.url)])], fonts: parsed.fonts, styleLinks: styleLinks.slice(0, 12), ld }
 }
 
 export interface BrandProfile {

@@ -174,3 +174,11 @@ describe('extractJsonLdFacts', () => {
     expect(profile.org.phone).toBe('123')
   })
 })
+
+describe('framework data images', () => {
+  it('reads images a Next.js page keeps in __NEXT_DATA__', () => {
+    const html = `<html><body><div id="__next"></div><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { hero: { src: 'https://cdn.acme.com/hero-photo.jpg' } } })}</script></body></html>`
+    const facts = extractPageFacts(html, 'https://acme.com/', 'home')
+    expect(facts.images).toContain('https://cdn.acme.com/hero-photo.jpg')
+  })
+})

@@ -41,6 +41,8 @@ export function openBrandKitModal({ url = '' } = {}) {
     input: null, // { research, assets } from discovery
     name: '', offer: '', cta: '',
     excluded: new Set(),
+    filter: 'all', // image category chip
+    logoUrl: '', // the logo picked among the found logos ('' = the site's own choice)
     lists: null, // editable tone / offers chips; null = whatever the site gave
     colors: null, // the person's own palette edits; null = whatever the site gave
     status: 'idle', // idle | finding
@@ -75,6 +77,7 @@ export function openBrandKitModal({ url = '' } = {}) {
       client: { businessName: state.name, offer: state.offer, callToAction: state.cta, website: state.input.research.canonicalUrl },
       assets,
     });
+    if (kit && state.logoUrl) kit.logoUrl = state.logoUrl;
     if (kit && state.lists) { kit.toneOfVoice = state.lists.toneOfVoice; kit.offerings = state.lists.offerings; }
     if (kit && state.colors) { kit.primaryColors = state.colors.slice(0, 2); kit.secondaryColors = state.colors.slice(2, 6); }
     return kit;
@@ -97,7 +100,7 @@ export function openBrandKitModal({ url = '' } = {}) {
       state.scan = { status: 'idle', message: '' };
       const probe = buildBrandKit({ research: state.input.research, client: {}, assets: state.input.assets });
       state.name = probe?.brandName || '';
-      state.offer = ''; state.cta = ''; state.lists = null;
+      state.offer = ''; state.cta = ''; state.lists = null; state.filter = 'all'; state.logoUrl = '';
     } catch (e) {
       state.error = e?.message || 'Could not find that brand';
     }
@@ -272,15 +275,49 @@ export function openBrandKitModal({ url = '' } = {}) {
     if (imgs.length) {
       const block = el('div', 'flex flex-col gap-2');
       block.appendChild(el('div', LABEL, `Images (${imgs.length - state.excluded.size} of ${imgs.length} kept — click to drop or keep)`));
+      // Category chips (only worth showing when there is more than one kind of image).
+      const counts = {};
+      imgs.forEach((a) => { counts[a.category] = (counts[a.category] || 0) + 1; });
+      const cats = Object.keys(counts);
+      if (state.filter !== 'all' && !counts[state.filter]) state.filter = 'all';
+      const shownImgs = state.filter === 'all' ? imgs : imgs.filter((a) => a.category === state.filter);
+      if (cats.length > 1) {
+        const chips = el('div', 'flex flex-wrap gap-1.5');
+        chips.setAttribute('data-testid', 'brand-kit-image-filter');
+        [['all', imgs.length], ...cats.map((c) => [c, counts[c]])].forEach(([c, n]) => {
+          const chip = el('button', `rounded-full border px-2.5 py-1 text-[11px] ${state.filter === c ? 'border-primary text-white' : 'border-white/15 text-secondary'}`, `${c} ${n}`);
+          chip.type = 'button'; chip.setAttribute('aria-pressed', String(state.filter === c));
+          chip.addEventListener('click', () => { state.filter = c; render(); });
+          chips.appendChild(chip);
+        });
+        block.appendChild(chips);
+      }
+      // Logo picker: when more than one logo was found, choose which one the brief uses.
+      const logos = imgs.filter((a) => a.category === 'logo');
+      if (logos.length > 1) {
+        const lp = el('div', 'flex flex-wrap items-center gap-2');
+        lp.setAttribute('data-testid', 'brand-kit-logo-picker');
+        lp.appendChild(el('span', LABEL, 'Logo'));
+        const current = state.logoUrl || kit.logoUrl;
+        logos.forEach((a) => {
+          const pick = el('button', `w-12 h-12 rounded-lg border bg-white/5 overflow-hidden ${a.previewUrl === current ? 'border-primary' : 'border-white/15'}`);
+          pick.type = 'button'; pick.setAttribute('aria-pressed', String(a.previewUrl === current)); pick.setAttribute('aria-label', 'Use this logo');
+          const im = el('img', 'w-full h-full object-contain'); im.src = a.previewUrl; im.alt = ''; im.referrerPolicy = 'no-referrer';
+          pick.appendChild(im);
+          pick.addEventListener('click', () => { state.logoUrl = a.previewUrl; render(); });
+          lp.appendChild(pick);
+        });
+        block.appendChild(lp);
+      }
       const bulk = el('div', 'flex gap-2');
       const keepAll = el('button', 'text-[11px] underline text-secondary', 'Keep all'); keepAll.type = 'button';
-      keepAll.addEventListener('click', () => { state.excluded.clear(); render(); });
+      keepAll.addEventListener('click', () => { shownImgs.forEach((a) => state.excluded.delete(a.id)); render(); });
       const dropAll = el('button', 'text-[11px] underline text-secondary', 'Drop all'); dropAll.type = 'button';
-      dropAll.addEventListener('click', () => { imgs.forEach((a) => state.excluded.add(a.id)); render(); });
+      dropAll.addEventListener('click', () => { shownImgs.forEach((a) => state.excluded.add(a.id)); render(); });
       bulk.append(keepAll, dropAll);
       block.appendChild(bulk);
       const grid = el('div', 'grid grid-cols-3 sm:grid-cols-5 gap-2');
-      imgs.forEach((a) => {
+      shownImgs.forEach((a) => {
         const dropped = state.excluded.has(a.id);
         const b = el('button', `relative aspect-square overflow-hidden rounded-lg border ${dropped ? 'border-white/10 opacity-40' : 'border-primary/60'}`);
         b.type = 'button';
