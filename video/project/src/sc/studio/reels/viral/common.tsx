@@ -35,8 +35,8 @@ export const Shot: React.FC<{ file: string; k?: number; style?: React.CSSPropert
     {(PATCHES[file] ?? []).map((p, i) => p.fill ? (
       <div key={i} style={{ position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k, background: p.fill, borderRadius: 5 * k }} />
     ) : (
-      <div key={i} style={{ position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k, overflow: 'hidden', WebkitMaskImage: FEATHER, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as React.CSSProperties}>
-        <GuideImg studio={ID} file={file} style={{ width: 1440 * k, height: 900 * k, position: 'absolute', left: -p.x * k, top: -(p.y + (p.dy ?? 0)) * k, maxWidth: 'none' }} />
+      <div key={i} style={{ position: 'absolute', left: (p.x - 6) * k, top: (p.y - 6) * k, width: (p.w + 12) * k, height: (p.h + 12) * k, overflow: 'hidden', WebkitMaskImage: FEATHER, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as React.CSSProperties}>
+        <GuideImg studio={ID} file={file} style={{ width: 1440 * k, height: 900 * k, position: 'absolute', left: -(p.x - 6) * k, top: -(p.y - 6 + (p.dy ?? 0)) * k, maxWidth: 'none' }} />
       </div>
     ))}
   </div>
