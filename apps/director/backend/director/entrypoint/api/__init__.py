@@ -13,6 +13,7 @@ from logging.config import dictConfig
 
 from director.entrypoint.api.routes import agent_bp, session_bp, videodb_bp, config_bp, render_bp, bridge_bp, health_bp
 from director.entrypoint.api.socket_io import ChatNamespace
+from director.entrypoint.api.gate import DirectorGate, gate_settings
 
 from dotenv import load_dotenv
 
@@ -36,14 +37,20 @@ def create_app(app_config: object):
     CORS(app)
 
     # Init the socketio and attach it to the app
+    # Socket.IO logs every packet (message bodies included) when its loggers are on, so only in debug.
     socketio.init_app(
         app,
         cors_allowed_origins="*",
-        logger=True,
-        engineio_logger=True,
+        logger=bool(app.config["DEBUG"]),
+        engineio_logger=bool(app.config["DEBUG"]),
         reconnection=False if app.config["DEBUG"] else True,
     )
     app.socketio = socketio
+
+    # Only requests signed by the host app's Netlify gate get past this (Flask routes and Socket.IO alike); see gate.py.
+    # It wraps the outermost WSGI app, so it runs before any route, blueprint or socket handler.
+    secret, dev_open = gate_settings(app_config)
+    app.wsgi_app = DirectorGate(app.wsgi_app, secret, dev_open=dev_open)
 
     # Set the logging config
     dictConfig(app.config["LOGGING_CONFIG"])

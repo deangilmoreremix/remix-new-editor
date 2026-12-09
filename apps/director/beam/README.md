@@ -1,47 +1,92 @@
 # Director backend on Beam
 
-Runs the vendored VideoDB Director (`apps/director/backend`, Flask + Socket.IO) as one Beam Pod, behind a shared-secret gate.
+Runs the vendored VideoDB Director (`apps/director/backend`, Flask + Socket.IO) as one Beam Pod. Only SmartVideo buyers
+reach it, through the Netlify function `director-api`, which signs every request it forwards.
 
-**Status: written, gate tested locally, not deployed.** What was checked: the gate (`serve.py`) was run against the real Director app under Python 3.13 and answered correctly for every case in the table below, and `app.py` was checked against the installed `beam-client` SDK signatures. What was not: the Docker image build (no Docker daemon was available), the deploy, cold-start behavior, and any real agent run with VideoDB or OpenAI keys.
+**Status: written and tested locally (pytest and node tests), not deployed.** `app.py` was checked against the installed
+`beam-client` 0.2.243 SDK signatures. Not checked: the Docker image build (no Docker daemon was available), the deploy,
+cold-start behaviour, and any real agent run with VideoDB or OpenAI keys.
 
-## Why there is a gate
-Director has no authentication and spends the server's OpenAI and VideoDB keys. A public Beam URL would let anyone use them. `serve.py` refuses to start without `DIRECTOR_GATE_SECRET` and answers `401` to everything except `GET /health` and CORS preflights, unless the request carries:
+## The gate
+Director has no sign-in of its own and spends the server's OpenAI and VideoDB keys, so its public Beam address must not
+answer anyone who finds it. The gate is part of the app (`director/entrypoint/api/gate.py`, WSGI middleware applied in
+`create_app`, so it covers Flask routes and Socket.IO alike):
 
-| Header | Who sends it |
-|---|---|
-| `x-nf-sign` (HS256 JWT, issuer `netlify`, signed with the secret) | Netlify, on a *signed proxy redirect* |
-| `X-Director-Gate: <secret>` | The Express backend (`backend/services/directorProxy.js`, `agentActionsService.js`) when `DIRECTOR_GATE_SECRET` is set there |
+1. The browser calls `/director-api/*` on the SmartVideo site with its Clerk session.
+2. `netlify/functions/director-api.mjs` (`_shared/directorProxy.mjs`) verifies the Clerk session and the purchase
+   (`_shared/paidAccess.mjs`: `fea` holds `smartvideo_full_access`, or `public_metadata.legacy_access === true`).
+   A visitor gets `401 SIGN_IN_REQUIRED` and a non-buyer `403 PAYMENT_REQUIRED` there, and Beam is never contacted.
+   A non-buyer's `GET /health` is answered by Netlify itself.
+3. Only then does it sign the request it forwards (`_shared/directorGate.mjs`):
 
-`DIRECTOR_GATE_SECRET` must be at least 32 characters (the gate refuses to start otherwise), which is why it has no rate limit: a 256-bit secret cannot be guessed by trial.
+   | Header | Value |
+   |---|---|
+   | `X-Director-User` | the verified Clerk user id |
+   | `X-Director-Ts` | unix seconds now |
+   | `X-Director-Sig` | hex `HMAC-SHA256(DIRECTOR_GATE_SECRET, "v1\n" + METHOD + "\n" + path + "\n" + ts + "\n" + user)` |
 
-Checked locally: no header, wrong secret, wrong-key JWT, expired JWT, JWT from another issuer, Socket.IO polling and a Socket.IO WebSocket upgrade without the header all get refused (`401`); the same WebSocket connects with the secret; the right secret, a valid Netlify-style JWT, `/health` and `OPTIONS` get `200`.
+   `path` is the percent-decoded path without the query string. Any `x-director-*` header the browser sent is dropped.
+4. Director refuses with `401 {"error":"DIRECTOR_GATE"}` anything unsigned, signed with another key, for another
+   method, path or user, older than 90 s or more than 30 s in the future (constant-time comparison). Only `GET`/`HEAD
+   /health` is open, and it touches no database.
+5. The signed user id owns the sessions: Director stores it as `sessions.owner_id`, and lists, reads, writes and deletes
+   only that user's sessions. Sessions from before this change have no owner and are invisible to everyone (kept, not
+   deleted). The app adds the column on start (SQLite and Postgres); Postgres users can also run
+   `director/db/postgres/migrations/001_sessions_owner.sql` by hand.
 
-**Consequence:** a browser cannot hold the secret, so it cannot open the Director chat socket straight to Beam. Chat and agent calls must go through a server that adds the header (Netlify's signed proxy, or the Express backend). Netlify's proxy and WebSockets were not tested here; if the interactive Render-studio chat needs a live socket, expect to route it through the Express backend instead.
+`DIRECTOR_GATE_SECRET` must be at least 32 characters, and the same value on Beam and Netlify. `serve.py` refuses to
+start without it, and without `SERVER_ENV=production`. A long random secret cannot be guessed by trial, which is why the
+gate has no rate limit. `DIRECTOR_GATE_DISABLED=1` opens the gate as user `local-dev` for local development only; it is
+ignored when `SERVER_ENV=production`.
+
+The old static `X-Director-Gate` header and Netlify's `x-nf-sign` are no longer accepted: neither says which user is
+asking. A browser cannot hold the secret, so the Director chat socket cannot connect straight to Beam (`/_endpoint` on
+the proxy now answers `410`).
+
+## Cost shape
+- CPU only, 1 CPU and 2 GiB, no GPU.
+- Scales to zero: no minimum container. A Pod runs one container.
+- `keep_warm_seconds=180`: it stops 3 minutes after the last request.
+- Nothing wakes it for a visitor, a non-buyer, a page load or idle polling: the Netlify proxy answers those itself, and
+  the Director page asks Beam nothing until a buyer acts.
+- A Pod has no request-timeout or autoscaler setting. The Netlify proxy gives up after 24 s.
 
 ## Deploy
-1. Create the secrets (values come from you; never paste them into a chat):
+1. Create the secrets (values come from you; never paste them into a chat). Make the gate secret once and keep it in
+   your password manager, because Netlify needs the same value:
    ```bash
-   beam secret create DIRECTOR_GATE_SECRET "$(openssl rand -hex 32)"   # at least 32 characters
+   DIRECTOR_GATE_SECRET="$(openssl rand -hex 32)"
+   beam secret create DIRECTOR_GATE_SECRET "$DIRECTOR_GATE_SECRET"
    beam secret create VIDEO_DB_API_KEY <your VideoDB key>
    beam secret create OPENAI_API_KEY <your OpenAI key>
    beam secret create SERVER_SECRET_KEY "$(openssl rand -hex 32)"
    ```
-   Other agent keys in `apps/director/backend/.env.sample` (`ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `FAL_KEY`, ...) work the same way: create the secret and add its name to `SECRETS` in `app.py`.
-2. From the repository root: `beam deploy apps/director/beam/app.py:pod`
-3. Check it: `GET <url>/health` returns `200` and `{"status":"ok", ...}`; `GET <url>/config/check` without the header returns `401`.
-4. The URL changes on every deploy. Update it wherever it is used (below).
+   Other agent keys in `apps/director/backend/.env.sample` (`ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`, `FAL_KEY`, ...)
+   work the same way: create the secret and add its name to `SECRETS` in `app.py`.
+2. In Netlify, set `DIRECTOR_GATE_SECRET` (the same value, scope including Functions). Without it the proxy answers
+   `503 DIRECTOR_GATE_NOT_CONFIGURED` and contacts nothing.
+3. From the repository root: `beam deploy apps/director/beam/app.py:pod`
+4. Record the new address in `public.service_endpoints` as `director-backend` (the proxy reads it at request time;
+   `DIRECTOR_API_URL` in Netlify still wins when set). The address changes on every deploy.
+5. The videoagent backend (`backend/server.js`, the agents the /director and /video-agent pages run) needs its own
+   secret, `VIDEOAGENT_PASS_SECRET` (at least 32 characters, also made once with `openssl rand -hex 32`). Set the same
+   value on that backend and in Netlify (scope including Functions). Netlify's `/api/director-pass` signs a 5-minute
+   pass with it for buyers, and the backend refuses agent runs without one (503 when the secret is missing).
+6. Check it: `GET <url>/health` returns `200 {"status":"ok", ...}`; `GET <url>/session` without the headers returns `401`.
 
-Data (SQLite sessions) lives on the `director-data` disk at `/data`. The Pod scales to zero after 300 idle seconds; Beam's docs do not say how a request to a scaled-to-zero Pod behaves, so the first request after idle may fail or wait while it boots.
+Data (SQLite sessions) lives on the `director-data` disk at `/data`. Beam's docs do not say how a request to a
+scaled-to-zero Pod behaves, so the first request after idle may wait while it boots, or fail after the proxy's 24 s.
 
-## Connect the host app
-- **Express backend** (serves the 48 agents): set `DIRECTOR_API_URL` and `DIRECTOR_BASE_URL` to the Beam URL and `DIRECTOR_GATE_SECRET` to the same secret as Beam.
-- **Netlify `/director-api/*`:** `netlify.toml` currently proxies straight to `${DIRECTOR_API_URL}` with no secret, which this gate would reject. After setting a Netlify environment variable `DIRECTOR_GATE_SECRET` (same value, scope including Runtime), change that rule to a signed proxy so Netlify sends `x-nf-sign` ([docs](https://docs.netlify.com/manage/routing/redirects/rewrites-proxies/)):
-  ```toml
-  [[redirects]]
-    from = "/director-api/*"
-    to = "${DIRECTOR_API_URL}/:splat"
-    status = 200
-    force = true
-    signed = "DIRECTOR_GATE_SECRET"
-  ```
-  This was deliberately not changed in the repo: if the variable is missing the rule may fail the deploy.
+## Next step (not done): asgi + task_queue
+Long agent runs block a request, and a Pod cannot set a timeout, a container limit or retries. The installed SDK's
+`beam.asgi` and `beam.task_queue` both take `timeout`, `keep_warm_seconds`, `retries`, `authorized` and
+`autoscaler=QueueDepthAutoscaler(max_containers=..., tasks_per_container=..., min_containers=0)` (`asgi` also takes
+`concurrent_requests`). The plan:
+
+- Quick calls (`/session`, `/config`, `/health`) on a CPU `asgi` app wrapping the WSGI app, `min_containers=0`,
+  `max_containers=1`, `keep_warm_seconds=120-180`, `timeout` about 60 s.
+- Agent runs on a `task_queue`, `max_containers=1-2`, a `timeout` per run (for example 900 s), `retries=0` (a run spends
+  provider credits), the signed user id passed in the task payload by the proxy, and the result written to the session
+  store so the page can read it with a signed `GET`.
+- This needs job persistence (today a run lives in one request) and a resume path for the page. That is why it was not
+  done in this change: it is a rewrite of how Director runs agents, not a config change.

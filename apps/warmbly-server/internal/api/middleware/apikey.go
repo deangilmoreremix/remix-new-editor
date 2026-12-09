@@ -146,6 +146,9 @@ func (h *Handler) validateAPIKey(c *gin.Context, rawKey string) {
 		c.Abort()
 		return
 	}
+	if h.refuseUnentitled(c, key.UserID) {
+		return
+	}
 
 	// Per-key minute-window rate limit. Surfaces rate-limit headers on
 	// every API-key request so well-behaved clients can self-throttle
@@ -201,6 +204,9 @@ func (h *Handler) validateOAuthToken(c *gin.Context, token string) {
 	if err != nil {
 		errx.Handle(c, errx.ErrAuth)
 		c.Abort()
+		return
+	}
+	if h.refuseUnentitled(c, claims.UserID) {
 		return
 	}
 	setOAuthCaller(c, claims)
@@ -303,6 +309,9 @@ func (h *Handler) validateJWT(c *gin.Context, token string) {
 	c.Set(UserIDKey, session.UserID.String())
 	c.Set(SessionKey, session)
 	c.Set(AccessTokenKey, token)
+	if h.refuseUnentitled(c, session.UserID) {
+		return
+	}
 	if !h.enforcePortalSession(c, session) {
 		return
 	}

@@ -4,7 +4,7 @@
 
 ## What this lesson covers
 
-- Two source types: Upload image, or From Photo Studio.
+- Three source types: Upload image, From Photo Studio, or From campaign asset.
 - Motion Prompt box with five one-click suggestion chips.
 - Duration choices 3, 5, 10 and 12 seconds; Resolution choices 480p, 720p and 1080p.
 - Default model Seedance Lite, or Choose a model with a large list of image-to-video models.

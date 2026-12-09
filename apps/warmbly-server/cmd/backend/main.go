@@ -75,6 +75,7 @@ import (
 	"github.com/warmbly/warmbly/internal/app/email"
 	"github.com/warmbly/warmbly/internal/app/emailsend"
 	emailverifyapp "github.com/warmbly/warmbly/internal/app/emailverify"
+	"github.com/warmbly/warmbly/internal/app/entitlement"
 	"github.com/warmbly/warmbly/internal/app/eventschemas"
 	"github.com/warmbly/warmbly/internal/app/feature"
 	"github.com/warmbly/warmbly/internal/app/fleet"
@@ -203,6 +204,13 @@ func main() {
 	// accepted by the realtime service.
 	insecureDefaultsInUse := checkSecrets()
 	checkPortalEdgeToken()
+	// SmartVideo paid access (local to this deployment, see UPSTREAM.md):
+	// required unless explicitly switched off in development.
+	entitlementMode, entitlementErr := entitlement.ModeFromEnv(os.Getenv("APP_ENV"))
+	if entitlementErr != nil {
+		log.Fatalf("Refusing to start: %v", entitlementErr)
+	}
+	var smartvideoGate *entitlement.Gate
 
 	var addr string
 	var ginMode string
@@ -566,6 +574,13 @@ func main() {
 				errs.CaptureFatal(err)
 				log.Fatal(err)
 			}
+		}
+		if entitlementMode == entitlement.ModeRequired {
+			maxAge, backgroundAge := entitlement.MaxAgesFromEnv()
+			smartvideoGate = entitlement.NewGate(entitlement.NewPGStore(primaryDB.Pool), maxAge, backgroundAge)
+			log.Printf("SmartVideo entitlement: required (interactive max age %s, background max age %s)", maxAge, backgroundAge)
+		} else {
+			log.Printf("WARNING: SmartVideo entitlement is OFF (SMARTVIDEO_ENTITLEMENT=off, development only)")
 		}
 		// Once, not per warmup tick: the pools are fixed rows, and their absence
 		// (a data-only restore, a manual delete) otherwise fails every tick quietly.
@@ -1154,6 +1169,9 @@ func main() {
 		if authCfg.ClerkIssuer != "" {
 			authService.WireClerk(idtoken.NewClerkVerifier(authCfg.ClerkIssuer, authCfg.ClerkSecretKey, authCfg.ClerkAuthorizedParties...))
 		}
+		if smartvideoGate != nil {
+			authService.WireEntitlement(smartvideoGate)
+		}
 
 		// Federated identities keyed on (issuer, subject). Without this,
 		// external sign-in resolves accounts by email alone, which is only safe
@@ -1423,6 +1441,11 @@ func main() {
 		emailSyncStateRepository = repository.NewEmailSyncStateRepository(primaryDB)
 		emailService.WireSyncState(emailSyncStateRepository)
 		emailService.WireMailboxes(repository.NewMailboxRepository(primaryDB))
+		if g, ok := emailService.(interface{ WireEntitlement(email.MailboxGate) }); ok && smartvideoGate != nil {
+			g.WireEntitlement(smartvideoGate)
+		} else if smartvideoGate != nil {
+			log.Fatal("Refusing to start: the mailbox loader cannot take the SmartVideo entitlement gate")
+		}
 		// A folder excluded from sync has its already-stored mail dropped at
 		// the moment of the change, not a pass later.
 		emailService.WireUnibox(repository.NewUniboxRepository(primaryDB))
@@ -2296,6 +2319,13 @@ func main() {
 		// Local task dispatcher (TASKS_PROVIDER=local): the in-process poller
 		// that fires due tasks by id. Started here, once tasksService exists to
 		// handle them. Under gcloud this stays nil (the webhook drives dispatch).
+		if smartvideoGate != nil {
+			g, ok := tasksService.(interface{ SetEntitlement(tasks.MailboxGate) })
+			if !ok {
+				log.Fatal("Refusing to start: task dispatch cannot take the SmartVideo entitlement gate")
+			}
+			g.SetEntitlement(smartvideoGate)
+		}
 		if localTasks != nil {
 			go localTasks.Run(ctx, func(taskID string) error {
 				if xerr := tasksService.HandleTask(&proto.ProcessTask{TaskId: taskID}); xerr != nil {
@@ -2987,6 +3017,11 @@ func main() {
 	}
 	if fleetNodeService != nil {
 		m.NodeCredentials = fleetNodeService
+	}
+	if smartvideoGate != nil {
+		m.Entitlement = smartvideoGate
+	} else if entitlementMode == entitlement.ModeRequired {
+		log.Fatal("Refusing to start: SmartVideo entitlement is required but no gate was built")
 	}
 
 	oidcH := &middleware.OidcHandler{

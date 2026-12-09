@@ -141,28 +141,12 @@ async function runFfmpeg(args, timeoutMs = 60000) {
   });
 }
 
+// The Director backend (apps/director/backend) answers only requests signed by the Netlify gate for a verified buyer
+// (gate.py), it has no HTTP /chat, and calling its Beam address wakes it from zero just to be refused. So this bridge is
+// off: every action runs its local implementation, as it already did whenever Director did not answer.
+// eslint-disable-next-line no-unused-vars
 async function tryDirector(message, agents) {
-  return withRetryOrNull(async () => {
-    try {
-      const r = await fetchWithTimeout(`${DIRECTOR_API_URL}/chat`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(process.env.DIRECTOR_GATE_SECRET ? { 'X-Director-Gate': process.env.DIRECTOR_GATE_SECRET } : {}),
-        },
-        body: JSON.stringify({ message, agents }),
-      });
-      if (r.status === 401 || r.status === 403) {
-        // The Beam gate refused us: retrying cannot help. `false` (not null) stops withRetryOrNull and the caller falls back.
-        console.warn('[agent-actions:director-api] Director refused the request; check that DIRECTOR_GATE_SECRET matches the Director deployment.');
-        return false;
-      }
-      if (!r.ok) return null;
-      return await r.json();
-    } catch (_) {
-      return null;
-    }
-  }, {}, 'director-api');
+  return null;
 }
 
 async function callMuapi(endpoint, body, timeoutMs = 60000) {

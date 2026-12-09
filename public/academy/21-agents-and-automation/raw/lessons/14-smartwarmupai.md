@@ -83,7 +83,7 @@ Open Analytics for Emails sent, Open rate and Reply rate, then Deliverability fo
 
 ## What it is
 
-SmartWarmupAI (#/smartwarmupai, under Agents in the side menu) embeds a full email outreach dashboard with two tabs at the top: Dashboard and Help. It opens on Accounts (your mailboxes). The dashboard's own side menu has Inbox; an Email group (Accounts, Campaigns, Contacts, Lead finder, Forms, Analytics, Reports, Deliverability, Placement tests); a CRM group (Pipelines, Deals, Tasks, Meetings); a Resources group (Templates, Integrations, Automations, API Keys, Audit log); and Settings. Ask Remie in the header opens its AI assistant. Deep links open a view directly: #/smartwarmupai/mailboxes, /campaigns, /inbox, /contacts, /pipeline (Deals), /deliverability, /automations, /integrations, /dashboard (Analytics), /settings (Settings > Profile) and /help (the Help tab, optionally followed by a page path such as #/smartwarmupai/help/guides/warmup/). Important: the studio is built in demo mode, so it shows a recorded sample workspace (Sunrise Labs, with sample mailboxes, campaigns, contacts and replies). You can click around, create and edit things, but nothing is really sent or connected, changes are kept only in the browser and disappear when you reload, and views without recorded data say 'This view has no recorded demo data yet.' Connecting real mailboxes, real warmup, sending campaigns, integrations and the AI assistant need a real compatible backend configured by whoever runs this app. The dashboard and Help are based on an open-source project and renamed to SmartWarmupAI; pages and labels about plans, billing, 'SmartWarmupAI Cloud', pricing or support describe the original project's hosted service, not a SmartWarmupAI plan.
+SmartWarmupAI (#/smartwarmupai, under Marketing & Outreach in the side menu) embeds a full email outreach dashboard with two tabs at the top: Dashboard and Help. It opens on Accounts (your mailboxes). The dashboard's own side menu has Inbox; an Email group (Accounts, Campaigns, Contacts, Lead finder, Forms, Analytics, Reports, Deliverability, Placement tests); a CRM group (Pipelines, Deals, Tasks, Meetings); a Resources group (Templates, Integrations, Automations, API Keys, Audit log); and Settings. Ask Remie in the header opens its AI assistant. Deep links open a view directly: #/smartwarmupai/mailboxes, /campaigns, /inbox, /contacts, /pipeline (Deals), /deliverability, /automations, /integrations, /dashboard (Analytics), /settings (Settings > Profile) and /help (the Help tab, optionally followed by a page path such as #/smartwarmupai/help/guides/warmup/). Header row: above the dashboard, next to the Dashboard and Help tabs, a 'Features' link on the right opens the public SmartWarmupAI feature pages at /email-warmup (a hub plus pages for warmup, mailboxes, campaigns, inbox, lead finder, CRM, automations, sending, analytics, deliverability, integrations and developers, and use-case pages for founders, agencies, sales teams, recruiters and fundraising). The same pages are linked as 'Feature pages →' under the SmartWarmupAI card in the Apps hub. Important: as built here, the dashboard is not in demo mode. It talks to the live SmartWarmupAI backend and uses your SmartVideo sign-in as its login, so there is no separate sign-in screen. After a quiet period the backend can need up to a minute to wake up; the studio then shows 'Starting SmartWarmupAI… this can take up to a minute after a quiet period.' A recorded sample-data mode (a sample workspace called Sunrise Labs, where nothing is really sent or saved and views without data say 'This view has no recorded demo data yet.') only appears when a copy of the app is built without the live settings. Real mailboxes, warmup and sending still depend on the mailboxes you connect, on Google or Microsoft sign-in being set up for the deployment, and on connected apps. The dashboard and Help are based on an open-source project and renamed to SmartWarmupAI; pages and labels about plans, billing, 'SmartWarmupAI Cloud', pricing or support describe the original project's hosted service, not a SmartWarmupAI plan.
 
 **Best for:** Teams and agencies who send cold email and want mailbox warmup, sequences, replies, contacts and simple CRM in one place.
 
@@ -94,10 +94,11 @@ SmartWarmupAI (#/smartwarmupai, under Agents in the side menu) embeds a full ema
 - You want all prospect replies from many mailboxes in one inbox.
 - You want to check inbox placement, bounce and spam rates.
 - You want to track deals, tasks and meetings from email replies.
-- You want to explore how an email outreach tool works using demo data.
 
 ## Key features
 
+- 'Features' link in the studio's top row opens the public SmartWarmupAI feature pages (/email-warmup); the Apps hub card has a matching 'Feature pages →' link.
+- Runs on the live backend with your SmartVideo sign-in (no separate login); wakes with a 'Starting SmartWarmupAI…' message after a quiet period.
 - Dashboard and Help tabs, with deep links to each main view
 - Accounts: Add account for Google, Microsoft or any SMTP / IMAP mailbox
 - Warmup per mailbox with a ramp, sending window and sending days
@@ -112,6 +113,8 @@ SmartWarmupAI (#/smartwarmupai, under Agents in the side menu) embeds a full ema
 - Settings for account, workspace, developers and advanced options
 - Ask Remie AI assistant
 - Help site with guides
+- API Keys: create scoped keys with rate limit, expiry and IP allowlist; see traffic; revoke or delete.
+- Audit log: 90 days of workspace changes with filters, details and paging (owners and admins).
 
 ## Every feature, one by one
 
@@ -123,7 +126,7 @@ Open Accounts in the side menu or go to #/smartwarmupai/mailboxes (the studio al
 
 **You need:** A real mailbox and its sign-in (Google or Microsoft account, an app password, or SMTP / IMAP details).
 
-**Watch out:** In demo mode the list shows sample mailboxes and no real account can be connected. Google and Microsoft sign-in only work if the deployment has them set up; otherwise the dialog says the provider is not configured and SMTP / IMAP still works.
+**Watch out:** Only in a sample-data (demo) copy of the app does the list show sample mailboxes where no real account can be connected. Google and Microsoft sign-in only work if the deployment has them set up; otherwise the dialog says the provider is not configured and SMTP / IMAP still works.
 
 ### Warmup
 
@@ -133,7 +136,7 @@ Open a mailbox from Accounts and go to its Warmup tab, then click Start warmup (
 
 **You need:** A connected mailbox.
 
-**Watch out:** Real warmup needs a real backend and other participating mailboxes; a self-hosted setup only warms against its own mailboxes. Warmup does not guarantee inbox placement. In demo mode the numbers are sample data and nothing is sent.
+**Watch out:** Real warmup needs a real backend and other participating mailboxes; a self-hosted setup only warms against its own mailboxes. Warmup does not guarantee inbox placement. In a sample-data (demo) copy the numbers are sample data and nothing is sent.
 
 ### Campaigns and sequences
 
@@ -143,7 +146,7 @@ Open Campaigns or go to #/smartwarmupai/campaigns. Click New campaign: enter the
 
 **You need:** Connected mailboxes, leads, and at least one email step.
 
-**Watch out:** Launching really sends only with a real backend and real mailboxes. In demo mode campaigns are samples and edits are lost on reload. Write with AI needs an AI connection.
+**Watch out:** Launching really sends only with a real backend and real mailboxes. In a sample-data (demo) copy campaigns are samples and edits are lost on reload. Write with AI needs an AI connection.
 
 ### Inbox
 
@@ -153,7 +156,7 @@ Open Inbox at the top of the side menu or go to #/smartwarmupai/inbox. It gather
 
 **You need:** Connected mailboxes that receive replies.
 
-**Watch out:** Warmup mail never appears here. In demo mode the conversations are samples and replies are not really sent.
+**Watch out:** Warmup mail never appears here. In a sample-data (demo) copy the conversations are samples and replies are not really sent.
 
 ### Contacts
 
@@ -163,7 +166,7 @@ Open Contacts or go to #/smartwarmupai/contacts. Tabs: All contacts, Segments, L
 
 **You need:** Contact details or a CSV file.
 
-**Watch out:** In demo mode imported or added contacts are kept only until you reload. Sheet sync needs a real backend and a connected sheet.
+**Watch out:** In a sample-data (demo) copy imported or added contacts are kept only until you reload. Sheet sync needs a real backend and a connected sheet.
 
 ### Lead finder
 
@@ -173,7 +176,7 @@ Open Lead finder in the side menu (there is no studio deep link). Pick a categor
 
 **You need:** What to look for and an area on the map.
 
-**Watch out:** This is separate from SmartVideo's own Lead Finder studio (#/leadfinder). In demo mode results are recorded samples.
+**Watch out:** This is separate from SmartVideo's own Lead Finder studio (#/leadfinder). In a sample-data (demo) copy results are recorded samples.
 
 ### CRM: Pipelines, Deals, Tasks, Meetings
 
@@ -183,7 +186,7 @@ Under CRM in the side menu: Pipelines (stages a deal moves through; New pipeline
 
 **You need:** A pipeline with stages; deal, task or meeting details.
 
-**Watch out:** If a CRM such as HubSpot or Salesforce is connected, these pages may show records from it. Demo data is sample only.
+**Watch out:** If a CRM such as HubSpot or Salesforce is connected, these pages may show records from it. In a sample-data (demo) copy the records are samples only.
 
 ### Templates and Forms
 
@@ -193,7 +196,7 @@ Templates (side menu, Resources) holds reusable subject + body for cold opens, f
 
 **You need:** Template text; form fields.
 
-**Watch out:** Forms need a real backend to be live for visitors. Some form views may have no demo data.
+**Watch out:** Forms need a real backend to be live for visitors. In a sample-data (demo) copy some form views have no data.
 
 ### Automations
 
@@ -213,7 +216,7 @@ Open Integrations or go to #/smartwarmupai/integrations to connect the tools you
 
 **You need:** An account with the other tool.
 
-**Watch out:** Connecting needs a real backend; it does not work in demo mode.
+**Watch out:** Connecting needs a real backend; it does not work in a sample-data (demo) copy.
 
 ### Analytics and Reports
 
@@ -223,7 +226,7 @@ Analytics (#/smartwarmupai/dashboard) shows Emails sent, Open rate and Reply rat
 
 **You need:** Campaign sends.
 
-**Watch out:** Demo numbers are recorded samples.
+**Watch out:** In a sample-data (demo) copy the numbers are recorded samples.
 
 ### Deliverability and Placement tests
 
@@ -253,7 +256,7 @@ Click Ask Remie in the dashboard header (or press Ctrl/Cmd+I) to open its AI ass
 
 **You need:** A question or request.
 
-**Watch out:** Needs a real backend with an AI connection; whether it answers in demo mode is not confirmed. This is separate from the Ask SmartVideo assistant.
+**Watch out:** Needs a real backend with an AI connection; whether it answers in a sample-data (demo) copy is not confirmed. This is separate from the Ask SmartVideo assistant.
 
 ### Help
 
@@ -265,10 +268,30 @@ Click the Help tab above the dashboard, or go to #/smartwarmupai/help. It has Gu
 
 **Watch out:** The Help pages come from the original open-source project, renamed. Pages about hosted plans, billing, pricing, partnership, community or support describe that project's service, not SmartWarmupAI.
 
+### API Keys
+
+Under Resources in the dashboard's side menu, API Keys (only for people allowed to manage API keys) shows a summary strip (Active keys, Requests · 24h, Avg latency · 24h, Last call), a "Traffic · last 24h" chart split into 2xx, 4xx and 5xx, a "Quick start" curl snippet (copy it; the secret goes in a Bearer header, and responses carry X-RateLimit-Limit and X-RateLimit-Remaining headers) and the list of keys with a Search box and a refresh button. "Create key" opens "Create API key" with Name (required), optional Description, Permissions (Read-only, Full access or Custom scopes), Rate limit in requests per minute (stepper), Expires (Never, 30 days, 90 days, 365 days) and Advanced (IP allowlist) for allowed IPs or CIDR ranges. The new secret is shown once with a copy button and a warning that closing the dialog discards it. Click a key to open its drawer with created, last used and last IP, requests and errors for 24 hours, endpoint traffic and granted scopes; you can edit and Save it, Revoke it (requests using it fail at once) and, after revoking, Delete it for good.
+
+**Why use it:** Let your own scripts, servers or CI call the app's API with limited, trackable access.
+
+**You need:** A key name and at least one permission
+
+**Watch out:** Errors shown are "Name is required" and "Pick at least one permission". A key must be revoked before it can be deleted, and delete cannot be undone. The secret cannot be seen again after you close the dialog. In a sample-data (demo) copy keys are sample data only.
+
+### Audit log
+
+Audit log (Resources, in the side menu) lists the changes made in the workspace over the last 90 days. A strip counts Total events, Creates, Updates and Deletes for the page you see. Filters: a Search box, an Action pick-list, an Entity pick-list and a date picker ("Any date"); "Clear (n)" resets them. The table has When, Action, Entity and a details arrow; opening a row shows its Changes, Metadata and the user agent. Use "← Prev" and "Next →" to move between pages, and the refresh button to reload.
+
+**Why use it:** See who changed what, for example before you undo a setting.
+
+**You need:** None
+
+**Watch out:** Only owners and admins can open it; others see "Only owners and admins can view the audit log". The counts only cover the page being shown. In a sample-data (demo) copy the entries are sample data.
+
 ## How to use it
 
 1. Open #/smartwarmupai.
-2. Connect a mailbox with Add account (real backend only).
+2. Connect a mailbox with Add account (through the live service).
 3. Start warmup on the mailbox's Warmup tab.
 4. Add contacts with New contact or Import.
 5. Create and launch a campaign with New campaign.
@@ -295,13 +318,13 @@ Click the Help tab above the dashboard, or go to #/smartwarmupai/help. It has Gu
 
 ### Warm up and launch a first campaign
 
-1. In Accounts click Add account and connect a mailbox (real backend).
+1. In Accounts click Add account and  connect a mailbox.
 2. Open the mailbox, go to Warmup and click Start warmup.
 3. Import your prospects in Contacts.
 4. In Campaigns click New campaign, add two Email steps and turn on Stop on reply.
 5. Review and launch, then watch replies in Inbox.
 
-### Explore the demo
+### Look around the dashboard
 
 1. Open #/smartwarmupai/inbox and read the sample replies.
 2. Open #/smartwarmupai/campaigns and open a campaign's Steps tab.
@@ -332,13 +355,13 @@ Make a personalized video in Video Outreach and send follow-ups from SmartWarmup
 
 ## Limits to know about
 
-- **Demo mode**: You cannot connect real mailboxes or send real email. Workaround: Use it to learn the dashboard; ask whoever runs the app to set up a real backend for real use.
-- **Changes not saved**: Campaigns, contacts and settings you change disappear after a reload. Workaround: Treat demo edits as practice only.
+- **Sample-data (demo) copies**: A copy of the app built without the live settings shows a recorded sample workspace: no real mailboxes, nothing sent. Workaround: Use the live site (smartvid.app) while signed in to SmartVideo for real use.
+- **Changes not saved (sample-data copies)**: In a sample-data copy, campaigns, contacts and settings you change disappear after a reload. Workaround: Treat edits there as practice only.
 - **Renamed upstream pages**: Billing, Cloud and some Help pages read as if they were SmartWarmupAI's own service. Workaround: Ignore plans, pricing and support details there; they belong to the original project.
 
 ## Troubleshooting
 
-- **Nothing is actually sent** Why: The studio is in demo mode with recorded sample data. Fix: A real compatible backend must be configured by the app owner.
+- **Nothing is actually sent** Why: You are looking at a sample-data (demo) copy of the app, or no mailbox is connected, warmed up or chosen on the campaign. Fix: Use the live site signed in to SmartVideo, connect a mailbox in Accounts, and check the campaign has leads, an Email step and mailboxes chosen.
 - **Plans and prices look like SmartWarmupAI's** Why: The original project's hosted-service pages were renamed automatically. Fix: Ignore them; they are not SmartWarmupAI plans.
 - **Emails land in spam** Why: New mailboxes or domains without SPF, DKIM and DMARC, or sending too much too soon. Fix: Fix Domain authentication, keep warmup on, lower Maximum per mailbox per day and run a Placement test.
 
@@ -346,11 +369,11 @@ Make a personalized video in Video Outreach and send follow-ups from SmartWarmup
 
 **Can I connect my real Gmail or Outlook here?**
 
-Only when the app owner has connected a real backend. By default the studio runs on demo data and nothing is connected or sent.
+Yes. On the live site, open Accounts and click Add account for Google, Microsoft or Other (SMTP / IMAP). Google and Microsoft need sign-in to be set up for the deployment; SMTP / IMAP always works. A copy of the app built in sample-data (demo) mode connects nothing.
 
-**Why does my work disappear when I reload?**
+**Why would my work disappear when I reload?**
 
-In demo mode changes are kept only in your browser for that session.
+On the live site it should not: changes are saved to your account. Only a sample-data (demo) copy keeps changes just in your browser for that session.
 
 **Are the plans on the Billing page SmartWarmupAI plans?**
 
@@ -363,6 +386,14 @@ According to the Help guide, by default it starts at 10 emails a day and rises b
 **How do I open a view directly?**
 
 Use #/smartwarmupai/ followed by mailboxes, campaigns, inbox, contacts, pipeline, deliverability, automations, integrations, dashboard, settings or help.
+
+**Where are the SmartWarmupAI feature pages?**
+
+Click 'Features' at the right of the studio's top row, or 'Feature pages →' under the SmartWarmupAI card in the Apps hub. Both open the public pages at /email-warmup.
+
+**Do I need a separate login?**
+
+No. The dashboard signs you in with your SmartVideo account.
 
 ## Tips
 

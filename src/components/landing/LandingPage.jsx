@@ -189,6 +189,8 @@ export default async function LandingPage() {
     const repoVideoShowcase = createLazySection(() => import('./sections/ShowcaseRepoVideo.jsx'), 'repo-video', {}, 8);
     // NEW: 32 before/after reels, personalized for sample businesses (placed right after the hook section).
     const personalizedReels = createLazySection(() => import('./sections/PersonalizedReelsSection.jsx'), 'personalized-reels', {}, 9);
+    // "Made free in your browser": counts plus caption looks, scenes and transitions (follows the reels).
+    const freeStyles = createLazySection(() => import('./sections/FreeStylesSection.jsx'), 'free-styles', {}, 9);
     // NEW: product demo + studio demos (click-to-play, additive).
     const productDemo = createLazySection(() => import('./sections/ProductDemoSection.jsx'), 'product-demo', {}, 1);
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
@@ -200,6 +202,7 @@ export default async function LandingPage() {
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
     container.appendChild(personalizedReels); // before/after personalization, high on the page
+    container.appendChild(freeStyles); // what the Personalization modal can mix, rendered free in the browser
     container.appendChild(productDemo);     // NEW
     container.appendChild(timelineDemos);   // NEW: Timeline Editor feature demos, right after the product demo
     container.appendChild(aiWorkflow);      // NEW
@@ -221,6 +224,11 @@ export default async function LandingPage() {
     container.appendChild(agency);
     container.appendChild(offer);
     container.appendChild(finalCTA);
+    // Expandable personalize sidebar on every demo template card (additive; opt out with data-no-personalize).
+    // Lazy and best-effort: the landing page works without it.
+    import('../demos/personalizeRails.js')
+      .then((m) => m.startPersonalizeRails())
+      .catch((err) => console.warn('[Landing] Personalize sidebars failed to load:', err));
   } catch (error) {
     console.error('Error rendering landing page:', error);
     container.innerHTML = `

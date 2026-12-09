@@ -128,7 +128,7 @@ export function notificationsTab(deps) {
         const [page, loadedPrefs] = await Promise.all([listNotifications(client, ctx.project?.id), loadPreferences(client)]); let prefs = loadedPrefs;
         let notes = page.rows; let hasMore = page.hasMore; let pushCard = null;
         if (!alive) return;
-        const typeLabel = Object.fromEntries(NOTIFICATION_TYPES);
+        const typeLabel = { ...Object.fromEntries(NOTIFICATION_TYPES), hot_prospect_reached: 'Hot prospect' }; // the hot-prospect alert has no on/off box of its own (its category is controlled in the notification centre)
         const grouped = new Set(NOTIFICATION_GROUPS.flatMap((g) => g.types));
         let pushUsable = false; // master "Send me push notifications" is on and push is set up here (reported by the push card)
         let pushed = new Set(effectivePushTypes(prefs)); // all derived from the SAVED prefs again on every draw()
@@ -214,7 +214,9 @@ export function notificationsTab(deps) {
               <div class="sv-custom-range" style="flex-direction:column;align-items:stretch" data-groups>${groupsHtml()}</div>
               ${quietHtml()}
               <div class="sv-custom-range"><label>High-interest threshold<input type="number" name="threshold" min="10" max="500" value="${esc(prefs.interest_threshold)}"/></label>
+                <label>Hot-prospect score<input type="number" name="hot-threshold" min="20" max="1000" value="${esc(prefs.hot_prospect_threshold ?? 100)}" aria-describedby="hot-threshold-hint"/></label>
                 <label>Digest<select name="digest"><option value="off">Off</option><option value="daily" ${prefs.digest_frequency === 'daily' ? 'selected' : ''}>Daily</option><option value="weekly" ${prefs.digest_frequency === 'weekly' ? 'selected' : ''}>Weekly</option></select></label></div>
+              <p class="sv-hint" id="hot-threshold-hint">Each person earns points once per video: viewing, playing, watching half and nearly all of it, re-watching, clicking a button, returning and sending a form. You get one alert when someone reaches the Hot-prospect score. The alert never shows their name.</p>
               <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="inapp" ${prefs.in_app ? 'checked' : ''}/> In-app alerts</label>
               <p class="sv-hint" data-inapp-hint role="status"></p>
               <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="email" ${prefs.email ? 'checked' : ''}/> Email alerts</label>
@@ -260,13 +262,13 @@ export function notificationsTab(deps) {
             const q = readQuiet(f);
             if (q.error) { msg.textContent = `Quiet hours: ${q.error}`; return; }
             try {
-              let columnMissing = false;
+              let columnMissing = false; let hotMissing = false;
               const fromForm = { // read now: the form is what the owner sees at the moment of saving
                 enabled_types: [...f.querySelectorAll('[name=type]:checked')].map((x) => x.value), push_types: [...f.querySelectorAll('[name=pushtype]:checked')].map((x) => x.value),
-                interest_threshold: f.querySelector('[name=threshold]').value, digest_frequency: f.querySelector('[name=digest]').value, in_app: f.querySelector('[name=inapp]').checked, email: f.querySelector('[name=email]').checked, quiet_hours: q.value,
+                interest_threshold: f.querySelector('[name=threshold]').value, hot_prospect_threshold: f.querySelector('[name=hot-threshold]').value, digest_frequency: f.querySelector('[name=digest]').value, in_app: f.querySelector('[name=inapp]').checked, email: f.querySelector('[name=email]').checked, quiet_hours: q.value,
               };
-              await savePrefs((p) => ({ ...p, ...fromForm }), { onPushTypesMissing: () => { columnMissing = true; } });
-              msg.textContent = columnMissing ? 'Saved. Per-type push choices need a database update, so push still follows your alert selection.' : 'Saved.';
+              await savePrefs((p) => ({ ...p, ...fromForm }), { onPushTypesMissing: () => { columnMissing = true; }, onHotThresholdMissing: () => { hotMissing = true; } });
+              msg.textContent = columnMissing ? 'Saved. Per-type push choices need a database update, so push still follows your alert selection.' : hotMissing ? 'Saved. The hot-prospect score needs a database update before it can be changed.' : 'Saved.';
             } catch (err) { msg.textContent = err.message; }
           });
         };

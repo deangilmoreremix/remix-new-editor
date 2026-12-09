@@ -175,6 +175,10 @@ export interface PersonalizationPreviewSettings {
   aspectRatio: PreviewAspectRatio
   fps: number
   durationInFrames: number
+  /** Where in the source video playback starts, in seconds (a trim of the beginning). Absent = 0. Preview and export both honour it. */
+  videoTrimStart?: number
+  /** Source playback speed: 0.25 (slow motion) to 4 (fast). Absent = 1. Preview and export both honour it. */
+  videoRate?: number
   showEndCard: boolean
   /** Composition width in px. */
   width: number

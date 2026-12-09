@@ -10,10 +10,10 @@
 
 ## Steps
 
-- [ ] Open Video Agent from the Agents group in the side menu.
+- [ ] Open Animation Agent from the AI Agents group in the side menu.
 - [ ] Add your OpenAI API key in Settings, API keys (OpenAI API Key) if you have not already.
 - [ ] Type a specific description of the animation, or click a Prompt Examples chip.
-- [ ] Choose a model (default GPT-5.2 (Low Reasoning)) and optionally attach reference images.
+- [ ] Choose a model (default GPT-6.1 Sol (Low Reasoning)) and optionally attach reference images.
 - [ ] Submit with Enter or the arrow button and wait for the preview.
 - [ ] Refine with follow-up messages in the chat sidebar.
 - [ ] Adjust Duration (frames) and FPS in Settings.
@@ -22,7 +22,7 @@
 ## What you should see
 
 - A live-playing animation preview
-- Editable Remotion (React) animation code
+- Editable React animation code
 - An MP4 file rendered in your browser (Download video)
 - A saved video entry in your library
 

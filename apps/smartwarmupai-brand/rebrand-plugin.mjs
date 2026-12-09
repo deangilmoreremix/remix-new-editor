@@ -50,10 +50,14 @@ export default function rebrand() {
       let out = code;
       if (file.endsWith("/components/svg.tsx")) out = out.replace(LOGO_PATH, `<path fillRule="evenodd" clipRule="evenodd" d="${MARK}" fill="currentColor" />`);
       if (file.endsWith("/lib/demo/fixtures.json")) out = brandFixtures(out);
+      // SmartVideo default: dark until the viewer picks otherwise (their own saved choice still wins).
+      if (file.endsWith("/lib/theme.ts")) out = out.replace('DEFAULT_THEME: Theme = "light"', 'DEFAULT_THEME: Theme = "dark"');
       out = out.replace(docsUrl, `${HELP}`).replace(serviceUrl, `${HELP}/about/`).replace(word, NAME);
       return out === code ? null : { code: out, map: null };
     },
-    transformIndexHtml(html) { return html.replace(word, NAME); },
+    transformIndexHtml(html) {
+      return html.replace(word, NAME).replace('t = localStorage.getItem("theme-default");', 't = localStorage.getItem("theme-default") || "dark";');
+    },
     closeBundle() {
       // Icons and the web manifest.
       for (const f of fs.readdirSync(path.join(here, "icons"))) if (/\.(png|ico)$/.test(f) && fs.existsSync(outDir)) fs.copyFileSync(path.join(here, "icons", f), path.join(outDir, f));

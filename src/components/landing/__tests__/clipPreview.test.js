@@ -19,10 +19,16 @@ const tile = (slug) => {
 
 describe('studio clip previews', () => {
   it('only studios listed in the manifest have a clip url', () => {
-    expect(CLIPS.slugs.length).toBe(41);
+    expect(CLIPS.slugs.length).toBe(44);
+    expect(new Set(CLIPS.slugs).size).toBe(CLIPS.slugs.length);
     expect(clipUrl(CLIPS.slugs[0])).toBe(`${CLIPS.base}/${CLIPS.slugs[0]}.mp4`);
     expect(clipUrl('no-such-studio')).toBeNull();
     // The Timeline Editor's loop ships with the site rather than coming from the bucket.
+    expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
+  });
+
+  it('serves the clips listed under local in the manifest from the site, next to the Timeline Editor one', () => {
+    expect(clipUrl('smartagentsdr')).toBe('/guides/smartagentsdr/clip.mp4');
     expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
   });
 

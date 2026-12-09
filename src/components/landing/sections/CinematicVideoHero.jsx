@@ -129,6 +129,7 @@ export function CinematicVideoHero() {
     className: 'h-full w-full',
     priority: true,
     ariaLabel: null,
+    noPersonalize: true, // decorative background, not a demo card
   });
 
   // Bias the composition to the right half on desktop so the subject is not
