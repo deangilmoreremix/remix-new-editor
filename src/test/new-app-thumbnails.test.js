@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { getStudioThumbnail, getBannerThumbnail } from '../lib/thumbnails.js';
 
-// SmartWarmupAI, SmartVidDownloader, SmartAgentSDR and Smart Video Studio use generated studio art like every other app,
+// SmartWarmupAI, SmartVidDownloader, SmartAgentSDR, Smart Video Studio and SmartVid Studio use generated studio art like every other app,
 // not a screenshot of the app or of its guide.
-const NEW_APPS = { smartwarmupai: 'smartwarmupai', 'media-hub': 'smartviddownloader', agentsdr: 'agentsdr', 'smart-video-studio': 'smart-video-studio' };
+const NEW_APPS = { smartwarmupai: 'smartwarmupai', 'media-hub': 'smartviddownloader', agentsdr: 'agentsdr', 'smart-video-studio': 'smart-video-studio', 'muapi-studio': 'smartvid-studio' };
 
 const dimensions = (file) => {
   const b = fs.readFileSync(file);
@@ -24,9 +24,9 @@ describe('studio art for the newer apps', () => {
       expect(getBannerThumbnail(id)).toBe(path);
     });
   }
-  it('the four images are different from each other and from every other app', () => {
+  it('the five images are different from each other and from every other app', () => {
     const all = Object.values(NEW_APPS).map((f) => `/thumbnails/studios/${f}.webp`);
-    expect(new Set(all).size).toBe(4);
+    expect(new Set(all).size).toBe(5);
     const hashes = all.map((p) => fs.readFileSync(`public${p}`).toString('base64'));
     const others = fs.readdirSync('public/thumbnails/studios').filter((n) => n.endsWith('.webp') && !Object.values(NEW_APPS).some((f) => n === `${f}.webp`));
     const otherBytes = new Set(others.map((n) => fs.readFileSync(`public/thumbnails/studios/${n}`).toString('base64')));

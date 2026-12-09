@@ -312,7 +312,7 @@ const STUDIO_THUMBNAILS = {
   storyboard: '/thumbnails/studios/storyboard.webp',
   effects: '/thumbnails/studios/effects.webp',
   edit: '/thumbnails/studios/edit.webp',
-  'muapi-studio': '/thumbnails/studios/muapi-studio.webp',
+  'muapi-studio': '/thumbnails/studios/smartvid-studio.webp',
   'smart-video-studio': '/thumbnails/studios/smart-video-studio.webp',
   upscale:'/thumbnails/studios/upscale.webp',
   character: '/thumbnails/studios/character.webp',
