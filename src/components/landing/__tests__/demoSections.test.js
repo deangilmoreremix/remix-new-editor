@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.js';
+import { createDemoPlayer, tourFor, reelFor, formatDuration } from '../common/demoPlayer.js';
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
 import { FeaturesSection } from '../sections/FeaturesSection.jsx';
@@ -65,6 +65,28 @@ describe('landing demo sections', () => {
     expect(picks()[0].getAttribute('aria-pressed')).toBe('false');
     expect(s.querySelector('[data-demo-guide]').getAttribute('href')).toMatch(/^\/studios\/.+\/$/);
     expect(s.querySelector('[data-demo-player] video')).toBeNull();
+  });
+
+  it('builds reel URLs and returns null for a studio with no reel', () => {
+    expect(reelFor('cinema-studio').mp4).toBe('/guide-reels/cinema-studio.mp4');
+    expect(reelFor('cinema-studio').poster).toBe('/guide-reels/cinema-studio.poster.webp');
+    expect(reelFor('smartagentsdr')).toBeNull();
+  });
+
+  it('Studio Demos plays the reel first and lets the visitor switch to the narrated tour', () => {
+    const s = StudioDemosSection();
+    const modeBox = s.querySelector('[data-demo-mode]');
+    expect(modeBox.hidden).toBe(false);
+    const btn = (m) => s.querySelector(`[data-demo-mode-btn="${m}"]`);
+    expect(btn('reel').getAttribute('aria-pressed')).toBe('true');
+    s.querySelector('[data-demo-player] button').click();
+    expect(s.querySelector('[data-demo-player] video').getAttribute('src')).toMatch(/^\/guide-reels\/.+\.mp4$/);
+    btn('tour').click();
+    expect(btn('tour').getAttribute('aria-pressed')).toBe('true');
+    s.querySelector('[data-demo-player] button').click();
+    const v = s.querySelector('[data-demo-player] video');
+    expect(v.getAttribute('src')).toMatch(/\/tour\.mp4$/);
+    expect(v.querySelector('track[kind="captions"]')).not.toBeNull();
   });
 
   it('Studio Demos makes every tour reachable through the All and category tabs', () => {
