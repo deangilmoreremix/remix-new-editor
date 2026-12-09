@@ -269,6 +269,10 @@
     {
       "question": "Will the AI send messages on its own?",
       "answer": "Drafted replies wait for your approval; campaign steps send on the schedule you set."
+    },
+    {
+      "question": "Where is the SmartAgentSDR documentation?",
+      "answer": "Click SmartAgentSDR Help at the top right of the SmartAgentSDR page (#/agentsdr), or open /smartagentsdr-help/. It has Guides (leads, tables and enrichment, email, LinkedIn, WhatsApp, the AI CRM, analytics and workspace settings), Self-hosting and Developers tabs, and a search box. Anyone can read it, with or without the plan."
     }
   ],
   "glossary": {
@@ -305,7 +309,8 @@
   "sourceFiles": [
     "src/components/AgentSDRPage.js",
     "apps/agentsdr/README.md",
-    "docs/SMARTAGENTSDR_FEATURES.md"
+    "docs/SMARTAGENTSDR_FEATURES.md",
+    "apps/smartagentsdr-help/build.mjs"
   ],
   "verification": {
     "status": "tested-locally",

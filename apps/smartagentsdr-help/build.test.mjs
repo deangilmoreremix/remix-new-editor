@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const OUT = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "agentsdr-help-"));
+execFileSync("node", [path.join(here, "build.mjs"), OUT], { stdio: "pipe" });
+const HELP = JSON.parse(fs.readFileSync(path.join(here, "help.json"), "utf8")).paths.help;
+const brand = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/brand/brand.json"), "utf8"));
+const docsJson = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/docs/docs.json"), "utf8"));
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+const pages = walk(OUT).filter((f) => f.endsWith("index.html"));
+const navCount = docsJson.navigation.tabs.flatMap((t) => t.groups.flatMap((g) => g.pages)).length;
+const read = (f) => fs.readFileSync(f, "utf8");
+const prose = (h) => h.replace(/<(pre|code|script|footer)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
+
+test("every page in the docs menu is built, plus the landing and about pages", () => assert.equal(pages.length, navCount + 2));
+test("the upstream product name never appears in page prose (attribution lives in the footer and About page)", () => {
+  for (const f of pages.filter((p) => !p.endsWith("about/index.html"))) assert.ok(!new RegExp(`(?<![\\w/.@-])${brand.from}(?![\\w-])`).test(prose(read(f))), f);
+});
+test("the new brand name is used", () => assert.ok(read(path.join(OUT, "quickstart/index.html")).includes(brand.name)));
+test("code, commands and host names keep their original names", () => {
+  const all = pages.map(read).join("\n");
+  assert.ok(/<code[^>]*>[^<]*agentsdr/i.test(all), "identifiers inside code must stay as upstream wrote them");
+  assert.ok(!all.includes(`${brand.name}.example`));
+});
+test("no unconverted MDX components leak into the output", () => {
+  for (const f of pages) assert.ok(!/&lt;\/?(Steps?|Cards?|CardGroup|Accordion|AccordionGroup|Frame|Info|Note|Tip|Warning|Check|Tabs?)\b/.test(read(f)), f);
+});
+test("every internal link resolves to a built page or asset", () => {
+  for (const f of pages) for (const m of read(f).matchAll(/(?:href|src)="(\/smartagentsdr-help\/[^"#]*)/g)) {
+    const p = path.join(OUT, m[1].slice(HELP.length));
+    assert.ok(fs.existsSync(p), `${f} -> ${m[1]}`);
+  }
+});
+test("links to the original website and docs site are gone", () => {
+  for (const f of pages) assert.ok(!/href="https?:\/\/((www|docs)\.)?agentsdr\.ai/.test(read(f)), f);
+});
+test("search index covers every page and carries no upstream name in titles", () => {
+  const idx = JSON.parse(read(path.join(OUT, "assets/search-index.json")));
+  assert.equal(idx.length, navCount);
+  assert.ok(idx.every((p) => !new RegExp(`(?<![\\w/.@-])${brand.from}(?![\\w-])`).test(p.t + p.d)));
+});
+test("images and the film the pages use are shipped; missing upstream images are left out, not broken", () => {
+  assert.ok(fs.existsSync(path.join(OUT, "assets/video/agentsdr-film.mp4")));
+  assert.ok(!/screenshots\/google\//.test(pages.map(read).join("\n")));
+});
