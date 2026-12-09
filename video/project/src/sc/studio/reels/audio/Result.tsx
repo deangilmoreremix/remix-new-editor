@@ -10,12 +10,12 @@ import { BG, CL, LIME, ScreenCrop } from './common';
 // (0.18 + i*0.062 each 0.05, rise 2->0); dot on g .85->1 outBack; 1px-style connector .47->.57 outQuad (here 3px lime), badge .56->.63 scale .8->1.
 const T = 150, SH = 8;
 const COLS = 4, ROWS = 3, TW = 300, TH = 170, GX = 24, GY = 22;
-const GL = (1920 - (COLS * TW + (COLS - 1) * GX)) / 2 - 150, GT = (1080 - (ROWS * TH + (ROWS - 1) * GY)) / 2;
+const GL = (1920 - (COLS * TW + (COLS - 1) * GX)) / 2, GT = (1080 - (ROWS * TH + (ROWS - 1) * GY)) / 2;
 const TARGET = { c: 1, r: 1 };
 type Tile = { file: string; x: number; y: number };
 const TILES: Tile[] = [
   { file: 'waveform-player-and-audio-editor', x: 125, y: 480 }, { file: 'duration', x: 130, y: 490 }, { file: 'style-music', x: 130, y: 150 }, { file: 'overview', x: 108, y: 96 },
-  { file: 'history-and-job-recovery', x: 108, y: 451 }, { file: 'waveform-player-and-audio-editor', x: 125, y: 376 }, { file: 'style-music', x: 130, y: 600 }, { file: 'voice-and-speed-speech', x: 130, y: 470 },
+  { file: 'style-music', x: 130, y: 420 }, { file: 'waveform-player-and-audio-editor', x: 125, y: 376 }, { file: 'style-music', x: 130, y: 600 }, { file: 'audio-upload-and-drag-and-drop', x: 130, y: 560 },
   { file: 'prompt', x: 130, y: 440 }, { file: 'audio-upload-and-drag-and-drop', x: 130, y: 430 }, { file: 'history-and-job-recovery', x: 108, y: 250 }, { file: 'overview', x: 0, y: 55 },
 ];
 const seg = (t: number, a: number, b: number, e: (x: number) => number = (x) => x) => e(Math.min(1, Math.max(0, (t - a) / (b - a))));

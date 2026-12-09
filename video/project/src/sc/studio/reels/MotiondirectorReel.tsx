@@ -22,8 +22,8 @@ const N1: NeonCfg = { n: 1, R: rc(0, 0, 1600, 1000), k: 0.86, hues: LA, seed: 11
 const N2: NeonCfg = { n: 2, R: rc(250, 170, 1430, 620), k: 1.2, flip: -1, hues: AL, seed: 23, cells: [
   { r: rc(250, 170, 1430, 320), land: 0.3, h: 90 }, { r: rc(250, 320, 1430, 510), land: 0.5, h: 84 }, { r: rc(250, 510, 1430, 620), land: 0.72, h: 70 },
 ] };
-const N3: NeonCfg = { n: 3, R: rc(260, 330, 1060, 620), k: 1.7, hues: TL, seed: 37, cells: [
-  { r: rc(260, 330, 1060, 435), land: 0.3, h: 80 }, { r: rc(260, 435, 1060, 495), land: 0.5, h: 84 }, { r: rc(260, 495, 1060, 620), land: 0.72, h: 70 },
+const N3: NeonCfg = { n: 3, R: rc(260, 330, 1110, 620), k: 1.7, hues: TL, seed: 37, cells: [
+  { r: rc(260, 330, 1110, 435), land: 0.3, h: 80 }, { r: rc(260, 435, 1110, 495), land: 0.5, h: 84 }, { r: rc(260, 495, 1110, 620), land: 0.72, h: 70 },
 ] };
 const N4: NeonCfg = { n: 4, R: rc(260, 300, 1100, 520), k: 1.6, flip: -1, hues: PK, seed: 41, cells: [
   { r: rc(260, 300, 1100, 372), land: 0.28, h: 84 }, { r: rc(260, 372, 1100, 438), land: 0.4, h: 80 }, { r: rc(260, 438, 1100, 520), land: 0.62, h: 76 },
@@ -31,17 +31,17 @@ const N4: NeonCfg = { n: 4, R: rc(260, 300, 1100, 520), k: 1.6, flip: -1, hues: 
 const N5: NeonCfg = { n: 5, R: rc(250, 380, 1200, 620), k: 1.55, hues: AL, seed: 53, cells: [
   { r: rc(250, 380, 1200, 432), land: 0.3, h: 70 }, { r: rc(250, 432, 1200, 500), land: 0.46, h: 84 }, { r: rc(250, 500, 1200, 545), land: 0.64, h: 66 }, { r: rc(250, 545, 1200, 620), land: 0.8, h: 66 },
 ] };
-const N7: NeonCfg = { n: 7, R: rc(0, 62, 800, 330), k: 1.5, flip: -1, hues: LA, seed: 67, cells: [
-  { r: rc(0, 62, 75, 330), land: 0.3, h: 80 }, { r: rc(75, 62, 800, 150), land: 0.46, h: 84 }, { r: rc(75, 150, 800, 330), land: 0.7, h: 70 },
+const N7: NeonCfg = { n: 7, R: rc(75, 62, 1200, 320), k: 1.5, flip: -1, hues: LA, seed: 67, cells: [
+  { r: rc(75, 62, 1200, 150), land: 0.3, h: 84 }, { r: rc(75, 150, 1200, 270), land: 0.52, h: 80 }, { r: rc(75, 270, 1200, 320), land: 0.74, h: 66 },
 ] };
 const N9: NeonCfg = { n: 9, R: rc(668, 62, 1600, 350), k: 1.45, hues: TL, seed: 79, cells: [
   { r: rc(668, 62, 1600, 168), land: 0.28, h: 84 }, { r: rc(668, 168, 1265, 350), land: 0.55, h: 76 }, { r: rc(1265, 168, 1600, 350), land: 0.76, h: 70 },
 ] };
 
-const P6: ParkCfg = { n: 6, PX: 700, doc: { R: rc(75, 212, 475, 548), k: 1.7, L0: 300, scroll: 40 }, pills: [
-  { R: rc(232, 780, 1150, 903), k: 1.2, y: 230, radius: 30 }, { R: rc(232, 910, 1150, 968), k: 1.2, y: 440, radius: 30 }, { R: rc(753, 273, 1241, 547), k: 1.0, y: 580, radius: 26 },
+const P6: ParkCfg = { n: 6, PX: 700, doc: { R: rc(75, 232, 475, 548), k: 1.7, L0: 380, scroll: 36 }, pills: [
+  { R: rc(232, 780, 1150, 903), k: 1.2, y: 230, radius: 30 }, { R: rc(232, 910, 1150, 968), k: 1.2, y: 440, radius: 30 }, { R: rc(1268, 175, 1600, 430), k: 1.2, y: 580, radius: 26 },
 ] };
-const P8: ParkCfg = { n: 8, PX: 720, doc: { R: rc(735, 170, 1600, 700), k: 1.2, L0: 120, scroll: 24 }, pills: [
+const P8: ParkCfg = { n: 8, PX: 1010, doc: { R: rc(735, 170, 1600, 700), k: 1.2, L0: 580, scroll: 24 }, pills: [
   { R: rc(476, 77, 570, 110), k: 1.7, y: 250, radius: 30 }, { R: rc(1267, 76, 1450, 111), k: 1.7, y: 420, radius: 30 }, { R: rc(960, 78, 1262, 108), k: 1.7, y: 590, radius: 26 },
 ] };
 

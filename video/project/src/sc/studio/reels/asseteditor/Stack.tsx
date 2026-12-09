@@ -49,6 +49,6 @@ export const Stack: React.FC<{ n: number; file: string; crops: Pt[]; mirror?: bo
 
 // crop origins (css px); the last one carries the lime highlight (checked against the highlight rects of each screenshot)
 export const UPLOAD: Pt[] = [[0, 0], [0, 200], [120, 300], [250, 420], [0, 430], [430, 200], [720, 330], [900, 120], [346, 38]];
-export const TABS: Pt[] = [[0, 300], [0, 0], [200, 200], [100, 420], [300, 520], [430, 120], [720, 330], [720, 520], [720, 60]];
+export const TABS: Pt[] = [[0, 300], [0, 0], [200, 200], [100, 420], [300, 520], [430, 120], [720, 330], [720, 520], [845, 60]];
 export const SIZE: Pt[] = [[300, 60], [0, 120], [0, 330], [200, 430], [560, 330], [720, 150], [720, 600], [720, 250], [720, 360]];
-export const SWAP: Pt[] = [[720, 60], [720, 290], [720, 520], [300, 280], [0, 420], [0, 150], [560, 430], [250, 500], [120, 38]];
+export const SWAP: Pt[] = [[720, 60], [720, 290], [720, 520], [300, 280], [0, 420], [0, 150], [560, 430], [250, 500], [262, 38]];
