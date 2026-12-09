@@ -14,10 +14,26 @@ export const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as 
 export const UW = 2000, UH = 1250;
 export type Rect = { x: number; y: number; w: number; h: number };
 
+/** Patches over residue the masking pass missed (units of the 2000x1250 preview; fill sampled from the same frame). */
+const CHIP = 'linear-gradient(#2c3018,#2c3018)';
+const PATCHES: Record<string, (Rect & { fill: string; r?: number })[]> = {
+  'start-editing': [{ x: 855, y: 747, w: 131, h: 36, fill: '#1c1f0e', r: 18 }],
+  'example-transformations': [
+    { x: 403, y: 566, w: 126, h: 37, fill: '#2c3018', r: 18 }, { x: 855, y: 566, w: 178, h: 37, fill: '#2c3018', r: 18 }, { x: 1305, y: 566, w: 187, h: 37, fill: '#2c3018', r: 18 },
+    { x: 403, y: 749, w: 176, h: 37, fill: '#2c3018', r: 18 }, { x: 855, y: 749, w: 131, h: 37, fill: '#2c3018', r: 18 },
+  ],
+  'powerful-image-editing-cards': [{ x: 741, y: 700, w: 112, h: 30, fill: '#181818' }, { x: 741, y: 733, w: 250, h: 24, fill: '#181818' }],
+  overview: [{ x: 764, y: 298, w: 87, h: 23, fill: 'linear-gradient(90deg,#2b2825,#262421)' }],
+};
+void CHIP;
+
 /** Rect R of the screenshot drawn at scale k (px per unit), clipped. */
 export const Crop: React.FC<{ file: string; R: Rect; k: number; radius?: number; style?: React.CSSProperties }> = ({ file, R, k, radius = 0, style }) => (
   <div style={{ position: 'relative', width: R.w * k, height: R.h * k, overflow: 'hidden', borderRadius: radius, background: '#050505', ...style }}>
     <GuideImg studio={ID} file={file} style={{ position: 'absolute', left: -R.x * k, top: -R.y * k, width: UW * k, height: UH * k, maxWidth: 'none' }} />
+    {(PATCHES[file] ?? []).map((q, i) => (
+      <div key={i} style={{ position: 'absolute', left: (q.x - R.x) * k, top: (q.y - R.y) * k, width: q.w * k, height: q.h * k, background: q.fill, borderRadius: (q.r ?? 0) * k, boxShadow: q.fill.startsWith('linear') ? `0 0 ${6 * k}px ${3 * k}px #2a2724` : undefined }} />
+    ))}
   </div>
 );
 
