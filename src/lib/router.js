@@ -104,6 +104,8 @@ const pageLoaders = {
   personalizer: () => import('../components/Personalizer.js').then(m => m.Personalizer()),
   // Video landing pages are a modal (components/modals/MyVideoPagesModal.js); public pages live at /p/<slug>, mounted from main.js.
   'content-library': () => import('../components/ContentLibraryPage.js').then(m => m.ContentLibraryPage()),
+  // Onboarding funnel for admins: no menu or Apps entry; the server decides who may see it (ADMIN_CLERK_USER_IDS).
+  'admin/onboarding': () => import('../components/AdminOnboardingPage.js').then(m => m.AdminOnboardingPage()),
   'website-builder': () => import('../components/OpenThornStudio.js').then(m => m.OpenThornStudio()),
 
   storyboard: () => import('../components/StoryboardStudio.js').then(m => m.StoryboardStudio()),
@@ -157,6 +159,11 @@ const pageLoaders = {
   'photo-studio': () => import('../components/PhotoStudioPage.js').then(m => m.PhotoStudioPage()),
   'brand-photo-studio': () => import('../components/PhotoStudioPage.js').then(m => m.PhotoStudioPage()),
   animate: () => import('../components/AnimatePage.js').then(m => m.AnimatePage()),
+  // Onboarding is a full page (no side menu), mounted by main.js on load: navigating here from inside the app reloads into it.
+  onboarding: () => {
+    try { window.location.reload(); } catch { /* ignore */ }
+    return Promise.resolve(document.createElement('div'));
+  },
   'media-hub': () => import('../components/MediaHubPage.js').then(m => m.MediaHubPage()),
   // SmartVidDownloader (the vendored VidBee app): same page under its product name.
   smartviddownloader: () => import('../components/MediaHubPage.js').then(m => m.MediaHubPage()),

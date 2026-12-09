@@ -9,12 +9,33 @@
  * is reported as inferred.
  */
 import * as cheerio from 'cheerio'
-import { fetchPageWithFinalUrl, fetchStylesheet } from './discoverAssets'
+import { fetchPageWithFinalUrl, fetchStylesheet, fetchTextFile } from './discoverAssets'
+import { robotsFromResponse, type RobotsRules } from './businessEnrichment/robots'
 import { parseBrandHtml } from './brandStaticScrape'
+import { extractEmbeddedImageUrls, looksJsRendered } from './pageSignals'
 
 export const MAX_SUBPAGES = 4
 const MAX_IMAGES = 40
 const MAX_OFFERINGS = 12
+
+/** Cart, error, pricing-tier and marketing-claim text that sits in headings but is not something the business offers. */
+const NOT_OFFER_PHRASE = /(added to (your )?(cart|bag|basket)|add to (cart|bag|basket)|your (cart|bag|basket)|nothing to see|uh-?oh|oops|page (not found|can.?t be found)|not found|\b404\b|something went wrong|sold out|out of stock|coming soon|free shipping|% off|\bsave \d|risk-?free|cancel anytime|money.?back|no (long-term|credit card|contract)|lock-?in|sign (up|in)|log ?in|subscribe|newsletter|cookie|privacy|terms|frequently asked|\bfaqs?\b|how it works|why (choose|us)|what (we|you)|learn more|read more|get started|view all|shop all|see all)/i
+const PRICING_TIER = /^(free|basic|standard|premium|pro|plus|starter|essentials?|enterprise|business|team|growth|essential|advanced|ultimate)( plan)?$/i
+
+/** Pure: a heading or structured-data name that reads like a product or service, not a sentence, claim or UI message. */
+const FIRST_SECOND_PERSON = /(^|\s)(i|i'm|we|we're|you|you're|your|our|my|us)(\s|['’]|$)/i
+const NOT_A_NAME = /(…|\.\.\.|\bhere (are|is)\b|\b(results?|questions?|information|recalls?|important|guest services|disability|parking|main gate|directions|admission|hours)\b|^(customize|work with|look ?up|get|see|find|learn|build|create|discover|start|try|meet|join)\b|\b\w+(es|s) (the|a|an|your|our|every)\b)/i
+
+export function looksLikeOffering(raw: string): boolean {
+  const t = clean(String(raw || ''))
+  if (t.length < 3 || t.length > 60) return false
+  if (/[.!?:]$/.test(t)) return false // sentences and questions
+  if (t.split(' ').length > 7) return false
+  if (FIRST_SECOND_PERSON.test(t) || NOT_A_NAME.test(t)) return false // reads as a sentence, a message or site furniture
+  if ((t.match(/,/g) || []).length >= 2) return false // a list of claims, not a name
+  if (NOT_OFFER_PHRASE.test(t) || PRICING_TIER.test(t)) return false
+  return true
+}
 const MAX_TESTIMONIALS = 4
 
 export type PageKind = 'home' | 'about' | 'products' | 'services' | 'reviews' | 'team' | 'contact'
@@ -26,6 +47,7 @@ const KINDS: { kind: PageKind; re: RegExp }[] = [
   { kind: 'services', re: /\b(services?|what[-_ ]we[-_ ]do|solutions|treatments|offerings|specialt(y|ies))\b/i },
   { kind: 'reviews', re: /\b(reviews?|testimonials?|case[-_ ]stud(y|ies)|customers|results)\b/i },
   { kind: 'team', re: /\b(team|our[-_ ]people|staff|meet|crew)\b/i },
+  { kind: 'contact', re: /\b(contact|contact[-_ ]us|find[-_ ]us|locations?|visit[-_ ]us|directions)\b/i },
 ]
 const SKIP_PATH = /\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|docx?|xlsx?)$|\/(cart|checkout|login|log-in|signin|sign-in|account|privacy|terms|cookie|careers?|jobs|blog|news|press|wp-admin|wp-login)\b/i
 
@@ -87,6 +109,108 @@ export function inferTone(text: string): { toneOfVoice: string[]; brandPersonali
   return { toneOfVoice: scored.map((t) => t.tone), brandPersonality: scored.map((t) => PERSONALITY[t.tone]) }
 }
 
+// ── JSON-LD facts (the site's own structured data) ───────────────────────────────────────────────────────────
+export interface OrgFacts {
+  socials: string[]
+  phone: string
+  email: string
+  address: string
+  foundedYear: string
+}
+export interface LdFacts { offerings: string[]; testimonials: string[]; org: OrgFacts }
+
+const SOCIAL_HOST = /(^|\.)(facebook|instagram|twitter|x|linkedin|youtube|tiktok|pinterest|threads|github|vimeo|snapchat)\.(com|net)$/i
+const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null ? [] : [v])
+const text1 = (v: unknown): string => (typeof v === 'string' ? clean(v) : typeof v === 'object' && v && typeof (v as any).name === 'string' ? clean((v as any).name) : '')
+const hasType = (node: any, ...types: string[]) => asArray(node?.['@type']).some((t) => types.includes(String(t)))
+
+function flattenLd(input: unknown, out: any[] = []): any[] {
+  for (const n of asArray(input)) {
+    if (!n || typeof n !== 'object') continue
+    out.push(n)
+    flattenLd((n as any)['@graph'], out)
+    for (const k of ['itemListElement', 'hasOfferCatalog', 'makesOffer', 'review', 'offers', 'itemOffered', 'mainEntity', 'contactPoint']) flattenLd((n as any)[k], out)
+  }
+  return out
+}
+
+/** Pure: offerings, customer reviews and organisation details the site declares in its own JSON-LD. */
+export function extractJsonLdFacts(html: string): LdFacts {
+  const $ = cheerio.load(html)
+  const nodes: any[] = []
+  $('script[type="application/ld+json"]').each((_i, el) => {
+    try { flattenLd(JSON.parse($(el).contents().text() || 'null'), nodes) } catch { /* invalid JSON-LD: skip */ }
+  })
+  const offerings: string[] = []
+  const testimonials: string[] = []
+  const org: OrgFacts = { socials: [], phone: '', email: '', address: '', foundedYear: '' }
+  const addOffer = (name: string) => { if (name.length >= 3 && name.length <= 90 && !offerings.includes(name)) offerings.push(name) }
+  for (const n of nodes) {
+    if (hasType(n, 'Product', 'Service', 'Course', 'SoftwareApplication')) addOffer(text1(n.name))
+    if (hasType(n, 'Review')) {
+      const body = clean(String(n.reviewBody || ''))
+      const who = text1(n.author)
+      if (body.length >= 20 && body.length <= 280 && !SELF_VOICE.test(body)) {
+        const q = who ? `${body} — ${who}` : body
+        if (!testimonials.includes(q)) testimonials.push(q)
+      }
+    }
+    if (hasType(n, 'ContactPoint')) {
+      if (!org.phone && typeof n.telephone === 'string') org.phone = clean(n.telephone).slice(0, 30)
+      const mail = typeof n.email === 'string' ? n.email.replace(/^mailto:/i, '') : ''
+      if (!org.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) org.email = mail.slice(0, 80)
+    }
+    if (hasType(n, 'Organization', 'LocalBusiness', 'Corporation', 'WebSite', 'Person') || asArray(n['@type']).some((t) => /Business|Store|Restaurant|Organization/.test(String(t)))) {
+      for (const u of asArray(n.sameAs)) {
+        try {
+          const url = new URL(String(u))
+          if (/^https?:$/.test(url.protocol) && SOCIAL_HOST.test(url.hostname) && !org.socials.includes(url.href)) org.socials.push(url.href)
+        } catch { /* skip */ }
+      }
+      if (!org.phone && typeof n.telephone === 'string') org.phone = clean(n.telephone).slice(0, 30)
+      if (!org.email && typeof n.email === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n.email.replace(/^mailto:/i, ''))) org.email = n.email.replace(/^mailto:/i, '').slice(0, 80)
+      if (!org.address && n.address) {
+        const a = n.address
+        org.address = typeof a === 'string' ? clean(a).slice(0, 160)
+          : clean([a.streetAddress, a.addressLocality, a.addressRegion, a.postalCode, typeof a.addressCountry === 'string' ? a.addressCountry : ''].filter((x) => typeof x === 'string' && x).join(', ')).slice(0, 160)
+      }
+      if (!org.foundedYear && n.foundingDate) { const y = String(n.foundingDate).match(/\b(1[89]\d\d|20\d\d)\b/); if (y) org.foundedYear = y[1] }
+    }
+  }
+  org.socials = org.socials.slice(0, 8)
+  return { offerings: offerings.slice(0, 10), testimonials: testimonials.slice(0, 5), org }
+}
+
+// ── Contact details from plain page markup (tel: / mailto: links, microdata, <address>) ────────────────────
+const siteDomain = (u: string) => { try { return stripWww(new URL(u).hostname).split('.').slice(-2).join('.') } catch { return '' } }
+const BAD_EMAIL = /(no-?reply|donotreply|do-not-reply|sentry|wixpress|example\.|@2x|\.(png|jpe?g|gif|svg|webp)$|^(u00|x)[0-9a-f]{4})/i
+
+/** Pure: the phone, email and address a site shows as plain contact links and markup. Only an email on the site's own domain counts. */
+export function extractContactFacts(html: string, pageUrl: string): Partial<OrgFacts> {
+  const $ = cheerio.load(html)
+  const out: Partial<OrgFacts> = {}
+  const own = siteDomain(pageUrl)
+  const tel = $('a[href^="tel:" i]').toArray().map((el) => decodeURIComponent(($(el).attr('href') || '').replace(/^tel:/i, '')).trim())
+    .concat($('[itemprop="telephone"]').toArray().map((el) => clean($(el).attr('content') || $(el).text())))
+  for (const t of tel) {
+    const digits = t.replace(/\D/g, '')
+    if (digits.length >= 7 && digits.length <= 15 && /^[+\d\s().-]+$/.test(t)) { out.phone = t.slice(0, 30); break }
+  }
+  const mails = $('a[href^="mailto:" i]').toArray().map((el) => decodeURIComponent(($(el).attr('href') || '').replace(/^mailto:/i, '').split('?')[0]).trim().toLowerCase())
+    .concat($('[itemprop="email"]').toArray().map((el) => clean($(el).attr('content') || $(el).text()).toLowerCase()))
+  for (const m of mails) {
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) && !BAD_EMAIL.test(m) && own && m.split('@')[1].endsWith(own)) { out.email = m.slice(0, 80); break }
+  }
+  const street = clean($('[itemprop="streetAddress"]').first().text())
+  if (street) {
+    out.address = clean([street, $('[itemprop="addressLocality"]').first().text(), $('[itemprop="addressRegion"]').first().text(), $('[itemprop="postalCode"]').first().text()].filter(Boolean).join(', ')).slice(0, 160)
+  } else {
+    const a = clean($('address').first().text())
+    if (a.length >= 10 && a.length <= 160 && /\d/.test(a)) out.address = a
+  }
+  return out
+}
+
 // ── Page facts ──────────────────────────────────────────────────────────────────────────────────────────────
 export interface PageFacts {
   url: string
@@ -98,6 +222,7 @@ export interface PageFacts {
   images: string[]
   fonts: string[]
   styleLinks: string[]
+  ld: LdFacts
 }
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -114,6 +239,11 @@ const CHROME = 'nav, header, footer, aside, form, [role="navigation"], [role="ba
 /** Pure: headings, testimonial quotes, copy, images, fonts and stylesheet links of one page. */
 export function extractPageFacts(html: string, pageUrl: string, kind: PageKind): PageFacts {
   const parsed = parseBrandHtml(html, pageUrl)
+  const ld = extractJsonLdFacts(html)
+  const contact = extractContactFacts(html, pageUrl) // plain links and markup fill what the structured data did not say
+  ld.org.phone ||= contact.phone || ''
+  ld.org.email ||= contact.email || ''
+  ld.org.address ||= contact.address || ''
   const $ = cheerio.load(html)
   const styleLinks: string[] = []
   $('link[rel~="stylesheet"][href]').each((_i, el) => {
@@ -143,7 +273,7 @@ export function extractPageFacts(html: string, pageUrl: string, kind: PageKind):
     const t = clean($(el).text())
     if (t.length >= 3 && t.length <= 90 && !GENERIC_HEADING.test(t) && !CTA_HEADING.test(t) && !NOT_AN_OFFER.test(t) && !headings.includes(t)) headings.push(t)
   })
-  return { url: pageUrl, kind, title: parsed.title, headings: headings.slice(0, 30), quotes: quotes.slice(0, 8), text: parsed.bodyText, images: parsed.images, fonts: parsed.fonts, styleLinks: styleLinks.slice(0, 12) }
+  return { url: pageUrl, kind, title: parsed.title, headings: headings.slice(0, 30), quotes: quotes.slice(0, 8), text: parsed.bodyText, images: [...new Set([...parsed.images, ...extractEmbeddedImageUrls(html, pageUrl, 24).map((e) => e.url)])], fonts: parsed.fonts, styleLinks: styleLinks.slice(0, 12), ld }
 }
 
 export interface BrandProfile {
@@ -155,8 +285,12 @@ export interface BrandProfile {
   offerings: string[]
   testimonials: string[]
   images: string[]
+  /** Details the site declares about itself in structured data: social profiles, phone, email, address, founding year. */
+  org: OrgFacts
   /** Which parts were reported by the site and which were inferred. */
   inferred: string[]
+  /** True when the home page is mostly an empty JavaScript shell, so only part of the site could be read. */
+  jsRendered: boolean
 }
 
 const GENERIC_FONT = /^(serif|sans[- ]serif|monospace|cursive|system-ui|ui[- ]sans[- ]serif|ui[- ]serif|-apple-system|blinkmacsystemfont|segoe ui|helvetica( neue)?|arial|times( new roman)?|georgia|verdana|tahoma|courier( new)?|roboto|inherit)$/i
@@ -221,7 +355,7 @@ export function pickStylesheets(links: string[], siteUrl: string): string[] {
 }
 
 /** Pure: merge the facts of every page read into one profile. */
-export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = []): BrandProfile {
+export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = [], jsRendered = false): BrandProfile {
   const fonts: string[] = []
   for (const f of [...cssFonts, ...pages.flatMap((p) => p.fonts)]) {
     const raw = rawFontName(f)
@@ -234,26 +368,56 @@ export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = []): 
   const tone = inferTone(copy)
   const about = pages.find((p) => p.kind === 'about')
   const aboutText = about ? about.text.slice(0, 600) : ''
-  const offerings = [...new Set(pages.filter((p) => p.kind === 'products' || p.kind === 'services').flatMap((p) => p.headings))].slice(0, MAX_OFFERINGS)
-  const testimonials = [...new Set(pages.flatMap((p) => p.quotes))].slice(0, MAX_TESTIMONIALS)
+  const ldOf = (p: PageFacts): LdFacts => p.ld || { offerings: [], testimonials: [], org: { socials: [], phone: '', email: '', address: '', foundedYear: '' } }
+  const offerings = [...new Set([...pages.flatMap((p) => ldOf(p).offerings), ...pages.filter((p) => p.kind === 'products' || p.kind === 'services').flatMap((p) => p.headings)].filter(looksLikeOffering))].slice(0, MAX_OFFERINGS)
+  const testimonials = [...new Set([...pages.flatMap((p) => ldOf(p).testimonials), ...pages.flatMap((p) => p.quotes)])].slice(0, MAX_TESTIMONIALS)
+  const org: OrgFacts = { socials: [], phone: '', email: '', address: '', foundedYear: '' }
+  for (const p of pages) {
+    const o = ldOf(p).org
+    for (const u of o.socials) if (!org.socials.includes(u)) org.socials.push(u)
+    org.phone ||= o.phone; org.email ||= o.email; org.address ||= o.address; org.foundedYear ||= o.foundedYear
+  }
+  org.socials = org.socials.slice(0, 8)
   const images = [...new Set(pages.flatMap((p) => p.images))].slice(0, MAX_IMAGES)
   return {
     pages: pages.map((p) => ({ url: p.url, kind: p.kind, title: p.title })),
-    fonts, ...tone, aboutText, offerings, testimonials, images,
+    fonts, ...tone, aboutText, offerings, testimonials, images, org,
     inferred: tone.toneOfVoice.length ? ['toneOfVoice', 'brandPersonality'] : [],
+    jsRendered,
   }
 }
 
+/** Thrown when the site's robots.txt asks automated tools not to read it. */
+export class RobotsBlockedError extends Error {
+  constructor() { super('robots.txt disallows automated reading'); this.name = 'RobotsBlockedError' }
+}
+
+const ROBOTS_AGENT = 'OpenHiggsBoltBot'
+
+/** The site's robots.txt rules. Unreachable or a server error means "do not read" (the polite default). */
+async function readRobots(origin: string, deadlineAt: number): Promise<RobotsRules> {
+  const r = await fetchTextFile(`${origin}/robots.txt`, deadlineAt)
+  return robotsFromResponse(r.status, r.body, ROBOTS_AGENT)
+}
+
+const pathOf = (u: string) => { try { const x = new URL(u); return x.pathname + x.search } catch { return '/' } }
+
 /** Reads the home page and up to MAX_SUBPAGES of the site's own pages. Null when the home page cannot be read. */
 export async function crawlBrandSite(rawUrl: string, deadlineAt: number): Promise<BrandProfile | null> {
+  let origin = ''
+  try { origin = new URL(rawUrl).origin } catch { return null }
+  const rules = await readRobots(origin, deadlineAt)
+  if (rules.status === 'disallow-all' || !rules.isAllowed(pathOf(rawUrl) || '/')) throw new RobotsBlockedError()
   const home = await fetchPageWithFinalUrl(rawUrl, deadlineAt)
   if (!home) return null
   const facts: PageFacts[] = [extractPageFacts(home.html, home.finalUrl, 'home')]
-  const links = pickSubpageLinks(home.html, home.finalUrl)
+  const links = pickSubpageLinks(home.html, home.finalUrl).filter((l) => rules.isAllowed(pathOf(l.url)))
   const pages = await Promise.all(links.map((l) => fetchPageWithFinalUrl(l.url, deadlineAt).then((p) => (p ? { p, l } : null)).catch(() => null)))
   for (const got of pages) if (got) facts.push(extractPageFacts(got.p.html, got.p.finalUrl, got.l.kind))
   // Fonts usually live in external stylesheets, so read a few (home page links, the site's own first).
   const sheets = await Promise.all(pickStylesheets(facts[0].styleLinks, home.finalUrl).map((u) => fetchStylesheet(u, deadlineAt).catch(() => null)))
   const cssFonts = [...new Set(sheets.flatMap((css) => (css ? fontsFromCss(css) : [])))]
-  return buildBrandProfile(facts, cssFonts)
+  let jsRendered = false
+  try { jsRendered = looksJsRendered(home.html).jsRendered } catch { jsRendered = false }
+  return buildBrandProfile(facts, cssFonts, jsRendered)
 }

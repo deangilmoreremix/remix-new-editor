@@ -224,6 +224,11 @@ export default async function LandingPage() {
     container.appendChild(agency);
     container.appendChild(offer);
     container.appendChild(finalCTA);
+    // Expandable personalize sidebar on every demo template card (additive; opt out with data-no-personalize).
+    // Lazy and best-effort: the landing page works without it.
+    import('../demos/personalizeRails.js')
+      .then((m) => m.startPersonalizeRails())
+      .catch((err) => console.warn('[Landing] Personalize sidebars failed to load:', err));
   } catch (error) {
     console.error('Error rendering landing page:', error);
     container.innerHTML = `
