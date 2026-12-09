@@ -53,7 +53,7 @@ export const Chips: React.FC<{ i: number; file: string; tiles: Tile[]; sel: numb
           </div>
         );
       })}
-      <div style={{ position: 'absolute', left: 960 - fw / 2, top: 640, width: fw, height: fh, opacity: capShow, WebkitMaskImage: `linear-gradient(90deg,#000 ${sweep * 110 - 10}%,transparent ${sweep * 110 + 10}%)`, maskImage: `linear-gradient(90deg,#000 ${sweep * 110 - 10}%,transparent ${sweep * 110 + 10}%)` }}>
+      <div style={{ position: 'absolute', left: 960 - fw / 2, top: 640, width: fw, height: fh, borderRadius: 16, boxShadow: '0 0 0 2px rgba(255,255,255,.14)', opacity: capShow, WebkitMaskImage: `linear-gradient(90deg,#000 ${sweep * 110 - 10}%,transparent ${sweep * 110 + 10}%)`, maskImage: `linear-gradient(90deg,#000 ${sweep * 110 - 10}%,transparent ${sweep * 110 + 10}%)` }}>
         <View file={file} x={formula[0]} y={formula[1]} w={formula[2]} h={formula[3]} s={fs} />
       </div>
       <Pill i={i} />

@@ -18,7 +18,7 @@ export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
  * Patches over leftovers the masking pass missed. Rects are [x0, y0, x1, y1] in the 2000x1250 preview space of the
  * 2880x1800 texture (x0.72 = css px of the 1440x900 draw); fill is sampled from the same frame.
  */
-type Patch = { r: [number, number, number, number]; fill: string };
+type Patch = { r: [number, number, number, number]; fill: string; cloneDy?: number }; // cloneDy: fill with the same texture shifted by dy (preview px)
 const COUNTS_A: Patch[] = [ // " . N" beside the filter chips (All / Images / Videos / Audio), steps with the wider "0" chips
   { r: [177, 394, 199, 416], fill: '#050505' }, { r: [308, 394, 334, 416], fill: '#050505' },
   { r: [448, 394, 474, 416], fill: '#050505' }, { r: [579, 394, 605, 416], fill: '#050505' },
@@ -30,7 +30,7 @@ const COUNTS_B: Patch[] = [
 const PATCHES: Record<string, Patch[]> = {
   overview: COUNTS_A,
   'filters-and-counts': COUNTS_B,
-  'search-and-sort': [...COUNTS_B, { r: [1521, 535, 1668, 570], fill: '#0e0c14' }],
+  'search-and-sort': [...COUNTS_B, { r: [1480, 528, 1668, 572], fill: '#0e0c14' }, { r: [1668, 535, 1800, 570], fill: '#0e0c14', cloneDy: -36 }],
   preview: [{ r: [913, 851, 1022, 890], fill: '#030303' }],
   'quick-actions': [...COUNTS_B, { r: [150, 703, 232, 724], fill: '#1e1f22' }],
   'uploads-and-use-in-studio': COUNTS_B,
@@ -41,7 +41,9 @@ export const Shot: React.FC<{ file: string; style?: React.CSSProperties; childre
   <div style={{ position: 'relative', width: 1440, height: 900, ...style }}>
     <GuideImg studio={ID} file={file} />
     {(PATCHES[file] ?? []).map((p, i) => (
-      <div key={i} style={{ position: 'absolute', left: p.r[0] * 0.72, top: p.r[1] * 0.72, width: (p.r[2] - p.r[0]) * 0.72, height: (p.r[3] - p.r[1]) * 0.72, background: p.fill }} />
+      <div key={i} style={{ position: 'absolute', left: p.r[0] * 0.72, top: p.r[1] * 0.72, width: (p.r[2] - p.r[0]) * 0.72, height: (p.r[3] - p.r[1]) * 0.72, background: p.fill, overflow: 'hidden' }}>
+        {p.cloneDy ? <GuideImg studio={ID} file={file} style={{ position: 'absolute', left: -p.r[0] * 0.72, top: -(p.r[1] + p.cloneDy) * 0.72 }} /> : null}
+      </div>
     ))}
     {children}
   </div>
