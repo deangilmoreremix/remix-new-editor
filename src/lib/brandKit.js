@@ -165,19 +165,20 @@ export function buildBrandBrief(brand, target = 'video', options = {}) {
   if (!facts) return null;
   const base = buildBrandAdPlan(brand, options);
   const { name } = facts;
-  const what = str(brand.productService) || str(brand.industry) || 'the business';
+  const what = str(brand.productService) || str(brand.industry);
+  const withWhat = what ? `, ${what}` : '';
   const colors = uniq([...(brand.primaryColors || []), ...(brand.secondaryColors || [])]).slice(0, 4);
   const tone = brand.toneOfVoice?.length ? ` The feeling is ${brand.toneOfVoice.join(', ')}.` : '';
   const offer = str(brand.offer) || str(brand.keyMessages?.[0]);
   const cta = str(brand.callToAction) || (brand.website ? `Visit ${hostOf(brand.website)}` : '');
   if (target === 'cinema') {
-    return { ...base, prompt: `A cinematic hero shot for ${name}, ${what}. Real camera, shallow depth of field, natural light, premium commercial look; the subject true to the supplied brand image.${colors.length ? ` Color palette inspired by ${colors.join(', ')}.` : ''}${tone}`, duration: undefined };
+    return { ...base, prompt: `A cinematic hero shot for ${name}${withWhat}. Real camera, shallow depth of field, natural light, premium commercial look; the subject true to the supplied brand image.${colors.length ? ` Color palette inspired by ${colors.join(', ')}.` : ''}${tone}`, duration: undefined };
   }
   if (target === 'storyboard') {
     const feature = (brand.offerings || []).slice(0, 2);
     const proof = str(brand.testimonials?.[0]);
     return { ...base, prompt: [
-      `A ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} promo for ${name} (${what}) in 5 scenes:`,
+      `A ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} promo for ${name}${what ? ` (${what})` : ''} in 5 scenes:`,
       `1) A hook that shows the problem or desire. 2) ${feature[0] ? `Show ${feature[0]}.` : 'Show the product or service in action.'} 3) ${feature[1] ? `Show ${feature[1]}.` : 'Show the result.'}`,
       proof ? `4) A customer moment: "${proof.slice(0, 120)}".` : '4) A happy customer moment.',
       `5) ${offer ? `${offer}. ` : ''}End on the logo and "${cta || name}".${tone}`,
@@ -185,7 +186,7 @@ export function buildBrandBrief(brand, target = 'video', options = {}) {
   }
   if (target === 'video-agent') {
     return { ...base, prompt: [
-      `Create a ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} animated promo for ${name} (${what}).`,
+      `Create a ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} animated promo for ${name}${what ? ` (${what})` : ''}.`,
       colors.length && `Use exactly these brand colors: ${colors.join(', ')}.`,
       brand.fonts?.length && `Use ${brand.fonts.slice(0, 2).join(' and ')} for text.`,
       offer && `Headline: ${offer}.`,

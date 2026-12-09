@@ -6,6 +6,9 @@
 // the onboarding: image and video use the shared studio prefill, the others a one-shot browser note applied when the
 // studio is on screen (app:route-ready).
 import { stageStudioPrefill } from '../studioPrefill.js';
+import { listBrandKits } from '../brandKitStore.js';
+import { buildBrandBrief, hostOf } from '../brandKit.js';
+import { normalizeWebsite } from './store.js';
 
 const NOTE_KEY = 'smartvideo-onboarding-sample';
 const NOTE_TTL_MS = 10 * 60 * 1000;
@@ -26,7 +29,16 @@ const BUILDERS = {
 export const samplePromptRoutes = () => Object.keys(BUILDERS);
 
 /** The sample prompt for a studio route, or '' when that studio has no prompt box. company is optional. */
-export function samplePromptFor(route, { company = '' } = {}) {
+export function samplePromptFor(route, { company = '', website = '' } = {}, { kits = listBrandKits } = {}) {
+  // Video and Cinema: when the person's website already became a Brand Kit, use its real brief instead of a generic line.
+  if (route === 'video' || route === 'cinema') {
+    try {
+      const host = hostOf(normalizeWebsite(website) || '');
+      const kit = host && kits().find((k) => hostOf(k.url) === host);
+      const brief = kit && buildBrandBrief(kit, route);
+      if (brief?.prompt) return brief.prompt;
+    } catch { /* fall back to the generic prompt */ }
+  }
   const build = BUILDERS[route];
   if (!build) return '';
   return build(clean(company) || 'your business');

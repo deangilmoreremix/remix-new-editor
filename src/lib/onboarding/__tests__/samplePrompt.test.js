@@ -51,3 +51,22 @@ describe('sample prompts', () => {
     expect(st.getItem('smartvideo-onboarding-sample')).toBeNull();
   });
 });
+
+describe('brand kit brief in the sample prompt', () => {
+  const kit = { id: 'k', url: 'https://acme-plumbing.com/', brandName: 'Acme Plumbing', industry: 'plumbing', primaryColors: ['#112233'], offerings: ['Drain cleaning'] };
+  it('uses the real brief for video and cinema when the website already has a kit', () => {
+    const video = samplePromptFor('video', { company: 'Acme', website: 'acme-plumbing.com' }, { kits: () => [kit] });
+    expect(video).toContain('Acme Plumbing');
+    expect(video).toContain('Drain cleaning');
+    expect(samplePromptFor('cinema', { website: 'https://www.acme-plumbing.com' }, { kits: () => [kit] })).toContain('cinematic hero shot for Acme Plumbing');
+  });
+  it('falls back to the generic prompt with no kit, another site, or another studio', () => {
+    expect(samplePromptFor('video', { company: 'Acme', website: 'acme-plumbing.com' }, { kits: () => [] })).toContain('Acme');
+    expect(samplePromptFor('video', { company: 'Zed', website: 'zed.com' }, { kits: () => [kit] })).toContain('Zed');
+    expect(samplePromptFor('image', { company: 'Acme', website: 'acme-plumbing.com' }, { kits: () => [kit] })).toContain('product shot for Acme');
+  });
+  it('does not write a placeholder when the kit has no industry', () => {
+    const bare = { id: 'b', url: 'https://bare.com/', brandName: 'Bare' };
+    expect(samplePromptFor('cinema', { website: 'bare.com' }, { kits: () => [bare] })).not.toMatch(/the business/);
+  });
+});

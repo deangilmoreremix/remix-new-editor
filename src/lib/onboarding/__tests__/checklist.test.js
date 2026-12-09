@@ -60,7 +60,8 @@ describe('checklist actions, visibility and dismissal', () => {
     expect(checklistAction('first-result', 'u1', st)).toEqual({ kind: 'route', route: 'image' });
     st.setItem('smartvideo-app-onboarding-v1:u1', JSON.stringify({ step: 6, tools: ['avatar'], primaryTool: 'avatar' }));
     expect(checklistAction('first-result', 'u1', st)).toEqual({ kind: 'route', route: 'avatar' });
-    expect(checklistAction('brand', 'u1', st)).toEqual({ kind: 'route', route: 'brand' });
+    expect(checklistAction('brand', 'u1', st, { kits: () => [] })).toEqual({ kind: 'route', route: 'find-my-brand' });
+    expect(checklistAction('brand', 'u1', st, { kits: () => [{ id: 'k' }] })).toEqual({ kind: 'route', route: 'brand' });
     expect(checklistAction('publish', 'u1', st)).toEqual({ kind: 'route', route: 'video-pages' });
   });
   it('shows only after the onboarding was finished or skipped, until all done or hidden', () => {

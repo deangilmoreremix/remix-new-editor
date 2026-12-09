@@ -44,10 +44,15 @@ export function checklistState(uid, { keys = apiKeyManager, storage = globalThis
 }
 
 /** Where each item takes you: { kind: 'settings' } or { kind: 'route', route }. */
-export function checklistAction(id, uid, storage = globalThis.localStorage) {
+export function checklistAction(id, uid, storage = globalThis.localStorage, { kits = listBrandKits } = {}) {
   if (id === 'key') return { kind: 'settings' };
   if (id === 'first-result') return { kind: 'route', route: getFavorites(uid, storage)[0] || 'image' };
-  if (id === 'brand') return { kind: 'route', route: 'brand' };
+  if (id === 'brand') {
+    // No kit yet (the website was skipped or could not be read): the free Find My Brand is the quickest way to make one.
+    let have = false;
+    try { have = kits().length > 0; } catch { have = false; }
+    return { kind: 'route', route: have ? 'brand' : 'find-my-brand' };
+  }
   return { kind: 'route', route: 'video-pages' };
 }
 
