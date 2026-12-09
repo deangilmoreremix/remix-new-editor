@@ -161,6 +161,12 @@ export async function voiceFromCache(draft, line, make, { max = MAX_CONTACTS + 1
   return { ...made, reused: false };
 }
 
+/** A greeting voiced earlier (same voice, language and words) -> { url, duration }, or null. Never makes a request. */
+export function cachedVoice(draft, line) {
+  const hit = draft.voiceCache?.[JSON.stringify(speakRequest(draft, line))];
+  return hit && typeof hit.url === 'string' && hit.url && !hit.url.startsWith('blob:') ? { url: hit.url, duration: hit.duration } : null;
+}
+
 /** The three kinds of dynamic video (Create Dynamic Videos), with the greeting each starts with. */
 export const DYNAMIC_KINDS = Object.freeze([
   { id: 'variables', title: 'Multiple variables', text: 'The greeting says several details, like their name and company.', greeting: 'Hi {{firstname}}, I made this for {{company}}!' },

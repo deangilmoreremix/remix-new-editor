@@ -42,9 +42,10 @@ import {
   buildCampaignProject, campaignLinks, siteKey, sitesToCapture, calendarEmbedUrl,
   SITE_ERROR, siteErrorFor, MISSING_MODES, onMissingOf, siteStatus, backgroundProblems,
   usesBackground, fallbackShotFor, backgroundShotFor, contactProfileFor, addressesToCapture, mapKey,
-  saveToLibrary, listLibrary, libraryDraft, newDynamicVideo, cleanPage, DYNAMIC_KINDS, voiceFromCache,
+  saveToLibrary, listLibrary, libraryDraft, newDynamicVideo, cleanPage, DYNAMIC_KINDS, voiceFromCache, cachedVoice,
   BUBBLE_CORNERS, bubbleOf, cardSide, cardTheme,
 } from '../lib/outreach/draft.js';
+import { failedProspects, retryPlan, mergeRetriedLinks, retryCostMessage } from '../lib/outreach/prospectRetry.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -993,31 +994,53 @@ export function OutreachStudio() {
   const card_ = (...a) => card(...a);
 
   // What did not work in a generation, and a way to run it again. Nothing paid runs without the usual confirmation.
+  // One entry per prospect (a prospect with a website problem and a lip-sync problem is one row).
   function attentionList() {
-    const out = [];
-    // A website capture error only matters while the campaign uses website backgrounds.
-    const usesSites = draft.background?.mode === 'website';
-    (usesSites ? draft.contacts : []).forEach((c) => {
-      const k = c.website ? siteKey(c.website) : '';
-      const e = k && draft.siteErrors?.[k];
-      if (e) out.push({ name: [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email || 'Prospect', reason: String(e) });
-    });
-    (draft.campaign?.links || []).forEach((l) => { if (l.lipsyncError) out.push({ name: l.name || 'Prospect', reason: String(l.lipsyncError) }); });
-    return out;
+    return failedProspects(draft).map((f) => ({ contactId: f.contactId, name: f.name, reason: f.reasons.join('; '), kinds: f.kinds }));
   }
+
+  // Try ONE prospect again, on its own: their website is captured again (free) and/or their lip-sync is made again (one paid
+  // request, asked first). Every other prospect's link, thumbnail and result stays exactly as it was; only their thumbnail is remade.
+  async function retryProspect(contactId) {
+    if (busy) return;
+    const plan = retryPlan(draft, contactId);
+    if (!plan) { notice = 'There is nothing to try again for this prospect.'; render(); return; }
+    const c = draft.contacts.find((x) => String(x.id) === plan.contactId);
+    let voiceCached = true;
+    if (c && draft.kind !== 'same' && tokensIn(draft.greeting).length > 0) {
+      const { resolveLineFor } = await import('../lib/editor/personalize/perContact.js');
+      voiceCached = !!cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c)));
+    }
+    const ask = retryCostMessage(plan, { voiceCached });
+    if (ask && !window.confirm(ask)) return;
+    await generateCampaign({ confirmed: true, only: plan.only, payLipsync: plan.lipsync });
+  }
+
   function renderAttention() {
     const list = attentionList();
-    const card = card_('Needs attention', `${list.length} prospect${list.length === 1 ? '' : 's'} did not finish. Fix the cause if you can, then run it again.`);
+    const card = card_('Needs attention', `${list.length} prospect${list.length === 1 ? '' : 's'} did not finish. Fix the cause if you can, then try one again on its own, or all of them.`);
     card.setAttribute('data-outreach-attention', '');
-    const ul = el('ul', 'flex max-h-48 flex-col gap-1 overflow-y-auto text-sm');
-    list.slice(0, 30).forEach((f) => ul.appendChild(el('li', 'text-white/80', `${f.name}: ${f.reason}`)));
+    const ul = el('ul', 'flex max-h-64 flex-col gap-1.5 overflow-y-auto text-sm');
+    list.slice(0, 30).forEach((f) => {
+      const row = el('li', 'flex flex-wrap items-center gap-2 text-white/80');
+      row.setAttribute('data-outreach-attention-row', f.contactId);
+      row.appendChild(el('span', 'min-w-0 flex-1', `${f.name}: ${f.reason}`));
+      const plan = retryPlan(draft, f.contactId);
+      const one = button('Try again', { small: true });
+      one.setAttribute('data-outreach-retry-prospect', f.contactId);
+      one.disabled = !!busy || !plan;
+      one.title = !plan ? 'Nothing to redo here: turn lip-sync back on, or fix the website address on Prospects.' : plan.lipsync ? `Makes ${f.name}\u2019s lip-sync again (one paid request, asked first). Nobody else changes.` : `Captures ${f.name}\u2019s website again (free). Nobody else changes.`;
+      one.addEventListener('click', () => retryProspect(f.contactId));
+      row.appendChild(one);
+      ul.appendChild(row);
+    });
     if (list.length > 30) ul.appendChild(el('li', 'text-white/45', `…and ${list.length - 30} more.`));
     card.appendChild(ul);
-    const again = button('Try the failed ones again', { small: true, primary: true });
+    const again = button('Try all the failed ones again', { small: true, primary: true });
     again.setAttribute('data-outreach-retry-failed', '');
     again.disabled = !!busy;
     again.addEventListener('click', () => generateCampaign());
-    card.append(again, el('p', 'text-[11px] text-white/45', 'Greetings, website pictures and lip-sync clips that already finished are reused; only what failed or changed is made again. You are still asked to confirm before any paid step runs.'));
+    card.append(again, el('p', 'text-[11px] text-white/45', 'Try again on a row redoes only that prospect (a website capture is free; lip-sync is one paid request, asked first) and leaves everyone else as they are. The button below runs the whole campaign again: greetings, website pictures and lip-sync clips that already finished are reused, and you are asked before any paid step.'));
     return card;
   }
 
@@ -2484,10 +2507,12 @@ export function OutreachStudio() {
   // Website background: one screenshot per unique site (server-side, cached per site). A site that
   // cannot be captured falls back to the fallback website; the fallback itself must work.
   // { requireFallback: false } when only logos are wanted (thumbnails without website backgrounds).
-  async function captureSites({ requireFallback = true, onProgress = () => {} } = {}) {
+  // `only`: just these site addresses (siteKey form), for trying one prospect again.
+  async function captureSites({ requireFallback = true, onProgress = () => {}, only = null } = {}) {
     const { installPersonalizationApiAuth } = await import('../features/personalization/lib/apiAuth.ts');
     installPersonalizationApiAuth();
-    const todo = sitesToCapture(draft).filter((site) => !draft.siteShots[site]);
+    const keep = only ? new Set(only) : null;
+    const todo = sitesToCapture(draft).filter((site) => !draft.siteShots[site] && (!keep || keep.has(site)));
     const failed = [];
     for (let i = 0; i < todo.length; i++) {
       if (abort?.signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
@@ -2564,8 +2589,12 @@ export function OutreachStudio() {
   // onStage(stage, part) follows the real work, part = 0..1 of that stage: 'site' (website screenshots), 'voice'
   // (greetings), 'render' (publishing the personal videos and rendering their thumbnails), 'page' (the landing
   // page), 'done'. On failure the reason is in `notice`.
-  async function generateCampaign({ confirmed = false, onStage = () => {} } = {}) {
+  // `only`: contact ids to try again (retryProspect). Then only their website is captured, only their greeting may be
+  // voiced or lip-synced, every other prospect's saved link, thumbnail and result is kept, and only their thumbnail is remade.
+  async function generateCampaign({ confirmed = false, onStage = () => {}, only = null, payLipsync = false } = {}) {
     if (!(await gate('Video Outreach campaigns'))) return false;
+    const onlyIds = only?.length ? only.map(String) : null;
+    const isTarget = (c) => !onlyIds || onlyIds.includes(String(c.id));
     const personal = draft.kind !== 'same' && tokensIn(draft.greeting).length > 0;
     const n = draft.contacts.length;
     const wantSync = personal && !!draft.voice.lipsync;
@@ -2576,14 +2605,16 @@ export function OutreachStudio() {
       return false;
     }
     const names = new Set(draft.contacts.map((c) => fillTemplate(draft.greeting, contactValues(c), draft.fallbacks).trim().toLowerCase())).size;
-    if (personal && !confirmed && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once). Each one is a paid speech request on your MuAPI key.${wantSync ? ` Lip-sync is on: each different greeting is also a paid lip-sync video request (up to ${names}; ones made before are reused for free), which costs more and takes about a minute each, 3 at a time.` : ''} Continue?`)) return false;
+    if (personal && !confirmed && !onlyIds && !window.confirm(`This voices the greeting for ${n} contact${n === 1 ? '' : 's'} (${names} different greeting${names === 1 ? '' : 's'}; repeated names are voiced once). Each one is a paid speech request on your MuAPI key.${wantSync ? ` Lip-sync is on: each different greeting is also a paid lip-sync video request (up to ${names}; ones made before are reused for free), which costs more and takes about a minute each, 3 at a time.` : ''} Continue?`)) return false;
     notice = '';
     abort = new AbortController();
     try {
       onStage('site');
-      if (draft.background.mode === 'website') await captureSites({ onProgress: (part) => onStage('site', part) });
+      if (draft.background.mode === 'website') {
+        await captureSites({ onProgress: (part) => onStage('site', part), ...(onlyIds ? { only: draft.contacts.filter(isTarget).map((c) => siteKey(c.website)).filter(Boolean), requireFallback: false } : {}) });
+      }
       // Error handling "show an error": nothing is made (or paid for) until every prospect has a working website.
-      const problems = backgroundProblems(draft);
+      const problems = backgroundProblems(draft).filter(isTarget);
       if (problems.length) {
         busy = ''; progress = null;
         notice = `${problems.length} prospect${problems.length === 1 ? ' has' : 's have'} no working website: ${problems.slice(0, 5).map((c) => [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email).join(', ')}${problems.length > 5 ? '…' : ''}. Fix or remove them on Prospects, or set Error handling to use the fallback. Nothing was generated.`;
@@ -2594,16 +2625,19 @@ export function OutreachStudio() {
       if (draft.background.mode === 'profile') await captureProfiles();
       let variants = {};
       if (personal) {
-        const [{ voiceForContacts }, audio] = await Promise.all([
+        const [{ voiceForContacts, resolveLineFor }, audio] = await Promise.all([
           import('../lib/editor/personalize/perContact.js'),
           import('../lib/editor/agent/audioGen.js'),
         ]);
+        // Trying one prospect again: they are voiced (their saved greeting is reused for free); everyone else only if their
+        // greeting is already saved, so nobody else is ever charged for here.
+        const voicing = draft.contacts.filter((c) => !onlyIds || isTarget(c) || cachedVoice(draft, resolveLineFor(draft.greeting, contactProfile(c))));
         onStage('voice');
-        progress = { total: n, done: 0, phase: 'Voicing' };
-        setBusy(`Voicing greetings: 0 of ${n}…`);
+        progress = { total: voicing.length, done: 0, phase: 'Voicing' };
+        setBusy(`Voicing greetings: 0 of ${voicing.length}…`);
         ({ variants } = await voiceForContacts({
           text: draft.greeting,
-          contacts: draft.contacts.map((c) => contactProfile(c)),
+          contacts: voicing.map((c) => contactProfile(c)),
           signal: abort.signal,
           onProgress: ({ done, total, name }) => { progress = { total, done, phase: 'Voicing' }; onStage('voice', total ? done / total : 1); setBusy(`Voicing greetings: ${done} of ${total} (${name})…`); },
           // A greeting voiced in an earlier run is reused (same voice, language and words), so a retry only
@@ -2640,6 +2674,8 @@ export function OutreachStudio() {
         lipsync = await lipsyncContacts({
           draft, variants, upload: uploadToStorage, signal: abort.signal, cache: draft.lipsyncCache,
           lipSync: ({ video_url, audio_url, signal }) => muapi.processLipSync({ model: LIPSYNC_MODEL, video_url, audio_url }, signal),
+          // Trying one prospect again pays for a lip-sync request only when that was asked (and confirmed); otherwise it only reuses saved clips.
+          only: onlyIds ? (payLipsync ? onlyIds : []) : null,
           deps: {
             // When the quick cut can't read the recording (e.g. WebM in Safari): render the window as MP4.
             renderIntro: async (src, seconds) => {
@@ -2683,7 +2719,8 @@ export function OutreachStudio() {
       }));
       draft.campaign = {
         id, url, publishedAt: new Date().toISOString(), ...(page ? { page } : {}),
-        links: carryFollowUps(draft.campaign?.links, rebuilt), // "followed up" marks survive a retry
+        // "followed up" marks survive a retry; trying one prospect again leaves every other prospect's link exactly as it was
+        links: carryFollowUps(draft.campaign?.links, onlyIds ? mergeRetriedLinks(draft.campaign?.links, rebuilt, onlyIds) : rebuilt),
       };
       persist();
       campaigns.loaded = false; // refresh the Campaigns list next time it opens
@@ -2692,13 +2729,19 @@ export function OutreachStudio() {
       notice = '';
       progress = null;
       onStage('render', 0.4);
-      await makeThumbnails({ onProgress: (part) => onStage('render', 0.4 + 0.6 * part) });
+      await makeThumbnails({ onProgress: (part) => onStage('render', 0.4 + 0.6 * part), ...(onlyIds ? { only: onlyIds } : {}) });
       const thumbs = /^Thumbnails ready/.test(notice) ? ' Thumbnails made.' : notice ? ` Thumbnails: ${notice}` : '';
       notice = '';
       onStage('page');
       if (!(await publishCampaignPage({ quiet: true }))) return false; // the page failed: its message stays
       busy = '';
       notice = `Campaign published: ${done}${draft.campaign.page ? ' Their page is live.' : ''}${thumbs} Share each link below.`;
+      if (onlyIds) {
+        // Trying one prospect again: say what happened to them, not the whole campaign.
+        const left = failedProspects(draft).filter((f) => onlyIds.includes(f.contactId));
+        const who = draft.contacts.filter(isTarget).map((c) => [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email).join(', ') || 'The prospect';
+        notice = left.length ? `${who} still did not finish: ${left.map((f) => f.reasons.join('; ')).join('; ')}. Everyone else was left as it was.` : `${who} is fixed.${thumbs} Everyone else was left as it was.`;
+      }
       onStage('done');
       render();
       return true;
@@ -3140,7 +3183,8 @@ export function OutreachStudio() {
   // The prospect's own logo, found on their website (the thumbnail's logo setting decides whether it is used).
   const logoFor = (c) => draft.siteLogos?.[siteKey(c.website)] || '';
 
-  async function makeThumbnails({ onProgress = () => {} } = {}) {
+  // `only`: contact ids to make a thumbnail for (everyone else keeps theirs).
+  async function makeThumbnails({ onProgress = () => {}, only = null } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
     const settings = T.thumbSettings(draft.email.thumb);
     abort = new AbortController();
@@ -3157,6 +3201,7 @@ export function OutreachStudio() {
       const links = draft.campaign.links;
       for (let i = 0; i < links.length; i += 1) {
         if (signal.aborted) throw Object.assign(new Error('stopped'), { name: 'AbortError' });
+        if (only && !only.includes(String(links[i].contactId))) continue;
         onProgress(0.15 + (0.85 * i) / links.length);
         const c = contactOf(links[i]);
         const text = T.thumbnailText(draft.email.thumbText, c, draft.fallbacks);
