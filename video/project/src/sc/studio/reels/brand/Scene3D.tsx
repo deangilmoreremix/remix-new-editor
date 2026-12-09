@@ -18,9 +18,9 @@ const POSES: Pose[] = [
 ];
 const OV: Pose = { x: 80, y: 420, z: -600, rx: 0, ry: 0, rz: 0, s: 3.6 };
 const FILES = ['analyze-website-to-brand-dna', 'brand-dna-editor', 'brand-tools-grid', 'photo-studio'];
-// [start, length] of each flight on the global clock; chapter cuts at 0 / 133 / 266 / 398 are parked frames except the arrival flights that start exactly at the cut
-const FLIGHTS: [number, number][] = [[0, 38], [133, 40], [266, 42], [398, 42], [500, 42]];
-export const SCENE_CUTS = [0, 133, 266, 398];
+// [start, length] of each flight on the global clock; chapter cuts at 0 / 132 / 265 / 398 are parked frames except the arrival flights that start exactly at the cut
+const FLIGHTS: [number, number][] = [[0, 38], [132, 40], [265, 42], [398, 42], [500, 42]];
+export const SCENE_CUTS = [0, 132, 265, 398];
 
 const rng = mulberry32(77);
 const STARS = Array.from({ length: 70 }, () => ({ x: (rng() - 0.5) * 7000, y: (rng() - 0.5) * 5000, z: -2400 + rng() * 2600, s: 3 + rng() * 5, o: 0.25 + rng() * 0.45 }));

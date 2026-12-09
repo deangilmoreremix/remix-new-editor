@@ -87,7 +87,7 @@ export const Open: React.FC = () => {
             </div>
           </div>
         </div>
-        <AbsoluteFill style={{ background: `radial-gradient(${poolRx}px ${poolRy}px at ${spotX}% ${spotY}%, rgba(235,244,255,.20), rgba(235,244,255,.04) 45%, rgba(0,0,0,${vignette * 1.6 * spotOn}) 100%)`, opacity: spotOn, pointerEvents: 'none' }} />
+        <AbsoluteFill style={{ background: `radial-gradient(${poolRx}px ${poolRy}px at ${spotX}% ${spotY}%, rgba(235,244,255,.20), rgba(235,244,255,.04) 45%, rgba(0,0,0,${vignette * 1.1 * spotOn}) 100%)`, opacity: spotOn, pointerEvents: 'none' }} />
       </AbsoluteFill>
       <Pill n={1} from={34} f={f} />
     </AbsoluteFill>

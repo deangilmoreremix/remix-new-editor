@@ -25,11 +25,11 @@ const PATCH: Record<string, { r: R4; c: string }[]> = {
 };
 
 /** One screenshot with the patches, at k x 1440x900. Uses CSS zoom so the texture stays sharp. */
-export const Layer: React.FC<{ file: string; k?: number; style?: React.CSSProperties }> = ({ file, k = K, style }) => (
+export const Layer: React.FC<{ file: string; k?: number; style?: React.CSSProperties; extra?: { r: R4; c: string }[] }> = ({ file, k = K, style, extra = [] }) => (
   <div style={{ position: 'relative', width: 1440 * k, height: 900 * k, ...style }}>
     <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 900, zoom: k }}>
       <GuideImg studio={ID} file={file} style={{ position: 'absolute', left: 0, top: 0 }} />
-      {(PATCH[file] ?? []).map((p, i) => (
+      {[...(PATCH[file] ?? []), ...extra].map((p, i) => (
         <div key={i} style={{ position: 'absolute', left: p.r[0], top: p.r[1], width: p.r[2] - p.r[0], height: p.r[3] - p.r[1], background: p.c }} />
       ))}
     </div>
@@ -37,9 +37,9 @@ export const Layer: React.FC<{ file: string; k?: number; style?: React.CSSProper
 );
 
 /** A rectangle (CSS px of the 1440x900 screenshot) cut out and drawn at k. */
-export const Crop: React.FC<{ file: string; r: R4; k?: number; radius?: number; style?: React.CSSProperties }> = ({ file, r, k = K, radius = 0, style }) => (
+export const Crop: React.FC<{ file: string; r: R4; k?: number; radius?: number; style?: React.CSSProperties; extra?: { r: R4; c: string }[] }> = ({ file, r, k = K, radius = 0, style, extra }) => (
   <div style={{ position: 'relative', width: (r[2] - r[0]) * k, height: (r[3] - r[1]) * k, overflow: 'hidden', borderRadius: radius, flex: 'none', ...style }}>
-    <Layer file={file} k={k} style={{ position: 'absolute', left: -r[0] * k, top: -r[1] * k }} />
+    <Layer file={file} k={k} extra={extra} style={{ position: 'absolute', left: -r[0] * k, top: -r[1] * k }} />
   </div>
 );
 

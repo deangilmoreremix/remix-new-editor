@@ -1,14 +1,14 @@
 // speed-ramp-freeze (result), freeze-annotate form ported from demos/rhythm/speed-ramp-freeze/FreezeAnnotateReal.tsx. Kept (all tuned): src remap 0-45 flow -> 45-100 hard freeze (slope 0, instant, no ease)
 // -> 100-135 thaw (1.4x compensation, src 45->94), the rail pans at 22px per src unit class speed (here 30), marker ellipse drawn in 8f (dashoffset) f52-60 with feTurbulence scale 7 hand-wobble,
 // arrow 6f f60-66, annotation fades 8f at f96-104, target card sharp and centred at the freeze. Changed: no result clips exist for this studio, so the rail is the studio's own 7 real step
-// screenshots (800px cards, pitch 880), the freeze lands on the Export screenshot and the marker circles its lime Export tab; amber marker -> lime; after the thaw the rail keeps gliding and eases to a stop
+// screenshots (1100px cards, pitch 1180), the freeze lands on the Export screenshot and the marker circles its lime Export tab; amber marker -> lime; after the thaw the rail keeps gliding and eases to a stop
 // (the shot is 14 beats = 207f; the demo's 135f are kept as the first 135f). 'Result' label top centre.
 import React, { useId } from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { BRAND } from '../../../beat';
 import { Shot, STEPS, clamp } from './common';
 
-const CW = 800, CH = 500, PITCH = 880, TI = 6, SPEED = 30;
+const CW = 1100, CH = 688, PITCH = 1180, TI = 6, SPEED = 40;
 const X0 = 960 - CW / 2 - TI * PITCH + 45 * SPEED;
 const C = 1100;
 
@@ -42,8 +42,8 @@ export const Freeze: React.FC = () => {
         <defs>
           <filter id={rid}><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="7" /></filter>
         </defs>
-        <ellipse cx={cx} cy={cy} rx={120} ry={52} fill="none" stroke={BRAND.lime} strokeWidth={8} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - draw)} transform={`rotate(-6 ${cx} ${cy})`} filter={`url(#${rid})`} />
-        <path d={`M ${cx + 330} ${cy + 250} Q ${cx + 230} ${cy + 140} ${cx + 100} ${cy + 66}`} fill="none" stroke={BRAND.lime} strokeWidth={8} strokeLinecap="round" strokeDasharray={420} strokeDashoffset={420 * (1 - arrow)} filter={`url(#${rid})`} />
+        <ellipse cx={cx} cy={cy} rx={92} ry={40} fill="none" stroke={BRAND.lime} strokeWidth={8} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - draw)} transform={`rotate(-6 ${cx} ${cy})`} filter={`url(#${rid})`} />
+        <path d={`M ${cx + 360} ${cy + 280} Q ${cx + 240} ${cy + 150} ${cx + 80} ${cy + 52}`} fill="none" stroke={BRAND.lime} strokeWidth={8} strokeLinecap="round" strokeDasharray={520} strokeDashoffset={520 * (1 - arrow)} filter={`url(#${rid})`} />
       </svg>
     </AbsoluteFill>
   );

@@ -9,7 +9,7 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { BRAND } from '../../../beat';
 import { Cr, LIME, Pill, cl, type R } from './common';
 
-const W = 1920, CW = 880, CH = 550, CY = (1080 - CH) / 2 + 20;
+const W = 1920, CW = 880, CH = 550, CY = (1080 - CH) / 2 + 55;
 const X_LEFT = 60, X_RIGHT = 980, X_CENTER = (W - CW) / 2, OVER = 36;
 const SWITCH = 48, ARRIVE = 70, SETTLE = 75, FREEZE = 108;
 const pos1 = (t: number) => interpolate(t, [0, SWITCH], [X_LEFT, X_RIGHT], cl);

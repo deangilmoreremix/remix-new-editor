@@ -54,7 +54,7 @@ export const OpenReel: React.FC<{ D: number }> = ({ D }) => {
                   return <circle key={k} cx={g.x} cy={0} r={g.r} fill="none" stroke={GEO} strokeWidth={1.1} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - Math.max(0, trim)} transform="rotate(-90)" />;
                 })}
               </svg>
-              <div style={{ position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%,-52%) scale(${lerp(tout, 1, 0.86)})`, fontFamily: BRAND.font, fontSize: size, fontWeight: 900, lineHeight: 1, whiteSpace: 'nowrap' }}>
+              <div style={{ position: 'absolute', left: '50%', top: '50%', transform: `translate(-50%,-50%) scale(${lerp(tout, 1, 0.86)})`, fontFamily: BRAND.font, fontSize: size, fontWeight: 900, lineHeight: 1.3, whiteSpace: 'nowrap' }}>
                 <div style={{ color: 'transparent', WebkitTextStroke: '1px #6a7186', opacity: isLast ? 1 - sh : 1 - fillp * 0.75 }}>{label}</div>
                 {isLast ? (
                   <>

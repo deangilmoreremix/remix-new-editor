@@ -26,7 +26,7 @@ export const MASKS: Record<string, M[]> = {
   'choosing-a-video': [REND(196, '#101413'), HIGGS(788)],
   'output-settings': [REND(227, '#0f1314'), HIGGS(820)],
   'queue-render': [REND(537, '#101315', 24)],
-  'export-video': [REND(499, '#12181a', 18)],
+  'export-video': [REND(499, '#141a19', 18)],
   'personalization-overlays': [{ x: 88, y: 836, w: 196, h: 36, c: '#0a0a0a' }],
 };
 

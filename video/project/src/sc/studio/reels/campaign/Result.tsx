@@ -45,7 +45,7 @@ export const Result: React.FC = () => {
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: DX, top: DY, width: DW, height: DH, opacity: docOp, transform: `scale(${docScale})`, transformOrigin: 'center' }}>
         <div style={{ position: 'absolute', inset: 0, borderRadius: 10 * S, overflow: 'hidden', boxShadow: '0 24px 70px rgba(0,0,0,.6)', background: '#050505' }}>
-          <Crop file="view-campaign" r={DOC} k={DW / (DOC[2] - DOC[0])} />
+          <Crop file="view-campaign" r={DOC} k={DW / (DOC[2] - DOC[0])} extra={[{ r: [1078, 90, 1130, 128], c: '#000' }]} />
           {/* scan band, clipped to the document */}
           <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 0, opacity: lineO }}>
             <div style={{ position: 'absolute', left: 0, right: 0, top: lineY - 1.25 * S, height: 2.5 * S, background: INK, boxShadow: `0 0 ${10 * S}px ${INK}` }} />

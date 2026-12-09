@@ -55,7 +55,7 @@ export const ListCycle: React.FC<{ step: number; spec: ListSpec; beats: number; 
     </div>
   );
   const listTop = VH / 2 - (cY - spec.y0) * z; // top of the clipped list inside the viewport
-  const ctxS = 0.6;
+  const ctxS = 0.58;
   return (
     <AbsoluteFill style={{ background: bgC, fontFamily: BRAND.font, overflow: 'hidden' }}>
       {/* context: the full real screenshot, small, with its lime highlight */}

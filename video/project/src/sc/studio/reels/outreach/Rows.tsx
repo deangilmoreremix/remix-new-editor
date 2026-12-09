@@ -29,8 +29,6 @@ export const RowsReel: React.FC<{ conf: RowsConf; f: number }> = ({ conf, f }) =
       <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 900, transformOrigin: '0 0', transform: `translate(${960 - cx * z}px,${540 - cy * z}px) scale(${z})` }}>
         <Shot file={conf.file} />
         {items.map(({ r, i, cue, land }, k) => {
-          const patchO = interpolate(f, [cue - 1, land, land + 2], [0, 1, 0], CL); // slot is empty from the first flight frame until landing
-          const patchOn = f >= cue && f < land + 2 ? 1 : 0;
           let flyer: React.ReactNode = null;
           if (f >= cue && f < cue + 16) {
             const p = interpolate(f, [cue, cue + 12], [0, 1], { ...CL, easing: FLY });
@@ -55,12 +53,10 @@ export const RowsReel: React.FC<{ conf: RowsConf; f: number }> = ({ conf, f }) =
               <div style={{ position: 'absolute', left: (r.w - sw) / 2, top: r.h - 2, width: sw, height: 2, background: '#d9ff00', boxShadow: '0 0 6px rgba(217,255,0,0.8)', opacity: so }} />
             </div>;
           }
-          void patchO;
           return (
             <React.Fragment key={k}>
-              {patchOn ? <div style={{ position: 'absolute', left: r.x - 8, top: r.y - 3, width: r.w + 16, height: r.h + 6, background: r.c, zIndex: 1 }} /> : null}
-              {/* before the cue the slot is still the page: rows are baked into the texture, so hide them until the cue */}
-              {f < cue ? <div style={{ position: 'absolute', left: r.x - 8, top: r.y - 3, width: r.w + 16, height: r.h + 6, background: r.c, zIndex: 1 }} /> : null}
+              {/* the slot is empty (page colour) from the start until 2 f after landing: rows baked into the texture stay hidden */}
+              {f < land + 2 ? <div style={{ position: 'absolute', left: r.x - 8, top: r.y - 3, width: r.w + 16, height: r.h + 6, background: r.c, zIndex: 1 }} /> : null}
               {flyer}{seam}
             </React.Fragment>
           );
