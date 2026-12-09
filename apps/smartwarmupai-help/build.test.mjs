@@ -11,7 +11,8 @@ execFileSync("node", [path.join(here, "build.mjs"), OUT], { stdio: "pipe" });
 const brand = JSON.parse(fs.readFileSync(path.join(here, "../smartwarmupai-brand/brand.json"), "utf8"));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const pages = walk(OUT).filter((f) => f.endsWith("index.html"));
-const srcCount = walk(path.join(here, "content/docs")).filter((f) => /\.mdx?$/.test(f)).length + walk(path.join(here, "agent")).filter((f) => f.endsWith(".md")).length;
+const OMITTED = ["install", "deployment-guide", "aws-fargate", "coolify", "bare-metal", "split-deployment", "local-development", "updates", "architecture"]; // left out on purpose, see OMITTED in build.mjs
+const srcCount = walk(path.join(here, "content/docs")).filter((f) => /\.mdx?$/.test(f)).length + walk(path.join(here, "agent")).filter((f) => f.endsWith(".md")).length - OMITTED.length;
 const prose = (h) => h.replace(/<(pre|code|script|footer)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
 
 test("every upstream docs page and every agent document is built, plus the landing page", () => assert.equal(pages.length, srcCount + 1));
@@ -29,6 +30,17 @@ test("no page says the product is open source, names its licence, or carries an 
   for (const f of pages) {
     const t = prose(fs.readFileSync(f, "utf8"));
     assert.ok(!/open[- ]source|apache licen[sc]e|apache-2|based on the|about this documentation|reference copy|contributing guide/i.test(t), `${f}: ${(t.match(/.{0,40}(open[- ]source|apache licen[sc]e|apache-2|based on the|about this documentation|reference copy|contributing guide).{0,40}/i) || [""])[0]}`);
+  }
+});
+test("pages about the source repository and its CI are not built, and nothing links to them", () => {
+  for (const n of OMITTED) assert.ok(!fs.existsSync(path.join(OUT, "development", n, "index.html")), n);
+  for (const f of pages) { const h = fs.readFileSync(f, "utf8"); for (const n of OMITTED) assert.ok(!h.includes(`/development/${n}/`), `${f} links to ${n}`); }
+});
+test("page prose does not send readers to the project's GitHub repository, issues or Discord community", () => {
+  for (const f of pages) {
+    const h = fs.readFileSync(f, "utf8").replace(/<(pre|code|script|footer)\b[\s\S]*?<\/\1>/g, "");
+    assert.ok(!/href="https?:\/\/(github\.com\/warmbly|dc\.warmbly)/i.test(h), f);
+    assert.ok(!/community (helps|on Discord)|Community on Discord|GitHub issue/i.test(h.replace(/<[^>]+>/g, " ")), f);
   }
 });
 test("the new brand name is used", () => assert.ok(fs.readFileSync(path.join(OUT, "guides/mailboxes/index.html"), "utf8").includes(brand.name)));

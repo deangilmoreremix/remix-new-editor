@@ -170,6 +170,4 @@ workspace archive cannot restore an instance.
 
 ## Reference
 
-- Install and every flag: [SmartWarmupAI Help](/smartwarmupai-help/development/install/)
 - Where data lives, retention, backups, migration: [SmartWarmupAI Help](/smartwarmupai-help/development/data-control/)
-- Building from source instead: [SmartWarmupAI Help](/smartwarmupai-help/development/deployment-guide/)

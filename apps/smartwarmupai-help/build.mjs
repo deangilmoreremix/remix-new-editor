@@ -31,7 +31,29 @@ export const rebrand = (s) => String(s ?? "").replace(new RegExp(`\\b${UP}\\b`, 
   .replace(/\bopen[- ]source (pieces|runtime)\b/g, "$1")
   .replace(/\blocal, pieces\b/g, "local pieces");
 const upstreamHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
-const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i];
+const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i, /^https?:\/\/github\.com\/warmbly(\/|$)/i];
+// Pages that are about the project's source repository, its CI and its release process rather than using the product. They are not built, and links to them become plain text.
+const OMITTED = ["install", "deployment-guide", "aws-fargate", "coolify", "bare-metal", "split-deployment", "local-development", "updates", "architecture"].map((n) => `development/${n}/`);
+// Exact sentences in the vendored source that point at the project's repository or community channels. Applied at build time; the source is not edited.
+const SCRUB = [
+  ["Ask in [Discord](https://dc.warmbly.com) or open a [GitHub issue](https://github.com/warmbly/warmbly/issues) with the output of `make doctor` and the first 50 lines of the failing service's log.", "Collect the output of `make doctor` and the first 50 lines of the failing service's log before you contact support."],
+  ["Warmbly does not provide support for self-hosted instances. The community helps on [Discord](https://dc.warmbly.com).", "Warmbly does not provide support for self-hosted instances."],
+  ["is not effective, that the hosted pool comes with those plans, and that self-hosted instances are supported by the community on Discord", "is not effective and that the hosted pool comes with those plans"],
+  [" with **Upgrade on Warmbly Cloud** and **Community on Discord**, since", " with **Upgrade on Warmbly Cloud**, since"],
+  ["using a key anyone can read from GitHub.", "using a key anyone can read."],
+  ["so a fork never fails on it:", "so it never fails on an instance without one:"],
+  ["| GitHub variable or secret |", "| Deployment variable or secret |"],
+  ["configured in the corresponding frontend's GitHub environment", "configured in the corresponding frontend's deployment environment"],
+  ["| GitHub environment secret permitting Workers asset deployment", "| Deployment environment secret permitting Workers asset deployment"],
+  ["so a fork, a self-host build and a local `pnpm build`", "so a self-host build and a local `pnpm build`"],
+  ["Polls GitHub Releases for a newer Warmbly", "Checks for a newer Warmbly release"],
+  [". Point a fork's instance at the fork | `warmbly/warmbly` |", " | the default release repository |"],
+  ["Optional GitHub token; only raises the API rate limit", "Optional token; only raises the release-check rate limit"],
+  ["the `AWS_FLEET_BAKE_SECONDS` GitHub repository variable.", "the `AWS_FLEET_BAKE_SECONDS` deployment variable."],
+  ["| GitHub releases API | Every 30 minutes", "| Release check | Every 30 minutes"],
+  ["and CI runs the same check on every pull request.", "and the same check runs in CI."],
+];
+const scrub = (md) => SCRUB.reduce((t, [from, to]) => t.split(from).join(to), md);
 const SECTIONS = ["guides", "learn", "api", "development", "contributing"];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -62,6 +84,7 @@ function walkDir(dir, rel = "") {
     if (files.has(item)) {
       const { fm } = frontmatterOf(files.get(item));
       const url = (item === "index" ? rel : `${rel}${item}/`) || "";
+      if (OMITTED.includes(url)) continue;
       const page = { url, file: files.get(item), title: fm.title ?? titleCase(item), description: fm.description ?? "", index: item === "index" };
       pages.set(url, page); node.items.push({ page });
     } else if (dirs.has(item)) node.items.push({ group: walkDir(dirs.get(item), `${rel}${item}/`), url: `${rel}${item}/` });
@@ -115,6 +138,7 @@ function resolveHref(href, fromUrl) {
   const key = abs.replace(/^\/+|\/+$/g, "");
   let url = key ? `${key}/` : "";
   if (ALIASES[url]) url = ALIASES[url];
+  if (OMITTED.includes(url)) return { drop: true };
   if (url === "" || pages.has(url) || SECTIONS.includes(key)) return { href: `${HELP}${SECTIONS.includes(key) ? tree[key].items.find((i) => i.page?.index)?.page.url ?? url : url}${hash || tail}` };
   if (/\.(png|jpe?g|webp|svg|gif|json|ya?ml)$/i.test(target)) return { href: `${HELP}${key}${hash}`, asset: true };
   broken.push(`${fromUrl} -> ${href}`);
@@ -188,7 +212,8 @@ function jsxHandler(state, node) {
 }
 
 function render(page) {
-  const { body, fm } = frontmatterOf(page.file);
+  const { body: rawBody, fm } = frontmatterOf(page.file);
+  const body = scrub(rawBody);
   const ctx = { url: page.url, toc: [] };
   const base = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm);
   const processor = (page.md ? base : base.use(remarkMdx)).use(remarkBrand, ctx)

@@ -20,6 +20,8 @@ const serviceHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
 const dropHost = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i];
 
 
+const omitted = /\/development\/(install|deployment-guide|aws-fargate|coolify|bare-metal|split-deployment|local-development|updates|architecture)\/?(?:[#?].*)?$/;
+const linksOmitted = (n) => (n.type === "link" && omitted.test(n.url)) || (n.children ?? []).some(linksOmitted);
 const plain = (n) => (n.value ?? "") + (n.children ?? []).map(plain).join("");
 
 function transform(md) {
@@ -29,6 +31,7 @@ function transform(md) {
     if (node.type === "text") node.value = rebrand(node.value);
     if (node.type === "inlineCode" && /^warmbly-(cli|ops|api|install)$/.test(node.value)) node.value = node.value.replace(/^warmbly-/, `${SLUG}-`); // a skill name, not a command
     if (node.type === "image" && parent && !/^https?:/i.test(node.url)) { parent.children.splice(i, 1); return i; }
+    if (node.type === "listItem" && parent && linksOmitted(node)) { parent.children.splice(i, 1); return i; } // pages that are not published
     if (node.type === "listItem" && parent && /WarmblyHQ/.test(plain(node))) { parent.children.splice(i, 1); return i; } // the upstream social account
     if (node.type === "link" && parent) {
       if (dropHost.some((r) => r.test(node.url)) || (serviceHost.test(node.url) && !/docs\.warmbly\.com/i.test(node.url))) { parent.children.splice(i, 1, ...node.children); return i; }
