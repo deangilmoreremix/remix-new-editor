@@ -9,7 +9,7 @@ const NEG = 'invert(1) grayscale(1) contrast(1.4)';
 // impact-feedback B (hit-counter, numerals dropped): three cards slam in 30 anim-frames apart (10 f ease-in(quad) fall), every hit freezes the WHOLE
 // frame for 2 f (one remap df drives every layer), lime burst ring with escalating peak 1.3/1.45/1.6 decaying exp(-t/2.4) and card rotation -2/-4/-6.
 const HITS = [22, 52, 82];
-const CARDS: [number, number, number][] = [[84, 128, 420], [510, 225, 460], [0, 0, 420]];
+const CARDS: [number, number, number][] = [[84, 128, 420], [490, 225, 500], [0, 0, 420]];
 const remap = (f: number) => {
   let d = f;
   for (let i = 0; i < HITS.length; i++) { const hr = HITS[i] + 2 * i; if (f >= hr + 2) d -= 2; else if (f >= hr) { d = HITS[i]; return d; } }

@@ -13,7 +13,7 @@ import { Close } from './scheduler/Close';
 
 const ST = studioById('scheduler');
 const L = ST.steps.map((s) => s.label);
-const GRID: Region[] = [[0, 60, 300], [0, 0, 420], [84, 128, 420], [510, 225, 460], [1100, 0, 340], [0, 330, 300]];
+const GRID: Region[] = [[0, 60, 300], [0, 0, 420], [84, 128, 420], [490, 225, 500], [1100, 0, 340], [0, 330, 300]];
 
 export const SCHEDULER_ITEMS: StudioItem[] = [
   { id: 'open', beats: 8, render: () => <Open />, sfx: [{ at: 16, src: 'riser-cine', vol: 0.3, dur: 52 }, { at: 68, src: 'sparkle', vol: 0.3 }] },
