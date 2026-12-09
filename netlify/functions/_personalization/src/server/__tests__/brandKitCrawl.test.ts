@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 
-vi.mock('../discoverAssets', () => ({ fetchPageWithFinalUrl: vi.fn(), fetchStylesheet: vi.fn(async () => null) }))
+vi.mock('../discoverAssets', () => ({ fetchPageWithFinalUrl: vi.fn(), fetchStylesheet: vi.fn(async () => null), fetchTextFile: vi.fn(async () => ({ status: 404, body: '' })) }))
 
 import { fetchPageWithFinalUrl, fetchStylesheet } from '../discoverAssets'
 import { pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'

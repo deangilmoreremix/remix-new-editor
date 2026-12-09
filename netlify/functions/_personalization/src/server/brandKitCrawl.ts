@@ -9,7 +9,8 @@
  * is reported as inferred.
  */
 import * as cheerio from 'cheerio'
-import { fetchPageWithFinalUrl, fetchStylesheet } from './discoverAssets'
+import { fetchPageWithFinalUrl, fetchStylesheet, fetchTextFile } from './discoverAssets'
+import { robotsFromResponse, type RobotsRules } from './businessEnrichment/robots'
 import { parseBrandHtml } from './brandStaticScrape'
 import { looksJsRendered } from './pageSignals'
 
@@ -248,12 +249,31 @@ export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = [], j
   }
 }
 
+/** Thrown when the site's robots.txt asks automated tools not to read it. */
+export class RobotsBlockedError extends Error {
+  constructor() { super('robots.txt disallows automated reading'); this.name = 'RobotsBlockedError' }
+}
+
+const ROBOTS_AGENT = 'OpenHiggsBoltBot'
+
+/** The site's robots.txt rules. Unreachable or a server error means "do not read" (the polite default). */
+async function readRobots(origin: string, deadlineAt: number): Promise<RobotsRules> {
+  const r = await fetchTextFile(`${origin}/robots.txt`, deadlineAt)
+  return robotsFromResponse(r.status, r.body, ROBOTS_AGENT)
+}
+
+const pathOf = (u: string) => { try { const x = new URL(u); return x.pathname + x.search } catch { return '/' } }
+
 /** Reads the home page and up to MAX_SUBPAGES of the site's own pages. Null when the home page cannot be read. */
 export async function crawlBrandSite(rawUrl: string, deadlineAt: number): Promise<BrandProfile | null> {
+  let origin = ''
+  try { origin = new URL(rawUrl).origin } catch { return null }
+  const rules = await readRobots(origin, deadlineAt)
+  if (rules.status === 'disallow-all' || !rules.isAllowed(pathOf(rawUrl) || '/')) throw new RobotsBlockedError()
   const home = await fetchPageWithFinalUrl(rawUrl, deadlineAt)
   if (!home) return null
   const facts: PageFacts[] = [extractPageFacts(home.html, home.finalUrl, 'home')]
-  const links = pickSubpageLinks(home.html, home.finalUrl)
+  const links = pickSubpageLinks(home.html, home.finalUrl).filter((l) => rules.isAllowed(pathOf(l.url)))
   const pages = await Promise.all(links.map((l) => fetchPageWithFinalUrl(l.url, deadlineAt).then((p) => (p ? { p, l } : null)).catch(() => null)))
   for (const got of pages) if (got) facts.push(extractPageFacts(got.p.html, got.p.finalUrl, got.l.kind))
   // Fonts usually live in external stylesheets, so read a few (home page links, the site's own first).
