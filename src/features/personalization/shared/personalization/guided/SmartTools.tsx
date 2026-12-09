@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Share2, XCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, CircleHelp, Loader2, Mic, Share2, XCircle } from 'lucide-react'
+import { useSpokenLine } from './useSpokenLine'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { buildPreviewInput } from './buildPreviewInput'
 import { suggestCopy } from '../copy/copyVariants'
@@ -456,6 +457,7 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
   const [confirmClaim, setConfirmClaim] = useState<string | null>(null)
   const avail = useMemo(() => checkLocalAvailability(), [])
   const trAi = useLocalAI('translate')
+  const { openSpeech, status: spokenStatus } = useSpokenLine()
   const facts = useMemo(() => ({
     businessName: clientForm.businessName || clientForm.name, industry: clientForm.industry, location: clientForm.location,
     phone: clientForm.phone, website: clientForm.website, offer: clientForm.offer, cta: clientForm.callToAction,
@@ -545,6 +547,11 @@ export function FreeContentPanel({ onPick }: { onPick: (field: Field, value: str
             </div>
             <textarea data-testid="fc-script" aria-label="Video script" value={scriptText ?? script.text} onChange={(e) => setScriptText(e.target.value)} rows={3} style={{ ...inputStyle, width: '100%', resize: 'vertical' }} />
             <div style={hintStyle}>{(scriptText ?? script.text).split(/\s+/).filter(Boolean).length} words ≈ {Math.round((scriptText ?? script.text).split(/\s+/).filter(Boolean).length / 2.5)}s spoken. Edit freely.</div>
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 4 }}>
+              <button type="button" data-testid="fc-speak-script" disabled={!(scriptText ?? script.text).trim()} onClick={() => openSpeech((scriptText ?? script.text).trim())} style={{ ...small, display: 'inline-flex', alignItems: 'center', gap: 5 }}><Mic size={12} /> Speak this script</button>
+              <span style={{ ...hintStyle, margin: 0 }}>Opens Smart Speech with this text. Choose the free local voice (asks before its one-time download) or one of your own voices; it is added to the audio mix as a voiceover, where you set its volume, start and fades.</span>
+            </div>
+            {spokenStatus && <div data-testid="fc-speak-status" role="status" style={{ ...hintStyle, color: C.text }}>{spokenStatus}</div>}
           </div>
           <div>
             <div style={{ ...hintStyle, marginBottom: 4 }}>Description for posts and your landing page</div>
