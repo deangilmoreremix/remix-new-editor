@@ -171,6 +171,36 @@ export function extractJsonLdFacts(html: string): LdFacts {
   return { offerings: offerings.slice(0, 10), testimonials: testimonials.slice(0, 5), org }
 }
 
+// ── Contact details from plain page markup (tel: / mailto: links, microdata, <address>) ────────────────────
+const siteDomain = (u: string) => { try { return stripWww(new URL(u).hostname).split('.').slice(-2).join('.') } catch { return '' } }
+const BAD_EMAIL = /(no-?reply|donotreply|do-not-reply|sentry|wixpress|example\.|@2x|\.(png|jpe?g|gif|svg|webp)$|^(u00|x)[0-9a-f]{4})/i
+
+/** Pure: the phone, email and address a site shows as plain contact links and markup. Only an email on the site's own domain counts. */
+export function extractContactFacts(html: string, pageUrl: string): Partial<OrgFacts> {
+  const $ = cheerio.load(html)
+  const out: Partial<OrgFacts> = {}
+  const own = siteDomain(pageUrl)
+  const tel = $('a[href^="tel:" i]').toArray().map((el) => decodeURIComponent(($(el).attr('href') || '').replace(/^tel:/i, '')).trim())
+    .concat($('[itemprop="telephone"]').toArray().map((el) => clean($(el).attr('content') || $(el).text())))
+  for (const t of tel) {
+    const digits = t.replace(/\D/g, '')
+    if (digits.length >= 7 && digits.length <= 15 && /^[+\d\s().-]+$/.test(t)) { out.phone = t.slice(0, 30); break }
+  }
+  const mails = $('a[href^="mailto:" i]').toArray().map((el) => decodeURIComponent(($(el).attr('href') || '').replace(/^mailto:/i, '').split('?')[0]).trim().toLowerCase())
+    .concat($('[itemprop="email"]').toArray().map((el) => clean($(el).attr('content') || $(el).text()).toLowerCase()))
+  for (const m of mails) {
+    if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) && !BAD_EMAIL.test(m) && own && m.split('@')[1].endsWith(own)) { out.email = m.slice(0, 80); break }
+  }
+  const street = clean($('[itemprop="streetAddress"]').first().text())
+  if (street) {
+    out.address = clean([street, $('[itemprop="addressLocality"]').first().text(), $('[itemprop="addressRegion"]').first().text(), $('[itemprop="postalCode"]').first().text()].filter(Boolean).join(', ')).slice(0, 160)
+  } else {
+    const a = clean($('address').first().text())
+    if (a.length >= 10 && a.length <= 160 && /\d/.test(a)) out.address = a
+  }
+  return out
+}
+
 // ── Page facts ──────────────────────────────────────────────────────────────────────────────────────────────
 export interface PageFacts {
   url: string
@@ -200,6 +230,10 @@ const CHROME = 'nav, header, footer, aside, form, [role="navigation"], [role="ba
 export function extractPageFacts(html: string, pageUrl: string, kind: PageKind): PageFacts {
   const parsed = parseBrandHtml(html, pageUrl)
   const ld = extractJsonLdFacts(html)
+  const contact = extractContactFacts(html, pageUrl) // plain links and markup fill what the structured data did not say
+  ld.org.phone ||= contact.phone || ''
+  ld.org.email ||= contact.email || ''
+  ld.org.address ||= contact.address || ''
   const $ = cheerio.load(html)
   const styleLinks: string[] = []
   $('link[rel~="stylesheet"][href]').each((_i, el) => {

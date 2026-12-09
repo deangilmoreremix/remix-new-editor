@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 vi.mock('../discoverAssets', () => ({ fetchPageWithFinalUrl: vi.fn(), fetchStylesheet: vi.fn(async () => null), fetchTextFile: vi.fn(async () => ({ status: 404, body: '' })) }))
 
 import { fetchPageWithFinalUrl, fetchStylesheet } from '../discoverAssets'
-import { looksLikeOffering, extractJsonLdFacts, pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
+import { extractContactFacts, looksLikeOffering, extractJsonLdFacts, pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
 
 const HOME = `<html><head><title>Acme Plumbing | Austin</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400&family=Lora" rel="stylesheet">
@@ -195,5 +195,23 @@ describe('looksLikeOffering', () => {
   it('is applied to the profile', () => {
     const page = { url: 'https://s.com/shop', kind: 'products' as const, title: '', headings: ['Wool Runners', 'Added to Cart', 'Standard'], quotes: [], text: '', images: [], fonts: [], styleLinks: [], ld: { offerings: ['Gift cards', 'Sign up for our newsletter'], testimonials: [], org: { socials: [], phone: '', email: '', address: '', foundedYear: '' } } }
     expect(buildBrandProfile([page]).offerings).toEqual(['Gift cards', 'Wool Runners'])
+  })
+})
+
+describe('extractContactFacts', () => {
+  const html = `<footer><a href="tel:+1-512-555-0100">Call us</a><a href="mailto:Hello@acme.com?subject=Hi">Email</a>
+    <address>1 Main St, Austin, TX 78701</address></footer>`
+  it('reads phone, email and address from plain links and markup', () => {
+    expect(extractContactFacts(html, 'https://www.acme.com/')).toEqual({ phone: '+1-512-555-0100', email: 'hello@acme.com', address: '1 Main St, Austin, TX 78701' })
+  })
+  it('ignores other domains, no-reply and image-like addresses, and short phone numbers', () => {
+    const f = extractContactFacts('<a href="mailto:help@partner.com">x</a><a href="mailto:noreply@acme.com">y</a><a href="mailto:logo@2x.png">z</a><a href="tel:123">t</a>', 'https://acme.com/')
+    expect(f).toEqual({})
+  })
+  it('reads microdata and flows into the profile when the JSON-LD said nothing', () => {
+    const page = `<div itemprop="address"><span itemprop="streetAddress">9 Oak Ave</span><span itemprop="addressLocality">Dallas</span></div><span itemprop="telephone">214 555 0199</span>`
+    const profile = buildBrandProfile([extractPageFacts(page, 'https://oak.com/', 'home')])
+    expect(profile.org.phone).toBe('214 555 0199')
+    expect(profile.org.address).toBe('9 Oak Ave, Dallas')
   })
 })
