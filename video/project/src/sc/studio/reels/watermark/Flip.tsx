@@ -9,7 +9,7 @@ import { E, seg } from '../../../Motion';
 import { BRAND } from '../../../beat';
 import { Crop, Rect, stepFile, STEPS } from './common';
 
-const CW = 540, CH = 360, GAP = 60, X0 = (1920 - (CW * 3 + GAP * 2)) / 2, Y = 400;
+const CW = 540, CH = 360, GAP = 50, X0 = (1920 - (CW * 3 + GAP * 2)) / 2, Y = 430;
 const FRONT: Rect[] = [{ x: 130, y: 415, w: 765, h: 510 }, { x: 1050, y: 415, w: 765, h: 510 }, { x: 128, y: 110, w: 765, h: 510 }];
 const BACK: Rect[] = [{ x: 560, y: 430, w: 765, h: 510 }, { x: 128, y: 700, w: 765, h: 510 }, { x: 1200, y: 100, w: 765, h: 510 }];
 const START = 40, STAGGER = 10, DUR = 18, SETTLE = 8, OVER = 12;
