@@ -55,3 +55,10 @@ test("the originals are kept verbatim next to the rebranded copies", () => {
   assert.ok(/Warmbly Agent Notes/.test(fs.readFileSync(path.join(here, "upstream/AGENTS.md"), "utf8")));
   assert.ok(/SmartWarmupAI Agent Notes/.test(fs.readFileSync(path.join(here, "agent/AGENTS.md"), "utf8")));
 });
+
+test("no upstream plan, pack or per-unit prices are published (amounts you set yourself, such as a top-up or a spend cap, are fine)", () => {
+  const settable = /CAD \$10M|\$[0-9,.]+ to \$[0-9,]+|\*\*\$[0-9]+\*\*|\(default \$[0-9]+\)|\(\$[0-9.]+ by default|`\$0`|at least \$5|threshold \(\$[0-9.]+ by default|^\| \*\*(Add|Monthly limit|When the balance)|^\| (Tops up when|Each top-up|Monthly limit) /;
+  for (const f of walk(path.join(here, "content/docs/guides")).concat(walk(path.join(here, "content/docs/learn")))) {
+    for (const line of fs.readFileSync(f, "utf8").split("\n")) if (/\$[0-9]/.test(line)) assert.ok(settable.test(line), `${path.basename(f)}: ${line.slice(0, 140)}`);
+  }
+});
