@@ -512,7 +512,9 @@ const LIBRARY_VAR_PATTERN =
 interface Rgb { r: number; g: number; b: number }
 
 function parseColor(raw: string): string | null {
-  const value = raw.trim().toLowerCase()
+  // Tailwind writes `rgb(217 255 0 / var(--tw-bg-opacity))`: the alpha is a variable that is 1 for brand classes,
+  // so read it as an opaque colour.
+  const value = raw.trim().toLowerCase().replace(/\s*[/,]\s*var\([^)]*\)?\s*\)?$/, ')')
   let match = /^#([0-9a-f]{3,8})$/.exec(value)
   if (match) {
     let hex = match[1]

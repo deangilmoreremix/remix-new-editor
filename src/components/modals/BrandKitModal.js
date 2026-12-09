@@ -43,6 +43,10 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     input: null, // { research, assets } from discovery
     name: '', offer: '', cta: '',
     excluded: new Set(),
+    filter: 'all', // image category chip
+    logoUrl: '', // the logo picked among the found logos ('' = the site's own choice)
+    lists: null, // editable tone / offers chips; null = whatever the site gave
+    colors: null, // the person's own palette edits; null = whatever the site gave
     status: 'idle', // idle | finding
     error: '',
     saved: null,
@@ -76,8 +80,17 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
       client: { businessName: state.name, offer: state.offer, callToAction: state.cta, website: state.input.research.canonicalUrl },
       assets,
     });
-    // A logo you picked from the deeper read stays picked when the kit is rebuilt and saved again.
-    return kit && state.logoPick ? { ...kit, logoUrl: state.logoPick } : kit;
+    // A logo picked in the image list, or from the deeper read, stays picked when the kit is rebuilt and saved again.
+    if (kit && (state.logoUrl || state.logoPick)) kit.logoUrl = state.logoUrl || state.logoPick;
+    if (kit && state.lists) { kit.toneOfVoice = state.lists.toneOfVoice; kit.offerings = state.lists.offerings; }
+    if (kit && state.colors) { kit.primaryColors = state.colors.slice(0, 2); kit.secondaryColors = state.colors.slice(2, 6); }
+    return kit;
+  };
+
+  // saveBrandKit ignores empty lists when merging, so write the edited lists back explicitly (lets "remove all" stick).
+  const persist = (kit) => {
+    const saved = saveBrandKit(kit);
+    return saved && state.lists ? putBrandKit({ ...saved, toneOfVoice: state.lists.toneOfVoice, offerings: state.lists.offerings }) : saved;
   };
 
   async function find() {
@@ -91,7 +104,7 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
       state.scan = { status: 'idle', message: '' };
       const probe = buildBrandKit({ research: state.input.research, client: {}, assets: state.input.assets });
       state.name = probe?.brandName || '';
-      state.offer = ''; state.cta = '';
+      state.offer = ''; state.cta = ''; state.lists = null; state.filter = 'all'; state.logoUrl = '';
     } catch (e) {
       state.error = e?.message || 'Could not find that brand';
     }
@@ -105,9 +118,11 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     state.scan = { status: 'scanning', message: '' };
     render();
     try {
+      state.lists = null; // re-seed the editable lists from what the scan found
       state.saved = await scanAndSaveBrandKit(kit);
       const n = (state.saved.scannedPages || []).length;
-      state.scan = { status: 'done', message: `Read ${n} page${n === 1 ? '' : 's'}` };
+      const thin = state.saved.jsRendered ? ' — this site draws its pages with JavaScript, so we could only read its shell. Add the details by hand.' : '';
+      state.scan = { status: 'done', message: `Read ${n} page${n === 1 ? '' : 's'}${thin}` };
     } catch (e) {
       state.scan = { status: 'error', message: e?.message || 'Could not scan that website' };
     }
@@ -131,7 +146,7 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
   }
 
   function pickLogo(u) {
-    state.logoPick = u;
+    state.logoPick = u; state.logoUrl = ''; // the latest pick wins
     if (state.saved) state.saved = putBrandKit({ ...state.saved, logoUrl: u });
     render();
   }
@@ -140,7 +155,7 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     const kit = currentKit();
     if (!kit) return;
     try {
-      state.saved = saveBrandKit(kit);
+      state.saved = persist(kit);
       state.error = '';
     } catch (e) {
       state.error = e?.message || "Couldn't save your Brand Kit.";
@@ -153,7 +168,7 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     if (!kit) return;
     let brand;
     try {
-      brand = saveBrandKit(kit);
+      brand = persist(kit);
     } catch (e) {
       state.error = e?.message || "Couldn't save your Brand Kit.";
       render();
@@ -247,13 +262,28 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     nameBox.appendChild(el('div', 'text-base font-extrabold truncate', kit.brandName));
     nameBox.appendChild(el('div', 'text-xs text-secondary', [kit.industry, kit.url && new URL(kit.url).hostname.replace(/^www\./, '')].filter(Boolean).join(' · ')));
     top.appendChild(nameBox);
-    const sw = el('div', 'flex gap-1.5 ml-auto');
+    // Colors: what the site gave, editable (remove one, add your own).
+    if (!state.colors) state.colors = [...kit.primaryColors, ...kit.secondaryColors];
+    const sw = el('div', 'flex flex-wrap items-center gap-1.5 ml-auto');
     sw.setAttribute('aria-label', 'Brand colors');
-    [...kit.primaryColors, ...kit.secondaryColors].forEach((c) => {
-      const dot = el('span', 'inline-block w-5 h-5 rounded-full border border-white/25');
-      dot.style.background = c; dot.title = c;
+    state.colors.forEach((c, i) => {
+      const dot = el('button', 'relative inline-flex w-6 h-6 rounded-full border border-white/25 text-[10px] leading-none items-center justify-center text-transparent hover:text-white');
+      dot.type = 'button'; dot.style.background = c; dot.title = `${c} (click to remove)`; dot.textContent = '✕';
+      dot.setAttribute('aria-label', `Remove color ${c}`);
+      dot.addEventListener('click', () => { state.colors.splice(i, 1); render(); });
       sw.appendChild(dot);
     });
+    if (state.colors.length < 6) {
+      const add = el('input', 'w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white placeholder:text-muted');
+      add.type = 'text'; add.placeholder = '#rrggbb'; add.maxLength = 7; add.setAttribute('aria-label', 'Add a brand color');
+      add.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const v = add.value.trim().toLowerCase();
+        if (/^#[0-9a-f]{6}$/.test(v) && !state.colors.includes(v)) { state.colors.push(v); render(); } else add.style.borderColor = '#f87171';
+      });
+      sw.appendChild(add);
+    }
     top.appendChild(sw);
     found.appendChild(top);
     if (kit.valueProposition) found.appendChild(el('p', 'text-xs text-secondary leading-relaxed', kit.valueProposition.slice(0, 260)));
@@ -271,8 +301,49 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     if (imgs.length) {
       const block = el('div', 'flex flex-col gap-2');
       block.appendChild(el('div', LABEL, `Images (${imgs.length - state.excluded.size} of ${imgs.length} kept — click to drop or keep)`));
+      // Category chips (only worth showing when there is more than one kind of image).
+      const counts = {};
+      imgs.forEach((a) => { counts[a.category] = (counts[a.category] || 0) + 1; });
+      const cats = Object.keys(counts);
+      if (state.filter !== 'all' && !counts[state.filter]) state.filter = 'all';
+      const shownImgs = state.filter === 'all' ? imgs : imgs.filter((a) => a.category === state.filter);
+      if (cats.length > 1) {
+        const chips = el('div', 'flex flex-wrap gap-1.5');
+        chips.setAttribute('data-testid', 'brand-kit-image-filter');
+        [['all', imgs.length], ...cats.map((c) => [c, counts[c]])].forEach(([c, n]) => {
+          const chip = el('button', `rounded-full border px-2.5 py-1 text-[11px] ${state.filter === c ? 'border-primary text-white' : 'border-white/15 text-secondary'}`, `${c} ${n}`);
+          chip.type = 'button'; chip.setAttribute('aria-pressed', String(state.filter === c));
+          chip.addEventListener('click', () => { state.filter = c; render(); });
+          chips.appendChild(chip);
+        });
+        block.appendChild(chips);
+      }
+      // Logo picker: when more than one logo was found, choose which one the brief uses.
+      const logos = imgs.filter((a) => a.category === 'logo');
+      if (logos.length > 1) {
+        const lp = el('div', 'flex flex-wrap items-center gap-2');
+        lp.setAttribute('data-testid', 'brand-kit-logo-picker');
+        lp.appendChild(el('span', LABEL, 'Logo'));
+        const current = state.logoUrl || kit.logoUrl;
+        logos.forEach((a) => {
+          const pick = el('button', `w-12 h-12 rounded-lg border bg-white/5 overflow-hidden ${a.previewUrl === current ? 'border-primary' : 'border-white/15'}`);
+          pick.type = 'button'; pick.setAttribute('aria-pressed', String(a.previewUrl === current)); pick.setAttribute('aria-label', 'Use this logo');
+          const im = el('img', 'w-full h-full object-contain'); im.src = a.previewUrl; im.alt = ''; im.referrerPolicy = 'no-referrer';
+          pick.appendChild(im);
+          pick.addEventListener('click', () => { state.logoUrl = a.previewUrl; state.logoPick = ''; render(); });
+          lp.appendChild(pick);
+        });
+        block.appendChild(lp);
+      }
+      const bulk = el('div', 'flex gap-2');
+      const keepAll = el('button', 'text-[11px] underline text-secondary', 'Keep all'); keepAll.type = 'button';
+      keepAll.addEventListener('click', () => { shownImgs.forEach((a) => state.excluded.delete(a.id)); render(); });
+      const dropAll = el('button', 'text-[11px] underline text-secondary', 'Drop all'); dropAll.type = 'button';
+      dropAll.addEventListener('click', () => { shownImgs.forEach((a) => state.excluded.add(a.id)); render(); });
+      bulk.append(keepAll, dropAll);
+      block.appendChild(bulk);
       const grid = el('div', 'grid grid-cols-3 sm:grid-cols-5 gap-2');
-      imgs.forEach((a) => {
+      shownImgs.forEach((a) => {
         const dropped = state.excluded.has(a.id);
         const b = el('button', `relative aspect-square overflow-hidden rounded-lg border ${dropped ? 'border-white/10 opacity-40' : 'border-primary/60'}`);
         b.type = 'button';
@@ -290,12 +361,48 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
       found.appendChild(block);
     }
 
-    // Deep-scan results
+    // Deep-scan results: tone and offers are editable chips; the rest is read-only.
+    if (!state.lists) state.lists = { toneOfVoice: [...(shown.toneOfVoice || [])], offerings: [...(shown.offerings || [])] };
+    const chipEditor = (label, key, note, placeholder) => {
+      const list = state.lists[key];
+      const wrap = el('div', 'flex flex-col gap-1');
+      wrap.setAttribute('data-testid', `brand-kit-${key}`);
+      wrap.appendChild(el('span', LABEL, note ? `${label} ${note}` : label));
+      const row = el('div', 'flex flex-wrap items-center gap-1.5');
+      list.forEach((t, i) => {
+        const chip = el('button', 'inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-xs text-white hover:border-red-400/60', t);
+        chip.type = 'button'; chip.title = 'Click to remove'; chip.setAttribute('aria-label', `Remove ${t}`);
+        chip.appendChild(el('span', 'text-muted', '✕'));
+        chip.addEventListener('click', () => { list.splice(i, 1); render(); });
+        row.appendChild(chip);
+      });
+      if (list.length < 8) {
+        const add = el('input', 'w-40 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs text-white placeholder:text-muted');
+        add.type = 'text'; add.maxLength = 60; add.placeholder = placeholder; add.setAttribute('aria-label', `Add to ${label}`);
+        add.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          const v = add.value.trim();
+          if (v && !list.some((x) => x.toLowerCase() === v.toLowerCase())) { list.push(v); render(); }
+        });
+        row.appendChild(add);
+      }
+      wrap.appendChild(row);
+      return wrap;
+    };
+    found.appendChild(chipEditor('Tone', 'toneOfVoice', shown.inferredFields?.includes('toneOfVoice') ? '(inferred from the site’s wording)' : '', 'e.g. friendly'));
+    found.appendChild(chipEditor('Offers', 'offerings', '', 'e.g. Drain cleaning'));
+
+    const org = shown.org || {};
+    const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
     const lines = [
       shown.fonts?.length && ['Fonts', shown.fonts.slice(0, 3).join(', ')],
-      shown.toneOfVoice?.length && ['Tone', `${shown.toneOfVoice.join(', ')} (inferred from the site's wording)`],
-      shown.offerings?.length && ['Offers', shown.offerings.slice(0, 5).join(', ')],
       shown.testimonials?.length && ['Customer quote', `“${shown.testimonials[0].slice(0, 140)}”`],
+      org.socials?.length && ['Found on site — social', org.socials.map(host).filter(Boolean).join(', ')],
+      org.phone && ['Found on site — phone', org.phone],
+      org.email && ['Found on site — email', org.email],
+      org.address && ['Found on site — address', org.address],
+      org.foundedYear && ['Found on site — founded', org.foundedYear],
     ].filter(Boolean);
     if (lines.length) {
       const prof = el('div', 'text-xs text-secondary leading-relaxed');

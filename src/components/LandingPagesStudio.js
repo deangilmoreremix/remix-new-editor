@@ -114,6 +114,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     );
     const newBtn = el('button', BTN_PRIMARY, '+ New page');
     newBtn.type = 'button';
+    newBtn.dataset.tour = 'new-page'; // guided tours (src/lib/tours)
     // Pages are made from a video: the shared picker lets you upload one, pick one you made, or paste a link.
     newBtn.addEventListener('click', async () => {
       const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
@@ -247,6 +248,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         dirtyTag.textContent = newer ? 'Unsaved changes' : 'Saved';
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
+        if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
       } catch (err) {
         showToast(err.message || 'Could not save', 'error', 4000);
       } finally {
