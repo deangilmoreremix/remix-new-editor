@@ -37,18 +37,31 @@ export function createThumbnailProvider(url, { width = 160, loader } = {}) {
   const cache = createLru(THUMB_CACHE_MAX);
   let frameRate = null;
 
+  const release = (candidate) => { try { candidate?.dispose?.(); } catch { /* ignore */ } };
+
   const open = () => {
     if (!sinkPromise) {
-      sinkPromise = (loader ? loader() : import('mediabunny')).then(async (mb) => {
-        input = new mb.Input({ source: new mb.UrlSource(url), formats: mb.ALL_FORMATS });
-        const track = await input.getPrimaryVideoTrack();
-        if (!track) throw new Error('no-video-track');
-        if (typeof track.computePacketStats === 'function') {
-          try { const stats = await track.computePacketStats(60); frameRate = stats.averagePacketRate || null; } catch { /* optional */ }
+      const attempt = (loader ? loader() : import('mediabunny')).then(async (mb) => {
+        if (disposed) throw new Error('disposed'); // closed while the library was loading: create nothing
+        const opened = new mb.Input({ source: new mb.UrlSource(url), formats: mb.ALL_FORMATS });
+        input = opened;
+        try {
+          const track = await opened.getPrimaryVideoTrack();
+          if (!track) throw new Error('no-video-track');
+          if (typeof track.computePacketStats === 'function') {
+            try { const stats = await track.computePacketStats(60); frameRate = stats.averagePacketRate || null; } catch { /* optional */ }
+          }
+          if (disposed) throw new Error('disposed'); // closed during the probe: dispose() already ran, so free this input
+          return new mb.CanvasSink(track, { width });
+        } catch (err) {
+          // A failed open must not stay cached or hold its input: free it so the next hover can try again.
+          release(opened);
+          if (input === opened) input = null;
+          throw err;
         }
-        return new mb.CanvasSink(track, { width });
       });
-      sinkPromise.catch(() => {}); // surfaced to callers of getThumbnail
+      sinkPromise = attempt;
+      attempt.catch(() => { if (sinkPromise === attempt) sinkPromise = null; }); // retry after a failed open; callers still see the rejection
     }
     return sinkPromise;
   };
@@ -61,7 +74,11 @@ export function createThumbnailProvider(url, { width = 160, loader } = {}) {
       const hit = cache.get(t);
       if (hit) return hit.canvas;
       const ticket = (latest += 1);
-      const sink = await open();
+      let sink;
+      try { sink = await open(); } catch (err) {
+        if (disposed) return null; // closed while opening: nobody is waiting for this frame
+        throw err;
+      }
       if (disposed || ticket !== latest) return null; // obsolete: the pointer moved on
       const wrapped = await sink.getCanvas(t);
       if (disposed || !wrapped) return null;

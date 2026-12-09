@@ -949,7 +949,12 @@ function DemoCardPlayer({
   return (
     <div ref={wrapRef}>
       {/* The same advanced viewer as every other video here (picture, sound, captions, zoom, capture), all in the browser. */}
-      <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+      <div
+        onClick={(event) => event.stopPropagation()}
+        // Keys typed in the viewer stay out of the card (Space and arrows belong to the player), but Escape must still
+        // reach the modal so it can close.
+        onKeyDown={(event) => { if (event.key !== 'Escape') event.stopPropagation() }}
+      >
         <MediaViewerEmbed
           // The key re-mounts the viewer (and thus reloads the clip) on a demo change or a Retry.
           key={`demo-player-clip-${demo.videoSrc}-${loadAttempt}`}

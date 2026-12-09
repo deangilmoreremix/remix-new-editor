@@ -27,6 +27,8 @@ import { nearestCorner, cornerPosition, clampPosition, clampMiniWidth } from '..
 import { normalizeChapters, activeChapterIndex, previousChapterIndex, nextChapterIndex, searchChapters } from '../../lib/playback/chapters.js';
 import { cleanTranscript, clock } from '../../lib/outreach/transcript.js';
 import { searchLines, highlightPieces } from '../../lib/outreach/transcriptSearch.js';
+
+const SEARCH_LIMIT = 200;
 import {
   PICTURE_PRESETS, PICTURE_CONTROLS, ZOOM_STEPS, normalizePicture, normalizeView, buildFilter, buildTransform,
   isPictureDefault, activePictureCount, matchingPreset, nextZoomStep, actualSizeZoom, pinchZoom, clampPan,
@@ -697,9 +699,9 @@ export class PreviewMediaModal extends BaseModal {
     }
     const lines = this.currentTranscriptLines();
     if (!lines.length) { list.innerHTML = '<li class="pm-note">No transcript has been added to this video.</li>'; return; }
-    const hits = query.trim() ? searchLines(lines, query, { limit: 200 }) : lines.map((l, index) => ({ index, startMs: l.startMs, text: l.text, ranges: [] }));
+    const hits = query.trim() ? searchLines(lines, query, { limit: SEARCH_LIMIT }) : lines.map((l, index) => ({ index, startMs: l.startMs, text: l.text, ranges: [] }));
     const count = this.q('[data-transcript-count]');
-    if (count) count.textContent = query.trim() ? `${hits.length} match${hits.length === 1 ? '' : 'es'}` : '';
+    if (count) count.textContent = query.trim() ? (hits.length >= SEARCH_LIMIT ? `${SEARCH_LIMIT}+ matches` : `${hits.length} match${hits.length === 1 ? '' : 'es'}`) : '';
     list.innerHTML = hits.map((h) => `<li data-line="${h.index}"><button type="button" class="pm-line" data-transcript-jump="${h.startMs}"><span class="pm-time">${clock(h.startMs)}</span> ${highlightPieces(h.text, h.ranges).map((p) => (p.hit ? `<mark>${escapeAttr(p.text)}</mark>` : escapeAttr(p.text))).join('')}</button></li>`).join('');
     this._lineIdx = undefined;
     this.syncContents();
@@ -1244,8 +1246,8 @@ export class PreviewMediaModal extends BaseModal {
     if (kind === 'gif-cancel') { this._gifAbort?.abort(); return; }
     const type = kind === 'jpeg' ? 'image/jpeg' : 'image/png';
     try {
+      const time = this.media.currentTime; // read first: the frame is encoded asynchronously and the video may keep playing
       const blob = await captureVideoFrame(this.media, type);
-      const time = this.media.currentTime;
       if (kind === 'copy') {
         if (!canCopyImage()) throw new CaptureError('unsupported', "Copying images isn't supported in this browser. Use Download instead.");
         await copyImageToClipboard(blob);
@@ -1511,7 +1513,11 @@ export class PreviewMediaModal extends BaseModal {
     globalThis.removeEventListener('resize', this._onResizeMini);
     this._mini?.remove();
     this._mini = null;
+    // A viewer released while minimized must give its host back (enterMini hid it to keep the page from jumping).
+    if (this.minimized && this.embedded && this.overlay) this.overlay.style.visibility = '';
     this.minimized = false;
+    this._disposeMediaRecovery?.();
+    this._disposeMediaRecovery = null;
     clearTimeout(this._idleTimer); clearTimeout(this._rippleTimer); clearTimeout(this._hoverTimer);
     this._ro?.disconnect();
     this._thumbs?.dispose();
@@ -1572,7 +1578,8 @@ export class PreviewMediaModal extends BaseModal {
     m.addEventListener('ended', () => { this.isPlaying = false; this.syncTransport(); });
     m.addEventListener('error', () => this.showStatus(describeMediaError(m.error), 'error'));
     // Existing recovery helper: retries a source that failed to attach and resumes after a stall.
-    addVideoErrorRecovery(m, { onError: () => {} });
+    this._disposeMediaRecovery?.();
+    this._disposeMediaRecovery = addVideoErrorRecovery(m, { onError: () => {} });
     m.addEventListener('enterpictureinpicture', () => { this._pipActive = true; this.syncPip(); });
     m.addEventListener('leavepictureinpicture', () => { this._pipActive = false; this.syncPip(); });
   }
@@ -1611,7 +1618,9 @@ export class PreviewMediaModal extends BaseModal {
 
   /** Hardware/OS media keys go to this viewer only while it is the one that last played. */
   claimMediaSession() {
-    if (this._detachSession) return;
+    // Re-attach on every play: another viewer may have taken the keys since this one last played. The old detach is
+    // token-guarded, so calling it for a session this viewer no longer owns is harmless.
+    this._detachSession?.();
     this._detachSession = attachMediaSession({
       title: this.getFileName(),
       onPlay: () => this.media?.play?.(),
