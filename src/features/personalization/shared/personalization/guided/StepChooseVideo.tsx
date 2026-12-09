@@ -941,6 +941,10 @@ function DemoCardPlayer({
             onClick={(event) => {
               // Never re-trigger the card's own selection handler.
               event.stopPropagation()
+              // Show the player in the same render as the new attempt, so the effect above finds the fresh <video>
+              // to watch (it would otherwise run while the failure fallback is still on screen).
+              setPlaybackFailed(false)
+              setMetadataSlow(false)
               setLoadAttempt((attempt) => attempt + 1)
             }}
             style={secondaryButtonStyle}
