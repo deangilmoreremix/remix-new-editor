@@ -110,6 +110,8 @@ export function renderPageHtml(p) {
   <section class="sec"><h2>What you get</h2><p class="sub">${esc(p.description)}</p>
     <div class="grid">${p.cards.map((c) => `<div class="card"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>
     ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</section>
+  ${(p.sections ?? []).map((s) => `<section class="sec"><h2>${esc(s.h2)}</h2><p class="sub">${esc(s.lead)}</p>
+    <div class="grid">${s.items.map((c) => `<div class="card"><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div></section>`).join('\n  ')}
   <section class="sec"><h2>How it works</h2><p class="sub">The same steps you follow in the studio.</p>
     <ol class="steps">${p.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></section>
   <section class="sec faq"><h2>Questions</h2><p class="sub"></p>${p.faq.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>
