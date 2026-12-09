@@ -44,8 +44,8 @@ export const Route: React.FC<{ file: string; n: number; stops: [number, number][
         </div>
         <svg width={1920} height={1080} viewBox="0 0 1920 1080" style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
           {pts.slice(0, -1).map(([x0, y0], i) => {
-            const [x1, y1] = pts[i + 1], L = Math.hypot(x1 - x0, y1 - y0), u = seg(t, WIN[i][0], WIN[i][1], E.inOutCubic);
-            return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={BRAND.lime} strokeWidth={4 / v.s} strokeLinecap="round" strokeDasharray={`${14 / v.s} ${12 / v.s}`} opacity={u > 0 ? 0.9 : 0} style={{ clipPath: 'none' }} pathLength={L} strokeDashoffset={0} mask={`url(#m${i})`} />;
+            const [x1, y1] = pts[i + 1], u = seg(t, WIN[i][0], WIN[i][1], E.inOutCubic);
+            return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={BRAND.lime} strokeWidth={4 / v.s} strokeLinecap="round" strokeDasharray={`${14 / v.s} ${12 / v.s}`} opacity={u > 0 ? 0.9 : 0} mask={`url(#m${i})`} />;
           })}
           <defs>
             {pts.slice(0, -1).map(([x0, y0], i) => {
