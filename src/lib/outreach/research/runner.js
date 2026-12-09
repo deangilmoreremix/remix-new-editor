@@ -3,7 +3,8 @@
 // Runs research for a set of prospects against the discovery client: one crawl per business (shared by every contact there), a bounded number of
 // crawls at once, reuse of a valid stored result, cancel, resume and retry. All state goes through the pure functions in state.js; storage and the
 // service are injected so every rule here is tested without a network.
-import { begin, applyUpdate, cancel as cancelState, retryTargets, markResumable, planBatch, TERMINAL } from './state.js';
+import { begin, applyUpdate, cancel as cancelState, retryTargets, markResumable, planBatch, recordChanges, TERMINAL } from './state.js';
+import { diffProfiles } from './diff.js';
 import { resultToProfile } from './client.js';
 import { cacheSatisfies } from './profile.js';
 import { eligibility } from './identity.js';
@@ -25,9 +26,9 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
   const remember = (identity, entry) => { const e = cache.get(identity); if (!e || cacheSatisfies(entry, { website: entry.website, depth: e.depth }, { now: now() }).ok) cache.set(identity, entry); };
 
   /** What a run would do, before anything starts. */
-  const plan = ({ selectedIds = null, depth = 'quick', maxBatch } = {}) => planBatch({ contacts: getContacts(), selectedIds, research: getResearch(), depth, cache: (identity) => { const c = getContacts().find((x) => eligibility(x).identity === identity); return c ? cacheLookup(identity, c.website, depth) : null; }, now: now(), maxBatch });
+  const plan = ({ selectedIds = null, depth = 'quick', maxBatch, refresh = false } = {}) => planBatch({ refresh, contacts: getContacts(), selectedIds, research: getResearch(), depth, cache: (identity) => { const c = getContacts().find((x) => eligibility(x).identity === identity); return c ? cacheLookup(identity, c.website, depth) : null; }, now: now(), maxBatch });
 
-  async function runGroup(group, depth) {
+  async function runGroup(group, depth, refresh = false) {
     const website = group.website; const identity = group.identity;
     const ids = group.contactIds;
     const jobId = newJobId();
@@ -35,7 +36,7 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     write((r) => { let out = r; for (const id of ids) out = begin(out, contactById(id), { jobId, depth, now: new Date(now()).toISOString() }).research; return out; });
     const mine = ids.filter((id) => getResearch()[id]?.jobId === jobId);
     if (!mine.length) return;
-    const hit = cacheLookup(identity, website, depth);
+    const hit = refresh ? null : cacheLookup(identity, website, depth);
     const finish = (profile, degraded) => { for (const id of mine) set({ contactId: id, jobId, status: degraded ? 'partial' : 'complete', snapshot: { ref: identity, degraded, fromCache: false, at: new Date(now()).toISOString() } }); };
     if (hit) { for (const id of mine) set({ contactId: id, jobId, status: 'complete', snapshot: { ref: identity, degraded: hit.degraded || '', fromCache: true, at: hit.fetchedAt } }); return; }
     const controller = new AbortController(); live.set(identity, { controller, jobId });
@@ -47,7 +48,9 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
       if (done.state === 'complete') {
         const { profile, degraded } = resultToProfile(done.body, { website, depth });
         const entry = { website, depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded };
+        const before = cache.get(identity)?.profile;
         remember(identity, entry);
+        if (refresh && before) { const ch = diffProfiles(before, profile); write((r) => recordChanges(r, mine, ch, { now: new Date(now()).toISOString() })); }
         finish(profile, degraded);
       } else if (done.state === 'cancelled') write((r) => cancelState(r, mine).research);
       else for (const id of mine) set({ contactId: id, jobId, status: done.state === 'resumable' ? 'resumable' : 'failed', error: done.error });
@@ -55,11 +58,11 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
   }
 
   /** Research the selected (or all) prospects. Returns the plan that was executed. Nothing runs for ineligible, already-running or unselected contacts. */
-  async function run({ selectedIds = null, depth = 'quick', maxBatch } = {}) {
-    const p = plan({ selectedIds, depth, maxBatch });
+  async function run({ selectedIds = null, depth = 'quick', maxBatch, refresh = false } = {}) {
+    const p = plan({ selectedIds, depth, maxBatch, refresh });
     if (p.overLimit) return { ...p, ran: false, reason: 'over the batch limit' };
     const queue = [...p.groups];
-    const workers = Array.from({ length: Math.max(1, maxParallel) }, async () => { for (let g = queue.shift(); g; g = queue.shift()) await runGroup(g, depth); });
+    const workers = Array.from({ length: Math.max(1, maxParallel) }, async () => { for (let g = queue.shift(); g; g = queue.shift()) await runGroup(g, depth, refresh); });
     await Promise.all(workers);
     return { ...p, ran: true };
   }

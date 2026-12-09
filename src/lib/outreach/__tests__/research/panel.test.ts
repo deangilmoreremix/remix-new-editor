@@ -16,11 +16,11 @@ const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms))
 const flush = async () => { for (let i = 0; i < 12; i++) await tick(2) }
 
 let draft: ReturnType<typeof defaultDraft>; let saves = 0; let mount: HTMLElement; let panel: ReturnType<typeof createResearchPanel>
-let starts: string[]; let cancels: string[]; let mode: 'ok' | 'fail'
+let starts: string[]; let cancels: string[]; let mode: 'ok' | 'fail'; let contractNow: unknown = BEAM_CONTRACT
 const memStore = () => { const m = new Map<string, unknown>(); return { get: (k: string) => m.get(k) ?? null, set: (k: string, v: unknown) => { m.set(k, v) } } }
 const fakeClient = () => ({
   start: async ({ website, jobId }: { website: string; jobId: string }) => { starts.push(website); return mode === 'fail' ? { ok: false, retryable: false, error: 'refused' } : { ok: true, jobId } },
-  follow: async () => ({ state: 'complete', body: { providerAttempts: ['scrapling_beam'], result: BEAM_CONTRACT } }),
+  follow: async () => ({ state: 'complete', body: { providerAttempts: ['scrapling_beam'], result: contractNow } }),
   cancel: async (id: string) => { cancels.push(id); return { ok: true } },
 })
 const redraw = () => { mount.replaceChildren(panel.render()) }
@@ -32,7 +32,7 @@ function contact(id: string, site: string, over = {}) { return { id, firstName: 
 
 beforeEach(() => {
   draft = defaultDraft(); draft.contacts = [contact('1', 'https://acme-plumbing.example'), contact('2', 'https://acme-plumbing.example'), contact('3', ''), contact('4', 'https://other.example')] as never
-  saves = 0; starts = []; cancels = []; mode = 'ok'
+  saves = 0; starts = []; cancels = []; mode = 'ok'; contractNow = BEAM_CONTRACT
   mount = document.body.appendChild(el('div'))
   panel = createResearchPanel({ getDraft: () => draft, persist: () => { saves++ }, rerender: redraw, ui: ui as never, client: fakeClient() as never, store: memStore() as never })
   redraw()
@@ -103,6 +103,57 @@ describe('after research', () => {
     expect(mount.textContent).toMatch(/Showing 1 of 4/)
     click($('[aria-label="Select every prospect"]')); redraw()
     expect(panel.selected.size).toBe(1) // not the hidden three
+  })
+  it('shows brand details with sources and records testimonial permission (VO-B04..B10)', async () => {
+    await researched(); openFirst()
+    const brand = $('[data-outreach-research-brand]'); expect(brand).not.toBeNull()
+    expect(brand.textContent).toMatch(/#0a5cff/); expect(brand.textContent).toMatch(/Fixed right, first time/); expect(brand.textContent).toMatch(/Inter/)
+    const cb = $('[data-outreach-research-testimonial]') as HTMLInputElement; expect(cb.checked).toBe(false)
+    cb.checked = true; cb.dispatchEvent(new Event('change')); redraw()
+    expect(($('[data-outreach-research-testimonial]') as HTMLInputElement).checked).toBe(true)
+    const f = $('[data-outreach-research-brand-field="slogan"]') as HTMLInputElement; f.value = 'My slogan'; f.dispatchEvent(new Event('change')); redraw()
+    expect(($('[data-outreach-research-brand]').textContent)).toMatch(/My slogan \(yours\)/)
+  })
+  it('refreshing shows what changed and keeps approvals and typed values (VO-B12)', async () => {
+    await researched()
+    const recs = draft.research as Record<string, { overrides: Record<string, string> }>
+    recs['1'].overrides = { slogan: 'Mine', city: 'Tampa' }
+    const before = starts.length
+    // Without refresh a stored result is not read again.
+    click($$('[data-outreach-research-row] input[type=checkbox]')[0]); redraw(); click($('[data-outreach-research-selected]')); redraw()
+    expect($('[data-outreach-research-plan]').textContent).toMatch(/already stored/)
+    click($('[data-outreach-research-start]')); await flush(); redraw()
+    expect(starts.length).toBe(before)
+    // With refresh it is read again and the difference is shown.
+    const c2 = JSON.parse(JSON.stringify(BEAM_CONTRACT)) as { business_profile: { testimonials: unknown[]; services?: unknown[] } }
+    c2.business_profile.testimonials = []
+    c2.business_profile.services = [...(c2.business_profile.services || []), { name: 'Water heater repair', source_url: 'https://acme-plumbing.example/services' }]
+    contractNow = c2
+    click($('[data-outreach-research-refresh]')); redraw()
+    click($('[data-outreach-research-start]')); await flush(); redraw()
+    expect(starts.length).toBe(before + 1)
+    expect(recs['1'].overrides).toEqual({ slogan: 'Mine', city: 'Tampa' })
+    openFirst()
+    const box = $('[data-outreach-research-changes]')
+    expect(box).not.toBeNull()
+    expect(box.textContent).toMatch(/Water heater repair/)
+    expect(box.textContent).toMatch(/Your approvals and typed values were kept/)
+    click(box.querySelector('button')!); redraw()
+    expect($('[data-outreach-research-changes]')).toBeNull()
+  })
+  it('a picture and a colour reach one prospect\'s thumbnail only when chosen (VO-T02, T04, T05)', async () => {
+    await researched(); openFirst()
+    const c1 = draft.contacts[0] as never
+    const settings = { bannerColor: '#000000', textColor: '#ffffff' } as never
+    expect(panel.thumbExtrasFor(c1, settings).styled).toBe(false)
+    const btn = $('[data-outreach-research-thumb-image]') as HTMLButtonElement
+    expect(btn.disabled).toBe(false); click(btn); redraw()
+    const x = panel.thumbExtrasFor(c1, settings)
+    expect(x.image).toMatch(/^https:/); expect(panel.thumbExtrasFor(draft.contacts[3] as never, settings).image).toBe('')
+    const f = $('[data-outreach-research-brand-field="color"]') as HTMLInputElement; f.value = '#0a5cff'; f.dispatchEvent(new Event('change')); redraw()
+    expect(panel.thumbExtrasFor(c1, settings).settings.bannerColor).toBe('#0a5cff')
+    click($('[data-outreach-research-thumb-image]')); redraw()
+    expect(panel.thumbExtrasFor(c1, settings).image).toBe('')
   })
   it('a logo only reaches the thumbnail once the user picks it, and picking it again clears the choice (VO-T01)', async () => {
     await researched(); openFirst()

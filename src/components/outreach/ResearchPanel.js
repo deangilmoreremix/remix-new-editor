@@ -10,10 +10,13 @@ import { createResearchStore } from '../../lib/outreach/research/store.js';
 import { summarize, suggestOpportunities } from '../../lib/outreach/research/opportunities.js';
 import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, CLOSINGS, subjectSuggestions, ctaSuggestions } from '../../lib/outreach/research/personalize.js';
 import { rankAssets, backgroundOptions, logoChoices, PITCHES } from '../../lib/outreach/research/recommend.js';
-import { approve, setOverride, rejectAsset, selectBackground, statusCounts } from '../../lib/outreach/research/state.js';
+import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
 import { registerTokenSource } from '../../lib/outreach/draft.js';
 import { followUpTopics } from '../../lib/outreach/research/followup.js';
 import { FACETS, facetOptions, filterContacts } from '../../lib/outreach/research/segment.js';
+import { brandDetails, withPermission } from '../../lib/outreach/research/brand.js';
+import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
+import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
 import { contactFillProposals, applyProposal, undoProposal, applyBackground } from '../../lib/outreach/research/apply.js';
 
@@ -33,7 +36,7 @@ const STATUS_TEXT = { idle: 'Not researched', queued: 'Waiting', running: 'Readi
 export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now() }) {
   const { el, button, card, field, textInput } = ui;
   const selected = new Set();
-  const state = { filter: {}, depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
+  const state = { refresh: false, filter: {}, depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
   const draft = () => getDraft();
   let timer = null;
   const soon = () => { if (timer) return; timer = setTimeout(() => { timer = null; rerender(); }, 250); };
@@ -56,13 +59,13 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   const source = (fact) => { const a = el('a', 'text-[11px] text-primary/80 underline'); a.href = safeUrl(fact.sourceUrl) || '#'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = (() => { try { return new URL(fact.sourceUrl).pathname || '/'; } catch { return 'source'; } })(); return a; };
 
   // ---------------------------------------------------------------- plan, run, stop
-  function showPlan(ids) {
-    const depth = state.depth;
-    state.plan = runner.plan({ selectedIds: ids, depth, maxBatch: ENABLED_BATCH }); state.plannedFor = ids; state.message = ''; rerender();
+  function showPlan(ids, refresh = false) {
+    const depth = state.depth; state.refresh = !!refresh;
+    state.plan = runner.plan({ selectedIds: ids, depth, maxBatch: ENABLED_BATCH, refresh: state.refresh }); state.plannedFor = ids; state.message = ''; rerender();
   }
   async function start() {
     const ids = state.plannedFor; state.plan = null; state.busy = true; state.message = ''; rerender();
-    try { const r = await runner.run({ selectedIds: ids, depth: state.depth, maxBatch: ENABLED_BATCH }); if (!r.ran) state.message = `That is more than ${ENABLED_BATCH} new websites at once. Research fewer prospects at a time.`; }
+    try { const r = await runner.run({ selectedIds: ids, depth: state.depth, maxBatch: ENABLED_BATCH, refresh: state.refresh }); if (!r.ran) state.message = `That is more than ${ENABLED_BATCH} new websites at once. Research fewer prospects at a time.`; }
     catch (e) { state.message = e?.message || 'Research could not start.'; }
     state.busy = false; persist(); rerender();
   }
@@ -138,6 +141,43 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     ob.appendChild(el('p', 'text-[11px] text-white/40', 'These are suggestions from what was read. They are not a diagnosis and promise no result.'));
     box.appendChild(ob);
 
+    // After a refresh: what changed on their website. Your approvals and typed values were not touched.
+    if (r.changes) {
+      const ch = el('div', 'rounded-lg border border-amber-300/30 bg-amber-300/5 p-3 text-xs text-white/80 flex flex-col gap-1'); ch.setAttribute('data-outreach-research-changes', String(c.id));
+      ch.appendChild(el('p', 'font-semibold', `Since the last look: ${r.changes.added.length} new, ${r.changes.removed.length} gone, ${r.changes.same} unchanged. Your approvals and typed values were kept.`));
+      for (const x of r.changes.added.slice(0, 6)) ch.appendChild(el('p', '', `+ ${x.kind}: ${x.text}`));
+      for (const x of r.changes.removed.slice(0, 6)) ch.appendChild(el('p', 'text-white/60', `\u2212 ${x.kind}: ${x.text}`));
+      const ok = button('Got it', { small: true }); ok.addEventListener('click', () => update((all) => dismissChanges(all, c.id))); ch.appendChild(ok); box.appendChild(ch);
+    }
+
+    // Brand details: colours, fonts, wording, social links, testimonials and a suggested tone, each with its source. What you type wins.
+    const bd = brandDetails(p, r); const brand = el('div', 'flex flex-col gap-2'); brand.setAttribute('data-outreach-research-brand', String(c.id));
+    brand.appendChild(el('h4', 'text-sm font-bold', 'Brand details'));
+    const typedField = (label, key, current, hint) => { const input = textInput(r.overrides?.[key] || '', current || hint); input.setAttribute('data-outreach-research-brand-field', key); input.addEventListener('change', () => update((all) => setOverride(all, c.id, key, input.value.trim()))); return field(label, input); };
+    if (bd.colors.palette.length || r.overrides?.color) {
+      const sw = el('div', 'flex flex-wrap items-center gap-2'); sw.setAttribute('data-outreach-research-colors', '');
+      for (const col of bd.colors.palette.slice(0, 6)) { const chip2 = el('span', 'inline-flex items-center gap-1 text-[11px] text-white/70'); const dot = el('span', 'inline-block h-4 w-4 rounded border border-white/20'); dot.style.background = col.hex; chip2.append(dot, `${col.hex}${col.explicit ? '' : ' (guessed)'}`); sw.appendChild(chip2); }
+      brand.appendChild(sw); brand.appendChild(el('p', 'text-[11px] text-white/50', bd.colors.primary ? `Main colour ${bd.colors.primary} (${bd.colors.source === 'you' ? 'your choice' : 'from their website'}); readable text on it is ${bd.colors.text}.` : ''));
+    }
+    brand.appendChild(typedField('Main colour for thumbnails (optional, like #0a5cff)', 'color', bd.colors.primary, '#0a5cff'));
+    if (bd.fonts.length) brand.appendChild(el('p', 'text-xs text-white/70', `Fonts seen: ${bd.fonts.map((f) => f.name).join(', ')}. Anything not installed falls back to a safe system font.`));
+    for (const [label, key, v] of [['Slogan', 'slogan', bd.slogan], ['Headline', 'headline', bd.headline], ['Description', 'description', bd.description]]) {
+      if (v?.sourceUrl) { const line = el('p', 'text-xs text-white/70', `${label}: ${v.text} `); line.appendChild(source({ sourceUrl: v.sourceUrl })); brand.appendChild(line); }
+      else if (v) brand.appendChild(el('p', 'text-xs text-white/70', `${label}: ${v.text} (yours)`));
+      brand.appendChild(typedField(`Your ${label.toLowerCase()} (optional)`, key, v?.text, ''));
+    }
+    if (bd.socials.length) { const so = el('p', 'text-xs text-white/70', 'Social pages: '); for (const sx of bd.socials) { const a2 = el('a', 'text-primary/80 underline mr-2', sx.network); a2.href = sx.url; a2.target = '_blank'; a2.rel = 'noopener noreferrer'; so.appendChild(a2); } brand.appendChild(so); }
+    if (bd.tone) brand.appendChild(el('p', 'text-xs text-white/70', `Suggested tone: ${bd.tone.label}${bd.tone.inferred ? ` (inferred from words like ${bd.tone.because.join(', ')}; not something they state)` : ' (yours)'}`));
+    brand.appendChild(typedField('Your tone (optional)', 'tone', '', 'Friendly and local'));
+    if (bd.testimonials.length) {
+      const tl = el('div', 'flex flex-col gap-1'); tl.appendChild(el('p', 'text-xs font-semibold text-white/70', 'Testimonials on their site (a customer\u2019s words: tick only if you have permission to use them)'));
+      for (const t of bd.testimonials.slice(0, 5)) { const lab = el('label', 'flex items-start gap-2 text-xs text-white/70'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = t.permission; cb.setAttribute('data-outreach-research-testimonial', t.id);
+        cb.addEventListener('change', () => update((all) => approve(all, c.id, { testimonialPermission: withPermission(all[String(c.id)]?.approved, t.id, cb.checked) })));
+        const body = el('span', '', `\u201c${t.quote}\u201d${t.attribution ? ` \u2014 ${t.attribution}` : ''} `); body.appendChild(source({ sourceUrl: t.sourceUrl })); lab.append(cb, body); tl.appendChild(lab); }
+      brand.appendChild(tl);
+    }
+    box.appendChild(brand);
+
     // Images and backgrounds.
     const pitchSel = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-sm text-white'); pitchSel.setAttribute('aria-label', 'What the video is about');
     for (const pitch of PITCHES) { const o = el('option', '', pitch[0].toUpperCase() + pitch.slice(1)); o.value = pitch; o.selected = pitch === state.pitch; pitchSel.appendChild(o); }
@@ -148,7 +188,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     for (const a of ranked) { const cell = el('div', 'flex flex-col gap-1 text-[11px]'); const img = el('img', 'h-20 w-full rounded-lg object-cover border border-white/10'); img.src = a.url; img.alt = a.altText || a.category; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
       cell.appendChild(img); cell.appendChild(el('span', 'text-white/70', a.chosenByUser ? 'Your choice' : a.recommended ? 'Recommended' : a.category.replace('_', ' '))); cell.appendChild(el('span', 'text-white/40', a.reasons[a.chosenByUser ? 1 : 0] || ''));
       const use = button('Use', { small: true, selected: a.chosenByUser }); use.addEventListener('click', () => update((all) => selectBackground(all, c.id, { assetId: a.id, url: a.url })));
-      const rej = button('Not this', { small: true }); rej.addEventListener('click', () => update((all) => rejectAsset(all, c.id, a.url))); const br = el('div', 'flex gap-1'); br.append(use, rej); cell.appendChild(br); bar.appendChild(cell); }
+      const onThumb = r.overrides?.thumbImage === a.url; const th = button(onThumb ? 'On thumbnail' : 'Use on thumbnail', { small: true, selected: onThumb }); th.setAttribute('data-outreach-research-thumb-image', a.id);
+      th.addEventListener('click', () => update((all) => setOverride(all, c.id, 'thumbImage', onThumb ? '' : a.url))); th.disabled = !/^https:\/\//.test(a.url);
+      const rej = button('Not this', { small: true }); rej.addEventListener('click', () => update((all) => rejectAsset(all, c.id, a.url))); const br = el('div', 'flex flex-wrap gap-1'); br.append(use, th, rej); cell.appendChild(br); bar.appendChild(cell); }
     if (!ranked.length) bar.appendChild(el('p', 'text-xs text-white/50', 'No usable images were found. The brand card or the homepage can be the background.'));
     imgs.appendChild(bar);
     // Logo: a recommended logo is only a suggestion; the thumbnail uses it once you pick it ("Use this logo").
@@ -207,7 +249,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const sel = button(`Research selected (${selected.size})`, { primary: true, small: true }); sel.disabled = !selected.size || state.busy; sel.setAttribute('data-outreach-research-selected', '');
     sel.addEventListener('click', () => showPlan([...selected]));
     const all = button('Research all', { small: true }); all.disabled = state.busy; all.setAttribute('data-outreach-research-all', ''); all.addEventListener('click', () => showPlan(null));
-    controls.append(sel, all);
+    const fresh = button(`Refresh selected (${selected.size})`, { small: true }); fresh.disabled = !selected.size || state.busy; fresh.setAttribute('data-outreach-research-refresh', ''); fresh.title = 'Read the website again and show what changed. Your approvals and typed values are kept.';
+    fresh.addEventListener('click', () => showPlan([...selected], true));
+    controls.append(sel, all, fresh);
     const counts = statusCounts(d.research, contacts.map((c) => c.id));
     const stop = button('Stop', { small: true }); stop.disabled = !(counts.queued + counts.running + counts.resumable + counts.partial); stop.setAttribute('data-outreach-research-stop', '');
     stop.addEventListener('click', async () => { await runner.stop(); persist(); rerender(); });
@@ -264,5 +308,9 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
   const landingTokensFor = (c) => { const v = researchValues(rec(c?.id), { now: now() }).values; return { city: v.city || '', industry: v.industry || '' }; };
   /** Reviewed talking points for a follow-up (never changes the measured score). */
   const followUpTopicsFor = (c) => followUpTopics(rec(c?.id), profileOf(c?.id), { now: now() });
-  return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor, followUpTopicsFor };
+  /** Thumbnail styling you chose for this prospect (a colour and/or a product or service picture). */
+  const thumbExtrasFor = (c, settings) => thumbExtras(rec(c?.id), settings);
+  /** Facts to glance at while recording: for the first selected prospect (or the first researched one). Approved and typed values only. */
+  const recordingNotesFor = () => { const list = draft().contacts || []; const pick = list.find((c) => selected.has(String(c.id)) && rec(c.id)) || list.find((c) => rec(c.id)); return pick ? recordingNotes(rec(pick.id), { now: now() }) : []; };
+  return { render, runner, selected, state, store, approvedLogoFor, landingTokensFor, followUpTopicsFor, thumbExtrasFor, recordingNotesFor };
 }

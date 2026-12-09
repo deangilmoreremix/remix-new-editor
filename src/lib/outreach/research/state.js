@@ -104,7 +104,7 @@ export const selectBackground = (research, contactId, selection) => {
  * @param {{ contacts:object[], selectedIds?:string[]|null, research?:object, depth?:string, cache?:(identity:string)=>object|null, now?:number, maxBatch?:number }} o
  *   selectedIds null = every contact ("research all"); an array = only those.
  */
-export function planBatch({ contacts, selectedIds = null, research = {}, depth = 'quick', cache = () => null, now = Date.now(), maxBatch = Infinity }) {
+export function planBatch({ contacts, selectedIds = null, research = {}, depth = 'quick', cache = () => null, now = Date.now(), maxBatch = Infinity, refresh = false }) {
   const pick = selectedIds ? new Set(selectedIds.map(String)) : null;
   const considered = (contacts || []).filter((c) => !pick || pick.has(String(c.id)));
   const skipped = []; const eligible = [];
@@ -117,7 +117,7 @@ export function planBatch({ contacts, selectedIds = null, research = {}, depth =
   }
   const groups = new Map();
   for (const e of eligible) { const g = groups.get(e.identity) || { identity: e.identity, contactIds: [], website: e.contact.website }; g.contactIds.push(String(e.contact.id)); groups.set(e.identity, g); }
-  const list = [...groups.values()].map((g) => ({ ...g, cached: cacheSatisfies(cache(g.identity), { website: g.website, depth }, { now }).ok }));
+  const list = [...groups.values()].map((g) => ({ ...g, cached: !refresh && cacheSatisfies(cache(g.identity), { website: g.website, depth }, { now }).ok }));
   const overLimit = list.filter((g) => !g.cached).length > maxBatch;
   return {
     groups: list, skipped, overLimit,
@@ -132,3 +132,14 @@ export function statusCounts(research, contactIds) {
   for (const id of contactIds || Object.keys(research || {})) out[research?.[String(id)]?.status || 'idle'] += 1;
   return out;
 }
+
+/** Remember what a refresh changed (for the user to review). Never touches approvals, typed values, rejected assets or the chosen background. */
+export const recordChanges = (research, contactIds, changes, { now = new Date().toISOString() } = {}) => {
+  let out = research || {};
+  for (const id of contactIds || []) { const rec = out[String(id)]; if (rec) out = put(out, id, { ...rec, changes: { ...changes, at: now } }); }
+  return out;
+};
+export const dismissChanges = (research, contactId) => {
+  const rec = research?.[String(contactId)]; if (!rec || !rec.changes) return research;
+  const { changes, ...rest } = rec; void changes; return put(research, contactId, rest);
+};
