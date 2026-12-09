@@ -19,7 +19,6 @@ const rebrand = (s) => String(s ?? "").replace(word, NAME).replace(skillRef, `${
 const serviceHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
 const dropHost = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i];
 
-const BANNER = (what) => `> **Reference copy.** ${what} It was written for the open-source upstream project and has been rebranded to ${NAME}: the product name in prose is changed, while commands, binary names, settings, API paths and code blocks keep their original names because the software still uses them. Sections about the backend (workers, migrations, installers, security process) apply to a connected upstream-compatible backend, not to how this repository is maintained.\n\n`;
 
 const plain = (n) => (n.value ?? "") + (n.children ?? []).map(plain).join("");
 
@@ -45,7 +44,7 @@ function emit(rel, source, what) {
   let raw = fs.readFileSync(path.join(here, "upstream", source), "utf8"); let fm = null;
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
   if (m) { fm = YAML.parse(m[1]) ?? {}; raw = raw.slice(m[0].length); }
-  let out = BANNER(what) + transform(raw);
+  let out = transform(raw);
   if (fm) {
     if (fm.name) fm.name = String(fm.name).replace(/^warmbly-/, `${SLUG}-`);
     if (fm.description) fm.description = rebrand(fm.description);
@@ -55,8 +54,5 @@ function emit(rel, source, what) {
 }
 
 fs.rmSync(path.join(here, "agent"), { recursive: true, force: true });
-emit("README.md", "README.md", "This is the upstream project overview.");
-emit("CONTRIBUTING.md", "CONTRIBUTING.md", "This is the upstream contributing guide.");
-emit("AGENTS.md", "AGENTS.md", "These are the upstream instructions for AI agents and contributors (`AGENTS.md` and `CLAUDE.md` are identical upstream).");
 for (const s of fs.readdirSync(path.join(here, "upstream/skills"))) emit(`skills/${s.replace(/^warmbly-/, `${SLUG}-`)}/SKILL.md`, `skills/${s}/SKILL.md`, "This is an upstream agent skill.");
 console.log("agent docs written:", fs.readdirSync(path.join(here, "agent")).length, "entries");

@@ -8,8 +8,6 @@ description: Install, reconfigure, back up, restore, move or uninstall a
   or tear down an instance, rather than to operate one that is already running.
 ---
 
-> **Reference copy.** This is an upstream agent skill. It was written for the open-source upstream project and has been rebranded to SmartWarmupAI: the product name in prose is changed, while commands, binary names, settings, API paths and code blocks keep their original names because the software still uses them. Sections about the backend (workers, migrations, installers, security process) apply to a connected upstream-compatible backend, not to how this repository is maintained.
-
 # Installing and moving a SmartWarmupAI instance
 
 `install.sh` is the front door: it pulls the published release images, writes
