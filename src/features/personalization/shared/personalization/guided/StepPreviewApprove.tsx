@@ -27,6 +27,7 @@ import { ExtraFormatsExport } from './ExtraFormatsExport'
 import { FinalChecksPanel } from './SmartTools'
 import { collectTokens } from '../intelligence/tokenGate'
 import { PersonalizationOptions } from './PersonalizationOptions'
+import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 
 /**
  * Simple Mode step 4 — free Before/After preview, direct on-video overlay
@@ -512,6 +513,13 @@ export function StepPreviewApprove(): React.JSX.Element {
         )}
         {generation?.status === 'error' && generation?.errorMessage && (
           <p style={{ ...hintStyle, marginTop: 8, color: C.danger }}>{generation.errorMessage}</p>
+        )}
+        {generation?.status === 'complete' && result?.type === 'video' && result.url && (
+          <div data-testid="finished-video" style={{ marginTop: 12 }}>
+            <h4 style={{ margin: '0 0 6px', fontSize: 12, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: C.text }}>Your finished video</h4>
+            {/* The same advanced viewer as the rest of the modal. It runs in your browser and uses no credits. */}
+            <MediaViewerEmbed key={result.url} src={result.url} type="video" maxHeight="50vh" mediaTestId="finished-video-player" ariaLabel="Finished personalized video" />
+          </div>
         )}
         {generation?.status === 'complete' && result?.type === 'video' && (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
