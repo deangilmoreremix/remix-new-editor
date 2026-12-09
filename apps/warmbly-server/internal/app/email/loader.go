@@ -28,6 +28,19 @@ func (s *emailService) WirePush(settings *mailpush.Settings) {
 	s.push = settings
 }
 
+// MailboxGate is the SmartVideo paid-access gate (*entitlement.Gate), local
+// to this deployment; see UPSTREAM.md.
+type MailboxGate interface {
+	MailboxAllowed(ctx context.Context, mailboxID uuid.UUID) (bool, error)
+}
+
+// WireEntitlement keeps mailboxes of workspaces without paid access off the
+// workers (reconciler, worker boot reloads, onboarding all load through
+// LoadAccountOntoWorker).
+func (s *emailService) WireEntitlement(g MailboxGate) {
+	s.entitlement = g
+}
+
 func (s *emailService) WireGraphDelta(repo repository.EmailGraphDeltaRepository) {
 	s.graphDelta = repo
 }
@@ -277,6 +290,25 @@ func (s *emailService) LoadAccountOntoWorker(ctx context.Context, accountID uuid
 	// the removal the consumer just sent.
 	if acc.Status != "active" {
 		return nil
+	}
+	// SmartVideo paid access (local to this deployment): a workspace whose
+	// owner lost it gets no mailbox sessions, so nothing syncs or sends. A
+	// mailbox already on a worker is told to drop its session too, or it
+	// would keep syncing until that worker restarts; the worker's removal is
+	// idempotent, so repeating it on later reconciler turns is harmless.
+	if s.entitlement != nil {
+		allowed, err := s.entitlement.MailboxAllowed(ctx, acc.ID)
+		if err != nil {
+			return err
+		}
+		if !allowed {
+			if acc.WorkerID != nil {
+				if xerr := s.dropFromWorker(ctx, acc.UserID, acc.ID); xerr != nil {
+					return xerr
+				}
+			}
+			return nil
+		}
 	}
 	// A mailbox a linked instance executes has no credential here and never goes to a worker.
 	if probe, ok := s.emailRepository.(interface {

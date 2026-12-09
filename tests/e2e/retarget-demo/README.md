@@ -103,11 +103,14 @@ Output goes to `<workdir>/before-out/clips` and `before-out/before-full.mp4`.
 The nine Retarget videos in `public/landing-videos/` (plus the complete journey) carry a spoken voiceover on top of the
 burned-in captions. The text of each segment is in `voiceover/narration.json`.
 
-- Voice: "Hani Pro" (`KhXm3t0AcUyHJfQaP72B`), model `eleven_v4`, one take per segment (about 2,700 credits for all eight).
-- Mixing: each take starts 1 s into its clip, is loudness-normalised and encoded as mono AAC 64 kbps; the video stream is copied, not
-  re-encoded. For one clip:
-  `ffmpeg -i clip.mp4 -i take.mp3 -filter_complex "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,adelay=1000:all=1,apad[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 64k -ar 44100 -ac 1 -shortest -movflags +faststart out.mp4`
+- Voice: "Hani Pro" (`KhXm3t0AcUyHJfQaP72B`), model `eleven_v4`, one take per segment (about 3,100 credits for all eight, including one retake).
+- Timing: each take is cut into sentence pieces at the words named in `voiceover/align.py` (`SPEC`), and every piece is placed where its
+  caption appears on screen (times in seconds on the clip, read from the finished clips). Pieces never overlap, and the last piece is sped up
+  (at most 15%) if it would run past the end of the clip. `voiceover/words.json` holds the word timings ElevenLabs returned for each take.
+- Mixing: `voiceover/mix.py` builds one ffmpeg command per clip: the pieces are delayed to their place, mixed, loudness-normalised
+  (about -16 LUFS) and encoded as mono AAC 64 kbps; the video stream is copied, not re-encoded.
+  Run it from `voiceover/` with `VO_TAKES=<folder of <segment>.mp3>` and `VO_CLIPS=<folder of clips>`, and use silent clips as input.
 - `retarget-full.mp4` is the five Retarget clips joined; `retarget-journey.mp4` is the three "before" clips followed by those five
   (`ffmpeg -f concat -safe 0 -i list.txt -c copy`).
-- The narration starts a second into each clip and is not timed to individual captions. If the on-screen steps change, re-record the clip
-  first, then re-mix its voiceover (the earlier silent clips are in git history before the commit that added the voiceover).
+- If the on-screen steps change, re-record the clip, read the new caption times, update `SPEC`, and mix again. A changed sentence needs a new
+  take (the earlier silent clips are in git history before the commit that added the voiceover).

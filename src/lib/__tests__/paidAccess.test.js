@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('@clerk/react', () => ({ useAuth: () => ({}), useUser: () => ({}) }));
-import { hasPaidAccess, setEntitlement, requireEntitlement, PAID_FEATURE } from '../clerkEntitlements.js';
+import { hasPaidAccess, setEntitlement, requireEntitlement, waitForClerkLoaded, PAID_FEATURE } from '../clerkEntitlements.js';
 import UpgradePrompt from '../../components/UpgradePrompt.js';
 
 const clerkWith = ({ user = { id: 'u1', publicMetadata: {} }, plan = false, mount = true } = {}) => ({
@@ -52,6 +52,15 @@ describe('SmartVideo full access', () => {
     expect(document.querySelector('[data-upgrade]')).toBeNull();
   });
 
+  it('a product sold on its own shows its own heading and pitch', async () => {
+    const done = UpgradePrompt({ clerk: clerkWith({ plan: false }), title: 'Unlock SmartAgentSDR', pitch: 'Sold on its own.' });
+    expect(document.querySelector('[role="dialog"]').getAttribute('aria-label')).toBe('Unlock SmartAgentSDR');
+    expect(document.body.textContent).toContain('Sold on its own.');
+    expect(document.body.textContent).not.toContain('Unlock SmartVideo full access');
+    document.querySelector('[aria-label="Close"]').click();
+    expect(await done).toBe(false);
+  });
+
   it('signed out: asks to sign in; without the pricing table: says so', async () => {
     const out = clerkWith({ user: null });
     const a = UpgradePrompt({ clerk: out });
@@ -62,5 +71,22 @@ describe('SmartVideo full access', () => {
     expect(document.querySelector('[data-upgrade-unavailable]')).not.toBeNull();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(await b).toBe(false);
+  });
+
+  it('a buyer who clicks before Clerk has loaded waits for it instead of seeing the upgrade window', async () => {
+    const clerk = { ...clerkWith({ plan: true }), loaded: false };
+    window.Clerk = clerk;
+    try {
+      setTimeout(() => { clerk.loaded = true; }, 30);
+      expect(await requireEntitlement()).toBe(true);
+      expect(document.querySelector('[data-upgrade-unavailable]')).toBeNull();
+    } finally { delete window.Clerk; }
+  });
+
+  it('stops waiting for a Clerk that never loads', async () => {
+    let slept = 0;
+    const clerk = await waitForClerkLoaded({ maxMs: 300, stepMs: 100, getClerk: () => ({ loaded: false }), sleep: async (ms) => { slept += ms; } });
+    expect(clerk).toEqual({ loaded: false });
+    expect(slept).toBe(300);
   });
 });

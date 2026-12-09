@@ -53,11 +53,60 @@ export function hasPaidAccess(clerk = globalThis.window?.Clerk) {
   try { return clerk.session.checkAuthorization({ feature: PAID_FEATURE }) === true; } catch { return false; }
 }
 
+/**
+ * Waits (up to maxMs) for Clerk to finish loading. Some studios open before Clerk has loaded, so a buyer can click before their
+ * sign-in is known: waiting here keeps them from being shown the upgrade window by mistake.
+ */
+export async function waitForClerkLoaded({ maxMs = 8000, stepMs = 100, getClerk = () => globalThis.window?.Clerk, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let waited = 0; ; waited += stepMs) {
+    const clerk = getClerk();
+    if (clerk?.loaded || waited >= maxMs) return clerk;
+    await sleep(stepMs);
+  }
+}
+
 export async function requireEntitlement() {
-  // Once Clerk is loaded it decides; the cache only covers the moment before it loads.
-  const clerk = globalThis.window?.Clerk;
+  // Once Clerk is loaded it decides; the cache only covers a Clerk that never finished loading.
+  const clerk = await waitForClerkLoaded();
   if (clerk?.loaded || clerk?.user ? hasPaidAccess(clerk) : hasFullAccess()) return true;
   const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
   UpgradePrompt();
   return false;
+}
+
+/**
+ * `{ Authorization: 'Bearer <Clerk session token>' }` for the viewer, or `{}` when nobody is signed in (or Clerk cannot give a token).
+ * Director's proxy runs only for buyers, so every Director request carries this.
+ */
+export async function clerkAuthHeaders(clerk = globalThis.window?.Clerk) {
+  try {
+    const token = await clerk?.session?.getToken?.();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * True when a proxy answer means "this viewer has not bought / is not signed in": a 401 or 403 whose JSON body says `{ upgrade: true }`.
+ * Reads a clone, so the caller can still read the response itself.
+ */
+export async function isUpgradeResponse(res) {
+  if (!res || (res.status !== 401 && res.status !== 403)) return false;
+  try {
+    const body = await res.clone().json();
+    return body?.upgrade === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Opens the upgrade window (sign-in first for a signed-out visitor) naming the feature that needs it. Resolves to true when the viewer has full access afterwards. */
+export async function openUpgradePrompt(feature = 'this feature') {
+  try {
+    const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
+    return Boolean(await UpgradePrompt({ feature }));
+  } catch {
+    return false;
+  }
 }

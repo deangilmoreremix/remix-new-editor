@@ -258,6 +258,8 @@ export interface OverlayEditorProps {
   addDesigns?: boolean
   /** Inside the guided steps the picker and set-up panels live in step 3; the editor then leaves them out. */
   showOptionPanels?: boolean
+  /** Step 4 shows its own one-click fixes and safe-zone guides under the editor, so it leaves the editor's copies out. */
+  showReviewPanels?: boolean
 }
 
 /**
@@ -287,7 +289,7 @@ const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
   { id: 'timing', label: 'Timing' },
 ]
 
-export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true }: OverlayEditorProps): React.JSX.Element {
+export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDesigns = false, showOptionPanels = true, showReviewPanels = true }: OverlayEditorProps): React.JSX.Element {
   const ctx = useDemoPersonalize()
   const {
     previewSettings,
@@ -1098,8 +1100,8 @@ export function OverlayEditor({ inputProps, belowStage, liveStage = false, addDe
           <AudioPanel />
           {showOptionPanels && <PersonalizationOptionPanels />}
           <CaptionsPanel inputProps={inputProps} />
-          <FixCenterAuto inputProps={inputProps} />
-          <SafeZoneControls advanced />
+          {showReviewPanels && <FixCenterAuto inputProps={inputProps} />}
+          {showReviewPanels && <SafeZoneControls advanced />}
           <VideoCheckPanel advanced />
           <SubjectTrackingPanel advanced />
           <TranscriptToolsPanel />
