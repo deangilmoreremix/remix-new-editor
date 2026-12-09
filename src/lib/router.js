@@ -178,6 +178,33 @@ export const academyKey = (page) => {
 /** True when navigate(page) opens a real page rather than the placeholder. */
 export const isKnownPage = (page) => typeof page === 'string' && (page.startsWith('template/') || Boolean(pageLoaders[academyKey(RETIRED_ROUTES[page] || page)]));
 
+// The Beam-backed apps: pages whose code can be loaded ahead of time and which can open before Clerk has loaded. Each entry names the
+// module that holds the page; a page module may export `opensBeforeClerk` (true) to say it picks up the sign-in when it arrives.
+const APP_PAGE_MODULES = [
+  () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js'),
+  () => import('../components/DirectorPage.js'),
+  () => import('../components/MediaHubPage.js'),
+];
+const APP_PAGE_LOADERS = {
+  smartwarmupai: APP_PAGE_MODULES[0],
+  director: APP_PAGE_MODULES[1],
+  'media-hub': APP_PAGE_MODULES[2],
+  smartviddownloader: APP_PAGE_MODULES[2],
+};
+
+/** True for the Beam-backed apps, their aliases and deep links (#/smartwarmupai/<view>). */
+export const isAppPage = (page) => typeof page === 'string' && Object.prototype.hasOwnProperty.call(APP_PAGE_LOADERS, academyKey(page));
+
+/** Loads the code of every Beam-backed app without opening or rendering any of them. */
+export const preloadAppPages = () => Promise.all(APP_PAGE_MODULES.map(load => load()));
+
+/** True when the app's page says it can open before Clerk loads (it exports `opensBeforeClerk`). */
+export async function appOpensBeforeClerk(page) {
+  if (!isAppPage(page)) return false;
+  const mod = await APP_PAGE_LOADERS[academyKey(page)]();
+  return 'opensBeforeClerk' in mod && mod.opensBeforeClerk === true;
+}
+
 let currentPage = null;
 let currentPageEl = null;
 let videoPagesFallback = null;

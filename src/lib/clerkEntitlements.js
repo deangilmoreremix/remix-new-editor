@@ -73,3 +73,40 @@ export async function requireEntitlement() {
   UpgradePrompt();
   return false;
 }
+
+/**
+ * `{ Authorization: 'Bearer <Clerk session token>' }` for the viewer, or `{}` when nobody is signed in (or Clerk cannot give a token).
+ * Director's proxy runs only for buyers, so every Director request carries this.
+ */
+export async function clerkAuthHeaders(clerk = globalThis.window?.Clerk) {
+  try {
+    const token = await clerk?.session?.getToken?.();
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * True when a proxy answer means "this viewer has not bought / is not signed in": a 401 or 403 whose JSON body says `{ upgrade: true }`.
+ * Reads a clone, so the caller can still read the response itself.
+ */
+export async function isUpgradeResponse(res) {
+  if (!res || (res.status !== 401 && res.status !== 403)) return false;
+  try {
+    const body = await res.clone().json();
+    return body?.upgrade === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Opens the upgrade window (sign-in first for a signed-out visitor) naming the feature that needs it. Resolves to true when the viewer has full access afterwards. */
+export async function openUpgradePrompt(feature = 'this feature') {
+  try {
+    const { default: UpgradePrompt } = await import('../components/UpgradePrompt.js');
+    return Boolean(await UpgradePrompt({ feature }));
+  } catch {
+    return false;
+  }
+}
