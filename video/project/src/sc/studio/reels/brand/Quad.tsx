@@ -21,7 +21,7 @@ const qBez = (a: number[], b: number[], c: number[], t: number): [number, number
 const Caret: React.FC<{ on: boolean; h?: number }> = ({ on, h = 36 }) => <i style={{ display: 'block', width: 5, height: h, background: LIME, boxShadow: `0 0 12px ${LIME}`, opacity: on ? 1 : 0 }} />;
 
 const TL: React.FC<{ c: QuadConf; t: number; fr: number }> = ({ c, t, fr }) => (
-  <div style={{ position: 'absolute', left: 150, top: 70, width: 640, height: 250, background: '#05070b', border: `3px solid ${LIME}66`, borderRadius: 28, boxShadow: '0 30px 90px rgba(0,0,0,.6)', transform: `scale(${lerp(E.inQuad(t), 1, 1.45)})`, transformOrigin: '50% 78%', padding: 22, boxSizing: 'border-box' }}>
+  <div style={{ position: 'absolute', left: 200, top: 110, width: 560, height: 250, background: '#05070b', border: `3px solid ${LIME}66`, borderRadius: 28, boxShadow: '0 30px 90px rgba(0,0,0,.6)', transform: `scale(${lerp(E.inQuad(t), 1, 1.45)})`, transformOrigin: '50% 78%', padding: 22, boxSizing: 'border-box' }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'flex-end' }}>
       {c.chips.map((r, i) => {
         const k = seg(t, 0.08 + i * 0.13, 0.08 + i * 0.13 + 0.1, E.outBack);
@@ -39,7 +39,7 @@ const TR: React.FC<{ c: QuadConf; t: number; fr: number }> = ({ c, t, fr }) => {
   const zip = seg(t, 0.42, 0.54, E.inOutCubic);
   return (
     <div style={{ position: 'absolute', inset: 0, transform: `scale(${lerp(zip, 1, 2.1)})`, transformOrigin: '46% 42%', filter: `blur(${Math.sin(zip * Math.PI) * 16}px)` }}>
-      <div style={{ position: 'absolute', left: '14%', top: '30%', background: '#05070b', border: `3px solid ${LIME}55`, borderRadius: 18, padding: '16px 22px 20px' }}>
+      <div style={{ position: 'absolute', left: '46%', top: '42%', transform: 'translate(-50%,-50%)', background: '#05070b', border: `3px solid ${LIME}55`, borderRadius: 18, padding: '16px 22px 20px' }}>
         <div style={{ display: 'flex', gap: 10, marginBottom: 12 }}>{[LIME, '#fff', '#555'].map((cl) => <i key={cl} style={{ width: 12, height: 12, borderRadius: 6, background: cl }} />)}</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <Crop file={c.file} r={c.trMain} scale={c.trS} reveal={seg(t, 0.06, 0.9)} />
@@ -115,7 +115,7 @@ export const QuadReel: React.FC<{ conf: QuadConf; D: number }> = ({ conf, D }) =
 export const Q6: QuadConf = {
   file: 'asset-editor', step: 5,
   chips: [[4, 85, 60, 48], [4, 140, 60, 48], [4, 197, 60, 48], [4, 252, 60, 48], [4, 351, 60, 48], [4, 637, 60, 52]], cs: 1.0,
-  tlMain: [79, 64, 400, 34], tlS: 1.3, trMain: [616, 486, 277, 62], trS: 0.9,
+  tlMain: [79, 64, 400, 34], tlS: 1.25, trMain: [616, 486, 277, 62], trS: 0.9,
   words: [[673, 490, 162, 26], [616, 524, 277, 22], [685, 559, 137, 31]], ws: 1.5,
   brPill: [616, 524, 277, 22], brPs: 1.4, brType: [673, 490, 162, 26], brTs: 1.4, brCard: [685, 559, 137, 31], brCs: 1.4,
 };
@@ -129,7 +129,7 @@ export const Q7: QuadConf = {
 export const Q8: QuadConf = {
   file: 'recent-brands', step: 7,
   chips: [[322, 636, 279, 70], [614, 636, 279, 70], [906, 636, 279, 70], [322, 718, 279, 70], [614, 718, 279, 70], [906, 718, 279, 70]], cs: 0.6,
-  tlMain: [322, 606, 300, 22], tlS: 1.3, trMain: [301, 603, 905, 190], trS: 0.45,
+  tlMain: [322, 606, 300, 22], tlS: 1.3, trMain: [301, 603, 905, 190], trS: 0.4,
   words: [[322, 636, 279, 70], [614, 636, 279, 70], [906, 636, 279, 70]], ws: 0.95,
   brPill: [322, 718, 279, 70], brPs: 1.3, brType: [614, 718, 279, 70], brTs: 0.95, brCard: [906, 718, 279, 70], brCs: 0.9,
 };

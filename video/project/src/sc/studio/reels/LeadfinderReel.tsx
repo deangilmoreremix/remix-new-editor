@@ -18,7 +18,7 @@ const L1 = L({ w: 1020, h: 380, cx: 754, cy: 290, z0: 1.0, z1: 1.08 });
 const L4 = L({ w: 1020, h: 420, cx: 500, cy: 545, z0: 1.12, z1: 1.2, left: true });
 const L5 = L({ w: 800, h: 440, cx: 1085, cy: 250, z0: 1.7, z1: 1.85 });
 const L6 = L({ w: 1020, h: 460, cx: 505, cy: 535, z0: 1.0, z1: 1.1, left: true });
-const L8 = L({ w: 1020, h: 300, cx: 679, cy: 450, z0: 1.12, z1: 1.2 });
+const L8 = L({ w: 1020, h: 300, cx: 679, cy: 470, z0: 1.12, z1: 1.2 });
 
 const boilSfx = [{ at: 2, src: 'sweep-short', vol: 0.3 }];
 const listSfx = [{ at: 30, src: 'hit-weak', vol: 0.3 }, { at: 45, src: 'hit-weak', vol: 0.3 }, { at: 59, src: 'hit-weak', vol: 0.3 }];

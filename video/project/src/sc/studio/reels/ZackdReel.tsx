@@ -19,7 +19,7 @@ const hopsB = (b: number) => [0, 6, 18, 30].map((d) => sfx(b + d, 'hit-weak', 0.
 export const ZACKD_ITEMS: StudioItem[] = [
   { id: 'open', beats: 8, render: () => <Open />, sfx: [sfx(0, 'riser-cine', 0.28, 36), sfx(42, 'sparkle', 0.3)] },
   // 1 Open the studio
-  { id: 's1a', beats: 8, render: () => <Wipe file="overview" n={1} label={L[0]} mode="A" axis="x" color={LIME} base={[720, 270, 1.333]} card={{ x: 100, y: 300, w: 700, h: 170, s: 1.5 }} at={22} />, sfx: hopsA(22) },
+  { id: 's1a', beats: 8, render: () => <Wipe file="overview" n={1} label={L[0]} mode="A" axis="x" color={LIME} base={[720, 270, 1.333]} card={{ x: 118, y: 310, w: 730, h: 140, s: 1.45 }} at={22} />, sfx: hopsA(22) },
   { id: 's1b', beats: 8, render: () => <Crash file="overview" n={1} label={L[0]} mode="bounce" hit={64} target={{ x: 500, y: 415 }} roll={-2.5} />, sfx: [sfx(56, 'swoosh-quick', 0.35), sfx(62, 'impact-cine-big', 0.45)] },
   // 2 Templates
   { id: 's2a', beats: 8, render: () => <Wipe file="templates" n={2} label={L[1]} mode="B" color={PAPER} base={[720, 300, 1.333]} card={{ x: 530, y: 165, w: 330, h: 310, s: 1.9 }} at={30} />, sfx: hopsB(30) },
