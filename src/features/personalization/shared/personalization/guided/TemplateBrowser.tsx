@@ -636,6 +636,7 @@ function MotionTemplatePlayer({
         mediaAttrs={{ 'data-template-id': template.id }}
         ariaLabel={`${template.nameEn || 'Template'} preview`}
         onMediaError={() => setFailed(true)}
+        onMediaReady={() => setLoadingSlow(false)}
       />
       {loadingSlow && (
         <div

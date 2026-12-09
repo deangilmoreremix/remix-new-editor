@@ -961,6 +961,7 @@ function DemoCardPlayer({
           mediaTestId="demo-player"
           ariaLabel={`${demo.title || 'Demo'} video`}
           onMediaError={() => setPlaybackFailed(true)}
+          onMediaReady={() => setMetadataSlow(false)}
         />
       </div>
       {metadataSlow && (

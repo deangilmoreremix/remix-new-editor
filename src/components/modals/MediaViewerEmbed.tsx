@@ -40,6 +40,8 @@ export interface MediaViewerEmbedProps {
   mediaAttrs?: Record<string, string>
   /** Called when the media fails to load, so the host can show its own fallback (poster, retry). */
   onMediaError?: () => void
+  /** Called once the media has its metadata (or can play), so the host can clear a "still loading" hint. */
+  onMediaReady?: () => void
   className?: string
   ariaLabel?: string
 }
@@ -49,7 +51,7 @@ export interface MediaViewerEmbedProps {
  * per source and torn down on unmount (React never re-renders its inside).
  */
 export function MediaViewerEmbed({
-  src, type = 'video', poster, autoplay = false, loop = false, compact = true, maxHeight = '50vh', mediaKey, mediaClass, remember = false, chapters, transcript, shareUrl, onUseFrame, mediaTestId, mediaAttrs, onMediaError, className, ariaLabel = 'Video viewer',
+  src, type = 'video', poster, autoplay = false, loop = false, compact = true, maxHeight = '50vh', mediaKey, mediaClass, remember = false, chapters, transcript, shareUrl, onUseFrame, mediaTestId, mediaAttrs, onMediaError, onMediaReady, className, ariaLabel = 'Video viewer',
 }: MediaViewerEmbedProps): React.JSX.Element {
   const host = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<EmbeddedMediaViewer | null>(null)
@@ -61,6 +63,8 @@ export function MediaViewerEmbed({
   const hasUseFrame = !!onUseFrame
   const mediaErrorRef = useRef(onMediaError)
   mediaErrorRef.current = onMediaError
+  const mediaReadyRef = useRef(onMediaReady)
+  mediaReadyRef.current = onMediaReady
   const attrsKey = mediaAttrs ? JSON.stringify(mediaAttrs) : ''
   // Arrays are compared by content, not identity, for the same reason.
   const chaptersKey = chapters && chapters.length ? JSON.stringify(chapters) : ''
@@ -81,8 +85,11 @@ export function MediaViewerEmbed({
     if (mediaTestId) media?.setAttribute('data-testid', mediaTestId)
     if (attrsKey) for (const [k, v] of Object.entries(JSON.parse(attrsKey) as Record<string, string>)) media?.setAttribute(k, v)
     const onError = () => mediaErrorRef.current?.()
+    const onReady = () => mediaReadyRef.current?.()
     media?.addEventListener('error', onError)
-    return () => { media?.removeEventListener('error', onError); viewerRef.current = null; viewer.unmount() }
+    media?.addEventListener('loadedmetadata', onReady)
+    media?.addEventListener('canplay', onReady)
+    return () => { media?.removeEventListener('error', onError); media?.removeEventListener('loadedmetadata', onReady); media?.removeEventListener('canplay', onReady); viewerRef.current = null; viewer.unmount() }
     // chapters/transcript are tracked through their content keys on purpose
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, type, poster, autoplay, loop, compact, mediaKey, mediaClass, remember, chaptersKey, transcriptKey, hasUseFrame, mediaTestId, attrsKey])
