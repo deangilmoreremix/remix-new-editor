@@ -2,7 +2,7 @@
   {
     "id": "designs",
     "label": "Animated designs",
-    "value": 137,
+    "value": 146,
     "note": "headlines, logo reveals, lower thirds, effects, transitions, charts and more"
   },
   {
@@ -44,8 +44,14 @@
   {
     "id": "looks",
     "label": "Colour looks",
-    "value": 6,
-    "note": "warm, cinematic, vivid, cool, vintage, black & white"
+    "value": 17,
+    "note": "warm, cinematic, vivid, cool, vintage, black & white, teal and orange, Fuji, Kodak and more"
+  },
+  {
+    "id": "sounds",
+    "label": "Sound effects",
+    "value": 39,
+    "note": "whooshes, risers, UI sounds and more, mixed into your video"
   },
   {
     "id": "layouts",

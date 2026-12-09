@@ -29,7 +29,7 @@ describe('Made free in your browser landing section', () => {
     expect(s.querySelector('h2').textContent).toBe('Endless ways to make one video yours.');
     expect(s.textContent).toMatch(/no sign-up, no upload to a server and no render credits/);
     expect(s.querySelectorAll('ul[aria-label="What you can mix"] > li')).toHaveLength(COUNTS.length);
-    expect(s.textContent).toMatch(/137\s*Animated designs/);
+    expect(s.textContent).toMatch(/146\s*Animated designs/);
     expect(s.textContent).toMatch(/29\s*Full-screen scenes/);
     expect(s.textContent).toMatch(/32\s*Caption looks/);
   });
