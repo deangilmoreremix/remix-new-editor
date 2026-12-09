@@ -11,6 +11,7 @@
 import * as cheerio from 'cheerio'
 import { fetchPageWithFinalUrl, fetchStylesheet } from './discoverAssets'
 import { parseBrandHtml } from './brandStaticScrape'
+import { looksJsRendered } from './pageSignals'
 
 export const MAX_SUBPAGES = 4
 const MAX_IMAGES = 40
@@ -157,6 +158,8 @@ export interface BrandProfile {
   images: string[]
   /** Which parts were reported by the site and which were inferred. */
   inferred: string[]
+  /** True when the home page is mostly an empty JavaScript shell, so only part of the site could be read. */
+  jsRendered: boolean
 }
 
 const GENERIC_FONT = /^(serif|sans[- ]serif|monospace|cursive|system-ui|ui[- ]sans[- ]serif|ui[- ]serif|-apple-system|blinkmacsystemfont|segoe ui|helvetica( neue)?|arial|times( new roman)?|georgia|verdana|tahoma|courier( new)?|roboto|inherit)$/i
@@ -221,7 +224,7 @@ export function pickStylesheets(links: string[], siteUrl: string): string[] {
 }
 
 /** Pure: merge the facts of every page read into one profile. */
-export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = []): BrandProfile {
+export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = [], jsRendered = false): BrandProfile {
   const fonts: string[] = []
   for (const f of [...cssFonts, ...pages.flatMap((p) => p.fonts)]) {
     const raw = rawFontName(f)
@@ -241,6 +244,7 @@ export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = []): 
     pages: pages.map((p) => ({ url: p.url, kind: p.kind, title: p.title })),
     fonts, ...tone, aboutText, offerings, testimonials, images,
     inferred: tone.toneOfVoice.length ? ['toneOfVoice', 'brandPersonality'] : [],
+    jsRendered,
   }
 }
 
@@ -255,5 +259,7 @@ export async function crawlBrandSite(rawUrl: string, deadlineAt: number): Promis
   // Fonts usually live in external stylesheets, so read a few (home page links, the site's own first).
   const sheets = await Promise.all(pickStylesheets(facts[0].styleLinks, home.finalUrl).map((u) => fetchStylesheet(u, deadlineAt).catch(() => null)))
   const cssFonts = [...new Set(sheets.flatMap((css) => (css ? fontsFromCss(css) : [])))]
-  return buildBrandProfile(facts, cssFonts)
+  let jsRendered = false
+  try { jsRendered = looksJsRendered(home.html).jsRendered } catch { jsRendered = false }
+  return buildBrandProfile(facts, cssFonts, jsRendered)
 }

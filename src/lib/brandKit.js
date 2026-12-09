@@ -235,6 +235,7 @@ export function mergeBrandProfile(brand, profile) {
     siteImages: unionList(brand.siteImages, (profile.images || []).map(httpUrl), 40),
     scannedPages: Array.isArray(profile.pages) ? profile.pages.map((p) => ({ url: p.url, kind: p.kind })) : brand.scannedPages,
     inferredFields: Array.isArray(profile.inferred) ? profile.inferred : brand.inferredFields || [],
+    jsRendered: profile.jsRendered === true,
     deepScannedAt: new Date().toISOString(),
   };
 }
@@ -260,7 +261,8 @@ export async function scanAndSaveBrandKit(kit, fetchImpl) {
   return putBrandKit(await enrichBrandKit(saved, fetchImpl));
 }
 
-const DEMO_KIND_TO_CATEGORY = { logo: 'logo', product: 'product', photo: 'person', brand: 'brand' };
+// A generic site photo is not known to show a person: file it with the place/brand images, not under people.
+const DEMO_KIND_TO_CATEGORY = { logo: 'logo', product: 'product', photo: 'brand', brand: 'brand' };
 
 /**
  * Pure: turn the free `/api/demo/discover` response into the research and asset lists `buildBrandKit` reads.

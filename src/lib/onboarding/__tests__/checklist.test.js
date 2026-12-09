@@ -7,7 +7,7 @@ import {
 
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
 const keys = (k) => ({ hasMuapiKey: () => !!k, getMuapiKey: () => k });
-const base = (over = {}) => ({ keys: keys(null), storage: mem(), brands: () => [], resultSeen: () => false, ...over });
+const base = (over = {}) => ({ keys: keys(null), storage: mem(), brands: () => [], kits: () => [], resultSeen: () => false, ...over });
 
 describe('checklist state', () => {
   beforeEach(() => _resetChecklistForTests());
@@ -29,6 +29,9 @@ describe('checklist state', () => {
     expect(checklistState('u1', base({ resultSeen: () => true })).items[1].done).toBe(true);
     const bad = mem(); bad.setItem('muapi_history', '{oops');
     expect(checklistState('u1', base({ storage: bad })).items[1].done).toBe(false);
+  });
+  it('brand: a saved Find My Brand kit counts too', () => {
+    expect(checklistState('u1', base({ kits: () => [{ id: 'kit_1' }] })).items[2].done).toBe(true);
   });
   it('brand: any saved brand; a throwing store counts as none', () => {
     expect(checklistState('u1', base({ brands: () => [{ id: 'b' }] })).items[2].done).toBe(true);

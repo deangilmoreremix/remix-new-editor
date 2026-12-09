@@ -75,7 +75,7 @@ export async function mountOnboardingPage(host, { redo = false } = {}) {
         },
       });
       seedOutreach(uid, a);
-      try { stageBrandPrefill(a.website); } catch { /* optional */ }
+      try { stageBrandPrefill(a.website, a.company); } catch { /* optional */ }
       try { stageSamplePrompt(destinationFor(a), a); } catch { /* a missing sample must never block leaving */ }
       await Promise.all([flush(a), flushEvents()]);
       // No studio picked: go to the page they were trying to open when the onboarding came up, else the Apps page.

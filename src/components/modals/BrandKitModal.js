@@ -101,7 +101,8 @@ export function openBrandKitModal({ url = '' } = {}) {
     try {
       state.saved = await scanAndSaveBrandKit(kit);
       const n = (state.saved.scannedPages || []).length;
-      state.scan = { status: 'done', message: `Read ${n} page${n === 1 ? '' : 's'}` };
+      const thin = state.saved.jsRendered ? ' — this site draws its pages with JavaScript, so we could only read its shell. Add the details by hand.' : '';
+      state.scan = { status: 'done', message: `Read ${n} page${n === 1 ? '' : 's'}${thin}` };
     } catch (e) {
       state.scan = { status: 'error', message: e?.message || 'Could not scan that website' };
     }

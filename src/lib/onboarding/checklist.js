@@ -5,6 +5,7 @@
 // "you published a page" (pages live remotely) and "hide this" (kept like a tour, so it follows the person).
 import { apiKeyManager } from '../apiKeyManager.js';
 import { listBrands } from '../brandStore.js';
+import { listBrandKits } from '../brandKitStore.js';
 import { hasMuapiKey } from './keySetup.js';
 import { getFavorites, loadLocalAppOnboarding } from './store.js';
 import { hasSeen, loadLocalTours, markTourSeen } from '../tours/tourState.js';
@@ -27,9 +28,9 @@ const hasHistory = (storage) => ['muapi_history', 'video_history'].some((k) => {
 });
 
 /** { items: [{ id, label, done }], done, total } from what the app already knows. */
-export function checklistState(uid, { keys = apiKeyManager, storage = globalThis.localStorage, brands = listBrands, resultSeen = () => madeResultThisSession } = {}) {
+export function checklistState(uid, { keys = apiKeyManager, storage = globalThis.localStorage, brands = listBrands, kits = listBrandKits, resultSeen = () => madeResultThisSession } = {}) {
   let brandCount = 0;
-  try { brandCount = brands().length; } catch { brandCount = 0; }
+  try { brandCount = brands().length + kits().length; } catch { brandCount = 0; } // Brand Studio brands and Find My Brand kits both count
   let published = false;
   try { published = storage?.getItem(uidKey(uid)) === '1'; } catch { published = false; }
   const done = {
