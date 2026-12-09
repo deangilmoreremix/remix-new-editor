@@ -12,7 +12,7 @@ const TEXT = WORD;
 const mulberry32 = (seed: number) => () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const TYPE_AT: number[] = (() => { const r = mulberry32(20260717); const at: number[] = []; let f = 8; for (let i = 0; i < TEXT.length; i++) { at.push(f); f += 4 + Math.floor(r() * 3); } return at; })();
 const MORPH = 48, MOVE_START = 66, MOVE_END = 80, REVEAL = 83;
-const FS = 132, PILL_W = 600, PILL_H = 200;
+const FS = 132, PILL_W = 780, PILL_H = 200;
 const HERO = { x: 960, y: 540 }, SLOT = { x: 960, y: 940 }, END_SCALE = 0.5;
 export const resultSfx = (): StudioSfx[] => [{ at: 8, src: 'keyboard', vol: 0.3, dur: 40 }, { at: MORPH, src: 'hit-weak', vol: 0.4 }, { at: MOVE_START, src: 'swoosh-quick', vol: 0.3 }, { at: REVEAL, src: 'sparkle', vol: 0.3 }];
 
@@ -22,7 +22,7 @@ const Hash: React.FC<{ size: number; color: string }> = ({ size, color }) => (
   </svg>
 );
 const Capsule: React.FC<{ revealed: boolean }> = ({ revealed }) => (
-  <div style={{ width: PILL_W, height: PILL_H, borderRadius: PILL_H / 2, background: revealed ? 'rgba(5,7,11,0.9)' : LIME, border: revealed ? `7px solid ${LIME}` : 'none', boxShadow: revealed ? `0 0 56px ${LIME}66` : 'none', boxSizing: 'border-box', display: 'flex', alignItems: 'center', paddingLeft: 70, gap: 44, fontFamily: 'Inter, system-ui, sans-serif' }}>
+  <div style={{ width: PILL_W, height: PILL_H, borderRadius: PILL_H / 2, background: revealed ? 'rgba(5,7,11,0.9)' : LIME, border: revealed ? `7px solid ${LIME}` : 'none', boxShadow: revealed ? `0 0 56px ${LIME}66` : 'none', boxSizing: 'border-box', display: 'flex', alignItems: 'center', paddingLeft: 90, gap: 50, fontFamily: 'Inter, system-ui, sans-serif' }}>
     <Hash size={92} color={revealed ? LIME : '#05070b'} />
     <span style={{ fontSize: FS, fontWeight: 900, color: revealed ? '#fff' : '#05070b', letterSpacing: 1 }}>Result</span>
   </div>

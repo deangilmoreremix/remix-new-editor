@@ -12,7 +12,7 @@ const LAND = 0.52;
 const liftOf = (t: number, H: number) => { const FALL = 0.3; const p = Math.min(1, Math.max(0, (t - (LAND - FALL)) / FALL)); return (1 - easeFall(p)) * H; };
 export const closeSfx = (): StudioSfx[] => [{ at: 4, src: 'sweep-short', vol: 0.3 }, { at: 62, src: 'impact-cine-big', vol: 0.4, dur: 45 }];
 
-const PS = 0.97; // layout scale of the page in the panel
+const PS = 0.86; // layout scale of the page in the panel
 const PW = 1440 * PS, PH = 900 * PS, PL = 1000;
 const FRAME_D = `M 0 ${PH / 2} L 0 0 L ${PW} 0 L ${PW} ${PH} L 0 ${PH} Z`;
 // slices (css px of the 1440x900 screenshot) that tile the whole page; h = lift height
