@@ -62,10 +62,14 @@ vi.mock('../lib/supabase.js', () => {
   };
 });
 
+vi.mock('../lib/uploadService.js', () => ({
+  uploadFileToSupabase: vi.fn(async () => ({ url: 'https://cdn.test/uploaded.webm' })),
+}));
+
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 // --- Import after mocks are set up ---
-let { saveGeneration, deleteGeneration, loadGenerationHistory, readStudioHistory, refillStudioHistory } = await import('../lib/generationHistory.js');
+let { saveGeneration, deleteGeneration, loadGenerationHistory, readStudioHistory, refillStudioHistory, registerGenerationBlob } = await import('../lib/generationHistory.js');
 
 beforeEach(async () => {
   ls = createStorage();
@@ -78,6 +82,7 @@ beforeEach(async () => {
   loadGenerationHistory = mod.loadGenerationHistory;
   readStudioHistory = mod.readStudioHistory;
   refillStudioHistory = mod.refillStudioHistory;
+  registerGenerationBlob = mod.registerGenerationBlob;
 });
 
 describe('saveGeneration', () => {
@@ -189,6 +194,41 @@ describe('saveGeneration', () => {
 
     expect(entry.template_id).toBe('template_abc');
     expect(entry.aspect_ratio).toBe('21:9');
+  });
+});
+
+describe('saveGeneration de-duplication', () => {
+  test('keeps one entry when two layers report the same URL', async () => {
+    account.owner = 'user_A';
+    const first = saveGeneration({ studio: 'edit', type: 'video', url: 'https://example.com/same.mp4', prompt: 'a' });
+    const second = saveGeneration({ studio: 'video', type: 'video', url: 'https://example.com/same.mp4', prompt: 'a' });
+
+    expect(second.id).toBe(first.id);
+    expect(JSON.parse(ls.getItem('video_history'))).toHaveLength(1);
+    // Only the first report goes to the account's history.
+    await flush(); await flush();
+    expect(account.upserts).toHaveLength(1);
+  });
+
+  test('different URLs are both kept', () => {
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://example.com/a.mp4' });
+    saveGeneration({ studio: 'video', type: 'video', url: 'https://example.com/b.mp4' });
+    expect(JSON.parse(ls.getItem('video_history'))).toHaveLength(2);
+  });
+});
+
+describe('registerGenerationBlob', () => {
+  test('uploads a rendered Blob and saves the durable URL', async () => {
+    const entry = await registerGenerationBlob('caption-studio', 'video', new Blob(['x'], { type: 'video/webm' }), { prompt: 'captioned' });
+    expect(entry.url).toBe('https://cdn.test/uploaded.webm');
+    expect(JSON.parse(ls.getItem('video_history'))[0].url).toBe('https://cdn.test/uploaded.webm');
+  });
+
+  test('skips empty or non-Blob input without throwing', async () => {
+    expect(await registerGenerationBlob('x', 'video', null)).toBeNull();
+    expect(await registerGenerationBlob('x', 'video', { size: 5 })).toBeNull();
+    expect(await registerGenerationBlob('x', 'video', new Blob([]))).toBeNull();
+    expect(ls.getItem('video_history')).toBeNull();
   });
 });
 
