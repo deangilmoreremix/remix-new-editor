@@ -317,7 +317,7 @@
         "name": "Personalizer",
         "route": "personalizer",
         "shortDescription": "Build a page on a canvas and personalize it per contact with tokens.",
-        "features": 23,
+        "features": 24,
         "thumbnail": "/guides/personalizer/overview.webp"
       },
       {
@@ -373,7 +373,7 @@
         "name": "Video Outreach",
         "route": "outreach",
         "shortDescription": "Record once, greet every contact by name in your own voice, and add a booking button.",
-        "features": 57,
+        "features": 58,
         "thumbnail": "/guides/video-outreach/overview.webp"
       },
       {

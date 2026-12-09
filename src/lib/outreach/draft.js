@@ -91,6 +91,8 @@ export function defaultDraft() {
     siteErrors: {},
     // Company logos found while capturing websites: { [site home page]: image URL }.
     siteLogos: {},
+    // Prospect research (src/lib/outreach/research/): { [contact id]: record }. The public results live in a separate store, shared across campaigns.
+    research: {},
     email: { ...DEFAULT_EMAIL },
     // The recording script (Script card, AI writer), shown in the recorder's teleprompter.
     script: '',
@@ -135,6 +137,7 @@ export function loadDraft(storage = globalThis.localStorage) {
       profileShots: saved.profileShots && typeof saved.profileShots === 'object' ? saved.profileShots : {},
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
+      research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
       voiceCache: saved.voiceCache && typeof saved.voiceCache === 'object' ? saved.voiceCache : {},
       chapters: Array.isArray(saved.chapters) ? saved.chapters : [],
       email: { ...base.email, ...(saved.email || {}), thumb: { ...base.email.thumb, ...(saved.email?.thumb || {}) } },
@@ -522,9 +525,15 @@ export function siteKey(raw) {
   }
 }
 
-/** Every website a campaign needs a screenshot of: each contact's site, then the fallback. */
+/** The storage key of a captured PAGE of a prospect's site (a product, service or offer page chosen from research). */
+export const pageKey = (url) => (/^https:\/\/\S+$/i.test(String(url || '')) ? `page:${url}` : null);
+
+/** Every website a campaign needs a screenshot of: each contact's site (or the chosen page of it), then the fallback. */
 export function sitesToCapture(draft) {
-  const sites = new Set((draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => siteKey(c.website)).filter(Boolean));
+  const keys = (draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
+  const sites = new Set(keys);
+  // A prospect whose chosen page cannot be captured falls back to their home page, so that is captured too.
+  for (const c of draft.contacts || []) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
   const fallback = siteKey(draft.background?.fallbackSite);
   if (fallback) sites.add(fallback);
   return [...sites];
@@ -588,7 +597,7 @@ export function addressesToCapture(draft) {
 export function backgroundShotFor(draft, c) {
   const mode = draft.background?.mode;
   // An uploaded screenshot (Prospects → Upload screenshot) wins over the captured one.
-  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || draft.siteShots?.[siteKey(c.website)] || '';
+  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || (c.backgroundPage ? draft.siteShots?.[pageKey(c.backgroundPage)] : '') || draft.siteShots?.[siteKey(c.website)] || '';
   if (mode === 'image') return c.backgroundImage || '';
   if (mode === 'map') return draft.mapShots?.[mapKey(c.address)] || '';
   if (mode === 'profile') return draft.profileShots?.[cardKey(cardDetails(c, draft.fallbacks), cardSide(draft), cardTheme(draft))] || '';
@@ -624,8 +633,20 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
   };
 }
 
+// Researched facts the user has approved reach every {{token}} (greeting, header, message, email, thumbnail) through one registered source, so the
+// text and the spoken voice always agree. With no source registered (or no approved fact) the values are exactly the contact's own fields.
+let tokenSource = null;
+/** Register `(contact) => ({ product: '...', ... })` (keys lower-cased); pass null to remove it. */
+export const registerTokenSource = (fn) => { tokenSource = typeof fn === 'function' ? fn : null; };
+
 /** Values for the studio's {{tokens}} (keys lower-cased, as fillTemplate reads them). */
-export const contactValues = (c = {}) => ({ firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' });
+export const contactValues = (c = {}) => {
+  const base = { firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' };
+  let extra = null;
+  try { extra = tokenSource ? tokenSource(c) : null; } catch { extra = null; }
+  // The contact's own fields always win over a researched value of the same name.
+  return extra ? { ...extra, ...Object.fromEntries(Object.entries(base).filter(([, v]) => v)), ...Object.fromEntries(Object.entries(base).filter(([k]) => !(k in extra))) } : base;
+};
 
 // ---------------------------------------------------------------- campaign
 

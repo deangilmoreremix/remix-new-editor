@@ -73,7 +73,13 @@
     "Needs attention with Try the failed ones again, upload retries and a draft backup you can Restore.",
     "Browser check: Before you record, Sound check of your recording and What this browser can do.",
     "Transcript search (studio and prospect page), Speech model on this device (choose or Remove), Saved presets, Device presets, Portrait 4:5, Suggest best moments, Profile card looks.",
-    "Recorder: Even out my voice, Camera quality, Float controls and Float over other windows; take length written into WebM files."
+    "Recorder: Even out my voice, Camera quality, Float controls and Float over other windows; take length written into WebM files.",
+    "Research card on the Prospects step: read each prospect's website (one, selected or all), see every detail with the page it came from, and approve what is used",
+    "Contact details found on a prospect's site can fill empty fields (never overwriting), with undo",
+    "Pitch ideas with their evidence, marked \"not checked\" where the scan cannot tell",
+    "Scripts, subject lines, closings and call-to-action ideas built only from approved details",
+    "A product, service, offer or location page (or image) from their site as the video background, and their logo on the thumbnail once you choose it",
+    "City and industry on the landing-page link; group prospects by approved industry, city or service; talking points beside the follow-up list"
   ],
   "featureExplanations": [
     {
@@ -456,6 +462,10 @@
       "whyToUse": "Run a screen recording from another window without losing the controls or your script.",
       "inputRequired": "Chrome or Edge (Document Picture-in-Picture).",
       "restrictions": "Only one floating window can be open per tab, so opening one closes the other. The buttons are hidden where the browser can't do it."
+    },
+    {
+      "feature": "Research card",
+      "explanation": "On Prospects, choose prospects (or Research all) and press Start. Each detail shows the page it came from. Nothing is used in a script, message, thumbnail or page until you approve or type it. Offers need an end date or a same-day confirmation. You can stop, resume or retry only the failed ones. Nothing is sent or paid for automatically."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",
@@ -551,7 +561,10 @@
     "Video Outreach needs SmartVideo full access: without it you can open it and look around (a banner says it is a preview), but recording, uploading, generating and AI writing open the upgrade screen.",
     "The draft backup, saved presets and speech models stay in this browser only.",
     "Float controls, Float over other windows and Capture with my browser work only in Chrome and Edge.",
-    "QR codes and the share pack need secure (https) links."
+    "QR codes and the share pack need secure (https) links.",
+    "Research only finds what the prospect publishes on the pages scanned; some businesses publish little. Where the scan cannot tell, an idea says \"not checked\".",
+    "Deep scans need the shared discovery worker. Where it is not configured the quick scan is used and the card says so; quick scans find no contact details.",
+    "Not built yet: brand colours on thumbnails, multi-scene backgrounds, research notes in the teleprompter and several landing-page blocks."
   ],
   "limitationDetails": [
     {
@@ -630,6 +643,10 @@
     {
       "question": "Can I record the sound playing on my computer?",
       "answer": "Yes, in Screen or Screen + Camera: turn on Settings → Include computer sound, then in Chrome's share window tick 'Share tab audio' (for a tab) or 'Share system audio' (for the whole screen, Windows and ChromeOS). It is mixed with your microphone."
+    },
+    {
+      "question": "Does the research card write things that are not true, or send anything?",
+      "answer": "No. It only uses details found on the prospect's own pages that you approve or type, and it never sends or generates anything for a fee by itself."
     }
   ],
   "glossary": [
@@ -663,7 +680,8 @@
     }
   ],
   "notConfirmed": [
-    "Exact MuAPI pricing and sample-length limits for voice cloning."
+    "Exact MuAPI pricing and sample-length limits for voice cloning.",
+    "Cost and speed of research: not measured, so none is stated. The research card has been tested in a simulated browser, not yet on a live deployment."
   ],
   "sourceFiles": [
     "src/components/OutreachStudio.js",
@@ -674,7 +692,10 @@
     "netlify/functions/agent-audio.js",
     "src/lib/outreach/liveCall.js",
     "src/lib/liveAlerts.js",
-    "src/lib/outreach/tabGuard.js"
+    "src/lib/outreach/tabGuard.js",
+    "src/components/outreach/ResearchPanel.js",
+    "src/lib/outreach/research/runner.js",
+    "src/lib/outreach/research/personalize.js"
   ],
   "verification": {
     "status": "code-review",

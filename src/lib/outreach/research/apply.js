@@ -1,0 +1,71 @@
+// apps/video-outreach/src/lib/outreach/research/apply.js
+//
+// Applying researched facts to a prospect's own contact record, only ever as the user's explicit action.
+// Rules: an empty field may be filled; a field that already has a value is never overwritten unless the user chooses "replace" for it, and a value the user
+// typed is remembered as theirs. Every applied value keeps the page it came from (contact.researchFilled), so it can be traced and undone.
+import { safeUrl } from './profile.js';
+
+const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+
+/**
+ * What the research could put on this contact, each with its source. `conflict` is true when the contact already has a DIFFERENT value
+ * (shown for review, never applied automatically).
+ */
+export function contactFillProposals(contact, profile) {
+  const out = [];
+  if (!profile) return out;
+  const add = (field, fact, value, note = '') => {
+    const v = text(value); if (!v || !fact) return;
+    const current = text(contact?.[field]);
+    out.push({ field, value: v, current, conflict: !!current && current.toLowerCase() !== v.toLowerCase(), same: !!current && current.toLowerCase() === v.toLowerCase(), sourceUrl: fact.sourceUrl, method: fact.method, ...(note ? { note } : {}) });
+  };
+  const email = (profile.contacts || []).find((c) => c.value.kind === 'email');
+  if (email) add('email', email, email.value.value, 'A business address published on their site, not necessarily this person’s own.');
+  if (profile.businessName) add('company', profile.businessName, profile.businessName.value);
+  const locs = (profile.locations || []).filter((l) => l.value.address);
+  if (locs.length) add('address', locs[0], locs[0].value.address, locs.length > 1 ? `${locs.length} locations were found: check this is the right branch.` : '');
+  return out.filter((p) => !p.same);
+}
+
+/** Apply one proposal. An existing different value is replaced only when `replace` is true. Returns a NEW contact; the argument is untouched. */
+export function applyProposal(contact, proposal, { replace = false } = {}) {
+  const cur = text(contact?.[proposal.field]);
+  if (cur && !replace) return { contact, applied: false, reason: 'the contact already has a value' };
+  const prior = contact?.researchFilled?.[proposal.field];
+  return {
+    applied: true, reason: '',
+    contact: { ...contact, [proposal.field]: proposal.value, researchFilled: { ...(contact?.researchFilled || {}), [proposal.field]: { sourceUrl: proposal.sourceUrl, method: proposal.method, replaced: cur || (prior?.replaced ?? '') } } },
+  };
+}
+
+/** Undo an applied value: restore what was there before, or clear it. */
+export function undoProposal(contact, field) {
+  const f = contact?.researchFilled?.[field]; if (!f) return contact;
+  const { [field]: _gone, ...rest } = contact.researchFilled;
+  return { ...contact, [field]: f.replaced || '', researchFilled: rest };
+}
+
+const PAGE_KINDS = new Set(['product-page', 'service-page', 'offer-page']);
+/**
+ * Make a background option the contact's background. A picture the user uploaded themselves (backgroundShot) is never replaced; a page of their site
+ * sets `backgroundPage` (captured later, only if it is on their own site); the home page clears it.
+ */
+export function applyBackground(contact, option) {
+  if (!contact || !option) return { contact, applied: false, reason: 'nothing to apply' };
+  const manual = text(contact.backgroundShot) && contact.backgroundFrom !== 'research';
+  if (PAGE_KINDS.has(option.kind)) {
+    const url = safeUrl(option.url); if (!url) return { contact, applied: false, reason: 'that page address is not usable' };
+    if (manual) return { contact, applied: false, reason: 'you uploaded your own screenshot for this prospect, which is kept' };
+    return { contact: { ...contact, backgroundPage: url, backgroundFrom: 'research' }, applied: true, reason: '' };
+  }
+  if (option.kind === 'homepage') {
+    const { backgroundPage: _p, ...rest } = contact;
+    return { contact: { ...rest, ...(contact.backgroundFrom === 'research' ? { backgroundFrom: '' } : {}) }, applied: true, reason: '' };
+  }
+  if (option.kind === 'location-image') {
+    const url = safeUrl(option.url); if (!url || !/^https:/i.test(url)) return { contact, applied: false, reason: 'that image address is not usable' };
+    if (manual) return { contact, applied: false, reason: 'you uploaded your own screenshot for this prospect, which is kept' };
+    return { contact: { ...contact, backgroundShot: url, backgroundFrom: 'research' }, applied: true, reason: '' };
+  }
+  return { contact, applied: false, reason: 'this option is made when the video is generated' };
+}

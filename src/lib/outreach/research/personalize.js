@@ -1,0 +1,144 @@
+// apps/video-outreach/src/lib/outreach/research/personalize.js
+//
+// Research-backed personalization: which researched facts a script, subject, thumbnail or page MAY use, and the text built from them.
+// (VO-S01..S12, VO-C06..C08, VO-L07, VO-L10, and the readiness check VO-P12 / VO-C10.)
+//
+// The rule that governs everything here: a researched fact is used only after the user approved it or typed it themselves.
+// A missing, unapproved, expired or uncertain fact is never guessed; the text falls back to safe, generic wording, and the result says which
+// facts it used and which it left out, so nothing in a message is unexplained.
+import { fillTemplate, contactValues, tokensIn } from '../draft.js';
+import { TTL_MS } from './profile.js';
+
+/** Facts a script can use, and the {{token}} that carries each one. */
+export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry' });
+const CONTACT_TOKENS = Object.freeze({ firstname: 'first name', lastname: 'last name', company: 'company', website: 'website', jobtitle: 'job title', email: 'email' });
+
+const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
+
+/** A published offer is usable only when approved AND still in date (a future end date, or the user re-confirmed it within a day). */
+export function offerUsable(rec, now = Date.now()) {
+  const a = rec?.approved || {};
+  if (!text(a.offer)) return { ok: false, reason: 'no approved offer' };
+  if (a.offerExpiresAt) return Date.parse(a.offerExpiresAt) > now ? { ok: true } : { ok: false, reason: 'the offer has ended' };
+  if (a.offerConfirmedAt && now - Date.parse(a.offerConfirmedAt) < TTL_MS.offers) return { ok: true };
+  return { ok: false, reason: 'the offer has no end date and was not confirmed in the last day' };
+}
+
+/**
+ * The value of each research token for one prospect: the user's own override first, then an approved value. Nothing unapproved appears.
+ * @returns {{ values:Record<string,string>, left:{token:string, reason:string}[] }}
+ */
+export function researchValues(rec, { now = Date.now() } = {}) {
+  const o = rec?.overrides || {}; const a = rec?.approved || {};
+  const pick = (k) => text(o[k]) || text(a[k]);
+  const values = {}; const left = [];
+  const set = (token, v, why) => { if (v) values[token] = v; else left.push({ token, reason: why }); };
+  set('businessname', pick('businessName'), 'no approved business name');
+  set('product', pick('product'), 'no approved product');
+  set('service', pick('service'), 'no approved service');
+  set('industry', pick('industry'), 'no industry chosen');
+  const loc = pick('location'); const city = pick('city');
+  set('location', loc, 'no approved location'); set('city', city, 'no approved city');
+  // An offer the user typed is theirs to vouch for, but an end date they set that has passed still removes it. An approved researched offer needs a date or a same-day confirmation.
+  const typed = text(o.offer); const ended = a.offerExpiresAt && Date.parse(a.offerExpiresAt) <= now;
+  if (typed && !ended) values.offer = typed;
+  else if (!typed && offerUsable(rec, now).ok) values.offer = text(a.offer);
+  else left.push({ token: 'offer', reason: ended ? 'the offer has ended' : offerUsable(rec, now).reason || 'no offer' });
+  return { values, left };
+}
+
+/**
+ * Build text from a template with the contact's own fields plus approved research. `fallbacks` is the existing greeting fallback map.
+ * A token with no value falls back to its generic wording; a sentence that depends on a missing research fact is dropped whole.
+ * @returns {{ text:string, used:{token:string,value:string,from:'contact'|'research'}[], left:{token:string,reason:string}[] }}
+ */
+export function buildText(template, contact, rec, { fallbacks = {}, now = Date.now() } = {}) {
+  const rv = researchValues(rec, { now });
+  const base = contactValues(contact);
+  const values = { ...base, ...rv.values };
+  const used = []; const left = [];
+  const sentences = String(template || '').split(/(?<=[.!?])\s+/);
+  const kept = [];
+  for (const s of sentences) {
+    const toks = [...new Set(tokensIn(s).map((t) => t.toLowerCase()))];
+    const missingResearch = toks.filter((t) => RESEARCH_TOKENS[t] && !text(values[t]));
+    if (missingResearch.length) { for (const t of missingResearch) left.push({ token: t, reason: rv.left.find((x) => x.token === t)?.reason || 'not available' }); continue; }
+    for (const t of toks) if (text(values[t])) used.push({ token: t, value: text(values[t]), from: RESEARCH_TOKENS[t] ? 'research' : 'contact' });
+    kept.push(s);
+  }
+  return { text: fillTemplate(kept.join(' '), values, fallbacks), used, left };
+}
+
+// ---------------------------------------------------------------- deterministic templates (no AI, no invented claims)
+
+export const SCRIPT_TEMPLATES = Object.freeze({
+  intro: { id: 'intro', label: 'Introduction', text: 'Hi {{firstName}}, I made this short video for {{company}}.' },
+  product: { id: 'product', label: 'Product', text: 'Hi {{firstName}}, I made this short video for {{company}}. I noticed {{product}} and had an idea for how a video could show it off.' },
+  service: { id: 'service', label: 'Service', text: 'Hi {{firstName}}, I made this short video for {{company}}. I had an idea for how a video could explain {{service}}.' },
+  industry: { id: 'industry', label: 'Industry', text: 'Hi {{firstName}}, I made this short video for {{company}}. I work with {{industry}} businesses.' },
+  location: { id: 'location', label: 'Location', text: 'Hi {{firstName}}, I made this short video for {{company}}. I put it together with your {{city}} customers in mind.' },
+  offer: { id: 'offer', label: 'Offer', text: 'Hi {{firstName}}, I made this short video for {{company}}. I saw you are running {{offer}} and thought a video could help people notice it.' },
+});
+export const CLOSINGS = Object.freeze([
+  { id: 'simple', text: 'If it is useful, reply to this and we can talk it through.' },
+  { id: 'book', text: 'If you would like to talk it through, you can pick a time below.' },
+  { id: 'later', text: 'No pressure at all. I am happy to answer questions whenever suits you.' },
+]);
+
+/** Subject-line suggestions. Each uses only the contact's own name/company or an approved fact, never a claim about the recipient. */
+export function subjectSuggestions(contact, rec, { now = Date.now(), fallbacks = {} } = {}) {
+  const forms = ['A short video for {{company}}', '{{firstName}}, a quick idea for {{company}}', 'Something I made for {{company}}'];
+  const withProduct = ['An idea for {{product}} at {{company}}'];
+  const rv = researchValues(rec, { now });
+  const all = [...forms, ...(rv.values.product ? withProduct : [])];
+  return all.map((t) => buildText(t, contact, rec, { fallbacks, now }).text).filter((s, i, a) => s && !/\{\{/.test(s) && a.indexOf(s) === i);
+}
+
+/** CTA suggestions. The SENDER's configured destination is always first and is never changed; suggestions only vary the wording. */
+export function ctaSuggestions(sender = {}) {
+  const url = text(sender.ctaUrl); const label = text(sender.ctaLabel) || 'Book a call';
+  if (!url) return { primary: null, wording: [], note: 'Set a booking or contact link in the sender settings first.' };
+  return { primary: { label, url }, wording: [label, 'See how it would look', 'Talk it through'].filter((v, i, a) => a.indexOf(v) === i), note: 'The destination stays your own link.' };
+}
+
+/** What the prospect's own business offers is context, never the sender's price: a sender's proposal is built from sender settings only. */
+export function senderProposal(sender = {}, accepted = []) {
+  const items = (accepted || []).map((s) => text(s)).filter(Boolean).slice(0, 6);
+  return { title: text(sender.offerTitle) || '', price: text(sender.offerPrice) || '', items, fromSender: true };
+}
+
+// ---------------------------------------------------------------- readiness (completeness only; never purchase intent)
+
+/**
+ * Whether what a chosen template needs is available for this prospect. A score of 100 means "nothing is missing", not "likely to buy".
+ * @returns {{ have:string[], missing:{field:string,why:string}[], score:number, total:number, complete:boolean }}
+ */
+export function readiness(template, contact, rec, { now = Date.now(), needsBackground = false } = {}) {
+  const need = [...new Set(tokensIn(template).map((t) => t.toLowerCase()))];
+  const rv = researchValues(rec, { now });
+  const c = contactValues(contact);
+  const have = []; const missing = [];
+  for (const t of need) {
+    if (RESEARCH_TOKENS[t]) (rv.values[t] ? have : missing).push(rv.values[t] ? t : { field: t, why: rv.left.find((x) => x.token === t)?.reason || 'not available' });
+    else if (CONTACT_TOKENS[t]) (text(c[t]) ? have : missing).push(text(c[t]) ? t : { field: t, why: `no ${CONTACT_TOKENS[t]} on the contact (a generic fallback is used)` });
+  }
+  if (needsBackground) {
+    const ok = !!(rec?.selectedBackground || text(contact?.backgroundImage) || text(contact?.website));
+    (ok ? have : missing).push(ok ? 'background' : { field: 'background', why: 'no website or image to use as the background' });
+  }
+  const total = have.length + missing.length;
+  return { have, missing, score: total ? Math.round((have.length / total) * 100) : 100, total, complete: missing.length === 0 };
+}
+
+/** Campaign counts for the readiness dashboard, taken from the real records only (VO-C10). */
+export function readinessCounts(contacts, research, template, { now = Date.now(), needsBackground = false } = {}) {
+  let ready = 0; let partial = 0; let notStarted = 0; let blocked = 0;
+  for (const c of contacts || []) {
+    const rec = research?.[String(c.id)];
+    if (!rec) { notStarted += 1; continue; }
+    if (rec.status === 'failed' || rec.status === 'blocked') { blocked += 1; continue; }
+    const r = readiness(template, c, rec, { now, needsBackground });
+    if (r.complete) ready += 1; else partial += 1;
+  }
+  return { total: (contacts || []).length, ready, partial, notStarted, blocked };
+}
