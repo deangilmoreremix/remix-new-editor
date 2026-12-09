@@ -72,6 +72,7 @@ export const Letterform: React.FC<{ i: number; file: string; x0: number; y0: num
     <Stage>
       <div style={{ position: 'absolute', inset: 0, transform: `scale(${bScale})`, transformOrigin: `${o.x}px ${o.y}px` }}>
         <View file={file} x={x0} y={y0} w={1920 / S} h={1080 / S} s={S} />
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 110, background: `linear-gradient(to bottom, rgba(5,7,11,0), ${BRAND.bg})` }} />
       </div>
       {plateO > 0 && (
         <div style={{ position: 'absolute', inset: 0, transform: `scale(${scale})`, transformOrigin: `${o.x}px ${o.y}px`, opacity: plateO, filter: visBlur / scale > 0.02 ? `blur(${visBlur / scale}px)` : undefined }}>

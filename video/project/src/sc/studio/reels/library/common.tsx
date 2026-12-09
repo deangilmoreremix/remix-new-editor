@@ -30,7 +30,7 @@ const COUNTS_B: Patch[] = [
 const PATCHES: Record<string, Patch[]> = {
   overview: COUNTS_A,
   'filters-and-counts': COUNTS_B,
-  'search-and-sort': [...COUNTS_B, { r: [1480, 528, 1668, 572], fill: '#0e0c14' }, { r: [1668, 535, 1800, 570], fill: '#0e0c14', cloneDy: -36 }],
+  'search-and-sort': [...COUNTS_B, { r: [1480, 528, 1668, 572], fill: '#0a0810' }, { r: [1668, 535, 1800, 570], fill: '#0a0810', cloneDy: -36 }],
   preview: [{ r: [913, 851, 1022, 890], fill: '#030303' }],
   'quick-actions': [...COUNTS_B, { r: [150, 703, 232, 724], fill: '#1e1f22' }],
   'uploads-and-use-in-studio': COUNTS_B,
