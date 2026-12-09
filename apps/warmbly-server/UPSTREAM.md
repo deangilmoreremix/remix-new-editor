@@ -86,7 +86,8 @@ come in through their SmartVideo (Clerk) login, and every member of a workspace 
 | `internal/api/middleware/entitlement.go`, `entitlement_test.go`, `handler.go`, `auth.go`, `apikey.go`, `mcp.go`, `agency_key.go` | `Handler.Entitlement`; session (`AuthMiddleware`, `CombinedAuthMiddleware`), API key, OAuth app token (REST and MCP) and agency key all need a fresh entitled row for the calling user (or the key's creator); unknown answers are refused |
 | `internal/tasks/dispatch.go`, `service.go`, `dispatch_entitlement_test.go` | `SetEntitlement`; `HandleTask` holds (leaves pending) due tasks whose mailbox's workspace owner is not entitled; the local dispatcher offers them again after its retry delay |
 | `internal/app/email/loader.go`, `service.go` | `WireEntitlement`; `LoadAccountOntoWorker` (reconciler, worker boot reload, onboarding) skips such mailboxes |
-| `internal/app/consumer/service.go`, `warmup_engagement_poller.go` | `JobsService.Entitlement`; the engagement poller sends no signals for such mailboxes |
+| `internal/app/consumer/service.go`, `warmup_engagement_poller.go`, `event_new_email.go`, `warmup_action_target.go`, `warmup_filing_recovery.go`, `warmup_entitlement_test.go` | `JobsService.Entitlement`; the engagement poller, new-email events, warmup action targets and filing recovery act for no such mailbox |
+| `internal/app/email/loader_entitlement_test.go` | added: tests for the loader's access check |
 | `cmd/backend/main.go`, `cmd/consumer/main.go` | build and wire the gate; refuse to start if it is required but not wired |
 | `internal/config/config_api.go` | `WEBSOCKET_URL` optional (the Beam pod runs no realtime service) |
 
