@@ -110,7 +110,7 @@ signing in does not.
 
 ## Documentation
 
-The full docs live at **[docs.warmbly.com](/smartwarmupai-help)**.
+The full docs live at **[SmartWarmupAI Help](/smartwarmupai-help)**.
 
 | Read this                                                                   | To learn                                                                                        |
 | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -133,7 +133,6 @@ Have a question, found a bug, or want to shape where SmartWarmupAI goes next?
 
 - **Discord** - chat with the team and other senders
 - **[GitHub Issues](https://github.com/warmbly/warmbly/issues)** - report bugs and request features
-- **X / @WarmblyHQ** - follow along for updates and releases
 - **GitHub Sponsors** - support SmartWarmupAI's development
 - **Email** - reach us at `team@warmbly.com`
 

@@ -18,6 +18,13 @@ test("every upstream docs page and every agent document is built, plus the landi
 test("the upstream product name never appears in page prose (attribution lives in the footer and About page)", () => {
   for (const f of pages.filter((p) => !p.endsWith("about/index.html"))) assert.ok(!/\bWarmbly\b/.test(prose(fs.readFileSync(f, "utf8"))), f);
 });
+test("page prose never shows the upstream website, hosted app, docs host or social handle (installer URLs and the demo login are real identifiers and stay)", () => {
+  const stay = /warmbly\.com\/(install|cli)\.sh|dev@warmbly\.com/gi;
+  for (const f of pages.filter((p) => !p.endsWith("about/index.html"))) {
+    const t = prose(fs.readFileSync(f, "utf8")).replace(stay, "");
+    assert.ok(!/warmbly\.com|WarmblyHQ/i.test(t), `${f}: ${(t.match(/.{0,40}(warmbly\.com|WarmblyHQ).{0,40}/i) || [""])[0]}`);
+  }
+});
 test("the new brand name is used", () => assert.ok(fs.readFileSync(path.join(OUT, "guides/mailboxes/index.html"), "utf8").includes(brand.name)));
 test("code blocks keep technical names untouched", () => {
   const all = pages.map((f) => fs.readFileSync(f, "utf8")).join("\n");

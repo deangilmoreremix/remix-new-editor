@@ -23,7 +23,10 @@ const UP = brand.upstream.name;
 const NAME = brand.name;
 
 // ---------- brand rules (prose only; code, commands, settings and API paths are never touched) ----------
-export const rebrand = (s) => String(s ?? "").replace(new RegExp(`\\b${UP}\\b`, "g"), NAME);
+export const rebrand = (s) => String(s ?? "").replace(new RegExp(`\\b${UP}\\b`, "g"), NAME).replace(/(hosted service) at warmbly\.com/g, "$1")
+  .replace(/ on (?:app\.)?warmbly\.com\b(?!\/)/g, "")
+  .replace(/\bpoints at warmbly\.com/g, "points to another site")
+  .replace(/\bdocs\.warmbly\.com\b/g, "the Help site");
 const upstreamHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
 const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i];
 const SECTIONS = ["guides", "learn", "api", "development", "contributing"];
@@ -126,7 +129,15 @@ function remarkBrand(ctx) {
       if (node.type === "image") { node.alt = rebrand(node.alt); const r = resolveHref(node.url, ctx.url); if (r.href) node.url = r.href; }
       if (node.type === "link") {
         const r = resolveHref(node.url, ctx.url);
-        if (r.drop && parent && typeof index === "number") { parent.children.splice(index, 1, ...node.children); return index; }
+        if (r.drop && parent && typeof index === "number") {
+          // A link whose label is only the upstream host or handle would leave that name behind as plain text, so drop it whole.
+          if (/(^|\.)warmbly\.com$|^@?WarmblyHQ$/i.test(toString(node).trim())) {
+            const prev = parent.children[index - 1];
+            if (prev?.type === "text") prev.value = prev.value.replace(/ on $/, "");
+            parent.children.splice(index, 1); return index;
+          }
+          parent.children.splice(index, 1, ...node.children); return index;
+        }
         if (r.href) node.url = r.href; if (node.title) node.title = rebrand(node.title);
       }
       if (node.type === "heading") {

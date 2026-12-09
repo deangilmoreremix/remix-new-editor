@@ -21,6 +21,8 @@ const dropHost = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\
 
 const BANNER = (what) => `> **Reference copy.** ${what} It was written for the open-source upstream project and has been rebranded to ${NAME}: the product name in prose is changed, while commands, binary names, settings, API paths and code blocks keep their original names because the software still uses them. Sections about the backend (workers, migrations, installers, security process) apply to a connected upstream-compatible backend, not to how this repository is maintained.\n\n`;
 
+const plain = (n) => (n.value ?? "") + (n.children ?? []).map(plain).join("");
+
 function transform(md) {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(md);
   visit(tree, (node, i, parent) => {
@@ -28,9 +30,11 @@ function transform(md) {
     if (node.type === "text") node.value = rebrand(node.value);
     if (node.type === "inlineCode" && /^warmbly-(cli|ops|api|install)$/.test(node.value)) node.value = node.value.replace(/^warmbly-/, `${SLUG}-`); // a skill name, not a command
     if (node.type === "image" && parent && !/^https?:/i.test(node.url)) { parent.children.splice(i, 1); return i; }
+    if (node.type === "listItem" && parent && /WarmblyHQ/.test(plain(node))) { parent.children.splice(i, 1); return i; } // the upstream social account
     if (node.type === "link" && parent) {
       if (dropHost.some((r) => r.test(node.url)) || (serviceHost.test(node.url) && !/docs\.warmbly\.com/i.test(node.url))) { parent.children.splice(i, 1, ...node.children); return i; }
       if (/docs\.warmbly\.com/i.test(node.url)) node.url = node.url.replace(/https?:\/\/docs\.warmbly\.com/i, brand.paths.help.replace(/\/$/, ""));
+      if (/docs\.warmbly\.com/i.test(plain(node))) node.children = [{ type: "text", value: `${NAME} Help` }];
       if (!/^(https?:|mailto:|#|\/)/i.test(node.url)) { parent.children.splice(i, 1, ...node.children); return i; } // relative repo links do not exist here
     }
   });
