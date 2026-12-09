@@ -216,7 +216,7 @@ function shell({ title, description, section, url, body, toc = [], prev, next })
   const tabs = SECTIONS.map((s) => `<a href="${HELP}${(tree[s].items.find((i) => i.page?.index) ?? tree[s].items.find((i) => i.page))?.page.url ?? `${s}/`}"${s === section ? ' aria-current="true"' : ""}>${SECTION_LABEL[s]}</a>`).join("");
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(rebrand(title))} · ${NAME} Help</title><meta name="description" content="${esc(rebrand(description))}">
-<link rel="stylesheet" href="${HELP}assets/help.css"><script defer src="${HELP}assets/help.js" data-base="${HELP}"></script></head>
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script><link rel="stylesheet" href="${HELP}assets/help.css"><script defer src="${HELP}assets/help.js" data-base="${HELP}"></script></head>
 <body><header class="top"><a class="brand" href="${HELP}">${NAME} <span>Help</span></a><nav class="sections">${tabs}</nav>
 <div class="search"><input id="q" type="search" placeholder="Search the documentation…" aria-label="Search the documentation" autocomplete="off"><ul id="results" hidden></ul></div></header>
 <div class="layout"><aside class="side"><button class="navtoggle" aria-expanded="false">Menu</button>${section ? navHtml(section, url) : ""}</aside>
