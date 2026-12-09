@@ -26,11 +26,6 @@ export const Result: React.FC<{ D: number }> = ({ D }) => {
   const cut = t >= F(26);
   const nk = seg(t, F(26), F(26) + 0.12);
   const S = 1.5; // crop zoom (css px -> 1920 px), max sharp
-  const lines: { y: number; h: number; w: number; x: number; mark?: [number, number] }[] = [
-    { x: 247, y: 288, w: 520, h: 16, mark: [0.0, 0.0] },
-    { x: 247, y: 308, w: 520, h: 16, mark: [0.38, 0.62] },
-    { x: 247, y: 328, w: 520, h: 16, mark: [0.12, 0.45] },
-  ];
   return (
     <AbsoluteFill style={{ background: '#07090d', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ position: 'absolute', left: 70, top: 56 }}><StepPill n={8} label="Result" /></div>
@@ -61,7 +56,7 @@ export const Result: React.FC<{ D: number }> = ({ D }) => {
           </div>
           {/* body lines with marker blocks */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {[{ x: 306, y: 258, w: 540, h: 20 }, { x: 306, y: 289, w: 540, h: 20 }, { x: 306, y: 177, w: 500, h: 22 }].map((l, li) => (
+            {[{ x: 306, y: 286, w: 535, h: 21 }, { x: 306, y: 307, w: 535, h: 21 }, { x: 306, y: 180, w: 100, h: 20 }].map((l, li) => (
               <div key={li} style={{ position: 'relative', alignSelf: 'flex-start', ...field(t, 30 + li * 2) }}>
                 <Crop file={SF} x={l.x} y={l.y} w={l.w} h={l.h} s={1.45} />
                 <div style={{ position: 'absolute', left: 0, right: 0, top: 3, bottom: 3, background: ACC_SOFT, mixBlendMode: 'screen', borderRadius: 4, transformOrigin: 'left center', transform: `scaleX(${seg(t, F(30 + li * 2 + 4), F(30 + li * 2 + 4) + 0.085, E.outCubic)})` }} />
@@ -69,7 +64,7 @@ export const Result: React.FC<{ D: number }> = ({ D }) => {
             ))}
           </div>
           <div style={{ display: 'flex', gap: 20, marginTop: 'auto' }}>
-            {[{ x: 14, y: 92 }, { x: 14, y: 200 }, { x: 14, y: 360 }].map((s, i) => (
+            {[{ x: 14, y: 344 }, { x: 14, y: 399 }, { x: 14, y: 455 }].map((s, i) => (
               <div key={i} style={{ width: 84, height: 84, borderRadius: 22, overflow: 'hidden', outline: `3px solid rgba(255,255,255,.2)`, outlineOffset: 4, ...field(t, 40 + i * 2, 'pop') }}>
                 <Crop file={SF} x={s.x} y={s.y} w={40} h={40} s={2.1} />
               </div>
