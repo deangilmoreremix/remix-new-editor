@@ -8,6 +8,7 @@ export const STU = studioById('outreach');
 export const CL = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 export const LIME = BRAND.lime;
 export const BG = BRAND.bg;
+export const PAGE = '#040404'; // matches the screenshots' own near-black so the frame edge never shows
 export { BRAND };
 export const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 export const stepLabel = (i: number) => STU.steps[i].label;
@@ -25,13 +26,13 @@ export const Pill: React.FC<{ step: number; f: number; a?: number; b?: number; c
 type Patch = [number, number, number, number, string];
 const BANNER = (c: string): Patch => [206, 192, 1100, 62, c]; // "Upgrade ..." preview banner (sales copy)
 const EMAIL_LIST = (c: string): Patch[] => [[272, 668, 130, 16, c], [272, 725, 130, 16, c], [272, 782, 130, 16, c], [272, 818, 135, 22, c], [272, 839, 135, 16, c]];
-const LINKS_PAGE: Patch[] = [BANNER('#030303'), [254, 461, 900, 17, '#0a0a0a'] /* vendor name + "Paid" line */, ...EMAIL_LIST('#060606')];
+const LINKS_PAGE: Patch[] = [BANNER('#030303'), [254, 458, 900, 22, '#0a0a0a'] /* vendor name + "Paid" line */, ...EMAIL_LIST('#060606')];
 // css px rects in the 1440x900 frame, near-black sampled from the same frame next to each rect
 const PATCH: Record<string, Patch[]> = {
   overview: [BANNER('#050505')],
   contacts: [BANNER('#030303'), [938, 403, 200, 18, '#0a0a0a'], [938, 456, 210, 18, '#0a0a0a'], [938, 509, 210, 18, '#0a0a0a'], [938, 562, 210, 18, '#0a0a0a']],
   'script-and-teleprompter': [[260, 592, 235, 24, '#060606']],
-  record: [BANNER('#030303')],
+  record: [BANNER('#030303'), [90, 437, 110, 8, '#030303'] /* stray masking line left of the highlight */],
   'edit-the-video': [[260, 497, 235, 24, '#060606']],
   'lip-sync-the-greeting': LINKS_PAGE,
   'customize-the-landing-page': [BANNER('#050505')],

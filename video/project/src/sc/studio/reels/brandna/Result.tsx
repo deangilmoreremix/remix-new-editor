@@ -11,7 +11,7 @@ import { BRAND } from '../../../beat';
 
 const N = 7, GAP_Z = 120;
 const SPREAD_START = 40, HOLD_END = SPREAD_START + 12 + 55, MERGE_DUR = 10;
-const CW = 700, CH = 438;
+const CW = 900, CH = 563;
 
 const Card: React.FC = () => (
   <div style={{ width: CW, height: CH, borderRadius: 20, overflow: 'hidden', boxShadow: `0 0 0 2px ${LIME}aa, 0 0 34px ${LIME}33`, background: BASE }}>
@@ -28,10 +28,10 @@ export const Result: React.FC = () => {
   const pill = interpolate(f, [4, 12], [0, 1], cl);
   return (
     <AbsoluteFill style={{ background: BASE, overflow: 'hidden' }}>
-      <AbsoluteFill style={{ filter: 'blur(14px) brightness(.22) saturate(.8)', transform: 'scale(1.08)' }}><Shot file="overview" k={1.4} style={{ position: 'absolute', left: -50, top: -90 }} /></AbsoluteFill>
+      <AbsoluteFill style={{ filter: 'blur(14px) brightness(.3) saturate(.8)', transform: 'scale(1.08)' }}><Shot file="overview" k={1.4} style={{ position: 'absolute', left: -50, top: -90 }} /></AbsoluteFill>
       <AbsoluteFill style={{ background: 'radial-gradient(circle at 55% 48%, rgba(5,7,11,.1) 10%, rgba(3,4,6,.85) 90%)' }} />
       <AbsoluteFill style={{ opacity: inO, perspective: 1600, perspectiveOrigin: '58% 46%' }}>
-        <div style={{ position: 'absolute', left: 960 - CW / 2 - 90, top: 540 - CH / 2 + 80, transformStyle: 'preserve-3d', transform: 'rotateY(16deg)' }}>
+        <div style={{ position: 'absolute', left: 960 - CW / 2 - 130, top: 540 - CH / 2 + 120, transformStyle: 'preserve-3d', transform: 'rotateY(16deg)' }}>
           {Array.from({ length: N }, (_, k) => N - k).map((idx) => {
             const spread = spring({ frame: f - SPREAD_START - (idx - 1) * 1.6, fps: 30, config: { damping: 14, stiffness: 160, mass: 0.8 }, durationInFrames: 16 });
             const p = spread * (1 - merge);

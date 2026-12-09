@@ -13,6 +13,7 @@ export const outCubic = Easing.out(Easing.cubic);
 
 /** Near-black patches (css px of the 1440x900 still) over the template-count captions the mask pass missed on browse-by-category. */
 export const PATCHES: Record<string, [number, number, number, number][]> = {
+  'prompt-library': [[996, 694, 410, 56]],
   'browse-by-category': [113, 443, 773, 1103].flatMap((x) => [638, 811, 884].map((y): [number, number, number, number] => [x - 4, y, 112, y === 884 ? 16 : 24])),
 };
 

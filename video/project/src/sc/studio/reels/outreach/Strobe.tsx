@@ -4,7 +4,7 @@
 // Changed: FakeDashboard -> real screenshot; base scale 1.3 (so the 1.35 cut lands at 1.755, texture stays sharp); the pill is drawn above the black layer's reach (it blacks out with the frame, as the card's label does).
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate } from 'remotion';
-import { BG, CL, Pill, Shot } from './common';
+import { PAGE, CL, Pill, Shot } from './common';
 
 const FLASHES = [40, 48, 55, 61, 66, 70, 73, 76, 79];
 const BASE = 1.3;
@@ -16,7 +16,7 @@ export const StrobeReel: React.FC<{ f: number; step: number }> = ({ f, step }) =
   const s = f < 81 ? interpolate(f, [0, 80], [BASE, BASE * 1.05], { ...CL, easing: Easing.in(Easing.quad) }) : BASE * 1.35;
   const b = f >= 81 && f <= 82 ? 0.88 : 1;
   return (
-    <AbsoluteFill style={{ background: BG, overflow: 'hidden', filter: `brightness(${b})` }}>
+    <AbsoluteFill style={{ background: PAGE, overflow: 'hidden', filter: `brightness(${b})` }}>
       <div style={{ position: 'absolute', left: T[0] - O[0], top: T[1] - O[1], width: 1440, height: 900, transformOrigin: `${O[0]}px ${O[1]}px`, transform: `scale(${s})` }}>
         <Shot file="record" />
       </div>

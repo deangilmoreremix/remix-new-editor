@@ -10,7 +10,7 @@ import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoCon
 import { BRAND } from '../../../beat';
 import { Crop, NAME, clamp } from './common';
 
-const CX = 960, CY = 500, LIME = BRAND.lime, PINK = '#ff2e88';
+const CX = 960, CY = 620, LIME = BRAND.lime, PINK = '#ff2e88';
 const FINAL = {
   main: { w: 300, h: 108, r: 54 },
   big: { x: CX + 204, y: CY + 10, d: 108 },
@@ -59,7 +59,7 @@ export const Close: React.FC = () => {
       <div style={{ position: 'absolute', left: curX, top: curY, opacity: curGone, transform: `scale(${press})`, zIndex: 50 }}>
         <svg width={40} height={44} viewBox="0 0 40 44"><path d="M4 2 L4 34 L13 26 L19 40 L26 37 L20 23 L32 22 Z" fill="#fff" stroke={BRAND.bg} strokeWidth={2} /></svg>
       </div>
-      <div style={{ position: 'absolute', left: 880, top: 330, whiteSpace: 'nowrap' }}>
+      <div style={{ position: 'absolute', left: 880, top: 410, whiteSpace: 'nowrap' }}>
         <div style={{ fontWeight: 900, fontSize: 92, color: '#fff', letterSpacing: -2, lineHeight: 1.1 }}>
           {letters.map((c, i) => {
             const t = interpolate(f, [SETTLE + i * 1.5, SETTLE + i * 1.5 + 10], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });

@@ -56,7 +56,7 @@ const Plane: React.FC<{ file: string; s: Seg; t: number }> = ({ file, s, t }) =>
               <div style={{ position: 'absolute', left: col.left, top: col.top - 14, width: col.width, height: 6, background: `linear-gradient(90deg, ${LIME}, #7fd6b0)`, filter: 'blur(3px)', opacity: 0.75 }} />
             </>
           )}
-          <Shot file={file} k={K} style={{ filter: 'brightness(.42) saturate(.85)' }} />
+          <Shot file={file} k={K} style={{ filter: 'brightness(.5) saturate(.9)' }} />
           {s.bands.map((b, i) => <Floating key={i} file={file} b={b} t={t} />)}
           {/* far end darkens */}
           <div style={{ position: 'absolute', left: 0, top: 0, width: 1440 * K, height: 900 * K, background: s.edge === 'left' ? 'linear-gradient(105deg, rgba(0,0,10,0) 30%, rgba(0,0,10,.18) 75%, rgba(0,0,10,.34) 100%)' : 'linear-gradient(175deg, rgba(0,0,10,0) 35%, rgba(0,0,10,.16) 80%, rgba(0,0,10,.32) 100%)', pointerEvents: 'none' }} />
@@ -122,7 +122,7 @@ export const G7: Seg[] = [ // past campaigns
   { rx: 12, ry: -26, rz: 4, scale: 1.08, x: [820, 700], y: [190, 420], edge: 'top', focus: [42, 44], bands: [{ y0: 92, y1: 160, land: 0.2 }, { y0: 186, y1: 280, land: 0.38 }, { y0: 290, y1: 384, land: 0.56 }, { y0: 392, y1: 488, land: 0.74 }] },
   { rx: 15, ry: 26, rz: -5, scale: 1.12, x: [620, 740], y: [560, 760], edge: 'left', focus: [46, 50], bands: [{ y0: 496, y1: 596, land: 0.2 }, { y0: 604, y1: 724, land: 0.45 }, { y0: 730, y1: 850, land: 0.78, H: 180 }] },
 ];
-export const G8: Seg[] = [ // save
-  { rx: 15, ry: 26, rz: -5, scale: 1.08, x: [560, 960], y: [360, 190], edge: 'left', focus: [46, 48], bands: [{ y0: 232, y1: 500, land: 0.2 }, { y0: 138, y1: 232, x0: 362, w: 424, land: 0.5 }, { y0: 134, y1: 196, x0: 786, w: 360, land: 0.82, H: 190 }] },
-  { rx: 18, ry: -22, rz: 5, scale: 1.05, x: [760, 720], y: [400, 650], edge: 'top', focus: [42, 44], bands: [{ y0: 505, y1: 568, land: 0.2 }, ...SEC_FIELDS] },
+export const G8: Seg[] = [ // save: fields first, then the header and the Save button last
+  { rx: 18, ry: -22, rz: 5, scale: 1.05, x: [760, 720], y: [720, 470], edge: 'top', focus: [42, 44], bands: [{ y0: 505, y1: 568, land: 0.8 }, { y0: 575, y1: 650, land: 0.68 }, { y0: 652, y1: 728, land: 0.56 }, { y0: 730, y1: 806, land: 0.44 }, { y0: 808, y1: 900, land: 0.3 }] },
+  { rx: 15, ry: 26, rz: -5, scale: 1.08, x: [600, 980], y: [380, 200], edge: 'left', focus: [60, 34], bands: [{ y0: 232, y1: 500, land: 0.2 }, { y0: 138, y1: 232, x0: 362, w: 424, land: 0.5 }, { y0: 134, y1: 196, x0: 786, w: 360, land: 0.82, H: 190 }] },
 ];

@@ -18,11 +18,11 @@ const COL = [178, 567, 957];
 const chips = (tops: number[], dy = 34, col3 = true): P[] => tops.flatMap((t) => COL.filter((_, i) => col3 || i < 2).map((c) => ({ x: c + 6, y: t + 6, w: 126, h: 24, dy })));
 const COUNT = (y: number): P => ({ x: 176, y, w: 330, h: 22, fill: '#06070a' }); // "2723 prompts loaded (of 2800, 77 Chinese excluded)"
 export const PATCHES: Record<string, P[]> = {
-  overview: [...chips([441], 34, false), COUNT(407)],
+  overview: [...chips([441], 34, false), { x: 184, y: 447, w: 130, h: 26, fill: '#1f1c17' }, COUNT(407)],
   categories: chips([203, 673]),
-  'filters-and-sorting': [...chips([441], 34, false), COUNT(407), { x: 178, y: 538, w: 272, h: 22, dy: -28 }],
+  'filters-and-sorting': [...chips([441], 34, false), { x: 184, y: 447, w: 130, h: 26, fill: '#171512' }, COUNT(407), { x: 178, y: 538, w: 272, h: 22, dy: -28 }],
   search: [...chips([441], 34, false), COUNT(407)],
-  'video-preview': [...chips([354], 34, false), ...chips([824]), COUNT(320)],
+  'video-preview': [...chips([354], 34, false), ...chips([824]), { x: 184, y: 360, w: 130, h: 26, fill: '#201f1b' }, COUNT(320)],
   'source-and-view-full-prompt': [...chips([151, 621]), { x: 452, y: 118, w: 34, h: 22, fill: '#06070a' }, { x: 300, y: 292, w: 290, h: 22, dy: -26 }, { x: 858, y: 842, w: 90, h: 20, dy: -26 }],
   'create-this-style': [...chips([47, 509]), { x: 250, y: 219, w: 695, h: 22, dy: -28 }, { x: 858, y: 732, w: 90, h: 20, dy: -26 }],
 };
@@ -33,7 +33,7 @@ export const Shot: React.FC<{ file: string; k?: number; style?: React.CSSPropert
   <div style={{ position: 'relative', width: 1440 * k, height: 900 * k, overflow: 'hidden', ...style }}>
     <GuideImg studio={ID} file={file} style={{ width: 1440 * k, height: 900 * k, position: 'absolute', left: 0, top: 0, maxWidth: 'none' }} />
     {(PATCHES[file] ?? []).map((p, i) => p.fill ? (
-      <div key={i} style={{ position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k, background: p.fill, borderRadius: 5 * k }} />
+      <div key={i} style={{ position: 'absolute', left: p.x * k, top: p.y * k, width: p.w * k, height: p.h * k, background: p.fill, borderRadius: 5 * k, boxShadow: `0 0 ${8 * k}px ${4 * k}px ${p.fill}` }} />
     ) : (
       <div key={i} style={{ position: 'absolute', left: (p.x - 6) * k, top: (p.y - 6) * k, width: (p.w + 12) * k, height: (p.h + 12) * k, overflow: 'hidden', WebkitMaskImage: FEATHER, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } as React.CSSProperties}>
         <GuideImg studio={ID} file={file} style={{ width: 1440 * k, height: 900 * k, position: 'absolute', left: -(p.x - 6) * k, top: -(p.y - 6 + (p.dy ?? 0)) * k, maxWidth: 'none' }} />

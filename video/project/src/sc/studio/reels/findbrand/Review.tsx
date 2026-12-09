@@ -10,8 +10,8 @@ const box = (extra?: React.CSSProperties): React.CSSProperties => ({ position: '
 export const Review: React.FC = () => {
   const f = useCurrentFrame();
   const a = interpolate(f, [88, 98], [1, 0], CL), b = interpolate(f, [88, 98], [0, 1], CL);
-  const ka = 1.5 + 0.06 * interpolate(f, [0, 98], [0, 1], CL), kb = 1.8 + 0.05 * interpolate(f, [88, 192], [0, 1], CL);
-  const k3 = 1.55;
+  const ka = 1.5 + 0.06 * interpolate(f, [0, 98], [0, 1], CL), kb = 1.65 + 0.04 * interpolate(f, [88, 192], [0, 1], CL);
+  const k3 = 1.7;
   const ia = interpolate(f, [0, 12], [0, 1], CL);
   return (
     <Stage bg={<><Backdrop t={f / 180} /><div style={{ position: 'absolute', inset: 0, background: 'rgba(5,7,11,0.28)' }} /></>}>

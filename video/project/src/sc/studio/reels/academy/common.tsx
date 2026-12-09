@@ -12,13 +12,13 @@ export const K = 1.1, OX = 168, OY = 90; // full screenshot on stage: 1584x990 a
 export const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 
 type P = [number, number, number, number, string];
-const counts = (rows: number[]): P[] => rows.flatMap((cy) => [535, 880, 1226].map((cx) => [cx, cy - 9, 32, 18, '#030303'] as P));
+const counts = (rows: number[], c = '#050505'): P[] => rows.flatMap((cy) => [535, 880, 1226].map((cx) => [cx, cy - 9, 32, 18, c] as P));
 export const PATCH: Record<string, P[]> = {
-  overview: [[1200, 152, 50, 20, '#0a0a0a'], ...counts([410, 550, 690, 830])],
-  'hub-all-tracks': [[1200, 152, 50, 20, '#0a0a0a'], ...counts([410, 550, 690, 830])],
-  'progress-tracking': [[1200, 152, 50, 20, '#0a0a0a'], ...counts([410, 550, 690, 830])],
-  bookmarks: [[1200, 148, 50, 20, '#0a0a0a'], [320, 350, 26, 18, '#030403'], ...counts([688, 828])],
-  'track-page': [[296, 250, 28, 18, '#050505'], [834, 250, 28, 18, '#050505'], [570, 211, 92, 20, '#050505'], [808, 826, 132, 17, '#060606']],
+  overview: [[1200, 152, 50, 20, '#111111'], ...counts([410, 550, 690, 830])],
+  'hub-all-tracks': [[1200, 152, 50, 20, '#0a0a0a'], ...counts([410, 550, 690, 830], '#030303')],
+  'progress-tracking': [[1200, 152, 50, 20, '#0a0a0a'], ...counts([410, 550, 690, 830], '#030303')],
+  bookmarks: [[1200, 148, 50, 20, '#0b0b0b'], [320, 350, 26, 18, '#040404'], ...counts([688, 828], '#030303')],
+  'track-page': [[296, 250, 28, 18, '#050505'], [834, 250, 28, 18, '#050505'], [570, 211, 92, 20, '#050505'], [808, 826, 132, 17, '#070707']],
   'lesson-page-learn-tab': [[398, 129, 102, 16, '#030303']],
   'lesson-page-see-tab': [[398, 129, 102, 16, '#030303'], [306, 328, 158, 24, '#000000']],
   'lesson-page-create-tab': [[398, 129, 102, 16, '#030303']],

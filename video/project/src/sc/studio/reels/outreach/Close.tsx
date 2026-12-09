@@ -23,19 +23,19 @@ export const Close: React.FC = () => {
   const word = (size: number, bg: string): React.CSSProperties => ({ fontFamily: BRAND.font, fontWeight: 900, fontSize: size, lineHeight: 1.02, letterSpacing: 6, background: bg, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' });
   return (
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: 150, top: 300, filter: `blur(${pulse * 18}px) brightness(${1 + pulse * 1.2})`, ...word(250, LIQ), backgroundSize: '320% 100%', backgroundPosition: `${flow}% 0` }}>
+      <div style={{ position: 'absolute', left: 150, top: 330, filter: `blur(${pulse * 18}px) brightness(${1 + pulse * 1.2})`, ...word(210, LIQ), backgroundSize: '320% 100%', backgroundPosition: `${flow}% 0` }}>
         {W1}<br />{W2}
       </div>
-      <div style={{ position: 'absolute', left: 1180, top: 240, width: 600, height: 600, borderRadius: 600, overflow: 'hidden', boxShadow: `0 0 0 6px ${BRAND.lime}, 0 0 60px ${BRAND.lime}88`, filter: `blur(${pulse * 14}px) brightness(${1 + pulse * 1.2})` }}>
-        <OffthreadVideo src={staticFile('results/outreach-presenter.mp4')} muted startFrom={150} style={{ width: 600, height: 600, objectFit: 'cover' }} />
+      <div style={{ position: 'absolute', left: 1340, top: 300, width: 480, height: 480, borderRadius: 480, overflow: 'hidden', boxShadow: `0 0 0 6px ${BRAND.lime}, 0 0 60px ${BRAND.lime}88`, filter: `blur(${pulse * 14}px) brightness(${1 + pulse * 1.2})` }}>
+        <OffthreadVideo src={staticFile('results/outreach-presenter.mp4')} muted startFrom={150} style={{ width: 480, height: 480, objectFit: 'cover' }} />
       </div>
       <div style={{ position: 'absolute', left: '50%', top: '50%', width: 900, height: 480, margin: '-240px 0 0 -450px', background: 'radial-gradient(closest-side,rgba(255,255,255,.28),transparent 70%)', filter: 'blur(24px)', mixBlendMode: 'screen', transform: `translateX(${lerp(Math.min(1, t), -120, 120)}px)`, opacity: 1 - flashK }} />
       <AbsoluteFill style={{ background: '#fff', opacity: flashK }} />
       <AbsoluteFill style={{ opacity: lk, transform: `scale(${lerp(lk, 0.96, 1)})` }}>
-        <div style={{ position: 'absolute', left: 150, top: 300, ...word(236, FLAT) }}>{W1}<br />{W2}</div>
+        <div style={{ position: 'absolute', left: 150, top: 330, ...word(198, FLAT) }}>{W1}<br />{W2}</div>
         <div style={{ position: 'absolute', left: 156, top: 800, fontFamily: BRAND.font, fontWeight: 700, fontSize: 38, color: 'rgba(5,7,11,0.7)' }}>Every creative tool, one place.</div>
         <div style={{ position: 'absolute', left: 150, top: 870, fontFamily: BRAND.font, fontWeight: 900, fontSize: 46, color: '#05070b', padding: '8px 26px', borderRadius: 999, background: BRAND.lime }}>smartvid.app</div>
-        <div style={{ position: 'absolute', left: 1220, top: 280, width: 520, height: 520, borderRadius: 520, background: BRAND.lime }} />
+        <div style={{ position: 'absolute', left: 1340, top: 300, width: 480, height: 480, borderRadius: 480, background: BRAND.lime }} />
       </AbsoluteFill>
     </AbsoluteFill>
   );

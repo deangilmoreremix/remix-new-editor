@@ -1,7 +1,7 @@
 // montage-rhythm-moves, form B wright-triple-cut, ported from demos/rhythm/montage-rhythm-moves/WrightTripleCut.tsx (1920x1080, 1:1).
 // Kept: f0-24 wide hold; three 10 f close-ups hard-cut (25/35/45), each "still 4 f, action 3 f (window 4-7, outCubic), still 3 f"; the third close-up is a rotateX flip (inOutCubic, 0 -> -90 / 90 -> 0, perspective 1200);
 // f55 whip back to the wide: 6 f translateX 900 -> 0 (poly(5) out), 3 echo copies (.35/.18) while t<4, result tile glow 57-84 and pop 57-64 (1 -> 1.07 -> 1), true still from f84 to the end (>= 60 f).
-// Changed: surface = the real final step screenshot (Recent brands): close-ups are crops of its three brand tiles on a dark stage card (cursor press / slide-in + rim / flip), the lit result tile gets a lime glow + "Result" tag.
+// Changed: surface = the real final step screenshot (Recent brands): close-ups are crops of its brand tiles on a dark stage card (cursor press / slide-in + rim / flip), the lit result tile gets a lime glow; the "Result" pill stays top-left.
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { BG, BRAND, Crop, Framed, IMG_X, IMG_Y, LIME, Shot, type R4 } from './common';
@@ -34,7 +34,6 @@ export const ResultReel: React.FC<{ D: number }> = ({ D }) => {
       {glow > 0 ? (
         <div style={{ position: 'absolute', left: IMG_X + T1[0] - 6, top: IMG_Y + T1[1] - 6, width: T1[2] + 12, height: T1[3] + 12, borderRadius: 30, border: `5px solid ${LIME}`, boxShadow: `0 0 ${60 * glow}px ${LIME}, 0 0 ${24 * glow}px ${LIME}`, opacity: glow, transform: `scale(${pop})`, background: `rgba(217,255,0,${0.1 * glow})` }} />
       ) : null}
-      {glow > 0 ? <div style={{ position: 'absolute', left: IMG_X + T1[0] - 6, top: IMG_Y + T1[1] - 74, opacity: glow, transform: `scale(${pop})`, transformOrigin: '0 100%', padding: '8px 24px', borderRadius: 999, background: LIME, color: BG, fontFamily: BRAND.font, fontWeight: 900, fontSize: 34 }}>Result</div> : null}
     </div>
   );
   if (f < 25) {

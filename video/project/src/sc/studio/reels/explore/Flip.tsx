@@ -29,7 +29,7 @@ const FILE = 'prompt-library';
 const CW = 604, CH = 195, GX = 50, GY = 50;
 // fronts: prompt cards (428x138 css); backs: template thumbnails (318x102 css windows)
 const FRONT: [number, number][] = [[100, 509], [540, 509], [980, 509], [100, 660]];
-const BACK: [number, number][] = [[1091, 240], [100, 240], [431, 232], [761, 238]];
+const BACK: [number, number][] = [[1091, 240], [100, 240], [431, 232], [761, 228]];
 
 export const Flip: React.FC = () => {
   const f = useCurrentFrame();

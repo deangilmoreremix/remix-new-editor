@@ -16,7 +16,7 @@ const STATUS: ListSpec = { x0: 74, x1: 930, y0: 374, y1: 770, rows: [{ c: 397, h
 const L = (o: Loupe) => o;
 const L1 = L({ w: 1020, h: 380, cx: 754, cy: 290, z0: 1.0, z1: 1.08 });
 const L4 = L({ w: 1020, h: 420, cx: 500, cy: 545, z0: 1.12, z1: 1.2, left: true });
-const L5 = L({ w: 800, h: 440, cx: 1085, cy: 250, z0: 1.7, z1: 1.85 });
+const L5 = L({ w: 640, h: 440, cx: 1032, cy: 250, z0: 1.7, z1: 1.85 });
 const L6 = L({ w: 1020, h: 460, cx: 505, cy: 535, z0: 1.0, z1: 1.1, left: true });
 const L8 = L({ w: 1020, h: 300, cx: 679, cy: 470, z0: 1.12, z1: 1.2 });
 

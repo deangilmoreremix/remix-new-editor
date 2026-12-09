@@ -9,7 +9,7 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { BRAND } from '../../../beat';
 import { BASE, LIME, NAME, Crop, Shot, cl, h } from './common';
 
-const IMPACT = 14, CX = 960, CY = 400, CARD_W = 640, CARD_H = 372;
+const IMPACT = 14, CX = 960, CY = 400, CARD_W = 640, CARD_H = 361;
 export const Close: React.FC = () => {
   const f = useCurrentFrame();
   const slamScale = f < IMPACT ? interpolate(f, [8, IMPACT], [2.5, 0.97], { ...cl, easing: Easing.in(Easing.quad) }) : interpolate(f, [IMPACT, 22], [0.97, 1], { ...cl, easing: Easing.out(Easing.cubic) });
@@ -41,7 +41,7 @@ export const Close: React.FC = () => {
         {ringOn && <div style={{ position: 'absolute', left: CX - ringD / 2, top: CY - ringD / 2, width: ringD, height: ringD, borderRadius: '50%', border: `6px solid ${LIME}`, opacity: ringOp, boxSizing: 'border-box' }} />}
         {f >= 8 && (
           <div style={{ position: 'absolute', left: CX - CARD_W / 2, top: CY - CARD_H / 2, width: CARD_W, height: CARD_H, borderRadius: 22, overflow: 'hidden', boxShadow: `0 0 0 2px ${LIME}aa, 0 10px 30px rgba(0,0,0,.5), 0 0 40px ${LIME}33`, opacity: cardOp, transform: `translateY(${slamY}px) rotate(${slamRot}deg) scale(${slamScale})` }}>
-            <Crop file="overview" x={366} y={136} w={780} h={453} k={CARD_W / 780} />
+            <Crop file="overview" x={366} y={136} w={780} h={440} k={CARD_W / 780} />
           </div>
         )}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 640, textAlign: 'center', fontFamily: BRAND.font, fontWeight: 900, fontSize: 64, color: '#fff', letterSpacing: -1, opacity: o(34, 48), transform: `translateY(${(1 - o(34, 48)) * 14}px)` }}>{NAME}</div>

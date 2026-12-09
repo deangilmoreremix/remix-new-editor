@@ -6,7 +6,7 @@
 // (translateX +-90*air on top of the tuned fall), seam lime and clipped to the row's rounded corners, patch colours sampled per row from the same frame.
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate } from 'remotion';
-import { BG, CL, Pill, Shot } from './common';
+import { PAGE, CL, Pill, Shot } from './common';
 
 export type Row = { x: number; y: number; w: number; h: number; c: string; wave: 0 | 1 };
 export type Cam = { f: number; cx: number; cy: number; z: number };
@@ -25,7 +25,7 @@ export const RowsReel: React.FC<{ conf: RowsConf; f: number }> = ({ conf, f }) =
   const idx = [0, 0];
   const items = conf.rows.map((r) => { const i = idx[r.wave]++; const cue = (r.wave === 0 ? conf.baseA : conf.baseB) + i * 9; return { r, i, cue, land: cue + 12 }; });
   return (
-    <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ background: PAGE, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: 0, top: 0, width: 1440, height: 900, transformOrigin: '0 0', transform: `translate(${960 - cx * z}px,${540 - cy * z}px) scale(${z})` }}>
         <Shot file={conf.file} />
         {items.map(({ r, i, cue, land }, k) => {

@@ -31,8 +31,8 @@ export const Result: React.FC<{ D: number }> = ({ D }) => {
       <div style={{ position: 'absolute', left: 70, top: 24 }}><StepPill n={8} label="Result" /></div>
       <div style={{ width: 1560, height: 820, transform: `scale(${lerp(push, 1, 1.06)})`, background: '#0d0d0f', borderRadius: 36, border: `3px solid ${BRAND.lime}`, boxShadow: `0 0 50px ${BRAND.lime}44, 0 30px 90px rgba(0,0,0,.6)`, display: 'flex', padding: 50, boxSizing: 'border-box', gap: 54 }}>
         {/* image slot: header + sidebar crop (f0) */}
-        <div style={{ flex: '0 0 420px', borderRadius: 22, overflow: 'hidden', background: '#000', ...field(t, 0) }}>
-          <Crop file={SF} x={0} y={0} w={280} h={480} s={1.5} />
+        <div style={{ flex: '0 0 405px', borderRadius: 22, overflow: 'hidden', background: '#000', ...field(t, 0) }}>
+          <Crop file={SF} x={0} y={0} w={270} h={480} s={1.5} />
         </div>
         {/* right column */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>

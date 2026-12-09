@@ -5,7 +5,7 @@
 // the step pill stays fixed (not scaled). Image layout is shifted per chapter so the target sits at T on the stage.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { BG, Pill, Shot } from './common';
+import { PAGE, Pill, Shot } from './common';
 
 export type JumpConf = { file: string; step: number; o: [number, number]; t: [number, number]; s?: [number, number, number] };
 
@@ -14,7 +14,7 @@ export const JumpReel: React.FC<{ conf: JumpConf; f: number }> = ({ conf, f }) =
   const s = f < 35 ? s0 : f < 70 ? s1 : s2;
   const b = (f >= 35 && f <= 36) || (f >= 70 && f <= 71) ? 0.92 : 1;
   return (
-    <AbsoluteFill style={{ background: BG, overflow: 'hidden', filter: `brightness(${b})` }}>
+    <AbsoluteFill style={{ background: PAGE, overflow: 'hidden', filter: `brightness(${b})` }}>
       <div style={{ position: 'absolute', left: conf.t[0] - conf.o[0], top: conf.t[1] - conf.o[1], width: 1440, height: 900, transformOrigin: `${conf.o[0]}px ${conf.o[1]}px`, transform: `scale(${s})` }}>
         <Shot file={conf.file} />
       </div>
