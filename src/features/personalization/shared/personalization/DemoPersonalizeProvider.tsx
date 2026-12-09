@@ -1142,6 +1142,10 @@ export type DemoPersonalizeContextValue = {
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
    addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
    removeAudioTrack: (id: string) => void
+   /** Adds an animation from the Timeline Editor's library over the video (see preview/libraryAnimations.ts). */
+   addLibraryAnimation: (blockId: string) => Promise<void>
+   removeLibraryAnimation: (id: string) => void
+   updateLibraryAnimation: (id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames'>>) => void
    removePreviewAudio: () => void
    previewAudioError: string | null
   /** Set when the prompt was filled in without the AI (the AI call failed). */
@@ -6707,6 +6711,45 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
+  const addLibraryAnimation = useCallback(async (blockId: string) => {
+    const { hyperframesItem } = await import('../../../cinegen/lib/hyperframes/overlay')
+    const { brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
+    const item = hyperframesItem(blockId)
+    if (!item) return
+    markSessionStarted()
+    setPreviewSettings((prev) => {
+      const current = prev.libraryAnimations ?? []
+      if (current.length >= MAX_LIBRARY_ANIMATIONS) return prev
+      const fps = prev.fps > 0 ? prev.fps : 30
+      const brand = {
+        businessName: clientForm.businessName || clientForm.name || '',
+        headline: clientForm.businessName || '',
+        offer: clientForm.offer || '',
+        cta: '',
+      }
+      const startFrame = 0
+      const length = Math.max(1, Math.round(item.duration * fps))
+      const added = { id: `lib_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, blockId, title: item.title, startFrame, durationInFrames: length, props: brandPropsFor(item.editables, brand) }
+      return { ...prev, libraryAnimations: [...current, added] }
+    })
+  }, [clientForm.businessName, clientForm.name, clientForm.offer])
+
+  const removeLibraryAnimation = useCallback((id: string) => {
+    setPreviewSettings((prev) => {
+      const next = (prev.libraryAnimations ?? []).filter((a) => a.id !== id)
+      const { libraryAnimations: _dropped, ...rest } = prev
+      void _dropped
+      return next.length ? { ...prev, libraryAnimations: next } : (rest as typeof prev)
+    })
+  }, [])
+
+  const updateLibraryAnimation = useCallback((id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames'>>) => {
+    setPreviewSettings((prev) => ({
+      ...prev,
+      libraryAnimations: (prev.libraryAnimations ?? []).map((a) => (a.id === id ? { ...a, ...patch, props: patch.props ? { ...a.props, ...patch.props } : a.props } : a)),
+    }))
+  }, [])
+
   const removeAudioTrack = useCallback((id: string) => {
     setAssets((prev) => {
       const gone = prev.audio.find((a) => a.id === `asset_${id}`)
@@ -7126,6 +7169,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
      setPreviewAudio,
      addAudioTrack,
      removeAudioTrack,
+     addLibraryAnimation,
+     removeLibraryAnimation,
+     updateLibraryAnimation,
      removePreviewAudio,
      previewAudioError,
     promptNotice,

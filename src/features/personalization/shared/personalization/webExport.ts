@@ -18,6 +18,7 @@
  * runtime and never pull the package into a bundle.
  */
 
+import { addLibraryAnimationsToVideo, hasLibraryAnimations } from './preview/libraryAnimations'
 import { ensureMasks } from './preview/cutout/maskStore'
 import type {
   CanRenderMediaOnWebOptions,
@@ -478,6 +479,7 @@ export async function exportPersonalizedVideo(
     signal.addEventListener('abort', forwardAbort, { once: true })
   }
 
+  const withLibrary = hasLibraryAnimations(settings)
   try {
     const result = await renderer.renderMediaOnWeb({
       composition: {
@@ -499,10 +501,22 @@ export async function exportPersonalizedVideo(
       licenseKey: REMOTION_LICENSE_KEY,
       signal: controller.signal,
       onProgress: (progress) => {
-        onProgress?.(clampProgress(progress.progress))
+        // With library animations a second pass follows, so this pass fills the first 70% of the bar.
+        onProgress?.(clampProgress(progress.progress) * (withLibrary ? 0.7 : 1))
       },
     })
     const blob = await result.getBlob()
+    if (withLibrary) {
+      // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.
+      const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+        signal: controller.signal,
+        onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
+      })
+      if (!second.ok) {
+        return { ok: false, reason: second.reason === 'cancelled' ? 'cancelled' : 'render-failed', error: second.error }
+      }
+      return { ok: true, blob: second.blob, mimeType: second.mimeType, extension: second.extension, warning: plan.warning }
+    }
     return {
       ok: true,
       blob,

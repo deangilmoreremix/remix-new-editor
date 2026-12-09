@@ -8,6 +8,7 @@ import { getRemotionDesignTemplate } from '../templates/registry'
 import { getRemotionDesignFixedSvgIdWarning } from '../templates/catalog'
 import { suggestGoal } from '../templates/recommendations'
 import { DesignRecommendations } from './DesignRecommendations'
+import { LibraryAnimationsPanel } from './LibraryAnimationsPanel'
 import { C, hintStyle, labelStyle, secondaryButtonStyle, softPanelStyle } from './tokens'
 
 /**
@@ -97,6 +98,7 @@ export function AddDesignsPanel(): React.JSX.Element | null {
         addCheck={(design) => canAddDesign(previewSettings, design, available)}
         suggestion={suggestGoal({ hasOffer: Boolean(clientForm.offer?.trim()), hasProductImages: available.product, booking: ctx.foundSignals?.booking })}
       />
+      <LibraryAnimationsPanel />
       {fixedSvgIdWarning ? <p role="note" style={{ ...hintStyle, marginTop: 8 }}>{fixedSvgIdWarning}</p> : null}
     </div>
   )

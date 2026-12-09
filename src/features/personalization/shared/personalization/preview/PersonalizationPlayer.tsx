@@ -9,6 +9,8 @@ import {
 } from '../../../../../lib/playback/playbackCore.js'
 import { attachMediaSession } from '../../../../../lib/playback/mediaSession.js'
 import { PersonalizationComposition } from './PersonalizationComposition'
+import { LibraryAnimationsLayer } from './LibraryAnimationsLayer'
+import { hasLibraryAnimations } from './libraryAnimations'
 import { totalDurationInFrames } from './presets'
 import { previewPlayerRef } from './PreviewControls'
 import {
@@ -820,6 +822,9 @@ export function PersonalizationPlayer(
           initiallyMuted={muted ?? true}
           playbackRate={clampPlaybackRate(playbackRate)}
         />
+        {hasLibraryAnimations(settings) ? (
+          <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} />
+        ) : null}
         </div>
         {miniOn ? (
           <div data-testid="mini-toolbar" style={{ position: 'absolute', top: 0, left: 0, right: 0, display: 'flex', alignItems: 'center', gap: 4, padding: 4, background: 'linear-gradient(rgba(0,0,0,0.7), transparent)' }}>

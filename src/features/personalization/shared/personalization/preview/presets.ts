@@ -6,6 +6,7 @@
  * every x/y pair describes the CENTER of a layer box.
  */
 
+import { normalizeLibraryAnimations } from './libraryAnimations'
 import { normalizeCaptions } from './captions'
 import { normalizeTextStyles } from './textStyles'
 import { normalizeAudioTracks, normalizeVideoVolume } from './audioMix'
@@ -1343,6 +1344,8 @@ export function normalizePreviewSettings(raw: unknown): PersonalizationPreviewSe
    out.audio = normalizePreviewAudio(raw.audio) ?? null
   const audioTracks = normalizeAudioTracks(raw.audioTracks)
   if (audioTracks) out.audioTracks = audioTracks
+  const libraryAnimations = normalizeLibraryAnimations(raw.libraryAnimations)
+  if (libraryAnimations) out.libraryAnimations = libraryAnimations
   const videoVolume = normalizeVideoVolume(raw.videoVolume)
   if (videoVolume !== undefined) out.videoVolume = videoVolume
   if (raw.videoMuted === true) out.videoMuted = true
