@@ -165,6 +165,33 @@
     pointer-events: none;
 }
 
+/* Full-screen studios: inside a working studio the AI header image is taken out of the layout
+   (visually hidden, still read by screen readers so the page keeps its heading) and the space
+   around it collapses, so the tool gets the whole screen. Library, Academy and the other
+   browse pages never get the flag and keep their header. */
+[data-fullscreen-studio] .studio-header {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    left: auto !important;
+    pointer-events: none;
+}
+
+[data-fullscreen-studio] :has(> .studio-header:only-child) {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    min-height: 0 !important;
+}
+
 .hero-banner img {
     transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
 }

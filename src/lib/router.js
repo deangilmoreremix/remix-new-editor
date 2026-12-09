@@ -1,4 +1,5 @@
 import { buildUrl } from './routeUrl.js';
+import { hidesStudioHeader } from './studioRoutes.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -255,6 +256,9 @@ export async function navigate(page, params = {}, opts = {}) {
   currentPage = page;
   // Lets the hover-help layer (components/studio/tooltipLayer.js) tint its cards with this studio's accent; no per-studio wiring needed.
   contentArea.dataset.studioTheme = page;
+  // Inside a working studio the AI header image is hidden (see .studio-header in global.css) so the tool fills the screen.
+  if (hidesStudioHeader(page)) contentArea.dataset.fullscreenStudio = 'true';
+  else delete contentArea.dataset.fullscreenStudio;
 
   // Update URL with params so components can read them via URLSearchParams
   const newUrl = buildUrl(page, params);

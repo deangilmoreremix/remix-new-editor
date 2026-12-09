@@ -275,4 +275,17 @@ export function getNavItemForRoute(route) {
   return NAV_GROUPS.some((g) => g.items.some((it) => it.id === id)) ? id : null;
 }
 
+// Menu entries that are browse/landing pages, not working studios. They keep their header image;
+// every other studio hides it so the tool gets the full screen.
+const KEEP_HEADER_NAV = new Set(['explore', 'apps', 'templates', 'academy', 'library', 'content-library']);
+
+// True when opening this route should hide the AI header image (the user is working inside a studio).
+export function hidesStudioHeader(route) {
+  if (!route) return false;
+  const page = String(route).replace(/^#?\/?/, '').split('?')[0];
+  if (page.startsWith('template/')) return true;
+  const nav = getNavItemForRoute(page);
+  return !!nav && !KEEP_HEADER_NAV.has(nav);
+}
+
 export default STUDIO_ROUTES;
