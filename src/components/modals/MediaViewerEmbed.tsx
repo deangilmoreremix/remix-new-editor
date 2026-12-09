@@ -85,7 +85,9 @@ export function MediaViewerEmbed({
     if (mediaTestId) media?.setAttribute('data-testid', mediaTestId)
     if (attrsKey) for (const [k, v] of Object.entries(JSON.parse(attrsKey) as Record<string, string>)) media?.setAttribute(k, v)
     const onError = () => mediaErrorRef.current?.()
-    const onReady = () => mediaReadyRef.current?.()
+    // Fires once per load: loadedmetadata and canplay both arrive during a normal load.
+    let ready = false
+    const onReady = () => { if (ready) return; ready = true; mediaReadyRef.current?.() }
     media?.addEventListener('error', onError)
     media?.addEventListener('loadedmetadata', onReady)
     media?.addEventListener('canplay', onReady)
