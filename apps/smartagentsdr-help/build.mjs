@@ -27,7 +27,7 @@ const OUT = path.resolve(process.argv[2] || path.join(here, "dist"));
 { // the output folder is deleted and rebuilt: refuse anything that is, or contains, a place we must never wipe
   const repo = path.resolve(here, "../..");
   const never = [path.parse(OUT).root, os.homedir(), repo, path.join(repo, "public"), path.join(repo, "apps"), path.join(repo, "src")];
-  if (never.includes(OUT) || here.startsWith(OUT + path.sep)) throw new Error(`Refusing to build into ${OUT}: it would be deleted first. Pass an output folder of its own.`);
+  if (never.includes(OUT) || OUT === here || here.startsWith(OUT + path.sep)) throw new Error(`Refusing to build into ${OUT}: it would be deleted first. Pass an output folder of its own.`);
 }
 const DOCS = path.join(here, "../agentsdr/docs");
 // Replacement images, same relative path as upstream's (overrides/assets/screenshots/app/x.png). Upstream's screenshots show the old
@@ -228,7 +228,7 @@ order.forEach((page, i) => {
   const { html, toc, text, fm } = render(page);
   const out = path.join(OUT, page.url, "index.html"); fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, shell({ title: fm.title ?? page.title, description: fm.description ?? page.description, section: page.section, url: page.url, body: html, toc, prev: order[i - 1], next: order[i + 1] }));
-  index.push({ u: page.url, t: rebrand(page.title), d: rebrand(page.description), h: toc.map((x) => x.text).join(" | "), x: text.slice(0, 40000) });
+  index.push({ u: page.url, t: rebrand(page.title), d: rebrand(page.description), h: toc.map((x) => x.text).join(" | "), x: text });
 });
 
 const landing = `<section class="hero"><h2>${NAME} documentation</h2><p>${esc(TAGLINE)}. Guides, self-hosting notes, the API and developer reference.</p></section>

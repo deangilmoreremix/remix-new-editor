@@ -8,7 +8,8 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "agentsdr-help-"));
 execFileSync("node", [path.join(here, "build.mjs"), OUT], { stdio: "pipe", env: { ...process.env, HELP_STRICT: "1" } }); // strict: an unresolved link or missing menu page fails the build
-const HELP = JSON.parse(fs.readFileSync(path.join(here, "help.json"), "utf8")).paths.help;
+const HELP = process.env.HELP_BASE || JSON.parse(fs.readFileSync(path.join(here, "help.json"), "utf8")).paths.help; // the same base the child build uses (it inherits the environment)
+const HELP_RE = HELP.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const brand = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/brand/brand.json"), "utf8"));
 const docsJson = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/docs/docs.json"), "utf8"));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
@@ -31,17 +32,21 @@ test("no unconverted MDX components leak into the output", () => {
   for (const f of pages) assert.ok(!/&lt;\/?(Steps?|Cards?|CardGroup|Accordion|AccordionGroup|Frame|Info|Note|Tip|Warning|Check|Tabs?)\b/.test(read(f)), f);
 });
 test("every internal link resolves to a built page or asset", () => {
-  for (const f of pages) for (const m of read(f).matchAll(/(?:href|src)="(\/smartagentsdr-help\/[^"#]*)/g)) {
+  let checked = 0;
+  for (const f of pages) for (const m of read(f).matchAll(new RegExp(`(?:href|src)="(${HELP_RE}[^"#]*)`, "g"))) {
     const p = path.join(OUT, m[1].slice(HELP.length));
-    assert.ok(fs.existsSync(p), `${f} -> ${m[1]}`);
+    assert.ok(fs.existsSync(p), `${f} -> ${m[1]}`); checked++;
   }
+  assert.ok(checked > 100, `only ${checked} links were inspected: the link pattern no longer matches the built pages`);
 });
 test("links to a heading on a page (#section) land on a heading id that exists", () => {
+  let checked = 0;
   const ids = new Map(pages.map((f) => [f, new Set([...read(f).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
-  for (const f of pages) for (const m of read(f).matchAll(/href="(\/smartagentsdr-help\/[^"#]*)#([^"]+)"/g)) {
+  for (const f of pages) for (const m of read(f).matchAll(new RegExp(`href="(${HELP_RE}[^"#]*)#([^"]+)"`, "g"))) {
     const target = path.join(OUT, m[1].slice(HELP.length), m[1].endsWith("/") ? "index.html" : "");
-    if (ids.has(target)) assert.ok(ids.get(target).has(m[2]), `${f} -> ${m[1]}#${m[2]}`);
+    if (ids.has(target)) { assert.ok(ids.get(target).has(m[2]), `${f} -> ${m[1]}#${m[2]}`); checked++; }
   }
+  assert.ok(checked > 0, "no cross-page #fragment links were inspected: the link pattern no longer matches the built pages");
   // same-page links (href="#section") must land on a heading of that same page
   for (const f of pages) for (const m of read(f).matchAll(/href="#([^"]+)"/g)) {
     if (/^(top|main|content)$/.test(m[1])) continue;

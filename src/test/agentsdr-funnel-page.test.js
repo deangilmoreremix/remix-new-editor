@@ -17,9 +17,10 @@ describe('AgentSDR Funnel page', () => {
     expect(src).toContain('CrmLayout');
   });
   it('is not git-ignored, so it is committed', () => {
-    let ignored = true;
-    try { execFileSync('git', ['check-ignore', '--no-index', '-q', PAGE], { cwd: root }); } catch { ignored = false; }
-    expect(ignored).toBe(false);
+    // git check-ignore exits 0 = ignored, 1 = not ignored, anything else = it could not check (that must fail, not pass)
+    let status = 0;
+    try { execFileSync('git', ['check-ignore', '--no-index', '-q', PAGE], { cwd: root }); } catch (e) { status = e.status; }
+    expect(status).toBe(1);
   });
   it('is the target of the sidebar Funnel link', () => {
     const nav = fs.readFileSync(path.join(root, 'apps/agentsdr/src/components/nav/navConfig.ts'), 'utf8');
