@@ -18,8 +18,8 @@ export const Ch1: React.FC<{ D: number }> = ({ D }) => {
   const t = interpolate(f, [T0, T0 + 45], [0, 1], { ...cl, easing: Easing.bezier(0.5, 0, 0.2, 1) });
   let body: React.ReactNode;
   if (f < b(2)) body = <Page file="overview" />;
-  else if (f < b(4)) body = <View file="overview" s={interpolate(f, [b(2), b(4)], [1.6, 1.72], cl)} cx={330} cy={150} />;
-  else if (f < b(6)) body = <View file="overview" s={interpolate(f, [b(4), b(6)], [1.55, 1.68], cl)} cx={interpolate(f, [b(4), b(6)], [520, 640], cl)} cy={300} />;
+  else if (f < b(4)) body = <View file="overview" s={interpolate(f, [b(2), b(4)], [1.6, 1.72], cl)} cx={610} cy={345} />;
+  else if (f < b(6)) body = <View file="overview" s={interpolate(f, [b(4), b(6)], [1.55, 1.68], cl)} cx={interpolate(f, [b(4), b(6)], [640, 760], cl)} cy={330} />;
   else if (t <= 0) body = <Page file="overview" />;
   else {
     const g0 = { x: 96 + BTN.x * 1.2, y: BTN.y * 1.2, w: BTN.w * 1.2, h: BTN.h * 1.2, r: BTN.h * 0.6 };

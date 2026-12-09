@@ -9,7 +9,7 @@ const NEG = 'invert(1) grayscale(1) contrast(1.4)';
 // impact-feedback B (hit-counter, numerals dropped): three cards slam in 30 anim-frames apart (10 f ease-in(quad) fall), every hit freezes the WHOLE
 // frame for 2 f (one remap df drives every layer), lime burst ring with escalating peak 1.3/1.45/1.6 decaying exp(-t/2.4) and card rotation -2/-4/-6.
 const HITS = [22, 52, 82];
-const CARDS: [number, number, number][] = [[84, 128, 420], [544, 235, 420], [0, 0, 420]];
+const CARDS: [number, number, number][] = [[84, 128, 420], [510, 225, 460], [0, 0, 420]];
 const remap = (f: number) => {
   let d = f;
   for (let i = 0; i < HITS.length; i++) { const hr = HITS[i] + 2 * i; if (f >= hr + 2) d -= 2; else if (f >= hr) { d = HITS[i]; return d; } }
@@ -22,7 +22,7 @@ export const Hit: React.FC = () => {
   const peaks = [1.3, 1.45, 1.6], rots = [-2, -4, -6];
   return (
     <div style={{ width: 1920, height: 1080, background: BRAND.bg, position: 'relative', overflow: 'hidden' }}>
-      <div style={{ opacity: 0.35 }}><Full file={FILE} cx={720} cy={450 + df * 0.2} s={1.333} /></div>
+      <div style={{ opacity: 0.16 }}><Full file={FILE} cx={720} cy={450 + df * 0.2} s={1.333} /></div>
       <div style={{ position: 'absolute', left: 80, top: 90, fontFamily: SANS, fontWeight: 900, fontSize: 84, color: BRAND.lime, letterSpacing: -2, textShadow: `0 0 30px ${BRAND.lime}66` }}>Result</div>
       {CARDS.map((c, i) => {
         const hit = HITS[i];

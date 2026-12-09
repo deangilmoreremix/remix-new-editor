@@ -59,7 +59,7 @@ export const Scan: React.FC<{ step: number; file: string; targets: Target[]; con
                     {corners.map((c, k) => <div key={k} style={{ position: 'absolute', width: arm, height: arm, boxSizing: 'content-box', ...c }} />)}
                     <div style={{ position: 'absolute', inset: 4, background: '#fff', opacity: fillO }} />
                   </div>
-                  <div style={{ position: 'absolute', left: x.h >= 100 ? x.x + 14 : x.x, top: x.h >= 100 ? x.y + 12 : Math.max(4, x.y - 30), font: `700 22px ${MONO}`, letterSpacing: 5, color: LIME, textShadow: '0 0 10px #000, 0 0 3px #000', opacity: la, transform: `translateY(${lerp(la, 4, 0)}px)` }}>{`0${i + 1}`}</div>
+                  <div style={{ position: 'absolute', left: x.h >= 100 ? x.x + 14 : x.x, top: x.h >= 100 ? x.y + 12 : Math.max(4, x.y - 30), font: `700 22px ${MONO}`, letterSpacing: 5, color: LIME, textShadow: '0 0 10px #000, 0 0 3px #000', opacity: la, transform: `translateY(${lerp(la, 4, 0)}px)` }}>{`0${[...tg].sort((a, b) => a.ft - b.ft).indexOf(x) + 1}`}</div>
                 </React.Fragment>
               );
             })}

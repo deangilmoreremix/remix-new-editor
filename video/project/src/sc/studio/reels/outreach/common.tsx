@@ -32,7 +32,7 @@ const PATCH: Record<string, Patch[]> = {
   overview: [BANNER('#050505')],
   contacts: [BANNER('#030303'), [938, 403, 200, 18, '#0a0a0a'], [938, 456, 210, 18, '#0a0a0a'], [938, 509, 210, 18, '#0a0a0a'], [938, 562, 210, 18, '#0a0a0a']],
   'script-and-teleprompter': [[260, 592, 235, 24, '#060606']],
-  record: [BANNER('#030303'), [90, 425, 112, 9, '#030303'] /* stray masking line left of the highlight */],
+  record: [BANNER('#030303'), [90, 425, 112, 22, '#030303'] /* stray masking line left of the highlight */],
   'edit-the-video': [[260, 497, 235, 24, '#060606']],
   'lip-sync-the-greeting': LINKS_PAGE,
   'customize-the-landing-page': [BANNER('#050505')],

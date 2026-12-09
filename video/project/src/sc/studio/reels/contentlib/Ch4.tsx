@@ -39,7 +39,7 @@ export const Ch4: React.FC<{ D: number }> = ({ D }) => {
   }
   let body: React.ReactNode;
   if (f < b(2) || f >= b(5)) body = <Page file="upload" />;
-  else if (f < b(4)) body = <View file="upload" s={interpolate(f, [b(2), b(4)], [1.7, 1.86], cl)} cx={330} cy={300} />;
-  else body = <View file="upload" s={interpolate(f, [b(4), b(5)], [1.5, 1.6], cl)} cx={interpolate(f, [b(4), b(5)], [520, 600], cl)} cy={300} />;
+  else if (f < b(4)) body = <View file="upload" s={interpolate(f, [b(2), b(4)], [1.7, 1.86], cl)} cx={560} cy={330} />;
+  else body = <View file="upload" s={interpolate(f, [b(4), b(5)], [1.5, 1.6], cl)} cx={interpolate(f, [b(4), b(5)], [660, 740], cl)} cy={330} />;
   return <Stage>{body}<Pill i={3} /></Stage>;
 };
