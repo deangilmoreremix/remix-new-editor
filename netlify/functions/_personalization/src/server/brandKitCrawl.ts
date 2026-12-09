@@ -17,6 +17,21 @@ import { extractEmbeddedImageUrls, looksJsRendered } from './pageSignals'
 export const MAX_SUBPAGES = 4
 const MAX_IMAGES = 40
 const MAX_OFFERINGS = 12
+
+/** Cart, error, pricing-tier and marketing-claim text that sits in headings but is not something the business offers. */
+const NOT_OFFER_PHRASE = /(added to (your )?(cart|bag|basket)|add to (cart|bag|basket)|your (cart|bag|basket)|nothing to see|uh-?oh|oops|page (not found|can.?t be found)|not found|\b404\b|something went wrong|sold out|out of stock|coming soon|free shipping|% off|\bsave \d|risk-?free|cancel anytime|money.?back|no (long-term|credit card|contract)|lock-?in|sign (up|in)|log ?in|subscribe|newsletter|cookie|privacy|terms|frequently asked|how it works|why (choose|us)|what (we|you)|learn more|read more|get started|view all|shop all|see all)/i
+const PRICING_TIER = /^(free|basic|standard|premium|pro|plus|starter|essentials?|enterprise|business|team|growth|essential|advanced|ultimate)( plan)?$/i
+
+/** Pure: a heading or structured-data name that reads like a product or service, not a sentence, claim or UI message. */
+export function looksLikeOffering(raw: string): boolean {
+  const t = clean(String(raw || ''))
+  if (t.length < 3 || t.length > 60) return false
+  if (/[.!?:]$/.test(t)) return false // sentences and questions
+  if (t.split(' ').length > 7) return false
+  if ((t.match(/,/g) || []).length >= 2) return false // a list of claims, not a name
+  if (NOT_OFFER_PHRASE.test(t) || PRICING_TIER.test(t)) return false
+  return true
+}
 const MAX_TESTIMONIALS = 4
 
 export type PageKind = 'home' | 'about' | 'products' | 'services' | 'reviews' | 'team' | 'contact'
@@ -310,7 +325,7 @@ export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = [], j
   const about = pages.find((p) => p.kind === 'about')
   const aboutText = about ? about.text.slice(0, 600) : ''
   const ldOf = (p: PageFacts): LdFacts => p.ld || { offerings: [], testimonials: [], org: { socials: [], phone: '', email: '', address: '', foundedYear: '' } }
-  const offerings = [...new Set([...pages.flatMap((p) => ldOf(p).offerings), ...pages.filter((p) => p.kind === 'products' || p.kind === 'services').flatMap((p) => p.headings)])].slice(0, MAX_OFFERINGS)
+  const offerings = [...new Set([...pages.flatMap((p) => ldOf(p).offerings), ...pages.filter((p) => p.kind === 'products' || p.kind === 'services').flatMap((p) => p.headings)].filter(looksLikeOffering))].slice(0, MAX_OFFERINGS)
   const testimonials = [...new Set([...pages.flatMap((p) => ldOf(p).testimonials), ...pages.flatMap((p) => p.quotes)])].slice(0, MAX_TESTIMONIALS)
   const org: OrgFacts = { socials: [], phone: '', email: '', address: '', foundedYear: '' }
   for (const p of pages) {

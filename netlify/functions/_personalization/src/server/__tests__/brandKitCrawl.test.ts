@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 vi.mock('../discoverAssets', () => ({ fetchPageWithFinalUrl: vi.fn(), fetchStylesheet: vi.fn(async () => null), fetchTextFile: vi.fn(async () => ({ status: 404, body: '' })) }))
 
 import { fetchPageWithFinalUrl, fetchStylesheet } from '../discoverAssets'
-import { extractJsonLdFacts, pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
+import { looksLikeOffering, extractJsonLdFacts, pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
 
 const HOME = `<html><head><title>Acme Plumbing | Austin</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400&family=Lora" rel="stylesheet">
@@ -180,5 +180,20 @@ describe('framework data images', () => {
     const html = `<html><body><div id="__next"></div><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { hero: { src: 'https://cdn.acme.com/hero-photo.jpg' } } })}</script></body></html>`
     const facts = extractPageFacts(html, 'https://acme.com/', 'home')
     expect(facts.images).toContain('https://cdn.acme.com/hero-photo.jpg')
+  })
+})
+
+describe('looksLikeOffering', () => {
+  it('keeps names of products and services', () => {
+    for (const ok of ['Drain cleaning', 'Water heater repair', 'Mailchimp Email and SMS Marketing Platform', 'Sourdough loaf', 'Wool Runners', 'Website design & hosting']) expect(looksLikeOffering(ok)).toBe(true)
+  })
+  it('drops cart and error messages, sentences, claims, questions and plan tiers', () => {
+    for (const bad of ['Added to Cart', 'Uh-Oh, Nothing To See Here!', 'The same core features are included with every package', 'A stable, well-run company is part of the deal, too',
+      'Risk-free, cancel anytime, no long-term lock-in', 'A big boost for bootstrappers & small businesses', 'Save 15% on the ultimate expert-assisted platform for growth',
+      'Standard', 'Premium', 'Why choose us?', 'Free shipping on all orders', 'Page not found', '']) expect(looksLikeOffering(bad), bad).toBe(false)
+  })
+  it('is applied to the profile', () => {
+    const page = { url: 'https://s.com/shop', kind: 'products' as const, title: '', headings: ['Wool Runners', 'Added to Cart', 'Standard'], quotes: [], text: '', images: [], fonts: [], styleLinks: [], ld: { offerings: ['Gift cards', 'Sign up for our newsletter'], testimonials: [], org: { socials: [], phone: '', email: '', address: '', foundedYear: '' } } }
+    expect(buildBrandProfile([page]).offerings).toEqual(['Gift cards', 'Wool Runners'])
   })
 })
