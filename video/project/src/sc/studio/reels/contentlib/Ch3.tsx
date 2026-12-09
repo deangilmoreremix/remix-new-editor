@@ -11,7 +11,7 @@ import { LIME, Page, Pill, ShotAt, Stage, cl, oc } from './common';
 
 const SPLIT = beatF(2), POP = 3, STAG = 2, HOLD_END = SPLIT + 25, EXP_END = HOLD_END + 12;
 const BASES = [1.45, 1.45, 1.45];
-const CAM: [number, number][] = [[504, 439], [1044, 382], [713, 310]]; // css px on the preview screenshot: headline, swirl, figure
+const CAM: [number, number][] = [[520, 500], [1040, 400], [720, 400]]; // css px on the preview screenshot: headline, swirl, figure
 export const ch3Sfx = (D: number): StudioSfx[] => [
   { at: SPLIT, src: 'click-camera', vol: 0.3 }, { at: SPLIT + 2, src: 'click-camera', vol: 0.3 }, { at: SPLIT + 4, src: 'click-camera', vol: 0.3 },
   { at: HOLD_END, src: 'sweep-short', vol: 0.3 }, { at: D - 36, src: 'air-woosh-quick', vol: 0.25 },
