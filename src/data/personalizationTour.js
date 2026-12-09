@@ -8,7 +8,7 @@
 // section, the /studios/<slug> guide pages and the Academy "Studio Tours" track. The chapter text is written from
 // the feature pages (askKb: personalizer, leadfinder, find-my-brand, outreach).
 //
-// The full tour is narrated (ElevenLabs voiceover, voice Hani Pro, one line per chapter plus a closing line for the
+// The full tour is narrated (ElevenLabs voiceover, voice Hani Pro (eleven_v4), one line per chapter plus a closing line for the
 // render: scripts/personalization-tour/narration.json). Its captions (tour.vtt) are the spoken text. The 13 clips are
 // silent with no captions of their own, so each chapter's `summary` is the explanation shown beside it.
 

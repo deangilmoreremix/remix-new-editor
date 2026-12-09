@@ -1,5 +1,5 @@
 {
-  "voice": "clear, friendly guide",
+  "voice": "Hani Pro (ElevenLabs eleven_v4), a clear, friendly guide",
   "note": "One spoken line per chapter of the full tour. `at` is where the line starts: the chapter's start, or `fromEnd` seconds before the chapter ends. `maxWords` keeps each line inside its chapter (about 2.4 words a second). Plain spoken English: no symbols, URLs or numerals that read badly.",
   "lines": [
     { "key": "entry", "chapter": "entry", "maxWords": 12, "text": "Open the personalization modal from Lead Finder, or from any studio." },

@@ -26,6 +26,7 @@ import { pathToFileURL } from 'node:url';
 const ROOT = process.cwd();
 const SRC = path.resolve(process.argv[2] || path.join(ROOT, 'tests/e2e/personalization-tour/out'));
 const DEST = path.resolve(process.argv[3] || path.join(ROOT, 'public/personalization-tour'));
+const CAPTION_TAIL = 0.6; // seconds a caption lingers after its spoken line ends
 
 const run = (cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: 'utf8' });
@@ -91,11 +92,11 @@ for (const m of marks.marks) {
   if (end <= start) continue;
   const lines = spoken.filter((l) => l.chapter === m.key);
   if (!lines.length) { cues.push(`${stamp(start)} --> ${stamp(end)}\n${chapter.title}. ${chapter.summary}`); continue; }
-  // Narrated chapter: one cue per spoken line, and no caption once the line has been spoken.
+  // Narrated chapter: one cue per spoken line; each caption stays up for CAPTION_TAIL seconds after its line ends (or until the next line starts).
   let at = start;
   const early = lines.filter((l) => !l.fromEnd);
   if (!early.length) { const cut = Math.min(...lines.map((l) => l.at)); cues.push(`${stamp(at)} --> ${stamp(cut)}\n${chapter.title}. ${chapter.summary}`); at = cut; }
-  lines.forEach((l, i) => { const to = i + 1 < lines.length ? lines[i + 1].at : end; cues.push(`${stamp(Math.max(at, l.at - 0.2))} --> ${stamp(Math.min(to, l.at + l.len + 0.6))}\n${l.text}`); at = to; });
+  lines.forEach((l, i) => { const to = i + 1 < lines.length ? lines[i + 1].at : end; cues.push(`${stamp(Math.max(at, l.at - 0.2))} --> ${stamp(Math.min(to, l.at + l.len + CAPTION_TAIL))}\n${l.text}`); at = to; });
 }
 fs.writeFileSync(path.join(DEST, 'tour.vtt'), `WEBVTT\n\n${cues.join('\n\n')}\n`);
 
