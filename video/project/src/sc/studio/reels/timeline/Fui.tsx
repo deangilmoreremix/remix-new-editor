@@ -31,7 +31,7 @@ const Unfold: React.FC<{ file: string; rect: [number, number, number, number]; k
     <div style={{ position: 'absolute', left: x, top: y, width: W, height: H, transform: `scaleX(${sX}) scaleY(${sY})`, transformOrigin: '50% 50%' }}>
       {isPanel ? (
         <>
-          <div style={{ position: 'absolute', inset: 0, background: '#0b0e13', border: `2px solid ${BRAND.lime}`, boxShadow: `0 0 40px ${BRAND.lime}44`, opacity: 0.4 + 0.6 * outline }} />
+          <div style={{ position: 'absolute', inset: 0, background: '#0b0e13', border: `2px solid ${BRAND.lime}`, boxShadow: `0 0 18px ${BRAND.lime}44`, opacity: outline }} />
           <div style={{ position: 'absolute', inset: 0, opacity: co, overflow: 'hidden' }}><Crop file={file} x={rx} y={ry} w={rw} h={rh} k={k} /></div>
         </>
       ) : <div style={{ width: '100%', height: '100%', background: '#fff', boxShadow: `0 0 60px rgba(255,255,255,.9), 0 0 90px ${BRAND.lime}`, borderRadius: 2 }} />}

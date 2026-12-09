@@ -29,11 +29,11 @@ type Blk = { x?: number; r?: number; y: number; size: number; w: number; color: 
 const mkBlocks = (n: number): Blk[] => {
   const label = STEPS[n - 1].label;
   return [
-    { x: 52, y: 5, size: 17, w: 900, color: '#f2f5fa', ls: 0, start: 0.34, text: label },
+    { x: 44, y: 5, size: 17, w: 900, color: '#f2f5fa', ls: 0, start: 0.34, text: label },
     { x: 22, y: 5, size: 17, w: 900, color: BRAND.lime, ls: 0, start: 0.4, text: String(n) },
     { x: IX, y: 31, size: 5.6, w: 800, color: '#aab2bf', ls: 1.4, start: 0.58, text: NAME.toUpperCase() },
-    { r: 480 - IX, y: 31, size: 5.6, w: 800, color: '#aab2bf', ls: 1.4, start: 0.64, text: `${n} / ${STEPS.length}` },
-    { r: 480 - IX, y: 261, size: 5.4, w: 800, color: '#7d8593', ls: 1.4, start: 0.7, text: 'smartvid.app' },
+    { r: IX, y: 31, size: 5.6, w: 800, color: '#aab2bf', ls: 1.4, start: 0.64, text: `${n} / ${STEPS.length}` },
+    { r: IX, y: 261, size: 5.4, w: 800, color: '#7d8593', ls: 1.4, start: 0.7, text: 'smartvid.app' },
     { x: IX, y: 261, size: 5.4, w: 800, color: BRAND.lime, ls: 1.4, start: 0.76, text: 'Every creative tool, one place.' },
   ];
 };

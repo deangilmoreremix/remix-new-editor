@@ -47,5 +47,5 @@ export const Pill: React.FC<{ i: number; from?: number }> = ({ i, from = 6 }) =>
   const p = interpolate(f, [from, from + 10], [0, 1], { ...CL, easing: outCubic });
   const s = stepOf(i);
   if (p <= 0.001) return null;
-  return <div style={{ position: 'absolute', left: 250, top: 6, zIndex: 80, opacity: p, transform: `translateY(${(1 - p) * -14}px)` }}><StepPill n={s.n} label={s.label} /></div>;
+  return <div style={{ position: 'absolute', left: 250, top: -2, zIndex: 80, opacity: p, transformOrigin: '0 0', transform: `translateY(${(1 - p) * -14}px) scale(0.88)` }}><StepPill n={s.n} label={s.label} /></div>;
 };

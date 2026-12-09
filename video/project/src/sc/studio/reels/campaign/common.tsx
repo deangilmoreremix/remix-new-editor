@@ -17,8 +17,8 @@ export type R4 = [number, number, number, number]; // x0,y0,x1,y1 in 1440x900 CS
 /** Leftover claims the masking pass missed, patched with the near-black of the same frame (CSS rects x,y,w,h). */
 const PATCH: Record<string, { r: R4; c: string }[]> = {
   // "4 on-brand concepts generated for your goal." (a count)
-  'generate-concepts': [{ r: [382, 97, 652, 119], c: '#050505' }],
-  'select-a-concept': [{ r: [382, 412, 652, 436], c: '#030303' }],
+  'generate-concepts': [{ r: [386, 97, 652, 119], c: '#050505' }],
+  'select-a-concept': [{ r: [385, 412, 652, 436], c: '#030303' }],
   // "Generated 3 assets" toast (a count)
   'generate-assets': [{ r: [1224, 832, 1438, 890], c: '#030303' }],
   'view-campaign': [{ r: [1224, 832, 1438, 890], c: '#030303' }],

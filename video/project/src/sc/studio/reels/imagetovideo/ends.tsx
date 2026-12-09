@@ -139,7 +139,7 @@ export const CycleResult: React.FC = () => {
         <div style={{ position: 'absolute', left: 240, top: 143, width: 218, height: 218, borderRadius: '50%', overflow: 'hidden', opacity: disk * 0.8, boxShadow: `0 0 0 0.6px ${LIME}88, 0 0 18px ${LIME}22`, transform: `translate(-50%,-50%) scale(${lerp(disk, 0.3, 1)})`, zIndex: 2 }}>
           <Loop name={ST.results[1]} style={{ opacity: 0.55 }} />
         </div>
-        <div style={{ position: 'absolute', left: 240, top: 112, width: 118, height: 14, background: LIME, borderRadius: 7, opacity: title * (1 - fs(frame, 176, 192, E.outQuad)), transform: `translate(-50%, ${lerp(title, 8, 0)}px)`, textAlign: 'center', lineHeight: '14px', color: '#05070b', fontSize: 8.5, fontWeight: 900, letterSpacing: 0.8, zIndex: 4 }}>Result</div>
+        <div style={{ position: 'absolute', left: 240, top: 99, width: 118, height: 14, background: LIME, borderRadius: 7, opacity: title * (1 - fs(frame, 176, 192, E.outQuad)), transform: `translate(-50%, ${lerp(title, 8, 0)}px)`, textAlign: 'center', lineHeight: '14px', color: '#05070b', fontSize: 8.5, fontWeight: 900, letterSpacing: 0.8, zIndex: 4 }}>Result</div>
         {/* the subject: the first result clip, one DOM node from start to end */}
         <div style={{ position: 'absolute', left: 240, top: subY, width: subW, height: subH, transform: 'translate(-50%,-50%)', borderRadius: lerp(vehicle, 6, 3), overflow: 'hidden', boxShadow: `0 0 0 0.8px ${LIME}, 0 6px 24px rgba(0,0,0,.6)`, zIndex: 7 }}>
           <Loop name={ST.results[0]} />

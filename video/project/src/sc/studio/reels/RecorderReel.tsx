@@ -14,7 +14,7 @@ const burstSfx = [{ at: 27, src: 'impact-cine-big', vol: 0.35 }, { at: 40, src: 
 
 export const RECORDER_ITEMS: StudioItem[] = [
   { id: 'r-open', beats: 10, render: () => <Open />, sfx: [{ at: 24, src: 'click-camera', vol: 0.3 }, { at: 54, src: 'click-camera', vol: 0.3 }, { at: 84, src: 'click-camera', vol: 0.3 }] },
-  { id: 'r-s1', beats: 8, render: () => <Burst n={1} rect={{ x: 0, y: 0, w: 440, h: 240 }} k={1.45} />, sfx: burstSfx },
+  { id: 'r-s1', beats: 8, render: () => <Burst n={1} rect={{ x: 68, y: 55, w: 372, h: 180 }} k={1.45} />, sfx: burstSfx },
   { id: 'r-s2', beats: 10, render: () => <Bounce n={2} rect={{ x: 78, y: 186, w: 671, h: 246 }} k={0.95} pop={{ rect: { x: 76, y: 118, w: 214, h: 56 }, k: 1.7 }} />, sfx: bounceSfx },
   { id: 'r-s3', beats: 10, render: () => <Mosaic n={3} />, sfx: [{ at: 14, src: 'sweep-short', vol: 0.4 }, { at: 84, src: 'sweep-fast', vol: 0.35 }] },
   { id: 'r-s4', beats: 10, render: () => <Bounce n={4} rect={{ x: 385, y: 299, w: 321, h: 266 }} k={1.5} pop={{ rect: { x: 560, y: 240, w: 185, h: 56 }, k: 1.7 }} />, sfx: bounceSfx },
