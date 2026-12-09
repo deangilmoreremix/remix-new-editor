@@ -309,6 +309,7 @@ export function StepPreviewApprove(): React.JSX.Element {
         inputProps={inputProps}
         liveStage
         showOptionPanels={false}
+        showReviewPanels={false}
         belowStage={<LayoutQualityPanel compact quality={quality} layers={previewSettings.layers} />}
       />
 
