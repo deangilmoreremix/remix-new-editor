@@ -36,10 +36,10 @@ export const Voice: React.FC<{ n: number }> = ({ n }) => {
     <AbsoluteFill style={{ background: BRAND.bg }}>
       <AbsoluteFill style={{ background: 'radial-gradient(closest-side at 50% 62%, rgba(217,255,0,0.06), rgba(0,0,0,0) 70%)' }} />
       <div style={{ position: 'absolute', left: 960 - 494, top: 380 - 100, transform: `scale(${press})`, borderRadius: 24, boxShadow: `0 0 ${30 + 60 * glow}px rgba(217,255,0,${0.1 + 0.4 * glow}), 0 0 ${live * 40}px rgba(217,255,0,${live * 0.35})` }}>
-        <Crop file="search-apps" x={480} y={425} w={520} h={105} k={1.9} r={24} />
+        <Crop file="search-apps" x={493} y={425} w={520} h={105} k={1.9} r={24} />
       </div>
       <div style={{ position: 'absolute', left: 210, top: 770 - 150, width: 1500, height: 300, opacity: inOp, display: 'flex', alignItems: 'center', gap: 5 }}>
-        {bars.map((h, i) => <div key={i} style={{ flex: 1, height: h, borderRadius: 7, background: h > 150 ? BRAND.lime : `rgba(255,255,255,${0.35 + (h / 300) * 0.6})` }} />)}
+        {bars.map((h, i) => <div key={i} style={{ flex: 1, height: h, borderRadius: 7, background: h > 80 ? BRAND.lime : `rgba(255,255,255,${0.35 + (h / 300) * 0.6})` }} />)}
       </div>
       <ChapterPill n={n} at={0} />
     </AbsoluteFill>

@@ -23,7 +23,7 @@ const SG_B = C(SG, 96, 500, 660, 205, 1.9);
 export const APPS_ITEMS: StudioItem[] = [
   { id: 'ap-open', beats: 7, render: () => <Open />, sfx: [{ at: 12, src: 'transition-soft', vol: 0.3 }, { at: 96, src: 'air-woosh-quick', vol: 0.25 }] },
   { id: 'ap-s1a', beats: 10, render: () => <Blinds n={1} a={HERO} b={STEPS} />, sfx: [{ at: 24, src: 'sweep-fast', vol: 0.3 }] },
-  { id: 'ap-s1b', beats: 8, render: (D) => <Seq n={1} D={D} items={[{ ...C(OV, 480, 440, 520, 80, 1.9), beats: 3 }, { ...C(OV, 96, 535, 1320, 250, 1.4), beats: 5 }]} /> },
+  { id: 'ap-s1b', beats: 8, render: (D) => <Seq n={1} D={D} items={[{ ...C(OV, 493, 440, 520, 80, 1.9), beats: 3 }, { ...C(OV, 96, 535, 1320, 250, 1.4), beats: 5 }]} /> },
   { id: 'ap-s2a', beats: 10, render: () => <Voice n={2} />, sfx: [{ at: 18, src: 'keyboard', vol: 0.2 }, { at: 126, src: 'click-camera', vol: 0.3 }] },
   { id: 'ap-s2b', beats: 8, render: (D) => <Seq n={2} D={D} items={[{ ...C(SA, 296, 255, 920, 265, 1.9), beats: 4 }, { ...C(SA, 96, 440, 1320, 330, 1.4), beats: 4 }]} /> },
   { id: 'ap-s3a', beats: 10, render: () => <Blinds n={3} a={SG_A} b={SG_B} />, sfx: [{ at: 24, src: 'sweep-fast', vol: 0.3 }] },
