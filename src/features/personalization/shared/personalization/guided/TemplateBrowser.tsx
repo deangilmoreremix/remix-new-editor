@@ -568,11 +568,16 @@ function MotionTemplatePlayer({
   const [failed, setFailed] = useState(false)
   const [loadingSlow, setLoadingSlow] = useState(false)
 
+  // Captured when the viewer mounts: minimizing moves the <video> out of this wrapper, so a lookup when the timer
+  // fires would miss it and the hint would never show.
+  const videoElRef = useRef<HTMLVideoElement | null>(null)
+
   useEffect(() => {
     setFailed(false)
     setLoadingSlow(false)
+    videoElRef.current = wrapRef.current?.querySelector('video') ?? null
     const deadline = setTimeout(() => {
-      const video = wrapRef.current?.querySelector('video')
+      const video = videoElRef.current ?? wrapRef.current?.querySelector('video')
       // Metadata still absent after the grace period — surface the hint but
       // keep the clip loading (a cold upstream can legitimately take longer).
       if (video && video.readyState < HTMLMediaElement.HAVE_METADATA && !video.error) {

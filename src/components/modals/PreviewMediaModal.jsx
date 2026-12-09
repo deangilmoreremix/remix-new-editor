@@ -28,13 +28,13 @@ import { normalizeChapters, activeChapterIndex, previousChapterIndex, nextChapte
 import { cleanTranscript, clock } from '../../lib/outreach/transcript.js';
 import { searchLines, highlightPieces } from '../../lib/outreach/transcriptSearch.js';
 
-const SEARCH_LIMIT = 200;
 import {
   PICTURE_PRESETS, PICTURE_CONTROLS, ZOOM_STEPS, normalizePicture, normalizeView, buildFilter, buildTransform,
   isPictureDefault, activePictureCount, matchingPreset, nextZoomStep, actualSizeZoom, pinchZoom, clampPan,
   loadPicture, savePicture, clearPicture,
 } from '../../lib/playback/viewAdjust.js';
 
+const SEARCH_LIMIT = 200; // transcript search results shown (the count label says "200+" when capped)
 const SKIP_SECONDS = 10;
 const ARROW_SECONDS = 5;
 const clerkUserId = () => { try { return globalThis.window?.Clerk?.user?.id || null; } catch { return null; } };

@@ -696,8 +696,8 @@ export function StepChooseVideo(): React.JSX.Element {
                             />
                           )}
                           {/* Play overlay — makes the card clearly a playable video, not a static image.
-                              On the selected card it shrinks to a corner badge so it never
-                              covers the native video controls. */}
+                              The selected card is the player itself, which has its own play control, so it has no overlay. */}
+                          {!active && (
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); pickDemo(demo) }}
@@ -711,24 +711,25 @@ export function StepChooseVideo(): React.JSX.Element {
                               justifyContent: 'center',
                               color: 'white',
                               cursor: 'pointer',
-                              opacity: active || hoveredDemoKey === demo.id ? 1 : 0,
+                              opacity: hoveredDemoKey === demo.id ? 1 : 0,
                               transition: 'opacity .15s ease',
-                              ...(active
-                                ? { top: 6, left: 6, width: 28, height: 28, borderRadius: 999, background: 'rgba(0,0,0,.6)', border: '1px solid rgba(255,255,255,.25)' }
-                                : { inset: 0, borderRadius: 8, background: 'rgba(0,0,0,.35)', border: 'none' }),
+                              inset: 0, borderRadius: 8, background: 'rgba(0,0,0,.35)', border: 'none',
                             }}
                           >
-                            <Play size={active ? 13 : 26} color="#fff" />
+                            <Play size={26} color="#fff" />
                           </button>
-                          {active && (
-                            <span style={{ ...badgeStyle('green'), position: 'absolute', top: 6, right: 6 }}>
-                              <Check size={10} /> Selected
-                            </span>
                           )}
+                          {/* Beneath the player, not over it: the viewer's own toolbar (Fullscreen, Advanced…) lives in
+                              its top corners and an overlaid badge would swallow those clicks. */}
                           {active && (
-                            <span data-branding={demo.branding} role="img" aria-label={brandingLabel(demo.branding)} style={{ ...badgeStyle(demo.branding === 'none' ? 'green' : 'muted'), position: 'absolute', top: 34, right: 6 }}>
-                              {brandingLabel(demo.branding)}
-                            </span>
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginTop: 6 }}>
+                              <span style={badgeStyle('green')}>
+                                <Check size={10} /> Selected
+                              </span>
+                              <span data-branding={demo.branding} role="img" aria-label={brandingLabel(demo.branding)} style={badgeStyle(demo.branding === 'none' ? 'green' : 'muted')}>
+                                {brandingLabel(demo.branding)}
+                              </span>
+                            </div>
                           )}
                           {/* The "VIDEO" chip sits bottom-left, where the native
                               control bar's play button lives — it is hidden on the
@@ -906,13 +907,18 @@ function DemoCardPlayer({
   const [playbackFailed, setPlaybackFailed] = useState(false)
   const [metadataSlow, setMetadataSlow] = useState(false)
 
+  // The <video> element itself, captured when the viewer mounts (child effects run first). The viewer moves it out of
+  // this wrapper while minimized, so a selector lookup when the timer fires would miss it; the element stays valid.
+  const videoElRef = useRef<HTMLVideoElement | null>(null)
+
   useEffect(() => {
     // Every (re)mount starts clean: a demo change or a Retry re-arms the
     // slow-metadata watch below.
     setPlaybackFailed(false)
     setMetadataSlow(false)
+    videoElRef.current = wrapRef.current?.querySelector('video') ?? null
     const timer = window.setTimeout(() => {
-      const el = wrapRef.current?.querySelector('video')
+      const el = videoElRef.current ?? wrapRef.current?.querySelector('video')
       if (el && el.readyState < HTMLMediaElement.HAVE_METADATA && !el.error) setMetadataSlow(true)
     }, DEMO_PLAYER_METADATA_GRACE_MS)
     return () => window.clearTimeout(timer)
