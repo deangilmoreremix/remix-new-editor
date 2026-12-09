@@ -456,7 +456,9 @@ export class PreviewMediaModal extends BaseModal {
     });
     this.bindViewport();
     ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach((ev) => root.addEventListener(ev, () => this.touchActivity(), { passive: true }));
-    this.overlay.addEventListener('keydown', (e) => this.onKeyDown(e));
+    // Kept by reference: an embed's host outlives the viewer, so teardown() must take this off it.
+    this._onHostKey = (e) => this.onKeyDown(e);
+    this.overlay.addEventListener('keydown', this._onHostKey);
     this.bindScrubber();
     this.bindSectionHandles();
     this.bindMedia();
@@ -1529,6 +1531,8 @@ export class PreviewMediaModal extends BaseModal {
     document.removeEventListener('fullscreenchange', this._onFsChange);
     document.removeEventListener('webkitfullscreenchange', this._onFsChange);
     document.removeEventListener('pointerdown', this._onDocClick);
+    if (this._onHostKey) this.overlay?.removeEventListener('keydown', this._onHostKey);
+    this._onHostKey = null;
     if (this._pipActive) { try { document.exitPictureInPicture?.(); } catch { /* ignore */ } }
     this._boundOverlay = null;
   }

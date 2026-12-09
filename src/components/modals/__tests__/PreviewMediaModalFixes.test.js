@@ -88,4 +88,19 @@ describe('viewer fixes', () => {
     q.value = 'line 7'; q.dispatchEvent(new Event('input', { bubbles: true }));
     expect(m.overlay.querySelector('[data-transcript-count]').textContent).toMatch(/^\d+ match(es)?$/);
   });
+
+  test('a released viewer stops listening for keys on its host', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const old = new EmbeddedMediaViewer({ mediaUrl: 'https://example.com/a.mp4' }).mount(host);
+    const onKey = vi.spyOn(old, 'onKeyDown');
+    old.unmount();
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', bubbles: true }));
+    expect(onKey).not.toHaveBeenCalled();
+    const next = new EmbeddedMediaViewer({ mediaUrl: 'https://example.com/b.mp4' }).mount(host);
+    const nextKey = vi.spyOn(next, 'onKeyDown');
+    host.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', bubbles: true }));
+    expect(nextKey).toHaveBeenCalledTimes(1);
+    expect(onKey).not.toHaveBeenCalled();
+    next.unmount();
+  });
 });
