@@ -41,7 +41,7 @@ export const Scan: React.FC<{ step: number; file: string; targets: Target[]; con
   return (
     <Stage>
       <AbsoluteFill>
-        <div style={{ position: 'absolute', left: 96, top: 0, width: 1728, height: 1080, overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', left: 96, top: 0, width: 1728, height: 1080, overflow: 'hidden', borderRadius: 31, boxShadow: '0 0 0 3.6px rgba(217,255,0,0.35), 0 0 144px rgba(217,255,0,0.12)' }}>
           <Shot file={file} style={{ zoom: PAGE_Z }}>
             {/* scan line: gradient trail to the left + bright core, clipped to the screenshot */}
             <div style={{ position: 'absolute', top: 0, left: 0, width: 160, height: '100%', background: 'linear-gradient(90deg,transparent,rgba(217,255,0,.07) 45%,rgba(217,255,0,.02) 96%,transparent)', transform: `translateX(${lx - 160}px) scaleX(-1)`, opacity: lineOpacity }}>

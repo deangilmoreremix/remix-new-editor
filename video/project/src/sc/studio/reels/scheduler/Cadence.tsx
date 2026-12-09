@@ -28,5 +28,5 @@ export const Cadence: React.FC<{ file: string; n: number; label: string; words: 
   if (f < 52) { const [cx, cy, s] = crops[2]; return ui(cx, cy, Math.min(1.9, s * interpolate(f - 42, [0, 10], [1, 1.07], CL))); }
   if (f < 62) return <Card text={words[2]} local={f - 52} underline />;
   const k = interpolate(f, [62, 105], [1, 1.02], { ...CL, easing: Easing.out(Easing.cubic) });
-  return ui(720, 450, 1.333 * k);
+  return ui(600, 450, 1.333 * k);
 };

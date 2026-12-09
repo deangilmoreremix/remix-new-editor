@@ -20,12 +20,12 @@ export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
  */
 type Patch = { r: [number, number, number, number]; fill: string };
 const COUNTS_A: Patch[] = [ // " . N" beside the filter chips (All / Images / Videos / Audio), steps with the wider "0" chips
-  { r: [177, 394, 200, 416], fill: '#050505' }, { r: [308, 394, 335, 416], fill: '#050505' },
-  { r: [449, 394, 475, 416], fill: '#050505' }, { r: [575, 394, 607, 416], fill: '#050505' },
+  { r: [177, 394, 199, 416], fill: '#050505' }, { r: [308, 394, 334, 416], fill: '#050505' },
+  { r: [448, 394, 474, 416], fill: '#050505' }, { r: [579, 394, 605, 416], fill: '#050505' },
 ];
 const COUNTS_B: Patch[] = [
-  { r: [177, 394, 200, 416], fill: '#050505' }, { r: [308, 394, 334, 416], fill: '#050505' },
-  { r: [447, 394, 471, 416], fill: '#050505' }, { r: [565, 394, 596, 416], fill: '#050505' },
+  { r: [177, 394, 199, 416], fill: '#050505' }, { r: [308, 394, 334, 416], fill: '#050505' },
+  { r: [448, 394, 469, 416], fill: '#050505' }, { r: [575, 394, 597, 416], fill: '#050505' },
 ];
 const PATCHES: Record<string, Patch[]> = {
   overview: COUNTS_A,
