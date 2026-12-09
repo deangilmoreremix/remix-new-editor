@@ -128,6 +128,8 @@ debug_signin.cjs
 # (made by scripts/generate-template-generator-thumbs.mjs; tests require every offered item to have one)
 !/public/hyperframes/thumbs/*.jpg
 !/public/occ-templates/thumbs/*.jpg
+# ...and the landing page's poster frames (personalized reels, caption looks, design looks); the clips' <img> posters 404 without them
+!/public/landing/**/*.jpg
 !/public/overlay-templates/thumbs/*.jpg
 !/public/library-previews/sample-out.jpg
 !/public/library-previews/sample-in.jpg
