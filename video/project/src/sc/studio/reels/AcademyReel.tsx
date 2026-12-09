@@ -30,7 +30,7 @@ const CH: ChapterSpec[] = [
   spec(6, { x: 304, y: 328, w: 508, h: 184 }, 1.7, [1330, 780]),
   spec(7, { x: 88, y: 455, w: 640, h: 156, fade: true }, 1.75, [1300, 300]),
   spec(8, { x: 242, y: 128, w: 560, h: 204 }, 1.7, [1400, 760]),
-  spec(9, { x: 237, y: 343, w: 700, h: 270 }, 1.5, [1220, 300]),
+  spec(9, { x: 237, y: 343, w: 700, h: 270, fade: true }, 1.5, [1220, 300]),
 ];
 const sfxA = (D: number) => [{ at: Math.max(0, D - 9), src: 'swoosh-quick', vol: 0.35 }];
 const chItem = (c: ChapterSpec): StudioItem => ({

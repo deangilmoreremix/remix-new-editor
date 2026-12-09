@@ -91,7 +91,7 @@ const SweepC: React.FC = () => {
   const cy = interpolate(f, [0, 96], [990, 820], clamp);
   const feather = r * 0.85;
   const d = interpolate(f, [0, 100], [0, 1], clamp);
-  const scale = 1.75 - 0.28 * d, tx = 40 - 70 * d, ty = 30 + 10 * d;
+  const scale = 1.75 - 0.28 * d, tx = 40 - 60 * d, ty = 30 + 10 * d;
   const mask = `radial-gradient(circle ${r + feather}px at ${cx}px ${cy}px, rgba(255,255,255,1) ${Math.max(0, ((r - feather * 0.25) / (r + feather)) * 100)}%, rgba(255,255,255,0) 100%)`;
   return (
     <AbsoluteFill style={{ background: '#000' }}>

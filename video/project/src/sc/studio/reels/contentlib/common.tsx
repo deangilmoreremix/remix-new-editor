@@ -24,7 +24,7 @@ const PATCHES: Record<string, Patch[]> = {
   upload: [cnt('#030303')],
   'save-to-content': [cnt('#030303')],
   // counter + the "Saved - <model>" caption on the first card
-  'remove-delete': [cnt('#030303'), { x: 110, y: 543, w: 88, h: 18, bg: 'linear-gradient(#1c2020,#0e1217)' }],
+  'remove-delete': [cnt('#030303'), { x: 112, y: 545, w: 82, h: 15, bg: 'linear-gradient(to right,#28282a,#1b2024 50%,#10151a)' }],
 };
 
 /** A masked screenshot at `s` layout px per css px (texture is 2x css, so s <= ~1.9 stays sharp). */
