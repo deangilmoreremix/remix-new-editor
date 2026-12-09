@@ -26,6 +26,8 @@ htmlcov/
 output/
 pipeline/
 tests/qa/output/
+# ...but not the vendored AgentSDR's Funnel page (apps/agentsdr/src/app/crm/pipeline), which this rule used to swallow.
+!apps/agentsdr/src/app/crm/pipeline/
 
 # Project workspaces (generated assets, renders — all regenerable)
 projects/
