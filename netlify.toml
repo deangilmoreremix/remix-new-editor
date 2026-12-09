@@ -26,7 +26,7 @@
   # them legitimately appears in a log line or build output. Every name below is
   # read ONLY by code under netlify/functions/ (server-side) — none is inlined
   # into the client bundle, and none carries a VITE_ prefix.
-  SECRETS_SCAN_OMIT_KEYS = "INTERNAL_FUNCTION_SECRET,FIRECRAWL_API_KEY,CLERK_SECRET_KEY,MAIGRET_WORKER_SECRET,MAIGRET_WORKER_URL,PERSONALIZATION_DISCOVERY_SECRET,SUPABASE_SERVICE_ROLE_KEY,CLERK_WEBHOOK_SIGNING_SECRET,OPENAI_API_KEY,MUAPI_API_KEY,PIXABAY_API_KEY,FAL_KEY,GEMINI_API_KEY,GITHUB_TOKEN,VAPID_PRIVATE_KEY,PUSH_DISPATCH_SECRET,RESEND_API_KEY,ALERT_EMAIL_FROM,ADMIN_ALERT_EMAIL"
+  SECRETS_SCAN_OMIT_KEYS = "SMARTAGENTSDR_SSO_SECRET,INTERNAL_FUNCTION_SECRET,FIRECRAWL_API_KEY,CLERK_SECRET_KEY,MAIGRET_WORKER_SECRET,MAIGRET_WORKER_URL,PERSONALIZATION_DISCOVERY_SECRET,SUPABASE_SERVICE_ROLE_KEY,CLERK_WEBHOOK_SIGNING_SECRET,OPENAI_API_KEY,MUAPI_API_KEY,PIXABAY_API_KEY,FAL_KEY,GEMINI_API_KEY,GITHUB_TOKEN,VAPID_PRIVATE_KEY,PUSH_DISPATCH_SECRET,RESEND_API_KEY,ALERT_EMAIL_FROM,ADMIN_ALERT_EMAIL"
 
 # MEDIA UPLOADS DO NOT TRANSIT NETLIFY FUNCTIONS.
 # Netlify synchronous functions cap the request payload at 6 MB (≈4.5 MB for
@@ -76,20 +76,16 @@
   node_bundler = "esbuild"
   external_node_modules = ["@sparticuz/chromium", "playwright-core"]
 
+[functions."personalization-maps-businesses"]
+  node_bundler = "esbuild"
+  external_node_modules = ["@sparticuz/chromium", "playwright-core"]
+
 # Serve the model catalog as a static file in production.
 # The vite build plugin emits dist/api/model-catalog.json containing all
 # three pools (t2i / i2i / i2v); the frontend filters by modelType client-side.
-# Proxy the Director (VideoDB) finishing backend in production.
-# In dev this is handled by the Vite proxy in vite.config.js; Netlify builds
-# need an explicit redirect proxy. Set DIRECTOR_API_URL as a build-time env var
-# (Netlify dashboard) to the live director-backend URL, e.g.
-# https://<director-backend-beam-url>. If unset, requests fall through to the
-# SPA fallback (which will 404 the API call) rather than silently mocking.
-[[redirects]]
-  from = "/director-api/*"
-  to = "${DIRECTOR_API_URL}/:splat"
-  status = 200
-  force = true
+# The Director (VideoDB) finishing backend is reached through netlify/functions/director-api.mjs, which reads
+# director-backend's current Beam address from public.service_endpoints at runtime (a ${DIRECTOR_API_URL} redirect
+# here was never substituted by Netlify, so every /director-api call returned the site's 404).
 
 [[redirects]]
   from = "/api/model-catalog"
@@ -262,6 +258,10 @@
 # (header rules below are merged, not overridden, so a rule can't do it).
 # Video landing pages (/p/<slug>) work the same way via
 # netlify/edge-functions/page-meta.js (link-preview tags; framing only for ?embed=1).
+# SmartVidDownloader (/vidbee/*, /api/vidbee/*): netlify/edge-functions/vidbee-guard.js answers
+# requests without a session cookie or sign-in token itself (401), so they never wake the Beam
+# pods; set DOWNLOADER_DISABLED=1 in the site's environment to switch the downloader off (503).
+# The proxy to Beam stays in public/_redirects and applies after the function.
 
 # Security headers
 [[headers]]
@@ -278,7 +278,8 @@
     X-XSS-Protection = "1; mode=block"
     Referrer-Policy = "strict-origin-when-cross-origin"
     # camera=(self): the Video Outreach studio and the recorders record the webcam (same origin only).
-    Permissions-Policy = "camera=(self), microphone=(self)"
+    # microphone also for the SmartAgentSDR frame (voice rehearsal and calls on agentsdr.smartvid.app).
+    Permissions-Policy = "camera=(self), microphone=(self \"https://agentsdr.smartvid.app\")"
 
 # Ensure the SPA fallback only fires when no file matches.
 # Netlify's default redirect behavior already skips existing files.

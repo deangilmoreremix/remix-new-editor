@@ -10,13 +10,14 @@ import { captionFontByName, captionFontStack } from '../captions/capiteFonts'
 import { StudioCaptionLine } from './StudioCaptionLine'
 import { CaptionFontGate } from '../captions/capiteFontLoader'
 import { resolveCasing, resolveWeight, textTransformOf } from '../captions/captionCustom'
+import { patchCaptionStyle, patchStudioStyle, type ViewerCaptionOverride } from './viewerOverride'
 
 /**
  * The caption line on screen at this frame, with the spoken word highlighted. Plain text, a rounded box and a text shadow, which
  * the browser exporter draws (a box radius of half the line height, not 999px, as the exporter does not clamp it). The live Player,
  * the editor and the export all draw it with this one component.
  */
-type LayerProps = { captions: CaptionSettings | undefined; compH: number; fontFamily?: string }
+type LayerProps = { captions: CaptionSettings | undefined; compH: number; fontFamily?: string; /** Viewing-only choices (see viewerOverride.ts). */ viewerCaptions?: ViewerCaptionOverride }
 
 /** The layer, with a gate that holds the preview and the export until a chosen font (or a Capite look's own) is embedded and loaded. */
 export const CaptionsLayer: React.FC<LayerProps> = (props) => {
@@ -30,15 +31,23 @@ export const CaptionsLayer: React.FC<LayerProps> = (props) => {
   )
 }
 
-const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }) => {
+const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily, viewerCaptions }) => {
   const frame = useCurrentFrame()
   const { fps, width } = useVideoConfig()
+  if (viewerCaptions?.hidden) return null
   // Captions designed in the Caption Studio carry their own pages and style: drawn by the same layout the Studio uses.
-  if (captions?.enabled && captions.studio) return <StudioCaptionLine studio={captions.studio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+  if (captions?.enabled && captions.studio) {
+    const viewerStudio = viewerCaptions ? { ...captions.studio, style: patchStudioStyle(captions.studio.style, viewerCaptions) } : captions.studio
+    const studioLine = <StudioCaptionLine studio={viewerStudio} ms={(frame / fps) * 1000} width={width} height={compH} fallbackStack={fontStackById(fontFamily)} zIndex={900} />
+    // A viewer's size, colour, box and position go onto a copy of the Studio style, which the Studio then lays out as usual.
+    return typeof viewerCaptions?.opacity === 'number' && viewerCaptions.opacity < 1
+      ? <AbsoluteFill style={{ opacity: Math.max(0, viewerCaptions.opacity), pointerEvents: 'none' }}>{studioLine}</AbsoluteFill>
+      : studioLine
+  }
   if (!captions?.enabled || captions.cues.length === 0) return null
   const cue = activeCue(captions.cues, frame, fps)
   if (!cue) return null
-  const st = captions.style
+  const st = patchCaptionStyle(captions.style, viewerCaptions)
   // Other writing systems: its fonts after the look's own, a smaller size for wide letters, and right-to-left for Arabic and Hebrew.
   // The language is the saved one, or read from the letters when there is none.
   const script = scriptFor(captions.language, cue.text)
@@ -54,7 +63,7 @@ const CaptionsLayerLine: React.FC<LayerProps> = ({ captions, compH, fontFamily }
       ? { top: `${(st.positionY * 100).toFixed(2)}%`, transform: 'translateY(-50%)' } // a dragged height: the captions are centred on it
       : st.position === 'top' ? { top: edge } : st.position === 'middle' ? { top: '50%', marginTop: -fontSize } : { bottom: edge }
   return (
-    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
+    <AbsoluteFill style={{ zIndex: 900, pointerEvents: 'none', opacity: typeof viewerCaptions?.opacity === 'number' ? opacity * Math.max(0, Math.min(1, viewerCaptions.opacity)) : opacity, transform: rise ? `translateY(${rise * compH}px)` : undefined }} data-testid="captions-layer">
       <div style={{ position: 'absolute', left: '5%', right: '5%', display: 'flex', justifyContent: 'center', ...place, ...(st.offsetY ? { transform: `translateY(${Math.round(-st.offsetY * compH * 100) / 100}px)` } : {}) }}>
         <div
           data-testid="caption-line"

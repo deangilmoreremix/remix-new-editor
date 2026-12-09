@@ -212,6 +212,10 @@ type EmailService interface {
 }
 
 type emailService struct {
+	// entitlement keeps mailboxes of workspaces without SmartVideo paid
+	// access off the workers (WireEntitlement). Nil only when the gate is off.
+	entitlement MailboxGate
+
 	reloadMu           sync.Mutex
 	reloads            map[uuid.UUID]*workerReload
 	emailRepository    repository.EmailRepository

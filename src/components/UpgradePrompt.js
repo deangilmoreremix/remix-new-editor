@@ -15,19 +15,20 @@ const el = (tag, cls = '', txt) => {
 
 let open = null;
 
-export default function UpgradePrompt({ feature = 'this feature', clerk = globalThis.window?.Clerk } = {}) {
+// A product sold on its own (SmartAgentSDR) passes its own `title` and `pitch`; every other studio sells full access.
+export default function UpgradePrompt({ feature = 'this feature', clerk = globalThis.window?.Clerk, title = 'Unlock SmartVideo full access', pitch } = {}) {
   if (open) return open.done;
   const overlay = el('div', 'fixed inset-0 z-[1100] flex items-start justify-center overflow-y-auto bg-black/75 p-4 md:items-center');
   overlay.setAttribute('data-upgrade', '');
   const box = el('div', 'flex w-full max-w-4xl flex-col gap-5 rounded-2xl border border-white/10 bg-[#0b0c10] p-6 text-white shadow-2xl');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-modal', 'true');
-  box.setAttribute('aria-label', 'Unlock SmartVideo full access');
+  box.setAttribute('aria-label', title);
   const head = el('div', 'flex items-start justify-between gap-4');
   const words = el('div', 'flex flex-col gap-1.5');
   words.append(
-    el('h2', 'text-2xl font-extrabold tracking-tight', 'Unlock SmartVideo full access'),
-    el('p', 'text-sm text-white/60', `You can look around freely. To use ${feature}, upgrade to full access: every studio, Video Outreach with personal videos for each prospect, landing pages and more.`),
+    el('h2', 'text-2xl font-extrabold tracking-tight', title),
+    el('p', 'text-sm text-white/60', pitch || `You can look around freely. To use ${feature}, upgrade to full access: every studio, Video Outreach with personal videos for each prospect, landing pages and more.`),
   );
   const x = el('button', 'rounded-lg px-2 py-1 text-xl leading-none text-white/60 hover:text-white', '×');
   x.type = 'button';

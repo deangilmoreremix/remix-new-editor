@@ -426,6 +426,16 @@ input[type='range']::-moz-range-track {
   -webkit-app-region: no-drag;
 }
 .top-nav__retarget-label { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: inherit; }
+/* [remix] The header's Watch demos button: the same size as Retarget, in a neutral colour so Retarget stays the accent. */
+.top-nav__demos {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 10px 0 8px;
+  border: 1px solid var(--border-medium, rgba(255,255,255,0.18)); border-radius: 6px; background: rgba(255,255,255,0.04);
+  color: var(--text-primary, #fff); cursor: pointer; -webkit-app-region: no-drag;
+  transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+}
+.top-nav__demos-label { font-size: 12px; font-weight: 600; letter-spacing: 0.02em; color: inherit; }
+.top-nav__demos:hover { background: var(--accent-dim); color: var(--accent-hover); border-color: var(--accent); }
+.top-nav__demos:focus-visible { outline: 2px solid rgba(217, 255, 0, 0.65); outline-offset: 2px; }
 .top-nav__retarget:hover { background: var(--accent-dim); color: var(--accent-hover); border-color: var(--accent); }
 .top-nav__retarget:focus-visible { outline: 2px solid rgba(217, 255, 0, 0.65); outline-offset: 2px; -webkit-app-region: no-drag; }
 
@@ -21001,6 +21011,8 @@ input[type='range']::-moz-range-track {
   .top-nav__skills-label { display: none; }
   .top-nav__retarget-label { display: none; }
   .top-nav__retarget { width: 40px; height: 40px; padding: 0; }
+  .top-nav__demos-label { display: none; }
+  .top-nav__demos { width: 40px; height: 40px; padding: 0; }
   .top-nav__actions { gap: 1px; }
 
   .top-nav__tabs {

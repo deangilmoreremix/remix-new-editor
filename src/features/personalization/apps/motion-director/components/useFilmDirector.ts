@@ -351,7 +351,7 @@ export function useFilmDirector(opts: {
         guided.current = null;
         const noKey = error instanceof DirectorError && (error.code === 'OPENAI_KEY_REQUIRED' || error.code === 'OPENAI_KEY_REJECTED');
         if (noKey) {
-          say('assistant', 'Working it out together needs your OpenAI API key (add it in SmartVideo GO Settings). I used the Ink Press template instead.');
+          say('assistant', 'Working it out together needs your OpenAI API key (add it in SmartVid Settings). I used the Ink Press template instead.');
           void runStoryboard(g.req, 'inkpress', false, g.capture);
         } else {
           setStage('idle');

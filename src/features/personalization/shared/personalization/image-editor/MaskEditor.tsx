@@ -279,7 +279,7 @@ export default function MaskEditor({ imageUrl, active, onMaskChange }: Props) {
       </div>
 
       <p className="text-[10px] leading-4" style={{ color: C.muted }}>
-        Select the region you want SmartVideo GO AI to change. Brush, box, ellipse and lasso selections are converted into the transparent-alpha edit mask expected by the image-edit API; Erase removes areas from the selection.
+        Select the region you want SmartVid AI to change. Brush, box, ellipse and lasso selections are converted into the transparent-alpha edit mask expected by the image-edit API; Erase removes areas from the selection.
       </p>
     </div>
   )

@@ -106,6 +106,14 @@ Cinema Studio is a prompt bar plus a set of cinematography controls. You describ
 - Character Lock toggle, GTM Boost in the three-dot menu, Personalize and Thumbnail buttons, and an Advanced panel.
 - Result actions: ↻ Regenerate, ↓ Download, ⧉ Copy Prompt, ⧉ Copy Link / Copy Image, + New Shot, Add AI Captions, Publish to Social, and a History rail.
 - Reload recovery: a generation that finished while you were away is restored with the toast 'Recovered a generation that finished while you were away'.
+- Model button, aspect ratio and resolution menus with a searchable model catalog.
+- Advanced Options card with Duration (s), Resolution and model-specific controls.
+- GTM Boost in the three-dot menu rewrites the prompt box for marketing use.
+- Personalize button applies contact-based assets and prompt tokens.
+- Thumbnail button creates a custom cover image for the clip.
+- Stock-photo button picks a Pexels reference scene as the start frame.
+- History rail with Load and Delete, saved up to 50 results in this browser.
+- Retarget and Create landing page buttons on the result screen; Escape closes camera panels.
 
 ## Modes
 
@@ -205,6 +213,96 @@ A toggle labelled 'Character Lock'. When on, the studio reuses a stored characte
 **You need:** A finished result.
 
 **Watch out:** Copy buttons can fail with 'Could not copy the prompt' or 'Could not copy' if the browser blocks the clipboard.
+
+### Model, aspect ratio and resolution pickers
+
+The model button opens a split-pane catalog picker with a search box ('Search models...'); it lists 'Text to Video' models, or 'Image to Video' models once a start frame is attached. Next to it are an aspect ratio menu (16:9, 21:9, 9:16, 1:1, 4:5) and a resolution menu (1K, 2K, 4K). If you attach or clear a start frame while the chosen model does not fit, the studio switches to the first model of the matching kind.
+
+**Why use it:** Choose the engine, shape and quality of the shot.
+
+**You need:** None. A model, aspect ratio and resolution are preselected.
+
+**Watch out:** Which models appear depends on the catalog. When both a start and end frame are attached the studio always uses 'seedance-2.5-first-last-frame'. In Image mode the resolution is mapped onto what the still model offers.
+
+### Advanced options panel
+
+The Advanced button (tooltip 'Show advanced options'; it reads 'Less' while open) shows an 'Advanced Options' card under the prompt bar with a close (X) button. It always offers Duration (s), 1 to 60, and Resolution (1K, 2K, 4K), and adds the selected model's own extra controls such as negative prompt and seed when the model has them.
+
+**Why use it:** Fine-tune a shot beyond the toolbar.
+
+**You need:** None.
+
+**Watch out:** Style, batch count and prompt are not shown here. When the selected model lists its own durations, the first listed duration is used for the clip, so the Duration (s) value only applies to models that list none.
+
+### GTM Boost
+
+The three-dot menu at the left of the attachment toolbar (tooltip 'More tools') has one item, 'GTM Boost'. It opens the go-to-market prompt window with your current prompt as the base; the prompt it returns replaces the text in the prompt box.
+
+**Why use it:** Turn a rough idea into a marketing-minded prompt.
+
+**You need:** A prompt is optional but is used as the base.
+
+**Watch out:** It only rewrites the prompt text; it does not generate anything by itself.
+
+### Personalize
+
+The 'Personalize' button opens the Personalization and Lead Finder window. When you apply it, the studio shows 'Personalization assets ready for Cinema Studio' (or a warning message), and the personalization's first frame, last frame, reference images and reference audio are used at generation time when the selected model accepts them. Prompt tokens are also replaced from your active contact profile on generate.
+
+**Why use it:** Make shots for a specific person or lead.
+
+**You need:** A contact or personalization set from the window.
+
+**Watch out:** Assets the selected model cannot use are skipped and reported in the toast.
+
+### Thumbnail
+
+The 'Thumbnail' button next to Generate opens the thumbnail creator (16:9, video output). Applying an image stores it as the custom thumbnail for Cinema Studio and sends it with the next generation; clearing removes it.
+
+**Why use it:** Give the clip a custom cover picture.
+
+**You need:** Optional.
+
+**Watch out:** The thumbnail is kept for this studio until you clear it.
+
+### Reference scene from Pexels
+
+A stock-photo button (tooltip 'Browse reference scene from Pexels') opens a Pexels image browser titled 'Select Reference Scene'. The picked photo becomes the start frame and the studio shows 'Reference scene loaded - used as the seed for your cinematic shot.'
+
+**Why use it:** Start from a stock photo without uploading anything.
+
+**You need:** Pick one photo.
+
+**Watch out:** Images only. Like any start frame it switches the studio to an image-to-video model.
+
+### History rail and reload recovery
+
+After your first result a History rail appears at the right edge with a thumbnail per result (up to 50 are kept in the browser). Click one to reload its prompt, camera settings, aspect ratio and resolution and show it again; hover shows 'Load' and a red Delete button (title 'Delete') that asks for confirmation. Results are also added to the shared library. A generation still running when you reload the page is picked up again and added to History with the toast 'Recovered a generation that finished while you were away'.
+
+**Why use it:** Go back to an earlier shot or get a finished result back after a reload.
+
+**You need:** A previous generation.
+
+**Watch out:** History is stored in this browser only.
+
+### Retarget and Create landing page
+
+On the result screen, videos also show a 'Retarget' button and every result shows a 'Create landing page' button. Retarget turns the finished video into a tracked video with a shareable link, switches Retarget on for it and opens its Retarget view in Analytics (you must be signed in); Create landing page builds a landing page from the shot. A video also gets '💬 Add AI Captions', which replaces the preview with the captioned version.
+
+**Why use it:** Repurpose or publish the shot elsewhere.
+
+**You need:** A finished result.
+
+**Watch out:** Retarget is hidden for still images.
+
+### Closing overlays with Escape
+
+Pressing Escape closes the Quick camera builder and the camera settings overlay. Clicking the dark area outside the builder also closes it.
+
+**Why use it:** Dismiss the camera panels quickly.
+
+**You need:** None.
+
+**Watch out:** Only these two panels react to Escape.
 
 ## How to use it
 

@@ -16,6 +16,7 @@ import {
   RefreshCw,
   RotateCw,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Type,
   Undo2,
@@ -32,6 +33,7 @@ import type {
   PersonalizationVisionValidation,
 } from '../types'
 import MaskEditor from './MaskEditor'
+import { browserEncodeDeps, encodeFreeEditorResult } from './freeEditorResult'
 import { ensureModelSupportedImage } from './normalizeImage'
 import {
   getAssetRecipe,
@@ -231,6 +233,8 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
   const modalRef = useRef<HTMLDivElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const mountedRef = useRef(true)
+  // The free (on-device) Photo Editor overlay, while it is open.
+  const freeEditorRef = useRef<{ close(): void } | null>(null)
 
   const [editorMode, setEditorMode] = useState<EditorMode>('simple')
   const [modelMode, setModelMode] = useState<ModelMode>('auto')
@@ -343,6 +347,8 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
     first?.focus()
 
     const handleKey = (event: KeyboardEvent) => {
+      // While the Free Editor is open above this dialog, keys belong to it.
+      if (freeEditorRef.current) return
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
@@ -640,7 +646,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
     } catch (err) {
       if (mountedRef.current) {
         setSmartEditFailed(true)
-        setError(err instanceof Error ? err.message : 'SmartVideo GO Smart Edit failed')
+        setError(err instanceof Error ? err.message : 'SmartVid Smart Edit failed')
       }
     } finally {
       if (mountedRef.current) {
@@ -670,10 +676,10 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
   const runVideoReady = useCallback(async () => {
     if (!asset) return
     setError(null)
-    setBusyLabel('SmartVideo GO is analyzing this asset')
+    setBusyLabel('SmartVid is analyzing this asset')
     try {
       const analysis = visionAnalysis || await analyzeCurrentImage(displayUrl)
-      setBusyLabel('SmartVideo GO is making this video ready')
+      setBusyLabel('SmartVid is making this video ready')
       let source = displayUrl
       let finalResult: Omit<Version, 'id'> | null = null
       let preserveTransparency = false
@@ -904,7 +910,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
         validationOverrideVersionId !== currentVersion.id &&
         !validation?.passed
       ) {
-        setBusyLabel('SmartVideo GO Vision is validating the edit')
+        setBusyLabel('SmartVid Vision is validating the edit')
         try {
           const originalUrlForValidation = await prepareDataUrl(asset.originalImageUrl)
           validation = await validatePersonalizationImageEdit({
@@ -922,7 +928,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
           // the user decide, instead of blocking the edit for good.
           setValidationOverrideVersionId(currentVersion.id)
           setError(
-            "SmartVideo GO Vision couldn't check this edit (" +
+            "SmartVid Vision couldn't check this edit (" +
             (checkError instanceof Error ? checkError.message : 'unknown error') +
             '). Review it, then click Use Anyway to apply it.',
           )
@@ -936,7 +942,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
         if (!validation.passed) {
           setValidationOverrideVersionId(currentVersion.id)
           setError(
-            'SmartVideo GO Vision found a possible unintended change: ' +
+            'SmartVid Vision found a possible unintended change: ' +
             (validation.issues.join(' • ') || validation.summary) +
             '. Review the comparison, then click Use Anyway if the result is acceptable.',
           )
@@ -1045,6 +1051,60 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
     }
   }, [appendVersion, onDropAsset])
 
+  // Keep the latest appendVersion for callbacks that run later (the version index changes between renders).
+  const appendVersionRef = useRef(appendVersion)
+  appendVersionRef.current = appendVersion
+
+  // Opens the free, on-device Photo Editor on the current image. Its result comes back as a new version
+  // recorded the same way as a Local Edit (model 'local'), so undo, compare and Apply work as usual.
+  const openFreeEditor = useCallback(async () => {
+    if (!asset || !currentVersion || freeEditorRef.current) return
+    setError(null)
+    try {
+      const sourceDataUrl = await prepareDataUrl(currentVersion.dataUrl)
+      const { openPhotoEditor } = await import('../../../../../components/photo-editor/index.js')
+      if (!mountedRef.current || freeEditorRef.current) return
+      const videoReady = currentVersion.videoReady
+      freeEditorRef.current = openPhotoEditor({
+        imageBlob: dataUrlToBlob(sourceDataUrl),
+        title: 'SmartVid Photo Editor',
+        onDone: async ({ blob }) => {
+          freeEditorRef.current = null
+          try {
+            const encoded = await encodeFreeEditorResult(blob, browserEncodeDeps())
+            appendVersionRef.current({
+              label: 'SmartVid Free Editor',
+              dataUrl: encoded.dataUrl,
+              operation: 'local_adjustments',
+              prompt: '',
+              model: 'local',
+              transparent: encoded.transparent,
+              videoReady: videoReady || false,
+            })
+          } catch (err) {
+            if (mountedRef.current) setError(err instanceof Error ? err.message : 'Could not use the Free Editor result')
+          }
+        },
+        onCancel: () => { freeEditorRef.current = null },
+      })
+    } catch (err) {
+      freeEditorRef.current = null
+      setError(err instanceof Error ? err.message : 'Could not open the Free Editor')
+    }
+  }, [asset, currentVersion, prepareDataUrl])
+
+  // Closing this dialog (or leaving the page) closes the Free Editor too.
+  useEffect(() => {
+    if (open) return undefined
+    freeEditorRef.current?.close()
+    freeEditorRef.current = null
+    return undefined
+  }, [open])
+  useEffect(() => () => {
+    freeEditorRef.current?.close()
+    freeEditorRef.current = null
+  }, [])
+
   if (!open || !asset || !currentVersion) return null
 
   // "Local Adjustments" is the canvas edit (free, uses the sliders), not a
@@ -1107,7 +1167,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
               <Sparkles size={14} className="text-black" />
             </div>
             <div className="min-w-0">
-              <h2 id="smartvideo-go-image-editor-title" className="truncate text-lg font-bold text-white">SmartVideo GO Image Editor</h2>
+              <h2 id="smartvideo-go-image-editor-title" className="truncate text-lg font-bold text-white">SmartVid Image Editor</h2>
               <p className="truncate text-[11px] text-white/40">{recipe.label} · {recipe.outputRole}</p>
             </div>
           </div>
@@ -1150,7 +1210,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                 Revert to Original
               </button>
             )}
-            <button type="button" onClick={onClose} aria-label="Close SmartVideo GO image editor" className="rounded-lg p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white">
+            <button type="button" onClick={onClose} aria-label="Close SmartVid image editor" className="rounded-lg p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white">
               <X size={18} />
             </button>
           </div>
@@ -1187,7 +1247,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
             <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-white"><Sparkles size={15} className="text-primary" /> SmartVideo GO recommends</div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-white"><Sparkles size={15} className="text-primary" /> SmartVid recommends</div>
                   <p className="mt-1 text-xs leading-5 text-white/45">
                     {visionAnalysis?.summary || recipe.description} Output target: {visionAnalysis?.targetRole || recipe.outputRole}.
                   </p>
@@ -1228,7 +1288,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
             </div>
 
             <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4">
-              <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-white/80"><MessageSquare size={14} /> Ask SmartVideo GO AI</div>
+              <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-white/80"><MessageSquare size={14} /> Ask SmartVid AI</div>
               <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                 <textarea
                   value={customPrompt}
@@ -1268,6 +1328,13 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                 )}
               </div>
             )}
+
+            {/* Free, on-device editor: layers, masks, effects, remove objects. Added below the existing controls so nothing above it moves. */}
+            <div>
+              <button type="button" data-testid="image-editor-free-editor-simple" onClick={openFreeEditor} disabled={Boolean(busyLabel) || saving} title="Open the free, on-device editor: layers, masks, effects, remove objects. Runs in your browser." className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
+                <SlidersHorizontal size={14} /> SmartVid Free Editor
+              </button>
+            </div>
           </div>
 
             <div data-testid="image-editor-actions" className="sticky bottom-0 z-10 flex flex-none flex-wrap items-center justify-between gap-3 rounded-b-2xl border-t border-white/10 p-4 lg:static" style={{ background: 'var(--bg-panel)' }}>
@@ -1315,6 +1382,11 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                   setMaskMode(!maskMode)
                 }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold" style={maskMode ? buttons.activePill : buttons.ghost}>
                   <Paintbrush size={14} /> Select / Mask Area
+                </button>
+              </div>
+              <div className="mt-2">
+                <button type="button" data-testid="image-editor-free-editor-rail" onClick={openFreeEditor} disabled={Boolean(busyLabel) || saving} title="Open the free, on-device editor: layers, masks, effects, remove objects. Runs in your browser." className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold disabled:opacity-50" style={buttons.ghost}>
+                  <SlidersHorizontal size={14} /> SmartVid Free Editor
                 </button>
               </div>
             </aside>
@@ -1391,7 +1463,7 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
                     </select>
                     {engine !== 'standard' && (
                       <p data-testid="smart-edit-engine-note" className="mt-1 text-[9px] text-white/40">
-                        Quick actions and masked edits use this engine. "Ask SmartVideo GO AI" (Smart Edit) runs on the matching 2.5 model and does not use complexity.
+                        Quick actions and masked edits use this engine. "Ask SmartVid AI" (Smart Edit) runs on the matching 2.5 model and does not use complexity.
                       </p>
                     )}
                   </ControlLabel>
@@ -1480,8 +1552,8 @@ export default function ImageEditorModal({ open, asset, onClose, onApply, onDrop
               </details>
 
               <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.02] p-3">
-                <div className="flex items-center gap-2 text-xs font-semibold text-white"><ShieldCheck size={14} className="text-primary" /> SmartVideo GO Asset Protection</div>
-                <p className="mt-2 text-[10px] leading-4 text-white/40">Choose what SmartVideo GO AI should explicitly protect. The asset recipe also preserves {recipe.preserve.join(', ')}.</p>
+                <div className="flex items-center gap-2 text-xs font-semibold text-white"><ShieldCheck size={14} className="text-primary" /> SmartVid Asset Protection</div>
+                <p className="mt-2 text-[10px] leading-4 text-white/40">Choose what SmartVid AI should explicitly protect. The asset recipe also preserves {recipe.preserve.join(', ')}.</p>
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {(Object.keys(PROTECTION_LABELS) as ProtectionKey[]).map((key) => (
                     <button
@@ -1551,7 +1623,7 @@ function MediaStage({
   return (
     <div className={'relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-black ' + (fill ? 'min-h-[220px] lg:min-h-[240px] lg:flex-1' : 'min-h-[360px]')}>
       <div className="absolute inset-0 opacity-25" style={{ backgroundImage: 'linear-gradient(45deg,#222 25%,transparent 25%),linear-gradient(-45deg,#222 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#222 75%),linear-gradient(-45deg,transparent 75%,#222 75%)', backgroundSize: '22px 22px', backgroundPosition: '0 0,0 11px,11px -11px,-11px 0' }} />
-      <img src={src} alt="SmartVideo GO edit preview" className={'relative z-[1] max-w-full object-contain transition-all ' + (fill ? 'max-h-[40vh] lg:absolute lg:inset-0 lg:m-auto lg:max-h-full' : 'max-h-[64vh]')} style={previewStyle} />
+      <img src={src} alt="SmartVid edit preview" className={'relative z-[1] max-w-full object-contain transition-all ' + (fill ? 'max-h-[40vh] lg:absolute lg:inset-0 lg:m-auto lg:max-h-full' : 'max-h-[64vh]')} style={previewStyle} />
 
       {safeArea && (
         <div className="pointer-events-none absolute inset-[7%] z-[2] rounded-lg border border-dashed border-primary/70">
@@ -1566,7 +1638,7 @@ function MediaStage({
           <div className="rounded-2xl border border-primary/30 bg-black/70 px-7 py-6 text-center">
             <Loader2 size={24} className="mx-auto mb-3 animate-spin text-primary" />
             <div className="text-xs font-bold uppercase tracking-wide text-white">{busyLabel}</div>
-            <div className="mt-1 text-[10px] text-white/40">{progressive ? 'Progressive GPT Image 2.5 preview' : 'SmartVideo GO is processing this asset.'}</div>
+            <div className="mt-1 text-[10px] text-white/40">{progressive ? 'Progressive GPT Image 2.5 preview' : 'SmartVid is processing this asset.'}</div>
           </div>
         </div>
       )}
