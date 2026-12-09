@@ -89,6 +89,73 @@ export function inferTone(text: string): { toneOfVoice: string[]; brandPersonali
   return { toneOfVoice: scored.map((t) => t.tone), brandPersonality: scored.map((t) => PERSONALITY[t.tone]) }
 }
 
+// ── JSON-LD facts (the site's own structured data) ───────────────────────────────────────────────────────────
+export interface OrgFacts {
+  socials: string[]
+  phone: string
+  email: string
+  address: string
+  foundedYear: string
+}
+export interface LdFacts { offerings: string[]; testimonials: string[]; org: OrgFacts }
+
+const SOCIAL_HOST = /(^|\.)(facebook|instagram|twitter|x|linkedin|youtube|tiktok|pinterest|threads|github|vimeo|snapchat)\.(com|net)$/i
+const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : v == null ? [] : [v])
+const text1 = (v: unknown): string => (typeof v === 'string' ? clean(v) : typeof v === 'object' && v && typeof (v as any).name === 'string' ? clean((v as any).name) : '')
+const hasType = (node: any, ...types: string[]) => asArray(node?.['@type']).some((t) => types.includes(String(t)))
+
+function flattenLd(input: unknown, out: any[] = []): any[] {
+  for (const n of asArray(input)) {
+    if (!n || typeof n !== 'object') continue
+    out.push(n)
+    flattenLd((n as any)['@graph'], out)
+    for (const k of ['itemListElement', 'hasOfferCatalog', 'makesOffer', 'review', 'offers', 'itemOffered', 'mainEntity']) flattenLd((n as any)[k], out)
+  }
+  return out
+}
+
+/** Pure: offerings, customer reviews and organisation details the site declares in its own JSON-LD. */
+export function extractJsonLdFacts(html: string): LdFacts {
+  const $ = cheerio.load(html)
+  const nodes: any[] = []
+  $('script[type="application/ld+json"]').each((_i, el) => {
+    try { flattenLd(JSON.parse($(el).contents().text() || 'null'), nodes) } catch { /* invalid JSON-LD: skip */ }
+  })
+  const offerings: string[] = []
+  const testimonials: string[] = []
+  const org: OrgFacts = { socials: [], phone: '', email: '', address: '', foundedYear: '' }
+  const addOffer = (name: string) => { if (name.length >= 3 && name.length <= 90 && !offerings.includes(name)) offerings.push(name) }
+  for (const n of nodes) {
+    if (hasType(n, 'Product', 'Service', 'Course', 'SoftwareApplication')) addOffer(text1(n.name))
+    if (hasType(n, 'Review')) {
+      const body = clean(String(n.reviewBody || ''))
+      const who = text1(n.author)
+      if (body.length >= 20 && body.length <= 280 && !SELF_VOICE.test(body)) {
+        const q = who ? `${body} — ${who}` : body
+        if (!testimonials.includes(q)) testimonials.push(q)
+      }
+    }
+    if (hasType(n, 'Organization', 'LocalBusiness', 'Corporation', 'WebSite', 'Person') || asArray(n['@type']).some((t) => /Business|Store|Restaurant|Organization/.test(String(t)))) {
+      for (const u of asArray(n.sameAs)) {
+        try {
+          const url = new URL(String(u))
+          if (/^https?:$/.test(url.protocol) && SOCIAL_HOST.test(url.hostname) && !org.socials.includes(url.href)) org.socials.push(url.href)
+        } catch { /* skip */ }
+      }
+      if (!org.phone && typeof n.telephone === 'string') org.phone = clean(n.telephone).slice(0, 30)
+      if (!org.email && typeof n.email === 'string' && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(n.email.replace(/^mailto:/i, ''))) org.email = n.email.replace(/^mailto:/i, '').slice(0, 80)
+      if (!org.address && n.address) {
+        const a = n.address
+        org.address = typeof a === 'string' ? clean(a).slice(0, 160)
+          : clean([a.streetAddress, a.addressLocality, a.addressRegion, a.postalCode, typeof a.addressCountry === 'string' ? a.addressCountry : ''].filter((x) => typeof x === 'string' && x).join(', ')).slice(0, 160)
+      }
+      if (!org.foundedYear && n.foundingDate) { const y = String(n.foundingDate).match(/\b(1[89]\d\d|20\d\d)\b/); if (y) org.foundedYear = y[1] }
+    }
+  }
+  org.socials = org.socials.slice(0, 8)
+  return { offerings: offerings.slice(0, 10), testimonials: testimonials.slice(0, 5), org }
+}
+
 // ── Page facts ──────────────────────────────────────────────────────────────────────────────────────────────
 export interface PageFacts {
   url: string
@@ -100,6 +167,7 @@ export interface PageFacts {
   images: string[]
   fonts: string[]
   styleLinks: string[]
+  ld: LdFacts
 }
 
 const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -116,6 +184,7 @@ const CHROME = 'nav, header, footer, aside, form, [role="navigation"], [role="ba
 /** Pure: headings, testimonial quotes, copy, images, fonts and stylesheet links of one page. */
 export function extractPageFacts(html: string, pageUrl: string, kind: PageKind): PageFacts {
   const parsed = parseBrandHtml(html, pageUrl)
+  const ld = extractJsonLdFacts(html)
   const $ = cheerio.load(html)
   const styleLinks: string[] = []
   $('link[rel~="stylesheet"][href]').each((_i, el) => {
@@ -145,7 +214,7 @@ export function extractPageFacts(html: string, pageUrl: string, kind: PageKind):
     const t = clean($(el).text())
     if (t.length >= 3 && t.length <= 90 && !GENERIC_HEADING.test(t) && !CTA_HEADING.test(t) && !NOT_AN_OFFER.test(t) && !headings.includes(t)) headings.push(t)
   })
-  return { url: pageUrl, kind, title: parsed.title, headings: headings.slice(0, 30), quotes: quotes.slice(0, 8), text: parsed.bodyText, images: parsed.images, fonts: parsed.fonts, styleLinks: styleLinks.slice(0, 12) }
+  return { url: pageUrl, kind, title: parsed.title, headings: headings.slice(0, 30), quotes: quotes.slice(0, 8), text: parsed.bodyText, images: parsed.images, fonts: parsed.fonts, styleLinks: styleLinks.slice(0, 12), ld }
 }
 
 export interface BrandProfile {
@@ -157,6 +226,8 @@ export interface BrandProfile {
   offerings: string[]
   testimonials: string[]
   images: string[]
+  /** Details the site declares about itself in structured data: social profiles, phone, email, address, founding year. */
+  org: OrgFacts
   /** Which parts were reported by the site and which were inferred. */
   inferred: string[]
   /** True when the home page is mostly an empty JavaScript shell, so only part of the site could be read. */
@@ -238,12 +309,20 @@ export function buildBrandProfile(pages: PageFacts[], cssFonts: string[] = [], j
   const tone = inferTone(copy)
   const about = pages.find((p) => p.kind === 'about')
   const aboutText = about ? about.text.slice(0, 600) : ''
-  const offerings = [...new Set(pages.filter((p) => p.kind === 'products' || p.kind === 'services').flatMap((p) => p.headings))].slice(0, MAX_OFFERINGS)
-  const testimonials = [...new Set(pages.flatMap((p) => p.quotes))].slice(0, MAX_TESTIMONIALS)
+  const ldOf = (p: PageFacts): LdFacts => p.ld || { offerings: [], testimonials: [], org: { socials: [], phone: '', email: '', address: '', foundedYear: '' } }
+  const offerings = [...new Set([...pages.flatMap((p) => ldOf(p).offerings), ...pages.filter((p) => p.kind === 'products' || p.kind === 'services').flatMap((p) => p.headings)])].slice(0, MAX_OFFERINGS)
+  const testimonials = [...new Set([...pages.flatMap((p) => ldOf(p).testimonials), ...pages.flatMap((p) => p.quotes)])].slice(0, MAX_TESTIMONIALS)
+  const org: OrgFacts = { socials: [], phone: '', email: '', address: '', foundedYear: '' }
+  for (const p of pages) {
+    const o = ldOf(p).org
+    for (const u of o.socials) if (!org.socials.includes(u)) org.socials.push(u)
+    org.phone ||= o.phone; org.email ||= o.email; org.address ||= o.address; org.foundedYear ||= o.foundedYear
+  }
+  org.socials = org.socials.slice(0, 8)
   const images = [...new Set(pages.flatMap((p) => p.images))].slice(0, MAX_IMAGES)
   return {
     pages: pages.map((p) => ({ url: p.url, kind: p.kind, title: p.title })),
-    fonts, ...tone, aboutText, offerings, testimonials, images,
+    fonts, ...tone, aboutText, offerings, testimonials, images, org,
     inferred: tone.toneOfVoice.length ? ['toneOfVoice', 'brandPersonality'] : [],
     jsRendered,
   }

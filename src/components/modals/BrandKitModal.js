@@ -8,6 +8,7 @@
 import {
   BRAND_TARGETS, buildBrandKit, saveBrandKit, discoverBrand, scanAndSaveBrandKit, makeBrandProject, buildBrandBrief,
 } from '../../lib/brandKit.js';
+import { putBrandKit } from '../../lib/brandKitStore.js';
 
 const FIELD = 'w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-sm placeholder:text-muted focus:outline-none focus:border-primary/50';
 const BTN = 'whitespace-nowrap rounded-xl border border-white/20 px-4 py-2 text-xs font-bold uppercase tracking-wide text-white disabled:opacity-50';
@@ -40,6 +41,7 @@ export function openBrandKitModal({ url = '' } = {}) {
     input: null, // { research, assets } from discovery
     name: '', offer: '', cta: '',
     excluded: new Set(),
+    lists: null, // editable tone / offers chips; null = whatever the site gave
     colors: null, // the person's own palette edits; null = whatever the site gave
     status: 'idle', // idle | finding
     error: '',
@@ -73,8 +75,15 @@ export function openBrandKitModal({ url = '' } = {}) {
       client: { businessName: state.name, offer: state.offer, callToAction: state.cta, website: state.input.research.canonicalUrl },
       assets,
     });
+    if (kit && state.lists) { kit.toneOfVoice = state.lists.toneOfVoice; kit.offerings = state.lists.offerings; }
     if (kit && state.colors) { kit.primaryColors = state.colors.slice(0, 2); kit.secondaryColors = state.colors.slice(2, 6); }
     return kit;
+  };
+
+  // saveBrandKit ignores empty lists when merging, so write the edited lists back explicitly (lets "remove all" stick).
+  const persist = (kit) => {
+    const saved = saveBrandKit(kit);
+    return saved && state.lists ? putBrandKit({ ...saved, toneOfVoice: state.lists.toneOfVoice, offerings: state.lists.offerings }) : saved;
   };
 
   async function find() {
@@ -88,7 +97,7 @@ export function openBrandKitModal({ url = '' } = {}) {
       state.scan = { status: 'idle', message: '' };
       const probe = buildBrandKit({ research: state.input.research, client: {}, assets: state.input.assets });
       state.name = probe?.brandName || '';
-      state.offer = ''; state.cta = '';
+      state.offer = ''; state.cta = ''; state.lists = null;
     } catch (e) {
       state.error = e?.message || 'Could not find that brand';
     }
@@ -102,6 +111,7 @@ export function openBrandKitModal({ url = '' } = {}) {
     state.scan = { status: 'scanning', message: '' };
     render();
     try {
+      state.lists = null; // re-seed the editable lists from what the scan found
       state.saved = await scanAndSaveBrandKit(kit);
       const n = (state.saved.scannedPages || []).length;
       const thin = state.saved.jsRendered ? ' — this site draws its pages with JavaScript, so we could only read its shell. Add the details by hand.' : '';
@@ -116,7 +126,7 @@ export function openBrandKitModal({ url = '' } = {}) {
     const kit = currentKit();
     if (!kit) return;
     try {
-      state.saved = saveBrandKit(kit);
+      state.saved = persist(kit);
       state.error = '';
     } catch (e) {
       state.error = e?.message || "Couldn't save your Brand Kit.";
@@ -129,7 +139,7 @@ export function openBrandKitModal({ url = '' } = {}) {
     if (!kit) return;
     let brand;
     try {
-      brand = saveBrandKit(kit);
+      brand = persist(kit);
     } catch (e) {
       state.error = e?.message || "Couldn't save your Brand Kit.";
       render();
@@ -288,12 +298,48 @@ export function openBrandKitModal({ url = '' } = {}) {
       found.appendChild(block);
     }
 
-    // Deep-scan results
+    // Deep-scan results: tone and offers are editable chips; the rest is read-only.
+    if (!state.lists) state.lists = { toneOfVoice: [...(shown.toneOfVoice || [])], offerings: [...(shown.offerings || [])] };
+    const chipEditor = (label, key, note, placeholder) => {
+      const list = state.lists[key];
+      const wrap = el('div', 'flex flex-col gap-1');
+      wrap.setAttribute('data-testid', `brand-kit-${key}`);
+      wrap.appendChild(el('span', LABEL, note ? `${label} ${note}` : label));
+      const row = el('div', 'flex flex-wrap items-center gap-1.5');
+      list.forEach((t, i) => {
+        const chip = el('button', 'inline-flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-xs text-white hover:border-red-400/60', t);
+        chip.type = 'button'; chip.title = 'Click to remove'; chip.setAttribute('aria-label', `Remove ${t}`);
+        chip.appendChild(el('span', 'text-muted', '✕'));
+        chip.addEventListener('click', () => { list.splice(i, 1); render(); });
+        row.appendChild(chip);
+      });
+      if (list.length < 8) {
+        const add = el('input', 'w-40 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-xs text-white placeholder:text-muted');
+        add.type = 'text'; add.maxLength = 60; add.placeholder = placeholder; add.setAttribute('aria-label', `Add to ${label}`);
+        add.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          const v = add.value.trim();
+          if (v && !list.some((x) => x.toLowerCase() === v.toLowerCase())) { list.push(v); render(); }
+        });
+        row.appendChild(add);
+      }
+      wrap.appendChild(row);
+      return wrap;
+    };
+    found.appendChild(chipEditor('Tone', 'toneOfVoice', shown.inferredFields?.includes('toneOfVoice') ? '(inferred from the site’s wording)' : '', 'e.g. friendly'));
+    found.appendChild(chipEditor('Offers', 'offerings', '', 'e.g. Drain cleaning'));
+
+    const org = shown.org || {};
+    const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
     const lines = [
       shown.fonts?.length && ['Fonts', shown.fonts.slice(0, 3).join(', ')],
-      shown.toneOfVoice?.length && ['Tone', `${shown.toneOfVoice.join(', ')} (inferred from the site's wording)`],
-      shown.offerings?.length && ['Offers', shown.offerings.slice(0, 5).join(', ')],
       shown.testimonials?.length && ['Customer quote', `“${shown.testimonials[0].slice(0, 140)}”`],
+      org.socials?.length && ['Found on site — social', org.socials.map(host).filter(Boolean).join(', ')],
+      org.phone && ['Found on site — phone', org.phone],
+      org.email && ['Found on site — email', org.email],
+      org.address && ['Found on site — address', org.address],
+      org.foundedYear && ['Found on site — founded', org.foundedYear],
     ].filter(Boolean);
     if (lines.length) {
       const prof = el('div', 'text-xs text-secondary leading-relaxed');

@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from 'vitest'
 vi.mock('../discoverAssets', () => ({ fetchPageWithFinalUrl: vi.fn(), fetchStylesheet: vi.fn(async () => null), fetchTextFile: vi.fn(async () => ({ status: 404, body: '' })) }))
 
 import { fetchPageWithFinalUrl, fetchStylesheet } from '../discoverAssets'
-import { pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
+import { extractJsonLdFacts, pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
 
 const HOME = `<html><head><title>Acme Plumbing | Austin</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400&family=Lora" rel="stylesheet">
@@ -144,5 +144,33 @@ describe('real-world cleanup', () => {
     const profile = await crawlBrandSite('https://shop.example/', Date.now() + 5000)
     expect(profile!.fonts).toEqual(['Brand Serif', 'Open Sans'])
     expect(fetchStylesheet).toHaveBeenCalledWith('https://shop.example/themes/site.css', expect.any(Number))
+  })
+})
+
+
+describe('extractJsonLdFacts', () => {
+  const ld = (o: unknown) => `<html><head><script type="application/ld+json">${JSON.stringify(o)}</script></head><body></body></html>`
+  it('reads offerings, reviews and organisation details from the site\'s own JSON-LD', () => {
+    const f = extractJsonLdFacts(ld({ '@graph': [
+      { '@type': 'Organization', name: 'Acme', telephone: '+1 512 555 0100', email: 'mailto:hi@acme.com', foundingDate: '2009-04-01',
+        address: { streetAddress: '1 Main St', addressLocality: 'Austin', addressRegion: 'TX' },
+        sameAs: ['https://www.instagram.com/acme', 'https://acme.com/blog', 'javascript:alert(1)'] },
+      { '@type': 'Service', name: 'Drain cleaning' },
+      { '@type': 'Product', name: 'Pipe kit', review: { '@type': 'Review', author: { name: 'Sam' }, reviewBody: 'They fixed our leak in under an hour and cleaned up after.' } },
+    ] }))
+    expect(f.offerings).toEqual(['Drain cleaning', 'Pipe kit'])
+    expect(f.testimonials[0]).toMatch(/fixed our leak.*— Sam/)
+    expect(f.org).toEqual({ socials: ['https://www.instagram.com/acme'], phone: '+1 512 555 0100', email: 'hi@acme.com', address: '1 Main St, Austin, TX', foundedYear: '2009' })
+  })
+  it('ignores invalid JSON-LD and business self-talk', () => {
+    expect(extractJsonLdFacts('<script type="application/ld+json">{nope</script>').offerings).toEqual([])
+    const f = extractJsonLdFacts(ld({ '@type': 'Review', reviewBody: 'We believe in doing the best job for every customer.' }))
+    expect(f.testimonials).toEqual([])
+  })
+  it('flows into the profile', () => {
+    const page = ld({ '@type': 'Organization', sameAs: ['https://x.com/acme'], telephone: '123' })
+    const profile = buildBrandProfile([extractPageFacts(page, 'https://acme.com/', 'home')])
+    expect(profile.org.socials).toEqual(['https://x.com/acme'])
+    expect(profile.org.phone).toBe('123')
   })
 })

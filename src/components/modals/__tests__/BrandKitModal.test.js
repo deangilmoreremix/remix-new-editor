@@ -86,7 +86,9 @@ describe('Brand Kit modal', () => {
     q('brand-kit-scan').click();
     await flush();
     expect(q('brand-kit-profile').textContent).toContain('Playfair Display');
-    expect(q('brand-kit-profile').textContent).toContain('inferred');
+    expect(q('brand-kit-toneOfVoice').textContent).toContain('friendly');
+    expect(q('brand-kit-toneOfVoice').textContent).toContain('inferred');
+    expect(q('brand-kit-profile').textContent).toContain('Playfair Display');
     expect(document.body.textContent).toContain('Read 1 page');
 
     q('brand-kit-save').click();
@@ -196,5 +198,30 @@ describe('Find My Brand page', () => {
     for (let i = 0; i < 20 && !q('brand-kit-modal'); i++) await new Promise((r) => setTimeout(r, 10));
     expect(q('brand-kit-modal')).not.toBeNull();
     expect(fs.readFileSync('src/components/FindMyBrandPage.js', 'utf8')).not.toContain('features/personalization');
+  });
+
+  it('lets you edit tone and offers, and shows what the site declared about itself', async () => {
+    fetch.mockImplementation(async (u) => (String(u).includes('/api/brand-kit')
+      ? { ok: true, status: 200, json: async () => ({ ok: true, profile: { ...PROFILE, org: { socials: ['https://www.instagram.com/bluebird'], phone: '555-0100', email: 'hi@bluebird-bakery.com', address: '1 Main St, Austin', foundedYear: '2012' } } }) }
+      : { ok: true, status: 200, json: async () => DISCOVERY }));
+    close = openBrandKitModal();
+    await findBrand();
+    q('brand-kit-scan').click();
+    await vi.waitFor(() => expect(q('brand-kit-toneOfVoice')).not.toBeNull());
+    await vi.waitFor(() => expect(q('brand-kit-profile').textContent).toContain('instagram.com'));
+    expect(q('brand-kit-profile').textContent).toContain('555-0100');
+    const offers = q('brand-kit-offerings');
+    expect(offers.textContent).toContain('Sourdough loaf');
+    const add = offers.querySelector('input');
+    add.value = 'Birthday cakes';
+    add.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(q('brand-kit-offerings').textContent).toContain('Birthday cakes');
+    q('brand-kit-toneOfVoice').querySelector('button').click(); // remove "friendly"
+    expect(q('brand-kit-toneOfVoice').textContent).not.toContain('friendly');
+    q('brand-kit-save').click();
+    const kit = JSON.parse(localStorage.getItem('sv_brand_kits'))[0];
+    expect(kit.offerings).toContain('Birthday cakes');
+    expect(kit.toneOfVoice).toEqual([]);
+    expect(kit.org.phone).toBe('555-0100');
   });
 });

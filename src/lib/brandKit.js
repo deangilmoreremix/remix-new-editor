@@ -221,6 +221,19 @@ export const makeBrandAd = (brand, options = {}) => makeBrandProject(brand, 'vid
 const unionList = (a, b, max) => [...new Set([...(a || []), ...(b || [])].filter(Boolean))].slice(0, max);
 
 /** Pure: fold a deep-scan profile (from /api/brand-kit) into a brand record. Empty results never wipe what is there. */
+/** Public details the site declares about itself (socials, phone, email, address); anything unsafe is dropped. */
+function cleanOrg(o) {
+  if (!o || typeof o !== 'object') return null;
+  const out = {
+    socials: (Array.isArray(o.socials) ? o.socials : []).map(httpUrl).filter(Boolean).slice(0, 8),
+    phone: str(o.phone).slice(0, 30),
+    email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str(o.email)) ? str(o.email).slice(0, 80) : '',
+    address: str(o.address).slice(0, 160),
+    foundedYear: /^\d{4}$/.test(str(o.foundedYear)) ? str(o.foundedYear) : '',
+  };
+  return out.socials.length || out.phone || out.email || out.address || out.foundedYear ? out : null;
+}
+
 export function mergeBrandProfile(brand, profile) {
   if (!brand || !profile) return brand;
   const pick = (cur, next) => (Array.isArray(next) && next.length ? next : cur);
@@ -236,6 +249,7 @@ export function mergeBrandProfile(brand, profile) {
     scannedPages: Array.isArray(profile.pages) ? profile.pages.map((p) => ({ url: p.url, kind: p.kind })) : brand.scannedPages,
     inferredFields: Array.isArray(profile.inferred) ? profile.inferred : brand.inferredFields || [],
     jsRendered: profile.jsRendered === true,
+    org: cleanOrg(profile.org) || brand.org,
     deepScannedAt: new Date().toISOString(),
   };
 }
