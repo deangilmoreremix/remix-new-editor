@@ -34,6 +34,12 @@ export interface MediaViewerEmbedProps {
    * "Sign in to save this frame"), or return a string to show as the success message. The handler can change between renders without restarting the viewer.
    */
   onUseFrame?: (frame: EmbedFrame) => void | string | Promise<void | string>
+  /** A data-testid for the <video>/<audio> element, so a host's tests and analytics can keep finding it. */
+  mediaTestId?: string
+  /** Extra attributes for the media element (for example a data-template-id a host's tests read). */
+  mediaAttrs?: Record<string, string>
+  /** Called when the media fails to load, so the host can show its own fallback (poster, retry). */
+  onMediaError?: () => void
   className?: string
   ariaLabel?: string
 }
@@ -43,7 +49,7 @@ export interface MediaViewerEmbedProps {
  * per source and torn down on unmount (React never re-renders its inside).
  */
 export function MediaViewerEmbed({
-  src, type = 'video', poster, autoplay = false, loop = false, compact = true, maxHeight = '50vh', mediaKey, mediaClass, remember = false, chapters, transcript, shareUrl, onUseFrame, className, ariaLabel = 'Video viewer',
+  src, type = 'video', poster, autoplay = false, loop = false, compact = true, maxHeight = '50vh', mediaKey, mediaClass, remember = false, chapters, transcript, shareUrl, onUseFrame, mediaTestId, mediaAttrs, onMediaError, className, ariaLabel = 'Video viewer',
 }: MediaViewerEmbedProps): React.JSX.Element {
   const host = useRef<HTMLDivElement>(null)
   const viewerRef = useRef<EmbeddedMediaViewer | null>(null)
@@ -53,6 +59,9 @@ export function MediaViewerEmbed({
   const useFrameRef = useRef(onUseFrame)
   useFrameRef.current = onUseFrame
   const hasUseFrame = !!onUseFrame
+  const mediaErrorRef = useRef(onMediaError)
+  mediaErrorRef.current = onMediaError
+  const attrsKey = mediaAttrs ? JSON.stringify(mediaAttrs) : ''
   // Arrays are compared by content, not identity, for the same reason.
   const chaptersKey = chapters && chapters.length ? JSON.stringify(chapters) : ''
   const transcriptKey = transcript && transcript.lines?.length ? JSON.stringify(transcript) : ''
@@ -68,10 +77,15 @@ export function MediaViewerEmbed({
     })
     viewer.mount(el)
     viewerRef.current = viewer
-    return () => { viewerRef.current = null; viewer.unmount() }
+    const media = el.querySelector('video, audio')
+    if (mediaTestId) media?.setAttribute('data-testid', mediaTestId)
+    if (attrsKey) for (const [k, v] of Object.entries(JSON.parse(attrsKey) as Record<string, string>)) media?.setAttribute(k, v)
+    const onError = () => mediaErrorRef.current?.()
+    media?.addEventListener('error', onError)
+    return () => { media?.removeEventListener('error', onError); viewerRef.current = null; viewer.unmount() }
     // chapters/transcript are tracked through their content keys on purpose
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [src, type, poster, autoplay, loop, compact, mediaKey, mediaClass, remember, chaptersKey, transcriptKey, hasUseFrame])
+  }, [src, type, poster, autoplay, loop, compact, mediaKey, mediaClass, remember, chaptersKey, transcriptKey, hasUseFrame, mediaTestId, attrsKey])
   // A link that arrives (or changes) after the viewer is open is applied in place, so playback is never restarted.
   useEffect(() => { viewerRef.current?.setShareUrl?.(shareUrl || null) }, [shareUrl])
   return <div ref={host} className={className} role="region" aria-label={ariaLabel} style={{ ['--pm-max-h' as string]: maxHeight }} />

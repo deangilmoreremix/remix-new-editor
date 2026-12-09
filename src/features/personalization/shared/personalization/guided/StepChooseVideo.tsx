@@ -42,6 +42,7 @@ import type { VideoDemo } from '@ohb/data/types'
 import type { SharedMediaEntry } from '../types'
 import type { PreviewVideoRef } from '../preview/types'
 import { VideoCheckPanel } from './SmartTools'
+import { MediaViewerEmbed } from '../../../../../components/modals/MediaViewerEmbed'
 
 function isVideoUrl(url: string | null | undefined): boolean {
   if (!url || url.startsWith('blob:')) return false
@@ -898,7 +899,7 @@ function DemoCardPlayer({
 }: {
   demo: DemoLibraryEntry
 }): React.JSX.Element {
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
   // Bumped by the Retry button to force a fresh <video> mount (a failed
   // media load is not retried by the browser on its own).
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -906,22 +907,12 @@ function DemoCardPlayer({
   const [metadataSlow, setMetadataSlow] = useState(false)
 
   useEffect(() => {
-    const el = videoRef.current
-    if (!el) return
-    // `muted` already allows autoplay in every modern browser; this explicit
-    // call is the fallback for the cases where the browser still refuses
-    // (reduced data mode, backgrounded tab on first paint).
-    const attempt = el.play()
-    if (attempt && typeof attempt.catch === 'function') attempt.catch(() => {})
-  }, [demo.videoSrc, loadAttempt])
-
-  useEffect(() => {
     // Every (re)mount starts clean: a demo change or a Retry re-arms the
     // slow-metadata watch below.
     setPlaybackFailed(false)
     setMetadataSlow(false)
     const timer = window.setTimeout(() => {
-      const el = videoRef.current
+      const el = wrapRef.current?.querySelector('video')
       if (el && el.readyState < HTMLMediaElement.HAVE_METADATA && !el.error) setMetadataSlow(true)
     }, DEMO_PLAYER_METADATA_GRACE_MS)
     return () => window.clearTimeout(timer)
@@ -956,27 +947,22 @@ function DemoCardPlayer({
   }
 
   return (
-    <div>
-      <video
-        // The inner key re-mounts the element (and thus reloads the clip)
-        // without disturbing the parent-mounted player lifecycle.
-        key={`demo-player-clip-${demo.videoSrc}-${loadAttempt}`}
-        ref={videoRef}
-        data-testid="demo-player"
-        src={demo.videoSrc}
-        poster={demo.posterSrc}
-        muted
-        playsInline
-        loop
-        autoPlay
-        controls
-        // Clicking the native controls must not re-trigger the card selection.
-        onClick={(event) => event.stopPropagation()}
-        onError={() => setPlaybackFailed(true)}
-        onLoadedMetadata={() => setMetadataSlow(false)}
-        onCanPlay={() => setMetadataSlow(false)}
-        style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'contain', maxHeight: 340, borderRadius: 8, display: 'block', background: '#000' }}
-      />
+    <div ref={wrapRef}>
+      {/* The same advanced viewer as every other video here (picture, sound, captions, zoom, capture), all in the browser. */}
+      <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+        <MediaViewerEmbed
+          // The key re-mounts the viewer (and thus reloads the clip) on a demo change or a Retry.
+          key={`demo-player-clip-${demo.videoSrc}-${loadAttempt}`}
+          src={demo.videoSrc}
+          poster={demo.posterSrc}
+          autoplay
+          loop
+          maxHeight="340px"
+          mediaTestId="demo-player"
+          ariaLabel={`${demo.title || 'Demo'} video`}
+          onMediaError={() => setPlaybackFailed(true)}
+        />
+      </div>
       {metadataSlow && (
         <span style={{ color: C.muted2, fontSize: 10, marginTop: 4, display: 'block' }}>Still loading…</span>
       )}
