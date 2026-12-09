@@ -6,7 +6,7 @@
 // Changed: the panel is real content, [clip 1 | export screenshot | clip 2] (9:16 result clips, lime frames), panel width 2221 (demo 3000) so slide 150 -> -330 and
 // head -360 -> 2400 over the same 132f; purple -> lime; after the sweep the mask lifts over 20f so the finished result stays readable (still >= 55f).
 import React from 'react';
-import { OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
+import { Loop, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from 'remotion';
 import { BRAND } from '../../../beat';
 import { Grid, ResultPill, FILL, F, RESULTS, Shot } from './common';
 
@@ -19,7 +19,7 @@ const clamp = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as 
 
 const Clip: React.FC<{ name: string; x: number; from: number }> = ({ name, x, from }) => (
   <div style={{ position: 'absolute', left: x, top: 0, width: CW, height: PH, borderRadius: 18, overflow: 'hidden', boxShadow: `0 0 0 3px ${BRAND.lime}, 0 18px 50px rgba(0,0,0,.7)` }}>
-    <Sequence from={from}><OffthreadVideo src={staticFile(`results/${name}.mp4`)} muted loop style={{ width: CW, height: PH, objectFit: 'cover' }} /></Sequence>
+    <Sequence from={from}><Loop durationInFrames={150}><OffthreadVideo src={staticFile(`results/${name}.mp4`)} muted style={{ width: CW, height: PH, objectFit: 'cover' }} /></Loop></Sequence>
   </div>
 );
 

@@ -14,8 +14,9 @@ export const ease = (f: number, a: number, b: number, e = Easing.out(Easing.cubi
 /**
  * Patches in screenshot CSS px (1440x900) that cover leftovers of the masking pass. Filled in after the QA stills.
  */
-type Patch = { x: number; y: number; w: number; h: number; c: string };
-export const PATCHES: Record<string, Patch[]> = {};
+type Patch = { x: number; y: number; w: number; h: number; sy: number };
+/** overview: near-black label patch left of the headline box (css 138..190 x 376..390) -> covered with the clean canvas texture from 28px above. */
+export const PATCHES: Record<string, Patch[]> = { overview: [{ x: 137, y: 375, w: 54, h: 16, sy: 347 }] };
 
 /** Real crop of a screenshot: css rect (x,y,w,h) drawn into an output box of ow x oh px. Out-of-image area is near-black. */
 export const Crop: React.FC<{ file: string; x: number; y: number; w: number; h: number; ow: number; oh?: number; radius?: number; style?: React.CSSProperties }> = ({ file, x, y, w, h, ow, oh, radius = 0, style }) => {
@@ -25,7 +26,11 @@ export const Crop: React.FC<{ file: string; x: number; y: number; w: number; h: 
     <div style={{ position: 'relative', width: ow, height: H, overflow: 'hidden', borderRadius: radius, background: '#050607', flex: 'none', ...style }}>
       <div style={{ position: 'absolute', left: -x * s, top: -y * s, width: 1440 * s, height: 900 * s }}>
         <GuideImg studio={ID} file={file} style={{ position: 'absolute', left: 0, top: 0, width: 1440 * s, height: 900 * s, maxWidth: 'none' }} />
-        {(PATCHES[file] ?? []).map((p, i) => <div key={i} style={{ position: 'absolute', left: p.x * s, top: p.y * s, width: p.w * s, height: p.h * s, background: p.c }} />)}
+        {(PATCHES[file] ?? []).map((p, i) => (
+          <div key={i} style={{ position: 'absolute', left: p.x * s, top: p.y * s, width: p.w * s, height: p.h * s, overflow: 'hidden' }}>
+            <GuideImg studio={ID} file={file} style={{ position: 'absolute', left: -p.x * s, top: -p.sy * s, width: 1440 * s, height: 900 * s, maxWidth: 'none' }} />
+          </div>
+        ))}
       </div>
     </div>
   );
