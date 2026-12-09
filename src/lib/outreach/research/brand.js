@@ -76,3 +76,28 @@ export const withPermission = (approved, id, allowed) => {
   if (allowed) next[id] = true; else delete next[id];
   return next;
 };
+
+// ---------------------------------------------------------------- reusable brand profiles (VO-B11)
+const BRAND_KEYS = ['color', 'slogan', 'headline', 'description', 'tone'];
+const hex6 = /^#[0-9a-f]{6}$/i;
+const httpsOnly = (u) => { try { const x = new URL(String(u || '')); return x.protocol === 'https:' && !x.username && !x.password ? x.toString() : ''; } catch { return ''; } };
+
+/** A named brand setup made ONLY from what you typed or approved for this prospect (never from an unreviewed scan result). */
+export function brandProfileFrom(rec, name) {
+  const o = rec?.overrides || {}; const n = String(name || '').replace(/[\p{Cc}<>]/gu, ' ').trim().slice(0, 60);
+  if (!n) return null;
+  const values = {};
+  for (const k of BRAND_KEYS) { const v = String(o[k] || '').replace(/[\p{Cc}<>]/gu, ' ').trim().slice(0, k === 'description' ? 400 : 160); if (v && (k !== 'color' || hex6.test(v))) values[k] = k === 'color' ? v.toLowerCase() : v; }
+  const logo = httpsOnly(o.logo || rec?.approved?.logo); if (logo) values.logo = logo;
+  return Object.keys(values).length ? { name: n, values } : null;
+}
+export const saveBrandProfile = (list, profile) => (profile ? [profile, ...(Array.isArray(list) ? list : []).filter((p) => p && p.name.toLowerCase() !== profile.name.toLowerCase())].slice(0, 30) : (Array.isArray(list) ? list : []));
+export const removeBrandProfile = (list, name) => (Array.isArray(list) ? list : []).filter((p) => p && p.name !== name);
+/** The overrides to write on a prospect when a saved brand is applied (re-checked every time, as stored data is not trusted). */
+export function brandOverridesFrom(profile) {
+  const out = {}; const v = profile?.values || {};
+  if (hex6.test(String(v.color || ''))) out.color = String(v.color).toLowerCase();
+  for (const k of ['slogan', 'headline', 'description', 'tone']) { const t = String(v[k] || '').replace(/[\p{Cc}<>]/gu, ' ').trim().slice(0, k === 'description' ? 400 : 160); if (t) out[k] = t; }
+  const logo = httpsOnly(v.logo); if (logo) out.logo = logo;
+  return out;
+}

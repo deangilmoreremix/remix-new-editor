@@ -78,7 +78,33 @@ export const SCRIPT_TEMPLATES = Object.freeze({
   industry: { id: 'industry', label: 'Industry', text: 'Hi {{firstName}}, I made this short video for {{company}}. I work with {{industry}} businesses.' },
   location: { id: 'location', label: 'Location', text: 'Hi {{firstName}}, I made this short video for {{company}}. I put it together with your {{city}} customers in mind.' },
   offer: { id: 'offer', label: 'Offer', text: 'Hi {{firstName}}, I made this short video for {{company}}. I saw you are running {{offer}} and thought a video could help people notice it.' },
+  // Reviewed starting points by kind of business. They name no result and make no claim about the recipient; a line that needs a missing detail is left out.
+  trades: { id: 'trades', label: 'Trades and home services', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video of a finished job can show homeowners in {{city}} what working with you looks like.' },
+  food: { id: 'food', label: 'Restaurants and food', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video can show people in {{city}} the food and the room before they visit.' },
+  property: { id: 'property', label: 'Property and real estate', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short walk-through video can help people in {{city}} get a feel for a place before they visit.' },
+  professional: { id: 'professional', label: 'Professional services', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video introduction can help new clients get to know the people behind {{company}}.' },
+  health: { id: 'health', label: 'Health and clinics', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short, friendly video can help new patients know what to expect before their first visit.' },
+  retail: { id: 'retail', label: 'Shops and retail', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video can show shoppers in {{city}} what is on your shelves right now.' },
+  fitness: { id: 'fitness', label: 'Fitness and wellness', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video can help people in {{city}} picture a first class with you.' },
+  beauty: { id: 'beauty', label: 'Salons and beauty', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video can show new clients in {{city}} the space and the work.' },
+  auto: { id: 'auto', label: 'Automotive', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video can show drivers in {{city}} how your team looks after a car.' },
+  education: { id: 'education', label: 'Education and training', text: 'Hi {{firstName}}, I made this short video for {{company}}. A short video can help people see what a course with you is like before they sign up.' },
 });
+
+/** Which reviewed script suits an industry you approved (a word in the industry text). Returns a template id or ''. Never guesses from the business name. */
+const INDUSTRY_WORDS = [
+  ['trades', /plumb|electric|hvac|heating|cooling|roof|landscap|paint|carpent|contractor|cleaning|pest|handyman|remodel|construction/i],
+  ['food', /restaurant|cafe|caf\u00e9|coffee|bakery|catering|bar\b|pizza|food|diner|bistro/i],
+  ['property', /real estate|realtor|property|estate agent|letting|mortgage/i],
+  ['professional', /law|attorney|legal|account|bookkeep|consult|financ|insurance|architect|agency/i],
+  ['health', /dental|dentist|clinic|medical|doctor|physio|therap|chiropract|health|veterin/i],
+  ['retail', /shop|store|retail|boutique|florist|jewel|furniture/i],
+  ['fitness', /gym|fitness|yoga|pilates|personal train|wellness|martial/i],
+  ['beauty', /salon|barber|beauty|spa\b|nail|hair|makeup/i],
+  ['auto', /auto|car\b|mechanic|tyre|tire|garage|body shop|dealership/i],
+  ['education', /school|tutor|training|academy|course|college|education|lesson/i],
+];
+export const suggestScriptId = (industry) => { const t = String(industry || ''); if (!t.trim()) return ''; const hit = INDUSTRY_WORDS.find(([, re]) => re.test(t)); return hit ? hit[0] : ''; };
 export const CLOSINGS = Object.freeze([
   { id: 'simple', text: 'If it is useful, reply to this and we can talk it through.' },
   { id: 'book', text: 'If you would like to talk it through, you can pick a time below.' },

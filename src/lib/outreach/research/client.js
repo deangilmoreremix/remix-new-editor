@@ -3,7 +3,7 @@
 // The browser side of the SAME discovery service the personalization modal uses (/api/personalization/discover-assets). No second backend.
 // Start a job, read its status, cancel it. Polling backs off, never invents a percentage (progress is only the page count the service reports),
 // and a lost connection is reported as "can be resumed", not as a failure, because the job may still be running.
-import { normalizeBeam, normalizeEnrichment, mergeProfiles, hostOf } from './profile.js';
+import { normalizeBeam, normalizeEnrichment, mergeProfiles, hostOf, safeUrl } from './profile.js';
 
 export const ENDPOINT = '/api/personalization/discover-assets';
 export const POLL_STEPS_MS = Object.freeze([1000, 2000, 4000, 6000, 8000, 10000]);
@@ -72,7 +72,34 @@ export function createResearchClient({ fetchImpl = globalThis.fetch?.bind(global
     }
   }
 
-  return { start, status, cancel, follow };
+  /**
+   * The existing quick enrichment route (emails, phones, social pages, addresses, which pages were read). Best effort: any failure returns null and the
+   * research carries on without it. Same route and rules as the personalization modal; nothing new on the server.
+   */
+  async function enrich(website, { signal } = {}) {
+    try {
+      const res = await fetchImpl('/api/personalization/enrich-business', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal, body: JSON.stringify({ websiteUrl: website }) });
+      if (!res.ok) return null;
+      const body = await json(res); const row = Array.isArray(body?.results) ? body.results.find((x) => x?.ok && x.enrichment) : null;
+      return row ? normalizeEnrichment({ website, ...row.enrichment }) : null;
+    } catch { return null; }
+  }
+
+  /**
+   * The existing website finder (a free check that a guessed page really belongs to the business). Returns { website, confidence, evidence } or null when it
+   * found nothing or failed. The caller must show it to the user: a guess is never written to a contact by itself.
+   */
+  async function resolveWebsite({ name, city = '', email = '' } = {}, { signal } = {}) {
+    if (!String(name || '').trim()) return null;
+    try {
+      const res = await fetchImpl('/api/personalization/resolve-website', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal, body: JSON.stringify({ name: String(name).slice(0, 200), ...(city ? { city: String(city).slice(0, 120) } : {}), ...(email ? { email: String(email).slice(0, 200) } : {}) }) });
+      if (!res.ok) return null;
+      const body = await json(res); const site = safeUrl(body?.website);
+      return body?.ok && site ? { website: site, confidence: Number.isFinite(body.confidence) ? body.confidence : null, evidence: (Array.isArray(body.evidence) ? body.evidence : [body.evidence]).filter(Boolean).map((e) => String(e).slice(0, 160)).slice(0, 4) } : null;
+    } catch { return null; }
+  }
+
+  return { start, status, cancel, follow, enrich, resolveWebsite };
 }
 
 /**

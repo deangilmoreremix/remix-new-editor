@@ -81,6 +81,7 @@ export function sourced(value, { sourceUrl, method, discoveredAt, confidence, in
 export const emptyProfile = (website = '') => ({
   schemaVersion: PROFILE_SCHEMA, website: safeUrl(website) || '', businessName: null, locations: [], contacts: [],
   brand: { logos: [], colors: [], fonts: [], messaging: [] }, products: [], services: [], offers: [], testimonials: [], videos: [],
+  faqs: [], jobs: [], menuItems: [], listings: [], credentials: [],
   pages: [], assets: [], coverage: { visited: [], skipped: [], incomplete: true, known: false },
 });
 
@@ -156,6 +157,12 @@ export function normalizeBeam(resp, { website = '', now = new Date().toISOString
   p.services = keep((bp.services || []).map(offering));
   p.testimonials = keep((bp.testimonials || []).map((t) => (!cleanText(t?.text, 400) ? null : m({ quote: cleanText(t.text, 400), attribution: cleanText(t.author, 80) || undefined, permission: 'unknown' }, t.source_url, undefined, t.confidence))));
   p.videos = keep((bp.videos || []).map((u) => (safeUrl(u) ? m({ url: safeUrl(u) }, u) : null)));
+  // Read from a page's own structured data only (the worker never infers these). Each keeps the page it came from.
+  p.faqs = keep((bp.faqs || []).map((f) => (!cleanText(f?.question, 200) ? null : m({ question: cleanText(f.question, 200), answer: cleanText(f.answer, 400) || undefined }, f.source_url))));
+  p.jobs = keep((bp.jobs || []).map((j) => (!cleanText(j?.title, 160) ? null : m({ title: cleanText(j.title, 160), posted: cleanText(j.posted, 40) || undefined }, j.source_url))));
+  p.menuItems = keep((bp.menu_items || []).map(offering));
+  p.listings = keep((bp.listings || []).map(offering));
+  p.credentials = keep((bp.credentials || []).map((c) => (!cleanText(c?.text, 200) ? null : m({ kind: ['award', 'credential', 'membership', 'rating'].includes(c.kind) ? c.kind : 'other', text: cleanText(c.text, 200) }, c.source_url))));
   const b = bp.brand;
   if (b) {
     const bs = b.source_url;
@@ -177,7 +184,7 @@ export function mergeProfiles(a, b) {
   if (!a) return b; if (!b) return a;
   const out = emptyProfile(a.website || b.website);
   out.businessName = a.businessName || b.businessName;
-  for (const k of ['locations', 'contacts', 'products', 'services', 'offers', 'testimonials', 'videos', 'pages']) out[k] = union(a[k], b[k]);
+  for (const k of ['locations', 'contacts', 'products', 'services', 'offers', 'testimonials', 'videos', 'pages', 'faqs', 'jobs', 'menuItems', 'listings', 'credentials']) out[k] = union(a[k], b[k]);
   for (const k of ['logos', 'colors', 'fonts', 'messaging']) out.brand[k] = union(a.brand?.[k], b.brand?.[k]);
   out.assets = [...(a.assets || []), ...(b.assets || []).filter((y) => !(a.assets || []).some((x) => x.url === y.url))];
   const ca = a.coverage || {}; const cb = b.coverage || {};
@@ -193,7 +200,7 @@ export function validateProfile(p) {
   if (!p || typeof p !== 'object') return ['not an object'];
   if (p.schemaVersion !== PROFILE_SCHEMA) errs.push(`schemaVersion must be ${PROFILE_SCHEMA}`);
   if (p.website && !safeUrl(p.website)) errs.push('website is not a safe address');
-  const facts = [p.businessName, ...(p.locations || []), ...(p.contacts || []), ...(p.products || []), ...(p.services || []), ...(p.offers || []), ...(p.testimonials || []), ...(p.videos || []),
+  const facts = [p.businessName, ...(p.locations || []), ...(p.contacts || []), ...(p.products || []), ...(p.services || []), ...(p.offers || []), ...(p.testimonials || []), ...(p.videos || []), ...(p.faqs || []), ...(p.jobs || []), ...(p.menuItems || []), ...(p.listings || []), ...(p.credentials || []),
     ...(p.pages || []), ...(p.brand?.logos || []), ...(p.brand?.colors || []), ...(p.brand?.fonts || []), ...(p.brand?.messaging || [])].filter(Boolean);
   facts.forEach((f, i) => { if (!f.sourceUrl || !safeUrl(f.sourceUrl)) errs.push(`fact ${i} has no safe sourceUrl`); if (!f.method) errs.push(`fact ${i} has no method`); if (!f.discoveredAt) errs.push(`fact ${i} has no discoveredAt`); });
   (p.assets || []).forEach((a, i) => { if (!safeUrl(a.url)) errs.push(`asset ${i} has an unsafe url`); });

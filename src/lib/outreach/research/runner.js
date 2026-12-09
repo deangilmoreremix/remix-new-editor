@@ -46,7 +46,9 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
       for (const id of mine) set({ contactId: id, jobId, status: 'running' });
       const done = started.immediate ? { state: 'complete', body: started.immediate } : await client.follow(started.jobId || jobId, { signal: controller.signal, onUpdate: (u) => { for (const id of mine) set({ contactId: id, jobId, status: u.status === 'queued' ? 'running' : u.status, progress: { pagesDiscovered: u.pagesCrawled, pagesCompleted: u.pagesCrawled } }); } });
       if (done.state === 'complete') {
-        const { profile, degraded } = resultToProfile(done.body, { website, depth });
+        // Quick scans read the discovery service's images only; the existing quick enrichment route adds contact details and the pages it read (best effort).
+        const quick = depth === 'quick' && typeof client.enrich === 'function' ? await Promise.resolve().then(() => client.enrich(website, { signal: controller.signal })).catch(() => null) : null;
+        const { profile, degraded } = resultToProfile(done.body, { website, depth, quick });
         const entry = { website, depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded };
         const before = cache.get(identity)?.profile;
         remember(identity, entry);

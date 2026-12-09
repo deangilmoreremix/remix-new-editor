@@ -76,6 +76,7 @@
     "Recorder: Even out my voice, Camera quality, Float controls and Float over other windows; take length written into WebM files.",
     "Research card on the Prospects step: read each prospect's website (one, selected or all), see every detail with the page it came from, and approve what is used",
     "Brand details on the research card: colours, fonts seen, slogan, headline, description, social pages, a suggested tone and testimonials (a quote is unusable until you record permission). Refresh selected re-reads the site and lists what changed. A chosen colour and picture apply to that prospect's thumbnail only, and approved facts show as notes in the recorder setup panel",
+    "Pictures card (under the research card): for each prospect choose an opening frame, closing frame, product, service or location picture and their logo from what the scan found. They become clips in the video (a whole-screen scene or a corner picture for the seconds you set) and a logo overlay, filled per prospect from their own link. A prospect with no picture simply gets no clip. Also: page settings (brand colour and logo, galleries, a background, an introduction, proposal and offer in your own words), saved setups you can reuse, Prepare pictures for the selected prospects, Preview all messages with what was left out, an introduction email, saved brand profiles, Find website for a prospect with none, and a branch picker for multi-location businesses",
     "Contact details found on a prospect's site can fill empty fields (never overwriting), with undo",
     "Pitch ideas with their evidence, marked \"not checked\" where the scan cannot tell",
     "Scripts, subject lines, closings and call-to-action ideas built only from approved details",
@@ -565,7 +566,7 @@
     "QR codes and the share pack need secure (https) links.",
     "Research only finds what the prospect publishes on the pages scanned; some businesses publish little. Where the scan cannot tell, an idea says \"not checked\".",
     "Deep scans need the shared discovery worker. Where it is not configured the quick scan is used and the card says so; quick scans find no contact details.",
-    "Not built yet: multi-scene backgrounds, opening and closing frames, product and service showcases, brand overlays and several landing-page blocks. Brand colours, a chosen picture on a prospect's thumbnail, brand details, refresh with changes and research notes in the recorder panel are built (tested in a simulated browser, not yet live)."
+    "Partly built: the page drawn for each prospect (colour, logo, galleries, background, introduction, proposal, offer) shows on the video watch page when the prospect opens their own link and the settings are on; fonts and testimonials are shown on the research card but not applied anywhere, and the Find My Brand screen is unchanged. Everything is tested in a simulated browser, not yet live."
   ],
   "limitationDetails": [
     {
@@ -696,7 +697,10 @@
     "src/lib/outreach/tabGuard.js",
     "src/components/outreach/ResearchPanel.js",
     "src/lib/outreach/research/runner.js",
-    "src/lib/outreach/research/personalize.js"
+    "src/lib/outreach/research/personalize.js",
+    "src/components/outreach/ScenesPanel.js",
+    "src/lib/outreach/scenes.js",
+    "src/lib/outreach/pageProfile.js"
   ],
   "verification": {
     "status": "code-review",

@@ -11,7 +11,7 @@ const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
  * What the research could put on this contact, each with its source. `conflict` is true when the contact already has a DIFFERENT value
  * (shown for review, never applied automatically).
  */
-export function contactFillProposals(contact, profile) {
+export function contactFillProposals(contact, profile, { branch = 0 } = {}) {
   const out = [];
   if (!profile) return out;
   const add = (field, fact, value, note = '') => {
@@ -23,7 +23,8 @@ export function contactFillProposals(contact, profile) {
   if (email) add('email', email, email.value.value, 'A business address published on their site, not necessarily this person’s own.');
   if (profile.businessName) add('company', profile.businessName, profile.businessName.value);
   const locs = (profile.locations || []).filter((l) => l.value.address);
-  if (locs.length) add('address', locs[0], locs[0].value.address, locs.length > 1 ? `${locs.length} locations were found: check this is the right branch.` : '');
+  const at = Math.min(Math.max(0, Number.isInteger(+branch) ? +branch : 0), Math.max(0, locs.length - 1));
+  if (locs.length) add('address', locs[at], locs[at].value.address, locs.length > 1 ? `${locs.length} locations were found: check this is the right branch (the first, unless you picked another).` : '');
   return out.filter((p) => !p.same);
 }
 
@@ -69,3 +70,9 @@ export function applyBackground(contact, option) {
   }
   return { contact, applied: false, reason: 'this option is made when the video is generated' };
 }
+
+/** The branches found on the site, for a picker: [{ index, label }]. Empty when there is one location or none. */
+export const branchChoices = (profile) => {
+  const locs = (profile?.locations || []).filter((l) => l.value?.address);
+  return locs.length > 1 ? locs.map((l, index) => ({ index, label: [l.value.name, l.value.address].filter(Boolean).join(' — ').slice(0, 140) })) : [];
+};

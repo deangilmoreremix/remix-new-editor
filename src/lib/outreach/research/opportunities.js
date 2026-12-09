@@ -90,10 +90,21 @@ export function suggestOpportunities(profile, { now = Date.now() } = {}) {
     if (!pages.length) return;
     out.push(mk(id, 'supported', { reason: `A ${label} page was found; its contents were not read.`, evidence: pages.slice(0, 2).map((f) => ev(f, `${label} page: ${f.value.url}`)), limitations: [KIND_LIMIT, 'Specific facts (prices, dates, openings, answers) must be checked on the page before they are used.'] }));
   };
-  byPage('VO-O07', 'menu', 'menu');
+  // Where the page's own structured data was read (dishes, job posts, questions, listings), the suggestion is built on THOSE facts; a page of that kind alone only says a page exists.
+  const content = (id, items, label, text, limits) => {
+    if (!items.length) return false;
+    out.push(mk(id, 'supported', { reason: `${items.length} ${label}${items.length === 1 ? '' : 's'} published on the site (read from its own structured data).`, evidence: items.slice(0, 3).map((f) => ev(f, text(f))), limitations: [...limits, cov] }));
+    return true;
+  };
+  const priced = (f) => (f.value.price ? ` (${f.value.price})` : '');
+  const hasMenu = content('VO-O07', p.menuItems || [], 'menu item', (f) => `Menu item: ${f.value.name}${priced(f)}`, ['Prices and availability change: check the menu before you mention a dish.']);
+  const hasJobs = content('VO-O11', p.jobs || [], 'job post', (f) => `Job post: ${f.value.title}${f.value.posted ? ` (posted ${f.value.posted})` : ''}`, ['A post may be filled or old: check it is still open before mentioning it.']);
+  const hasFaq = content('VO-O12', p.faqs || [], 'question and answer', (f) => `FAQ: ${f.value.question}`, ['The answers are the business’s own words; do not restate them as your claims.']);
+  content('VO-O06', p.listings || [], 'listing', (f) => `Listing: ${f.value.name}${priced(f)}`, ['Listings sell or let quickly: check one is still available. Listing details belong to whoever published them.']);
+  if (!hasMenu) byPage('VO-O07', 'menu', 'menu');
   byPage('VO-O10', 'events', 'events');
-  byPage('VO-O11', 'careers', 'careers');
-  byPage('VO-O12', 'faq', 'FAQ');
+  if (!hasJobs) byPage('VO-O11', 'careers', 'careers');
+  if (!hasFaq) byPage('VO-O12', 'faq', 'FAQ');
   // Listings: a "listings/properties" page is not a page kind the scanner infers, so none is claimed. Real estate stays unsupported until the worker reads listings.
 
   // VO-O08: location. Needs at least one sourced location; branch-specific.
@@ -115,7 +126,9 @@ export function suggestOpportunities(profile, { now = Date.now() } = {}) {
     const [cat, items] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length)[0];
     out.push(mk('VO-O14', 'supported', { reason: `${items.length} services sit under “${cat}” on the site.`, evidence: items.slice(0, 3).map((f) => ev(f, `Service: ${f.value.name}`)), limitations: ['Grouped by the page address; the site may group them differently.', 'No performance claim is made.'] }));
   }
-  // VO-O13 (credibility): qualifications and guarantees are not extracted by the scanner today, so no suggestion is made. Reported as blocked in the matrix.
+  // VO-O13 credibility: awards, qualifications, memberships and a published rating, only as the business's own schema.org data says them. Never a claim of yours.
+  const creds = p.credentials || [];
+  if (creds.length) out.push(mk('VO-O13', 'supported', { reason: `${creds.length} award, qualification, membership or rating published by the business.`, evidence: creds.slice(0, 3).map((f) => ev(f, `${f.value.kind[0].toUpperCase()}${f.value.kind.slice(1)}: ${f.value.text}`)), limitations: ['Published by the business itself and not checked with the awarding body. Say “they publish …”, never state it as fact.', cov] }));
   return out;
 }
 
