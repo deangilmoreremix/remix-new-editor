@@ -29,7 +29,7 @@ export const Thumb: React.FC = () => {
   const floatT = spring({ frame, fps, config: { damping: 14, stiffness: 120, mass: 0.9 } });
   const ctrlY = interpolate(floatT, [0, 1], [200, 0]);
   const curT = interpolate(frame, [20, 44], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const tipX = 960 - CW / 2 + PAD + SEGW + SEGW / 2, tipY = 540;
+  const tipX = 960 - CW / 2 + PAD + SEGW + SEGW / 2 + 95, tipY = 574;
   const curX = interpolate(curT, [0, 1], [1820, tipX - 20]);
   const curY = interpolate(curT, [0, 1], [1100, tipY - 10]) + ctrlY * 0;
   const press = interpolate(frame, [48, 51, 55], [0, 1, 0], clamp);
@@ -63,7 +63,7 @@ export const Thumb: React.FC = () => {
           <div style={{ filter: activeLeft ? 'none' : 'brightness(1.9)' }}><Crop file={file} R={FILM} k={K} /></div>
         </div>
       </div>
-      <ArrowCursor x={curX} y={curY} press={press} />
+      <div style={{ opacity: 1 - exit }}><ArrowCursor x={curX} y={curY} press={press} /></div>
       <TopPill n={STEPS.length + 1} label="Result" op={interpolate(frame, [4, 16], [0, 1], clamp)} />
     </AbsoluteFill>
   );

@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { GuideImg } from '../../StudioFilm';
-import { BG, CL, LIME, PX, Pill, S, STUDIO_ID, clamp01, toScreen } from './common';
+import { BG, CL, LIME, Masks, PageBox, PX, Pill, STUDIO_ID, clamp01, toScreen } from './common';
 
 // input-trigger-moves A, cursor-performance punch-in (demo kept, same tuned timeline): bezier glide with a wrist overshoot (t -> 1.05 at f24,
 // back to 1 by f30), hover lift f30-34 (+5%), click f40 (cursor dips 3px, press 0.94 and back), punch-in 1 -> zoom f40-52 out-cubic with the
@@ -34,7 +34,10 @@ export const CursorClick: React.FC<{ i: number; cfg: CursorCfg }> = ({ i, cfg })
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, transform: `scale(${zoom})`, transformOrigin: `${CLK.x}px ${CLK.y}px` }}>
-        <GuideImg studio={STUDIO_ID} file={cfg.file} style={{ position: 'absolute', left: PX, top: 0, width: 1728, height: 1080 }} />
+        <PageBox>
+          <GuideImg studio={STUDIO_ID} file={cfg.file} style={{ position: 'absolute', left: 0, top: 0 }} />
+          <Masks file={cfg.file} />
+        </PageBox>
         {alive && <div style={{ position: 'absolute', left: CLK.x - rd / 2, top: CLK.y - rd / 2, width: rd, height: rd, borderRadius: '50%', border: `${rb}px solid ${LIME}`, opacity: ro }} />}
         <Cursor x={cur.x} y={cur.y + dip} />
       </div>

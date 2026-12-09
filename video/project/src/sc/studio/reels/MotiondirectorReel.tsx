@@ -31,11 +31,11 @@ const N4: NeonCfg = { n: 4, R: rc(260, 300, 1100, 520), k: 1.6, flip: -1, hues: 
 const N5: NeonCfg = { n: 5, R: rc(250, 380, 1200, 620), k: 1.55, hues: AL, seed: 53, cells: [
   { r: rc(250, 380, 1200, 432), land: 0.3, h: 70 }, { r: rc(250, 432, 1200, 500), land: 0.46, h: 84 }, { r: rc(250, 500, 1200, 545), land: 0.64, h: 66 }, { r: rc(250, 545, 1200, 620), land: 0.8, h: 66 },
 ] };
-const N7: NeonCfg = { n: 7, R: rc(75, 62, 1430, 500), k: 1.3, flip: -1, hues: LA, seed: 67, cells: [
+const N7: NeonCfg = { n: 7, R: rc(75, 62, 1430, 500), k: 1.1, flip: -1, hues: LA, seed: 67, cells: [
   { r: rc(75, 62, 1430, 150), land: 0.3, h: 84 }, { r: rc(75, 150, 1430, 320), land: 0.48, h: 80 }, { r: rc(75, 320, 1430, 500), land: 0.7, h: 70 },
 ] };
-const N9: NeonCfg = { n: 9, R: rc(668, 62, 1600, 350), k: 1.45, hues: TL, seed: 79, cells: [
-  { r: rc(668, 62, 1600, 168), land: 0.28, h: 84 }, { r: rc(668, 168, 1265, 350), land: 0.55, h: 76 }, { r: rc(1265, 168, 1600, 350), land: 0.76, h: 70 },
+const N9: NeonCfg = { n: 9, R: rc(757, 62, 1600, 560), k: 1.45, hues: TL, seed: 79, cells: [
+  { r: rc(757, 62, 1600, 168), land: 0.28, h: 84 }, { r: rc(757, 168, 1265, 560), land: 0.55, h: 76 }, { r: rc(1265, 168, 1600, 560), land: 0.76, h: 70 },
 ] };
 
 const P6: ParkCfg = { n: 6, PX: 700, doc: { R: rc(75, 232, 475, 548), k: 1.7, L0: 380, scroll: 36 }, pills: [

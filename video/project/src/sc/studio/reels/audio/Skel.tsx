@@ -1,14 +1,14 @@
 import React from 'react';
 import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 import { GuideImg } from '../../StudioFilm';
-import { BG, CL, FILES, LIME, PX, Pill, S, STUDIO_ID, Patch, PageBox, clamp01 } from './common';
+import { BG, CL, FILES, LIME, PX, Pill, S, STUDIO_ID, PageBox, Masks, clamp01 } from './common';
 
 // skeleton-reveal (fresh protagonist). Demo kept: marker doodle that "boils" (new seed every 5f), one-beat swap (8f ease-in retreat -14% +
 // spring(16,160) skeleton in), skeleton rows slide in staggered 6f, push-in 1 -> ~1.34 inOut-cubic, grey bars "develop" into the REAL
 // content row by row (12f each, stagger), last item half a beat late. The surface is the real screenshot: every band is covered by a skeleton
 // (grey bars) that dissolves to the real pixels; the sidebar is a band too, so the app is "grey" before it is "real".
 export type Band = { x: number; y: number; w: number; h: number; r?: number; wipe?: boolean; late?: number };
-export type SkelCfg = { file: string; bands: Band[]; focus: [number, number]; z1: number; doodle?: boolean; gap?: number; patches?: { x: number; y: number; w: number; h: number }[] };
+export type SkelCfg = { file: string; bands: Band[]; focus: [number, number]; z1: number; doodle?: boolean; gap?: number; pillLeft?: number; patches?: { x: number; y: number; w: number; h: number }[] };
 
 const mul = (a: number) => () => { let t = (a += 0x6d2b79f5); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const wob = (x1: number, y1: number, x2: number, y2: number, seed: number, amp = 5, n = 9) => {
@@ -80,7 +80,7 @@ export const SkeletonReveal: React.FC<{ i: number; cfg: SkelCfg }> = ({ i, cfg }
           <div style={{ position: 'absolute', inset: 0, opacity: Math.min(1, win * 2), transform: `scale(${interpolate(win, [0, 1], [1.08, 1])})` }}>
             <PageBox>
               <GuideImg studio={STUDIO_ID} file={file} style={{ position: 'absolute', left: 0, top: 0 }} />
-              {(cfg.patches ?? []).map((p, k) => <Patch key={k} {...p} />)}
+              <Masks file={file} />
               {bands.map((b, k) => <Cover key={k} b={b} dev={dev(k)} i={k} slide={slide(k)} />)}
             </PageBox>
           </div>
@@ -91,15 +91,15 @@ export const SkeletonReveal: React.FC<{ i: number; cfg: SkelCfg }> = ({ i, cfg }
           <Doodle boil={Math.floor(f / 5)} bands={bands} />
         </AbsoluteFill>
       )}
-      <Pill i={i} from={doodle ? 34 : 4} vis={1 - clamp01((zoom - 1) * 5)} />
+      <Pill i={i} left={cfg.pillLeft} from={doodle ? 34 : 4} />
     </AbsoluteFill>
   );
 };
 
 // ---- per-chapter configs (page css coords = displayed px * 0.72) ----
 const SIDE: Band = { x: 0, y: 55, w: 67, h: 845, r: 0 };
-export const CFG_OVERVIEW: SkelCfg = { file: FILES[0], doodle: true, focus: [720, 250], z1: 1.18, bands: [SIDE, { x: 108, y: 96, w: 1292, h: 201, r: 28 }, { x: 117, y: 306, w: 1275, h: 292, r: 12 }, { x: 108, y: 638, w: 1292, h: 262, r: 28 }] };
-export const CFG_PROMPT: SkelCfg = { file: FILES[1], focus: [720, 560], z1: 1.2, gap: 10, bands: [SIDE, { x: 117, y: 103, w: 1275, h: 289, r: 12 }, { x: 141, y: 502, w: 183, h: 45, r: 12 }, { x: 141, y: 567, w: 1226, h: 97, r: 26 }, { x: 141, y: 742, w: 1226, h: 158, r: 18 }, { x: 135, y: 462, w: 1237, h: 32, r: 12 }] };
-export const CFG_VOICE: SkelCfg = { file: FILES[3], focus: [720, 520], z1: 1.22, gap: 8, bands: [{ x: 108, y: 740, w: 1292, h: 160, r: 28 }, { x: 141, y: 182, w: 1226, h: 97, r: 26 }, { x: 141, y: 352, w: 1226, h: 80, r: 18 }, { x: 141, y: 515, w: 1226, h: 220, r: 16 }, SIDE] };
-export const CFG_WAVE: SkelCfg = { file: FILES[6], focus: [740, 450], z1: 1.16, gap: 10, bands: [SIDE, { x: 108, y: 150, w: 1292, h: 160, r: 24 }, { x: 108, y: 360, w: 1292, h: 242, r: 24 }, { x: 125, y: 376, w: 1257, h: 92, r: 14, wipe: true }, { x: 108, y: 616, w: 1292, h: 220, r: 24 }, { x: 108, y: 840, w: 1292, h: 60, r: 12 }] };
-export const CFG_HISTORY: SkelCfg = { file: FILES[7], focus: [700, 600], z1: 1.2, gap: 8, bands: [SIDE, { x: 108, y: 55, w: 1292, h: 300, r: 24 }, { x: 108, y: 451, w: 202, h: 111, r: 8 }, { x: 326, y: 451, w: 202, h: 111, r: 8 }, { x: 544, y: 451, w: 202, h: 111, r: 8 }, { x: 762, y: 451, w: 202, h: 111, r: 8, late: 7 }, { x: 178, y: 620, w: 452, h: 280, r: 14 }] };
+export const CFG_OVERVIEW: SkelCfg = { file: FILES[0], doodle: true, focus: [250, 420], z1: 1.2, bands: [SIDE, { x: 108, y: 96, w: 1292, h: 201, r: 28 }, { x: 108, y: 638, w: 1292, h: 262, r: 28 }] };
+export const CFG_PROMPT: SkelCfg = { file: FILES[1], focus: [250, 700], z1: 1.25, gap: 10, bands: [SIDE, { x: 141, y: 502, w: 183, h: 45, r: 12 }, { x: 141, y: 567, w: 1226, h: 97, r: 26 }, { x: 141, y: 742, w: 1226, h: 158, r: 18 }, { x: 135, y: 462, w: 1237, h: 32, r: 12 }] };
+export const CFG_VOICE: SkelCfg = { file: FILES[3], focus: [250, 560], z1: 1.22, gap: 8, bands: [{ x: 108, y: 740, w: 1292, h: 160, r: 28 }, { x: 141, y: 182, w: 1226, h: 97, r: 26 }, { x: 141, y: 352, w: 1226, h: 80, r: 18 }, { x: 141, y: 515, w: 1226, h: 220, r: 16 }, SIDE] };
+export const CFG_WAVE: SkelCfg = { file: FILES[6], focus: [250, 0], z1: 1.16, gap: 10, bands: [SIDE, { x: 108, y: 150, w: 1292, h: 160, r: 24 }, { x: 108, y: 360, w: 1292, h: 242, r: 24 }, { x: 125, y: 376, w: 1257, h: 92, r: 14, wipe: true }, { x: 108, y: 616, w: 1292, h: 220, r: 24 }, { x: 108, y: 840, w: 1292, h: 60, r: 12 }] };
+export const CFG_HISTORY: SkelCfg = { file: FILES[7], focus: [250, 0], z1: 1.24, gap: 8, bands: [SIDE, { x: 108, y: 55, w: 1292, h: 300, r: 24 }, { x: 108, y: 451, w: 202, h: 111, r: 8 }, { x: 326, y: 451, w: 202, h: 111, r: 8 }, { x: 544, y: 451, w: 202, h: 111, r: 8 }, { x: 762, y: 451, w: 202, h: 111, r: 8, late: 7 }] };

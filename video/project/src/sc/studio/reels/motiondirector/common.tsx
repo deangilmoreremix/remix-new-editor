@@ -16,7 +16,12 @@ export type Rect = { x: number; y: number; w: number; h: number };
 export const rc = (x0: number, y0: number, x1: number, y1: number): Rect => ({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });
 
 /** Own near-black patches (U rects) for anything the masking pass missed. Sampled from the same frame. */
-export const PATCH: Record<string, { r: Rect; c: string }[]> = {};
+const COUNTS = [rc(521, 371, 545, 386), rc(674, 371, 690, 386), rc(654, 407, 672, 423), rc(649, 443, 667, 459), rc(603, 480, 621, 495), rc(591, 515, 603, 530), rc(664, 551, 680, 566), rc(570, 587, 587, 602), rc(617, 624, 630, 639), rc(605, 660, 623, 675), rc(686, 660, 698, 675)].map((r) => ({ r, c: '#030303' }));
+export const PATCH: Record<string, { r: Rect; c: string }[]> = {
+  'export-video': COUNTS,
+  'open-in-motion-workbench': COUNTS,
+  'storyboard-planning-with-your-options': COUNTS,
+};
 
 export const Crop: React.FC<{ file: string; R: Rect; k: number; radius?: number; dy?: number; style?: React.CSSProperties }> = ({ file, R, k, radius = 0, dy = 0, style }) => (
   <div style={{ position: 'relative', width: R.w * k, height: R.h * k, overflow: 'hidden', borderRadius: radius, background: '#07090c', flex: 'none', ...style }}>
