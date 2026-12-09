@@ -1,13 +1,13 @@
 // Open (countdown-arc-scatter), result (cycle-glass-node-morph) and close (ui-strip-away-outro) of the Image to Video reel.
 import React from 'react';
-import { AbsoluteFill, Easing, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, Loop as RLoop, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { BRAND } from '../../../beat';
 import { E, lerp, seg } from '../../../Motion';
 import { Crop, FILE, LIME, ST, BG, clamp } from './common';
 
 const FONT = BRAND.font;
 const Loop: React.FC<{ name: string; style?: React.CSSProperties }> = ({ name, style }) => (
-  <OffthreadVideo src={staticFile(`results/${name}.mp4`)} muted loop style={{ objectFit: 'cover', width: '100%', height: '100%', ...style }} />
+  <RLoop durationInFrames={148}><OffthreadVideo src={staticFile(`results/${name}.mp4`)} muted style={{ objectFit: 'cover', width: '100%', height: '100%', ...style }} /></RLoop>
 );
 
 // =============================================================== OPEN: countdown-arc-scatter (demo CountdownArcScatter.tsx, 33f stretched x2 as the card advises; all windows scaled by one ratio)

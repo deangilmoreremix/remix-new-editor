@@ -106,4 +106,3 @@ export const Result: React.FC<{ D: number }> = ({ D }) => {
     </AbsoluteFill>
   );
 };
-void D;

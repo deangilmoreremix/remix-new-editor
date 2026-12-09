@@ -11,7 +11,7 @@ import { STEPS } from './animate/common';
 
 const F = (i: number) => STEPS[i].file;
 
-const BZ_A: BzCfg = { n: 2, back: F(1), badge: { file: F(0), cx: 34, cy: 866, rad: 34 }, lanes: [
+const BZ_A: BzCfg = { n: 2, back: F(1), badge: { file: F(0), cx: 33, cy: 867, rad: 33 }, lanes: [
   { y: 36, node: { file: F(1), x: 312, y: 272, w: 134, h: 54, r: 40 } },
   { y: 92, node: { file: F(2), x: 434, y: 272, w: 162, h: 54, r: 40 } },
   { y: 148, node: { file: F(0), x: 590, y: 277, w: 167, h: 45, r: 36 } },
