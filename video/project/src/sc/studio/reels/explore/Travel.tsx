@@ -44,7 +44,7 @@ export const Morph: React.FC<{ i: number; file: string; slot: [number, number, n
         <View file={file} x={cx} y={cy} w={cw} h={ch} s={k} />
       </div>
       {ring > 0 && <div style={{ position: 'absolute', left: SLOT.x - 8, top: SLOT.y - 8, width: SLOT.w + 16, height: SLOT.h + 16, borderRadius: SLOT.r + 8, boxShadow: `0 0 0 3px ${LIME}, 0 0 36px ${LIME}88`, opacity: ring * (f > 62 ? 1 : 0) }} />}
-      <Pill i={i} />
+      <Pill i={i} left={150} />
     </Stage>
   );
 };

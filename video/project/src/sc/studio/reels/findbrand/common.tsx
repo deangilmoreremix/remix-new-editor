@@ -18,7 +18,7 @@ type P = [number, number, number, number, string];
 const PATCHES: Record<string, P[]> = {
   overview: [[470, 450, 570, 80, '#050505']],
   'website-url-discovery': [[78, 322, 850, 38, '#1e2013'], [1004, 633, 205, 20, '#0d0d0d']],
-  'search-for-a-business-instead': [[78, 322, 850, 38, '#14150c'], [1004, 633, 205, 20, '#0d0d0d']],
+  'search-for-a-business-instead': [[78, 322, 850, 38, '#14150c'], [1005, 547, 38, 20, '#0d0d0d'], [1004, 633, 205, 20, '#0d0d0d']],
   'review-and-arrange': [[1004, 633, 205, 20, '#141414']],
 };
 

@@ -9,7 +9,7 @@ import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from 'remotion';
 import { BRAND } from '../../../beat';
 import { Crop, NAME } from './common';
 
-const CW = 388, CH = 462;
+const CW = 388, CH = 392;
 const AX = CW / Math.hypot(CW, CH), AY = CH / Math.hypot(CW, CH);
 const TAKEOFF = 9, FLASH_END = 12, FLIGHT = 50, LAND = TAKEOFF + FLIGHT, SHEEN = LAND + 8, SHEEN_DUR = 26, TURNS = 13, FS = 1.8;
 const LX = 1260; // landing centre x

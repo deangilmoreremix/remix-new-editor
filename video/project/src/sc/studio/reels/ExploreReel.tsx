@@ -18,11 +18,11 @@ const PROMPTS: Tile[] = [[100, 509, 428, 138], [540, 509, 428, 138], [980, 509, 
 
 export const EXPLORE_ITEMS: StudioItem[] = [
   { id: 'open', beats: 11, render: () => <Open />, sfx: openSfx() },
-  { id: 's1-morph', beats: 8, render: () => <Morph i={0} file={F(0)} slot={[761, 272, 318, 207]} oy={60} />, sfx: morphSfx() },
+  { id: 's1-morph', beats: 8, render: () => <Morph i={0} file={F(0)} slot={[761, 272, 318, 207]} oy={0} />, sfx: morphSfx() },
   { id: 's1-chips', beats: 10, render: () => <Chips i={0} file={F(0)} tiles={[CARDS.tt, CARDS.ig, CARDS.rx, CARDS.sh, CARDS.bn].map(t4)} sel={1} s={1.5} formula={[96, 100, 545, 95]} fs={1.5} />, sfx: chipSfx() },
   { id: 's2-zoom', beats: 8, render: () => <Letterform i={1} file={F(1)} x0={80} y0={300} />, sfx: zoomSfx() },
   { id: 's2-chips', beats: 10, render: () => <Chips i={1} file={F(1)} tiles={CATS} sel={2} s={1.5} formula={[86, 452, 1346, 54]} fs={1.3} />, sfx: chipSfx() },
-  { id: 's3-morph', beats: 8, render: () => <Morph i={2} file={F(2)} slot={[761, 492.5, 318, 207]} oy={60} />, sfx: morphSfx() },
+  { id: 's3-morph', beats: 8, render: () => <Morph i={2} file={F(2)} slot={[761, 492.5, 318, 207]} oy={0} />, sfx: morphSfx() },
   { id: 's3-chips', beats: 10, render: () => <Chips i={2} file={F(2)} tiles={CAPS} sel={0} s={1.5} formula={[86, 216, 1346, 52]} fs={1.3} />, sfx: chipSfx() },
   { id: 's4-zoom', beats: 8, render: () => <Letterform i={3} file={F(3)} x0={80} y0={180} />, sfx: zoomSfx() },
   { id: 's4-chips', beats: 10, render: () => <Chips i={3} file={F(3)} tiles={PROMPTS} sel={3} s={1.3} formula={[86, 452, 1346, 52]} fs={1.3} />, sfx: chipSfx() },
