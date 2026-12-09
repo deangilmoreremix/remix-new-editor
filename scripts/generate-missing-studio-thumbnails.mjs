@@ -148,7 +148,22 @@ const ALL_STUDIOS = [
     id: "academy",
     prompt: "Instructor teaching filmmaking to students in a modern classroom with a large screen showing a lesson, laptops on desks" + SUFFIX,
     filename: "academy.webp",
+  },,
+  {
+    id: "smartwarmupai",
+    prompt: "Email deliverability specialist watching rising warm-up curves and healthy mailbox indicators on a large monitor, a row of laptops and phones with envelope icons on the desk, bright modern office" + SUFFIX,
+    filename: "smartwarmupai.webp",
   },
+  {
+    id: "smartviddownloader",
+    prompt: "Content creator saving videos from many sources into one organised library, a grid of video tiles with progress bars filling up on an ultrawide monitor, headphones and external drive on the desk" + SUFFIX,
+    filename: "smartviddownloader.webp",
+  },
+  {
+    id: "agentsdr",
+    prompt: "Sales development rep with a headset working beside an AI assistant, dual monitors showing a prospect pipeline board and an outreach queue, coffee and notebook on the desk, modern open office" + SUFFIX,
+    filename: "agentsdr.webp",
+  }
 ];
 
 // Optional batch filter: node scripts/generate-missing-studio-thumbnails.mjs id1 id2 ...
