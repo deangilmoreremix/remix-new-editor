@@ -3,7 +3,7 @@
 // One featured player plus a tabbed picker (Featured, All, then one tab per category).
 // A tour only downloads when its play button is clicked.
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
-import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.js';
+import { createDemoPlayer, tourFor, reelFor, formatDuration } from '../common/demoPlayer.js';
 import { attachClipPreviews, startClip, stopClip } from '../common/clipPreview.js';
 import { onAnchorClick } from '../common/scrollToSection.js';
 
@@ -25,7 +25,7 @@ function buildTabs() {
     for (const g of c.guides) {
       const tour = tourFor(g.slug);
       if (!tour) continue;
-      const entry = { guide: g, tour };
+      const entry = { guide: g, tour, reel: reelFor(g.slug) };
       bySlug.set(g.slug, entry);
       items.push(entry);
     }
@@ -65,6 +65,10 @@ export function StudioDemosSection() {
 
       <div class="max-w-4xl mx-auto">
         <div data-demo-stage></div>
+        <div data-demo-mode class="mt-4 flex gap-2" role="group" aria-label="Video type" hidden>
+          <button type="button" data-demo-mode-btn="reel" aria-pressed="true" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Step-by-step reel</button>
+          <button type="button" data-demo-mode-btn="tour" aria-pressed="false" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Narrated tour</button>
+        </div>
         <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2" aria-live="polite">
           <div>
             <h3 data-demo-name class="text-xl font-bold text-white"></h3>
@@ -98,8 +102,12 @@ export function StudioDemosSection() {
   featuresEl.addEventListener('click', onAnchorClick('timeline-editor-demos'));
   const picker = section.querySelector('[data-demo-picker]');
   const tabButtons = Array.from(section.querySelectorAll('[data-demo-tab]'));
+  const modeBox = section.querySelector('[data-demo-mode]');
+  const modeButtons = Array.from(section.querySelectorAll('[data-demo-mode-btn]'));
   let current = null;
   let currentSlug = null;
+  // 'reel' (a short music-only walkthrough) when the studio has one, else the narrated tour.
+  let mode = 'reel';
 
   const markSelected = () => {
     picker.querySelectorAll('[data-demo-slug]').forEach((b) => {
@@ -114,19 +122,28 @@ export function StudioDemosSection() {
   const select = (slug) => {
     const entry = all.find((s) => s.guide.slug === slug);
     if (!entry) return;
-    const { guide, tour } = entry;
+    const { guide, tour, reel } = entry;
     if (current) current.stop();
     currentSlug = slug;
+    const useReel = Boolean(reel) && mode === 'reel';
+    const media = useReel ? reel : tour;
     current = createDemoPlayer({
-      label: `${guide.name} tour`,
-      poster: tour.poster,
+      label: useReel ? `${guide.name} step-by-step reel` : `${guide.name} tour`,
+      poster: media.poster,
       fallbackPoster: guide.thumbnail,
-      src: tour.mp4,
-      captions: tour.captions,
+      src: media.mp4,
+      captions: useReel ? undefined : tour.captions,
       className: 'rounded-2xl border border-white/10 shadow-2xl shadow-cyan-400/10',
     });
     stage.replaceChildren(current);
-    nameEl.textContent = `${guide.name} · ${formatDuration(tour.seconds)}`;
+    modeBox.hidden = !reel;
+    modeButtons.forEach((b) => {
+      const on = b.getAttribute('data-demo-mode-btn') === (useReel ? 'reel' : 'tour');
+      b.setAttribute('aria-pressed', String(on));
+      b.classList.toggle('ring-2', on);
+      b.classList.toggle('ring-cyan-400', on);
+    });
+    nameEl.textContent = `${guide.name} · ${formatDuration(media.seconds)}`;
     descEl.textContent = guide.shortDescription || '';
     guideEl.href = `/studios/${guide.slug}/`;
     featuresEl.hidden = guide.slug !== 'timeline-editor';
@@ -157,6 +174,10 @@ export function StudioDemosSection() {
     markSelected();
   };
 
+  modeButtons.forEach((b) => b.addEventListener('click', () => {
+    mode = b.getAttribute('data-demo-mode-btn');
+    if (currentSlug) select(currentSlug);
+  }));
   tabButtons.forEach((b) => b.addEventListener('click', () => showTab(b.getAttribute('data-demo-tab'))));
   picker.addEventListener('click', (e) => {
     const b = e.target.closest('[data-demo-slug]');

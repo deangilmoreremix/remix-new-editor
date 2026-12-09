@@ -4,12 +4,12 @@ import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const ENGINE_CLIPS = {
-  create: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
-  enhance: ['c11c-effects', 'Effects Studio'],
-  produce: ['c06-director', 'The Director studio'],
-  localize: ['c10-lip-sync', 'Lip Sync Studio'],
-  automate: ['c13-video-agent', 'The Video Agent studio'],
-  scale: ['c12-templates', 'The template library']
+  create: ['loop-video-studio', 'Video Studio: a step-by-step walkthrough'],
+  enhance: ['loop-effects-studio', 'Effects Studio: a step-by-step walkthrough'],
+  produce: ['loop-director', 'The Director studio: a step-by-step walkthrough'],
+  localize: ['loop-lip-sync-studio', 'Lip Sync Studio: a step-by-step walkthrough'],
+  automate: ['loop-video-agent', 'The Video Agent: a step-by-step walkthrough'],
+  scale: ['loop-templates', 'Templates: a step-by-step walkthrough']
 };
 
 export function SixEnginesSection() {
