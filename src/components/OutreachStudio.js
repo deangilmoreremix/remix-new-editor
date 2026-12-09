@@ -3191,7 +3191,11 @@ export function OutreachStudio() {
     const signal = abort.signal;
     try {
       // Logos come from capturing each contact's website (the same capture as website backgrounds).
-      if (settings.logoMode === 'prospect' && sitesToCapture(draft).some((site) => !draft.siteShots[site])) await captureSites({ requireFallback: false });
+      // (Trying one prospect again: only their site, so no other prospect's website is tried again.)
+      const logoSites = only ? draft.contacts.filter((c) => only.includes(String(c.id))).map((c) => siteKey(c.website)).filter(Boolean) : null;
+      if (settings.logoMode === 'prospect' && sitesToCapture(draft).some((site) => !draft.siteShots[site] && (!logoSites || logoSites.includes(site)))) {
+        await captureSites({ requireFallback: false, ...(logoSites ? { only: logoSites } : {}) });
+      }
       setBusy('Reading your video…');
       onProgress(0.05);
       const duration = draft.video.duration || 0;
