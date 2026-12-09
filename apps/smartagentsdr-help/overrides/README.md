@@ -15,7 +15,7 @@ Same size as the originals: 1440x900 at 2x (2880x1800), light theme, saved as 25
 3. Run the app with `DEMO_MODE=false` and every `PAUSE_*` variable set to `true`, sign in as the demo user, and delete the connected
    OpenRouter / Unipile / R2 / GoLogin rows from `grid_providers` so each Connect page shows its first-time state. Google Workspace stays
    connected for the three email-campaign screens (they are gated behind it).
-4. `node tools/retake-screenshots.cjs` (see the variables at the top of that file).
+4. `LOGIN_EMAIL=… LOGIN_PASSWORD=… node tools/retake-screenshots.cjs` (the seeded demo user's sign-in is required; see the other variables at the top of that file). The tool exits non-zero if any screenshot fails.
 
 ## Known gaps in the app, not in the pictures
 

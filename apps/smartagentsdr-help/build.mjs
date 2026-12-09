@@ -1,6 +1,7 @@
 // Builds the SmartAgentSDR Help site from the vendored upstream docs (../agentsdr/docs, Mintlify .mdx, never edited), rebranded at build time.
 // Usage: node build.mjs [outDir]   (default: dist)
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { unified } from "unified";
@@ -17,13 +18,23 @@ import YAML from "yaml";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(fs.readFileSync(path.join(here, "help.json"), "utf8"));
 const appBrand = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/brand/brand.json"), "utf8")); // { from, name }
-const HELP = process.env.HELP_BASE || cfg.paths.help; // absolute base of the site, trailing slash
+const HELP = (() => { // absolute base of the site, with a leading and a trailing slash
+  const v = process.env.HELP_BASE || cfg.paths.help;
+  if (!/^\/([A-Za-z0-9._~-]+\/)*$/.test(v)) throw new Error(`HELP_BASE must be an absolute path that starts and ends with "/", with plain characters only (got ${JSON.stringify(v)})`);
+  return v;
+})();
 const OUT = path.resolve(process.argv[2] || path.join(here, "dist"));
+{ // the output folder is deleted and rebuilt: refuse anything that is, or contains, a place we must never wipe
+  const repo = path.resolve(here, "../..");
+  const never = [path.parse(OUT).root, os.homedir(), repo, path.join(repo, "public"), path.join(repo, "apps"), path.join(repo, "src")];
+  if (never.includes(OUT) || here.startsWith(OUT + path.sep)) throw new Error(`Refusing to build into ${OUT}: it would be deleted first. Pass an output folder of its own.`);
+}
 const DOCS = path.join(here, "../agentsdr/docs");
 // Replacement images, same relative path as upstream's (overrides/assets/screenshots/app/x.png). Upstream's screenshots show the old
 // product name inside the picture, so these are retaken from the running, rebranded app; the vendored files stay untouched.
 const OVERRIDES = path.join(here, "overrides");
-const assetSource = (key) => [path.join(OVERRIDES, key), path.join(DOCS, key)].find((f) => fs.existsSync(f));
+const inside = (root, f) => path.resolve(f).startsWith(path.resolve(root) + path.sep);
+const assetSource = (key) => [OVERRIDES, DOCS].map((root) => path.join(root, key)).find((f, i) => inside([OVERRIDES, DOCS][i], f) && fs.existsSync(f));
 const UP = appBrand.from;
 const NAME = appBrand.name;
 const docsJson = JSON.parse(fs.readFileSync(path.join(DOCS, "docs.json"), "utf8"));
@@ -70,6 +81,7 @@ for (const tab of docsJson.navigation.tabs) {
   SECTIONS.push(sec);
 }
 const sectionPages = (s) => s.groups.flatMap((g) => g.pages);
+for (const s of SECTIONS) if (!sectionPages(s).length) throw new Error(`docs.json tab "${s.label}" has no page that exists and is not ignored (.mintignore)`);
 const order = SECTIONS.flatMap(sectionPages);
 const secOf = (key) => SECTIONS.find((s) => s.key === key);
 const sectionHome = (s) => sectionPages(s)[0];
@@ -90,7 +102,8 @@ function resolveHref(href, fromUrl) {
   let abs = target;
   if (!target.startsWith("/")) abs = path.posix.normalize(path.posix.join(path.posix.dirname(`/${fromUrl}`), target));
   if (ASSET_EXT.test(abs)) {
-    const key = abs.replace(/^\/+/, "");
+    const key = path.posix.normalize(`/${abs}`).replace(/^\/+/, ""); // normalised, so "../" cannot leave the docs folder
+    if (key.startsWith("..") || key.includes("\0")) { broken.push(`${fromUrl} -> ${href} (outside the docs folder)`); return { missing: true }; }
     if (!assetSource(key)) { missingAssets.add(key); return { missing: true }; } // upstream refers to files it does not ship
     usedAssets.add(key); return { href: `${HELP}${key}` };
   }
@@ -120,7 +133,7 @@ function remarkBrand(ctx) {
         if (r.href) node.url = r.href; if (node.title) node.title = rebrand(node.title);
       }
       if (node.type === "heading") {
-        const text = toString(node); let id = text.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s+/g, "-") || "section";
+        const text = toString(node); let id = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "section";
         const n = seen.get(id) ?? 0; seen.set(id, n + 1); if (n) id += `-${n}`;
         node.data = { ...(node.data ?? {}), hProperties: { id } };
         if (node.depth === 2 || node.depth === 3) toc.push({ depth: node.depth, id, text: rebrand(text) });
@@ -144,6 +157,8 @@ const attr = (node, name) => { const a = (node.attributes ?? []).find((x) => x.t
 const el = (tagName, properties, children) => ({ type: "element", tagName, properties: properties ?? {}, children: children ?? [] });
 const txt = (value) => ({ type: "text", value });
 const elementsOnly = (kids) => kids.filter((k) => k.type !== "text" || k.value.trim());
+// Attributes copied from lowercase tags in the docs (video, img, ...). Anything else (on* handlers, style, formaction, ...) is dropped.
+const SAFE_ATTRS = new Set(["src", "href", "alt", "title", "controls", "loop", "muted", "poster", "width", "height", "class", "id", "target", "rel", "colspan", "rowspan", "align", "type", "preload", "playsinline", "autoplay", "loading"]);
 const CALLOUTS = { Info: "info", Note: "info", Tip: "tip", Warning: "warning", Check: "success" };
 function jsxHandler(state, node) {
   const name = node.name; const kids = state.all(node);
@@ -162,7 +177,7 @@ function jsxHandler(state, node) {
     default:
       if (/^[a-z]/.test(name ?? "")) {
         const props = {};
-        for (const a of node.attributes ?? []) if (a.type === "mdxJsxAttribute") props[a.name === "class" ? "className" : a.name] = typeof a.value === "string" ? a.value : "";
+        for (const a of node.attributes ?? []) if (a.type === "mdxJsxAttribute" && SAFE_ATTRS.has(a.name)) props[a.name === "class" ? "className" : a.name] = typeof a.value === "string" ? a.value : "";
         return el(name, props, kids);
       }
       if (!name) return el("span", {}, kids); // fragment
@@ -192,7 +207,7 @@ function shell({ title, description, section, url, body, toc = [], prev, next })
 <link rel="stylesheet" href="${HELP}assets/help.css"><script defer src="${HELP}assets/help.js" data-base="${HELP}"></script></head>
 <body><header class="top"><a class="brand" href="${HELP}">${NAME} <span>Help</span></a><nav class="sections">${tabs}</nav>
 <div class="search"><input id="q" type="search" placeholder="Search the documentation…" aria-label="Search the documentation" autocomplete="off"><ul id="results" hidden></ul></div></header>
-<div class="layout"><aside class="side"><button class="navtoggle" aria-expanded="false">Menu</button>${sec ? navHtml(sec, url) : ""}</aside>
+<div class="layout"><aside class="side"><button class="navtoggle" aria-expanded="false">Menu</button><nav class="sections-m" aria-label="Sections">${tabs}</nav>${sec ? navHtml(sec, url) : ""}</aside>
 <main><article>${url !== null ? `<h1>${esc(rebrand(title))}</h1>${description ? `<p class="lede">${esc(rebrand(description))}</p>` : ""}` : ""}${body}
 <nav class="pager">${prev ? `<a rel="prev" href="${HELP}${prev.url}">← ${esc(rebrand(prev.title))}</a>` : "<span></span>"}${next ? `<a rel="next" href="${HELP}${next.url}">${esc(rebrand(next.title))} →</a>` : "<span></span>"}</nav></article>
 <footer>${NAME} Help is based on the open-source ${UP} project (${cfg.upstream.license}). <a href="${HELP}about/">About this documentation</a></footer></main>
@@ -207,7 +222,7 @@ order.forEach((page, i) => {
   const { html, toc, text, fm } = render(page);
   const out = path.join(OUT, page.url, "index.html"); fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, shell({ title: fm.title ?? page.title, description: fm.description ?? page.description, section: page.section, url: page.url, body: html, toc, prev: order[i - 1], next: order[i + 1] }));
-  index.push({ u: page.url, t: rebrand(page.title), d: rebrand(page.description), h: toc.map((x) => x.text).join(" | "), x: text.slice(0, 1800) });
+  index.push({ u: page.url, t: rebrand(page.title), d: rebrand(page.description), h: toc.map((x) => x.text).join(" | "), x: text.slice(0, 40000) });
 });
 
 const landing = `<section class="hero"><h2>${NAME} documentation</h2><p>${esc(TAGLINE)}. Guides, self-hosting notes, the API and developer reference.</p></section>
@@ -232,6 +247,8 @@ console.log(`built ${order.length} pages (+ landing and about) -> ${OUT}`);
 fs.writeFileSync(path.join(OUT, "assets/missing-assets.json"), JSON.stringify([...missingAssets].sort(), null, 1));
 if (missingAssets.size) console.log(`${missingAssets.size} images the upstream docs mention but do not ship were left out`);
 if (missing.length) console.log(`not found or ignored: ${missing.join(", ")}`);
+const strictFail = process.env.HELP_STRICT && (broken.length || missing.length); // the tests build in strict mode; production only warns so a docs slip never blocks a deploy
 if (broken.length) { console.log(`${broken.length} unresolved links`); fs.writeFileSync(path.join(here, "broken-links.txt"), broken.join("\n")); }
 else if (fs.existsSync(path.join(here, "broken-links.txt"))) fs.rmSync(path.join(here, "broken-links.txt"));
 export { order, SECTIONS, NAME, UP, HELP };
+if (strictFail) { console.error(`HELP_STRICT: ${broken.length} unresolved link(s)/asset(s), ${missing.length} missing menu page(s)`); process.exit(1); }

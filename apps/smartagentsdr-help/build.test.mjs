@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const OUT = fs.mkdtempSync(path.join(fs.realpathSync(process.env.TMPDIR || "/tmp"), "agentsdr-help-"));
-execFileSync("node", [path.join(here, "build.mjs"), OUT], { stdio: "pipe" });
+execFileSync("node", [path.join(here, "build.mjs"), OUT], { stdio: "pipe", env: { ...process.env, HELP_STRICT: "1" } }); // strict: an unresolved link or missing menu page fails the build
 const HELP = JSON.parse(fs.readFileSync(path.join(here, "help.json"), "utf8")).paths.help;
 const brand = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/brand/brand.json"), "utf8"));
 const docsJson = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/docs/docs.json"), "utf8"));
@@ -35,6 +35,17 @@ test("every internal link resolves to a built page or asset", () => {
     const p = path.join(OUT, m[1].slice(HELP.length));
     assert.ok(fs.existsSync(p), `${f} -> ${m[1]}`);
   }
+});
+test("links to a heading on a page (#section) land on a heading id that exists", () => {
+  const ids = new Map(pages.map((f) => [f, new Set([...read(f).matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]))]));
+  for (const f of pages) for (const m of read(f).matchAll(/href="(\/smartagentsdr-help\/[^"#]*)#([^"]+)"/g)) {
+    const target = path.join(OUT, m[1].slice(HELP.length), m[1].endsWith("/") ? "index.html" : "");
+    if (ids.has(target)) assert.ok(ids.get(target).has(m[2]), `${f} -> ${m[1]}#${m[2]}`);
+  }
+});
+test("the search index holds each page's full text, not only its start", () => {
+  const idx = JSON.parse(read(path.join(OUT, "assets/search-index.json")));
+  assert.ok(idx.some((p) => p.x.length > 1800));
 });
 test("links to the original website and docs site are gone", () => {
   for (const f of pages) assert.ok(!/href="https?:\/\/((www|docs)\.)?agentsdr\.ai/.test(read(f)), f);

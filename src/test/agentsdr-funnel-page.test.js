@@ -18,7 +18,7 @@ describe('AgentSDR Funnel page', () => {
   });
   it('is not git-ignored, so it is committed', () => {
     let ignored = true;
-    try { execFileSync('git', ['check-ignore', '-q', PAGE], { cwd: root }); } catch { ignored = false; }
+    try { execFileSync('git', ['check-ignore', '--no-index', '-q', PAGE], { cwd: root }); } catch { ignored = false; }
     expect(ignored).toBe(false);
   });
   it('is the target of the sidebar Funnel link', () => {

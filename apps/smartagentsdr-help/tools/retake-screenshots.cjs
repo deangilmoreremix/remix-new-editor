@@ -1,14 +1,17 @@
 const { chromium } = require('playwright');
 // Retakes the Help site's app screenshots from a running, rebranded AgentSDR (see ../overrides/README.md).
 //   BASE  the app's address (default http://localhost:3100)    OUT  folder for the PNGs (default ./shots)
-//   LOGIN_EMAIL / LOGIN_PASSWORD  the demo user's sign-in (defaults are the seed's)
+//   LOGIN_EMAIL / LOGIN_PASSWORD  the demo user's sign-in (required; `bun run db:seed:demo` prints them)
 // Usage: node tools/retake-screenshots.cjs [name ...]   (no names = all 33; needs the `playwright` package)
+const LOGIN_EMAIL = process.env.LOGIN_EMAIL, LOGIN_PASSWORD = process.env.LOGIN_PASSWORD;
+if (!LOGIN_EMAIL || !LOGIN_PASSWORD) { console.error('Set LOGIN_EMAIL and LOGIN_PASSWORD (the seeded demo user; `bun run db:seed:demo` prints them).'); process.exit(1); }
 const OUT = process.env.OUT || './shots';
 const BASE = process.env.BASE || 'http://localhost:3100';
 require('fs').mkdirSync(OUT, { recursive: true });
 const only = process.argv.slice(2);
 (async () => {
   const b = await chromium.launch();
+  try {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, colorScheme: 'light', locale: 'en-US', timezoneId: 'Asia/Kolkata' });
   const pg = await ctx.newPage();
   const settle = async (ms = 1500) => { await pg.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {}); await pg.addStyleTag({ content: 'nextjs-portal,[data-nextjs-toast],[data-next-badge-root]{display:none!important}' }).catch(() => {}); await pg.evaluate(() => document.querySelectorAll('img').forEach((i) => { if (i.complete && i.naturalWidth === 0) i.style.visibility = 'hidden'; })).catch(() => {}); await pg.waitForTimeout(ms); };
@@ -16,8 +19,8 @@ const only = process.argv.slice(2);
   const click = async (sel) => { await pg.locator(sel).first().click({ timeout: 15000 }); await settle(1000); };
   const href = async (sel) => pg.locator(sel).first().getAttribute('href');
   await pg.goto(BASE + '/login', { waitUntil: 'domcontentloaded', timeout: 120000 }); await settle(3000);
-  await pg.locator('input[type=email], input[name=email]').first().fill(process.env.LOGIN_EMAIL || 'demo@example.com');
-  await pg.locator('input[type=password]').first().fill(process.env.LOGIN_PASSWORD || 'demo-password-123');
+  await pg.locator('input[type=email], input[name=email]').first().fill(LOGIN_EMAIL);
+  await pg.locator('input[type=password]').first().fill(LOGIN_PASSWORD);
   await pg.locator('button[type=submit]').first().click(); await pg.waitForURL((u) => !u.pathname.startsWith('/login'), { timeout: 120000 }); await settle(3000);
   const shots = {
     'analytics': async () => go('/analytics'),
@@ -57,7 +60,7 @@ const only = process.argv.slice(2);
   for (const [name, fn] of Object.entries(shots)) {
     if (only.length && !only.includes(name)) continue;
     try { await fn(); await pg.screenshot({ path: `${OUT}/${name}.png` }); console.log('ok', name, pg.url().replace(BASE, '')); }
-    catch (e) { console.log('FAIL', name, String(e.message).split('\n')[0]); }
+    catch (e) { process.exitCode = 1; console.log('FAIL', name, String(e.message).split('\n')[0]); }
   }
-  await b.close();
-})();
+  } finally { await b.close(); }
+})().catch((e) => { console.error(e); process.exit(1); });
