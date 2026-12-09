@@ -23,11 +23,15 @@ const NOT_OFFER_PHRASE = /(added to (your )?(cart|bag|basket)|add to (cart|bag|b
 const PRICING_TIER = /^(free|basic|standard|premium|pro|plus|starter|essentials?|enterprise|business|team|growth|essential|advanced|ultimate)( plan)?$/i
 
 /** Pure: a heading or structured-data name that reads like a product or service, not a sentence, claim or UI message. */
+const FIRST_SECOND_PERSON = /(^|\s)(i|i'm|we|we're|you|you're|your|our|my|us)(\s|['’]|$)/i
+const NOT_A_NAME = /(…|\.\.\.|\bhere (are|is)\b|\b(results?|questions?|information|recalls?|important|guest services|disability|parking|main gate|directions|admission|hours)\b|^(customize|work with|look ?up|get|see|find|learn|build|create|discover|start|try|meet|join)\b|\b\w+(es|s) (the|a|an|your|our|every)\b)/i
+
 export function looksLikeOffering(raw: string): boolean {
   const t = clean(String(raw || ''))
   if (t.length < 3 || t.length > 60) return false
   if (/[.!?:]$/.test(t)) return false // sentences and questions
   if (t.split(' ').length > 7) return false
+  if (FIRST_SECOND_PERSON.test(t) || NOT_A_NAME.test(t)) return false // reads as a sentence, a message or site furniture
   if ((t.match(/,/g) || []).length >= 2) return false // a list of claims, not a name
   if (NOT_OFFER_PHRASE.test(t) || PRICING_TIER.test(t)) return false
   return true
@@ -43,6 +47,7 @@ const KINDS: { kind: PageKind; re: RegExp }[] = [
   { kind: 'services', re: /\b(services?|what[-_ ]we[-_ ]do|solutions|treatments|offerings|specialt(y|ies))\b/i },
   { kind: 'reviews', re: /\b(reviews?|testimonials?|case[-_ ]stud(y|ies)|customers|results)\b/i },
   { kind: 'team', re: /\b(team|our[-_ ]people|staff|meet|crew)\b/i },
+  { kind: 'contact', re: /\b(contact|contact[-_ ]us|find[-_ ]us|locations?|visit[-_ ]us|directions)\b/i },
 ]
 const SKIP_PATH = /\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|docx?|xlsx?)$|\/(cart|checkout|login|log-in|signin|sign-in|account|privacy|terms|cookie|careers?|jobs|blog|news|press|wp-admin|wp-login)\b/i
 
@@ -124,7 +129,7 @@ function flattenLd(input: unknown, out: any[] = []): any[] {
     if (!n || typeof n !== 'object') continue
     out.push(n)
     flattenLd((n as any)['@graph'], out)
-    for (const k of ['itemListElement', 'hasOfferCatalog', 'makesOffer', 'review', 'offers', 'itemOffered', 'mainEntity']) flattenLd((n as any)[k], out)
+    for (const k of ['itemListElement', 'hasOfferCatalog', 'makesOffer', 'review', 'offers', 'itemOffered', 'mainEntity', 'contactPoint']) flattenLd((n as any)[k], out)
   }
   return out
 }
@@ -149,6 +154,11 @@ export function extractJsonLdFacts(html: string): LdFacts {
         const q = who ? `${body} — ${who}` : body
         if (!testimonials.includes(q)) testimonials.push(q)
       }
+    }
+    if (hasType(n, 'ContactPoint')) {
+      if (!org.phone && typeof n.telephone === 'string') org.phone = clean(n.telephone).slice(0, 30)
+      const mail = typeof n.email === 'string' ? n.email.replace(/^mailto:/i, '') : ''
+      if (!org.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) org.email = mail.slice(0, 80)
     }
     if (hasType(n, 'Organization', 'LocalBusiness', 'Corporation', 'WebSite', 'Person') || asArray(n['@type']).some((t) => /Business|Store|Restaurant|Organization/.test(String(t)))) {
       for (const u of asArray(n.sameAs)) {

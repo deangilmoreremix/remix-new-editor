@@ -185,16 +185,29 @@ describe('framework data images', () => {
 
 describe('looksLikeOffering', () => {
   it('keeps names of products and services', () => {
-    for (const ok of ['Drain cleaning', 'Water heater repair', 'Mailchimp Email and SMS Marketing Platform', 'Sourdough loaf', 'Wool Runners', 'Website design & hosting']) expect(looksLikeOffering(ok)).toBe(true)
+    for (const ok of ['Drain cleaning', 'Water heater repair', 'Mailchimp Email and SMS Marketing Platform', 'Sourdough loaf', 'Wool Runners', 'Outdoor', 'Living room', 'Meerkat and Prairie Dog exhibit', 'Website design & hosting']) expect(looksLikeOffering(ok)).toBe(true)
   })
   it('drops cart and error messages, sentences, claims, questions and plan tiers', () => {
     for (const bad of ['Added to Cart', 'Uh-Oh, Nothing To See Here!', 'The same core features are included with every package', 'A stable, well-run company is part of the deal, too',
       'Risk-free, cancel anytime, no long-term lock-in', 'A big boost for bootstrappers & small businesses', 'Save 15% on the ultimate expert-assisted platform for growth',
-      'Standard', 'Premium', 'Why choose us?', 'Free shipping on all orders', 'Page not found', '']) expect(looksLikeOffering(bad), bad).toBe(false)
+      'Standard', 'Premium', 'Why choose us?', 'Basecamp eliminates the Hassle Tax', 'I have pricing questions…', 'Here are your results', 'Work with a trusted industry leader', 'Customize plans & offers', 'Lookup Safety Recalls & Service Campaigns', 'Important Takata Airbag Recall Information', 'Guest Services', 'Parking lot', 'Main Gate', 'Free shipping on all orders', 'Page not found', '']) expect(looksLikeOffering(bad), bad).toBe(false)
   })
   it('is applied to the profile', () => {
     const page = { url: 'https://s.com/shop', kind: 'products' as const, title: '', headings: ['Wool Runners', 'Added to Cart', 'Standard'], quotes: [], text: '', images: [], fonts: [], styleLinks: [], ld: { offerings: ['Gift cards', 'Sign up for our newsletter'], testimonials: [], org: { socials: [], phone: '', email: '', address: '', foundedYear: '' } } }
     expect(buildBrandProfile([page]).offerings).toEqual(['Gift cards', 'Wool Runners'])
+  })
+})
+
+describe('contact points and contact pages', () => {
+  it('reads a phone number from a ContactPoint inside an Organization', () => {
+    const html = `<script type="application/ld+json">${JSON.stringify({ '@type': 'Organization', name: 'Ikea', contactPoint: { '@type': 'ContactPoint', telephone: '+1 888-888-4532', email: 'mailto:help@ikea.com' } })}</script>`
+    const f = extractJsonLdFacts(html)
+    expect(f.org.phone).toBe('+1 888-888-4532')
+    expect(f.org.email).toBe('help@ikea.com')
+  })
+  it('follows a contact page link', () => {
+    const links = pickSubpageLinks('<a href="/contact-us">Contact</a><a href="/about">About</a>', 'https://acme.com/')
+    expect(links.map((l) => l.kind)).toEqual(expect.arrayContaining(['about', 'contact']))
   })
 })
 
