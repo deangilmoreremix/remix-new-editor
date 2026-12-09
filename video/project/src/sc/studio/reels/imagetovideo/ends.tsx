@@ -29,11 +29,11 @@ export const CountdownOpen: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
       {/* the real hero banner of the studio, dimmed, sits under the dial */}
-      <div style={{ position: 'absolute', left: (1920 - 590 * 1.9) / 2, top: 690, opacity: 0.5 * rise, transform: `translateY(${(1 - rise) * 30}px)` }}>
-        <Crop file={FILE(1)} r={[533, 80, 590, 176]} z={1.9} round={22} />
+      <div style={{ position: 'absolute', left: (1920 - 463 * 1.9) / 2, top: 690, opacity: 0.5 * rise, transform: `translateY(${(1 - rise) * 30}px)` }}>
+        <Crop file={FILE(1)} r={[660, 80, 463, 176]} z={1.9} round={22} />
       </div>
       <div style={{ position: 'absolute', left: 0, top: 0, width: 480, height: 270, zoom: 4 }}>
-        <div style={{ position: 'absolute', left: '50%', top: '58%', width: 0, height: 0 }}>
+        <div style={{ position: 'absolute', left: '50%', top: '62%', width: 0, height: 0 }}>
           {NUMS.map((n, i) => {
             const hero = i === 6;
             const pa = (i - 6) * SP + rot;
@@ -86,7 +86,7 @@ const labelOp = (frame: number, start: number) => { const l = frame - start; if 
 
 const NODE_CROPS = [
   { n: 2, r: [967, 300, 135, 135] as [number, number, number, number] },
-  { n: 3, r: [276, 392, 135, 135] as [number, number, number, number] },
+  { n: 3, r: [262, 284, 124, 124] as [number, number, number, number] },
   { n: 4, r: [275, 418, 135, 135] as [number, number, number, number] },
 ];
 const GlassNode: React.FC<{ frame: number; start: number; end: number; left: number; top: number; k: number }> = ({ frame, start, end, left, top, k }) => {
@@ -94,7 +94,7 @@ const GlassNode: React.FC<{ frame: number; start: number; end: number; left: num
   const c = NODE_CROPS[k];
   return (
     <div style={{ position: 'absolute', left, top, width: 64, height: 64, borderRadius: '50%', border: `0.5px solid ${LIME}`, boxShadow: `0 10px 24px rgba(0,0,0,.5), 0 0 10px ${LIME}55, inset 0 1px 6px rgba(255,255,255,.28)`, overflow: 'hidden', opacity: op, transform: `translate(-50%, ${lerp(e, 86, -32)}px) scale(${lerp(e, 0.82, 1)})`, background: '#0a0e15' }}>
-      <div style={{ zoom: 64 / 135 / 4 * 4 / 1, position: 'absolute', inset: 0 }}>
+      <div style={{ zoom: 64 / 124, position: 'absolute', inset: 0 }}>
         <div style={{ position: 'absolute', left: 0, top: 0 }}><Crop file={FILE(c.n)} r={c.r} z={1} round={0} rim={false} /></div>
       </div>
       <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'linear-gradient(160deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 45%)' }} />
@@ -133,13 +133,13 @@ export const CycleResult: React.FC = () => {
         <div style={{ position: 'absolute', inset: 0, background: edge, opacity: wipe > 0 && wipe < 1 ? 0.9 : 0 }} />
         {/* context bar = real hero strip of the result page */}
         <div style={{ position: 'absolute', left: 36, right: 36, top: 13, height: 47, borderRadius: 4, overflow: 'hidden', opacity: 1 - wipe, boxShadow: `0 0 0 0.5px ${LIME}` }}>
-          <div style={{ zoom: 408 / 1012, position: 'absolute', left: 0, top: 0 }}><Crop file={FILE(4)} r={[252, 100, 1012, 116]} z={1} round={0} rim={false} /></div>
+          <div style={{ zoom: 408 / 1012, position: 'absolute', left: 0, top: 0 }}><Crop file={FILE(4)} r={[252, 140, 1012, 117]} z={1} round={0} rim={false} /></div>
         </div>
         {/* disk plays the second result clip */}
         <div style={{ position: 'absolute', left: 240, top: 143, width: 218, height: 218, borderRadius: '50%', overflow: 'hidden', opacity: disk * 0.8, boxShadow: `0 0 0 0.6px ${LIME}88, 0 0 18px ${LIME}22`, transform: `translate(-50%,-50%) scale(${lerp(disk, 0.3, 1)})`, zIndex: 2 }}>
           <Loop name={ST.results[1]} style={{ opacity: 0.55 }} />
         </div>
-        <div style={{ position: 'absolute', left: 240, top: 112, width: 118, height: 14, background: LIME, borderRadius: 7, opacity: title * (1 - fs(frame, 176, 192, E.outQuad)), transform: `translate(-50%, ${lerp(title, 8, 0)}px)`, display: 'grid', placeItems: 'center', color: '#05070b', fontSize: 8.5, fontWeight: 900, letterSpacing: 0.8, zIndex: 4 }}>Result</div>
+        <div style={{ position: 'absolute', left: 240, top: 112, width: 118, height: 14, background: LIME, borderRadius: 7, opacity: title * (1 - fs(frame, 176, 192, E.outQuad)), transform: `translate(-50%, ${lerp(title, 8, 0)}px)`, textAlign: 'center', lineHeight: '14px', color: '#05070b', fontSize: 8.5, fontWeight: 900, letterSpacing: 0.8, zIndex: 4 }}>Result</div>
         {/* the subject: the first result clip, one DOM node from start to end */}
         <div style={{ position: 'absolute', left: 240, top: subY, width: subW, height: subH, transform: 'translate(-50%,-50%)', borderRadius: lerp(vehicle, 6, 3), overflow: 'hidden', boxShadow: `0 0 0 0.8px ${LIME}, 0 6px 24px rgba(0,0,0,.6)`, zIndex: 7 }}>
           <Loop name={ST.results[0]} />
@@ -153,11 +153,11 @@ export const CycleResult: React.FC = () => {
           {labels.map((it, i) => {
             const drift = fs(frame, it.start, 160, E.outCubic);
             const nodeT = fs(frame, 176, 198, E.inOutCubic), take = fs(frame, 184 + i * 8, 192 + i * 8, E.outCubic);
-            const x = it.left - 55 + (i - 1) * lerp(drift, 8, 0);
+            const x = [92, 185, 278][i] - 62 + (i - 1) * lerp(drift, 8, 0);
             return (
               <React.Fragment key={i}>
-                <div style={{ position: 'absolute', left: x - 7, top: it.top, width: 124, textAlign: 'center', color: '#fff', fontSize: 8, fontWeight: 900, whiteSpace: 'nowrap', opacity: labelOp(frame, it.start) * (1 - take), transform: `translateY(${lerp(nodeT, 0, -4)}px)` }}>{it.label}</div>
-                <div style={{ position: 'absolute', left: x - 7, top: it.top + 44, width: 124, textAlign: 'center', color: '#fff', fontSize: 8, fontWeight: 900, whiteSpace: 'nowrap', opacity: take, textShadow: '0 1px 4px #000' }}>{it.label}</div>
+                <div style={{ position: 'absolute', left: x, top: it.top, width: 124, textAlign: 'center', color: '#fff', fontSize: 8, fontWeight: 900, whiteSpace: 'nowrap', opacity: labelOp(frame, it.start) * (1 - take), transform: `translateY(${lerp(nodeT, 0, -4)}px)` }}>{it.label}</div>
+                <div style={{ position: 'absolute', left: x, top: [52, 14, 52][i], width: 124, textAlign: 'center', color: '#fff', fontSize: 8, fontWeight: 900, whiteSpace: 'nowrap', opacity: take, textShadow: '0 1px 4px #000' }}>{it.label}</div>
               </React.Fragment>
             );
           })}
@@ -199,8 +199,8 @@ export const StripClose: React.FC = () => {
   const pressScale = f < CLICK ? 1 : 1 - 0.12 * Math.sin(Math.min(1, press) * Math.PI);
   const btnOp = interpolate(f, [BTN_FADE, BTN_FADE + 12], [1, 0], clamp);
   const mig = interpolate(f, [ST_.shell, ST_.shell + 18], [0, 1], { easing: Easing.inOut(Easing.cubic), ...clamp });
-  const bw = 178 * Z, bh = 70 * Z; // lime-highlighted real control (crop of the step-2 screenshot)
-  const bx0 = OX + 945 * Z, by0 = 326 * Z;
+  const bw = 164 * Z, bh = 62 * Z; // lime-highlighted real control (crop of the step-2 screenshot)
+  const bx0 = OX + 951 * Z, by0 = 330 * Z;
   const cx = lerp(mig, bx0 + bw / 2, 960), cy = lerp(mig, by0 + bh / 2, 540), sc = 1 + 0.5 * mig;
   const logoP = spring({ frame: f - LOGO_IN, fps, config: { damping: 14, stiffness: 90 } });
   const curX = interpolate(f, [4, CLICK - 2], [820, bx0 + bw / 2 + 30], { easing: Easing.inOut(Easing.quad), ...clamp });
@@ -214,10 +214,10 @@ export const StripClose: React.FC = () => {
       <Block r={[0, 0, 720, 55]} st={barL} />
       <Block r={[720, 0, 720, 55]} st={barR} />
       <Block r={[252, 80, 1012, 176]} st={hero} />
-      <Block r={[242, 304, 1022, 276]} st={panel} patch={[960, 334, 150, 54, '#0f0f0f']} />
+      <Block r={[242, 304, 1022, 276]} st={panel} patch={[948, 328, 170, 66, '#0f0f0f']} />
       <AbsoluteFill style={{ background: `radial-gradient(900px 600px at 50% 50%, rgba(217,255,0,${0.10 * mig * shellOp}) 0%, transparent 70%)` }} />
       <div style={{ position: 'absolute', left: cx - bw / 2, top: cy - bh / 2, width: bw, height: bh, opacity: btnOp, transform: `scale(${sc * pressScale})`, zIndex: 30, boxShadow: `0 0 ${30 + 60 * mig}px ${LIME}${mig > 0.5 ? '77' : '44'}`, borderRadius: 18 }}>
-        <Crop file={FILE(2)} r={[945, 326, 178, 70]} z={Z} round={18} rim={false} />
+        <Crop file={FILE(2)} r={[951, 330, 164, 62]} z={Z} round={16} rim={false} />
       </div>
       {f >= LOGO_IN && (
         <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 26 }}>

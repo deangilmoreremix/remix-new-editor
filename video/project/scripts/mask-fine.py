@@ -6,7 +6,7 @@ import sys,os,re,glob,subprocess,csv,io
 from PIL import Image,ImageFilter
 import numpy as np
 ROOT='/home/user/remix-new-editor/video/project/public/studio'
-RX=re.compile(r"nano|pulid|kontext|minimax|hailuo|seedance|^veo|kling|sora|flux|banana|ltx|gpt|openai|openal|videodb|ffmpeg|open[- ]?source|opensour|^sour|^examples?$|^models?$|^\d+\+$|^28$|^h3$|^max$",re.I)
+RX=re.compile(r"nano|pulid|kontext|minimax|hailuo|seedance|\bveo|kling|sora|flux|banana|ltx|gpt|openai|openal|videodb|ffmpeg|open[- ]?source|opensour|^sour|^examples?$|^models?\.*$|^\d+\+$|^28$|^h3$|^max$|qwen|sdxl|hunyuan|tencent|runway|topaz|\bluma\b|heygen|vadoo|llama|google|\bfree\b|^free$|wan[ -]?2",re.I)
 def lines(a):
     big=Image.fromarray(np.clip(a.astype(np.float32)*4.0,0,255).astype(np.uint8)).resize((a.shape[1]*3//2,a.shape[0]*3//2),Image.LANCZOS); big.save('/tmp/claude-0/gm/_f.png')
     r=subprocess.run(['tesseract','/tmp/claude-0/gm/_f.png','-','--psm','11','tsv'],capture_output=True,text=True,env={**os.environ,'OMP_THREAD_LIMIT':'1'}).stdout

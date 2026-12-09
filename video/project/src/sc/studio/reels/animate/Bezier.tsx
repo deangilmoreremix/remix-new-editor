@@ -61,7 +61,7 @@ export const Bezier: React.FC<{ cfg: BzCfg }> = ({ cfg }) => {
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse 55% 55% at 72% 50%, rgba(217,255,0,0.07), transparent 70%)' }} />
       {/* real screenshot: faint backdrop, then the reveal after the merge */}
-      <div style={{ position: 'absolute', left: 240, top: 90, opacity: 0.1 + rv * 0.9, transform: `scale(${lerp(rv, 1.12, 1)})`, borderRadius: 22, overflow: 'hidden', boxShadow: rv > 0 ? `0 0 0 3px ${BRAND.lime}, 0 0 60px rgba(217,255,0,0.25)` : undefined }}>
+      <div style={{ position: 'absolute', left: 240, top: 140, opacity: 0.1 + rv * 0.9, transform: `scale(${lerp(rv, 1.12, 1)})`, borderRadius: 22, overflow: 'hidden', boxShadow: rv > 0 ? `0 0 0 3px ${BRAND.lime}, 0 0 60px rgba(217,255,0,0.25)` : undefined }}>
         <Shot file={cfg.back} />
       </div>
       <div style={{ position: 'absolute', left: OX, top: OY, width: 440 * S, height: 240 * S, opacity: 1 - rv }}>

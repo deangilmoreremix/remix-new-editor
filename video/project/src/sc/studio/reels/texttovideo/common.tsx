@@ -26,16 +26,16 @@ export const R = {
   f1: [371, 602, 321, 191] as Rect,
   f3: [1058, 602, 322, 191] as Rect,
   f4: [1403, 602, 321, 191] as Rect,
-  reimaginedCard: [336, 435, 1422, 400] as Rect,
+  reimaginedCard: [322, 424, 1452, 424] as Rect,
   promptsHead: [336, 490, 1422, 130] as Rect,
   p1: [371, 631, 435, 160] as Rect,
   p2: [829, 631, 435, 160] as Rect,
   p3: [1288, 631, 435, 160] as Rect,
   p4: [371, 815, 435, 160] as Rect,
   p5: [829, 815, 435, 160] as Rect,
-  promptsCard: [330, 484, 1436, 530] as Rect,
+  promptsCard: [322, 474, 1452, 552] as Rect,
   cta: [336, 1042, 1422, 141] as Rect,
-  promptsAndCta: [330, 484, 1436, 704] as Rect,
+  promptsAndCta: [322, 474, 1452, 722] as Rect,
 };
 
 /** Region of a screenshot drawn at k px per CSS px (the texture is 2x, so k up to ~1.9 stays sharp). Uses layout-level sizing. */

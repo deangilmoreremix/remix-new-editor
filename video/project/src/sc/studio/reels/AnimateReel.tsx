@@ -30,14 +30,14 @@ const BZ_C: BzCfg = { n: 6, back: F(5), badge: { file: F(5), cx: 34, cy: 429, ra
 
 const TILT_A: TiltItem[] = [
   { file: F(2), x: 0, y: 0, w: 1440, h: 900, k: 1.18, u: 100, py: 370, land: 0.34, H: 260 },
-  { file: F(2), x: 310, y: 268, w: 500, h: 66, k: 1.9, u: 2000, py: 220, land: 0.62 },
-  { file: F(2), x: 322, y: 56, w: 864, h: 202, k: 1.3, u: 2100, py: 1060, land: 0.8, H: 280 },
+  { file: F(2), x: 310, y: 268, w: 500, h: 66, k: 1.5, u: 2000, py: 520, land: 0.62 },
+  { file: F(2), x: 322, y: 56, w: 864, h: 202, k: 1.0, u: 2100, py: 1000, land: 0.8, H: 280 },
 ];
 const TILT_B: TiltItem[] = [
-  { file: F(4), x: 318, y: 578, w: 872, h: 72, k: 1.7, u: 120, py: 420, land: 0.3 },
-  { file: F(4), x: 318, y: 448, w: 872, h: 118, k: 1.7, u: 160, py: 640, land: 0.4 },
-  { file: F(4), x: 318, y: 700, w: 872, h: 50, k: 1.7, u: 2000, py: 250, land: 0.62 },
-  { file: F(4), x: 0, y: 0, w: 1440, h: 900, k: 0.85, u: 2150, py: 900, land: 0.8, H: 280 },
+  { file: F(4), x: 318, y: 448, w: 520, h: 118, k: 1.4, u: 120, py: 600, land: 0.3 },
+  { file: F(4), x: 0, y: 0, w: 1440, h: 900, k: 0.75, u: 1000, py: 380, land: 0.5, H: 280 },
+  { file: F(4), x: 312, y: 574, w: 450, h: 80, k: 1.7, u: 2000, py: 520, land: 0.62 },
+  { file: F(4), x: 990, y: 574, w: 212, h: 80, k: 1.7, u: 2060, py: 780, land: 0.8, H: 280 },
 ];
 
 export const ANIMATE_ITEMS: StudioItem[] = [

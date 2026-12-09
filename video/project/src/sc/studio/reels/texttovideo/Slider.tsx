@@ -31,7 +31,7 @@ export const Slider: React.FC<{
   const enter = interpolate(f, [0, 12], [0, 1], { ...CL, easing: Easing.out(Easing.cubic) });
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: (1920 - w) / 2, top: cy - h / 2, width: w, height: h, opacity: enter, transform: `perspective(2000px) rotateY(${ry * enter}deg) rotateX(${rx * enter}deg) translateY(${(1 - enter) * 30}px)`, borderRadius: 22, boxShadow: `0 0 0 3px ${LIME}, 0 0 38px ${LIME}66, 0 40px 90px rgba(0,0,0,.7)` }}>
+      <div style={{ position: 'absolute', left: (1920 - w) / 2, top: cy - h / 2, width: w, height: h, opacity: enter, transform: `perspective(2000px) rotateY(${ry * enter}deg) rotateX(${rx * enter}deg) translateY(${(1 - enter) * 30}px)`, borderRadius: 22, boxShadow: '0 0 0 2px rgba(255,255,255,0.16), 0 40px 90px rgba(0,0,0,.7)' }}>
         <Crop file={before} r={region} k={k} radius={22} style={{ position: 'absolute', left: 0, top: 0 }} />
         <div style={{ position: 'absolute', inset: 0, clipPath: clip, borderRadius: 22, overflow: 'hidden' }}>
           <Crop file={after} r={region} k={k} radius={22} />

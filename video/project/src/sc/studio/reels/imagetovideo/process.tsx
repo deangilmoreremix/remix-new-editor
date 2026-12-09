@@ -128,7 +128,7 @@ export const ControlLift: React.FC = () => {
   const items: LiftItem[] = [
     { file: '', r: [265, 320, 400, 80], z: 1.4, x: 108, bottom: 650, start: 2 },
     { file: '', r: [955, 318, 285, 84], z: 1.85, x: 108 + 560 + 60, bottom: 650, start: 46 },
-    { file: '', r: [533, 80, 276, 176], z: 1.8, x: 108 + 560 + 60 + 527 + 60, bottom: 650, start: null },
+    { file: '', r: [660, 80, 276, 176], z: 1.8, x: 108 + 560 + 60 + 527 + 60, bottom: 650, start: null },
   ];
   return <LiftScene n={2} items={items} deskTop={290} deskBottom={330} />;
 };

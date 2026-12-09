@@ -15,20 +15,20 @@ const COLS = 4, ROWS = 3, CW = 40, CH = 24, GX = 10, GY = 9, GX0 = 8, GY0 = 70;
 const TC = 1, TR = 1, PW0 = CW, PW1 = 190;
 const TX = GX0 + TC * (CW + GX), TY = GY0 + TR * (CH + GY);
 // sidebar nav items (display coords of the 2000 px preview), crop 94x72 each; Video is the lime one
-const NAV: Record<string, number> = { APPS: 112, EXPLORE: 190, TEMPLATES: 268, ACADEMY: 345, IMAGE: 482, EDIT: 560, UPSCALE: 637, CHARACTER: 714, PRODUCT: 790, BRAND: 876, VIDEO: 1012, CINEMA: 1090 };
+const NAV: Record<string, number> = { APPS: 171, EXPLORE: 248, TEMPLATES: 326, ACADEMY: 402, IMAGE: 541, EDIT: 617, UPSCALE: 695, CHARACTER: 771, PRODUCT: 863, BRAND: 941, VIDEO: 1080, CINEMA: 1156 }; // label baseline y (display coords)
 const ORDER = ['APPS', 'EDIT', 'IMAGE', 'ACADEMY', 'EXPLORE', 'VIDEO', 'UPSCALE', 'BRAND', 'TEMPLATES', 'CHARACTER', 'PRODUCT', 'CINEMA'];
-const navRect = (key: string): Rect => [0, NAV[key], 94, 72];
+const navRect = (key: string): Rect => [6, NAV[key] - 62, 82, 76];
 const cells = ORDER.map((key, i) => {
   const r = Math.floor(i / COLS), c = i % COLS;
   return { key, x: GX0 + c * (CW + GX), y: GY0 + r * (CH + GY), dist: Math.abs(c - TC) + Math.abs(r - TR), isT: c === TC && r === TR };
 });
 const OTHERS = cells.filter((c) => !c.isT);
 const NAME_CHARS = NAME.split('');
-const KC = 0.46; // design px per CSS px of the nav crop (-> 1.85 css px per px at 4x, texture is 2x)
+const KC = 0.42; // design px per CSS px of the nav crop (-> 1.85 css px per px at 4x, texture is 2x)
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 const NavChip: React.FC<{ k: string; invert?: boolean; opacity?: number }> = ({ k, invert, opacity = 1 }) => (
-  <div style={{ position: 'absolute', left: (CW - 94 * 0.72 * KC) / 2, top: (CH - 72 * 0.72 * KC) / 2, opacity, filter: invert ? 'invert(1)' : undefined, mixBlendMode: invert ? 'multiply' : undefined }}>
+  <div style={{ position: 'absolute', left: (CW - 82 * 0.72 * KC) / 2, top: (CH - 76 * 0.72 * KC) / 2, opacity, filter: invert ? 'invert(1)' : undefined, mixBlendMode: invert ? 'multiply' : undefined }}>
     <Crop file={stepFile(4)} r={navRect(k)} k={KC} />
   </div>
 );
@@ -86,8 +86,8 @@ export const Result: React.FC<{ D: number }> = ({ D }) => {
         </div>
       </DesignStage>
       {/* crisp real result screenshot region, bottom-left, after the pill row */}
-      <div style={{ position: 'absolute', left: 112, top: 740 + (1 - shotIn) * 60, opacity: shotIn, borderRadius: 22, boxShadow: `0 0 0 3px ${LIME}, 0 0 36px ${LIME}55` }}>
-        <Crop file={stepFile(4)} r={[336, 435, 1422, 400]} k={0.85} radius={22} />
+      <div style={{ position: 'absolute', left: 112, top: 740 + (1 - shotIn) * 60, opacity: shotIn, borderRadius: 22, boxShadow: "0 0 0 2px rgba(255,255,255,0.16)" }}>
+        <Crop file={stepFile(4)} r={[322, 424, 1452, 424]} k={0.85} radius={22} />
       </div>
       {/* badge -> panel A (first result clip) */}
       {bp > 0 ? (

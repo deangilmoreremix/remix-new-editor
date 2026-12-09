@@ -3,7 +3,7 @@
 // feTurbulence fractalNoise baseFrequency 0.9+burst*0.4 numOctaves 2 seed floor(t*46), displacement scale burst*52*(1-lock), blur burst*1.1*(1-lock), both texts through the
 // same filter + drop-shadow, hatch selection box + pixel handles fade in with burst and out at 0.55-0.64, HUD corners and side dashes constant. 60f timeline, then true still.
 // Changed: sentence = "Every creative tool, one place." (font 33 -> 26) and short mark = "smartvid.app" (54 -> 50); selection box widened to fit the sentence;
-// the 60f timeline starts at f8 and the final frame is held (still >= 40f).
+// the 60f timeline starts at f22 and the final frame is held (still >= 40f).
 import React, { useId } from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { E, seg } from '../../../Motion';
@@ -23,7 +23,7 @@ const Corner: React.FC<{ x: number; y: number; sx: number; sy: number }> = ({ x,
 
 export const Close: React.FC = () => {
   const f = useCurrentFrame();
-  const t = Math.min(1, Math.max(0, (f - 8) / 60));
+  const t = Math.min(1, Math.max(0, (f - 22) / 60));
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const fid = `gd-${uid}`, cid = `gd-${uid}-clip`;
   const burst = seg(t, 0.13, 0.28, E.outCubic);

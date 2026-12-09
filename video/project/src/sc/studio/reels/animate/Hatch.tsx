@@ -13,13 +13,12 @@ import { ResultClip, StepPill } from '../../StudioFilm';
 import { Crop, ResultPill, RESULTS, STEPS, Shot } from './common';
 
 const FILE = 'result-and-animation-history';
-const K = 1.9, SW = (360 * 4) / K; // strip css width at full bar
 const ROWS = [
-  { x: 322, y: 107, w: 0.85 }, // banner title
-  { x: 318, y: 246, w: 0.55 }, // source pills
-  { x: 322, y: 374, w: 0.95 }, // brand card
-  { x: 322, y: 505, w: 0.7 }, // motion text
-  { x: 318, y: 759, w: 0.4 }, // animation history heading (lime ring)
+  { x: 322, y: 86, w: 0.85, k: 1.9 }, // banner title + art
+  { x: 318, y: 246, w: 0.6, k: 1.9 }, // source pills
+  { x: 322, y: 374, w: 0.8, k: 1.9 }, // brand card text
+  { x: 322, y: 498, w: 0.9, k: 1.5 }, // motion text (whole sentence)
+  { x: 318, y: 759, w: 0.4, k: 1.9 }, // animation history heading (lime ring)
 ];
 const HATCH = (a: number) => `repeating-linear-gradient(45deg, rgba(217,255,0,${a}) 0 4px, transparent 4px 9px)`;
 
@@ -54,7 +53,7 @@ export const Hatch: React.FC = () => {
           return (
             <div key={i} style={{ position: 'relative', height: 104, width: 1440 }}>
               <div style={{ position: 'absolute', left: 0, top: 0, height: 104, width: wPx, borderRadius: 12, overflow: 'hidden', opacity: morph, boxShadow: `0 0 0 3px ${BRAND.lime}` }}>
-                <Crop file={FILE} x={r.x} y={r.y} w={SW} h={104 / K} k={K} r={0} />
+                <Crop file={FILE} x={r.x} y={r.y} w={1440 / r.k} h={104 / r.k} k={r.k} r={0} />
               </div>
             </div>
           );
@@ -70,20 +69,19 @@ export const Hatch: React.FC = () => {
 /** second result shot: hatched placeholder cards -> the two real 5 s clips playing (portrait clips). */
 export const ClipHatch: React.FC = () => {
   const f = useCurrentFrame();
-  const W = 468, H = 832, GAP = 120;
-  const x0 = (1920 - (2 * W + GAP)) / 2;
+  const W = 400, H = 711, XS = [1020, 1460];
   const rise = (i: number) => interpolate(f, [i * 8, i * 8 + 22], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const sp = E.outCubic(interpolate(f, [0, 22], [0, 1], { extrapolateRight: 'clamp' }));
   return (
     <AbsoluteFill style={{ background: BRAND.bg, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: 240, top: 90, opacity: 0.2, transform: 'scale(1)' }}>
-        <Shot file={FILE} />
+      <div style={{ position: 'absolute', left: 56, top: 190, opacity: sp * 0.8, transform: `translateX(${lerp(sp, -60, 0)}px)`, borderRadius: 18, overflow: 'hidden', boxShadow: `0 0 0 3px ${BRAND.lime}88, 0 0 50px rgba(217,255,0,0.14)` }}>
+        <Shot file={FILE} k={0.85} />
       </div>
-      <AbsoluteFill style={{ background: 'radial-gradient(ellipse 70% 70% at 50% 50%, rgba(5,7,11,0.2), rgba(5,7,11,0.7))' }} />
       {[0, 1].map((i) => {
         const p = E.outCubic(rise(i));
         const morph = seg(f, 14 + i * 10, 14 + i * 10 + 22);
         return (
-          <div key={i} style={{ position: 'absolute', left: x0 + i * (W + GAP), top: 154 + lerp(p, 40, 0), width: W, height: H, opacity: p, borderRadius: 26, overflow: 'hidden', boxShadow: `0 0 0 4px ${BRAND.lime}, 0 0 70px rgba(217,255,0,0.28)`, background: '#05070b' }}>
+          <div key={i} style={{ position: 'absolute', left: XS[i], top: 190 + lerp(p, 40, 0), width: W, height: H, opacity: p, borderRadius: 26, overflow: 'hidden', boxShadow: `0 0 0 4px ${BRAND.lime}, 0 0 70px rgba(217,255,0,0.28)`, background: '#05070b' }}>
             <ResultClip name={RESULTS[i]} style={{ width: W, height: H, opacity: morph }} />
             <div style={{ position: 'absolute', inset: 0, background: HATCH(0.6), opacity: 1 - morph }} />
           </div>
