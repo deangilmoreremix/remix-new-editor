@@ -17,7 +17,7 @@ export const Seq: React.FC<{ n: number; items: (CropSpec & { beats: number; cy?:
         const fout = i === bounds.length - 1 ? 1 : interpolate(f, [e, e + 8], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
         if (f < s - 1 || f > e + 9) return null;
         const t = Math.min(1, Math.max(0, (f - s) / (e - s)));
-        return <AbsoluteFill key={i} style={{ opacity: Math.min(fin, fout) }}><CropPage c={it} k1={it.k * (1 + 0.05 * t)} cy={it.cy} /></AbsoluteFill>;
+        return <AbsoluteFill key={i} style={{ opacity: Math.min(fin, fout) }}><CropPage c={it} k1={Math.min(it.k * (1 + 0.05 * t), 1860 / it.w)} cy={it.cy} /></AbsoluteFill>;
       })}
       <ChapterPill n={n} at={4} />
     </AbsoluteFill>
