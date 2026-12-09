@@ -38,12 +38,16 @@ export const R = {
   promptsAndCta: [322, 474, 1452, 722] as Rect,
 };
 
+/** overview.png card 2 title (leftover model count while the masking pass runs): near-black patch, css rect x530 y498 w148 h22 */
+export const OV_PATCH: Rect = [530, 498, 148, 22];
+
 /** Region of a screenshot drawn at k px per CSS px (the texture is 2x, so k up to ~1.9 stays sharp). Uses layout-level sizing. */
 export const Crop: React.FC<{ file: string; r: Rect; k: number; radius?: number; style?: React.CSSProperties }> = ({ file, r, k, radius = 0, style }) => {
   const [x, y, w, h] = css(r);
   return (
     <div style={{ position: 'relative', width: w * k, height: h * k, overflow: 'hidden', borderRadius: radius, background: BG, ...style }}>
       <GuideImg studio={ID} file={file} style={{ position: 'absolute', left: -x * k, top: -y * k, width: 1440 * k, height: 900 * k, maxWidth: 'none' }} />
+      {file === 'overview' ? <div style={{ position: 'absolute', left: (OV_PATCH[0] - x) * k, top: (OV_PATCH[1] - y) * k, width: OV_PATCH[2] * k, height: OV_PATCH[3] * k, background: '#141414' }} /> : null}
     </div>
   );
 };

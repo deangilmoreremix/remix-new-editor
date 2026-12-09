@@ -16,12 +16,23 @@ const PATCH_Y: Record<string, number> = {
 };
 const PX = 322, PW = 232, PH = 32;
 
+/** source-upload-image was captured mid text-reveal (streaks over "Use My Brand", "Connect Personalization", missing first word of the prompt text).
+ *  Same layout in source-from-photo-studio, whose pixels are clean there: those regions (css x,y,w,h) are copied over from the sibling real screenshot. */
+const REPAIR: Record<string, { from: string; rects: [number, number, number, number][] }> = {
+  'source-upload-image': { from: 'source-from-photo-studio', rects: [[296, 406, 144, 28], [950, 408, 220, 32], [322, 536, 92, 30]] },
+};
+
 /** Full screenshot at 1440x900 css (times k) with the safety patch. */
 export const Shot: React.FC<{ file: string; k?: number; style?: React.CSSProperties }> = ({ file, k = 1, style }) => {
   const py = PATCH_Y[file];
   return (
     <div style={{ position: 'relative', width: 1440 * k, height: 900 * k, ...style }}>
       <GuideImg studio={ST} file={file} style={{ width: 1440 * k, height: 900 * k }} />
+      {REPAIR[file]?.rects.map(([rx, ry, rw, rh], i) => (
+        <div key={i} style={{ position: 'absolute', left: rx * k, top: ry * k, width: rw * k, height: rh * k, overflow: 'hidden' }}>
+          <GuideImg studio={ST} file={REPAIR[file].from} style={{ position: 'absolute', left: -rx * k, top: -ry * k, width: 1440 * k, height: 900 * k }} />
+        </div>
+      ))}
       {py != null && <div style={{ position: 'absolute', left: PX * k, top: py * k, width: PW * k, height: PH * k, background: file === 'overview' ? '#050505' : '#030303' }} />}
     </div>
   );
