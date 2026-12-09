@@ -6,6 +6,7 @@ import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js
 import { supabase } from '../lib/supabase.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
+import { clearDirectorPass, directorPassHeaders } from '../lib/directorPass.js';
 import { createIcons, icons } from 'lucide';
 import { escapeHtml } from '../lib/security.js';
 
@@ -102,6 +103,16 @@ function getBackendBase() {
     return '';
 }
 
+// Every agent route on the videoagent backend is for buyers: each request carries a Director pass (src/lib/directorPass.js).
+async function agentHeaders(extra = {}) {
+    return { ...extra, ...(await directorPassHeaders()) };
+}
+
+// The backend refused the pass (expired or revoked): drop it so the next attempt asks Netlify for a fresh one.
+function forgetPassOn401(res) {
+    if (res.status === 401) clearDirectorPass();
+}
+
 function getUserKeys() {
     return {
         openai:   apiKeyManager.getOpenAIKey?.()   || apiKeyManager.getKey?.('openai')   || '',
@@ -144,7 +155,7 @@ async function submitVideoAgentJob(tool, payload, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/videoagent/process`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       // Note: Director dispatches via 'process-tool' only.
       // The 'process-usecase' branch on /videoagent/process is owned by
       // src/components/VideoAgentPage.js and must stay intact (covered by
@@ -159,6 +170,7 @@ async function submitVideoAgentJob(tool, payload, signal) {
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.text().catch(() => '');
       const e = new Error(`Video Agent job submission failed (${res.status}): ${err.slice(0, 200)}`);
       e.status = res.status;
@@ -184,8 +196,9 @@ async function pollVideoAgentJob(jobId, { onProgress, signal } = {}) {
   async function pollOnce() {
     while (Date.now() - start < timeout) {
       if (signal?.aborted) throw new Error('Job cancelled');
-      const res = await fetch(`${base}/videoagent/job/${encodeURIComponent(jobId)}`, { signal });
+      const res = await fetch(`${base}/videoagent/job/${encodeURIComponent(jobId)}`, { headers: await agentHeaders(), signal });
       if (!res.ok) {
+        forgetPassOn401(res);
         const e = new Error(`Poll failed (${res.status})`);
         e.status = res.status;
         throw e;
@@ -221,7 +234,7 @@ async function runAgentAction(action, payload, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/api/agents/agent/${encodeURIComponent(action)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         ...payload,
         apiKey: payload.apiKey || keys.openai,
@@ -231,6 +244,7 @@ async function runAgentAction(action, payload, signal) {
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.text().catch(() => '');
       const e = new Error(`Agent action failed (${res.status}): ${err.slice(0, 200)}`);
       e.status = res.status;
@@ -252,11 +266,12 @@ async function callVideoDb(endpoint, { method = 'POST', body } = {}, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/api/videodb/proxy`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ endpoint, method, body, videoDbKey: keys.videoDb }),
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.json().catch(() => ({}));
       const e = new Error(err.error || err.message || `VideoDB call failed (${res.status})`);
       e.status = res.status;
