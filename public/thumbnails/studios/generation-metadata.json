@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T09:36:13.136Z",
+  "generated": "2026-12-09T09:45:39.674Z",
   "results": [
     {
       "id": "audio",
@@ -238,6 +238,13 @@
       "path": "public/thumbnails/studios/agentsdr.webp",
       "size": 3245936,
       "imageUrl": "https://cdn.muapi.ai/outputs/generated/469bf0c9-1e75-44ef-a322-ac6be96a7b08_a552b566.png"
+    },
+    {
+      "id": "smart-video-studio",
+      "success": true,
+      "path": "public/thumbnails/studios/smart-video-studio.webp",
+      "size": 3245936,
+      "imageUrl": "https://cdn.muapi.ai/outputs/generated/ea82def9-f340-4b85-92ae-eb7a3baba733_1f487c13.png"
     }
   ]
 }

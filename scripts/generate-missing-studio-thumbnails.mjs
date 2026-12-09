@@ -163,6 +163,16 @@ const ALL_STUDIOS = [
     id: "agentsdr",
     prompt: "Sales development rep with a headset working beside an AI assistant, dual monitors showing a prospect pipeline board and an outreach queue, coffee and notebook on the desk, modern open office" + SUFFIX,
     filename: "agentsdr.webp",
+  },
+  {
+    id: "smart-video-studio",
+    prompt: "Creative director browsing a wall of AI model and app tiles on a large monitor, choosing one to fill in a form, tablet and notebook on the desk, bright modern creative studio" + SUFFIX,
+    filename: "smart-video-studio.webp",
+  },
+  {
+    id: "smartvid-studio",
+    prompt: "Producer reviewing a two by two grid of colourful AI generated artwork and video frames on a large bright monitor, a prompt box and model picker beside the grid, graphics tablet and headphones on a wooden desk, warm daylight studio" + SUFFIX,
+    filename: "smartvid-studio.webp",
   }
 ];
 
