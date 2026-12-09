@@ -19,7 +19,7 @@ const MAX_IMAGES = 40
 const MAX_OFFERINGS = 12
 
 /** Cart, error, pricing-tier and marketing-claim text that sits in headings but is not something the business offers. */
-const NOT_OFFER_PHRASE = /(added to (your )?(cart|bag|basket)|add to (cart|bag|basket)|your (cart|bag|basket)|nothing to see|uh-?oh|oops|page (not found|can.?t be found)|not found|\b404\b|something went wrong|sold out|out of stock|coming soon|free shipping|% off|\bsave \d|risk-?free|cancel anytime|money.?back|no (long-term|credit card|contract)|lock-?in|sign (up|in)|log ?in|subscribe|newsletter|cookie|privacy|terms|frequently asked|how it works|why (choose|us)|what (we|you)|learn more|read more|get started|view all|shop all|see all)/i
+const NOT_OFFER_PHRASE = /(added to (your )?(cart|bag|basket)|add to (cart|bag|basket)|your (cart|bag|basket)|nothing to see|uh-?oh|oops|page (not found|can.?t be found)|not found|\b404\b|something went wrong|sold out|out of stock|coming soon|free shipping|% off|\bsave \d|risk-?free|cancel anytime|money.?back|no (long-term|credit card|contract)|lock-?in|sign (up|in)|log ?in|subscribe|newsletter|cookie|privacy|terms|frequently asked|\bfaqs?\b|how it works|why (choose|us)|what (we|you)|learn more|read more|get started|view all|shop all|see all)/i
 const PRICING_TIER = /^(free|basic|standard|premium|pro|plus|starter|essentials?|enterprise|business|team|growth|essential|advanced|ultimate)( plan)?$/i
 
 /** Pure: a heading or structured-data name that reads like a product or service, not a sentence, claim or UI message. */
