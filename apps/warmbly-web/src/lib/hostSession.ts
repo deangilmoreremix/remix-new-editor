@@ -225,6 +225,17 @@ export function isHostSessionExempt(pathname: string): boolean {
     return /\/(oauth-return|cloud-oauth\/done|reauth\/complete)\/?$/.test(pathname);
 }
 
+/**
+ * The consent page (/oauth/authorize) an MCP client opens in a browser window of its own. Opened that way the dashboard has
+ * no host app around it to read a session from, so it would wait and then be sent to the sign-in page, losing the request.
+ * The host app has the approval screen as a page of its own (/smartwarmupai/connect): this is the address to go to, with
+ * the whole query kept, or null when this page is not that one or is already inside the host app.
+ */
+export function consentInHostUrl(loc: { pathname: string; search: string }, embedded: boolean): string | null {
+    if (embedded || !/\/oauth\/authorize\/?$/.test(loc.pathname)) return null;
+    return `/smartwarmupai/connect${loc.search}`;
+}
+
 /** Shown while the backend wakes from idle; the app replaces it when it mounts. */
 export function showHostSessionWaiting(): void {
     const root = document.getElementById("root") ?? document.body;

@@ -357,7 +357,7 @@
         "name": "SmartWarmupAI",
         "route": "smartwarmupai",
         "shortDescription": "Warm up mailboxes, send cold email sequences and handle replies.",
-        "features": 17,
+        "features": 18,
         "thumbnail": "/guides/smartwarmupai/overview.webp"
       },
       {

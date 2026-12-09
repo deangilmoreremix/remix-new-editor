@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import getToken from "./helper/getToken";
 import exchangeClerk from "./api/client/auth/exchangeClerk";
-import { bootHostSession, describeHostSessionFailure, isHostSessionExempt, showHostSessionFailure, signOutOfHost, syncHostToken } from "./hostSession";
+import { bootHostSession, consentInHostUrl, describeHostSessionFailure, isHostSessionExempt, showHostSessionFailure, signOutOfHost, syncHostToken } from "./hostSession";
 import { isNotEntitled, tellHostNotEntitled } from "./hostSessionAccess";
 
 vi.mock("./api/client/auth/exchangeClerk", () => ({ default: vi.fn() }));
@@ -270,5 +270,18 @@ describe("SmartVideo paid access refused (not_entitled)", () => {
         expect(tellHostNotEntitled()).toBe(false);
         expect(otherOrigin.postMessage).not.toHaveBeenCalled();
         vi.restoreAllMocks();
+    });
+});
+
+describe("consentInHostUrl", () => {
+    const q = "?response_type=code&client_id=wmcid_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A9%2Fcb&state=s";
+    it("sends a stand-alone consent page to the host app's page, keeping the whole request", () => {
+        expect(consentInHostUrl({ pathname: "/smartwarmupai-app/oauth/authorize", search: q }, false)).toBe(`/smartwarmupai/connect${q}`);
+        expect(consentInHostUrl({ pathname: "/oauth/authorize/", search: q }, false)).toBe(`/smartwarmupai/connect${q}`);
+    });
+    it("leaves the page alone inside the host app and every other page", () => {
+        expect(consentInHostUrl({ pathname: "/smartwarmupai-app/oauth/authorize", search: q }, true)).toBeNull();
+        expect(consentInHostUrl({ pathname: "/smartwarmupai-app/app/emails", search: "" }, false)).toBeNull();
+        expect(consentInHostUrl({ pathname: "/smartwarmupai-app/oauth/authorized", search: q }, false)).toBeNull();
     });
 });

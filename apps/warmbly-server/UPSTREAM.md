@@ -104,3 +104,19 @@ Settings:
 Limits: a mailbox already loaded on the worker is dropped at its next reconciler turn (within about 30 minutes), not at once;
 held tasks run late, not lost, when access comes back. Migration number `000401` follows upstream's sequence; if upstream later adds its
 own `000401`, renumber ours (the embedded-migrations test fails on a collision).
+
+## MCP server and consent branding
+
+Added at the owner's request (2026-12-09), not rewritten: what an MCP client and its person see uses the deployment's brand, and the
+approval page can live in the SmartVideo studio. Nothing else about the MCP server or OAuth changes.
+
+| File | Change |
+|---|---|
+| `internal/api/handler/mcp_brand.go`, `mcp_brand_test.go` | added: `brandMCPText` (the product name in text for people and agents; `X-Warmbly-*` headers, the `warmbly` CLI and every lowercase word stay), `mcpServerIdentity` (serverInfo name and title), `mcpDocumentationURL`, `oauthAuthorizationEndpoint` |
+| `internal/api/handler/mcp_server.go` | `initialize` reports the brand as `serverInfo` (name slug and `title`) and brands the instructions; tool descriptions in `tools/list` and `find_tools` are branded |
+| `internal/api/handler/oauth.go` | the authorization-server metadata's `authorization_endpoint` and the protected-resource metadata's `resource_documentation` come from the two helpers above |
+
+Settings: the brand is `EMAIL_BRAND_NAME` (unset or `Warmbly` leaves upstream's text exactly as it was). `OAUTH_AUTHORIZE_URL` replaces the
+dashboard's `/oauth/authorize` as the authorization endpoint (the Beam pod sets it to the studio's `https://smartvid.app/smartwarmupai/connect`).
+`MCP_DOCUMENTATION_URL` replaces upstream's documentation link. Not rebranded: the embedded documentation the `search_docs` tool reads and
+tool results (they come from upstream's content and data).

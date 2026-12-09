@@ -31,6 +31,7 @@ npm run verify:upstream -- /tmp/upstream
 | `src/lib/api/client/Request.ts` | with `HOST_SESSION`, a "confirm it is you" demand is met by taking the host session again (no dialog); tests in `Request.hostReauth.test.ts` |
 | `src/lib/api/hooks/auth/useLogout.ts` | with `HOST_SESSION`, logout also signs out of the host |
 | `src/lib/hostSessionAccess.ts`, `src/lib/hostSession.ts`, `src/lib/api/client/Request.ts` | SmartVideo paid access: the backend's 403 `not_entitled` (at the exchange or later) is shown as "needs SmartVideo full access" with no retry, and posted to the host studio (`{source:"smartwarmupai", type:"not_entitled"}`, same origin), which shows its upgrade screen. Tests in `hostSession.test.ts`, `Request.notEntitled.test.ts` |
+| `src/lib/hostSession.ts`, `src/main.tsx` | `consentInHostUrl`: the approval page (`/oauth/authorize`) opened on its own, as an MCP client's browser window does, goes to the host app's `/smartwarmupai/connect` page with its whole query instead of waiting for a host session that is not there. Tests in `hostSession.test.ts` |
 | `UPSTREAM.md` | added: this file |
 
 ## Demo mode (no backend)

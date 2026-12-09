@@ -14,11 +14,17 @@ import { installDomMutationGuard } from "@/lib/domGuard";
 import { queryClient } from "@/lib/queryClient";
 import { dashboardPages, router } from "./router";
 import { DEMO, HOST_SESSION } from "@/lib/information";
-import { bootHostSession, isHostSessionExempt, showHostSessionFailure } from "@/lib/hostSession";
+import { bootHostSession, consentInHostUrl, isHostSessionExempt, showHostSessionFailure } from "@/lib/hostSession";
 import { installDemo } from "@/lib/demo/install";
 
 // Before anything requests data, so demo mode answers every call.
 if (DEMO) installDemo();
+// An AI tool's approval page opened on its own goes to the host app's page for it, with its request.
+const hostConsent = HOST_SESSION ? consentInHostUrl(window.location, window.top !== window) : null;
+if (hostConsent) {
+  window.location.replace(hostConsent)
+  await new Promise<never>(() => {}) // the host app's page takes over; nothing here should start
+}
 // One login: the host app's session replaces Warmbly's own sign-in.
 if (HOST_SESSION && !isHostSessionExempt(window.location.pathname)) {
   try {

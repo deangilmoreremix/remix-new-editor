@@ -133,8 +133,8 @@ const pageLoaders = {
   smartwarmupai: () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio()),
   // SmartAgentSDR (upstream AgentSDR): AI sales development platform (apps/agentsdr), framed from its own origin (VITE_AGENTSDR_URL).
   agentsdr: () => import('../components/AgentSDRPage.js').then(m => m.AgentSDRPage()),
-  // Deep links into the studio: #/smartwarmupai/<view> and #/smartwarmupai/help[/<docs path>].
-  ...Object.fromEntries(['dashboard', 'campaigns', 'inbox', 'contacts', 'pipeline', 'mailboxes', 'deliverability', 'automations', 'integrations', 'settings', 'help']
+  // Deep links into the studio: #/smartwarmupai/<view>, #/smartwarmupai/help[/<docs path>] and /smartwarmupai/connect (AI tool approval).
+  ...Object.fromEntries(['dashboard', 'campaigns', 'inbox', 'contacts', 'pipeline', 'mailboxes', 'deliverability', 'automations', 'integrations', 'settings', 'help', 'connect']
     .map(v => [`smartwarmupai/${v}`, () => import('../components/studios/SmartWarmupAIStudio/SmartWarmupAIStudio.js').then(m => m.SmartWarmupAIStudio())])),
   // CineGen Studio was replaced by the Workbench; keep old links working.
   cinegen: () => {

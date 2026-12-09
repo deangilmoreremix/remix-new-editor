@@ -642,11 +642,10 @@ func publicAPIBaseURL(c *gin.Context) string {
 // capabilities. The authorization endpoint is the dashboard consent page; token,
 // revocation, and registration are this API. APP_URL/API_PUBLIC_URL drive the URLs.
 func (h *Handler) OAuthServerMetadata(c *gin.Context) {
-	appURL := strings.TrimRight(os.Getenv("APP_URL"), "/")
 	apiURL := publicAPIBaseURL(c)
 	c.JSON(http.StatusOK, gin.H{
 		"issuer":                                apiURL,
-		"authorization_endpoint":                appURL + "/oauth/authorize",
+		"authorization_endpoint":                oauthAuthorizationEndpoint(),
 		"token_endpoint":                        apiURL + "/v1/oauth/token",
 		"revocation_endpoint":                   apiURL + "/v1/oauth/revoke",
 		"registration_endpoint":                 apiURL + "/v1/oauth/register",
@@ -670,7 +669,7 @@ func (h *Handler) OAuthProtectedResourceMetadata(c *gin.Context) {
 		"authorization_servers":    []string{apiURL},
 		"scopes_supported":         oauth.ScopeList(oauth.MCPRegistrableScopes()),
 		"bearer_methods_supported": []string{"header"},
-		"resource_documentation":   "https://docs.warmbly.com/api/mcp/",
+		"resource_documentation":   mcpDocumentationURL(),
 	})
 }
 

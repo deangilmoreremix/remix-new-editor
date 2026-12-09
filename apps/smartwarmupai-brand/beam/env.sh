@@ -20,4 +20,7 @@ unset WEBSOCKET_URL FORMS_DOMAIN PORTAL_DOMAIN TRACKING_DOMAIN
 export SSO_AUTO_PROVISION=true DISABLE_REGISTRATION=true DISABLE_PASSWORD_LOGIN=true AUTH_LOGIN_CODE=off
 # Platform mail (sign-in notices, alerts) is written to the log until SMTP secrets are set; entrypoint.sh decides.
 export MAIL_TRANSPORT=log EMAIL_NAME=SmartWarmupAI EMAIL_ADDRESS=no-reply@smartvid.app EMAIL_BRAND_NAME=SmartWarmupAI
+# MCP clients and OAuth: the consent screen lives in the SmartVideo studio (it has the SmartVideo sign-in and can send the whole window back to the client),
+# and the metadata points readers at our Help site. Both are only these two links; override with a Beam secret if the routes ever move.
+export OAUTH_AUTHORIZE_URL=https://smartvid.app/smartwarmupai/connect MCP_DOCUMENTATION_URL=https://smartvid.app/smartwarmupai-help/api/mcp/
 export UPDATE_CHECK_ENABLED=false MAILVENDOR_SANDBOX_URL=

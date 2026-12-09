@@ -94,11 +94,12 @@ func (h *Handler) MCPEndpoint(c *gin.Context) {
 func mcpCommon(c *gin.Context, req jsonRPCRequest, instructions string) {
 	switch req.Method {
 	case "initialize":
+		serverName, serverTitle := mcpServerIdentity()
 		c.JSON(http.StatusOK, rpcResult(req.ID, gin.H{
 			"protocolVersion": mcpProtocolVersion,
 			"capabilities":    gin.H{"tools": gin.H{}},
-			"serverInfo":      gin.H{"name": "warmbly", "version": "1.0"},
-			"instructions":    aitools.ProductPrimer + instructions,
+			"serverInfo":      gin.H{"name": serverName, "title": serverTitle, "version": "1.0"},
+			"instructions":    brandMCPText(aitools.ProductPrimer + instructions),
 		}))
 	case "ping":
 		c.JSON(http.StatusOK, rpcResult(req.ID, gin.H{}))
@@ -153,7 +154,7 @@ func mcpToolEntry(name, description string, schema map[string]any) gin.H {
 	if schema == nil {
 		schema = map[string]any{"type": "object", "properties": map[string]any{}}
 	}
-	return gin.H{"name": name, "description": description, "inputSchema": schema}
+	return gin.H{"name": name, "description": brandMCPText(description), "inputSchema": schema}
 }
 
 // mcpToolList reflects only the static tools the key's mask allows: the core
@@ -221,7 +222,7 @@ func (h *Handler) mcpFindToolsResult(inv aitools.Invocation, args json.RawMessag
 			}
 		}
 		if len(terms) == 0 || score > 0 {
-			matches = append(matches, match{Name: t.Name, Description: t.Description, InputSchema: t.InputSchema, score: score})
+			matches = append(matches, match{Name: t.Name, Description: brandMCPText(t.Description), InputSchema: t.InputSchema, score: score})
 		}
 	}
 	sort.SliceStable(matches, func(i, j int) bool { return matches[i].score > matches[j].score })

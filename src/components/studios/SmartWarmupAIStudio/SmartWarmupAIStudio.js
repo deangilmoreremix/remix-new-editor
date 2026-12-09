@@ -1,4 +1,5 @@
-import { routeHash } from '../../../lib/routeUrl.js';
+import { routeHash, parseLocation } from '../../../lib/routeUrl.js';
+import { SmartWarmupAIConnect } from './mcpConsent.js';
 import { hasPaidAccess } from '../../../lib/clerkEntitlements.js';
 import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
 
@@ -145,6 +146,13 @@ const withDemoFlag = (src, on) => `${src}${src.includes('?') ? '&' : '?'}swai_de
 
 export function SmartWarmupAIStudio() {
   defaultToDarkTheme();
+  // #/smartwarmupai/connect?...: the page MCP clients send a person to, to approve them (see mcpConsent.js). No dashboard frames.
+  if (routeHash() === '#/smartwarmupai/connect') {
+    return SmartWarmupAIConnect({
+      params: parseLocation().params, whenClerkReady, hasPaidAccess, waitForBackend,
+      openUpgrade: async () => { const { default: UpgradePrompt } = await import('../../UpgradePrompt.js'); return UpgradePrompt({ feature: 'SmartWarmupAI' }); },
+    });
+  }
   const container = document.createElement('div');
   Object.assign(container.style, { width: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden' });
   // Pin to the viewport below the header (the app shell grows with the sidebar).

@@ -37,7 +37,8 @@
     "Ask Remie AI assistant",
     "Help site with guides",
     "API Keys: create scoped keys with rate limit, expiry and IP allowlist; see traffic; revoke or delete.",
-    "Audit log: 90 days of workspace changes with filters, details and paging (owners and admins)."
+    "Audit log: 90 days of workspace changes with filters, details and paging (owners and admins).",
+    "Connect an AI tool (MCP): Claude, Cursor and other MCP clients connect to your SmartWarmupAI workspace at https://smartvid.app/smartwarmupai-api/v1/mcp. The client opens an approval page in SmartVideo (#/smartwarmupai/connect) where you sign in with your SmartVideo account and click Approve; it is only for people with SmartVideo full access."
   ],
   "featureExplanations": [
     {
@@ -158,6 +159,10 @@
       "whyToUse": "See who changed what, for example before you undo a setting.",
       "inputRequired": "None",
       "restrictions": "Only owners and admins can open it; others see \"Only owners and admins can view the audit log\". The counts only cover the page being shown. In a sample-data (demo) copy the entries are sample data."
+    },
+    {
+      "feature": "Connect an AI tool (MCP)",
+      "explanation": "In your AI tool add the server address https://smartvid.app/smartwarmupai-api/v1/mcp (for example `claude mcp add --transport http smartwarmupai https://smartvid.app/smartwarmupai-api/v1/mcp`). The tool opens the approval page at #/smartwarmupai/connect: it names the app, the workspace and what it will be able to do. Approve to send you back to the tool, or Cancel to refuse. Sending email is never offered over MCP. Without SmartVideo full access the page shows an Unlock button."
     }
   ],
   "howToUse": "1. Open SmartWarmupAI at #/smartwarmupai (signed in to SmartVideo; it uses that login and starts on Accounts). The 'Features' link in the top row opens the public feature pages. 2. Click Add account to connect a mailbox (Google, Microsoft or Other (SMTP / IMAP)) - it connects a real mailbox through the live service. 3. Open a mailbox, go to its Warmup tab and click Start warmup. 4. Add prospects in Contacts with New contact or Import. 5. In Campaigns click New campaign, fill Campaign name, Who should get it?, What will they receive? and When, and from which mailboxes?, then Review and launch. 6. Answer replies in Inbox. 7. Check Analytics and Deliverability. 8. Use the Help tab for detailed guides.",
@@ -392,6 +397,10 @@
     {
       "question": "Do I need a separate login?",
       "answer": "No. The dashboard signs you in with your SmartVideo account."
+    },
+    {
+      "question": "How do I connect Claude or another AI tool to SmartWarmupAI?",
+      "answer": "Add https://smartvid.app/smartwarmupai-api/v1/mcp as an MCP server in the tool. It opens the approval page in SmartVideo; sign in, check what it asks for, and click Approve. You need SmartVideo full access."
     }
   ],
   "glossary": {
