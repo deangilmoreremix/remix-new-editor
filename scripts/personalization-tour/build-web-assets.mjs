@@ -6,8 +6,12 @@
 //   tour.mp4, tour.poster.webp, tour.vtt         the full walkthrough and its captions
 //   clips/NN-<key>.mp4, clips/NN-<key>.webp      one short clip and poster per chapter
 //
-// Encoding: 1280x720, H.264, no audio (the recording is silent), +faststart, so each file is a few hundred KB.
-// Captions: one cue per chapter, from the chapter title and summary in src/data/personalizationTour.js.
+// Encoding: 1280x720, H.264, +faststart. The 13 clips have no audio. The full tour carries the voiceover when
+// <srcDir>/voiceover/<key>.mp3 files exist (one per line of scripts/personalization-tour/narration.json, made with
+// ElevenLabs): each line starts at its chapter start + 0.35 s (or `fromEnd` seconds before the chapter ends), the lines
+// are mixed with adelay + amix and encoded as AAC 128k. Lines with no mp3 are skipped, and that chapter stays silent.
+// Captions: one cue per chapter, from the chapter title and summary in src/data/personalizationTour.js. Where a
+// chapter is narrated, the cue is the spoken text instead, so the captions match what is said.
 //
 //   node scripts/personalization-tour/build-web-assets.mjs [srcDir] [destDir]
 //
@@ -22,6 +26,7 @@ import { pathToFileURL } from 'node:url';
 const ROOT = process.cwd();
 const SRC = path.resolve(process.argv[2] || path.join(ROOT, 'tests/e2e/personalization-tour/out'));
 const DEST = path.resolve(process.argv[3] || path.join(ROOT, 'public/personalization-tour'));
+const CAPTION_TAIL = 0.6; // seconds a caption lingers after its spoken line ends
 
 const run = (cmd, args) => {
   const r = spawnSync(cmd, args, { encoding: 'utf8' });
@@ -50,20 +55,48 @@ if (!fs.existsSync(tourFile)) throw new Error(`missing ${tourFile}; record and s
 fs.mkdirSync(path.join(DEST, 'clips'), { recursive: true });
 const out = { full: null, chapters: {} };
 
+// Voiceover: the lines that have an mp3, placed on the tour's timeline (the tour starts at `first`).
+const first = marks.marks.length ? Math.max(marks.setupEnd || 0, marks.marks[0].start - 1.5) : 0;
+const narration = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/personalization-tour/narration.json'), 'utf8'));
+const voiceDir = path.join(SRC, 'voiceover');
+const spoken = [];
+for (const line of narration.lines) {
+  const file = path.join(voiceDir, `${line.key}.mp3`);
+  const m = marks.marks.find((x) => x.key === line.chapter);
+  if (!fs.existsSync(file) || !m) continue;
+  const at = (line.fromEnd ? m.end - line.fromEnd : m.start + 0.35) - first;
+  const len = duration(file);
+  if (at + len > m.end - first + 0.01) throw new Error(`voiceover line "${line.key}" (${len.toFixed(1)}s) runs past its chapter`);
+  spoken.push({ ...line, file, at, len });
+}
+
 // Full tour
-encodeVideo(tourFile, path.join(DEST, 'tour.mp4'));
+if (spoken.length) {
+  const inputs = spoken.flatMap((l) => ['-i', l.file]);
+  const filters = spoken.map((l, i) => `[${i + 1}:a]adelay=${Math.round(l.at * 1000)}:all=1[a${i}]`);
+  const mix = `${filters.join(';')};${spoken.map((_, i) => `[a${i}]`).join('')}amix=inputs=${spoken.length}:normalize=0:duration=longest,apad[aout]`;
+  ffmpeg(['-i', tourFile, ...inputs, '-filter_complex', mix, '-map', '0:v', '-map', '[aout]', ...ENCODE.filter((a) => a !== '-an'), '-c:a', 'aac', '-b:a', '128k', '-t', String(duration(tourFile)), path.join(DEST, 'tour.mp4')]);
+} else {
+  encodeVideo(tourFile, path.join(DEST, 'tour.mp4'));
+}
 poster(tourFile, path.join(DEST, 'tour.poster.webp'));
 out.full = duration(path.join(DEST, 'tour.mp4'));
 
 // Captions: one cue per chapter, timed like slice.mjs trims the tour (it starts 1.5s before the first chapter).
-const first = marks.marks.length ? Math.max(marks.setupEnd || 0, marks.marks[0].start - 1.5) : 0;
 const cues = [];
 for (const m of marks.marks) {
   const chapter = PERSONALIZATION_TOUR.chapters.find((c) => c.key === m.key);
   if (!chapter) throw new Error(`chapter "${m.key}" is in marks.json but not in src/data/personalizationTour.js`);
   const start = Math.max(0, m.start - first);
   const end = Math.min(out.full, m.end - first);
-  if (end > start) cues.push(`${stamp(start)} --> ${stamp(end)}\n${chapter.title}. ${chapter.summary}`);
+  if (end <= start) continue;
+  const lines = spoken.filter((l) => l.chapter === m.key);
+  if (!lines.length) { cues.push(`${stamp(start)} --> ${stamp(end)}\n${chapter.title}. ${chapter.summary}`); continue; }
+  // Narrated chapter: one cue per spoken line; each caption stays up for CAPTION_TAIL seconds after its line ends (or until the next line starts).
+  let at = start;
+  const early = lines.filter((l) => !l.fromEnd);
+  if (!early.length) { const cut = Math.min(...lines.map((l) => l.at)); cues.push(`${stamp(at)} --> ${stamp(cut)}\n${chapter.title}. ${chapter.summary}`); at = cut; }
+  lines.forEach((l, i) => { const to = i + 1 < lines.length ? lines[i + 1].at : end; cues.push(`${stamp(Math.max(at, l.at - 0.2))} --> ${stamp(Math.min(to, l.at + l.len + CAPTION_TAIL))}\n${l.text}`); at = to; });
 }
 fs.writeFileSync(path.join(DEST, 'tour.vtt'), `WEBVTT\n\n${cues.join('\n\n')}\n`);
 
