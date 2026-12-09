@@ -58,7 +58,7 @@ export const Ch2: React.FC<{ D: number }> = ({ D }) => {
           const s = f < t0 + MOVE ? interpolate(f, [t0, t0 + MOVE], [1, SC * OVER], e) : interpolate(f, [t0 + MOVE, t0 + MOVE + SETTLE], [SC * OVER, SC], { ...cl, easing: oc });
           return (
             <div key={k} style={{ position: 'absolute', left: x - CW / 2, top: y - CH / 2, width: CW, height: CH, transform: `scale(${s})`, zIndex: k, borderRadius: 10, overflow: 'hidden', boxShadow: `0 0 0 2px ${LIME}, 0 0 18px ${LIME}44`, background: '#030303' }}>
-              <ShotAt file="browse-stock-media" s={1.65} cx={cx} cy={297} tx={CW / 2} ty={CH / 2} />
+              <ShotAt file="browse-stock-media" s={1.32} cx={cx} cy={303} tx={CW / 2} ty={CH / 2} />
             </div>
           );
         })}
