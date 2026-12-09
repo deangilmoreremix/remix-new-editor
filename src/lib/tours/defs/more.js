@@ -78,6 +78,13 @@ export default [
     ],
   },
   {
+    id: 'agentsdr', route: 'agentsdr', version: 1,
+    steps: [
+      { title: 'SmartAgentSDR', body: 'AI sales development in one place: a lead database, email, LinkedIn and WhatsApp outreach, and an AI CRM for replies.', target: null, side: 'over' },
+      { title: 'Opens with your account', body: 'There is no separate sign-in. It opens your own private workspace once SmartAgentSDR is part of your plan.', target: null, side: 'over' },
+    ],
+  },
+  {
     id: 'media-hub', route: 'media-hub', version: 1,
     steps: [
       { title: 'SmartVidDownloader', body: 'Paste a link to download a video or its audio, then get a transcript and use AI tools on it.', target: null, side: 'over' },

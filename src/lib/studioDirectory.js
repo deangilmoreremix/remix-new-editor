@@ -1,6 +1,6 @@
 // src/lib/studioDirectory.js
 //
-// Every studio SmartVideo has, in one list (40): its route id, name, one-line description and image. The onboarding
+// Every studio SmartVideo has, in one list (41): its route id, name, one-line description and image. The onboarding
 // studio picker, "Your studios" and the favorites are built from it. It does not depend on how the side menu groups
 // things (that changes), only on which studios exist; the picker groups them by purpose (toolCatalog.js).
 // Images: the guide screenshot (public/guides/<slug>/overview.webp, src/lib/guideImages.js), falling back to the
@@ -15,7 +15,7 @@ export const STUDIO_IDS = Object.freeze([
   'image', 'edit', 'upscale', 'character', 'commercial', 'brand', 'influencer',
   'video', 'cinema', 'cinema-template', 'storyboard', 'effects', 'ai-vfx', 'animate', 'lipsync', 'videotools', 'avatar', 'audio',
   'smart-video-studio', 'video-agent', 'zackd', 'director', 'timeline', 'workbench', 'viral', 'personalizer', 'website-builder',
-  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'recorder', 'find-my-brand', 'render', 'media-hub',
+  'motion-director', 'leadfinder', 'outreach', 'smartwarmupai', 'agentsdr', 'recorder', 'find-my-brand', 'render', 'media-hub',
   'library', 'content-library',
 ]);
 
@@ -31,7 +31,7 @@ export const SLUG_BY_ROUTE = Object.freeze({
   workbench: 'workbench', viral: 'smart-video-viral', personalizer: 'personalizer',
   'motion-director': 'motion-director', leadfinder: 'lead-finder', outreach: 'video-outreach', recorder: 'recorder',
   'find-my-brand': 'find-my-brand', render: 'video-render', library: 'library', 'content-library': 'content-library',
-  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', 'media-hub': 'smartviddownloader',
+  'smart-video-studio': 'smartvid-studio', smartwarmupai: 'smartwarmupai', agentsdr: 'smartagentsdr', 'media-hub': 'smartviddownloader',
 });
 
 const DESCRIPTIONS = Object.freeze({
@@ -75,6 +75,7 @@ const DESCRIPTIONS = Object.freeze({
   'content-library': 'Browse and reuse your saved content',
   'smart-video-studio': 'Every model in one studio: pick a model or app, fill the form and generate',
   smartwarmupai: 'Email warmup, cold outreach, inbox, CRM and reply automations',
+  agentsdr: 'AI sales development: leads, enrichment, email and LinkedIn outreach, AI CRM',
   'media-hub': 'Download videos and audio from links, with transcripts and AI tools',
 });
 

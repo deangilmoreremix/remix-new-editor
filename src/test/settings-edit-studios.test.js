@@ -14,7 +14,7 @@ describe('Settings: Edit your studios', () => {
     box.open = true;
     box.dispatchEvent(new Event('toggle'));
     await new Promise((r) => setTimeout(r, 50));
-    expect(box.querySelectorAll('input[data-edit-studio]')).toHaveLength(40);
+    expect(box.querySelectorAll('input[data-edit-studio]')).toHaveLength(41);
     expect(box.querySelector('[data-edit-studio="image"]').checked).toBe(true);
     const video = box.querySelector('[data-edit-studio="video"]');
     video.checked = true; video.dispatchEvent(new Event('change'));

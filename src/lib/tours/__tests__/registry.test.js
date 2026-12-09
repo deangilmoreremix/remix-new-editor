@@ -12,10 +12,10 @@ const { STUDIO_DIRECTORY } = await import('../../studioDirectory.js');
 const navIds = NAV_GROUPS.flatMap((g) => g.items.map((i) => i.id));
 
 describe('tour registry', () => {
-  it('has the app tour and a tour for every side-menu item and for each of the 40 studios', () => {
+  it('has the app tour and a tour for every side-menu item and for each of the 41 studios', () => {
     expect(shellTour().steps.length).toBeGreaterThanOrEqual(8);
     for (const id of navIds.filter((x) => x !== 'apps')) expect(TOURS[id], `missing tour for ${id}`).toBeTruthy();
-    expect(STUDIO_DIRECTORY).toHaveLength(40);
+    expect(STUDIO_DIRECTORY).toHaveLength(41);
     for (const s of STUDIO_DIRECTORY) expect(TOURS[s.id], `missing tour for ${s.id}`).toBeTruthy();
     expect(TOURS.apps).toBeTruthy();
   });

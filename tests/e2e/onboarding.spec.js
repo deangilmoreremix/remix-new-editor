@@ -54,8 +54,8 @@ test.describe('App-wide onboarding', () => {
     await page.click('[data-onb-jump-to="Scale"]'); // the jump bar brings a group into view
     await expect(page.locator('[data-onb-jump-to="Scale"]')).toHaveAttribute('aria-current', 'true');
     await expect.poll(() => page.locator('[data-onb-group="Scale"]').evaluate((e) => e.getBoundingClientRect().top < window.innerHeight * 0.5)).toBe(true);
-    expect(await page.locator('[data-onb-tool]').count()).toBe(40);
-    expect(await page.locator('[data-onb-open]').count()).toBe(40);
+    expect(await page.locator('[data-onb-tool]').count()).toBe(41);
+    expect(await page.locator('[data-onb-open]').count()).toBe(41);
     await page.locator('[data-onb-tool]').last().scrollIntoViewIfNeeded();
     await expect.poll(() => page.locator('[data-onb-tool] img').evaluateAll((imgs) => imgs.filter((i) => i.complete && i.naturalWidth === 0).length)).toBe(0);
 
