@@ -150,6 +150,39 @@ describe('the personalization modal is untouched', () => {
   });
 });
 
+describe('Brand Kit modal: editing the found brand', () => {
+  it('lets the person remove a color, add their own (hex only) and keep or drop every image', async () => {
+    close = openBrandKitModal();
+    await findBrand();
+    const dots = () => [...document.querySelectorAll('[aria-label="Brand colors"] button')];
+    expect(dots().map((d) => d.title.split(' ')[0])).toEqual(['#1f4e8c', '#f2a900']);
+    dots()[1].click();
+    expect(dots().map((d) => d.title.split(' ')[0])).toEqual(['#1f4e8c']);
+    const add = document.querySelector('input[aria-label="Add a brand color"]');
+    add.value = 'red'; add.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(dots()).toHaveLength(1); // not a hex: ignored
+    document.querySelector('input[aria-label="Add a brand color"]').value = '#D9FF00';
+    document.querySelector('input[aria-label="Add a brand color"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(dots().map((d) => d.title.split(' ')[0])).toEqual(['#1f4e8c', '#d9ff00']);
+    q('brand-kit-save').click();
+    const saved = JSON.parse(localStorage.getItem('sv_brand_kits'));
+    expect(saved[0].primaryColors).toEqual(['#1f4e8c', '#d9ff00']);
+    const dropAll = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Drop all');
+    dropAll.click();
+    expect(document.querySelector('[data-testid="brand-kit-found"]').textContent).toMatch(/0 of 2 kept/);
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Keep all').click();
+    expect(document.querySelector('[data-testid="brand-kit-found"]').textContent).toMatch(/2 of 2 kept/);
+  });
+  it('says so when the site only showed its JavaScript shell', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url) => ({ ok: true, status: 200, json: async () => (String(url).includes('brand-kit') ? { ok: true, profile: { ...PROFILE, jsRendered: true } } : DISCOVERY) })));
+    close = openBrandKitModal();
+    await findBrand();
+    q('brand-kit-scan').click();
+    await flush();
+    expect(q('brand-kit-modal').textContent).toMatch(/draws its pages with JavaScript/);
+  });
+});
+
 describe('Find My Brand page', () => {
   it('opens the Brand Kit modal, on arrival and from its button, not the personalization modal', async () => {
     const { FindMyBrandPage } = await import('../../FindMyBrandPage.js');

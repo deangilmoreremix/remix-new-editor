@@ -40,6 +40,7 @@ export function openBrandKitModal({ url = '' } = {}) {
     input: null, // { research, assets } from discovery
     name: '', offer: '', cta: '',
     excluded: new Set(),
+    colors: null, // the person's own palette edits; null = whatever the site gave
     status: 'idle', // idle | finding
     error: '',
     saved: null,
@@ -67,11 +68,13 @@ export function openBrandKitModal({ url = '' } = {}) {
   const currentKit = () => {
     if (!state.input) return null;
     const assets = state.input.assets.filter((a) => !state.excluded.has(a.id));
-    return buildBrandKit({
+    const kit = buildBrandKit({
       research: state.input.research,
       client: { businessName: state.name, offer: state.offer, callToAction: state.cta, website: state.input.research.canonicalUrl },
       assets,
     });
+    if (kit && state.colors) { kit.primaryColors = state.colors.slice(0, 2); kit.secondaryColors = state.colors.slice(2, 6); }
+    return kit;
   };
 
   async function find() {
@@ -220,13 +223,28 @@ export function openBrandKitModal({ url = '' } = {}) {
     nameBox.appendChild(el('div', 'text-base font-extrabold truncate', kit.brandName));
     nameBox.appendChild(el('div', 'text-xs text-secondary', [kit.industry, kit.url && new URL(kit.url).hostname.replace(/^www\./, '')].filter(Boolean).join(' · ')));
     top.appendChild(nameBox);
-    const sw = el('div', 'flex gap-1.5 ml-auto');
+    // Colors: what the site gave, editable (remove one, add your own).
+    if (!state.colors) state.colors = [...kit.primaryColors, ...kit.secondaryColors];
+    const sw = el('div', 'flex flex-wrap items-center gap-1.5 ml-auto');
     sw.setAttribute('aria-label', 'Brand colors');
-    [...kit.primaryColors, ...kit.secondaryColors].forEach((c) => {
-      const dot = el('span', 'inline-block w-5 h-5 rounded-full border border-white/25');
-      dot.style.background = c; dot.title = c;
+    state.colors.forEach((c, i) => {
+      const dot = el('button', 'relative inline-flex w-6 h-6 rounded-full border border-white/25 text-[10px] leading-none items-center justify-center text-transparent hover:text-white');
+      dot.type = 'button'; dot.style.background = c; dot.title = `${c} (click to remove)`; dot.textContent = '✕';
+      dot.setAttribute('aria-label', `Remove color ${c}`);
+      dot.addEventListener('click', () => { state.colors.splice(i, 1); render(); });
       sw.appendChild(dot);
     });
+    if (state.colors.length < 6) {
+      const add = el('input', 'w-20 bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white placeholder:text-muted');
+      add.type = 'text'; add.placeholder = '#rrggbb'; add.maxLength = 7; add.setAttribute('aria-label', 'Add a brand color');
+      add.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        const v = add.value.trim().toLowerCase();
+        if (/^#[0-9a-f]{6}$/.test(v) && !state.colors.includes(v)) { state.colors.push(v); render(); } else add.style.borderColor = '#f87171';
+      });
+      sw.appendChild(add);
+    }
     top.appendChild(sw);
     found.appendChild(top);
     if (kit.valueProposition) found.appendChild(el('p', 'text-xs text-secondary leading-relaxed', kit.valueProposition.slice(0, 260)));
@@ -244,6 +262,13 @@ export function openBrandKitModal({ url = '' } = {}) {
     if (imgs.length) {
       const block = el('div', 'flex flex-col gap-2');
       block.appendChild(el('div', LABEL, `Images (${imgs.length - state.excluded.size} of ${imgs.length} kept — click to drop or keep)`));
+      const bulk = el('div', 'flex gap-2');
+      const keepAll = el('button', 'text-[11px] underline text-secondary', 'Keep all'); keepAll.type = 'button';
+      keepAll.addEventListener('click', () => { state.excluded.clear(); render(); });
+      const dropAll = el('button', 'text-[11px] underline text-secondary', 'Drop all'); dropAll.type = 'button';
+      dropAll.addEventListener('click', () => { imgs.forEach((a) => state.excluded.add(a.id)); render(); });
+      bulk.append(keepAll, dropAll);
+      block.appendChild(bulk);
       const grid = el('div', 'grid grid-cols-3 sm:grid-cols-5 gap-2');
       imgs.forEach((a) => {
         const dropped = state.excluded.has(a.id);
