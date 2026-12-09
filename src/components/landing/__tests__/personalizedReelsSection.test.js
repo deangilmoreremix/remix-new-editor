@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { PersonalizedReelsSection } from '../sections/PersonalizedReelsSection.jsx';
 import REELS from '../../../data/personalizedReels.json';
+import { untrackedPublicFiles } from './landingAssetsTracked.js';
 
 afterEach(() => { document.body.innerHTML = ''; });
 
@@ -14,6 +15,43 @@ describe('Personalized reels landing section', () => {
       expect(fs.existsSync(path.join(process.cwd(), 'public', r.video)), r.video).toBe(true);
       expect(fs.existsSync(path.join(process.cwd(), 'public', r.poster)), r.poster).toBe(true);
     }
+  });
+
+  it('every reel clip and poster, in every shape, exists and is tracked by git', () => {
+    const urls = [];
+    for (const r of REELS) {
+      for (const sh of r.shapes || ['16x9']) {
+        urls.push(sh === '16x9' ? r.video : `/landing/personalized/${sh}/${r.id}.mp4`);
+        urls.push(sh === '16x9' ? r.poster : `/landing/personalized/${sh}/${r.id}.jpg`);
+      }
+    }
+    for (const u of urls) expect(fs.existsSync(path.join(process.cwd(), 'public', u)), u).toBe(true);
+    const missing = untrackedPublicFiles(urls);
+    if (missing) expect(missing).toEqual([]);
+  });
+
+  it('offers all four video shapes for the sample businesses and switches the cards to the tall files', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const shapes = [...s.querySelectorAll('[data-reel-shape]')].map((b) => b.getAttribute('data-reel-shape'));
+    expect(shapes).toEqual(['16x9', '9x16', '1x1', '4x5']);
+    s.querySelector('[data-reel-shape="9x16"]').click();
+    expect(s.querySelector('[data-reels-grid]').getAttribute('data-shape')).toBe('9x16');
+    expect(s.querySelectorAll('article[data-reel]')).toHaveLength(9);
+    expect(s.querySelector('article[data-reel] img').getAttribute('src')).toMatch(/\/landing\/personalized\/9x16\/[a-z0-9-]+\.jpg$/);
+    expect(s.querySelector('[data-reel-shape="9x16"]').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('industry reels are 16:9 only, so the shape buttons hide for them and come back for the businesses', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    s.querySelector('[data-reel-shape="1x1"]').click();
+    s.querySelector('[data-reel-group="industry"]').click();
+    expect(s.querySelector('[data-reels-shapes]').hidden).toBe(true);
+    expect(s.querySelector('[data-reels-grid]').getAttribute('data-shape')).toBe('16x9');
+    s.querySelector('[data-reel-group="business"]').click();
+    expect(s.querySelector('[data-reels-shapes]').hidden).toBe(false);
+    expect(s.querySelector('[data-reels-grid]').getAttribute('data-shape')).toBe('1x1');
   });
 
   it('has the voiceover copy and a speaker button on every card', () => {

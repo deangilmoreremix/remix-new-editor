@@ -5,6 +5,7 @@ import { FreeStylesSection } from '../sections/FreeStylesSection.jsx';
 import COUNTS from '../../../data/freeStyleCounts.json';
 import CAPTIONS from '../../../data/captionLooks.json';
 import DESIGNS from '../../../data/designLooks.json';
+import { untrackedPublicFiles } from './landingAssetsTracked.js';
 
 afterEach(() => { document.body.innerHTML = ''; });
 
@@ -14,6 +15,11 @@ describe('Made free in your browser landing section', () => {
       expect(fs.existsSync(path.join(process.cwd(), 'public', l.video)), l.video).toBe(true);
       expect(fs.existsSync(path.join(process.cwd(), 'public', l.poster)), l.poster).toBe(true);
     }
+  });
+
+  it('every caption, scene and transition clip and poster is tracked by git', () => {
+    const missing = untrackedPublicFiles([...CAPTIONS, ...DESIGNS].flatMap((l) => [l.video, l.poster]));
+    if (missing) expect(missing).toEqual([]);
   });
 
   it('shows the heading, copy and one tile per count', () => {
