@@ -54,10 +54,10 @@ describe('applying a background to a prospect', () => {
     expect(mine.backgroundShot).toMatch(/shop\.jpg/)
     expect(applyBackground(mine, page).applied).toBe(true)
   })
-  it('refuses unsafe addresses and options made later at generation', () => {
+  it('refuses unsafe addresses and a brand card that still has to be made', () => {
     expect(applyBackground(contact(), { kind: 'product-page', url: 'javascript:alert(1)' }).applied).toBe(false)
     expect(applyBackground(contact(), { kind: 'location-image', url: 'http://acme.example/x.jpg' }).applied).toBe(false)
-    expect(applyBackground(contact(), { kind: 'brand-composition' })).toMatchObject({ applied: false, reason: expect.stringMatching(/generated/) })
+    expect(applyBackground(contact(), { kind: 'brand-composition' })).toMatchObject({ applied: false, needsMaking: true }) // made in the browser, then applied with applyBrandCard
     expect(applyBackground(null as never, page).applied).toBe(false)
   })
 })

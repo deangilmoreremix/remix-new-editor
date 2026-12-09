@@ -23,7 +23,8 @@ const fakeClient = () => ({
   follow: async () => ({ state: 'complete', body: { providerAttempts: ['scrapling_beam'], result: contractNow } }),
   cancel: async (id: string) => { cancels.push(id); return { ok: true } },
 })
-const redraw = () => { mount.replaceChildren(panel.render()) }
+// The panel re-renders on a short timer; one still pending when a test ends must not run after the browser environment is gone.
+const redraw = () => { if (typeof document === 'undefined') return; mount.replaceChildren(panel.render()) }
 const $ = (sel: string) => mount.querySelector(sel) as HTMLElement
 const $$ = (sel: string) => [...mount.querySelectorAll(sel)] as HTMLElement[]
 const click = (n: Element) => n.dispatchEvent(new MouseEvent('click', { bubbles: true }))

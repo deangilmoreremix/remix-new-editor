@@ -10,9 +10,11 @@ import { createResearchStore } from '../../lib/outreach/research/store.js';
 import { summarize, suggestOpportunities } from '../../lib/outreach/research/opportunities.js';
 import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
-import { rankAssets, backgroundOptions, logoChoices, PITCHES } from '../../lib/outreach/research/recommend.js';
+import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
-import { registerTokenSource, registerVariableSource } from '../../lib/outreach/draft.js';
+import { registerTokenSource, registerVariableSource, backgroundNote } from '../../lib/outreach/draft.js';
+import { picturesFor, itemForPicture, categoryLabel, logoFormat } from '../../lib/outreach/research/pictures.js';
+import { safeFontFamily } from '../../lib/outreach/thumbnail.js';
 import { SLOTS, slotKey, chosenSlots, sceneValues, suggestSlots } from '../../lib/outreach/research/scenes.js';
 import { createScenesPanel } from './ScenesPanel.js';
 import { followUpTopics } from '../../lib/outreach/research/followup.js';
@@ -21,7 +23,7 @@ import { brandDetails, withPermission, brandProfileFrom, saveBrandProfile, remov
 import { thumbExtras } from '../../lib/outreach/research/thumbs.js';
 import { recordingNotes } from '../../lib/outreach/research/notes.js';
 import { safeUrl } from '../../lib/outreach/research/profile.js';
-import { contactFillProposals, applyProposal, undoProposal, applyBackground, branchChoices } from '../../lib/outreach/research/apply.js';
+import { contactFillProposals, applyProposal, undoProposal, applyBackground, applyBrandCard, branchChoices } from '../../lib/outreach/research/apply.js';
 
 /** Largest number of NEW site crawls in one run. Bigger batches are switched on only after they have been measured (docs/video-outreach/BENCHMARK.md). */
 export const ENABLED_BATCH = 30;
@@ -36,7 +38,7 @@ const STATUS_TEXT = { idle: 'Not researched', queued: 'Waiting', running: 'Readi
  * @param {{ getDraft:()=>object, persist:()=>void, rerender:()=>void, ui:{el:Function,button:Function,card:Function,field:Function,textInput:Function},
  *           client?:object, store?:object, now?:()=>number }} ctx
  */
-export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now() }) {
+export function createResearchPanel({ getDraft, persist, rerender, ui, client = createResearchClient(), store = createResearchStore(), now = () => Date.now(), makeBrandCard = null }) {
   const { el, button, card, field, textInput } = ui;
   const selected = new Set();
   const state = { finding: {}, found: {}, drafts: false, intro: false, refresh: false, filter: {}, depth: 'quick', open: '', pitch: 'brand', template: 'intro', closing: 'simple', plan: null, plannedFor: null, message: '', busy: false };
@@ -170,7 +172,16 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       brand.appendChild(sw); brand.appendChild(el('p', 'text-[11px] text-white/50', bd.colors.primary ? `Main colour ${bd.colors.primary} (${bd.colors.source === 'you' ? 'your choice' : 'from their website'}); readable text on it is ${bd.colors.text}.` : ''));
     }
     brand.appendChild(typedField('Main colour for thumbnails (optional, like #0a5cff)', 'color', bd.colors.primary, '#0a5cff'));
-    if (bd.fonts.length) brand.appendChild(el('p', 'text-xs text-white/70', `Fonts seen: ${bd.fonts.map((f) => f.name).join(', ')}. Anything not installed falls back to a safe system font.`));
+    if (bd.fonts.length) {
+      const fl = el('div', 'flex flex-col gap-1'); fl.setAttribute('data-outreach-research-fonts', ''); fl.appendChild(el('p', 'text-xs font-semibold text-white/70', 'Fonts seen on their site'));
+      for (const f of bd.fonts.slice(0, 6)) {
+        const ok = safeFontFamily(f.name); const row = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); row.appendChild(el('span', '', f.name));
+        if (ok) { const on = r.overrides?.font === ok; const b = button(on ? 'On thumbnail text' : 'Use on thumbnail text', { small: true, selected: on }); b.setAttribute('data-outreach-research-font', ok); b.addEventListener('click', () => update((all) => setOverride(all, c.id, 'font', on ? '' : ok))); row.appendChild(b); }
+        else row.appendChild(el('span', 'text-white/40', 'Not on most computers, so not used (a custom font needs a font file we do not load)'));
+        fl.appendChild(row);
+      }
+      brand.appendChild(fl);
+    }
     for (const [label, key, v] of [['Slogan', 'slogan', bd.slogan], ['Headline', 'headline', bd.headline], ['Description', 'description', bd.description]]) {
       if (v?.sourceUrl) { const line = el('p', 'text-xs text-white/70', `${label}: ${v.text} `); line.appendChild(source({ sourceUrl: v.sourceUrl })); brand.appendChild(line); }
       else if (v) brand.appendChild(el('p', 'text-xs text-white/70', `${label}: ${v.text} (yours)`));
@@ -198,7 +209,11 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       const tl = el('div', 'flex flex-col gap-1'); tl.appendChild(el('p', 'text-xs font-semibold text-white/70', 'Testimonials on their site (a customer\u2019s words: tick only if you have permission to use them)'));
       for (const t of bd.testimonials.slice(0, 5)) { const lab = el('label', 'flex items-start gap-2 text-xs text-white/70'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = t.permission; cb.setAttribute('data-outreach-research-testimonial', t.id);
         cb.addEventListener('change', () => update((all) => approve(all, c.id, { testimonialPermission: withPermission(all[String(c.id)]?.approved, t.id, cb.checked) })));
-        const body = el('span', '', `\u201c${t.quote}\u201d${t.attribution ? ` \u2014 ${t.attribution}` : ''} `); body.appendChild(source({ sourceUrl: t.sourceUrl })); lab.append(cb, body); tl.appendChild(lab); }
+        const body = el('span', '', `\u201c${t.quote}\u201d${t.attribution ? ` \u2014 ${t.attribution}` : ''} `); body.appendChild(source({ sourceUrl: t.sourceUrl })); lab.append(cb, body);
+        const using = r.approved?.testimonialQuoteId === t.id; const use = button(using ? 'Using in my text' : 'Use in my text', { small: true, selected: using }); use.setAttribute('data-outreach-research-testimonial-use', t.id); use.disabled = !t.permission;
+        use.title = t.permission ? 'Adds this quote to scripts that use {{testimonial}}' : 'Tick permission for this quote first';
+        use.addEventListener('click', () => update((all) => approve(all, c.id, using ? { testimonialQuote: '', testimonialQuoteId: '' } : { testimonialQuote: t.quote, testimonialQuoteId: t.id })));
+        const qrow = el('div', 'flex flex-col gap-1'); qrow.append(lab, use); tl.appendChild(qrow); }
       brand.appendChild(tl);
     }
     box.appendChild(brand);
@@ -208,10 +223,20 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     for (const pitch of PITCHES) { const o = el('option', '', pitch[0].toUpperCase() + pitch.slice(1)); o.value = pitch; o.selected = pitch === state.pitch; pitchSel.appendChild(o); }
     pitchSel.addEventListener('change', () => { state.pitch = pitchSel.value; rerender(); });
     const imgs = el('div', 'flex flex-col gap-2'); imgs.appendChild(el('h4', 'text-sm font-bold', 'Images and background')); imgs.appendChild(field('The video is about', pitchSel));
+    const pickRow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+    for (const kind of ['product', 'service']) {
+      const best = picturesFor(p, r, kind)[0]; const b = button(`Use a ${kind} picture on the thumbnail`, { small: true }); b.setAttribute(`data-outreach-research-pick-${kind}`, ''); b.disabled = !best;
+      b.title = best ? 'The best picture the scan labelled for this' : `The scan found no picture labelled ${kind}`;
+      b.addEventListener('click', () => { if (best) update((all) => setOverride(all, c.id, 'thumbImage', best.url)); }); pickRow.appendChild(b);
+    }
+    imgs.appendChild(pickRow);
+    const bgNote = backgroundNote(draft(), c);
+    if (bgNote.text) { const bn = el('p', `text-xs ${bgNote.state === 'error' ? 'text-red-300' : bgNote.state === 'fallback' || bgNote.state === 'none' ? 'text-amber-300' : 'text-white/60'}`, `Background: ${bgNote.text}`); bn.setAttribute('data-outreach-research-background-note', bgNote.state); imgs.appendChild(bn); }
     const ranked = rankAssets(p.assets, { pitch: state.pitch, rejected: r.rejectedAssets, manual: r.selectedBackground?.assetId || null }).slice(0, 8);
     const bar = el('div', 'grid gap-2 sm:grid-cols-4');
     for (const a of ranked) { const cell = el('div', 'flex flex-col gap-1 text-[11px]'); const img = el('img', 'h-20 w-full rounded-lg object-cover border border-white/10'); img.src = a.url; img.alt = a.altText || a.category; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
-      cell.appendChild(img); cell.appendChild(el('span', 'text-white/70', a.chosenByUser ? 'Your choice' : a.recommended ? 'Recommended' : a.category.replace('_', ' '))); cell.appendChild(el('span', 'text-white/40', a.reasons[a.chosenByUser ? 1 : 0] || ''));
+      cell.appendChild(img); cell.appendChild(el('span', 'text-white/70', a.chosenByUser ? 'Your choice' : a.recommended ? 'Recommended' : categoryLabel(a.category))); cell.appendChild(el('span', 'text-white/40', a.reasons[a.chosenByUser ? 1 : 0] || ''));
+      const owner = itemForPicture(p, a); if (owner) { const ow = el('span', 'text-white/50', `${owner.kind === 'product' ? 'Product' : 'Service'}: ${owner.name}`); ow.setAttribute('data-outreach-research-picture-item', a.id); cell.appendChild(ow); }
       const use = button('Use', { small: true, selected: a.chosenByUser }); use.addEventListener('click', () => update((all) => selectBackground(all, c.id, { assetId: a.id, url: a.url })));
       const onThumb = r.overrides?.thumbImage === a.url; const th = button(onThumb ? 'On thumbnail' : 'Use on thumbnail', { small: true, selected: onThumb }); th.setAttribute('data-outreach-research-thumb-image', a.id);
       th.addEventListener('click', () => update((all) => setOverride(all, c.id, 'thumbImage', onThumb ? '' : a.url))); th.disabled = !/^https:\/\//.test(a.url);
@@ -229,15 +254,27 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       const lrow = el('div', 'flex flex-wrap gap-2'); lrow.setAttribute('data-outreach-research-logos', String(c.id));
       for (const l of logos) { const cell = el('div', 'flex flex-col gap-1 text-[11px] w-24'); const im = el('img', 'h-12 w-full rounded-lg object-contain border border-white/10 bg-white/90 p-1'); im.src = l.url; im.alt = 'Logo option'; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
         const use = button(l.selected ? 'Chosen' : 'Use this logo', { small: true, selected: l.selected }); use.addEventListener('click', () => update((all) => setOverride(all, c.id, 'logo', l.selected ? '' : l.url)));
-        cell.append(im, el('span', 'text-white/60', l.selected ? 'Your choice' : l.recommended ? 'Recommended' : 'Other version'), use); lrow.appendChild(cell); }
+        cell.append(im, el('span', 'text-white/60', l.selected ? 'Your choice' : l.recommended ? 'Recommended' : 'Other version'), el('span', 'text-white/40', logoFormat(l.url).note), use); lrow.appendChild(cell); }
       imgs.appendChild(el('p', 'text-xs text-white/60', 'Logo for this prospect\u2019s thumbnail')); imgs.appendChild(lrow);
     }
+    // The brand card is drawn in the browser and uploaded with the studio's own uploader, then used as this prospect's background picture.
+    const makeCardFor = async (c0, p0, r0) => {
+      const o0 = r0.overrides || {}; const details = brandDetails(p0, r0);
+      const logo = safeUrl(o0.logo) || logoChoices(p0)[0]?.url || '';
+      const scene = brandCard({ name: o0.businessName || r0.approved?.businessName || p0.businessName?.value || c0.company || '', logoUrl: /^https:/i.test(logo || '') ? logo : '', colors: brandColors(p0, { manual: o0.color || '' }), message: details.slogan?.text || details.headline?.text || '' });
+      state.message = 'Drawing the brand card…'; rerender();
+      try {
+        const url = await makeBrandCard(scene); const res = applyBrandCard(c0, url);
+        if (res.applied) { setContact(c0.id, () => res.contact); state.message = 'The brand card is now this prospect\u2019s background.'; } else state.message = `Not applied: ${res.reason}.`;
+      } catch (e) { state.message = `The brand card could not be made: ${e?.message || 'try again'}.`; }
+      rerender();
+    };
     const bgs = backgroundOptions(p, { pitch: state.pitch, rejected: r.rejectedAssets, manual: r.selectedBackground?.optionId || null, now: now() });
     const bl = el('div', 'flex flex-col gap-1');
     for (const o of bgs) { const row = el('label', 'flex flex-wrap items-center gap-2 text-xs'); const radio = el('input'); radio.type = 'radio'; radio.name = `bg-${c.id}`; radio.checked = o.chosenByUser || (o.recommended && !r.selectedBackground?.optionId);
       radio.addEventListener('change', () => {
         const res = applyBackground(c, o);
-        if (res.applied) setContact(c.id, () => res.contact); else state.message = res.reason ? `Not applied: ${res.reason}.` : '';
+        if (res.applied) setContact(c.id, () => res.contact); else if (res.needsMaking && makeBrandCard) makeCardFor(c, p, r); else state.message = res.reason ? `Not applied: ${res.reason}.` : '';
         update((all) => selectBackground(all, c.id, { optionId: o.id, url: o.url || '', kind: o.kind }));
       });
       row.append(radio, el('span', 'text-white/90', o.label), el('span', 'text-white/50', o.reason)); if (o.recommended) row.appendChild(chip('recommended', 'border-primary/40 text-primary')); if (o.warning) row.appendChild(el('span', 'text-amber-200', o.warning)); bl.appendChild(row); }

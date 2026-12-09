@@ -3,8 +3,11 @@
 // images), optionally scan its other pages for fonts / tone / offers, save it, and start a
 // video, Cinema, Storyboard or Video Agent project from it.
 //
-// It is NOT the personalization modal and shares no code or state with it. All logic lives in lib/brandKit.js.
+// It is NOT the personalization modal and shares no state with it. All logic lives in lib/brandKit.js; Look deeper uses the same shared discovery
+// service as the research card (lib/brandKitDeep.js).
 
+import { deepenBrandKit } from '../../lib/brandKitDeep.js';
+import { putBrandKit } from '../../lib/brandKitStore.js';
 import {
   BRAND_TARGETS, buildBrandKit, saveBrandKit, discoverBrand, scanAndSaveBrandKit, makeBrandProject, buildBrandBrief,
 } from '../../lib/brandKit.js';
@@ -28,7 +31,7 @@ const isHttp = (u) => { try { const p = new URL(u).protocol; return p === 'http:
  * Open the Brand Kit modal. `url` pre-fills the website field. Resolves nothing; close with Esc, the backdrop or ✕.
  * Returns a function that closes it.
  */
-export function openBrandKitModal({ url = '' } = {}) {
+export function openBrandKitModal({ url = '', researchClient = null } = {}) {
   if (typeof document === 'undefined') return () => {};
   // One at a time: the Find My Brand page opens it on arrival, and its button must not stack a second copy.
   const already = document.querySelector('[data-testid="brand-kit-modal"]');
@@ -44,6 +47,7 @@ export function openBrandKitModal({ url = '' } = {}) {
     error: '',
     saved: null,
     scan: { status: 'idle', message: '' },
+    deep: { status: 'idle', message: '' }, logoPick: '',
     target: 'video', duration: 15, aspect: '9:16',
   };
 
@@ -67,11 +71,13 @@ export function openBrandKitModal({ url = '' } = {}) {
   const currentKit = () => {
     if (!state.input) return null;
     const assets = state.input.assets.filter((a) => !state.excluded.has(a.id));
-    return buildBrandKit({
+    const kit = buildBrandKit({
       research: state.input.research,
       client: { businessName: state.name, offer: state.offer, callToAction: state.cta, website: state.input.research.canonicalUrl },
       assets,
     });
+    // A logo you picked from the deeper read stays picked when the kit is rebuilt and saved again.
+    return kit && state.logoPick ? { ...kit, logoUrl: state.logoPick } : kit;
   };
 
   async function find() {
@@ -105,6 +111,28 @@ export function openBrandKitModal({ url = '' } = {}) {
     } catch (e) {
       state.scan = { status: 'error', message: e?.message || 'Could not scan that website' };
     }
+    render();
+  }
+
+  async function deeper() {
+    const kit = currentKit();
+    if (!kit) return;
+    state.deep = { status: 'reading', message: '' };
+    render();
+    let saved = null;
+    try { saved = saveBrandKit(kit); } catch (e) { state.deep = { status: 'error', message: e?.message || "Couldn't save your Brand Kit." }; render(); return; }
+    const r = await deepenBrandKit(saved, { client: researchClient || undefined, onUpdate: (u) => { state.deep = { status: 'reading', message: u.pagesCrawled ? `Read ${u.pagesCrawled} pages so far` : '' }; render(); } });
+    if (!r.ok) state.deep = { status: 'error', message: r.error };
+    else {
+      state.saved = putBrandKit(r.brand);
+      state.deep = { status: 'done', message: r.filled.length ? `Added: ${r.filled.join(', ')}` : 'Nothing new to add: what you have already covers it.' };
+    }
+    render();
+  }
+
+  function pickLogo(u) {
+    state.logoPick = u;
+    if (state.saved) state.saved = putBrandKit({ ...state.saved, logoUrl: u });
     render();
   }
 
@@ -295,6 +323,28 @@ export function openBrandKitModal({ url = '' } = {}) {
       scanRow.appendChild(m);
     }
     found.appendChild(scanRow);
+    // Look deeper: the same deep read the research card uses. Fills only what is empty and offers the other logos it found.
+    const deepRow = el('div', 'mt-2 flex items-center gap-3 flex-wrap');
+    const deepBtn = el('button', BTN, state.deep.status === 'reading' ? 'Reading deeper…' : state.deep.status === 'done' ? '✓ Read deeper — read again' : 'Look deeper');
+    deepBtn.type = 'button'; deepBtn.setAttribute('data-testid', 'brand-kit-deep');
+    deepBtn.title = 'A deeper read of the whole site for logos, colours, fonts and wording. It only fills what is empty.';
+    deepBtn.disabled = state.deep.status === 'reading';
+    deepBtn.addEventListener('click', deeper);
+    deepRow.appendChild(deepBtn);
+    if (state.deep.message) { const dm = el('span', `text-xs ${state.deep.status === 'error' ? 'text-red-300' : 'text-secondary'}`, state.deep.message); dm.setAttribute('data-testid', 'brand-kit-deep-message'); deepRow.appendChild(dm); }
+    found.appendChild(deepRow);
+    const logoOpts = (state.saved?.logoOptions || []).filter((l) => isHttp(l.url));
+    if (logoOpts.length > 1) {
+      const lw = el('div', 'mt-2 flex flex-wrap gap-3'); lw.setAttribute('data-testid', 'brand-kit-logo-options');
+      for (const l of logoOpts) {
+        const cell = el('div', 'flex flex-col items-center gap-1 text-[11px] text-secondary');
+        const im = el('img', 'h-12 max-w-[120px] object-contain rounded bg-white p-1'); im.src = l.url; im.alt = 'Logo option'; im.referrerPolicy = 'no-referrer'; im.loading = 'lazy';
+        const chosen = (state.logoPick || state.saved?.logoUrl) === l.url;
+        const b = el('button', BTN, chosen ? 'Chosen' : 'Use this logo'); b.type = 'button'; b.setAttribute('data-testid', 'brand-kit-logo-use'); b.disabled = chosen; b.addEventListener('click', () => pickLogo(l.url));
+        cell.append(im, el('span', '', l.note || ''), b); lw.appendChild(cell);
+      }
+      found.appendChild(lw);
+    }
     dialog.appendChild(found);
 
     // 3. Save and make

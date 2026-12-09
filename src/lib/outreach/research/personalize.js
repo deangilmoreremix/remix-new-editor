@@ -10,7 +10,7 @@ import { fillTemplate, contactValues, tokensIn } from '../draft.js';
 import { TTL_MS } from './profile.js';
 
 /** Facts a script can use, and the {{token}} that carries each one. */
-export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry' });
+export const RESEARCH_TOKENS = Object.freeze({ businessname: 'the business’s name', product: 'a product', service: 'a service', city: 'the location’s city', location: 'the location', offer: 'their published offer', industry: 'the industry', testimonial: 'a customer quote you have permission to use' });
 const CONTACT_TOKENS = Object.freeze({ firstname: 'first name', lastname: 'last name', company: 'company', website: 'website', jobtitle: 'job title', email: 'email' });
 
 const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim();
@@ -37,6 +37,10 @@ export function researchValues(rec, { now = Date.now() } = {}) {
   set('product', pick('product'), 'no approved product');
   set('service', pick('service'), 'no approved service');
   set('industry', pick('industry'), 'no industry chosen');
+  // A customer's quote is text only when you chose it AND permission for that exact quote is still ticked. Withdrawing permission removes it.
+  const quote = text(a.testimonialQuote); const quoteId = a.testimonialQuoteId;
+  if (quote && quoteId && a.testimonialPermission?.[quoteId]) values.testimonial = quote.slice(0, 200);
+  else left.push({ token: 'testimonial', reason: quote ? 'permission for that quote was withdrawn' : 'no quote chosen for use' });
   const loc = pick('location'); const city = pick('city');
   set('location', loc, 'no approved location'); set('city', city, 'no approved city');
   // An offer the user typed is theirs to vouch for, but an end date they set that has passed still removes it. An approved researched offer needs a date or a same-day confirmation.
@@ -76,6 +80,7 @@ export const SCRIPT_TEMPLATES = Object.freeze({
   product: { id: 'product', label: 'Product', text: 'Hi {{firstName}}, I made this short video for {{company}}. I noticed {{product}} and had an idea for how a video could show it off.' },
   service: { id: 'service', label: 'Service', text: 'Hi {{firstName}}, I made this short video for {{company}}. I had an idea for how a video could explain {{service}}.' },
   industry: { id: 'industry', label: 'Industry', text: 'Hi {{firstName}}, I made this short video for {{company}}. I work with {{industry}} businesses.' },
+  testimonial: { id: 'testimonial', label: 'Customer quote', text: 'Hi {{firstName}}, I made this short video for {{company}}. I saw a customer say: \u201c{{testimonial}}\u201d.' },
   location: { id: 'location', label: 'Location', text: 'Hi {{firstName}}, I made this short video for {{company}}. I put it together with your {{city}} customers in mind.' },
   offer: { id: 'offer', label: 'Offer', text: 'Hi {{firstName}}, I made this short video for {{company}}. I saw you are running {{offer}} and thought a video could help people notice it.' },
   // Reviewed starting points by kind of business. They name no result and make no claim about the recipient; a line that needs a missing detail is left out.

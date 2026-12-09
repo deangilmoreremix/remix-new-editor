@@ -611,6 +611,21 @@ export function backgroundShotFor(draft, c) {
   return '';
 }
 
+/**
+ * What this prospect's video will show behind the camera, in words, so a failed capture is never a surprise. state: 'off' | 'own' | 'uploaded' | 'fallback' | 'error' | 'none'.
+ * 'error' means the campaign is set to stop for this prospect; 'fallback' means your fallback picture is used instead.
+ */
+export function backgroundNote(draft, c) {
+  if (!usesBackground(draft)) return { state: 'off', text: '' };
+  if (draft.background?.mode !== 'website') return backgroundShotFor(draft, c) ? { state: 'own', text: 'Their background picture is ready.' } : fallbackShotFor(draft) ? { state: 'fallback', text: 'No picture of their own: your fallback picture is used.' } : { state: 'none', text: 'No background picture for this prospect.' };
+  const s = siteStatus(draft, c);
+  if (s === 'uploaded') return { state: 'uploaded', text: 'Using the screenshot you uploaded.' };
+  if (s === 'own') return { state: 'own', text: 'Their website picture is ready.' };
+  const why = s === 'error' ? `Their website could not be captured (${siteErrorFor(draft, c)})` : s === 'none' ? 'No website for this prospect' : 'Their website has not been captured yet';
+  if (onMissingOf(draft) === 'error' && (s === 'error' || s === 'none')) return { state: 'error', text: `${why}. The campaign will stop for this prospect until it is fixed.` };
+  return fallbackShotFor(draft) ? { state: 'fallback', text: `${why}. Your fallback picture is used instead.` } : { state: 'none', text: `${why}, and there is no fallback picture yet.` };
+}
+
 /** The picture for contacts without their own. */
 export function fallbackShotFor(draft) {
   const mode = draft.background?.mode;

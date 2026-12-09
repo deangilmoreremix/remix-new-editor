@@ -4,6 +4,7 @@
 // its category and then accepted by the user clicking "Prepare pictures" (which only fills empty slots and can be changed or cleared one by one).
 // Nothing here fetches anything: the values are addresses of pictures the prospect's own site already published.
 import { safeUrl } from './profile.js';
+import { samePage } from './pictures.js';
 
 /** slot -> the link value the video and the page read it from. */
 export const SLOTS = Object.freeze([
@@ -46,7 +47,10 @@ export function suggestSlots(rec, profile) {
   const out = {};
   for (const s of SLOTS) {
     if (have[s.key]) continue;
-    const a = (profile?.assets || []).find((x) => s.categories.includes(x.category) && https(x.url) && !bad.has(x.url) && !used.has(x.url));
+    const fits = (profile?.assets || []).filter((x) => s.categories.includes(x.category) && https(x.url) && !bad.has(x.url) && !used.has(x.url));
+    // A location picture follows the branch you picked: the one found on that branch's own page comes first, otherwise the first found.
+    const branch = s.key === 'location' ? profile?.locations?.[Math.max(0, Number.isInteger(+rec?.overrides?.branch) ? +rec.overrides.branch : 0)] : null;
+    const a = (branch && fits.find((x) => samePage(x.sourceUrl, branch.sourceUrl))) || fits[0];
     if (a) { out[s.key] = a.url; used.add(a.url); }
   }
   return out;

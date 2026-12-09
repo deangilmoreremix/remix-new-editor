@@ -32,6 +32,7 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
@@ -259,7 +260,11 @@ export function OutreachStudio() {
     },
   });
   // Prospect research (Research card on the Prospects step): reads each prospect's own website through the same discovery service as the personalization modal.
-  const research = createResearchPanel({ getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput } });
+  const research = createResearchPanel({
+    getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
+    // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
+    makeBrandCard: async (scene) => { const blob = await renderBrandCard(scene); return uploadWithRetry(new File([blob], 'brand-card.jpg', { type: 'image/jpeg' })); },
+  });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
   const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => pushCardHandle?.destroy?.()];
   container.cleanup = () => { while (cleanups.length) { try { cleanups.pop()(); } catch { /* keep going */ } } };
