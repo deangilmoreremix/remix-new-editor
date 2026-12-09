@@ -102,6 +102,7 @@ function createReelCard(reel, shape) {
       mode: 'hover',
       ratio: SHAPE_RATIO[shape],
       className: 'w-full',
+      noPersonalize: true, // these reels are already the before/after
       ariaLabel: `Demo clip "${reel.demoClip}", then the same clip personalized for ${reel.business}`,
     },
   );

@@ -335,6 +335,9 @@ export function renderGuideHtml(g, allCount) {
   const add = (id, label, html) => { if (html) { toc.push([id, label]); parts.push(html); } };
 
   const mm = g.tour ? `${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}` : '';
+  const reelMm = g.reel ? `${Math.floor(g.reel.seconds / 60)}:${String(g.reel.seconds % 60).padStart(2, '0')}` : '';
+  add('reel', 'Step-by-step reel', g.reel && section('reel', `${g.name} in ${Math.round(g.reel.seconds)} seconds`, `A ${reelMm} reel of the real studio, from opening it to the finished result. Music only, no narration.`,
+    `<div class="sg-tour"><video controls preload="none" playsinline poster="${esc(g.reel.poster)}" src="${esc(g.reel.src)}" aria-label="${esc(g.name)} step-by-step reel"></video><button type="button" class="sg-play" aria-label="Play the ${esc(g.name)} reel, ${reelMm}"></button><span class="sg-tour-len">VIDEO · ${reelMm}</span></div>`));
   add('tour', 'Video tour', g.tour && section('tour', `Watch the ${g.name} tour`, `A ${mm} captioned walkthrough of the studio, with a sample file and prompt.`,
     // The poster is the guide's own overview screenshot (a /guides/<slug>/ file); a guide without one has a generic fallback
     // thumbnail elsewhere, so use the tour's own frame instead.
