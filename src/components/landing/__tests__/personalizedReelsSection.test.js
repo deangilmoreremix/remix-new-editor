@@ -87,6 +87,12 @@ describe('Personalized reels landing section', () => {
     expect(s.querySelector('[data-reels-more] button')).toBeNull();
   });
 
+  it('reveals its heading block (it starts hidden), not only the cards', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    expect(s.querySelector(':scope > .container > .mmx-reveal').classList.contains('mmx-revealed')).toBe(true);
+  });
+
   it('cleanup() runs without error', () => {
     const s = PersonalizedReelsSection();
     document.body.appendChild(s);

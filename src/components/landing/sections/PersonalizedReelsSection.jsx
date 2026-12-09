@@ -264,8 +264,12 @@ export function PersonalizedReelsSection() {
   renderShapes();
   render();
 
+  // The heading block starts hidden (.mmx-reveal) and only the cards are revealed by render(), so reveal it too.
+  const disposeHeaderReveal = revealOnScroll(section.querySelectorAll(':scope > .container > .mmx-reveal'));
+
   section.cleanup = () => {
     disposeReveal();
+    disposeHeaderReveal();
     cleanupFrames(section);
   };
 

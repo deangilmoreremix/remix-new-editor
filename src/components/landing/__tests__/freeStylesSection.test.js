@@ -64,6 +64,12 @@ describe('Made free in your browser landing section', () => {
     expect(s.querySelector('[data-panel-title]').textContent).toMatch(/transitions/);
   });
 
+  it('reveals its heading block (it starts hidden), not only the cards', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    expect(s.querySelector(':scope > .container > .mmx-reveal').classList.contains('mmx-revealed')).toBe(true);
+  });
+
   it('cleanup() runs without error', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
