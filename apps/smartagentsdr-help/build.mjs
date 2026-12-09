@@ -133,7 +133,7 @@ function remarkBrand(ctx) {
         if (r.href) node.url = r.href; if (node.title) node.title = rebrand(node.title);
       }
       if (node.type === "heading") {
-        const text = toString(node); let id = text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "section";
+        const text = toString(node); let id = text.toLowerCase().replace(/[^\p{L}\p{N}_]+/gu, "-").replace(/^-+|-+$/g, "") || "section";
         const n = seen.get(id) ?? 0; seen.set(id, n + 1); if (n) id += `-${n}`;
         node.data = { ...(node.data ?? {}), hProperties: { id } };
         if (node.depth === 2 || node.depth === 3) toc.push({ depth: node.depth, id, text: rebrand(text) });
@@ -159,6 +159,12 @@ const txt = (value) => ({ type: "text", value });
 const elementsOnly = (kids) => kids.filter((k) => k.type !== "text" || k.value.trim());
 // Attributes copied from lowercase tags in the docs (video, img, ...). Anything else (on* handlers, style, formaction, ...) is dropped.
 const SAFE_ATTRS = new Set(["src", "href", "alt", "title", "controls", "loop", "muted", "poster", "width", "height", "class", "id", "target", "rel", "colspan", "rowspan", "align", "type", "preload", "playsinline", "autoplay", "loading"]);
+// Upstream marks link targets with <a id="..."></a> in plain .md files; the parser hands over the open and close tag as separate raw nodes.
+// Keep the open tag as an empty anchor (so #fragment links land); drop the close tag and any other raw HTML.
+const anchorHandler = (_state, node) => {
+  const m = /^<a\s+id="([A-Za-z0-9_-]+)"\s*>$/.exec(String(node.value).trim());
+  return m ? { type: "element", tagName: "a", properties: { id: m[1] }, children: [] } : undefined;
+};
 const CALLOUTS = { Info: "info", Note: "info", Tip: "tip", Warning: "warning", Check: "success" };
 function jsxHandler(state, node) {
   const name = node.name; const kids = state.all(node);
@@ -190,7 +196,7 @@ function render(page) {
   const { body, fm } = frontmatterOf(page.file);
   const ctx = { url: page.id, toc: [] }; // page.id: relative links resolve from the source file's folder
   const processor = parser(page.md).use(remarkBrand, ctx)
-    .use(remarkRehype, { handlers: { mdxJsxFlowElement: jsxHandler, mdxJsxTextElement: jsxHandler }, passThrough: [] }).use(rehypeStringify, { allowDangerousHtml: false });
+    .use(remarkRehype, { handlers: { mdxJsxFlowElement: jsxHandler, mdxJsxTextElement: jsxHandler, html: anchorHandler }, passThrough: [] }).use(rehypeStringify, { allowDangerousHtml: false });
   const html = processor.stringify(processor.runSync(processor.parse(body)));
   const textOnly = []; visit(parser(page.md).parse(body), (n) => { if (n.type === "code" || n.type === "inlineCode") return SKIP; if (n.type === "text") textOnly.push(n.value); });
   return { html, toc: ctx.toc, text: rebrand(textOnly.join(" ").replace(/\s+/g, " ")), fm };

@@ -42,6 +42,11 @@ test("links to a heading on a page (#section) land on a heading id that exists",
     const target = path.join(OUT, m[1].slice(HELP.length), m[1].endsWith("/") ? "index.html" : "");
     if (ids.has(target)) assert.ok(ids.get(target).has(m[2]), `${f} -> ${m[1]}#${m[2]}`);
   }
+  // same-page links (href="#section") must land on a heading of that same page
+  for (const f of pages) for (const m of read(f).matchAll(/href="#([^"]+)"/g)) {
+    if (/^(top|main|content)$/.test(m[1])) continue;
+    assert.ok(ids.get(f).has(m[1]), `${f} -> #${m[1]}`);
+  }
 });
 test("the search index holds each page's full text, not only its start", () => {
   const idx = JSON.parse(read(path.join(OUT, "assets/search-index.json")));
