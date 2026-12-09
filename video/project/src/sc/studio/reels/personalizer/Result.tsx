@@ -13,7 +13,7 @@ import type { StudioSfx } from '../../StudioFilm';
 const h = (n: number) => { const s = Math.sin(n * 127.3) * 43758.5453; return s - Math.floor(s); };
 const LINE_W = 720, LINE_H = 8, LINE_X = 110, LINE_BOTTOM = 700, N = 28, GAP = 6;
 const SPLIT = 44, DANCE = 64, C0 = SPLIT + DANCE, C1 = C0 + 12, AMP = 92;
-const CROP: R = [88, 750, 888, 1250];
+const CROP: R = [96, 750, 896, 1250];
 export const resultSfx = (): StudioSfx[] => [{ at: 2, src: 'transition-soft', vol: 0.3 }, { at: SPLIT, src: 'sparkle-touch', vol: 0.3 }];
 
 export const Result: React.FC<{ startBeat: number; file: string }> = ({ startBeat, file }) => {

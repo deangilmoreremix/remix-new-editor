@@ -9,7 +9,7 @@ import { stepOf } from './library/common';
 
 // plane chapters: take-off points are the lime-highlighted controls (css px on the 1440x900 screenshot)
 const PLANE_FILTERS: PlaneCfg = { a: 1, b: 2, from: [756, 292] };
-const PLANE_PREVIEW: PlaneCfg = { a: 3, b: 4, from: [120, 604] }; // Download button
+const PLANE_PREVIEW: PlaneCfg = { a: 3, b: 4, from: [827, 603] }; // Download button
 const PLANE_UPLOADS: PlaneCfg = { a: 5, b: 5, from: [493, 291], startCenter: [560, 380], startZoom: 1.5, pillBAt: null };
 
 const scanSfx = (t: Target[]) => [{ at: 8, src: 'sweep-short', vol: 0.3, dur: 70 }, ...scanFireFrames(t).map((at) => ({ at, src: 'click-camera', vol: 0.18 }))];

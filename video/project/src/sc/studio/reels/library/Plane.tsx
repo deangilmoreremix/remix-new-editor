@@ -22,7 +22,7 @@ export type PlaneCfg = {
   from: [number, number]; // take-off point on A, css px of the screenshot (the highlighted control)
   startCenter?: [number, number]; startZoom?: number; // camera start (default: A centred, zoom 1.2)
   endCenter?: [number, number]; endZoom?: number; // takeover end on B (default: B centred, zoom 1.2)
-  pillBAt?: number; // frame the next step's pill appears (default 128); null = no B pill (last chapter keeps its own)
+  pillBAt?: number | null; // frame the next step's pill appears (default 128); null = no B pill (last chapter keeps its own)
 };
 
 const AX = 0, AY = 0, BX = 2680 * K, BY = 40 * K;
