@@ -6712,7 +6712,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
   const addLibraryAnimation = useCallback(async (blockId: string) => {
-    const { hyperframesItem } = await import('../../../cinegen/lib/hyperframes/overlay')
+    const { hyperframesItem } = await import('../../../../cinegen/lib/hyperframes/overlay')
     const { brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
     const item = hyperframesItem(blockId)
     if (!item) return
