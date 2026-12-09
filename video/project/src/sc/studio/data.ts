@@ -38,4 +38,6 @@ export const STUDIOS: StudioDef[] = [
   { id: 'videoagent', dir: 'video-agent', name: 'Video Agent', results: ['vibe-coding-workspace-motion', 'bedroom-staging-motion'], steps: [
     S('overview', 'Open the agent'), S('describe-your-animation', 'Describe your animation'), S('attach-reference-images', 'Attach references'), S('settings-duration-and-fps', 'Duration and fps'), S('follow-up-chat-tune-your-animation', 'Tune with chat'), S('render-and-download', 'Render and download'), S('auto-save-to-library', 'Saved to library')] },
 ];
-export const studioById = (id: string) => STUDIOS.find((s) => s.id === id)!;
+import { STUDIOS2 } from './data2';
+export const ALL_STUDIOS = [...STUDIOS, ...STUDIOS2];
+export const studioById = (id: string) => ALL_STUDIOS.find((s) => s.id === id)!;

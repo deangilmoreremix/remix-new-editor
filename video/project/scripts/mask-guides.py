@@ -9,7 +9,8 @@ from PIL import Image
 import numpy as np
 ROOT='/home/user/remix-new-editor'
 OCR=json.load(open('/tmp/claude-0/gm/ocr.json'))
-ts=open(f'{ROOT}/video/project/src/sc/studio/data.ts').read()
+ts=open(f'{ROOT}/video/project/src/sc/studio/data.ts').read()+open(f'{ROOT}/video/project/src/sc/studio/data2.ts').read()
+ONLY=[x for x in os.environ.get('ONLY','').split(',') if x]
 studios=re.findall(r"id: '([a-z]+)', dir: '([a-z-]+)'.*?steps: \[(.*?)\]\s*\},",ts,re.S)
 RX=re.compile(r"seedance|banana|ltx|flux|pulid|gpt|kling|veo\d?|minimax|hailuo|sora|runway|wan\d|kontext|pika|midjourney|ideogram|krea|imagen|gemini|claude|openai|hunyuan|nano|reasoning|models?\b|\d+\+|^free$|open[- ]source|\$\d|credits?|pricing|price|videodb|openal|openai|kontext|\\(\\d+\\)",re.I)
 XTRA=re.compile(r'^examples?$|^agents$')
@@ -31,6 +32,7 @@ def fill(a,x0,y0,x1,y1):
         t=np.linspace(0,1,n)[:,None]; a[y,x0:x1+1]=(l*(1-t)+r*t).astype(np.uint8)
 n=0
 for sid,d,body in studios:
+    if ONLY and sid not in ONLY: continue
     os.makedirs(f'{ROOT}/video/project/public/studio/{sid}',exist_ok=True)
     for f in re.findall(r"S\('([a-z0-9-]+)'",body):
         key=f'{d}/{f}.webp'; p=f'{ROOT}/public/guides/{key}'
