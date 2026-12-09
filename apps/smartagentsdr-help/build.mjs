@@ -20,6 +20,10 @@ const appBrand = JSON.parse(fs.readFileSync(path.join(here, "../agentsdr/brand/b
 const HELP = process.env.HELP_BASE || cfg.paths.help; // absolute base of the site, trailing slash
 const OUT = path.resolve(process.argv[2] || path.join(here, "dist"));
 const DOCS = path.join(here, "../agentsdr/docs");
+// Replacement images, same relative path as upstream's (overrides/assets/screenshots/app/x.png). Upstream's screenshots show the old
+// product name inside the picture, so these are retaken from the running, rebranded app; the vendored files stay untouched.
+const OVERRIDES = path.join(here, "overrides");
+const assetSource = (key) => [path.join(OVERRIDES, key), path.join(DOCS, key)].find((f) => fs.existsSync(f));
 const UP = appBrand.from;
 const NAME = appBrand.name;
 const docsJson = JSON.parse(fs.readFileSync(path.join(DOCS, "docs.json"), "utf8"));
@@ -87,7 +91,7 @@ function resolveHref(href, fromUrl) {
   if (!target.startsWith("/")) abs = path.posix.normalize(path.posix.join(path.posix.dirname(`/${fromUrl}`), target));
   if (ASSET_EXT.test(abs)) {
     const key = abs.replace(/^\/+/, "");
-    if (!fs.existsSync(path.join(DOCS, key))) { missingAssets.add(key); return { missing: true }; } // upstream refers to files it does not ship
+    if (!assetSource(key)) { missingAssets.add(key); return { missing: true }; } // upstream refers to files it does not ship
     usedAssets.add(key); return { href: `${HELP}${key}` };
   }
   abs = abs.replace(/\.mdx?$/, "").replace(/\/index$/, "");
@@ -220,8 +224,8 @@ fs.writeFileSync(path.join(OUT, "assets/search-index.json"), JSON.stringify(inde
 fs.copyFileSync(path.join(here, "static/help.css"), path.join(OUT, "assets/help.css"));
 fs.copyFileSync(path.join(here, "static/help.js"), path.join(OUT, "assets/help.js"));
 for (const rel of usedAssets) { // only the images and videos the pages use
-  const src = path.join(DOCS, rel);
-  if (!fs.existsSync(src)) { broken.push(`asset ${rel}`); continue; }
+  const src = assetSource(rel);
+  if (!src) { broken.push(`asset ${rel}`); continue; }
   fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true }); fs.copyFileSync(src, path.join(OUT, rel));
 }
 console.log(`built ${order.length} pages (+ landing and about) -> ${OUT}`);

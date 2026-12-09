@@ -48,3 +48,16 @@ test("images and the film the pages use are shipped; missing upstream images are
   assert.ok(fs.existsSync(path.join(OUT, "assets/video/agentsdr-film.mp4")));
   assert.ok(!/screenshots\/google\//.test(pages.map(read).join("\n")));
 });
+
+test("screenshots retaken from the rebranded app replace upstream's, and every replacement matches a file upstream has", () => {
+  const ovr = path.join(here, "overrides");
+  const files = walk(ovr).map((f) => path.relative(ovr, f));
+  assert.ok(files.length >= 33, "the retaken app screenshots are present");
+  for (const rel of files) {
+    assert.ok(fs.existsSync(path.join(here, "../agentsdr/docs", rel)), `${rel}: no such upstream image, so it would never be used`);
+    const shipped = path.join(OUT, rel);
+    if (fs.existsSync(shipped)) assert.ok(fs.readFileSync(shipped).equals(fs.readFileSync(path.join(ovr, rel))), `${rel}: the build must ship the retaken image`);
+  }
+  const used = files.filter((r) => fs.existsSync(path.join(OUT, r)));
+  assert.ok(used.length >= 30, "the pages use the retaken screenshots");
+});
