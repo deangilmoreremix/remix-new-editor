@@ -42,7 +42,7 @@ export const Freeze: React.FC = () => {
         <defs>
           <filter id={rid}><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="7" /></filter>
         </defs>
-        <ellipse cx={cx} cy={cy} rx={92} ry={40} fill="none" stroke={BRAND.lime} strokeWidth={8} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - draw)} transform={`rotate(-6 ${cx} ${cy})`} filter={`url(#${rid})`} />
+        <ellipse cx={cx} cy={cy} rx={64} ry={34} fill="none" stroke={BRAND.lime} strokeWidth={8} strokeLinecap="round" strokeDasharray={C} strokeDashoffset={C * (1 - draw)} transform={`rotate(-6 ${cx} ${cy})`} filter={`url(#${rid})`} />
         <path d={`M ${cx + 360} ${cy + 280} Q ${cx + 240} ${cy + 150} ${cx + 80} ${cy + 52}`} fill="none" stroke={BRAND.lime} strokeWidth={8} strokeLinecap="round" strokeDasharray={520} strokeDashoffset={520 * (1 - arrow)} filter={`url(#${rid})`} />
       </svg>
     </AbsoluteFill>

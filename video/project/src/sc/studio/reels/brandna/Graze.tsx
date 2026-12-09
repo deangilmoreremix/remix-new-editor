@@ -91,11 +91,11 @@ export const Graze: React.FC<{ n: number; file: string; segs: Seg[] }> = ({ n, f
   const f = useCurrentFrame();
   const si = Math.min(segs.length - 1, Math.max(0, Math.floor(f / SEG)));
   const [fx, fy] = segs[si].focus;
-  const mask = `radial-gradient(ellipse 58% 52% at ${fx}% ${fy}%, transparent 34%, rgba(0,0,0,.85) 72%, black 92%)`;
+  const mask = `radial-gradient(ellipse 70% 64% at ${fx}% ${fy}%, transparent 40%, rgba(0,0,0,.8) 76%, black 96%)`;
   return (
-    <AbsoluteFill style={{ background: '#05070b' }}>
+    <AbsoluteFill style={{ background: '#05070b', filter: 'brightness(1.3)' }}>
       <Stage file={file} segs={segs} f={f} />
-      <AbsoluteFill style={{ filter: 'blur(16px) brightness(.92)', WebkitMaskImage: mask, maskImage: mask }}><Stage file={file} segs={segs} f={f} /></AbsoluteFill>
+      <AbsoluteFill style={{ filter: 'blur(9px)', WebkitMaskImage: mask, maskImage: mask }}><Stage file={file} segs={segs} f={f} /></AbsoluteFill>
       <AbsoluteFill style={{ background: 'radial-gradient(ellipse 90% 80% at 50% 45%, transparent 40%, rgba(2,2,6,.4) 78%, rgba(1,1,4,.8) 100%)', pointerEvents: 'none' }} />
       <Pill n={n} from={4} f={f} />
     </AbsoluteFill>

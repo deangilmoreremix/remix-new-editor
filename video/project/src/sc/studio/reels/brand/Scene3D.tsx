@@ -23,7 +23,7 @@ const FLIGHTS: [number, number][] = [[0, 38], [132, 40], [265, 42], [398, 42], [
 export const SCENE_CUTS = [0, 132, 265, 398];
 
 const rng = mulberry32(77);
-const STARS = Array.from({ length: 70 }, () => ({ x: (rng() - 0.5) * 7000, y: (rng() - 0.5) * 5000, z: -2400 + rng() * 2600, s: 3 + rng() * 5, o: 0.25 + rng() * 0.45 }));
+const STARS = Array.from({ length: 70 }, () => ({ x: (rng() - 0.5) * 7000, y: (rng() - 0.5) * 5000, z: -3300 + rng() * 1650, s: 3 + rng() * 5, o: 0.25 + rng() * 0.45 }));
 
 export const Scene3D: React.FC<{ k: number; off: number }> = ({ k, off }) => {
   const fl = useCurrentFrame();
