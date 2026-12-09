@@ -22,7 +22,7 @@ export const PATCHES: Record<string, P[]> = {
   categories: chips([203, 673]),
   'filters-and-sorting': [...chips([441], 34, false), COUNT(407), { x: 178, y: 538, w: 272, h: 22, dy: -28 }],
   search: [...chips([441], 34, false), COUNT(407)],
-  'video-preview': [...chips([354, 824], 34, false), COUNT(320)],
+  'video-preview': [...chips([354], 34, false), ...chips([824]), COUNT(320)],
   'source-and-view-full-prompt': [...chips([151, 621]), { x: 452, y: 118, w: 34, h: 22, fill: '#06070a' }, { x: 300, y: 292, w: 290, h: 22, dy: -26 }, { x: 858, y: 842, w: 90, h: 20, dy: -26 }],
   'create-this-style': [...chips([47, 509]), { x: 250, y: 219, w: 695, h: 22, dy: -28 }, { x: 858, y: 732, w: 90, h: 20, dy: -26 }],
 };
