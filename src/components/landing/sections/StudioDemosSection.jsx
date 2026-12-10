@@ -3,7 +3,7 @@
 // One featured player plus a tabbed picker (Featured, All, then one tab per category).
 // A tour only downloads when its play button is clicked.
 import GUIDE_INDEX from '../../../data/studioGuideIndex.json';
-import { createDemoPlayer, tourFor, reelFor, formatDuration } from '../common/demoPlayer.js';
+import { createDemoPlayer, tourFor, reelFor, promoFor, formatDuration } from '../common/demoPlayer.js';
 import { attachClipPreviews, startClip, stopClip } from '../common/clipPreview.js';
 import { onAnchorClick } from '../common/scrollToSection.js';
 
@@ -25,7 +25,7 @@ function buildTabs() {
     for (const g of c.guides) {
       const tour = tourFor(g.slug);
       if (!tour) continue;
-      const entry = { guide: g, tour, reel: reelFor(g.slug) };
+      const entry = { guide: g, tour, reel: reelFor(g.slug), promo: promoFor(g.slug) };
       bySlug.set(g.slug, entry);
       items.push(entry);
     }
@@ -68,6 +68,7 @@ export function StudioDemosSection() {
         <div data-demo-mode class="mt-4 flex gap-2" role="group" aria-label="Video type" hidden>
           <button type="button" data-demo-mode-btn="reel" aria-pressed="true" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Step-by-step reel</button>
           <button type="button" data-demo-mode-btn="tour" aria-pressed="false" class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Narrated tour</button>
+          <button type="button" data-demo-mode-btn="promo" aria-pressed="false" hidden class="px-4 py-1.5 rounded-full text-sm font-medium text-gray-300">Promo video</button>
         </div>
         <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2" aria-live="polite">
           <div>
@@ -122,23 +123,27 @@ export function StudioDemosSection() {
   const select = (slug) => {
     const entry = all.find((s) => s.guide.slug === slug);
     if (!entry) return;
-    const { guide, tour, reel } = entry;
+    const { guide, tour, reel, promo } = entry;
     if (current) current.stop();
     currentSlug = slug;
-    const useReel = Boolean(reel) && mode === 'reel';
-    const media = useReel ? reel : tour;
+    // The modes this studio offers. A studio without the chosen mode falls back to reel, then tour.
+    const available = { reel: Boolean(reel), tour: true, promo: Boolean(promo) };
+    const shown = available[mode] ? mode : (reel ? 'reel' : 'tour');
+    const media = shown === 'promo' ? promo : shown === 'reel' ? reel : tour;
     current = createDemoPlayer({
-      label: useReel ? `${guide.name} step-by-step reel` : `${guide.name} tour`,
+      label: shown === 'promo' ? `${promo.name} promo video` : shown === 'reel' ? `${guide.name} step-by-step reel` : `${guide.name} tour`,
       poster: media.poster,
       fallbackPoster: guide.thumbnail,
       src: media.mp4,
-      captions: useReel ? undefined : tour.captions,
+      captions: shown === 'tour' ? tour.captions : undefined,
       className: 'rounded-2xl border border-white/10 shadow-2xl shadow-cyan-400/10',
     });
     stage.replaceChildren(current);
-    modeBox.hidden = !reel;
+    modeBox.hidden = Object.values(available).filter(Boolean).length < 2;
     modeButtons.forEach((b) => {
-      const on = b.getAttribute('data-demo-mode-btn') === (useReel ? 'reel' : 'tour');
+      const key = b.getAttribute('data-demo-mode-btn');
+      b.hidden = !available[key];
+      const on = key === shown;
       b.setAttribute('aria-pressed', String(on));
       b.classList.toggle('ring-2', on);
       b.classList.toggle('ring-cyan-400', on);

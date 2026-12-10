@@ -38,6 +38,8 @@ export function Header(navigate) {
   logoContainer.setAttribute('role', 'link');
   logoContainer.setAttribute('aria-label', 'All apps');
 
+  // The animated SmartVid logo comes first on the left (plays on load and again on hover); it opens the home page.
+  leftPart.appendChild(createSmartVidLogo({ href: '/', size: 28 }));
   leftPart.appendChild(logoContainer);
 
   const rightPart = document.createElement('div');
@@ -130,11 +132,6 @@ export function Header(navigate) {
   headerAuthSlot.className = 'flex items-center';
   headerAuthSlot.setAttribute('data-tour', 'account'); // guided tours (src/lib/tours)
   rightPart.appendChild(headerAuthSlot);
-
-  // The animated SmartVid logo in the top-right corner (plays on load and again on hover); it opens the home page.
-  const brandLogo = createSmartVidLogo({ href: '/', size: 28 });
-  brandLogo.classList.add('ml-1');
-  rightPart.appendChild(brandLogo);
 
   navBar.appendChild(leftPart);
   navBar.appendChild(rightPart);

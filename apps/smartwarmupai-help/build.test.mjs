@@ -11,12 +11,37 @@ execFileSync("node", [path.join(here, "build.mjs"), OUT], { stdio: "pipe" });
 const brand = JSON.parse(fs.readFileSync(path.join(here, "../smartwarmupai-brand/brand.json"), "utf8"));
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const pages = walk(OUT).filter((f) => f.endsWith("index.html"));
-const srcCount = walk(path.join(here, "content/docs")).filter((f) => /\.mdx?$/.test(f)).length + walk(path.join(here, "agent")).filter((f) => f.endsWith(".md")).length;
+const OMITTED = ["install", "deployment-guide", "aws-fargate", "coolify", "bare-metal", "split-deployment", "local-development", "updates", "architecture"]; // left out on purpose, see OMITTED in build.mjs
+const srcCount = walk(path.join(here, "content/docs")).filter((f) => /\.mdx?$/.test(f)).length + walk(path.join(here, "agent")).filter((f) => f.endsWith(".md")).length - OMITTED.length;
 const prose = (h) => h.replace(/<(pre|code|script|footer)\b[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
 
-test("every upstream docs page and every agent document is built, plus the landing and about pages", () => assert.equal(pages.length, srcCount + 2));
+test("every upstream docs page and every agent document is built, plus the landing page", () => assert.equal(pages.length, srcCount + 1));
 test("the upstream product name never appears in page prose (attribution lives in the footer and About page)", () => {
-  for (const f of pages.filter((p) => !p.endsWith("about/index.html"))) assert.ok(!/\bWarmbly\b/.test(prose(fs.readFileSync(f, "utf8"))), f);
+  for (const f of pages) assert.ok(!/\bWarmbly\b/.test(prose(fs.readFileSync(f, "utf8"))), f);
+});
+test("page prose never shows the upstream website, hosted app, docs host or social handle (installer URLs and the demo login are real identifiers and stay)", () => {
+  const stay = /warmbly\.com\/(install|cli)\.sh|dev@warmbly\.com/gi;
+  for (const f of pages) {
+    const t = prose(fs.readFileSync(f, "utf8")).replace(stay, "");
+    assert.ok(!/warmbly\.com|WarmblyHQ/i.test(t), `${f}: ${(t.match(/.{0,40}(warmbly\.com|WarmblyHQ).{0,40}/i) || [""])[0]}`);
+  }
+});
+test("no page says the product is open source, names its licence, or carries an attribution line (third-party tools such as Apache Kafka are fine)", () => {
+  for (const f of pages) {
+    const t = prose(fs.readFileSync(f, "utf8"));
+    assert.ok(!/open[- ]source|apache licen[sc]e|apache-2|based on the|about this documentation|reference copy|contributing guide/i.test(t), `${f}: ${(t.match(/.{0,40}(open[- ]source|apache licen[sc]e|apache-2|based on the|about this documentation|reference copy|contributing guide).{0,40}/i) || [""])[0]}`);
+  }
+});
+test("pages about the source repository and its CI are not built, and nothing links to them", () => {
+  for (const n of OMITTED) assert.ok(!fs.existsSync(path.join(OUT, "development", n, "index.html")), n);
+  for (const f of pages) { const h = fs.readFileSync(f, "utf8"); for (const n of OMITTED) assert.ok(!h.includes(`/development/${n}/`), `${f} links to ${n}`); }
+});
+test("page prose does not send readers to the project's GitHub repository, issues or Discord community", () => {
+  for (const f of pages) {
+    const h = fs.readFileSync(f, "utf8").replace(/<(pre|code|script|footer)\b[\s\S]*?<\/\1>/g, "");
+    assert.ok(!/href="https?:\/\/(github\.com\/warmbly|dc\.warmbly)/i.test(h), f);
+    assert.ok(!/community (helps|on Discord)|Community on Discord|GitHub issue/i.test(h.replace(/<[^>]+>/g, " ")), f);
+  }
 });
 test("the new brand name is used", () => assert.ok(fs.readFileSync(path.join(OUT, "guides/mailboxes/index.html"), "utf8").includes(brand.name)));
 test("code blocks keep technical names untouched", () => {
@@ -52,6 +77,13 @@ test("agent documents are rebranded: skills are renamed and cross-references fol
   assert.ok(skill.includes("`warmbly`"), "the CLI binary name inside code must be kept");
 });
 test("the originals are kept verbatim next to the rebranded copies", () => {
-  assert.ok(/Warmbly Agent Notes/.test(fs.readFileSync(path.join(here, "upstream/AGENTS.md"), "utf8")));
-  assert.ok(/SmartWarmupAI Agent Notes/.test(fs.readFileSync(path.join(here, "agent/AGENTS.md"), "utf8")));
+  assert.ok(/^name: warmbly-api$/m.test(fs.readFileSync(path.join(here, "upstream/skills/warmbly-api/SKILL.md"), "utf8")));
+  assert.ok(/^name: smartwarmupai-api$/m.test(fs.readFileSync(path.join(here, "agent/skills/smartwarmupai-api/SKILL.md"), "utf8")));
+});
+
+test("no upstream plan, pack or per-unit prices are published (amounts you set yourself, such as a top-up or a spend cap, are fine)", () => {
+  const settable = /CAD \$10M|\$[0-9,.]+ to \$[0-9,]+|\*\*\$[0-9]+\*\*|\(default \$[0-9]+\)|\(\$[0-9.]+ by default|`\$0`|at least \$5|threshold \(\$[0-9.]+ by default|^\| \*\*(Add|Monthly limit|When the balance)|^\| (Tops up when|Each top-up|Monthly limit) /;
+  for (const f of walk(path.join(here, "content/docs/guides")).concat(walk(path.join(here, "content/docs/learn")))) {
+    for (const line of fs.readFileSync(f, "utf8").split("\n")) if (/\$[0-9]/.test(line)) assert.ok(settable.test(line), `${path.basename(f)}: ${line.slice(0, 140)}`);
+  }
 });

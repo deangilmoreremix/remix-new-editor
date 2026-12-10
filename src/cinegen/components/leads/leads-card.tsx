@@ -63,12 +63,12 @@ function LeadsCardView({ data, published, views, formsOverride, insights }: { da
     <section className="leads-card" data-testid="leads-card">
       <h3 className="leads-card__title">Leads</h3>
       <div className="leads-kpis">
-        <div><b>{total}</b><span>Total</span></div><div><b>{wall}</b><span>List Builder</span></div>
-        <div><b>{total - wall}</b><span>Lead Generator</span></div><div><b>{pct}</b><span>Of viewers signed up</span></div><div data-testid="kpi-mp4"><b>{mp4}</b><span>From MP4 link</span></div>
+        <div data-help="leads kpi total"><b>{total}</b><span>Total</span></div><div data-help="leads kpi list builder"><b>{wall}</b><span>List Builder</span></div>
+        <div data-help="leads kpi lead generator"><b>{total - wall}</b><span>Lead Generator</span></div><div data-help="leads kpi signup rate"><b>{pct}</b><span>Of viewers signed up</span></div><div data-help="leads kpi mp4" data-testid="kpi-mp4"><b>{mp4}</b><span>From MP4 link</span></div>
       </div>
       {ab && <p className="leads-note" data-testid="ab-counts">A/B test: version A <b>{ab.A}</b> leads · version B <b>{ab.B}</b> leads (viewers are split about evenly).</p>}
       {total > 0 && (
-        <div className="leads-chart" data-testid="leads-chart" role="img" aria-label={`Leads per day, last ${perDay.length} days`}>
+        <div className="leads-chart" data-help="leads chart" data-testid="leads-chart" role="img" aria-label={`Leads per day, last ${perDay.length} days`}>
           <div className="leads-chart__bars">
             {perDay.map((d) => <div key={d.day} className="leads-chart__col" title={`${d.label}: ${d.n} ${d.n === 1 ? 'lead' : 'leads'}`}><span className="leads-chart__bar" style={{ height: `${Math.round((d.n / peak) * 100)}%` }} data-n={d.n} /></div>)}
           </div>
@@ -78,8 +78,8 @@ function LeadsCardView({ data, published, views, formsOverride, insights }: { da
       {!published ? <p className="leads-note" data-testid="leads-unpublished">Publish this video to start collecting leads.</p> : (
         <>
           <div className="leads-chips">
-            <button type="button" className={`leads-chip${form === 'all' ? ' is-on' : ''}`} onClick={() => setLeadsForm('all')}>All {total}</button>
-            {forms.map((f) => <button key={f.key} type="button" className={`leads-chip${form === f.key ? ' is-on' : ''}`} onClick={() => setLeadsForm(f.key)}>{f.label} {counts[f.key] ?? 0}</button>)}
+            <button type="button" data-help="leads form chip" className={`leads-chip${form === 'all' ? ' is-on' : ''}`} onClick={() => setLeadsForm('all')}>All {total}</button>
+            {forms.map((f) => <button key={f.key} type="button" data-help="leads form chip" className={`leads-chip${form === f.key ? ' is-on' : ''}`} onClick={() => setLeadsForm(f.key)}>{f.label} {counts[f.key] ?? 0}</button>)}
           </div>
           {insights?.formStats && forms.length > 0 && (
             <div className="leads-perf" data-testid="form-performance">
@@ -89,23 +89,23 @@ function LeadsCardView({ data, published, views, formsOverride, insights }: { da
           )}
           {followUp && (
             <div className="leads-chips" role="group" aria-label="Filter by status" data-testid="leads-status-filter">
-              <button type="button" className={`leads-chip${status === 'all' ? ' is-on' : ''}`} aria-pressed={status === 'all'} onClick={() => setStatus('all')} data-testid="status-chip-all">Any status {inScope.length}</button>
+              <button type="button" className={`leads-chip${status === 'all' ? ' is-on' : ''}`} aria-pressed={status === 'all'} onClick={() => setStatus('all')} data-help="leads status chip" data-testid="status-chip-all">Any status {inScope.length}</button>
               {LEAD_STATUSES.map(([id, label]) => (
-                <button key={id} type="button" className={`leads-chip leads-chip--${id}${status === id ? ' is-on' : ''}`} aria-pressed={status === id} onClick={() => setStatus(status === id ? 'all' : id)} data-testid={`status-chip-${id}`}>{label} {byStatus[id] ?? 0}</button>
+                <button key={id} type="button" className={`leads-chip leads-chip--${id}${status === id ? ' is-on' : ''}`} aria-pressed={status === id} onClick={() => setStatus(status === id ? 'all' : id)} data-help="leads status chip" data-testid={`status-chip-${id}`}>{label} {byStatus[id] ?? 0}</button>
               ))}
             </div>
           )}
           <div className="leads-row">
-            <input className="leads-input" placeholder="Search leads…" value={query} onChange={(e) => setQuery(e.target.value)} data-testid="leads-search" />
-            <select className="leads-input leads-select" aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value as LeadRange)} data-testid="leads-range">
+            <input className="leads-input" placeholder="Search leads…" value={query} onChange={(e) => setQuery(e.target.value)} data-help="leads search" data-testid="leads-search" />
+            <select className="leads-input leads-select" aria-label="Date range" value={range} onChange={(e) => setRange(e.target.value as LeadRange)} data-help="leads range" data-testid="leads-range">
               {LEAD_RANGES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
             </select>
-            <button type="button" className="leads-btn" onClick={() => { void data.reload(); void insights?.reload?.(); }} disabled={data.loading}>{data.loading ? 'Loading…' : 'Refresh'}</button>
-            <button type="button" className="leads-btn" onClick={download} disabled={!shown.length} data-testid="leads-csv">Download CSV</button>
-            <button type="button" className="leads-btn" onClick={() => void downloadExcel()} disabled={!shown.length || xlsxBusy} data-testid="leads-xlsx">{xlsxBusy ? 'Preparing…' : 'Download Excel'}</button>
+            <button type="button" className="leads-btn" data-help="leads refresh" onClick={() => { void data.reload(); void insights?.reload?.(); }} disabled={data.loading}>{data.loading ? 'Loading…' : 'Refresh'}</button>
+            <button type="button" className="leads-btn" onClick={download} disabled={!shown.length} data-help="leads csv" data-testid="leads-csv">Download CSV</button>
+            <button type="button" className="leads-btn" onClick={() => void downloadExcel()} disabled={!shown.length || xlsxBusy} data-help="leads xlsx" data-testid="leads-xlsx">{xlsxBusy ? 'Preparing…' : 'Download Excel'}</button>
           </div>
           {hasRepeats && (
-            <label className="leads-note leads-merge"><input type="checkbox" checked={merge} onChange={(e) => setMerge(e.target.checked)} data-testid="leads-merge" /> Merge repeat sign-ups (same email on the same form) — {filtered.length - repeats.rows.length} repeat{filtered.length - repeats.rows.length === 1 ? '' : 's'} hidden when on</label>
+            <label className="leads-note leads-merge"><input type="checkbox" checked={merge} onChange={(e) => setMerge(e.target.checked)} data-help="leads merge" data-testid="leads-merge" /> Merge repeat sign-ups (same email on the same form) — {filtered.length - repeats.rows.length} repeat{filtered.length - repeats.rows.length === 1 ? '' : 's'} hidden when on</label>
           )}
           {data.error && <p className="leads-error" role="alert">{data.error}</p>}
           {xlsxError && <p className="leads-error" role="alert" data-testid="leads-xlsx-error">{xlsxError}</p>}
@@ -114,11 +114,11 @@ function LeadsCardView({ data, published, views, formsOverride, insights }: { da
             <div className="leads-tablewrap"><table className="leads-table" data-testid="leads-table">
               <thead><tr>
                 <th>When</th><th>Form</th>
-                <th aria-sort={SORT_ARIA[sort]}><button type="button" className="leads-sort" onClick={() => setSort(NEXT_SORT[sort])} data-testid="leads-sort-score" title="Sort by lead score">Score{sort === 'score-desc' ? ' ↓' : sort === 'score-asc' ? ' ↑' : ''}</button></th>
+                <th aria-sort={SORT_ARIA[sort]}><button type="button" className="leads-sort" onClick={() => setSort(NEXT_SORT[sort])} data-testid="leads-sort-score" data-help="leads sort score" title="Sort by lead score">Score{sort === 'score-desc' ? ' ↓' : sort === 'score-asc' ? ' ↑' : ''}</button></th>
                 {cols.map((c) => <th key={c.key}>{c.label}</th>)}{showSource && <th>Source</th>}{showWatch && <th>Watched</th>}{followUp && <th>Follow-up</th>}<th />
               </tr></thead>
               <tbody>{shown.map((r) => (
-                <tr key={r.id}><td>{whenLabel(r.createdAt)}{merge && (repeats.counts[r.id] ?? 1) > 1 && <span className="leads-tag leads-tag--rep" data-testid="repeat-tag" title="Times this email signed up on this form">×{repeats.counts[r.id]}</span>}</td><td><span className={`leads-tag leads-tag--${tag(r)?.tone ?? 'lead'}`}>{tag(r)?.short ?? 'Form'}</span>{fromMp4(r) && <span className="leads-tag leads-tag--mp4" data-testid="mp4-tag">MP4</span>}{variantOf(r) && <span className="leads-tag leads-tag--ab" data-testid="ab-tag">{variantOf(r)}</span>}</td>
+                <tr key={r.id}><td>{whenLabel(r.createdAt)}{merge && (repeats.counts[r.id] ?? 1) > 1 && <span className="leads-tag leads-tag--rep" data-testid="repeat-tag" data-help="leads repeat tag" title="Times this email signed up on this form">×{repeats.counts[r.id]}</span>}</td><td><span className={`leads-tag leads-tag--${tag(r)?.tone ?? 'lead'}`}>{tag(r)?.short ?? 'Form'}</span>{fromMp4(r) && <span className="leads-tag leads-tag--mp4" data-testid="mp4-tag">MP4</span>}{variantOf(r) && <span className="leads-tag leads-tag--ab" data-testid="ab-tag">{variantOf(r)}</span>}</td>
                   <td><ScorePill row={r} /></td>
                   {cols.map((c) => <td key={c.key}>{r.data[c.key] ?? ''}</td>)}
                   {showSource && <td data-testid="lead-source" title={r.source?.referrer ?? ''}>{sourceLabel(r)}</td>}
@@ -126,7 +126,7 @@ function LeadsCardView({ data, published, views, formsOverride, insights }: { da
                     <td data-testid="lead-watched">{watch[sessionOf(r)] ? <><span>{watchPercent(watch[sessionOf(r)])}</span><span className={`leads-tag leads-tag--${watchTag(watch[sessionOf(r)]).toLowerCase()}`}>{watchTag(watch[sessionOf(r)])}</span></> : ''}</td>
                   )}
                   {followUp && <FollowUpCell row={r} onUpdate={(patch) => void data.update(r.id, patch)} />}
-                  <td><button type="button" className="leads-x" aria-label="Delete lead" onClick={() => { if (window.confirm('Delete this lead?')) void data.remove(r.id); }}>✕</button></td></tr>
+                  <td><button type="button" className="leads-x" data-help="leads delete" aria-label="Delete lead" onClick={() => { if (window.confirm('Delete this lead?')) void data.remove(r.id); }}>✕</button></td></tr>
               ))}</tbody>
             </table></div>
           )}
