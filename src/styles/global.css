@@ -567,8 +567,8 @@ html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area :ha
 .studio-focus-toggle {
     display: none;
     position: fixed;
-    bottom: 12px; /* bottom-left: clear of each studio's own top-left controls (Ask SmartVideo is bottom-right) */
-    left: 12px;
+    top: 0; /* a small tab tucked into the very corner, above every studio's own controls */
+    left: 0;
     z-index: 55;
     align-items: center;
     gap: 6px;
@@ -593,6 +593,28 @@ html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area :ha
 
 html[data-studio-focus="on"] .studio-focus-toggle {
     display: inline-flex;
+}
+
+/* Full screen on desktop: icon-only corner tab that covers nothing; the label shows on hover or keyboard focus. */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle {
+        height: 18px;
+        padding: 0 7px;
+        gap: 6px;
+        border-top: 0;
+        border-left: 0;
+        border-radius: 0 0 10px 0;
+        opacity: 0.7;
+    }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle svg { width: 12px; height: 12px; }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle .studio-focus-toggle__label { display: none; }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:hover,
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:focus-visible {
+        height: 28px;
+        opacity: 1;
+    }
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:hover .studio-focus-toggle__label,
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) .studio-focus-toggle:focus-visible .studio-focus-toggle__label { display: inline; }
 }
 
 /* With the top bar showing, sit just right of the logo (the side menu is ~68px wide). */
