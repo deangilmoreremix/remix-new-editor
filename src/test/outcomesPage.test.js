@@ -5,7 +5,7 @@ import { STUDIO_GOALS } from '../components/landing/studioGoals.js';
 import { renderOutcomesHtml, outcomesHead, topBar } from '../components/guides/renderGuide.js';
 
 const total = GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0);
-const html = renderOutcomesHtml(STUDIO_GOALS, GUIDE_INDEX, GUIDE_VIDEOS.studios, total);
+const html = renderOutcomesHtml(STUDIO_GOALS, GUIDE_INDEX, GUIDE_VIDEOS.studios);
 
 describe('Outcomes page', () => {
   it('has one h1 and an h2 and anchor for every goal', () => {
@@ -36,5 +36,16 @@ describe('Outcomes page', () => {
 
   it('is linked from the guide pages top bar', () => {
     expect(topBar()).toContain('href="/outcomes/"');
+  });
+
+  it('a tour entry without a length does not break the tiles', () => {
+    const slug = STUDIO_GOALS[0].slugs[0];
+    const out = renderOutcomesHtml(STUDIO_GOALS, GUIDE_INDEX, { [slug]: {} });
+    expect(out).not.toContain('NaN');
+    expect(out).not.toContain('undefined');
+  });
+
+  it('the studio count is taken from the guides, with no count passed in', () => {
+    expect(html).toContain(`${total} studios and`);
   });
 });

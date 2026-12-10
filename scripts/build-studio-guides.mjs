@@ -86,7 +86,7 @@ function write(rel, html) {
 
 write('studios', page(guideHead(null, origin, groups), renderHubHtml(groups, guides.length)));
 for (const p of Object.values(LEGAL_PAGES)) write(p.slug, legalPage(p));
-write('outcomes', page(outcomesHead(origin, STUDIO_GOALS, groups), renderOutcomesHtml(STUDIO_GOALS, groups, videos.studios, guides.length)));
+write('outcomes', page(outcomesHead(origin, STUDIO_GOALS, groups), renderOutcomesHtml(STUDIO_GOALS, groups, videos.studios)));
 for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, groups), renderGuideHtml(g, guides.length, groups)));
 
 // Landing page: dist/index.html has an empty #app that the SPA fills, so crawlers that
