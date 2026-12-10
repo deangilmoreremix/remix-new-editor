@@ -22,7 +22,7 @@ export const GUIDE_CSS = `
 .sg{text-align:left;overflow-wrap:break-word;hyphens:manual}
 .sg p,.sg dd,.sg li{text-align:left;text-wrap:pretty;max-width:72ch}
 .sg-dl dd,.sg-gloss dd,.sg-table td,.sg-ul li,.sg-steps li,.sg-small li,.sg-chips li{white-space:pre-line}
-.sg-card p,.sg-gloss dd,.sg-dl dd,.sg-faq details p,.sg-tile p,.sg-def,.sg-steps li,.sg-small li{max-width:none}
+.sg-chips li,.sg-card p,.sg-gloss dd,.sg-dl dd,.sg-faq details p,.sg-tile p,.sg-def,.sg-steps li,.sg-small li{max-width:none}
 .sg p+p{margin-top:.85em}
 .sg h1,.sg h2,.sg h3{text-wrap:balance;text-align:left}
 .sg-band,.sg-band h2,.sg-band p{text-align:center;text-wrap:balance}
@@ -98,6 +98,7 @@ export const GUIDE_CSS = `
 .sg-wt-item small{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
 @media(max-width:860px){.sg-wt{grid-template-columns:1fr}.sg-wt-list{max-height:none}}
 .sg-overview p{color:#c7cbd3;max-width:860px}
+
 .sg-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
 .sg-chips li{font-size:13px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);color:#d4d7de}
 .sg-feature{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start;padding:28px;border:1px solid var(--line);background:var(--panel);border-radius:18px;margin:0 0 20px;scroll-margin-top:80px}
@@ -120,7 +121,10 @@ export const GUIDE_CSS = `
 .sg-steps li{counter-increment:s;position:relative;padding:14px 16px 14px 56px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .sg-steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;background:rgba(217,255,0,.15);color:var(--accent);font-weight:800;display:grid;place-items:center;font-size:14px}
 .sg-small{list-style:decimal;margin:8px 0 0 18px;padding:0;color:#c7cbd3;font-size:14px}
-.sg-ul{margin:0;padding:0 0 0 20px;color:#c7cbd3;display:grid;gap:6px;max-width:860px}
+.sg-ul{list-style:disc;margin:0;padding:0 0 0 22px;color:#c7cbd3;display:grid;gap:6px;max-width:860px}
+.sg-ul li{display:list-item}
+.sg-ul li::marker{color:var(--accent)}
+.sg-ul.sg-longfeat{margin-top:24px}
 .sg-table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .sg-table th,.sg-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 .sg-table th{background:var(--panel2);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
@@ -387,7 +391,7 @@ export function renderGuideHtml(g, allCount, groups = []) {
     <p>${escP(g.fullDescription || g.description)}</p>
     ${g.whenToUse.length ? `<h3 style="margin-top:24px">When to use it</h3><ul class="sg-ul">${g.whenToUse.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${g.keyFeatures.some((k) => k.length <= 160) ? `<ul class="sg-chips" aria-label="Key features">${g.keyFeatures.filter((k) => k.length <= 160).map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
-    ${g.keyFeatures.filter((k) => k.length > 160).map((k) => `<p>${escP(k)}</p>`).join('')}</div>`));
+    ${g.keyFeatures.some((k) => k.length > 160) ? `<ul class="sg-ul sg-longfeat" aria-label="More key features">${g.keyFeatures.filter((k) => k.length > 160).map((k) => `<li>${escP(k).replace(/<\/p><p>/g, '<br><br>')}</li>`).join('')}</ul>` : ''}</div>`));
 
   add('features', `Features (${g.features.length})`, g.features.length && section('features', `Every ${g.name} feature, explained`,
     `${g.features.length} features, each with a definition, why you would use it, what it needs and its limits.`,

@@ -91,7 +91,7 @@
     },
     {
       "feature": "Character Lock",
-      "explanation": "A toggle labelled 'Character Lock'. When on, the studio reuses a stored character reference and after a successful result saves the new result as the stored reference.",
+      "explanation": "A toggle labeled 'Character Lock'. When on, the studio reuses a stored character reference and after a successful result saves the new result as the stored reference.",
       "whyToUse": "Keep the same character across shots.",
       "inputRequired": "A first successful generation to store the reference.",
       "restrictions": "Effect depends on the model."

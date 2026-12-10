@@ -147,7 +147,7 @@
     {
       "feature": "Thumbnail, Advanced and Personalize buttons",
       "explanation": "The action row under the form has 🖼 Thumbnail (tooltip Generate a custom thumbnail), which opens the Thumbnail Studio window; the thumbnail you apply is sent with the next run and can be cleared there. Advanced (Show advanced options) opens the extra settings of the selected tool, or the note No advanced options for this model. Personalize opens the personalization popover for the prompt.",
-      "whyToUse": "Fine-tune a tool, add a cover image to the result, or personalise prompt text.",
+      "whyToUse": "Fine-tune a tool, add a cover image to the result, or personalize prompt text.",
       "inputRequired": "Optional.",
       "restrictions": "Advanced fields differ per tool and are only sent when you set them. The saved thumbnail is remembered in this browser for the studio."
     },

@@ -84,7 +84,7 @@
     },
     {
       "feature": "Photo Studio: Generation Mode (Brand API / Direct MuAPI)",
-      "explanation": "A toggle button labelled Brand API (default) or Direct MuAPI. Brand API uses the brand photo recipe with the Nano Banana 2 edit model, your product image and your brand logo. Direct MuAPI shows 'MuAPI Model (I2I)' (a list of image-edit models) and advanced fields: Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.",
+      "explanation": "A toggle button labeled Brand API (default) or Direct MuAPI. Brand API uses the brand photo recipe with the Nano Banana 2 edit model, your product image and your brand logo. Direct MuAPI shows 'MuAPI Model (I2I)' (a list of image-edit models) and advanced fields: Negative Prompt, Seed, Steps, Guidance Scale, Denoise Strength, CFG Scale, Style, Strength and Prompt Extend.",
       "whyToUse": "Power users who want a specific model or tuning.",
       "inputRequired": "Choose a model in Direct mode.",
       "restrictions": "If Direct MuAPI is on but no model is selected the studio falls back to the Brand API route. In Direct mode the text sent is your Direction only (the preset wording is not added), so every selected preset makes an image from the same text."
@@ -436,7 +436,7 @@
   "notConfirmed": [
     "Whether the web-page scraping backend is available in every deployment; when it is not, the code falls back to inferring from the domain name.",
     "Whether brand data syncs to a cloud account; the store mentions it can be extended but only local storage was confirmed.",
-    "The output shape in Photo Studio's Direct MuAPI mode: no aspect ratio is sent and result cards are labelled 1:1.",
+    "The output shape in Photo Studio's Direct MuAPI mode: no aspect ratio is sent and result cards are labeled 1:1.",
     "Credits/prices/speed for any generation are not in the files read."
   ],
   "sourceFiles": [

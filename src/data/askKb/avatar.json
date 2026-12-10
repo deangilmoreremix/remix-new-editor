@@ -107,7 +107,7 @@
     {
       "feature": "More tools menu and Personalize",
       "explanation": "When a model shows the prompt box, a three-dot 'More tools' menu next to it offers 'GTM Boost' (a prompt helper that fills the box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in the prompt are filled in at generation time.",
-      "whyToUse": "Write or personalise the prompt faster.",
+      "whyToUse": "Write or personalize the prompt faster.",
       "inputRequired": "None.",
       "restrictions": "Only available for models that accept a prompt, because the menu sits in the prompt area."
     },

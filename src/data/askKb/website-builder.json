@@ -55,7 +55,7 @@
     },
     {
       "feature": "Prompt box",
-      "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labelled 'Describe your website idea'. Press Enter to send (Shift+Enter adds a new line). Below it are a + button ('Upload files'), a model selector, an 'Agent thinking level' control and a send button (it becomes 'Cancel message' while the agent is running). When empty and not focused, the box shows rotating typed example ideas.",
+      "explanation": "The Dashboard greets you with 'What do you want to build, <your first name>?'. The prompt box is labeled 'Describe your website idea'. Press Enter to send (Shift+Enter adds a new line). Below it are a + button ('Upload files'), a model selector, an 'Agent thinking level' control and a send button (it becomes 'Cancel message' while the agent is running). When empty and not focused, the box shows rotating typed example ideas.",
       "whyToUse": "This is where you start every project.",
       "inputRequired": "A description and a selected model.",
       "restrictions": "If no model is selected, you see 'Please select a model first.' Models are only available for providers whose key you have added.\n\nFiles you add with + appear as removable chips and a count badge. Each file is read in your browser and sent with your prompt. The accepted types are listed here.\n\nText and code files (.txt, .md, .csv, .json, .js, .ts, .jsx, .tsx, .py, .html, .css) are accepted up to 100 KB each. PDFs are accepted up to 10 MB, and the text of the first 30 pages is read. A scanned PDF with no selectable text is refused. Zips are accepted up to 10 MB. The text and code files inside are added, and other files, hidden files and node_modules are skipped. Pictures (.png, .jpg, .jpeg, .gif, .webp) are shrunk to at most 1600 px and sent as pictures, up to 4. Attached text in total is limited to 250 KB.\n\nPictures are only accepted when the selected model can read them. These are OpenAI, Anthropic, Gemini and DeepSeek's vision model. Otherwise you are told to pick another model. Anything refused is listed under the chips with the reason. The chat shows your prompt and the names of the files. The chips clear after a successful send."
@@ -439,7 +439,7 @@
     },
     {
       "question": "What is the difference between #/website-builder and #/openthorn?",
-      "answer": "#/website-builder is the route that opens the builder in the app. OpenThorn is the name of the underlying open-source builder; the openthorn name appears as a landing-page entry labelled Smart Website Builder. Use #/website-builder."
+      "answer": "#/website-builder is the route that opens the builder in the app. OpenThorn is the name of the underlying open-source builder; the openthorn name appears as a landing-page entry labeled Smart Website Builder. Use #/website-builder."
     }
   ],
   "glossary": {

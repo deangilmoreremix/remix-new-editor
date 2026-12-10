@@ -5,7 +5,7 @@
   "description": "AI Influencer Studio lets you design a consistent-looking AI character by picking visual attributes (face, body, style), a style preset and an output format, then generates a portrait from your reference photo. It is listed as AI Influencer in the Audio & Avatars group of the side menu (#/influencer).",
   "shortDescription": "Design a consistent AI influencer and their content.",
   "fullDescription": "AI Influencer Studio is an image-to-image character builder. Its route is #/influencer. The page title is 'AI Influencer Studio', and the app's route list calls it 'AI Influencer' in the Image category.\n\nYou upload a reference photo (or video, or a Pexels stock photo). Then you build the character with a 'Visual Attributes' panel that is split into Face, Body and Style tabs. Each tab has picture-card options. They cover character type, gender, ethnicity/origin, eye color and type, mouth, ears, horns, skin conditions, skin material and pattern, body type, arms and legs, hair, accessories and rendering style. Shuffle randomises all attributes and Reset clears them.\n\nYou also choose one of 20 Style Presets and one of four Output Formats. You can optionally add instructions, and then you click Generate Content. Results appear in a 3:4 preview with a Save button and a History strip of your last 50 images. The studio makes still images only. There is no voice, script or video in it.",
-  "bestFor": "Creators and brands who want to invent a stylised virtual influencer or character look (realistic, anime, cartoon or 2D) and produce social-ready portraits. It also suits people who like building a character from picture options rather than writing long prompts.",
+  "bestFor": "Creators and brands who want to invent a stylized virtual influencer or character look (realistic, anime, cartoon or 2D) and produce social-ready portraits. It also suits people who like building a character from picture options rather than writing long prompts.",
   "whenToUse": [
     "You want to design a character by choosing options (gender, eye color, hair, body type, rendering style) instead of writing a prompt.",
     "You want a style preset such as Quiet luxury, Y2K Posters or Tokyo Streetstyle on your portrait.",
@@ -92,7 +92,7 @@
     },
     {
       "feature": "History strip",
-      "explanation": "A side strip labelled 'Generated - N characters' showing up to 50 thumbnails. Hover for Download and Delete; clicking a thumbnail shows it with Download and Generate Again.",
+      "explanation": "A side strip labeled 'Generated - N characters' showing up to 50 thumbnails. Hover for Download and Delete; clicking a thumbnail shows it with Download and Generate Again.",
       "whyToUse": "Compare and re-download earlier results.",
       "inputRequired": "None.",
       "restrictions": "Stored in your browser only (key influencer_history)."
@@ -135,7 +135,7 @@
     {
       "feature": "More tools menu and Personalize",
       "explanation": "The three-dot 'More tools' menu under the instructions box has 'GTM Boost' (a prompt helper that fills the 'Additional instructions' box), 'Recipes' (recipe picker) and 'Prompts' (prompt gallery; choosing one fills the box). The 'Personalize' button opens the contact finder; with a contact selected, placeholders such as {{firstName}} in your instructions are replaced when you generate.",
-      "whyToUse": "Write or personalise the extra instructions faster.",
+      "whyToUse": "Write or personalize the extra instructions faster.",
       "inputRequired": "None.",
       "restrictions": "Placeholders are only replaced at generation time."
     },
@@ -235,10 +235,10 @@
     {
       "mode": "Image-to-image",
       "description": "Your photo plus a prompt built from attributes, style preset and instructions goes to the selected model.",
-      "useCase": "Creating a stylised influencer or character portrait."
+      "useCase": "Creating a stylized influencer or character portrait."
     }
   ],
-  "modelCapabilities": "The studio starts with an internal model id, 'higgsfield-soul-image-to-image', labelled 'Influencer Image'. It also offers a model picker, a split-pane list with a provider filter and search. The picker lists the app's image-to-image models that take one photo and a prompt.\n\nThe default id does not appear in the model catalog, descriptions or comparison files that were read. Its provider, price, speed and quality therefore cannot be stated. No per-model prices or rankings are given in those files.\n\nThe built prompt asks for an 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail'. Your chosen attributes and style preset follow that text. Choosing Anime, Cartoon or 2D Illustration under Rendering Style adds that wording.",
+  "modelCapabilities": "The studio starts with an internal model id, 'higgsfield-soul-image-to-image', labeled 'Influencer Image'. It also offers a model picker, a split-pane list with a provider filter and search. The picker lists the app's image-to-image models that take one photo and a prompt.\n\nThe default id does not appear in the model catalog, descriptions or comparison files that were read. Its provider, price, speed and quality therefore cannot be stated. No per-model prices or rankings are given in those files.\n\nThe built prompt asks for an 'Ultra-realistic professional portrait photograph of an AI influencer character, 8k resolution, cinematic lighting, sharp detail'. Your chosen attributes and style preset follow that text. Choosing Anime, Cartoon or 2D Illustration under Rendering Style adds that wording.",
   "outputs": [
     "One still image per run",
     "Preview with Save",
@@ -361,7 +361,7 @@
         "Generate with the same preset repeatedly.",
         "Pick favourites from History."
       ],
-      "expectedOutput": "A set of stylised portraits."
+      "expectedOutput": "A set of stylized portraits."
     },
     {
       "title": "Fantasy or sci-fi character art",
@@ -385,11 +385,11 @@
   "faqs": [
     {
       "question": "Is AI Influencer Studio the same as Character Studio?",
-      "answer": "No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylised character from attribute options and style presets."
+      "answer": "No. Character Studio focuses on keeping a real face with two face-preserving models and expression presets. AI Influencer Studio focuses on building a stylized character from attribute options and style presets."
     },
     {
       "question": "Where is it in the side menu?",
-      "answer": "Under Audio & Avatars, labelled AI Influencer. It opens at #/influencer."
+      "answer": "Under Audio & Avatars, labeled AI Influencer. It opens at #/influencer."
     },
     {
       "question": "Can it clone a voice or make videos?",
@@ -473,7 +473,7 @@
     "SMARTVIDEO_UIUX_RECOVERY_REPORT.md lists features (e.g. Character Studio seed lock) that are only present in Influencer Studio in the code.",
     "Exact side-menu visibility rules were not traced beyond the studio route list.",
     "Credits and prices are not in the files read.",
-    "Which models appear in the model picker depends on the app's image-to-image model list filtered to models that take one photo plus a prompt; the exact count and individual model behaviour were not checked."
+    "Which models appear in the model picker depends on the app's image-to-image model list filtered to models that take one photo plus a prompt; the exact count and individual model behavior were not checked."
   ],
   "sourceFiles": [
     "src/components/InfluencerStudio.js",

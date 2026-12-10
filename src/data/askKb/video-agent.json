@@ -103,7 +103,7 @@
     },
     {
       "feature": "Prompt Examples",
-      "explanation": "Under the first-screen box a row labelled 'Prompt Examples' has chips named Typewriter text, Chat messages, Metric counters, Bar chart and Doge screensaver. Clicking a chip fills the box with a ready-made prompt that you can edit before sending.",
+      "explanation": "Under the first-screen box a row labeled 'Prompt Examples' has chips named Typewriter text, Chat messages, Metric counters, Bar chart and Doge screensaver. Clicking a chip fills the box with a ready-made prompt that you can edit before sending.",
       "whyToUse": "A quick way to see what kind of prompt works.",
       "inputRequired": "None.",
       "restrictions": "A chip only fills the text box; nothing is generated until you send."

@@ -2,7 +2,7 @@
   "id": "effects",
   "name": "Effects Studio",
   "route": "#/effects",
-  "description": "Effects Studio applies ready-made visual and motion effects to a photo or video. You pick an effect from a catalogue of about 200 presets in six tabs, upload your media, and press Generate. A second mode called Motion graphics (also known as Vibe Motion) creates animated graphics from a text description.",
+  "description": "Effects Studio applies ready-made visual and motion effects to a photo or video. You pick an effect from a catalog of about 200 presets in six tabs, upload your media, and press Generate. A second mode called Motion graphics (also known as Vibe Motion) creates animated graphics from a text description.",
   "shortDescription": "Pick a preset effect, upload a photo or clip, and generate a styled image or an effect video.",
   "fullDescription": "Effects Studio is a catalog-driven studio. Instead of writing a long prompt, you choose a named effect, for example Angel Figurine, Dolly Zoom In, Cakeify or Kissing Pro. You upload one image or video, optionally add a short prompt, and press Generate.\n\nThe studio has six tabs. Image Effects, Nano Banana and Kontext Effects output still images. Video Effects, Motion Controls and Video FX v2 output videos. Each tab shows its effect count and a thumbnail grid with a search box.\n\nAfter generating, you can compare before and after, download, save to your library and insert into the timeline. You can also add AI captions (videos only) or publish to social.\n\nA top toggle switches the page between Effects and Motion graphics. In Motion graphics, you describe an animated graphic (kinetic text, charts, logo reveals) and can later remix a previous result. Generation runs through MuAPI and needs your MuAPI key plus an account with full access.",
   "bestFor": "Beginners and social creators who want a one-click transformation without writing prompts. Examples are figurine looks, comic styles, decade looks, camera moves, kiss and hug style clips, and melt and inflate style clips. It also suits anyone who wants to quickly try many looks on the same photo.",
@@ -43,7 +43,7 @@
     {
       "feature": "Image Effects tab",
       "explanation": "This tab has 18 still-image presets. They are Acrylic Ornaments, Advanced Photography, American Comic Style, Angel Figurine, Blurry Selfie, Cyberpunk, Exotic Charm, Felt 3D Polaroid, Felt Keychain and Furry Dream Doll. The rest are Futuristic American Comics, Glass Ball, In The Stadium, Lofi Pixel Character, Lying On Fluffy Belly, Landscape Mini World, My World and Plastic Bubble Figure. The default effect in the model definition is Angel Figurine.",
-      "whyToUse": "Fast stylised portraits, toy or figurine looks and comic looks from one photo.",
+      "whyToUse": "Fast stylized portraits, toy or figurine looks and comic looks from one photo.",
       "inputRequired": "One image and one selected effect. Prompt is optional.",
       "restrictions": "Output is an image. Image upload limit is 10 MB."
     },
@@ -91,7 +91,7 @@
     },
     {
       "feature": "Compare",
-      "explanation": "The Compare button (labelled Compare with a double arrow; Toggle Compare on mobile) shows your input and the output side by side after a result exists.",
+      "explanation": "The Compare button (labeled Compare with a double arrow; Toggle Compare on mobile) shows your input and the output side by side after a result exists.",
       "whyToUse": "Judge how strongly the effect changed your photo.",
       "inputRequired": "A finished result.",
       "restrictions": "Only works for the most recent result."
@@ -112,7 +112,7 @@
     },
     {
       "feature": "Source media: upload, Pexels and reference attachments",
-      "explanation": "The Input panel (labelled 'Input') takes your own file through the upload button ('Upload image or video'). It can also take a stock photo through the Pexels button. The button's tooltip is 'Browse stock photos from Pexels', and its window is 'Select Reference Photo'. It also shows a photo credit chip.\n\nNext to the prompt box, an attachment toolbar adds extra reference images and videos. Each one shows the toast 'Reference uploaded'.",
+      "explanation": "The Input panel (labeled 'Input') takes your own file through the upload button ('Upload image or video'). It can also take a stock photo through the Pexels button. The button's tooltip is 'Browse stock photos from Pexels', and its window is 'Select Reference Photo'. It also shows a photo credit chip.\n\nNext to the prompt box, an attachment toolbar adds extra reference images and videos. Each one shows the toast 'Reference uploaded'.",
       "whyToUse": "Choose what the effect is applied to and give the model extra references.",
       "inputRequired": "One source file or one Pexels photo.",
       "restrictions": "One source file at a time. The toolbar has no start frame, end frame or audio slots here."
@@ -567,7 +567,7 @@
     "Effect Layers: the layer rows only have a name, blend mode and opacity (no per-layer effect or image chooser), so each layer simply repeats the same effect generation. The live canvas preview needs a layer image that the screen does not set. Treat layers as experimental.",
     "The animate (film clapper) toggles beside each slider add a single keyframe at time 0 and no keyframe editor is visible, so real parameter animation is not confirmed.",
     "Output resolution of Video FX v2 presets: the studio sends 720p and 5 seconds, but the endpoint's own limits are not documented.",
-    "Landing page revenue figures are marketing text and not part of the product behaviour.",
+    "Landing page revenue figures are marketing text and not part of the product behavior.",
     "Exact wording of the error shown when a key is missing: the studio opens the settings window for the MuAPI key rather than showing a message."
   ],
   "sourceFiles": [

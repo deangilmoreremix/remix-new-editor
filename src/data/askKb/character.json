@@ -51,7 +51,7 @@
     },
     {
       "feature": "Character Description",
-      "explanation": "A text box labelled Character Description. Placeholder: 'e.g. wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. Describe the scene, clothes and mood, not the face.",
+      "explanation": "A text box labeled Character Description. Placeholder: 'e.g. wearing a leather jacket, standing in a neon-lit alley, cyberpunk style'. Describe the scene, clothes and mood, not the face.",
       "whyToUse": "This is what changes between images while the face stays the same.",
       "inputRequired": "Optional. If left empty the studio sends 'professional portrait photo'.",
       "restrictions": "The model definitions list a prompt limit of 1500 characters."
@@ -80,7 +80,7 @@
     {
       "feature": "Personalize",
       "explanation": "Personalize lets you use contact tokens in the description. When a contact profile is selected, tokens in your text are replaced with that contact's details before generating.",
-      "whyToUse": "To make personalised batches of images for specific people or leads.",
+      "whyToUse": "To make personalized batches of images for specific people or leads.",
       "inputRequired": "Optional; needs a contact profile.",
       "restrictions": "Exact token names are managed by the Personalizer feature and are not listed in this studio's code."
     },
@@ -202,7 +202,7 @@
       "useCase": "Putting the same person in new scenes and outfits."
     }
   ],
-  "modelCapabilities": "The studio offers exactly two models. 'Flux PuLID' has the id flux-pulid and the provider Black Forest Labs. Its catalog description is 'Flux-based identity-preserving image generation from a reference face.' 'Subject Reference' has the id minimax-image-01-subject-reference and the provider MiniMax. Its catalog description is 'MiniMax Image 01 subject-reference driven editing.'\n\nIn the studio list they are labelled 'Face ID preservation with text prompt' and 'Maintain subject consistency across images'.\n\nThe model files list per-model options such as aspect ratio, render speed, style and image count. This studio does not state prices, speeds or quality rankings for either model, so none are given here. Model comparison data does not include these two ids.",
+  "modelCapabilities": "The studio offers exactly two models. 'Flux PuLID' has the id flux-pulid and the provider Black Forest Labs. Its catalog description is 'Flux-based identity-preserving image generation from a reference face.' 'Subject Reference' has the id minimax-image-01-subject-reference and the provider MiniMax. Its catalog description is 'MiniMax Image 01 subject-reference driven editing.'\n\nIn the studio list they are labeled 'Face ID preservation with text prompt' and 'Maintain subject consistency across images'.\n\nThe model files list per-model options such as aspect ratio, render speed, style and image count. This studio does not state prices, speeds or quality rankings for either model, so none are given here. Model comparison data does not include these two ids.",
   "outputs": [
     "One generated image per click (shown in the result card)",
     "Downloadable image file",
@@ -435,7 +435,7 @@
     {
       "studio": "influencer",
       "relationship": "Alternative for designing a character from attributes with style presets",
-      "whenToMove": "You do not have a reference photo or want to build a stylised character from options.",
+      "whenToMove": "You do not have a reference photo or want to build a stylized character from options.",
       "why": "AI Influencer Studio has attribute pickers, 20 style presets and a history list."
     },
     {

@@ -153,7 +153,7 @@
     {"name": "Library video", "description": "A video previously generated or saved.", "required": true, "whenToUse": "Always.", "restrictions": "Must have a playable URL."},
     {"name": "Output Format", "description": "WebM (VP9), MP4 (H.264) or MP4 (H.265).", "required": false, "whenToUse": "When you need a particular file type.", "restrictions": "Only formats your browser can encode are listed."},
     {"name": "Frame Rate", "description": "24, 30 or 60 FPS.", "required": false, "whenToUse": "Every export.", "restrictions": "None stated."},
-    {"name": "Quality", "description": "Slider 1 to 100, default 82.", "required": false, "whenToUse": "To balance size and clarity.", "restrictions": "85 or higher is labelled master export."},
+    {"name": "Quality", "description": "Slider 1 to 100, default 82.", "required": false, "whenToUse": "To balance size and clarity.", "restrictions": "85 or higher is labeled master export."},
     {"name": "Script", "description": "Narration text for Dub / Voiceover.", "required": false, "whenToUse": "Only for voiceover.", "restrictions": "Required for voiceover."}
   ],
   "generationModes": ["Export Video", "Queue Render", "Trailer Cut", "Social Resize", "Remix Scene", "Create Shorts", "Generate Highlights", "Add Subtitles", "Dub / Voiceover"],
@@ -204,7 +204,7 @@
   ],
   "faqs": [
     {"question": "What formats can I export?", "answer": "WebM (VP9), MP4 (H.264) and MP4 (H.265), limited to those your browser can encode."},
-    {"question": "What is the default quality?", "answer": "The Quality slider starts at 82, labelled High quality master export from 85 upward."},
+    {"question": "What is the default quality?", "answer": "The Quality slider starts at 82, labeled High quality master export from 85 upward."},
     {"question": "Which social sizes does Social Resize make?", "answer": "9:16 (1080x1920), 1:1 (1080x1080), 4:5 (1080x1350) and 16:9 (1920x1080)."},
     {"question": "Do I need a video first?", "answer": "Yes. Render edits videos made in other studios and shows your library to choose from."}
   ],

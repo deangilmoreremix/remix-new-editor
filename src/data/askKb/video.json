@@ -25,7 +25,7 @@
   "keyFeatures": [
     "Three automatic modes: text-to-video (prompt only), image-to-video (an image is attached) and video-to-video (a video is attached). The studio switches model lists for you when you attach or clear media.",
     "A workflow menu with these exact options: 'Text to video', 'Animate image', 'Keyframes (start + end)', 'References', 'Edit video', 'Extend uploaded video', 'Motion transfer'.",
-    "A catalog model picker (button labelled with the current model name, tooltip 'Select AI video model') with a large list of text-to-video, image-to-video and video-to-video models.",
+    "A catalog model picker (button labeled with the current model name, tooltip 'Select AI video model') with a large list of text-to-video, image-to-video and video-to-video models.",
     "Per-model controls: aspect ratio, duration (shown like '5s'), resolution (default label '720p' if the model gives none) and quality (default label 'basic'). Only the values the selected model supports are offered.",
     "Attachment buttons for start frame, end frame, image and video. A button to browse stock photos for the reference image, one to browse stock videos for video-to-video, and a button that pulls the last frame out of a video file for image-to-video.",
     "Advanced panel with 'Native Audio' and 'Character Lock' toggles plus extra model-specific controls such as negative prompt and seed when the model supports them.",
@@ -85,7 +85,7 @@
     },
     {
       "feature": "Extend / Upscale to 4K",
-      "explanation": "After a result appears, an Extend button shows when a compatible continuation model exists for the model you used. With one target it is labelled for that target (for example 'Upscale to 4K' or 'Extend (Seedance 2.0)'); with several it reads 'Extend / 4K' and opens a small menu. For Seedance 2.0 a banner reads 'Extending previous Seedance 2.0 generation - add an optional prompt to guide the continuation'.",
+      "explanation": "After a result appears, an Extend button shows when a compatible continuation model exists for the model you used. With one target it is labeled for that target (for example 'Upscale to 4K' or 'Extend (Seedance 2.0)'); with several it reads 'Extend / 4K' and opens a small menu. For Seedance 2.0 a banner reads 'Extending previous Seedance 2.0 generation - add an optional prompt to guide the continuation'.",
       "whyToUse": "Make a clip longer or higher resolution without starting over. Clicking Extend does not generate by itself: it puts the continuation model into the prompt bar (prompt placeholder 'Optional: describe how to continue the video...') and you press Generate. With several targets the menu is titled 'Continue this video'.",
       "inputRequired": "A finished generation from a supported model. Otherwise: 'No Seedance 2.0 generation found to extend. Generate a video first.'",
       "restrictions": "Not every model has a continuation model. If the continuation model is missing from the catalog you get 'Extend model not found in catalog'."
@@ -113,7 +113,7 @@
     },
     {
       "feature": "Source button and model picker",
-      "explanation": "The pill labelled 'Source' (tooltip 'Video source / workflow') opens the menu titled 'Source' with the seven workflows. The model button (tooltip 'Select AI video model') opens a split-pane picker with category tabs All, Text to Video, Image to Video and Video Tools, an 'All Providers' filter and a 'Search models...' box. Choosing a model in another tab switches the studio between text, image and video modes and refreshes the ratio, duration, resolution and quality buttons.",
+      "explanation": "The pill labeled 'Source' (tooltip 'Video source / workflow') opens the menu titled 'Source' with the seven workflows. The model button (tooltip 'Select AI video model') opens a split-pane picker with category tabs All, Text to Video, Image to Video and Video Tools, an 'All Providers' filter and a 'Search models...' box. Choosing a model in another tab switches the studio between text, image and video modes and refreshes the ratio, duration, resolution and quality buttons.",
       "whyToUse": "Move between modes without leaving the page and find a model quickly.",
       "inputRequired": "None.",
       "restrictions": "The Seedance entries also offer a speed (Standard speed or Fast) and profile choices (such as International, VIP, Mini, Spicy). Typing in the search box resets the provider filter to All."

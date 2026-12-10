@@ -79,7 +79,7 @@
     {
       "feature": "Email campaigns",
       "explanation": "Open Outreach, then Campaigns. Create an email campaign, write or generate the steps, pick the leads and the sending mailboxes, and start it. Each campaign shows its own sends and replies.",
-      "whyToUse": "The core of outbound: a multi-step email sequence with personalisation.",
+      "whyToUse": "The core of outbound: a multi-step email sequence with personalization.",
       "inputRequired": "Leads, a connected mailbox, and a message for each step.",
       "restrictions": "Sending needs a connected mailbox; daily limits apply per mailbox."
     },
@@ -304,7 +304,7 @@
     }
   ],
   "notConfirmed": [
-    "Behaviour of LinkedIn and WhatsApp connections on the live site, which depend on provider setup."
+    "Behavior of LinkedIn and WhatsApp connections on the live site, which depend on provider setup."
   ],
   "sourceFiles": [
     "src/components/AgentSDRPage.js",

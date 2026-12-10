@@ -174,7 +174,7 @@
     {
       "feature": "Transcript sidebar tabs and chat history",
       "explanation": "Beside the video, the transcript sidebar has a tab strip. 'Transcript' comes first. Then come one tab for each AI skill you have set to show there, and any chat tabs you opened. 'All skills' lists every skill, and picking one opens or runs it.\n\nThe 'History' button opens a panel titled History ('Agent conversations from every video'), grouped by Today and Yesterday. Each conversation has Rename ('Choose a short title for this chat tab.') and Delete ('Delete this conversation?'). The video and transcript stay. 'New chat' starts a fresh one.\n\nTabs show if they are running, completed or failed. 'Close tab' hides a chat tab without deleting it.",
-      "whyToUse": "Keep your summaries and questions about a video organised and come back to them later.",
+      "whyToUse": "Keep your summaries and questions about a video organized and come back to them later.",
       "inputRequired": "A transcript.",
       "restrictions": "Skill results need the built-in AI. Deleting a conversation removes only the chat, not the video or transcript."
     },

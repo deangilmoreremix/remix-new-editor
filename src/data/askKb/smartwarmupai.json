@@ -127,7 +127,7 @@
     {
       "feature": "Settings",
       "explanation": "Settings is at the bottom of the side menu. The deep link #/smartwarmupai/settings opens Profile. Settings has four groups. Account has Profile, Notifications and Security. Workspace has Members, Teams, Roles & access, Workspace, Sending, Website tracking, Branding, Inbox tagging, AI skills, Billing and Limits. Developers has Mailbox sign-in, OAuth apps, Webhooks and Connections. Advanced has SmartWarmupAI Cloud or Linked instances, Migrate from another tool, Data and Danger zone.",
-      "whyToUse": "Set your timezone, team, sending rules, branding and AI behaviour.",
+      "whyToUse": "Set your timezone, team, sending rules, branding and AI behavior.",
       "inputRequired": "None to look around.",
       "restrictions": "Billing and 'SmartWarmupAI Cloud' describe the original open-source project's hosted service and plans, renamed; they are not SmartWarmupAI plans and nothing can be bought there. Avoid Danger zone actions. Some items show only for owners or certain permissions."
     },

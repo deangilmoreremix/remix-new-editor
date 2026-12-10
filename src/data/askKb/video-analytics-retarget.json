@@ -215,7 +215,7 @@
     {
       "limitation": "Anonymous viewing sessions",
       "impact": "You see how many sessions, what they watched and what they clicked, not who they are. No IP addresses are stored.",
-      "workaround": "Use a lead form or a personalised link if you need to know who someone is."
+      "workaround": "Use a lead form or a personalized link if you need to know who someone is."
     },
     {
       "limitation": "Recommendations need evidence",

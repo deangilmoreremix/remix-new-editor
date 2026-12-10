@@ -124,7 +124,7 @@
     {
       "feature": "Personalize",
       "explanation": "The 'Personalize' button opens the personalization window (contact finder). When a contact is selected, placeholders such as {{firstName}} written in your prompt are replaced with that contact's details when you generate.",
-      "whyToUse": "Make a personalised voice message or jingle for a specific person without retyping the text.",
+      "whyToUse": "Make a personalized voice message or jingle for a specific person without retyping the text.",
       "inputRequired": "A selected contact and a prompt that uses placeholders.",
       "restrictions": "Placeholders are replaced only at generation time; the prompt box keeps the placeholder text."
     },

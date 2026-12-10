@@ -53,7 +53,7 @@
     },
     {
       "feature": "Image input (upload or URL)",
-      "explanation": "Click the dashed box labelled Add image to upload a JPEG, PNG, WebP or GIF. You can also paste a link into the field with the placeholder '...or paste an image URL (https://)'. While uploading, the box shows 'Uploading...'.",
+      "explanation": "Click the dashed box labeled Add image to upload a JPEG, PNG, WebP or GIF. You can also paste a link into the field with the placeholder '...or paste an image URL (https://)'. While uploading, the box shows 'Uploading...'.",
       "whyToUse": "Use upload for your own photos and the URL box for images already online.",
       "inputRequired": "One image. The studio does not take video input.",
       "restrictions": "The URL must start with http:// or https:// or you see the toast Image URL must start with http(s)://. Uploads are limited by MuAPI to 10 MB for images. Uploading needs a MuAPI key and prompts for it if missing."

@@ -516,9 +516,9 @@
     "How many credits or what price each template run costs.",
     "Actual clip length produced for each template (template duration ranges describe story length).",
     "Which models are enabled for your account in the picker.",
-    "Details of Template Studio (#/templates) behaviour; only the cinematic template screen was reviewed.",
+    "Details of Template Studio (#/templates) behavior; only the cinematic template screen was reviewed.",
     "The file docs/TEMPLATE_CINEMA_PRODUCTION_ACCEPTANCE.md reports every template as passing in testing. This guide did not treat that as a guarantee of results.",
-    "Exact behaviour of the Personalize and GTM Boost buttons inside this studio."
+    "Exact behavior of the Personalize and GTM Boost buttons inside this studio."
   ],
   "sourceFiles": [
     "src/components/CinemaTemplateStudio.js",

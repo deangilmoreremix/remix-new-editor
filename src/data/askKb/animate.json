@@ -46,7 +46,7 @@
     },
     {
       "feature": "Source: From Photo Studio",
-      "explanation": "Shows a drop-down labelled Select a photoshoot... listing photoshoots you created in Photo Studio for your current brand, in the form category and style.",
+      "explanation": "Shows a drop-down labeled Select a photoshoot... listing photoshoots you created in Photo Studio for your current brand, in the form category and style.",
       "whyToUse": "Animate a branded product image you already made.",
       "inputRequired": "At least one saved photoshoot. Otherwise you see: No photoshoots found. Create one in Photo Studio first.",
       "restrictions": "Reads photoshoots stored in this browser for the current brand (the one chosen in Brand DNA or last used, otherwise your first saved brand)."
@@ -81,7 +81,7 @@
     },
     {
       "feature": "Use My Brand",
-      "explanation": "A card labelled Use My Brand with the text Connect your brand: business name, colors, logos and reference frames. The Connect Personalization button opens the personalization window.",
+      "explanation": "A card labeled Use My Brand with the text Connect your brand: business name, colors, logos and reference frames. The Connect Personalization button opens the personalization window.",
       "whyToUse": "Keep animations on-brand.",
       "inputRequired": "Optional.",
       "restrictions": "The page does not state how the personalization data is applied to the animation request."
@@ -95,7 +95,7 @@
     },
     {
       "feature": "Source: From campaign asset",
-      "explanation": "The third source tab. It shows a drop-down labelled Select a campaign asset... listing every campaign asset of your current brand that has an image, in the form format (or platform) and headline (or Untitled). Choosing one loads its image and shows a small preview.",
+      "explanation": "The third source tab. It shows a drop-down labeled Select a campaign asset... listing every campaign asset of your current brand that has an image, in the form format (or platform) and headline (or Untitled). Choosing one loads its image and shows a small preview.",
       "whyToUse": "Turn an ad or post image from a campaign you already generated into a short motion clip.",
       "inputRequired": "At least one campaign asset with an image. Otherwise you see: No campaign assets found. Generate a campaign first.",
       "restrictions": "Reads brands and campaigns stored in this browser. Switching tab clears the current image and result."
@@ -247,7 +247,7 @@
   ],
   "relatedStudios": ["effects", "ai-vfx", "video", "storyboard", "image", "videotools", "lipsync", "brand", "timeline"],
   "relatedStudioGuidance": [
-    {"studio": "storyboard", "relationship": "Can send a frame, motion prompt and duration to Animate.", "whenToMove": "When you are planning a multi-shot sequence.", "why": "It organises frames before animation."},
+    {"studio": "storyboard", "relationship": "Can send a frame, motion prompt and duration to Animate.", "whenToMove": "When you are planning a multi-shot sequence.", "why": "It organizes frames before animation."},
     {"studio": "video", "relationship": "Full video generation with every model option.", "whenToMove": "When you need start and end frames, reference clips or audio.", "why": "Animate is deliberately simple."},
     {"studio": "effects", "relationship": "Preset effects instead of free prompts.", "whenToMove": "When you want a named effect like Cakeify or Dolly In.", "why": "No prompt writing required."},
     {"studio": "videotools", "relationship": "Post-processing for finished clips.", "whenToMove": "To upscale or caption an animation.", "why": "Animate does not edit existing videos."},

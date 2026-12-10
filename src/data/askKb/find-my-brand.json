@@ -53,7 +53,7 @@
     },
     {
       "feature": "Review, edit and keep or drop images",
-      "explanation": "The found card shows the logo, business name, industry and site address, color dots for the brand colors and a short description. Three fields let you edit 'Business name', 'Offer (optional)' (for example 20% off your first order) and 'Call to action (optional)' (for example Book today). Under 'Images' every found image is a tile labelled with its type; click a tile to drop it (it dims) or click again to keep it. The heading counts how many are kept.",
+      "explanation": "The found card shows the logo, business name, industry and site address, color dots for the brand colors and a short description. Three fields let you edit 'Business name', 'Offer (optional)' (for example 20% off your first order) and 'Call to action (optional)' (for example Book today). Under 'Images' every found image is a tile labeled with its type; click a tile to drop it (it dims) or click again to keep it. The heading counts how many are kept.",
       "whyToUse": "Keep only the useful assets and add your own wording.",
       "inputRequired": "Discovery results.",
       "restrictions": "Only images that load are shown; ones that fail to load are hidden. Dropped images are left out of the saved kit."

@@ -114,7 +114,7 @@
     },
     {
       "feature": "Film progress steps",
-      "explanation": "Once the director starts, a row of seven steps stays pinned above the chat: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver. Each box shows its state (Waiting, Working..., Done, Skipped or Problem) and a one-line detail. A list of what the director is doing is shown as it works, and the site logo and images it captured appear as small pictures labelled 'From <site>'.",
+      "explanation": "Once the director starts, a row of seven steps stays pinned above the chat: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver. Each box shows its state (Waiting, Working..., Done, Skipped or Problem) and a one-line detail. A list of what the director is doing is shown as it works, and the site logo and images it captured appear as small pictures labeled 'From <site>'.",
       "whyToUse": "See where the film is and what the director found on your site.",
       "inputRequired": "None, it appears after you send a request.",
       "restrictions": "Steps only show after the first request. If your prompt has no site address, the capture step has nothing from a site to show."
@@ -155,7 +155,7 @@
       "restrictions": "Speed is a constant change (no curves). The Film theme tab only has presets when the film provides themes."
     }
   ],
-  "howToUse": "1. Open Motion Director from the AI Agents group of the side menu (#/motion-director). 2. Make sure your OpenAI key is saved in Settings. 3. In the box labelled 'Describe your motion video', write what you want. Include your website address and length, for example 'Make a 30 second launch film for https://your-product.com'. 4. Optionally choose an Aspect ratio (16:9, 9:16, 1:1), click Templates to pick shot cards, attach files, or use Use My Brand. 5. Click Generate. The button is named Send while you are answering the director.\n\n6. Answer the director's questions. For example, choose Use Ink Press, Let the director pick shots or Work it out together. Confirm each step with the buttons, such as 'Looks right - next'. 7. Review the storyboard and ask for changes in the chat. 8. When the film appears, play it in the result card. 9. Click Open in Motion Workbench to edit, using the Edit agent, the library, Properties and the timeline. 10. Click Export video to render an MP4 in your browser.",
+  "howToUse": "1. Open Motion Director from the AI Agents group of the side menu (#/motion-director). 2. Make sure your OpenAI key is saved in Settings. 3. In the box labeled 'Describe your motion video', write what you want. Include your website address and length, for example 'Make a 30 second launch film for https://your-product.com'. 4. Optionally choose an Aspect ratio (16:9, 9:16, 1:1), click Templates to pick shot cards, attach files, or use Use My Brand. 5. Click Generate. The button is named Send while you are answering the director.\n\n6. Answer the director's questions. For example, choose Use Ink Press, Let the director pick shots or Work it out together. Confirm each step with the buttons, such as 'Looks right - next'. 7. Review the storyboard and ask for changes in the chat. 8. When the film appears, play it in the result card. 9. Click Open in Motion Workbench to edit, using the Edit agent, the library, Properties and the timeline. 10. Click Export video to render an MP4 in your browser.",
   "howToSteps": [
     "Go to #/motion-director.",
     "Check that your OpenAI key is saved in Settings.",
@@ -261,7 +261,7 @@
     },
     {
       "mode": "Work it out together",
-      "description": "The director reads your site and proposes a product check, a visual direction (up to three options labelled A, B, C) and a shot plan; you confirm each step before it writes the storyboard.",
+      "description": "The director reads your site and proposes a product check, a visual direction (up to three options labeled A, B, C) and a shot plan; you confirm each step before it writes the storyboard.",
       "useCase": "When you want to steer the creative direction."
     },
     {

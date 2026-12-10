@@ -163,7 +163,7 @@
     },
     {
       "feature": "Timeline strip",
-      "explanation": "Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds. Each block shows its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it.\n\nDrag a block's right edge to change that frame's length in whole seconds. The hint reads 'Drag a frame's right edge to change its length, or focus the edge and use ← →'. The card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge, which is a slider labelled 'Frame N length'. Then press the arrow keys (Shift = 5 seconds), Home or End.",
+      "explanation": "Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds. Each block shows its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it.\n\nDrag a block's right edge to change that frame's length in whole seconds. The hint reads 'Drag a frame's right edge to change its length, or focus the edge and use ← →'. The card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge, which is a slider labeled 'Frame N length'. Then press the arrow keys (Shift = 5 seconds), Home or End.",
       "whyToUse": "Retime frames visually and jump to a frame.",
       "inputRequired": "At least one frame.",
       "restrictions": "A frame can be 1 to 60 seconds. One drag is one Undo step. Long storyboards scroll sideways inside the strip."

@@ -44,7 +44,7 @@
     },
     {
       "feature": "Model (Product Shot / Product Photography)",
-      "explanation": "A dropdown labelled Model with two MuAPI models. 'Product Shot' (id ai-product-shot) is described as 'Quick AI product shot generation for e-commerce catalogs.' 'Product Photography' (id ai-product-photography) is described as 'AI product photography generation with professional lighting.'",
+      "explanation": "A dropdown labeled Model with two MuAPI models. 'Product Shot' (id ai-product-shot) is described as 'Quick AI product shot generation for e-commerce catalogs.' 'Product Photography' (id ai-product-photography) is described as 'AI product photography generation with professional lighting.'",
       "whyToUse": "Product Shot for fast catalog images; Product Photography when you want the format/aspect ratio applied and a lighting-focused result.",
       "inputRequired": "Defaults to Product Shot.",
       "restrictions": "Only these two models."
