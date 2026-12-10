@@ -595,17 +595,16 @@ html[data-studio-focus="on"] .studio-focus-toggle {
     display: inline-flex;
 }
 
-/* With the top bar showing, sit in its right half so it does not cover the logo. */
+/* With the top bar showing, sit just right of the logo (the side menu is ~68px wide). */
 html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
     top: 12px;
-    left: auto;
-    right: 220px;
+    left: 84px;
 }
 
 /* Phones: the menu hamburger keeps the top-left corner. */
 @media (max-width: 767px) {
     .studio-focus-toggle { left: 60px; }
-    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { right: auto; left: 60px; top: 64px; }
+    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 60px; top: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
