@@ -540,7 +540,7 @@ html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app > header {
 
 /* The side menu is also the phone drawer (opened by the hamburger), so only hide it on desktop. */
 @media (min-width: 768px) {
-    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app aside {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app > div > aside[data-app-sidebar] {
         display: none !important;
     }
 }
