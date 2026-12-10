@@ -153,6 +153,7 @@ import { RECAST_MODEL, clampRecastDuration, loadRecastVideos, recastOwnerKey, sa
 import { useRecastJob } from './recast/useRecastJob'
 import { registerGeneratedVideo } from './supabaseGeneratedVideos'
 import { resolveContentSelection } from './discoveryContent'
+import { clampPageLimit } from './DiscoveryDepthControl'
 import {
   autoFilledKeysOf,
   businessContentFromResearch,
@@ -941,6 +942,9 @@ export type DemoPersonalizeContextValue = {
   /** Optional asset-type filter for deep / complete discovery; empty = all. */
   discoveryCategories: string[]
   setDiscoveryCategories: (c: string[]) => void
+  /** Advanced mode: the most pages a Deep or Complete crawl may read. Null = the depth's default. */
+  discoveryMaxPages: number | null
+  setDiscoveryMaxPages: (n: number | null) => void
   /** Pages crawled so far by an extended discovery, when reported. */
   discoveryPagesCrawled: number
   /** Reusable profile from Deep / Complete discovery (facts with sources). Review-only until the user applies a fact. */
@@ -1778,6 +1782,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   const [discoveryStatus, setDiscoveryStatus] = useState<'idle' | 'discovering' | 'reviewing' | 'importing'>('idle')
   const [discoveryDepth, setDiscoveryDepth] = useState<DiscoveryDepth>('quick')
   const [discoveryCategories, setDiscoveryCategories] = useState<string[]>([])
+  const [discoveryMaxPages, setDiscoveryMaxPages] = useState<number | null>(null)
   /** The job the user is waiting on, so Cancel can stop the paid worker too, not just ignore its results. */
   const activeDiscoveryJobRef = useRef<string | null>(null)
   const [discoveryPagesCrawled, setDiscoveryPagesCrawled] = useState(0)
@@ -5246,7 +5251,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       const res = await fetch('/api/personalization/discover-assets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories) } : {}) }),
+        body: JSON.stringify({ websiteUrl, testMode, ...(discoveryDepth !== 'quick' ? { depth: discoveryDepth, ...contentSelectionBody(discoveryCategories), ...(clampPageLimit(discoveryDepth, discoveryMaxPages) ? { maxPages: clampPageLimit(discoveryDepth, discoveryMaxPages) } : {}) } : {}) }),
         credentials: 'same-origin',
       })
 
@@ -5413,7 +5418,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       setError(error instanceof Error ? error.message : 'Discovery failed')
       setStatus('idle')
     }
-  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories])
+  }, [access, discoverDemoAssets, mergeBeamProfileIntoClientForm, setDiscoveredAssetsState, setDiscoveryError, setDiscoveryStatus, testMode, discoveryDepth, discoveryCategories, discoveryMaxPages])
 
 
   /**
@@ -7135,6 +7140,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     setDiscoveryDepth,
     discoveryCategories,
     setDiscoveryCategories,
+    discoveryMaxPages,
+    setDiscoveryMaxPages,
     discoveryPagesCrawled,
     discoveredProfile,
     applyProfileFact,

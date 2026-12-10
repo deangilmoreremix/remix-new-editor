@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
-import { DiscoveryDepthControl, depthScopeHint } from '../DiscoveryDepthControl'
+import { DiscoveryDepthControl, depthScopeHint, clampPageLimit } from '../DiscoveryDepthControl'
 
 afterEach(cleanup)
 const colors = { cyan: '#0ff', muted: '#999', border: '#333' }
@@ -35,5 +35,33 @@ describe('content checklist', () => {
   it('says everything is searched when nothing is chosen', () => {
     render(<DiscoveryDepthControl value="complete_profile" onChange={() => {}} colors={colors} categories={[]} onCategoriesChange={() => {}} />)
     expect(screen.getByTestId('discovery-selection-summary').textContent).toMatch(/All 12/)
+  })
+})
+
+describe('page limit', () => {
+  it('keeps a typed limit inside what the depth allows, and treats empty or unusable input as the default', () => {
+    expect(clampPageLimit('deep', 10)).toBe(10)
+    expect(clampPageLimit('deep', 999)).toBe(24)
+    expect(clampPageLimit('complete_profile', 999)).toBe(40)
+    expect(clampPageLimit('deep', 0)).toBe(2)
+    expect(clampPageLimit('deep', 7.9)).toBe(7)
+    expect(clampPageLimit('deep', null)).toBeNull()
+    expect(clampPageLimit('deep', Number.NaN)).toBeNull()
+    expect(clampPageLimit('quick', 10)).toBeNull()
+  })
+  it('shows the field only in Advanced (when a handler is given) and only for deep or complete', async () => {
+    const { fireEvent } = await import('@testing-library/react')
+    const seen: Array<number | null> = []
+    const { rerender } = render(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} />)
+    expect(screen.queryByTestId('discovery-max-pages')).toBeNull()
+    rerender(<DiscoveryDepthControl value="quick" onChange={() => {}} colors={colors} maxPages={null} onMaxPagesChange={(n) => seen.push(n)} />)
+    expect(screen.queryByTestId('discovery-max-pages')).toBeNull()
+    rerender(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} maxPages={null} onMaxPagesChange={(n) => seen.push(n)} />)
+    const input = screen.getByTestId('discovery-max-pages') as HTMLInputElement
+    fireEvent.change(input, { target: { value: '12' } })
+    fireEvent.change(input, { target: { value: '500' } })
+    rerender(<DiscoveryDepthControl value="deep" onChange={() => {}} colors={colors} maxPages={12} onMaxPagesChange={(n) => seen.push(n)} />)
+    fireEvent.change(screen.getByTestId('discovery-max-pages'), { target: { value: '' } })
+    expect(seen).toEqual([12, 24, null])
   })
 })
