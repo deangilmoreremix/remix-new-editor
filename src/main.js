@@ -186,6 +186,12 @@ try {
 
   // Public studio feature guides (/studios, /studios/<slug>): no app shell,
   // no sign-in. Prerendered to static HTML at build time for SEO.
+  const legalPath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
+  if (legalPath === 'privacy' || legalPath === 'terms') {
+    const { mountLegalPage } = await import('./components/guides/mountLegalPage.js');
+    mountLegalPage(app, legalPath);
+    return;
+  }
   const guidePath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
   if (guidePath === 'studios' || /^studios\/[a-z0-9-]+$/.test(guidePath)) {
     const { mountGuidePage } = await import('./components/guides/mountGuidePage.js');
