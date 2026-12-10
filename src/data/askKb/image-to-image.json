@@ -4,7 +4,7 @@
   "route": "#/image-to-image",
   "description": "Image to Image is an overview page: browse 21 featured image editing models and example edits, then open Edit Studio to edit a photo or Image Studio to restyle one with a prompt.",
   "shortDescription": "Browse image editing models and examples, then edit in Edit Studio or Image Studio.",
-  "fullDescription": "Image to Image (#/image-to-image) is a starting page, not an editor. It has a 'Ready to Transform?' section with 'Get Started Free', four 'Powerful Image Editing' highlight cards, an 'Available Models' grid ('21 featured models out of 92 image-to-image models'), five 'Example Transformations' cards, and a 'Start Editing Now' section with 'Start Editing' and '🎯 GTM Boost'. There is no upload, prompt box or Generate button here. 'Get Started Free' and 'Start Editing' open Edit Studio (#/edit), the photo editing tools. A model card, an example card and GTM Boost's Apply open Image Studio (#/image) instead: an example or GTM Boost prompt is placed in Image Studio's prompt box (and then cleared, so it does not reappear later), and a clicked model is selected only when Image Studio has a model with that exact name. Image Studio opens in text-to-image and switches to image-to-image models when you add a reference image.",
+  "fullDescription": "Image to Image (#/image-to-image) is a starting page, not an editor. It has a 'Ready to Transform?' section with 'Get Started Free'. It also has four 'Powerful Image Editing' highlight cards, an 'Available Models' grid ('21 featured models out of 92 image-to-image models') and five 'Example Transformations' cards. A 'Start Editing Now' section has 'Start Editing' and '🎯 GTM Boost'. There is no upload, prompt box or Generate button here.\n\n'Get Started Free' and 'Start Editing' open Edit Studio (#/edit), the photo editing tools. A model card, an example card and GTM Boost's Apply open Image Studio (#/image) instead.\n\nAn example or GTM Boost prompt is placed in Image Studio's prompt box and then cleared, so it does not reappear later. A clicked model is selected only when Image Studio has a model with that exact name. Image Studio opens in text-to-image and switches to image-to-image models when you add a reference image.",
   "bestFor": "Users who want to see what kinds of image edits and models are available before opening Edit Studio or Image Studio.",
   "whenToUse": [
     "You want an overview of image editing models (Nano Banana Edit, Flux Kontext, GPT Image Edit, Seededit and more).",
@@ -40,7 +40,7 @@
     },
     {
       "feature": "Available Models",
-      "explanation": "A grid of 21 cards ('21 featured models out of 92 image-to-image models'): editing models (Nano Banana Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit, GPT Image 1.5 Edit, Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit, Ideogram Character) and AI tools (AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer, AI Product Shot). Clicking a card opens Image Studio (#/image).",
+      "explanation": "A grid of 21 cards ('21 featured models out of 92 image-to-image models'). The editing models are Nano Banana Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit, GPT Image 1.5 Edit, Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit and Ideogram Character. The AI tools are AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot. Clicking a card opens Image Studio (#/image).",
       "whyToUse": "See which editing models and tools exist.",
       "inputRequired": "A click on a card.",
       "restrictions": "Image Studio selects the clicked model only if its starting (text-to-image) list has a model with that exact name; of these cards only Flux Redux and Flux Pulid match. For the others Image Studio opens on your last-used (or default) model. Add a reference image to switch to image-to-image models and pick the editing model there, or use the matching Edit Studio tool (Remove Background, Face Swap, Change Dress, Enhance Skin, Product Shot)."
@@ -63,11 +63,11 @@
       "feature": "GTM Boost",
       "explanation": "The '🎯 GTM Boost' button opens the GTM Boost window ('🎯 GTM Boost · Image Edit'). You write your idea, pick an angle, audience and goal, and click the Boost button to get a conversion-focused prompt. 'Apply' closes the window and opens Image Studio with that prompt already in the prompt box; add a reference image there to edit a photo with it.",
       "whyToUse": "Turn a rough marketing idea into a ready-to-use prompt before you start.",
-      "inputRequired": "An idea in step 1 (otherwise the window says 'Add your ... idea first.').",
+      "inputRequired": "An idea in step 1. Otherwise the window says 'Add your ... idea first.'",
       "restrictions": "Without an OpenAI key the window shows 'Add your OpenAI key for AI-written results. Until then GTM Boost uses a built-in template.' The prompt goes to Image Studio, not Edit Studio."
     }
   ],
-  "howToUse": "1. Open Image to Image (#/image-to-image). 2. Browse 'Available Models' and 'Example Transformations' for ideas. 3. To use an Edit Studio tool, click 'Get Started Free' or 'Start Editing': Edit Studio (#/edit) opens; choose a tool, upload your image and run it. 4. To restyle a photo with a prompt, click an example (or a model card, or GTM Boost and Apply): Image Studio (#/image) opens with the prompt filled in. 5. In Image Studio add your photo as a reference image, check the model and click Generate.",
+  "howToUse": "1. Open Image to Image (#/image-to-image).\n\n2. Browse 'Available Models' and 'Example Transformations' for ideas.\n\n3. To use an Edit Studio tool, click 'Get Started Free' or 'Start Editing'. Edit Studio (#/edit) opens. Choose a tool, upload your image and run it.\n\n4. To restyle a photo with a prompt, click an example (or a model card, or GTM Boost and Apply). Image Studio (#/image) opens with the prompt filled in.\n\n5. In Image Studio, add your photo as a reference image, check the model and click Generate.",
   "howToSteps": [
     "Open #/image-to-image.",
     "Pick an idea from the model or example cards.",
@@ -119,7 +119,7 @@
       "useCase": "Get ideas, then edit in the matching studio."
     }
   ],
-  "modelCapabilities": "The page lists 21 featured names out of Image Studio's 92 image-to-image models: 16 editing models (Nano Banana Edit, Nano Banana Pro Edit, Nano Banana 2 Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit, GPT Image 1.5 Edit, Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit, Ideogram Character) and 5 AI tools (AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer, AI Product Shot). Only Flux Redux and Flux Pulid are pre-selected in Image Studio when clicked.",
+  "modelCapabilities": "The page lists 21 featured names out of Image Studio's 92 image-to-image models. There are 16 editing models: Nano Banana Edit, Nano Banana Pro Edit, Nano Banana 2 Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit, GPT Image 1.5 Edit, Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit and Ideogram Character. There are 5 AI tools: AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot.\n\nOnly Flux Redux and Flux Pulid are pre-selected in Image Studio when clicked.",
   "outputs": [
     "No output on this page; it opens Edit Studio, or Image Studio with a prompt and sometimes a model filled in."
   ],

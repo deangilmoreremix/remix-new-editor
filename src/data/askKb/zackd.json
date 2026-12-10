@@ -2,9 +2,9 @@
   "id": "zackd",
   "name": "Zack D Studio",
   "route": "#/zackd",
-  "description": "Zack D Studio turns one question into a short curiosity-loop video: it writes a script, makes 3D character sheets, keyframe images and Veo video clips, and assembles a final cut with optional voice-over, music and burned-in captions.",
+  "description": "Zack D Studio turns one question into a short curiosity-loop video. It writes a script, makes 3D character sheets, keyframe images and Veo video clips, and assembles a final cut with optional voice-over, music and burned-in captions.",
   "shortDescription": "One question to a finished short video: script, characters, keyframes, clips and final cut.",
-  "fullDescription": "You type a topic or question (or pick one of the seed ideas or a template). The action button then follows the pipeline step by step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips, and Render final cut. You can edit the script beats before approving. Each paid step asks for confirmation first and any failed item can be retried with Redo. The final cut is assembled in your browser, and you can add a voice-over, background music and AI captions, then download the MP4 or the captions as an .srt file. Finished work is kept in a History sidebar.",
+  "fullDescription": "You type a topic or question, or pick one of the seed ideas or a template. The action button then follows the pipeline step by step: Write script, Approve script, Generate character sheets, Generate keyframes, Animate clips, and Render final cut.\n\nYou can edit the script beats before approving. Each paid step asks for confirmation first, and any failed item can be retried with Redo.\n\nThe final cut is assembled in your browser. You can add a voice-over, background music and AI captions, then download the MP4 or the captions as an .srt file. Finished work is kept in a History sidebar.",
   "bestFor": "Creators who want a short explainer or story video from a single question without writing a script or storyboard themselves.",
   "whenToUse": [
     "You have a question or topic and want a short narrated-style video about it.",
@@ -33,7 +33,7 @@
     "Edit narration and scene text per beat; Rewrite script.",
     "Per-card actions: Download, Landing page, Retarget, Copy prompt, Redo, full-screen view.",
     "Voice and music cards: generate narration and a music track.",
-    "Final cut actions: Download MP4, Download .srt, Save to library, New project, Render again.",
+    "Final cut actions: Download MP4, Download .srt, Save to library, New project and Render again.",
     "Project autosaved in the browser and unfinished generations resume after reload.",
     "History sidebar of saved shorts: replay or remove."
   ],
@@ -72,21 +72,21 @@
     },
     {
       "feature": "Look picker",
-      "explanation": "The 'Look' pill in the prompt bar opens a list of three 3D looks: 'Plasticine clay (upstream)' (the default, shown as 'Exactly upstream'), 'Translucent glass' and 'Bright toy studio' (both marked 'Extra look, not in upstream'). The look changes the style text added to the character sheet and keyframe image prompts.",
+      "explanation": "The 'Look' pill in the prompt bar opens a list of three 3D looks. 'Plasticine clay (upstream)' is the default and is shown as 'Exactly upstream'. 'Translucent glass' and 'Bright toy studio' are both marked 'Extra look, not in upstream'. The look changes the style text that is added to the character sheet and keyframe image prompts.",
       "whyToUse": "Change the material and lighting of the whole short without rewriting prompts.",
       "inputRequired": "None. Choose before generating character sheets and keyframes.",
       "restrictions": "It only affects images generated after you change it; existing sheets and keyframes are not redrawn until you use Redo."
     },
     {
       "feature": "Narration voice picker",
-      "explanation": "The voice pill opens 'Narration voice' with 13 voices: Casual Guy (default), Deep Voice Man, Friendly Person, Patient Man, Determined Man, Decent Boy, Wise Woman, Calm Woman, Lively Girl, Inspirational girl, Exuberant Girl, Sweet Girl 2, plus the upstream default voice (hinted 'Upstream default (not verified on MuAPI)'). The chosen voice is used when you generate narration.",
+      "explanation": "The voice pill opens 'Narration voice' with 13 voices. The voices are Casual Guy (default), Deep Voice Man, Friendly Person, Patient Man, Determined Man, Decent Boy, Wise Woman, Calm Woman, Lively Girl, Inspirational girl, Exuberant Girl and Sweet Girl 2. The thirteenth is the upstream default voice, hinted 'Upstream default (not verified on MuAPI)'. The chosen voice is used when you generate narration.",
       "whyToUse": "Match the voice-over to the tone of the story.",
       "inputRequired": "None.",
       "restrictions": "The voice only matters if you generate narration; narration is not in the video unless 'Mix in the narration and music I generated' is on."
     },
     {
       "feature": "Advanced options",
-      "explanation": "The 'Advanced' pill shows a 'Final cut and prompts' panel with four checkboxes: \"Keep the clips' own sound (Veo audio)\" (on by default), 'Mix in the narration and music I generated' (off until narration or music exists, then it switches on by itself), 'Trim each clip to its planned 2-4 s shot length' and 'Add character descriptions to the image prompts (consistency boost)'. The 9:16 pill next to the Look and voice pills is fixed: shorts are always vertical.",
+      "explanation": "The 'Advanced' pill shows a 'Final cut and prompts' panel with four checkboxes.\n\nThe first is \"Keep the clips' own sound (Veo audio)\", which is on by default. The second is 'Mix in the narration and music I generated'. It is off until narration or music exists, and then it switches on by itself. The third is 'Trim each clip to its planned 2-4 s shot length'. The fourth is 'Add character descriptions to the image prompts (consistency boost)'.\n\nThe 9:16 pill next to the Look and voice pills is fixed. Shorts are always vertical.",
       "whyToUse": "Control what goes into the final cut and how closely the images stick to your characters.",
       "inputRequired": "None.",
       "restrictions": "The first option is the upstream behaviour. A changed option applies to the next render or the next image you generate; if you change a clip or narration while a render is encoding, you are asked to render again."
@@ -107,7 +107,7 @@
     },
     {
       "feature": "Voice and music cards",
-      "explanation": "Once every shot has a clip, a 'Voice and music' section appears with a 'Narration' card (shows the full narration text) and a 'Music' card, each with a player and a button: 'Generate narration', 'Generate music (optional)' or 'Regenerate narration' / 'Regenerate music'. Each asks for confirmation first. The music length is the planned video length plus 5 seconds. Generating either one switches on 'Mix in the narration and music I generated'.",
+      "explanation": "Once every shot has a clip, a 'Voice and music' section appears. It has a 'Narration' card, which shows the full narration text, and a 'Music' card. Each card has a player and a button. The button reads 'Generate narration', 'Generate music (optional)', 'Regenerate narration' or 'Regenerate music'.\n\nEach button asks for confirmation first. The music length is the planned video length plus 5 seconds. Generating either one switches on 'Mix in the narration and music I generated'.",
       "whyToUse": "Add a voice-over and a soundtrack to the final cut.",
       "inputRequired": "All clips generated.",
       "restrictions": "Narration over 3,000 characters is refused with a message asking you to shorten some beats. The generated audio is only heard in the cut if the mix option is on."
@@ -134,7 +134,7 @@
       "restrictions": "Only appears once there is an entry; removing it does not delete the library file. Kept in this browser."
     }
   ],
-  "howToUse": "1. Open Zack D Studio from the side menu (#/zackd). 2. Type a question or topic, or pick a seed idea or template. 3. Click 'Write script' and edit the beats if you like. 4. Click 'Approve script'. 5. Click the next button to generate character sheets, then keyframes, then 'Animate clips' (the most expensive step, it asks first). 6. Optionally add voice-over and music. 7. Click 'Render final cut'. 8. Download the MP4, download the .srt, or burn captions. Use Redo to retry any failed item and New project to start again.",
+  "howToUse": "1. Open Zack D Studio from the side menu (#/zackd).\n\n2. Type a question or topic, or pick a seed idea or template.\n\n3. Click 'Write script' and edit the beats if you like.\n\n4. Click 'Approve script'.\n\n5. Click the next button to generate character sheets, then keyframes, then 'Animate clips'. Animating is the most expensive step, so it asks first.\n\n6. Optionally add voice-over and music.\n\n7. Click 'Render final cut'.\n\n8. Download the MP4, download the .srt, or burn captions.\n\nUse Redo to retry any failed item and New project to start again.",
   "howToSteps": [
     "Type a topic or pick a template.",
     "Click Write script.",
@@ -206,7 +206,7 @@
     }
   ],
   "troubleshooting": [
-    "Message like '1 of 2 failed: ... Use Redo to retry them.': click Redo on the failed items.",
+    "If you see a message like '1 of 2 failed: ... Use Redo to retry them.', click Redo on the failed items.",
     "Generate stays disabled: type a topic first."
   ],
   "troubleshootingSteps": [

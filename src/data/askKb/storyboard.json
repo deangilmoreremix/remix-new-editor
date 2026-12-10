@@ -2,9 +2,9 @@
   "id": "storyboard",
   "name": "Storyboard Studio",
   "route": "#/storyboard",
-  "description": "Storyboard Studio turns a short description into a plan of 3 to 12 shots, draws each shot as an AI image frame, and lets you edit, reorder, compare, save and export the result, or send it on to be animated or turned into a video.",
+  "description": "Storyboard Studio turns a short description into a plan of 3 to 12 shots and draws each shot as an AI image frame. You can edit, reorder, compare, save and export the result. You can also send it on to be animated or turned into a video.",
   "shortDescription": "Plan scenes as AI storyboard frames, then turn them into video.",
-  "fullDescription": "Storyboard Studio has two stages. In the first stage ('Describe your storyboard') you write what you want to make, optionally customise video type, tone, total length, number of frames, audience, call to action, characters and look, and press 'Generate storyboard'. The studio plans the shots (using your OpenAI key if you have one, otherwise a built-in story-arc template) and, if 'Also generate frame images' is ticked, draws every frame. In the second stage you see the board: one card per frame with Shot, Camera, Seconds, 'What we see', 'Narration / dialogue', 'Director notes', a reference image option, a generate button and Animate / Publish actions. A toolbar offers Save, Load, Export (PDF shot sheet, CSV shot list, JSON), Add frame, Undo, Redo, Layout (Horizontal, Grid, Story), model and aspect ratio choices, 'Generate all frames', and a menu with GTM Boost, Recipes, Prompts and Compare frames. 'Send to video studio' passes the frames to Cinema Templates.",
+  "fullDescription": "Storyboard Studio has two stages. In the first stage ('Describe your storyboard') you write what you want to make. You can also customize video type, tone, total length, number of frames, audience, call to action, characters and look. Then press 'Generate storyboard'. The studio plans the shots, using your OpenAI key if you have one and otherwise a built-in story-arc template. If 'Also generate frame images' is ticked, it also draws every frame.\n\nIn the second stage you see the board, with one card per frame. Each card has Shot, Camera, Seconds, 'What we see', 'Narration / dialogue' and 'Director notes'. It also has a reference image option, a generate button and Animate / Publish actions.\n\nA toolbar offers Save, Load, Export (PDF shot sheet, CSV shot list, JSON), Add frame, Undo, Redo and Layout (Horizontal, Grid, Story). It also has model and aspect ratio choices and 'Generate all frames'. A menu holds GTM Boost, Recipes, Prompts and Compare frames. 'Send to video studio' passes the frames to Cinema Templates.",
   "bestFor": "Anyone who wants to plan a video before making it: ad concepts, short films, explainers, social reels and client pitches. Also useful for keeping characters and look consistent across frames.",
   "whenToUse": [
     "You want to plan the shots of a video (shot type, camera move, length) before generating video.",
@@ -51,7 +51,7 @@
     },
     {
       "feature": "Customize panel",
-      "explanation": "Optional fields: 'Title or subject (optional)', Video type (Commercial, Brand Film, Trailer, Social Reel, Testimonial, Documentary, Short Film, Explainer), Tone (Dramatic, Cinematic, Upbeat, Luxury, Gritty, Minimal, Emotional, Humorous), 'Total length (sec)' (minimum 6, maximum 300; default 60), 'Frames (3-12)', Audience, 'Call to action (optional)', 'Characters, setting and look (kept the same in every frame)', Visual style, Lighting and Color grade.",
+      "explanation": "The optional fields are 'Title or subject (optional)' and Video type. Video type offers Commercial, Brand Film, Trailer, Social Reel, Testimonial, Documentary, Short Film and Explainer. Tone offers Dramatic, Cinematic, Upbeat, Luxury, Gritty, Minimal, Emotional and Humorous.\n\n'Total length (sec)' has a minimum of 6, a maximum of 300 and a default of 60. 'Frames (3-12)' sets the number of frames. The other fields are Audience, 'Call to action (optional)' and 'Characters, setting and look (kept the same in every frame)'. Visual style, Lighting and Color grade complete the list.",
       "whyToUse": "Steer the story and keep the same character and look in every frame.",
       "inputRequired": "None.",
       "restrictions": "Frames are clamped to 3-12. By default about one frame per 5 seconds of length."
@@ -65,7 +65,7 @@
     },
     {
       "feature": "Frame cards",
-      "explanation": "Each frame has move earlier/later arrows, duplicate and delete buttons, an image area, a Shot list (Wide Shot, Medium Shot, Close-Up, Extreme Close-Up, POV, Overhead, Low Angle), a Camera list (Static, Pan Left, Pan Right, Tilt Up, Tilt Down, Dolly In, Dolly Out, Tracking, Handheld, Crane / Drone, Zoom In, Orbit), Seconds (1 to 60), 'What we see' ('Describe this shot...'), 'Narration / dialogue', 'Director notes', a reference image option, a button reading 'Generate frame' (or 'Regenerate' once there is an image) and the actions '▶ Animate' and 'Publish'.",
+      "explanation": "Each frame has move earlier/later arrows, duplicate and delete buttons, and an image area. The Shot list offers Wide Shot, Medium Shot, Close-Up, Extreme Close-Up, POV, Overhead and Low Angle. The Camera list offers Static, Pan Left, Pan Right, Tilt Up, Tilt Down, Dolly In, Dolly Out, Tracking, Handheld, Crane / Drone, Zoom In and Orbit.\n\nA frame also has Seconds (1 to 60), 'What we see' ('Describe this shot...'), 'Narration / dialogue', 'Director notes' and a reference image option. A button reads 'Generate frame', or 'Regenerate' once there is an image. The actions '▶ Animate' and 'Publish' complete the card.",
       "whyToUse": "Fine control over each shot.",
       "inputRequired": "A description for each frame you want drawn ('Describe this frame first.').",
       "restrictions": "At most 40 frames in total ('That is plenty of frames. Delete some first.'). The last frame cannot be deleted."
@@ -93,10 +93,10 @@
     },
     {
       "feature": "Save, Load and Export",
-      "explanation": "Type a name in 'Project name' and press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, when you are signed in, to your account too. Saved boards are listed under 'Saved storyboards' with an Open button, and ones that are in your account are marked with a cloud (☁). Load opens the newer of the device copy and the account copy. Delete asks for confirmation and removes the project from this device and your account. A small status next to the buttons says what sync is doing ('☁ Synced', '☁ N in your account', 'Sign in to sync across devices', 'Saved on this device only', 'Offline: saved on this device'). Export menu: 'PDF shot sheet', 'CSV shot list', 'JSON'. The PDF opens in a new window ('Popup blocked. Please allow popups to export PDF.' if blocked).",
+      "explanation": "Type a name in 'Project name' and press Save (Ctrl+S), Load or Delete. Save writes the project on this device and, when you are signed in, to your account too. Saved boards are listed under 'Saved storyboards' with an Open button. Ones that are in your account are marked with a cloud (☁). Load opens the newer of the device copy and the account copy. Delete asks for confirmation and removes the project from this device and your account.\n\nA small status next to the buttons says what sync is doing. It can read '☁ Synced', '☁ N in your account', 'Sign in to sync across devices', 'Saved on this device only' or 'Offline: saved on this device'.\n\nThe Export menu offers 'PDF shot sheet', 'CSV shot list' and 'JSON'. The PDF opens in a new window. If it is blocked, you see 'Popup blocked. Please allow popups to export PDF.'",
       "whyToUse": "Keep your plan, pick it up on another device, and share it.",
       "inputRequired": "A project name; frames to export ('Nothing to export yet. Generate a storyboard first.'). Sign in to sync to your account.",
-      "restrictions": "Account sync needs you to be signed in and online; otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards. Generated images that come back as inline data (for example from OpenAI) are not uploaded: the toast tells you how many stay on this device only. If storage is full or blocked: 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved \"name\" on this device without N large image(s). Export a PDF to keep them.')."
+      "restrictions": "Account sync needs you to be signed in and online. Otherwise the project is saved on this device only (browser storage). Names longer than 120 characters do not sync, and an account holds up to 100 storyboards.\n\nGenerated images that come back as inline data (for example from OpenAI) are not uploaded. The toast tells you how many stay on this device only. If storage is full or blocked, you see 'Could not save: browser storage is full or blocked. Export JSON instead.' Large images may be left out of a saved project ('Saved \"name\" on this device without N large image(s). Export a PDF to keep them.')."
     },
     {
       "feature": "Layout, Undo and Redo",
@@ -142,7 +142,7 @@
     },
     {
       "feature": "GTM Boost and per-frame Enhance",
-      "explanation": "The Tools menu item '🎯 GTM Boost' opens the go-to-market concept window; the result is applied as the concept in front of every frame you generate afterwards (toast 'GTM concept will be applied to every frame you generate.'). Each frame also has '🎯 Enhance' (it changes to '🎯 Enhanced' once applied) that does the same for that one frame.",
+      "explanation": "The Tools menu item '🎯 GTM Boost' opens the go-to-market concept window. The result is applied as the concept in front of every frame you generate afterwards (toast 'GTM concept will be applied to every frame you generate.'). Each frame also has '🎯 Enhance', which changes to '🎯 Enhanced' once applied. It does the same for that one frame.",
       "whyToUse": "Make frames follow a marketing concept without rewriting each description.",
       "inputRequired": "A description is used as the base.",
       "restrictions": "Enhanced text is used when the frame image is drawn; it does not replace the 'What we see' text."
@@ -163,7 +163,7 @@
     },
     {
       "feature": "Timeline strip",
-      "explanation": "Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds, with its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it. Drag a block's right edge ('Drag a frame's right edge to change its length, or focus the edge and use ← →') to change that frame's length in whole seconds; the card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge (it is a slider labelled 'Frame N length') and press the arrow keys (Shift = 5 seconds), Home or End.",
+      "explanation": "Under the toolbar a strip headed 'Timeline · Ns' shows every frame as a block drawn to scale by its seconds. Each block shows its number, shot abbreviation and the generated picture dimmed behind. Hovering shows 'Frame N: shot · camera · Ns'. Clicking a block scrolls to that frame card and highlights it.\n\nDrag a block's right edge to change that frame's length in whole seconds. The hint reads 'Drag a frame's right edge to change its length, or focus the edge and use ← →'. The card's seconds box, the timeline total and the summary update as you drag. With the keyboard, focus the edge, which is a slider labelled 'Frame N length'. Then press the arrow keys (Shift = 5 seconds), Home or End.",
       "whyToUse": "Retime frames visually and jump to a frame.",
       "inputRequired": "At least one frame.",
       "restrictions": "A frame can be 1 to 60 seconds. One drag is one Undo step. Long storyboards scroll sideways inside the strip."
@@ -191,13 +191,13 @@
     },
     {
       "feature": "Account sync across devices",
-      "explanation": "When you are signed in, saving a storyboard also stores it in your account, and autosave follows about 8 seconds after your last edit for a project you have saved or loaded. If the same project was changed on another device, Save asks 'This storyboard was changed on another device. Overwrite the cloud copy with this version?' and autosave simply pauses with 'Cloud copy changed elsewhere. Press Save to choose.' Your device copy is never lost. The Delete button removes the project from both places; if the account copy cannot be removed, nothing is deleted.",
+      "explanation": "When you are signed in, saving a storyboard also stores it in your account. Autosave follows about 8 seconds after your last edit for a project you have saved or loaded.\n\nIf the same project was changed on another device, Save asks 'This storyboard was changed on another device. Overwrite the cloud copy with this version?' Autosave simply pauses with 'Cloud copy changed elsewhere. Press Save to choose.' Your device copy is never lost. The Delete button removes the project from both places. If the account copy cannot be removed, nothing is deleted.",
       "whyToUse": "Continue a storyboard on another computer or phone and keep a backup outside the browser.",
       "inputRequired": "Being signed in, and a project name.",
       "restrictions": "Signed out or offline you get 'Sign in to sync across devices' or 'Offline: saved on this device' and local saving keeps working. If cloud sync has not been switched on for the app yet, the studio says 'Cloud sync is not set up yet (saved on this device)'. Inline generated images are not synced."
     }
   ],
-  "howToUse": "1. Open Storyboard Studio from the side menu (#/storyboard). 2. In 'Describe your storyboard' type what you want to make. 3. Optional: open 'Customize (type, tone, length, frames, characters, style)' and set Video type, Tone, Total length, Frames, Audience, Call to action, 'Characters, setting and look' and the style/lighting/color grade. 4. Choose whether to keep 'Also generate frame images' ticked. 5. Click 'Generate storyboard'. 6. On the board, edit each frame's Shot, Camera, Seconds, 'What we see', 'Narration / dialogue' and 'Director notes'. 7. Pick the model and aspect ratio buttons in the toolbar. 8. Click 'Generate all frames' (or 'Generate frame' on a single card; 'Retry failed' for failures). 9. Reorder with the arrows, '+ Add frame', duplicate or delete as needed. 10. Type a Project name and click Save (signed in, it also syncs to your account; Load and Delete work on the same name), drag a timeline block's right edge to retime a frame, then use Export (PDF shot sheet, CSV shot list, JSON). 11. Click '▶ Animate' on a frame or 'Send to video studio ▸' to continue in video.",
+  "howToUse": "1. Open Storyboard Studio from the side menu (#/storyboard). 2. In 'Describe your storyboard' type what you want to make. 3. Optional: open 'Customize (type, tone, length, frames, characters, style)'. Set Video type, Tone, Total length, Frames, Audience, Call to action, 'Characters, setting and look' and the style/lighting/color grade. 4. Choose whether to keep 'Also generate frame images' ticked. 5. Click 'Generate storyboard'.\n\n6. On the board, edit each frame's Shot, Camera, Seconds, 'What we see', 'Narration / dialogue' and 'Director notes'. 7. Pick the model and aspect ratio buttons in the toolbar. 8. Click 'Generate all frames'. You can also click 'Generate frame' on a single card, or 'Retry failed' for failures. 9. Reorder with the arrows, '+ Add frame', duplicate or delete as needed.\n\n10. Type a Project name and click Save. When you are signed in, it also syncs to your account, and Load and Delete work on the same name. Drag a timeline block's right edge to retime a frame. Then use Export (PDF shot sheet, CSV shot list, JSON). 11. Click '▶ Animate' on a frame or 'Send to video studio ▸' to continue in video.",
   "howToSteps": [
     "Describe the story in the main box.",
     "Open Customize if you want to set tone, length, frames, characters and style.",
@@ -313,9 +313,9 @@
       "useCase": "Full manual control."
     }
   ],
-  "modelCapabilities": "Frame images use text-to-image models. The model button lists the app's text-to-image catalog (84 models); the first and default model is Nano Banana. Other early entries are Flux Dev, Flux Kontext Dev T2I, an Ai Anime Generator, Wan2.1 Text To Image and Flux Kontext Pro T2I. If an OpenAI key is saved, frames are drawn by OpenAI first (sizes 1536x1024 for 16:9, 1024x1536 for 9:16 and 4:5, 1024x1024 for 1:1) and only fall back to the selected MuAPI model if OpenAI fails and a MuAPI key exists. The app's comparison table gives relative scores for some image models, for example Nano Banana price 1 speed 3 quality 4, Flux Dev price 3 speed 4 quality 5, Flux Schnell price 2 speed 2 quality 4, Seedream 5.0 price 4 speed 5 quality 5, Midjourney V7 price 5 speed 6 quality 5; these are relative numbers, not real prices. Planning text uses OpenAI only when a key is present.",
+  "modelCapabilities": "Frame images use text-to-image models. The model button lists the app's text-to-image catalog (84 models). The first and default model is Nano Banana. Other early entries are Flux Dev, Flux Kontext Dev T2I, an Ai Anime Generator, Wan2.1 Text To Image and Flux Kontext Pro T2I.\n\nIf an OpenAI key is saved, frames are drawn by OpenAI first. The sizes are 1536x1024 for 16:9, 1024x1536 for 9:16 and 4:5, and 1024x1024 for 1:1. Frames fall back to the selected MuAPI model only if OpenAI fails and a MuAPI key exists. Planning text uses OpenAI only when a key is present.\n\nThe app's comparison table gives relative scores for some image models. Nano Banana is price 1, speed 3, quality 4. Flux Dev is price 3, speed 4, quality 5. Flux Schnell is price 2, speed 2, quality 4. Seedream 5.0 is price 4, speed 5, quality 5. Midjourney V7 is price 5, speed 6, quality 5. These are relative numbers, not real prices.",
   "outputs": [
-    "A board of 3-12 (up to 40) frames with images, shot, camera, duration, description, narration and notes",
+    "A board of 3-12 (up to 40) frames with images, shot, camera, duration, description, narration and notes.",
     "PDF shot sheet",
     "CSV shot list",
     "JSON file",
@@ -350,14 +350,14 @@
   ],
   "troubleshooting": [
     "'Describe what you want to make first.': type a description or a title/subject before pressing Generate storyboard.",
-    "'Could not plan the storyboard: ...': the plan failed; the text after the colon is the reason; try again.",
+    "'Could not plan the storyboard:' is followed by a reason. The plan failed, so read the reason and try again.",
     "'Storyboard planned from a template. Add an OpenAI key in Settings for a custom story.': this is expected without an OpenAI key; edit frames by hand or add a key.",
     "'Describe this frame first.': the frame's 'What we see' box is empty.",
     "'Describe at least one frame first.': no frame has a description, so Generate all frames has nothing to draw.",
-    "A frame shows 'Failed. Try again.' and a toast 'Frame N: ...': click Regenerate on that frame or 'Retry failed'; check your key and credits.",
+    "A frame shows 'Failed. Try again.' and a toast that starts 'Frame N:'. Click Regenerate on that frame or 'Retry failed', and check your key and credits.",
     "A sign-in box appears when drawing: add an OpenAI or MuAPI key / sign in.",
     "'Could not save: browser storage is full or blocked. Export JSON instead.': allow site storage or use Export > JSON.",
-    "'Type a project name. Saved: ...' or 'No saved storyboard named \"x\".': enter an existing name to Load.",
+    "'Type a project name.' is followed by 'Saved:' and a list of your saved names. 'No saved storyboard named \"x\".' means that name does not exist. Enter an existing name to Load.",
     "'Popup blocked. Please allow popups to export PDF.': allow popups for this site and export again.",
     "'Nothing to export yet. Generate a storyboard first.': create frames first.",
     "'That is plenty of frames. Delete some first.': you reached the 40-frame limit."
@@ -562,7 +562,7 @@
     "Which image model the OpenAI path uses internally and its pricing.",
     "Where exactly to add an OpenAI key beyond the studio's message saying 'in Settings'.",
     "Whether the template-to-storyboard hand-off carries every field into Cinema Templates; only the banner and toast were verified.",
-    "docs and audits (CINEMA_STORYBOARD_EFFECTS_AUDIT.md) were not treated as authoritative where they differ from code; the built-in help entry says frames are 3-12 which matches the code.",
+    "The docs and audits (CINEMA_STORYBOARD_EFFECTS_AUDIT.md) were not treated as authoritative where they differ from code. The built-in help entry says frames are 3-12, which matches the code.",
     "Whether Personalize and GTM Boost behave identically in this studio as in others."
   ],
   "sourceFiles": [

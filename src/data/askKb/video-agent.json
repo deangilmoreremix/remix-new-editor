@@ -4,8 +4,8 @@
   "route": "#/video-agent",
   "description": "Animation Agent turns a plain-language description into a motion-graphics animation. An AI writes the animation code, you preview it live, tweak it by chatting, and then render it to an MP4 in your browser.",
   "shortDescription": "Describe an animation and the agent writes, previews and renders it as an MP4.",
-  "fullDescription": "Animation Agent is a prompt-to-animation studio. You describe an animation such as animated text, a bar chart, chat bubbles or a logo intro. The agent first checks that your prompt really describes a visual animation, then writes React animation code, and the result plays immediately in a live preview player. You keep chatting to change it (colors, text, timing), you can also edit the code directly, and when you are happy you click Render & Download to render an MP4 inside your own browser tab. The finished MP4 is also uploaded and saved to your library. It runs on your own OpenAI API key, so you need to add that key in Settings before it can generate. It makes designed motion graphics from code; it does not edit your footage and does not generate photorealistic AI video.",
-  "bestFor": "Creators and marketers who want animated titles, kinetic typography, simple data charts, chat or UI mockup animations, logo intros and social motion graphics from a text description, and who already have (or are willing to add) an OpenAI API key.",
+  "fullDescription": "Animation Agent is a prompt-to-animation studio. You describe an animation such as animated text, a bar chart, chat bubbles or a logo intro. The agent first checks that your prompt really describes a visual animation. It then writes React animation code, and the result plays immediately in a live preview player.\n\nYou keep chatting to change it, for example its colors, text or timing. You can also edit the code directly. When you are happy, you click Render & Download to render an MP4 inside your own browser tab. The finished MP4 is also uploaded and saved to your library.\n\nThe studio runs on your own OpenAI API key, so you need to add that key in Settings before it can generate. It makes designed motion graphics from code. It does not edit your footage, and it does not generate photorealistic AI video.",
+  "bestFor": "Creators and marketers who want animated titles, kinetic typography, simple data charts, chat or UI mockup animations, logo intros and social motion graphics from a text description. They should already have an OpenAI API key or be willing to add one.",
   "whenToUse": [
     "You want animated text, kinetic typography or a typewriter effect from a description.",
     "You want an animated bar chart, counters or other data visualization and you can put the numbers directly in the prompt.",
@@ -82,7 +82,7 @@
     },
     {
       "feature": "Settings (Duration and FPS)",
-      "explanation": "The Settings button above the player opens a dialog titled 'Settings' ('Configure your animation settings.') with Duration (frames) and FPS, and shows the resulting video length, for example 'Video length: 5.00s (150 frames / 30 FPS)'. Close with the Close button.",
+      "explanation": "The Settings button above the player opens a dialog titled 'Settings' ('Configure your animation settings.'). It has Duration (frames) and FPS, and it shows the resulting video length, for example 'Video length: 5.00s (150 frames / 30 FPS)'. Close the dialog with the Close button.",
       "whyToUse": "Set how long the animation runs and how smooth it is before rendering.",
       "inputRequired": "Numbers.",
       "restrictions": "Duration (frames) accepts 1 to 1000. FPS accepts 1 to 60. Video length in seconds = frames divided by FPS."
@@ -124,21 +124,21 @@
     },
     {
       "feature": "Assistant Chat sidebar",
-      "explanation": "The left sidebar, 'Assistant Chat', lists your messages and the assistant's answers. Each answer says 'Generating...' while working (hover the book icon to see 'Skills used' names) and afterwards shows what changed: each targeted edit is listed with its line number, or 'Full code rewrite'. Failed edits show an error such as 'API Error', 'Validation Error' or 'Edit Failed'. The panel can be collapsed with the arrow button and reopened. A 'Reset' button (tooltip 'Start over') asks 'Start over? This will reset your animation.' and returns to the first screen.",
+      "explanation": "The left sidebar, 'Assistant Chat', lists your messages and the assistant's answers. Each answer says 'Generating...' while working. Hover the book icon to see the 'Skills used' names. Afterwards the answer shows what changed. Each targeted edit is listed with its line number, or 'Full code rewrite'.\n\nFailed edits show an error such as 'API Error', 'Validation Error' or 'Edit Failed'. The panel can be collapsed with the arrow button and reopened. A 'Reset' button (tooltip 'Start over') asks 'Start over? This will reset your animation.' and returns to the first screen.",
       "whyToUse": "Keep track of what the agent did and start fresh when you want to.",
       "inputRequired": "None.",
       "restrictions": "Reset discards the current animation and chat."
     },
     {
       "feature": "Automatic error fixing",
-      "explanation": "When the code the agent wrote does not compile, the page adds a 'Compilation error: ...' message to the chat and automatically sends 'Fix the compilation error' for you, up to 3 attempts, until the animation compiles.",
+      "explanation": "When the code the agent wrote does not compile, the page adds a 'Compilation error: ...' message to the chat. It then automatically sends 'Fix the compilation error' for you, up to 3 attempts, until the animation compiles.",
       "whyToUse": "Saves you from copying errors back into the chat.",
       "inputRequired": "None.",
       "restrictions": "Only applies to errors in code the AI wrote; errors caused by your own manual edits are not auto-fixed."
     },
     {
       "feature": "Code examples gallery",
-      "explanation": "A 'View Code examples' link under the first-screen box opens a gallery of ready-made animations (such as animated shapes, falling spheres, a gold price chart, a histogram, a Lottie animation, a progress bar, text rotation, a typewriter highlight and a word carousel), grouped by category (Text, Charts, Animation, 3D, Other). Pick one in the left list to see its name and description, with the same Code and Video Preview tabs, Settings and Render & Download controls. A panel button hides or shows the list.",
+      "explanation": "A 'View Code examples' link under the first-screen box opens a gallery of ready-made animations. Examples include animated shapes, falling spheres, a gold price chart, a histogram, a Lottie animation, a progress bar, text rotation, a typewriter highlight and a word carousel. They are grouped by category (Text, Charts, Animation, 3D, Other).\n\nPick one in the left list to see its name and description. It has the same Code and Video Preview tabs, Settings and Render & Download controls. A panel button hides or shows the list.",
       "whyToUse": "Study working animations or start from one.",
       "inputRequired": "None.",
       "restrictions": "The gallery is separate from your own chat and does not use your OpenAI key. The link is on the first screen only."
@@ -152,13 +152,13 @@
     },
     {
       "feature": "Create landing page and Retarget after saving",
-      "explanation": "Once a render has been saved to your library ('Saved to your library'), two text buttons appear next to the status: 'Create landing page' (tooltip 'Put this on a landing page') and 'Retarget' (tooltip 'Track viewers of this video and get follow-up suggestions'). Create landing page opens the landing-page picker with your video; Retarget sets up viewer tracking for the video and opens its Retarget view in Analytics.",
+      "explanation": "Once a render has been saved to your library ('Saved to your library'), two text buttons appear next to the status. They are 'Create landing page' (tooltip 'Put this on a landing page') and 'Retarget' (tooltip 'Track viewers of this video and get follow-up suggestions'). Create landing page opens the landing-page picker with your video. Retarget sets up viewer tracking for the video and opens its Retarget view in Analytics.",
       "whyToUse": "Share the animation on a page and follow up with the people who watched it.",
       "inputRequired": "A finished render that was saved to your library. Retarget also needs you to be signed in ('Sign in to use Retarget. It keeps your viewers’ data in your account.').",
       "restrictions": "The buttons only appear after the save succeeds. If the upload fails the status reads 'Downloaded — couldn't save to library (...)' and they do not show."
     }
   ],
-  "howToUse": "1. Open Animation Agent from the AI Agents group of the side menu (#/video-agent). 2. Make sure your OpenAI key is saved in SmartVideo Settings, API keys (OpenAI API Key). 3. On 'What do you want to create?' type a description in the box, or click one of the Prompt Examples chips (Typewriter text, Chat messages, Metric counters, Bar chart, Doge screensaver) to fill it in. 4. Optionally pick a model from the drop-down (default GPT-6.1 Sol (Low Reasoning)) and attach up to 4 reference images with the paperclip. 5. Press Enter or click the arrow button. 6. Watch the code stream in and the animation appear in the preview player. 7. Use the chat sidebar ('Tune your animation...') to ask for changes, or edit the code directly. 8. Open Settings to change Duration (frames) and FPS if needed. 9. Click Render & Download and wait for 'Rendering...' to finish. 10. Click Download video. The MP4 is also saved to your library.",
+  "howToUse": "1. Open Animation Agent from the AI Agents group of the side menu (#/video-agent). 2. Make sure your OpenAI key is saved in SmartVideo Settings, API keys (OpenAI API Key). 3. On 'What do you want to create?' type a description in the box. You can also click one of the Prompt Examples chips (Typewriter text, Chat messages, Metric counters, Bar chart, Doge screensaver) to fill it in.\n\n4. Optionally pick a model from the drop-down (default GPT-6.1 Sol (Low Reasoning)) and attach up to 4 reference images with the paperclip. 5. Press Enter or click the arrow button. 6. Watch the code stream in and the animation appear in the preview player. 7. Use the chat sidebar ('Tune your animation...') to ask for changes, or edit the code directly.\n\n8. Open Settings to change Duration (frames) and FPS if needed. 9. Click Render & Download and wait for 'Rendering...' to finish. 10. Click Download video. The MP4 is also saved to your library.",
   "howToSteps": [
     "Open Animation Agent from the AI Agents group in the side menu.",
     "Add your OpenAI API key in Settings, API keys (OpenAI API Key) if you have not already.",
@@ -261,7 +261,7 @@
       "useCase": "Happens automatically; you may see a retry rather than a broken preview."
     }
   ],
-  "modelCapabilities": "The generation endpoint uses OpenAI models through your own OpenAI key. The picker offers GPT-6.1 Sol at No, Low, Medium and High reasoning, plus GPT-6 Luna (Fast) and GPT-6 Astra (High) (ids gpt-6.1-sol:none, gpt-6.1-sol:low, gpt-6.1-sol:medium, gpt-6.1-sol:high, gpt-6-luna:low, gpt-6-astra:high). The default selected is gpt-6.1-sol:low. The server default model can be overridden by the environment variable VIDEO_AGENT_MODEL and the prompt-check model by VIDEO_AGENT_CLASSIFIER_MODEL, so the exact model that answers may differ on a deployment. Higher reasoning levels generally spend more time thinking and suit complex animations. The animation itself is code (React, optionally with shapes, transitions and Three.js) rendered in your browser; no video-generation model is used.",
+  "modelCapabilities": "The generation endpoint uses OpenAI models through your own OpenAI key. The picker offers GPT-6.1 Sol at No, Low, Medium and High reasoning, plus GPT-6 Luna (Fast) and GPT-6 Astra (High). Their ids are gpt-6.1-sol:none, gpt-6.1-sol:low, gpt-6.1-sol:medium, gpt-6.1-sol:high, gpt-6-luna:low and gpt-6-astra:high. The default selected is gpt-6.1-sol:low.\n\nThe server default model can be overridden by the environment variable VIDEO_AGENT_MODEL. The prompt-check model can be overridden by VIDEO_AGENT_CLASSIFIER_MODEL. The exact model that answers may therefore differ on a deployment.\n\nHigher reasoning levels generally spend more time thinking and suit complex animations. The animation itself is code (React, optionally with shapes, transitions and Three.js) rendered in your browser. No video-generation model is used.",
   "outputs": [
     "A live-playing animation preview",
     "Editable React animation code",
@@ -514,8 +514,8 @@
     "The exact number of automatic compile-error correction attempts.",
     "The exact model used on the live deployment, because environment variables VIDEO_AGENT_MODEL and VIDEO_AGENT_CLASSIFIER_MODEL can override defaults.",
     "Whether a Pexels or other library hand-off exists in the embedded app.",
-    "The route #/video-agent-studio is an alias that loads the same studio in the router; the separate OpenChatCut-based app in apps/video-agent-studio and the legacy VideoAgentPage/VideoAgentStudioShell components exist in the repo but are not routed in src/lib/router.js, so they are not described as part of this studio.",
-    "netlify/functions/video-agent.js belongs to the Timeline editor's AI agent, not to this studio, and was not described as a Animation Agent feature.",
+    "The route #/video-agent-studio is an alias that loads the same studio in the router. The separate OpenChatCut-based app in apps/video-agent-studio and the legacy VideoAgentPage/VideoAgentStudioShell components exist in the repo. They are not routed in src/lib/router.js, so they are not described as part of this studio.",
+    "The file netlify/functions/video-agent.js belongs to the Timeline editor's AI agent, not to this studio. It was not described as an Animation Agent feature.",
     "The counts of animations, motion graphics and ready-made blocks (starter projects, extra verified blocks) belong to the Timeline editor's Library and Add to timeline window, not to this studio, so they are not stated here."
   ],
   "sourceFiles": [

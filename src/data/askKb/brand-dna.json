@@ -4,7 +4,7 @@
   "route": "#/brand-dna",
   "description": "The Brand DNA Editor lets you review and correct a saved brand: name, tagline, audience, tone, messages, fonts, colors and logo, plus its past campaigns.",
   "shortDescription": "Review and fix your brand's name, voice, messages, fonts and colors",
-  "fullDescription": "The Brand DNA Editor (#/brand-dna, titled 'Brand DNA') opens after Brand Studio analyses a website, or when you click a brand under Recent Brands or the Brand DNA card in Brand Studio. It shows the brand's website screenshot and logo, then editable fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL), chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) and Primary and Secondary color palettes. Nothing is stored until you click Save. Header buttons open Campaign Studio ('New campaign'), Photo Studio and Animate for this brand, a Personalize button opens the personalization tool on the website screenshot, and 'Past campaigns' lists the campaigns made for this brand. The page itself uses no AI; it only edits the brand record kept in your browser, which Campaign Studio, the Asset Editor and Photo Studio then use.",
+  "fullDescription": "The Brand DNA Editor (#/brand-dna, titled 'Brand DNA') opens after Brand Studio analyses a website. It also opens when you click a brand under Recent Brands or the Brand DNA card in Brand Studio.\n\nIt shows the brand's website screenshot and logo. Below them are editable fields (Brand Name, Industry, Tagline, Value Proposition, Target Audience, Imagery Style, Layout Style, Logo URL), chip lists (Tone of Voice, Brand Personality, Key Messages, Detected Fonts) and Primary and Secondary color palettes. Nothing is stored until you click Save.\n\nHeader buttons open Campaign Studio ('New campaign'), Photo Studio and Animate for this brand. A Personalize button opens the personalization tool on the website screenshot, and 'Past campaigns' lists the campaigns made for this brand.\n\nThe page itself uses no AI. It only edits the brand record kept in your browser, which Campaign Studio, the Asset Editor and Photo Studio then use.",
   "bestFor": "Anyone who analysed a website in Brand Studio and wants the brand's voice, messages, colors and logo to be right before generating campaigns or photos.",
   "whenToUse": [
     "Brand Studio's analysis got something wrong (name, tone, audience, colors, logo).",
@@ -40,7 +40,7 @@
     },
     {
       "feature": "Personalize",
-      "explanation": "A Personalize button under the screenshot opens the shared personalization tool (the same one behind Personalize buttons in other studios) with the website screenshot as a 16:9 image and the tagline, or else the value proposition, as the prompt.",
+      "explanation": "A Personalize button under the screenshot opens the shared personalization tool. This is the same tool that sits behind the Personalize buttons in other studios. It receives the website screenshot as a 16:9 image. The prompt is the tagline, or else the value proposition.",
       "whyToUse": "Make personalized versions of your site visual, for example for outreach.",
       "inputRequired": "A brand with a website screenshot.",
       "restrictions": "Only shown when the brand has a screenshot."
@@ -184,7 +184,7 @@
     }
   ],
   "troubleshooting": [
-    "'Brand not found - The brand you are looking for does not exist.': you have no saved brand or the link is for a deleted one; click 'Back to Brand Studio' and analyse a site or pick a recent brand.",
+    "If you see 'Brand not found - The brand you are looking for does not exist.', you have no saved brand or the link is for a deleted one. Click 'Back to Brand Studio' and analyse a site or pick a recent brand.",
     "My edits disappeared: they were not saved; edit again and click Save.",
     "No Personalize button: the brand has no website screenshot.",
     "Logo not used in campaign assets: set Logo URL to a PNG, JPG or WebP image and Save.",

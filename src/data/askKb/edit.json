@@ -4,8 +4,8 @@
   "route": "#/edit",
   "description": "Edit Studio is a gallery of 16 focused AI photo-editing tools plus 72 one-click apps. You pick a tool or app, upload a photo, adjust a few settings and click the Apply Edit or Generate button to get a result.",
   "shortDescription": "16 AI photo tools plus 72 one-click apps: remove objects and backgrounds, reframe, ad shots, video effects and more.",
-  "fullDescription": "Edit Studio opens on a grid of 16 tool cards. Clicking a card opens that tool's own mini-studio with a 'Source image' upload, any extra inputs the tool needs (a mask, an outfit photo, a face photo, a logo), an optional prompt, a Settings panel and an 'Apply Edit' button. A Preview panel on the right shows your photo, then a Before / After comparison slider with Download, Generate Again and 'Use result as new source' buttons. Five of the tools (AI Edit, Upscale, Product Shot, Photo Effects, Character & Reference) have a Model dropdown so you can choose between several AI models; the screen adapts to the model (prompt box, number of extra reference images, settings). Edit Studio works on images only in the current code; the upload picker does not accept video. Below the tool cards is an Apps section with 72 apps in 7 categories (Professional, Enhance & Style, Face & Identity, Video Editing, Ads & Products, Games & Characters and Trending), with a search box and category filters. Each app card opens that app's own studio with its presets, sliders, an optional prompt box and the price on the Generate button. 27 apps make an image and 45 make a short video, usually from one photo; Video Face Swap and Video Background Remover take a video instead.",
-  "bestFor": "Beginners who want to fix or change a photo with a single clear tool, without writing long prompts: removing something from a picture, cutting out a background, putting a product in a scene, trying an outfit, adding a logo, or giving a photo a one-click look.",
+  "fullDescription": "Edit Studio opens on a grid of 16 tool cards. Clicking a card opens that tool's own mini-studio. Each mini-studio has a 'Source image' upload and any extra inputs the tool needs, such as a mask, an outfit photo, a face photo or a logo. It also has an optional prompt, a Settings panel and an 'Apply Edit' button.\n\nA Preview panel on the right shows your photo, then a Before / After comparison slider. It has Download, Generate Again and 'Use result as new source' buttons. Five of the tools have a Model dropdown, so you can choose between several AI models. These tools are AI Edit, Upscale, Product Shot, Photo Effects and Character & Reference. The screen adapts to the model, including the prompt box, the number of extra reference images and the settings. In the current code, Edit Studio works on images only. The upload picker does not accept video.\n\nBelow the tool cards is an Apps section with 72 apps in 7 categories. The categories are Professional, Enhance & Style, Face & Identity, Video Editing, Ads & Products, Games & Characters and Trending. The section has a search box and category filters. Each app card opens that app's own studio with its presets, sliders, an optional prompt box and the price on the Generate button.\n\nOf the 72 apps, 27 make an image and 45 make a short video, usually from one photo. Video Face Swap and Video Background Remover take a video instead.",
+  "bestFor": "Beginners who want to fix or change a photo with a single clear tool, without writing long prompts. Typical jobs are removing something from a picture, cutting out a background, putting a product in a scene, trying an outfit, adding a logo, or giving a photo a one-click look.",
   "whenToUse": [
     "You have a photo and want one specific change (remove an object, remove the background, extend it, change the aspect ratio).",
     "You want a one-click look such as 3D figurine, cyberpunk or 1980s (Photo Effects).",
@@ -110,7 +110,7 @@
     },
     {
       "feature": "Upscale (inside Edit Studio)",
-      "explanation": "Increases resolution, free and on your own device (no credits, no API key). Settings: Scale (2x or 4x) and Method. Fast (sharp resize, instant) works on photos of any normal size. AI detail (slower, small photos) runs an on-device AI model that restores extra detail; it downloads a small model the first time and is limited to small photos (about 0.5 megapixels at 2x, about 0.12 megapixels at 4x).",
+      "explanation": "Increases resolution, free and on your own device (no credits, no API key). The settings are Scale (2x or 4x) and Method. Fast (sharp resize, instant) works on photos of any normal size. AI detail (slower, small photos) runs an on-device AI model that restores extra detail. It downloads a small model the first time. It is limited to small photos, about 0.5 megapixels at 2x and about 0.12 megapixels at 4x.",
       "whyToUse": "Quick resolution boost without leaving Edit Studio.",
       "inputRequired": "Source image.",
       "restrictions": "The paid upscalers (AI Image Upscaler, Topaz, SeedVR2) are not in this tool. For those use the Upscale Suite (#/upscale), which is still the dedicated studio for paid upscaling."
@@ -138,14 +138,14 @@
     },
     {
       "feature": "Photo Effects",
-      "explanation": "One-click looks chosen from a grid of presets. Three models: Image Effects (18 looks, default Angel Figurine; includes Acrylic Ornaments, American Comic Style, Cyberpunk, Felt 3D Polaroid, Glass Ball, Plastic Bubble Figure and more), Nano Banana Effects (17 looks, default 3D Figurine; includes 16bit Game Character, decade looks 1920s to 1980s, Action Figure, landmark and famous-art looks; also an Aspect Ratio setting with Auto default) and Flux Kontext Effects (13 edits, default Age Progression; includes Background Change, Cartoonify, Hair Change, Expression Change, Time of Day, Weather Effect, and a prompt box).",
+      "explanation": "One-click looks chosen from a grid of presets. There are three models.\n\nImage Effects has 18 looks, with Angel Figurine as the default. It includes Acrylic Ornaments, American Comic Style, Cyberpunk, Felt 3D Polaroid, Glass Ball, Plastic Bubble Figure and more.\n\nNano Banana Effects has 17 looks, with 3D Figurine as the default. It includes 16bit Game Character, decade looks from the 1920s to the 1980s, Action Figure, and landmark and famous-art looks. It also has an Aspect Ratio setting, which defaults to Auto.\n\nFlux Kontext Effects has 13 edits, with Age Progression as the default. It includes Background Change, Cartoonify, Hair Change, Expression Change, Time of Day and Weather Effect. It also has a prompt box.",
       "whyToUse": "Quick creative looks without writing prompts.",
       "inputRequired": "Source image and a preset (a default is preselected).",
       "restrictions": "The list of presets depends on the model."
     },
     {
       "feature": "Change Angle",
-      "explanation": "Re-shoot a photo from a new camera angle using the Qwen Camera Angle model: rotate left/right (-90 to 90), move forward (0 to 10), vertical angle (-1 to 1), a wide-angle lens switch and output width/height (256 to 1536, default 1024).",
+      "explanation": "Re-shoot a photo from a new camera angle using the Qwen Camera Angle model. The controls are rotate left/right (-90 to 90), move forward (0 to 10) and vertical angle (-1 to 1). There is also a wide-angle lens switch. Output width and height range from 256 to 1536, with a default of 1024.",
       "whyToUse": "See the subject from another side or closer.",
       "inputRequired": "Source image (the model can take up to 3 images).",
       "restrictions": "Large rotations may look less natural."
@@ -159,10 +159,10 @@
     },
     {
       "feature": "Source image, Pexels and Remove",
-      "explanation": "The 'Source image' panel (called 'Reference image' in Character & Reference) has the upload picker button, the Pexels button (tooltip 'Browse stock photos from Pexels') and a status line: 'Upload the image to edit', then 'Uploading <file name>…', then 'Image ready'. A red 'Remove' link clears the image. For models that take more than one image (for example Nano Banana 2 Edit) an extra 'More reference images (up to N)' panel appears with its own upload button, an 'Optional' / 'N added' note and a small remove button on each thumbnail.",
+      "explanation": "The 'Source image' panel (called 'Reference image' in Character & Reference) has the upload picker button, the Pexels button (tooltip 'Browse stock photos from Pexels') and a status line. The status line reads 'Upload the image to edit', then 'Uploading <file name>…', then 'Image ready'. A red 'Remove' link clears the image.\n\nSome models take more than one image, for example Nano Banana 2 Edit. For these, an extra 'More reference images (up to N)' panel appears. It has its own upload button, an 'Optional' / 'N added' note and a small remove button on each thumbnail.",
       "whyToUse": "Get the photo you want to change into the tool, and add extra references when the model supports them.",
       "inputRequired": "One image (extra reference images are optional).",
-      "restrictions": "Images only in the built-in tools (no video or documents), up to 10MB each. If you click Apply Edit with no image you get 'Upload a source image first.' Extra reference images are cleared whenever you open another tool, and the list is cut down if you switch to a model that takes fewer."
+      "restrictions": "Only images are accepted in the built-in tools (no video or documents), up to 10MB each. If you click Apply Edit with no image, you get 'Upload a source image first.' Extra reference images are cleared whenever you open another tool. The list is cut down if you switch to a model that takes fewer."
     },
     {
       "feature": "Apply Edit, progress and Cancel",
@@ -180,7 +180,7 @@
     },
     {
       "feature": "Result actions and This session",
-      "explanation": "Under the preview: 'Download' (opens the file so you can save it), 'Generate Again' (runs the same tool again with your current settings) and 'Use result as new source' (makes the result the new source image, with the toast 'Result is now the source image', so you can chain another edit). From the second result on, a 'This session' strip of small thumbnails appears; click one to show it again.",
+      "explanation": "Under the preview there are three buttons. 'Download' opens the file so you can save it. 'Generate Again' runs the same tool again with your current settings. 'Use result as new source' makes the result the new source image, with the toast 'Result is now the source image', so you can chain another edit. From the second result on, a 'This session' strip of small thumbnails appears. Click one to show it again.",
       "whyToUse": "Save, retry, chain edits, or go back to an earlier result.",
       "inputRequired": "A finished edit.",
       "restrictions": "'Use result as new source' is hidden for video results. The strip is only kept until you refresh the page; each result is also added to your generation history."
@@ -201,7 +201,7 @@
     },
     {
       "feature": "App studio: presets, sliders, 3D camera and price",
-      "explanation": "An opened app shows its own upload slot ('Upload your photo' or 'Upload the video'), sometimes a second input marked '(optional)' (a face, a last frame or a video), and a settings panel. The panel is called 'Adjustments & controls' when the app has sliders, otherwise 'Settings'. It can hold a 'Style' picker (or 'Preset' with 'Custom' first when sliders exist; choosing a preset moves the sliders and moving a slider by hand switches back to 'Custom'), sliders, drop-downs such as duration, and for Angles and Zooms a '3D camera' widget (drag to rotate and tilt, scroll to zoom, arrow keys, 'Reset all'). 'Prompt refinement (optional)' lets you add your own words. The main button reads 'Generate ($x.xx)', first with a default price (marked ≈) and then updated for your settings.",
+      "explanation": "An opened app shows its own upload slot ('Upload your photo' or 'Upload the video'). Sometimes it also has a second input marked '(optional)', such as a face, a last frame or a video. Below that is a settings panel. The panel is called 'Adjustments & controls' when the app has sliders, and otherwise 'Settings'.\n\nThe panel can hold a 'Style' picker. When sliders exist, it is a 'Preset' picker with 'Custom' first. Choosing a preset moves the sliders, and moving a slider by hand switches back to 'Custom'. The panel can also hold sliders and drop-downs such as duration. For Angles and Zooms it holds a '3D camera' widget. You drag to rotate and tilt, scroll to zoom, use the arrow keys, or click 'Reset all'.\n\n'Prompt refinement (optional)' lets you add your own words. The main button reads 'Generate ($x.xx)'. It first shows a default price (marked ≈) and is then updated for your settings.",
       "whyToUse": "Steer an app without writing a full prompt and see what it costs before you click.",
       "inputRequired": "The app's main photo or video (it says which); a second input only where it is not marked optional.",
       "restrictions": "Missing inputs show a red message in the form 'Upload <the app's input name> first.' The price shown is an estimate; if it cannot be looked up the default price stays. Video apps take longer and the bar moves more slowly. Results are added to your generation history as edit studio items."
@@ -221,7 +221,7 @@
       "restrictions": "Viewing-only: the downloaded file is not changed. The source-video preview stays a plain player."
     }
   ],
-  "howToUse": "1. Open Edit Studio from the side menu (Edit). 2. Click the card of the tool you want, for example Remove Background. 3. Under 'Source image' click the upload button (or the Pexels button) and add your photo; it shows in Preview and the hint changes to 'Image ready'. 4. If the tool shows an extra panel (mask painter, 'Outfit image', 'New face photo', 'Watermark / logo image'), fill it in. 5. If a Model dropdown is shown, choose a model; read the note under it. 6. If a Prompt or 'Scene description' box is shown, type what you want. 7. Adjust anything in the Settings panel. 8. Click Apply Edit. 9. Use the Compare slider, or the Before and After buttons, to check the result. 10. Click Download to save, Generate Again to retry, or 'Use result as new source' to keep editing the result with another tool.",
+  "howToUse": "1. Open Edit Studio from the side menu (Edit). 2. Click the card of the tool you want, for example Remove Background. 3. Under 'Source image', click the upload button (or the Pexels button) and add your photo. It shows in Preview, and the hint changes to 'Image ready'. 4. If the tool shows an extra panel (mask painter, 'Outfit image', 'New face photo', 'Watermark / logo image'), fill it in. 5. If a Model dropdown is shown, choose a model and read the note under it.\n\n6. If a Prompt or 'Scene description' box is shown, type what you want. 7. Adjust anything in the Settings panel. 8. Click Apply Edit. 9. Use the Compare slider, or the Before and After buttons, to check the result. 10. Click Download to save, Generate Again to retry, or 'Use result as new source' to keep editing the result with another tool.",
   "howToSteps": [
     "Choose a tool card or an app card (or use 'Switch tool' later).",
     "Upload the Source image.",
@@ -260,7 +260,7 @@
     "Mask image upload (Remove Object, instead of painting)",
     "More reference images (models that accept several)",
     "Model choice",
-    "Settings such as aspect ratio, quality, render speed, opacity"
+    "Settings such as aspect ratio, quality, render speed and opacity."
   ],
   "inputDetails": [
     {
@@ -314,7 +314,7 @@
     }
   ],
   "generationModes": [
-    "Single-tool edit with before/after preview",
+    "Single-tool edit with before/after preview.",
     "Chained edits (Use result as new source)",
     "Model-switching within multi-model tools"
   ],
@@ -340,15 +340,15 @@
       "useCase": "Judge exactly what changed."
     }
   ],
-  "modelCapabilities": "Edit Studio uses image-editing models from src/lib/models.js; the plain-English notes below come from src/components/edit/editModels.js. AI Edit (default Seedream 5.0 Edit, described as 'sharp and follows instructions closely. A good default') offers 30 models: ByteDance (Seedream 5.0 Edit, SeedEdit v3 for precise single-instruction edits, Seedream Edit v4 and v4.5), Google (Nano Banana Edit - fast everyday editor that keeps faces consistent; Nano Banana Pro Edit - higher quality, up to 8 images, choose output resolution; Nano Banana 2 Edit - up to 14 reference images and optional Google Search), OpenAI (GPT-4o Edit, GPT-4o Image To Image from up to 5 images, GPT Image 1.5 Edit - best at text and logos inside images), Flux (Kontext Dev - cheapest and keeps the rest of the photo untouched, Kontext Pro, Kontext Max - highest quality, Flux 2 Dev/Flex/Pro, Flux 2 Klein 4B and 9B - small and fast, Flux 3 - Strength setting), Qwen (Qwen Image Edit - very good with text, Edit Plus up to 3 images, Edit 2511), Wan (2.5, 2.6, 3.0), and Reve, Kling O1 Edit Image, Grok Imagine (two models) and Midjourney v7 Image To Image. Upscale: AI Image Upscaler, Topaz Image Upscale (2x, 4x or 8x) and Seedvr2 Image Upscale (up to 8k). Product Shot: AI Product Shot and AI Product Photography. Photo Effects: Image Effects, Nano Banana Effects, Flux Kontext Effects. Change Angle: Qwen Camera Angle. Character & Reference: Ideogram Character, Minimax Image 01 Subject Reference, Midjourney v7 Omni Reference and Style Reference, Vidu Q2 Reference To Image. Single-model tools use dedicated MuAPI tools (AI Object Eraser, AI Background Remover, AI Image Extension, Ideogram v3 Reframe, AI Dress Change, AI Skin Enhancer, AI Color Photo, Add Image Watermark, AI Image Face Swap, AI Ghibli Style). No prices, credit costs or speed numbers for these are stated in the Edit Studio code.",
+  "modelCapabilities": "Edit Studio uses image-editing models from src/lib/models.js. The plain-English notes below come from src/components/edit/editModels.js.\n\nAI Edit (default Seedream 5.0 Edit, described as 'sharp and follows instructions closely. A good default') offers 30 models. ByteDance offers Seedream 5.0 Edit, SeedEdit v3 for precise single-instruction edits, and Seedream Edit v4 and v4.5. Google offers three models. Nano Banana Edit is a fast everyday editor that keeps faces consistent. Nano Banana Pro Edit has higher quality, takes up to 8 images and lets you choose the output resolution. Nano Banana 2 Edit takes up to 14 reference images and has optional Google Search.\n\nOpenAI offers GPT-4o Edit, GPT-4o Image To Image from up to 5 images, and GPT Image 1.5 Edit, which is best at text and logos inside images. Flux offers Kontext Dev, which is the cheapest and keeps the rest of the photo untouched. It also offers Kontext Pro and Kontext Max, which has the highest quality. Other Flux models are Flux 2 Dev/Flex/Pro, Flux 2 Klein 4B and 9B (small and fast), and Flux 3 (with a Strength setting). Qwen offers Qwen Image Edit (very good with text), Edit Plus (up to 3 images) and Edit 2511. Wan offers 2.5, 2.6 and 3.0. The list also includes Reve, Kling O1 Edit Image, Grok Imagine (two models) and Midjourney v7 Image To Image.\n\nThe other tools with a Model dropdown offer these models. Upscale offers AI Image Upscaler, Topaz Image Upscale (2x, 4x or 8x) and Seedvr2 Image Upscale (up to 8k). Product Shot offers AI Product Shot and AI Product Photography. Photo Effects offers Image Effects, Nano Banana Effects and Flux Kontext Effects. Change Angle uses Qwen Camera Angle. Character & Reference offers Ideogram Character, Minimax Image 01 Subject Reference, Midjourney v7 Omni Reference and Style Reference, and Vidu Q2 Reference To Image.\n\nSingle-model tools use dedicated MuAPI tools. These are AI Object Eraser, AI Background Remover, AI Image Extension, Ideogram v3 Reframe, AI Dress Change, AI Skin Enhancer, AI Color Photo, Add Image Watermark, AI Image Face Swap and AI Ghibli Style. No prices, credit costs or speed numbers for these are stated in the Edit Studio code.",
   "outputs": [
-    "An edited image shown in the Preview with a before/after comparison",
-    "A Download link for the result",
+    "An edited image shown in the Preview with a before/after comparison.",
+    "A Download link for the result.",
     "A 'This session' thumbnail strip of your results (after the second result)",
     "The result is also registered in your generation history (Library)"
   ],
   "limitations": [
-    "The 16 AI tools take images only (the upload picker does not accept video or documents; it also opens PSD, TIFF and HEIC picture files from your device); only apps that need a video, such as Video Face Swap or Video Background Remover, show a video upload.",
+    "The 16 AI tools take images only. The upload picker does not accept video or documents, although it also opens PSD, TIFF and HEIC picture files from your device. Only apps that need a video, such as Video Face Swap or Video Background Remover, show a video upload.",
     "There are no separate Inpaint or Relight AI tools; the 16 AI tools are the ones listed.",
     "Each upload is limited to 10MB.",
     "Edits are applied one at a time; the progress bar is an estimate that moves up to about 90% until the result arrives.",
@@ -364,12 +364,12 @@
       "workaround": "Use Video Tools (#/videotools), Video Studio (#/video) or the Timeline editor for video."
     },
     {
-      "limitation": "Remove Object needs a mask",
+      "limitation": "Remove Object needs a mask.",
       "impact": "Clicking Apply Edit without painting or uploading a mask shows an error.",
       "workaround": "Paint over the object with the Brush, or upload a white-on-black mask."
     },
     {
-      "limitation": "Result quality depends on the model",
+      "limitation": "Result quality depends on the model.",
       "impact": "Different models change different amounts of the photo.",
       "workaround": "Try another model in the Model dropdown or use Generate Again."
     }
@@ -396,7 +396,7 @@
       ]
     },
     {
-      "issue": "Edit changed more than I wanted",
+      "issue": "Edit changed more than I wanted.",
       "steps": [
         "Switch to a model noted for leaving the rest of the photo alone, such as Flux Kontext Dev or SeedEdit v3.",
         "Make the prompt more specific about the one thing to change.",
@@ -412,7 +412,7 @@
       ]
     },
     {
-      "issue": "Result is not what the tool says it does",
+      "issue": "Result is not what the tool says it does.",
       "steps": [
         "Confirm you opened the right tool (see the title above the form).",
         "Use the 'Switch tool' dropdown if needed.",
@@ -422,22 +422,22 @@
   ],
   "commonProblems": [
     {
-      "problem": "Apply Edit shows a validation message in red",
+      "problem": "Apply Edit shows a validation message in red.",
       "whyItHappens": "A required input is missing.",
       "howToFix": "Read the message: it names the missing item (source image, mask, outfit, face, logo or prompt)."
     },
     {
-      "problem": "Face Swap changes the wrong face",
+      "problem": "Face Swap changes the wrong face.",
       "whyItHappens": "The photo has several faces.",
       "howToFix": "Change Target Face Index (0 to 10) in Settings and try again."
     },
     {
-      "problem": "Watermark is too strong or too big",
+      "problem": "Watermark is too strong or too big.",
       "whyItHappens": "Defaults are Opacity 70% and Size 20%.",
       "howToFix": "Lower Opacity or Size and apply again."
     },
     {
-      "problem": "Background removal edges look rough",
+      "problem": "Background removal edges look rough.",
       "whyItHappens": "Subject and background are too similar.",
       "howToFix": "Use a photo with clearer separation or clean up with Remove Object."
     }
@@ -485,7 +485,7 @@
       "description": "Remove backgrounds and place products in lifestyle scenes.",
       "steps": [
         "Remove Background",
-        "Product Shot with a scene description",
+        "Product Shot with a scene description.",
         "Download"
       ],
       "expectedOutput": "A polished product image."
@@ -494,7 +494,7 @@
       "title": "Photo restoration and fun",
       "description": "Colorize old photos, retouch skin or apply a Ghibli or figurine look.",
       "steps": [
-        "Open Colorize, Enhance Skin, Ghibli Style or Photo Effects",
+        "Open Colorize, Enhance Skin, Ghibli Style or Photo Effects.",
         "Upload the photo",
         "Apply Edit"
       ],
@@ -505,7 +505,7 @@
       "description": "Show a person in a different outfit.",
       "steps": [
         "Open Change Dress",
-        "Upload the person and the outfit image",
+        "Upload the person and the outfit image.",
         "Apply Edit"
       ],
       "expectedOutput": "The person wearing the new outfit."
@@ -558,11 +558,11 @@
     },
     {
       "question": "What does Apply LUT / Look do?",
-      "answer": "It gives a photo a colour look. Pick one of 8 built-in looks (Teal & orange, Bleach bypass, Warm film, Cool matte, Faded black, High-contrast B&W, Cross-process, Sepia) or choose 'My own LUT (.cube file)' and pick a .cube file from your computer, then set Strength (0-100%) to mix the look with the original. 1D and 3D .cube LUTs work (including DOMAIN_MIN/DOMAIN_MAX). Other kinds of LUT are refused with a message saying what is not supported. It runs on your device."
+      "answer": "It gives a photo a color look. Pick one of 8 built-in looks: Teal & orange, Bleach bypass, Warm film, Cool matte, Faded black, High-contrast B&W, Cross-process or Sepia. Or choose 'My own LUT (.cube file)' and pick a .cube file from your computer. Then set Strength (0-100%) to mix the look with the original.\n\n1D and 3D .cube LUTs work, including DOMAIN_MIN/DOMAIN_MAX. Other kinds of LUT are refused with a message saying what is not supported. It runs on your device."
     },
     {
       "question": "Which LUT files can I load?",
-      "answer": "Text .cube files with a LUT_1D_SIZE or a LUT_3D_SIZE line (up to 129 points per side for 3D). A file with both a 1D and a 3D table, a LUT_2D_SIZE file, a file whose number of entries does not match its size, or a non-.cube file shows an error that says what is wrong."
+      "answer": "Text .cube files with a LUT_1D_SIZE or a LUT_3D_SIZE line work, with up to 129 points per side for 3D. Some files show an error that says what is wrong. These are a file with both a 1D and a 3D table, a LUT_2D_SIZE file, a file whose number of entries does not match its size, and a non-.cube file."
     }
   ],
   "glossary": {
@@ -573,7 +573,7 @@
     "Reference image": "A photo the AI should keep a person, product or style from.",
     "Before / After": "The original photo and the edited result shown for comparison.",
     "Model": "The AI engine that performs the edit.",
-    "LUT": "A look-up table that maps every colour to a new colour; a .cube file is the common text format for it.",
+    "LUT": "A look-up table that maps every color to a new color. A .cube file is the common text format for it.",
     "EXIF": "Hidden information stored inside a photo file: camera model, date taken, GPS position and more."
   },
   "tips": [
@@ -602,7 +602,7 @@
   "relatedStudioGuidance": [
     {
       "studio": "image",
-      "relationship": "Create or transform images with a prompt",
+      "relationship": "Create or transform images with a prompt.",
       "whenToMove": "When you want a brand-new image or free-form image-to-image with many models.",
       "why": "Image Studio has the full model picker and prompt bar."
     },
