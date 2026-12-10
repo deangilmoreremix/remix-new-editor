@@ -34,4 +34,4 @@ The `personalization_bulk_approvals` migration, and a signed-in account. No AI c
 ## How to test
 Approve two businesses on one device, open the same account on another: both show "Approved". Approve a different plan on the second device, then change the first from its old copy: a conflict appears and neither version is lost.
 
-Status: built, unit-tested, and the SQL checked on a local Postgres (26 assertions). Not applied to the live database and not run in a browser with two real sessions.
+Status: built, unit-tested, and the SQL checked on a local Postgres (26 assertions). Applied to the live database on 2026-12-11 (RLS on, no direct grants to the browser roles, three functions callable by the service role only). Not run in a browser with two real sessions.

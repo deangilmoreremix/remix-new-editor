@@ -1,7 +1,7 @@
 -- Bulk personalization approvals, server side: what a person decided for each business in a bulk run (the photos they
 -- swapped, the plan they approved) so it follows them across devices and tabs instead of living in one browser.
 --
--- NOT APPLIED. Drafted for owner approval; apply it with the Supabase tool or the CLI, then deploy the route.
+-- APPLIED to the live Supabase project on 2026-12-11 with the owner's approval. Deploy the route to use it.
 --
 -- Same ownership model as personalization_business_profiles (20261210000100): Clerk user id as text, RLS keyed on the
 -- app.clerk_user_id GUC (fail-closed for direct browser access), and SECURITY DEFINER RPCs that set the GUC in the
