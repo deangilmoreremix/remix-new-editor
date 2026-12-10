@@ -74,3 +74,13 @@ describe('BusinessProfilePanel completeness', () => {
     expect(screen.getByTestId('discovery-completeness').textContent).toMatch(/Products/)
   })
 })
+
+describe('BusinessProfilePanel reviews', () => {
+  afterEach(cleanup)
+  it('shows a review with its rating and the site’s own average with its source', () => {
+    const p = { testimonials: [{ text: 'Great espresso', author: 'Ana', kind: 'review', rating: 5, source_url: 'https://cafe.test/' }], rating_summary: { value: 4.6, count: 128, best: 5, source_url: 'https://cafe.test/' } }
+    render(<BusinessProfilePanel profile={p as never} onApply={() => {}} colors={colors} />)
+    expect(screen.getByText(/published review, rated 5/)).toBeTruthy()
+    expect(screen.getByTestId('rating-summary').textContent).toMatch(/4\.6 out of 5 from 128 reviews/)
+  })
+})

@@ -22,7 +22,9 @@ export interface ProfileProduct extends NamedItem, Sourcing {
 }
 export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
 export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
-export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string> }
+export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string>; /** Only when the page marked it up as a rated Review. */ rating?: Maybe<number>; kind?: Maybe<'review'> }
+/** The average the site itself publishes. Copied, never computed here. */
+export interface ProfileRatingSummary extends Sourcing { value: number; count?: Maybe<number>; best?: Maybe<number> }
 export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }
 export interface ProfileFaq extends Sourcing { question: string; answer: string }
 export interface ProfileEvent extends Sourcing { name: string; start_date?: Maybe<string>; end_date?: Maybe<string>; location?: Maybe<string>; url?: Maybe<string> }
@@ -41,6 +43,7 @@ export interface BeamBusinessProfile {
   offers?: Maybe<ProfileOffer[]>
   ctas?: Maybe<ProfileCta[]>
   testimonials?: Maybe<ProfileTestimonial[]>
+  rating_summary?: Maybe<ProfileRatingSummary>
   selling_points?: Maybe<ProfileSellingPoint[]>
   faqs?: Maybe<ProfileFaq[]>
   events?: Maybe<ProfileEvent[]>

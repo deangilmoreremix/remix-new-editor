@@ -43,3 +43,12 @@ describe('savedProfile', () => {
     expect(diffProfiles(profile, profile)).toEqual([])
   })
 })
+
+describe('sanitizeProfile rating summary', () => {
+  it('keeps a published average with a source and drops one without', async () => {
+    const { sanitizeProfile } = await import('../savedProfile')
+    expect(sanitizeProfile({ rating_summary: { value: 4.5, source_url: 'https://a.test/' } })?.rating_summary?.value).toBe(4.5)
+    expect(sanitizeProfile({ rating_summary: { value: 4.5 } })?.rating_summary).toBeUndefined()
+    expect(sanitizeProfile({ rating_summary: { value: 'lots', source_url: 'https://a.test/' } })?.rating_summary).toBeUndefined()
+  })
+})

@@ -163,9 +163,15 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, colors }
       </Section>
       <Section title="Customer quotes" count={(profile.testimonials ?? []).length}>
         {(profile.testimonials ?? []).slice(0, 5).map((t, i) => (
-          <Row key={`t${i}`} id={`t${i}`} label={`“${t.text}”${t.author ? ` — ${t.author}` : ''}`} src={t} note="get permission before using a customer's words" />
+          <Row key={`t${i}`} id={`t${i}`} label={`“${t.text}”${t.author ? ` — ${t.author}` : ''}`} src={t} note={`${t.kind === 'review' ? `published review${typeof t.rating === 'number' ? `, rated ${t.rating}` : ''}; ` : ''}get permission before using a customer's words`} />
         ))}
       </Section>
+      {profile.rating_summary && (
+        <p data-testid="rating-summary" style={{ margin: '6px 0 0', fontSize: 11 }}>
+          The site publishes an average rating of <strong>{profile.rating_summary.value}{profile.rating_summary.best ? ` out of ${profile.rating_summary.best}` : ''}</strong>
+          {profile.rating_summary.count ? ` from ${profile.rating_summary.count} reviews` : ''} <Source s={profile.rating_summary} color={colors.cyan} />. Quote it only as the site states it.
+        </p>
+      )}
       <Section title="Locations" count={(profile.locations ?? []).length}>
         {(profile.locations ?? []).slice(0, 10).map((l, i) => (
           <Row key={`l${i}`} id={`l${i}`} label={[l.name, l.address].filter(Boolean).join(' — ')} src={l} item={{ kind: 'location', fact: l }} note={(profile.locations ?? []).length > 1 ? 'pick the branch this video is for' : undefined} />

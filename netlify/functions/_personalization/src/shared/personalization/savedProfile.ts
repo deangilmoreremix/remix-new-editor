@@ -51,6 +51,9 @@ export function sanitizeProfile(input: unknown): BeamBusinessProfile | null {
       : []
   }
   if (Array.isArray(p.videos)) out.videos = p.videos.filter(isHttp).slice(0, MAX_PER_SECTION)
+  // A published average needs a real number and a source page, or it is dropped.
+  const rs = p.rating_summary as { value?: unknown; source_url?: unknown } | null | undefined
+  if (rs != null && !(typeof rs === 'object' && typeof rs.value === 'number' && Number.isFinite(rs.value) && isHttp(rs.source_url))) delete out.rating_summary
   return out as BeamBusinessProfile
 }
 
