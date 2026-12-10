@@ -4,13 +4,13 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 
-const ws = vi.hoisted(() => ({ tl: { id: 't', duration: 0, tracks: [{ id: 'tv', kind: 'video' }], clips: [] as unknown[] }, assets: [] as unknown[], overlays: [] as unknown[] }));
+const ws = vi.hoisted(() => ({ none: false, tl: { id: 't', duration: 0, tracks: [{ id: 'tv', kind: 'video' }], clips: [] as unknown[] }, assets: [] as unknown[], overlays: [] as unknown[] }));
 const net = vi.hoisted(() => ({
   publishVideo: vi.fn(async (_c: unknown, p: { id: string }) => ({ id: p.id, title: 'T', published: true, view_count: 0 })),
   uploadLocalMedia: vi.fn(async () => {}),
 }));
 vi.mock('@cinegen/components/workspace/workspace-shell', () => ({
-  useWorkspace: () => ({ state: { timelines: [ws.tl], activeTimelineId: 't', assets: ws.assets, overlays: ws.overlays }, projectId: 'p1' }),
+  useWorkspace: () => ({ state: { timelines: ws.none ? [] : [ws.tl], activeTimelineId: 't', assets: ws.assets, overlays: ws.overlays }, projectId: 'p1' }),
 }));
 vi.mock('../../lib/guestIdentity.js', () => ({ getGuestOwnerClient: vi.fn(async () => ({ who: 'guest' })), hasGuestIdentity: vi.fn(() => false), claimGuestContent: vi.fn() }));
 vi.mock('../../lib/hybrid-supabase.js', () => ({ supabase: {}, uploadFileToStorage: vi.fn() }));
@@ -32,7 +32,7 @@ import { buildPublishState, publishHasContent } from '@cinegen/lib/leads/publish
 const clip = { id: 'c1', trackId: 'tv', assetId: 'a1', startTime: 0, trimStart: 0, speed: 1, volume: 1, duration: 3, trimEnd: 0 };
 const asset = { id: 'a1', type: 'video', url: 'https://cdn.test/a.mp4' };
 
-beforeEach(() => { localStorage.clear(); ws.tl.clips = []; ws.assets = []; ws.overlays = []; net.publishVideo.mockClear(); net.uploadLocalMedia.mockClear(); });
+beforeEach(() => { ws.none = false; localStorage.clear(); ws.tl.clips = []; ws.assets = []; ws.overlays = []; net.publishVideo.mockClear(); net.uploadLocalMedia.mockClear(); });
 afterEach(() => cleanup());
 
 describe('publishHasContent', () => {
@@ -52,6 +52,14 @@ describe('publishHasContent', () => {
 });
 
 describe('Publish video on an empty timeline', () => {
+  it('shows the same plain message when the project has no timeline at all', async () => {
+    ws.none = true;
+    const { result } = renderHook(() => usePublished());
+    await act(async () => { expect(await result.current.publish('None')).toBe(false); });
+    expect(result.current.error).toBe('Add a clip to the timeline before publishing.');
+    expect(net.uploadLocalMedia).not.toHaveBeenCalled();
+    expect(net.publishVideo).not.toHaveBeenCalled();
+  });
   it('shows "Add a clip" and writes nothing', async () => {
     const { result } = renderHook(() => usePublished());
     await act(async () => { expect(await result.current.publish('Empty')).toBe(false); });

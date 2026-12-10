@@ -96,6 +96,8 @@ export function usePublished() {
   const publish = (title: string) => run(async () => {
     const c = await getClient();
     const { tl: t, state: s } = latest.current;
+    // A project with no timeline at all has nothing to play either.
+    if (!t) throw new Error('Add a clip to the timeline before publishing.');
     const built = buildPublishState(t, s.assets, s.overlays ?? [], title);
     // Nothing to play: publishing would hand out a link to a blank video.
     if (!publishHasContent(built)) throw new Error('Add a clip to the timeline before publishing.');
