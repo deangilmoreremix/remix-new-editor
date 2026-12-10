@@ -56,7 +56,8 @@
     "Spoken lines from the business facts, added to the audio mix as a voiceover, plus an optional lip-sync step that uses MuAPI credits and only starts after you confirm",
     "Bulk campaigns of 30, 100, 250 or 500 businesses with a server queue, per-business photo picks, readiness, review, retry and approvals that follow your account across devices",
     "Source video picker in Advanced mode, the same one as Simple mode, with a notice of which of your choices a newly chosen video cannot show",
-    "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos"
+    "Recommended videos for the business: ranked existing demos with the reason, from the exact niche down to general-purpose business videos",
+    "Dub the chosen video into another language (178 languages) with the provider's translate model: speech translated, voice cloned and lips matched, only after a cost note and a confirmation, with Undo"
   ],
   "featureExplanations": [
     {
@@ -244,7 +245,7 @@
       "explanation": "After a spoken line is in the audio mix, 'Match lips to this speech' sends the speech and your hosted video to the premium lip-sync model on your MuAPI account and brings the result back into the preview with an undo.",
       "whyToUse": "Makes the speaker's lips follow the personalized audio.",
       "inputRequired": "A voiceover in the audio mix, a video at a public https address, and your MuAPI key.",
-      "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into other languages is not offered."
+      "restrictions": "Uses credits and uploads the speech audio (a copy is kept in the Asset Library). Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Dubbing into another language is a separate step (see 'Dub the video into another language')."
     },
     {
       "feature": "Bulk campaigns and approvals",
@@ -252,6 +253,13 @@
       "whyToUse": "Prepares many businesses from one source video without opening each one.",
       "inputRequired": "A list of businesses with websites and a signed-in account.",
       "restrictions": "Preparing does not generate any paid video or send any message. The sizes are limits, not measured speeds."
+    },
+    {
+      "feature": "Dub the video into another language",
+      "explanation": "'Dub this video into another language' sends your hosted video to the premium translate model on your MuAPI account. It translates the speech, clones the voice and matches the lips in one step, and the dubbed video replaces the one in the preview with an Undo.",
+      "whyToUse": "Reach customers in their own language without re-recording the video.",
+      "inputRequired": "A video at a public https address (up to 120 seconds), a language from the list, and your MuAPI key.",
+      "restrictions": "Uses credits; the note shows the provider's estimate when it has one and never an invented price. Nothing starts until you tick the confirmation and press Start. Stop waiting cannot recall a job the provider already accepted. Check names, numbers and pronunciation before you approve it. Not yet run against the real provider."
     }
   ],
   "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself. 6. Under Personalization choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",

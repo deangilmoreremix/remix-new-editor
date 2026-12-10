@@ -41,7 +41,7 @@ import durable_checkpoint
 # (`--env WORKER_BUILD_SHA=$(git rev-parse HEAD)`), so a later check can tell which commit is actually running.
 WORKER_VERSION = "2026.12.10"
 # What this worker returns beyond the first version. A client or a deploy check can look for these to know it is current.
-WORKER_FEATURES = ("usage", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit")
+WORKER_FEATURES = ("usage", "compute_budget", "faqs", "events", "rating_summary", "asset_subtype", "catalog_detail", "adaptive_elements", "concurrency_gate", "job_time_limit")
 
 
 def _stamp() -> dict:
@@ -107,6 +107,38 @@ def max_job_seconds() -> float:
 USAGE: dict[str, float] = {"jobs_started": 0, "jobs_finished": 0, "jobs_timed_out": 0, "pages_crawled": 0, "busy_seconds": 0.0}
 
 
+def _env_float(name: str) -> float:
+    try:
+        return max(0.0, float(os.environ.get(name, "0") or 0))
+    except ValueError:
+        return 0.0
+
+
+def busy_seconds_now() -> float:
+    """Time held by finished crawls plus the time the running ones have used so far."""
+    running = sum(max(0.0, time.time() - float(j.get("created_at", time.time()))) for j in JOBS.values() if j.get("status") in ("pending", "running"))
+    return float(USAGE["busy_seconds"]) + running
+
+
+def budget_state() -> dict:
+    """The compute cap, from SCRAPLING_BUSY_SECONDS_BUDGET (0 or unset = no cap). It guards against runaway use of this worker process;
+    it resets when the worker scales to zero, so the app's own limits and the Beam dashboard stay the source of truth for money.
+    A cost figure appears only when the operator sets SCRAPLING_COST_PER_BUSY_SECOND: no price is assumed."""
+    budget = _env_float("SCRAPLING_BUSY_SECONDS_BUDGET")
+    spent = busy_seconds_now()
+    rate = _env_float("SCRAPLING_COST_PER_BUSY_SECOND")
+    out: dict = {
+        "busy_seconds_total": round(spent, 1),
+        "budget_seconds": budget or None,
+        "budget_remaining_seconds": round(max(0.0, budget - spent), 1) if budget else None,
+        "budget_exhausted": bool(budget and spent >= budget),
+    }
+    if rate:
+        out["estimated_cost"] = round(spent * rate, 4)
+        out["cost_basis"] = "busy seconds x the rate this deployment was configured with; an estimate, not a bill"
+    return out
+
+
 def active_jobs() -> int:
     return sum(1 for j in JOBS.values() if j.get("status") in ("pending", "running"))
 
@@ -133,7 +165,7 @@ async def health():
 
 @app.get("/usage", dependencies=[Depends(require_service_token)])
 async def usage():
-    return {**USAGE, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs(), "max_job_seconds": max_job_seconds()}
+    return {**USAGE, "active_jobs": active_jobs(), "max_concurrent_jobs": max_concurrent_jobs(), "max_job_seconds": max_job_seconds(), **budget_state()}
 
 
 @app.post("/discover", dependencies=[Depends(require_service_token)])
@@ -154,6 +186,13 @@ async def discover(req: DiscoverAssetsRequest):
             status=existing["status"],
             result=existing.get("result"),
             error=existing.get("error"),
+        )
+
+    if budget_state()["budget_exhausted"]:
+        raise HTTPException(
+            status_code=429,
+            detail="The compute budget for this worker is used up. Try again after it scales down and restarts, or raise SCRAPLING_BUSY_SECONDS_BUDGET.",
+            headers={"Retry-After": "300"},
         )
 
     if active_jobs() >= max_concurrent_jobs():
@@ -328,6 +367,7 @@ async def _run_crawl(job_id: str, website_url: str) -> None:
         job["error"] = str(exc)
     finally:
         USAGE["jobs_finished"] += 1
+        job["busy_seconds"] = round(time.monotonic() - start, 1)
         USAGE["busy_seconds"] = round(USAGE["busy_seconds"] + (time.monotonic() - start), 1)
         USAGE["pages_crawled"] += int(job.get("pages_completed") or 0)
         CRAWLERS.pop(job_id, None)

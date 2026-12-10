@@ -29,7 +29,7 @@ It uses credits on your MuAPI account; the provider sets the price and no price 
 If the speech is longer than the video it says so, because only the part that fits can be matched.
 
 ## Limits
-"Stop waiting" stops this page waiting; a job the provider already accepted may still finish and be charged. Only video-to-video models are offered here. Dubbing into another language is not offered: the local voices are English only. The synthetic voice is not a clone of anyone.
+"Stop waiting" stops this page waiting; a job the provider already accepted may still finish and be charged. Only video-to-video models are offered here. Dubbing into another language is a separate step below this one (see "Dub the video into another language"): the local voices are English only. The synthetic voice is not a clone of anyone.
 
 ## How to test
 With a hosted video chosen and a previewed line, open the panel, confirm and press Start; the preview should show the new video. Press "Use the original video" to go back.

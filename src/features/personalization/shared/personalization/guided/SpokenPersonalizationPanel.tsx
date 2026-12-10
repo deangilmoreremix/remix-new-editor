@@ -9,6 +9,7 @@ import { discoveredVariables } from '../profileSuggestions'
 import { suggestSpeechScripts } from '../speechScripts'
 import { usePlanTone } from '../planUiStore'
 import { LipSyncFromMix } from './LipSyncFromMix'
+import { DubPanel } from './DubPanel'
 
 export { CURRENT_BUSINESS_ID, type SpeechRequest } from './useSpokenLine'
 
@@ -81,6 +82,7 @@ export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpe
             {status && <div role="status" data-testid="spoken-status" style={hintStyle}>{status}</div>}
           </div>
           <LipSyncFromMix />
+          <DubPanel />
           <TranscriptVariableEditor profile={profile} />
         </div>
       )}
