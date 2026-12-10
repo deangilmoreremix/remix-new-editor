@@ -84,9 +84,10 @@ export async function mountOnboardingPage(host, { redo = false } = {}) {
     },
     // The person left early (the Academy button): remember it, then open where they asked to go.
     onDismiss: async (a, destination) => {
-      track('leave', { props: { to: destination === 'academy' ? 'academy' : 'image', atStep: a.step } });
+      track('leave', { props: { to: destination === 'academy' ? 'academy' : destination === 'close' ? 'close' : 'image', atStep: a.step } });
       await Promise.all([flush(a), flushEvents()]);
-      leaveTo(destination || SKIP_DEST);
+      // The X goes back to the page they were opening (else the default); it comes back next session until finished.
+      leaveTo(destination === 'close' ? (takeReturnRoute() || SKIP_DEST) : (destination || SKIP_DEST));
     },
   });
 }

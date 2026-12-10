@@ -120,6 +120,7 @@ Aliases and redirects for pages that are in the menus. Pages that no menu leads 
 | #/smart-video-studio | The side-menu entry "Smart Video Studio"; its guide is SmartVid Studio (#/muapi-studio) | /studios/smartvid-studio |
 | #/video-agent-studio | Alias of Animation Agent | /studios/video-agent |
 | #/zackd-studio | Alias of Zack D Studio | /studios/zack-d-studio |
+| /outcomes | Public "Pick your outcome" page: goals such as selling a product with video or building an AI influencer, each linking to its studio guides (prerendered, in the sitemap; header link "Outcomes") | /outcomes/ |
 | #/timeline-classic | Redirects to the Timeline Editor (CineGen) | /studios/timeline-editor |
 | #/campaign-page | Saved-campaign view of Campaign Studio (covered in its guide) | /studios/campaign-studio |
 | #/brand-photo-studio | Alias of Photo Studio | /studios/photo-studio |

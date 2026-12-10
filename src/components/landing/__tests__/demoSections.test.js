@@ -1,6 +1,8 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { createDemoPlayer, tourFor, reelFor, formatDuration } from '../common/demoPlayer.js';
+import { createDemoPlayer, tourFor, reelFor, promoFor, formatDuration } from '../common/demoPlayer.js';
+import PROMOS from '../../../data/promoVideos.json';
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
+import { PromoVideosSection } from '../sections/PromoVideosSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
 import { StudioGuidesSection } from '../sections/StudioGuidesSection.jsx';
 import { HookSection } from '../sections/HookSection.jsx';
@@ -35,6 +37,25 @@ describe('demo player', () => {
   it('builds tour URLs and returns null for a studio with no tour', () => {
     expect(tourFor('cinema-studio').mp4).toMatch(/\/cinema-studio\/tour\.mp4$/);
     expect(tourFor('nope')).toBeNull();
+  });
+});
+
+describe('promo videos', () => {
+  it('Promo Videos shows one click-to-play card per offer with a guide link, no video loaded yet', () => {
+    const s = PromoVideosSection();
+    expect(s.id).toBe('promo-videos');
+    const cards = [...s.querySelectorAll('[data-promo]')].map((c) => c.getAttribute('data-promo'));
+    expect(cards).toEqual(['smartwarmupai', 'video-outreach', 'smart-video-viral']);
+    expect(s.querySelectorAll('[data-demo-player]').length).toBe(3);
+    expect(s.querySelector('video')).toBeNull();
+    expect(s.querySelector('a[href="/studios/video-outreach/"]')).not.toBeNull();
+    expect(s.textContent).not.toMatch(/\$\d/);
+  });
+
+  it('Product Demo also offers the full narrated platform tour', () => {
+    const s = ProductDemoSection();
+    expect(s.querySelectorAll('[data-demo-player]').length).toBe(2);
+    expect(s.querySelector('[data-full-tour]').textContent).toMatch(/full tour/i);
   });
 });
 
@@ -94,6 +115,42 @@ describe('landing demo sections', () => {
     const v = s.querySelector('[data-demo-player] video');
     expect(v.getAttribute('src')).toMatch(/\/tour\.mp4$/);
     expect(v.querySelector('track[kind="captions"]')).not.toBeNull();
+  });
+
+  it('builds promo URLs and returns null for a studio with no promo', () => {
+    expect(promoFor('smartwarmupai').mp4).toBe('/promo-videos/smartwarmupai-promo.mp4');
+    expect(promoFor('video-outreach').seconds).toBe(52);
+    expect(promoFor('cinema-studio')).toBeNull();
+  });
+
+  it('every promo studio has a guide and a tour, so it can reach the Studio Demos stage', () => {
+    const slugs = new Set(GUIDE_INDEX.flatMap((c) => c.guides.map((g) => g.slug)));
+    Object.keys(PROMOS.studios).forEach((slug) => {
+      expect(slugs.has(slug), `${slug} guide`).toBe(true);
+      expect(tourFor(slug), `${slug} tour`).not.toBeNull();
+    });
+  });
+
+  it('Studio Demos offers a click-to-play Promo video for the three promo studios only', () => {
+    const s = StudioDemosSection();
+    s.querySelector('[data-demo-tab="all"]').click();
+    const promoBtn = s.querySelector('[data-demo-mode-btn="promo"]');
+    // A studio without a promo does not offer it.
+    s.querySelector('[data-demo-slug="cinema-studio"]').click();
+    expect(promoBtn.hidden).toBe(true);
+    // A promo studio does, and nothing downloads until play is pressed.
+    s.querySelector('[data-demo-slug="video-outreach"]').click();
+    expect(promoBtn.hidden).toBe(false);
+    promoBtn.click();
+    expect(promoBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(s.querySelector('[data-demo-player] video')).toBeNull();
+    s.querySelector('[data-demo-player] button').click();
+    const v = s.querySelector('[data-demo-player] video');
+    expect(v.getAttribute('src')).toBe(PROMOS.studios['video-outreach'].src);
+    // Picking a studio with no promo falls back to the reel or tour.
+    s.querySelector('[data-demo-slug="cinema-studio"]').click();
+    s.querySelector('[data-demo-player] button').click();
+    expect(s.querySelector('[data-demo-player] video').getAttribute('src')).not.toMatch(/promo-videos/);
   });
 
   it('Studio Demos makes every tour reachable through the All and category tabs', () => {

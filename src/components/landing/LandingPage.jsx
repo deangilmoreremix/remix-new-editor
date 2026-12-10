@@ -194,6 +194,7 @@ export default async function LandingPage() {
     const freeStyles = createLazySection(() => import('./sections/FreeStylesSection.jsx'), 'free-styles', {}, 9);
     // NEW: product demo + studio demos (click-to-play, additive).
     const productDemo = createLazySection(() => import('./sections/ProductDemoSection.jsx'), 'product-demo', {}, 1);
+    const promoVideos = createLazySection(() => import('./sections/PromoVideosSection.jsx'), 'promo-videos', {}, 3);
     const studioDemos = createLazySection(() => import('./sections/StudioDemosSection.jsx'), 'studio-demos', {}, 3);
     // Timeline Editor feature demos: one clip per feature with the guide's explanation (same look as the studio demos).
     const timelineDemos = createLazySection(() => import('./sections/TimelineEditorShowcase.jsx'), 'timeline-editor-demos', {}, 2);
@@ -206,6 +207,7 @@ export default async function LandingPage() {
     container.appendChild(freeStyles); // what the Personalization modal can mix, rendered free in the browser
     container.appendChild(productDemo);     // NEW
     container.appendChild(timelineDemos);   // NEW: Timeline Editor feature demos, right after the product demo
+    container.appendChild(promoVideos);     // NEW
     container.appendChild(aiWorkflow);      // NEW
     container.appendChild(sixEngines);
     container.appendChild(appsGrid);

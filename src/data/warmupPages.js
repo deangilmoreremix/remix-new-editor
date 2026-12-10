@@ -4,6 +4,8 @@
 // Copy is written for SmartWarmupAI and only claims what the studio does (see src/data/askKb/smartwarmupai.json):
 // warmup never guarantees inbox placement, and the pages must not promise anything about demo or sandbox behavior.
 
+import { DEPTH } from './warmupDepth.js';
+
 export const WARMUP_BASE = '/email-warmup';
 export const STUDIO_PATH = '/smartwarmupai';
 export const PRODUCT = 'SmartWarmupAI';
@@ -14,7 +16,7 @@ const SHOT = (name) => `/email-warmup/img/${name}.webp`;
  *   faq:{q:string, a:string}[] }} WarmupPage */
 
 /** @type {WarmupPage[]} */
-export const WARMUP_PAGES = [
+const SHORT_PAGES = [
   {
     slug: 'warmup',
     nav: 'Warmup',
@@ -406,6 +408,8 @@ export const WARMUP_PAGES = [
     faq: [{ q: 'How big should the first batch be?', a: 'Start small, check replies and placement, then widen the list.' }],
   },
 ];
+
+export const WARMUP_PAGES = SHORT_PAGES.map((p) => ({ ...p, ...(DEPTH[p.slug] ?? { sections: [] }) }));
 
 export const PRODUCT_PAGES = WARMUP_PAGES.filter((p) => p.group !== 'use-case');
 export const USE_CASE_PAGES = WARMUP_PAGES.filter((p) => p.group === 'use-case');

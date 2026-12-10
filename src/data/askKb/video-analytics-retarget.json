@@ -292,7 +292,7 @@
         "Publish the video and map the pricing section as pricing.",
         "Share the link.",
         "When the Retarget tab shows Pricing explained, read the Observed line.",
-        "Press Create follow-up to start a follow-up project."
+        "Press Create follow-up to start a follow-up project. In the CineGen editor it keeps only the sections you mapped to that interest (the whole video if none are mapped), adds a call-to-action card for the suggested purpose, and leaves the suggested message as a marker at the start of the timeline."
       ]
     },
     {

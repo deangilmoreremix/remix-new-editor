@@ -192,6 +192,11 @@ try {
     mountLegalPage(app, legalPath);
     return;
   }
+  if (legalPath === 'outcomes') {
+    const { mountOutcomesPage } = await import('./components/guides/mountOutcomesPage.js');
+    mountOutcomesPage(app);
+    return;
+  }
   const guidePath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
   if (guidePath === 'studios' || /^studios\/[a-z0-9-]+$/.test(guidePath)) {
     const { mountGuidePage } = await import('./components/guides/mountGuidePage.js');

@@ -49,6 +49,7 @@ function navigateOrReload(route, params = {}) {
 // adds the small "New" pill on the landing page header.
 const NAV_ITEMS = [
   { label: 'Guides',        href: '/studios/' },
+  { label: 'Outcomes', href: '/outcomes/' },
   { label: 'Explore',       route: 'explore' },
   { label: 'Image',         route: 'image' },
   { label: 'Video',         route: 'video' },

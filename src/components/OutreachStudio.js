@@ -34,6 +34,7 @@ import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js'
 import { createResearchPanel } from './outreach/ResearchPanel.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
+import { createStudioPromoButton } from './studio/studioPromoButton.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
@@ -3924,6 +3925,7 @@ export function OutreachStudio() {
       pill.addEventListener('click', () => goStep(n, '', { animate: true }));
       stepper.appendChild(pill);
     });
+    { const promoBtn = createStudioPromoButton({ studioId: 'video-outreach' }); if (promoBtn) stepper.appendChild(promoBtn); }
     stepper.appendChild(videoPagesBtn);
     // Available for live calls: shown once a campaign lets prospects call (Page step → Talk live).
     if (liveCallSupported() && (draft.cta?.live || liveList().length)) {
