@@ -48,6 +48,12 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
   const [done, setDone] = useState<{ url: string } | null>(null)
   const original = useRef<typeof previewVideo>(null)
   const abort = useRef<AbortController | null>(null)
+  // The video that is chosen right now, and whether this panel is still on screen. A result for a video that has since been
+  // replaced (or that arrives after the person left this step) must never overwrite the newer choice.
+  const currentUrl = useRef<string | undefined>(previewVideo?.url)
+  currentUrl.current = previewVideo?.url
+  const mounted = useRef(true)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; abort.current?.abort() } }, [])
 
   useEffect(() => {
     if (!open || models.length > 0) return
@@ -70,10 +76,13 @@ export function LipSyncPanel({ audio, sampleAudio, stale, speechSec, videoSec, d
     try {
       const d = deps ?? await loadDeps()
       const r = await runLipSync(d, { apiKey, audio, videoUrl: previewVideo.url, model, resolution, signal: ctl.signal, onStage: setStage })
+      if (!mounted.current) return
+      if (currentUrl.current !== before.url) { setError('The video was changed while the lips were being matched, so that result was not applied. Start again on the video you want.'); return }
       original.current = before
       setPreviewVideo?.({ url: r.url, poster: null, title: `Lip-synced: ${before.title}`, kind: 'uploaded' })
       setDone({ url: r.url })
     } catch (e) {
+      if (!mounted.current) return
       if (e instanceof LipSyncCancelled) setError('Stopped waiting. The provider may still finish a job it already accepted.')
       else setError(e instanceof Error ? e.message : String(e))
     } finally { setStage(null); abort.current = null }

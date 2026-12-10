@@ -147,12 +147,22 @@ export function canReuse(existing: ExistingProfileRow | null, depth: CampaignDep
 }
 
 /** Saves a finished profile as the user's saved business (updating theirs for the same website, else creating one). */
+/** The user already keeps the most saved businesses allowed (200); a new one cannot be added until some are removed. */
+class SavedLimitError extends Error {}
+const SAVED_BUSINESS_LIMIT = 200
+
 async function saveProfile(deps: DrainDeps, item: QueueItem, profile: unknown, rawAssets?: unknown): Promise<boolean> {
   // The photos this website published, kept as small references so a later plan can pick them without a new crawl.
   const found = (Array.isArray(rawAssets) ? rawAssets : []).map((a) => normalizeBeamAsset(a as never)).filter((a): a is NonNullable<typeof a> => a !== null)
   const snap = snapshotProfile(profile as never, item.depth, item.website, deps.now(), refsFromAssets(found))
   if (!snap) return false
   const existing = await existingProfile(deps, item)
+  if (!existing) {
+    // Only a NEW business counts against the limit. Checked first, so a full list ends the item with a clear reason
+    // instead of failing in the database and leaving the item holding one of the shared worker slots.
+    const rows = asRows(await deps.select(`personalization_business_profiles?clerk_user_id=eq.${encode(item.clerk_user_id)}&select=client_id&limit=${SAVED_BUSINESS_LIMIT}`))
+    if (rows.length >= SAVED_BUSINESS_LIMIT) throw new SavedLimitError('saved businesses full')
+  }
   const nowIso = deps.now().toISOString()
   const base = existing?.client && typeof existing.client === 'object' ? existing.client : {
     audience: 'customer', businessName: item.name, name: '', industry: item.category ?? '', location: item.location ?? '',
@@ -208,7 +218,20 @@ export async function drainTick(deps: DrainDeps, opts: DrainOptions = {}): Promi
       const s = st as BeamJobStatus
       if (s.status === 'complete' || s.status === 'completed') {
         const result = s.result
-        const saved = await saveProfile(deps, item, result?.business_profile, result?.discovered_assets)
+        let saved = false
+        try {
+          saved = await saveProfile(deps, item, result?.business_profile, result?.discovered_assets)
+        } catch (e) {
+          // Saving failed after the crawl finished. Never leave the item running: it would be retried every tick, hold
+          // one of the shared worker slots, and (with three such items) stop every user's campaign.
+          if (e instanceof SavedLimitError) {
+            await finish(deps, item.id, 'failed', 'Your saved businesses are full (200). Remove some, then run this one again.', result?.pages_crawled ?? null, result?.discovered_assets?.length ?? null)
+            out.failed += 1
+          } else {
+            await failOrRetry(item, 'The result could not be saved')
+          }
+          continue
+        }
         if (saved) { await finish(deps, item.id, 'done', null, result?.pages_crawled ?? s.pages_completed ?? null, result?.discovered_assets?.length ?? null); out.finished += 1 }
         else { await finish(deps, item.id, 'failed', 'Nothing was found on the website', result?.pages_crawled ?? null, null); out.failed += 1 }
       } else if (s.status === 'error' || s.status === 'failed' || s.status === 'cancelled') {

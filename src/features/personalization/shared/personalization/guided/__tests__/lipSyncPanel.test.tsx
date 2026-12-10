@@ -52,4 +52,27 @@ describe('LipSyncPanel', () => {
     await waitFor(() => expect(screen.getByTestId('lipsync-error').textContent).toMatch(/Provider said no/))
     expect(h.setPreviewVideo).not.toHaveBeenCalled()
   })
+  it('does not apply a result when the video was changed while the lips were being matched', async () => {
+    let finish: (v: { url: string }) => void = () => {}
+    const deps = { uploadFile: vi.fn(async () => 'https://cdn.test/a.wav'), processLipSync: vi.fn(() => new Promise<{ url: string }>((r) => { finish = r })) }
+    const { rerender } = render(<LipSyncPanel audio={audio} sampleAudio={false} stale={false} deps={deps} models={MODELS} />)
+    fireEvent.click(screen.getByTestId('lipsync-toggle')); fireEvent.click(screen.getByTestId('lipsync-agree')); fireEvent.click(screen.getByTestId('lipsync-start'))
+    await waitFor(() => expect(deps.processLipSync).toHaveBeenCalled())
+    h.video = { url: 'https://cdn.test/other.mp4', poster: null, title: 'Another', kind: 'uploaded' }
+    rerender(<LipSyncPanel audio={audio} sampleAudio={false} stale={false} deps={deps} models={MODELS} />)
+    finish({ url: 'https://cdn.test/out.mp4' })
+    await waitFor(() => expect(screen.getByTestId('lipsync-error').textContent).toMatch(/video was changed/))
+    expect(h.setPreviewVideo).not.toHaveBeenCalled()
+  })
+  it('does not apply a result that arrives after the panel was left', async () => {
+    let finish: (v: { url: string }) => void = () => {}
+    const deps = { uploadFile: vi.fn(async () => 'https://cdn.test/a.wav'), processLipSync: vi.fn(() => new Promise<{ url: string }>((r) => { finish = r })) }
+    const { unmount } = render(<LipSyncPanel audio={audio} sampleAudio={false} stale={false} deps={deps} models={MODELS} />)
+    fireEvent.click(screen.getByTestId('lipsync-toggle')); fireEvent.click(screen.getByTestId('lipsync-agree')); fireEvent.click(screen.getByTestId('lipsync-start'))
+    await waitFor(() => expect(deps.processLipSync).toHaveBeenCalled())
+    unmount()
+    finish({ url: 'https://cdn.test/out.mp4' })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(h.setPreviewVideo).not.toHaveBeenCalled()
+  })
 })
