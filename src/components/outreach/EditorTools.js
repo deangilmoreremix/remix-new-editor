@@ -13,7 +13,7 @@
 //   seconds                  length of the edited video
 //   lines                    caption lines (or [])
 //   chapters, setChapters(list)
-//   actions                  { removeSilences(level), applyBackground(), upload(file) → url,
+//   actions                  { removeSilences(level), frameFace(), applyBackground(), upload(file) → url,
 //                              picture(file, opts) → url, waveform() → Promise<bars>, makeCaptions(),
 //                              captionsFile('srt'|'vtt'), makeChapters(), mediaDuration(file) → seconds }
 //   cutPanel                 the Cut tab's element (trim, cuts, before/after), built by the studio
@@ -152,6 +152,23 @@ function look(body, o) {
     choices('Shape', ASPECTS, l.aspect, (k) => o.update((e) => { e.look.aspect = k; }), 'data-look-aspect'),
     note('Same as recording keeps your whole picture with no black bars. Another shape crops the middle (zoom and the preview show what is kept).'),
   );
+  // Face-aware framing: find the face once, in this browser, and keep it in the picture when a shape crops the sides.
+  const face = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  face.setAttribute('data-look-face-row', '');
+  const findFace = btn(l.faceFrame && l.focal ? 'Find my face again' : 'Keep my face in the frame', { selected: !!(l.faceFrame && l.focal) });
+  findFace.setAttribute('data-look-face', '');
+  findFace.disabled = l.aspect === 'auto';
+  findFace.addEventListener('click', () => o.actions.frameFace());
+  face.appendChild(findFace);
+  if (l.faceFrame) {
+    const off = btn('Centre crop instead'); off.setAttribute('data-look-face-off', '');
+    off.addEventListener('click', () => o.update((e) => { e.look.faceFrame = false; e.look.focal = null; }));
+    face.appendChild(off);
+  }
+  body.append(face, note(l.aspect === 'auto'
+    ? 'Choose another shape above first: the recording\'s own shape crops nothing.'
+    : l.faceFrame && l.focal ? 'The crop is centred on your face (one position for the whole video, not a moving track). It is found in this browser; nothing is uploaded.'
+      : 'Finds your face in a few frames of the recording, in this browser, so a tall or square shape does not cut through it. The first time downloads a face model of about 4 MB, which your browser then keeps.'));
   const turn = el('div', 'flex flex-wrap items-center gap-2 text-xs');
   turn.appendChild(el('span', 'w-28 text-white/55', 'Rotate and flip'));
   const rot = btn(`Rotate 90° (${l.rotate}°)`); rot.setAttribute('data-look-rotate', '');

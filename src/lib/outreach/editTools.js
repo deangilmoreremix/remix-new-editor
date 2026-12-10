@@ -16,6 +16,7 @@
 //     are never burned in; they ride on the published campaign (personalTracks) and are filled in for
 //     each prospect when their link plays.
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
+import { framingOffset } from './faceFrame.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
 import '../editor/addons/index.js';
 
@@ -32,7 +33,7 @@ export const STICKERS = ['wave', 'thumbs up', 'clap', 'rocket', 'fire', 'party p
   .map((name) => ({ name, src: `/assets/sticker/animated-emoji/${name.replace(/ /g, '-')}.json` }));
 export const LOWER_THIRD_TEMPLATE = 'classic-bar';
 
-export const LOOK = Object.freeze({ aspect: 'auto', rotate: 0, flipH: false, flipV: false, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 });
+export const LOOK = Object.freeze({ aspect: 'auto', rotate: 0, flipH: false, flipV: false, faceFrame: false, focal: null, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 });
 export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null });
 export const CAPTIONS = Object.freeze({ burn: false, preset: 'classic', position: 'bottom', color: '#FFFFFF', size: 5.5 });
 export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'office', color: '#20232a' });
@@ -65,6 +66,9 @@ export function normalizeEdit(e = {}) {
       aspect: ASPECTS.some(([k]) => k === look.aspect) ? look.aspect : 'auto',
       rotate: [0, 90, 180, 270].includes(Number(look.rotate)) ? Number(look.rotate) : 0,
       flipH: !!look.flipH, flipV: !!look.flipV,
+      // Face-aware framing: where the face is in the recording (0..1), found in the browser; used only while faceFrame is on.
+      faceFrame: !!look.faceFrame,
+      focal: look.focal && Number.isFinite(look.focal.x) && Number.isFinite(look.focal.y) ? { x: clamp(look.focal.x, 0, 1, 0.5), y: clamp(look.focal.y, 0, 1, 0.5) } : null,
       zoom: clamp(look.zoom, 1, 3, 1),
       brightness: clamp(look.brightness, -1, 1, 0),
       contrast: clamp(look.contrast, 0.5, 1.5, 1),
@@ -336,11 +340,28 @@ export function lookEffects(look) {
   return fx;
 }
 
+/** The look's transform, plus the face offset on clips from the recording itself (an intro or outro clip has its own faces). */
+const clipTransform = (transform, framed, isMain) => {
+  if (!framed || !isMain) return transform ? { transform } : {};
+  return { transform: { rotation: 0, ...(transform || {}), x: framed.x, y: framed.y, scale: framed.scale, fit: framed.fit } };
+};
+
 /** Rotation and zoom as a clip transform (rotating a side-on phone video scales it to fit). */
 export function lookTransform(look, aspect = 16 / 9) {
   const quarter = look.rotate === 90 || look.rotate === 270;
   const scale = round((quarter ? Math.min(aspect, 1 / aspect) : 1) * look.zoom);
   return look.rotate || scale !== 1 ? { x: 0, y: 0, rotation: look.rotate, scale } : null;
+}
+
+/**
+ * Face-aware framing as a clip transform: the picture is shown whole, scaled to fill the frame, and moved so the
+ * face is in the middle (see `framingOffset`). Only for a chosen shape (the recording's own shape has nothing to
+ * crop), an upright picture, and when the face has been found. Null otherwise, and the middle crop stays.
+ */
+export function faceOffset(look, aspect, srcAspect) {
+  if (!look.faceFrame || !look.focal || look.aspect === 'auto' || look.rotate) return null;
+  const o = framingOffset(look.focal, { srcAspect, dstAspect: aspect, zoom: look.zoom, flipH: look.flipH, flipV: look.flipV });
+  return o.x || o.y ? { ...o, fit: 'contain' } : null;
 }
 
 const aspectRatio = (a) => { const [w, h] = String(a).split(':').map(Number); return w / h || 16 / 9; };
@@ -358,13 +379,15 @@ export function editProject({ main, edit, lines = [] }) {
   const fx = lookEffects(e.look);
   const aspect = resolveAspect(e.look.aspect, main);
   const transform = lookTransform(e.look, aspectRatio(aspect));
+  const srcAspect = Number(main.width) > 0 && Number(main.height) > 0 ? Number(main.width) / Number(main.height) : 16 / 9;
+  const framed = faceOffset(e.look, aspectRatio(aspect), srcAspect);
   const flip = { ...(e.look.flipH ? { flipH: true } : {}), ...(e.look.flipV ? { flipV: true } : {}) };
   let at = 0;
   const videoItems = segs.map((s, i) => {
     const len = s.to - s.from;
     // Same as recording: the frame is the recording's shape, so the whole picture fills it (clips before/after of
     // another shape fit inside). A chosen shape fills the frame, cropping the middle.
-    const item = { id: `seg-${i}`, type: 'video', src: s.src, trimIn: s.from, start: round(at), end: round(at + len), volume: e.audio.volume, fit: e.look.aspect === 'auto' ? 'contain' : 'cover', effects: fx, ...flip, ...(transform ? { transform } : {}) };
+    const item = { id: `seg-${i}`, type: 'video', src: s.src, trimIn: s.from, start: round(at), end: round(at + len), volume: e.audio.volume, fit: e.look.aspect === 'auto' ? 'contain' : 'cover', effects: fx, ...flip, ...clipTransform(transform, framed, s.src === main.src) };
     at += len;
     return item;
   });

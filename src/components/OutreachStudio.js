@@ -693,6 +693,22 @@ export function OutreachStudio() {
         persist(); render();
       } catch (err) { abort = null; if (err?.name === 'AbortError') { busy = ''; notice = 'Stopped.'; render(); return; } fail(err); }
     },
+    // Find the face in a few frames (in this browser) so a cropped shape keeps it in the picture.
+    frameFace: async () => {
+      abort = new AbortController();
+      const checked = source().url;
+      try {
+        setBusy('Looking for your face (the first time downloads a face model of about 4 MB, which your browser then keeps)…');
+        const { analyseFaces } = await import('../lib/outreach/faceFrame.js');
+        const { focal } = await analyseFaces(checked, { duration: source().duration, signal: abort.signal });
+        abort = null; busy = '';
+        if (source()?.url !== checked) return; // the recording changed while this ran: ignore the answer
+        if (!focal) { notice = 'Your face was not clear in enough of the video, so the crop stays in the middle. Face the light with your whole face in view, and try again.'; render(); return; }
+        edit.look.focal = { x: focal.x, y: focal.y }; edit.look.faceFrame = true;
+        notice = `Found your face in ${focal.found} of ${focal.total} frames. The crop now follows it (one position for the whole video).`;
+        persist(); render();
+      } catch (err) { abort = null; if (err?.name === 'AbortError') { busy = ''; notice = 'Stopped.'; render(); return; } fail(err); }
+    },
     makeCaptions: () => makeCaptions(),
     captionsFile: async (fmt) => {
       const { captionsToSrt, captionsToVtt } = await import('../lib/editor/remotion/captions.js');
@@ -1198,12 +1214,50 @@ export function OutreachStudio() {
     return box;
   }
 
+  // An eye-contact check of the recording you have: a handful of frames looked at in this browser (nothing is uploaded).
+  let eyeCheck = null; // { state:'working'|'done'|'error', url, result?, message? }
+  function renderEyeCheck() {
+    const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 bg-white/[0.02] p-3');
+    box.setAttribute('data-outreach-eye-check', '');
+    box.appendChild(el('div', 'text-sm font-bold', 'Eye contact in your recording'));
+    const status = el('div', 'flex flex-col gap-1 text-xs'); status.setAttribute('role', 'status');
+    const has = !!draft.video?.url;
+    eyeCheck = soundCheckFor(eyeCheck, source()?.url); // a result belongs to the recording it was measured on
+    const run = button(eyeCheck?.state === 'working' ? 'Checking…' : eyeCheck?.state === 'done' ? 'Check again' : 'Check eye contact', { small: true });
+    run.setAttribute('data-eye-check-run', '');
+    run.disabled = !has || eyeCheck?.state === 'working';
+    run.addEventListener('click', async () => {
+      const checked = source().url;
+      eyeCheck = { state: 'working', url: checked }; render();
+      try {
+        const { analyseFaces } = await import('../lib/outreach/faceFrame.js');
+        const { eye } = await analyseFaces(checked, { duration: source().duration });
+        if (!soundCheckFor({ url: checked }, source()?.url)) return; // the recording changed while this was running: ignore the answer
+        eyeCheck = { state: 'done', url: checked, result: eye };
+      } catch (err) { if (!soundCheckFor({ url: checked }, source()?.url)) return; eyeCheck = { state: 'error', url: checked, message: err?.message || 'The eye contact could not be checked.' }; }
+      render();
+    });
+    if (!has) status.appendChild(el('p', 'text-white/50', 'Record or add a video first.'));
+    else if (!eyeCheck) status.appendChild(el('p', 'text-white/50', 'Looks at a few frames in this browser to see how often you look toward the camera. The first time downloads a face model of about 4 MB, which your browser then keeps. Nothing is uploaded.'));
+    if (eyeCheck?.state === 'working') status.appendChild(el('p', 'text-white/70', 'Looking at your recording…'));
+    if (eyeCheck?.state === 'error') status.appendChild(el('p', 'text-amber-300', eyeCheck.message));
+    if (eyeCheck?.state === 'done') {
+      const r = eyeCheck.result;
+      const tone = r.state === 'good' ? 'text-emerald-300' : r.state === 'unsure' ? 'text-white/70' : r.state === 'ok' ? 'text-amber-300' : 'text-red-300';
+      const head = r.state === 'unsure' ? 'Not sure' : `${r.percent}% toward the camera · ${r.state === 'good' ? 'Good' : r.state === 'ok' ? 'Could be better' : 'Needs work'}`;
+      status.appendChild(el('p', `text-sm font-bold ${tone}`, head));
+      r.notes.forEach((n) => status.appendChild(el('p', 'text-white/70', n)));
+    }
+    box.append(run, status);
+    return box;
+  }
+
   function renderChecks() {
     const items = detectCapabilities();
     const sum = summarizeCapabilities(items);
     const box = el('div', 'flex flex-col gap-3 rounded-xl border border-white/10 p-4');
     box.setAttribute('data-editor-checks', '');
-    box.append(renderPreflight(), renderSoundCheck());
+    box.append(renderPreflight(), renderSoundCheck(), renderEyeCheck());
     box.appendChild(el('div', 'text-sm font-bold', 'What this browser can do'));
     box.appendChild(el('p', 'text-xs text-white/55', `${sum.supported} ready, ${sum.permission} need your OK first, ${sum.unavailable} not available here. Nothing is requested by this check.`));
     const LOOK = { supported: ['Ready', 'bg-emerald-400'], permission: ['Needs permission', 'bg-amber-400'], unavailable: ['Not available', 'bg-red-400'], unknown: ['Unknown', 'bg-white/40'] };

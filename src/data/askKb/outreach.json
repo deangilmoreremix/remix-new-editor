@@ -71,7 +71,7 @@
     "QR code and Share in the Share window; Download share pack (.zip) with links.csv, emails.txt and QR codes.",
     "Get notified: browser push notifications for watches and clicks.",
     "Needs attention with Try the failed ones again, upload retries and a draft backup you can Restore.",
-    "Browser check: Before you record, Sound check of your recording and What this browser can do.",
+    "Browser check: Before you record, Sound check of your recording, Eye contact in your recording and What this browser can do.",
     "Transcript search (studio and prospect page), Speech model on this device (choose or Remove), Saved presets, Device presets, Portrait 4:5, Suggest best moments, Profile card looks.",
     "Recorder: Even out my voice, Camera quality, Float controls and Float over other windows; take length written into WebM files.",
     "Research card on the Prospects step: read each prospect's website (one, selected or all), see every detail with the page it came from, and approve what is used",
@@ -81,7 +81,8 @@
     "Pitch ideas with their evidence, marked \"not checked\" where the scan cannot tell",
     "Scripts, subject lines, closings and call-to-action ideas built only from approved details",
     "A product, service, offer or location page (or image) from their site as the video background, or a brand card (their logo and colours, drawn in your browser and uploaded with your other files), and their logo on the thumbnail once you choose it. In the Brand Kit window, Look deeper runs the same scan and fills only empty fields, and lists the other logos it found",
-    "City and industry on the landing-page link; group prospects by approved industry, city or service; talking points beside the follow-up list"
+    "City and industry on the landing-page link; group prospects by approved industry, city or service; talking points beside the follow-up list",
+    "Keep my face in the frame (Look tool) and Eye contact in your recording (Browser check): both run a face model in your browser, nothing is uploaded."
   ],
   "featureExplanations": [
     {
@@ -411,10 +412,10 @@
     },
     {
       "feature": "Browser check",
-      "explanation": "The Browser check tool in the editor's top bar has three parts. 'Before you record' lists Secure page, Camera and microphone support, Video format, Camera and microphone found, Camera permission, Microphone permission, Space for the recording, Battery and Connection, each marked Ready, Check or Fix first with one sentence on what to do. 'Sound check of your recording' has 'Check the sound' (then 'Check again') and gives 'N out of 100' with Good, Could be better or Needs work, notes, and 'Voice about N dB, background about N dB, N% distorted'. 'What this browser can do' lists each feature (recording, media, on-device AI, sharing, notifications, storage, device) as Ready, Needs permission, Not available or Unknown.",
+      "explanation": "The Browser check tool in the editor's top bar has four parts. 'Before you record' lists Secure page, Camera and microphone support, Video format, Camera and microphone found, Camera permission, Microphone permission, Space for the recording, Battery and Connection, each marked Ready, Check or Fix first with one sentence on what to do. 'Sound check of your recording' has 'Check the sound' (then 'Check again') and gives 'N out of 100' with Good, Could be better or Needs work, notes, and 'Voice about N dB, background about N dB, N% distorted'. 'Eye contact in your recording' has 'Check eye contact' (then 'Check again'): it looks at 12 frames in your browser and says how often you looked toward the camera, as 'N% toward the camera' with Good, Could be better or Needs work, the stretches where you looked away, and a note that it is an estimate. It says 'Not sure' when your face is not clear in enough frames. 'What this browser can do' lists each feature (recording, media, on-device AI, sharing, notifications, storage, device) as Ready, Needs permission, Not available or Unknown.",
       "whyToUse": "Find out before you record that the camera, microphone, space and browser are fine, and whether the sound is good enough.",
-      "inputRequired": "A recording with sound for the sound check.",
-      "restrictions": "Nothing is requested, opened or uploaded by these checks. Check the sound says 'There is no sound in this recording to check.' for silent videos. It is a guide only: it does not predict replies."
+      "inputRequired": "A recording with sound for the sound check, and a recording showing your face for the eye contact check.",
+      "restrictions": "Nothing is requested, opened or uploaded by these checks. Check the sound says 'There is no sound in this recording to check.' for silent videos. It is a guide only: it does not predict replies. Eye contact is an estimate from a few frames, not a judgment: reading a script naturally looks away briefly. The first check downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device."
     },
     {
       "feature": "Transcript search and speech model",
@@ -468,6 +469,13 @@
     {
       "feature": "Research card",
       "explanation": "On Prospects, choose prospects (or Research all) and press Start. Each detail shows the page it came from. Nothing is used in a script, message, thumbnail or page until you approve or type it. Offers need an end date or a same-day confirmation. You can stop, resume or retry only the failed ones. Nothing is sent or paid for automatically."
+    },
+    {
+      "feature": "Keep my face in the frame",
+      "explanation": "On the editor's Look tool, after you choose a Shape other than 'Same as recording', 'Keep my face in the frame' finds your face in 12 frames of the recording, in your browser, and moves the crop so your face is in the middle of a tall, square or wide frame instead of the middle of the picture being cut through. It says how many frames your face was found in. 'Find my face again' repeats it, and 'Centre crop instead' goes back to the plain middle crop. The picture is shown whole, scaled up to fill the frame and moved, never past its own edge, so no empty bars appear. Zoom, flip and the other look settings still apply.",
+      "whyToUse": "A recording where you sit to one side does not lose your face when you post it as Portrait 4:5, Vertical 9:16 or Square.",
+      "inputRequired": "A recording that shows your face, and a Shape other than 'Same as recording'.",
+      "restrictions": "One position for the whole video, not a moving track: if you walk across the frame it will not follow you. It does nothing when the face is found in too few frames (then the middle crop stays and it says so), when the picture is rotated, or for the 'Same as recording' shape. An intro or outro clip you added is not moved. The first use downloads a face model of about 4 MB, which your browser then keeps; no frame leaves your device."
     }
   ],
   "howToUse": "1. Open Video Outreach at #/outreach. 2. Record (or upload) your video with a two-second pause at the start. 3. Clone your voice (tick 'This is my own voice') or pick a stock voice, write the greeting and click Generate greeting. 4. Write the header, message and booking button. 5. Upload a CSV of contacts or add them one by one. 6. Click Generate campaign and confirm. 7. Copy each personal link or download the CSV of links and send them. 8. Open Campaigns to see who watched and clicked.",

@@ -7,7 +7,7 @@ function mount(tab, extra = {}) {
   let edit = normalizeEdit(blankEdit());
   const calls = [];
   const actions = {
-    removeSilences: vi.fn(), applyBackground: vi.fn(), upload: vi.fn(async () => 'https://cdn.x/music.mp3'), picture: vi.fn(async () => 'https://cdn.x/logo.png'),
+    removeSilences: vi.fn(), frameFace: vi.fn(), applyBackground: vi.fn(), upload: vi.fn(async () => 'https://cdn.x/music.mp3'), picture: vi.fn(async () => 'https://cdn.x/logo.png'),
     waveform: vi.fn(async () => [0.2, 1, 0.5]), makeCaptions: vi.fn(), captionsFile: vi.fn(), makeChapters: vi.fn(), mediaDuration: vi.fn(async () => 42),
   };
   const o = {
@@ -37,6 +37,33 @@ describe('Video Outreach editor tools', () => {
     expect(actions.removeSilences).toHaveBeenCalledWith('normal');
     $('[data-transition="fade"]').click();
     expect(edit().transition).toBe('fade');
+  });
+
+  it('look: keep my face in the frame is for a cropped shape, and says what it does', () => {
+    const { actions, o } = mount('look');
+    // "Same as recording" crops nothing, so there is nothing to frame.
+    expect($('[data-look-face]').disabled).toBe(true);
+    expect(document.body.textContent).toMatch(/Choose another shape above first/);
+    $('[data-look-aspect="9:16"]').click();
+    document.body.replaceChildren(renderEditorTools(o));
+    expect($('[data-look-face]').disabled).toBe(false);
+    expect($('[data-look-face]').textContent).toBe('Keep my face in the frame');
+    expect(document.body.textContent).toMatch(/face model of about 4 MB/);
+    expect($('[data-look-face-off]')).toBeNull(); // nothing to turn off yet
+    $('[data-look-face]').click();
+    expect(actions.frameFace).toHaveBeenCalledTimes(1);
+  });
+
+  it('look: once the face is found it says so, offers to find it again, and can go back to the centre crop', () => {
+    const { o, edit } = mount('look');
+    o.update((e) => { e.look.aspect = '1:1'; e.look.faceFrame = true; e.look.focal = { x: 0.3, y: 0.4 }; });
+    document.body.replaceChildren(renderEditorTools(o));
+    expect($('[data-look-face]').textContent).toBe('Find my face again');
+    expect(document.body.textContent).toMatch(/not a moving track/);
+    $('[data-look-face-off]').click();
+    expect(edit().look.faceFrame).toBe(false);
+    expect(edit().look.focal).toBeNull();
+    expect(edit().look.aspect).toBe('1:1'); // only the framing goes back, not the shape
   });
 
   it('look: shape, rotate, flip and colour sliders (dragging only refreshes the preview)', () => {
