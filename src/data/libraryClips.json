@@ -701,5 +701,100 @@
     "video": "/landing/library-clips/mg-3515f6e1-019d-408d-9396-59cdea42abb1.mp4",
     "poster": "/landing/library-clips/mg-3515f6e1-019d-408d-9396-59cdea42abb1.jpg",
     "mode": "overlay"
+  },
+  "mg:4792b7a4-126f-48ac-9a0c-7dfcd9a2891b": {
+    "video": "/landing/library-clips/mg-4792b7a4-126f-48ac-9a0c-7dfcd9a2891b.mp4",
+    "poster": "/landing/library-clips/mg-4792b7a4-126f-48ac-9a0c-7dfcd9a2891b.jpg",
+    "mode": "overlay"
+  },
+  "mg:2e4c55aa-3c66-49b9-9b24-bd85d03e58a4": {
+    "video": "/landing/library-clips/mg-2e4c55aa-3c66-49b9-9b24-bd85d03e58a4.mp4",
+    "poster": "/landing/library-clips/mg-2e4c55aa-3c66-49b9-9b24-bd85d03e58a4.jpg",
+    "mode": "overlay"
+  },
+  "mg:79b030e8-cd48-4065-8beb-4cd3644ab9fe": {
+    "video": "/landing/library-clips/mg-79b030e8-cd48-4065-8beb-4cd3644ab9fe.mp4",
+    "poster": "/landing/library-clips/mg-79b030e8-cd48-4065-8beb-4cd3644ab9fe.jpg",
+    "mode": "overlay"
+  },
+  "mg:fb80f5e4-170e-4cd0-a9da-e59829d9e8d5": {
+    "video": "/landing/library-clips/mg-fb80f5e4-170e-4cd0-a9da-e59829d9e8d5.mp4",
+    "poster": "/landing/library-clips/mg-fb80f5e4-170e-4cd0-a9da-e59829d9e8d5.jpg",
+    "mode": "overlay"
+  },
+  "mg:a9f9348f-eb15-4064-b5d8-f164dd82cb9b": {
+    "video": "/landing/library-clips/mg-a9f9348f-eb15-4064-b5d8-f164dd82cb9b.mp4",
+    "poster": "/landing/library-clips/mg-a9f9348f-eb15-4064-b5d8-f164dd82cb9b.jpg",
+    "mode": "overlay"
+  },
+  "mg:476fed54-d5de-4a5d-85ce-b9c12dc15abb": {
+    "video": "/landing/library-clips/mg-476fed54-d5de-4a5d-85ce-b9c12dc15abb.mp4",
+    "poster": "/landing/library-clips/mg-476fed54-d5de-4a5d-85ce-b9c12dc15abb.jpg",
+    "mode": "overlay"
+  },
+  "mg:34151422-9674-4a31-a2a7-ade3932e0aef": {
+    "video": "/landing/library-clips/mg-34151422-9674-4a31-a2a7-ade3932e0aef.mp4",
+    "poster": "/landing/library-clips/mg-34151422-9674-4a31-a2a7-ade3932e0aef.jpg",
+    "mode": "overlay"
+  },
+  "mg:fc1c2614-8907-4dd4-b0ea-0ef7f272a3e0": {
+    "video": "/landing/library-clips/mg-fc1c2614-8907-4dd4-b0ea-0ef7f272a3e0.mp4",
+    "poster": "/landing/library-clips/mg-fc1c2614-8907-4dd4-b0ea-0ef7f272a3e0.jpg",
+    "mode": "overlay"
+  },
+  "mg:847b9656-7989-42c6-ab6a-87a8efe0a20a": {
+    "video": "/landing/library-clips/mg-847b9656-7989-42c6-ab6a-87a8efe0a20a.mp4",
+    "poster": "/landing/library-clips/mg-847b9656-7989-42c6-ab6a-87a8efe0a20a.jpg",
+    "mode": "overlay"
+  },
+  "mg:8303fddb-dba0-474b-a1cc-58f40728482b": {
+    "video": "/landing/library-clips/mg-8303fddb-dba0-474b-a1cc-58f40728482b.mp4",
+    "poster": "/landing/library-clips/mg-8303fddb-dba0-474b-a1cc-58f40728482b.jpg",
+    "mode": "overlay"
+  },
+  "mg:dcdf9f3a-2878-4788-af40-69007b040f8c": {
+    "video": "/landing/library-clips/mg-dcdf9f3a-2878-4788-af40-69007b040f8c.mp4",
+    "poster": "/landing/library-clips/mg-dcdf9f3a-2878-4788-af40-69007b040f8c.jpg",
+    "mode": "overlay"
+  },
+  "mg:0f42b597-2b83-4e6c-9a7b-19f9b0b0ef98": {
+    "video": "/landing/library-clips/mg-0f42b597-2b83-4e6c-9a7b-19f9b0b0ef98.mp4",
+    "poster": "/landing/library-clips/mg-0f42b597-2b83-4e6c-9a7b-19f9b0b0ef98.jpg",
+    "mode": "overlay"
+  },
+  "mg:e816057d-bd49-4a82-880c-d4555a9c1dce": {
+    "video": "/landing/library-clips/mg-e816057d-bd49-4a82-880c-d4555a9c1dce.mp4",
+    "poster": "/landing/library-clips/mg-e816057d-bd49-4a82-880c-d4555a9c1dce.jpg",
+    "mode": "overlay"
+  },
+  "beat-freeze-cut": {
+    "video": "/landing/library-clips/beat-freeze-cut.mp4",
+    "poster": "/landing/library-clips/beat-freeze-cut.jpg",
+    "mode": "overlay"
+  },
+  "transitions-blur": {
+    "video": "/landing/library-clips/transitions-blur.mp4",
+    "poster": "/landing/library-clips/transitions-blur.jpg",
+    "mode": "overlay"
+  },
+  "chromatic-radial-split": {
+    "video": "/landing/library-clips/chromatic-radial-split.mp4",
+    "poster": "/landing/library-clips/chromatic-radial-split.jpg",
+    "mode": "overlay"
+  },
+  "cinematic-zoom": {
+    "video": "/landing/library-clips/cinematic-zoom.mp4",
+    "poster": "/landing/library-clips/cinematic-zoom.jpg",
+    "mode": "overlay"
+  },
+  "transitions-cover": {
+    "video": "/landing/library-clips/transitions-cover.mp4",
+    "poster": "/landing/library-clips/transitions-cover.jpg",
+    "mode": "overlay"
+  },
+  "cross-warp-morph": {
+    "video": "/landing/library-clips/cross-warp-morph.mp4",
+    "poster": "/landing/library-clips/cross-warp-morph.jpg",
+    "mode": "overlay"
   }
 }
