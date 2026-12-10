@@ -64,6 +64,35 @@ describe('Personalized reels landing section', () => {
     expect(s.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('the speaker works before the clip has loaded: it makes the video and plays it with sound', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const card = s.querySelector('article[data-reel]');
+    const button = card.querySelector('[data-sound-toggle]');
+    expect(card.querySelector('video')).toBeNull();
+    button.click();
+    const video = card.querySelector('video');
+    expect(video).not.toBeNull();
+    expect(video.muted).toBe(false);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    expect(video.muted).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('only one card plays with sound: turning it on in a second card mutes the first', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const [first, second] = [...s.querySelectorAll('article[data-reel]')];
+    const [firstButton, secondButton] = [first, second].map((c) => c.querySelector('[data-sound-toggle]'));
+    firstButton.click();
+    secondButton.click();
+    expect(first.querySelector('video').muted).toBe(true);
+    expect(firstButton.getAttribute('aria-pressed')).toBe('false');
+    expect(second.querySelector('video').muted).toBe(false);
+    expect(secondButton.getAttribute('aria-pressed')).toBe('true');
+  });
+
   it('puts the feature chips in a closed dropdown on every card', () => {
     const s = PersonalizedReelsSection();
     document.body.appendChild(s);

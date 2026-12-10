@@ -58,6 +58,8 @@ const SPEAKER_OFF =
   '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
 
 // The frame creates its <video> lazily and keeps it muted; this button is the one place a visitor opts in to sound.
+// The frame does the work (it makes the clip if it is not there yet, and only one frame plays with sound at a time),
+// so the button just asks and repaints from the answer and from the frame's 'mmx:sound' event.
 function createSoundButton(frame, label) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -70,15 +72,11 @@ function createSoundButton(frame, label) {
     button.innerHTML = on ? SPEAKER_ON : SPEAKER_OFF;
   };
   sync(false);
+  frame.addEventListener('mmx:sound', (event) => sync(event.detail.on));
   button.addEventListener('click', (event) => {
     // The frame toggles playback on tap (touch screens); this click is only about sound.
     event.stopPropagation();
-    const video = frame.querySelector('video');
-    if (!video) return;
-    const on = video.muted;
-    video.muted = !on;
-    if (on) video.play?.().catch(() => {});
-    sync(on);
+    frame.setSound?.(button.getAttribute('aria-pressed') !== 'true');
   });
   return button;
 }
