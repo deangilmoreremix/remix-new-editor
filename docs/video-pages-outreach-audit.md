@@ -1,0 +1,119 @@
+# SmartVideo Pages and SmartVideo Outreach: existing-feature audit (Phase 1)
+
+Scope: Video Pages and Video Outreach only, in `remix-new-editor` (RNE) and `OpenHiggsBolt` (OHB).
+Method: static code reading and grep of both repositories on 2026-12-10. Nothing here was run against a deployed
+worker, so no row below is "production verified". "Working" means the code is present and has tests or clear UI wiring.
+
+Status words: **Working** (existing and working), **Not connected** (existing but not connected), **Enhance** (existing but
+requires enhancement), **Missing**.
+
+## 1. Facts that change the plan
+
+1. **The Scrapling worker source exists only in OHB** (`services/scrapling-worker/`, Beam pod `smartvideo-personalization-discovery`).
+   RNE has no worker source and no Beam client for it. OHB's own port guide says "the shared worker is deployed from
+   OpenHiggsBolt". The brief says the shared backend is deployed from RNE. These two statements disagree and need a decision
+   before any worker work (see section 7).
+2. **RNE's deep scan has no server behind it.** The research card sends `depth` and a cancel call, but RNE's
+   `discover-assets` route ignores `depth` and has no cancel route. A deep scan quietly falls back to the quick engine, and the card says so.
+3. **No sync mechanism exists between the repos.** OHB's `apps/video-outreach` is a hand-ported snapshot of RNE's studio. It lacks 12 newer RNE
+   outreach modules (face, hand, pose, gesture, live coach, reframe, speech pauses, web fonts, vision, prospect retry).
+4. **Both apps share one Supabase project.** Migrations and edge functions must be applied once. OHB calls RNE's `lead-capture`
+   function, so changing that contract can break OHB.
+5. **Research data is browser-only in RNE.** Profiles, approvals and testimonial permissions live in localStorage with an IndexedDB
+   backup. No Supabase table holds business profiles, prospects or campaign approvals. The research cache key excludes the user.
+6. **Landing-page analytics skip consent.** Landing-page events and heatmaps ignore Do-Not-Track and consent mode, which the `/watch` analytics do apply.
+7. **Video Pages does not read the research profile.** Nothing in `src/lib/landingPages` imports it.
+
+## 2. Shared discovery, business, asset and brand intelligence (phases 2 to 5, 26)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Saved profile and cached discovery | Working (browser only) | `src/lib/outreach/research/store.js`, `profile.js` (`cacheSatisfies`); server `discovery_jobs.cached` |
+| Fetch, Cheerio, JSON-LD, Open Graph, sitemap, Crawlee, browser render | Working | `netlify/functions/_personalization/src/server/{fastDiscovery,staticDiscovery,sitemapDiscovery,crawleeProvider,pageSignals,browserDiscovery}.ts` |
+| Scrapling in RNE | Not connected | RNE only borrows ideas (`robots.ts`); no provider, no Beam client |
+| Quick, deep and complete modes | Enhance | picker exists; server ignores depth |
+| Progress, partial results, retry | Working on the client | `research/client.js`, `runner.js`, `state.js` |
+| Server cancel and checkpoints in RNE | Missing | OHB's worker has them; RNE has no route |
+| Limits, throttling, robots.txt | Working for the enrichment engine; not seen on the discover-assets crawl path | `businessEnrichment/*` |
+| SSRF and redirect protection | Working | `discoverAssets.ts`, `createSsrfGuard`, client `safeUrl` |
+| Worker version check | Missing | worker reports `version="1.0.0"` and no build id; deploy script only checks `/health` |
+| Worker usage, quota, ratings, events | Missing | not in `services/scrapling-worker` (only a `faqs` field and `structured_facts.py`) |
+| Profile model with source and provenance per fact | Working | `research/profile.js` (`vo-public-profile/1`, `sourced()`) |
+| Profile fields: industry, description, history, differentiators, team, reviews, ratings, events, CTA, booking and purchase links | Missing | not in the profile schema |
+| Per-fact "verified" or "stale" status | Missing | only provenance, `inferred` flag and freshness |
+| Profile shared by Pages and Outreach | Missing | no import from landingPages |
+| Account-scoped profile storage in Supabase | Missing | browser storage only |
+| Asset discovery and classification | Working on the server | `discoveryAssetFilter.ts`, `autoPlacementEngine.ts` |
+| Asset ranking, hashing, transparency by pixels, BG0 cut-out | Missing in RNE | `hash-wasm` is not an RNE dependency; transparency is guessed from the file extension |
+| Rights and approval before public use | Enhance | browser-only `approved`/`overrides` and testimonial permission |
+| Brand Kit, Fontsource, font loading | Working | `research/brand.js`, `webFonts.js`, `thumbnail.js` |
+| Matching a discovered font to an available family | Enhance | allow-list only |
+
+## 3. SmartVideo Pages (phases 6 to 12, 23, 24)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Puck editor, templates, picker, My Pages | Working | `src/lib/landingPages/editor/*` (alias `@page-editor/core`), 76 designs, 49 test files |
+| Create from existing video, from Outreach prospect | Working | `sourceRegistry.js`, `ingest.js`, `lib/outreach/landingPage.js` |
+| Create from business profile, brand kit | Enhance | `customerProfile.js` patches only name, logo, accent, links |
+| Create from website | Enhance | only already-scraped data; no paste-a-URL flow |
+| Create from product, service, published offer | Missing | no product or service entity; `offer` is only a token |
+| Generate sections from a business record | Missing | no product gallery, hours or locations components |
+| Template recommendation and industry fallback | Missing | no scoring; `pc-*`/`pd-*` names are an informal grouping |
+| Automatic branding and asset assignment | Enhance | accent and logo only; fonts, hero and galleries are manual |
+| Desktop, tablet, mobile preview; undo and redo; section duplication | Not verified | probably Puck defaults; no custom code |
+| Autosave, draft recovery, version history | Missing | manual Save only |
+| Reusable sections and user templates, conditional sections, image cropping | Missing | |
+| Pre-publish quality checks | Missing | only a sample-content confirm |
+| Per-contact personalization with whitelisted tokens | Working | `landing_page_contact_tokens` RPC; no leakage between contacts |
+| Business variants and a master design | Missing | same page with different token values |
+| Interactive video on `/watch` (timed CTAs, hotspots, chapters, clickable transcript, path choices, fullscreen) | Working | `publish/interactivePlayer.js`, `viewerOverlays.js`, `WatchPage.jsx` |
+| Interactive video inside a landing page | Enhance | the Puck `VideoPlayer` has none of it |
+| Picture-in-picture, playlists, end screens, branching beyond path choices, WebVTT `<track>` | Missing | |
+| Lead forms, webhooks, MailerLite and Kit handoff, spam checks | Working | `lead-capture`, `leadPipeline.js` |
+| Multi-step and conditional forms, qualification questions, lead scoring, calculators, proposal acknowledgement | Missing | |
+| Page events, heatmap, scroll depth | Working | `record_page_event`, `heat.js` |
+| Consent gating on landing-page analytics | Missing | |
+| Draft, publish, unpublish, share previews, embeds | Working | `page-meta.js`, `LandingPagesStudio.js` |
+| Descriptive slugs, JSON-LD, QR codes, scheduled publish, expiry, private access | Missing | |
+
+## 4. SmartVideo Outreach (phases 13 to 23)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Prospect table, duplicate detection, Business Finder link, refresh and diff | Working | `ProspectTable.js`, `contactQa.js`, `research/diff.js` |
+| Reusable prospect profile in the database | Missing | browser cache only |
+| Opportunity suggestions with source URLs | Working | `research/opportunities.js` |
+| Recording (screen, camera, both), devices, teleprompter, blur, virtual background, pause, trim | Working | `RecorderModal.jsx`, `recorder/effects.js` |
+| Background removal as a separate cut-out | Not confirmed | blur and replace only |
+| Presenter check, follow my face, gestures, live coaching | Working (this session's branch) | `PresenterCheck.js`, `presenterAssist.js` |
+| Script, subject, CTA, closing and follow-up templates | Working | `research/personalize.js`, `followup.js` |
+| Website backgrounds, presenter-over-website | Working | `/api/outreach/site-shot`, `draft.js` timeline |
+| Thumbnails: name, logo, screenshot, frame, GIF, play styles, fitting, crop, bulk | Working | `thumbnail.js`, `ThumbnailDesigner.js`, `gifEncode.js` |
+| Thumbnail quality check beyond GIF size, product image as background, thumbnail-to-page link | Missing or not confirmed | |
+| Personalized video from one source (tokens, intro, background) | Working | `draft.js` `buildTimeline` |
+| Messaging: subject lines, openings, drafts; copy and export; no auto-send | Working | `research/messages.js`, `email.js` |
+| Create a Video Page from a prospect and return the link | Enhance | one campaign page is published; nothing saved in Video Pages; the link is not written to a prospect record |
+| Campaign limit | Enhance | single cap of 500 contacts; no 30, 100, 250 tiers |
+| Campaign review, approval, exceptions, overrides, recovery | Missing | per-prospect readiness only |
+| Approvals and drafts in Supabase, cross-device, revision-aware, account-scoped | Missing | localStorage and IndexedDB, device-local |
+| Prospect engagement scoring | Working in the backend | migration `20261209100000_prospect_engagement_scores.sql`; not shown in the Outreach UI |
+
+## 5. Dependencies (phase 25)
+
+Already present in RNE: Puck, Remotion, Mediabunny, Fontsource, Transformers.js, onnxruntime-web, Kokoro, Whisper wrappers, MediaPipe,
+idb-keyval, Supabase, Cheerio, Crawlee, Playwright, qrcode, gifenc, axe-core (test only).
+Not present anywhere: web-vitals, Fuse.js, MiniSearch, Culori, Color Thief, Papa Parse. `hash-wasm` is in OHB only.
+No new dependency is justified yet. Each addition needs the written case the brief asks for first.
+
+## 6. Existing inventories
+
+- Outreach: `docs/outreach-browser-api-audit.md` (browser API requirements). The 104-item matrix and manifest live in OHB under
+  `docs/video-outreach/` and `docs/marketing/video-outreach/`.
+- Video Pages: no feature matrix or manifest exists. This document is the first inventory.
+
+## 7. Decision needed before shared-backend work
+
+Where the Scrapling worker source lives. The brief says to deploy once, from RNE. Today the source is only in OHB.
+Options: copy `services/scrapling-worker/` into RNE as the single source and delete OHB's copy later, or keep OHB as the deploy home and
+only add the Beam client to RNE. Neither deploys anything; deploying needs your authorization and Beam credentials.
