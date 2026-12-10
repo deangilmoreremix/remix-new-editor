@@ -13,6 +13,45 @@ const A: BeamBusinessProfile = {
 }
 const B: BeamBusinessProfile = { name: 'Beta Garage', services: [{ name: 'Brake repair', source_url: 'https://beta.test/services' }] }
 
+const BRANDED: BeamBusinessProfile = {
+  name: 'Alpha Tea', address: '1 Main St, Leeds', phone: { value: '555 0100', source_url: 'https://alpha.test/contact' } as never,
+  services: [{ name: 'Tea tasting', source_url: 'https://alpha.test/tasting' }],
+  ctas: [{ text: 'Book a tasting', url: 'https://alpha.test/book', intent: 'booking', source_url: 'https://alpha.test/' }],
+  brand: { primary_color: '#8B272D', accent_color: '#DFBF87', palette: ['#8b272d', '#264638', 'not-a-color'], heading_font: 'Playfair Display', tone_of_voice: 'warm and traditional' },
+}
+
+describe('summarizeBusinessPlan brand and speech preparation', () => {
+  it('lists the site\'s own colors once, the nearest embedded font and the tone as a guess', () => {
+    const p = summarizeBusinessPlan({ name: 'Alpha Tea', website: 'https://alpha.test' }, BRANDED, roles)
+    expect(p.brand.colors.map((c) => c.toLowerCase())).toEqual(['#8b272d', '#dfbf87', '#264638'])
+    expect(p.brand.colors.every((c) => /^#[0-9a-f]{3,6}$/i.test(c))).toBe(true)
+    expect(p.brand.colors).not.toContain('not-a-color')
+    expect(p.brand.headingFont).toMatch(/Playfair/i)
+    expect(p.brand.tone).toBe('warm and traditional')
+  })
+  it('fills the spoken variables from this business only, each with its source', () => {
+    const a = summarizeBusinessPlan({ name: 'Alpha Tea', website: 'https://alpha.test' }, BRANDED, roles)
+    const keys = a.speech.map((v) => v.key)
+    expect(keys).toEqual(expect.arrayContaining(['business_name', 'service', 'location', 'phone', 'call_to_action']))
+    expect(a.speech.find((v) => v.key === 'call_to_action')).toMatchObject({ value: 'Book a tasting', sourceUrl: 'https://alpha.test/book' })
+    const b = summarizeBusinessPlan({ name: 'Beta Garage', website: 'https://beta.test' }, B, roles)
+    expect(JSON.stringify(b.speech)).not.toMatch(/Alpha|Book a tasting|555|Leeds/)
+  })
+  it('a business with nothing published gets no invented brand or speech details', () => {
+    const p = summarizeBusinessPlan({ name: 'Gamma', website: 'https://gamma.test' }, null, roles)
+    expect(p.brand).toEqual({ colors: [] })
+    expect(p.speech.map((v) => v.key)).toEqual(['business_name'])
+  })
+  it('puts colors, fonts, tone and spoken details in the CSV', () => {
+    const csv = plansToCsv([summarizeBusinessPlan({ name: 'Alpha Tea', website: 'https://alpha.test' }, BRANDED, roles)])
+    const [head, row] = csv.trim().split('\r\n')
+    expect(head).toContain('brand_colors,heading_font,body_font,tone,spoken_variables')
+    expect(row).toContain('#8B272D')
+    expect(row).toContain('warm and traditional')
+    expect(row).toContain('Call to action: Book a tasting')
+  })
+})
+
 describe('summarizeBusinessPlan', () => {
   it('builds each plan from that business only, so nothing leaks between businesses', () => {
     const a = summarizeBusinessPlan({ name: 'Alpha Tea', website: 'https://alpha.test' }, A, roles)

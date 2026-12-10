@@ -10,7 +10,9 @@
 import type { BeamBusinessProfile } from './beamProfileContent'
 import { bulkReadiness, type BulkReadiness } from './bulkDiscovery'
 import { STATUS_LABEL, type BusinessPrep } from './bulkPrep'
+import { recommendFonts } from './fontRecommend'
 import { buildPlan, catalogChoices, type PlanItem } from './personalizationPlan'
+import { voiceoverVariables } from './profileSuggestions'
 import type { VideoRole } from './roleSuggestions'
 
 export interface BusinessPlanSummary {
@@ -35,7 +37,22 @@ export interface BusinessPlanSummary {
   sources: string[]
   /** Photo choices from this business's own saved photo references, with their status. Absent for a profile saved before photos were kept. */
   prep?: BusinessPrep
+  /** Colors, closest embedded fonts and tone read from this business's own site. Only what was found; nothing is applied until the business is approved and opened. */
+  brand: BusinessBrandPrep
+  /** The spoken variables this business's own profile supports, each with its source. Prepared text only: no speech is generated and no credits are used. */
+  speech: SpeechVariable[]
 }
+
+export interface BusinessBrandPrep {
+  colors: string[]
+  /** Nearest embedded font for headings and for text, with the discovered family when it differs ("Closest to Gotham"). */
+  headingFont?: string
+  bodyFont?: string
+  /** Inferred from the wording of the site, not stated by the business. */
+  tone?: string
+}
+
+export interface SpeechVariable { key: string; label: string; value: string; sourceUrl?: string }
 
 export interface LandingPagePrep {
   /** Enough published detail to start a draft page: a headline or offer, and a way to contact them. */
@@ -97,6 +114,26 @@ function prepareLandingPage(profile: BeamBusinessProfile | null | undefined, pla
 
 const text = (items: readonly PlanItem[], id: string): PlanItem | undefined => items.find((i) => i.id === id && i.proposed)
 
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
+const SPEECH_LABELS: Record<string, string> = { business_name: 'Business name', service: 'Product or service', location: 'Location', offer: 'Offer', phone: 'Phone', call_to_action: 'Call to action' }
+
+/** Brand details for review. Colors keep the site's own order (primary, accent, then the rest); fonts are the nearest embedded ones. */
+function prepareBrand(profile: BeamBusinessProfile | null | undefined): BusinessBrandPrep {
+  const b = profile?.brand
+  const colors = [b?.primary_color, b?.accent_color, ...(b?.palette ?? [])].filter((c): c is string => typeof c === 'string' && HEX.test(c.trim())).map((c) => c.trim()).filter((c, i, all) => all.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i).slice(0, 6)
+  const fonts = (b?.typography ?? '').trim()
+  const rec = fonts || b?.heading_font || b?.body_font ? recommendFonts(fonts, { heading: b?.heading_font, body: b?.body_font }) : null
+  const describe = (r: { nearest: string; exact: boolean; found: string } | null | undefined): string | undefined => (r?.nearest ? `${r.nearest}${r.exact || !r.found ? '' : ` (closest to ${r.found})`}` : undefined)
+  const tone = (b?.tone_of_voice ?? b?.personality ?? '').trim()
+  return { colors, ...(describe(rec?.heading) ? { headingFont: describe(rec?.heading) } : {}), ...(describe(rec?.body) ? { bodyFont: describe(rec?.body) } : {}), ...(tone ? { tone } : {}) }
+}
+
+/** The same variables the existing spoken-personalization controls read, filled from this business only. */
+function prepareSpeech(profile: BeamBusinessProfile | null | undefined, name: string, now: Date): SpeechVariable[] {
+  const vars = voiceoverVariables(profile, { businessName: name }, now)
+  return Object.entries(vars).flatMap(([key, v]) => (v?.value ? [{ key, label: SPEECH_LABELS[key] ?? key, value: v.value, ...(v.sourceUrl ? { sourceUrl: v.sourceUrl } : {}) }] : []))
+}
+
 export function summarizeBusinessPlan(
   target: { name: string; website: string },
   profile: BeamBusinessProfile | null | undefined,
@@ -128,6 +165,7 @@ export function summarizeBusinessPlan(
     cta: pick('cta.text')?.proposed, offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed,
     product, service, productsWithPhoto: products.filter((p) => p.image_url).length,
     sources: [...new Set(used.map((i) => i.sourceUrl).filter(Boolean) as string[])],
+    brand: prepareBrand(profile), speech: prepareSpeech(profile, target.name, now),
     ...(prep ? { prep } : {}),
   }
 }
@@ -149,8 +187,8 @@ const cell = (v: unknown): string => {
 }
 
 export function plansToCsv(plans: readonly BusinessPlanSummary[]): string {
-  const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'problems', 'landing_page', 'sources']
+  const head = ['business', 'website', 'status', 'strategy', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'product_photos', 'service_photo', 'background_photo', 'opening_photo', 'closing_photo', 'brand_colors', 'heading_font', 'body_font', 'tone', 'spoken_variables', 'problems', 'landing_page', 'sources']
   const photo = (p: BusinessPlanSummary, key: string) => p.prep?.slots.find((s) => s.key === key)?.pick?.url
-  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
+  const rows = plans.map((p) => [p.name, p.website, p.prep ? STATUS_LABEL[p.prep.status] : '', p.prep?.strategy ?? '', `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, ['product-1', 'product-2', 'product-3'].map((k) => photo(p, k)).filter(Boolean).join(' '), photo(p, 'service'), photo(p, 'background'), photo(p, 'opening'), photo(p, 'closing'), p.brand.colors.join(' '), p.brand.headingFont, p.brand.bodyFont, p.brand.tone, p.speech.map((v) => `${v.label}: ${v.value}`).join('; '), p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
   return [head.join(','), ...rows].join('\r\n') + '\r\n'
 }

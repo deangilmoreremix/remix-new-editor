@@ -364,6 +364,16 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
                 )}
                 {plan && plan.problems.length > 0 && <div data-testid="bulk-problems" style={{ fontSize: 10, color: colors.muted }}>Needs attention: {plan.problems.join(' · ')}</div>}
                 {plan && <div data-testid="bulk-landing" style={{ fontSize: 10, color: colors.muted }}>Landing page: {plan.landingPage.ready ? `can start with ${plan.landingPage.includes.join(', ')}` : 'not enough published detail yet'}{plan.landingPage.heldBack.length > 0 ? `. Held back until you confirm: ${plan.landingPage.heldBack.join('; ')}` : ''}</div>}
+                {plan && (plan.brand.colors.length > 0 || plan.brand.headingFont || plan.brand.bodyFont) && (
+                  <div data-testid={`bulk-brand-${host}`} style={{ fontSize: 10, color: colors.muted, overflowWrap: 'anywhere' }}>
+                    {['Brand', plan.brand.colors.length > 0 && `colors ${plan.brand.colors.join(' ')}`, plan.brand.headingFont && `headings ${plan.brand.headingFont}`, plan.brand.bodyFont && `text ${plan.brand.bodyFont}`, plan.brand.tone && `tone (our guess) ${plan.brand.tone}`].filter(Boolean).join(' · ')}
+                  </div>
+                )}
+                {plan && plan.speech.length > 0 && (
+                  <div data-testid={`bulk-speech-${host}`} style={{ fontSize: 10, color: colors.muted, overflowWrap: 'anywhere' }}>
+                    Spoken details (text only, nothing is generated): {plan.speech.map((v) => `${v.label}: ${v.value}`).join(' · ')}
+                  </div>
+                )}
                 {plan && (
                   <div style={{ color: colors.muted, overflowWrap: 'anywhere' }}>
                     {[plan.headline && `Headline: ${plan.headline}`, plan.cta && `CTA: ${plan.cta}`, plan.offer && `Offer: ${plan.offer}`, plan.phone && `Phone: ${plan.phone}`].filter(Boolean).join(' · ') || 'Nothing sourced to propose yet.'}
