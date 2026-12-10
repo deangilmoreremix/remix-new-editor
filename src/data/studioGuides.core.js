@@ -127,7 +127,7 @@ function uniqueIds(names) {
  * @param {object|null} featureVideos  src/data/featureVideos.json: extra videos shown on a guide, listed per guide slug
  * @param {object|null} clipsManifest  src/data/timelineClips.json: per-feature demo clips (so far only the Timeline Editor guide has them)
  */
-export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } = {}, videos = null, appsMap = null, featureVideos = null, clipsManifest = null) {
+export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } = {}, videos = null, appsMap = null, featureVideos = null, clipsManifest = null, promos = null) {
   const routes = Object.keys(kbByRoute).filter((r) => !r.startsWith('_') && (includeUnlisted || !UNLISTED_GUIDES.has(r))).sort();
   const slugOf = {};
   for (const route of routes) slugOf[route] = SLUG_OVERRIDES[route] || slugify(kbByRoute[route].name || route);
@@ -182,7 +182,11 @@ export function buildGuides(kbByRoute, shots = {}, { includeUnlisted = false } =
       // The studio's tour video, when one is uploaded (src/data/guideVideos.json).
       // Walkthrough videos for this feature (not the studio tour).
       videos: extraVideos,
+      // The studio's step-by-step reel (src/data/guideVideos.json, `reel`), shown above the tour.
+      reel: tourInfo?.reel || null,
       tour: tourInfo ? { video: `${tourInfo.base || videos.base}/${slug}/tour.mp4`, captions: `${tourInfo.base || videos.base}/${slug}/captions.vtt`, poster: `${tourInfo.base || videos.base}/${slug}/poster.webp`, seconds: tourInfo.seconds } : null,
+      // The studio's sales promo video, when it has one (src/data/promoVideos.json).
+      promo: promos?.studios?.[slug] || null,
       // The features that open the Personalization modal also show its walkthrough videos (src/data/personalizationTour.js).
       walkthrough: PERSONALIZATION_GUIDE_SLUGS.includes(slug) ? { videos: personalizationVideos() } : null,
       category: CATEGORY_OVERRIDES[route] || meta.category || 'Agents',

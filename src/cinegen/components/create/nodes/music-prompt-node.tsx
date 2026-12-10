@@ -159,14 +159,14 @@ function MusicPromptNodeInner({ id, data, selected }: MusicPromptNodeProps) {
       <div className="music-prompt-node__fields">
         <div className="music-prompt-node__eyebrow">Creative brief</div>
         <div className="music-prompt-node__row">
-          <input
+          <input data-help="spaces node music genre"
             type="text"
             className="music-prompt-node__input nodrag"
             placeholder="Genre · cinematic"
             value={genre}
             onChange={(e) => updateConfig({ genre: e.target.value })}
           />
-          <input
+          <input data-help="spaces node music mood"
             type="text"
             className="music-prompt-node__input nodrag"
             placeholder="Mood · tense"
@@ -175,14 +175,14 @@ function MusicPromptNodeInner({ id, data, selected }: MusicPromptNodeProps) {
           />
         </div>
         <div className="music-prompt-node__row">
-          <input
+          <input data-help="spaces node music style"
             type="text"
             className="music-prompt-node__input nodrag"
             placeholder="Style · orchestral"
             value={style}
             onChange={(e) => updateConfig({ style: e.target.value })}
           />
-          <input
+          <input data-help="spaces node music tempo"
             type="text"
             className="music-prompt-node__input nodrag"
             placeholder="Tempo · 92 bpm"
@@ -190,7 +190,7 @@ function MusicPromptNodeInner({ id, data, selected }: MusicPromptNodeProps) {
             onChange={(e) => updateConfig({ tempo: e.target.value })}
           />
         </div>
-        <textarea
+        <textarea data-help="spaces node music notes"
           className="music-prompt-node__textarea nodrag nowheel"
           rows={2}
           placeholder="Arc, instrumentation, transitions, and moments to emphasize..."
@@ -209,7 +209,7 @@ function MusicPromptNodeInner({ id, data, selected }: MusicPromptNodeProps) {
           {data.config?.usedVideo && (
             <div className="music-prompt-node__context-tag">Video context used</div>
           )}
-          <textarea
+          <textarea data-help="spaces node music result"
             className="music-prompt-node__result nodrag nowheel"
             rows={4}
             value={generatedPrompt}
@@ -218,7 +218,7 @@ function MusicPromptNodeInner({ id, data, selected }: MusicPromptNodeProps) {
         </>
       )}
 
-      <button
+      <button data-help="spaces node music write"
         type="button"
         className="music-prompt-node__generate-btn nodrag"
         onClick={handleGenerate}

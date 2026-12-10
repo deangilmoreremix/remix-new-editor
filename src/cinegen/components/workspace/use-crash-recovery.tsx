@@ -93,8 +93,8 @@ export function useCrashRecovery({ projectId, slice, hydrated, savePendingRef, d
           The editor closed before the last edits were saved ({sum.clips} clip{sum.clips === 1 ? '' : 's'} in {sum.timelines} timeline{sum.timelines === 1 ? '' : 's'}{sum.overlays ? `, ${sum.overlays} overlay${sum.overlays === 1 ? '' : 's'}` : ''}{sum.nodes ? `, ${sum.nodes} graph node${sum.nodes === 1 ? '' : 's'}` : ''}, last change {new Date(sum.savedAt).toLocaleString()}). Recovering applies them to the saved project and can be undone.
         </div>
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" data-testid="crash-recovery-discard" onClick={discard}>Discard</button>
-          <button type="button" data-testid="crash-recovery-recover" onClick={recover} autoFocus>Recover</button>
+          <button type="button" data-help="workspace discard recovery" data-testid="crash-recovery-discard" onClick={discard}>Discard</button>
+          <button type="button" data-help="workspace recover changes" data-testid="crash-recovery-recover" onClick={recover} autoFocus>Recover</button>
         </div>
       </div>
     );

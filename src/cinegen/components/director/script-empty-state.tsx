@@ -22,13 +22,13 @@ export function ScriptEmptyState({ onNewScreenplay, onNewBeatSheet, onUpload, on
             <h1 className="des-h1">Start your script</h1>
             <p className="des-sub">Upload a Final Draft / Fountain file, start a blank document, or tell the assistant what you want to make.</p>
             <div className="des-choices">
-              <button type="button" className="des-choice" onClick={onNewScreenplay}><div className="ic"><ScriptStartIcon kind="screenplay" /></div><h3>New Screenplay</h3><p>Blank screenplay with dialogue. Write scenes, characters, action.</p></button>
-              <button type="button" className="des-choice" onClick={onNewBeatSheet}><div className="ic"><ScriptStartIcon kind="beatsheet" /></div><h3>New Beat Sheet</h3><p>No dialogue. Detailed beats (action, location, shot, mood) for video prompts.</p></button>
-              <button type="button" className="des-choice" onClick={onUpload}><div className="ic"><ScriptStartIcon kind="upload" /></div><h3>Upload</h3><p>.fdx, .fountain, .txt, .md — imported with correct formatting.</p></button>
+              <button data-help="director start screenplay" type="button" className="des-choice" onClick={onNewScreenplay}><div className="ic"><ScriptStartIcon kind="screenplay" /></div><h3>New Screenplay</h3><p>Blank screenplay with dialogue. Write scenes, characters, action.</p></button>
+              <button data-help="director start beat sheet" type="button" className="des-choice" onClick={onNewBeatSheet}><div className="ic"><ScriptStartIcon kind="beatsheet" /></div><h3>New Beat Sheet</h3><p>No dialogue. Detailed beats (action, location, shot, mood) for video prompts.</p></button>
+              <button data-help="director start upload" type="button" className="des-choice" onClick={onUpload}><div className="ic"><ScriptStartIcon kind="upload" /></div><h3>Upload</h3><p>.fdx, .fountain, .txt, .md — imported with correct formatting.</p></button>
             </div>
             <div className="des-or">or tell the assistant</div>
             <div className="des-promptbox">
-              <textarea
+              <textarea data-help="director idea box"
                 value={idea}
                 placeholder='e.g. "A short film about a thief who returns what she steals" — or — "A video about a city waking up at dawn, no dialogue"'
                 onChange={(e) => setIdea(e.target.value)}
@@ -37,18 +37,18 @@ export function ScriptEmptyState({ onNewScreenplay, onNewBeatSheet, onUpload, on
                 <span className="director-tab__chip" onClick={() => setIdea('A short film about ')}>Short film about…</span>
                 <span className="director-tab__chip" onClick={() => { setIdea('A video, no dialogue, about '); setKind('beatsheet'); }}>No-dialogue video about…</span>
                 <span className="director-tab__chip" onClick={() => setIdea('Help me brainstorm ')}>Help me brainstorm…</span>
-                <button type="button" className="director-tab__btn director-tab__btn--accent" style={{ marginLeft: 'auto' }} disabled={!idea.trim()} onClick={() => setStep(2)}>Send ▸</button>
+                <button data-help="director send idea" type="button" className="director-tab__btn director-tab__btn--accent" style={{ marginLeft: 'auto' }} disabled={!idea.trim()} onClick={() => setStep(2)}>Send ▸</button>
               </div>
             </div>
           </>
         ) : (
           <>
-            <button type="button" className="des-back" onClick={() => setStep(1)}>‹ Back</button>
+            <button data-help="director back" type="button" className="des-back" onClick={() => setStep(1)}>‹ Back</button>
             <p className="des-askq"><span className="des-askq__icon" aria-hidden="true"><ScriptStartIcon kind="assistant" /></span><b>{idea.trim()}</b></p>
             <p className="des-asksub">How do you want to start?</p>
             <div className="des-kindtoggle">
-              <button type="button" className={kind === 'screenplay' ? 'on' : ''} onClick={() => setKind('screenplay')}>Screenplay</button>
-              <button type="button" className={kind === 'beatsheet' ? 'on' : ''} onClick={() => setKind('beatsheet')}>Beat Sheet</button>
+              <button data-help="director draft kind" type="button" className={kind === 'screenplay' ? 'on' : ''} onClick={() => setKind('screenplay')}>Screenplay</button>
+              <button data-help="director draft kind" type="button" className={kind === 'beatsheet' ? 'on' : ''} onClick={() => setKind('beatsheet')}>Beat Sheet</button>
             </div>
             <div className="des-askrow">
               <div className="des-opt" onClick={() => onCreateFromPrompt(idea.trim(), kind, 'draft')}>

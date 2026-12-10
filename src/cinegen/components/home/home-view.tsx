@@ -116,8 +116,8 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
           <span className="pm-toolbar__label">Projects</span>
           {/* [remix] switch between your CineGen projects and the overview of videos you published */}
           <div className="pm-toolbar__actions" role="tablist" aria-label="Projects view">
-            <button type="button" role="tab" aria-selected={view === 'projects'} className={`pm-toolbar__btn${view === 'projects' ? ' pm-toolbar__btn--active' : ''}`} onClick={() => setView('projects')} data-testid="home-view-projects" style={{ width: 'auto', padding: '0 10px' }}>All projects</button>
-            <button type="button" role="tab" aria-selected={view === 'videos'} className={`pm-toolbar__btn${view === 'videos' ? ' pm-toolbar__btn--active' : ''}`} onClick={() => setView('videos')} data-testid="home-view-videos" style={{ width: 'auto', padding: '0 10px' }}>Published &amp; analytics</button>
+            <button type="button" role="tab" aria-selected={view === 'projects'} className={`pm-toolbar__btn${view === 'projects' ? ' pm-toolbar__btn--active' : ''}`} onClick={() => setView('projects')} data-help="home all projects" data-testid="home-view-projects" style={{ width: 'auto', padding: '0 10px' }}>All projects</button>
+            <button type="button" role="tab" aria-selected={view === 'videos'} className={`pm-toolbar__btn${view === 'videos' ? ' pm-toolbar__btn--active' : ''}`} onClick={() => setView('videos')} data-help="home published and analytics" data-testid="home-view-videos" style={{ width: 'auto', padding: '0 10px' }}>Published &amp; analytics</button>
           </div>
           <div className="pm-toolbar__spacer" />
           {/* [remix] The shared Video Pages button goes in this empty element (components/studio/videoPagesFallback.js). */}
@@ -161,6 +161,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
               <input
                 ref={inputRef}
                 className="pm-create-inline__input"
+                data-help="home project name"
                 placeholder="Project name..."
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
@@ -191,8 +192,8 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
         {/* ── Bottom bar ── */}
         <div className="pm-bottombar">
           <div className="pm-bottombar__left">
-            <button className="pm-bottombar__btn" disabled>Export</button>
-            <button className="pm-bottombar__btn" disabled>Import</button>
+            <button className="pm-bottombar__btn" data-help="home export" disabled>Export</button>
+            <button className="pm-bottombar__btn" data-help="home import" disabled>Import</button>
           </div>
           <div className="pm-bottombar__right">
             {showCreate ? (
@@ -200,7 +201,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
                 <button className="pm-bottombar__btn" onClick={() => { setShowCreate(false); setNewName(''); }}>
                   Cancel
                 </button>
-                <button className="pm-bottombar__btn pm-bottombar__btn--primary" onClick={handleCreate} disabled={!newName.trim()}>
+                <button className="pm-bottombar__btn pm-bottombar__btn--primary" data-help="home create project" onClick={handleCreate} disabled={!newName.trim()}>
                   Create
                 </button>
               </>
@@ -214,6 +215,7 @@ export function HomeView({ onOpenProject }: HomeViewProps) {
                 </button>
                 <button
                   className="pm-bottombar__btn pm-bottombar__btn--primary"
+                  data-help="home open project"
                   disabled={!selected}
                   onClick={handleOpen}
                 >

@@ -107,6 +107,8 @@ export async function installBackend(context, { origin, recording, siteBrowserPa
     blocked: [], siteShots: [], siteShotErrors: [], tts: [], lipsync: [], uploads: 0, requestsByPath: {},
   };
   const siteCache = new Map();
+  // Things a test can change while it runs: a broken website that starts working, and how many lip-sync requests fail next.
+  const control = { fixedHosts: new Set(), lipsyncFailures: 0 };
 
   const addFile = (name, body, type) => { files.set(name, { body, type }); return `${origin}/__stub/files/${name}`; };
   const fallbackAudioUrl = addFile('fallback.wav', toneWav(1.2, 220), 'audio/wav');
@@ -154,7 +156,7 @@ export async function installBackend(context, { origin, recording, siteBrowserPa
     try { body = JSON.parse(route.request().postData() || '{}'); } catch { /* empty */ }
     const target = body.url || body.map || '';
     const host = (() => { try { return new URL(/^https?:/i.test(target) ? target : `https://${target}`).hostname; } catch { return String(target); } })();
-    if (/^broken/.test(host)) { stats.siteShotErrors.push(host); return ok(route, { error: 'Could not load that page' }, 502); }
+    if (/^broken/.test(host) && !control.fixedHosts.has(host)) { stats.siteShotErrors.push(host); return ok(route, { error: 'Could not load that page' }, 502); }
     if (/^login/.test(host)) { stats.siteShotErrors.push(host); return ok(route, { error: 'Page is content restricted.', code: 'CONTENT_RESTRICTED' }, 422); }
     if (!siteCache.has(host)) {
       stats.siteShots.push(host);
@@ -177,7 +179,18 @@ export async function installBackend(context, { origin, recording, siteBrowserPa
     return ok(route, { ok: false, error: { message: `unexpected audio request (${body.action}/${body.kind})` } }, 400);
   });
 
-  // 6. Lip-sync (the user's own MuAPI key in real life): the recording comes back as the "lip-synced" video.
+  // 6a. Lip-sync goes through the app's own MuAPI proxy: one POST to submit, then POSTs to poll. The recording comes back as the
+  // "lip-synced" video. control.lipsyncFailures makes the next requests fail, like a busy model.
+  await context.route('**/functions/v1/muapi-proxy', async (route) => {
+    let body = {};
+    try { body = JSON.parse(route.request().postData() || '{}'); } catch { /* empty */ }
+    if (body.generationType === 'poll') return ok(route, { status: 'completed', outputs: [recordingUrl] });
+    stats.lipsync.push(String(body.endpoint || 'lipsync'));
+    if (control.lipsyncFailures > 0) { control.lipsyncFailures -= 1; return route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'model busy' }) }); }
+    return ok(route, { request_id: `req-${stats.lipsync.length}` });
+  });
+
+  // 6b. Lip-sync (the user's own MuAPI key in real life): the recording comes back as the "lip-synced" video.
   await context.route('**/api.muapi.ai/**', async (route) => {
     const u = new URL(route.request().url());
     if (route.request().method() === 'POST') {
@@ -187,5 +200,5 @@ export async function installBackend(context, { origin, recording, siteBrowserPa
     return ok(route, { status: 'completed', outputs: [recordingUrl], output: { video_url: recordingUrl } });
   });
 
-  return { stats, recordingUrl, fallbackAudioUrl, files, addFile };
+  return { stats, control, recordingUrl, fallbackAudioUrl, files, addFile };
 }

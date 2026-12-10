@@ -198,6 +198,18 @@ export function mountAskSmartVideo({ navigate, getPage, onGuidePage = false }) {
     if (!g.unlisted) head.appendChild(all);
     box.appendChild(head);
     if (g.shortDescription) box.appendChild(el('p', 'pt-1 text-xs text-secondary', g.shortDescription));
+    // The studio's sales promo (src/data/promoVideos.json), for the studios that have one. Same player rules: nothing loads until play.
+    if (g.promo && g.promo.src) {
+      const pm = `${Math.floor(g.promo.seconds / 60)}:${String(g.promo.seconds % 60).padStart(2, '0')}`;
+      const pwrap = el('div', 'pt-2');
+      pwrap.dataset.askPromo = g.slug;
+      pwrap.appendChild(el('div', 'pb-1 text-[11px] font-semibold uppercase tracking-wide text-muted', `See ${g.promo.name} in action · ${pm}`));
+      const pv = el('video', 'w-full aspect-video rounded-lg border border-white/10 bg-black');
+      pv.controls = true; pv.preload = 'none'; pv.playsInline = true; pv.poster = g.promo.poster; pv.src = g.promo.src;
+      pv.setAttribute('aria-label', `${g.promo.name} promo video`);
+      pwrap.appendChild(pv);
+      box.appendChild(pwrap);
+    }
     // The studio's tour video (captions are burned in). It is not fetched until the viewer presses play (preload none).
     let tour = null;
     try { tour = await tourVideoFor(g.slug); } catch { /* no video: the guide still shows */ }

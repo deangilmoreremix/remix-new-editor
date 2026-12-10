@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { WARMUP_PAGES, STUDIO_PATH } from '../warmupPages.js';
+import { WARMUP_PAGES, STUDIO_PATH, TOUR } from '../warmupPages.js';
 import { renderDocument } from '../../components/guides/renderWarmupPages.js';
 
 const pub = path.resolve(__dirname, '../../../public');
@@ -31,6 +31,13 @@ describe('SmartWarmupAI feature pages', () => {
       });
       const html = renderDocument(p, 'https://example.test');
       expect(html).not.toMatch(/\$\d/);
+    }
+  });
+  it('the hub and every feature page embed the tour video', () => {
+    for (const p of [null, ...WARMUP_PAGES]) {
+      const html = renderDocument(p, 'https://example.test');
+      expect(html).toContain(`src="${TOUR.video}"`);
+      expect(html).toContain(`poster="${TOUR.poster}"`);
     }
   });
 });

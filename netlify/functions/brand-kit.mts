@@ -6,7 +6,7 @@
  * voice, offerings, testimonials and more images. See _personalization/src/server/brandKitCrawl.ts.
  */
 import './_personalization/shims/env'
-import { crawlBrandSite } from './_personalization/src/server/brandKitCrawl'
+import { crawlBrandSite, RobotsBlockedError, type BrandProfile } from './_personalization/src/server/brandKitCrawl'
 import { assertSafeUrlString } from './_personalization/src/lib/networkSafety'
 
 type Config = {
@@ -21,6 +21,17 @@ const json = (status: number, body: Record<string, unknown>) =>
   })
 
 const BUDGET_MS = 24_000
+
+// A scan fans out to about eight requests on someone else's site, so repeats are answered from a short-lived
+// per-instance cache (6 h, most recent 200 sites) instead of crawling again.
+const CACHE_TTL_MS = 6 * 60 * 60 * 1000
+const CACHE_MAX = 200
+const cache = new Map<string, { expires: number; profile: BrandProfile }>()
+const cacheKeyOf = (url: string) => { try { return new URL(url).origin.toLowerCase() } catch { return '' } }
+function remember(key: string, profile: BrandProfile) {
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string)
+  cache.set(key, { expires: Date.now() + CACHE_TTL_MS, profile })
+}
 const MAX_URL_LENGTH = 2048
 
 export default async function handler(req: Request): Promise<Response> {
@@ -40,11 +51,18 @@ export default async function handler(req: Request): Promise<Response> {
     return json(400, { ok: false, error: 'This website URL is not allowed' })
   }
 
+  const cacheKey = cacheKeyOf(url)
+  const hit = cacheKey ? cache.get(cacheKey) : undefined
+  if (hit && hit.expires > Date.now()) return json(200, { ok: true, profile: hit.profile, cached: true })
   try {
     const profile = await crawlBrandSite(url, Date.now() + BUDGET_MS)
     if (!profile) return json(502, { ok: false, error: 'Could not read that website' })
+    if (cacheKey) remember(cacheKey, profile)
     return json(200, { ok: true, profile })
   } catch (error) {
+    if (error instanceof RobotsBlockedError) {
+      return json(403, { ok: false, error: 'This website asks automated tools not to read it, so we skipped it. You can add the details by hand.' })
+    }
     console.warn('[brand-kit] failed:', error instanceof Error ? error.message.split('\n')[0] : String(error))
     return json(502, { ok: false, error: 'Could not read that website' })
   }

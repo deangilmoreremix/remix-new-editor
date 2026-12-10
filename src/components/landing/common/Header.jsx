@@ -13,6 +13,7 @@
 import { navigate } from "../../../lib/router.js";
 import { guideHrefFor } from '../guideLinks.js';
 import { createSmartVidLogo } from '../../brand/SmartVidLogo.js';
+import { scrollToLazySection } from './scrollToLazy.js';
 
 // The standalone landing route never calls initRouter() (src/main.js returns
 // early before the app shell is built), so the in-app navigate() is a no-op
@@ -49,6 +50,7 @@ function navigateOrReload(route, params = {}) {
 // adds the small "New" pill on the landing page header.
 const NAV_ITEMS = [
   { label: 'Guides',        href: '/studios/' },
+  { label: 'Outcomes', href: '/#studio-goals', lazyAnchor: ['studio-goals', 'studio-goals'] },
   { label: 'Explore',       route: 'explore' },
   { label: 'Image',         route: 'image' },
   { label: 'Video',         route: 'video' },
@@ -99,6 +101,16 @@ function buildNavLink(item) {
   }
   if (href) {
     a.href = href;
+    // On the landing page the target is a lazy section: scroll to it (or its placeholder) instead of
+    // reloading. Anywhere else (sign-in, guides) the plain /#id link navigates to the landing page.
+    if (item.lazyAnchor) {
+      a.addEventListener('click', (e) => {
+        if (window.location.pathname !== '/') return;
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        scrollToLazySection(...item.lazyAnchor);
+      });
+    }
     return a;
   }
   a.href = `/${item.route}`;
@@ -137,7 +149,13 @@ export function LandingHeader() {
     e.preventDefault();
     navigateOrReload('apps');
   });
-  nav.appendChild(logo);
+  // The animated SmartVid logo sits first on the left, before "Timeline Editor"
+  // (plays on load and again on hover).
+  const leftGroup = document.createElement('div');
+  leftGroup.className = 'shrink-0 flex items-center gap-3';
+  leftGroup.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
+  leftGroup.appendChild(logo);
+  nav.appendChild(leftGroup);
 
   // Primary navigation (hash-routed, in-app)
   const navList = document.createElement('div');
@@ -167,9 +185,6 @@ export function LandingHeader() {
     a.textContent = item.label;
     rightActions.appendChild(a);
   });
-
-  // The animated SmartVid logo in the top-right corner (plays on load and again on hover).
-  rightActions.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
 
   nav.appendChild(rightActions);
   header.appendChild(nav);
