@@ -31,10 +31,11 @@ for (const f of fs.readdirSync(kbDir)) {
 }
 const shots = JSON.parse(fs.readFileSync(path.join(root, 'src/data/guideScreenshots.json'), 'utf8'));
 const videos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/guideVideos.json'), 'utf8'));
+const promos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/promoVideos.json'), 'utf8'));
 const appsMap = JSON.parse(fs.readFileSync(path.join(root, 'src/data/muapiStudioAppsMap.json'), 'utf8'));
 const featureVideos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/featureVideos.json'), 'utf8'));
 const clipsManifest = JSON.parse(fs.readFileSync(path.join(root, 'src/data/timelineClips.json'), 'utf8'));
-const guides = buildGuides(kb, shots, {}, videos, appsMap, featureVideos, clipsManifest);
+const guides = buildGuides(kb, shots, {}, videos, appsMap, featureVideos, clipsManifest, promos);
 const groups = groupByCategory(guides);
 const featuresTotal = guides.reduce((n, g) => n + g.features.length, 0);
 

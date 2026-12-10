@@ -5,6 +5,7 @@
 // poster and plays with sound controls available. Used by the Product Demo and
 // Studio Demos sections.
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
+import PROMOS from '../../../data/promoVideos.json';
 
 
 export function formatDuration(seconds) {
@@ -34,7 +35,14 @@ export function reelFor(slug) {
   return { seconds: r.seconds, mp4: r.src, poster: r.poster };
 }
 
-const PLAY_ICON = '<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+/** The narrated promo video for a studio slug (src/data/promoVideos.json), or null when it has none. */
+export function promoFor(slug) {
+  const p = PROMOS.studios?.[slug];
+  if (!p) return null;
+  return { name: p.name, seconds: p.seconds, mp4: p.src, poster: p.poster };
+}
+
+const PLAY_ICON ='<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
 
 /**
  * @param {object} o
