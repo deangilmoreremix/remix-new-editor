@@ -40,7 +40,7 @@
     },
     {
       "feature": "Available Models",
-      "explanation": "A grid of 21 cards ('21 featured models out of 92 image-to-image models'). The editing models are Nano Banana Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit, GPT Image 1.5 Edit, Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit and Ideogram Character. The AI tools are AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot. Clicking a card opens Image Studio (#/image).",
+      "explanation": "A grid of 21 cards ('21 featured models out of 92 image-to-image models'). The editing models are Nano Banana Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit and GPT Image 1.5 Edit. Others are Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit and Ideogram Character.\n\nThe AI tools are AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot. Clicking a card opens Image Studio (#/image).",
       "whyToUse": "See which editing models and tools exist.",
       "inputRequired": "A click on a card.",
       "restrictions": "Image Studio selects the clicked model only if its starting (text-to-image) list has a model with that exact name; of these cards only Flux Redux and Flux Pulid match. For the others Image Studio opens on your last-used (or default) model. Add a reference image to switch to image-to-image models and pick the editing model there, or use the matching Edit Studio tool (Remove Background, Face Swap, Change Dress, Enhance Skin, Product Shot)."
@@ -119,7 +119,7 @@
       "useCase": "Get ideas, then edit in the matching studio."
     }
   ],
-  "modelCapabilities": "The page lists 21 featured names out of Image Studio's 92 image-to-image models. There are 16 editing models: Nano Banana Edit, Nano Banana Pro Edit, Nano Banana 2 Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit, GPT Image 1.5 Edit, Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit and Ideogram Character. There are 5 AI tools: AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot.\n\nOnly Flux Redux and Flux Pulid are pre-selected in Image Studio when clicked.",
+  "modelCapabilities": "The page lists 21 featured names out of Image Studio's 92 image-to-image models. There are 16 editing models: Nano Banana Edit, Nano Banana Pro Edit, Nano Banana 2 Edit, Flux Kontext Dev/Pro/Max I2I, Flux Redux, Flux Pulid, GPT-4o Edit and GPT Image 1.5 Edit. Others are Midjourney v7 I2I, Seededit v3, Bytedance Seedream Edit, Qwen Image Edit, Wan Image Edit and Ideogram Character.\n\nThere are 5 AI tools: AI Background Remover, AI Face Swap, AI Dress Change, AI Skin Enhancer and AI Product Shot.\n\nOnly Flux Redux and Flux Pulid are pre-selected in Image Studio when clicked.",
   "outputs": [
     "No output on this page; it opens Edit Studio, or Image Studio with a prompt and sometimes a model filled in."
   ],
