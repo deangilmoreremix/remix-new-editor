@@ -69,4 +69,12 @@ describe('buildPracticeInput', () => {
     expect(input.settings.captions.enabled).toBe(true);
     expect(input.settings.captions.cues[0].text).toBe('Hello world');
   });
+
+  it('None switches speech captions off, and a trim past all speech leaves no captions', () => {
+    const words = [{ text: ' Hello', startMs: 0, endMs: 500 }];
+    expect(buildPracticeInput(clip, state, { captionWords: words, captionsOff: true }).settings.captions?.enabled).toBeFalsy();
+    const trimmed = buildPracticeInput(clip, state, { captionWords: words, trimStart: 5 }).settings.captions;
+    expect(trimmed.enabled).toBe(false);
+    expect(trimmed.cues).toEqual([]);
+  });
 });

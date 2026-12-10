@@ -125,9 +125,11 @@ export function buildPracticeInput(clip, state, options = {}) {
     logoUrl: brand.logo || '', photoUrl: options.photoUrl || '',
   });
   // Captions made from the demo's own speech (opt-in model download). They replace the sample caption line.
-  if (Array.isArray(options.captionWords) && options.captionWords.length) {
+  // Choosing "None" in Captions switches them off, even after speech captions were made.
+  if (Array.isArray(options.captionWords) && options.captionWords.length && !options.captionsOff) {
     const cues = cuesFromWords(options.captionWords, { trimStart: options.trimStart || 0, rate: options.rate || 1, maxDuration: settings.durationInFrames / settings.fps });
-    if (cues.length) settings = { ...settings, captions: { enabled: true, cues, style: settings.captions?.style || DEFAULT_CAPTION_STYLE } };
+    // Assigned even when trimming left no speech, so the sample caption line does not come back.
+    settings = { ...settings, captions: { enabled: cues.length > 0, cues, style: settings.captions?.style || DEFAULT_CAPTION_STYLE } };
   }
   return buildPreviewInput({
     source: null,

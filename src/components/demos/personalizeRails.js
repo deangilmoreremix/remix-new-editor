@@ -81,10 +81,10 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
         watchForAutoDemo(frame);
       }
     }
-    chip?.sync();
     for (const [frame, rail] of rails) {
       if (!frame.isConnected || !inLandingScope(frame) || frame.closest('[data-no-personalize]')) { rail.destroy(); rails.delete(frame); dropObserver(frame); }
     }
+    chip?.sync();
   };
   // First time a card is mostly on screen, show the effect once without the visitor doing anything.
   function watchForAutoDemo(frame) {

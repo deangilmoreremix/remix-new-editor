@@ -2163,7 +2163,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
       if (again) {
         initialIntentRef.current = null
         if (again.client) setClientForm(again.client)
-        if (again.step) setGuidedStepState(again.step)
+        if (again.step) { setGuidedStepState(again.step); setViewMode('simple') }
       }
       return
     }
@@ -2206,7 +2206,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     if (intent) {
       initialIntentRef.current = null
       if (intent.client) setClientForm(intent.client)
-      if (intent.step) setGuidedStepState(intent.step)
+      if (intent.step) { setGuidedStepState(intent.step); setViewMode('simple') }
     }
   }, [source?.id, source, endBusinessSession])
 

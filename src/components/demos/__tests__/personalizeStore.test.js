@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createPersonalizeStore } from '../personalizeStore.js';
 
-const fresh = () => createPersonalizeStore({ load: () => ({ inputs: { firstName: 'Alex', company: 'Acme Co', title: 'Founder', painPoint: 'Cut your editing time in half' }, brand: {}, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' }), save: () => {} });
+const fresh = () => createPersonalizeStore({ load: () => ({ inputs: { firstName: 'Alex', company: 'Acme Co', title: 'Founder', painPoint: 'Cut your editing time in half' }, sample: true, brand: {}, website: '', enabled: null, view: 'after', splitPos: 50, approved: false, approvedSnapshot: '' }), save: () => {} });
 
 describe('first real input', () => {
   it('starts from a blank form instead of mixing with the sample data', () => {
@@ -43,5 +43,14 @@ describe('website lookup tokens', () => {
     const third = s.beginLookup();
     s.clear();
     expect(s.epoch()).not.toBe(third);
+  });
+});
+
+describe('sample provenance', () => {
+  it('keeps details the visitor typed even when they equal the sample values', () => {
+    const s = fresh();
+    for (const [k, v] of Object.entries({ firstName: 'Alex', company: 'Acme Co', title: 'Founder', painPoint: 'Cut your editing time in half' })) s.setInput(k, v);
+    s.setInput('company', 'Acme Co 2');
+    expect(s.get().inputs).toMatchObject({ firstName: 'Alex', title: 'Founder', painPoint: 'Cut your editing time in half', company: 'Acme Co 2' });
   });
 });

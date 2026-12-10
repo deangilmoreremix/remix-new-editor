@@ -56,6 +56,7 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
     try {
       const m = await import('../shared/personalization/webExport')
       const result = await m.exportPersonalizedVideo({ inputProps, signal: ctl.signal, onProgress: (p) => setStatus((s) => ({ ...s, pct: Math.round((p || 0) * 100) })) })
+      if (ctl.signal.aborted) { setStatus({ phase: 'idle', pct: 0, message: '' }); return }
       if (!result.ok) {
         setStatus({ phase: result.reason === 'cancelled' ? 'idle' : 'error', pct: 0, message: result.reason === 'cancelled' ? '' : result.error })
         return
@@ -158,7 +159,7 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
       <input ref={fileRef} type="file" accept="image/*" aria-label="Business photo" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(URL.createObjectURL(f)) }} />
       {opts.style.image && !photoUrl && <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Add a photo to see this style.</div>}
       <div style={label}>Captions</div>
-      <Chips name="Captions" items={[NONE, ...CAPTION_CHOICES]} value={opts.style.captions ?? null} onPick={(id) => setStyle('captions', id)} />
+      <Chips name="Captions" items={[NONE, ...CAPTION_CHOICES]} value={opts.style.captions ?? null} onPick={(id) => set({ style: { ...opts.style, captions: id }, captionsOff: id == null })} />
     </div>
   )
 }
@@ -185,7 +186,7 @@ function SoundTab({ opts, set, clip, state }) {
     try {
       const words = await makeCaptionCues(clip.videoUrl, { signal: ctl.signal })
       if (ctl.signal.aborted) return
-      set({ captionWords: words })
+      set({ captionWords: words, captionsOff: false })
       setCapNote(words.length ? `${words.length} words found in the demo.` : 'No speech was found in this demo, so there are no captions.')
     } catch (e) {
       setCapNote(e?.name === 'AbortError' ? 'Cancelled. Nothing was downloaded.' : `Could not make captions: ${e?.message || 'unknown error'}`)
@@ -301,7 +302,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // The card is too small for the advanced viewer's chrome, so the practice view opens the full-size studio.
   const studio = true
   const [tab, setTab] = useState('style')
-  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, voice: null, captionWords: null, style: { ...EMPTY_STYLE } })
+  const [opts, setOpts] = useState({ layout: 'business-introduction', look: 'none', aspect: null, shade: 0.18, animation: null, headline: '', showEndCard: true, trimStart: 0, length: null, rate: 1, music: null, videoMuted: false, voice: null, captionWords: null, captionsOff: false, style: { ...EMPTY_STYLE } })
   const set = (patch) => setOpts((o) => ({ ...o, ...patch }))
   // Object URLs outlive the React root, so the studio releases the music, voice and photo it created when it closes.
   const owned = useRef({})

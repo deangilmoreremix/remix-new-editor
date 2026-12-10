@@ -60,4 +60,15 @@ describe('focus trap', () => {
     expect(tab().defaultPrevented).toBe(true);
     release(); release();
   });
+  it('with the dialog itself focused, Shift+Tab goes to the last control and Tab to the first', () => {
+    const { dlg } = setup();
+    const release = trapFocus(dlg);
+    dlg.focus();
+    tab(true);
+    expect(document.activeElement.id).toBe('c');
+    dlg.focus();
+    tab();
+    expect(document.activeElement.id).toBe('a');
+    release();
+  });
 });
