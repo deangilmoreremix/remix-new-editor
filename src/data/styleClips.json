@@ -30,5 +30,245 @@
     "description": "",
     "video": "/landing/style-clips/shape-9x16.mp4",
     "poster": "/landing/style-clips/shape-9x16.jpg"
+  },
+  {
+    "id": "look-cinematic",
+    "group": "looks",
+    "name": "Cinematic",
+    "description": "",
+    "video": "/landing/style-clips/look-cinematic.mp4",
+    "poster": "/landing/style-clips/look-cinematic.jpg"
+  },
+  {
+    "id": "look-vintage",
+    "group": "looks",
+    "name": "Vintage",
+    "description": "",
+    "video": "/landing/style-clips/look-vintage.mp4",
+    "poster": "/landing/style-clips/look-vintage.jpg"
+  },
+  {
+    "id": "look-bw",
+    "group": "looks",
+    "name": "Black and white",
+    "description": "",
+    "video": "/landing/style-clips/look-bw.mp4",
+    "poster": "/landing/style-clips/look-bw.jpg"
+  },
+  {
+    "id": "look-vivid",
+    "group": "looks",
+    "name": "Vivid",
+    "description": "",
+    "video": "/landing/style-clips/look-vivid.mp4",
+    "poster": "/landing/style-clips/look-vivid.jpg"
+  },
+  {
+    "id": "look-cool",
+    "group": "looks",
+    "name": "Cool",
+    "description": "",
+    "video": "/landing/style-clips/look-cool.mp4",
+    "poster": "/landing/style-clips/look-cool.jpg"
+  },
+  {
+    "id": "look-warm",
+    "group": "looks",
+    "name": "Warm",
+    "description": "",
+    "video": "/landing/style-clips/look-warm.mp4",
+    "poster": "/landing/style-clips/look-warm.jpg"
+  },
+  {
+    "id": "look-sunset",
+    "group": "looks",
+    "name": "Sunset",
+    "description": "",
+    "video": "/landing/style-clips/look-sunset.mp4",
+    "poster": "/landing/style-clips/look-sunset.jpg"
+  },
+  {
+    "id": "look-cyber",
+    "group": "looks",
+    "name": "Cyber",
+    "description": "",
+    "video": "/landing/style-clips/look-cyber.mp4",
+    "poster": "/landing/style-clips/look-cyber.jpg"
+  },
+  {
+    "id": "look-bleach",
+    "group": "looks",
+    "name": "Bleach bypass",
+    "description": "",
+    "video": "/landing/style-clips/look-bleach.mp4",
+    "poster": "/landing/style-clips/look-bleach.jpg"
+  },
+  {
+    "id": "look-fuji-chrome",
+    "group": "looks",
+    "name": "Fuji Classic Chrome",
+    "description": "",
+    "video": "/landing/style-clips/look-fuji-chrome.mp4",
+    "poster": "/landing/style-clips/look-fuji-chrome.jpg"
+  },
+  {
+    "id": "look-fuji-portra",
+    "group": "looks",
+    "name": "Portra",
+    "description": "",
+    "video": "/landing/style-clips/look-fuji-portra.mp4",
+    "poster": "/landing/style-clips/look-fuji-portra.jpg"
+  },
+  {
+    "id": "look-fuji-velvia",
+    "group": "looks",
+    "name": "Velvia",
+    "description": "",
+    "video": "/landing/style-clips/look-fuji-velvia.mp4",
+    "poster": "/landing/style-clips/look-fuji-velvia.jpg"
+  },
+  {
+    "id": "look-ricoh-gr",
+    "group": "looks",
+    "name": "High-contrast mono",
+    "description": "",
+    "video": "/landing/style-clips/look-ricoh-gr.mp4",
+    "poster": "/landing/style-clips/look-ricoh-gr.jpg"
+  },
+  {
+    "id": "look-kodak-gold",
+    "group": "looks",
+    "name": "Kodak Gold",
+    "description": "",
+    "video": "/landing/style-clips/look-kodak-gold.mp4",
+    "poster": "/landing/style-clips/look-kodak-gold.jpg"
+  },
+  {
+    "id": "look-disposable",
+    "group": "looks",
+    "name": "Disposable camera",
+    "description": "",
+    "video": "/landing/style-clips/look-disposable.mp4",
+    "poster": "/landing/style-clips/look-disposable.jpg"
+  },
+  {
+    "id": "look-cinestill",
+    "group": "looks",
+    "name": "CineStill",
+    "description": "",
+    "video": "/landing/style-clips/look-cinestill.mp4",
+    "poster": "/landing/style-clips/look-cinestill.jpg"
+  },
+  {
+    "id": "photo-rounded-floating-card",
+    "group": "photo",
+    "name": "Rounded Floating Card",
+    "description": "A rounded picture with a soft shadow — the clean everyday choice.",
+    "video": "/landing/style-clips/photo-rounded-floating-card.mp4",
+    "poster": "/landing/style-clips/photo-rounded-floating-card.jpg"
+  },
+  {
+    "id": "photo-circular-portrait",
+    "group": "photo",
+    "name": "Circular Portrait",
+    "description": "A circle crop with a thin brand ring, for an identified portrait or headshot.",
+    "video": "/landing/style-clips/photo-circular-portrait.mp4",
+    "poster": "/landing/style-clips/photo-circular-portrait.jpg"
+  },
+  {
+    "id": "photo-product-spotlight",
+    "group": "photo",
+    "name": "Product Spotlight",
+    "description": "The whole product with a warm glow edge and a deeper shadow, so it reads as the hero. Add an optional promo badge such as “20% OFF”.",
+    "video": "/landing/style-clips/photo-product-spotlight.mp4",
+    "poster": "/landing/style-clips/photo-product-spotlight.jpg"
+  },
+  {
+    "id": "photo-cinematic-reveal",
+    "group": "photo",
+    "name": "Cinematic Image Reveal",
+    "description": "A wide rounded picture revealed by a diagonal wipe with a glowing light streak.",
+    "video": "/landing/style-clips/photo-cinematic-reveal.mp4",
+    "poster": "/landing/style-clips/photo-cinematic-reveal.jpg"
+  },
+  {
+    "id": "photo-multi-image-collage",
+    "group": "photo",
+    "name": "Multi-Image Collage",
+    "description": "Two stacked rounded tiles with thin white borders (up to four tiles).",
+    "video": "/landing/style-clips/photo-multi-image-collage.mp4",
+    "poster": "/landing/style-clips/photo-multi-image-collage.jpg"
+  },
+  {
+    "id": "photo-split-screen",
+    "group": "photo",
+    "name": "Split Screen",
+    "description": "The picture takes one half of the frame behind a diagonal divider with a white line; your video fills the rest.",
+    "video": "/landing/style-clips/photo-split-screen.mp4",
+    "poster": "/landing/style-clips/photo-split-screen.jpg"
+  },
+  {
+    "id": "photo-soft-masked",
+    "group": "photo",
+    "name": "Soft Masked Image",
+    "description": "An organic blob shape with feathered edges and a soft warm glow — no hard rectangle.",
+    "video": "/landing/style-clips/photo-soft-masked.mp4",
+    "poster": "/landing/style-clips/photo-soft-masked.jpg"
+  },
+  {
+    "id": "layout-business-introduction",
+    "group": "layout",
+    "name": "Business Introduction",
+    "description": "Your logo and business name with an opening headline.",
+    "video": "/landing/style-clips/layout-business-introduction.mp4",
+    "poster": "/landing/style-clips/layout-business-introduction.jpg"
+  },
+  {
+    "id": "layout-service-promotion",
+    "group": "layout",
+    "name": "Service Promotion",
+    "description": "Service image with a description and your branding.",
+    "video": "/landing/style-clips/layout-service-promotion.mp4",
+    "poster": "/landing/style-clips/layout-service-promotion.jpg"
+  },
+  {
+    "id": "layout-special-offer",
+    "group": "layout",
+    "name": "Special Offer",
+    "description": "Your promotional offer with an animated call to action.",
+    "video": "/landing/style-clips/layout-special-offer.mp4",
+    "poster": "/landing/style-clips/layout-special-offer.jpg"
+  },
+  {
+    "id": "layout-branded-ending",
+    "group": "layout",
+    "name": "Branded Ending",
+    "description": "Logo, contact details and a final call to action.",
+    "video": "/landing/style-clips/layout-branded-ending.mp4",
+    "poster": "/landing/style-clips/layout-branded-ending.jpg"
+  },
+  {
+    "id": "shape-16x9",
+    "group": "shape",
+    "name": "16:9",
+    "description": "",
+    "video": "/landing/style-clips/shape-16x9.mp4",
+    "poster": "/landing/style-clips/shape-16x9.jpg"
+  },
+  {
+    "id": "shape-1x1",
+    "group": "shape",
+    "name": "1:1",
+    "description": "",
+    "video": "/landing/style-clips/shape-1x1.mp4",
+    "poster": "/landing/style-clips/shape-1x1.jpg"
+  },
+  {
+    "id": "shape-4x5",
+    "group": "shape",
+    "name": "4:5",
+    "description": "",
+    "video": "/landing/style-clips/shape-4x5.mp4",
+    "poster": "/landing/style-clips/shape-4x5.jpg"
   }
 ]
