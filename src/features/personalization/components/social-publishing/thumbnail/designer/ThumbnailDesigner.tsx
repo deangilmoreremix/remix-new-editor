@@ -22,6 +22,7 @@ import EditRegionPanel from './EditRegionPanel';
 import PersonalizePanel from './PersonalizePanel';
 import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
+import VideoFramesPanel from './VideoFramesPanel';
 import { compileThumbnail, sameShape, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
 import type { ThumbData } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
@@ -41,6 +42,8 @@ export interface DesignerResult {
 export interface ThumbnailDesignerProps {
   /** Contact/business values (same personalization schema) to start the Personalize tab with; optional. */
   personalization?: Partial<ThumbData>;
+  /** A video already in the app, so its frames can be picked without choosing a file again. */
+  videoUrl?: string;
   /** A saved design to continue; otherwise a new one is started from the other props. */
   initialProject?: DesignProject | null;
   /** The chosen concept picture, used as the background of a new design. */
@@ -60,7 +63,7 @@ export interface ThumbnailDesignerProps {
   onCancel?: () => void;
 }
 
-type Tab = 'layers' | 'personalize' | 'background' | 'checks';
+type Tab = 'layers' | 'personalize' | 'video' | 'background' | 'checks';
 const SHAPES: { shape: ShapeType; label: string }[] = [
   { shape: 'arrow', label: 'Arrow' }, { shape: 'circle', label: 'Circle' }, { shape: 'badge', label: 'Badge' }, { shape: 'rect', label: 'Box' }, { shape: 'divider', label: 'Divider' },
 ];
@@ -102,7 +105,7 @@ function PhonePreview({ project, assets }: { project: DesignProject; assets: Ren
   );
 }
 
-export default function ThumbnailDesigner({ personalization, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
+export default function ThumbnailDesigner({ personalization, videoUrl, initialProject, backgroundImageUrl, aspectRatio, headline, adjustments, model, graphics, openEditRegion, onDone, onCancel }: ThumbnailDesignerProps) {
   const [project, setProject] = useState<DesignProject>(() => {
     const saved = sanitizeProject(initialProject);
     if (saved) return saved;
@@ -285,6 +288,24 @@ export default function ThumbnailDesigner({ personalization, initialProject, bac
     }
   }, [editBackground, readImageFile]);
 
+  const [gifFrames, setGifFrames] = useState<string[]>([]);
+  const fromVideoFrame = useCallback(async (dataUrl: string, as: 'background' | 'picture') => {
+    try {
+      const img = await loadImage(dataUrl);
+      if (!mounted.current) return;
+      setAssets((prev) => ({ ...prev, [dataUrl]: img }));
+      if (as === 'background') editBackground({ mode: 'image', imageSrc: dataUrl });
+      else { const { w, h } = naturalSize(img); addNew(makeImageLayer(projectRef.current, dataUrl, w, h, 'photo')); }
+    } catch { if (mounted.current) setMessage('That video frame could not be used.'); }
+  }, [addNew, editBackground]);
+  const useFramesForGif = useCallback(async (urls: string[]) => {
+    const loaded = await Promise.all(urls.map(async (u) => [u, await loadImage(u)] as const));
+    if (!mounted.current) return;
+    setAssets((prev) => ({ ...prev, ...Object.fromEntries(loaded) }));
+    setGifFrames(urls);
+    setMessage(`${urls.length} video frames will move behind the design in the GIF (see Export).`);
+  }, []);
+
   /** Runs a picture tool on the selected picture layer: free ones in the browser, AI ones only when chosen. */
   const runTool = useCallback(async (tool: PictureTool) => {
     if (!selected || selected.kind !== 'image') return;
@@ -347,6 +368,7 @@ export default function ThumbnailDesigner({ personalization, initialProject, bac
   const tabs: { id: Tab; label: string }[] = [
     { id: 'personalize', label: 'Personalize' },
     { id: 'layers', label: 'Layers' },
+    { id: 'video', label: 'Video frames' },
     { id: 'background', label: 'Background' },
     { id: 'checks', label: warnings.length ? `Checks (${warnings.length})` : 'Checks' },
   ];
@@ -420,6 +442,11 @@ export default function ThumbnailDesigner({ personalization, initialProject, bac
               <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>
           )}
+          {tab === 'video' && (
+            <div role="tabpanel" id="designer-panel-video" aria-labelledby="designer-tab-video">
+              <VideoFramesPanel videoUrl={videoUrl} onUseBackground={(u) => void fromVideoFrame(u, 'background')} onUsePicture={(u) => void fromVideoFrame(u, 'picture')} onUseForGif={(u) => void useFramesForGif(u)} />
+            </div>
+          )}
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
               <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
@@ -456,7 +483,7 @@ export default function ThumbnailDesigner({ personalization, initialProject, bac
       </div>
       </div>
 
-      <ExportPanel project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} />
+      <ExportPanel videoFrames={gifFrames} project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">
