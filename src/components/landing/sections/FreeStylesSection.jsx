@@ -9,6 +9,9 @@
 import counts from '../../../data/freeStyleCounts.json';
 import captionLooks from '../../../data/captionLooks.json';
 import designLooks from '../../../data/designLooks.json';
+import designClips from '../../../data/designClips.json';
+import styleClips from '../../../data/styleClips.json';
+import soundClips from '../../../data/soundClips.json';
 import { createMediaFrame, cleanupFrames, revealOnScroll } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, escapeHtml } from './minimax/ui.js';
 
@@ -17,26 +20,134 @@ const INITIAL = 12;
 const scenes = designLooks.filter((d) => d.group === 'scene');
 const transitions = designLooks.filter((d) => d.group === 'transition');
 
-const TABS = [
-  { id: 'captions', label: 'Captions', items: captionLooks },
-  { id: 'scene', label: 'Scenes', items: scenes },
-  { id: 'transition', label: 'Transitions', items: transitions },
+// Every animated design in one gallery: the registry's categories, then the scenes and transitions that already had clips.
+const DESIGN_GROUPS = [
+  ['animated-headline', 'Headlines'],
+  ['logo-reveal', 'Logo reveals'],
+  ['lower-third', 'Lower thirds'],
+  ['promo-cta', 'Promo & CTA'],
+  ['visual-effect', 'Effects'],
+  ['data-visualization', 'Charts'],
+  ['other', 'More'],
+  ['scene', 'Scenes'],
+  ['transition', 'Transitions'],
+];
+const designLabel = (g) => DESIGN_GROUPS.find(([id]) => id === g)?.[1] || g;
+const allDesigns = [
+  ...designClips.map((c) => ({ ...c, group: c.category, groupLabel: designLabel(c.category) })),
+  ...scenes,
+  ...transitions,
 ];
 
-// Count tiles that open a gallery tab.
-const TILE_TAB = { captions: 'captions', scenes: 'scene', transitions: 'transition' };
+const styleItems = (group) => styleClips.filter((c) => c.group === group);
+const SOUND_GROUPS = [...new Set(soundClips.map((s) => s.group))].map((g) => [g, soundClips.find((s) => s.group === g).groupLabel]);
 
-const CAPTION_GROUPS = ['all', ...new Set(captionLooks.map((l) => l.group))];
-const groupLabel = (g) =>
-  g === 'all' ? 'All' : captionLooks.find((l) => l.group === g)?.groupLabel || g;
+// One entry per gallery tab. `groups` adds a filter row; `kind: 'audio'` shows play buttons instead of video clips.
+const TABS = [
+  {
+    id: 'designs', label: 'Animated designs', items: allDesigns, groups: DESIGN_GROUPS.filter(([g]) => allDesigns.some((d) => d.group === g)), noun: 'designs',
+    title: (n) => `${n} animated designs`,
+    intro: 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Each plays over the same sample clip, so you can compare them.',
+  },
+  {
+    id: 'captions', label: 'Captions', items: captionLooks, noun: 'caption looks',
+    groups: [...new Set(captionLooks.map((l) => l.group))].map((g) => [g, captionLooks.find((l) => l.group === g)?.groupLabel || g]),
+    title: (n) => `${n} caption looks`,
+    intro: 'Each plays the same sentence over the same clip, so you can compare them. The “Your brand” looks use the business’s own colours; here they show a sample brand.',
+  },
+  {
+    id: 'scene', label: 'Scenes', items: scenes, noun: 'scenes',
+    title: (n) => `${n} full-screen scenes`,
+    intro: 'Each opens a video as an animated scene built from a sample brand’s name, logo and colours, then cuts to the clip.',
+  },
+  {
+    id: 'transition', label: 'Transitions', items: transitions, noun: 'transitions',
+    title: (n) => `${n} transitions`,
+    intro: 'Each plays over the same sample clip, so you can compare how they cut in.',
+  },
+  {
+    id: 'looks', label: 'Colour looks', items: styleItems('looks'), noun: 'colour looks',
+    title: (n) => `${n} colour looks`,
+    intro: 'The same clip with each look applied, from warm and cinematic to black & white and film stocks.',
+  },
+  {
+    id: 'photo', label: 'Photo styles', items: styleItems('photo'), noun: 'photo styles',
+    title: (n) => `${n} photo styles`,
+    intro: 'How a product or service photo sits on the video: floating card, polaroid, collage, split screen and more.',
+  },
+  {
+    id: 'layout', label: 'Layouts', items: styleItems('layout'), noun: 'layouts',
+    title: (n) => `${n} layouts`,
+    intro: 'Where the name, offer and call to action go: introduction, product, service, offer and branded ending.',
+  },
+  {
+    id: 'shape', label: 'Video shapes', items: styleItems('shape'), noun: 'video shapes',
+    title: (n) => `${n} video shapes`,
+    intro: 'One personalization, four shapes: 16:9, 9:16, 1:1 and 4:5.',
+  },
+  {
+    id: 'sounds', label: 'Sound effects', kind: 'audio', items: soundClips, noun: 'sound effects', groups: SOUND_GROUPS,
+    title: (n) => `${n} sound effects`,
+    intro: 'Whooshes, risers and UI sounds you can mix into your video. Press play to hear each one.',
+  },
+];
 
-const kindOf = (look) =>
-  look.groupLabel === 'Scenes' ? 'Scene' : look.groupLabel === 'Transitions' ? 'Transition' : 'Caption look';
+// Count tiles that open a gallery tab (and, for some, a filtered view of it): [tab, group].
+const TILE_TAB = {
+  designs: ['designs'],
+  captions: ['captions'],
+  scenes: ['scene'],
+  transitions: ['transition'],
+  headlines: ['designs', 'animated-headline'],
+  logos: ['designs', 'logo-reveal'],
+  looks: ['looks'],
+  imageStyles: ['photo'],
+  layouts: ['layout'],
+  shapes: ['shape'],
+  sounds: ['sounds'],
+};
+
+const KIND_BY_TAB = { designs: 'Design', captions: 'Caption look', scene: 'Scene', transition: 'Transition', looks: 'Colour look', photo: 'Photo style', layout: 'Layout', shape: 'Video shape' };
+const kindOf = (look, tab) => (look.group === 'scene' ? 'Scene' : look.group === 'transition' ? 'Transition' : KIND_BY_TAB[tab] || 'Design');
 
 const PILL_ON = 'border-cyan-300 bg-cyan-300/15 text-white';
 const PILL_OFF = 'border-white/15 bg-white/[0.04] text-white/70 hover:bg-white/[0.08]';
 
-function createLookCard(look) {
+let playing = null;
+function stopSound() {
+  if (playing) { playing.audio.pause(); playing.button.textContent = 'Play'; playing.button.setAttribute('aria-pressed', 'false'); playing = null; }
+}
+
+function createSoundCard(sound) {
+  const card = document.createElement('article');
+  card.className = 'mmx-card mmx-reveal flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4';
+  card.setAttribute('data-look', sound.id);
+  card.innerHTML = `
+    <div class="min-w-0">
+      <h3 class="truncate text-base font-bold text-white">${escapeHtml(sound.name)}</h3>
+      <p class="mt-1 text-xs text-white/65">${escapeHtml(sound.groupLabel)} · ${escapeHtml(sound.seconds.toFixed(1))} s</p>
+    </div>`;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Play';
+  button.setAttribute('aria-pressed', 'false');
+  button.setAttribute('aria-label', `Play ${sound.name}`);
+  button.className = 'shrink-0 rounded-full border border-cyan-300 bg-cyan-300/15 px-5 py-2 text-sm font-bold text-white transition hover:bg-cyan-300/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70';
+  button.addEventListener('click', () => {
+    if (playing && playing.button === button) { stopSound(); return; }
+    stopSound();
+    const audio = new Audio(sound.audio);
+    audio.addEventListener('ended', stopSound);
+    playing = { audio, button };
+    button.textContent = 'Stop';
+    button.setAttribute('aria-pressed', 'true');
+    audio.play?.().catch(() => stopSound());
+  });
+  card.appendChild(button);
+  return card;
+}
+
+function createLookCard(look, tab) {
   const card = document.createElement('article');
   card.className =
     'mmx-card mmx-reveal flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]';
@@ -48,7 +159,7 @@ function createLookCard(look) {
       mode: 'hover',
       ratio: 16 / 9,
       className: 'w-full',
-      ariaLabel: `${kindOf(look)} "${look.name}" over a sample clip`,
+      ariaLabel: `${kindOf(look, tab)} "${look.name}" over a sample clip`,
     },
   );
   card.appendChild(frame);
@@ -89,7 +200,7 @@ export function FreeStylesSection() {
       const target = TILE_TAB[c.id];
       return `<li class="rounded-2xl border border-white/10 bg-white/[0.03]">${
         target
-          ? `<button type="button" data-open-tab="${target}" class="block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70">${body}</button>`
+          ? `<button type="button" data-open-tab="${target[0]}"${target[1] ? ` data-open-group="${target[1]}"` : ''} class="block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70">${body}</button>`
           : `<div class="p-5">${body}</div>`
       }</li>`;
     })
@@ -136,14 +247,17 @@ export function FreeStylesSection() {
     return b;
   };
 
+  const tabDef = () => TABS.find((t) => t.id === tab);
+
   function currentList() {
-    const items = TABS.find((t) => t.id === tab).items;
-    return tab === 'captions' && group !== 'all' ? items.filter((l) => l.group === group) : items;
+    const items = tabDef().items;
+    return group !== 'all' ? items.filter((l) => l.group === group) : items;
   }
 
-  function openTab(next) {
+  function openTab(next, nextGroup = 'all') {
+    stopSound();
     tab = next;
-    group = 'all';
+    group = nextGroup;
     showAll = false;
     render();
   }
@@ -159,25 +273,16 @@ export function FreeStylesSection() {
       tabsHost.appendChild(b);
     });
 
-    const items = TABS.find((t) => t.id === tab).items;
-    if (tab === 'captions') {
-      titleEl.textContent = `${items.length} caption looks`;
-      introEl.textContent =
-        'Each plays the same sentence over the same clip, so you can compare them. The “Your brand” looks use the business’s own colours; here they show a sample brand.';
-    } else if (tab === 'scene') {
-      titleEl.textContent = `${items.length} full-screen scenes`;
-      introEl.textContent =
-        'Each opens a video as an animated scene built from a sample brand’s name, logo and colours, then cuts to the clip.';
-    } else {
-      titleEl.textContent = `${items.length} transitions`;
-      introEl.textContent = 'Each plays over the same sample clip, so you can compare how they cut in.';
-    }
+    const def = tabDef();
+    titleEl.textContent = def.title(def.items.length);
+    introEl.textContent = def.intro;
 
     groupsHost.replaceChildren();
-    groupsHost.hidden = tab !== 'captions';
-    if (tab === 'captions') {
-      CAPTION_GROUPS.forEach((g) => {
-        const b = pill(groupLabel(g), group === g, 'px-4 py-1.5 text-sm');
+    groupsHost.hidden = !def.groups;
+    if (def.groups) {
+      groupsHost.setAttribute('aria-label', `${def.label} groups`);
+      [['all', 'All'], ...def.groups].forEach(([g, label]) => {
+        const b = pill(label, group === g, 'px-4 py-1.5 text-sm');
         b.setAttribute('aria-pressed', String(group === g));
         b.setAttribute('data-group', g);
         b.addEventListener('click', () => {
@@ -196,23 +301,23 @@ export function FreeStylesSection() {
     grid.replaceChildren();
     renderChrome();
 
+    const def = tabDef();
     const list = currentList();
-    // A filtered caption group is short, so it always shows in full.
-    const everything = showAll || (tab === 'captions' && group !== 'all');
+    // A filtered group is short, so it always shows in full.
+    const everything = showAll || group !== 'all';
     const shown = everything ? list : list.slice(0, INITIAL);
     const fragment = document.createDocumentFragment();
-    shown.forEach((look) => fragment.appendChild(createLookCard(look)));
+    shown.forEach((look) => fragment.appendChild(def.kind === 'audio' ? createSoundCard(look) : createLookCard(look, tab)));
     grid.appendChild(fragment);
     disposeReveal = revealOnScroll(grid.querySelectorAll('.mmx-reveal'), { stagger: 45 });
 
     moreHost.replaceChildren();
     if (!everything && list.length > INITIAL) {
-      const noun = tab === 'captions' ? 'caption looks' : tab === 'scene' ? 'scenes' : 'transitions';
       const button = document.createElement('button');
       button.type = 'button';
       button.className =
         'btn-enhanced rounded-full border border-white/15 bg-white/[0.04] px-6 py-3 text-sm font-bold text-white transition hover:bg-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70';
-      button.textContent = `Show all ${list.length} ${noun}`;
+      button.textContent = `Show all ${list.length} ${def.noun}`;
       button.addEventListener('click', () => {
         showAll = true;
         render();
@@ -223,11 +328,10 @@ export function FreeStylesSection() {
 
   section.querySelectorAll('[data-open-tab]').forEach((el) => {
     el.addEventListener('click', () => {
-      openTab(el.getAttribute('data-open-tab'));
+      openTab(el.getAttribute('data-open-tab'), el.getAttribute('data-open-group') || 'all');
       tabsHost.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
     });
   });
-
   render();
 
   // The heading block starts hidden (.mmx-reveal) and only the cards are revealed by render(), so reveal it too.
@@ -237,6 +341,7 @@ export function FreeStylesSection() {
     disposeReveal();
     disposeHeaderReveal();
     cleanupFrames(section);
+    stopSound();
   };
 
   return section;

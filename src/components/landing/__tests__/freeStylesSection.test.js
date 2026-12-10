@@ -5,20 +5,24 @@ import { FreeStylesSection } from '../sections/FreeStylesSection.jsx';
 import COUNTS from '../../../data/freeStyleCounts.json';
 import CAPTIONS from '../../../data/captionLooks.json';
 import DESIGNS from '../../../data/designLooks.json';
+import DESIGN_CLIPS from '../../../data/designClips.json';
+import STYLE_CLIPS from '../../../data/styleClips.json';
+import SOUNDS from '../../../data/soundClips.json';
 import { untrackedPublicFiles } from './landingAssetsTracked.js';
 
 afterEach(() => { document.body.innerHTML = ''; });
 
 describe('Made free in your browser landing section', () => {
   it('has every caption, scene and transition clip and poster in public/', () => {
-    for (const l of [...CAPTIONS, ...DESIGNS]) {
+    for (const l of [...CAPTIONS, ...DESIGNS, ...DESIGN_CLIPS, ...STYLE_CLIPS]) {
       expect(fs.existsSync(path.join(process.cwd(), 'public', l.video)), l.video).toBe(true);
       expect(fs.existsSync(path.join(process.cwd(), 'public', l.poster)), l.poster).toBe(true);
     }
+    for (const sound of SOUNDS) expect(fs.existsSync(path.join(process.cwd(), 'public', sound.audio)), sound.audio).toBe(true);
   });
 
   it('every caption, scene and transition clip and poster is tracked by git', () => {
-    const missing = untrackedPublicFiles([...CAPTIONS, ...DESIGNS].flatMap((l) => [l.video, l.poster]));
+    const missing = untrackedPublicFiles([...CAPTIONS, ...DESIGNS, ...DESIGN_CLIPS, ...STYLE_CLIPS].flatMap((l) => [l.video, l.poster]));
     if (missing) expect(missing).toEqual([]);
   });
 
@@ -39,6 +43,55 @@ describe('Made free in your browser landing section', () => {
     expect(CAPTIONS).toHaveLength(n('captions'));
     expect(DESIGNS.filter((d) => d.group === 'scene')).toHaveLength(n('scenes'));
     expect(DESIGNS.filter((d) => d.group === 'transition')).toHaveLength(n('transitions'));
+    expect(DESIGN_CLIPS.filter((d) => d.category === 'animated-headline')).toHaveLength(n('headlines'));
+    expect(DESIGN_CLIPS.filter((d) => d.category === 'logo-reveal')).toHaveLength(n('logos'));
+    expect(DESIGN_CLIPS.length + DESIGNS.length).toBe(n('designs'));
+    expect(STYLE_CLIPS.filter((c) => c.group === 'looks')).toHaveLength(n('looks'));
+    expect(STYLE_CLIPS.filter((c) => c.group === 'photo')).toHaveLength(n('imageStyles'));
+    expect(STYLE_CLIPS.filter((c) => c.group === 'layout')).toHaveLength(n('layouts'));
+    expect(STYLE_CLIPS.filter((c) => c.group === 'shape')).toHaveLength(n('shapes'));
+    expect(SOUNDS).toHaveLength(n('sounds'));
+  });
+
+  it('every count tile is a button that opens a gallery with something in it', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    const tiles = [...s.querySelectorAll('ul[aria-label="What you can mix"] > li')];
+    expect(tiles).toHaveLength(COUNTS.length);
+    for (const li of tiles) {
+      const button = li.querySelector('button[data-open-tab]');
+      expect(button, li.textContent).not.toBeNull();
+      button.click();
+      const group = button.getAttribute('data-open-group');
+      const cards = s.querySelectorAll('article[data-look]');
+      expect(cards.length, li.textContent).toBeGreaterThan(0);
+      expect(s.querySelector(`[data-tab="${button.getAttribute('data-open-tab')}"]`).getAttribute('aria-selected')).toBe('true');
+      if (group) expect(s.querySelector(`[data-group="${group}"]`).getAttribute('aria-pressed')).toBe('true');
+    }
+  });
+
+  it('the headline and logo tiles open the designs gallery on that group', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    s.querySelector('[data-open-group="animated-headline"]').click();
+    const n = (id) => COUNTS.find((c) => c.id === id).value;
+    expect(s.querySelectorAll('article[data-look]')).toHaveLength(n('headlines'));
+    s.querySelector('[data-open-group="logo-reveal"]').click();
+    expect(s.querySelectorAll('article[data-look]')).toHaveLength(n('logos'));
+  });
+
+  it('sound effects play and stop from their card', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    const played = [];
+    globalThis.Audio = class { constructor(src) { this.src = src; } addEventListener() {} play() { played.push(this.src); return Promise.resolve(); } pause() {} };
+    s.querySelector('[data-open-tab="sounds"]').click();
+    const first = s.querySelector('article[data-look] button');
+    first.click();
+    expect(played).toHaveLength(1);
+    expect(first.textContent).toBe('Stop');
+    first.click();
+    expect(first.textContent).toBe('Play');
   });
 
   it('shows 12 caption looks first, all after "Show all", and filters by group', () => {
