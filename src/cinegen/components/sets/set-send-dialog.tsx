@@ -24,31 +24,31 @@ export function SetSendDialog({ target, options, onOptions, destination, onDesti
   }}>
     <header className="set-send__header"><div><h2 id="set-send-title">Send this angle</h2>
       <p>Turn your framed view into a new image.</p></div>
-      <button type="button" className="sets-view__back" disabled={busy} onClick={onClose} aria-label="Close send options">×</button></header>
+      <button data-help="sets send close" type="button" className="sets-view__back" disabled={busy} onClick={onClose} aria-label="Close send options">×</button></header>
     <fieldset disabled={busy} className="set-send__body">
-      <label className="set-send__field">Destination<select value={destination} onChange={event => onDestination(event.target.value as Destination)}>
+      <label className="set-send__field">Destination<select data-help="sets send destination" value={destination} onChange={event => onDestination(event.target.value as Destination)}>
         <option value="studio">Studio — use as the only image reference</option><option value="canvas">Spaces canvas — create a connected generation</option>
       </select></label>
       <div className="set-send__choices" role="group" aria-label="What to send">
-        <button type="button" aria-pressed={options.mode === 'view'} onClick={() => patch({ mode: 'view' })}>
+        <button data-help="sets send current view" type="button" aria-pressed={options.mode === 'view'} onClick={() => patch({ mode: 'view' })}>
           <strong>Current view</strong><span>Only this screenshot</span></button>
-        <button type="button" aria-pressed={options.mode === 'passes'} onClick={() => patch({ mode: 'passes' })}>
+        <button data-help="sets send scene references" type="button" aria-pressed={options.mode === 'passes'} onClick={() => patch({ mode: 'passes' })}>
           <strong>Scene references</strong><span>Background, composition, depth & stand-ins</span></button>
       </div>
-      {options.mode === 'view' && <label className="set-send__check"><input type="checkbox" checked={options.includeStandIns}
+      {options.mode === 'view' && <label className="set-send__check"><input data-help="sets send include standins" type="checkbox" checked={options.includeStandIns}
         onChange={event => patch({ includeStandIns: event.target.checked })} />Include visible stand-ins as placement guides</label>}
-      <label className="set-send__check"><input type="checkbox" checked={options.enhance}
+      <label className="set-send__check"><input data-help="sets send enhance" type="checkbox" checked={options.enhance}
         onChange={event => patch({ enhance: event.target.checked })} />Add a prompt to improve image quality</label>
       <p className="set-send__hint">Preserves the camera angle and layout while cleaning up scan artifacts and surface detail.</p>
-      {target?.models && <label className="set-send__field">Model<select value={target.modelId ?? ''} onChange={event => target.selectModel?.(event.target.value)}>
+      {target?.models && <label className="set-send__field">Model<select data-help="sets send model" value={target.modelId ?? ''} onChange={event => target.selectModel?.(event.target.value)}>
         {!target.models.some(model => model.key === target.modelId) && <option value={target.modelId ?? ''}>Choose a reference-capable model</option>}
         {target.models.map(model => <option key={model.key} value={model.key}>{model.label}</option>)}
       </select></label>}
       <div className="set-send__output">{target?.outputControls?.map(control => <label className="set-send__field" key={control.id}>{control.label}
-        <select value={control.value} onChange={event => target.setOutputControl?.(control.id, event.target.value)}>
+        <select data-help="sets send output option" value={control.value} onChange={event => target.setOutputControl?.(control.id, event.target.value)}>
           {control.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select></label>)}</div>
-      <label className="set-send__field">Additional direction (optional)<textarea rows={3} value={options.instructions}
+      <label className="set-send__field">Additional direction (optional)<textarea data-help="sets send direction" rows={3} value={options.instructions}
         placeholder="e.g. Natural daylight, crisp architectural detail, preserve the room’s materials…"
         onChange={event => patch({ instructions: event.target.value })} /></label>
       <div className="set-send__summary">{target?.label}<br />{target?.width} × {target?.height} · {options.mode === 'view' ? `1 PNG${options.enhance || options.instructions.trim() ? ' + requested prompt text' : ' only · No prompt'}` : `${passesWithinBudget(target?.maxReferences ?? 4).length} PNG references`}</div>

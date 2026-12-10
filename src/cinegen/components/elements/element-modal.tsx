@@ -228,7 +228,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
             <h3 className="element-modal__title">{element ? `Edit ${element.name}` : 'Create a movie element'}</h3>
             <p>Approve one identity, then manage every scripted continuity state beneath it.</p>
           </div>
-          <button className="element-modal__close" onClick={onClose} type="button" aria-label="Close element studio">
+          <button className="element-modal__close" data-help="elements close" onClick={onClose} type="button" aria-label="Close element studio">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
           </button>
         </header>
@@ -244,6 +244,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                 <button
                   key={entry.id}
                   type="button"
+                  data-help="elements studio step"
                   className={`${step === entry.id ? 'is-active' : ''}${index < stepIndex ? ' is-complete' : ''}`}
                   onClick={() => setStep(entry.id)}
                 >
@@ -269,7 +270,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
 
                 <div className="element-modal__field">
                   <label className="element-modal__label" htmlFor="element-name">Production name</label>
-                  <input id="element-name" className="element-modal__input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Mara Voss, Apartment 4B, Getaway Sedan" />
+                  <input data-help="elements name" id="element-name" className="element-modal__input" value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Mara Voss, Apartment 4B, Getaway Sedan" />
                   <small className="element-studio__helper">Use the name the crew and script will recognize.</small>
                 </div>
 
@@ -277,7 +278,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                   <label className="element-modal__label">Department</label>
                   <div className="element-modal__type-grid element-studio__type-grid">
                     {ELEMENT_TYPES.map((entry) => (
-                      <button key={entry.id} type="button" className={`element-modal__type-btn ${type === entry.id ? 'element-modal__type-btn--active' : ''}`} onClick={() => setType(entry.id)}>
+                      <button key={entry.id} type="button" data-help="elements type button" className={`element-modal__type-btn ${type === entry.id ? 'element-modal__type-btn--active' : ''}`} onClick={() => setType(entry.id)}>
                         <span className="element-studio__type-icon"><ElementTypeIcon type={entry.id} /></span>
                         <span><strong>{entry.label}</strong><small>{entry.department}</small></span>
                       </button>
@@ -288,7 +289,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
 
                 <div className="element-modal__field">
                   <label className="element-modal__label" htmlFor="element-description">{type === 'character' ? 'Casting brief' : 'Design brief'}</label>
-                  <textarea id="element-description" className="element-modal__textarea element-studio__brief" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={type === 'character' ? 'Describe age range, physical presence, face, build, movement and defining features. Keep wardrobe out until casting is approved.' : 'Describe silhouette, materials, scale, color, era and the details that must stay consistent.'} rows={5} />
+                  <textarea data-help="elements description" id="element-description" className="element-modal__textarea element-studio__brief" value={description} onChange={(event) => setDescription(event.target.value)} placeholder={type === 'character' ? 'Describe age range, physical presence, face, build, movement and defining features. Keep wardrobe out until casting is approved.' : 'Describe silhouette, materials, scale, color, era and the details that must stay consistent.'} rows={5} />
                   <ElementDescriptionAssistant name={name} type={type} description={description} onApply={setDescription} />
                 </div>
                 {type === 'character' && <ElementVoiceEditor name={name} elementId={element?.id} voice={voice} onChange={setVoice} onBusy={setVoiceBusy} />}
@@ -305,7 +306,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                   </div>
                   <div className="element-studio__look-switcher">
                     <label htmlFor="element-current-look">Working look</label>
-                    <select id="element-current-look" value={selectedVariationId} onChange={(event) => { setSelectedVariationId(event.target.value); setPendingGeneratedImages([]); }}>
+                    <select data-help="elements working look" id="element-current-look" value={selectedVariationId} onChange={(event) => { setSelectedVariationId(event.target.value); setPendingGeneratedImages([]); }}>
                       {variations.map((variation) => <option key={variation.id} value={variation.id}>{variation.name}</option>)}
                     </select>
                   </div>
@@ -321,13 +322,13 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                 )}
 
                 <div className="element-modal__image-tabs element-studio__source-tabs">
-                  <button type="button" className={`element-modal__image-tab ${activeImageTab === 'generate' ? 'element-modal__image-tab--active' : ''}`} onClick={() => setActiveImageTab('generate')}>
+                  <button type="button" data-help="elements source generate" className={`element-modal__image-tab ${activeImageTab === 'generate' ? 'element-modal__image-tab--active' : ''}`} onClick={() => setActiveImageTab('generate')}>
                     <strong>Generate</strong><small>From the creative brief</small>
                   </button>
-                  <button type="button" className={`element-modal__image-tab ${activeImageTab === 'inspiration' ? 'element-modal__image-tab--active' : ''}`} onClick={() => setActiveImageTab('inspiration')}>
+                  <button type="button" data-help="elements source guide" className={`element-modal__image-tab ${activeImageTab === 'inspiration' ? 'element-modal__image-tab--active' : ''}`} onClick={() => setActiveImageTab('inspiration')}>
                     <strong>Guide with images</strong><small>Generate from visual inspiration</small>
                   </button>
-                  <button type="button" className={`element-modal__image-tab ${activeImageTab === 'approved' ? 'element-modal__image-tab--active' : ''}`} onClick={() => setActiveImageTab('approved')}>
+                  <button type="button" data-help="elements source upload" className={`element-modal__image-tab ${activeImageTab === 'approved' ? 'element-modal__image-tab--active' : ''}`} onClick={() => setActiveImageTab('approved')}>
                     <strong>Use my images</strong><small>Save uploads as the element</small>
                   </button>
                 </div>
@@ -369,7 +370,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                           {inspirationImages.map((image) => (
                             <div key={image.id} className="element-modal__image-item">
                               <img src={image.url} alt="Generation inspiration" className="element-modal__image-thumb" />
-                              <button type="button" className="element-modal__image-remove" onClick={() => handleRemoveInspirationImage(image.id)} aria-label="Remove inspiration image" title="Remove inspiration image">
+                              <button type="button" data-help="elements remove image" className="element-modal__image-remove" onClick={() => handleRemoveInspirationImage(image.id)} aria-label="Remove inspiration image" title="Remove inspiration image">
                                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
                               </button>
                             </div>
@@ -405,7 +406,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                         <div key={image.id} className="element-modal__image-item">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={image.url} alt="" className="element-modal__image-thumb" />
-                          <button type="button" className="element-modal__image-remove" onClick={() => handleRemoveImage(image.id)} aria-label="Remove reference image" title="Remove reference image">
+                          <button type="button" data-help="elements remove image" className="element-modal__image-remove" onClick={() => handleRemoveImage(image.id)} aria-label="Remove reference image" title="Remove reference image">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
                           </button>
                         </div>
@@ -424,7 +425,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                     <h4>Track the story, not duplicate elements</h4>
                     <p>Every look stays attached to {name.trim() || 'this element'}. Choose the default here, or override it on an individual Spaces node.</p>
                   </div>
-                  <button type="button" className="element-studio__secondary-action" onClick={() => setNewVariationOpen((open) => !open)}>Add scripted look</button>
+                  <button type="button" data-help="elements add scripted look" className="element-studio__secondary-action" onClick={() => setNewVariationOpen((open) => !open)}>Add scripted look</button>
                 </div>
 
                 {newVariationOpen && (
@@ -432,18 +433,18 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                     <div className="element-studio__variation-form-head"><strong>New continuity look</strong><span>Derived from {selectedVariation.name}</span></div>
                     <div className="element-studio__variation-kind-grid">
                       {VARIATION_KINDS.map((kind) => (
-                        <button key={kind.id} type="button" className={newVariationKind === kind.id ? 'is-active' : ''} onClick={() => setNewVariationKind(kind.id)}>
+                        <button key={kind.id} type="button" data-help="elements look kind" className={newVariationKind === kind.id ? 'is-active' : ''} onClick={() => setNewVariationKind(kind.id)}>
                           <strong>{kind.label}</strong><small>{kind.hint}</small>
                         </button>
                       ))}
                     </div>
                     <div className="element-studio__variation-fields">
-                      <label><span>Look name</span><input value={newVariationName} onChange={(event) => setNewVariationName(event.target.value)} placeholder="e.g. After the alley fight" /></label>
-                      <label><span>What changes in the story?</span><textarea value={newVariationDescription} onChange={(event) => setNewVariationDescription(event.target.value)} placeholder="Shirt torn at the right shoulder, split lip, shallow scratches on both forearms. Identity and all other wardrobe details remain unchanged." rows={3} /></label>
+                      <label><span>Look name</span><input data-help="elements new look name" value={newVariationName} onChange={(event) => setNewVariationName(event.target.value)} placeholder="e.g. After the alley fight" /></label>
+                      <label><span>What changes in the story?</span><textarea data-help="elements new look story" value={newVariationDescription} onChange={(event) => setNewVariationDescription(event.target.value)} placeholder="Shirt torn at the right shoulder, split lip, shallow scratches on both forearms. Identity and all other wardrobe details remain unchanged." rows={3} /></label>
                     </div>
                     <div className="element-studio__variation-form-actions">
                       <button type="button" onClick={() => setNewVariationOpen(false)}>Cancel</button>
-                      <button type="button" className="element-studio__secondary-action" disabled={!newVariationName.trim() || !newVariationDescription.trim()} onClick={createVariation}>Create look and build references</button>
+                      <button type="button" data-help="elements create look" className="element-studio__secondary-action" disabled={!newVariationName.trim() || !newVariationDescription.trim()} onClick={createVariation}>Create look and build references</button>
                     </div>
                   </div>
                 )}
@@ -454,19 +455,19 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                     const active = activeVariationId === variation.id;
                     return (
                       <article key={variation.id} className={`element-studio__variation-row${active ? ' is-active' : ''}`}>
-                        <button type="button" className="element-studio__variation-preview" onClick={() => { setSelectedVariationId(variation.id); setStep('reference'); }}>
+                        <button type="button" data-help="elements look preview" className="element-studio__variation-preview" onClick={() => { setSelectedVariationId(variation.id); setStep('reference'); }}>
                           {thumbnail ? <img src={thumbnail} alt="" /> : <span>{String(index + 1).padStart(2, '0')}</span>}
                         </button>
                         <div className="element-studio__variation-copy">
                           <span>{variationKindLabel(variation.kind)}{active ? ' · Default look' : ''}</span>
-                          <input value={variation.name} onChange={(event) => updateVariation(variation.id, { name: event.target.value })} aria-label="Look name" />
-                          <textarea value={variation.description} onChange={(event) => updateVariation(variation.id, { description: event.target.value })} rows={2} aria-label="Look description" />
+                          <input data-help="elements look name" value={variation.name} onChange={(event) => updateVariation(variation.id, { name: event.target.value })} aria-label="Look name" />
+                          <textarea data-help="elements look description" value={variation.description} onChange={(event) => updateVariation(variation.id, { description: event.target.value })} rows={2} aria-label="Look description" />
                         </div>
                         <div className="element-studio__variation-actions">
                           <span>{variation.images.length} approved views</span>
-                          {!active && <button type="button" onClick={() => setActiveVariationId(variation.id)}>Make default</button>}
-                          <button type="button" onClick={() => { setSelectedVariationId(variation.id); setStep('reference'); }}>{variation.images.length ? 'Edit references' : 'Build references'}</button>
-                          {variation.kind !== 'baseline' && <button type="button" className="is-danger" onClick={() => deleteVariation(variation.id)}>Remove</button>}
+                          {!active && <button type="button" data-help="elements make default" onClick={() => setActiveVariationId(variation.id)}>Make default</button>}
+                          <button type="button" data-help="elements edit look references" onClick={() => { setSelectedVariationId(variation.id); setStep('reference'); }}>{variation.images.length ? 'Edit references' : 'Build references'}</button>
+                          {variation.kind !== 'baseline' && <button type="button" data-help="elements remove look" className="is-danger" onClick={() => deleteVariation(variation.id)}>Remove</button>}
                         </div>
                       </article>
                     );
@@ -494,7 +495,7 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
                   <div className="element-studio__review-looks">
                     <div className="element-studio__review-looks-head"><strong>Continuity manifest</strong><span>{variations.length} {variations.length === 1 ? 'look' : 'looks'}</span></div>
                     {materializedVariations.map((variation) => (
-                      <button key={variation.id} type="button" className={activeVariationId === variation.id ? 'is-active' : ''} onClick={() => setActiveVariationId(variation.id)}>
+                      <button key={variation.id} type="button" data-help="elements review look" className={activeVariationId === variation.id ? 'is-active' : ''} onClick={() => setActiveVariationId(variation.id)}>
                         {variation.images[0]?.url ? <img src={variation.images[0].url} alt="" /> : <span className="element-studio__review-look-empty" />}
                         <span><strong>{variation.name}</strong><small>{variationKindLabel(variation.kind)} · {variation.images.length} views</small></span>
                         <em>{activeVariationId === variation.id ? 'Default' : 'Set default'}</em>
@@ -509,16 +510,16 @@ export function ElementModal({ projectId, element, defaults, onSave, onDelete, o
 
         <footer className="element-modal__footer element-studio__footer">
           <div>
-            {element && onDelete && <button type="button" className="element-modal__delete-btn" onClick={onDelete}>Delete element</button>}
+            {element && onDelete && <button type="button" data-help="elements delete element" className="element-modal__delete-btn" onClick={onDelete}>Delete element</button>}
             {saveError && <p role="alert">{saveError}</p>}
             <span className="element-studio__footer-status">{variations.length} continuity {variations.length === 1 ? 'look' : 'looks'} · {variations.reduce((total, variation) => total + variation.images.length, 0)} approved views</span>
           </div>
           <div className="element-modal__footer-right">
-            {stepIndex > 0 ? <button type="button" className="element-modal__cancel-btn" onClick={previousStep}>Back</button> : <button type="button" className="element-modal__cancel-btn" onClick={onClose}>Cancel</button>}
+            {stepIndex > 0 ? <button type="button" data-help="elements studio back" className="element-modal__cancel-btn" onClick={previousStep}>Back</button> : <button type="button" className="element-modal__cancel-btn" onClick={onClose}>Cancel</button>}
             {step === 'review' ? (
-              <button type="button" className="element-modal__save-btn" onClick={handleSave} disabled={primaryDisabled}>{element ? 'Save element' : 'Add to production'}</button>
+              <button type="button" data-help="elements studio save" className="element-modal__save-btn" onClick={handleSave} disabled={primaryDisabled}>{element ? 'Save element' : 'Add to production'}</button>
             ) : (
-              <button type="button" className="element-modal__save-btn" onClick={nextStep} disabled={primaryDisabled}>
+              <button type="button" data-help="elements studio next" className="element-modal__save-btn" onClick={nextStep} disabled={primaryDisabled}>
                 {generationBusy ? 'Generating…' : step === 'brief' ? 'Build reference' : step === 'reference' ? 'Manage continuity' : 'Review element'}
               </button>
             )}

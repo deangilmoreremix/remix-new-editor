@@ -147,15 +147,15 @@ export function SetsView({ target, onSent }: { target?: ShapeShotTarget | null; 
     <div className="sets-view" data-testid="sets-view">
       <header className="sets-view__bar">
         <div className="sets-view__identity">
-          {selected && <button type="button" className="sets-view__back" disabled={busy} onClick={back}>← All sets</button>}
+          {selected && <button data-help="sets all sets" type="button" className="sets-view__back" disabled={busy} onClick={back}>← All sets</button>}
           <div><h2 className="sets-view__title">{selected?.name ?? 'Sets'}</h2>
           <p className="sets-view__subtitle">{selected ? 'Frame your next shot' : 'Your locations, ready for a new angle'}</p></div>
         </div>
         <div className="sets-view__actions">
           {selected && target && <span className="sets-view__destination">{target.label} · {target.width} × {target.height}</span>}
-          {selected ? <button type="button" className="sets-view__import" disabled={busy}
+          {selected ? <button data-help="sets send angle" type="button" className="sets-view__import" disabled={busy}
             onClick={() => { setError(''); setSendOpen(true); }}>Send angle…</button>
-            : <button type="button" className="sets-view__import" data-testid="sets-import" onClick={importSplat}>Import scan</button>}
+            : <button data-help="sets import scan" type="button" className="sets-view__import" data-testid="sets-import" onClick={importSplat}>Import scan</button>}
         </div>
       </header>
       {error && !sendOpen && <p className="sets-view__error" role="alert">{error}</p>}

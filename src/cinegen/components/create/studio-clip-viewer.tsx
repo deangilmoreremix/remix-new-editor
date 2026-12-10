@@ -273,8 +273,8 @@ export function StudioClipViewer({
       <div className="clip-viewer__stage" ref={stageRef}>
         {count > 1 && (
           <>
-            <button type="button" className="clip-viewer__nav clip-viewer__nav--prev" aria-label="Previous clip" onClick={() => onNavigate(-1)}>{Icon.prev}</button>
-            <button type="button" className="clip-viewer__nav clip-viewer__nav--next" aria-label="Next clip" onClick={() => onNavigate(1)}>{Icon.next}</button>
+            <button data-help="spaces clip previous" type="button" className="clip-viewer__nav clip-viewer__nav--prev" aria-label="Previous clip" onClick={() => onNavigate(-1)}>{Icon.prev}</button>
+            <button data-help="spaces clip next" type="button" className="clip-viewer__nav clip-viewer__nav--next" aria-label="Next clip" onClick={() => onNavigate(1)}>{Icon.next}</button>
           </>
         )}
 
@@ -318,7 +318,7 @@ export function StudioClipViewer({
                 {onOpenInCanvas && (
                   <button type="button" onClick={onOpenInCanvas}>{Icon.edit}<span>Edit</span></button>
                 )}
-                <button type="button" onClick={onExtend}>{Icon.extend}<span>Extend</span></button>
+                <button data-help="spaces clip extend pill" type="button" onClick={onExtend}>{Icon.extend}<span>Extend</span></button>
               </>
             )}
             <button
@@ -336,7 +336,7 @@ export function StudioClipViewer({
         {isVideo && (
           <div className="clip-viewer__transport">
             <div className="clip-viewer__scrub" style={{ ['--progress' as string]: `${progress}%` }}>
-              <input
+              <input data-help="spaces clip seek"
                 type="range"
                 min={0}
                 max={duration || 0}
@@ -351,13 +351,13 @@ export function StudioClipViewer({
                 {playing ? Icon.pause : Icon.play}
               </button>
               <div className="clip-viewer__menu-host">
-                <button type="button" aria-label="Playback speed" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'rate'} onClick={() => toggleMenu('rate')}>
+                <button data-help="spaces clip speed" type="button" aria-label="Playback speed" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'rate'} onClick={() => toggleMenu('rate')}>
                   <span className="clip-viewer__rate">{rate}×</span>
                 </button>
                 {menu === 'rate' && (
                   <div className="clip-viewer__menu clip-viewer__menu--up" role="menu" aria-label="Playback speed">
                     {RATES.map((value) => (
-                      <button key={value} type="button" role="menuitemradio" aria-checked={rate === value} onClick={() => { setRate(value); setMenu(null); }}>{value}×</button>
+                      <button data-help="spaces clip speed option" key={value} type="button" role="menuitemradio" aria-checked={rate === value} onClick={() => { setRate(value); setMenu(null); }}>{value}×</button>
                     ))}
                   </div>
                 )}
@@ -367,14 +367,14 @@ export function StudioClipViewer({
               </button>
 
               <div className="clip-viewer__menu-host clip-viewer__time-host">
-                <button type="button" className="clip-viewer__time" aria-label="Time format" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'time'} onClick={() => toggleMenu('time')}>
+                <button data-help="spaces clip time format" type="button" className="clip-viewer__time" aria-label="Time format" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'time'} onClick={() => toggleMenu('time')}>
                   <span data-testid="space-studio-clip-time">{formatClipTime(currentTime, timeFormat)} / {formatClipTime(duration, timeFormat)}</span>
                   {Icon.chevron}
                 </button>
                 {menu === 'time' && (
                   <div className="clip-viewer__menu clip-viewer__menu--up" role="menu" aria-label="Time format">
-                    <button type="button" role="menuitemradio" aria-checked={timeFormat === 'standard'} onClick={() => { setTimeFormat('standard'); setMenu(null); }}>Standard <em>1:23</em></button>
-                    <button type="button" role="menuitemradio" aria-checked={timeFormat === 'timecode'} onClick={() => { setTimeFormat('timecode'); setMenu(null); }}>Timecode <em>00:01:23:456</em></button>
+                    <button data-help="spaces clip time option" type="button" role="menuitemradio" aria-checked={timeFormat === 'standard'} onClick={() => { setTimeFormat('standard'); setMenu(null); }}>Standard <em>1:23</em></button>
+                    <button data-help="spaces clip time option" type="button" role="menuitemradio" aria-checked={timeFormat === 'timecode'} onClick={() => { setTimeFormat('timecode'); setMenu(null); }}>Timecode <em>00:01:23:456</em></button>
                   </div>
                 )}
               </div>
@@ -392,12 +392,12 @@ export function StudioClipViewer({
                         <i aria-hidden="true" style={{ background: status.color }} />{status.label}
                       </button>
                     ))}
-                    {item.review && <button type="button" role="menuitem" onClick={() => { onReview(null); setMenu(null); }}>Clear status</button>}
+                    {item.review && <button data-help="spaces clip clear status" type="button" role="menuitem" onClick={() => { onReview(null); setMenu(null); }}>Clear status</button>}
                   </div>
                 )}
               </div>
-              <button type="button" aria-label="Add comment" onClick={() => { setTab('comments'); window.setTimeout(() => commentRef.current?.focus(), 0); }}>{Icon.comment}</button>
-              <button type="button" aria-label="Fullscreen video" onClick={fullscreen}>{Icon.full}</button>
+              <button data-help="spaces clip add comment" type="button" aria-label="Add comment" onClick={() => { setTab('comments'); window.setTimeout(() => commentRef.current?.focus(), 0); }}>{Icon.comment}</button>
+              <button data-help="spaces clip fullscreen" type="button" aria-label="Fullscreen video" onClick={fullscreen}>{Icon.full}</button>
             </div>
           </div>
         )}
@@ -440,7 +440,7 @@ export function StudioClipViewer({
               </section>
 
               <section className="clip-viewer__card clip-viewer__card--details">
-                <button type="button" className="clip-viewer__card-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((current) => !current)}>
+                <button data-help="spaces clip details" type="button" className="clip-viewer__card-toggle" aria-expanded={detailsOpen} onClick={() => setDetailsOpen((current) => !current)}>
                   <span>{Icon.info}Details</span>{Icon.chevron}
                 </button>
                 {detailsOpen && (
@@ -472,12 +472,12 @@ export function StudioClipViewer({
           {tab === 'edit' && (
             <div className="clip-viewer__edit" role="tabpanel">
               <p>Editing happens on the canvas, where this generation is a node you can rewire, re-run, or feed into another model.</p>
-              {onOpenInCanvas && <button type="button" className="clip-viewer__button" onClick={onOpenInCanvas}>{Icon.edit}Open in Canvas</button>}
+              {onOpenInCanvas && <button data-help="spaces clip open canvas" type="button" className="clip-viewer__button" onClick={onOpenInCanvas}>{Icon.edit}Open in Canvas</button>}
               {isVideo && (
                 <>
-                  <button type="button" className="clip-viewer__button" onClick={onExtend}>{Icon.extend}Extend from the last frame</button>
-                  <button type="button" className="clip-viewer__button" onClick={() => onExtractFrame('start')}>Extract start frame</button>
-                  <button type="button" className="clip-viewer__button" onClick={() => onExtractFrame('end')}>Extract last frame</button>
+                  <button data-help="spaces clip extend" type="button" className="clip-viewer__button" onClick={onExtend}>{Icon.extend}Extend from the last frame</button>
+                  <button data-help="spaces clip extract start" type="button" className="clip-viewer__button" onClick={() => onExtractFrame('start')}>Extract start frame</button>
+                  <button data-help="spaces clip extract last" type="button" className="clip-viewer__button" onClick={() => onExtractFrame('end')}>Extract last frame</button>
                 </>
               )}
             </div>
@@ -513,7 +513,7 @@ export function StudioClipViewer({
         {tab === 'comments' ? (
           <form className="clip-viewer__composer" onSubmit={submitComment}>
             {isVideo && <span className="clip-viewer__stamp clip-viewer__stamp--live">{Icon.clock}{formatClipTime(currentTime)}</span>}
-            <input
+            <input data-help="spaces clip comment field"
               ref={commentRef}
               type="text"
               value={commentText}
@@ -521,40 +521,40 @@ export function StudioClipViewer({
               aria-label="Add a comment"
               onChange={(event) => setCommentText(event.target.value)}
             />
-            <button type="submit" aria-label="Send comment" disabled={!commentText.trim()}>{Icon.send}</button>
+            <button data-help="spaces clip send comment" type="submit" aria-label="Send comment" disabled={!commentText.trim()}>{Icon.send}</button>
           </form>
         ) : (
           <footer className="clip-viewer__actions">
             <div className="clip-viewer__actions-row">
-              {!isStudioMedia(item.node, item.model) && <button type="button" className="clip-viewer__primary" onClick={onRecreate}>{Icon.recreate}Recreate</button>}
-              <button type="button" className="clip-viewer__secondary" disabled={!item.url} onClick={onReference}>{Icon.reference}Reference</button>
+              {!isStudioMedia(item.node, item.model) && <button data-help="spaces clip recreate" type="button" className="clip-viewer__primary" onClick={onRecreate}>{Icon.recreate}Recreate</button>}
+              <button data-help="spaces clip reference" type="button" className="clip-viewer__secondary" disabled={!item.url} onClick={onReference}>{Icon.reference}Reference</button>
             </div>
             <div className="clip-viewer__actions-row clip-viewer__actions-row--tools">
-              <button type="button" className="clip-viewer__secondary clip-viewer__download" disabled={!item.url} onClick={onDownload}>{Icon.download}Download</button>
+              <button data-help="spaces clip download" type="button" className="clip-viewer__secondary clip-viewer__download" disabled={!item.url} onClick={onDownload}>{Icon.download}Download</button>
               <button type="button" className={`clip-viewer__iconbtn${item.liked ? ' is-on' : ''}`} aria-label={item.liked ? 'Unlike' : 'Like'} aria-pressed={item.liked} onClick={onLike}>{Icon.heart}</button>
               <div className="clip-viewer__menu-host">
-                <button type="button" className="clip-viewer__iconbtn" aria-label="Share" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'share'} onClick={() => toggleMenu('share')}>{Icon.share}</button>
+                <button data-help="spaces clip share" type="button" className="clip-viewer__iconbtn" aria-label="Share" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'share'} onClick={() => toggleMenu('share')}>{Icon.share}</button>
                 {menu === 'share' && (
                   <div className="clip-viewer__menu clip-viewer__menu--up clip-viewer__menu--right" role="menu" aria-label="Share">
-                    <button type="button" role="menuitem" disabled={!item.url} onClick={() => { onCopyUrl(); setMenu(null); }}>Copy {item.kind} URL</button>
-                    {onOpenInCanvas && <button type="button" role="menuitem" onClick={() => { onOpenInCanvas(); setMenu(null); }}>Open in Canvas</button>}
+                    <button data-help="spaces clip copy url" type="button" role="menuitem" disabled={!item.url} onClick={() => { onCopyUrl(); setMenu(null); }}>Copy {item.kind} URL</button>
+                    {onOpenInCanvas && <button data-help="spaces clip open canvas" type="button" role="menuitem" onClick={() => { onOpenInCanvas(); setMenu(null); }}>Open in Canvas</button>}
                   </div>
                 )}
               </div>
               <div className="clip-viewer__menu-host">
-                <button type="button" className="clip-viewer__iconbtn" aria-label="More actions" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'more'} onClick={() => toggleMenu('more')}>{Icon.more}</button>
+                <button data-help="spaces clip more" type="button" className="clip-viewer__iconbtn" aria-label="More actions" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'more'} onClick={() => toggleMenu('more')}>{Icon.more}</button>
                 {menu === 'more' && (
                   <div className="clip-viewer__menu clip-viewer__menu--up clip-viewer__menu--right" role="menu" aria-label="More actions">
                     {isVideo && (
                       <>
                         {onEditVideo && (
-                          <button type="button" role="menuitem" onClick={() => { onEditVideo(); setMenu(null); }}>Edit video</button>
+                          <button data-help="spaces clip edit video" type="button" role="menuitem" onClick={() => { onEditVideo(); setMenu(null); }}>Edit video</button>
                         )}
-                        <button type="button" role="menuitem" onClick={() => { onExtractFrame('start'); setMenu(null); }}>Extract start frame</button>
-                        <button type="button" role="menuitem" onClick={() => { onExtractFrame('end'); setMenu(null); }}>Extract last frame</button>
+                        <button data-help="spaces clip extract start" type="button" role="menuitem" onClick={() => { onExtractFrame('start'); setMenu(null); }}>Extract start frame</button>
+                        <button data-help="spaces clip extract last" type="button" role="menuitem" onClick={() => { onExtractFrame('end'); setMenu(null); }}>Extract last frame</button>
                       </>
                     )}
-                    <button type="button" role="menuitem" disabled={!item.prompt} onClick={() => { void copyPrompt(); setMenu(null); }}>Copy prompt</button>
+                    <button data-help="spaces clip copy prompt" type="button" role="menuitem" disabled={!item.prompt} onClick={() => { void copyPrompt(); setMenu(null); }}>Copy prompt</button>
                     <div className="clip-viewer__menu-rule" role="separator" />
                     {confirmRemove ? (
                       <div className="clip-viewer__menu-confirm">

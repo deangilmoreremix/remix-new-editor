@@ -134,7 +134,7 @@ function ProviderBudgetCard() {
             </button>
           </div>
         </div>
-        <button
+        <button data-help="spaces refresh balance"
           type="button"
           className={`cs-provider-budget__refresh${refreshing ? ' is-refreshing' : ''}`}
           onClick={refresh}
@@ -357,7 +357,7 @@ export function CreateTab() {
   return (
     <div className={`create-tab${viewMode === 'sets' ? ' create-tab--sets' : ''}${timelineOpen ? ' create-tab--timeline-open' : ''}${!sidebarOpen ? ' create-tab--sidebar-collapsed' : ''}${isMobile ? ' create-tab--mobile' : ''}`}>
       {viewMode !== 'sets' && isMobile && sidebarOpen && (
-        <button
+        <button data-help="spaces close menu"
           type="button"
           className="cs-mobile-scrim"
           aria-label="Close Spaces menu"
@@ -405,7 +405,7 @@ export function CreateTab() {
                     {activePanel === 'models' && 'Models'}
                     {activePanel === 'history' && 'History'}
                   </span>
-                  <button className="cs-sidebar__icon-btn" onClick={() => setActivePanel(null)} title="Close panel">
+                  <button data-help="spaces close side panel" className="cs-sidebar__icon-btn" onClick={() => setActivePanel(null)} title="Close panel">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
                     </svg>
@@ -423,7 +423,7 @@ export function CreateTab() {
               <>
                 <div className="cs-sidebar__section-head">
                   <span className="cs-sidebar__title">Spaces</span>
-                  <button
+                  <button data-help="spaces new space"
                     className="cs-sidebar__icon-btn"
                     onClick={handleCreateSpace}
                     title="New space"
@@ -457,7 +457,7 @@ export function CreateTab() {
                           <rect x="14" y="14" width="7" height="7" rx="1" />
                         </svg>
                         {isRenaming ? (
-                          <input
+                          <input data-help="spaces rename field"
                             ref={renameInputRef}
                             className="cs-sidebar__rename-input"
                             value={renameValue}
@@ -486,7 +486,7 @@ export function CreateTab() {
           </>
         ) : (
           <div className="cs-sidebar__rail">
-            <button
+            <button data-help="spaces expand sidebar"
               className="cs-sidebar__rail-btn cs-sidebar__rail-btn--expand"
               onClick={() => setSidebarOpen(true)}
               title="Expand sidebar"
@@ -515,7 +515,7 @@ export function CreateTab() {
       <div className="create-tab__workspace">
         {isMobile && (
           <div className="cs-mobile-bar">
-            <button
+            <button data-help="spaces open menu"
               type="button"
               className="cs-mobile-bar__button"
               onClick={() => { setActivePanel(null); setSidebarOpen(true); }}
@@ -532,7 +532,7 @@ export function CreateTab() {
               <strong>{activeSpace?.name ?? 'Untitled'}</strong>
             </div>
             {viewMode === 'canvas' && (
-              <button
+              <button data-help="spaces add node"
                 type="button"
                 className="cs-mobile-bar__models"
                 onClick={() => {
@@ -564,7 +564,7 @@ export function CreateTab() {
                   title={space.name}
                 >
                   {isTabRenaming ? (
-                    <input
+                    <input data-help="spaces rename field"
                       ref={isActive ? renameInputRef : undefined}
                       className="cs-tabs__rename-input"
                       value={renameValue}
@@ -601,7 +601,7 @@ export function CreateTab() {
         )}
 
         <div className="cs-view-switch" role="group" aria-label="Space view">
-          <button
+          <button data-help="spaces view canvas"
             type="button"
             aria-pressed={viewMode === 'canvas'}
             className={viewMode === 'canvas' ? 'is-active' : undefined}
@@ -609,7 +609,7 @@ export function CreateTab() {
           >
             Canvas
           </button>
-          <button
+          <button data-help="spaces view studio"
             type="button"
             aria-pressed={viewMode === 'studio'}
             className={viewMode === 'studio' ? 'is-active' : undefined}
@@ -617,7 +617,7 @@ export function CreateTab() {
           >
             Studio
           </button>
-          <button
+          <button data-help="spaces view sets"
             type="button"
             aria-pressed={viewMode === 'sets'}
             className={viewMode === 'sets' ? 'is-active' : undefined}
@@ -676,11 +676,11 @@ export function CreateTab() {
           style={{ left: ctxMenu.x, top: ctxMenu.y }}
           onClick={(e) => e.stopPropagation()}
         >
-          <button className="cs-ctx__item" onClick={() => {
+          <button data-help="spaces menu open" className="cs-ctx__item" onClick={() => {
             dispatch({ type: 'OPEN_SPACE', spaceId: ctxMenu.spaceId });
             setCtxMenu(null);
           }}>Open</button>
-          <button className="cs-ctx__item" onClick={() => {
+          <button data-help="spaces menu rename" className="cs-ctx__item" onClick={() => {
             const space = state.spaces.find((s) => s.id === ctxMenu.spaceId);
             if (space) startRename(space);
             setCtxMenu(null);
@@ -688,7 +688,7 @@ export function CreateTab() {
           {state.spaces.length > 1 && (
             <>
               <div className="cs-ctx__divider" />
-              <button className="cs-ctx__item cs-ctx__item--danger" onClick={() => {
+              <button data-help="spaces menu delete" className="cs-ctx__item cs-ctx__item--danger" onClick={() => {
                 dispatch({ type: 'REMOVE_SPACE', spaceId: ctxMenu.spaceId });
                 setCtxMenu(null);
               }}>Delete</button>

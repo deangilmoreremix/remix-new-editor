@@ -248,10 +248,10 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
 
       <div className="clip-tile__stack">
         <button type="button" className={`clip-tile__icon${item.liked ? ' is-on' : ''}`} data-tip={item.liked ? 'Unlike' : 'Like'} aria-label={item.liked ? 'Unlike' : 'Like'} aria-pressed={item.liked} onClick={run(() => actions.onLike(item.id))}>{HEART}</button>
-        <button type="button" className="clip-tile__icon" data-tip="Download" aria-label="Download" disabled={!item.url} onClick={run(() => actions.onDownload(item.id))}>{DOWNLOAD}</button>
-        {!isStudioMedia(item.node, item.model) && <button type="button" className="clip-tile__icon" data-tip="Recreate" aria-label="Recreate" onClick={run(() => actions.onRecreate(item.id))}>{RECREATE}</button>}
-        <button type="button" className="clip-tile__icon" data-tip="Reference" aria-label="Reference" disabled={!item.url} onClick={run(() => actions.onReference(item.id))}>{REFERENCE}</button>
-        <button
+        <button data-help="spaces clip download" type="button" className="clip-tile__icon" data-tip="Download" aria-label="Download" disabled={!item.url} onClick={run(() => actions.onDownload(item.id))}>{DOWNLOAD}</button>
+        {!isStudioMedia(item.node, item.model) && <button data-help="spaces clip recreate" type="button" className="clip-tile__icon" data-tip="Recreate" aria-label="Recreate" onClick={run(() => actions.onRecreate(item.id))}>{RECREATE}</button>}
+        <button data-help="spaces clip reference" type="button" className="clip-tile__icon" data-tip="Reference" aria-label="Reference" disabled={!item.url} onClick={run(() => actions.onReference(item.id))}>{REFERENCE}</button>
+        <button data-help="spaces clip more"
           type="button"
           className="clip-tile__icon"
           data-tip="More actions"
@@ -294,14 +294,14 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
             </button>
           ))}
           {item.review && (
-            <button type="button" role="menuitem" onClick={run(() => actions.onReview(item.id, null))}>Clear status</button>
+            <button data-help="spaces clip clear status" type="button" role="menuitem" onClick={run(() => actions.onReview(item.id, null))}>Clear status</button>
           )}
         </div>
       )}
 
       {menuStyle && (
         <div ref={menuRef} className="clip-menu" role="menu" aria-label="Clip actions" style={menuStyle}>
-          <button type="button" role="menuitem" onClick={run(() => actions.onOpen(item.id))}>Open</button>
+          <button data-help="spaces clip open" type="button" role="menuitem" onClick={run(() => actions.onOpen(item.id))}>Open</button>
           {onToggleSelect && (
             <button type="button" role="menuitem" onClick={run(() => onToggleSelect(item.id))}>
               {selected ? 'Deselect' : 'Select'}
@@ -310,28 +310,28 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
           {item.kind === 'video' && item.url && (
             <>
               {actions.onEditVideo && (
-                <button type="button" role="menuitem" onClick={run(() => actions.onEditVideo?.(item.id))}>Edit video</button>
+                <button data-help="spaces clip edit video" type="button" role="menuitem" onClick={run(() => actions.onEditVideo?.(item.id))}>Edit video</button>
               )}
-              <button type="button" role="menuitem" onClick={run(() => actions.onExtractFrame(item.id, 'start'))}>Extract start frame</button>
-              <button type="button" role="menuitem" onClick={run(() => actions.onExtractFrame(item.id, 'end'))}>Extract last frame</button>
+              <button data-help="spaces clip extract start" type="button" role="menuitem" onClick={run(() => actions.onExtractFrame(item.id, 'start'))}>Extract start frame</button>
+              <button data-help="spaces clip extract last" type="button" role="menuitem" onClick={run(() => actions.onExtractFrame(item.id, 'end'))}>Extract last frame</button>
             </>
           )}
-          {!isStudioMedia(item.node, item.model) && <button type="button" role="menuitem" onClick={run(() => actions.onRecreate(item.id))}>Recreate</button>}
-          {item.url && <button type="button" role="menuitem" onClick={run(() => actions.onReference(item.id))}>Reference</button>}
+          {!isStudioMedia(item.node, item.model) && <button data-help="spaces clip recreate" type="button" role="menuitem" onClick={run(() => actions.onRecreate(item.id))}>Recreate</button>}
+          {item.url && <button data-help="spaces clip reference" type="button" role="menuitem" onClick={run(() => actions.onReference(item.id))}>Reference</button>}
           <div className="clip-menu__rule" role="separator" />
           <button type="button" role="menuitem" onClick={run(() => actions.onLike(item.id))}>{item.liked ? 'Unlike' : 'Like'}</button>
-          {item.url && <button type="button" role="menuitem" onClick={run(() => actions.onDownload(item.id))}>Download</button>}
+          {item.url && <button data-help="spaces clip download" type="button" role="menuitem" onClick={run(() => actions.onDownload(item.id))}>Download</button>}
           {actions.onOpenInCanvas && !onCanvas && (
-            <button type="button" role="menuitem" onClick={run(() => actions.onOpenInCanvas?.(item.id))}>Open in Canvas</button>
+            <button data-help="spaces clip open canvas" type="button" role="menuitem" onClick={run(() => actions.onOpenInCanvas?.(item.id))}>Open in Canvas</button>
           )}
           {actions.onOpenInCanvas && onCanvas && (
-            <button type="button" role="menuitem" onClick={run(() => actions.onOpenInCanvas?.(item.id))}>Show on Canvas</button>
+            <button data-help="spaces clip show canvas" type="button" role="menuitem" onClick={run(() => actions.onOpenInCanvas?.(item.id))}>Show on Canvas</button>
           )}
           {actions.onHideFromCanvas && onCanvas && (
             <button type="button" role="menuitem" onClick={run(() => actions.onHideFromCanvas?.(item.id))}>Remove from Canvas</button>
           )}
-          <button type="button" role="menuitem" onClick={run(() => actions.onCopyPrompt(item.id))}>Copy prompt</button>
-          {item.url && <button type="button" role="menuitem" onClick={run(() => actions.onCopyUrl(item.id))}>Copy {item.kind} URL</button>}
+          <button data-help="spaces clip copy prompt" type="button" role="menuitem" onClick={run(() => actions.onCopyPrompt(item.id))}>Copy prompt</button>
+          {item.url && <button data-help="spaces clip copy url" type="button" role="menuitem" onClick={run(() => actions.onCopyUrl(item.id))}>Copy {item.kind} URL</button>}
           <div className="clip-menu__rule" role="separator" />
           {confirmRemove ? (
             <div className="clip-menu__confirm">

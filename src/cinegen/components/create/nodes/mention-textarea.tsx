@@ -149,7 +149,7 @@ export function MentionTextarea({
       <div className="mention-textarea__backdrop" aria-hidden>
         {renderHighlighted()}
       </div>
-      <textarea
+      <textarea data-help="spaces node prompt text"
         ref={textareaRef}
         className="mention-textarea__input cinegen-node__textarea"
         value={value}

@@ -111,7 +111,7 @@ function GroupButton({ onGroup }: { onGroup: () => void }) {
   if (!visible) return null;
 
   return (
-    <button
+    <button data-help="spaces canvas group"
       type="button"
       ref={ref}
       className="workflow-group-btn"
@@ -985,7 +985,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
       <HelperLines horizontal={helperLines.horizontal} vertical={helperLines.vertical} />
 
       {isMobileCanvas && (
-        <button
+        <button data-help="spaces canvas touch help"
           type="button"
           className={`canvas-touch-help-btn${mobileGuideOpen ? ' is-active' : ''}`}
           aria-label="Show canvas finger gestures"
@@ -1011,7 +1011,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
               <span>Touch guide</span>
               <small>Move around the canvas without a mouse.</small>
             </div>
-            <button type="button" aria-label="Close touch guide" onClick={closeMobileGuide}>
+            <button data-help="spaces canvas touch close" type="button" aria-label="Close touch guide" onClick={closeMobileGuide}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
               </svg>
@@ -1042,7 +1042,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
             <strong>{selectedCount}</strong>
             <span>selected</span>
           </div>
-          <button
+          <button data-help="spaces canvas multi select"
             type="button"
             className={mobileMultiSelect ? 'is-active' : ''}
             aria-pressed={mobileMultiSelect}
@@ -1060,7 +1060,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
             Add
           </button>
           {selectedNonGroup.length >= 2 && (
-            <button type="button" onClick={handleGroupSelected}>
+            <button data-help="spaces canvas group" type="button" onClick={handleGroupSelected}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
               </svg>
@@ -1084,7 +1084,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
             </svg>
             {selectionHidesOnly ? 'Remove' : confirmMobileDelete ? `Delete ${selectedCount}` : 'Delete'}
           </button>
-          <button type="button" className="canvas-touch-actions__close" aria-label="Clear selection" onClick={clearSelection}>
+          <button data-help="spaces canvas clear selection" type="button" className="canvas-touch-actions__close" aria-label="Clear selection" onClick={clearSelection}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
           </button>
         </div>
@@ -1113,7 +1113,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
               </svg>
             </div>
             <p className="type-warning-modal__text">{typeWarning}</p>
-            <button
+            <button data-help="spaces canvas type warning ok"
               type="button"
               className="type-warning-modal__btn"
               onClick={() => setTypeWarning('')}
@@ -1131,20 +1131,20 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
           style={{ left: contextMenu.x, top: contextMenu.y }}
         >
           {onSendToStudio && state.nodes.some(node => contextMenu.nodeIds.includes(node.id) && canvasMedia(node, state.elements).length > 0) && (
-            <button type="button" className="workflow-context-menu__item" onClick={() => { onSendToStudio(contextMenu.nodeIds, 'media', contextMenu.mediaUrl); setContextMenu(null); }}>
+            <button data-help="spaces canvas send studio" type="button" className="workflow-context-menu__item" onClick={() => { onSendToStudio(contextMenu.nodeIds, 'media', contextMenu.mediaUrl); setContextMenu(null); }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="m10 8 5 4-5 4Z" /></svg>
               Send to Studio
             </button>
           )}
           {onSendToStudio && state.nodes.some(node => contextMenu.nodeIds.includes(node.id) && (canvasPrompt(node)
             || canvasMedia(node, state.elements).some(media => media.url === contextMenu.mediaUrl && media.prompt))) && (
-            <button type="button" className="workflow-context-menu__item" onClick={() => { onSendToStudio(contextMenu.nodeIds, 'prompt', contextMenu.mediaUrl); setContextMenu(null); }}>
+            <button data-help="spaces canvas send prompt studio" type="button" className="workflow-context-menu__item" onClick={() => { onSendToStudio(contextMenu.nodeIds, 'prompt', contextMenu.mediaUrl); setContextMenu(null); }}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16M12 5v14M8 19h8" /></svg>
               Send prompt to Studio
             </button>
           )}
           {state.nodes.filter((n) => n.selected && n.type !== 'group').length >= 2 && (
-            <button type="button" className="workflow-context-menu__item" onClick={handleGroupSelected}>
+            <button data-help="spaces canvas group" type="button" className="workflow-context-menu__item" onClick={handleGroupSelected}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="3" width="7" height="7" />
                 <rect x="14" y="3" width="7" height="7" />

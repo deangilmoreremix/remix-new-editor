@@ -554,13 +554,13 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
           <div className="cinegen-node__actions nodrag" style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
             {/* Mode toggle */}
             <div className="storyboarder-node__mode-toggle nodrag">
-              <button
+              <button data-help="spaces node story mode image"
                 className={mode === 'image' ? 'active' : ''}
                 onClick={() => updateNodeData(id, { config: { ...data.config, mode: 'image' } })}
               >
                 Image
               </button>
-              <button
+              <button data-help="spaces node story mode video"
                 className={mode === 'video' ? 'active' : ''}
                 onClick={() => updateNodeData(id, { config: { ...data.config, mode: 'video' } })}
               >
@@ -580,7 +580,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
                 <div className="storyboarder-node__settings-popover nodrag">
                   <div className="storyboarder-node__setting">
                     <label>Image Model</label>
-                    <select
+                    <select data-help="spaces node story image model"
                       value={selectedModel}
                       onChange={(e) => {
                         const nextModel = getModelDefinition(e.target.value);
@@ -600,7 +600,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
                   {imageResolutions.length > 0 ? (
                     <div className="storyboarder-node__setting">
                       <label>Image Resolution</label>
-                      <select
+                      <select data-help="spaces node story resolution"
                         value={selectedImageResolution ?? imageResolutions[0]}
                         onChange={(e) => updateNodeData(id, {
                           config: { ...data.config, imageResolution: e.target.value },
@@ -661,14 +661,14 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
                   {mode === 'video' && (
                     <div className="storyboarder-node__setting">
                       <label>Video Model</label>
-                      <select value={selectedVideoModel} onChange={(e) => updateNodeData(id, { config: { ...data.config, selectedVideoModel: e.target.value } })}>
+                      <select data-help="spaces node story video model" value={selectedVideoModel} onChange={(e) => updateNodeData(id, { config: { ...data.config, selectedVideoModel: e.target.value } })}>
                         {videoModels.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
                       </select>
                     </div>
                   )}
                   <div className="storyboarder-node__setting">
                     <label>Planning LLM</label>
-                    <select value={selectedLlm} onChange={(e) => updateNodeData(id, { config: { ...data.config, selectedLlm: e.target.value } })}>
+                    <select data-help="spaces node story planner" value={selectedLlm} onChange={(e) => updateNodeData(id, { config: { ...data.config, selectedLlm: e.target.value } })}>
                       {llmOptions.map((option) => (
                         <option key={option.value} value={option.value} disabled={option.disabled}>
                           {option.transport} · {option.label}{option.disabled ? ' · unavailable' : ''}
@@ -678,7 +678,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
                   </div>
                   <div className="storyboarder-node__setting">
                     <label>Shot Count</label>
-                    <select value={shotCount} onChange={(e) => updateNodeData(id, { config: { ...data.config, shotCount: Number(e.target.value) } })}>
+                    <select data-help="spaces node story shots" value={shotCount} onChange={(e) => updateNodeData(id, { config: { ...data.config, shotCount: Number(e.target.value) } })}>
                       {SHOT_COUNT_OPTIONS.map((n) => <option key={n} value={n}>{n} shots</option>)}
                     </select>
                   </div>
@@ -709,7 +709,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
             </div>
             <label className={`storyboarder-node__context-block storyboarder-node__context-block--style${stylePrompt.trim() || connectedStyleReferences.length ? ' storyboarder-node__context-block--ready' : ''}`}>
               <span className="storyboarder-node__context-label">Style lock</span>
-              <input
+              <input data-help="spaces node story style"
                 type="text"
                 value={stylePrompt}
                 onChange={(event) => updateNodeData(id, {
@@ -770,15 +770,15 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
                   <div className="storyboarder-node__card-back">
                     <div className="storyboarder-node__back-field">
                       <label>Camera</label>
-                      <input type="text" placeholder="e.g. slow dolly in" value={shot.cameraPrompt ?? ''} onChange={(e) => updateShot(i, { cameraPrompt: e.target.value })} />
+                      <input data-help="spaces node story camera" type="text" placeholder="e.g. slow dolly in" value={shot.cameraPrompt ?? ''} onChange={(e) => updateShot(i, { cameraPrompt: e.target.value })} />
                     </div>
                     <div className="storyboarder-node__back-field">
                       <label>Dialogue</label>
-                      <input type="text" placeholder="Character says..." value={shot.dialogue ?? ''} onChange={(e) => updateShot(i, { dialogue: e.target.value })} />
+                      <input data-help="spaces node story dialogue" type="text" placeholder="Character says..." value={shot.dialogue ?? ''} onChange={(e) => updateShot(i, { dialogue: e.target.value })} />
                     </div>
                     <div className="storyboarder-node__back-field">
                       <label>Negative</label>
-                      <input type="text" placeholder="Things to avoid" value={shot.negativePrompt ?? ''} onChange={(e) => updateShot(i, { negativePrompt: e.target.value })} />
+                      <input data-help="spaces node story negative" type="text" placeholder="Things to avoid" value={shot.negativePrompt ?? ''} onChange={(e) => updateShot(i, { negativePrompt: e.target.value })} />
                     </div>
                   </div>
                 </div>
@@ -811,7 +811,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
           {selectedCell !== null && selectedCell < shots.length && (
             <div className="storyboarder-node__prompt-editor nodrag">
               <div className="storyboarder-node__prompt-editor-label">Shot {selectedCell + 1}</div>
-              <textarea
+              <textarea data-help="spaces node board shot prompt"
                 value={shots[selectedCell]?.prompt ?? ''}
                 onChange={(e) => updateShot(selectedCell, { prompt: e.target.value })}
                 rows={3}
@@ -874,7 +874,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
               </button>
             )}
             {hasAnyImages && (
-              <button onClick={importToTimeline}>
+              <button data-help="spaces node story import" onClick={importToTimeline}>
                 Import to Timeline
               </button>
             )}

@@ -48,7 +48,7 @@ function GuestAnalytics({ pub, onPublish }: { pub: ReturnType<typeof usePublishe
       const msg = document.createElement('p');
       msg.textContent = friendlyPublishError(e, 'Analytics is not available right now.');
       const again = document.createElement('button');
-      again.type = 'button'; again.className = 'cg-analytics__btn'; again.textContent = 'Try again';
+      again.type = 'button'; again.className = 'cg-analytics__btn'; again.dataset.help = 'analytics try again'; again.textContent = 'Try again';
       again.addEventListener('click', () => setAttempt((n) => n + 1));
       panel.replaceChildren(msg, again);
     });
@@ -165,7 +165,7 @@ export function AnalyticsTab() {
   const empty = (title: string, text: string, sample = false) => (
     <>
       <div className="cg-analytics__empty"><h3>{title}</h3><p>{text}</p>
-        <button type="button" className="cg-analytics__btn" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Open Publish &amp; Leads</button></div>
+        <button type="button" className="cg-analytics__btn" data-help="analytics open publish" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Open Publish &amp; Leads</button></div>
       {/* Nothing to measure yet: show what this tab will look like, clearly labelled as sample data. */}
       {sample && <SampleAnalytics />}
       {/* Alert preferences and push belong to the account: reachable before anything is published. */}
@@ -176,7 +176,7 @@ export function AnalyticsTab() {
   );
   const failed = (text: string) => (
     <div className="cg-analytics__empty" role="alert"><h3>Analytics is not available for this project yet</h3><p>{text}</p>
-      <button type="button" className="cg-analytics__btn" onClick={() => { setToast(''); setLinked('checking'); setRetry((n) => n + 1); }}>Try again</button></div>
+      <button type="button" className="cg-analytics__btn" data-help="analytics try again" onClick={() => { setToast(''); setLinked('checking'); setRetry((n) => n + 1); }}>Try again</button></div>
   );
 
   return (
@@ -197,7 +197,7 @@ export function AnalyticsTab() {
           <>
             <div className="cg-analytics__tabs" role="tablist">
               {VIEWS.map(([k, l]) => (
-                <button key={k} type="button" role="tab" aria-selected={view === k} className={`cg-analytics__tab${view === k ? ' is-active' : ''}`} onClick={() => openView(k)}>{l}</button>
+                <button key={k} type="button" role="tab" data-help={`analytics view ${k === 'notifications' ? 'alerts' : k}`} aria-selected={view === k} className={`cg-analytics__tab${view === k ? ' is-active' : ''}`} onClick={() => openView(k)}>{l}</button>
               ))}
             </div>
             {toast && <p className="cg-analytics__toast" role="status">{toast}</p>}

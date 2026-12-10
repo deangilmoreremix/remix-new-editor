@@ -125,7 +125,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
       <div className="settings-modal">
         <div className="settings-modal__header">
           <h2 className="settings-modal__title">Settings</h2>
-          <button className="settings-modal__close" onClick={onClose}>
+          <button data-help="spaces settings close" className="settings-modal__close" onClick={onClose}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -138,7 +138,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             <h3 className="settings-modal__section-title">API Keys</h3>
             <label className="settings-modal__label">fal.ai API Key</label>
             <div className="settings-modal__key-row">
-              <input
+              <input data-help="spaces settings api key"
                 type={showFalKey ? 'text' : 'password'}
                 className="settings-modal__input"
                 placeholder="Enter your fal.ai key..."
@@ -155,7 +155,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
 
             <label className="settings-modal__label" style={{ marginTop: 12 }}>OpenAI API Key</label>
             <div className="settings-modal__key-row">
-              <input
+              <input data-help="spaces settings api key"
                 type={showOpenAiKey ? 'text' : 'password'}
                 className="settings-modal__input"
                 placeholder="Enter your OpenAI key..."
@@ -172,7 +172,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
 
             <label className="settings-modal__label" style={{ marginTop: 12 }}>kie.ai API Key</label>
             <div className="settings-modal__key-row">
-              <input
+              <input data-help="spaces settings api key"
                 type={showKieKey ? 'text' : 'password'}
                 className="settings-modal__input"
                 placeholder="Enter your kie.ai key..."
@@ -188,7 +188,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             </div>
             <label className="settings-modal__label" style={{ marginTop: 12 }}>RunPod API Key</label>
             <div className="settings-modal__key-row">
-              <input
+              <input data-help="spaces settings api key"
                 type={showRunpodKey ? 'text' : 'password'}
                 className="settings-modal__input"
                 placeholder="Enter your RunPod key..."
@@ -215,7 +215,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             {RUNPOD_MODELS.map((m) => (
               <div key={m.key}>
                 <label className="settings-modal__label" style={{ marginTop: 8 }}>{m.label}</label>
-                <input
+                <input data-help="spaces settings runpod endpoint"
                   type="text"
                   className="settings-modal__input"
                   placeholder={`Endpoint ID (e.g. abc123xyz)`}
@@ -234,7 +234,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
               Your personal GPU pod running the Timeline Studio Editor server. Start/stop to control billing.
             </p>
             <label className="settings-modal__label">Pod ID</label>
-            <input
+            <input data-help="spaces settings pod id"
               type="text"
               className="settings-modal__input"
               placeholder="e.g. abc123xyz (from RunPod dashboard)"
@@ -242,7 +242,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
               onChange={(e) => update({ podId: e.target.value })}
             />
             <label className="settings-modal__label" style={{ marginTop: 8 }}>Pod URL</label>
-            <input
+            <input data-help="spaces settings pod url"
               type="text"
               className="settings-modal__input"
               placeholder="http://1.2.3.4:8000 (auto-filled after start)"
@@ -306,13 +306,13 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
           <section className="settings-modal__section">
             <h3 className="settings-modal__section-title">Provider</h3>
             <div className="settings-modal__provider-toggle">
-              <button
+              <button data-help="spaces settings provider"
                 className={`settings-modal__provider-btn${settings.provider === 'fal' ? ' settings-modal__provider-btn--active' : ''}`}
                 onClick={() => update({ provider: 'fal' })}
               >
                 fal.ai
               </button>
-              <button
+              <button data-help="spaces settings provider"
                 className={`settings-modal__provider-btn${settings.provider === 'kie' ? ' settings-modal__provider-btn--active' : ''}`}
                 onClick={() => update({ provider: 'kie' })}
               >
@@ -327,7 +327,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
           <section className="settings-modal__section">
             <h3 className="settings-modal__section-title">Preferences</h3>
             <label className="settings-modal__label">Default Auto-Transcription Engine</label>
-            <select
+            <select data-help="spaces settings transcription engine"
               className="settings-modal__input"
               value={settings.defaultTranscriptionEngine}
               onChange={(e) => update({ defaultTranscriptionEngine: e.target.value as DefaultTranscriptionEngine })}
@@ -358,7 +358,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
               </button>
             </div>
             <label className="settings-modal__label" style={{ marginTop: 12 }}>Background Vision Model</label>
-            <select
+            <select data-help="spaces settings background vision"
               className="settings-modal__input"
               value={settings.backgroundVisionModel}
               onChange={(e) => update({ backgroundVisionModel: e.target.value })}
@@ -371,7 +371,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
               Used by the autonomous visual indexing pass that keeps project context warm for the LLM.
             </p>
             <label className="settings-modal__label" style={{ marginTop: 12 }}>Cut Vision Model</label>
-            <select
+            <select data-help="spaces settings cut vision"
               className="settings-modal__input"
               value={settings.cutVisionModel}
               onChange={(e) => update({ cutVisionModel: e.target.value })}
@@ -384,7 +384,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
               Used for higher-quality visual analysis during cut generation.
             </p>
             <label className="settings-modal__label" style={{ marginTop: 12 }}>Max Concurrent Vision Jobs</label>
-            <input
+            <input data-help="spaces settings vision jobs"
               type="number"
               min={1}
               max={6}

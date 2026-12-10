@@ -94,7 +94,7 @@ export function ShapeShotModal({
       <div className="shape-shot__panel">
         <header className="shape-shot__head">
           <h2>Shape Shot</h2>
-          <select
+          <select data-help="sets shape shot set"
             aria-label="Set"
             value={setId ?? ''}
             data-testid="shape-shot-set"
@@ -102,7 +102,7 @@ export function ShapeShotModal({
           >
             {usable.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
           </select>
-          <button type="button" className="shape-shot__close" onClick={onClose} aria-label="Close Shape Shot">✕</button>
+          <button data-help="sets shape shot close" type="button" className="shape-shot__close" onClick={onClose} aria-label="Close Shape Shot">✕</button>
         </header>
 
         {error && <p className="shape-shot__error" role="alert">{error}</p>}

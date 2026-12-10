@@ -186,7 +186,7 @@ function TrimNodeInner({ id, data, selected }: TrimNodeProps) {
           <div className="trim-node__fields">
             <label>
               <span>Start</span>
-              <input
+              <input data-help="spaces trim start"
                 value={startText}
                 onChange={(event) => setStartText(event.target.value)}
                 onBlur={() => {
@@ -199,7 +199,7 @@ function TrimNodeInner({ id, data, selected }: TrimNodeProps) {
             </label>
             <label>
               <span>End</span>
-              <input
+              <input data-help="spaces trim end"
                 value={endText}
                 onChange={(event) => setEndText(event.target.value)}
                 onBlur={() => {

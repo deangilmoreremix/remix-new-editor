@@ -48,7 +48,7 @@ export function ModelsPanel({ onSelect }: ModelsPanelProps) {
   return (
     <div className="toolbar-panel">
       <div className="toolbar-panel__header">Models</div>
-      <input
+      <input data-help="spaces panel search models"
         type="text"
         className="toolbar-panel__search"
         placeholder="Search models..."

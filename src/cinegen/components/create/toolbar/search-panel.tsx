@@ -36,7 +36,7 @@ export function SearchPanel() {
   return (
     <div className="toolbar-panel">
       <div className="toolbar-panel__header">Search</div>
-      <input
+      <input data-help="spaces panel find nodes"
         ref={inputRef}
         type="text"
         className="toolbar-panel__search"

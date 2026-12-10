@@ -727,7 +727,7 @@ export function SetViewer({
               {mode === 'move' ? 'Move' : mode === 'rotate' ? 'Rotate' : 'Size'}
             </button>)}
           </div>}
-          <button type="button" onClick={() => setPlacementMode(null)}>Done</button>
+          <button data-help="sets placement done" type="button" onClick={() => setPlacementMode(null)}>Done</button>
         </div>}
         {status === 'ready' && ctx && (
           <div className="set-viewer__navigation">
@@ -756,10 +756,10 @@ export function SetViewer({
       {controls && (
         <div className="set-viewer__panel" ref={panelRef}>
           <details className="set-viewer__section" open>
-            <summary>Lens</summary>
+            <summary data-help="sets lens">Lens</summary>
             <div className="set-viewer__lenses">
               {LENS_PRESETS.map((mm) => (
-                <button
+                <button data-help="sets lens preset"
                   key={mm}
                   type="button"
                   className={`set-viewer__lens${focalMm === mm ? ' is-active' : ''}`}
@@ -772,7 +772,7 @@ export function SetViewer({
             </div>
             <label className="set-viewer__row">
               Custom
-              <input
+              <input data-help="sets focal length"
                 type="number"
                 min={8}
                 max={600}
@@ -787,7 +787,7 @@ export function SetViewer({
             </label>
             <label className="set-viewer__row">
               Sensor
-              <select
+              <select data-help="sets sensor size"
                 aria-label="Sensor size"
                 value={SENSOR_PRESETS.find((p) => p.size.widthMm === sensor.widthMm)?.id ?? 'full-frame'}
                 onChange={(event) => {
@@ -804,7 +804,7 @@ export function SetViewer({
           </details>
 
           <details className="set-viewer__section">
-            <summary>Saved angles <span>{set.cameras.length}</span></summary>
+            <summary data-help="sets saved angles">Saved angles <span>{set.cameras.length}</span></summary>
             {set.cameras.length === 0 && <p className="set-viewer__hint">Sending a shot to Studio saves its camera here.</p>}
             {set.cameras.map(camera => <button key={camera.id} type="button" className="set-viewer__add" disabled={status !== 'ready'}
               onClick={() => {
@@ -819,7 +819,7 @@ export function SetViewer({
               }}>{camera.name}</button>)}
           </details>
           <details className="set-viewer__section" open={standInsOpen} onToggle={event => setStandInsOpen(event.currentTarget.open)}>
-            <summary>Stand-ins <span>{standIns.length}</span></summary>
+            <summary data-help="sets standins">Stand-ins <span>{standIns.length}</span></summary>
             {standIns.map((entry) => (
               <div className={`set-viewer__standin${selectedStandIn === entry.id ? ' is-selected' : ''}`} key={entry.id}>
                 <div className="set-viewer__standin-head">
@@ -879,9 +879,9 @@ export function SetViewer({
                   />
                 </label>
                 <div className="set-viewer__buttons" role="group" aria-label={`Resize ${entry.label ?? 'stand-in'}`}>
-                  <button type="button" className="set-viewer__add" disabled={!onStandInsChange || entry.heightM <= .01}
+                  <button data-help="sets standin smaller" type="button" className="set-viewer__add" disabled={!onStandInsChange || entry.heightM <= .01}
                     onClick={() => updateStandIn(entry.id, { heightM: Math.max(.01, Number((entry.heightM * .8).toFixed(4))) })}>Smaller</button>
-                  <button type="button" className="set-viewer__add" disabled={!onStandInsChange || entry.heightM >= 10}
+                  <button data-help="sets standin larger" type="button" className="set-viewer__add" disabled={!onStandInsChange || entry.heightM >= 10}
                     onClick={() => updateStandIn(entry.id, { heightM: Math.min(10, Number((entry.heightM * 1.25).toFixed(4))) })}>Larger</button>
                 </div>
                 <label className="set-viewer__row">
@@ -922,7 +922,7 @@ export function SetViewer({
               </div>
               </div>
             ))}
-            <button
+            <button data-help="sets add standin"
               type="button"
               className="set-viewer__add"
               data-testid="set-viewer-add-standin"
@@ -939,25 +939,25 @@ export function SetViewer({
             </button>
           </details>
           <details className="set-viewer__section" open={placementMode === 'floor' || placementMode === 'pick-floor' || undefined}>
-            <summary>Floor</summary>
+            <summary data-help="sets floor">Floor</summary>
             <div className="set-viewer__buttons">
-              <button type="button" className="set-viewer__add" disabled={status !== 'ready' || !ctx?.splat} onClick={detectCurrentFloor}>Auto-detect floor</button>
-              <button type="button" className="set-viewer__add" disabled={status !== 'ready'} aria-pressed={placementMode === 'floor'} onClick={() => placementMode === 'floor' ? setPlacementMode(null) : beginFloorEdit()}>Adjust floor</button>
+              <button data-help="sets floor detect" type="button" className="set-viewer__add" disabled={status !== 'ready' || !ctx?.splat} onClick={detectCurrentFloor}>Auto-detect floor</button>
+              <button data-help="sets floor adjust" type="button" className="set-viewer__add" disabled={status !== 'ready'} aria-pressed={placementMode === 'floor'} onClick={() => placementMode === 'floor' ? setPlacementMode(null) : beginFloorEdit()}>Adjust floor</button>
             </div>
             <p className="set-viewer__hint" role="status">{placementMessage || 'Stand-ins stay attached to this floor.'}</p>
             {cameraHeight > 0 && cameraHeight < .6 && <p className="set-viewer__hint">This scan may need scale calibration. Use a known camera height below to size the stand-ins.</p>}
             {onSetChange && <details className="set-viewer__scan-setup">
-              <summary>Calibrate room scale</summary>
+              <summary data-help="sets calibrate">Calibrate room scale</summary>
               <p className="set-viewer__hint">At a known camera position, enter its real height above the floor.</p>
               <label className="set-viewer__row">Camera height
-                <input type="number" min={.1} max={20} step={.05} aria-label="Known camera height in meters" value={knownCameraHeight}
+                <input data-help="sets camera height" type="number" min={.1} max={20} step={.05} aria-label="Known camera height in meters" value={knownCameraHeight}
                   onChange={event => { const value = Number(event.target.value); if (Number.isFinite(value) && value > 0) setKnownCameraHeight(value); }} />
                 <span>m</span>
               </label>
-              <button type="button" className="set-viewer__add" disabled={status !== 'ready' || cameraHeight <= .001} onClick={calibrateScale}>Set room scale</button>
+              <button data-help="sets set room scale" type="button" className="set-viewer__add" disabled={status !== 'ready' || cameraHeight <= .001} onClick={calibrateScale}>Set room scale</button>
             </details>}
             {(placementMode === 'floor' || placementMode === 'pick-floor') && <>
-              <button type="button" className="set-viewer__add" disabled={!ctx?.splat} aria-pressed={placementMode === 'pick-floor'} onClick={() => setPlacementMode(placementMode === 'pick-floor' ? 'floor' : 'pick-floor')}>Pick floor point</button>
+              <button data-help="sets pick floor point" type="button" className="set-viewer__add" disabled={!ctx?.splat} aria-pressed={placementMode === 'pick-floor'} onClick={() => setPlacementMode(placementMode === 'pick-floor' ? 'floor' : 'pick-floor')}>Pick floor point</button>
               {(['height', 'pitch', 'roll'] as const).map(key => <label className="set-viewer__row" key={key}>
                 {key === 'height' ? 'Height' : key === 'pitch' ? 'Tilt forward' : 'Tilt sideways'}
                 <input type="number" aria-label={`Floor ${key}`} step={key === 'height' ? .01 : .5}
@@ -975,7 +975,7 @@ export function SetViewer({
                 <span>{key === 'height' ? 'm' : '°'}</span>
               </label>)}
               <label className="set-viewer__row">Floor size
-                <input type="number" aria-label="Floor guide size" min={.1} max={200} step={.1}
+                <input data-help="sets floor guide size" type="number" aria-label="Floor guide size" min={.1} max={200} step={.1}
                   value={Number(guideSize.toFixed(3))} onChange={event => {
                     if (!event.target.value) return;
                     const size = Number(event.target.value);
@@ -987,31 +987,31 @@ export function SetViewer({
           </details>
 
           <details className="set-viewer__section">
-            <summary>Scan</summary>
+            <summary data-help="sets scan">Scan</summary>
             <div className="set-viewer__buttons">
               <button type="button" className="set-viewer__add" disabled={status !== 'ready'} onClick={() => goToStart()}>Go to start</button>
-              {onSetChange && <button type="button" className="set-viewer__add" disabled={status !== 'ready'} onClick={() => {
+              {onSetChange && <button data-help="sets save start view" type="button" className="set-viewer__add" disabled={status !== 'ready'} onClick={() => {
                 const live = ctxRef.current, orbit = controlsRef.current;
                 if (!live || !orbit) return;
                 onSetChange({ startView: encodeStartView({ position: live.camera.position.toArray(), target: orbit.target.toArray(), up: live.camera.up.toArray(), verticalFov: live.camera.fov }, live.splat) });
               }}>Save starting view</button>}
             </div>
             <p className="set-viewer__hint">{set.startView?.sourceImage ? `Starts at ${set.startView.sourceImage}.` : set.startView ? 'Opens at your saved starting view.' : firstPhoto ? `Starts at the first aligned photo: ${firstPhoto.sourceImage ?? 'original capture'}.` : 'Opens at an estimated viewpoint inside the scan.'}</p>
-            {firstPhoto && <button type="button" className="set-viewer__add" disabled={status !== 'ready'} onClick={() => {
+            {firstPhoto && <button data-help="sets first photo" type="button" className="set-viewer__add" disabled={status !== 'ready'} onClick={() => {
               goToStart(false, firstPhoto);
               onSetChange?.({ startView: firstPhoto });
             }}>Use first photo</button>}
-            <button type="button" className="set-viewer__add" disabled={status !== 'ready'} onClick={() => {
+            <button data-help="sets inside view" type="button" className="set-viewer__add" disabled={status !== 'ready'} onClick={() => {
               goToStart(true);
             }}>Find an inside view</button>
             <details className="set-viewer__scan-setup">
-              <summary>Scan setup</summary>
+              <summary data-help="sets scan setup">Scan setup</summary>
               <p className="set-viewer__hint">Align and scale the scan in the scene.</p>
               <div className="set-viewer__buttons">
-                <button type="button" className="set-viewer__add" data-testid="set-viewer-frame" onClick={frameScene}>
+                <button data-help="sets frame scene" type="button" className="set-viewer__add" data-testid="set-viewer-frame" onClick={frameScene}>
                   Frame scene
                 </button>
-                <button
+                <button data-help="sets floor here"
                   type="button"
                   className="set-viewer__add"
                   data-testid="set-viewer-ground"
@@ -1023,7 +1023,7 @@ export function SetViewer({
                 >
                   Set floor here
                 </button>
-                <button
+                <button data-help="sets flip scan"
                   type="button"
                   className="set-viewer__add"
                   data-testid="set-viewer-flip"
@@ -1038,7 +1038,7 @@ export function SetViewer({
               </div>
               <label className="set-viewer__row">
                 Up axis
-                <select
+                <select data-help="sets up axis"
                   aria-label="Up axis"
                   value={set.upAxis}
                   onChange={(event) => onSetChange?.({ upAxis: event.target.value === 'z' ? 'z' : 'y' })}
@@ -1071,7 +1071,7 @@ export function SetViewer({
               })}
               <label className="set-viewer__row">
                 Scale
-                <input
+                <input data-help="sets scan scale"
                   type="number" min={0.01} max={100} step={0.01} value={set.scaleToMeters}
                   aria-label="Metres per scan unit"
                   onChange={(event) => {
@@ -1084,10 +1084,10 @@ export function SetViewer({
           </details>
 
           <details className="set-viewer__section">
-            <summary>Detail</summary>
+            <summary data-help="sets detail">Detail</summary>
             <label className="set-viewer__row">
               Scan filtering
-              <select
+              <select data-help="sets scan filtering"
                 aria-label="Scan filtering"
                 value={tuning.preBlurAmount > 0 ? 'standard' : 'mip'}
                 onChange={(event) => setTuning((current) => ({
@@ -1118,7 +1118,7 @@ export function SetViewer({
                 <b>{tuning[key] >= 10 ? Math.round(tuning[key]) : tuning[key].toFixed(2)}</b>
               </label>
             ))}
-            <button
+            <button data-help="sets reset detail"
               type="button"
               className="set-viewer__add"
               data-testid="set-viewer-reset-tuning"
