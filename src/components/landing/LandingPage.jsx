@@ -197,6 +197,7 @@ export default async function LandingPage() {
     const personalizationTour = createLazySection(() => import('./sections/PersonalizationTourSection.jsx'), 'personalization-tour', {}, 4);
     // NEW: video analytics & Retarget walkthrough (click-to-play, additive).
     const videoAnalytics = createLazySection(() => import('./sections/VideoAnalyticsRetargetSection.jsx'), 'video-analytics', {}, 4);
+    container.appendChild(personalizedStats); // NEW: right under the hero, where personalized video is explained
     container.appendChild(scrollingStrip);
     container.appendChild(hookSection);
     container.appendChild(productDemo);     // NEW
@@ -213,7 +214,6 @@ export default async function LandingPage() {
     container.appendChild(videoGallery);    // NEW
     container.appendChild(academyShowcase); // NEW
     container.appendChild(repoVideoShowcase); // NEW
-    container.appendChild(personalizedStats); // NEW
     container.appendChild(personalizedReels); // NEW
     container.appendChild(problem);
     container.appendChild(workflow);
