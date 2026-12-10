@@ -32,7 +32,7 @@ export function AccountAlerts() {
 
   return (
     <section className="cg-analytics__account" data-testid="account-alerts">
-      <button type="button" className="cg-analytics__btn" aria-expanded={open} aria-controls="cg-account-alerts-panel" onClick={() => setOpen((v) => !v)}>
+      <button type="button" className="cg-analytics__btn" data-help="analytics notification settings" aria-expanded={open} aria-controls="cg-account-alerts-panel" onClick={() => setOpen((v) => !v)}>
         {open ? 'Hide notification settings' : 'Notification settings'}
       </button>
       <p className="cg-analytics__hint">Choose which alerts you get, turn on browser push and set quiet hours. These apply to your whole account.</p>

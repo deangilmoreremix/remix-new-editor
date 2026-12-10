@@ -24,7 +24,7 @@ function ChipRow<T extends string>({
       <span className="dsl-scenefield-label">{label}</span>
       <div className="dgen-seg" role="group" aria-label={label}>
         {options.map((entry) => (
-          <button
+          <button data-help="director shot grammar chip"
             key={entry.id}
             type="button"
             className={`dgen-seg-btn${value === entry.id ? ' dgen-seg-btn--on' : ''}`}

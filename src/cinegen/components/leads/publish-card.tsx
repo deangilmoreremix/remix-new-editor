@@ -63,84 +63,84 @@ export function PublishCard({ pub, leadCount }: { pub: ReturnType<typeof usePubl
     <section className="leads-card" data-testid="publish-card">
       <h3 className="leads-card__title">Publish <span className={`leads-pill${live ? ' is-live' : ''}`}>{live ? 'Live' : pub.info ? 'Unpublished' : 'Not published'}</span></h3>
       <label className="leads-label">Title
-        <input className="leads-input" value={title} onChange={(e) => setTitle(e.target.value)} data-testid="publish-title" />
+        <input className="leads-input" value={title} onChange={(e) => setTitle(e.target.value)} data-help="leads publish title" data-testid="publish-title" />
       </label>
       {scenes < 2 && <p className="leads-note" data-testid="retarget-scenes-hint">Retarget ties parts of your video to products or services, so it needs at least two scenes. This timeline has {scenes === 1 ? 'one' : 'none'}: split the video into scenes before publishing to get follow-up suggestions.</p>}
       <div className="leads-row">
-        <button type="button" className="leads-btn leads-btn--primary" disabled={pub.busy} onClick={() => void pub.publish(title)} data-testid="publish-btn">
+        <button type="button" className="leads-btn leads-btn--primary" disabled={pub.busy} onClick={() => void pub.publish(title)} data-help="leads publish button" data-testid="publish-btn">
           {pub.busy ? 'Working…' : pub.info ? 'Update published video' : 'Publish video'}
         </button>
-        {pub.info && <button type="button" className="leads-btn" disabled={pub.busy} onClick={() => void pub.setLive(!live)} data-testid="unpublish-btn">{live ? 'Unpublish' : 'Republish'}</button>}
+        {pub.info && <button type="button" className="leads-btn" disabled={pub.busy} onClick={() => void pub.setLive(!live)} data-help="leads unpublish" data-testid="unpublish-btn">{live ? 'Unpublish' : 'Republish'}</button>}
       </div>
       {pub.error && <p className="leads-error" role="alert">{pub.error}</p>}
       {pub.guest && <p className="leads-note" data-testid="guest-notice">{GUEST_NOTICE}</p>}
       {pub.info && pub.retarget && (
         <div className="leads-note" data-testid="retarget-status" role="status">
-          {pub.retarget === 'on' && <>Retarget is on for this video: follow-up suggestions appear once viewers watch it. <button type="button" className="leads-btn" data-testid="open-retarget" onClick={() => { requestRetarget(); dispatch({ type: 'SET_TAB', tab: 'analytics' }); }}>Open Retarget</button></>}
+          {pub.retarget === 'on' && <>Retarget is on for this video: follow-up suggestions appear once viewers watch it. <button type="button" className="leads-btn" data-help="leads open retarget" data-testid="open-retarget" onClick={() => { requestRetarget(); dispatch({ type: 'SET_TAB', tab: 'analytics' }); }}>Open Retarget</button></>}
           {pub.retarget === 'guest' && 'Retarget needs an account. Sign in and publish again to turn it on for this video.'}
           {pub.retarget === 'failed' && 'This video was published, but Retarget could not be connected to it yet. Open the Analytics tab or publish again to retry.'}
         </div>
       )}
       {pub.info && pub.id && (
         <div className="leads-links">
-          <div className="leads-copy"><span className="leads-label">Link</span><input readOnly value={shareLink} className="leads-input" data-testid="share-link" /><button type="button" className="leads-btn" onClick={() => copy('link', shareLink)}>{copied === 'link' ? 'Copied' : 'Copy'}</button></div>
+          <div className="leads-copy"><span className="leads-label">Link</span><input readOnly value={shareLink} className="leads-input" data-help="leads share link" data-testid="share-link" /><button type="button" className="leads-btn" data-help="leads copy" onClick={() => copy('link', shareLink)}>{copied === 'link' ? 'Copied' : 'Copy'}</button></div>
           {!pub.guest && (
             <div className="leads-linkedit" data-testid="custom-link">
               <span className="leads-label">Custom link</span>
               <div className="leads-row">
                 {pub.info.business
                   ? <code>/v/{pub.info.business}/</code>
-                  : <input className="leads-input" value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={48} placeholder="your-business" aria-label="Business name in link" data-testid="link-business" />}
-                <input className="leads-input" value={slug} onChange={(e) => setSlug(e.target.value)} maxLength={48} placeholder="video-name" aria-label="Video name in link" data-testid="link-slug" />
-                <button type="button" className="leads-btn" disabled={pub.busy} onClick={() => void saveLink()} data-testid="save-link">Save link</button>
+                  : <input className="leads-input" value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={48} placeholder="your-business" aria-label="Business name in link" data-help="leads link business" data-testid="link-business" />}
+                <input className="leads-input" value={slug} onChange={(e) => setSlug(e.target.value)} maxLength={48} placeholder="video-name" aria-label="Video name in link" data-help="leads link slug" data-testid="link-slug" />
+                <button type="button" className="leads-btn" disabled={pub.busy} onClick={() => void saveLink()} data-help="leads link save" data-testid="save-link">Save link</button>
               </div>
               <p className="leads-note" role="status">{linkMsg || (pub.info.business ? 'Rename any time; old links keep working.' : 'Pick a business name once; it is yours alone and appears in all your links.')}</p>
               {pub.info.business && (
                 <div data-testid="custom-domain">
                   <span className="leads-label">Your own domain (optional)</span>
                   <div className="leads-row">
-                    <input className="leads-input" value={domain} onChange={(e) => setDomain(e.target.value)} maxLength={253} placeholder="videos.yourbusiness.com" aria-label="Your own domain" data-testid="link-domain" />
-                    <button type="button" className="leads-btn" disabled={pub.busy} onClick={() => void saveDomain()} data-testid="save-domain">Save domain</button>
+                    <input className="leads-input" value={domain} onChange={(e) => setDomain(e.target.value)} maxLength={253} placeholder="videos.yourbusiness.com" aria-label="Your own domain" data-help="leads link domain" data-testid="link-domain" />
+                    <button type="button" className="leads-btn" disabled={pub.busy} onClick={() => void saveDomain()} data-help="leads link domain save" data-testid="save-domain">Save domain</button>
                   </div>
                   {domainLink && <p className="leads-note" data-testid="domain-link">{pub.info.customDomainVerified ? `Live on your domain: ${domainLink}` : `Waiting for us to connect and verify your domain. Then: ${domainLink}`}</p>}
                 </div>
               )}
               <label className="leads-label">Who can find it
-                <select className="leads-input leads-select" value={pub.info.privacy === 'unlisted' ? 'unlisted' : 'public'} onChange={(e) => void pub.setPrivacy(e.target.value as 'public' | 'unlisted')} data-testid="link-privacy">
+                <select className="leads-input leads-select" value={pub.info.privacy === 'unlisted' ? 'unlisted' : 'public'} onChange={(e) => void pub.setPrivacy(e.target.value as 'public' | 'unlisted')} data-help="leads link privacy" data-testid="link-privacy">
                   <option value="public">Public — search engines may list it</option>
                   <option value="unlisted">Unlisted — only people with the link</option>
                 </select>
               </label>
             </div>
           )}
-          <div className="leads-copy"><span className="leads-label">Embed</span><input readOnly value={embedCode(pub.id)} className="leads-input" /><button type="button" className="leads-btn" onClick={() => copy('embed', embedCode(pub.id!))}>{copied === 'embed' ? 'Copied' : 'Copy'}</button></div>
+          <div className="leads-copy"><span className="leads-label">Embed</span><input readOnly value={embedCode(pub.id)} className="leads-input" data-help="leads embed code" /><button type="button" className="leads-btn" data-help="leads copy" onClick={() => copy('embed', embedCode(pub.id!))}>{copied === 'embed' ? 'Copied' : 'Copy'}</button></div>
           <div className="leads-copy" data-testid="tracked-link">
             <span className="leads-label">Tracked link</span>
-            <input readOnly value={trackedLink(shareLink, preset, campaign)} className="leads-input" aria-label="Tracked link" />
-            <button type="button" className="leads-btn" onClick={() => copy('tracked', trackedLink(shareLink, preset, campaign))}>{copied === 'tracked' ? 'Copied' : 'Copy'}</button>
+            <input readOnly value={trackedLink(shareLink, preset, campaign)} className="leads-input" aria-label="Tracked link" data-help="leads tracked link" />
+            <button type="button" className="leads-btn" data-help="leads copy" onClick={() => copy('tracked', trackedLink(shareLink, preset, campaign))}>{copied === 'tracked' ? 'Copied' : 'Copy'}</button>
           </div>
           <div className="leads-row">
-            <select className="leads-input leads-select" aria-label="Where you will share it" value={preset} onChange={(e) => setPreset(e.target.value)} data-testid="link-preset">
+            <select className="leads-input leads-select" aria-label="Where you will share it" data-help="leads link preset" value={preset} onChange={(e) => setPreset(e.target.value)} data-testid="link-preset">
               {LINK_PRESETS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
-            <input className="leads-input" placeholder="Campaign name (optional)" value={campaign} onChange={(e) => setCampaign(e.target.value)} maxLength={60} data-testid="link-campaign" />
+            <input className="leads-input" placeholder="Campaign name (optional)" value={campaign} onChange={(e) => setCampaign(e.target.value)} maxLength={60} data-help="leads link campaign" data-testid="link-campaign" />
           </div>
           <p className="leads-note">Share this version and each lead shows where it came from in the Leads tab (Source column).</p>
           <div className="leads-row">
-            <button type="button" className="leads-btn" data-testid="preview-btn" disabled={!live} onClick={() => { setPreview(true); setNonce((n) => n + 1); }}>Preview as viewer</button>
-            <a className="leads-btn" data-testid="view-link" href={shareLink} target="_blank" rel="noreferrer">View published page ↗</a>
-            <button type="button" className="leads-btn" data-testid="download-mp4" onClick={() => dispatch({ type: 'SET_TAB', tab: 'export' })}>Download MP4 (free)</button>
+            <button type="button" className="leads-btn" data-help="leads preview" data-testid="preview-btn" disabled={!live} onClick={() => { setPreview(true); setNonce((n) => n + 1); }}>Preview as viewer</button>
+            <a className="leads-btn" data-help="leads view page" data-testid="view-link" href={shareLink} target="_blank" rel="noreferrer">View published page ↗</a>
+            <button type="button" className="leads-btn" data-help="leads download mp4" data-testid="download-mp4" onClick={() => dispatch({ type: 'SET_TAB', tab: 'export' })}>Download MP4 (free)</button>
           </div>
           {preview && live && (
             <div className="leads-modal" role="dialog" aria-label="Viewer preview" onClick={() => setPreview(false)}>
               <div className="leads-modal__box" onClick={(e) => e.stopPropagation()}>
-                <div className="leads-modal__bar"><span>Viewer preview — what people see at your link</span><button type="button" className="leads-btn" onClick={() => setPreview(false)}>Close</button></div>
+                <div className="leads-modal__bar"><span>Viewer preview — what people see at your link</span><button type="button" className="leads-btn" data-help="leads preview close" onClick={() => setPreview(false)}>Close</button></div>
                 <iframe key={nonce} className="leads-preview" data-testid="preview-frame" title="Published video preview" src={watchUrl(pub.id)} allow="autoplay; fullscreen" />
               </div>
             </div>
           )}
           <div className="leads-row">
-            <button type="button" className="leads-btn" data-testid="add-qr-card" disabled={!live || qrBusy} onClick={() => void addQrCard()}>{qrBusy ? 'Adding…' : 'Add QR end card'}</button>
+            <button type="button" className="leads-btn" data-help="leads qr card" data-testid="add-qr-card" disabled={!live || qrBusy} onClick={() => void addQrCard()}>{qrBusy ? 'Adding…' : 'Add QR end card'}</button>
             <span className="leads-note">{qrDone ? 'Added to the overlay lane. Edit it in the Edit tab; it shows in the exported MP4.' : 'For MP4 viewers: a QR + link to this page in the last seconds.'}</span>
           </div>
           {!live && <p className="leads-note">Republish to preview and share the link.</p>}

@@ -59,7 +59,7 @@ export function MgLoadError({ onRetry }: { onRetry?: () => void }) {
   return (
     <div role="alert" data-testid="mg-load-error" className="etm-banner etm-wide">
       <span>Could not load the motion graphics.</span>
-      {onRetry && <button type="button" className="cg-btn" onClick={onRetry}>Retry</button>}
+      {onRetry && <button data-help="edit templates retry" type="button" className="cg-btn" onClick={onRetry}>Retry</button>}
     </div>
   );
 }

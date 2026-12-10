@@ -99,7 +99,7 @@ export function TransitionParams({ id, params, onChange }: { id: string; params?
   return (
     <div data-testid="transition-params" style={{ display: 'flex', flexDirection: 'column', gap: 2, maxHeight: 220, overflow: 'auto' }}>
       {entry.params.map((p) => <ParamControl key={p.name} p={p} value={params?.[p.name] ?? p.default} onChange={(v) => set(p.name, v)} />)}
-      {dirty && <button type="button" className="clip-properties-panel__toggle-btn" data-testid="transition-params-reset" onClick={() => onChange(undefined)}>Reset parameters</button>}
+      {dirty && <button data-help="edit transition reset params" type="button" className="clip-properties-panel__toggle-btn" data-testid="transition-params-reset" onClick={() => onChange(undefined)}>Reset parameters</button>}
     </div>
   );
 }
