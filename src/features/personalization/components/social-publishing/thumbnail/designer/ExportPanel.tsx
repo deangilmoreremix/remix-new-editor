@@ -125,7 +125,7 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
           {videoFrames?.length ? <p className="text-[10px] text-emerald-300">Using {videoFrames.length} real pictures from your video as the moving background.</p> : null}
           <p className="text-[10px] text-white/40">The GIF always loops.</p>
           <div className="flex gap-2">
-            <button type="button" onClick={run} disabled={busy} className="flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-xs font-semibold disabled:opacity-50" style={{ background: 'var(--color-primary, #d9ff00)', color: 'black' }}>{busy ? <><Loader2 size={13} className="animate-spin" />Making…</> : 'Create GIF'}</button>
+            <button type="button" onClick={run} disabled={busy} className="flex h-9 flex-1 items-center justify-center gap-2 rounded-xl text-xs font-semibold disabled:opacity-50 bg-primary border border-[#d9ff00]/55 text-[#d9ff00]">{busy ? <><Loader2 size={13} className="animate-spin" />Making…</> : 'Create GIF'}</button>
             {busy && <button type="button" onClick={() => abort.current?.abort()} className="rounded-xl px-3 text-xs text-white/70 hover:bg-white/10">Cancel</button>}
           </div>
           {status && <p role="status" className="text-[10px] text-white/55">{status}</p>}
