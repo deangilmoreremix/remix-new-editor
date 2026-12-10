@@ -1,6 +1,6 @@
 // Mounts the public legal pages (/privacy, /terms). Same HTML the build prerenders
 // (scripts/build-studio-guides.mjs), so crawlers and the app see identical content.
-import { GUIDES, GUIDES_BY_CATEGORY } from '../../data/studioGuides.js';
+import GUIDE_INDEX from '../../data/studioGuideIndex.json'; // small generated index, not the full guide data
 import { getLegalPage } from '../../data/legalPages.js';
 import { GUIDE_CSS, LEGAL_CSS, renderLegalHtml, legalHead } from './renderGuide.js';
 import { applyHead } from './mountGuidePage.js';
@@ -9,13 +9,13 @@ import { applyHead } from './mountGuidePage.js';
 export function mountLegalPage(app, slug) {
   const page = getLegalPage(slug);
   if (!page) return;
-  if (!document.getElementById('studio-guide-css')) {
+  if (!document.getElementById('legal-page-css')) {
     const style = document.createElement('style');
-    style.id = 'studio-guide-css';
+    style.id = 'legal-page-css';
     style.textContent = GUIDE_CSS + LEGAL_CSS;
     document.head.appendChild(style);
   }
-  app.innerHTML = renderLegalHtml(page, GUIDES.length, GUIDES_BY_CATEGORY);
+  app.innerHTML = renderLegalHtml(page, GUIDE_INDEX.reduce((n, c) => n + c.guides.length, 0), GUIDE_INDEX);
   applyHead(legalHead(page, window.location.origin));
   const hash = window.location.hash.slice(1);
   if (hash && !hash.startsWith('/')) document.getElementById(hash)?.scrollIntoView();

@@ -222,7 +222,7 @@ const TERMS = {
       id: 'refunds',
       heading: 'Refunds',
       body: [
-        `Orders of $197 or more, including the Lifetime plan and the Whitelabel Pro plan, can be refunded in full if you ask within 7 days of purchase. Orders of $196 or less can be refunded if you ask within 10 days of purchase. To request a refund, email ${LEGAL_CONTACT} from the address on your account, with your order details.`,
+        `Orders of $197 or more, including the Lifetime plan and the Whitelabel Pro plan, can be refunded in full if you ask within 7 days of purchase. Orders of less than $197 can be refunded if you ask within 10 days of purchase. To request a refund, email ${LEGAL_CONTACT} from the address on your account, with your order details.`,
         'After that period, purchases are final, except where the law gives you a right to a refund that we cannot exclude. Charges by third-party providers (see above) are not refundable by us. If we refund a purchase, access to the paid features may end.',
       ],
     },

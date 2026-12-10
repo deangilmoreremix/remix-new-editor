@@ -8,8 +8,14 @@ export function scrollToLazySection(sectionId, lazyId) {
     if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   };
   go();
-  setTimeout(go, 500);
-  setTimeout(go, 1400);
+  // Re-scroll as lazy sections load, but stop as soon as the user scrolls or presses a key themselves.
+  const timers = [setTimeout(go, 500), setTimeout(go, 1400)];
+  const cancel = () => {
+    timers.forEach(clearTimeout);
+    ['wheel', 'touchstart', 'keydown'].forEach((t) => window.removeEventListener(t, cancel));
+  };
+  ['wheel', 'touchstart', 'keydown'].forEach((t) => window.addEventListener(t, cancel, { once: true, passive: true }));
+  setTimeout(cancel, 1500);
 }
 
 /** Make an in-page link (a[href="#id"]) scroll to a lazy section instead of jumping to a missing target. */

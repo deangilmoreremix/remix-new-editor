@@ -364,7 +364,9 @@ export const LEGAL_CSS = `
 @media (max-width:640px){.sg-legal-toc ol{columns:1}}
 `;
 
-export const videoUploadDate = () => new Date().toISOString().slice(0, 10);
+// Fixed date the tour videos were published, so it doesn't change on every deploy.
+const VIDEO_UPLOAD_DATE = '2026-12-01';
+export const videoUploadDate = () => VIDEO_UPLOAD_DATE;
 
 /** Head metadata for a guide (or the hub when g is null). */
 export function guideHead(g, origin, groups) {
