@@ -29,4 +29,16 @@ describe('ThumbnailDesigner (whole component)', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Layers' }))
     await waitFor(() => expect(screen.getByTestId('play-button-panel')).toBeTruthy())
   })
+  it('undo and redo bring the applied template back with the layers, so re-laying out stays in step', async () => {
+    mount()
+    const square = () => screen.getByRole('radio', { name: /Square/ }) as HTMLButtonElement
+    expect(square().disabled).toBe(true) // a plain design cannot change shape without distorting
+    fireEvent.click(screen.getByRole('tab', { name: 'Personalize' }))
+    fireEvent.click(screen.getAllByLabelText('Use Personal greeting')[0])
+    await waitFor(() => expect(square().disabled).toBe(false))
+    fireEvent.click(screen.getByLabelText('Undo'))
+    await waitFor(() => expect(square().disabled).toBe(true)) // the template record went back with the design
+    fireEvent.click(screen.getByLabelText('Redo'))
+    await waitFor(() => expect(square().disabled).toBe(false))
+  })
 })

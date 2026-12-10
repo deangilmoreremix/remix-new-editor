@@ -21,7 +21,11 @@ export default function SavedDesignsPanel({ project, onOpen }: Props) {
   const save = async () => {
     setError(null); setNote(null);
     const r = await saveDesign(name, project);
-    if (r.ok) { setNote(`Saved "${r.design.name}".`); await refresh(); } else setError(r.message);
+    if (r.ok) {
+      if (r.durable) setNote(`Saved "${r.design.name}".`);
+      else setError(`Kept for now as "${r.design.name}", but this browser is blocking storage, so it will be gone when you close or reload this page. Download your thumbnail to keep it.`);
+      await refresh();
+    } else setError(r.message);
   };
 
   return (

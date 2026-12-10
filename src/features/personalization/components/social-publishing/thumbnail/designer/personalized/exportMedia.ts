@@ -41,6 +41,10 @@ export interface ExportDeps {
 }
 
 const heightFor = (p: DesignProject, w: number) => Math.max(2, Math.round((w * p.height) / p.width))
+/** The animation renderer draws at most this many frames, so a longer or faster request is shortened to match what is really made. */
+export const MAX_GIF_FRAMES = 60
+const framesFor = (s: GifSettings) => Math.min(MAX_GIF_FRAMES, frameCount(s))
+const aborted = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' })
 
 export function describeReduction(from: GifSettings, to: GifSettings): string[] {
   const out: string[] = []
@@ -60,24 +64,31 @@ export async function exportGif(c: Compiled, assets: RenderAssets, deps: ExportD
   let last: { settings: GifSettings; blob: Blob } | null = null
   let attempts = 0
   for (const s of steps) {
-    if (o.signal?.aborted) throw Object.assign(new Error('Cancelled'), { name: 'AbortError' })
+    if (o.signal?.aborted) throw aborted()
     attempts++
     o.onProgress?.(`Making the GIF (${s.width}×${s.height}, ${s.fps} fps, ${s.colors} colours)…`)
-    const n = frameCount(s)
+    const n = framesFor(s)
     const key = `${s.width}x${n}`
     let rgba = cache.get(key)
     if (!rgba) {
       rgba = animationFrames(c, n, { backgrounds: o.backgrounds }).map((f) => deps.renderRgba(f, assets, s.width, s.height))
       cache.set(key, rgba)
     }
-    const blob = await deps.encode(rgba, s.width, s.height, s.fps, { maxBytes, colors: s.colors, signal: o.signal })
+    // The encoder is given no size limit of its own: this loop is the one place that lowers settings, so what is
+    // reported (and shown to the person) is exactly what was made, and a "keep my settings" export is never changed.
+    const blob = await deps.encode(rgba, s.width, s.height, n / s.seconds, { maxBytes: Infinity, colors: s.colors, signal: o.signal })
+    if (o.signal?.aborted) throw aborted()
     last = { settings: s, blob }
     if (blob.size <= maxBytes) break
   }
   const { settings, blob } = last!
-  const first = animationFrames(c, frameCount(settings), { backgrounds: o.backgrounds })[0]
+  const n = framesFor(settings)
+  const first = animationFrames(c, n, { backgrounds: o.backgrounds })[0]
   const still = await deps.renderJpeg(first, assets, settings.width, settings.height)
-  return { gif: blob, still, settings, frames: frameCount(settings), bytes: blob.size, maxBytes, fits: blob.size <= maxBytes, reduced: describeReduction(start, settings), attempts }
+  if (o.signal?.aborted) throw aborted()
+  const reduced = describeReduction(start, settings)
+  if (frameCount(start) > MAX_GIF_FRAMES) reduced.push(`limited to ${MAX_GIF_FRAMES} frames`)
+  return { gif: blob, still, settings, frames: n, bytes: blob.size, maxBytes, fits: blob.size <= maxBytes, reduced, attempts }
 }
 
 /** Browser implementations: draw with the same renderer as the editor, encode with the app's worker-backed GIF encoder. */

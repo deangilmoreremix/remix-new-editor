@@ -21,7 +21,7 @@ async function defaultKV(): Promise<HistoryKV> {
         const idb = await import('idb-keyval')
         const store = idb.createStore('smartvideo-thumbnail-designs', 'designs')
         await Promise.race([idb.keys(store), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))])
-        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store) }
+        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store), durable: true }
       } catch { return memoryHistoryKV() }
     })()
   }
@@ -47,7 +47,8 @@ export async function listDesigns(kv?: HistoryKV): Promise<SavedDesign[]> {
 let queue: Promise<unknown> = Promise.resolve()
 const serial = <T,>(job: () => Promise<T>): Promise<T> => { const run = queue.then(job, job); queue = run.catch(() => undefined); return run }
 
-export type SaveDesignResult = { ok: true; design: SavedDesign } | { ok: false; message: string }
+/** `durable` is false when the browser blocks storage, so the design only lasts until this page is closed. */
+export type SaveDesignResult = { ok: true; design: SavedDesign; durable: boolean } | { ok: false; message: string }
 
 export function saveDesign(name: string, project: DesignProject, kv?: HistoryKV, at = Date.now()): Promise<SaveDesignResult> {
   return serial(() => saveNow(name, project, kv, at))
@@ -63,7 +64,7 @@ async function saveNow(name: string, project: DesignProject, kv: HistoryKV | und
     let seen = 0
     const kept = [design, ...all].filter((d) => d.name !== clean || ++seen <= REVISIONS_PER_NAME).slice(0, SAVED_LIMIT)
     await store.set(KEY, kept)
-    return { ok: true, design }
+    return { ok: true, design, durable: store.durable !== false }
   } catch (e) {
     const quota = (e as Error)?.name === 'QuotaExceededError' || /quota/i.test(String((e as Error)?.message))
     return { ok: false, message: quota ? 'Browser storage is full. Delete an older saved design and try again.' : 'The design could not be saved in this browser.' }

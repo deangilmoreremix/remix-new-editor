@@ -10,7 +10,10 @@ describe('template look for outreach thumbnails', () => {
     expect(thumbSettings({ template: 'BAD ID <x>' }).template).toBe('');
     expect(thumbSettings({}).template).toBe('');
   });
-  it('lists all 30 templates', () => { expect(outreachTemplates()).toHaveLength(30); });
+  it('lists every template that can be drawn truthfully here, and not the QR card that needs a landing link', () => {
+    const ids = outreachTemplates().map((t) => t.id);
+    expect(ids).toHaveLength(29); expect(ids).not.toContain('qr-card');
+  });
   it('uses only what the prospect really has, never an invented name', () => {
     const d = outreachData({ templateId: 'personal-greeting', contact: { company: 'Acme' }, width: 960, height: 540 });
     expect(d.firstName).toBe(''); expect(d.businessName).toBe('Acme'); expect(d.logoUrl).toBe(''); expect(d.screenshotUrl).toBe('');

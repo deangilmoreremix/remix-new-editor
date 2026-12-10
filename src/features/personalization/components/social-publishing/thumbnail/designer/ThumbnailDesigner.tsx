@@ -141,11 +141,17 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
 
   const measure = useMemo(() => makeMeasure(), []);
 
+  // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
+  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }>; layers: string } | null>(null);
+  // Which template record belongs with each design state, so undo and redo bring the template back too (not only its layers).
+  const appliedFor = useRef(new WeakMap<DesignProject, typeof applied.current>());
   const apply = useCallback((next: DesignProject) => {
+    appliedFor.current.set(next, applied.current);
     projectRef.current = next;
     setProject(next);
     setExported(null);
   }, []);
+  const restoreApplied = useCallback((p: DesignProject) => { applied.current = appliedFor.current.has(p) ? appliedFor.current.get(p) ?? null : null; }, []);
 
   /** Records an undo step; steps with the same key within a second (slider drags, nudges) count as one. */
   const pushHistory = useCallback((key?: string) => {
@@ -158,8 +164,6 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
   }, []);
 
   const commit = useCallback((next: DesignProject, key?: string) => { pushHistory(key); apply(next); }, [apply, pushHistory]);
-  // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
-  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }>; layers: string } | null>(null);
   const layersKey = (pr: DesignProject) => JSON.stringify(pr.layers);
   const resizeTo = useCallback((f: { width: number; height: number }) => {
     const cur = projectRef.current;
@@ -181,17 +185,19 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
     if (!prev) return;
     redoStack.current.push(projectRef.current);
     lastKey.current = null;
+    restoreApplied(prev);
     apply(prev);
     bump((n) => n + 1);
-  }, [apply]);
+  }, [apply, restoreApplied]);
   const redo = useCallback(() => {
     const next = redoStack.current.pop();
     if (!next) return;
     undoStack.current.push(projectRef.current);
     lastKey.current = null;
+    restoreApplied(next);
     apply(next);
     bump((n) => n + 1);
-  }, [apply]);
+  }, [apply, restoreApplied]);
 
   // Keep the selection valid when its layer disappears (delete, undo).
   useEffect(() => {

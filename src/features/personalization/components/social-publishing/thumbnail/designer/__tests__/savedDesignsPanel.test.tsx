@@ -12,7 +12,8 @@ describe('SavedDesignsPanel', () => {
     expect(screen.getByText('Nothing saved yet.')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Design name'), { target: { value: 'Dental spring' } })
     fireEvent.click(screen.getByText('Save'))
-    await waitFor(() => expect(screen.getByText(/Saved "Dental spring"/)).toBeTruthy(), { timeout: 5000 })
+    // jsdom has no IndexedDB, so storage is the in-memory stand-in: the panel must say so instead of claiming a lasting save.
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Kept for now as "Dental spring".*blocking storage/), { timeout: 5000 })
     fireEvent.click(await screen.findByTitle('Open this version', {}, { timeout: 5000 }))
     expect(opened.width).toBe(1080)
     fireEvent.click(screen.getByLabelText('Delete Dental spring'))

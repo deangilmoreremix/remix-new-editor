@@ -60,6 +60,24 @@ describe('animated GIF export (real encoder, real pixels)', () => {
     const r = await exportGif(c, {}, deps, { maxBytes: 200 })
     expect(r.fits).toBe(false)
   })
+  it('keeps exactly the asked-for settings when automatic reduction is off, even if over the limit', async () => {
+    const r = await exportGif(c, {}, deps, { settings: { seconds: 2, fps: 6, colors: 256, width: 480 }, maxBytes: 200, autoReduce: false })
+    const g = parseGif(new Uint8Array(await r.gif.arrayBuffer()))
+    expect(r.fits).toBe(false); expect(r.attempts).toBe(1); expect(r.reduced).toEqual([])
+    expect(g.frames).toBe(12) // the encoder's own fallback never silently dropped frames
+  })
+  it('reports the real frame count when the request is longer than the renderer draws', async () => {
+    const r = await exportGif(c, {}, deps, { settings: { seconds: 10, fps: 12, colors: 32, width: 120 }, autoReduce: false })
+    const g = parseGif(new Uint8Array(await r.gif.arrayBuffer()))
+    expect(r.frames).toBe(60); expect(g.frames).toBe(60)
+    expect(r.reduced.join(' ')).toMatch(/60 frames/)
+    expect(g.delays[0] * 60).toBeGreaterThan(900) // 10 s over 60 frames is 1/6 s each, so the length is kept
+  })
+  it('stops when cancelled while encoding, and returns nothing', async () => {
+    const ac = new AbortController()
+    const slow: ExportDeps = { ...deps, encode: async (...a) => { const b = await deps.encode(...a); ac.abort(); return b } }
+    await expect(exportGif(c, {}, slow, { signal: ac.signal })).rejects.toMatchObject({ name: 'AbortError' })
+  })
   it('stops promptly when cancelled', async () => {
     const ac = new AbortController(); ac.abort()
     await expect(exportGif(c, {}, deps, { signal: ac.signal })).rejects.toMatchObject({ name: 'AbortError' })

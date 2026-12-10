@@ -16,6 +16,8 @@ export interface ExportRecord {
 export interface HistoryKV {
   get(key: string): Promise<unknown>
   set(key: string, value: unknown): Promise<void>
+  /** False for the in-memory stand-in used when browser storage is blocked: what it holds is gone on reload. */
+  durable?: boolean
 }
 
 const KEY = 'thumbnail-export-history'
@@ -23,7 +25,7 @@ export const HISTORY_LIMIT = 50
 
 export function memoryHistoryKV(): HistoryKV {
   const m = new Map<string, unknown>()
-  return { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, structuredClone(v)) } }
+  return { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, structuredClone(v)) }, durable: false }
 }
 
 let shared: Promise<HistoryKV> | null = null
@@ -35,7 +37,7 @@ async function defaultHistoryKV(): Promise<HistoryKV> {
         const idb = await import('idb-keyval')
         const store = idb.createStore('smartvideo-thumbnails', 'history')
         await Promise.race([idb.keys(store), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 1500))])
-        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store) }
+        return { get: (k: string) => idb.get(k, store), set: (k: string, v: unknown) => idb.set(k, v, store), durable: true }
       } catch { return memoryHistoryKV() }
     })()
   }
@@ -55,17 +57,29 @@ export async function listExports(kv?: HistoryKV): Promise<ExportRecord[]> {
   } catch { return [] }
 }
 
-/** Never throws: a full or blocked store just means the list is not kept. */
-export async function recordExport(r: Omit<ExportRecord, 'id' | 'at'> & { at?: number }, kv?: HistoryKV): Promise<void> {
-  try {
-    const store = kv ?? (await defaultHistoryKV())
-    const at = r.at ?? Date.now()
-    const rec: ExportRecord = { ...r, at, id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, label: String(r.label || '').slice(0, 80) }
-    const next = [rec, ...(await listExports(store))].slice(0, HISTORY_LIMIT)
-    await store.set(KEY, next)
-  } catch { /* history is a convenience */ }
+/** Writes read-modify-write one list, so they run one after another or two quick exports would drop one. */
+let queue: Promise<unknown> = Promise.resolve()
+const serial = <T,>(job: () => Promise<T>): Promise<T> => {
+  const run = queue.then(job, job)
+  queue = run.catch(() => undefined)
+  return run
 }
 
-export async function clearExports(kv?: HistoryKV): Promise<void> {
-  try { await (kv ?? (await defaultHistoryKV())).set(KEY, []) } catch { /* ignore */ }
+/** Never throws: a full or blocked store just means the list is not kept. */
+export function recordExport(r: Omit<ExportRecord, 'id' | 'at'> & { at?: number }, kv?: HistoryKV): Promise<void> {
+  return serial(async () => {
+    try {
+      const store = kv ?? (await defaultHistoryKV())
+      const at = r.at ?? Date.now()
+      const rec: ExportRecord = { ...r, at, id: `${at.toString(36)}-${Math.random().toString(36).slice(2, 8)}`, label: String(r.label || '').slice(0, 80) }
+      const next = [rec, ...(await listExports(store))].slice(0, HISTORY_LIMIT)
+      await store.set(KEY, next)
+    } catch { /* history is a convenience */ }
+  })
+}
+
+export function clearExports(kv?: HistoryKV): Promise<void> {
+  return serial(async () => {
+    try { await (kv ?? (await defaultHistoryKV())).set(KEY, []) } catch { /* ignore */ }
+  })
 }

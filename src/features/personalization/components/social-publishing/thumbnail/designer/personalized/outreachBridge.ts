@@ -26,7 +26,12 @@ export interface OutreachDraw {
   brandColor?: string
 }
 
-export const outreachTemplates = () => TEMPLATES.map((t) => ({ id: t.id, number: t.number, name: t.name, category: t.category, description: t.description }))
+/**
+ * The styles offered in Video Outreach. A style that needs a QR code of the contact's own landing link is left out,
+ * because this designer works before any landing page exists and would otherwise draw the card with its QR missing.
+ * (Those styles are in the Social Publishing designer and the bulk flow, where the landing link is known.)
+ */
+export const outreachTemplates = () => TEMPLATES.filter((t) => !t.needs.includes('qr')).map((t) => ({ id: t.id, number: t.number, name: t.name, category: t.category, description: t.description }))
 
 const KEYS = { frame: 'outreach:frame', site: 'outreach:site', logo: 'outreach:logo' } as const
 // An image has naturalWidth, a playing video has videoWidth (its width attribute is 0), a canvas has width.

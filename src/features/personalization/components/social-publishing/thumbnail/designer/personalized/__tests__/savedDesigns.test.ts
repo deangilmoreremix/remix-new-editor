@@ -47,4 +47,11 @@ describe('saved designs', () => {
     expect(results.every((r) => r.ok)).toBe(true)
     expect((await listDesigns(kv)).map((d) => d.name).sort()).toEqual(['Design 1', 'Design 2', 'Design 3', 'Design 4'])
   })
+  it('says when storage is only in memory, so a save is never claimed to be permanent', async () => {
+    const mem = await saveDesign('m', createProject(1280, 720), memoryHistoryKV())
+    expect(mem.ok && mem.durable).toBe(false)
+    const real = { ...memoryHistoryKV(), durable: true }
+    const dur = await saveDesign('d', createProject(1280, 720), real)
+    expect(dur.ok && dur.durable).toBe(true)
+  })
 })

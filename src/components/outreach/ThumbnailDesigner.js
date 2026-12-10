@@ -325,7 +325,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     tabButtons.forEach(([k, b]) => { const on = k === key; b.className = `flex-1 rounded-full px-2 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-primary/[0.12] text-white ring-1 ring-primary/40' : 'text-white/60 hover:text-white'}`; b.setAttribute('aria-selected', String(on)); });
     Object.entries(panes).forEach(([k, pane]) => { pane.hidden = k !== key; });
   }
-  // The look: the classic picture, or one of the 30 templates (src/features/personalization/.../personalized).
+  // The look: the classic picture, or one of the 29 templates that need no QR link (src/features/personalization/.../personalized).
   const lookSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
   lookSel.setAttribute('aria-label', 'Thumbnail look'); lookSel.setAttribute('data-thumb-look', '');
   const classic = el('option', 'bg-neutral-900', 'Classic (your video, bubble and banner)'); classic.value = ''; lookSel.appendChild(classic);
