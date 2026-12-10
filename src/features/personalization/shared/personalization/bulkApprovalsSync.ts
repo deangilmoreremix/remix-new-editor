@@ -216,26 +216,40 @@ export interface ApprovalsApi { list(): Promise<ListResult>; put(items: PutItem[
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 const readJson = async (res: Response): Promise<Record<string, any>> => { try { return await res.json() } catch { return {} } }
+const REQUEST_TIMEOUT_MS = 15_000
+/** A signal that aborts after the timeout, so a stalled connection ends as "offline" and the retry loop can recover. Falls back for older browsers. */
+function timeoutSignal(ms = REQUEST_TIMEOUT_MS): AbortSignal | undefined {
+  if (typeof AbortSignal !== 'undefined' && typeof (AbortSignal as { timeout?: unknown }).timeout === 'function') return AbortSignal.timeout(ms)
+  if (typeof AbortController === 'undefined') return undefined
+  const ctl = new AbortController()
+  setTimeout(() => ctl.abort(), ms)
+  return ctl.signal
+}
 
 export function createApprovalsApi(fetchFn: FetchLike = (i, init) => fetch(i, init)): ApprovalsApi {
   return {
     async list() {
       try {
-        const res = await fetchFn(ENDPOINT, { credentials: 'same-origin' })
+        const res = await fetchFn(ENDPOINT, { credentials: 'same-origin', signal: timeoutSignal() })
         if (res.status === 401) return { status: 'signed_out' }
         if (!res.ok) return { status: 'unavailable' }
         const data = await readJson(res)
-        return { status: 'ok', approvals: Array.isArray(data.approvals) ? (data.approvals as ServerApproval[]) : [] }
+        // Only an explicit array is the server's answer. A page from a proxy, or a response of another shape, must never read as "nothing is stored"
+        // (that would delete the approvals kept in this browser).
+        if (!Array.isArray(data.approvals)) return { status: 'unavailable' }
+        return { status: 'ok', approvals: data.approvals as ServerApproval[] }
       } catch { return { status: 'offline' } }
     },
     async put(items) {
       try {
-        const res = await fetchFn(ENDPOINT, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }), credentials: 'same-origin' })
+        const res = await fetchFn(ENDPOINT, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }), credentials: 'same-origin', signal: timeoutSignal() })
         if (res.status === 401) return { status: 'signed_out' }
         const data = await readJson(res)
         if (res.status === 400 || res.status === 422) return { status: 'rejected', error: typeof data.error === 'string' ? data.error : 'The server did not accept this approval' }
         if (!res.ok) return { status: 'unavailable' }
-        return { status: 'ok', results: Array.isArray(data.results) ? (data.results as PutOutcome[]) : [] }
+        // An answer that does not account for every approval sent is not a success: the approvals stay pending and are sent again.
+        if (!Array.isArray(data.results) || data.results.length !== items.length) return { status: 'unavailable' }
+        return { status: 'ok', results: data.results as PutOutcome[] }
       } catch { return { status: 'offline' } }
     },
   }

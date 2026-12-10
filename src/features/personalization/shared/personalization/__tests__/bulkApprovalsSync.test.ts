@@ -145,6 +145,17 @@ describe('offline, signed out, and retry', () => {
     expect((await api.put([])).status).toBe('offline')
   })
 
+  it('a 200 whose body has no approvals list is "unavailable", so local approvals are kept', async () => {
+    const api = createApprovalsApi(async () => new Response('<html>proxy page</html>', { status: 200 }))
+    expect((await api.list()).status).toBe('unavailable')
+    const api2 = createApprovalsApi(async () => new Response(JSON.stringify({ approvals: 'nope' }), { status: 200 }))
+    expect((await api2.list()).status).toBe('unavailable')
+  })
+  it('a save answer that does not account for every item is "unavailable", never a success', async () => {
+    const api = createApprovalsApi(async () => new Response(JSON.stringify({ results: [] }), { status: 200 }))
+    const out = await api.put([{ host: 'a.com', review: {}, expectedRevision: 0 } as never, { host: 'b.com', review: {}, expectedRevision: 0 } as never])
+    expect(out.status).toBe('unavailable')
+  })
   it('a rejected write (400) is reported and the business stays dirty', async () => {
     const api = createApprovalsApi(async (_u, init) => (init?.method === 'PUT' ? new Response(JSON.stringify({ error: 'bad host' }), { status: 400 }) : new Response(JSON.stringify({ approvals: [] }), { status: 200 })))
     const out = await syncOnce(markChanged(emptySync(), 'bella.com', rev('x')), api, ctx)

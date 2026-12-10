@@ -95,7 +95,7 @@ export function mergeClients(local: ClientProfile[], server: ServerBusinessProfi
     }
   }
   for (const c of local) if (!seen.has(c.id) && !deletedIds.has(c.id)) toPush.push(c)
-  const merged = [...byId.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const merged = [...byId.values()].sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))
   return { merged, toPush, toDelete }
 }
 

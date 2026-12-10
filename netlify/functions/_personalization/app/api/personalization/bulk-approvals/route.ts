@@ -47,6 +47,11 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: m.message, code: m.code, correlationId }, { status: m.status })
     }
     const results = outcomesFromRpc(data)
+    // The database answers once per approval sent. Anything else (a null, a short list) is not evidence that anything was stored.
+    if (!Array.isArray(data) || results.length !== v.value.length) {
+      log('db-save', 502, 'BAD_RPC_RESULT', 'unexpected result from personalization_bulk_approvals_put_many')
+      return NextResponse.json({ error: 'The approvals could not be confirmed as saved. Try again.', code: 'BAD_RPC_RESULT', correlationId }, { status: 502 })
+    }
     const conflicts = results.filter((r) => r.result === 'conflict').length
     log('db-save', 200, conflicts ? 'REVISION_CONFLICT' : undefined)
     return NextResponse.json({ ok: conflicts === 0, conflicts, results })

@@ -47,7 +47,13 @@ export function saveClient(client: ClientProfile): ClientProfile {
  */
 export function importClients(clients: ClientProfile[]): void {
   const data: Record<string, ClientProfile> = {}
-  for (const c of clients) data[c.id] = c
+  for (const c of clients) {
+    // an entry without a usable id cannot be stored (it would land under "undefined"); of two with the same id the newer one is kept
+    if (!c || typeof c.id !== 'string' || !c.id) continue
+    const have = data[c.id]
+    if (have && String(have.updatedAt ?? '') > String(c.updatedAt ?? '')) continue
+    data[c.id] = c
+  }
   writeStorage(data)
 }
 

@@ -321,8 +321,15 @@ const PLACEHOLDER_QUOTE = /^Add a quote you have permission to use\.?$/i;
  * source line); a page with no testimonial card is left alone. Hours go on the footer line. Nothing is
  * written for an item that is not in `confirmed`, and an item without its author or source page is skipped.
  */
-export function applyConfirmedFacts(puckData, confirmed = {}) {
-  const data = JSON.parse(JSON.stringify(puckData || {}));
+export function applyConfirmedFacts(puckData, confirmed) {
+  confirmed = confirmed || {};
+  let data;
+  try {
+    data = JSON.parse(JSON.stringify(puckData || {}));
+  } catch {
+    // data that cannot be copied (a cycle, a BigInt) is returned as it was, with nothing applied
+    return { data: puckData || {}, applied: [] };
+  }
   const applied = [];
   if (!Array.isArray(data.content)) return { data, applied };
   const quotes = (Array.isArray(confirmed.testimonials) ? confirmed.testimonials : [])

@@ -450,7 +450,7 @@ class ScraplingCrawler:
         # (one coordinated crawl, no second download).
         if self.config.depth in ("deep", "complete_profile"):
             store = await load_store(website_url)
-            profile = extract_business_profile(self._pages, website_url, store)
+            profile = await asyncio.to_thread(extract_business_profile, self._pages, website_url, store)
             flush_store(store)
             if previous_profile is not None:
                 profile = self._backfill_profile(profile, previous_profile)
@@ -816,6 +816,6 @@ class ScraplingCrawler:
         if not getattr(self, "_pages", None):
             await self.crawl(website_url)
         store = await load_store(website_url)
-        profile = extract_business_profile(self._pages, website_url, store)
+        profile = await asyncio.to_thread(extract_business_profile, self._pages, website_url, store)
         flush_store(store)
         return profile

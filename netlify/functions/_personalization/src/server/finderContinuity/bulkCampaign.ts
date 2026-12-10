@@ -93,6 +93,14 @@ export interface QueueItem {
 
 interface ExistingProfileRow { client_id: string; client: Record<string, unknown> | null; saved_profile: Record<string, unknown> | null }
 
+/** A worker call that never answers must not stall the whole pass: give up after this long and treat it as a failed call. */
+const WORKER_CALL_TIMEOUT_MS = 20_000
+const withTimeout = <T,>(work: Promise<T>, ms: number, onTimeout: T): Promise<T> =>
+  new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => resolve(onTimeout), ms)
+    work.then((v) => { clearTimeout(timer); resolve(v) }, (e) => { clearTimeout(timer); reject(e) })
+  })
+
 export interface DrainDeps {
   rpc: (name: string, args: Record<string, unknown>) => Promise<unknown>
   select: (path: string) => Promise<unknown[]>
@@ -190,7 +198,7 @@ export async function drainTick(deps: DrainDeps, opts: DrainOptions = {}): Promi
         else out.stillRunning += 1
         continue
       }
-      const st = await deps.beamStatus(item.job_id, corr(item.id))
+      const st = await withTimeout(deps.beamStatus(item.job_id, corr(item.id)), WORKER_CALL_TIMEOUT_MS, { error: 'WORKER_TIMEOUT' })
       if ('error' in st && !('job_id' in st)) {
         // The status call itself failed (worker asleep, network): try again next tick unless it has run too long.
         if (expired) { await deps.cancelBeam(item.job_id); await finish(deps, item.id, 'failed', 'Took too long', null, null); out.failed += 1 }
@@ -207,7 +215,7 @@ export async function drainTick(deps: DrainDeps, opts: DrainOptions = {}): Promi
         await failOrRetry(item, (s.error || 'Discovery failed').slice(0, 200))
       } else if (s.status === 'interrupted' && !expired) {
         // The worker restarted mid-crawl. Resume the same job: it continues from its checkpoint when one exists.
-        const r = await deps.startBeam({ website_url: item.website, depth: item.depth, job_id: item.job_id }, corr(item.id))
+        const r = await withTimeout(deps.startBeam({ website_url: item.website, depth: item.depth, job_id: item.job_id }, corr(item.id)), WORKER_CALL_TIMEOUT_MS, { jobId: '', error: 'WORKER_TIMEOUT' })
         if (r.error) await failOrRetry(item, 'The website read was interrupted')
         else out.stillRunning += 1
       } else if (expired) {
@@ -232,7 +240,7 @@ export async function drainTick(deps: DrainDeps, opts: DrainOptions = {}): Promi
         out.reused += 1
         continue
       }
-      const r = await deps.startBeam({ website_url: item.website, depth: item.depth }, corr(item.id))
+      const r = await withTimeout(deps.startBeam({ website_url: item.website, depth: item.depth }, corr(item.id)), WORKER_CALL_TIMEOUT_MS, { jobId: '', error: 'WORKER_TIMEOUT' })
       if (r.error || !r.jobId) { await failOrRetry(item, r.error === 'BEAM_NOT_CONFIGURED' ? 'Discovery is not set up' : 'Could not start the website read'); continue }
       await deps.rpc('personalization_bulk_item_set_job', { p_item_id: item.id, p_job_id: r.jobId })
       out.started += 1

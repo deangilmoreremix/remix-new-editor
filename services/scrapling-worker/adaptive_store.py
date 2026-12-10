@@ -17,7 +17,9 @@ Every database call swallows its own errors, so a slow or missing database never
 from __future__ import annotations
 
 import asyncio
+import atexit
 import json
+import logging
 import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -32,7 +34,10 @@ MAX_AGE_DAYS = 90
 MAX_IDENTIFIERS_PER_HOST = 12
 MAX_ELEMENT_BYTES = 20_000
 
+_log = logging.getLogger("scrapling_worker.adaptive")
 _WRITER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="adaptive")
+# Let a write that is already queued finish when the worker stops, instead of dropping it.
+atexit.register(lambda: _WRITER.shutdown(wait=True, cancel_futures=False))
 
 
 def host_key(website_url: str) -> str:
@@ -82,7 +87,8 @@ def _client() -> Optional[Any]:
         import durable_checkpoint as dc
 
         return dc._client()
-    except Exception:
+    except Exception as exc:
+        _log.warning("adaptive store: database client unavailable (%s)", type(exc).__name__)
         return None
 
 
@@ -95,7 +101,8 @@ def _read_rows(host: str) -> dict[str, dict]:
         res = (client.table(TABLE).select("identifier,element_data").eq("host", host)
                .gte("updated_at", cutoff).limit(MAX_IDENTIFIERS_PER_HOST).execute())
         return {r["identifier"]: r["element_data"] for r in (res.data or []) if isinstance(r.get("element_data"), dict)}
-    except Exception:
+    except Exception as exc:
+        _log.warning("adaptive store: read failed for %s (%s)", host, type(exc).__name__)
         return {}
 
 
@@ -111,8 +118,8 @@ def _write_rows(host: str, rows: dict[str, dict]) -> None:
         ).execute()
         # Keep the table small: drop anything nobody has refreshed in MAX_AGE_DAYS.
         client.table(TABLE).delete().lt("updated_at", (now - timedelta(days=MAX_AGE_DAYS)).isoformat()).execute()
-    except Exception:
-        pass
+    except Exception as exc:
+        _log.warning("adaptive store: write failed for %s (%s)", host, type(exc).__name__)
 
 
 async def load_store(website_url: str) -> SupabaseAdaptiveStorage:
@@ -132,5 +139,6 @@ def flush_store(store: Optional[SupabaseAdaptiveStorage]) -> None:
     store.clear_dirty()
     try:
         _WRITER.submit(_write_rows, store.host, rows)
-    except Exception:
-        pass
+    except Exception as exc:
+        # The worker is shutting down: the elements stay in memory for this crawl but will not be remembered.
+        _log.warning("adaptive store: flush not queued for %s (%s)", store.host, type(exc).__name__)

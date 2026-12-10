@@ -57,6 +57,15 @@ describe('applyPlanItems', () => {
     expect(state.form.ctaHeadline).toBe('old')
   })
 
+  it('undo clears a colour the plan added that was not set before, and leaves a colour it did not touch alone', async () => {
+    const { state, ports } = fakes()
+    const r = await applyPlanItems([item({ id: 'c', action: { type: 'brandColors', accent: '#dfbf87' } })], ports)
+    expect(state.colors).toEqual({ primary: '#111111', accent: '#dfbf87' })
+    r.undo()
+    expect(state.colors.accent).toBeUndefined()
+    expect(state.colors.primary).toBe('#111111')
+  })
+
   it('copy and none items change nothing and are not counted as applied', async () => {
     const { state, ports } = fakes()
     const r = await applyPlanItems([item({ id: 's', action: { type: 'copy', text: 'x' } }), item({ id: 'n', action: { type: 'none' } })], ports)

@@ -77,8 +77,10 @@ export async function applyPlanItems(items: readonly PlanItem[], ports: PlanPort
         }
         case 'brandColors': {
           const prev = { primary: ports.brandColors?.primary, accent: ports.brandColors?.accent }
-          ports.setBrandColors({ ...(action.primary ? { primary: action.primary } : {}), ...(action.accent ? { accent: action.accent } : {}) })
-          undos.push(() => ports.setBrandColors(Object.fromEntries(Object.entries(prev).filter(([, v]) => v)) as { primary?: string; accent?: string }))
+          const patch = { ...(action.primary ? { primary: action.primary } : {}), ...(action.accent ? { accent: action.accent } : {}) }
+          ports.setBrandColors(patch)
+          // only the colors this plan set are put back, including back to "not set", so a color the plan added does not stay behind
+          undos.push(() => ports.setBrandColors(Object.fromEntries(Object.keys(patch).map((k) => [k, prev[k as 'primary' | 'accent']])) as { primary?: string; accent?: string }))
           break
         }
         case 'endCard': {

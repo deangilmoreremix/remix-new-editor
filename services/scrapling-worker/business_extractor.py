@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import re
 from datetime import datetime, timezone
 from typing import Any, Iterable, Optional
@@ -40,6 +41,8 @@ _SELLING = (
     ("ownership", re.compile(r"\b(family[- ](?:owned|run)|locally owned|veteran[- ]owned|woman[- ]owned)\b", re.I)),
     ("award", re.compile(r"\b(award[- ]winning|best of [a-z]+|voted (?:best|#1))\b", re.I)),
 )
+
+_log = logging.getLogger("scrapling_worker.extract")
 
 
 def _now() -> str:
@@ -289,8 +292,8 @@ def _hours_html(page: Selector, url: str, store: Any = None) -> list[BusinessHou
             if store is not None:
                 try:
                     page.save(el._root, "hours-block")
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _log.warning("adaptive save failed for hours-block: %s", type(exc).__name__)
             return found
     for el in page.css("footer"):
         found = hours_from_text(el.get_all_text(separator=" ", strip=True)[:1500], url, 0.55)
@@ -475,8 +478,8 @@ def _tracked(page: Selector, selector: str, identifier: str, store: Any, accept:
             if store is not None:
                 try:
                     page.save(el._root, identifier)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    _log.warning("adaptive save failed for %s: %s", identifier, type(exc).__name__)
             return el
     return None
 

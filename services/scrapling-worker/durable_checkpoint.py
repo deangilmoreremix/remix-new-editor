@@ -40,7 +40,10 @@ def _client() -> Optional[Any]:
         return None
     if _client_cache is None:
         try:
-            _client_cache = create_client(url, key)
+            from supabase.lib.client_options import ClientOptions
+
+            # A database that stops answering must not hold the single writer thread (or a crawl) forever.
+            _client_cache = create_client(url, key, options=ClientOptions(postgrest_client_timeout=10))
         except Exception:
             return None
     return _client_cache
