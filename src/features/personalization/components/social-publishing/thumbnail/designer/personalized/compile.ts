@@ -181,7 +181,11 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   switch (tpl.layout) {
     case 'screenshot': {
       const shot = want('screenshot')
-      const frame = { ...media }
+      // Fit the frame to the screenshot's own shape so a website is not cropped into a near-square.
+      const known = o.assetSizes?.[d.screenshotUrl]
+      const aspect = known && known.w > 0 && known.h > 0 ? Math.max(0.6, Math.min(2.2, known.w / known.h)) : 16 / 10
+      const fh = Math.round(Math.min(media.h, media.w / aspect))
+      const frame = { x: media.x, w: media.w, h: fh, y: media.y + Math.round((media.h - fh) / 2) }
       if (shot || o.placeholders) {
         if (shot) add({ ...makeShapeLayer(project, 'rect'), ...frame, x: frame.x - 6, y: frame.y - 6, w: frame.w + 12, h: frame.h + 12, fill: '#ffffff', stroke: 'rgba(0,0,0,0)', strokeWidth: 0, name: 'Browser frame' })
         picture('screenshot', frame, { mask: 'rounded' })

@@ -35,6 +35,9 @@
     "MP4 per contact: download that contact's finished video as a file",
     "Lip-sync the greeting (optional, paid): your mouth says each contact's name",
     "Thumbnails: animated GIF (3 seconds, choose where it starts) or still image; play button show/hide, style, colour and opacity; each prospect's company logo; text with {{firstname}}, {{company}}, {{jobtitle}}; Copy GIF and Embed per contact; Opened/Watched/Clicked per contact",
+    "Thumbnail looks: in the thumbnail designer, Look picks the classic picture or one of 30 free templates (website spotlight, personal greeting, before and after, real estate, restaurant, QR card and more) drawn in your browser from your caption, each prospect's website picture and logo, and a frame of your video; nothing is invented when a prospect lacks a logo or website",
+    "Compare two looks: choose a second look and each prospect gets one of the two by a fixed rule; the Generated videos step then shows how many of each opened their page, with the sample size and no predicted results",
+    "Bulk thumbnails: one failed prospect no longer stops the rest; Retry failed, Make the missing, Stop, and Download all thumbnails (.zip) with each GIF and its Outlook still",
     "Camera effects in the recorder: background blur, virtual backgrounds (Office, Studio, Gradient or your own image), touch-up and mirror, recorded into the video",
     "Script card with an AI writer (Script, Email and Page tabs, language picker) and a teleprompter in the recorder",
     "Edit in the Record step: trim the start and end, cut sections out, add a clip before or after",
@@ -700,7 +703,9 @@
     "src/lib/outreach/research/personalize.js",
     "src/components/outreach/ScenesPanel.js",
     "src/lib/outreach/scenes.js",
-    "src/lib/outreach/pageProfile.js"
+    "src/lib/outreach/pageProfile.js",
+    "src/lib/outreach/thumbnail.js",
+    "src/features/personalization/components/social-publishing/thumbnail/designer/personalized/outreachBridge.ts"
   ],
   "verification": {
     "status": "code-review",
