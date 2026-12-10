@@ -80,7 +80,10 @@ describe('Template Generator — example testimonials', () => {
   it('exporting a video that still has the example testimonial asks first, and goes ahead on a second click', async () => {
     const exportVideo = vi.fn(async () => ({ filename: 'a.mp4', fileSize: 0 }));
     const m = open({ exportVideo });
-    m.pickScript('client_glow_testimonial'); m.s.details = { business_name: 'Glow', city: 'Austin', offer: 'x', about: '' }; m._applyTemplateScript?.(); m.s.step = STEPS.ADD; m.paint(); // Export sits on the last step
+    m.pickScript('client_glow_testimonial'); m.s.details = { business_name: 'Glow', city: 'Austin', offer: 'x', about: '' }; m._applyTemplateScript?.(); m.s.step = STEPS.PREVIEW; m.paint();
+    // Export sits on the last step: reach it through the footer's Next, as a user would.
+    document.querySelector('#tg-next[data-act="next"]').click();
+    await vi.waitFor(() => expect(m.s.step).toBe(STEPS.ADD));
     expect(m.exampleQuoteStillIn()).toBe(true);
     document.querySelector('#tg-export').click();
     await vi.waitFor(() => expect(document.querySelector('#tg-exportstatus .tg-status--error').textContent).toContain('real customer'));

@@ -996,6 +996,26 @@ describe('protected files — semantic integrity assertions', () => {
     expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
   });
 
+  it('TimelineEditorPage.jsx saves videos to the Library and opens personalization without a new upload or provider path (#332, #340)', () => {
+    // Re-recorded for #332 and #340: the byte hash no longer protects this wiring, so these assertions do.
+    const source = readSource('src/components/TimelineEditorPage.jsx');
+    // #332: a finished video is saved to the Library by URL through the shared history module, not uploaded again.
+    expect(source).toContain("import { registerGeneration } from '../lib/generationHistory.js';");
+    expect(source).toMatch(/registerGeneration\('timeline', 'video', url, \{[^}]*\}\)\.catch\(/);
+    // #340: the Timeline opens the same personalization modal Video Studio opens, loaded on demand.
+    expect(source).toContain('function openVideoPersonalizationHubModal(state, showToast)');
+    expect(source).toContain("import('../features/personalization/mount.jsx').then((m) => m.openPersonalization({");
+    expect(source).toContain("studioId: 'timeline',");
+    // A video kept only in this browser (blob:/data:) is never handed to personalization.
+    expect(source).toContain("mediaUrl: /^(blob:|data:)/i.test(mediaUrl) ? '' : mediaUrl,");
+    expect(source).not.toContain("from './modals/VideoPersonalizationHub.jsx'");
+    // The shared upload entry points are unchanged, and nothing reaches a provider directly.
+    expect(source).toContain("import { supabase, uploadFileToStorage } from '../lib/hybrid-supabase.js';");
+    expect(source).toContain("import { processFileUpload } from '../lib/editor/uploadPipeline.js';");
+    expect(source).not.toMatch(/from ['"][^'"]*(?:muapiStudioMedia|ingestStudioUpload)[^'"]*['"]/);
+    expect(source).not.toMatch(DIRECT_PROVIDER_FETCH);
+  });
+
   it('TimelineEditorPage.jsx opens the free on-device Caption Studio without a new upload or provider path', () => {
     const source = readSource('src/components/TimelineEditorPage.jsx');
     // Subtitle entry points open the studio through the shared caption action (dynamic import, no static upload import).

@@ -7,6 +7,7 @@ import { describe, test, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MuapiClient } from '../lib/muapi.js';
 import { EDIT_TOOLS, getSchemaControls } from '../components/EditStudio.js';
 import { getModelSpec } from '../components/edit/editModels.js';
+import { isFreeEditTool } from '../lib/freeImageEdit/index.js';
 
 vi.mock('../lib/supabase.js', () => ({ uploadFileToStorage: vi.fn() }));
 vi.mock('../lib/studioChrome.js', () => ({ mountStudioChrome: vi.fn() }));
@@ -34,7 +35,10 @@ function studioParams(tool, modelId) {
   return params;
 }
 
-const CASES = EDIT_TOOLS.flatMap((tool) => (tool.models?.length ? tool.models : [tool.id]).map((id) => [tool.slug, id, tool]));
+// On-device tools (Remove object, Remove background, Reframe, Watermark, and Upscale since #407) never call the
+// API, so they are not API cases here.
+const LOCAL_TOOLS = EDIT_TOOLS.filter((tool) => tool.local);
+const CASES = EDIT_TOOLS.filter((tool) => !tool.local).flatMap((tool) => (tool.models?.length ? tool.models : [tool.id]).map((id) => [tool.slug, id, tool]));
 
 describe('every editing model runs with the studio defaults', () => {
   let client;
@@ -52,9 +56,12 @@ describe('every editing model runs with the studio defaults', () => {
 
   test('covers all 16 tools and every model they list', () => {
     expect(EDIT_TOOLS).toHaveLength(16);
-    // 41 models inside the model-based tools + 11 single-model tools (Upscale runs on the device since #407, so it
-    // is one case now instead of its 3 API models).
-    expect(CASES).toHaveLength(52);
+    // Every local tool really runs on the device, so leaving it out here hides no API path.
+    expect(LOCAL_TOOLS.map((tool) => tool.slug)).toEqual(['remove-object', 'remove-background', 'reframe', 'add-watermark', 'upscale']);
+    for (const tool of LOCAL_TOOLS) expect(isFreeEditTool(tool.slug), tool.slug).toBe(true);
+    // 41 models inside the model-based tools + 6 single-model API tools.
+    expect(CASES).toHaveLength(47);
+    expect(CASES.some(([slug]) => LOCAL_TOOLS.some((tool) => tool.slug === slug))).toBe(false);
   });
 
   test.each(CASES)('%s: %s', async (_slug, modelId, tool) => {
