@@ -79,7 +79,7 @@ import {
   setCurrentClientId,
   importClients,
 } from './clientProfile'
-import { deleteServerClient, pushClient, syncBusinessProfiles } from './businessProfilesApi'
+import { deleteServerClient, pushClient, rebaseAfterSync, syncBusinessProfiles } from './businessProfilesApi'
 import {
   loadClientAssets,
   saveClientAssets,
@@ -3045,9 +3045,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     clientSyncStartedRef.current = true
     let cancelled = false
     void (async () => {
-      const merged = await syncBusinessProfiles(loadClients())
+      const snapshot = loadClients()
+      const merged = await syncBusinessProfiles(snapshot)
       if (cancelled || !merged) { if (!merged) clientSyncStartedRef.current = false; return }
-      importClients(merged)
+      importClients(rebaseAfterSync(snapshot, loadClients(), merged))
       setClients(loadClients())
     })()
     return () => { cancelled = true; clientSyncStartedRef.current = false }
@@ -3055,9 +3056,10 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
 
   const refreshClients = useCallback(async () => {
     if (access !== 'authenticated') return
-    const merged = await syncBusinessProfiles(loadClients())
+    const snapshot = loadClients()
+    const merged = await syncBusinessProfiles(snapshot)
     if (!merged) return
-    importClients(merged)
+    importClients(rebaseAfterSync(snapshot, loadClients(), merged))
     setClients(loadClients())
   }, [access])
 

@@ -55,6 +55,13 @@ export function serverToClient(row: ServerBusinessProfile): ClientProfile {
     const v = text(c[k])
     if (v) base[k] = v
   }
+  const colours = c.brandColors
+  if (colours && typeof colours === 'object') {
+    const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : undefined)
+    const primary = hex(colours.primary)
+    const accent = hex(colours.accent)
+    if (primary || accent) base.brandColors = { ...(primary ? { primary } : {}), ...(accent ? { accent } : {}) }
+  }
   if (row.savedProfile && row.savedProfile.host === hostOf(base.website)) base.savedProfile = row.savedProfile
   return base
 }
@@ -89,7 +96,13 @@ export function mergeClients(local: ClientProfile[], server: ServerBusinessProfi
     if (serverTime > localTime) {
       const fromServer = serverToClient(row)
       // Keep the local discovery profile when the server copy has none; a refresh never silently drops data.
-      byId.set(row.clientId, { ...fromServer, ...(fromServer.savedProfile || !mine.savedProfile ? {} : { savedProfile: mine.savedProfile }), createdAt: mine.createdAt })
+      byId.set(row.clientId, {
+        ...fromServer,
+        ...(fromServer.savedProfile || !mine.savedProfile ? {} : { savedProfile: mine.savedProfile }),
+        // A server copy saved before palettes were synced has none: keep the one set on this device.
+        ...(fromServer.brandColors || !mine.brandColors ? {} : { brandColors: mine.brandColors }),
+        createdAt: mine.createdAt,
+      })
     } else if (localTime > serverTime) {
       toPush.push(mine)
     }
@@ -159,4 +172,25 @@ export async function syncBusinessProfiles(local: ClientProfile[]): Promise<Clie
     ...result.toDelete.slice(0, 50).map((id) => deleteServerClient(id)),
   ])
   return result.merged
+}
+
+/**
+ * Folds a finished sync back into what is on this device NOW. The sync worked from a snapshot taken before its
+ * network calls, so anything the person did during them must win: a business saved or edited meanwhile is kept
+ * as it is now, and one deleted meanwhile stays deleted instead of coming back from the server copy.
+ */
+export function rebaseAfterSync(snapshot: ClientProfile[], current: ClientProfile[], merged: ClientProfile[]): ClientProfile[] {
+  const snap = new Map(snapshot.map((c) => [c.id, c]))
+  const now = new Map(current.map((c) => [c.id, c]))
+  const out: ClientProfile[] = []
+  const used = new Set<string>()
+  for (const m of merged) {
+    const cur = now.get(m.id)
+    const was = snap.get(m.id)
+    if (was && !cur) continue // deleted while the sync ran
+    if (cur && (!was || String(cur.updatedAt) !== String(was.updatedAt))) { out.push(cur); used.add(m.id); continue } // saved or edited meanwhile
+    out.push(m); used.add(m.id)
+  }
+  for (const cur of current) if (!used.has(cur.id) && !snap.has(cur.id)) out.push(cur) // created while the sync ran
+  return out.sort((a, b) => String(b.updatedAt ?? '').localeCompare(String(a.updatedAt ?? '')))
 }

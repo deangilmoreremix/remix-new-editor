@@ -89,7 +89,7 @@ const AUDIENCES = ['me', 'my-business', 'customer'] as const
 export interface BusinessProfileInput {
   clientId: string
   host: string
-  client: Record<string, string>
+  client: Record<string, unknown>
   savedProfile: Record<string, unknown> | null
   clientUpdatedAt: string
 }
@@ -100,12 +100,19 @@ export function validateBusinessProfile(body: unknown): Result<BusinessProfileIn
   if (!clientId) return { ok: false, error: 'clientId must be 1-80 characters' }
   if (!isRecord(body.client)) return { ok: false, error: 'client must be an object' }
   const raw = body.client
-  const client: Record<string, string> = {}
+  const client: Record<string, unknown> = {}
   for (const key of CLIENT_TEXT_FIELDS) {
     const v = raw[key]
     if (v === undefined || v === null || v === '') continue
     if (typeof v !== 'string' || v.length > 2000) return { ok: false, error: `${key} must be text of at most 2000 characters` }
     client[key] = v
+  }
+  // The saved palette travels with the business, so another device gets the same colours. Only valid hex colours are kept.
+  if (isRecord(raw.brandColors)) {
+    const hex = (v: unknown) => (typeof v === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(v.trim()) ? v.trim() : undefined)
+    const primary = hex(raw.brandColors.primary)
+    const accent = hex(raw.brandColors.accent)
+    if (primary || accent) client.brandColors = { ...(primary ? { primary } : {}), ...(accent ? { accent } : {}) }
   }
   client.audience = typeof raw.audience === 'string' && (AUDIENCES as readonly string[]).includes(raw.audience) ? raw.audience : 'me'
   const website = client.website ?? ''

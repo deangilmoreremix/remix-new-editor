@@ -23,7 +23,9 @@ CPU-only. No proxy rotation, no fingerprint spoofing, no access-control bypass.
 from __future__ import annotations
 
 import asyncio
+import base64
 import hashlib
+import zlib
 import json
 import os
 import re
@@ -100,6 +102,7 @@ class ScraplingCrawler:
     def __init__(self, config: CrawlConfig):
         self.config = config
         self._visited: set[str] = set()
+        self._packed_pages: dict[str, str] = {}  # url -> compressed page, kept so a checkpoint can carry the pages
         self._fingerprints: set[str] = set()
         self._cancelled = False
         self._checkpoint_path: Optional[str] = None
@@ -138,6 +141,35 @@ class ScraplingCrawler:
 
     # ── Checkpoint persistence ─────────────────────────────────────────────
 
+    # Compressed pages carried in a checkpoint. A page that does not fit is simply fetched again after a resume.
+    CHECKPOINT_PAGE_BUDGET = 1_500_000
+
+    def _pack_page(self, url: str, html: str) -> None:
+        if url in self._packed_pages:
+            return
+        try:
+            blob = base64.b64encode(zlib.compress(html.encode("utf-8"), 6)).decode("ascii")
+        except Exception:
+            return
+        if sum(len(v) for v in self._packed_pages.values()) + len(blob) <= self.CHECKPOINT_PAGE_BUDGET:
+            self._packed_pages[url] = blob
+
+    def _restore_pages(self, data: dict) -> None:
+        """Puts a checkpoint's pages back. Pages that were visited but whose content was not kept are un-visited, so
+        they are fetched again and their facts are not lost. A checkpoint from before pages were stored keeps the old behaviour."""
+        packed = data.get("pages")
+        if not isinstance(packed, dict):
+            return
+        restored: dict[str, str] = {}
+        for url, blob in packed.items():
+            try:
+                restored[url] = zlib.decompress(base64.b64decode(blob)).decode("utf-8")
+            except Exception:
+                continue
+        self._packed_pages = {u: b for u, b in packed.items() if u in restored}
+        self._pages.update(restored)
+        self._visited = {u for u in self._visited if u in restored}
+
     def _save_checkpoint(self, result: CrawlResult) -> None:
         if not self._checkpoint_path:
             return
@@ -149,6 +181,9 @@ class ScraplingCrawler:
             "pages_crawled": result.pages_crawled,
             "raw_candidates": result.raw_candidates,
             "business_profile": result.business_profile.model_dump() if result.business_profile else None,
+            # The pages the business profile is built from. Without them a resumed crawl would skip these pages and
+            # build the profile from only the pages fetched after the restart, losing facts found on the earlier ones.
+            "pages": dict(self._packed_pages),
         }
         # File-based checkpoint (local/dev).
         try:
@@ -170,6 +205,7 @@ class ScraplingCrawler:
                 try:
                     self._visited = set(data.get("visited", []))
                     self._fingerprints = set(data.get("fingerprints", []))
+                    self._restore_pages(data)
                     assets = [DiscoveredAsset(**a) for a in data.get("assets", [])]
                     bp = None
                     if data.get("business_profile"):
@@ -199,6 +235,7 @@ class ScraplingCrawler:
         try:
             self._visited = set(data.get("visited", []))
             self._fingerprints = set(data.get("fingerprints", []))
+            self._restore_pages(data)
             assets = [DiscoveredAsset(**a) for a in data.get("assets", [])]
             bp = None
             if data.get("business_profile"):
@@ -346,7 +383,9 @@ class ScraplingCrawler:
         if website_url not in self._visited:
             result.pages_crawled += 1
         self._visited.add(website_url)
-        self._pages = {website_url: homepage_html}
+        # A resumed crawl keeps the pages its checkpoint carried; a fresh one starts from the homepage alone.
+        self._pages = {**self._pages, website_url: homepage_html} if base is not None else {website_url: homepage_html}
+        self._pack_page(website_url, homepage_html)
 
         # Extract assets from homepage.
         homepage_assets = self._extract_assets(website_url, homepage_html, website_url)
@@ -413,6 +452,7 @@ class ScraplingCrawler:
                 result.pages_crawled += 1
                 if len(self._pages) < self.MAX_RETAINED_PAGES:
                     self._pages[url] = html
+                    self._pack_page(url, html)
                 assets = self._extract_assets(website_url, html, url)
                 result.assets.extend(assets)
                 result.raw_candidates += len(assets)
@@ -627,7 +667,37 @@ class ScraplingCrawler:
         try:
             from scrapling.fetchers import StealthyFetcher
 
-            page = StealthyFetcher.fetch(url, headless=True, network_idle=True, timeout=self.RENDER_TIMEOUT_MS)
+            guard_ready = {"set": False}
+            checked: dict[str, bool] = {}
+
+            def _allowed(request_url: str) -> bool:
+                # data:, blob: and about: never touch the network; everything else must pass the same check as a direct request.
+                if request_url.split(":", 1)[0].lower() in ("data", "blob", "about"):
+                    return True
+                origin = "/".join(request_url.split("/", 3)[:3])
+                if origin not in checked:
+                    try:
+                        validate_url(request_url)
+                        checked[origin] = True
+                    except Exception:
+                        checked[origin] = False
+                return checked[origin]
+
+            def _guard(page_obj: Any) -> None:
+                # Runs before navigation. Every request the page makes (redirects and subresources included) is checked
+                # before it leaves the browser, so a public page cannot point the browser at a private address.
+                def _handler(route: Any) -> None:
+                    if _allowed(route.request.url):
+                        route.fallback()
+                    else:
+                        route.abort("blockedbyclient")
+
+                page_obj.route("**/*", _handler)
+                guard_ready["set"] = True
+
+            page = StealthyFetcher.fetch(url, headless=True, network_idle=True, timeout=self.RENDER_TIMEOUT_MS, page_setup=_guard)
+            if not guard_ready["set"]:
+                return None  # the guard did not install (Scrapling only logs a failed setup): never use an unguarded render
             final_url = str(getattr(page, "url", "") or url)
             validate_url(final_url)  # raises SSRFError, caught below: an unsafe final address is dropped
             if getattr(page, "status", 200) != 200:

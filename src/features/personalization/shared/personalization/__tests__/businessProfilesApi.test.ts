@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-  addTombstone, clearTombstone, clientToPayload, deleteServerClient, mergeClients, readTombstones, serverToClient,
+  addTombstone, clearTombstone, clientToPayload, deleteServerClient, mergeClients, readTombstones, rebaseAfterSync, serverToClient,
   syncBusinessProfiles, type ServerBusinessProfile,
 } from '../businessProfilesApi'
 import { snapshotProfile } from '../savedProfile'
@@ -26,6 +26,19 @@ describe('payload shape', () => {
     expect(p.client).not.toHaveProperty('savedProfile')
     expect(p.client).not.toHaveProperty('id')
     expect(p.client.businessName).toBe('Biz c1')
+  })
+  it('sends the saved palette and restores it on another device', () => {
+    const local = { ...(serverToClient(row('c1', '2026-12-05T00:00:00.000Z'))), brandColors: { primary: '#112233', accent: '#abcdef' } }
+    const payload = clientToPayload(local)
+    expect(payload.client.brandColors).toEqual({ primary: '#112233', accent: '#abcdef' })
+    const back = serverToClient({ ...row('c1', '2026-12-05T00:00:00.000Z'), client: payload.client as never })
+    expect(back.brandColors).toEqual({ primary: '#112233', accent: '#abcdef' })
+    expect(serverToClient({ ...row('c1', '2026-12-05T00:00:00.000Z'), client: { brandColors: { primary: 'javascript:1' } } as never }).brandColors).toBeUndefined()
+  })
+  it('a newer server copy without a palette does not erase the one set on this device', () => {
+    const mine = { ...serverToClient(row('c1', '2026-12-01T00:00:00.000Z')), brandColors: { primary: '#112233' } }
+    const { merged } = mergeClients([mine], [row('c1', '2026-12-05T00:00:00.000Z')], new Set())
+    expect(merged[0].brandColors).toEqual({ primary: '#112233' })
   })
   it('only restores a saved profile that belongs to the same website', () => {
     const saved = snapshotProfile({ name: 'Acme' } as never, 'deep', 'acme.example')!
@@ -111,5 +124,28 @@ describe('network (best effort)', () => {
   it('tombstone helpers round trip', () => {
     addTombstone('a'); addTombstone('b'); clearTombstone('a')
     expect([...readTombstones()]).toEqual(['b'])
+  })
+})
+
+describe('rebaseAfterSync', () => {
+  const c = (id: string, updatedAt: string, name = id) => ({ id, name, businessName: name, updatedAt, createdAt: updatedAt, audience: 'me' } as never)
+  it('keeps a business edited while the sync ran', () => {
+    const snap = [c('a', '2026-12-01T00:00:00Z')]
+    const out = rebaseAfterSync(snap, [c('a', '2026-12-02T00:00:00Z', 'edited')], [c('a', '2026-12-01T00:00:00Z', 'server copy')])
+    expect((out[0] as { name: string }).name).toBe('edited')
+  })
+  it('keeps a business created while the sync ran', () => {
+    const out = rebaseAfterSync([], [c('new', '2026-12-02T00:00:00Z')], [])
+    expect(out.map((x) => x.id)).toEqual(['new'])
+  })
+  it('does not bring back a business deleted while the sync ran', () => {
+    const snap = [c('gone', '2026-12-01T00:00:00Z')]
+    expect(rebaseAfterSync(snap, [], [c('gone', '2026-12-01T00:00:00Z')])).toEqual([])
+  })
+  it('takes the merged copy for businesses nobody touched meanwhile', () => {
+    const snap = [c('a', '2026-12-01T00:00:00Z', 'old')]
+    const out = rebaseAfterSync(snap, snap, [c('a', '2026-12-01T00:00:00Z', 'from server'), c('b', '2026-12-03T00:00:00Z')])
+    expect(out.map((x) => x.id).sort()).toEqual(['a', 'b'])
+    expect((out.find((x) => x.id === 'a') as { name: string }).name).toBe('from server')
   })
 })
