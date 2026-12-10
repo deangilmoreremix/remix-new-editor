@@ -58,11 +58,6 @@ const SOUND_GROUPS = [...new Set(soundClips.map((s) => s.group))].map((g) => [g,
 // One entry per gallery tab. `groups` adds a filter row; `kind: 'audio'` shows play buttons instead of video clips.
 const TABS = [
   {
-    id: 'designs', label: 'Animated designs', items: allDesigns, groups: DESIGN_GROUPS.filter(([g]) => allDesigns.some((d) => d.group === g)), noun: 'designs',
-    title: (n) => `${n} animated designs`,
-    intro: 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Each plays over the same sample clip, so you can compare them.',
-  },
-  {
     id: 'captions', label: 'Captions', items: captionLooks, noun: 'caption looks',
     groups: [...new Set(captionLooks.map((l) => l.group))].map((g) => [g, captionLooks.find((l) => l.group === g)?.groupLabel || g]),
     title: (n) => `${n} caption looks`,
@@ -77,6 +72,11 @@ const TABS = [
     id: 'transition', label: 'Transitions', items: transitions, noun: 'transitions',
     title: (n) => `${n} transitions`,
     intro: 'Each plays over the same sample clip, so you can compare how they cut in.',
+  },
+  {
+    id: 'designs', label: 'Animated designs', items: allDesigns, groups: DESIGN_GROUPS.filter(([g]) => allDesigns.some((d) => d.group === g)), noun: 'designs',
+    title: (n) => `${n} animated designs`,
+    intro: 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Each plays over the same sample clip, so you can compare them.',
   },
   {
     id: 'looks', label: 'Colour looks', items: styleItems('looks'), noun: 'colour looks',
@@ -117,7 +117,6 @@ const TILE_TAB = {
   imageStyles: ['photo'],
   layouts: ['layout'],
   shapes: ['shape'],
-  sounds: ['sounds'],
 };
 
 const KIND_BY_TAB = { designs: 'Design', captions: 'Caption look', scene: 'Scene', transition: 'Transition', looks: 'Colour look', photo: 'Photo style', layout: 'Layout', shape: 'Video shape' };

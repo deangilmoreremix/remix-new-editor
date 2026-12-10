@@ -52,7 +52,6 @@ describe('Made free in your browser landing section', () => {
     expect(STYLE_CLIPS.filter((c) => c.group === 'photo')).toHaveLength(n('imageStyles'));
     expect(STYLE_CLIPS.filter((c) => c.group === 'layout')).toHaveLength(n('layouts'));
     expect(STYLE_CLIPS.filter((c) => c.group === 'shape')).toHaveLength(n('shapes'));
-    expect(SOUNDS).toHaveLength(n('sounds'));
   });
 
   it('every count tile is a button that opens a gallery with something in it', () => {
@@ -117,7 +116,7 @@ describe('Made free in your browser landing section', () => {
     document.body.appendChild(s);
     const played = [];
     globalThis.Audio = class { constructor(src) { this.src = src; } addEventListener() {} play() { played.push(this.src); return Promise.resolve(); } pause() {} };
-    s.querySelector('[data-open-tab="sounds"]').click();
+    s.querySelector('[data-tab="sounds"]').click();
     const first = s.querySelector('article[data-look] button');
     first.click();
     expect(played).toHaveLength(1);
