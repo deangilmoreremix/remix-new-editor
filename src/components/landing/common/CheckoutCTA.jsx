@@ -17,7 +17,7 @@
 //       price: '$199',
 //     },
 //     providers: ['visa','mastercard','amex','discover','jcb','affirm','klarna','afterpay'],
-//     subtext: 'Secure checkout • 30-day money-back guarantee',
+//     subtext: 'Secure checkout • 7 to 10 day money-back guarantee',
 //     onCheckout: () => { window.location.href = 'https://buy.stripe.com/...'; },
 //   });
 

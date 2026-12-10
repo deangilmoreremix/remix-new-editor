@@ -194,7 +194,7 @@ export function OfferSection() {
              <div id="checkout-cta-lifetime-host"></div>
 
              <div class="text-center mt-4">
-               <p class="text-xs text-gray-500">30-day money-back guarantee</p>
+               <p class="text-xs text-gray-500">7 to 10 day money-back guarantee</p>
              </div>
            </div>
          </div>
@@ -276,7 +276,7 @@ export function OfferSection() {
                <div id="checkout-cta-whitelabel-host"></div>
 
                <div class="text-center mt-4">
-                 <p class="text-xs text-gray-500">30-day money-back guarantee • Instant delivery</p>
+                 <p class="text-xs text-gray-500">7 to 10 day money-back guarantee • Instant delivery</p>
                </div>
              </div>
            </div>
