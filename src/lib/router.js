@@ -1,4 +1,5 @@
 import { buildUrl } from './routeUrl.js';
+import { applyStudioFocus } from './studioFocus.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -255,6 +256,8 @@ export async function navigate(page, params = {}, opts = {}) {
   currentPage = page;
   // Lets the hover-help layer (components/studio/tooltipLayer.js) tint its cards with this studio's accent; no per-studio wiring needed.
   contentArea.dataset.studioTheme = page;
+  // Studios open full screen: set before the page loads so the banner and app chrome never flash in.
+  applyStudioFocus(page);
 
   // Update URL with params so components can read them via URLSearchParams
   const newUrl = buildUrl(page, params);
@@ -311,6 +314,7 @@ export async function navigate(page, params = {}, opts = {}) {
     const errEl = document.createElement('div');
     errEl.className = 'w-full h-full flex items-center justify-center text-red-400 text-sm';
     errEl.textContent = `Failed to load ${page}: ${err.message}`;
+    applyStudioFocus(null); // never leave a failed page without the menu
     contentArea.appendChild(errEl);
   } finally {
     isNavigating = false;

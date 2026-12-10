@@ -531,3 +531,83 @@
 .studio-result-showing > .eg-show-more {
     display: none;
 }
+
+/* ---- Full-screen studio mode (src/lib/studioFocus.js) ----
+   <html data-studio-focus="on"> inside a working studio; data-studio-chrome="shown" when the user turned full screen off. */
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app > header {
+    display: none !important;
+}
+
+/* The side menu is also the phone drawer (opened by the hamburger), so only hide it on desktop. */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #app aside {
+        display: none !important;
+    }
+}
+
+/* The banner picture goes; its <h1> stays for screen readers (visually hidden, still in the page). */
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area .studio-header {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area :has(> .studio-header:only-child) {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.studio-focus-toggle {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 55;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(15, 15, 18, 0.85);
+    backdrop-filter: blur(8px);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, opacity 0.2s;
+}
+
+.studio-focus-toggle:hover,
+.studio-focus-toggle:focus-visible {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+html[data-studio-focus="on"] .studio-focus-toggle {
+    display: inline-flex;
+}
+
+/* With the top bar showing, sit in its right half so it does not cover the logo. */
+html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
+    top: 12px;
+    left: auto;
+    right: 220px;
+}
+
+/* Phones: the menu hamburger keeps the top-left corner. */
+@media (max-width: 767px) {
+    .studio-focus-toggle { left: 60px; }
+    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { right: auto; left: 60px; top: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .studio-focus-toggle { transition: none; }
+}

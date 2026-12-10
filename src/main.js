@@ -19,6 +19,7 @@ const IS_WATCH_PAGE = /^(watch|v|p)\//.test(parseLocation().page);
 
 import { Header } from './components/Header.js';
 import { Sidebar } from './components/Sidebar.js';
+import { mountStudioFocusToggle } from './components/studio/StudioFocusToggle.js';
 import { initRouter, navigate, getCurrentPage, isCurrentRoute, isKnownPage, isAppPage, appOpensBeforeClerk, preloadAppPages } from './lib/router.js';
 import { mountAskSmartVideo } from './features/ask-smartvideo/AskSmartVideo.js';
 import { mountGenerationNotifications } from './components/studio/generationNotifications.js';
@@ -293,6 +294,7 @@ try {
   const { sidebar, toggleBtn } = Sidebar((page) => navigate(page));
   body.appendChild(sidebar);
   document.body.appendChild(toggleBtn);
+  mountStudioFocusToggle();
 
   const contentArea = document.createElement('main');
   contentArea.id = 'content-area';

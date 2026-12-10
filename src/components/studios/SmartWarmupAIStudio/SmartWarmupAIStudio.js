@@ -158,6 +158,7 @@ export function SmartWarmupAIStudio() {
   fit();
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  window.addEventListener('sv:chrome-changed', fit); // full-screen studio mode hides or restores the top bar
 
   const bar = document.createElement('div');
   Object.assign(bar.style, { display: 'flex', gap: '4px', padding: '6px 10px', borderBottom: '1px solid rgba(128,128,128,.25)', background: 'rgba(128,128,128,.06)' });
@@ -354,6 +355,7 @@ export function SmartWarmupAIStudio() {
     disposed = true;
     try { stopListening?.(); } catch { /* ignore */ }
     window.removeEventListener('resize', fit);
+    window.removeEventListener('sv:chrome-changed', fit);
     window.removeEventListener('message', onMessage);
   };
   return container;

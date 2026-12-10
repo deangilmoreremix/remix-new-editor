@@ -1,0 +1,35 @@
+// Full-screen studio mode. The router calls applyStudioFocus(page) on every navigation:
+//   <html data-studio-focus="on">   the page is a working studio (see isFocusRoute)
+//   <html data-studio-chrome="shown"> the user turned full screen off (remembered)
+// CSS in styles/global.css hides the banner, top bar and side menu when focus is on and chrome is not shown.
+import { isFocusRoute } from './studioRoutes.js';
+
+const STORAGE_KEY = 'sv:studioFocus'; // 'off' = the user wants the app chrome back in studios
+
+const root = () => (typeof document === 'undefined' ? null : document.documentElement);
+
+export function readFullScreenPreference() {
+  try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { return true; }
+}
+
+export function setFullScreenPreference(on) {
+  try { localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off'); } catch { /* private mode: applies to this visit only */ }
+  syncChrome(on);
+}
+
+function syncChrome(on) {
+  const el = root();
+  if (!el) return;
+  if (on) delete el.dataset.studioChrome; else el.dataset.studioChrome = 'shown';
+  window.dispatchEvent(new CustomEvent('sv:chrome-changed', { detail: { fullScreen: on } }));
+}
+
+/** Marks the page as a studio (or not) and applies the saved full-screen choice. */
+export function applyStudioFocus(page) {
+  const el = root();
+  if (!el) return;
+  const focus = !!page && isFocusRoute(page);
+  if (focus) el.dataset.studioFocus = 'on'; else delete el.dataset.studioFocus;
+  const wantShown = !readFullScreenPreference();
+  if (('studioChrome' in el.dataset) !== wantShown) syncChrome(!wantShown);
+}
