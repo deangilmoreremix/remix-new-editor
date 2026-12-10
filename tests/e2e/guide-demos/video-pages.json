@@ -3,14 +3,7 @@
     "route": "image",
     "selector": "button[data-studio-video-pages]",
     "click": true,
-    "hold": 3500,
-    "then": [
-      {
-        "text": "Neon lead-gen",
-        "wait": 5000,
-        "hold": 3500
-      }
-    ],
+    "hold": 5500,
     "setup": "window.dispatchEvent(new CustomEvent('generation:saved',{detail:{entry:{type:'video',url:'https://tour-demo.example.com/__tour_media/sample-video.mp4',prompt:'Spring launch demo',studio:'image'}}}))",
     "reload": false
   },
@@ -19,31 +12,31 @@
     "steps": [
       {
         "selector": "button[data-studio-video-pages]",
-        "wait": 3000
+        "wait": 4500
       }
     ],
-    "text": "Personalize for",
     "click": false,
     "hold": 4500,
     "setup": "window.dispatchEvent(new CustomEvent('generation:saved',{detail:{entry:{type:'video',url:'https://tour-demo.example.com/__tour_media/sample-video.mp4',prompt:'Spring launch demo',studio:'image'}}}))",
-    "reload": false
+    "reload": false,
+    "selector": "xpath=//*[normalize-space(text())='Personalize for']"
   },
   "lead-form": {
     "route": "image",
     "steps": [
       {
         "selector": "button[data-studio-video-pages]",
-        "wait": 3000
+        "wait": 4500
       },
       {
-        "text": "Neon lead-gen",
+        "selector": "xpath=(//*[normalize-space(text())='Neon lead-gen'])[1]",
         "wait": 5000
       }
     ],
-    "text": "Choose a video",
     "click": false,
     "hold": 5000,
     "setup": "window.dispatchEvent(new CustomEvent('generation:saved',{detail:{entry:{type:'video',url:'https://tour-demo.example.com/__tour_media/sample-video.mp4',prompt:'Spring launch demo',studio:'image'}}}))",
-    "reload": false
+    "reload": false,
+    "selector": "xpath=//button[normalize-space()='Change video']"
   }
 }
