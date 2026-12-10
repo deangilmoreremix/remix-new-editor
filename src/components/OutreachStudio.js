@@ -3198,11 +3198,13 @@ export function OutreachStudio() {
   const logoFor = (c) => research.approvedLogoFor(c) || draft.siteLogos?.[siteKey(c.website)] || '';
 
   // `only`: contact ids to make a thumbnail for (everyone else keeps theirs).
-  async function makeThumbnails({ onProgress = () => {}, only = null } = {}) {
+  let failedThumbs = [];
+  async function makeThumbnails({ onProgress = () => {}, only = null, missingOnly = false } = {}) {
     const T = await import('../lib/outreach/thumbnail.js');
     const settings = T.thumbSettings(draft.email.thumb);
     abort = new AbortController();
     const signal = abort.signal;
+    failedThumbs = only ? failedThumbs.filter((id) => !only.includes(id)) : [];
     try {
       // Logos come from capturing each contact's website (the same capture as website backgrounds).
       // (Trying one prospect again: only their site, so no other prospect's website is tried again.)
@@ -3220,8 +3222,10 @@ export function OutreachStudio() {
       for (let i = 0; i < links.length; i += 1) {
         if (signal.aborted) throw Object.assign(new Error('stopped'), { name: 'AbortError' });
         if (only && !only.includes(String(links[i].contactId))) continue;
+        if (missingOnly && links[i].thumbnailUrl) continue;
         onProgress(0.15 + (0.85 * i) / links.length);
         const c = contactOf(links[i]);
+        try {
         const text = T.thumbnailText(draft.email.thumbText, c, draft.fallbacks);
         const extras = research.thumbExtrasFor(c, settings); // a colour and/or product or service picture you chose for this prospect
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
@@ -3237,16 +3241,45 @@ export function OutreachStudio() {
           made.set(key, { mainUrl, stillUrl });
         }
         links[i] = { ...links[i], thumbnailUrl: made.get(key).mainUrl, stillUrl: made.get(key).stillUrl };
+        } catch (err) {
+          // One prospect's picture failing must not lose the others: carry on and offer a retry for just these.
+          if (err?.name === 'AbortError' || signal.aborted) throw err;
+          failedThumbs.push(String(links[i].contactId));
+        }
       }
       persist();
       busy = ''; abort = null;
-      notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length} contact${links.length === 1 ? '' : 's'}.`;
+      notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length - failedThumbs.length} of ${links.length} contact${links.length === 1 ? '' : 's'}.${failedThumbs.length ? ` ${failedThumbs.length} could not be made: use Retry failed.` : ''}`;
       render();
     } catch (err) {
       abort = null;
       if (err?.name === 'AbortError') { busy = ''; persist(); notice = 'Stopped. Contacts done so far keep their thumbnails.'; render(); return; }
       fail(/tainted|SecurityError/i.test(String(err?.message || err?.name)) ? new Error('The browser could not read your video to make thumbnails. Upload the video again and retry.') : err);
     }
+  }
+
+  // Every finished picture in one .zip (a GIF and, for GIFs, its Outlook still), named by prospect.
+  async function downloadThumbnailZip(btn) {
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Preparing…';
+    try {
+      const { createZip, safeFileName } = await import('../lib/outreach/zipStore.js');
+      const files = []; const used = new Set(); const fetched = new Map();
+      const get = async (url) => { if (!fetched.has(url)) { const r = await fetch(url); if (!r.ok) throw new Error(`HTTP ${r.status}`); fetched.set(url, new Uint8Array(await r.arrayBuffer())); } return fetched.get(url); };
+      const links = draft.campaign.links.filter((l) => l.thumbnailUrl);
+      for (let i = 0; i < links.length; i += 1) {
+        btn.textContent = `Preparing ${i + 1}/${links.length}…`;
+        const l = links[i];
+        const base = safeFileName(String(l.name || `prospect-${i + 1}`)) || `prospect-${i + 1}`;
+        const name = (suffix, url) => { let n = `${base}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; for (let k = 2; used.has(n); k += 1) n = `${base}-${k}-${suffix}.${/\.gif(\?|$)/i.test(url) ? 'gif' : 'jpg'}`; used.add(n); return n; };
+        files.push({ name: name('thumbnail', l.thumbnailUrl), data: await get(l.thumbnailUrl) });
+        if (l.stillUrl && l.stillUrl !== l.thumbnailUrl) files.push({ name: name('outlook-still', l.stillUrl), data: await get(l.stillUrl) });
+      }
+      const { downloadBlob } = await import('../lib/editor/remotion/exportClient.js');
+      downloadBlob(new Blob([createZip(files)], { type: 'application/zip' }), `${(draft.name || 'campaign').replace(/[^\w-]+/g, '_')}-thumbnails.zip`);
+      btn.textContent = label;
+    } catch (err) { notice = `The zip could not be made: ${err?.message || err}`; btn.textContent = label; render(); }
+    btn.disabled = false;
   }
 
   async function downloadThumbnail(l, btn, isGif, url = l.thumbnailUrl, suffix = 'thumbnail') {
@@ -3576,6 +3609,27 @@ export function OutreachStudio() {
       make.disabled = !!busy || !draft.video?.url;
       make.addEventListener('click', makeThumbnails);
       actions.appendChild(make);
+      const some = draft.campaign.links.filter((l) => l.thumbnailUrl).length;
+      if (some > 0 && some < draft.campaign.links.length) {
+        const rest = button(`Make the missing ${draft.campaign.links.length - some}`);
+        rest.setAttribute('data-outreach-make-missing', '');
+        rest.disabled = !!busy || !draft.video?.url;
+        rest.addEventListener('click', () => makeThumbnails({ missingOnly: true }));
+        actions.appendChild(rest);
+      }
+      if (failedThumbs.length) {
+        const retry = button(`Retry failed (${failedThumbs.length})`);
+        retry.setAttribute('data-outreach-retry-thumbs', '');
+        retry.disabled = !!busy || !draft.video?.url;
+        retry.addEventListener('click', () => makeThumbnails({ only: [...failedThumbs] }));
+        actions.appendChild(retry);
+      }
+      if (some > 0) {
+        const zip = button('Download all thumbnails (.zip)');
+        zip.setAttribute('data-outreach-thumbs-zip', '');
+        zip.addEventListener('click', () => downloadThumbnailZip(zip));
+        actions.appendChild(zip);
+      }
     }
     const merge = button('Download mail-merge .csv');
     merge.addEventListener('click', () => {
