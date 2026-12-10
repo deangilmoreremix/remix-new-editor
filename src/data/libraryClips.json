@@ -347,66 +347,6 @@
     "video": "/landing/library-clips/tpl-free-bounce-in-headline.mp4",
     "poster": "/landing/library-clips/tpl-free-bounce-in-headline.jpg"
   },
-  "bar-chart-race": {
-    "video": "/landing/library-clips/bar-chart-race.mp4",
-    "poster": "/landing/library-clips/bar-chart-race.jpg"
-  },
-  "conic-progress-ring": {
-    "video": "/landing/library-clips/conic-progress-ring.mp4",
-    "poster": "/landing/library-clips/conic-progress-ring.jpg"
-  },
-  "mk-progress-stat": {
-    "video": "/landing/library-clips/mk-progress-stat.mp4",
-    "poster": "/landing/library-clips/mk-progress-stat.jpg"
-  },
-  "data-chart": {
-    "video": "/landing/library-clips/data-chart.mp4",
-    "poster": "/landing/library-clips/data-chart.jpg"
-  },
-  "flowchart": {
-    "video": "/landing/library-clips/flowchart.mp4",
-    "poster": "/landing/library-clips/flowchart.jpg"
-  },
-  "flowchart-vertical": {
-    "video": "/landing/library-clips/flowchart-vertical.mp4",
-    "poster": "/landing/library-clips/flowchart-vertical.jpg"
-  },
-  "oscilloscope-trace": {
-    "video": "/landing/library-clips/oscilloscope-trace.mp4",
-    "poster": "/landing/library-clips/oscilloscope-trace.jpg"
-  },
-  "spain-map": {
-    "video": "/landing/library-clips/spain-map.mp4",
-    "poster": "/landing/library-clips/spain-map.jpg"
-  },
-  "us-map-bubble": {
-    "video": "/landing/library-clips/us-map-bubble.mp4",
-    "poster": "/landing/library-clips/us-map-bubble.jpg"
-  },
-  "us-map-flow": {
-    "video": "/landing/library-clips/us-map-flow.mp4",
-    "poster": "/landing/library-clips/us-map-flow.jpg"
-  },
-  "us-map-hex": {
-    "video": "/landing/library-clips/us-map-hex.mp4",
-    "poster": "/landing/library-clips/us-map-hex.jpg"
-  },
-  "us-map": {
-    "video": "/landing/library-clips/us-map.mp4",
-    "poster": "/landing/library-clips/us-map.jpg"
-  },
-  "week-in-merges": {
-    "video": "/landing/library-clips/week-in-merges.mp4",
-    "poster": "/landing/library-clips/week-in-merges.jpg"
-  },
-  "world-map": {
-    "video": "/landing/library-clips/world-map.mp4",
-    "poster": "/landing/library-clips/world-map.jpg"
-  },
-  "mg:b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e": {
-    "video": "/landing/library-clips/mg-b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e.mp4",
-    "poster": "/landing/library-clips/mg-b0e7ccf7-d84c-4baf-aca4-678d3ad4b11e.jpg"
-  },
   "bottom-up-letters": {
     "video": "/landing/library-clips/bottom-up-letters.mp4",
     "poster": "/landing/library-clips/bottom-up-letters.jpg",
@@ -820,6 +760,231 @@
   "domain-warp-dissolve": {
     "video": "/landing/library-clips/domain-warp-dissolve.mp4",
     "poster": "/landing/library-clips/domain-warp-dissolve.jpg",
+    "mode": "overlay"
+  },
+  "flash-through-white": {
+    "video": "/landing/library-clips/flash-through-white.mp4",
+    "poster": "/landing/library-clips/flash-through-white.jpg",
+    "mode": "overlay"
+  },
+  "glitch": {
+    "video": "/landing/library-clips/glitch.mp4",
+    "poster": "/landing/library-clips/glitch.jpg",
+    "mode": "overlay"
+  },
+  "transitions-grid": {
+    "video": "/landing/library-clips/transitions-grid.mp4",
+    "poster": "/landing/library-clips/transitions-grid.jpg",
+    "mode": "overlay"
+  },
+  "transitions-light": {
+    "video": "/landing/library-clips/transitions-light.mp4",
+    "poster": "/landing/library-clips/transitions-light.jpg",
+    "mode": "overlay"
+  },
+  "transitions-mechanical": {
+    "video": "/landing/library-clips/transitions-mechanical.mp4",
+    "poster": "/landing/library-clips/transitions-mechanical.jpg",
+    "mode": "overlay"
+  },
+  "transitions-other": {
+    "video": "/landing/library-clips/transitions-other.mp4",
+    "poster": "/landing/library-clips/transitions-other.jpg",
+    "mode": "overlay"
+  },
+  "transitions-push": {
+    "video": "/landing/library-clips/transitions-push.mp4",
+    "poster": "/landing/library-clips/transitions-push.jpg",
+    "mode": "overlay"
+  },
+  "transitions-radial": {
+    "video": "/landing/library-clips/transitions-radial.mp4",
+    "poster": "/landing/library-clips/transitions-radial.jpg",
+    "mode": "overlay"
+  },
+  "ridged-burn": {
+    "video": "/landing/library-clips/ridged-burn.mp4",
+    "poster": "/landing/library-clips/ridged-burn.jpg",
+    "mode": "overlay"
+  },
+  "ripple-waves": {
+    "video": "/landing/library-clips/ripple-waves.mp4",
+    "poster": "/landing/library-clips/ripple-waves.jpg",
+    "mode": "overlay"
+  },
+  "transitions-scale": {
+    "video": "/landing/library-clips/transitions-scale.mp4",
+    "poster": "/landing/library-clips/transitions-scale.jpg",
+    "mode": "overlay"
+  },
+  "swirl-vortex": {
+    "video": "/landing/library-clips/swirl-vortex.mp4",
+    "poster": "/landing/library-clips/swirl-vortex.jpg",
+    "mode": "overlay"
+  },
+  "thermal-distortion": {
+    "video": "/landing/library-clips/thermal-distortion.mp4",
+    "poster": "/landing/library-clips/thermal-distortion.jpg",
+    "mode": "overlay"
+  },
+  "whip-pan": {
+    "video": "/landing/library-clips/whip-pan.mp4",
+    "poster": "/landing/library-clips/whip-pan.jpg",
+    "mode": "overlay"
+  },
+  "zoom-through-transition": {
+    "video": "/landing/library-clips/zoom-through-transition.mp4",
+    "poster": "/landing/library-clips/zoom-through-transition.jpg",
+    "mode": "overlay"
+  },
+  "mg:347681ff-bc76-452c-814b-4e82d4e5d255": {
+    "video": "/landing/library-clips/mg-347681ff-bc76-452c-814b-4e82d4e5d255.mp4",
+    "poster": "/landing/library-clips/mg-347681ff-bc76-452c-814b-4e82d4e5d255.jpg",
+    "mode": "overlay"
+  },
+  "rui:blur-reveal": {
+    "video": "/landing/library-clips/rui-blur-reveal.mp4",
+    "poster": "/landing/library-clips/rui-blur-reveal.jpg",
+    "mode": "overlay"
+  },
+  "rui:chromatic-aberration-wipe": {
+    "video": "/landing/library-clips/rui-chromatic-aberration-wipe.mp4",
+    "poster": "/landing/library-clips/rui-chromatic-aberration-wipe.jpg",
+    "mode": "overlay"
+  },
+  "rui:directional-wipe": {
+    "video": "/landing/library-clips/rui-directional-wipe.mp4",
+    "poster": "/landing/library-clips/rui-directional-wipe.jpg",
+    "mode": "overlay"
+  },
+  "rui:frosted-glass-wipe": {
+    "video": "/landing/library-clips/rui-frosted-glass-wipe.mp4",
+    "poster": "/landing/library-clips/rui-frosted-glass-wipe.jpg",
+    "mode": "overlay"
+  },
+  "rui:spatial-push": {
+    "video": "/landing/library-clips/rui-spatial-push.mp4",
+    "poster": "/landing/library-clips/rui-spatial-push.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-blinds": {
+    "video": "/landing/library-clips/rui-transition-blinds.mp4",
+    "poster": "/landing/library-clips/rui-transition-blinds.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-card-flip": {
+    "video": "/landing/library-clips/rui-transition-card-flip.mp4",
+    "poster": "/landing/library-clips/rui-transition-card-flip.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-circle-reveal": {
+    "video": "/landing/library-clips/rui-transition-circle-reveal.mp4",
+    "poster": "/landing/library-clips/rui-transition-circle-reveal.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-clock-wipe": {
+    "video": "/landing/library-clips/rui-transition-clock-wipe.mp4",
+    "poster": "/landing/library-clips/rui-transition-clock-wipe.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-fade": {
+    "video": "/landing/library-clips/rui-transition-fade.mp4",
+    "poster": "/landing/library-clips/rui-transition-fade.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-light-leak": {
+    "video": "/landing/library-clips/rui-transition-light-leak.mp4",
+    "poster": "/landing/library-clips/rui-transition-light-leak.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-liquid-warp": {
+    "video": "/landing/library-clips/rui-transition-liquid-warp.mp4",
+    "poster": "/landing/library-clips/rui-transition-liquid-warp.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-morph-shape": {
+    "video": "/landing/library-clips/rui-transition-morph-shape.mp4",
+    "poster": "/landing/library-clips/rui-transition-morph-shape.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-slide": {
+    "video": "/landing/library-clips/rui-transition-slide.mp4",
+    "poster": "/landing/library-clips/rui-transition-slide.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-whip-pan": {
+    "video": "/landing/library-clips/rui-transition-whip-pan.mp4",
+    "poster": "/landing/library-clips/rui-transition-whip-pan.jpg",
+    "mode": "overlay"
+  },
+  "rui:transition-wipe": {
+    "video": "/landing/library-clips/rui-transition-wipe.mp4",
+    "poster": "/landing/library-clips/rui-transition-wipe.jpg",
+    "mode": "overlay"
+  },
+  "rui:zoom-through": {
+    "video": "/landing/library-clips/rui-zoom-through.mp4",
+    "poster": "/landing/library-clips/rui-zoom-through.jpg",
+    "mode": "overlay"
+  },
+  "vfx-anamorphic-flare": {
+    "video": "/landing/library-clips/vfx-anamorphic-flare.mp4",
+    "poster": "/landing/library-clips/vfx-anamorphic-flare.jpg",
+    "mode": "overlay"
+  },
+  "camera-dolly-zoom": {
+    "video": "/landing/library-clips/camera-dolly-zoom.mp4",
+    "poster": "/landing/library-clips/camera-dolly-zoom.jpg",
+    "mode": "overlay"
+  },
+  "push-in": {
+    "video": "/landing/library-clips/push-in.mp4",
+    "poster": "/landing/library-clips/push-in.jpg",
+    "mode": "overlay"
+  },
+  "rack-focus": {
+    "video": "/landing/library-clips/rack-focus.mp4",
+    "poster": "/landing/library-clips/rack-focus.jpg",
+    "mode": "overlay"
+  },
+  "stagger-lattice": {
+    "video": "/landing/library-clips/stagger-lattice.mp4",
+    "poster": "/landing/library-clips/stagger-lattice.jpg",
+    "mode": "overlay"
+  },
+  "rui:animated-noise-grain": {
+    "video": "/landing/library-clips/rui-animated-noise-grain.mp4",
+    "poster": "/landing/library-clips/rui-animated-noise-grain.jpg",
+    "mode": "overlay"
+  },
+  "rui:confetti-burst": {
+    "video": "/landing/library-clips/rui-confetti-burst.mp4",
+    "poster": "/landing/library-clips/rui-confetti-burst.jpg",
+    "mode": "overlay"
+  },
+  "rui:depth-of-field-blur": {
+    "video": "/landing/library-clips/rui-depth-of-field-blur.mp4",
+    "poster": "/landing/library-clips/rui-depth-of-field-blur.jpg",
+    "mode": "overlay"
+  },
+  "rui:glow-pulse": {
+    "video": "/landing/library-clips/rui-glow-pulse.mp4",
+    "poster": "/landing/library-clips/rui-glow-pulse.jpg",
+    "mode": "overlay"
+  },
+  "rui:light-rays": {
+    "video": "/landing/library-clips/rui-light-rays.mp4",
+    "poster": "/landing/library-clips/rui-light-rays.jpg",
+    "mode": "overlay"
+  },
+  "rui:motion-trail": {
+    "video": "/landing/library-clips/rui-motion-trail.mp4",
+    "poster": "/landing/library-clips/rui-motion-trail.jpg",
+    "mode": "overlay"
+  },
+  "rui:scanline-crt": {
+    "video": "/landing/library-clips/rui-scanline-crt.mp4",
+    "poster": "/landing/library-clips/rui-scanline-crt.jpg",
     "mode": "overlay"
   }
 }

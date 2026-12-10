@@ -4468,8 +4468,9 @@
     "source": "HyperFrames",
     "name": "Flash Through White",
     "description": "Shader transition with white flash crossfade",
-    "poster": "/hyperframes/thumbs/flash-through-white.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/flash-through-white.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/flash-through-white.mp4"
   },
   {
     "id": "glitch",
@@ -4477,8 +4478,9 @@
     "source": "HyperFrames",
     "name": "Glitch",
     "description": "Shader transition with digital glitch artifacts",
-    "poster": "/hyperframes/thumbs/glitch.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/glitch.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/glitch.mp4"
   },
   {
     "id": "transitions-grid",
@@ -4486,8 +4488,9 @@
     "source": "HyperFrames",
     "name": "Grid Transitions",
     "description": "Showcase of grid-based tile transitions",
-    "poster": "/hyperframes/thumbs/transitions-grid.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-grid.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-grid.mp4"
   },
   {
     "id": "transitions-light",
@@ -4495,8 +4498,9 @@
     "source": "HyperFrames",
     "name": "Light Transitions",
     "description": "Showcase of light-based glow and flash transitions",
-    "poster": "/hyperframes/thumbs/transitions-light.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-light.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-light.mp4"
   },
   {
     "id": "transitions-mechanical",
@@ -4504,8 +4508,9 @@
     "source": "HyperFrames",
     "name": "Mechanical Transitions",
     "description": "Showcase of mechanical shutter and iris transitions",
-    "poster": "/hyperframes/thumbs/transitions-mechanical.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-mechanical.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-mechanical.mp4"
   },
   {
     "id": "transitions-other",
@@ -4513,8 +4518,9 @@
     "source": "HyperFrames",
     "name": "Other Transitions",
     "description": "Showcase of miscellaneous creative transitions",
-    "poster": "/hyperframes/thumbs/transitions-other.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-other.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-other.mp4"
   },
   {
     "id": "transitions-push",
@@ -4522,8 +4528,9 @@
     "source": "HyperFrames",
     "name": "Push Transitions",
     "description": "Showcase of push and slide transitions",
-    "poster": "/hyperframes/thumbs/transitions-push.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-push.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-push.mp4"
   },
   {
     "id": "transitions-radial",
@@ -4531,8 +4538,9 @@
     "source": "HyperFrames",
     "name": "Radial Transitions",
     "description": "Showcase of radial wipe and reveal transitions",
-    "poster": "/hyperframes/thumbs/transitions-radial.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-radial.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-radial.mp4"
   },
   {
     "id": "ridged-burn",
@@ -4540,8 +4548,9 @@
     "source": "HyperFrames",
     "name": "Ridged Burn",
     "description": "Shader transition with ridged turbulence burn effect",
-    "poster": "/hyperframes/thumbs/ridged-burn.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/ridged-burn.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/ridged-burn.mp4"
   },
   {
     "id": "ripple-waves",
@@ -4549,8 +4558,9 @@
     "source": "HyperFrames",
     "name": "Ripple Waves",
     "description": "Shader transition with concentric ripple wave distortion",
-    "poster": "/hyperframes/thumbs/ripple-waves.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/ripple-waves.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/ripple-waves.mp4"
   },
   {
     "id": "transitions-scale",
@@ -4558,8 +4568,9 @@
     "source": "HyperFrames",
     "name": "Scale Transitions",
     "description": "Showcase of scale and zoom transitions",
-    "poster": "/hyperframes/thumbs/transitions-scale.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/transitions-scale.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/transitions-scale.mp4"
   },
   {
     "id": "swirl-vortex",
@@ -4567,8 +4578,9 @@
     "source": "HyperFrames",
     "name": "Swirl Vortex",
     "description": "Shader transition with swirling vortex distortion",
-    "poster": "/hyperframes/thumbs/swirl-vortex.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/swirl-vortex.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/swirl-vortex.mp4"
   },
   {
     "id": "thermal-distortion",
@@ -4576,8 +4588,9 @@
     "source": "HyperFrames",
     "name": "Thermal Distortion",
     "description": "Shader transition with heat haze thermal distortion",
-    "poster": "/hyperframes/thumbs/thermal-distortion.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/thermal-distortion.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/thermal-distortion.mp4"
   },
   {
     "id": "whip-pan",
@@ -4585,8 +4598,9 @@
     "source": "HyperFrames",
     "name": "Whip Pan",
     "description": "Shader transition simulating a fast camera whip pan",
-    "poster": "/hyperframes/thumbs/whip-pan.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/whip-pan.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/whip-pan.mp4"
   },
   {
     "id": "zoom-through-transition",
@@ -4594,8 +4608,9 @@
     "source": "HyperFrames",
     "name": "Zoom Through Transition",
     "description": "A transition that zooms through a focal card into the next scene.",
-    "poster": "/hyperframes/thumbs/zoom-through-transition.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/zoom-through-transition.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/zoom-through-transition.mp4"
   },
   {
     "id": "mg:347681ff-bc76-452c-814b-4e82d4e5d255",
@@ -4603,8 +4618,9 @@
     "source": "Motion graphics",
     "name": "Community Stats Title Transition",
     "description": "Transparent title transition card with oversized white headline text that pops in and scales away over any background.",
-    "poster": "/occ-templates/thumbs/347681ff-bc76-452c-814b-4e82d4e5d255.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/mg-347681ff-bc76-452c-814b-4e82d4e5d255.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/mg-347681ff-bc76-452c-814b-4e82d4e5d255.mp4"
   },
   {
     "id": "rui:blur-reveal",
@@ -4612,8 +4628,9 @@
     "source": "Remotion",
     "name": "Blur reveal",
     "description": "Cut where the outgoing scene softens away and the incoming one resolves out of blur",
-    "poster": "/hyperframes/thumbs/rui-blur-reveal.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-blur-reveal.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-blur-reveal.mp4"
   },
   {
     "id": "rui:chromatic-aberration-wipe",
@@ -4621,8 +4638,9 @@
     "source": "Remotion",
     "name": "Chromatic aberration wipe",
     "description": "Slide that pulls the colour channels apart at its fastest point and recombines them on landing",
-    "poster": "/hyperframes/thumbs/rui-chromatic-aberration-wipe.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-chromatic-aberration-wipe.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-chromatic-aberration-wipe.mp4"
   },
   {
     "id": "rui:directional-wipe",
@@ -4630,8 +4648,9 @@
     "source": "Remotion",
     "name": "Directional wipe",
     "description": "Soft-edged wipe that uncovers the next scene without exposing the background",
-    "poster": "/hyperframes/thumbs/rui-directional-wipe.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-directional-wipe.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-directional-wipe.mp4"
   },
   {
     "id": "rui:frosted-glass-wipe",
@@ -4639,8 +4658,9 @@
     "source": "Remotion",
     "name": "Frosted glass wipe",
     "description": "A pane of frosted glass crosses the frame and leaves the next scene behind it",
-    "poster": "/hyperframes/thumbs/rui-frosted-glass-wipe.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-frosted-glass-wipe.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-frosted-glass-wipe.mp4"
   },
   {
     "id": "rui:spatial-push",
@@ -4648,8 +4668,9 @@
     "source": "Remotion",
     "name": "Spatial push",
     "description": "Push where both scenes travel locked edge to edge across the frame",
-    "poster": "/hyperframes/thumbs/rui-spatial-push.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-spatial-push.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-spatial-push.mp4"
   },
   {
     "id": "rui:transition-blinds",
@@ -4657,8 +4678,9 @@
     "source": "Remotion",
     "name": "Transition blinds",
     "description": "Staggered slats sweeping open to reveal the next scene",
-    "poster": "/hyperframes/thumbs/rui-transition-blinds.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-blinds.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-blinds.mp4"
   },
   {
     "id": "rui:transition-card-flip",
@@ -4666,8 +4688,9 @@
     "source": "Remotion",
     "name": "Transition card flip",
     "description": "Whole-frame 3D flip that hands off on backface culling",
-    "poster": "/hyperframes/thumbs/rui-transition-card-flip.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-card-flip.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-card-flip.mp4"
   },
   {
     "id": "rui:transition-circle-reveal",
@@ -4675,8 +4698,9 @@
     "source": "Remotion",
     "name": "Transition circle reveal",
     "description": "Circular mask that opens from any point onto the next scene",
-    "poster": "/hyperframes/thumbs/rui-transition-circle-reveal.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-circle-reveal.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-circle-reveal.mp4"
   },
   {
     "id": "rui:transition-clock-wipe",
@@ -4684,8 +4708,9 @@
     "source": "Remotion",
     "name": "Transition clock wipe",
     "description": "Clock sweep that reads the composition size itself",
-    "poster": "/hyperframes/thumbs/rui-transition-clock-wipe.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-clock-wipe.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-clock-wipe.mp4"
   },
   {
     "id": "rui:transition-fade",
@@ -4693,8 +4718,9 @@
     "source": "Remotion",
     "name": "Transition fade",
     "description": "Crossfade between scenes, or dip the cut through a colour",
-    "poster": "/hyperframes/thumbs/rui-transition-fade.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-fade.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-fade.mp4"
   },
   {
     "id": "rui:transition-light-leak",
@@ -4702,8 +4728,9 @@
     "source": "Remotion",
     "name": "Transition light leak",
     "description": "Film flare overlay that peaks on the cut and hides the seam under it",
-    "poster": "/hyperframes/thumbs/rui-transition-light-leak.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-light-leak.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-light-leak.mp4"
   },
   {
     "id": "rui:transition-liquid-warp",
@@ -4711,8 +4738,9 @@
     "source": "Remotion",
     "name": "Transition liquid warp",
     "description": "Liquid displacement warp that stirs one scene into the next",
-    "poster": "/hyperframes/thumbs/rui-transition-liquid-warp.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-liquid-warp.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-liquid-warp.mp4"
   },
   {
     "id": "rui:transition-morph-shape",
@@ -4720,8 +4748,9 @@
     "source": "Remotion",
     "name": "Transition morph shape",
     "description": "Reveal through a shape that morphs as it grows across the frame",
-    "poster": "/hyperframes/thumbs/rui-transition-morph-shape.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-morph-shape.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-morph-shape.mp4"
   },
   {
     "id": "rui:transition-slide",
@@ -4729,8 +4758,9 @@
     "source": "Remotion",
     "name": "Transition slide",
     "description": "Slide transition helper for TransitionSeries",
-    "poster": "/hyperframes/thumbs/rui-transition-slide.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-slide.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-slide.mp4"
   },
   {
     "id": "rui:transition-whip-pan",
@@ -4738,8 +4768,9 @@
     "source": "Remotion",
     "name": "Transition whip pan",
     "description": "Fast pan with directional motion blur along the travel axis",
-    "poster": "/hyperframes/thumbs/rui-transition-whip-pan.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-whip-pan.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-whip-pan.mp4"
   },
   {
     "id": "rui:transition-wipe",
@@ -4747,8 +4778,9 @@
     "source": "Remotion",
     "name": "Transition wipe",
     "description": "Wipe transition helper for TransitionSeries",
-    "poster": "/hyperframes/thumbs/rui-transition-wipe.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-transition-wipe.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-transition-wipe.mp4"
   },
   {
     "id": "rui:zoom-through",
@@ -4756,8 +4788,9 @@
     "source": "Remotion",
     "name": "Zoom through",
     "description": "Camera push-through: one scene drives past the lens, the next lands out of the same move",
-    "poster": "/hyperframes/thumbs/rui-zoom-through.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-zoom-through.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-zoom-through.mp4"
   },
   {
     "id": "ui-3d-reveal",
@@ -4972,8 +5005,9 @@
     "source": "HyperFrames",
     "name": "Anamorphic Streak Flare",
     "description": "A drifting field of bright points, each one throwing the long horizontal blue-violet streak a real anamorphic cinema lens produces.",
-    "poster": "/hyperframes/thumbs/vfx-anamorphic-flare.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/vfx-anamorphic-flare.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/vfx-anamorphic-flare.mp4"
   },
   {
     "id": "camcorder-hud",
@@ -4990,8 +5024,9 @@
     "source": "HyperFrames",
     "name": "Dolly Zoom (Vertigo Shot)",
     "description": "Camera tracks toward or away from the subject while the field of view changes the opposite way, so the subject holds its frame size while…",
-    "poster": "/hyperframes/thumbs/camera-dolly-zoom.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/camera-dolly-zoom.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/camera-dolly-zoom.mp4"
   },
   {
     "id": "push-in",
@@ -4999,8 +5034,9 @@
     "source": "HyperFrames",
     "name": "Push In",
     "description": "A centered headline gains focus through one slow, continuous camera push and a gentle fade out.",
-    "poster": "/hyperframes/thumbs/push-in.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/push-in.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/push-in.mp4"
   },
   {
     "id": "rack-focus",
@@ -5008,8 +5044,9 @@
     "source": "HyperFrames",
     "name": "Rack Focus",
     "description": "A focus pull with real aperture bokeh: the focal plane travels from a near subject to a far one, so one resolves as the other blows into …",
-    "poster": "/hyperframes/thumbs/rack-focus.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rack-focus.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rack-focus.mp4"
   },
   {
     "id": "stagger-lattice",
@@ -5017,8 +5054,9 @@
     "source": "HyperFrames",
     "name": "Stagger Lattice",
     "description": "A staggered grid reveal inspired by Anime.js v4 stagger utilities, implemented with GSAP for HyperFrames.",
-    "poster": "/hyperframes/thumbs/stagger-lattice.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/stagger-lattice.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/stagger-lattice.mp4"
   },
   {
     "id": "rui:animated-noise-grain",
@@ -5026,8 +5064,9 @@
     "source": "Remotion",
     "name": "Animated noise grain",
     "description": "Film grain overlay",
-    "poster": "/hyperframes/thumbs/rui-animated-noise-grain.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-animated-noise-grain.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-animated-noise-grain.mp4"
   },
   {
     "id": "rui:confetti-burst",
@@ -5035,8 +5074,9 @@
     "source": "Remotion",
     "name": "Confetti burst",
     "description": "Frame-driven confetti burst overlay",
-    "poster": "/hyperframes/thumbs/rui-confetti-burst.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-confetti-burst.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-confetti-burst.mp4"
   },
   {
     "id": "rui:depth-of-field-blur",
@@ -5044,8 +5084,9 @@
     "source": "Remotion",
     "name": "Depth of field blur",
     "description": "Rack focus between layers",
-    "poster": "/hyperframes/thumbs/rui-depth-of-field-blur.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-depth-of-field-blur.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-depth-of-field-blur.mp4"
   },
   {
     "id": "rui:glow-pulse",
@@ -5053,8 +5094,9 @@
     "source": "Remotion",
     "name": "Glow pulse",
     "description": "Rhythmic glow for CTAs and live indicators",
-    "poster": "/hyperframes/thumbs/rui-glow-pulse.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-glow-pulse.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-glow-pulse.mp4"
   },
   {
     "id": "rui:light-rays",
@@ -5062,8 +5104,9 @@
     "source": "Remotion",
     "name": "Light rays",
     "description": "Volumetric god rays drifting across the stage",
-    "poster": "/hyperframes/thumbs/rui-light-rays.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-light-rays.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-light-rays.mp4"
   },
   {
     "id": "rui:motion-trail",
@@ -5071,8 +5114,9 @@
     "source": "Remotion",
     "name": "Motion trail",
     "description": "Echo trails behind a moving element",
-    "poster": "/hyperframes/thumbs/rui-motion-trail.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-motion-trail.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-motion-trail.mp4"
   },
   {
     "id": "rui:scanline-crt",
@@ -5080,7 +5124,8 @@
     "source": "Remotion",
     "name": "Scanline crt",
     "description": "CRT scanlines and curvature overlay",
-    "poster": "/hyperframes/thumbs/rui-scanline-crt.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-scanline-crt.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-scanline-crt.mp4"
   }
 ]
