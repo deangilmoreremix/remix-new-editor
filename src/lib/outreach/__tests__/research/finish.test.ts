@@ -99,8 +99,12 @@ describe('a customer quote as text (B10)', () => {
     expect(withQuote.text).toContain('“Fast and tidy.”')
     const without = buildText(t, { firstName: 'Mike', company: 'Acme' }, rec({}))
     expect(without.text).not.toMatch(/customer say|\{\{/); expect(without.left.some((l: { token: string }) => l.token === 'testimonial')).toBe(true)
+    // A customer's words are used whole or not at all: a quote over the limit is left out with the reason, never cut short.
     const long = researchValues(rec({ testimonialQuote: 'x'.repeat(500), testimonialQuoteId: 'q1', testimonialPermission: { q1: true } }))
-    expect(long.values.testimonial).toHaveLength(200)
+    expect(long.values.testimonial).toBeUndefined()
+    expect(long.left.find((l: { token: string }) => l.token === 'testimonial').reason).toMatch(/longer than 200 characters and is not cut short/)
+    const exact = researchValues(rec({ testimonialQuote: 'y'.repeat(200), testimonialQuoteId: 'q1', testimonialPermission: { q1: true } }))
+    expect(exact.values.testimonial).toHaveLength(200)
   })
 })
 

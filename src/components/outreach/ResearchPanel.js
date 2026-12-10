@@ -8,7 +8,7 @@ import { createResearchClient } from '../../lib/outreach/research/client.js';
 import { createRunner } from '../../lib/outreach/research/runner.js';
 import { createResearchStore } from '../../lib/outreach/research/store.js';
 import { summarize, suggestOpportunities } from '../../lib/outreach/research/opportunities.js';
-import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
+import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES, TESTIMONIAL_MAX, CLOSINGS, subjectSuggestions, ctaSuggestions, suggestScriptId } from '../../lib/outreach/research/personalize.js';
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
 import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
@@ -210,8 +210,8 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       for (const t of bd.testimonials.slice(0, 5)) { const lab = el('label', 'flex items-start gap-2 text-xs text-white/70'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = t.permission; cb.setAttribute('data-outreach-research-testimonial', t.id);
         cb.addEventListener('change', () => update((all) => approve(all, c.id, { testimonialPermission: withPermission(all[String(c.id)]?.approved, t.id, cb.checked) })));
         const body = el('span', '', `\u201c${t.quote}\u201d${t.attribution ? ` \u2014 ${t.attribution}` : ''} `); body.appendChild(source({ sourceUrl: t.sourceUrl })); lab.append(cb, body);
-        const using = r.approved?.testimonialQuoteId === t.id; const use = button(using ? 'Using in my text' : 'Use in my text', { small: true, selected: using }); use.setAttribute('data-outreach-research-testimonial-use', t.id); use.disabled = !t.permission;
-        use.title = t.permission ? 'Adds this quote to scripts that use {{testimonial}}' : 'Tick permission for this quote first';
+        const using = r.approved?.testimonialQuoteId === t.id; const use = button(using ? 'Using in my text' : 'Use in my text', { small: true, selected: using }); use.setAttribute('data-outreach-research-testimonial-use', t.id); const tooLong = t.quote.length > TESTIMONIAL_MAX; use.disabled = !t.permission || tooLong;
+        use.title = tooLong ? `Longer than ${TESTIMONIAL_MAX} characters, so it cannot be used whole` : t.permission ? 'Adds this quote to scripts that use {{testimonial}}' : 'Tick permission for this quote first';
         use.addEventListener('click', () => update((all) => approve(all, c.id, using ? { testimonialQuote: '', testimonialQuoteId: '' } : { testimonialQuote: t.quote, testimonialQuoteId: t.id })));
         const qrow = el('div', 'flex flex-col gap-1'); qrow.append(lab, use); tl.appendChild(qrow); }
       brand.appendChild(tl);
