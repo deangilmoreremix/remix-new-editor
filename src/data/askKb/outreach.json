@@ -422,7 +422,7 @@
       "explanation": "In the Captions tool, once captions exist, 'Search the transcript' hides lines that do not match and shows 'N matches' or 'No matches'; Enter plays the first match in the preview. A box with the same name sits above the transcript on each prospect's page. 'Speech model on this device' (under Make captions and under the captions list) lets you choose Accurate (about 80 MB), Fast (about 40 MB) or Best accuracy (about 250 MB; about 590 MB on GPU), shows whether it is on this device and has Remove to free the space.",
       "whyToUse": "Find a spot in a long video, and control how much storage the caption model uses.",
       "inputRequired": "Captions made from your recording.",
-      "restrictions": "Search runs on your device. After Remove you are asked before the model downloads again. The chosen model is remembered in this browser if it allows it ('This browser would not keep the choice for next time.')."
+      "restrictions": "Search runs on your device. The first time you press Make captions (and again after Remove) a dialog in the studio asks before the speech model downloads, naming its size and where it comes from (huggingface.co, Whisper, Apache-2.0 licence); Download remembers your yes, and Not now, Escape or clicking outside downloads nothing and says so. The chosen model is remembered in this browser if it allows it ('This browser would not keep the choice for next time.')."
     },
     {
       "feature": "Saved presets for text and graphics",

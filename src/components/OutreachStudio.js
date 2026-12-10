@@ -855,6 +855,16 @@ export function OutreachStudio() {
   async function makeCaptions() {
     abort = new AbortController();
     try {
+      // The first time, ask inside the studio (not the browser's own box) before a speech model is downloaded; a "yes" is remembered.
+      const [{ ensureModelConsent }, { askConfirm }] = await Promise.all([import('../lib/captionStudio/transcribeClient.js'), import('./outreach/AskDialog.js')]);
+      await ensureModelConsent(chosenModel(), {
+        ask: ({ size }) => askConfirm({
+          title: 'Download the speech model?',
+          message: 'Captions are made on this computer, so your video is not uploaded. The first time, your browser downloads a speech model once and then keeps it.',
+          details: [`Speech model: ${size}`, 'From: huggingface.co (Whisper, Apache-2.0 licence)', 'Remove it any time under "Speech model on this device".'],
+          confirmLabel: 'Download', cancelLabel: 'Not now',
+        }),
+      });
       setBusy('Making captions: reading the audio…');
       const [{ transcribeInBrowser }, { transcriptLines }] = await Promise.all([
         import('../lib/editor/remotion/transcribe.js'),
@@ -870,7 +880,7 @@ export function OutreachStudio() {
       render();
     } catch (err) {
       abort = null;
-      if (err?.name === 'AbortError') { busy = ''; notice = 'Stopped.'; render(); return; }
+      if (err?.name === 'AbortError') { busy = ''; notice = /declined/i.test(err.message || '') ? 'No captions were made: the speech model was not downloaded.' : 'Stopped.'; render(); return; }
       fail(err);
     }
   }

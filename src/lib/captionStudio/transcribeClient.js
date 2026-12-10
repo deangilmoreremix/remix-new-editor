@@ -55,12 +55,13 @@ const getWorker = () => {
 // (stored in localStorage); declining rejects with an AbortError so callers treat it as a cancel. Every caller goes through
 // transcribeInBrowser, including the Caption Studio.
 const consentKey = (model) => `remix-whisper-consent:${model || 'default'}`;
-export async function ensureModelConsent(model) {
+// `ask({ model, size, message })` is an optional own dialog (it may answer later); without one the browser's confirm is used, as before.
+export async function ensureModelConsent(model, { ask } = {}) {
   try { if (globalThis.localStorage?.getItem(consentKey(model)) === '1') return; } catch { /* storage unavailable: ask every time */ }
   const size = (WHISPER_MODELS.find(([id]) => id === model) || [])[1] || 'about 40-80 MB';
-  const ok = typeof globalThis.confirm === 'function'
-    ? globalThis.confirm(`Auto-captions run on this computer and need to download a speech model (${size}) from huggingface.co (Whisper, Apache-2.0 licence). Download it now?`)
-    : false;
+  const message = `Auto-captions run on this computer and need to download a speech model (${size}) from huggingface.co (Whisper, Apache-2.0 licence). Download it now?`;
+  const ok = ask ? !!(await ask({ model, size, message }))
+    : typeof globalThis.confirm === 'function' ? globalThis.confirm(message) : false;
   if (!ok) throw Object.assign(new Error('Model download declined'), { name: 'AbortError' });
   try { globalThis.localStorage?.setItem(consentKey(model), '1'); } catch { /* ignore */ }
 }
