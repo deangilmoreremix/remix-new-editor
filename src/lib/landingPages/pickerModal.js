@@ -136,6 +136,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
 
   let view = 'grid';
   let busy = false;
+  let publishAfterSave = false; // set by the editor's own Publish button: save the page, then publish it
   let editor = null;
   let data = startData && typeof startData === 'object' ? JSON.parse(JSON.stringify(startData)) : null;
   let saved = null;
@@ -516,7 +517,15 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           page: { id: 'preview', title: src?.title || '', video_url: src?.url || '', poster_url: src?.posterUrl || null },
           data,
           tokens: previewTokens,
-          onPublish: () => saveBtn.click(),
+          onPublish: () => {
+            // Editing an existing page: the editor's Publish applies the edits, as Save does.
+            if (onEdit) { saveBtn.click(); return; }
+            if (busy) return;
+            // A disabled Save button ignores a scripted click, so say what is missing instead of doing nothing.
+            if (!src) { msg.textContent = 'Choose a video first, then publish.'; showToast('Choose a video first, then publish.', 'info', 3000); return; }
+            publishAfterSave = true;
+            saveBtn.click();
+          },
           onChange: (d) => { const n = sanitizeEditorData(d); if (n) data = n; },
           getTray: () => tray,
         });
@@ -551,10 +560,23 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
           try { saved.contacts = await (deps.addContacts || addContacts)(supabase, row.id, contactRows); } catch (err) { saved.contactError = err?.message || 'Could not make the personal links'; }
         }
         busy = false;
+        if (publishAfterSave) {
+          publishAfterSave = false;
+          const tpl = chosen || getTemplate(saved.page?.config?.template);
+          const samples = tpl ? sampleSections(saved.page?.config?.editor, tpl.editorData, tpl.sampleTypes || []) : [];
+          const go = !samples.length || window.confirm(`${samples.length} section${samples.length === 1 ? ' still uses' : 's still use'} sample content (made-up names, numbers or quotes). Publish anyway?`);
+          if (go) {
+            try {
+              const pub = await (deps.updatePage || updatePage)(supabase, saved.id, { published: true });
+              saved = { ...saved, published: !!pub.published, page: pub };
+              try { await navigator.clipboard.writeText(saved.url); } catch { /* the link is shown on the next screen */ }
+            } catch (err) { saved.mediaWarning = `${saved.mediaWarning ? `${saved.mediaWarning} ` : ''}The page is saved as a draft, but could not be published: ${err?.message || 'try Publish and copy link'}.`; }
+          }
+        }
         try { onPick?.(saved); } catch { /* caller bug */ }
         showDone();
       } catch (err) {
-        busy = false; saveBtn.disabled = false; change.disabled = false; saveBtn.textContent = 'Save as my page';
+        busy = false; publishAfterSave = false; saveBtn.disabled = false; change.disabled = false; saveBtn.textContent = 'Save as my page';
         msg.textContent = err?.message || 'Could not save the page';
       }
     });
