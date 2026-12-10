@@ -13,9 +13,10 @@ const { insertSpy, supabaseMock } = vi.hoisted(() => {
   return { insertSpy, supabaseMock };
 });
 
-vi.mock('../lib/supabase.js', () => ({ supabase: supabaseMock, isSupabaseConfigured: vi.fn(() => true) }));
+vi.mock('../lib/supabase.js', () => ({
+  supabase: supabaseMock, isSupabaseConfigured: vi.fn(() => true), getUserKey: () => 'user-1', getClerkUserId: () => 'user-1',
+}));
 vi.mock('../lib/uploadService.js', () => ({ uploadFileToStorage: vi.fn() }));
-vi.mock('../lib/userKey.js', () => ({ getUserKey: () => 'user-1' }));
 
 import { saveContentLibraryEntry } from '../lib/contentLibrary.js';
 
