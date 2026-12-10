@@ -12,6 +12,8 @@ export interface Range { start: number; end: number }
 export interface MappedSection { start?: unknown; end?: unknown; interest?: unknown }
 
 const norm = (s: unknown) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+const CTA_CARD_PREFIX = 'Follow-up call to action';
+const BRIEF_MARKER_PREFIX = 'brief-';
 const MIN_KEPT_SECONDS = 1;
 const MIN_PIECE_SECONDS = 0.05;
 const CTA_SECONDS = 5;
@@ -45,6 +47,18 @@ export function rangesForInterest(interestMap: unknown, interest: unknown, durat
   return merged;
 }
 
+const finite = (...n: unknown[]) => n.every((x) => typeof x === 'number' && Number.isFinite(x));
+const clipIsSound = (c: Clip | null | undefined): c is Clip => !!c && finite(c.startTime, c.duration, c.trimStart, c.trimEnd, c.speed) && c.speed > 0;
+const CLIP_TIMED_FIELDS = ['anim', 'zoom', 'speedCurve'] as const;
+
+/** Clip-relative or absolute-time data that no longer lines up once a clip is cut or moved: dropped rather than left to play at the wrong moment. */
+function clearTimedData(p: Clip): Clip {
+  const out: Clip = { ...p, captions: undefined };
+  for (const k of CLIP_TIMED_FIELDS) (out as unknown as Record<string, unknown>)[k] = undefined;
+  if (out.fx) out.fx = out.fx.map((f) => ({ ...f, keys: undefined }));
+  return out;
+}
+
 const effective = (c: Clip) => (c.duration - c.trimStart - c.trimEnd) / (c.speed || 1);
 
 /** Where a timeline moment lands once everything outside `ranges` is removed. */
@@ -69,9 +83,10 @@ function compactor(ranges: Range[]) {
 }
 
 /** Cut every clip down to `ranges` and close the gaps. Clips are cut by trimming (speed respected); the media is never touched. */
-export function trimTimelineToRanges(tl: Timeline, overlays: OverlayClip[], ranges: Range[]): { timeline: Timeline; overlays: OverlayClip[] } {
+export function trimTimelineToRanges(tl: Timeline, overlays: OverlayClip[], ranges: Range[], remapOverlays = true): { timeline: Timeline; overlays: OverlayClip[] } {
   const map = compactor(ranges);
   const pieces: Clip[] = [];
+  const overlayList = Array.isArray(overlays) ? overlays : [];
   for (const c of tl.clips) {
     const cStart = c.startTime;
     const cEnd = c.startTime + effective(c);
@@ -84,15 +99,18 @@ export function trimTimelineToRanges(tl: Timeline, overlays: OverlayClip[], rang
       const cutLeft = from - cStart;
       const cutRight = cEnd - to;
       const whole = cutLeft === 0 && cutRight === 0;
-      pieces.push({
+      const startTime = map.offsets[i] + (from - r.start);
+      const piece: Clip = {
         ...c,
         id: hits.length === 1 ? c.id : `${c.id}-p${n + 1}`,
-        startTime: map.offsets[i] + (from - r.start),
+        startTime,
         trimStart: c.trimStart + cutLeft * speed,
         trimEnd: c.trimEnd + cutRight * speed,
-        ...(whole ? {} : { keyframes: (c.keyframes ?? []).map((k) => ({ ...k, time: k.time - cutLeft })).filter((k) => k.time >= 0) }),
+        ...(whole ? {} : { keyframes: (c.keyframes ?? []).map((k) => ({ ...k, time: k.time - cutLeft })).filter((k) => k.time >= -1e-6 && k.time <= to - from + 1e-6) }),
         ...(hits.length === 1 ? {} : { linkedClipIds: undefined }),
-      });
+      };
+      // Captions are in absolute timeline time, the rest is relative to the clip's first frame: both break when a clip is cut or moved.
+      pieces.push(whole && startTime === c.startTime ? piece : clearTimedData(piece));
     });
   }
   const ids = new Set(pieces.map((p) => p.id));
@@ -105,7 +123,7 @@ export function trimTimelineToRanges(tl: Timeline, overlays: OverlayClip[], rang
     markers: (tl.markers ?? []).filter((m) => ranges.some((r) => m.time >= r.start && m.time <= r.end)).map((m) => ({ ...m, time: map.forward(m.time) })),
     range: { in: null, out: null },
   };
-  const moved = overlays.flatMap((o) => {
+  const moved = !remapOverlays ? overlayList : overlayList.flatMap((o) => {
     if (o.type === 'list-builder') return [o]; // the registration gate takes no video time
     const start = map.forward(o.start);
     const end = map.backward(o.end);
@@ -123,8 +141,8 @@ export function createCtaCard(label: string, timelineSeconds: number): OverlayCl
   const head = createOverlay('overlay-text', start, timelineSeconds);
   const fit = (o: OverlayClip, name: string, addon: Record<string, unknown>): OverlayClip => ({ ...o, name, start, end, addon: { ...((o.addon as Record<string, unknown>) ?? {}), ...addon } });
   return [
-    fit(bg, 'Follow-up call to action background', { background: '#07090d', styles: 'background: linear-gradient(160deg, #07090d 0%, #10202a 60%, #0b3440 100%);', opacity: 100 }),
-    fit(head, 'Follow-up call to action', {
+    fit(bg, `${CTA_CARD_PREFIX} background`, { background: '#07090d', styles: 'background: linear-gradient(160deg, #07090d 0%, #10202a 60%, #0b3440 100%);', opacity: 100 }),
+    fit(head, CTA_CARD_PREFIX, {
       text: label, geometry: { left: 10, top: 36, width: 80, height: 28 }, position: 'custom', alignment: 'center', fontSize: 9, fontColor: '#FFFFFF',
       fontDecorations: { bold: true, italics: false, responsive: true }, rotation: 0, opacity: 100,
     }),
@@ -132,25 +150,35 @@ export function createCtaCard(label: string, timelineSeconds: number): OverlayCl
 }
 
 export interface BriefResult { timeline: Timeline; overlays: OverlayClip[]; trimmed: boolean; ctaAdded: boolean }
+export interface BriefOptions { /** false when the project has other timelines: overlays are shared by all of them, so they are left alone and no card is added */ ownsOverlays?: boolean }
 
-/** Apply the brief to one timeline of a copied project. Never throws for a brief it cannot use: it just does less. */
-export function applyBriefToTimeline(tl: Timeline, overlays: OverlayClip[], brief: FollowupBrief, interestMap: unknown): BriefResult {
-  let timeline = tl;
-  let out = overlays;
-  let trimmed = false;
-  const ranges = rangesForInterest(interestMap, brief.interest, tl.duration);
-  const kept = ranges.reduce((s, r) => s + r.end - r.start, 0);
-  if (ranges.length && kept >= MIN_KEPT_SECONDS) {
-    ({ timeline, overlays: out } = trimTimelineToRanges(tl, overlays, ranges));
-    trimmed = true;
+/** Apply the brief to one timeline of a copied project. Never throws: a brief or a saved project it cannot use just gets the plain copy. */
+export function applyBriefToTimeline(tl: Timeline, overlays: OverlayClip[], brief: FollowupBrief, interestMap: unknown, opts: BriefOptions = {}): BriefResult {
+  const ownsOverlays = opts.ownsOverlays !== false;
+  const plain: BriefResult = { timeline: tl, overlays, trimmed: false, ctaAdded: false };
+  try {
+    if (!Array.isArray(tl.clips) || !tl.clips.every(clipIsSound) || !finite(tl.duration)) return plain;
+    let timeline = tl;
+    // A follow-up made from a follow-up already carries the earlier card and marker: replace them, never stack them.
+    let out = ownsOverlays && Array.isArray(overlays) ? overlays.filter((o) => !String(o.name ?? '').startsWith(CTA_CARD_PREFIX)) : overlays;
+    timeline = { ...timeline, markers: (timeline.markers ?? []).filter((m) => !String(m.id).startsWith(BRIEF_MARKER_PREFIX)) };
+    let trimmed = false;
+    const ranges = rangesForInterest(interestMap, brief.interest, tl.duration);
+    const kept = ranges.reduce((s, r) => s + r.end - r.start, 0);
+    if (ranges.length && kept >= MIN_KEPT_SECONDS) {
+      ({ timeline, overlays: out } = trimTimelineToRanges(timeline, out, ranges, ownsOverlays));
+      trimmed = true;
+    }
+    let ctaAdded = false;
+    const label = ctaLabelFor(brief.ctaPurpose);
+    if (ownsOverlays && label && timeline.duration > 0) { out = [...out, ...createCtaCard(label, timeline.duration)]; ctaAdded = true; }
+    const note = [brief.interest && `Follow-up: ${brief.interest}`, brief.suggestedMessage].filter(Boolean).join(' - ');
+    if (note) {
+      const marker: TimelineMarker = { id: `${BRIEF_MARKER_PREFIX}${Date.now().toString(36)}`, time: 0, color: '#22d3ee', label: String(note).slice(0, 300) };
+      timeline = { ...timeline, markers: [marker, ...(timeline.markers ?? [])] };
+    }
+    return { timeline, overlays: out, trimmed, ctaAdded };
+  } catch {
+    return plain;
   }
-  let ctaAdded = false;
-  const label = ctaLabelFor(brief.ctaPurpose);
-  if (label && timeline.duration > 0) { out = [...out, ...createCtaCard(label, timeline.duration)]; ctaAdded = true; }
-  const note = [brief.interest && `Follow-up: ${brief.interest}`, brief.suggestedMessage].filter(Boolean).join(' - ');
-  if (note) {
-    const marker: TimelineMarker = { id: `brief-${Date.now().toString(36)}`, time: 0, color: '#22d3ee', label: String(note).slice(0, 300) };
-    timeline = { ...timeline, markers: [marker, ...(timeline.markers ?? [])] };
-  }
-  return { timeline, overlays: out, trimmed, ctaAdded };
 }

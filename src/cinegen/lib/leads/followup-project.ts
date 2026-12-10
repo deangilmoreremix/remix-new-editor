@@ -19,7 +19,7 @@ function applyBrief(state: SavedProject, timelineId: string, original: OriginalR
   const list = state.timelines ?? [];
   const at = list.findIndex((t) => t.id === timelineId);
   if (at < 0 || !Array.isArray(list[at].clips)) return;
-  const done = applyBriefToTimeline(list[at] as unknown as Timeline, (state.overlays ?? []) as OverlayClip[], followup, original.settings?.interestMap);
+  const done = applyBriefToTimeline(list[at] as unknown as Timeline, (Array.isArray(state.overlays) ? state.overlays : []) as OverlayClip[], followup, original.settings?.interestMap, { ownsOverlays: list.length === 1 });
   list[at] = done.timeline as unknown as Record<string, unknown>;
   state.overlays = done.overlays;
 }

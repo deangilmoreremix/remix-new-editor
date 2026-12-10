@@ -52,6 +52,13 @@ describe('Retarget requested when it cannot open yet', () => {
     expect(screen.getByTestId('retarget-needs-publish')).toHaveTextContent(/needs an account/);
   });
 
+  it('a link failure on a published video is not reported as "publish first"', () => {
+    pubState.current = { signedIn: true, guest: false, loaded: true, info: { published: true }, id: 'vid-1', title: 'My video' };
+    requestRetarget();
+    render(<AnalyticsTab />);
+    expect(screen.queryByTestId('retarget-needs-publish')).not.toBeInTheDocument();
+  });
+
   it('opening Analytics without pressing Retarget shows no such note', () => {
     pubState.current = { signedIn: true, guest: false, loaded: true, info: null, id: null, title: 'My video' };
     render(<AnalyticsTab />);

@@ -99,3 +99,50 @@ describe('applyBriefToTimeline', () => {
     expect(tl.markers).toHaveLength(2);
   });
 });
+
+describe('review hardening', () => {
+  it('drops keyframes that belonged to the removed tail of a cut clip', () => {
+    const kf = (time: number) => ({ time, property: 'opacity' as const, value: 1 });
+    const tl = { ...timeline(), clips: [clip('v', 'tv', 0, 30, { keyframes: [kf(2), kf(12), kf(25)] })] as never };
+    const { timeline: t } = trimTimelineToRanges(tl, [], [{ start: 10, end: 20 }]);
+    expect(t.clips[0].keyframes.map((k) => k.time)).toEqual([2]); // 12 - 10; 2 is before the cut and 25 is after it
+  });
+  it('clears captions, animation and effect keys on clips that are cut or moved', () => {
+    const tl = { ...timeline(), clips: [clip('v', 'tv', 0, 30, { captions: { words: [1] }, anim: { x: 1 }, fx: [{ id: 'f', props: {}, keys: { a: [] } }] })] as never };
+    const { timeline: t } = trimTimelineToRanges(tl, [], [{ start: 10, end: 20 }]);
+    expect(t.clips[0].captions).toBeUndefined();
+    expect(t.clips[0].anim).toBeUndefined();
+    expect(t.clips[0].fx?.[0].keys).toBeUndefined();
+    expect(t.clips[0].fx?.[0].props).toEqual({});
+  });
+  it('keeps the untouched clip as it was when nothing is cut or moved', () => {
+    const tl = { ...timeline(), clips: [clip('v', 'tv', 0, 30, { captions: { words: [1] } })] as never };
+    const { timeline: t } = trimTimelineToRanges(tl, [], [{ start: 0, end: 30 }]);
+    expect(t.clips[0].captions).toEqual({ words: [1] });
+  });
+  it('returns the plain copy instead of an empty timeline when a clip is malformed', () => {
+    const tl = { ...timeline(), clips: [clip('v', 'tv', Number.NaN, 30)] as never };
+    const r = applyBriefToTimeline(tl, [], brief(), map);
+    expect(r.trimmed).toBe(false);
+    expect(r.timeline).toBe(tl);
+    expect(r.ctaAdded).toBe(false);
+  });
+  it('never throws on saved state it cannot read', () => {
+    expect(() => applyBriefToTimeline(timeline(), 'oops' as never, brief(), map)).not.toThrow();
+    expect(() => applyBriefToTimeline({ ...timeline(), clips: [null] as never }, [], brief(), map)).not.toThrow();
+  });
+  it('leaves shared overlays alone, and adds no card, when the project has other timelines', () => {
+    const shared = [{ id: 'o', type: 'overlay-text', name: 'o', start: 22, end: 28 }] as OverlayClip[];
+    const r = applyBriefToTimeline(timeline(), shared, brief(), map, { ownsOverlays: false });
+    expect(r.trimmed).toBe(true);
+    expect(r.overlays).toBe(shared);
+    expect(r.ctaAdded).toBe(false);
+  });
+  it('replaces an earlier card and marker instead of stacking them', () => {
+    const first = applyBriefToTimeline(timeline(), [], brief(), map);
+    const again = applyBriefToTimeline(first.timeline, first.overlays, brief(), []);
+    expect(again.overlays.filter((o) => o.name === 'Follow-up call to action')).toHaveLength(1);
+    expect(again.timeline.markers.filter((m) => m.id.startsWith('brief-'))).toHaveLength(1);
+  });
+});
+function brief() { return { interest: 'Pricing', suggestedMessage: 'Explain pricing.', ctaPurpose: 'request_quote' }; }

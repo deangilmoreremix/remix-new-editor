@@ -181,7 +181,7 @@ export function AnalyticsTab() {
   );
 
   // Retarget only opens for a signed-in viewer's published video. Otherwise say so, so the click is never a dead end.
-  const retargetBlocked = retargetAsked && (pub.guest || !pub.signedIn || (pub.loaded && (!pub.info || linked === 'unavailable')));
+  const retargetBlocked = retargetAsked && view === 'retarget' && (pub.guest || !pub.signedIn || (pub.loaded && !pub.info));
   const retargetNote = pub.guest || !pub.signedIn
     ? 'Retarget needs an account and a published video. Sign in, publish this video, then open Retarget again.'
     : 'Retarget needs a published video. Publish this video first, then open Retarget again.';
