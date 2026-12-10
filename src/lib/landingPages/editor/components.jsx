@@ -437,10 +437,12 @@ export function Footer({ text, links, logo, logoAlt, social }) {
   );
 }
 
-export function TextBlock({ eyebrow, title, text, align = 'center' }) {
+export function TextBlock({ eyebrow, title, text, align = 'center', anchor: anchorName }) {
   const t = useTokens();
+  // A menu link such as #services scrolls here. Only a plain name is used as an id, so a saved page cannot inject markup.
+  const sectionId = /^[a-z0-9_-]{1,40}$/i.test(String(anchorName || '').trim()) ? String(anchorName).trim() : undefined;
   return (
-    <section className={`pk-textblock pk-textblock--${align}`}>
+    <section className={`pk-textblock pk-textblock--${align}`} id={sectionId}>
       {eyebrow ? <span className="pk-eyebrow-plain">{t(eyebrow)}</span> : null}
       {title ? <AccentText as="h2" className="pk-h2" text={title} /> : null}
       {text ? <p className="pk-lede">{t(text)}</p> : null}
