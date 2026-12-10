@@ -40,8 +40,9 @@ function releaseVideo(video) {
   if (index !== -1) activeVideos.splice(index, 1);
 }
 
+/** Starts playback and returns the play() promise (or undefined) so a caller can react to a refused start. */
 function requestPlayback(video) {
-  if (!video || video.dataset.mmxFailed === 'true') return;
+  if (!video || video.dataset.mmxFailed === 'true') return undefined;
 
   if (!activeVideos.includes(video)) {
     while (activeVideos.length >= MAX_CONCURRENT_PLAYBACK) {
@@ -65,6 +66,7 @@ function requestPlayback(video) {
       releaseVideo(video);
     });
   }
+  return attempt;
 }
 
 function pausePlayback(video) {
@@ -128,12 +130,20 @@ function setFrameSound(frame, on) {
   const state = frameState.get(frame);
   if (!state) return false;
   if (on) {
+    // A clip that failed to load is not retried (the poster stays), so there is nothing to play with sound.
+    if (state.failed) return false;
     if (soundingFrame && soundingFrame !== frame) setFrameSound(soundingFrame, false);
     ensureVideo(frame, state);
     if (!state.video) return false;
     state.video.muted = false;
     soundingFrame = frame;
-    requestPlayback(state.video);
+    // If the browser refuses to start the clip, do not leave it marked as sounding with a "Mute" button and no audio.
+    const attempt = requestPlayback(state.video);
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(() => {
+        if (soundingFrame === frame) setFrameSound(frame, false);
+      });
+    }
   } else {
     if (state.video) state.video.muted = true;
     if (soundingFrame === frame) soundingFrame = null;

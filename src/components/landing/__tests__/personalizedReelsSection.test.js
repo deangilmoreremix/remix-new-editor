@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PersonalizedReelsSection } from '../sections/PersonalizedReelsSection.jsx';
@@ -91,6 +91,43 @@ describe('Personalized reels landing section', () => {
     expect(firstButton.getAttribute('aria-pressed')).toBe('false');
     expect(second.querySelector('video').muted).toBe(false);
     expect(secondButton.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('the speaker goes back to off when the browser refuses to start the clip', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('blocked'));
+    try {
+      const s = PersonalizedReelsSection();
+      document.body.appendChild(s);
+      const card = s.querySelector('article[data-reel]');
+      const button = card.querySelector('[data-sound-toggle]');
+      button.click();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(card.querySelector('video').muted).toBe(true);
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+      // The refused card no longer holds the sound, so the next card can take it.
+      const next = s.querySelectorAll('article[data-reel]')[1];
+      play.mockRestore();
+      next.querySelector('[data-sound-toggle]').click();
+      expect(next.querySelector('video').muted).toBe(false);
+    } finally {
+      play.mockRestore();
+    }
+  });
+
+  it('the speaker goes back to off when the clip fails to load', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const card = s.querySelector('article[data-reel]');
+    const button = card.querySelector('[data-sound-toggle]');
+    button.click();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    card.querySelector('video').dispatchEvent(new Event('error'));
+    expect(card.querySelector('video')).toBeNull();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    // A card whose clip failed has nothing to play, so the speaker stays off.
+    button.click();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
   });
 
   it('puts the feature chips in a closed dropdown on every card', () => {
