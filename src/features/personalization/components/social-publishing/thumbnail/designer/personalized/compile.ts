@@ -285,12 +285,15 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
  * frame (Outlook on Windows) still show the whole personalized message. Motion is subtle: the play button
  * pulses, the presenter bobs, the website drifts, the greeting underline sweeps.
  */
-export function animationFrames(c: Compiled, count: number): DesignProject[] {
+export function animationFrames(c: Compiled, count: number, opts: { backgrounds?: string[]; kind?: AnimationKind } = {}): DesignProject[] {
   const n = Math.max(2, Math.min(60, Math.round(count)))
-  const kind = c.animation ?? 'play-pulse'
+  const kind = opts.kind ?? c.animation ?? 'play-pulse'
+  const bgs = opts.backgrounds?.filter(Boolean) ?? []
   return Array.from({ length: n }, (_, i) => {
     const phase = (1 - Math.cos((2 * Math.PI * i) / n)) / 2 // 0 at the first frame, 1 mid-loop, back to 0
-    return { ...c.project, layers: c.project.layers.map((l) => {
+    // With video frames, each GIF frame shows the next picture from the video; frame 0 is the first one (and is the static fallback).
+    const background = bgs.length ? { ...c.project.background, mode: 'image' as const, imageSrc: bgs[Math.min(bgs.length - 1, Math.floor((i / n) * bgs.length))] } : c.project.background
+    return { ...c.project, background, layers: c.project.layers.map((l) => {
       if (c.playLayers.includes(l.id)) {
         const k = 1 + 0.12 * phase
         return { ...l, x: l.x - (l.w * (k - 1)) / 2, y: l.y - (l.h * (k - 1)) / 2, w: l.w * k, h: l.h * k, ...(l.kind === 'text' ? { fontSize: (l as TextLayer).fontSize * k } : {}) } as Layer
@@ -304,3 +307,11 @@ export function animationFrames(c: Compiled, count: number): DesignProject[] {
 }
 
 export { fontString }
+
+/** A Compiled-like wrapper for any design (not only a template) so it can be animated: the play button pulses. */
+export function compiledFromProject(project: DesignProject, animation: AnimationKind | null = 'play-pulse'): Compiled {
+  const playLayers = project.layers.filter((l) => l.name === 'Play button' || l.name === 'Play icon').map((l) => l.id)
+  const slotLayers: Compiled['slotLayers'] = {}
+  for (const l of project.layers) if (l.kind === 'image') { if (l.role === 'subject' && !slotLayers.presenter) slotLayers.presenter = l.id; if (l.role === 'screenshot' && !slotLayers.screenshot) slotLayers.screenshot = l.id }
+  return { project, text: { headline: '', subtitle: '', badge: '' }, used: [], missing: [], animation, slotLayers, playLayers }
+}

@@ -304,12 +304,12 @@ export function _setGifWorker(client) { gifWorker = client; }
  * `maxBytes` it is made again at 8 frames a second, then with 128 colours, so email apps can show it.
  * Runs in a worker where possible, else here; `signal` stops it.
  */
-export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes = GIF_MAX_BYTES, signal } = {}) {
+export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes = GIF_MAX_BYTES, signal, colors = 256 } = {}) {
   const client = await gifClient();
   if (client) {
     try {
       // Frames are copied (not transferred) so the inline fallback below still has them.
-      const bytes = await client.run('gif', { frames, width, height, fps, maxBytes }, { signal });
+      const bytes = await client.run('gif', { frames, width, height, fps, maxBytes, colors }, { signal });
       return new Blob([bytes], { type: 'image/gif' });
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
@@ -317,7 +317,7 @@ export async function encodeGif(frames, width, height, fps = GIF_FPS, { maxBytes
     }
   }
   const { encodeGifBytes } = await import('./gifEncode.js');
-  const bytes = await encodeGifBytes(frames, width, height, fps, { maxBytes });
+  const bytes = await encodeGifBytes(frames, width, height, fps, { maxBytes, colors });
   return new Blob([bytes], { type: 'image/gif' });
 }
 

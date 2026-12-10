@@ -21,6 +21,8 @@ import BackgroundControls from './BackgroundControls';
 import EditRegionPanel from './EditRegionPanel';
 import PersonalizePanel from './PersonalizePanel';
 import QualityPanel from './QualityPanel';
+import ExportPanel from './ExportPanel';
+import { compileThumbnail, sameShape, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
 import type { ThumbData } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
 import type { DesignerGraphic } from '../ThumbnailExtras';
@@ -62,7 +64,7 @@ type Tab = 'layers' | 'personalize' | 'background' | 'checks';
 const SHAPES: { shape: ShapeType; label: string }[] = [
   { shape: 'arrow', label: 'Arrow' }, { shape: 'circle', label: 'Circle' }, { shape: 'badge', label: 'Badge' }, { shape: 'rect', label: 'Box' }, { shape: 'divider', label: 'Divider' },
 ];
-const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }];
+const FORMATS: { value: ExportFormat; label: string }[] = [{ value: 'image/png', label: 'PNG' }, { value: 'image/jpeg', label: 'JPEG' }, { value: 'image/webp', label: 'WebP' }];
 const HISTORY_LIMIT = 60;
 
 const addBtn = 'flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[11px] font-medium text-white/70 transition-colors hover:bg-white/10';
@@ -126,6 +128,17 @@ export default function ThumbnailDesigner({ personalization, initialProject, bac
   const [format, setFormat] = useState<ExportFormat>('image/png');
   const [exporting, setExporting] = useState(false);
   const [exported, setExported] = useState<string | null>(null);
+  // The template, contact values and picture sizes of the last applied template: lets a new shape be laid out again properly.
+  const applied = useRef<{ template: ThumbTemplate; data: ThumbData; sizes: Record<string, { w: number; h: number }> } | null>(null);
+  const resizeTo = useCallback((f: { width: number; height: number }) => {
+    const cur = projectRef.current;
+    if (f.width === cur.width && f.height === cur.height) return;
+    if (applied.current && !sameShape(f, cur)) {
+      const a = applied.current;
+      commit(compileThumbnail(a.template, a.data, { width: f.width, height: f.height, measure, assetSizes: a.sizes }).project);
+    } else commit(scaleProject(cur, f.width));
+    setSelectedId(null);
+  }, [commit, measure]);
   const pending = useRef(new Set<string>());
   const mounted = useRef(true);
   useEffect(() => {
@@ -404,7 +417,7 @@ export default function ThumbnailDesigner({ personalization, initialProject, bac
 
           {tab === 'personalize' && (
             <div role="tabpanel" id="designer-panel-personalize" aria-labelledby="designer-tab-personalize">
-              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
+              <PersonalizePanel width={project.width} height={project.height} measure={measure} initialData={personalization} onApply={(next, info) => { applied.current = { template: info.template, data: info.data, sizes: info.sizes }; commit(next); setSelectedId(null); setMessage(`${info.template.name} applied: every part is still editable in Layers.`); }} />
             </div>
           )}
           {tab === 'layers' && (
@@ -443,6 +456,7 @@ export default function ThumbnailDesigner({ personalization, initialProject, bac
       </div>
       </div>
 
+      <ExportPanel project={project} assets={assets} canRelayout={!!applied.current} onResize={resizeTo} defaultAnimation={applied.current?.template.animation ?? null} />
       <div className="flex flex-wrap items-end gap-4 rounded-xl p-3" style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)' }} data-testid="designer-export">
         <PhonePreview project={project} assets={assets} />
         <div className="min-w-[200px] flex-1 space-y-2">

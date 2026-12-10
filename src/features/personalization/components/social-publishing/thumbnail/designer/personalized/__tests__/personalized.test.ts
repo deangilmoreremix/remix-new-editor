@@ -253,3 +253,20 @@ describe('email GIF budget', () => {
     expect(no.fits).toBe(false); expect(no.attempts).toBe(degradeSteps().length)
   })
 })
+
+import { scaleProject, sameShape } from '..'
+describe('resize', () => {
+  it('scales a design uniformly and keeps text inside its boxes', () => {
+    const c = compileThumbnail(TEMPLATES[0], real({ businessName: 'Acme Dental' }), { width: 1280, height: 720, measure })
+    const s = scaleProject(c.project, 600)
+    expect([s.width, s.height]).toEqual([600, 338])
+    expect(sameShape(s, c.project)).toBe(true)
+    for (const l of s.layers) if (l.kind === 'text') expect(textLayout(l, measure).height).toBeLessThanOrEqual(l.h + 2)
+  })
+  it('relays out for a different shape instead of stretching', () => {
+    const wide = compileThumbnail(TEMPLATES[0], real(), { width: 1280, height: 720, measure })
+    const tall = compileThumbnail(TEMPLATES[0], real(), { width: 1080, height: 1920, measure })
+    expect(sameShape(wide.project, tall.project)).toBe(false)
+    expect(tall.project.height).toBe(1920)
+  })
+})
