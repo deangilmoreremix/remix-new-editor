@@ -145,4 +145,27 @@ describe('review hardening', () => {
     expect(again.timeline.markers.filter((m) => m.id.startsWith('brief-'))).toHaveLength(1);
   });
 });
+describe('round 2 review', () => {
+  it('clears transform keys/path and fades on a cut clip, keeping the static position', () => {
+    const tl = { ...timeline(), clips: [clip('v', 'tv', 0, 30, { fadeIn: 1, fadeOut: 1, transform: { x: 5, y: 0, scale: 1, rotation: 0, keys: [{ t: 1 }], path: [{ t: 1 }] } })] as never };
+    const { timeline: t } = trimTimelineToRanges(tl, [], [{ start: 10, end: 20 }]);
+    expect(t.clips[0].fadeIn).toBeUndefined();
+    expect(t.clips[0].fadeOut).toBeUndefined();
+    expect(t.clips[0].transform).toMatchObject({ x: 5, scale: 1 });
+    expect((t.clips[0].transform as { keys?: unknown }).keys).toBeUndefined();
+    expect((t.clips[0].transform as { path?: unknown }).path).toBeUndefined();
+  });
+  it('treats a missing speed and trims as 1 and 0 instead of dropping the brief', () => {
+    const bare = { id: 'v', assetId: 'a', trackId: 'tv', name: 'v', startTime: 0, duration: 30 };
+    const tl = { ...timeline(), clips: [bare] as never };
+    const r = applyBriefToTimeline(tl, [], brief(), map);
+    expect(r.trimmed).toBe(true);
+    expect(r.ctaAdded).toBe(true);
+    expect(r.timeline.clips[0]).toMatchObject({ startTime: 0, trimStart: 10, trimEnd: 10, speed: 1 });
+  });
+  it('still bails on a present-but-broken speed', () => {
+    const tl = { ...timeline(), clips: [clip('v', 'tv', 0, 30, { speed: Number.NaN })] as never };
+    expect(applyBriefToTimeline(tl, [], brief(), map).trimmed).toBe(false);
+  });
+});
 function brief() { return { interest: 'Pricing', suggestedMessage: 'Explain pricing.', ctaPurpose: 'request_quote' }; }

@@ -48,12 +48,18 @@ export function rangesForInterest(interestMap: unknown, interest: unknown, durat
 }
 
 const finite = (...n: unknown[]) => n.every((x) => typeof x === 'number' && Number.isFinite(x));
-const clipIsSound = (c: Clip | null | undefined): c is Clip => !!c && finite(c.startTime, c.duration, c.trimStart, c.trimEnd, c.speed) && c.speed > 0;
+const orDefault = (v: unknown, d: number) => (v === undefined || v === null ? d : v);
+/** A missing speed or trim is its default (1, 0), as everywhere else in the editor; only a present-but-broken value makes a clip unusable. */
+const clipIsSound = (c: Clip | null | undefined): c is Clip =>
+  !!c && finite(c.startTime, c.duration, orDefault(c.speed, 1), orDefault(c.trimStart, 0), orDefault(c.trimEnd, 0)) && (orDefault(c.speed, 1) as number) > 0;
+const withDefaults = (c: Clip): Clip => ({ ...c, speed: orDefault(c.speed, 1) as number, trimStart: orDefault(c.trimStart, 0) as number, trimEnd: orDefault(c.trimEnd, 0) as number });
 const CLIP_TIMED_FIELDS = ['anim', 'zoom', 'speedCurve'] as const;
 
 /** Clip-relative or absolute-time data that no longer lines up once a clip is cut or moved: dropped rather than left to play at the wrong moment. */
 function clearTimedData(p: Clip): Clip {
-  const out: Clip = { ...p, captions: undefined };
+  // fadeIn/fadeOut would repeat at every piece boundary; transform keys and the tracked path are clip-relative seconds.
+  const out: Clip = { ...p, captions: undefined, fadeIn: undefined, fadeOut: undefined };
+  if (out.transform) out.transform = { ...out.transform, keys: undefined, path: undefined } as typeof out.transform;
   for (const k of CLIP_TIMED_FIELDS) (out as unknown as Record<string, unknown>)[k] = undefined;
   if (out.fx) out.fx = out.fx.map((f) => ({ ...f, keys: undefined }));
   return out;
@@ -87,7 +93,7 @@ export function trimTimelineToRanges(tl: Timeline, overlays: OverlayClip[], rang
   const map = compactor(ranges);
   const pieces: Clip[] = [];
   const overlayList = Array.isArray(overlays) ? overlays : [];
-  for (const c of tl.clips) {
+  for (const c of tl.clips.map(withDefaults)) {
     const cStart = c.startTime;
     const cEnd = c.startTime + effective(c);
     const speed = c.speed || 1;
