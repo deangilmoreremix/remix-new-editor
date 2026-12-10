@@ -38,3 +38,16 @@ export function applyStudioFocus(page) {
   const wantShown = !readFullScreenPreference();
   if (('studioChrome' in el.dataset) !== wantShown) syncChrome(!wantShown);
 }
+
+/**
+ * Shows the app chrome for a while without changing the saved choice (guided tours point at the top bar and
+ * side menu). Returns a function that puts full screen back if it is still wanted.
+ */
+export function showChromeTemporarily() {
+  const el = root();
+  if (!el || el.dataset.studioFocus !== 'on' || 'studioChrome' in el.dataset) return () => {};
+  syncChrome(false);
+  return () => {
+    if (el.dataset.studioFocus === 'on' && readFullScreenPreference()) syncChrome(true);
+  };
+}
