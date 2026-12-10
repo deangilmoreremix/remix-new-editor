@@ -5,7 +5,7 @@ import { Download, Loader2, Mail } from 'lucide-react';
 import type { DesignProject } from './model';
 import type { RenderAssets } from './render';
 import { chip, inputStyle } from './designerUi';
-import { OUTPUT_FORMATS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, sameShape, type AnimationKind, type GifExportResult, type OutputFormat } from './personalized';
+import { OUTPUT_FORMATS, EMAIL_GIF_DEFAULT, EMAIL_GIF_MAX_BYTES, browserDeps, compiledFromProject, exportGif, recordExport, sameShape, type AnimationKind, type GifExportResult, type OutputFormat } from './personalized';
 
 const ANIMS: { id: AnimationKind; label: string }[] = [
   { id: 'play-pulse', label: 'Pulsing play button' }, { id: 'presenter-bob', label: 'Moving presenter' }, { id: 'website-pan', label: 'Drifting website' }, { id: 'greeting-sweep', label: 'Greeting fade' },
@@ -26,7 +26,8 @@ export interface ExportPanelProps {
   onGif?: (r: GifExportResult) => void;
 }
 
-function download(blob: Blob, name: string) {
+function download(blob: Blob, name: string, meta?: { kind: 'gif' | 'still'; width: number; height: number }) {
+  if (meta) void recordExport({ ...meta, bytes: blob.size, label: name })
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -135,8 +136,8 @@ export default function ExportPanel({ project, assets, canRelayout, onResize, vi
               <p className={`text-[10px] ${result.fits ? 'text-emerald-300' : 'text-amber-200'}`}>{result.settings.width}×{result.settings.height}, {result.frames} frames at {result.settings.fps} fps, {result.settings.colors} colours, {mb(result.bytes)}. {result.fits ? `Fits the ${mb(result.maxBytes)} limit.` : `Over the ${mb(result.maxBytes)} limit even at the smallest settings: shorten it or raise the limit.`}</p>
               {result.reduced.length > 0 && <p className="text-[10px] text-white/50">Made smaller to fit: {result.reduced.join(', ')}.</p>}
               <div className="flex flex-wrap gap-1.5">
-                <button type="button" onClick={() => download(result.gif, `thumbnail-${Date.now()}.gif`)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />GIF</button>
-                <button type="button" onClick={() => download(result.still, `thumbnail-still-${Date.now()}.jpg`)} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />Still JPEG (for email apps that don&rsquo;t animate)</button>
+                <button type="button" onClick={() => download(result.gif, `thumbnail-${Date.now()}.gif`, { kind: 'gif', width: result.settings.width, height: Math.round(result.settings.width * project.height / project.width) })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />GIF</button>
+                <button type="button" onClick={() => download(result.still, `thumbnail-still-${Date.now()}.jpg`, { kind: 'still', width: result.settings.width, height: Math.round(result.settings.width * project.height / project.width) })} className="flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] text-white/80 hover:bg-white/10" style={chip(false)}><Download size={11} />Still JPEG (for email apps that don&rsquo;t animate)</button>
               </div>
             </div>
           )}

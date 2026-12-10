@@ -39,6 +39,9 @@ The same project is previewed, edited (Layers tab) and exported, so preview and 
 
 - **Social Publishing Thumbnail Designer**: Personalize tab (30 templates, search, categories, rule-based suggestions, picture uploads, landing-link QR code, brand font upload), Video frames tab (12-30 sampled frames, best six, rejects dark/blurry/flat/duplicate, face framing when a detector is available, manual scrubber), Layers (play button size and style), Checks (0-100 design-quality score, not a click predictor), Export (8 sizes plus custom, PNG/JPEG/WebP, email-ready animated GIF with size limit, auto-reduce, still JPEG fallback, real video frames moving behind the design).
 - **Video Outreach Studio**: the existing thumbnail designer has a Look selector (classic or one of the 30 templates) that drives both the live preview and every prospect's rendered still or GIF; Compare two looks (fixed split by contact id, counts and sample size, no predicted rates); bulk actions keep going past a failed prospect, Retry failed, Make the missing, Download all thumbnails (.zip); thumbnail file names are random.
+- **Pictures in the designer**: frame shape (square, rounded, circle), drop shadow, border, and brightness, contrast, saturation and blur sliders, all drawn by the same renderer for preview and export.
+- **Export history**: the last 50 GIF and still downloads are listed by size and time in this browser's IndexedDB (metadata only, memory fallback); it is per browser, not a server record.
+- **Email and landing page**: the copied linked picture now has per-contact alt text, and updating a landing page refreshes its cover picture when a new still exists.
 - Reused, not rebuilt: the Canvas renderer, `gifenc` worker encoder, `tokenSchema` resolver, the MediaPipe cutout tool, `zipStore`, the email/ShareModal builders, landing pages and per-contact engagement stats.
 
 ## Measured in real Chromium (headless, this container)
@@ -51,6 +54,20 @@ The same project is previewed, edited (Layers tab) and exported, so preview and 
 | Designer end to end (Playwright): apply template, upload pictures, find frames, create GIF, download GIF and still, resize to square, export PNG | passed, no page errors |
 
 Rendering time only. Uploads, website discovery and hosting are not included and have their own cost.
+
+## Browser support
+
+| Feature | Chromium (tested) | Firefox / Safari / Edge (not tested here) |
+| --- | --- | --- |
+| Canvas rendering, PNG/JPEG export | works | expected to work |
+| WebP export | works | Safari may fall back to PNG |
+| Picture adjustments (`ctx.filter`) | works | skipped where unsupported (Safari) |
+| GIF encoding in a Web Worker | works | falls back to the main thread if no worker |
+| Face detection | native detector or MediaPipe | MediaPipe only; frames ranked without faces if it cannot load |
+| Brand font upload (FontFace) | works | expected to work |
+| EXIF-rotated photos | upright natively (checked) | upright in current releases |
+
+Production build (`vite build`) passes. The wider test run has two failures that also fail on the starting commit.
 
 ## Known limits
 

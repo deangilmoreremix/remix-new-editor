@@ -3153,11 +3153,12 @@ export function OutreachStudio() {
       const client = await ownerClient();
       const title = String(draft.name || '').trim() || pageName();
       const config = { ...tpl.defaultConfig(draft.page.template, { title }), editor: JSON.parse(JSON.stringify(data)) };
+      const poster = draft.campaign.links.find((l) => l.thumbnailUrl && !/\.gif(\?|$)/i.test(l.thumbnailUrl))?.thumbnailUrl || null;
       let row;
       if (existing?.id) {
-        row = await updatePage(client, existing.id, { config, published: true });
+        // A newly made picture refreshes the page's cover; without one the existing cover stays.
+        row = await updatePage(client, existing.id, { config, published: true, ...(poster ? { posterUrl: poster } : {}) });
       } else {
-        const poster = draft.campaign.links.find((l) => l.thumbnailUrl && !/\.gif(\?|$)/i.test(l.thumbnailUrl))?.thumbnailUrl || null;
         row = await createPage(client, {
           title,
           videoUrl: draft.campaign.url,
