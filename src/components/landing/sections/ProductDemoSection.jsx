@@ -1,7 +1,8 @@
 // Product Demo: the full SmartVideo walkthrough reel, click to play with controls.
 // Sits right after the Hook so the pitch is followed straight away by proof.
 import { createDemoPlayer, formatDuration } from '../common/demoPlayer.js';
-import { prefersReducedMotion } from '../common/landingVideo.js';
+import { wireLazyAnchor } from '../common/scrollToLazy.js';
+import PROMOS from '../../../data/promoVideos.json';
 
 const REEL = '/landing-videos/b-feature-reel';
 const REEL_SECONDS = 50;
@@ -25,6 +26,11 @@ export function ProductDemoSection() {
         </p>
       </div>
       <div data-demo-slot class="mx-auto"></div>
+      <div class="mt-14 text-center" data-full-tour>
+        <h3 class="text-2xl md:text-3xl font-black text-white mb-2">Want the <span class="text-cyan-400">full tour?</span></h3>
+        <p class="text-gray-300 max-w-2xl mx-auto mb-6">A ${formatDuration(PROMOS.platform.seconds)} walkthrough of the whole platform, with narration: personalization first, then every studio.</p>
+        <div data-tour-slot class="mx-auto"></div>
+      </div>
       <div class="text-center mt-8">
         <a href="#studio-demos" class="inline-flex items-center gap-2 text-cyan-300 font-semibold hover:text-cyan-200 transition-colors">Want a closer look? Watch a studio tour →</a>
       </div>
@@ -38,21 +44,18 @@ export function ProductDemoSection() {
   });
   section.querySelector('[data-demo-slot]').replaceWith(player);
 
-  // Studio Demos is lazy-loaded, so its #studio-demos target may not exist yet. Scroll to the
-  // section if it is there, otherwise to its placeholder, and again once it has loaded.
-  const toStudioDemos = section.querySelector('a[href="#studio-demos"]');
-  toStudioDemos.addEventListener('click', (e) => {
-    e.preventDefault();
-    const go = () => {
-      const target = document.getElementById('studio-demos') || document.getElementById('section-studio-demos');
-      if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    };
-    go();
-    setTimeout(go, 500);
-    setTimeout(go, 1400);
+  const tourPlayer = createDemoPlayer({
+    label: 'SmartVideo full platform tour with narration',
+    poster: PROMOS.platform.poster,
+    src: PROMOS.platform.src,
+    className: 'rounded-2xl border border-cyan-400/20 shadow-2xl shadow-cyan-400/10',
   });
+  section.querySelector('[data-tour-slot]').replaceWith(tourPlayer);
 
-  section.cleanup = () => player.stop();
+  // Studio Demos is lazy-loaded, so its #studio-demos target may not exist yet.
+  wireLazyAnchor(section.querySelector('a[href="#studio-demos"]'), 'studio-demos', 'studio-demos');
+
+  section.cleanup = () => { player.stop(); tourPlayer.stop(); };
   return section;
 }
 

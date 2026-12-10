@@ -15,6 +15,7 @@ import { fetchPersonalVoice, usesAiVoice } from '../lib/editor/publish/personalV
 import { createHeatmapCapture, singleLeadClipId } from '../lib/editor/publish/heatmapCapture.js';
 import { createInteractivePlayer } from '../lib/editor/publish/interactivePlayer.js';
 import { fillTemplate, calendarEmbedUrl } from '../lib/outreach/draft.js';
+import { buildPageSections } from '../lib/outreach/pageProfile.js';
 import { parseTimestamp, timeFromPointer } from '../lib/playback/playbackCore.js';
 import { activeChapterIndex } from '../lib/playback/chapters.js';
 import { cleanTranscript, clock } from '../lib/outreach/transcript.js';
@@ -196,6 +197,22 @@ export async function mountWatchPage(container, ref, deps = {}) {
     : '';
   const intro = landing && !embed && landing.message ? `<p class="watch-landing-msg">${esc(fill(landing.message))}</p>` : '';
 
+  // What the sender chose to show on this prospect's page (Video Outreach, "On their video page"): their brand colour and logo,
+  // picture galleries, a background and three short texts. buildPageSections checks every value again (https pictures only, a plain
+  // #rrggbb colour, text with no markup); a part with nothing to show is simply left out. Not in the embedded player.
+  const sections = landing && !embed ? buildPageSections(landing.page, linkValues, fill) : null;
+  const pageHead = sections && (sections.logo || sections.intro)
+    ? `${sections.logo ? `<img class="watch-prospect-logo" data-prospect-logo src="${esc(sections.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}${sections.intro ? `<p class="watch-page-intro" data-page-intro>${esc(sections.intro)}</p>` : ''}`
+    : '';
+  const pageBody = sections && (sections.gallery.length || sections.proposal || sections.offer)
+    ? `<section class="watch-page-extra" data-page-extra aria-label="About this offer">
+        ${sections.proposal ? `<div class="watch-page-block"><h2>Proposal</h2><p data-page-proposal>${esc(sections.proposal)}</p></div>` : ''}
+        ${sections.offer ? `<div class="watch-page-block watch-page-offer"><h2>Offer</h2><p data-page-offer>${esc(sections.offer)}</p></div>` : ''}
+        ${sections.gallery.length ? `<div class="watch-gallery" data-page-gallery>${sections.gallery.map((g) => `<figure><img src="${esc(g.src)}" alt="${esc(g.label)}" loading="lazy" referrerpolicy="no-referrer"><figcaption>${esc(g.label)}</figcaption></figure>`).join('')}</div>` : ''}
+      </section>`
+    : '';
+  const pageAccent = sections?.accent ? ` style="--watch-accent:${esc(sections.accent)};--watch-on-accent:${esc(sections.onAccent)}"` : '';
+
   // The transcript (Video Outreach captions), under the video: each line jumps the video to its moment, the line
   // being spoken is highlighted, and translations can be picked. Not in the embedded player.
   const transcript = embed ? null : cleanTranscript(video.project.transcript);
@@ -240,9 +257,10 @@ export async function mountWatchPage(container, ref, deps = {}) {
   container.innerHTML = embed
     ? `<main class="watch">${playerBody}</main>`
     : `<main class="watch">
-      <div class="watch-page">
+      <div class="watch-page${sections?.accent ? ' watch-page--accent' : ''}"${pageAccent}>
         <header class="watch-head">
           ${brandRow}
+          ${pageHead}
           <h1>${esc(heading)}</h1>
           ${intro}
         </header>
@@ -250,6 +268,7 @@ export async function mountWatchPage(container, ref, deps = {}) {
           <div class="watch-main">
             ${playerBody}
             ${landingBody}
+            ${pageBody}
             ${calendarBody}
           </div>
           ${sideBody}
@@ -259,6 +278,8 @@ export async function mountWatchPage(container, ref, deps = {}) {
       </div>
     </main>`;
   const $ = (s) => container.querySelector(s);
+  // The background picture is set from script, not written into the markup, so a picture address can never break out of the style.
+  if (sections?.background) { const pg = $('.watch-page'); if (pg) { pg.classList.add('watch-page--bg'); pg.style.backgroundImage = `url("${String(sections.background).replace(/["\\\r\n()]/g, '')}")`; } }
   const frame = $('[data-frame]');
   const early = captureEarlyPlay(container); // a Play pressed before the player is wired is kept and released below
 

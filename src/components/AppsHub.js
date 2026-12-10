@@ -3,6 +3,9 @@ import { getStudioThumbnail, getHeroThumbnail, createThumbnailImg } from '../lib
 import { NAV_GROUPS } from '../lib/studioRoutes.js';
 import { COLLAB_APPS } from '../lib/collabSuite.js';
 import { getStudioIcon } from '../lib/studioRoutes.js';
+import { FAVORITES_EVENT, getFavorites, toggleFavorite } from '../lib/onboarding/store.js';
+import { toolIds } from '../lib/onboarding/toolCatalog.js';
+import { currentUserId, yourStudios } from '../lib/onboarding/yourStudios.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const CORE_STUDIOS = [
@@ -96,6 +99,7 @@ export function AppsHub() {
 
   const heroSection = document.createElement('div');
   heroSection.className = 'mb-10 animate-fade-in-up flex flex-col items-center text-center';
+  heroSection.dataset.tour = 'apps-hero'; // guided tours (src/lib/tours)
   // Upstream Explore Apps layout: badge pill, large hero, three step cards.
   heroSection.innerHTML = `
     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/10 text-primary text-[11px] font-bold uppercase tracking-wider mb-5">
@@ -133,6 +137,9 @@ export function AppsHub() {
   searchWrapper.appendChild(searchInput);
   inner.appendChild(searchWrapper);
 
+  // "Your studios": what was picked in the onboarding (favorites first, then recommendations). Re-drawn when a star changes.
+  let yourRow = createYourStudiosRow();
+  if (yourRow) inner.appendChild(yourRow);
   const recentRow = createRecentRow();
   if (recentRow) inner.appendChild(recentRow);
 
@@ -150,8 +157,23 @@ export function AppsHub() {
 
   container.appendChild(inner);
 
+  const createdAt = Date.now();
+  const onFavorites = () => {
+    // The router drops this page when you leave it: stop listening once it is no longer on screen.
+    if (!container.isConnected && Date.now() - createdAt > 2000) { window.removeEventListener(FAVORITES_EVENT, onFavorites); return; }
+    const next = createYourStudiosRow();
+    if (yourRow && next) yourRow.replaceWith(next);
+    else if (yourRow) yourRow.remove();
+    else if (next) (recentRow || inner.querySelector('[data-app-section]'))?.before(next);
+    yourRow = next;
+    if (yourRow && searchInput.value.trim()) yourRow.style.display = 'none';
+    syncStars(container);
+  };
+  window.addEventListener(FAVORITES_EVENT, onFavorites);
+
   searchInput.oninput = () => {
     const q = searchInput.value.trim().toLowerCase();
+    if (yourRow) yourRow.style.display = q ? 'none' : ''; // the favorites row is not part of the search
     let total = 0;
     container.querySelectorAll('[data-app-section]').forEach(section => {
       let visible = 0;
@@ -171,6 +193,54 @@ export function AppsHub() {
   };
 
   return container;
+}
+
+const FAVORITABLE = new Set(toolIds()); // the studios that can be starred (the ones the onboarding picker knows)
+
+// The star on a card: add or remove the studio from "Your studios" (a real button; it never opens the card).
+function createStar(studio) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('data-fav-toggle', studio.id);
+  b.className = 'absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full text-white/80 backdrop-blur-md transition-colors hover:text-primary';
+  b.style.background = 'rgba(0,0,0,0.55)';
+  b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  b.dataset.studioName = studio.name;
+  const on = getFavorites(currentUserId()).includes(studio.id);
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + studio.name + (on ? ' from your studios' : ' to your studios'));
+  b.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    toggleFavorite(currentUserId(), studio.id);
+  });
+  b.addEventListener('keydown', (e) => e.stopPropagation()); // Enter/Space on the star must not open the card
+  return b;
+}
+
+function syncStars(root) {
+  const mine = getFavorites(currentUserId());
+  root.querySelectorAll('[data-fav-toggle]').forEach((b) => {
+    const on = mine.includes(b.getAttribute('data-fav-toggle'));
+    const name = b.dataset.studioName || '';
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', (on ? 'Remove ' : 'Add ') + name + (on ? ' from your studios' : ' to your studios'));
+  });
+}
+
+function createYourStudiosRow() {
+  const studios = yourStudios(currentUserId());
+  if (!studios.length) return null;
+  const section = createSection('Your studios', studios.map((st) => ({
+    id: st.id, name: st.name, description: st.description, icon: getStudioIcon(st.id).replace(/width="18" height="18"/, 'width="24" height="24"'),
+    thumbnail: st.image || getStudioThumbnail(st.id) || getHeroThumbnail(st.id),
+    onClick: () => { saveRecent(st.id, st.name); navigate(st.id); },
+  })), true);
+  // Its own marks: not one of the searchable app sections, and its cards are "reco" cards.
+  section.removeAttribute('data-app-section');
+  section.setAttribute('data-your-studios', '');
+  section.querySelectorAll('[data-searchable]').forEach((c) => { c.removeAttribute('data-searchable'); });
+  section.querySelectorAll('[data-studio]').forEach((c) => { c.setAttribute('data-reco-card', c.getAttribute('data-studio')); c.removeAttribute('data-studio'); });
+  return section;
 }
 
 export function createSection(title, items, isStudio = false) {
@@ -198,6 +268,7 @@ export function createSection(title, items, isStudio = false) {
     if (item.id) card.dataset.studio = item.id; // hover help: the studio-level description (components/studio/tooltipLayer.js)
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
+    if (item.id && FAVORITABLE.has(item.id)) { card.classList.add('relative'); card.appendChild(createStar(item)); }
 
     if (item.thumbnail) {
       const heroHeight = isStudio ? 'h-28' : 'h-20';

@@ -10,7 +10,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSignUp, useUser } from '@clerk/react';
-import { clerkErrorMessage, clerkWithTimeout, handleNavClick, clearClerkSession } from './AuthLayout.jsx';
+import { clerkErrorMessage, clerkWithTimeout, handleNavClick, clearClerkSession, AuthLogo, AuthWall } from './AuthLayout.jsx';
 
 export function SignUpPage() {
   const { signUp, errors, fetchStatus } = useSignUp();
@@ -32,7 +32,7 @@ export function SignUpPage() {
       return;
     }
     if (isSignedIn) {
-      window.location.href = '/image';
+      window.location.href = '/#/onboarding';
     }
   }, [userLoaded, isSignedIn, user]);
 
@@ -60,8 +60,8 @@ export function SignUpPage() {
     if (signUp.status === 'complete') {
       await signUp.finalize({
         navigate: async ({ decorateUrl }) => {
-          const url = decorateUrl('/image');
-          window.location.href = url.startsWith('http') ? url : '/image';
+          const url = decorateUrl('/#/onboarding');
+          window.location.href = url.startsWith('http') ? url : '/#/onboarding';
         },
       });
       return;
@@ -95,8 +95,8 @@ export function SignUpPage() {
     if (signUp.status === 'complete') {
       await signUp.finalize({
         navigate: async ({ decorateUrl }) => {
-          const url = decorateUrl('/image');
-          window.location.href = url.startsWith('http') ? url : '/image';
+          const url = decorateUrl('/#/onboarding');
+          window.location.href = url.startsWith('http') ? url : '/#/onboarding';
         },
       });
       return;
@@ -107,12 +107,15 @@ export function SignUpPage() {
 
   return (
     <div
-      className="signup-page min-h-screen bg-[#020205] flex flex-col"
+      className="signup-page relative isolate min-h-screen bg-[#020205] flex flex-col"
       lang={document.documentElement.lang || 'en'}
     >
+      <AuthWall />
       {/* Header */}
       <header className="sticky top-0 z-50 w-full h-16 backdrop-blur-md bg-[#0a0b0f] border-b border-white/10">
         <nav className="grid grid-cols-[1fr_auto_1fr] md:grid-cols-[auto_1fr_auto] pr-4 h-full items-center relative container">
+          <div className="shrink-0 flex items-center gap-3">
+            <AuthLogo />
           <a href="/" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }} className="shrink-0 flex items-center gap-2 transition hover:text-[#22d3ee] active:opacity-60">
             <div className="w-10 h-10 rounded-xl flex items-center justify-center border border-cyan-400/30 bg-cyan-400/10" style={{ boxShadow: '0 0 16px rgba(56,189,248,0.12)' }}>
               <svg width="24" height="24" viewBox="0 0 80 80" fill="none">
@@ -122,6 +125,7 @@ export function SignUpPage() {
             </div>
             <span className="hidden md:block text-lg font-bold text-white">Timeline Editor</span>
           </a>
+          </div>
 
           <div className="hidden md:flex items-center gap-6">
             <a href="/explore" onClick={(e) => handleNavClick(e, 'explore')} className="py-1 px-3 text-[#e4e4e7] font-medium transition hover:text-[#22d3ee] text-sm">Explore</a>

@@ -29,9 +29,9 @@ export function mountPushCard(host, { getClient, pushEnabled = false, onPushPref
       <p class="sv-subtitle">Get an alert on this device even when the site is closed.</p>
       <p class="sv-hint" data-push-status role="status">${esc(note || info.message)}</p>
       ${usable ? `<div class="sv-toolbar-actions" style="justify-content:flex-start;flex-wrap:wrap;gap:8px;margin:8px 0">
-        <button type="button" class="${on ? 'sv-secondary-btn' : 'sv-primary-btn'}" data-push-toggle ${busy ? 'disabled' : ''}>${on ? 'Disable on this device' : 'Enable on this device'}</button>
-        ${on ? `<button type="button" class="sv-secondary-btn" data-push-test ${busy ? 'disabled' : ''}>Send test notification</button>` : ''}</div>` : ''}
-      ${info.state === 'hidden' || info.state === 'unsupported' || info.state === 'no-service-worker' ? '' : `<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="push" ${pref ? 'checked' : ''} ${saving ? 'disabled' : ''}/> Send me push notifications</label>`}`;
+        <button type="button" class="${on ? 'sv-secondary-btn' : 'sv-primary-btn'}" data-help="alerts push toggle" data-push-toggle ${busy ? 'disabled' : ''}>${on ? 'Disable on this device' : 'Enable on this device'}</button>
+        ${on ? `<button type="button" class="sv-secondary-btn" data-help="alerts push test" data-push-test ${busy ? 'disabled' : ''}>Send test notification</button>` : ''}</div>` : ''}
+      ${info.state === 'hidden' || info.state === 'unsupported' || info.state === 'no-service-worker' ? '' : `<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" name="push" data-help="alerts push pref" ${pref ? 'checked' : ''} ${saving ? 'disabled' : ''}/> Send me push notifications</label>`}`;
     card.querySelector('[data-push-toggle]')?.addEventListener('click', onToggle);
     card.querySelector('[data-push-test]')?.addEventListener('click', onTest);
     card.querySelector('[name=push]')?.addEventListener('change', onPref);

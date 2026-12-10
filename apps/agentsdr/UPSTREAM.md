@@ -22,5 +22,11 @@ root install or build. See `docs/AGENTSDR_DEPLOYMENT.md`.
 ## `[host patch]` edits to upstream files
 None. (The schema lag is handled by `beam/post-setup.sql`, not by editing `db/schema.sql`.)
 
+## Restored upstream file
+`src/app/crm/pipeline/page.tsx` (the Funnel page, `/crm/pipeline`) is upstream's page, restored. The repository's root `.gitignore` rule `pipeline/`
+(meant for video-pipeline output) had excluded the folder from the first import, so the sidebar's Funnel link returned a 404. The page is the
+same three lines as `src/app/crm/actions/page.tsx`: `CrmLayout` around `CrmPipelineClient`. The root `.gitignore` now has
+`!apps/agentsdr/src/app/crm/pipeline/`. A test (`src/test/agentsdr-funnel-page.test.js`) fails if the page goes missing or is ignored again.
+
 ## Not shipped
 `extensions/whatsapp-recorder` (Chrome extension) and `services/call-worker` are vendored but not built or deployed here.

@@ -30,7 +30,8 @@
     "Recommended follow-up videos, with the evidence for each one.",
     "Turn on Retarget for a video you already published.",
     "A Retarget button on finished video results in the studios and the SmartVideo Studio generations panel.",
-    "A note when a video has fewer than two scenes, and a note when your saved mapping is not on the published video yet."
+    "A note when a video has fewer than two scenes, and a note when your saved mapping is not on the published video yet.",
+    "Hot-prospect alert: each person earns points once per video (view, play, 50% and nearly all watched, re-watch, click, return, form). You get one alert when a person reaches your Hot-prospect score."
   ],
   "featureExplanations": [
     {
@@ -202,7 +203,8 @@
     "Viewers are anonymous sessions, not named people.",
     "Interest only exists for sections you have mapped.",
     "Recommendations need at least two sessions, a strong session or a pricing signal.",
-    "Individual viewing sessions are kept for 90 days."
+    "Individual viewing sessions are kept for 90 days.",
+    "The hot-prospect alert counts people by their personal link or, without one, by an anonymous viewer code, so it cannot tell that two different anonymous visits are the same person."
   ],
   "limitationDetails": [
     {
@@ -290,7 +292,7 @@
         "Publish the video and map the pricing section as pricing.",
         "Share the link.",
         "When the Retarget tab shows Pricing explained, read the Observed line.",
-        "Press Create follow-up to start a follow-up project."
+        "Press Create follow-up to start a follow-up project. In the CineGen editor it keeps only the sections you mapped to that interest (the whole video if none are mapped), adds a call-to-action card for the suggested purpose, and leaves the suggested message as a marker at the start of the timeline."
       ]
     },
     {
@@ -376,6 +378,10 @@
     {
       "question": "Is the Library video in the recording a real studio result?",
       "answer": "No. The test account used for the recording has no generation key, so a sample video stands in for a studio result. The Retarget button and the steps after it are the same for a video you make in a studio."
+    },
+    {
+      "question": "What is the Hot-prospect score and when do I get the alert?",
+      "answer": "It is the total a person must reach before you are alerted that they are heating up. Open Notifications, then Preferences, and set Hot-prospect score (20 to 1000, default 100). Points come from what the person did with a video or landing page: viewing, playing, watching half and nearly all of it, re-watching, clicking a button, returning and sending a form, each counted once per video. The alert is sent once per person and never shows their name, so open Retarget to see who it was. The point values follow your Retarget rule weights."
     }
   ],
   "glossary": {
@@ -385,7 +391,8 @@
     "Viewing session": "One anonymous visit to a published video.",
     "Completion rate": "The share of viewing sessions that watched to the end.",
     "Segment": "A group of anonymous sessions, such as New viewers or Highly engaged.",
-    "Interest type": "What a mapped section is about: product, service, offer, topic, pricing or cta."
+    "Interest type": "What a mapped section is about: product, service, offer, topic, pricing or cta.",
+    "Hot-prospect score": "A running total of points one person has earned across a video: viewing, playing, watching half and nearly all of it, re-watching, clicking a button, coming back and sending a form. Each milestone counts once per video, so a refresh cannot raise it. When the total first reaches the Hot-prospect score you chose (default 100) you get one alert."
   },
   "tips": [
     "Map every section before you share the link.",

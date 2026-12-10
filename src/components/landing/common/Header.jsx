@@ -49,6 +49,7 @@ function navigateOrReload(route, params = {}) {
 // adds the small "New" pill on the landing page header.
 const NAV_ITEMS = [
   { label: 'Guides',        href: '/studios/' },
+  { label: 'Outcomes', href: '/outcomes/' },
   { label: 'Explore',       route: 'explore' },
   { label: 'Image',         route: 'image' },
   { label: 'Video',         route: 'video' },
@@ -137,7 +138,13 @@ export function LandingHeader() {
     e.preventDefault();
     navigateOrReload('apps');
   });
-  nav.appendChild(logo);
+  // The animated SmartVid logo sits first on the left, before "Timeline Editor"
+  // (plays on load and again on hover).
+  const leftGroup = document.createElement('div');
+  leftGroup.className = 'shrink-0 flex items-center gap-3';
+  leftGroup.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
+  leftGroup.appendChild(logo);
+  nav.appendChild(leftGroup);
 
   // Primary navigation (hash-routed, in-app)
   const navList = document.createElement('div');
@@ -167,9 +174,6 @@ export function LandingHeader() {
     a.textContent = item.label;
     rightActions.appendChild(a);
   });
-
-  // The animated SmartVid logo in the top-right corner (plays on load and again on hover).
-  rightActions.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
 
   nav.appendChild(rightActions);
   header.appendChild(nav);

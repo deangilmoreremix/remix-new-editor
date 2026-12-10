@@ -179,7 +179,7 @@ export function VoiceDirectorOverlay({
 
   return (
     <div className="vdir" role="dialog" aria-modal="true" aria-label="Voice Director">
-      <button type="button" className="vdir__scrim" onClick={onClose} aria-label="Close Voice Director" />
+      <button data-help="assistant voice close" type="button" className="vdir__scrim" onClick={onClose} aria-label="Close Voice Director" />
       <section className="vdir__panel">
         <header className="vdir__head">
           <div className={`vdir__pulse vdir__pulse--${status}${muted ? ' vdir__pulse--muted' : ''}`} aria-hidden>
@@ -212,7 +212,7 @@ export function VoiceDirectorOverlay({
               <strong>Voice Director couldn’t connect</strong>
               <p>{error}</p>
               {getOpenAiApiKey() && (
-                <button type="button" onClick={() => { setTurns([]); setRestart((value) => value + 1); }}>Try again</button>
+                <button data-help="assistant voice retry" type="button" onClick={() => { setTurns([]); setRestart((value) => value + 1); }}>Try again</button>
               )}
             </div>
           )}
@@ -225,14 +225,14 @@ export function VoiceDirectorOverlay({
           </button>
           <label className="vdir__voice" title="Changing the voice starts a new conversation">
             <span>Voice</span>
-            <select value={voice} onChange={(event) => chooseVoice(event.target.value as VoiceDirectorVoice)}>
+            <select data-help="assistant voice choice" value={voice} onChange={(event) => chooseVoice(event.target.value as VoiceDirectorVoice)}>
               {VOICE_DIRECTOR_VOICES.map((option) => (
                 <option key={option} value={option}>{option.charAt(0).toUpperCase() + option.slice(1)}</option>
               ))}
             </select>
           </label>
           <span className="vdir__hint">⌘⇧Space toggles · Esc closes</span>
-          <button type="button" className="vdir__end" onClick={onClose}>End conversation</button>
+          <button data-help="assistant voice end" type="button" className="vdir__end" onClick={onClose}>End conversation</button>
         </footer>
       </section>
     </div>

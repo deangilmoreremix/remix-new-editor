@@ -55,9 +55,9 @@ export function SceneAssetsPanel({
   return (
     <>
       <div className="dast-tabs">
-        <button type="button" className={`dast-tab${activeKind === 'all' ? ' dast-tab--on' : ''}`} onClick={() => onSetKind('all')}>All<span className="cnt">{resolved.length}</span></button>
+        <button data-help="director breakdown filter" type="button" className={`dast-tab${activeKind === 'all' ? ' dast-tab--on' : ''}`} onClick={() => onSetKind('all')}>All<span className="cnt">{resolved.length}</span></button>
         {(['character', 'location', 'prop', 'vehicle'] as BreakdownKind[]).map((kind) => (
-          <button key={kind} type="button" className={`dast-tab${activeKind === kind ? ' dast-tab--on' : ''}`} onClick={() => onSetKind(kind)}>
+          <button data-help="director breakdown filter" key={kind} type="button" className={`dast-tab${activeKind === kind ? ' dast-tab--on' : ''}`} onClick={() => onSetKind(kind)}>
             <span className={`dast-pip dast-pip--${kind}`} />{KIND_LABEL[kind]}<span className="cnt">{counts[kind]}</span>
           </button>
         ))}

@@ -182,24 +182,24 @@ export function DirectorScriptTab({ show, onChange, onBreakdown, onStartOver }: 
       <div className="director-tab__toolbar">
         <span className="director-tab__label" style={{ margin: 0 }}>Script</span>
         {show.sourceFileName && <span className="director-tab__meta">{show.sourceFileName}</span>}
-        <input ref={fileRef} type="file" accept={SCRIPT_ACCEPT} className="director-tab__file-input" onChange={(e) => void loadScript(e.target.files?.[0])} />
+        <input data-help="director script file" ref={fileRef} type="file" accept={SCRIPT_ACCEPT} className="director-tab__file-input" onChange={(e) => void loadScript(e.target.files?.[0])} />
         <div className="director-tab__row" style={{ marginLeft: 'auto', alignItems: 'center' }}>
           <div className="dtool">
             {!isEmpty && (
               <>
-                <button type="button" className="dtool-btn" onClick={startOver} title="Discard the current script and start over">
+                <button data-help="director start over" type="button" className="dtool-btn" onClick={startOver} title="Discard the current script and start over">
                   <StartOverIcon />
                   Start over
                 </button>
                 <span className="dtool-vr" aria-hidden />
               </>
             )}
-            <button type="button" className="dtool-btn" onClick={() => fileRef.current?.click()}>
+            <button data-help="director upload script" type="button" className="dtool-btn" onClick={() => fileRef.current?.click()}>
               <UploadIcon />
               Upload
             </button>
           </div>
-          <button type="button" className="director-tab__btn director-tab__btn--accent" onClick={onBreakdown} disabled={!show.sourceText.trim()}>Run breakdown →</button>
+          <button data-help="director run breakdown" type="button" className="director-tab__btn director-tab__btn--accent" onClick={onBreakdown} disabled={!show.sourceText.trim()}>Run breakdown →</button>
         </div>
       </div>
       {scriptError && <p className="director-tab__warn" style={{ padding: '0 16px' }}>{scriptError}</p>}
@@ -208,8 +208,8 @@ export function DirectorScriptTab({ show, onChange, onBreakdown, onStartOver }: 
         <ScriptEmptyState onNewScreenplay={newScreenplay} onNewBeatSheet={newBeatSheet} onUpload={() => fileRef.current?.click()} onCreateFromPrompt={createFromPrompt} />
       ) : (
         <div className="dse-shell" data-left={leftOpen ? 'open' : 'closed'} data-right={rightOpen ? 'open' : 'closed'}>
-          {!leftOpen && <button type="button" className="dse-reopen dse-reopen--left" onClick={() => setLeftOpen(true)} title="Show panel">›</button>}
-          {!rightOpen && <button type="button" className="dse-reopen dse-reopen--right" onClick={() => setRightOpen(true)} title="Show assistant">‹</button>}
+          {!leftOpen && <button data-help="director show panel" type="button" className="dse-reopen dse-reopen--left" onClick={() => setLeftOpen(true)} title="Show panel">›</button>}
+          {!rightOpen && <button data-help="director show assistant" type="button" className="dse-reopen dse-reopen--right" onClick={() => setRightOpen(true)} title="Show assistant">‹</button>}
 
           {leftOpen && (
             <CollapsiblePanel side="left" open={leftOpen} onToggle={setLeftOpen}>
@@ -267,7 +267,7 @@ export function DirectorScriptTab({ show, onChange, onBreakdown, onStartOver }: 
       {docKind === 'screenplay' && (
         <div className="dse-legend">
           {ELEMENT_TYPES.map((t) => (
-            <button
+            <button data-help="director element type"
               key={t.id}
               type="button"
               className={`dse-leg${currentType === t.id ? ' dse-leg--on' : ''}`}

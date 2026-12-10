@@ -1,4 +1,6 @@
 // Hook Section - Stop buying scattered AI tools, start building an AI video agency
+import { wireLazyAnchor } from '../common/scrollToLazy.js';
+
 export function HookSection() {
   const section = document.createElement('section');
   section.className = 'py-16 px-4 bg-gradient-to-b from-[#020205] to-[#05070b] border-y border-cyan-400/20';
@@ -30,9 +32,9 @@ export function HookSection() {
            <button id="hook-cta-start" class="px-8 py-4 bg-gradient-to-r from-cyan-400 to-cyan-300 text-[#020205] font-bold text-lg rounded-lg hover:from-cyan-300 hover:to-cyan-200 transition-all duration-300 shadow-2xl shadow-cyan-400/30 hover:shadow-cyan-300/50 transform hover:scale-105">
              Start Building My AI Video Agency →
            </button>
-          <button class="px-8 py-4 border-2 border-white/30 text-white font-bold text-lg rounded-lg hover:border-cyan-400 hover:text-cyan-400 transition-all duration-300">
+          <a href="#studio-demos" data-hook-see class="px-8 py-4 border-2 border-white/30 text-white font-bold text-lg rounded-lg hover:border-cyan-400 hover:text-cyan-400 transition-all duration-300">
             See It In Action
-          </button>
+          </a>
         </div>
       </div>
     </div>
@@ -52,5 +54,6 @@ export function HookSection() {
     });
   }
 
+  wireLazyAnchor(section.querySelector('[data-hook-see]'), 'studio-demos', 'studio-demos');
   return section;
 }

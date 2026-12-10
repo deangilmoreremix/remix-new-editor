@@ -146,6 +146,7 @@ export const STUDIO_ROUTES = {
   'studios/product-photo-studio': { label: 'Product Photo Studio', category: 'Pages' },
   'studios/fashion-studio': { label: 'Fashion Studio', category: 'Pages' },
   openthorn: { label: 'Smart Website Builder', category: 'Pages' },
+  onboarding: { label: 'Onboarding', category: 'Pages' },
 };
 
 // Ordered category groups for the drawer. 'Generate', 'Pages' and 'Brand'
@@ -272,6 +273,22 @@ export function getNavItemForRoute(route) {
   if (page.startsWith('smartwarmupai/')) return 'smartwarmupai';
   const id = NAV_ALIASES[page] || page;
   return NAV_GROUPS.some((g) => g.items.some((it) => it.id === id)) ? id : null;
+}
+
+// Menu entries that are hubs or reading pages, not working studios: they keep the banner and the app chrome.
+const FOCUS_EXCLUDED = new Set(['explore', 'apps', 'academy', 'templates', 'library', 'content-library', 'guide']);
+
+/**
+ * True when `page` is a working studio, which opens full screen (no banner, top bar or side menu).
+ * Nested routes (smartwarmupai/<view>) follow their menu entry; hubs, Library and Content do not.
+ */
+export function isFocusRoute(page) {
+  if (!page) return false;
+  const clean = String(page).replace(/^#?\/?/, '').split('?')[0];
+  // Old and nested routes: 'timeline-classic', 'motion-director/workbench' follow their studio.
+  const base = clean === 'timeline-classic' ? 'timeline' : clean;
+  const id = getNavItemForRoute(base) || getNavItemForRoute(base.split('/')[0]);
+  return !!id && !FOCUS_EXCLUDED.has(id);
 }
 
 export default STUDIO_ROUTES;
