@@ -65,16 +65,19 @@ export function initTours({ getPage = () => '', pollMs = 700, maxWaitMs = 40000,
       if (!(await waitUntilClear(page, my))) return;
       // Tours point at the banner, top bar and side menu: show them while the tour runs, then go back to full screen.
       const restoreChrome = showChromeTemporarily();
-      const res = await run(def);
-      if (!res.started) { restoreChrome(); continue; } // nothing to point at: try the next tour
-      // Wait for this tour to end before the next one starts.
-      await new Promise((resolve) => {
-        const iv = setInterval(async () => {
-          const { isTourActive } = await deps.runner();
-          if (!isTourActive()) { clearInterval(iv); resolve(); }
-        }, 300);
-      });
-      restoreChrome();
+      try {
+        const res = await run(def);
+        if (!res.started) continue; // nothing to point at: try the next tour
+        // Wait for this tour to end before the next one starts.
+        await new Promise((resolve) => {
+          const iv = setInterval(async () => {
+            const { isTourActive } = await deps.runner();
+            if (!isTourActive()) { clearInterval(iv); resolve(); }
+          }, 300);
+        });
+      } finally {
+        restoreChrome();
+      }
       if (my !== token || routeId(getPage()) !== routeId(page) || toursDisabled(state)) return;
     }
   }

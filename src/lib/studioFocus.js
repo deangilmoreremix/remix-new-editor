@@ -51,3 +51,9 @@ export function showChromeTemporarily() {
     if (el.dataset.studioFocus === 'on' && readFullScreenPreference()) syncChrome(true);
   };
 }
+
+/** True when the chrome is hidden right now (the saved choice, unless a tour is showing it). */
+export const isFullScreenNow = () => !!root() && !('studioChrome' in root().dataset);
+
+/** Test helper: forget the in-memory choice. */
+export const resetFullScreenMemory = () => { memoryPref = null; };

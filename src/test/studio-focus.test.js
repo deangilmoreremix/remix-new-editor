@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { isFocusRoute, NAV_GROUPS } from '../lib/studioRoutes.js';
-import { applyStudioFocus, setFullScreenPreference, readFullScreenPreference } from '../lib/studioFocus.js';
+import { applyStudioFocus, setFullScreenPreference, readFullScreenPreference, resetFullScreenMemory } from '../lib/studioFocus.js';
 
 const HUBS = ['explore', 'apps', 'academy', 'templates', 'library', 'content-library'];
 
@@ -26,7 +26,7 @@ describe('isFocusRoute', () => {
 
 describe('applyStudioFocus', () => {
   const html = document.documentElement;
-  beforeEach(() => { localStorage.clear(); delete html.dataset.studioFocus; delete html.dataset.studioChrome; });
+  beforeEach(() => { localStorage.clear(); resetFullScreenMemory(); delete html.dataset.studioFocus; delete html.dataset.studioChrome; });
 
   it('turns the flag on in a studio and off on a hub or a failed page', () => {
     applyStudioFocus('image');
