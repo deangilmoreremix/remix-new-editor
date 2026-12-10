@@ -35,12 +35,29 @@ Code: `src/features/personalization/components/social-publishing/thumbnail/desig
 
 The same project is previewed, edited (Layers tab) and exported, so preview and export match by construction. 30 templates are data over 8 shared layouts. Each template lists its wordings from most to least personal; the first wording whose `{{tokens}}` all resolve is used, so a missing name falls back to a shorter line and **no token or placeholder can reach an export**. Stand-in boxes appear only in template previews, never in an applied design.
 
-## Not done yet (be honest before relying on it)
+## What was added (all free, in the browser)
 
-- **Bulk generation UI** (contacts → batch → download/assign to landing pages): the queue logic and tests exist; it is not wired into the bulk personalization screen.
-- **GIF export from the designer**: `animationFrames()` (frame 0 equals the still) and `gifPlan.ts` exist; the designer does not yet offer a GIF button. The outreach designer still makes GIFs.
-- **Video frame selection with face detection**, MediaPipe segmentation, QR generation in the designer, duplicate/dark-frame rejection.
-- **Video Outreach Studio, Lead Finder, Asset Finder, Brand DNA hookups**: `toThumbData(profile)` is the adapter; nothing calls it yet except an optional `personalization` prop on `ThumbnailDesigner`.
-- **Email/Social handoff, hosted URLs, analytics wiring, persistence of variants.**
-- **Real-browser verification** (Chrome/Firefox/Safari, mobile) was not run. Tests use jsdom and real `@napi-rs/canvas` pixels.
-- Free vs hosted: rendering is free in the browser; website discovery, screenshots, storage and hosting have their own costs.
+- **Social Publishing Thumbnail Designer**: Personalize tab (30 templates, search, categories, rule-based suggestions, picture uploads, landing-link QR code, brand font upload), Video frames tab (12-30 sampled frames, best six, rejects dark/blurry/flat/duplicate, face framing when a detector is available, manual scrubber), Layers (play button size and style), Checks (0-100 design-quality score, not a click predictor), Export (8 sizes plus custom, PNG/JPEG/WebP, email-ready animated GIF with size limit, auto-reduce, still JPEG fallback, real video frames moving behind the design).
+- **Video Outreach Studio**: the existing thumbnail designer has a Look selector (classic or one of the 30 templates) that drives both the live preview and every prospect's rendered still or GIF; Compare two looks (fixed split by contact id, counts and sample size, no predicted rates); bulk actions keep going past a failed prospect, Retry failed, Make the missing, Download all thumbnails (.zip); thumbnail file names are random.
+- Reused, not rebuilt: the Canvas renderer, `gifenc` worker encoder, `tokenSchema` resolver, the MediaPipe cutout tool, `zipStore`, the email/ShareModal builders, landing pages and per-contact engagement stats.
+
+## Measured in real Chromium (headless, this container)
+
+| Run | Result |
+| --- | --- |
+| Best-frame search, 14 s WebM | 12 frames sampled, best 6 picked, ~1 s |
+| 10 / 100 / 1,000 template stills (960x540 JPEG) | 107 ms / 0.72 s / 8.4 s (about 8 ms each, about 40 KB each, heap steady) |
+| 10 / 100 template GIFs (600x338, 8 frames) | 1.2 s / 12.4 s (about 125 ms each, about 170 KB each) |
+| Designer end to end (Playwright): apply template, upload pictures, find frames, create GIF, download GIF and still, resize to square, export PNG | passed, no page errors |
+
+Rendering time only. Uploads, website discovery and hosting are not included and have their own cost.
+
+## Known limits
+
+- Firefox, Safari, Edge and mobile devices were not tested. Chromium only.
+- The landing page keeps one shared poster; each prospect's thumbnail is used in the email, share and download paths, not as that prospect's landing-page poster.
+- `video-events` accepts only a fixed list of fields, so the thumbnail look is not sent with page events. The A/B comparison joins each prospect's look to that prospect's recorded views instead.
+- Direct thumbnail publishing exists only where the existing integration supports it (YouTube thumbnail, Instagram video cover); others are download and manual.
+- Face detection uses the browser's own detector when present, otherwise the app's MediaPipe model after the usual download prompt; if neither is available frames are ranked without faces and the panel says so.
+- OpenHiggsBolt was not touched. The bulk screen is the Outreach step (CSV and contact import already there); Lead Finder, Asset Finder and Brand DNA feed it through the existing research data (website pictures, logos, brand colours).
+- Free vs hosted: rendering is free; screenshots, discovery, storage and delivery have their own costs.
