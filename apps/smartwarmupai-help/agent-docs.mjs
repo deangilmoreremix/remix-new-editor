@@ -11,16 +11,18 @@ import { visit } from "unist-util-visit";
 import YAML from "yaml";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+import { dropSelfHosting } from "./selfhost.mjs";
 const brand = JSON.parse(fs.readFileSync(path.join(here, "../smartwarmupai-brand/brand.json"), "utf8"));
 const UP = brand.upstream.name, NAME = brand.name, SLUG = brand.slug;
 const word = new RegExp(`\\b${UP}\\b`, "g");
 const skillRef = /\bwarmbly-(cli|ops|api|install)\b/g;
-const rebrand = (s) => String(s ?? "").replace(word, NAME).replace(skillRef, `${SLUG}-$1`);
+const hostedOnly = [[" (hosted or self-hosted)", ""], ["warmblyctl API commands", "API commands"], [" or any self-hosted instance", ""], ["Operate a running SmartWarmupAI instance", "Operate SmartWarmupAI"]]; // the skills' descriptions
+const rebrand = (s) => hostedOnly.reduce((t, [a, b]) => t.split(a).join(b), String(s ?? "").replace(word, NAME).replace(skillRef, `${SLUG}-$1`));
 const serviceHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
 const dropHost = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i];
 
 
-const omitted = /\/development\/(install|deployment-guide|aws-fargate|coolify|bare-metal|split-deployment|local-development|updates|architecture)\/?(?:[#?].*)?$/;
+const omitted = /\/development(\/|$)/;
 const linksOmitted = (n) => (n.type === "link" && omitted.test(n.url)) || (n.children ?? []).some(linksOmitted);
 const plain = (n) => (n.value ?? "") + (n.children ?? []).map(plain).join("");
 
@@ -47,7 +49,7 @@ function emit(rel, source, what) {
   let raw = fs.readFileSync(path.join(here, "upstream", source), "utf8"); let fm = null;
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
   if (m) { fm = YAML.parse(m[1]) ?? {}; raw = raw.slice(m[0].length); }
-  let out = transform(raw);
+  let out = transform(dropSelfHosting(raw));
   if (fm) {
     if (fm.name) fm.name = String(fm.name).replace(/^warmbly-/, `${SLUG}-`);
     if (fm.description) fm.description = rebrand(fm.description);
@@ -57,5 +59,6 @@ function emit(rel, source, what) {
 }
 
 fs.rmSync(path.join(here, "agent"), { recursive: true, force: true });
-for (const s of fs.readdirSync(path.join(here, "upstream/skills"))) emit(`skills/${s.replace(/^warmbly-/, `${SLUG}-`)}/SKILL.md`, `skills/${s}/SKILL.md`, "This is an upstream agent skill.");
+const hosting = new Set(["warmbly-install", "warmbly-ops"]); // self-hosting skills are not published
+for (const s of fs.readdirSync(path.join(here, "upstream/skills")).filter((n) => !hosting.has(n))) emit(`skills/${s.replace(/^warmbly-/, `${SLUG}-`)}/SKILL.md`, `skills/${s}/SKILL.md`, "This is an upstream agent skill.");
 console.log("agent docs written:", fs.readdirSync(path.join(here, "agent")).length, "entries");
