@@ -38,11 +38,11 @@ function MgPropsEditor({ overlay, onUpdate }: { overlay: OverlayClip; onUpdate: 
       {schema.map((f) => {
         const v = props[f.key] ?? f.defaultValue;
         const label = <span>{f.label ?? f.key}</span>;
-        if (f.type === 'boolean') return <label key={f.key} className="addon-field"><span><input type="checkbox" checked={!!v} onChange={(e) => set(f.key, e.target.checked)} /> {f.label ?? f.key}</span></label>;
-        if (f.type === 'color') return <label key={f.key} className="addon-field">{label}<input type="color" value={/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : '#ffffff'} onChange={(e) => set(f.key, e.target.value)} /></label>;
-        if (f.type === 'number') return <label key={f.key} className="addon-field">{label}<input type="number" min={f.min} max={f.max} step={f.step ?? 1} value={Number(v ?? 0)} onChange={(e) => set(f.key, Number(e.target.value))} /></label>;
-        if (f.type === 'select') return <label key={f.key} className="addon-field">{label}<select value={String(v ?? '')} onChange={(e) => set(f.key, e.target.value)}>{(f.options ?? []).map((o) => { const val = typeof o === 'string' ? o : o.value; return <option key={val} value={val}>{typeof o === 'string' ? o : o.label ?? o.value}</option>; })}</select></label>;
-        return <label key={f.key} className="addon-field">{label}<input type="text" value={String(v ?? '')} onChange={(e) => set(f.key, e.target.value)} /></label>;
+        if (f.type === 'boolean') return <label key={f.key} className="addon-field"><span><input data-help="edit overlay prop checkbox" type="checkbox" checked={!!v} onChange={(e) => set(f.key, e.target.checked)} /> {f.label ?? f.key}</span></label>;
+        if (f.type === 'color') return <label key={f.key} className="addon-field">{label}<input data-help="edit overlay prop color" type="color" value={/^#[0-9a-f]{6}$/i.test(String(v)) ? String(v) : '#ffffff'} onChange={(e) => set(f.key, e.target.value)} /></label>;
+        if (f.type === 'number') return <label key={f.key} className="addon-field">{label}<input data-help="edit overlay prop number" type="number" min={f.min} max={f.max} step={f.step ?? 1} value={Number(v ?? 0)} onChange={(e) => set(f.key, Number(e.target.value))} /></label>;
+        if (f.type === 'select') return <label key={f.key} className="addon-field">{label}<select data-help="edit overlay prop choice" value={String(v ?? '')} onChange={(e) => set(f.key, e.target.value)}>{(f.options ?? []).map((o) => { const val = typeof o === 'string' ? o : o.value; return <option key={val} value={val}>{typeof o === 'string' ? o : o.label ?? o.value}</option>; })}</select></label>;
+        return <label key={f.key} className="addon-field">{label}<input data-help="edit overlay prop text" type="text" value={String(v ?? '')} onChange={(e) => set(f.key, e.target.value)} /></label>;
       })}
     </div>
   );
@@ -70,8 +70,8 @@ function HfPlacementControls({ overlay, duration, onUpdate }: { overlay: Overlay
         <label className="addon-field" style={{ flex: 1 }}><span>Size (%)</span><input aria-label="Size" type="number" min={10} max={400} step={5} value={Math.round(g.scale * 100)} onChange={(e) => set({ scale: Math.min(4, Math.max(0.1, num(e.target.value, 100) / 100)) })} /></label>
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 6 }}>
-        <button type="button" className="cg-btn cg-btn--sm" onClick={() => onUpdate({ geom: { fit: fitDefault } })}>Reset position</button>
-        <button type="button" className="cg-btn cg-btn--sm" disabled={duration <= overlay.start + 0.5} onClick={() => onUpdate({ end: Math.max(overlay.start + 0.5, duration) })}>Extend to end of video</button>
+        <button data-help="edit overlay reset position" type="button" className="cg-btn cg-btn--sm" onClick={() => onUpdate({ geom: { fit: fitDefault } })}>Reset position</button>
+        <button data-help="edit overlay extend end" type="button" className="cg-btn cg-btn--sm" disabled={duration <= overlay.start + 0.5} onClick={() => onUpdate({ end: Math.max(overlay.start + 0.5, duration) })}>Extend to end of video</button>
       </div>
       <div className="cg-note" style={{ marginTop: 6 }}>Tip: select it, then drag the "Move" handle on the video, or the corner square to resize.</div>
     </div>
@@ -176,7 +176,7 @@ export function OverlaySettingsPanel({ overlay, duration, onUpdate, onRemove, on
           data-help={overlay.type === 'overlay-lower-third' ? 'lower thirds settings' : overlay.type === 'lead-form' ? 'lead generator settings' : overlay.type === 'list-builder' ? 'list builder settings' : undefined}
         >{overlay.name} overlay</span>
         <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-          <button type="button" className="cg-btn cg-btn--sm" onClick={onRemove}>Delete</button>
+          <button data-help="edit overlay delete" type="button" className="cg-btn cg-btn--sm" onClick={onRemove}>Delete</button>
           <button type="button" className="cg-btn cg-btn--sm" onClick={onClose} aria-label="Close">✕</button>
         </span>
       </div>
@@ -189,11 +189,11 @@ export function OverlaySettingsPanel({ overlay, duration, onUpdate, onRemove, on
       ) : (
       <div className="cg-panel-pad" style={{ display: 'flex', gap: 8 }}>
         <label className="cg-time-label">Start (s)<br />
-          <input type="number" min={0} max={Math.max(0, overlay.end - 0.5)} step={0.1} value={Number(overlay.start.toFixed(2))}
+          <input data-help="edit overlay start" type="number" min={0} max={Math.max(0, overlay.end - 0.5)} step={0.1} value={Number(overlay.start.toFixed(2))}
             onChange={(e) => onUpdate({ start: Math.max(0, Math.min(num(e.target.value, overlay.start), overlay.end - 0.5)) })} className="cg-field cg-time-field" />
         </label>
         <label className="cg-time-label">End (s)<br />
-          <input type="number" min={overlay.start + 0.5} max={Math.max(duration, overlay.end)} step={0.1} value={Number(overlay.end.toFixed(2))}
+          <input data-help="edit overlay end" type="number" min={overlay.start + 0.5} max={Math.max(duration, overlay.end)} step={0.1} value={Number(overlay.end.toFixed(2))}
             onChange={(e) => onUpdate({ end: Math.max(overlay.start + 0.5, num(e.target.value, overlay.end)) })} className="cg-field cg-time-field" />
         </label>
       </div>

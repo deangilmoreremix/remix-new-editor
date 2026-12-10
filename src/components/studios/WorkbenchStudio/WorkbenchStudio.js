@@ -55,6 +55,7 @@ export function WorkbenchStudio() {
   fit();
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  window.addEventListener('sv:chrome-changed', fit); // full-screen studio mode hides or restores the top bar
   const { topbar } = mountStudioChrome(container, { currentRoute: 'workbench', title: 'Workbench' });
   // The banner carries the page title, so the bar below it only holds status and actions.
   topbar.querySelector('.studio-topbar__title')?.remove();
@@ -222,6 +223,7 @@ export function WorkbenchStudio() {
     clearInterval(tokenTimer);
     window.removeEventListener('message', onMessage);
     window.removeEventListener('resize', fit);
+    window.removeEventListener('sv:chrome-changed', fit);
     window.removeEventListener('focus', sendToken);
   };
   return container;

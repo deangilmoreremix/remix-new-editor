@@ -1,0 +1,28 @@
+{
+  "platform": {
+    "name": "SmartVideo platform tour",
+    "src": "/promo-videos/smartvideo-platform-tour.mp4",
+    "poster": "/promo-videos/smartvideo-platform-tour.poster.webp",
+    "seconds": 806
+  },
+  "studios": {
+    "smartwarmupai": {
+      "name": "SmartWarmupAI Cold Email Upgrade",
+      "src": "/promo-videos/smartwarmupai-promo.mp4",
+      "poster": "/promo-videos/smartwarmupai-promo.poster.webp",
+      "seconds": 52
+    },
+    "video-outreach": {
+      "name": "Video Outreach",
+      "src": "/promo-videos/video-outreach-promo.mp4",
+      "poster": "/promo-videos/video-outreach-promo.poster.webp",
+      "seconds": 52
+    },
+    "smart-video-viral": {
+      "name": "Viral Video",
+      "src": "/promo-videos/smart-video-viral-promo.mp4",
+      "poster": "/promo-videos/smart-video-viral-promo.poster.webp",
+      "seconds": 47
+    }
+  }
+}

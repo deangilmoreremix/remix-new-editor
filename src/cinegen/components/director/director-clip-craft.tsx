@@ -45,7 +45,7 @@ export function DirectorClipCraft({ clip, sceneLabel, aspectRatio, onPatch, onMa
     <>
       <div>
         <label className="director-tab__label" htmlFor="director-blocking">Blocking</label>
-        <textarea
+        <textarea data-help="director blocking"
           id="director-blocking"
           placeholder="Screen positions, body facing, gaze targets, depth, landmark contact, first-frame occupancy."
           value={clip.blocking ?? ''}
@@ -60,7 +60,7 @@ export function DirectorClipCraft({ clip, sceneLabel, aspectRatio, onPatch, onMa
 
       <div>
         <label className="director-tab__label" htmlFor="director-fov">Lens</label>
-        <select
+        <select data-help="director lens"
           id="director-fov"
           value={clip.fov ?? ''}
           onChange={(event) => onPatch((current) => ({
@@ -95,27 +95,27 @@ export function DirectorClipCraft({ clip, sceneLabel, aspectRatio, onPatch, onMa
                 Remove
               </button>
             </div>
-            <input
+            <input data-help="director acting motive"
               value={task.motive}
               placeholder="Motive — why HE pushes the scene's direction"
               onChange={(event) => patchTask(task.tag, { motive: event.target.value })}
             />
-            <input
+            <input data-help="director acting goal"
               value={task.goal}
               placeholder="Goal — his personal fight in this scene"
               onChange={(event) => patchTask(task.tag, { goal: event.target.value })}
             />
-            <input
+            <input data-help="director acting obstacle"
               value={task.obstacle}
               placeholder="Obstacle — what presses against the line"
               onChange={(event) => patchTask(task.tag, { obstacle: event.target.value })}
             />
-            <input
+            <input data-help="director acting tactic"
               value={task.tactic}
               placeholder="Tactic — verbs at the partner, eye-work as action"
               onChange={(event) => patchTask(task.tag, { tactic: event.target.value })}
             />
-            <input
+            <input data-help="director acting take note"
               value={task.note ?? ''}
               placeholder="Take note — again, but he doesn't look until the last word"
               onChange={(event) => patchTask(task.tag, { note: event.target.value })}
@@ -128,7 +128,7 @@ export function DirectorClipCraft({ clip, sceneLabel, aspectRatio, onPatch, onMa
               ] as const).map(([key, options]) => (
                 <div key={key} className="dgen-seg" role="group" aria-label={key}>
                   {options.map(([id, label]) => (
-                    <button
+                    <button data-help="director acting delivery"
                       key={id}
                       type="button"
                       className={`dgen-seg-btn${task[key] === id ? ' dgen-seg-btn--on' : ''}`}
@@ -145,7 +145,7 @@ export function DirectorClipCraft({ clip, sceneLabel, aspectRatio, onPatch, onMa
         {taggedWithoutTask.length > 0 && (
           <div className="director-tab__row">
             {taggedWithoutTask.map((tag) => (
-              <button
+              <button data-help="director add acting task"
                 key={tag}
                 type="button"
                 className="director-tab__btn"
@@ -179,7 +179,7 @@ function StagingBlock({ clip, sceneLabel, aspectRatio, onPatch, onMakeDiagram, o
   return (
     <div>
       <label className="director-tab__row" style={{ alignItems: 'center', fontSize: 12 }}>
-        <input
+        <input data-help="director staging reference"
           type="checkbox"
           checked={Boolean(map?.enabled)}
           onChange={(event) => onPatch((current) => {
@@ -195,14 +195,14 @@ function StagingBlock({ clip, sceneLabel, aspectRatio, onPatch, onMakeDiagram, o
 
       {map?.enabled && (
         <div className="director-tab__list">
-          <input
+          <input data-help="director staging tag"
             value={map.stagingTag}
             placeholder="@staging_SHOW_scene_v1"
             onChange={(event) => onPatch((current) => current.staging
               ? { ...current, staging: { ...current.staging, stagingTag: event.target.value } }
               : current)}
           />
-          <input
+          <input data-help="director location tag"
             value={map.locationTag}
             placeholder="@loc_SHOW_name_scene_v1"
             onChange={(event) => onPatch((current) => current.staging
@@ -214,7 +214,7 @@ function StagingBlock({ clip, sceneLabel, aspectRatio, onPatch, onMakeDiagram, o
               <span className="director-tab__meta" style={{ minWidth: 96 }}>
                 @{figure.letter} · {figure.color}
               </span>
-              <input
+              <input data-help="director figure position"
                 value={figure.position}
                 placeholder="spot, pose, facing"
                 onChange={(event) => onPatch((current) => current.staging
@@ -241,7 +241,7 @@ function StagingBlock({ clip, sceneLabel, aspectRatio, onPatch, onMakeDiagram, o
           )}
           <div className="director-tab__row">
             {HIGGSFIELD_MAP && onMakeDiagram && (
-              <button
+              <button data-help="director make blocking map"
                 type="button"
                 className="director-tab__btn director-tab__btn--accent"
                 disabled={!map.sourceFrameUrl || map.status === 'generating'}
@@ -251,7 +251,7 @@ function StagingBlock({ clip, sceneLabel, aspectRatio, onPatch, onMakeDiagram, o
               </button>
             )}
             {HIGGSFIELD_MAP && onFetchDiagram && (
-              <button
+              <button data-help="director load map from provider"
                 type="button"
                 className="director-tab__btn"
                 disabled={map.status === 'generating'}
@@ -260,7 +260,7 @@ function StagingBlock({ clip, sceneLabel, aspectRatio, onPatch, onMakeDiagram, o
                 {map.status === 'generating' ? 'Loading from Higgsfield…' : 'Load from Higgsfield'}
               </button>
             )}
-            <button
+            <button data-help="director copy diagram prompt"
               type="button"
               className="director-tab__btn"
               onClick={() => void diagramCopy.copyText(stagingDiagramPrompt({
@@ -270,7 +270,7 @@ function StagingBlock({ clip, sceneLabel, aspectRatio, onPatch, onMakeDiagram, o
             >
               {copyButtonLabel(diagramCopy.copied, 'Copy diagram prompt')}
             </button>
-            <button
+            <button data-help="director new staging version"
               type="button"
               className="director-tab__btn"
               onClick={() => onPatch((current) => current.staging

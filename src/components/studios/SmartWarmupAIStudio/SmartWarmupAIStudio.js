@@ -1,6 +1,7 @@
 import { routeHash } from '../../../lib/routeUrl.js';
 import { hasPaidAccess } from '../../../lib/clerkEntitlements.js';
 import { createStudioVideoPagesButton } from '../../studio/studioVideoPagesButton.js';
+import { createStudioPromoButton } from '../../studio/studioPromoButton.js';
 
 // SmartWarmupAI shows its screen without Clerk and reacts when Clerk arrives (whenClerkReady below), so the first page load
 // shows it without waiting for Clerk (see appOpensBeforeClerk in lib/router.js, PR #460).
@@ -158,8 +159,10 @@ export function SmartWarmupAIStudio() {
   fit();
   requestAnimationFrame(fit);
   window.addEventListener('resize', fit);
+  window.addEventListener('sv:chrome-changed', fit); // full-screen studio mode hides or restores the top bar
 
   const bar = document.createElement('div');
+  bar.dataset.swaiBar = ''; // full-screen mode nudges this bar right so the Menu tab in the corner covers nothing (global.css)
   Object.assign(bar.style, { display: 'flex', gap: '4px', padding: '6px 10px', borderBottom: '1px solid rgba(128,128,128,.25)', background: 'rgba(128,128,128,.06)' });
   const mkTab = (label, key) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.tab = key;
@@ -174,7 +177,7 @@ export function SmartWarmupAIStudio() {
   bar.append(status);
   const features = document.createElement('a'); features.href = '/email-warmup/'; features.textContent = 'Features';
   Object.assign(features.style, { marginLeft: 'auto', padding: '4px 12px', borderRadius: '8px', color: 'inherit', textDecoration: 'none', fontSize: '13px', opacity: '.7' });
-  bar.append(features, createStudioVideoPagesButton({ studioId: 'smartwarmupai' }));
+  bar.append(features, createStudioPromoButton({ studioId: 'smartwarmupai' }) || '', createStudioVideoPagesButton({ studioId: 'smartwarmupai' }));
   const host = document.createElement('div');
   Object.assign(host.style, { position: 'relative', flex: '1 1 0%', minHeight: '0', height: '100%' });
   container.append(bar, host);
@@ -354,6 +357,7 @@ export function SmartWarmupAIStudio() {
     disposed = true;
     try { stopListening?.(); } catch { /* ignore */ }
     window.removeEventListener('resize', fit);
+    window.removeEventListener('sv:chrome-changed', fit);
     window.removeEventListener('message', onMessage);
   };
   return container;

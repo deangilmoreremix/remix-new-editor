@@ -171,6 +171,8 @@ export class RecorderModal extends BaseModal {
     // A script passed in (Video Outreach's Script card) wins over the last one used.
     this.prompter = teleprompterSettings({ ...loadTeleprompter(), ...(options.script ? { script: options.script, on: true } : {}) });
     this.onScriptChange = options.onScriptChange || null;
+    // Research notes about the prospect (Video Outreach research card): shown beside the script in the setup panel only, never over the preview and never recorded.
+    this.researchNotes = Array.isArray(options.notes) ? options.notes.map((n) => String(n ?? '').slice(0, 160)).filter(Boolean).slice(0, 8) : [];
     this.showPrompterPanel = false;
     this.prompterClock = createTeleprompterClock();
     this.prompterClock.onFrame((ms) => this.paintPrompter(ms));
@@ -602,6 +604,7 @@ export class RecorderModal extends BaseModal {
           <button class="preview-toggle" data-tp-reset>Back to start</button>
           ${typeof window !== 'undefined' && 'documentPictureInPicture' in window ? `<button class="preview-toggle" data-tp-popout>${this.pipWin ? 'Close floating script' : 'Float over other windows'}</button>` : ''}
         </div>
+        ${this.researchNotes.length ? `<details data-tp-research style="font-size:12px;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:6px 10px;"><summary style="cursor:pointer;opacity:.8;">Notes about this business (not shown on screen or recorded)</summary><ul style="margin:6px 0 0 16px;padding:0;">${this.researchNotes.map((n) => `<li>${escAttr(n)}</li>`).join('')}</ul></details>` : ''}
         <span style="font-size:11px;opacity:.5;">Scrolls on its own when you start recording; pauses with the recording.${this.recordingType === 'screen' || this.recordingType === 'both' ? ' Sharing another window? Float the script so it stays on top while you record.' : ''}</span>
       </div>`;
   }

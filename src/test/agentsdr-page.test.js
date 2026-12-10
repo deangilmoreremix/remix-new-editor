@@ -71,6 +71,15 @@ describe('AgentSDRPage: visitors and people who have not bought it', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('links to the SmartAgentSDR Help site for everyone, signed in or not', async () => {
+    window.Clerk = fakeClerk({ signedIn: false });
+    vi.stubGlobal('fetch', respond(200, {}));
+    await mount();
+    const link = page.querySelector('[data-agentsdr-help]');
+    expect(link.getAttribute('href')).toBe('/smartagentsdr-help/');
+    expect(link.target).toBe('_blank');
+  });
+
   it('looks like the real app: its side menu sections and sample rows', async () => {
     window.Clerk = fakeClerk({ signedIn: false });
     vi.stubGlobal('fetch', vi.fn());

@@ -1,4 +1,5 @@
 import { buildUrl } from './routeUrl.js';
+import { applyStudioFocus } from './studioFocus.js';
 
 const ROUTE_MAP = {
   'Explore': 'explore',
@@ -104,6 +105,8 @@ const pageLoaders = {
   personalizer: () => import('../components/Personalizer.js').then(m => m.Personalizer()),
   // Video landing pages are a modal (components/modals/MyVideoPagesModal.js); public pages live at /p/<slug>, mounted from main.js.
   'content-library': () => import('../components/ContentLibraryPage.js').then(m => m.ContentLibraryPage()),
+  // Onboarding funnel for admins: no menu or Apps entry; the server decides who may see it (ADMIN_CLERK_USER_IDS).
+  'admin/onboarding': () => import('../components/AdminOnboardingPage.js').then(m => m.AdminOnboardingPage()),
   'website-builder': () => import('../components/OpenThornStudio.js').then(m => m.OpenThornStudio()),
 
   storyboard: () => import('../components/StoryboardStudio.js').then(m => m.StoryboardStudio()),
@@ -157,6 +160,11 @@ const pageLoaders = {
   'photo-studio': () => import('../components/PhotoStudioPage.js').then(m => m.PhotoStudioPage()),
   'brand-photo-studio': () => import('../components/PhotoStudioPage.js').then(m => m.PhotoStudioPage()),
   animate: () => import('../components/AnimatePage.js').then(m => m.AnimatePage()),
+  // Onboarding is a full page (no side menu), mounted by main.js on load: navigating here from inside the app reloads into it.
+  onboarding: () => {
+    try { window.location.reload(); } catch { /* ignore */ }
+    return Promise.resolve(document.createElement('div'));
+  },
   'media-hub': () => import('../components/MediaHubPage.js').then(m => m.MediaHubPage()),
   // SmartVidDownloader (the vendored VidBee app): same page under its product name.
   smartviddownloader: () => import('../components/MediaHubPage.js').then(m => m.MediaHubPage()),
@@ -248,6 +256,8 @@ export async function navigate(page, params = {}, opts = {}) {
   currentPage = page;
   // Lets the hover-help layer (components/studio/tooltipLayer.js) tint its cards with this studio's accent; no per-studio wiring needed.
   contentArea.dataset.studioTheme = page;
+  // Studios open full screen: set before the page loads so the banner and app chrome never flash in.
+  applyStudioFocus(page);
 
   // Update URL with params so components can read them via URLSearchParams
   const newUrl = buildUrl(page, params);
@@ -304,6 +314,7 @@ export async function navigate(page, params = {}, opts = {}) {
     const errEl = document.createElement('div');
     errEl.className = 'w-full h-full flex items-center justify-center text-red-400 text-sm';
     errEl.textContent = `Failed to load ${page}: ${err.message}`;
+    applyStudioFocus(null); // never leave a failed page without the menu
     contentArea.appendChild(errEl);
   } finally {
     isNavigating = false;

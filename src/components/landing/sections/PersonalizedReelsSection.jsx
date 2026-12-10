@@ -58,6 +58,8 @@ const SPEAKER_OFF =
   '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
 
 // The frame creates its <video> lazily and keeps it muted; this button is the one place a visitor opts in to sound.
+// The frame does the work (it makes the clip if it is not there yet, and only one frame plays with sound at a time),
+// so the button just asks and repaints from the answer and from the frame's 'mmx:sound' event.
 function createSoundButton(frame, label) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -70,15 +72,11 @@ function createSoundButton(frame, label) {
     button.innerHTML = on ? SPEAKER_ON : SPEAKER_OFF;
   };
   sync(false);
+  frame.addEventListener('mmx:sound', (event) => sync(event.detail.on));
   button.addEventListener('click', (event) => {
     // The frame toggles playback on tap (touch screens); this click is only about sound.
     event.stopPropagation();
-    const video = frame.querySelector('video');
-    if (!video) return;
-    const on = video.muted;
-    video.muted = !on;
-    if (on) video.play?.().catch(() => {});
-    sync(on);
+    frame.setSound?.(button.getAttribute('aria-pressed') !== 'true');
   });
   return button;
 }
@@ -102,6 +100,7 @@ function createReelCard(reel, shape) {
       mode: 'hover',
       ratio: SHAPE_RATIO[shape],
       className: 'w-full',
+      noPersonalize: true, // these reels are already the before/after
       ariaLabel: `Demo clip "${reel.demoClip}", then the same clip personalized for ${reel.business}`,
     },
   );
@@ -126,7 +125,17 @@ function createReelCard(reel, shape) {
       <span class="shrink-0 text-xs text-white/40">${escapeHtml(reel.niche ? NICHE_LABEL[reel.niche] || reel.niche : 'AI demo')}</span>
     </div>
     <p class="mt-1 text-sm text-white/55">${escapeHtml(reel.headline)}</p>
-    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">${features}</ul>
+    ${
+      features
+        ? `<details class="group/features mt-4" data-reel-features>
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 [&::-webkit-details-marker]:hidden">
+        <span>What made this video (${(reel.features || []).length} features)</span>
+        <svg class="h-4 w-4 shrink-0 transition-transform group-open/features:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">${features}</ul>
+    </details>`
+        : ''
+    }
   `;
   card.appendChild(body);
   return card;
@@ -152,7 +161,7 @@ export function PersonalizedReelsSection() {
       <p class="-mt-8 mb-10 text-center text-sm text-white/40">Behind the scenes: website discovery finds a business's logo, photos and colours, the AI image editor cleans them up, and Full Body Recast can even swap the person on screen.</p>
       <div class="mb-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Which videos" data-reels-groups></div>
       <div class="mb-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Video shape" data-reels-shapes></div>
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reels-grid></div>
+      <div class="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reels-grid></div>
       <div class="mt-10 text-center" data-reels-more></div>
       <p class="mt-8 text-center text-sm text-white/40">Businesses shown are samples.</p>
     </div>
@@ -249,7 +258,7 @@ export function PersonalizedReelsSection() {
     const all = groupReels();
     const list = showAll ? all : all.slice(0, INITIAL);
     const shape = currentShape();
-    grid.className = `grid gap-6 ${
+    grid.className = `grid items-start gap-6 ${
       TALL.has(shape) ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3'
     }`;
     grid.setAttribute('data-shape', shape);

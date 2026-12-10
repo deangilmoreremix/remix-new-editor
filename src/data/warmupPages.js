@@ -420,6 +420,10 @@ export const LEARN = [
   ['reputation-recovery', 'Reputation recovery'], ['personalization', 'Personalization'], ['glossary', 'Glossary'],
 ].map(([slug, label]) => ({ href: `/smartwarmupai-help/learn/${slug}/`, label }));
 
+// The studio's captioned tour (hosted with the other guide videos; see src/data/guideVideos.json).
+const TOUR_BASE = 'https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/tour-videos/studios/smartwarmupai';
+export const TOUR = { video: `${TOUR_BASE}/tour.mp4`, poster: `${TOUR_BASE}/poster.webp`, seconds: 137 };
+
 export const getWarmupPage = (slug) => WARMUP_PAGES.find((p) => p.slug === slug) || null;
 
 export const HUB = {

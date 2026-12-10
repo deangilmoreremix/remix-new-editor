@@ -25,6 +25,7 @@ export function ProjectCard({ project, onOpen, onDelete, selected = false, onSel
   return (
     <div
       className={`pm-card${selected ? ' pm-card--selected' : ''}`}
+      data-help="home project card"
       onClick={() => onSelect?.()}
       onDoubleClick={() => onOpen(project.id, project.useSqlite ?? false)}
     >

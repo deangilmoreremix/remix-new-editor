@@ -19,9 +19,11 @@ const IS_WATCH_PAGE = /^(watch|v|p)\//.test(parseLocation().page);
 
 import { Header } from './components/Header.js';
 import { Sidebar } from './components/Sidebar.js';
+import { mountStudioFocusToggle } from './components/studio/StudioFocusToggle.js';
 import { initRouter, navigate, getCurrentPage, isCurrentRoute, isKnownPage, isAppPage, appOpensBeforeClerk, preloadAppPages } from './lib/router.js';
 import { mountAskSmartVideo } from './features/ask-smartvideo/AskSmartVideo.js';
 import { mountGenerationNotifications } from './components/studio/generationNotifications.js';
+import { mountCaptionLibrarySave } from './lib/captionLibrarySave.js';
 import { mountStudioTooltips } from './components/studio/tooltipLayer.js';
 import { mountLandingPageButtons } from './components/studio/landingPageAttach.js';
 import { mountStaleVersionGuard } from './lib/staleVersion.js';
@@ -184,6 +186,12 @@ try {
 
   // Public studio feature guides (/studios, /studios/<slug>): no app shell,
   // no sign-in. Prerendered to static HTML at build time for SEO.
+  const legalPath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
+  if (legalPath === 'privacy' || legalPath === 'terms') {
+    const { mountLegalPage } = await import('./components/guides/mountLegalPage.js');
+    mountLegalPage(app, legalPath);
+    return;
+  }
   const guidePath = initialPage.split(/[?#]/)[0].replace(/\/+$/, '');
   if (guidePath === 'studios' || /^studios\/[a-z0-9-]+$/.test(guidePath)) {
     const { mountGuidePage } = await import('./components/guides/mountGuidePage.js');
@@ -243,9 +251,42 @@ try {
     return;
   }
 
+  // App-wide onboarding (#/onboarding): full page, no header or side menu. New sign-ups land here, and so does anyone
+  // signed in who has not FINISHED it, on whatever page they open first (once per browser session; leaving it for
+  // the Academy only hides it until their next session). `#/onboarding?redo=1` (Settings > Redo onboarding) restarts it.
+  const onboardingParams = new URLSearchParams(`${initialPage.split('?')[1] || ''}&${window.location.search.slice(1)}`);
+  let onboardingPage = initialPage.split('?')[0];
+  const onbForced = onboardingParams.get('onbgate') === '1'; // test hook: turns the gate on inside the ?dev bypass
+  try {
+    const { shouldOpenOnboarding, rememberReturnRoute, SHOWN_KEY } = await import('./lib/onboarding/gate.js');
+    if (shouldOpenOnboarding({
+      page: onboardingPage, isDev: isDevBypass, hasClerk: !!import.meta.env.VITE_CLERK_PUBLISHABLE_KEY,
+      shownThisSession: !!sessionStorage.getItem(SHOWN_KEY), inIframe: window.top !== window.self, forced: onbForced,
+    })) {
+      if (!isDevBypass) await ensureClerkLoaded();
+      const { needsOnboarding } = await import('./lib/onboarding/store.js');
+      if (await needsOnboarding(window.Clerk?.user?.id || '', { guest: isDevBypass && onbForced })) {
+        rememberReturnRoute(onboardingPage);
+        onboardingPage = 'onboarding';
+      }
+    }
+  } catch (err) {
+    console.warn('[App] Onboarding check failed, continuing to the app:', err.message);
+  }
+  if (onboardingPage === 'onboarding') {
+    if (!isDevBypass) {
+      try { await ensureClerkLoaded(); } catch (err) { console.warn('[App] Clerk preload failed:', err.message); }
+    }
+    const { mountOnboardingPage } = await import('./components/onboarding/OnboardingPage.js');
+    await mountOnboardingPage(app, { redo: onboardingParams.get('redo') === '1' });
+    console.log('[App] Onboarding rendered');
+    return;
+  }
+
   const { header: headerEl, headerAuthSlot } = Header((page) => navigate(page));
   app.appendChild(headerEl);
   mountGenerationNotifications((page) => navigate(page));
+  mountCaptionLibrarySave();
   mountStudioTooltips();
   mountLandingPageButtons(); // "Create landing page" beside every studio's Download link, in that studio's own style
   mountAskSmartVideo({ navigate: (page) => navigate(page), getPage: () => getCurrentPage() || '' });
@@ -259,6 +300,7 @@ try {
   const { sidebar, toggleBtn } = Sidebar((page) => navigate(page));
   body.appendChild(sidebar);
   document.body.appendChild(toggleBtn);
+  mountStudioFocusToggle();
 
   const contentArea = document.createElement('main');
   contentArea.id = 'content-area';
@@ -289,7 +331,28 @@ try {
       window._thumbModal.close();
       window._thumbModal = null;
     }
+    // Window-level "a page is on screen" signal (route-changed above is scoped to the header and sidebar).
+    // The guided tours (src/lib/tours) start from it.
+    window.dispatchEvent(new CustomEvent('app:route-ready', { detail: { page } }));
   });
+  // A sample prompt chosen in the onboarding lands in the studio's empty prompt box.
+  import('./lib/onboarding/samplePrompt.js').then((m) => m.installSampleHandoff()).catch(() => {});
+  // A website given in the onboarding becomes a first brand (free, silent, best effort).
+  import('./lib/onboarding/brandPrefill.js').then((m) => m.runStagedBrandPrefill()).then(async (kit) => {
+    if (!kit) return;
+    const { showToast } = await import('./lib/loading.js');
+    const logo = kit.logoUrl ? ' logo,' : '';
+    showToast(`We found ${kit.brandName || 'your brand'}:${logo} colors and photos are saved in Find My Brand, ready for an ad.`, 'success', 7000);
+  }).catch(() => {});
+
+  // Guided tours: the app tour once, then each studio's tour the first time it is opened. Set up before the first
+  // navigation so the first page is covered; a failure here must never stop the app.
+  try {
+    const { initTours } = await import('./lib/tours/autoStart.js');
+    window.__tours = initTours({ getPage: () => getCurrentPage() || '' });
+  } catch (err) {
+    console.warn('[App] Guided tours unavailable:', err.message);
+  }
 
   // Browser Back/Forward and hand-edited URLs: the browser has already moved the address bar,
   // so just open the page it now points at. Back between two hash URLs fires popstate and

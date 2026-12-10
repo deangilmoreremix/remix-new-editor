@@ -899,7 +899,7 @@ function smartwarmupaiFallbackPlugin() {
       server.middlewares.use((req, _res, next) => {
         const url = (req.url || '').split('?')[0];
         if (url.startsWith('/smartwarmupai-app/') && !/\.[a-z0-9]+$/i.test(url)) req.url = '/smartwarmupai-app/index.html';
-        else if (url.startsWith('/smartwarmupai-help/') && url.endsWith('/')) req.url = `${url}index.html`;
+        else if ((url.startsWith('/smartwarmupai-help/') || url.startsWith('/smartagentsdr-help/')) && url.endsWith('/')) req.url = `${url}index.html`;
         next();
       });
     },
