@@ -986,5 +986,10 @@
     "video": "/landing/library-clips/rui-scanline-crt.mp4",
     "poster": "/landing/library-clips/rui-scanline-crt.jpg",
     "mode": "overlay"
+  },
+  "mg:c70deeb4-4dbd-4b99-b755-ef391932da88": {
+    "video": "/landing/library-clips/mg-c70deeb4-4dbd-4b99-b755-ef391932da88.mp4",
+    "poster": "/landing/library-clips/mg-c70deeb4-4dbd-4b99-b755-ef391932da88.jpg",
+    "mode": "overlay"
   }
 }

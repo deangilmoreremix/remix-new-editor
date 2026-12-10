@@ -651,8 +651,9 @@
     "source": "Motion graphics",
     "name": "Paper texture text pop-up animation",
     "description": "Full-canvas animated text layout featuring staggered word-by-word slide-ups and a stylized paper-edge marker highlight block dynamically …",
-    "poster": "/occ-templates/thumbs/c70deeb4-4dbd-4b99-b755-ef391932da88.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/mg-c70deeb4-4dbd-4b99-b755-ef391932da88.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/mg-c70deeb4-4dbd-4b99-b755-ef391932da88.mp4"
   },
   {
     "id": "mg:7e9f53fa-3036-47a6-a27f-48acf2e49e48",
