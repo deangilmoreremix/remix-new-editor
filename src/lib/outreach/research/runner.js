@@ -62,7 +62,7 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
         finish(profile, degraded);
       } else if (done.state === 'cancelled') write((r) => cancelState(r, mine).research);
       else for (const id of mine) set({ contactId: id, jobId, status: done.state === 'resumable' ? 'resumable' : 'failed', error: done.error });
-    } finally { live.delete(identity); }
+    } finally { if (live.get(identity)?.controller === controller) live.delete(identity); }
   }
 
   /** Research the selected (or all) prospects. Returns the plan that was executed. Nothing runs for ineligible, already-running or unselected contacts. */
@@ -91,7 +91,8 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     write((r) => cancelState(r, active).research);
     for (const [identity, job] of [...live.entries()]) {
       const stillWanted = Object.values(getResearch()).some((r) => r.identity === identity && ['queued', 'running'].includes(r.status));
-      if (!stillWanted) { job.controller.abort(); await client.cancel(job.serviceJobId || job.jobId); live.delete(identity); }
+      // Drop this job's entry first (and only if it is still ours): a new scan of the same business started while the cancel is in flight must keep its own entry.
+      if (!stillWanted) { if (live.get(identity) === job) live.delete(identity); job.controller.abort(); await client.cancel(job.serviceJobId || job.jobId); }
     }
     return { stopped: active };
   }
@@ -102,14 +103,27 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     const rs = getResearch() || {};
     const targets = Object.values(rs).filter((r) => r.status === 'resumable' && (!contactIds || contactIds.map(String).includes(r.contactId)));
     const byJob = new Map(); for (const r of targets) byJob.set(r.jobId, [...(byJob.get(r.jobId) || []), r]);
+    const myEpoch = epoch; for (const r of targets) stoppedIds.delete(String(r.contactId));
     for (const [jobId, recs] of byJob) {
+      if (epoch !== myEpoch) break; // Stop was pressed: no further group is followed
       const c = contactById(recs[0].contactId); if (!c) continue;
+      const identity = recs[0].identity; const serviceJobId = recs[0].serviceJobId || jobId;
+      // A resumed job is registered like a started one, so Stop can abort its polling and cancel the service job.
+      const controller = new AbortController(); live.set(identity, { controller, jobId, serviceJobId });
+      try {
       for (const r of recs) set({ contactId: r.contactId, jobId, status: 'running' });
-      const done = await client.follow(recs[0].serviceJobId || jobId, {});
-      for (const r of recs) {
-        if (done.state === 'complete') { const { profile, degraded } = resultToProfile(done.body, { website: c.website, depth: r.depth || depth }); remember(r.identity, { website: c.website, depth: r.depth || depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded }); set({ contactId: r.contactId, jobId, status: degraded ? 'partial' : 'complete', snapshot: { ref: r.identity, degraded, fromCache: false, at: new Date(now()).toISOString() } }); }
+      const done = await client.follow(serviceJobId, { signal: controller.signal });
+      // Nothing is cached for a job whose prospects were all stopped while it was being followed.
+      const wanted = recs.filter((r) => getResearch()[r.contactId]?.status === 'running' && getResearch()[r.contactId]?.jobId === jobId);
+      if (!wanted.length) continue;
+      const rdepth = recs[0].depth || depth;
+      // A resumed quick scan gets the same best-effort contact enrichment as a direct one (deep scans already carry their own profile).
+      const quick = done.state === 'complete' && rdepth === 'quick' && typeof client.enrich === 'function' ? await Promise.resolve().then(() => client.enrich(c.website, { signal: controller.signal })).catch(() => null) : null;
+      for (const r of wanted) {
+        if (done.state === 'complete') { const { profile, degraded } = resultToProfile(done.body, { website: c.website, depth: r.depth || depth, quick }); remember(r.identity, { website: c.website, depth: r.depth || depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded }); set({ contactId: r.contactId, jobId, status: degraded ? 'partial' : 'complete', snapshot: { ref: r.identity, degraded, fromCache: false, at: new Date(now()).toISOString() } }); }
         else set({ contactId: r.contactId, jobId, status: done.state === 'cancelled' ? 'cancelled' : done.state === 'resumable' ? 'resumable' : 'failed', error: done.error });
       }
+      } finally { if (live.get(identity)?.controller === controller) live.delete(identity); }
     }
     return { resumed: targets.map((r) => r.contactId) };
   }

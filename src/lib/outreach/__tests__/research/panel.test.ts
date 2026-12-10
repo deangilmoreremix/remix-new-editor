@@ -189,7 +189,8 @@ describe('after research', () => {
     const before = draft.greeting
     click($('[data-outreach-research-use-greeting]')); redraw()
     expect(draft.greeting).toBe(before)
-    expect(draft.script).toMatch(/\{\{product\}\}/)
+    // The teleprompter fills no {{tokens}}, so the script is saved already written for this prospect: exactly what the preview shows.
+    expect(draft.script).toBe($('[data-outreach-research-script]').textContent); expect(draft.script).toMatch(/tankless heaters/); expect(draft.script).not.toMatch(/\{\{/)
     expect($('[data-outreach-research-use-greeting]').textContent).toBe('Use as my recording script')
     expect(contactValues(draft.contacts[0] as never).product).toBe('tankless heaters') // the spoken greeting resolves from the same approved value
     expect(contactValues(draft.contacts[3] as never)).not.toHaveProperty('product') // another prospect is untouched

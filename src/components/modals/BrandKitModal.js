@@ -102,7 +102,8 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
       state.input = await discoverBrand(state.url);
       // A new brand replaces the old one: a logo picked for the old brand, and a deeper read still running for it, must not carry over.
       state.gen = (state.gen || 0) + 1;
-      if (state.input?.research?.canonicalUrl !== prevSite) { state.logoPick = ''; state.deep = { status: 'idle', message: '' }; }
+      state.deep = { status: 'idle', message: '' }; // the old deeper read is ignored when it returns, so its "reading" state must not stay
+      if (state.input?.research?.canonicalUrl !== prevSite) state.logoPick = '';
       state.excluded = new Set();
       state.saved = null;
       state.scan = { status: 'idle', message: '' };

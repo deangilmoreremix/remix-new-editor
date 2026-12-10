@@ -302,7 +302,12 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const use = button(tooLong ? 'Use as my recording script' : 'Use as my greeting', { small: true }); use.setAttribute('data-outreach-research-use-greeting', '');
     use.addEventListener('click', () => {
       // The spoken greeting is limited to GREETING_LIMIT characters; a longer script goes to the recording script (the teleprompter) instead of breaking Generate.
-      if (tooLong) { draft().script = tpl.text; state.message = `This script is ${tpl.text.length} characters and the spoken greeting is limited to ${GREETING_LIMIT}, so it is your recording script now (the teleprompter). Your greeting is unchanged.`; }
+      if (tooLong) {
+        // The teleprompter shows text as it is and fills no {{tokens}}, so the script is saved already filled in for THIS prospect (what the preview shows).
+        const now0 = buildText(tpl.text, c, r, { fallbacks: draft().fallbacks, now: now() });
+        if (!now0.text) state.message = 'Nothing can be said for this prospect yet, so there is no script to save.';
+        else { draft().script = now0.text; state.message = `This script is ${tpl.text.length} characters and the spoken greeting is limited to ${GREETING_LIMIT}, so it is your recording script now, written for ${c.firstName || c.email || 'this prospect'} (the teleprompter). Your greeting is unchanged.`; }
+      }
       else { draft().greeting = tpl.text; state.message = 'The greeting now uses this script. Each prospect hears it with their own approved details; anything missing uses your fallback.'; }
       persist(); rerender();
     });
