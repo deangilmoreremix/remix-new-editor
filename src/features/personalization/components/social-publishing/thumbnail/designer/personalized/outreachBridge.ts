@@ -4,7 +4,7 @@
  * saved colours. Nothing here uploads or fetches: the caller passes the pictures it already has.
  */
 import { renderProject, type RenderAssets, type DrawableImage } from '../render'
-import { makeMeasure } from '../designerAssets'
+import { makeMeasure } from '../measure'
 import { animationFrames, compileThumbnail, type Compiled } from './compile'
 import { domainOf, type ThumbData } from './data'
 import { getTemplate, TEMPLATES } from './templates'
