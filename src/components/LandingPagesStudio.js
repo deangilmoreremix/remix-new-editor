@@ -256,14 +256,22 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       }
     };
     saveBtn.addEventListener('click', () => save());
-    publishBtn.addEventListener('click', () => {
+    // one publish path for the top-bar button and the embedded editor's own Publish button
+    const togglePublish = async () => {
+      if (publishBtn.disabled) return;
       if (!current.published && current.config.editor) {
         const tpl = getTemplate(current.config.template);
-        const left = sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []);
-        if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) return;
+        const left = tpl ? sampleSections(current.config.editor, tpl.editorData, tpl.sampleTypes || []) : [];
+        if (left.length && !window.confirm(`These sections still contain the sample content from the design (made-up names, numbers or quotes):\n\n${left.map((x) => `• ${x.title || x.type}`).join('\n')}\n\nReplace them with your own before sharing. Publish anyway?`)) {
+          showToast('Not published. Replace the sample content, then publish.', 'info', 3500);
+          return;
+        }
       }
-      save({ published: !current.published });
-    });
+      const wasPublished = current.published;
+      await save({ published: !wasPublished });
+      if (current.published !== wasPublished) showToast(current.published ? 'Published. Your link is ready.' : 'Unpublished', 'success', 3000);
+    };
+    publishBtn.addEventListener('click', togglePublish);
     titleInput.addEventListener('input', markDirty);
 
     // ---- design tab
@@ -368,7 +376,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           data,
           tokens: editorTokens,
           getTray: () => studioTray,
-          onPublish: () => saveBtn.click(), // the editor's own Publish button = our Save
+          onPublish: () => togglePublish(), // the editor's own Publish button publishes, same as the top bar
           onChange: (d) => {
             const next = sanitizeEditorData(d);
             if (!next) return;
