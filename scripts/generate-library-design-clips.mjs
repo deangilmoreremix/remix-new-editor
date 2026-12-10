@@ -6,7 +6,7 @@
  *   public/landing/library-clips/<id>.mp4 + .jpg   and   src/data/libraryClips.json  ({ id: { video, poster } })
  * then `node scripts/generate-library-designs.mjs` merges those into libraryDesigns.json. An item that fails keeps its library thumbnail.
  *
- *   node scripts/generate-library-design-clips.mjs [--only=id,id] [--skip=id,id] [--force] [--compact] [--port=5220] [--base=<video file>] [--debug]
+ *   node scripts/generate-library-design-clips.mjs [--only=id,id] [--skip=id,id] [--force] [--mode=overlay|standalone] [--compact] [--port=5220] [--base=<video file>] [--debug]
  *
  * Each item's `mode` (src/data/libraryTaxonomy.json) decides how it is drawn: `overlay` on the sample footage, `standalone` alone on a dark
  * backdrop. A clip rendered the other way is rendered again.
@@ -139,9 +139,24 @@ async function main() {
     await page.waitForFunction('window.ready === true', null, { timeout: 180000 });
     // a clip is current when it was rendered the way the item's mode says (older entries have no mode: they were rendered over the footage)
     const current = (i) => manifest[i.id] && (manifest[i.id].mode ?? 'overlay') === (i.mode ?? 'overlay');
-    const todo = items.filter((i) => (!only || only.includes(i.id)) && !skip.has(i.id) && (has('force') || !current(i)));
+    const MODE = flag('mode'); // --mode=overlay renders only the items made to sit over a video
+    const todo = items.filter((i) => (!only || only.includes(i.id)) && !skip.has(i.id) && (!MODE || (i.mode ?? 'overlay') === MODE) && (has('force') || !current(i)));
     console.log(`${todo.length} to render (${items.length} listed)`);
-    for (const item of todo) {
+    // Vite can reload the page mid-run (late dependency optimisation): open it again, a few times, before giving up.
+    const reopen = async () => {
+      for (let n = 0; n < 4; n += 1) {
+        try {
+          await page.goto(`http://localhost:${PORT}/${PAGE}`, { waitUntil: 'load', timeout: 90000 });
+          await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
+          return true;
+        } catch { await new Promise((r) => setTimeout(r, 5000)); }
+      }
+      return false;
+    };
+    const reloaded = /Execution context was destroyed|Target page, context or browser has been closed.*navigation|navigation/;
+    const attempts = new Map();
+    for (let idx = 0; idx < todo.length; idx += 1) {
+      const item = todo[idx];
       const file = safe(item.id);
       const started = Date.now();
       try {
@@ -160,14 +175,17 @@ async function main() {
         if (!(psnr < 55)) { suspicious.push(`${item.id} (psnr ${psnr})`); }
         console.log(`ok   ${item.id}  render ${(res.ms / 1000).toFixed(1)}s  total ${((Date.now() - started) / 1000).toFixed(1)}s  psnr ${Number.isFinite(psnr) ? psnr.toFixed(1) : psnr}`);
       } catch (e) {
+        // a page reload is not the item's fault: reopen the page and try the same item again (twice at most)
+        if (reloaded.test(String(e.message)) && (attempts.get(item.id) ?? 0) < 2) {
+          attempts.set(item.id, (attempts.get(item.id) ?? 0) + 1);
+          console.log(`retry ${item.id}  the page reloaded`);
+          if (await reopen()) { idx -= 1; continue; }
+        }
         failed.push(`${item.id}: ${String(e.message || e).slice(0, 160)}`);
         console.log(`FAIL ${item.id}  ${String(e.message || e).slice(0, 160)}`);
-        if (/has been closed/.test(String(e.message))) { console.log('the browser closed; stopping'); break; }
+        if (/has been closed/.test(String(e.message)) && !reloaded.test(String(e.message))) { console.log('the browser closed; stopping'); break; }
         // A render that hangs leaves the page's export engine busy, which would stall every item after it: start the page afresh.
-        try {
-          await page.reload({ waitUntil: 'load', timeout: 60000 });
-          await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
-        } catch (reloadError) { console.log('page would not reload:', String(reloadError).slice(0, 120)); break; }
+        if (!(await reopen())) { console.log('page would not reload; stopping'); break; }
       }
       writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
     }

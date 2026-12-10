@@ -70,7 +70,7 @@ const TABS = [
   {
     id: 'designs', label: 'Animated designs', items: allDesigns, groups: DESIGN_GROUPS.filter(([g]) => allDesigns.some((d) => d.group === g)), noun: 'designs',
     title: (n) => `${n} animated designs`,
-    intro: 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Each plays over the same sample clip, so you can compare them.',
+    intro: 'Headlines, logo reveals, lower thirds, effects, charts, scenes and transitions. Most play over the same sample clip, so you can compare them; items marked \u201cplays on its own\u201d show the animation by itself.',
   },
   {
     id: 'looks', label: 'Colour looks', items: styleItems('looks'), noun: 'colour looks',
@@ -100,6 +100,8 @@ const TABS = [
 ];
 
 // Count tiles that open a gallery tab (and, for some, a filtered view of it): [tab, group].
+/** Tiles that were buttons before the library galleries were added. */
+const ORIGINAL_TILES = new Set(['captions', 'scenes', 'transitions']);
 const TILE_TAB = {
   designs: ['designs'],
   captions: ['captions'],
@@ -233,9 +235,11 @@ export function FreeStylesSection() {
         <p class="mt-1 text-sm font-bold text-white/90">${escapeHtml(c.label)}</p>
         <p class="mt-1 text-xs leading-5 text-white/65">${escapeHtml(c.note)}</p>`;
       const target = TILE_TAB[c.id];
+      // The three original tiles keep the site's lime-outlined button look; the others stay the plain rounded cards (lime only on hover / focus).
+      const cardLook = ORIGINAL_TILES.has(c.id) ? '' : ' !rounded-2xl !border-transparent !bg-transparent hover:!border-[rgba(217,255,0,0.55)] focus-visible:!border-[rgba(217,255,0,0.55)]';
       return `<li class="rounded-2xl border border-white/10 bg-white/[0.03]">${
         target
-          ? `<button type="button" data-open-tab="${target[0]}"${target[1] ? ` data-open-group="${target[1]}"` : ''} class="block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70">${body}</button>`
+          ? `<button type="button" data-open-tab="${target[0]}"${target[1] ? ` data-open-group="${target[1]}"` : ''} class="block h-full w-full p-5 text-left transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70${cardLook}">${body}</button>`
           : `<div class="p-5">${body}</div>`
       }</li>`;
     })
