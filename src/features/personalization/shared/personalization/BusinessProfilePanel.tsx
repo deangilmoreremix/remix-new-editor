@@ -12,6 +12,7 @@ import { COMPLETENESS_LABEL, evaluateCompleteness } from './discoveryCompletenes
 import type { DiscoveredAsset } from './types'
 import { exportFileName, profileToCsv, profileToJson } from './profileExport'
 import { BusinessOverview } from './BusinessOverview'
+import { usePlanSelection } from './planUiStore'
 import {
   describeProfileHours,
   isExpired,
@@ -57,6 +58,7 @@ function download(name: string, mime: string, text: string) {
 export function BusinessProfilePanel({ profile, saved, onApply, assets, client, onApplyClient, onRefresh, onSave, colors }: Props) {
   const [showExpired, setShowExpired] = useState(false)
   const [applied, setApplied] = useState<Set<string>>(new Set())
+  const [picked, setPicked] = usePlanSelection()
   const offers = useMemo(() => (profile?.offers ?? []).filter((o) => showExpired || !isExpired(o.valid_until)), [profile, showExpired])
   const completeness = useMemo(() => (assets && profile ? evaluateCompleteness({ profile, assets }) : []), [assets, profile])
   if (!profile) return null
@@ -64,19 +66,34 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
   const hidden = (profile.offers ?? []).length - offers.length
   const hours = describeProfileHours(profile.opening_hours)
   const apply = (key: string, item: ApplicableFact) => { onApply(item); setApplied((prev) => new Set(prev).add(key)) }
-  const Row = ({ id, label, src, item, note }: { id: string; label: string; src: Sourcing; item?: ApplicableFact; note?: string }) => (
-    <li style={{ display: 'flex', gap: 8, alignItems: 'baseline', justifyContent: 'space-between', padding: '4px 0' }}>
-      <span style={{ fontSize: 12, minWidth: 0, overflowWrap: 'anywhere' }}>
-        {label} {note && <em style={{ color: colors.muted, fontSize: 10 }}>({note})</em>} <Source s={src} color={colors.cyan} />
-      </span>
-      {item && (
-        <button type="button" onClick={() => apply(id, item)} aria-label={`Use: ${label}`}
-          style={{ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '2px 10px', fontSize: 11, background: 'transparent', color: applied.has(id) ? colors.muted : colors.cyan, flexShrink: 0 }}>
-          {applied.has(id) ? 'Used' : 'Use'}
-        </button>
-      )}
-    </li>
-  )
+  const feature = (kind: 'products' | 'services', name: string) => {
+    const cur = picked[kind]
+    setPicked({ ...picked, [kind]: cur.includes(name) ? cur.filter((n) => n !== name) : [...cur, name] })
+  }
+  const Row = ({ id, label, src, item, note, pick }: { id: string; label: string; src: Sourcing; item?: ApplicableFact; note?: string; pick?: { kind: 'products' | 'services'; name: string } }) => {
+    const featured = Boolean(pick && picked[pick.kind].includes(pick.name))
+    const small = { border: `1px solid ${colors.border}`, borderRadius: 8, padding: '2px 10px', fontSize: 11, background: 'transparent', flexShrink: 0 } as const
+    return (
+      <li style={{ display: 'flex', gap: 8, alignItems: 'baseline', justifyContent: 'space-between', padding: '4px 0' }}>
+        <span style={{ fontSize: 12, minWidth: 0, overflowWrap: 'anywhere' }}>
+          {label} {note && <em style={{ color: colors.muted, fontSize: 10 }}>({note})</em>} <Source s={src} color={colors.cyan} />
+        </span>
+        <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          {pick && pick.name && (
+            <button type="button" onClick={() => feature(pick.kind, pick.name)} aria-label={`Feature ${pick.name}`} aria-pressed={featured}
+              style={{ ...small, color: featured ? colors.muted : colors.cyan }}>
+              {featured ? 'Featured' : 'Feature in video'}
+            </button>
+          )}
+          {item && (
+            <button type="button" onClick={() => apply(id, item)} aria-label={`Use: ${label}`} style={{ ...small, color: applied.has(id) ? colors.muted : colors.cyan }}>
+              {applied.has(id) ? 'Used' : 'Use'}
+            </button>
+          )}
+        </span>
+      </li>
+    )
+  }
   const Section = ({ title, count, children }: { title: string; count: number; children: React.ReactNode }) =>
     count === 0 ? null : (
       <section style={{ marginTop: 10 }}>
@@ -87,7 +104,6 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
 
   return (
     <div data-testid="business-profile-panel" style={{ marginTop: 12, padding: 12, border: `1px solid ${colors.border}`, borderRadius: 10 }}>
-      <BusinessOverview profile={profile} assets={assets} client={client} onApplyClient={onApplyClient} onRefresh={onRefresh} onSave={onSave} colors={colors} />
       <div style={{ fontSize: 12, fontWeight: 800 }}>Found on the website — review before using</div>
       <p style={{ margin: '4px 0 0', fontSize: 10, color: colors.muted }}>
         Facts are quoted from the business&apos;s own pages. Check offers, prices and quotes before they appear in a video.
@@ -100,6 +116,8 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
             Download {ext.toUpperCase()}
           </button>
         ))}
+        {onRefresh && <button type="button" data-testid="overview-refresh" onClick={onRefresh} style={{ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '2px 10px', fontSize: 10, background: 'transparent', color: colors.cyan }}>Refresh from the website</button>}
+        {onSave && <button type="button" data-testid="overview-save" onClick={onSave} style={{ border: `1px solid ${colors.border}`, borderRadius: 8, padding: '2px 10px', fontSize: 10, background: 'transparent', color: colors.cyan }}>Save business</button>}
       </div>
       {saved && (
         <p data-testid="saved-profile-note" style={{ margin: '4px 0 0', fontSize: 10, color: colors.muted }}>
@@ -107,6 +125,7 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
           {saved.changes.length > 0 && ` Changed since: ${saved.changes.map((c) => `${c.section.replace('_', ' ')} (+${c.added} −${c.removed})`).join(', ')}. Save the client to keep the new version.`}
         </p>
       )}
+      <BusinessOverview profile={profile} assets={assets} client={client} onApplyClient={onApplyClient} colors={colors} />
       {completeness.length > 0 && (
         <section data-testid="discovery-completeness" style={{ marginTop: 10 }}>
           <h4 style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.04em', color: colors.muted }}>What was found</h4>
@@ -130,12 +149,12 @@ export function BusinessProfilePanel({ profile, saved, onApply, assets, client, 
       <Section title="Products" count={(profile.products ?? []).length}>
         {(profile.products ?? []).slice(0, 12).map((p, i) => (
           <Row key={`p${i}`} id={`p${i}`} label={`${p.name}${p.price ? ` — ${p.price}` : ''}`} src={p}
-            item={{ kind: 'product', fact: p }} note={p.price ? 'price as published' : undefined} />
+            item={{ kind: 'product', fact: p }} note={p.price ? 'price as published' : undefined} pick={{ kind: 'products', name: (p.name ?? '').trim() }} />
         ))}
       </Section>
       <Section title="Services" count={(profile.services ?? []).length}>
         {(profile.services ?? []).slice(0, 12).map((p, i) => (
-          <Row key={`s${i}`} id={`s${i}`} label={p.name ?? ''} src={p} item={{ kind: 'product', fact: p }} />
+          <Row key={`s${i}`} id={`s${i}`} label={p.name ?? ''} src={p} item={{ kind: 'product', fact: p }} pick={{ kind: 'services', name: (p.name ?? '').trim() }} />
         ))}
       </Section>
       <Section title="Offers" count={offers.length}>
