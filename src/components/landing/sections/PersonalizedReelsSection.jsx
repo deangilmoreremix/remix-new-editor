@@ -127,7 +127,17 @@ function createReelCard(reel, shape) {
       <span class="shrink-0 text-xs text-white/40">${escapeHtml(reel.niche ? NICHE_LABEL[reel.niche] || reel.niche : 'AI demo')}</span>
     </div>
     <p class="mt-1 text-sm text-white/55">${escapeHtml(reel.headline)}</p>
-    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">${features}</ul>
+    ${
+      features
+        ? `<details class="group/features mt-4" data-reel-features>
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/70 [&::-webkit-details-marker]:hidden">
+        <span>What made this video (${(reel.features || []).length} features)</span>
+        <svg class="h-4 w-4 shrink-0 transition-transform group-open/features:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Personalization features in this video">${features}</ul>
+    </details>`
+        : ''
+    }
   `;
   card.appendChild(body);
   return card;
@@ -153,7 +163,7 @@ export function PersonalizedReelsSection() {
       <p class="-mt-8 mb-10 text-center text-sm text-white/40">Behind the scenes: website discovery finds a business's logo, photos and colours, the AI image editor cleans them up, and Full Body Recast can even swap the person on screen.</p>
       <div class="mb-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Which videos" data-reels-groups></div>
       <div class="mb-8 flex flex-wrap justify-center gap-2" role="group" aria-label="Video shape" data-reels-shapes></div>
-      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reels-grid></div>
+      <div class="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reels-grid></div>
       <div class="mt-10 text-center" data-reels-more></div>
       <p class="mt-8 text-center text-sm text-white/40">Businesses shown are samples.</p>
     </div>
@@ -250,7 +260,7 @@ export function PersonalizedReelsSection() {
     const all = groupReels();
     const list = showAll ? all : all.slice(0, INITIAL);
     const shape = currentShape();
-    grid.className = `grid gap-6 ${
+    grid.className = `grid items-start gap-6 ${
       TALL.has(shape) ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4' : 'sm:grid-cols-2 lg:grid-cols-3'
     }`;
     grid.setAttribute('data-shape', shape);
