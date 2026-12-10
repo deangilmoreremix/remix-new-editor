@@ -1,7 +1,7 @@
 // [remix] Publish state + actions for the Leads tab (React version of the old share panel's logic).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useWorkspace } from '@cinegen/components/workspace/workspace-shell';
-import { buildPublishState } from '@cinegen/lib/leads/publish-state';
+import { buildPublishState, publishHasContent } from '@cinegen/lib/leads/publish-state';
 import { captureRowThumbnail } from '@cinegen/lib/leads/thumbnail';
 import { ensureProjectRow, readInterestMap, linkedProjectId, rowName } from '@cinegen/lib/leads/project-link';
 // @ts-expect-error plain JS
@@ -97,6 +97,8 @@ export function usePublished() {
     const c = await getClient();
     const { tl: t, state: s } = latest.current;
     const built = buildPublishState(t, s.assets, s.overlays ?? [], title);
+    // Nothing to play: publishing would hand out a link to a blank video.
+    if (!publishHasContent(built)) throw new Error('Add a clip to the timeline before publishing.');
     await pub.uploadLocalMedia(built, { getBlob: () => null, upload: uploadFileToStorage });
     // Tie the video to its project (same id) so Analytics / Retarget / Alerts can find it; keep the owner's saved
     // interest mapping on republish. Linking is best-effort: publishing itself must never fail because of it.
