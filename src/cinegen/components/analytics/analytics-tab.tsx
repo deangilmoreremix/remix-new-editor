@@ -74,6 +74,7 @@ export function AnalyticsTab() {
   const [toast, setToast] = useState('');
   const [rowId, setRowId] = useState<string | null>(null); // this timeline's project row (one per published timeline)
   const [retry, setRetry] = useState(0);
+  const [retargetAsked, setRetargetAsked] = useState(false); // the header's Retarget button brought the viewer here
   const [demosHidden] = useDemosHidden();
   const [demoId, setDemoId] = useState<string | null>(null); // the demo video that is open (its own Analytics screen), if any
   const hostRef = useRef<HTMLDivElement>(null);
@@ -84,7 +85,7 @@ export function AnalyticsTab() {
 
   // The header bell opens the alerts for the project that is open.
   useEffect(() => {
-    try { const flag = sessionStorage.getItem(OPEN_FLAG); if (flag) { sessionStorage.removeItem(OPEN_FLAG); setView(flag === 'retarget' ? 'retarget' : 'notifications'); } } catch { /* storage unavailable */ }
+    try { const flag = sessionStorage.getItem(OPEN_FLAG); if (flag) { sessionStorage.removeItem(OPEN_FLAG); setView(flag === 'retarget' ? 'retarget' : 'notifications'); if (flag === 'retarget') setRetargetAsked(true); } } catch { /* storage unavailable */ }
   }, []);
 
   // Bell clicked while this tab is already open: the shell only re-selects this tab, so switch the sub-view here too.
@@ -96,7 +97,7 @@ export function AnalyticsTab() {
 
   // The header's Retarget button, clicked while this tab is already open (when it was not, the flag above carries 'retarget').
   useEffect(() => {
-    const open = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } setOpts({}); setView('retarget'); };
+    const open = () => { try { sessionStorage.removeItem(OPEN_FLAG); } catch { /* ignore */ } setOpts({}); setView('retarget'); setRetargetAsked(true); };
     window.addEventListener(OPEN_RETARGET_EVENT, open);
     return () => window.removeEventListener(OPEN_RETARGET_EVENT, open);
   }, []);
@@ -179,8 +180,15 @@ export function AnalyticsTab() {
       <button type="button" className="cg-analytics__btn" data-help="analytics try again" onClick={() => { setToast(''); setLinked('checking'); setRetry((n) => n + 1); }}>Try again</button></div>
   );
 
+  // Retarget only opens for a signed-in viewer's published video. Otherwise say so, so the click is never a dead end.
+  const retargetBlocked = retargetAsked && view === 'retarget' && (pub.guest || !pub.signedIn || (pub.loaded && !pub.info));
+  const retargetNote = pub.guest || !pub.signedIn
+    ? 'Retarget needs an account and a published video. Sign in, publish this video, then open Retarget again.'
+    : 'Retarget needs a published video. Publish this video first, then open Retarget again.';
+
   return (
     <div className="cg-analytics" data-testid="analytics-tab">
+      {retargetBlocked && <p className="cg-analytics__toast" role="status" data-testid="retarget-needs-publish">{retargetNote}</p>}
       {/* [remix] Three demo videos with sample viewers, so the screens can be tried before anything is published. */}
       {demosHidden ? <DemoRestore /> : <DemoVideos openId={demoId} onOpen={setDemoId} />}
       {!demosHidden && demoId ? null
