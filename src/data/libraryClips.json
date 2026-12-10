@@ -86,5 +86,193 @@
   "tpl:free:lower-third-glass-card": {
     "video": "/landing/library-clips/tpl-free-lower-third-glass-card.mp4",
     "poster": "/landing/library-clips/tpl-free-lower-third-glass-card.jpg"
+  },
+  "yt-prism-title": {
+    "video": "/landing/library-clips/yt-prism-title.mp4",
+    "poster": "/landing/library-clips/yt-prism-title.jpg"
+  },
+  "hw-arrow": {
+    "video": "/landing/library-clips/hw-arrow.mp4",
+    "poster": "/landing/library-clips/hw-arrow.jpg"
+  },
+  "hw-box-label": {
+    "video": "/landing/library-clips/hw-box-label.mp4",
+    "poster": "/landing/library-clips/hw-box-label.jpg"
+  },
+  "hw-title": {
+    "video": "/landing/library-clips/hw-title.mp4",
+    "poster": "/landing/library-clips/hw-title.jpg"
+  },
+  "hw-write-title": {
+    "video": "/landing/library-clips/hw-write-title.mp4",
+    "poster": "/landing/library-clips/hw-write-title.jpg"
+  },
+  "yt-circle-pointer": {
+    "video": "/landing/library-clips/yt-circle-pointer.mp4",
+    "poster": "/landing/library-clips/yt-circle-pointer.jpg"
+  },
+  "hw-scribble-transition": {
+    "video": "/landing/library-clips/hw-scribble-transition.mp4",
+    "poster": "/landing/library-clips/hw-scribble-transition.jpg"
+  },
+  "hw-frame": {
+    "video": "/landing/library-clips/hw-frame.mp4",
+    "poster": "/landing/library-clips/hw-frame.jpg"
+  },
+  "hw-text-cloud": {
+    "video": "/landing/library-clips/hw-text-cloud.mp4",
+    "poster": "/landing/library-clips/hw-text-cloud.jpg"
+  },
+  "hw-path-text": {
+    "video": "/landing/library-clips/hw-path-text.mp4",
+    "poster": "/landing/library-clips/hw-path-text.jpg"
+  },
+  "mk-callout-highlight": {
+    "video": "/landing/library-clips/mk-callout-highlight.mp4",
+    "poster": "/landing/library-clips/mk-callout-highlight.jpg"
+  },
+  "mg:c480c5c8-9812-49ab-a04b-1dfef0405aa8": {
+    "video": "/landing/library-clips/mg-c480c5c8-9812-49ab-a04b-1dfef0405aa8.mp4",
+    "poster": "/landing/library-clips/mg-c480c5c8-9812-49ab-a04b-1dfef0405aa8.jpg"
+  },
+  "mg:1bdbddfd-60bc-4fb3-ab57-c8a6427777ae": {
+    "video": "/landing/library-clips/mg-1bdbddfd-60bc-4fb3-ab57-c8a6427777ae.mp4",
+    "poster": "/landing/library-clips/mg-1bdbddfd-60bc-4fb3-ab57-c8a6427777ae.jpg"
+  },
+  "mg:659cd252-7419-45d5-bbf1-3f6253f12811": {
+    "video": "/landing/library-clips/mg-659cd252-7419-45d5-bbf1-3f6253f12811.mp4",
+    "poster": "/landing/library-clips/mg-659cd252-7419-45d5-bbf1-3f6253f12811.jpg"
+  },
+  "mg:afe39099-fba4-4b59-ad48-31a2bf55bc61": {
+    "video": "/landing/library-clips/mg-afe39099-fba4-4b59-ad48-31a2bf55bc61.mp4",
+    "poster": "/landing/library-clips/mg-afe39099-fba4-4b59-ad48-31a2bf55bc61.jpg"
+  },
+  "mg:b90365b4-68f6-4de6-9d79-96f6bb9f90e4": {
+    "video": "/landing/library-clips/mg-b90365b4-68f6-4de6-9d79-96f6bb9f90e4.mp4",
+    "poster": "/landing/library-clips/mg-b90365b4-68f6-4de6-9d79-96f6bb9f90e4.jpg"
+  },
+  "mg:2995a5a5-7240-4c9a-8528-c167b8dce239": {
+    "video": "/landing/library-clips/mg-2995a5a5-7240-4c9a-8528-c167b8dce239.mp4",
+    "poster": "/landing/library-clips/mg-2995a5a5-7240-4c9a-8528-c167b8dce239.jpg"
+  },
+  "mg:8833541d-1d2a-4281-bec2-9139e3d9c6aa": {
+    "video": "/landing/library-clips/mg-8833541d-1d2a-4281-bec2-9139e3d9c6aa.mp4",
+    "poster": "/landing/library-clips/mg-8833541d-1d2a-4281-bec2-9139e3d9c6aa.jpg"
+  },
+  "mg:243aa8dd-9cd9-41ac-8972-05d2e505f036": {
+    "video": "/landing/library-clips/mg-243aa8dd-9cd9-41ac-8972-05d2e505f036.mp4",
+    "poster": "/landing/library-clips/mg-243aa8dd-9cd9-41ac-8972-05d2e505f036.jpg"
+  },
+  "mg:49e0b581-862b-42fc-bb6b-a17d0c3d1668": {
+    "video": "/landing/library-clips/mg-49e0b581-862b-42fc-bb6b-a17d0c3d1668.mp4",
+    "poster": "/landing/library-clips/mg-49e0b581-862b-42fc-bb6b-a17d0c3d1668.jpg"
+  },
+  "mg:7c576ae9-ee31-4727-ad3b-b71891bc3e21": {
+    "video": "/landing/library-clips/mg-7c576ae9-ee31-4727-ad3b-b71891bc3e21.mp4",
+    "poster": "/landing/library-clips/mg-7c576ae9-ee31-4727-ad3b-b71891bc3e21.jpg"
+  },
+  "mg:47caa17c-0e24-4447-b549-766163e8efe0": {
+    "video": "/landing/library-clips/mg-47caa17c-0e24-4447-b549-766163e8efe0.mp4",
+    "poster": "/landing/library-clips/mg-47caa17c-0e24-4447-b549-766163e8efe0.jpg"
+  },
+  "mg:6cb35207-77ab-4538-8b60-9fe32f493460": {
+    "video": "/landing/library-clips/mg-6cb35207-77ab-4538-8b60-9fe32f493460.mp4",
+    "poster": "/landing/library-clips/mg-6cb35207-77ab-4538-8b60-9fe32f493460.jpg"
+  },
+  "mg:a73aa354-9e8c-459a-a94a-78b0547d9a67": {
+    "video": "/landing/library-clips/mg-a73aa354-9e8c-459a-a94a-78b0547d9a67.mp4",
+    "poster": "/landing/library-clips/mg-a73aa354-9e8c-459a-a94a-78b0547d9a67.jpg"
+  },
+  "mg:200c97a4-3958-4074-ba27-1080eb91a5ce": {
+    "video": "/landing/library-clips/mg-200c97a4-3958-4074-ba27-1080eb91a5ce.mp4",
+    "poster": "/landing/library-clips/mg-200c97a4-3958-4074-ba27-1080eb91a5ce.jpg"
+  },
+  "mg:f59761bb-89af-47ae-a79a-bbe0bf1a365c": {
+    "video": "/landing/library-clips/mg-f59761bb-89af-47ae-a79a-bbe0bf1a365c.mp4",
+    "poster": "/landing/library-clips/mg-f59761bb-89af-47ae-a79a-bbe0bf1a365c.jpg"
+  },
+  "mg:dfda4ffe-ab11-4da3-94e7-963a41d79fb4": {
+    "video": "/landing/library-clips/mg-dfda4ffe-ab11-4da3-94e7-963a41d79fb4.mp4",
+    "poster": "/landing/library-clips/mg-dfda4ffe-ab11-4da3-94e7-963a41d79fb4.jpg"
+  },
+  "mg:8a36f4ee-a5b8-435e-bfad-bd8e91820c9e": {
+    "video": "/landing/library-clips/mg-8a36f4ee-a5b8-435e-bfad-bd8e91820c9e.mp4",
+    "poster": "/landing/library-clips/mg-8a36f4ee-a5b8-435e-bfad-bd8e91820c9e.jpg"
+  },
+  "mg:6d5ae7e6-e458-40ef-8633-383bfc0e8279": {
+    "video": "/landing/library-clips/mg-6d5ae7e6-e458-40ef-8633-383bfc0e8279.mp4",
+    "poster": "/landing/library-clips/mg-6d5ae7e6-e458-40ef-8633-383bfc0e8279.jpg"
+  },
+  "mg:82cf935e-d02a-496b-bad3-12a3876328a9": {
+    "video": "/landing/library-clips/mg-82cf935e-d02a-496b-bad3-12a3876328a9.mp4",
+    "poster": "/landing/library-clips/mg-82cf935e-d02a-496b-bad3-12a3876328a9.jpg"
+  },
+  "mg:ec6ac23d-85e8-4b16-9135-7665f5a03aa8": {
+    "video": "/landing/library-clips/mg-ec6ac23d-85e8-4b16-9135-7665f5a03aa8.mp4",
+    "poster": "/landing/library-clips/mg-ec6ac23d-85e8-4b16-9135-7665f5a03aa8.jpg"
+  },
+  "mg:cc793049-2b5e-4e06-b952-9834524bb169": {
+    "video": "/landing/library-clips/mg-cc793049-2b5e-4e06-b952-9834524bb169.mp4",
+    "poster": "/landing/library-clips/mg-cc793049-2b5e-4e06-b952-9834524bb169.jpg"
+  },
+  "mg:2c38ab81-0d44-485f-9981-a3e36ef785b6": {
+    "video": "/landing/library-clips/mg-2c38ab81-0d44-485f-9981-a3e36ef785b6.mp4",
+    "poster": "/landing/library-clips/mg-2c38ab81-0d44-485f-9981-a3e36ef785b6.jpg"
+  },
+  "mg:3554d937-05c5-4ffb-835d-aa8db1a48ace": {
+    "video": "/landing/library-clips/mg-3554d937-05c5-4ffb-835d-aa8db1a48ace.mp4",
+    "poster": "/landing/library-clips/mg-3554d937-05c5-4ffb-835d-aa8db1a48ace.jpg"
+  },
+  "mg:ab423e37-dbc8-4e05-944a-8f0a1895332e": {
+    "video": "/landing/library-clips/mg-ab423e37-dbc8-4e05-944a-8f0a1895332e.mp4",
+    "poster": "/landing/library-clips/mg-ab423e37-dbc8-4e05-944a-8f0a1895332e.jpg"
+  },
+  "mg:aa69b6e7-ef97-4baf-8594-c614d4d12117": {
+    "video": "/landing/library-clips/mg-aa69b6e7-ef97-4baf-8594-c614d4d12117.mp4",
+    "poster": "/landing/library-clips/mg-aa69b6e7-ef97-4baf-8594-c614d4d12117.jpg"
+  },
+  "mg:751adbfe-0a1d-4d9d-97d5-21d050c75442": {
+    "video": "/landing/library-clips/mg-751adbfe-0a1d-4d9d-97d5-21d050c75442.mp4",
+    "poster": "/landing/library-clips/mg-751adbfe-0a1d-4d9d-97d5-21d050c75442.jpg"
+  },
+  "mg:1ed40a68-6303-427a-94f9-5197a0af7869": {
+    "video": "/landing/library-clips/mg-1ed40a68-6303-427a-94f9-5197a0af7869.mp4",
+    "poster": "/landing/library-clips/mg-1ed40a68-6303-427a-94f9-5197a0af7869.jpg"
+  },
+  "mg:9be0ad20-a161-485b-854f-2695a8710123": {
+    "video": "/landing/library-clips/mg-9be0ad20-a161-485b-854f-2695a8710123.mp4",
+    "poster": "/landing/library-clips/mg-9be0ad20-a161-485b-854f-2695a8710123.jpg"
+  },
+  "mg:d490ac7f-2e06-469d-ab59-0584094ac5da": {
+    "video": "/landing/library-clips/mg-d490ac7f-2e06-469d-ab59-0584094ac5da.mp4",
+    "poster": "/landing/library-clips/mg-d490ac7f-2e06-469d-ab59-0584094ac5da.jpg"
+  },
+  "mg:61b838f2-a46c-4118-91e4-1c2d61e5b184": {
+    "video": "/landing/library-clips/mg-61b838f2-a46c-4118-91e4-1c2d61e5b184.mp4",
+    "poster": "/landing/library-clips/mg-61b838f2-a46c-4118-91e4-1c2d61e5b184.jpg"
+  },
+  "mg:5a3d3074-e947-454c-be17-61763d195186": {
+    "video": "/landing/library-clips/mg-5a3d3074-e947-454c-be17-61763d195186.mp4",
+    "poster": "/landing/library-clips/mg-5a3d3074-e947-454c-be17-61763d195186.jpg"
+  },
+  "mg:c987c3d3-e85b-40cf-adca-44ca22b6215a": {
+    "video": "/landing/library-clips/mg-c987c3d3-e85b-40cf-adca-44ca22b6215a.mp4",
+    "poster": "/landing/library-clips/mg-c987c3d3-e85b-40cf-adca-44ca22b6215a.jpg"
+  },
+  "mg:ea1d0a33-02a9-4d9e-ae44-99a4e133561c": {
+    "video": "/landing/library-clips/mg-ea1d0a33-02a9-4d9e-ae44-99a4e133561c.mp4",
+    "poster": "/landing/library-clips/mg-ea1d0a33-02a9-4d9e-ae44-99a4e133561c.jpg"
+  },
+  "mg:14209866-efb6-4b54-bead-d8927d9bdf75": {
+    "video": "/landing/library-clips/mg-14209866-efb6-4b54-bead-d8927d9bdf75.mp4",
+    "poster": "/landing/library-clips/mg-14209866-efb6-4b54-bead-d8927d9bdf75.jpg"
+  },
+  "mg:f00fd95b-31ae-4fda-ae41-cb1bbcb4df02": {
+    "video": "/landing/library-clips/mg-f00fd95b-31ae-4fda-ae41-cb1bbcb4df02.mp4",
+    "poster": "/landing/library-clips/mg-f00fd95b-31ae-4fda-ae41-cb1bbcb4df02.jpg"
+  },
+  "mg:7ec411f4-9c96-49b5-86b1-1685a81b7d82": {
+    "video": "/landing/library-clips/mg-7ec411f4-9c96-49b5-86b1-1685a81b7d82.mp4",
+    "poster": "/landing/library-clips/mg-7ec411f4-9c96-49b5-86b1-1685a81b7d82.jpg"
   }
 }
