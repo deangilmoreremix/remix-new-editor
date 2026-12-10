@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { campaignExceptions, plansToCsv, summarizeBusinessPlan } from '../bulkPlans'
 import { deriveVideoRoles } from '../roleSuggestions'
+import { prepareBusiness, type CampaignStrategy } from '../bulkPrep'
 import type { BeamBusinessProfile } from '../beamProfileContent'
 
 const roles = deriveVideoRoles({ layers: [{ kind: 'logo' }, { kind: 'productImage' }, { kind: 'headline' }, { kind: 'offer' }, { kind: 'cta' }], showEndCard: true, hasVoiceover: false })
@@ -34,6 +35,35 @@ describe('summarizeBusinessPlan', () => {
     const csv = plansToCsv([summarizeBusinessPlan({ name: 'Alpha, Tea', website: 'https://alpha.test' }, A, roles)])
     expect(csv.split('\r\n')[1]).toContain('"Alpha, Tea"')
     expect(csv.trim().split('\r\n')).toHaveLength(2)
+  })
+})
+
+describe('copy follows the campaign strategy', () => {
+  const both: BeamBusinessProfile = {
+    name: 'Mixed Co',
+    products: [{ name: 'Green tea', image_url: 'https://mixed.test/g.jpg', source_url: 'https://mixed.test/shop' }],
+    services: [{ name: 'Tea tasting', source_url: 'https://mixed.test/tasting' }],
+  }
+  const rolesBoth = deriveVideoRoles({ layers: [{ kind: 'logo' }, { kind: 'productImage' }, { kind: 'serviceImage' }, { kind: 'headline' }, { kind: 'cta' }], showEndCard: true, hasVoiceover: false })
+  const plan = (strategy: CampaignStrategy) => {
+    const prep = prepareBusiness({ host: 'mixed.test', website: 'https://mixed.test', profile: both, refs: null, roles: rolesBoth, strategy })
+    return summarizeBusinessPlan({ name: 'Mixed Co', website: 'https://mixed.test' }, both, rolesBoth, new Date(), prep)
+  }
+  it('features the first service for "selected service" and the product for "best product"', () => {
+    const svc = plan('selected_service')
+    expect(svc.service).toBe('Tea tasting')
+    expect(svc.product).toBeUndefined()
+    expect(svc.headline ?? '').not.toMatch(/Green tea/)
+    const prod = plan('best_product')
+    expect(prod.product).toBe('Green tea')
+    expect(prod.service).toBeUndefined()
+    expect(plan('offer').product).toBe('Green tea')
+  })
+  it('names neither a product nor a service for "general"', () => {
+    const g = plan('general')
+    expect(g.product).toBeUndefined()
+    expect(g.service).toBeUndefined()
+    expect(g.headline ?? '').not.toMatch(/Green tea|Tea tasting/)
   })
 })
 

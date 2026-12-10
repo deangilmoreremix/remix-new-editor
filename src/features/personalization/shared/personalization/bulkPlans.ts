@@ -105,17 +105,20 @@ export function summarizeBusinessPlan(
   prep?: BusinessPrep,
 ): BusinessPlanSummary {
   const { products, services } = catalogChoices(profile)
-  const product = products[0]?.name
-  const service = !product ? services[0]?.name : undefined
+  // With a strategy the copy follows the same choice as the photos: a product for "best product" and "offer", the first service for "selected service", neither for "general".
+  // Without one (no photo preparation yet) the first product wins, else the first service.
+  const strategy = prep?.strategy
+  const product = strategy === undefined || strategy === 'best_product' || strategy === 'offer' ? products[0]?.name : undefined
+  const service = strategy === undefined ? (!product ? services[0]?.name : undefined) : strategy === 'selected_service' ? services[0]?.name : undefined
   const items = buildPlan({
     assets: [], profile, client: { businessName: target.name }, roles,
-    slots: { product: Math.max(1, Math.min(3, products.length)), service: 1 }, placed: {}, showEndCard: false,
+    slots: { product: product ? Math.max(1, Math.min(3, products.length)) : 0, service: service ? 1 : 0 }, placed: {}, showEndCard: false,
     selection: { products: product ? [product] : [], services: service ? [service] : [] }, now,
   })
   const pick = (id: string) => text(items, id)
   const used = [pick('text.headline'), pick('text.support'), pick('cta.text'), pick('text.offer'), pick('cta.phone')].filter(Boolean) as PlanItem[]
   // With photo references the photos come from the classified, ranked ones; without them, only what the profile itself names.
-  const picks = prep && prep.photosFound > 0 ? picksFromPrep(prep) : choosePhotos(profile, products, service ? services[0] : undefined)
+  const picks = prep && prep.photosFound > 0 ? picksFromPrep(prep) : choosePhotos(profile, product ? products : [], service ? services[0] : undefined)
   const plan = { headline: pick('text.headline')?.proposed, cta: pick('cta.text')?.proposed }
   const landingPage = prepareLandingPage(profile, { offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed }, picks)
   return {
