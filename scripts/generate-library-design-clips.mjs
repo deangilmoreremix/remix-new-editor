@@ -6,7 +6,7 @@
  *   public/landing/library-clips/<id>.mp4 + .jpg   and   src/data/libraryClips.json  ({ id: { video, poster } })
  * then `node scripts/generate-library-designs.mjs` merges those into libraryDesigns.json. An item that fails keeps its library thumbnail.
  *
- *   node scripts/generate-library-design-clips.mjs [--only=id,id] [--force] [--compact] [--port=5220] [--base=<video file>] [--debug]
+ *   node scripts/generate-library-design-clips.mjs [--only=id,id] [--skip=id,id] [--force] [--compact] [--port=5220] [--base=<video file>] [--debug]
  *
  * `--compact` writes 480x270, 3 s clips (about 100 KB each) so hundreds of them stay light in git; the default is 960x540, 5 s.
  *
@@ -39,6 +39,7 @@ const BRAND = { name: 'Han River Kitchen', offer: 'Seoul street food, made fresh
 
 const items = JSON.parse(readFileSync(join(ROOT, 'src/data/libraryDesigns.json'), 'utf8'));
 const only = flag('only')?.split(',');
+const skip = new Set(flag('skip')?.split(',') ?? []); // ids that failed on an earlier run
 const safe = (id) => id.replace(/[^a-zA-Z0-9_-]+/g, '-');
 
 const harness = `
@@ -132,7 +133,7 @@ async function main() {
   try {
     await page.goto(`http://localhost:${PORT}/${PAGE}`, { waitUntil: 'load', timeout: 120000 });
     await page.waitForFunction('window.ready === true', null, { timeout: 180000 });
-    const todo = items.filter((i) => (!only || only.includes(i.id)) && (has('force') || !manifest[i.id]));
+    const todo = items.filter((i) => (!only || only.includes(i.id)) && !skip.has(i.id) && (has('force') || !manifest[i.id]));
     console.log(`${todo.length} to render (${items.length} listed)`);
     for (const item of todo) {
       const file = safe(item.id);
@@ -155,6 +156,12 @@ async function main() {
       } catch (e) {
         failed.push(`${item.id}: ${String(e.message || e).slice(0, 160)}`);
         console.log(`FAIL ${item.id}  ${String(e.message || e).slice(0, 160)}`);
+        if (/has been closed/.test(String(e.message))) { console.log('the browser closed; stopping'); break; }
+        // A render that hangs leaves the page's export engine busy, which would stall every item after it: start the page afresh.
+        try {
+          await page.reload({ waitUntil: 'load', timeout: 60000 });
+          await page.waitForFunction('window.ready === true', null, { timeout: 120000 });
+        } catch (reloadError) { console.log('page would not reload:', String(reloadError).slice(0, 120)); break; }
       }
       writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
     }
