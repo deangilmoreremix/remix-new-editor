@@ -116,17 +116,27 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
   const dh = h * scale
   const dx = -dw / 2
   const dy = -dh / 2
-  if (l.mask === 'circle') {
+  const shapePath = () => {
     ctx.beginPath()
-    ctx.ellipse(0, 0, l.w / 2, l.h / 2, 0, 0, Math.PI * 2)
-    ctx.clip()
-  } else if (l.mask === 'rounded') {
-    roundRect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, Math.min(l.w, l.h) * 0.06)
-    ctx.clip()
-  } else if (l.fit === 'cover') {
-    ctx.beginPath()
-    ctx.rect(-l.w / 2, -l.h / 2, l.w, l.h)
-    ctx.clip()
+    if (l.mask === 'circle') ctx.ellipse(0, 0, l.w / 2, l.h / 2, 0, 0, Math.PI * 2)
+    else if (l.mask === 'rounded') roundRect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, Math.min(l.w, l.h) * 0.06)
+    else ctx.rect(-l.w / 2, -l.h / 2, l.w, l.h)
+  }
+  const framed = l.mask === 'circle' || l.mask === 'rounded' || l.fit === 'cover'
+  // A drop shadow of a framed picture follows the frame; of a cut-out it follows the cut-out's own outline.
+  if (l.shadow && framed) {
+    ctx.save()
+    shapePath()
+    ctx.shadowColor = l.shadow.color; ctx.shadowBlur = l.shadow.blur; ctx.shadowOffsetX = l.shadow.offsetX; ctx.shadowOffsetY = l.shadow.offsetY
+    ctx.fillStyle = '#000000'
+    ctx.fill()
+    ctx.restore()
+  }
+  ctx.save()
+  if (framed) { shapePath(); ctx.clip() }
+  if (l.adjust && 'filter' in ctx) {
+    const a = l.adjust
+    ;(ctx as CanvasRenderingContext2D & { filter: string }).filter = `brightness(${a.brightness}%) contrast(${a.contrast}%) saturate(${a.saturation}%) blur(${a.blur}px)`
   }
   if (l.outline === 'white') {
     // the shadow of a cut-out is its silhouette: offset copies make a crisp outline
@@ -144,11 +154,20 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
     ctx.shadowBlur = Math.max(10, Math.round(Math.min(l.w, l.h) * 0.05))
     ctx.drawImage(img, dx, dy, dw, dh)
   }
-  ctx.shadowColor = 'rgba(0,0,0,0)'
-  ctx.shadowBlur = 0
-  ctx.shadowOffsetX = 0
-  ctx.shadowOffsetY = 0
+  if (l.shadow && !framed) {
+    ctx.shadowColor = l.shadow.color; ctx.shadowBlur = l.shadow.blur; ctx.shadowOffsetX = l.shadow.offsetX; ctx.shadowOffsetY = l.shadow.offsetY
+  } else {
+    ctx.shadowColor = 'rgba(0,0,0,0)'; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0
+  }
   ctx.drawImage(img, dx, dy, dw, dh)
+  ctx.restore()
+  if (l.border && l.border.width > 0) {
+    ctx.save()
+    shapePath()
+    ctx.strokeStyle = l.border.color; ctx.lineWidth = l.border.width
+    ctx.stroke()
+    ctx.restore()
+  }
 }
 
 function drawShapeLayer(ctx: CanvasRenderingContext2D, l: ShapeLayer) {

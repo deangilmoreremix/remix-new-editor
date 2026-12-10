@@ -37,6 +37,12 @@ export interface ImageLayer extends LayerBase {
   outline: 'none' | 'white' | 'glow'
   /** Optional frame shape (default: none). A circle makes a presenter bubble; rounded softens a screenshot. */
   mask?: 'rect' | 'rounded' | 'circle'
+  /** Optional drop shadow under the picture or cut-out. */
+  shadow?: TextShadow | null
+  /** Optional border along the frame edge. */
+  border?: { color: string; width: number } | null
+  /** Optional picture adjustments (100 = unchanged; blur in pixels). */
+  adjust?: { brightness: number; contrast: number; saturation: number; blur: number } | null
 }
 
 export interface TextShadow {
