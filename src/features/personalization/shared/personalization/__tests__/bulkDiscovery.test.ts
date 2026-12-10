@@ -38,6 +38,20 @@ describe('planBulk', () => {
     expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: fresh }], { now, refresh: true }).items[0].status).toBe('queued')
     expect(planBulk([t(2)], [{ website: 'biz1.example', savedProfile: fresh }], { now }).items[0].status).toBe('queued')
   })
+  it('reuses a saved profile only when it is at least as deep as the requested depth', () => {
+    const now = new Date('2026-12-09T00:00:00Z')
+    const at = new Date('2026-12-08T00:00:00Z')
+    const photo = { id: 'a', category: 'logo', url: 'https://biz1.example/l.svg', sourcePage: 'https://biz1.example/' } as never
+    const deep = snapshotProfile(prof, 'deep', 'biz1.example', at, [photo])!
+    const complete = snapshotProfile(prof, 'complete_profile', 'biz1.example', at, [photo])!
+    const status = (saved: typeof deep, depth?: 'deep' | 'complete_profile') =>
+      planBulk([t(1)], [{ website: 'biz1.example', savedProfile: saved }], { now, depth }).items[0].status
+    expect(status(deep)).toBe('cached')
+    expect(status(deep, 'deep')).toBe('cached')
+    expect(status(deep, 'complete_profile')).toBe('queued')
+    expect(status(complete, 'deep')).toBe('cached')
+    expect(status(complete, 'complete_profile')).toBe('cached')
+  })
   it('reads a business once more when its saved profile has no photo references yet, then reuses it', () => {
     const now = new Date('2026-12-09T00:00:00Z')
     const before = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-12-08T00:00:00Z'))!

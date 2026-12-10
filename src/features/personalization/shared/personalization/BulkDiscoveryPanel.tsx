@@ -206,7 +206,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
 
   const begin = (refresh: boolean, ids?: ReadonlySet<string>) => {
     if (useServer) { void startCampaign(ids); return }
-    const { items: planned } = planBulk(targets(ids), clients, { refresh })
+    const { items: planned } = planBulk(targets(ids), clients, { refresh, depth })
     setItems(planned)
     void run(planned)
   }

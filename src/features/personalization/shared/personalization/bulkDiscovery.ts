@@ -38,11 +38,16 @@ export interface BulkApi {
 
 interface ExistingClient { website?: string; savedProfile?: SavedBusinessProfile }
 
+/** Whether a saved profile of `saved` depth covers a run that asks for `wanted`. Complete covers both; Deep covers only Deep. */
+export function satisfiesDepth(saved: DiscoveryDepth | undefined, wanted: Exclude<DiscoveryDepth, 'quick'>): boolean {
+  return wanted === 'deep' ? saved === 'deep' || saved === 'complete_profile' : saved === 'complete_profile'
+}
+
 /** Decide what each target needs. Duplicates (same site) and sites with no address are dropped before any worker is used. */
 export function planBulk(
   targets: BulkTarget[],
   existing: ExistingClient[] = [],
-  opts: { refresh?: boolean; maxBatch?: number; now?: Date } = {},
+  opts: { refresh?: boolean; maxBatch?: number; now?: Date; depth?: Exclude<DiscoveryDepth, 'quick'> } = {},
 ): { items: BulkItem[]; overLimit: number } {
   const max = opts.maxBatch ?? BULK_MAX_BATCH
   const seen = new Set<string>()
@@ -57,7 +62,9 @@ export function planBulk(
     const cached = !opts.refresh && existing.find((c) => {
       const sp = c.savedProfile
       // A profile saved before photo references existed is read once more so this business gets its own photos.
-      return sp && sp.host === host && restoreProfile(sp, c.website) && Array.isArray(sp.assets) && !isProfileStale(sp, opts.now)
+      // A saved profile is reused only when it is at least as deep as the depth asked for (the server queue applies the same rule): a Deep profile
+      // does not satisfy a Complete profile run, which reads more (brand fonts and colors, extra pages).
+      return sp && sp.host === host && restoreProfile(sp, c.website) && Array.isArray(sp.assets) && !isProfileStale(sp, opts.now) && satisfiesDepth(sp.depth, opts.depth ?? 'deep')
     })
     items.push(cached
       ? { target, host, status: 'cached', profile: restoreProfile(cached.savedProfile, cached.website), assets: restoreAssetRefs(cached.savedProfile, cached.website) }
