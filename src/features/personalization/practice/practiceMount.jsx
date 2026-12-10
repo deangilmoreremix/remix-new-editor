@@ -17,22 +17,22 @@ import { STYLE_KINDS, EMPTY_STYLE, REEL_RECIPES, designChoices, styleFromRecipe,
 import { maxOutputSeconds } from '../shared/personalization/preview/videoTiming'
 import { readClipMetadata } from '../shared/personalization/preview/fitSettingsToClip'
 import { assetForFrame } from '../../../components/demos/personalizeHandoff.js'
+import { trapFocus } from '../../../lib/outreach/focusTrap.js'
 
 const live = new WeakMap() // frame -> { root, host }
 const pending = new WeakSet() // frames whose studio is still opening (metadata is awaited)
 
-const segBtn = (on) => ({
-  padding: '4px 10px', border: '1px solid rgba(217,255,0,.5)', cursor: 'pointer', font: '600 11px system-ui',
-  background: on ? '#d9ff00' : 'rgba(13,13,16,.9)', color: on ? '#05070b' : '#fff',
-})
-const chip = (on) => ({ ...segBtn(on), borderRadius: 999, padding: '5px 11px', marginRight: 6, marginBottom: 6 })
+// Buttons wear the internal studios' own classes (outlined, 8px corners). A selected chip or tab turns neon through aria-pressed or aria-selected.
+const BTN = 'btn-secondary-modern'
+const MAIN = 'btn-primary-modern'
+const full = { width: '100%', justifyContent: 'center' }
 const label = { font: '700 11px system-ui', letterSpacing: '.06em', textTransform: 'uppercase', color: 'rgba(255,255,255,.6)', margin: '14px 0 6px' }
 
 function Chips({ items, value, onPick, name }) {
   return (
     <div role="group" aria-label={name} style={{ display: 'flex', flexWrap: 'wrap' }}>
       {items.map((it) => (
-        <button key={it.id} type="button" aria-pressed={value === it.id} onClick={() => onPick(it.id)} style={chip(value === it.id)}>{it.label}</button>
+        <button key={it.id} type="button" aria-pressed={value === it.id} onClick={() => onPick(it.id)} className={BTN} style={{ marginRight: 6, marginBottom: 6 }}>{it.label}</button>
       ))}
     </div>
   )
@@ -74,14 +74,14 @@ function MakeTab({ inputProps, clipTitle, onFullEditor }) {
       <p style={{ margin: '0 0 10px', color: 'rgba(255,255,255,.75)', font: '13px/1.45 system-ui' }}>
         Your video is {seconds.toFixed(1)}s. Renders in your browser. Free, no account, nothing is uploaded.
       </p>
-      <button type="button" disabled={working} onClick={run} style={{ ...segBtn(true), borderRadius: 10, padding: '10px 16px', width: '100%', opacity: working ? 0.7 : 1 }}>
+      <button type="button" disabled={working} onClick={run} className={MAIN} style={{ ...full, padding: '10px 16px' }}>
         {working ? `Rendering ${status.pct}%` : 'Download my video'}
       </button>
-      {working && <button type="button" onClick={() => abortRef.current?.abort()} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 8 }}>Cancel</button>}
+      {working && <button type="button" onClick={() => abortRef.current?.abort()} className={BTN} style={{ ...full, marginTop: 8 }}>Cancel</button>}
       <div role="status" style={{ marginTop: 8, font: '12px/1.4 system-ui', color: status.phase === 'error' ? '#ff9a9a' : 'rgba(255,255,255,.7)' }}>
         {status.phase === 'done' ? `Saved. ${status.message}` : status.message}
       </div>
-      <button type="button" onClick={onFullEditor} style={{ ...segBtn(false), borderRadius: 10, padding: '8px 16px', width: '100%', marginTop: 12 }}>Open the full editor with my details</button>
+      <button type="button" onClick={onFullEditor} className={BTN} style={{ ...full, marginTop: 12 }}>Open the full editor with my details</button>
       <div style={{ marginTop: 6, color: 'rgba(255,255,255,.6)', font: '11px/1.4 system-ui' }}>The full editor starts from your name, company, offer and brand. Download here first to keep this version's edits.</div>
     </div>
   )
@@ -106,7 +106,7 @@ function EditTab({ clip, opts, set }) {
       <input aria-label="Length" type="range" min="0.5" max={Math.max(0.5, cap)} step="0.1" value={length} onChange={(e) => set({ length: Number(e.target.value) })} style={{ width: '100%' }} />
       <div style={label}>Speed</div>
       <Chips name="Speed" items={RATE_ITEMS} value={rate} onPick={(id) => set({ rate: id, length: null })} />
-      <button type="button" onClick={() => set({ trimStart: 0, length: null, rate: 1 })} style={{ ...segBtn(false), borderRadius: 999, marginTop: 8 }}>Reset</button>
+      <button type="button" onClick={() => set({ trimStart: 0, length: null, rate: 1 })} className={BTN} style={{ marginTop: 8 }}>Reset</button>
     </div>
   )
 }
@@ -143,8 +143,8 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
         {REEL_RECIPES.map((r) => <option key={r.id} value={r.id} style={{ color: '#000' }}>{reelName(r.id)}</option>)}
       </select>
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-        <button type="button" onClick={surprise} style={{ ...segBtn(false), borderRadius: 999 }}>Surprise me</button>
-        <button type="button" onClick={() => set({ style: { ...EMPTY_STYLE } })} style={{ ...segBtn(false), borderRadius: 999 }}>Clear all</button>
+        <button type="button" onClick={surprise} className={BTN}>Surprise me</button>
+        <button type="button" onClick={() => set({ style: { ...EMPTY_STYLE } })} className={BTN}>Clear all</button>
       </div>
       {kinds.map((k) => (
         <div key={k.key}>
@@ -154,7 +154,7 @@ function ScenesTab({ opts, set, photoUrl, onPhoto }) {
       ))}
       <div style={label}>Business photo style</div>
       <Chips name="Business photo style" items={[NONE, ...IMAGE_STYLE_CHOICES]} value={opts.style.image ?? null} onPick={(id) => setStyle('image', id)} />
-      <button type="button" onClick={() => fileRef.current?.click()} style={{ ...segBtn(false), borderRadius: 999, marginTop: 4 }}>{photoUrl ? 'Change my photo' : 'Add my photo'}</button>
+      <button type="button" onClick={() => fileRef.current?.click()} className={BTN} style={{ marginTop: 4 }}>{photoUrl ? 'Change my photo' : 'Add my photo'}</button>
       <input ref={fileRef} type="file" accept="image/*" aria-label="Business photo" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(URL.createObjectURL(f)) }} />
       {opts.style.image && !photoUrl && <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Add a photo to see this style.</div>}
       <div style={label}>Captions</div>
@@ -241,8 +241,8 @@ function SoundTab({ opts, set, clip, state }) {
     <div>
       <div style={label}>Your music</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => fileRef.current?.click()} style={{ ...segBtn(false), borderRadius: 999 }}>{opts.music ? 'Change music' : 'Add music'}</button>
-        {opts.music && <button type="button" onClick={clear} style={{ ...segBtn(false), borderRadius: 999 }}>Remove</button>}
+        <button type="button" onClick={() => fileRef.current?.click()} className={BTN}>{opts.music ? 'Change music' : 'Add music'}</button>
+        {opts.music && <button type="button" onClick={clear} className={BTN}>Remove</button>}
       </div>
       <input ref={fileRef} type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" aria-label="Music file" hidden onChange={pick} />
       <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>MP3, M4A, WAV, OGG or AAC up to 25 MB. It stays in your browser and is never uploaded.</div>
@@ -259,15 +259,15 @@ function SoundTab({ opts, set, clip, state }) {
       {canSpeak && (
         <div>
           <div style={label}>Hear it</div>
-          <button type="button" onClick={speak} disabled={speaking} style={{ ...segBtn(false), borderRadius: 999 }}>{speaking ? 'Speaking...' : 'Hear my headline'}</button>
+          <button type="button" onClick={speak} disabled={speaking} className={BTN}>{speaking ? 'Speaking...' : 'Hear my headline'}</button>
           <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Preview only, with your browser&apos;s voice. It is not added to the downloaded video.</div>
         </div>
       )}
 
       <div style={label}>Captions from the demo&apos;s speech</div>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <button type="button" disabled={capBusy} onClick={makeCaptions} style={{ ...segBtn(false), borderRadius: 999 }}>{capBusy ? 'Working...' : opts.captionWords?.length ? 'Make them again' : `Make captions (one-time ${CAPTION_MODEL_SIZE} download)`}</button>
-        {opts.captionWords?.length > 0 && <button type="button" onClick={() => set({ captionWords: null })} style={{ ...segBtn(false), borderRadius: 999 }}>Remove</button>}
+        <button type="button" disabled={capBusy} onClick={makeCaptions} className={BTN}>{capBusy ? 'Working...' : opts.captionWords?.length ? 'Make them again' : `Make captions (one-time ${CAPTION_MODEL_SIZE} download)`}</button>
+        {opts.captionWords?.length > 0 && <button type="button" onClick={() => set({ captionWords: null })} className={BTN}>Remove</button>}
       </div>
       <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>Runs on your computer. You are asked before anything downloads, and it is saved for next time.</div>
       {capNote && <div role="status" style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.85)' }}>{capNote}</div>}
@@ -277,16 +277,16 @@ function SoundTab({ opts, set, clip, state }) {
         <div role="group" aria-label="Voice download" style={{ padding: 10, borderRadius: 8, border: '1px solid rgba(255,255,255,.25)', font: '12px system-ui' }}>
           <div>This downloads a voice model (about {VOICE_MODEL_SIZE}) from huggingface.co once, then it runs on your computer and is saved for next time. Nothing you type is sent anywhere.</div>
           <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-            <button type="button" onClick={makeVoice} style={{ ...segBtn(true), borderRadius: 999 }}>Download and use</button>
-            <button type="button" onClick={() => setVoiceStage('idle')} style={{ ...segBtn(false), borderRadius: 999 }}>Cancel</button>
+            <button type="button" onClick={makeVoice} className={MAIN}>Download and use</button>
+            <button type="button" onClick={() => setVoiceStage('idle')} className={BTN}>Cancel</button>
           </div>
         </div>
       ) : (
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-          <button type="button" disabled={voiceStage === 'working' || !script} onClick={() => setVoiceStage('consent')} style={{ ...segBtn(false), borderRadius: 999 }}>
+          <button type="button" disabled={voiceStage === 'working' || !script} onClick={() => setVoiceStage('consent')} className={BTN}>
             {voiceStage === 'working' ? 'Making the voice...' : opts.voice ? 'Make it again' : `Add a voice (one-time ${VOICE_MODEL_SIZE} download)`}
           </button>
-          {opts.voice && <button type="button" onClick={() => set({ voice: null })} style={{ ...segBtn(false), borderRadius: 999 }}>Remove</button>}
+          {opts.voice && <button type="button" onClick={() => set({ voice: null })} className={BTN}>Remove</button>}
         </div>
       )}
       <div style={{ marginTop: 6, font: '12px system-ui', color: 'rgba(255,255,255,.65)' }}>{script ? `It will say: “${script}”` : 'Type your name, business or offer in the sidebar first.'}</div>
@@ -310,28 +310,14 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const choosePhoto = (url) => { setPhotoUrl((old) => { if (old) URL.revokeObjectURL(old); return url }) }
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
-  const dialogRef = useRef(null)
-  // Focus moves into the dialog on open, Tab stays inside it, and focus returns to the opener on close.
   useEffect(() => {
-    const opener = document.activeElement
-    const root = dialogRef.current
-    if (root) { const first = root.querySelector('button, input, [tabindex]:not([tabindex="-1"])'); (first || root).focus?.() }
-    const onKey = (e) => {
-      if (e.key === 'Escape') { onClose(); return }
-      if (e.key !== 'Tab' || !root) return
-      const items = [...root.querySelectorAll('button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')].filter((n) => n.offsetParent !== null || n === document.activeElement)
-      if (!items.length) { e.preventDefault(); root.focus?.(); return }
-      const firstEl = items[0]; const lastEl = items[items.length - 1]
-      if (!root.contains(document.activeElement)) { e.preventDefault(); firstEl.focus(); return }
-      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus() }
-      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus() }
-    }
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus()
-    }
+    return () => document.removeEventListener('keydown', onKey)
   }, [onClose])
+  // Keyboard focus moves into the studio, Tab and Shift+Tab stay inside it, and closing gives focus back to what opened it.
+  const dialogRef = useRef(null)
+  useEffect(() => (studio && dialogRef.current ? trapFocus(dialogRef.current) : undefined), [studio])
   // The studio is a large view over the page; the card itself is too small to edit in.
   const rootStyle = studio
     ? { position: 'fixed', inset: 0, zIndex: 2147483000, background: 'rgba(3,5,8,.96)', display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16, overflow: 'auto', alignItems: 'flex-start', justifyContent: 'center' }
@@ -342,7 +328,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   // A transformed card traps `position: fixed`, so the studio is drawn on the page body, not inside the card.
   const wrap = (node) => (studio ? createPortal(node, document.body) : node)
   return wrap(
-    <div ref={dialogRef} tabIndex={-1} style={{ ...rootStyle, outline: 'none' }} role={studio ? 'dialog' : undefined} aria-modal={studio ? 'true' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
+    <div ref={dialogRef} style={rootStyle} role={studio ? 'dialog' : undefined} aria-modal={studio ? 'true' : undefined} aria-label={studio ? 'Practice studio' : undefined}>
       <div style={stageStyle}>
         {/* The modal's own Before/After viewer: Compare (synced split) or Switch, no provider needed. */}
         <div style={studio ? undefined : { position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '30px 6px 6px', boxSizing: 'border-box' }}>
@@ -351,14 +337,14 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
           </div>
         </div>
         <div style={{ position: 'absolute', top: studio ? 8 : 4, right: 8, display: 'flex', gap: 6, zIndex: 5 }}>
-                    <button type="button" onClick={onClose} aria-label="Close the studio" style={{ ...segBtn(false), borderRadius: 999 }}>Close</button>
+                    <button type="button" onClick={onClose} aria-label="Close the studio" className={BTN}>Close</button>
         </div>
       </div>
       {studio && (
         <div style={{ flex: '0 1 340px', minWidth: 260, color: '#fff', font: '13px system-ui' }}>
-          <div role="tablist" style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
+          <div role="tablist" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
             {[['style', 'Style'], ['scenes', 'Scenes and effects'], ['edit', 'Edit'], ['sound', 'Sound'], ['make', 'Make']].map(([id, name]) => (
-              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={chip(tab === id)}>{name}</button>
+              <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={BTN}>{name}</button>
             ))}
           </div>
           {tab === 'style' && (

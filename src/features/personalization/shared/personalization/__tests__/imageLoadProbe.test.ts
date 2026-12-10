@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /**
  * The load check decides whether a discovered image is linked by its web
- * address (it loads) or downloaded and stored (its site blocks it).
+ * address (it loads and can be read) or downloaded and kept (its site blocks
+ * it, or does not allow other sites to read it).
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { imageLoadsInBrowser } from '../imageLoadProbe'
@@ -9,7 +10,10 @@ import { imageLoadsInBrowser } from '../imageLoadProbe'
 function stubBrowser(outcome: 'load' | 'error' | 'never', naturalWidth = 100) {
   vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Chrome')
   class FakeImage {
+    static last: FakeImage | null = null
+    crossOrigin: string | null = null
     naturalWidth = naturalWidth
+    constructor() { FakeImage.last = this }
     onload: (() => void) | null = null
     onerror: (() => void) | null = null
     set src(_v: string) {
@@ -18,6 +22,7 @@ function stubBrowser(outcome: 'load' | 'error' | 'never', naturalWidth = 100) {
     }
   }
   vi.stubGlobal('Image', FakeImage)
+  return FakeImage
 }
 
 afterEach(() => {
@@ -30,6 +35,12 @@ describe('imageLoadsInBrowser', () => {
   it('is true for an image that loads', async () => {
     stubBrowser('load')
     expect(await imageLoadsInBrowser('https://biz.example/a.jpg')).toBe(true)
+  })
+
+  it('asks for the image with CORS, because the video renderer reads its pixels', async () => {
+    const FakeImage = stubBrowser('load')
+    await imageLoadsInBrowser('https://biz.example/a.jpg')
+    expect(FakeImage.last?.crossOrigin).toBe('anonymous')
   })
 
   it('is false for an image its site blocks', async () => {

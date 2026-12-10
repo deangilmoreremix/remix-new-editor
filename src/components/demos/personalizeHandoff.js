@@ -47,11 +47,42 @@ export async function assetForFrame(frame) {
   return { asset: { slug: slug || `card-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, title, videoSrc, posterSrc }, source: 'demo' };
 }
 
+/**
+ * Demos outside the MiniMax catalog (the Seedance clips, cards read off the page) carry no length or
+ * shape, so the editor would fall back to 5 seconds at 16:9: a 30-second clip came out cut short and
+ * a tall one cropped. Read both from the clip itself: the card's own video when it is loaded, else
+ * the file's metadata. Catalog demos keep their own values.
+ */
+/** How long Preview and approve waits for an unloaded clip's metadata before opening anyway. */
+const CLIP_SHAPE_WAIT_MS = 4000;
+
+export async function withClipShape(asset, video = null) {
+  if (asset.duration > 0 && asset.aspectRatio) return asset;
+  // Best effort: if the helper can't load or the file is slow, open the editor with what we have
+  // rather than leave the button doing nothing.
+  let readClipMetadata, closestAspectRatio;
+  try {
+    ({ readClipMetadata, closestAspectRatio } = await import('../../features/personalization/shared/personalization/preview/fitSettingsToClip'));
+  } catch {
+    return asset;
+  }
+  const loaded = video && video.readyState >= 1 && video.videoWidth > 0
+    ? { durationSeconds: video.duration, width: video.videoWidth, height: video.videoHeight }
+    : null;
+  const meta = loaded || await readClipMetadata(asset.videoSrc, CLIP_SHAPE_WAIT_MS).catch(() => null);
+  if (!meta) return asset;
+  const next = { ...asset };
+  if (!(next.duration > 0) && Number.isFinite(meta.durationSeconds) && meta.durationSeconds > 0) next.duration = meta.durationSeconds;
+  if (!next.aspectRatio && meta.width > 0 && meta.height > 0) next.aspectRatio = closestAspectRatio(meta.width, meta.height);
+  return next;
+}
+
 export async function openPreviewAndApprove(frame, state, trigger = null) {
   const found = await assetForFrame(frame);
   if (!found) return false;
+  const asset = await withClipShape(found.asset, frame.querySelector('video'));
   const { personalizeDemoAsset } = await import('./personalizeDemo.js');
-  await personalizeDemoAsset(found.asset, {
+  await personalizeDemoAsset(asset, {
     source: found.source,
     trigger,
     access: 'anonymous',

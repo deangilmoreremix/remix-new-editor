@@ -17,7 +17,7 @@ import { fetchBrandFromUrl, normalizeWebsiteUrl } from './brandDiscovery.js';
 import { MAX_FIELD_LENGTH } from './personalizeLiveRecipes.js';
 import { isApprovalStale } from './personalizeStore.js';
 // The same tokens the personalization modal uses, so the rail looks like the modal (and follows each app's palette).
-import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as modalInput, chipStyle, primaryButtonStyle, secondaryButtonStyle } from '../../features/personalization/shared/personalization/guided/tokens';
+import { C, labelStyle as modalLabel, hintStyle as modalHint, inputStyle as modalInput } from '../../features/personalization/shared/personalization/guided/tokens';
 
 const NEON = C.cyan;
 const TAB_W = 26;
@@ -83,8 +83,8 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
 
   const inputStyle = { ...modalInput, minHeight: 38, boxSizing: 'border-box', marginTop: 3, padding: '0 11px', fontSize: 14, borderRadius: 9 };
   const labelStyle = { ...modalLabel, fontSize: 11 };
-  const miniBtn = { ...primaryButtonStyle, minHeight: 34, padding: '0 12px', fontSize: 12, borderRadius: 9 };
-  const softBtn = { ...secondaryButtonStyle, minHeight: 34, padding: '0 12px', fontSize: 12, borderRadius: 9 };
+  // Action buttons wear the internal studios' own classes (outlined, 8px corners, neon for the main action).
+  const studioBtn = (tag, className, style, props) => { const b = el(tag, style, { type: 'button', ...props }); b.className = className; return b; };
   const inputs = new Map();
 
   const field = (key, label, placeholder, extra = {}) => {
@@ -131,16 +131,16 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
 
   // Approve and keep (light version of the full modal's "Preview and approve" step).
   const approveRow = el('div', { display: 'flex', alignItems: 'center', gap: '8px', paddingTop: '8px', flexWrap: 'wrap' });
-  const approveBtn = el('button', softBtn, { type: 'button', textContent: 'Approve and keep' });
+  const approveBtn = studioBtn('button', 'btn-secondary-modern', {}, { type: 'button', textContent: 'Approve and keep' });
   const approveNote = el('span', { ...modalHint, margin: '0' });
   approveNote.setAttribute('role', 'status');
-  const fullBtn = el('button', { ...miniBtn, marginTop: '8px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
+  const fullBtn = studioBtn('button', 'btn-primary-modern', { marginTop: '8px', width: '100%' }, { type: 'button', textContent: 'Preview and approve →' });
   fullBtn.setAttribute('aria-label', 'Open the full Preview and approve step for this video');
-  fullBtn.style.display = onPreviewApprove ? 'block' : 'none';
+  fullBtn.style.display = onPreviewApprove ? 'flex' : 'none';
   // Practice: the REAL personalization engine on this clip (not the quick text overlay), shown over the video.
-  const practiceBtn = el('button', { ...softBtn, marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
+  const practiceBtn = studioBtn('button', 'btn-secondary-modern', { marginTop: '6px', width: '100%' }, { type: 'button', textContent: 'See the real video' });
   practiceBtn.setAttribute('aria-label', 'Render your details onto this demo with the real personalization engine');
-  practiceBtn.style.display = onPractice ? 'block' : 'none';
+  practiceBtn.style.display = onPractice ? 'flex' : 'none';
   approveRow.append(approveBtn, approveNote, practiceBtn, fullBtn);
   panel.appendChild(approveRow);
 
@@ -157,7 +157,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   bar.setAttribute('aria-label', 'Compare original and personalized');
   const viewBtns = new Map();
   for (const [key, label] of [['before', 'Before'], ['after', 'After'], ['split', 'Split']]) {
-    const b = el('button', { ...chipStyle(false), minHeight: 28, padding: '0 10px', fontSize: 11 }, { type: 'button', textContent: label });
+    const b = studioBtn('button', 'btn-secondary-modern', { padding: '3px 8px', fontSize: 10 }, { type: 'button', textContent: label });
     b.addEventListener('click', () => store.setView(key));
     viewBtns.set(key, b);
     bar.appendChild(b);
@@ -166,8 +166,7 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
     const { enabled, view } = store.get();
     bar.style.display = enabled && !store.get().demoing ? 'flex' : 'none';
     for (const [key, b] of viewBtns) {
-      b.setAttribute('aria-pressed', String(key === view));
-      Object.assign(b.style, css({ ...chipStyle(key === view), minHeight: 28, padding: '0 10px', fontSize: 11 }));
+      b.setAttribute('aria-pressed', String(key === view)); // the studios' selected look (neon) comes from aria-pressed
     }
   }
   function syncApprove() {
@@ -269,7 +268,17 @@ export function createPersonalizeRail(frame, { store, onPreviewApprove = null, o
   clearBtn.addEventListener('click', () => store.clear());
   approveBtn.addEventListener('click', () => store.approve());
   practiceBtn.addEventListener('click', () => { setOpen(false); Promise.resolve(onPractice?.(frame, store)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not start the real preview. Try again.'; }); });
-  fullBtn.addEventListener('click', () => { Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn)).catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; }); });
+  // Opening can take a few seconds while an unloaded clip reports its length and shape, so show that it's working.
+  fullBtn.addEventListener('click', () => {
+    if (fullBtn.disabled) return;
+    const label = fullBtn.textContent;
+    fullBtn.disabled = true;
+    fullBtn.setAttribute('aria-busy', 'true');
+    fullBtn.textContent = 'Opening…';
+    Promise.resolve(onPreviewApprove?.(frame, store.get(), fullBtn))
+      .catch(() => { status.style.color = C.danger; status.textContent = 'Could not open the full preview. Try again.'; })
+      .finally(() => { fullBtn.disabled = false; fullBtn.removeAttribute('aria-busy'); fullBtn.textContent = label; });
+  });
 
   fillBtn.addEventListener('click', async () => {
     const website = siteInput.value;

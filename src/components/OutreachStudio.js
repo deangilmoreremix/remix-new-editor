@@ -31,6 +31,7 @@ import { analyzeAudio, soundCheckFor } from '../lib/outreach/audioQuality.js';
 import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/preflight.js';
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 // Caption translation languages (src/lib/editor/ml/modelRegistry.js TRANSLATE_LANGUAGES).
 const TRANSLATE_LANGS = [['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['it', 'Italian'], ['pt', 'Portuguese'], ['nl', 'Dutch'], ['pl', 'Polish'], ['ru', 'Russian'], ['tr', 'Turkish'], ['ar', 'Arabic'], ['hi', 'Hindi'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['id', 'Indonesian'], ['sv', 'Swedish'], ['en', 'English']];
@@ -209,6 +210,8 @@ export function OutreachStudio() {
   const campaigns = { loaded: false, loading: false, rows: [], error: '', openId: null, stats: {} };
 
   const stepper = el('div', 'flex flex-wrap gap-2 px-4 md:px-8 pt-5');
+  // Video Pages sits in the step bar, after the steps (renderStepper re-adds it on every render).
+  const videoPagesBtn = createStudioVideoPagesButton({ studioId: 'outreach', getAsset: () => ({ type: 'video' }) });
   const scroll = el('div', 'studio-short-body flex-1 overflow-y-auto');
   // Bottom padding keeps the footer buttons clear of the floating Ask SmartVideo button.
   const inner = el('div', 'max-w-[1400px] mx-auto w-full px-4 md:px-8 pt-5 pb-4 flex flex-col gap-5');
@@ -659,17 +662,19 @@ export function OutreachStudio() {
     removeSilences: async (level) => {
       abort = new AbortController();
       try {
-        setBusy('Finding the pauses…');
-        const { detectSilencesIn } = await import('../lib/outreach/mediaTools.js');
+        setBusy('Listening for the pauses (the first time downloads a voice model of about 16 MB, which your browser then keeps)…');
+        const { detectPauses } = await import('../lib/outreach/speechPauses.js');
         const { speechStart } = await import('../lib/outreach/lipsync.js');
         const opt = SILENCE[level] || SILENCE.normal;
-        const silences = await detectSilencesIn(source().url, { thresholdDb: opt.thresholdDb, signal: abort.signal });
+        // Voice detection (Silero, in this browser) finds pauses even in a noisy room; it falls back to the sound level.
+        const { silences, method, note: why } = await detectPauses(source().url, { thresholdDb: opt.thresholdDb, signal: abort.signal });
         // The greeting plays in the opening pause: keep it.
         const keepStart = draft.kind === 'same' ? 0 : speechStart(silences);
         const cuts = tools.silencesToCuts(silences, { minSec: opt.minSec, keepStart, duration: source().duration });
         edit.cuts = editModule.normalizeCuts([...edit.cuts, ...cuts], source().duration);
         abort = null; busy = '';
-        notice = cuts.length ? `Cut ${cuts.length} pause${cuts.length === 1 ? '' : 's'} (${fmtS(cuts.reduce((n, [a, b]) => n + b - a, 0))}). Undo any of them in the list.` : 'No long pauses found.';
+        const how = method === 'voice' ? ' Found by listening for your voice.' : ` Found by sound level (${why}).`;
+        notice = cuts.length ? `Cut ${cuts.length} pause${cuts.length === 1 ? '' : 's'} (${fmtS(cuts.reduce((n, [a, b]) => n + b - a, 0))}). Undo any of them in the list.${how}` : `No long pauses found.${how}`;
         persist(); render();
       } catch (err) { abort = null; if (err?.name === 'AbortError') { busy = ''; notice = 'Stopped.'; render(); return; } fail(err); }
     },
@@ -3769,6 +3774,7 @@ export function OutreachStudio() {
       pill.addEventListener('click', () => goStep(n, '', { animate: true }));
       stepper.appendChild(pill);
     });
+    stepper.appendChild(videoPagesBtn);
     // Available for live calls: shown once a campaign lets prospects call (Page step → Talk live).
     if (liveCallSupported() && (draft.cta?.live || liveList().length)) {
       const chip = el('button', `ml-auto flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${liveAvailable ? 'border-emerald-400/50 bg-emerald-400/10 text-emerald-100' : 'border-white/10 text-white/60'}`);

@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.js';
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
-import { StudioGuidesSection } from '../sections/StudioGuidesSection.jsx';
+import { FeaturesSection } from '../sections/FeaturesSection.jsx';
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
 
 afterEach(() => { document.body.innerHTML = ''; });
@@ -85,10 +85,19 @@ describe('landing demo sections', () => {
     expect(s.querySelector('[data-demo-guide]').getAttribute('href')).toBe(`/studios/${last.getAttribute('data-demo-slug')}/`);
   });
 
-  it('Studio Guides keeps every link and adds tour lengths', () => {
-    const s = StudioGuidesSection();
+  it('Features section keeps every studio guide link and shows tour lengths', () => {
+    const s = FeaturesSection();
+    expect(s.querySelector('#features-heading').textContent).toMatch(/60\+ AI Features/);
     expect(s.querySelectorAll('a[href^="/studios/"]').length).toBeGreaterThan(40);
-    expect(s.textContent).toMatch(/▶ \d+:\d\d tour/);
-    expect(s.textContent).toMatch(/Browse all studio guides/);
+    expect(s.textContent).toMatch(/▶\s*\d+:\d\d/);
+    expect(s.textContent).toMatch(/Browse all \d+ guides/);
+  });
+
+  it('Features cards are never left hidden: the hidden state is only armed with a reveal observer', () => {
+    const s = FeaturesSection();
+    const cards = Array.from(s.querySelectorAll('.fg-card'));
+    expect(cards.length).toBe(7);
+    // jsdom has no IntersectionObserver, so nothing may be left in the hidden state.
+    expect(cards.some((c) => c.classList.contains('fg-pending'))).toBe(false);
   });
 });

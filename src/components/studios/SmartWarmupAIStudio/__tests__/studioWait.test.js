@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SmartWarmupAIStudio } from '../SmartWarmupAIStudio.js';
 
 const flush = async () => { for (let i = 0; i < 6; i += 1) await new Promise((r) => setTimeout(r, 0)); };
@@ -20,7 +20,8 @@ function stubNetwork() {
 }
 
 describe('SmartWarmupAIStudio while the backend wakes', () => {
-  afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; });
+  beforeEach(() => { document.cookie = '__client_uat=1733000000; path=/'; });
+  afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; document.cookie = '__client_uat=; path=/; max-age=0'; });
 
   it('keeps Help usable during the wait and keeps the chosen tab afterwards', async () => {
     const release = stubNetwork();
@@ -52,6 +53,17 @@ describe('SmartWarmupAIStudio while the backend wakes', () => {
     release();
     await flush();
     expect(el.querySelector('iframe[data-frame="app"]').style.display).toBe('block');
+    expect(el.textContent).not.toMatch(/Starting SmartWarmupAI/);
+    el.cleanup();
+  });
+
+  it('loads the dashboard at once for a visitor with no SmartVideo session (demo data, no wait)', async () => {
+    document.cookie = '__client_uat=0; path=/';
+    stubNetwork(); // the backend never answers; a signed-out visitor must not depend on it
+    const el = SmartWarmupAIStudio();
+    document.body.append(el);
+    await flush();
+    expect(el.querySelector('iframe[data-frame="app"]')).toBeTruthy();
     expect(el.textContent).not.toMatch(/Starting SmartWarmupAI/);
     el.cleanup();
   });

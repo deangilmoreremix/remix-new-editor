@@ -12,6 +12,7 @@ import { requireDemo } from '../../../data/minimaxH3Demos.js';
 import { APP_COUNT } from '../appsData.js';
 import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
+import { onAnchorClick } from '../common/scrollToSection.js';
 import { openDemoReelModal } from './DemoReelModal.js';
 
 const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
@@ -85,6 +86,10 @@ export function CinematicVideoHero() {
           </button>
         </div>
 
+        <p class="mmx-reveal mt-5 text-sm text-gray-300">
+          <a href="#timeline-editor-demos" data-mmx-hero-demos class="font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-4 hover:text-cyan-200">Watch the Timeline Editor feature demos ↓</a>
+        </p>
+
         <dl class="mmx-reveal mt-12 flex flex-wrap items-center gap-x-10 gap-y-5">
           <div>
             <dt class="sr-only">AI models available</dt>
@@ -154,6 +159,9 @@ export function CinematicVideoHero() {
       window.location.href = 'https://buy.stripe.com/dRmbJ02OoeaAeKx8Mo5Rm07';
     });
   }
+
+  const demosLink = section.querySelector('[data-mmx-hero-demos]');
+  if (demosLink) demosLink.addEventListener('click', onAnchorClick('timeline-editor-demos'));
 
   const secondary = section.querySelector('[data-mmx-hero-secondary]');
 

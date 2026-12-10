@@ -11,7 +11,7 @@ Status key: **PRESENT** (exists, covered by tests or by reading the code), **PAR
 |---|---|---|---|---|---|
 | 1 | Audio quality analyzer | PARTIAL | `recorder/audio.js` (`levelFromSamples`, `clipsInSamples`, `levelHint`, `createLevelMeter`, `recordMicTest`) | No loudness, noise floor or post-take score | **added in this PR** (post-take sound check) |
 | 2 | AudioWorklet gate/limiter/normalizer | ABSENT | Only the pitch worklet in `cinegen` | Needs a processor plus pass-through fallback | **added in this PR** (opt-in) |
-| 3 | Local VAD | PARTIAL | RMS silence in `editor/ml/audio.js`, `outreach/mediaTools.js`; Silero in `openchatcut/audio/silero-vad.ts` (not wired) | `@ricky0123/vad-web` not installed; `silero_vad.onnx` missing from `public/models/silero-vad/` | blocked: needs package + model licence check |
+| 3 | Local VAD | PRESENT | Silero v5 through `onnxruntime-web` (`openchatcut/audio/silero-vad.ts`), model shipped at `public/models/silero-vad/silero_vad.onnx`; Outreach uses it in `outreach/speechPauses.js` (`detectPauses`); the loudness check in `editor/ml/audio.js` is the fallback | Not used while recording; no per-take live indicator | **added in this PR** (pause removal) |
 | 4 | One-click dead-air removal | PRESENT | `OutreachStudio.js` `editActions.removeSilences`, `outreach/editTools.js` `silencesToCuts`, `videoEdit.jsx` | Energy-based detector (see 3) | done |
 | 5 | Face-aware auto framing | PARTIAL | `editTools.js` `ASPECTS`, `resolveAspect`; face reframing exists in `openchatcut/reframe/detect.ts` | No 4:5; centre crop only; no face model file in `public/mediapipe` | **partly added** (4:5); face-aware blocked: model file |
 | 6 | Eye-contact coaching | ABSENT | none | Needs Face Landmarker model | blocked: model file |
@@ -79,7 +79,8 @@ Status key: **PRESENT** (exists, covered by tests or by reading the code), **PAR
 | `idb` | 7.1.1 | ISC | Transitive |
 | `@ffmpeg/ffmpeg` | 0.12.15 | MIT | Core is not bundled; loaded from unpkg or `VITE_FFMPEG_CORE_BASE`. The core build's own licence (LGPL/GPL by codec) must be audited before bundling |
 | `web-push` | 3.6.7 | MPL-2.0 | Server only |
-| `@ricky0123/vad-web` | not installed | MIT (upstream, unverified here) | Needs install + model licence check |
+| `onnxruntime-web` | 1.31.0-dev.20260914-8d85527a0 | MIT | Now declared in `package.json` (the lockfile already listed it). Its `.wasm`/`.mjs` in `public/models/silero-vad/` must match this version |
+| Silero VAD model (`silero_vad.onnx`, 2.2 MB) | v5 ONNX from `onnx-community/silero-vad` | MIT (Silero Team; checked on the model card and upstream `LICENSE`, text kept beside the file) | Committed with a narrow `.gitignore` exception (`*.onnx` is otherwise ignored for local voice downloads). `@ricky0123/vad-web` is not used |
 
 ## 3. Paid or third-party calls in Outreach
 
@@ -100,7 +101,6 @@ Record (camera, screen or both) -> silence cuts and trim -> local captions (Whis
 
 | Item | Why blocked | Free fallback | Next action |
 |---|---|---|---|
-| 3 VAD | `@ricky0123/vad-web` not installed; Silero model file absent; licences not yet verified | Existing RMS detector (works today) | Verify licences, add the package and ship `silero_vad.onnx` under `public/models/silero-vad/` |
 | 6 Eye-contact notice | No Face Landmarker model file in `public/mediapipe` | None (feature simply off) | Add the Face Landmarker task file after its licence check |
 | 7 Gestures | No Gesture Recognizer model file | Buttons and keys | Same as above; keep off by default |
 | 10 Real-time path | Insertable streams are Chromium only | MediaRecorder (kept) | Assessed: detected and reported in the Browser check, not used |
@@ -110,6 +110,7 @@ Record (camera, screen or both) -> silence cuts and trim -> local captions (Whis
 
 | # | Added | Where | Evidence |
 |---|---|---|---|
+| 3 | Voice-aware pause removal: "Remove pauses" listens for speech (Silero, in the browser) and cuts the gaps between it, so a noisy room is handled and soft speech is not cut. Falls back to the loudness check, and says which was used, when the model cannot load, is unsure, or hears almost no speech (it never turns a speechless video into one big pause) | `speechPauses.js`, `OutreachStudio.js` `editActions.removeSilences`, model in `public/models/silero-vad/` | Unit tests (13); real Chromium on a 60 s speech sample (Silero's own MIT test file): model and runtime loaded from `/models/silero-vad/`, 16 pauses found (12.1 s of 60 s), 0.6 s for a repeat run, no console errors. First run downloads about 16 MB (runtime 14 MB + model 2.2 MB), then the browser keeps it. Not tried in Safari or Firefox, or on a recording with real background noise |
 | 14 | Plain-text (.txt) caption export, next to .srt/.vtt | `OutreachStudio.js` `captionsFile('txt')`, panel buttons | Browser: download `Q4-outreach.txt` |
 | 17 | Transcript search in the studio (hides non-matching lines, Enter jumps the preview) | `renderCaptionsPanel`, `outreach/transcriptSearch.js` | Browser: "look quick" -> 1 match; unit tests |
 | 33 | Transcript search for viewers on the public page | `WatchPage.jsx`, `styles/watch.css` | Browser (stubbed data): 1 match / No matches / Enter seeks; `<b>x</b>` renders as text |
@@ -141,4 +142,4 @@ Record (camera, screen or both) -> silence cuts and trim -> local captions (Whis
 
 Assessed, nothing built (10, 25, 47): the live capture path stays on MediaRecorder (insertable streams are detected and reported, not used); the WebM VP9 recording format is detected, but whether transparency survives recording and playback is not tested; a worker for the sound check is not needed (a 30 minute recording is measured in about 0.1 s on the main thread).
 
-Not done (still **next** or **blocked** above): voice-activity detection (3), eye contact (6), gestures (7), face-aware framing (5), a download dialog of our own instead of the browser confirm (13, 49), per-text button totals (34), isolated per-prospect retry (45), and a full accessibility audit of the recorder (12, 51).
+Not done (still **next** or **blocked** above): eye contact (6), gestures (7), face-aware framing (5), a download dialog of our own instead of the browser confirm (13, 49), per-text button totals (34), isolated per-prospect retry (45), and a full accessibility audit of the recorder (12, 51).
