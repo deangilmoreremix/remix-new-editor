@@ -39,6 +39,8 @@ export function thumbSettings(t = {}) {
     type: t.type === 'static' ? 'static' : 'gif',
     // One of the 30 template styles (personalized thumbnail engine), or '' for the classic look.
     template: /^[a-z0-9-]{1,40}$/.test(t.template || '') ? t.template : '',
+    // An optional second look to compare against (A/B): prospects are split between the two by a fixed rule.
+    abTemplate: /^[a-z0-9-]{1,40}$/.test(t.abTemplate || '') ? t.abTemplate : '',
     start: Math.max(0, Number(t.start) || 0),
     // What is behind the camera bubble: 'auto' (as in the video: their website when it uses one), 'video'
     // (just your recording, full frame) or 'image' (your own picture, `image`, behind the bubble).

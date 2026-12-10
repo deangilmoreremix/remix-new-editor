@@ -2893,6 +2893,7 @@ export function OutreachStudio() {
         },
       }));
       wrap.appendChild(list);
+      wrap.appendChild(renderLookComparison());
       wrap.appendChild(renderFollowUp());
       wrap.appendChild(renderPushCard());
       wrap.appendChild(renderLandingCard());
@@ -2901,6 +2902,27 @@ export function OutreachStudio() {
       if (draft.cta?.live) wrap.appendChild(renderLiveCallsCard());
     }
     return wrap;
+  }
+
+  // Compare the two looks: how many prospects of each opened their page. Counts only, with the sample size.
+  function renderLookComparison() {
+    const box = el('div', '');
+    const links = draft.campaign?.links || [];
+    if (!links.some((l) => l.thumbVariant)) return box;
+    const stats = linkStats.byContact;
+    const card_el = card('Thumbnail looks compared', 'Prospects were split between two looks by a fixed rule. These are counts of what was recorded, not a prediction.', 2);
+    card_el.setAttribute('data-outreach-look-compare', '');
+    if (!stats) { card_el.appendChild(el('p', 'text-xs text-white/55', 'Engagement is not available yet. It appears here once prospects open their pages.')); box.appendChild(card_el); return box; }
+    import('../lib/outreach/thumbnail.js').then((T) => T.templateBridge()).then((B) => {
+      const names = Object.fromEntries(B.outreachTemplates().map((t) => [t.id, t.name]));
+      const group = (id) => links.filter((l) => l.thumbVariant === id);
+      const stat = (id) => { const g = group(id); return { id: `${id}: ${names[g[0]?.thumbLook] || 'Classic'}`, sent: g.length, clicks: g.filter((l) => (stats[l.contactId]?.views || 0) > 0).length }; };
+      const rep = B.reportAb([stat('A'), stat('B')]);
+      rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-sm text-white/80', `${v.id}: ${v.sent} prospect${v.sent === 1 ? '' : 's'}, ${v.clicks} opened their page${v.rate === null ? '' : ` (${Math.round(v.rate * 100)}%${v.low === null ? '' : `, range ${Math.round(v.low * 100)}-${Math.round(v.high * 100)}%`})`}`)));
+      card_el.appendChild(el('p', 'text-[11px] text-white/50', `${rep.note} A page open can also come from a link preview, so treat small differences with care.`));
+    }).catch(() => {});
+    box.appendChild(card_el);
+    return box;
   }
 
   // Delete a prospect from a generated campaign (a test or sample contact): their row, link and thumbnail go.
@@ -3228,6 +3250,14 @@ export function OutreachStudio() {
         try {
         const text = T.thumbnailText(draft.email.thumbText, c, draft.fallbacks);
         const extras = research.thumbExtrasFor(c, settings); // a colour and/or product or service picture you chose for this prospect
+        // A/B: one of two looks, by a fixed rule from the campaign and contact (the same prospect always gets the same look).
+        let look = settings.template; let variantId = '';
+        if (settings.abTemplate && settings.abTemplate !== settings.template) {
+          const B = await T.templateBridge();
+          const which = B.assignVariant(String(draft.campaign?.id || draft.name || 'c'), String(links[i].contactId), 2);
+          variantId = which === 0 ? 'A' : 'B'; look = which === 0 ? settings.template : settings.abTemplate;
+        }
+        extras.settings = { ...extras.settings, template: look };
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
         const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.company].join('~')}` : ''}`;
@@ -3240,7 +3270,7 @@ export function OutreachStudio() {
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;
           made.set(key, { mainUrl, stillUrl });
         }
-        links[i] = { ...links[i], thumbnailUrl: made.get(key).mainUrl, stillUrl: made.get(key).stillUrl };
+        links[i] = { ...links[i], thumbnailUrl: made.get(key).mainUrl, stillUrl: made.get(key).stillUrl, thumbVariant: variantId, thumbLook: look || '' };
         } catch (err) {
           // One prospect's picture failing must not lose the others: carry on and offer a retry for just these.
           if (err?.name === 'AbortError' || signal.aborted) throw err;

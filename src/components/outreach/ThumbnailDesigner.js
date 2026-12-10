@@ -337,8 +337,19 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     draw();
   }).catch(() => { lookSel.disabled = true; });
   lookSel.addEventListener('change', () => { setThumb({ template: lookSel.value }); draw(); });
+  // A/B: a second look; half of the prospects (chosen by a fixed rule from their id) get it, and the Generated videos list compares the two.
+  const abSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
+  abSel.setAttribute('aria-label', 'Compare against another look'); abSel.setAttribute('data-thumb-ab', '');
+  const noAb = el('option', 'bg-neutral-900', 'No comparison'); noAb.value = ''; abSel.appendChild(noAb);
+  T.templateBridge().then((B) => {
+    if (gone) return;
+    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; abSel.appendChild(o); });
+    abSel.value = T.thumbSettings(t()).abTemplate;
+  }).catch(() => { abSel.disabled = true; });
+  abSel.addEventListener('change', () => setThumb({ abTemplate: abSel.value }));
   panes.main.append(
     section('Look', lookSel, el('p', 'text-[11px] text-white/45', 'Free: drawn in your browser. A template uses your caption, their website, their logo and your video.')),
+    section('Compare two looks (optional)', abSel, el('p', 'text-[11px] text-white/45', 'Each prospect gets one of the two looks. Afterwards the list shows how many opened their page for each, with the sample size. It does not predict results.')),
     durLbl,
     field('Caption', text),
     chips,
