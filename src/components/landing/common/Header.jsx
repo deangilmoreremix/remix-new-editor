@@ -50,7 +50,7 @@ function navigateOrReload(route, params = {}) {
 // adds the small "New" pill on the landing page header.
 const NAV_ITEMS = [
   { label: 'Guides',        href: '/studios/' },
-  { label: 'Pick your outcome', href: '/#studio-goals', lazyAnchor: ['studio-goals', 'studio-goals'] },
+  { label: 'Outcomes', href: '/#studio-goals', lazyAnchor: ['studio-goals', 'studio-goals'] },
   { label: 'Explore',       route: 'explore' },
   { label: 'Image',         route: 'image' },
   { label: 'Video',         route: 'video' },
