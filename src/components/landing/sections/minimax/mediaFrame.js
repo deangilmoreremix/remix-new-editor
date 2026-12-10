@@ -40,8 +40,9 @@ function releaseVideo(video) {
   if (index !== -1) activeVideos.splice(index, 1);
 }
 
+/** Starts playback and returns the play() promise (or undefined) so a caller can react to a refused start. */
 function requestPlayback(video) {
-  if (!video || video.dataset.mmxFailed === 'true') return;
+  if (!video || video.dataset.mmxFailed === 'true') return undefined;
 
   if (!activeVideos.includes(video)) {
     while (activeVideos.length >= MAX_CONCURRENT_PLAYBACK) {
@@ -65,6 +66,7 @@ function requestPlayback(video) {
       releaseVideo(video);
     });
   }
+  return attempt;
 }
 
 function pausePlayback(video) {
@@ -111,6 +113,43 @@ function getObserver() {
   );
 
   return sharedObserver;
+}
+
+/* ---------------------------------------------------------------------- sound */
+
+/** The one frame allowed to play with sound; turning sound on elsewhere mutes it. */
+let soundingFrame = null;
+
+/**
+ * Turns a frame's sound on or off and returns whether it is now on. Turning it on creates the <video> if the frame has
+ * not made it yet (it is lazy), starts playback and mutes whichever other frame was sounding. It stays off (returns
+ * false) when there is nothing to play: reduced motion, no clip, or a clip that failed to load. Every change is announced
+ * on the frame with an 'mmx:sound' event, so a button can repaint when another frame takes the sound.
+ */
+function setFrameSound(frame, on) {
+  const state = frameState.get(frame);
+  if (!state) return false;
+  if (on) {
+    // A clip that failed to load is not retried (the poster stays), so there is nothing to play with sound.
+    if (state.failed) return false;
+    if (soundingFrame && soundingFrame !== frame) setFrameSound(soundingFrame, false);
+    ensureVideo(frame, state);
+    if (!state.video) return false;
+    state.video.muted = false;
+    soundingFrame = frame;
+    // If the browser refuses to start the clip, do not leave it marked as sounding with a "Mute" button and no audio.
+    const attempt = requestPlayback(state.video);
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(() => {
+        if (soundingFrame === frame) setFrameSound(frame, false);
+      });
+    }
+  } else {
+    if (state.video) state.video.muted = true;
+    if (soundingFrame === frame) soundingFrame = null;
+  }
+  frame.dispatchEvent(new CustomEvent('mmx:sound', { detail: { on } }));
+  return on;
 }
 
 /* --------------------------------------------------------------- video element */
@@ -186,6 +225,7 @@ function ensureVideo(frame, state) {
     state.video = null;
     state.failed = true;
     frame.dataset.mmxVideoFailed = 'true';
+    if (soundingFrame === frame) setFrameSound(frame, false);
   });
 
   state.video = video;
@@ -339,7 +379,10 @@ export function createMediaFrame(demo, options = {}) {
     }
   }
 
+  frame.setSound = (on) => setFrameSound(frame, on);
+
   frame.cleanup = () => {
+    if (soundingFrame === frame) soundingFrame = null;
     listeners.forEach((off) => off());
     listeners.length = 0;
     if (sharedObserver) sharedObserver.unobserve(frame);
