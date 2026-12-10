@@ -605,7 +605,7 @@ html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
 /* Phones: the menu hamburger keeps the top-left corner. */
 @media (max-width: 767px) {
     .studio-focus-toggle { top: 12px; bottom: auto; left: 60px; }
-    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 60px; }
+    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 104px; } /* after the 32px logo at left 64px */
 }
 
 @media (prefers-reduced-motion: reduce) {
