@@ -116,7 +116,14 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Re
   const dh = h * scale
   const dx = -dw / 2
   const dy = -dh / 2
-  if (l.fit === 'cover') {
+  if (l.mask === 'circle') {
+    ctx.beginPath()
+    ctx.ellipse(0, 0, l.w / 2, l.h / 2, 0, 0, Math.PI * 2)
+    ctx.clip()
+  } else if (l.mask === 'rounded') {
+    roundRect(ctx, -l.w / 2, -l.h / 2, l.w, l.h, Math.min(l.w, l.h) * 0.06)
+    ctx.clip()
+  } else if (l.fit === 'cover') {
     ctx.beginPath()
     ctx.rect(-l.w / 2, -l.h / 2, l.w, l.h)
     ctx.clip()

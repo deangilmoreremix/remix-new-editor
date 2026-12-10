@@ -35,6 +35,8 @@ export interface ImageLayer extends LayerBase {
   naturalH: number
   /** Optional outline or glow around the (cut-out) subject. */
   outline: 'none' | 'white' | 'glow'
+  /** Optional frame shape (default: none). A circle makes a presenter bubble; rounded softens a screenshot. */
+  mask?: 'rect' | 'rounded' | 'circle'
 }
 
 export interface TextShadow {
