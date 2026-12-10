@@ -5,8 +5,9 @@
     "source": "HyperFrames",
     "name": "Bottom Up Letters",
     "description": "Splits text into letters and reveals each glyph from below with deterministic staggered timing",
-    "poster": "/hyperframes/thumbs/bottom-up-letters.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/bottom-up-letters.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/bottom-up-letters.mp4"
   },
   {
     "id": "caret-swap",
@@ -14,8 +15,9 @@
     "source": "HyperFrames",
     "name": "Caret Swap",
     "description": "A gradient caret expands over one phrase, collapses to the left, then types its replacement with a blinking caret.",
-    "poster": "/hyperframes/thumbs/caret-swap.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/caret-swap.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/caret-swap.mp4"
   },
   {
     "id": "yt-prism-title",
@@ -73,8 +75,9 @@
     "source": "HyperFrames",
     "name": "Matrix Decode",
     "description": "Random scramble resolves left-to-right into the target text.",
-    "poster": "/hyperframes/thumbs/matrix-decode.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/matrix-decode.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/matrix-decode.mp4"
   },
   {
     "id": "notes-typing",
@@ -82,8 +85,9 @@
     "source": "HyperFrames",
     "name": "Notes Typing",
     "description": "The notes-app confession as a mountable scene: a bold title, then body lines typed character by character on the measured human keystroke…",
-    "poster": "/hyperframes/thumbs/notes-typing.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/notes-typing.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/notes-typing.mp4"
   },
   {
     "id": "number-pop-in",
@@ -91,8 +95,9 @@
     "source": "HyperFrames",
     "name": "Number Pop In",
     "description": "A transitions.dev-inspired digit pop-in with blur, lift, and staggered value reveal",
-    "poster": "/hyperframes/thumbs/number-pop-in.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/number-pop-in.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/number-pop-in.mp4"
   },
   {
     "id": "per-word-crossfade",
@@ -100,8 +105,9 @@
     "source": "HyperFrames",
     "name": "Per-Word Crossfade",
     "description": "Words gently fade into place with a short vertical drift for calm keynote rhythm.",
-    "poster": "/hyperframes/thumbs/per-word-crossfade.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/per-word-crossfade.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/per-word-crossfade.mp4"
   },
   {
     "id": "perspective-marquee",
@@ -109,8 +115,9 @@
     "source": "HyperFrames",
     "name": "Perspective Marquee",
     "description": "A 3D tilted marquee with depth feel as items roll toward the horizon.",
-    "poster": "/hyperframes/thumbs/perspective-marquee.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/perspective-marquee.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/perspective-marquee.mp4"
   },
   {
     "id": "yt-circle-pointer",
@@ -128,8 +135,9 @@
     "source": "HyperFrames",
     "name": "RGB Glitch Text",
     "description": "RGB-offset text copies jitter briefly for a controlled glitch window.",
-    "poster": "/hyperframes/thumbs/rgb-glitch-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rgb-glitch-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rgb-glitch-text.mp4"
   },
   {
     "id": "hw-scribble-transition",
@@ -157,8 +165,9 @@
     "source": "HyperFrames",
     "name": "Slot Machine Roll",
     "description": "A vertical reel scrolls characters from one value to another.",
-    "poster": "/hyperframes/thumbs/slot-machine-roll.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/slot-machine-roll.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/slot-machine-roll.mp4"
   },
   {
     "id": "hw-text-cloud",
@@ -176,8 +185,9 @@
     "source": "HyperFrames",
     "name": "Staggered Fade Up",
     "description": "Words fade in and slide up one after another with configurable delay.",
-    "poster": "/hyperframes/thumbs/staggered-fade-up.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/staggered-fade-up.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/staggered-fade-up.mp4"
   },
   {
     "id": "hw-path-text",
@@ -195,8 +205,9 @@
     "source": "HyperFrames",
     "name": "Text Shimmer",
     "description": "A static headline receives one clean specular gradient sweep through its glyphs, then returns to its ordinary text color.",
-    "poster": "/hyperframes/thumbs/text-shimmer.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/text-shimmer.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/text-shimmer.mp4"
   },
   {
     "id": "text-state-swap",
@@ -204,8 +215,9 @@
     "source": "HyperFrames",
     "name": "Text State Swap",
     "description": "A text state swap primitive with outgoing blur and incoming lift",
-    "poster": "/hyperframes/thumbs/text-state-swap.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/text-state-swap.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/text-state-swap.mp4"
   },
   {
     "id": "top-down-letters",
@@ -213,8 +225,9 @@
     "source": "HyperFrames",
     "name": "Top-Down Letters",
     "description": "Letters descend from above in a pronounced staircase with zero blur.",
-    "poster": "/hyperframes/thumbs/top-down-letters.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/top-down-letters.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/top-down-letters.mp4"
   },
   {
     "id": "typewriter",
@@ -222,8 +235,9 @@
     "source": "HyperFrames",
     "name": "Typewriter",
     "description": "Character-by-character text reveal with a deterministic blinking cursor.",
-    "poster": "/hyperframes/thumbs/typewriter.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/typewriter.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/typewriter.mp4"
   },
   {
     "id": "mk-callout-highlight",
@@ -834,8 +848,9 @@
     "source": "Remotion",
     "name": "Blur focus in",
     "description": "Text fades from heavy blur into sharp focus",
-    "poster": "/hyperframes/thumbs/rui-blur-focus-in.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-blur-focus-in.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-blur-focus-in.mp4"
   },
   {
     "id": "rui:blur-in",
@@ -843,8 +858,9 @@
     "source": "Remotion",
     "name": "Blur in",
     "description": "Resolve out of a defocus — blur clears before the move lands",
-    "poster": "/hyperframes/thumbs/rui-blur-in.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-blur-in.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-blur-in.mp4"
   },
   {
     "id": "tpl:free:bounce-in-headline",
@@ -862,8 +878,9 @@
     "source": "Remotion",
     "name": "Handwriting text",
     "description": "Takes a string and strokes it on",
-    "poster": "/hyperframes/thumbs/rui-handwriting-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-handwriting-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-handwriting-text.mp4"
   },
   {
     "id": "rui:infinite-marquee",
@@ -871,8 +888,9 @@
     "source": "Remotion",
     "name": "Infinite marquee",
     "description": "Endlessly scrolling horizontal text band",
-    "poster": "/hyperframes/thumbs/rui-infinite-marquee.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-infinite-marquee.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-infinite-marquee.mp4"
   },
   {
     "id": "rui:light-sweep-text",
@@ -880,8 +898,9 @@
     "source": "Remotion",
     "name": "Light sweep text",
     "description": "Light gradient sweeps across dim text",
-    "poster": "/hyperframes/thumbs/rui-light-sweep-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-light-sweep-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-light-sweep-text.mp4"
   },
   {
     "id": "rui:liquid-text-morph",
@@ -889,8 +908,9 @@
     "source": "Remotion",
     "name": "Liquid text morph",
     "description": "Letterforms morphing between two words",
-    "poster": "/hyperframes/thumbs/rui-liquid-text-morph.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-liquid-text-morph.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-liquid-text-morph.mp4"
   },
   {
     "id": "rui:matrix-decode",
@@ -898,8 +918,9 @@
     "source": "Remotion",
     "name": "Matrix decode",
     "description": "Scramble resolves left-to-right into target text",
-    "poster": "/hyperframes/thumbs/rui-matrix-decode.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-matrix-decode.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-matrix-decode.mp4"
   },
   {
     "id": "rui:neon-flicker-text",
@@ -907,8 +928,9 @@
     "source": "Remotion",
     "name": "Neon flicker text",
     "description": "Neon sign flicker and settle",
-    "poster": "/hyperframes/thumbs/rui-neon-flicker-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-neon-flicker-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-neon-flicker-text.mp4"
   },
   {
     "id": "rui:perspective-marquee",
@@ -916,8 +938,9 @@
     "source": "Remotion",
     "name": "Perspective marquee",
     "description": "Marquee tilted in 3D with depth fade",
-    "poster": "/hyperframes/thumbs/rui-perspective-marquee.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-perspective-marquee.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-perspective-marquee.mp4"
   },
   {
     "id": "rui:rgb-glitch-text",
@@ -925,8 +948,9 @@
     "source": "Remotion",
     "name": "Rgb glitch text",
     "description": "Signal-lock RGB glitch text with channel splits, slices, and scanlines",
-    "poster": "/hyperframes/thumbs/rui-rgb-glitch-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-rgb-glitch-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-rgb-glitch-text.mp4"
   },
   {
     "id": "rui:scramble-text",
@@ -934,8 +958,9 @@
     "source": "Remotion",
     "name": "Scramble text",
     "description": "Random-glyph scramble resolving per character",
-    "poster": "/hyperframes/thumbs/rui-scramble-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-scramble-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-scramble-text.mp4"
   },
   {
     "id": "rui:slot-roll",
@@ -943,8 +968,9 @@
     "source": "Remotion",
     "name": "Slot roll",
     "description": "Characters roll like a slot reel into place",
-    "poster": "/hyperframes/thumbs/rui-slot-roll.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-slot-roll.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-slot-roll.mp4"
   },
   {
     "id": "rui:split-text-chars",
@@ -961,8 +987,9 @@
     "source": "Remotion",
     "name": "Staggered fade up",
     "description": "Words rise with cascading fade-up stagger",
-    "poster": "/hyperframes/thumbs/rui-staggered-fade-up.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-staggered-fade-up.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-staggered-fade-up.mp4"
   },
   {
     "id": "rui:stroke-to-fill-text",
@@ -970,8 +997,9 @@
     "source": "Remotion",
     "name": "Stroke to fill text",
     "description": "Outline text filling solid",
-    "poster": "/hyperframes/thumbs/rui-stroke-to-fill-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-stroke-to-fill-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-stroke-to-fill-text.mp4"
   },
   {
     "id": "rui:text-animator",
@@ -979,8 +1007,9 @@
     "source": "Remotion",
     "name": "Text animator",
     "description": "After Effects text animator: range and wiggly selectors drive per-character, per-word or per-line position, scale, rotation, opacity, blu…",
-    "poster": "/hyperframes/thumbs/rui-text-animator.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-text-animator.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-text-animator.mp4"
   },
   {
     "id": "rui:text-reveal-shader",
@@ -988,8 +1017,9 @@
     "source": "Remotion",
     "name": "Text reveal shader",
     "description": "Words condensing out of light into liquid chrome",
-    "poster": "/hyperframes/thumbs/rui-text-reveal-shader.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-text-reveal-shader.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-text-reveal-shader.mp4"
   },
   {
     "id": "rui:tracking-in",
@@ -997,8 +1027,9 @@
     "source": "Remotion",
     "name": "Tracking in",
     "description": "Letter-spacing collapses with spring snap",
-    "poster": "/hyperframes/thumbs/rui-tracking-in.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-tracking-in.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-tracking-in.mp4"
   },
   {
     "id": "rui:typewriter",
@@ -1006,8 +1037,9 @@
     "source": "Remotion",
     "name": "Typewriter",
     "description": "Typewriter reveal with rhythm, pauses, looping, and a caret that only blinks at rest",
-    "poster": "/hyperframes/thumbs/rui-typewriter.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-typewriter.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-typewriter.mp4"
   },
   {
     "id": "rui:variable-font-morph",
@@ -1015,8 +1047,9 @@
     "source": "Remotion",
     "name": "Variable font morph",
     "description": "Animates weight/width axes of a variable font",
-    "poster": "/hyperframes/thumbs/rui-variable-font-morph.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-variable-font-morph.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-variable-font-morph.mp4"
   },
   {
     "id": "rui:wave-text",
@@ -1024,8 +1057,9 @@
     "source": "Remotion",
     "name": "Wave text",
     "description": "Per-character sine displacement",
-    "poster": "/hyperframes/thumbs/rui-wave-text.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-wave-text.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-wave-text.mp4"
   },
   {
     "id": "aurora-drift",
@@ -1168,8 +1202,9 @@
     "source": "HyperFrames",
     "name": "Feathered Spotlight",
     "description": "Dims the frame except a feathered ellipse; the hole's position and size are CSS variables, so helpers glide the spotlight between targets",
-    "poster": "/hyperframes/thumbs/yt-feather-highlight.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/yt-feather-highlight.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/yt-feather-highlight.mp4"
   },
   {
     "id": "mg:8744f05e-4976-4430-a14e-85a167301c14",
@@ -1177,8 +1212,9 @@
     "source": "Motion graphics",
     "name": "Dark Tech · Callout Tag",
     "description": "A sharp, skewed parallelogram callout that reveals from the vertical center outward, acting as a clean mask for the text inside.",
-    "poster": "/occ-templates/thumbs/8744f05e-4976-4430-a14e-85a167301c14.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/mg-8744f05e-4976-4430-a14e-85a167301c14.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/mg-8744f05e-4976-4430-a14e-85a167301c14.mp4"
   },
   {
     "id": "mg:f4ed16bb-209c-4f61-89ea-4eb6a6909163",
@@ -1186,8 +1222,9 @@
     "source": "Motion graphics",
     "name": "Dark Tech · Price Badge Popup",
     "description": "A bold, rounded single-layer price card that bounces in from below with a dynamic skewed price typography.",
-    "poster": "/occ-templates/thumbs/f4ed16bb-209c-4f61-89ea-4eb6a6909163.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/mg-f4ed16bb-209c-4f61-89ea-4eb6a6909163.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/mg-f4ed16bb-209c-4f61-89ea-4eb6a6909163.mp4"
   },
   {
     "id": "rui:arrow-annotate",
@@ -1195,8 +1232,9 @@
     "source": "Remotion",
     "name": "Arrow annotate",
     "description": "Hand-drawn arrow pointing at a target",
-    "poster": "/hyperframes/thumbs/rui-arrow-annotate.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-arrow-annotate.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-arrow-annotate.mp4"
   },
   {
     "id": "rui:badge-stamp",
@@ -1204,8 +1242,9 @@
     "source": "Remotion",
     "name": "Badge stamp",
     "description": "Stamp/seal impact with rotation settle",
-    "poster": "/hyperframes/thumbs/rui-badge-stamp.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-badge-stamp.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-badge-stamp.mp4"
   },
   {
     "id": "rui:connector-lines",
@@ -1213,8 +1252,9 @@
     "source": "Remotion",
     "name": "Connector lines",
     "description": "Narrowed: primitive that draws edges between anchored elements",
-    "poster": "/hyperframes/thumbs/rui-connector-lines.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-connector-lines.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-connector-lines.mp4"
   },
   {
     "id": "rui:cursor-path",
@@ -1222,8 +1262,9 @@
     "source": "Remotion",
     "name": "Cursor path",
     "description": "Cursor travelling a path with drawn trail and click ripples",
-    "poster": "/hyperframes/thumbs/rui-cursor-path.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-cursor-path.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-cursor-path.mp4"
   },
   {
     "id": "rui:dashed-path-travel",
@@ -1231,8 +1272,9 @@
     "source": "Remotion",
     "name": "Dashed path travel",
     "description": "Narrowed: any element traveling any path with a dashed trail",
-    "poster": "/hyperframes/thumbs/rui-dashed-path-travel.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-dashed-path-travel.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-dashed-path-travel.mp4"
   },
   {
     "id": "rui:marker-highlight",
@@ -1240,8 +1282,9 @@
     "source": "Remotion",
     "name": "Marker highlight",
     "description": "Highlighter stroke swept word by word across a phrase, with marker, knockout, underline and box variants",
-    "poster": "/hyperframes/thumbs/rui-marker-highlight.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-marker-highlight.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-marker-highlight.mp4"
   },
   {
     "id": "rui:path-draw",
@@ -1249,8 +1292,9 @@
     "source": "Remotion",
     "name": "Path draw",
     "description": "SVG stroke reveal with auto-fit framing, multi-path stagger and a drawing head",
-    "poster": "/hyperframes/thumbs/rui-path-draw.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-path-draw.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-path-draw.mp4"
   },
   {
     "id": "rui:simulated-cursor",
@@ -1258,8 +1302,9 @@
     "source": "Remotion",
     "name": "Simulated cursor",
     "description": "Frame-timed cursor with press, click ripples, hit targets and labels",
-    "poster": "/hyperframes/thumbs/rui-simulated-cursor.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-simulated-cursor.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-simulated-cursor.mp4"
   },
   {
     "id": "code-3d-extrude",
@@ -2392,8 +2437,9 @@
     "source": "HyperFrames",
     "name": "Gooey Split",
     "description": "A dot splits into a three-dot menu with a gooey metaball neck, spins into a swirl mark under directional shutter motion blur, then breaks…",
-    "poster": "/hyperframes/thumbs/gooey-split.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/gooey-split.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/gooey-split.mp4"
   },
   {
     "id": "yt-logo-intro",
@@ -2401,8 +2447,9 @@
     "source": "HyperFrames",
     "name": "Logo Intro Sequence",
     "description": "Logo stamp pops on a lined board, a kicker line gives way to the title with an accent arrow chip; seeded line distortion",
-    "poster": "/hyperframes/thumbs/yt-logo-intro.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/yt-logo-intro.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/yt-logo-intro.mp4"
   },
   {
     "id": "logo-outro",
@@ -2410,8 +2457,9 @@
     "source": "HyperFrames",
     "name": "Logo Outro",
     "description": "Cinematic logo reveal with piece-by-piece assembly, glow bloom, tagline fade-in, and URL pill",
-    "poster": "/hyperframes/thumbs/logo-outro.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/logo-outro.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/logo-outro.mp4"
   },
   {
     "id": "rui:logo-reveal",
@@ -2428,8 +2476,9 @@
     "source": "Remotion",
     "name": "Logo stroke draw",
     "description": "Logo stroke draw template (free)",
-    "poster": "/hyperframes/thumbs/tpl-free-logo-stroke-draw.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/tpl-free-logo-stroke-draw.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/tpl-free-logo-stroke-draw.mp4"
   },
   {
     "id": "rui:logo-wall",
@@ -2437,8 +2486,9 @@
     "source": "Remotion",
     "name": "Logo wall",
     "description": "Client logo grid, grayscale to color",
-    "poster": "/hyperframes/thumbs/rui-logo-wall.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/rui-logo-wall.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/rui-logo-wall.mp4"
   },
   {
     "id": "lower-third-bild",
@@ -2486,8 +2536,9 @@
     "source": "HyperFrames",
     "name": "YouTube Lower Third",
     "description": "Animated YouTube subscribe lower third with avatar and channel info",
-    "poster": "/hyperframes/thumbs/yt-lower-third.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/yt-lower-third.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/yt-lower-third.mp4"
   },
   {
     "id": "mg:10d5638b-dc0f-4362-8cf8-f6bb14340331",
@@ -4070,8 +4121,9 @@
     "source": "HyperFrames",
     "name": "macOS Notification",
     "description": "Animated macOS-style notification banner with app icon and message",
-    "poster": "/hyperframes/thumbs/macos-notification.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/macos-notification.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/macos-notification.mp4"
   },
   {
     "id": "notification-cascade",
@@ -4088,8 +4140,9 @@
     "source": "HyperFrames",
     "name": "Reddit Post Card",
     "description": "Animated Reddit post card overlay with upvotes and comments",
-    "poster": "/hyperframes/thumbs/reddit-post.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/reddit-post.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/reddit-post.mp4"
   },
   {
     "id": "share-sheet-carousel",
@@ -4106,8 +4159,9 @@
     "source": "HyperFrames",
     "name": "Slack Notification Ad",
     "description": "A portrait lock screen fills with escalating Slack video requests before HeyGen delivers the payoff",
-    "poster": "/hyperframes/thumbs/slack-notification-ad.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/slack-notification-ad.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/slack-notification-ad.mp4"
   },
   {
     "id": "social-proof-card",
@@ -4115,8 +4169,9 @@
     "source": "HyperFrames",
     "name": "Social Proof Card",
     "description": "The app-store close as one mountable scene: wordmark, five stars, a proof line, three feature icons and a CTA capsule build in a quiet st…",
-    "poster": "/hyperframes/thumbs/social-proof-card.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/social-proof-card.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/social-proof-card.mp4"
   },
   {
     "id": "thread-message-stack",
@@ -4124,8 +4179,9 @@
     "source": "HyperFrames",
     "name": "Thread Message Stack",
     "description": "A source-owned editable conversation stack with arbitrary incoming and outgoing messages",
-    "poster": "/hyperframes/thumbs/thread-message-stack.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/thread-message-stack.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/thread-message-stack.mp4"
   },
   {
     "id": "tiktok-follow",
@@ -4142,8 +4198,9 @@
     "source": "HyperFrames",
     "name": "X Post Card",
     "description": "Animated X/Twitter post card overlay with engagement metrics",
-    "poster": "/hyperframes/thumbs/x-post.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/x-post.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/x-post.mp4"
   },
   {
     "id": "mg:83a77388-8670-4df0-bd5e-b4e3b59c92ce",
@@ -4151,8 +4208,9 @@
     "source": "Motion graphics",
     "name": "Bullet Points Overlay",
     "description": "A split-screen layout overlay featuring a talking-head video placeholder and four staggered bullet points that instantly pop onto the scr…",
-    "poster": "/occ-templates/thumbs/83a77388-8670-4df0-bd5e-b4e3b59c92ce.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/mg-83a77388-8670-4df0-bd5e-b4e3b59c92ce.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/mg-83a77388-8670-4df0-bd5e-b4e3b59c92ce.mp4"
   },
   {
     "id": "mg:3515f6e1-019d-408d-9396-59cdea42abb1",
@@ -4160,8 +4218,9 @@
     "source": "Motion graphics",
     "name": "Bullet Points Overlay - Dark Neon",
     "description": "A high-tech full-screen overlay featuring a glowing vertical video frame and four sequential bullet point cards with Lucide icons.",
-    "poster": "/occ-templates/thumbs/3515f6e1-019d-408d-9396-59cdea42abb1.jpg",
-    "mode": "overlay"
+    "poster": "/landing/library-clips/mg-3515f6e1-019d-408d-9396-59cdea42abb1.jpg",
+    "mode": "overlay",
+    "video": "/landing/library-clips/mg-3515f6e1-019d-408d-9396-59cdea42abb1.mp4"
   },
   {
     "id": "mg:4792b7a4-126f-48ac-9a0c-7dfcd9a2891b",
