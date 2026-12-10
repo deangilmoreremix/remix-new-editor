@@ -6,7 +6,8 @@ import { candidateTimes, pickFrames, sampleCount, type Box, type PickResult, typ
 
 export interface ExtractOptions { count?: number; signal?: AbortSignal; onProgress?: (done: number, total: number) => void; detectFaces?: boolean }
 export interface ExtractResult extends PickResult { duration: number; width: number; height: number; thumbs: Record<number, string>; note: string | null }
-export interface FrameSource { capture(time: number, maxWidth?: number): Promise<string>; dispose(): void; duration: number; width: number; height: number }
+export type SeekDraw = (time: number, width: number) => Promise<{ ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement }>
+export interface FrameSource { capture(time: number, maxWidth?: number): Promise<string>; dispose(): void; duration: number; width: number; height: number; /** Seeks and draws a small copy for scoring; used by extractBest. */ seekDraw?: SeekDraw }
 
 const abortError = () => Object.assign(new Error('Cancelled'), { name: 'AbortError' })
 
@@ -43,8 +44,7 @@ export async function openFrameSource(src: File | Blob | string): Promise<FrameS
     duration: v.duration, width: v.videoWidth, height: v.videoHeight,
     async capture(time, maxWidth = 1280) { await seek(v, time); draw(maxWidth); return canvas.toDataURL('image/jpeg', 0.92) },
     dispose() { try { v.pause(); v.removeAttribute('src'); v.load() } catch { /* already released */ } if (objectUrl) URL.revokeObjectURL(objectUrl); canvas.width = 0; canvas.height = 0 },
-    // internal use by extractBest
-    ...({ _seekDraw: async (t: number, w: number) => { await seek(v, t); const ctx = draw(w); return { ctx, canvas, v } } } as object),
+    seekDraw: async (t: number, w: number) => { await seek(v, t); const ctx = draw(w); return { ctx, canvas } },
   } as FrameSource
 }
 
@@ -70,7 +70,8 @@ export async function extractBest(src: FrameSource, o: ExtractOptions = {}): Pro
   const finder = o.detectFaces === false ? null : await faceFinder()
   const frames: SampledFrame[] = []
   const thumbs: Record<number, string> = {}
-  const seekDraw = (src as unknown as { _seekDraw: (t: number, w: number) => Promise<{ ctx: CanvasRenderingContext2D; canvas: HTMLCanvasElement }> })._seekDraw
+  const seekDraw = src.seekDraw
+  if (!seekDraw) throw new Error('This video source cannot be sampled.')
   try {
     for (let i = 0; i < times.length; i++) {
       if (o.signal?.aborted) throw abortError()
