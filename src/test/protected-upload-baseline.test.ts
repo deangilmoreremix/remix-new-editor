@@ -662,7 +662,7 @@ describe('protected application files — byte-for-byte integrity baseline', () 
     // merge-tag / recipient-list options and the "remember the published link" step through the pure
     // src/lib/editor/publish/shareEmailBridge.js. No upload call site, provider key or fetch was added. Semantic coverage in section 5.
     // (Hash recorded for the file as merged with the approved Retarget-link-on-publish work already on develop.)
-        ['src/components/TimelineEditorPage.jsx', '25e5f3d935a29e5842c52e2c5fd1bb72ec38362f94d779c8603b178f639fcbe5'], // re-recorded for the approved email-campaign links work (Email entry opens the Share panel; see shareEmailBridge.js), merged with the Retarget link on publish
+        ['src/components/TimelineEditorPage.jsx', 'd65b8c74fd6c25de73ef328a23eca4b3a3c869dcb0873c036a8b73214d97075c'], // re-recorded for the approved, merged #332 (save every video-producing path to the Library) and #340 (Video Studio personalization modal from Timeline)
     ['src/components/ChatStudio.js', 'eaa16413b85735695edc1205677a1d4155d769e8f358bc93e719acefc246354a'],
     ['src/components/chat/ChatStudio.jsx', '596d60a5d1b78b38c4041af4c4606ff2e13ce667ef232218dc984b3e6943f909'],
     ['src/components/chat/ChatInput.jsx', '5401123b227dab3fe16b9e6124995b34edb96d0dcd2d54a149e8165a57a18693'],

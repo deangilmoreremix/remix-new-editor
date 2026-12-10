@@ -52,8 +52,9 @@ describe('every editing model runs with the studio defaults', () => {
 
   test('covers all 16 tools and every model they list', () => {
     expect(EDIT_TOOLS).toHaveLength(16);
-    // 44 models inside the model-based tools + 10 single-model tools.
-    expect(CASES).toHaveLength(54);
+    // 41 models inside the model-based tools + 11 single-model tools (Upscale runs on the device since #407, so it
+    // is one case now instead of its 3 API models).
+    expect(CASES).toHaveLength(52);
   });
 
   test.each(CASES)('%s: %s', async (_slug, modelId, tool) => {
