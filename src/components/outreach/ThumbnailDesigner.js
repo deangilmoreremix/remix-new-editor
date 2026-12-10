@@ -325,7 +325,20 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
     tabButtons.forEach(([k, b]) => { const on = k === key; b.className = `flex-1 rounded-full px-2 py-1.5 text-xs font-bold transition-colors ${on ? 'bg-primary/[0.12] text-white ring-1 ring-primary/40' : 'text-white/60 hover:text-white'}`; b.setAttribute('aria-selected', String(on)); });
     Object.entries(panes).forEach(([k, pane]) => { pane.hidden = k !== key; });
   }
+  // The look: the classic picture, or one of the 30 templates (src/features/personalization/.../personalized).
+  const lookSel = el('select', 'min-w-0 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-xs text-white');
+  lookSel.setAttribute('aria-label', 'Thumbnail look'); lookSel.setAttribute('data-thumb-look', '');
+  const classic = el('option', 'bg-neutral-900', 'Classic (your video, bubble and banner)'); classic.value = ''; lookSel.appendChild(classic);
+  T.templateBridge().then((B) => {
+    bridge = B;
+    if (gone) return;
+    B.outreachTemplates().forEach((tp) => { const o = el('option', 'bg-neutral-900', `${tp.number}. ${tp.name}`); o.value = tp.id; lookSel.appendChild(o); });
+    lookSel.value = T.thumbSettings(t()).template;
+    draw();
+  }).catch(() => { lookSel.disabled = true; });
+  lookSel.addEventListener('change', () => { setThumb({ template: lookSel.value }); draw(); });
   panes.main.append(
+    section('Look', lookSel, el('p', 'text-[11px] text-white/45', 'Free: drawn in your browser. A template uses your caption, their website, their logo and your video.')),
     durLbl,
     field('Caption', text),
     chips,
@@ -383,12 +396,17 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
   }
 
   // ---- The live picture: the video plays behind it (a GIF loops its 3 seconds), redrawn on every frame.
-  let video = null; let siteImg = null; let logoImg = null; let loopStart = 0; let gone = false;
+  let bridge = null; let video = null; let siteImg = null; let logoImg = null; let loopStart = 0; let gone = false;
   const draw = () => {
     if (gone) return;
     const s = T.thumbSettings(t());
     removeLogo.hidden = !(s.logo && logoImg);
     const progress = s.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
+    if (s.template) {
+      if (bridge) {
+        try { bridge.drawOutreachTemplate(canvas.getContext('2d'), { templateId: s.template, contact: who, headline: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, width: canvas.width, height: canvas.height, durationSeconds: s.duration.show ? (draft.video?.duration || 0) : 0, showPlay: s.play.show }, progress); return; } catch { /* fall back to the classic look */ }
+      } else { T.templateBridge().then((b) => { bridge = b; draw(); }).catch(() => {}); }
+    }
     T.drawThumbnail(canvas.getContext('2d'), { frame: video && video.readyState >= 2 ? video : null, site: siteImg, logo: s.logo ? logoImg : null, text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), play: s.play, progress, textColor: s.textColor, bannerColor: s.bannerColor, duration: s.duration, seconds: draft.video?.duration || 0 });
   };
   const loadImg = (src, set) => { if (!src) { set(null); draw(); return; } const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => { set(img); draw(); }; img.onerror = () => { set(null); draw(); }; img.src = src; };
@@ -422,7 +440,7 @@ export function openThumbnailDesigner({ draft, save = () => {}, websiteFor = () 
       const s = T.thumbSettings(t());
       const still = s.type === 'static';
       const frames = await T.grabFrames(draft.video.url, T.frameTimes(s, draft.video.duration || Infinity), still ? { width: T.THUMB_W, height: T.THUMB_H } : {});
-      const blob = await T.renderThumbnail({ frames, siteUrl: T.thumbBackground(s, websiteFor(who)), logoUrl: T.thumbLogo(s, logoFor(who)), text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), settings: s, seconds: draft.video?.duration || 0 });
+      const blob = await T.renderThumbnail({ frames, siteUrl: T.thumbBackground(s, websiteFor(who)), logoUrl: T.thumbLogo(s, logoFor(who)), text: T.thumbnailText(draft.email?.thumbText, who, draft.fallbacks || {}), settings: s, seconds: draft.video?.duration || 0, contact: who });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `thumbnail-${String(who.firstName || 'prospect').replace(/[^\w-]+/g, '_')}.${still ? 'jpg' : 'gif'}`;

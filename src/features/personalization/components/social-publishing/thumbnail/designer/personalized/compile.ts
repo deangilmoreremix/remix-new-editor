@@ -7,7 +7,7 @@ import {
   addLayer, contrastRatio, createProject, fontString, makeImageLayer, makeShapeLayer, makeTextLayer, textLayout,
   type DesignProject, type ImageLayer, type Layer, type Measure, type ShapeLayer, type TextLayer,
 } from '../model'
-import { clampText, pickWording, type ThumbData } from './data'
+import { clampText, pickWording, scrubTokens, type ThumbData } from './data'
 import { type AnimationKind, type FontStyle, type Slot, type ThumbTemplate } from './templates'
 
 export interface OutputFormat { id: string; label: string; width: number; height: number; usage: string }
@@ -47,6 +47,9 @@ export interface CompileOptions {
   placeholders?: boolean
   /** Hide the play button (e.g. a GIF draws its own animated one). */
   noPlayButton?: boolean
+  /** Words the user wrote themselves (already filled in for this contact). They replace the template's own wording. */
+  headline?: string
+  subtitle?: string
 }
 export interface Compiled {
   project: DesignProject
@@ -129,8 +132,8 @@ export function compileThumbnail(tpl: ThumbTemplate, d: ThumbData, o: CompileOpt
   }
 
   // ---- text
-  const headline = pickWording(tpl.headlines, d)
-  const subtitle = pickWording(tpl.subtitles, d)
+  const headline = o.headline?.trim() ? scrubTokens(clampText(o.headline.trim(), 90)) : pickWording(tpl.headlines, d)
+  const subtitle = o.subtitle !== undefined && o.headline?.trim() ? scrubTokens(clampText(o.subtitle.trim(), 90)) : pickWording(tpl.subtitles, d)
   const badge = tpl.badge ?? ''
   const text = (kind: 'headline' | 'subtitle', value: string, r: R, extra: Partial<TextLayer> = {}, min = 12): TextLayer | null => {
     if (!value) return null
