@@ -193,6 +193,7 @@ export function topBar() {
   return `<header class="sg-top"><div class="sg-wrap">
   <a class="sg-logo" href="/">Smart Video <span>AI Studio</span></a>
   <nav aria-label="Main">
+    <a href="/outcomes/" class="hide-sm">Outcomes</a>
     <a href="/studios/" class="hide-sm">All studio guides</a>
     <a href="/apps" class="hide-sm">Open the app</a>
     <a href="/signup" class="sg-btn primary">Get started</a>
@@ -206,7 +207,7 @@ export function footer(guides, groups = []) {
   return `<footer class="sg-foot"><div class="sg-wrap">
   <nav class="sg-dir" aria-label="All studio guides">${dir}</nav>
   <span>© ${new Date().getFullYear()} ${esc(SITE_NAME)} · ${guides} studio guides</span>
-  <nav aria-label="Guides">${cats}<a href="/">Home</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></nav></div></footer>`;
+  <nav aria-label="Guides">${cats}<a href="/">Home</a><a href="/outcomes/">Outcomes</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Service</a></nav></div></footer>`;
 }
 const slugCat = (id) => 'cat-' + id.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -556,6 +557,51 @@ export function legalHead(page, origin) {
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },
         { '@type': 'ListItem', position: 2, name: page.title, item: url }] },
+    ],
+  };
+}
+
+const guideCount = (g) => (Array.isArray(g.features) ? g.features.length : Number(g.features) || 0);
+const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+
+/** Body HTML of the Outcomes page (/outcomes): goals, each with its studios and their guide links. */
+export function renderOutcomesHtml(goals, groups, tours = {}, total = 0) {
+  const bySlug = new Map(groups.flatMap((c) => c.guides).map((g) => [g.slug, g]));
+  const featureTotal = [...bySlug.values()].reduce((n, g) => n + guideCount(g), 0);
+  const tile = (g) => `<a class="sg-tile" href="${guideHref(g.slug)}" title="${esc(`${g.name}: ${g.shortDescription}`)}">${img(g.thumbnail, `${g.name} screenshot`)}<div><strong>${esc(g.name)}</strong><p>${esc(g.shortDescription)}</p><span class="count">${tours[g.slug] ? `▶ Watch tour · ${mmss(tours[g.slug].seconds)} · ` : ''}${guideCount(g)} features →</span></div></a>`;
+  return `<div class="sg" data-guide="outcomes">${topBar()}<main class="sg-wrap">
+  <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span aria-current="page">Outcomes</span></nav>
+  <section class="sg-hero" style="grid-template-columns:1fr"><div>
+    <span class="sg-eyebrow">Outcomes</span>
+    <h1>Pick your outcome. <em>We'll show you the studio.</em></h1>
+    <p class="sg-lead">${total || bySlug.size} studios and ${featureTotal} features. Start from what you want to get done, then open the guide for each studio: what it does, how to use it, inputs, outputs and limits.</p>
+    <div class="sg-cta"><a class="sg-btn primary" href="/studios/">Browse all studio guides</a><a class="sg-btn ghost" href="/signup">Get started</a></div>
+  </div></section>
+  <nav class="sg-toc" aria-label="Outcomes"><strong>Outcomes</strong><ul>${goals.map((x) => `<li><a href="#${esc(x.id)}">${esc(x.title)}</a></li>`).join('')}</ul></nav>
+  ${goals.map((x) => `<section class="sg-cat" id="${esc(x.id)}" aria-labelledby="${esc(x.id)}-h"><h2 id="${esc(x.id)}-h">${esc(x.title)}</h2><p class="sg-sub">${esc(x.promise)}</p>
+    <div class="sg-rel">${x.slugs.map((slug) => bySlug.get(slug)).filter(Boolean).map(tile).join('')}</div></section>`).join('')}
+  </main>${footer(total || bySlug.size, groups)}</div>`;
+}
+
+/** Head metadata for the Outcomes page. */
+export function outcomesHead(origin, goals, groups) {
+  const o = String(origin || '').replace(/\/$/, '');
+  const url = `${o}/outcomes/`;
+  const bySlug = new Map(groups.flatMap((c) => c.guides).map((g) => [g.slug, g]));
+  const listed = [...new Set(goals.flatMap((x) => x.slugs))].map((slug) => bySlug.get(slug)).filter(Boolean);
+  const description = `Pick what you want to get done, such as selling a product with video, building an AI influencer or directing a film, and open the right ${SITE_NAME} studio guide.`;
+  return {
+    title: `Pick your outcome: find the right AI studio | ${SITE_NAME}`,
+    description,
+    keywords: `ai video outcomes, choose an ai studio, ${SITE_NAME.toLowerCase()}`,
+    canonical: url,
+    image: `${o}/thumbnails/heroes/video.webp`,
+    jsonLd: [
+      { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Pick your outcome', url, description, isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${o}/` },
+        mainEntity: { '@type': 'ItemList', itemListElement: listed.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${o}${guideHref(g.slug)}` })) } },
+      { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${o}/` },
+        { '@type': 'ListItem', position: 2, name: 'Outcomes', item: url }] },
     ],
   };
 }

@@ -18,7 +18,7 @@ import { STUDIO_GOALS } from '../src/components/landing/studioGoals.js';
 import { studioGoalsInner, STUDIO_GOALS_ATTRS } from '../src/components/landing/studioGoalsHtml.js';
 import { studioGuidesFooterInner, STUDIO_GUIDES_FOOTER_ATTRS } from '../src/components/landing/studioGuidesFooterHtml.js';
 import { LEGAL_PAGES } from '../src/data/legalPages.js';
-import { GUIDE_CSS, LEGAL_CSS, videoUploadDate, renderGuideHtml, renderHubHtml, renderLegalHtml, legalHead, guideHead, headTagsHtml } from '../src/components/guides/renderGuide.js';
+import { GUIDE_CSS, LEGAL_CSS, videoUploadDate, renderGuideHtml, renderHubHtml, renderLegalHtml, legalHead, renderOutcomesHtml, outcomesHead, guideHead, headTagsHtml } from '../src/components/guides/renderGuide.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.resolve(root, process.argv.slice(2).find((a) => !a.startsWith('--')) || 'dist');
@@ -86,6 +86,7 @@ function write(rel, html) {
 
 write('studios', page(guideHead(null, origin, groups), renderHubHtml(groups, guides.length)));
 for (const p of Object.values(LEGAL_PAGES)) write(p.slug, legalPage(p));
+write('outcomes', page(outcomesHead(origin, STUDIO_GOALS, groups), renderOutcomesHtml(STUDIO_GOALS, groups, videos.studios, guides.length)));
 for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, groups), renderGuideHtml(g, guides.length, groups)));
 
 // Landing page: dist/index.html has an empty #app that the SPA fills, so crawlers that
@@ -127,10 +128,10 @@ for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, gro
 
 const today = new Date().toISOString().slice(0, 10);
 // Trailing slashes: each guide is a folder with index.html, which the host serves at /studios/<slug>/.
-const urls = [`${origin}/`, `${origin}/studios/`, ...guides.map((g) => `${origin}/studios/${g.slug}/`), ...Object.keys(LEGAL_PAGES).map((s) => `${origin}/${s}/`)];
+const urls = [`${origin}/`, `${origin}/studios/`, `${origin}/outcomes/`, ...guides.map((g) => `${origin}/studios/${g.slug}/`), ...Object.keys(LEGAL_PAGES).map((s) => `${origin}/${s}/`)];
 fs.writeFileSync(path.join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${u === `${origin}/` ? '1.0' : u.endsWith('/studios/') ? '0.9' : /\/(privacy|terms)\/$/.test(u) ? '0.3' : '0.8'}</priority></url>`)
+    .map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>${u === `${origin}/` ? '1.0' : u.endsWith('/studios/') || u.endsWith('/outcomes/') ? '0.9' : /\/(privacy|terms)\/$/.test(u) ? '0.3' : '0.8'}</priority></url>`)
     .join('\n')}\n</urlset>\n`);
 
 // Video sitemap: one entry per guide page, listing its tour video so it can appear in video results.
