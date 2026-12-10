@@ -1121,6 +1121,33 @@ describe('Discovered Assets Integration', () => {
     expect(c.discoveryStatus).toBe('idle')
     expect(c.assets.logos).toHaveLength(0)
   })
+  it('Cancel on a running Deep job tells the server to stop it, not only the screen', async () => {
+    await renderProvider()
+    await openSource()
+    const calls: Array<{ url: string; body: string }> = []
+    const baseFetch = (globalThis as any).fetch
+    ;(globalThis as any).fetch = vi.fn(async (url: string, options?: any) => {
+      if (typeof url === 'string' && url.endsWith('/api/personalization/discover-assets/cancel')) {
+        calls.push({ url, body: String(options?.body) })
+        return { ok: true, status: 200, json: async () => ({}) } as any
+      }
+      if (typeof url === 'string' && url.includes('/api/personalization/discover-assets')) {
+        return { ok: true, status: 202, json: async () => ({ jobId: 'job-77', status: 'processing', discoveredAssets: [] }) } as any
+      }
+      return baseFetch(url, options)
+    })
+    try {
+      await act(async () => { (window as any).__personalizationCtx.setDiscoveryDepth('deep') })
+      await act(async () => { void (window as any).__personalizationCtx.discoverAssets('https://acme.example') })
+      expect((window as any).__personalizationCtx.discoveryStatus).toBe('discovering')
+      await act(async () => { (window as any).__personalizationCtx.cancelDiscovery() })
+      expect(calls).toHaveLength(1)
+      expect(JSON.parse(calls[0].body)).toEqual({ jobId: 'job-77' })
+      expect((window as any).__personalizationCtx.discoveryStatus).toBe('idle')
+    } finally {
+      ;(globalThis as any).fetch = baseFetch
+    }
+  })
   it('picking a saved client clears the previous business selection', async () => {
     await renderProvider()
     await openSource()

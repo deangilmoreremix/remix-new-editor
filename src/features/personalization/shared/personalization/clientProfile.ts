@@ -41,6 +41,16 @@ export function saveClient(client: ClientProfile): ClientProfile {
   return data[client.id]
 }
 
+/**
+ * Stores clients exactly as given, keeping each one's own `updatedAt`. Used by the server sync, where the
+ * timestamp is the last-write-wins clock and must not be reset to "now" the way saveClient does.
+ */
+export function importClients(clients: ClientProfile[]): void {
+  const data: Record<string, ClientProfile> = {}
+  for (const c of clients) data[c.id] = c
+  writeStorage(data)
+}
+
 export function createClient(partial: Partial<ClientProfile>): ClientProfile {
   const id = `client-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const now = new Date().toISOString()
@@ -59,6 +69,7 @@ export function createClient(partial: Partial<ClientProfile>): ClientProfile {
     website: partial.website || '',
     brandDescription: partial.brandDescription || '',
     ...(partial.brandColors && (partial.brandColors.primary || partial.brandColors.accent) ? { brandColors: { ...partial.brandColors } } : {}),
+    ...(partial.savedProfile ? { savedProfile: partial.savedProfile } : {}),
     createdAt: now,
     updatedAt: now,
   }

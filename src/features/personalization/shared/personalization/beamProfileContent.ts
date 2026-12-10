@@ -1,0 +1,150 @@
+/**
+ * Maps the Scrapling worker's reusable business profile onto the client-form
+ * fields the finder may auto-fill. Extracted facts only: nothing is invented,
+ * and offers / CTAs are deliberately NOT auto-filled — they stay reviewable
+ * suggestions until the user approves them (validity and ownership unknown).
+ * The result goes through `mergeAutoFilledContent`, so typed values win.
+ */
+import type { AutoFilledValues } from './businessContentFromResearch'
+
+type Maybe<T> = T | null | undefined
+interface Sourced { value?: Maybe<string> }
+interface NamedItem { name?: Maybe<string> }
+
+/** Every extracted fact says where it came from (page URL), how, and how sure the heuristic is (not a probability). */
+export interface Sourcing { source_url: string; method?: string; confidence?: number }
+export interface ProfileProduct extends NamedItem, Sourcing {
+  description?: Maybe<string>; price?: Maybe<string>; image_url?: Maybe<string>
+  /** Only what the page published; absent means not published. */
+  amount?: Maybe<string>; currency?: Maybe<string>; availability?: Maybe<'in_stock' | 'out_of_stock' | 'preorder' | 'limited'>
+  category?: Maybe<string>; variants?: Maybe<string[]>; item_url?: Maybe<string>; featured?: Maybe<boolean>; image_urls?: Maybe<string[]>
+  area_served?: Maybe<string>
+}
+export interface ProfileOffer extends Sourcing { text: string; valid_until?: Maybe<string> }
+export interface ProfileCta extends Sourcing { url: string; text: string; intent: 'booking' | 'purchase' | 'contact' | 'quote' | 'other' }
+export interface ProfileTestimonial extends Sourcing { text: string; author?: Maybe<string> }
+export interface ProfileSellingPoint extends Sourcing { text: string; kind: string }
+export interface ProfileFaq extends Sourcing { question: string; answer: string }
+export interface ProfileEvent extends Sourcing { name: string; start_date?: Maybe<string>; end_date?: Maybe<string>; location?: Maybe<string>; url?: Maybe<string> }
+export interface ProfileHours extends Sourcing { day: string; open?: Maybe<string>; close?: Maybe<string> }
+export interface ProfileLocation extends Sourcing { location_id: string; name?: Maybe<string>; address?: Maybe<string>; city?: Maybe<string>; phone?: Maybe<string> }
+
+export interface BeamBusinessProfile {
+  name?: Maybe<string>
+  category?: Maybe<string>
+  address?: Maybe<string>
+  phone?: Maybe<Sourced>
+  email?: Maybe<Sourced>
+  social_profiles?: Maybe<Record<string, string>>
+  products?: Maybe<ProfileProduct[]>
+  services?: Maybe<ProfileProduct[]>
+  offers?: Maybe<ProfileOffer[]>
+  ctas?: Maybe<ProfileCta[]>
+  testimonials?: Maybe<ProfileTestimonial[]>
+  selling_points?: Maybe<ProfileSellingPoint[]>
+  faqs?: Maybe<ProfileFaq[]>
+  events?: Maybe<ProfileEvent[]>
+  opening_hours?: Maybe<ProfileHours[]>
+  locations?: Maybe<ProfileLocation[]>
+  videos?: Maybe<string[]>
+  about_text?: Maybe<string>
+  about_source_url?: Maybe<string>
+  content_hash?: Maybe<string>
+  brand?: Maybe<{
+    messaging?: Maybe<string>; headline?: Maybe<string>; slogan?: Maybe<string>
+    primary_color?: Maybe<string>; accent_color?: Maybe<string>; palette?: Maybe<string[]>; typography?: Maybe<string>
+    logo_variants?: Maybe<string[]>; tone_of_voice?: Maybe<string>; personality?: Maybe<string>; differentiators?: Maybe<string[]>
+  }>
+}
+
+const clean = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+const isHttp = (v: string): boolean => /^https?:\/\//i.test(v)
+
+export function businessContentFromBeamProfile(profile: Maybe<BeamBusinessProfile>): AutoFilledValues {
+  const out: AutoFilledValues = {}
+  if (!profile || typeof profile !== 'object') return out
+  const set = (key: keyof AutoFilledValues, value: string) => { if (value) out[key] = value }
+
+  set('businessName', clean(profile.name))
+  set('industry', clean(profile.category))
+  set('location', clean(profile.address))
+  set('phone', clean(profile.phone?.value))
+  set('email', clean(profile.email?.value))
+  set('brandDescription', clean(profile.brand?.messaging))
+
+  const social = profile.social_profiles ?? {}
+  for (const key of ['facebook', 'instagram', 'linkedin', 'youtube', 'tiktok'] as const) {
+    const url = clean(social[key])
+    if (isHttp(url)) out[key] = url
+  }
+
+  const names = [...(profile.products ?? []), ...(profile.services ?? [])]
+    .map((item) => clean(item?.name))
+    .filter(Boolean)
+  const unique = Array.from(new Set(names)).slice(0, 8)
+  set('productService', unique.join(', '))
+  return out
+}
+
+// ── Review-and-apply ─────────────────────────────────────────────────────────
+// Nothing below runs on its own: each function turns ONE fact the user chose to
+// apply into a client-form patch. Facts keep their wording; nothing is rewritten.
+
+export type ApplicableFact =
+  | { kind: 'offer'; fact: ProfileOffer }
+  | { kind: 'cta'; fact: ProfileCta }
+  | { kind: 'product'; fact: ProfileProduct }
+  | { kind: 'selling_point'; fact: ProfileSellingPoint }
+  | { kind: 'about'; text: string }
+  | { kind: 'slogan'; text: string }
+  | { kind: 'location'; fact: ProfileLocation }
+
+export function isExpired(validUntil: Maybe<string>, now: Date = new Date()): boolean {
+  if (!validUntil) return false
+  const t = Date.parse(validUntil)
+  return Number.isFinite(t) && t < now.getTime()
+}
+
+/** Hours as readable lines, grouped when consecutive days share the same times. Never invents a closed day. */
+export function describeProfileHours(hours: Maybe<ProfileHours[]>): string[] {
+  const order = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+  const rows = (hours ?? []).filter((h) => order.includes(h.day) && h.open && h.close)
+    .sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day))
+  const lines: string[] = []
+  let i = 0
+  while (i < rows.length) {
+    let j = i
+    while (j + 1 < rows.length && rows[j + 1].open === rows[i].open && rows[j + 1].close === rows[i].close
+      && order.indexOf(rows[j + 1].day) === order.indexOf(rows[j].day) + 1) j += 1
+    const cap = (d: string) => d.slice(0, 3).replace(/^./, (c) => c.toUpperCase())
+    lines.push(`${i === j ? cap(rows[i].day) : `${cap(rows[i].day)}–${cap(rows[j].day)}`} ${rows[i].open}–${rows[i].close}`)
+    i = j + 1
+  }
+  return lines
+}
+
+export function clientPatchForFact(item: ApplicableFact, current: { productService?: string; phone?: string } = {}): Record<string, string> {
+  switch (item.kind) {
+    case 'offer': return { offer: clean(item.fact.text) }
+    case 'cta': return isHttp(item.fact.url) ? { callToAction: clean(item.fact.text) } : {}
+    case 'product': {
+      const name = clean(item.fact.name)
+      if (!name) return {}
+      const have = (current.productService ?? '').split(',').map((x) => x.trim()).filter(Boolean)
+      return have.some((x) => x.toLowerCase() === name.toLowerCase()) ? {} : { productService: [...have, name].join(', ') }
+    }
+    case 'selling_point': return { ctaHeadline: clean(item.fact.text) }
+    case 'about': return { brandDescription: clean(item.text) }
+    case 'slogan': return { ctaHeadline: clean(item.text) }
+    case 'location': {
+      // Picking a branch is the user's explicit choice, so its place replaces the current one. Its phone only
+      // fills an empty phone: a number the user typed is never swapped out.
+      const place = clean(item.fact.address) || [clean(item.fact.name), clean(item.fact.city)].filter(Boolean).join(', ')
+      const phone = clean(item.fact.phone)
+      return {
+        ...(place ? { location: place } : {}),
+        ...(phone && !clean(current.phone) ? { phone } : {}),
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@
  * passed) on-device background removal with a before/after viewer.
  */
 
+import { assetLabel, assetSourceLine } from './assetSource'
 import { useEffect, useState, type DragEvent } from 'react'
 import { Loader2, X } from 'lucide-react'
 import type { AssignedSection, DiscoveredAsset, DiscoveredAssetCategory } from './types'
@@ -221,6 +222,16 @@ export function DiscoveredAssetThumb({
         </div>
       )}
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to top, rgba(0,0,0,.7), transparent 60%)' }} />
+      {assetLabel(asset) && (
+        <div
+          data-testid="asset-related-name"
+          className="pointer-events-none absolute bottom-1 left-1 right-1 z-10 truncate text-[9px] font-bold"
+          style={{ color: '#fff', textShadow: '0 1px 2px rgba(0,0,0,.8)' }}
+          title={assetSourceLine(asset) || undefined}
+        >
+          {assetLabel(asset)}
+        </div>
+      )}
       {/* Select checkbox */}
       <button
         type="button"
@@ -382,7 +393,7 @@ export function DiscoveredAssetLightbox({
         <span style={{ fontSize: 12, fontWeight: 800, textTransform: 'capitalize' }}>{asset.category.replace(/_/g, ' ')}</span>
         <span style={{ fontSize: 11, color: C.muted }}>{index + 1} / {count}</span>
         <span style={{ flex: 1, minWidth: 0, fontSize: 10, color: C.muted2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {asset.sourceUrl || asset.previewUrl}
+          {[assetLabel(asset), assetSourceLine(asset)].filter(Boolean).join(' · ') || asset.sourceUrl || asset.previewUrl}
         </span>
         <button type="button" onClick={onClose} aria-label="Close viewer" style={{ ...actionStyle, padding: '0 10px' }}>
           <X size={14} />

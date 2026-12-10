@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { deriveVideoRoles } from '../roleSuggestions'
 import { cutoutAssetIds } from '../backgroundRemoval/useAutoCutout'
 import { Building2, Globe, MapPin, Search, Star } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -9,6 +10,11 @@ import { ownershipBadgeStyle, ownershipLabel } from '../ownershipBadge'
 import { isOwnedWebsite, nonOwnedWebsiteMessage } from '../websiteClassification'
 import type { BusinessOwnership, DiscoveredAsset } from '../types'
 import { DiscoveredAssetGrid, type DiscoveredAssetDropZone } from '../DiscoveredAssetGrid'
+import { DiscoveryDepthControl } from '../DiscoveryDepthControl'
+import { BulkDiscoveryPanel } from '../BulkDiscoveryPanel'
+import { BusinessProfilePanel } from '../BusinessProfilePanel'
+import { SuggestedReplacementsPanel } from '../SuggestedReplacementsPanel'
+import { diffProfiles, isProfileStale } from '../savedProfile'
 import { ResumeProjectBanner } from '../ResumeProjectBanner'
 import { SocialIcons } from '../SocialIcons'
 import { foundSocialLinks } from './foundSocialLinks'
@@ -52,10 +58,19 @@ export function StepFindBusiness({
   onEditAsset?: (asset: DiscoveredAsset) => void
 } = {}): React.JSX.Element {
   const ctx = useDemoPersonalize()
+  // The chosen video's roles, so each business in a bulk run gets a plan for this video.
+  const bulkRoles = useMemo(() => ctx.previewSettings ? deriveVideoRoles({
+    layers: ctx.previewSettings.layers,
+    showEndCard: ctx.previewSettings.showEndCard,
+    hasSpokesperson: ctx.previewVideo?.kind === 'recast',
+    hasVoiceover: (ctx.previewSettings.audioTracks ?? []).some((t) => t.kind === 'voiceover'),
+  }) : undefined, [ctx.previewSettings, ctx.previewVideo?.kind])
   const {
     clientForm = {},
     updateClientForm,
     clients = [],
+    updateClient,
+    refreshClients,
     selectedClientId,
     selectClient,
     saveClient,
@@ -86,6 +101,15 @@ export function StepFindBusiness({
     setDiscoveredAssets,
     importDiscoveredAssets,
     importConfirmation,
+    discoveryDepth = 'quick',
+    setDiscoveryDepth,
+    discoveryCategories = [],
+    setDiscoveryCategories,
+    discoveryPagesCrawled = 0,
+    discoveredProfile = null,
+    applyProfileFact,
+    savedProfile = null,
+    cancelDiscovery,
     access,
     setViewMode,
     websiteLookup,
@@ -307,6 +331,9 @@ export function StepFindBusiness({
             })}
           </div>
         )}
+        {!isAnonymous && businessSearchResults.length > 1 && (
+          <BulkDiscoveryPanel roles={bulkRoles} results={businessSearchResults} clients={clients} saveClient={updateClient} onCampaignProgress={() => void refreshClients?.()} colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }} />
+        )}
       </div>
 
       {/* ── (b) Website — the ONLY website input in the guided flow ─────── */}
@@ -358,6 +385,16 @@ export function StepFindBusiness({
             </button>
           )}
         </div>
+        {!isAnonymous && setDiscoveryDepth && (
+          <>
+            <DiscoveryDepthControl value={discoveryDepth} onChange={setDiscoveryDepth} categories={discoveryCategories} onCategoriesChange={setDiscoveryCategories} disabled={busy || discoveryStatus === 'discovering'} colors={{ cyan: C.cyan, muted: C.muted, border: C.border }} />
+            {discoveryStatus === 'discovering' && discoveryDepth !== 'quick' && cancelDiscovery && (
+              <button type="button" onClick={cancelDiscovery} style={{ ...secondaryButtonStyle, marginTop: 8 }}>
+                Cancel{discoveryPagesCrawled > 0 ? ` (${discoveryPagesCrawled} pages scanned)` : ''}
+              </button>
+            )}
+          </>
+        )}
         <p style={hintStyle}>
           We read the public page for your logo, photos and business details. Nothing is generated and nothing is charged.
         </p>
@@ -604,6 +641,28 @@ export function StepFindBusiness({
                 )}
               </div>
             </div>
+          )}
+
+          {!isAnonymous && applyProfileFact && (
+            <>
+              <BusinessProfilePanel
+                profile={discoveredProfile}
+                saved={savedProfile ? { savedAt: savedProfile.savedAt, stale: isProfileStale(savedProfile), changes: diffProfiles(savedProfile.profile, discoveredProfile) } : null}
+                onApply={applyProfileFact}
+                assets={discoveryStatus === 'reviewing' ? discoveredAssets : undefined}
+                colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
+              />
+              {discoveryStatus === 'reviewing' && (
+                <SuggestedReplacementsPanel
+                  assets={discoveredAssets}
+                  profile={discoveredProfile}
+                  client={clientForm}
+                  onUseAsset={(id, section) => { void importDiscoveredAssets({ ids: [id], section }) }}
+                  onUseText={(field, text) => updateClientForm({ ...clientForm, [field]: text })}
+                  colors={{ cyan: C.cyan, muted: C.muted2, border: C.border }}
+                />
+              )}
+            </>
           )}
 
           <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>

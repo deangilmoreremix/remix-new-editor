@@ -1,0 +1,215 @@
+/**
+ * Deterministic, credit-free suggestions built from discovered assets and the
+ * reviewed business profile. Pure: same input, same output. Nothing here applies
+ * anything — the UI shows suggestions and the user accepts them one by one.
+ *
+ * Honesty rules:
+ *  - `extracted` text is the business's own wording with its source page.
+ *  - `composed` text is assembled by a template from extracted facts and is
+ *    labelled as such. Missing facts produce no suggestion (never a placeholder).
+ *  - People are never recommended for a slot (likeness needs explicit consent).
+ *  - Discovered assets carry no pixel size here, so aspect ratio is NOT scored.
+ */
+import { scoreLogoCandidate } from './logoScoring'
+import type { BeamBusinessProfile, ProfileCta } from './beamProfileContent'
+import { isExpired } from './beamProfileContent'
+import type { AssignedSection, DiscoveredAsset } from './types'
+
+export type SuggestedSection = Exclude<AssignedSection, null | 'person'>
+
+export interface AssetRecommendation {
+  assetId: string
+  section: SuggestedSection
+  score: number
+  /** Plain-language reasons, each from a fact on the asset record. */
+  reasons: string[]
+}
+
+const norm = (v: string | undefined | null): string => (v ?? '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+
+const BACKGROUND_CATEGORIES = new Set(['storefront', 'office', 'completed_work', 'branded_vehicle'])
+
+/** Best candidates per video slot. `wanted` limits slots; `perSection` caps how many are suggested. */
+export function recommendAssets(
+  assets: readonly DiscoveredAsset[],
+  context: { productService?: string; sections?: readonly SuggestedSection[]; perSection?: number } = {},
+): AssetRecommendation[] {
+  const usable = assets.filter((a) => !a.rejected && a.previewUrl && a.category !== 'person' && a.category !== 'irrelevant')
+  const wanted = new Set<SuggestedSection>(context.sections ?? ['logo', 'products', 'brand', 'firstFrame', 'lastFrame', 'ctaGraphic'])
+  const perSection = context.perSection ?? 3
+  const named = (context.productService ?? '').split(',').map(norm).filter(Boolean)
+  const out: AssetRecommendation[] = []
+
+  const base = (a: DiscoveredAsset) => (a.recommended ? 30 : 0) + (a.relevanceScore ?? 0) + (a.qualityScore ?? 0) + (a.confidence ?? 0)
+
+  const push = (section: SuggestedSection, list: Array<{ a: DiscoveredAsset; score: number; reasons: string[] }>) => {
+    if (!wanted.has(section)) return
+    list.sort((x, y) => y.score - x.score || x.a.id.localeCompare(y.a.id))
+    for (const { a, score, reasons } of list.slice(0, perSection)) out.push({ assetId: a.id, section, score, reasons })
+  }
+
+  push('logo', usable.filter((a) => a.category === 'logo').map((a) => ({
+    a, score: scoreLogoCandidate(a),
+    reasons: ['Looks like a logo', ...(a.hasTransparency ? ['Transparent background'] : []), ...(/\.svg(\?|$)/i.test(a.sourceUrl) ? ['Vector (SVG)'] : [])],
+  })))
+
+  const productish = usable.filter((a) => a.category === 'product' || a.category === 'service')
+  push('products', productish.map((a) => {
+    const reasons = [a.category === 'product' ? 'Product photo' : 'Service photo']
+    let score = base(a)
+    if (a.relatedName) {
+      reasons.push(`Shown with “${a.relatedName}” on the website`)
+      score += 20
+      if (named.some((n) => n === norm(a.relatedName) || norm(a.relatedName).includes(n) || n.includes(norm(a.relatedName)))) {
+        reasons.push('Matches a product or service you listed')
+        score += 40
+      }
+    }
+    if (a.hasTransparency) { reasons.push('Transparent background'); score += 5 }
+    return { a, score, reasons }
+  }))
+
+  const scenic = usable.filter((a) => BACKGROUND_CATEGORIES.has(a.category))
+  push('brand', scenic.map((a) => ({
+    a, score: base(a),
+    reasons: [a.category === 'storefront' ? 'Storefront photo' : a.category === 'office' ? 'Interior photo' : a.category === 'branded_vehicle' ? 'Branded vehicle' : 'Completed work'],
+  })))
+  // Opening / closing frames prefer scenic or brand imagery; the closing frame also accepts a logo.
+  const frameSource = [...scenic, ...usable.filter((a) => a.category === 'brand')]
+  push('firstFrame', frameSource.map((a) => ({ a, score: base(a), reasons: ['Suits an opening scene'] })))
+  push('lastFrame', [...frameSource, ...usable.filter((a) => a.category === 'logo')].map((a) => ({
+    a, score: base(a) + (a.category === 'logo' ? 10 : 0), reasons: [a.category === 'logo' ? 'Logo for the end screen' : 'Suits a closing scene'],
+  })))
+  push('ctaGraphic', usable.filter((a) => a.category === 'logo' || a.category === 'brand').map((a) => ({
+    a, score: base(a), reasons: ['Brand graphic for the call to action'],
+  })))
+  return out
+}
+
+// ── Text suggestions ─────────────────────────────────────────────────────────
+
+export interface TextSuggestion {
+  text: string
+  /** extracted = the business's own words; composed = our template around extracted facts. */
+  origin: 'extracted' | 'composed'
+  sourceUrl?: string
+  field: 'headline' | 'callToAction' | 'offer'
+}
+
+const CTA_ORDER: ProfileCta['intent'][] = ['booking', 'purchase', 'quote', 'contact', 'other']
+
+export function suggestText(
+  profile: BeamBusinessProfile | null | undefined,
+  client: { businessName?: string; location?: string } = {},
+  now: Date = new Date(),
+): TextSuggestion[] {
+  if (!profile) return []
+  const out: TextSuggestion[] = []
+  const name = (client.businessName || profile.name || '').trim()
+  const srcOf = profile.about_source_url ?? undefined
+
+  const slogan = profile.brand?.slogan?.trim()
+  if (slogan) out.push({ text: slogan, origin: 'extracted', sourceUrl: srcOf, field: 'headline' })
+  const headline = profile.brand?.headline?.trim()
+  if (headline && headline !== slogan) out.push({ text: headline, origin: 'extracted', sourceUrl: srcOf, field: 'headline' })
+  for (const p of (profile.selling_points ?? []).slice(0, 3)) out.push({ text: p.text, origin: 'extracted', sourceUrl: p.source_url, field: 'headline' })
+
+  const offers = (profile.offers ?? []).filter((o) => !isExpired(o.valid_until, now))
+  for (const o of offers.slice(0, 3)) {
+    out.push({ text: o.text, origin: 'extracted', sourceUrl: o.source_url, field: 'offer' })
+    if (name) out.push({ text: `${name}: ${o.text}`, origin: 'composed', sourceUrl: o.source_url, field: 'headline' })
+  }
+  const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
+  for (const c of ctas.slice(0, 3)) out.push({ text: c.text, origin: 'extracted', sourceUrl: c.url, field: 'callToAction' })
+  // De-duplicate by field + text, keeping the first (extracted before composed for equal text).
+  const seen = new Set<string>()
+  return out.filter((s) => { const k = `${s.field}|${s.text.toLowerCase()}`; if (seen.has(k)) return false; seen.add(k); return true })
+}
+
+// ── Voiceover variables and intro/outro data (items 21, 22) ──────────────────
+
+export interface VariableValue { value: string; sourceUrl?: string }
+export type VoiceVariables = Partial<Record<'business_name' | 'service' | 'location' | 'offer' | 'phone' | 'call_to_action', VariableValue>>
+
+/** Only variables with a real value are returned, so a script can never print an empty token. */
+export function voiceoverVariables(
+  profile: BeamBusinessProfile | null | undefined,
+  client: { businessName?: string; location?: string; productService?: string; phone?: string; offer?: string; callToAction?: string } = {},
+  now: Date = new Date(),
+): VoiceVariables {
+  const v: VoiceVariables = {}
+  const set = (k: keyof VoiceVariables, value: string | undefined | null, sourceUrl?: string) => { const t = (value ?? '').trim(); if (t) v[k] = { value: t, sourceUrl } }
+  set('business_name', client.businessName || profile?.name)
+  set('service', client.productService?.split(',')[0] || profile?.services?.[0]?.name || profile?.products?.[0]?.name,
+    profile?.services?.[0]?.source_url ?? profile?.products?.[0]?.source_url)
+  set('location', client.location || profile?.address)
+  const offer = (profile?.offers ?? []).find((o) => !isExpired(o.valid_until, now))
+  set('offer', client.offer || offer?.text, client.offer ? undefined : offer?.source_url)
+  set('phone', client.phone || profile?.phone?.value)
+  const cta = [...(profile?.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))[0]
+  set('call_to_action', client.callToAction || cta?.text, client.callToAction ? undefined : cta?.url)
+  return v
+}
+
+export interface IntroOutroData {
+  logoAssetId?: string
+  lines: string[]
+  callToAction?: string
+  hours?: string
+}
+
+export function introOutroData(
+  assets: readonly DiscoveredAsset[],
+  profile: BeamBusinessProfile | null | undefined,
+  hoursLine?: string,
+): IntroOutroData {
+  const logo = recommendAssets(assets, { sections: ['logo'], perSection: 1 })[0]
+  const lines = [profile?.phone?.value, profile?.email?.value, profile?.address].map((x) => (x ?? '').trim()).filter(Boolean)
+  const cta = [...(profile?.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))[0]
+  return { logoAssetId: logo?.assetId, lines, callToAction: cta?.text, hours: hoursLine || undefined }
+}
+
+/**
+ * Name for an imported discovered image. A product or service photo keeps the name the website gave it
+ * ("Faucet"), so the existing product/service overlay picker lists something recognisable instead of a
+ * timestamp. Anything else keeps the previous naming.
+ */
+export function importedAssetName(
+  item: Pick<DiscoveredAsset, 'relatedName'>,
+  fallback: string,
+): string {
+  const name = (item.relatedName ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)
+  return name || fallback
+}
+
+/**
+ * Variables the speech/translate/caption panels can use, taken from the discovered business profile.
+ * Keys are the shared registry's own (serviceName, productName, offer, callToAction, bookingUrl). A value the
+ * user has typed on the client always wins, so this only fills gaps, never overwrites. Expired offers are skipped.
+ */
+export function discoveredVariables(
+  profile: BeamBusinessProfile | null | undefined,
+  client: { productService?: string; offer?: string; callToAction?: string } = {},
+  now: Date = new Date(),
+): Record<string, string> {
+  if (!profile) return {}
+  const out: Record<string, string> = {}
+  const put = (k: string, v: string | null | undefined) => { const t = (v ?? '').trim(); if (t) out[k] = t }
+  put('serviceName', profile.services?.[0]?.name)
+  put('location', profile.locations?.[0]?.city || profile.locations?.[0]?.name)
+  if (!(client.productService ?? '').trim()) put('productName', profile.products?.[0]?.name)
+  if (!(client.offer ?? '').trim()) put('offer', (profile.offers ?? []).find((o) => !isExpired(o.valid_until, now))?.text)
+  const ctas = [...(profile.ctas ?? [])].sort((a, b) => CTA_ORDER.indexOf(a.intent) - CTA_ORDER.indexOf(b.intent))
+  if (!(client.callToAction ?? '').trim()) put('callToAction', ctas[0]?.text)
+  put('bookingUrl', ctas.find((c) => c.intent === 'booking' && /^https:\/\//i.test(c.url))?.url)
+  return out
+}
+
+/** What the website publishes that should steer which design is suggested. A published offer counts only while it is current. */
+export function publishedSignals(profile: BeamBusinessProfile | null | undefined, now: Date = new Date()): { offer: boolean; event: boolean; products: boolean } {
+  return {
+    offer: (profile?.offers ?? []).some((o) => !isExpired(o.valid_until, now)),
+    event: (profile?.events ?? []).some((e) => !isExpired(e.end_date ?? e.start_date, now)),
+    products: (profile?.products ?? []).length > 0,
+  }
+}

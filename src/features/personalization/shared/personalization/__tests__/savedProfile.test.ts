@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { diffProfiles, hostOf, isProfileStale, restoreProfile, sanitizeProfile, snapshotProfile } from '../savedProfile'
+
+const src = { source_url: 'https://acme.example/p' }
+const profile = { name: 'Acme', products: [{ name: 'Faucet', price: '$49', ...src }], offers: [{ text: '20% off', ...src }] }
+
+describe('savedProfile', () => {
+  it('normalizes hosts', () => {
+    expect(hostOf('https://www.Acme.example/about')).toBe('acme.example')
+    expect(hostOf('acme.example')).toBe('acme.example')
+    expect(hostOf('')).toBe('')
+  })
+  it('does not snapshot quick runs, empty profiles, or profiles with no website', () => {
+    expect(snapshotProfile(profile, 'quick', 'acme.example')).toBeNull()
+    expect(snapshotProfile(null, 'deep', 'acme.example')).toBeNull()
+    expect(snapshotProfile(profile, 'deep', '')).toBeNull()
+  })
+  it('round-trips for the same site and refuses another business or schema', () => {
+    const snap = snapshotProfile(profile, 'complete_profile', 'https://www.acme.example')!
+    expect(restoreProfile(snap, 'acme.example')?.name).toBe('Acme')
+    expect(restoreProfile(snap, 'other.example')).toBeNull()
+    expect(restoreProfile({ ...snap, schemaVersion: 99 }, 'acme.example')).toBeNull()
+    expect(restoreProfile(null, 'acme.example')).toBeNull()
+  })
+  it('drops facts without an http(s) source page (tampered storage)', () => {
+    const p = sanitizeProfile({ products: [{ name: 'x', source_url: 'javascript:alert(1)' }, { name: 'ok', ...src }], videos: ['javascript:x', 'https://v.example/a.mp4'] })!
+    expect(p.products).toHaveLength(1)
+    expect(p.videos).toEqual(['https://v.example/a.mp4'])
+  })
+  it('caps each section', () => {
+    const many = Array.from({ length: 200 }, (_, i) => ({ name: `p${i}`, ...src }))
+    expect(sanitizeProfile({ products: many })!.products).toHaveLength(60)
+  })
+  it('flags snapshots older than a week as stale', () => {
+    const now = new Date('2026-12-09T00:00:00Z')
+    expect(isProfileStale({ savedAt: '2026-12-05T00:00:00Z' }, now)).toBe(false)
+    expect(isProfileStale({ savedAt: '2026-12-01T00:00:00Z' }, now)).toBe(true)
+    expect(isProfileStale({ savedAt: 'garbage' }, now)).toBe(true)
+  })
+  it('diffs only changed sections', () => {
+    const next = { ...profile, products: [{ name: 'Faucet', price: '$59', ...src }], offers: profile.offers }
+    expect(diffProfiles(profile, next)).toEqual([{ section: 'products', added: 1, removed: 1 }])
+    expect(diffProfiles(profile, profile)).toEqual([])
+  })
+})

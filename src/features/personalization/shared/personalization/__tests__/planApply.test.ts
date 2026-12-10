@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest'
+import { applyPlanItems, withAlternative, type PlanPorts } from '../planApply'
+import type { PlanItem } from '../personalizationPlan'
+
+const item = (o: Partial<PlanItem> & Pick<PlanItem, 'id' | 'action'>): PlanItem => ({ group: 'text', label: o.id, status: 'ready', selectedByDefault: true, reason: '', alternatives: [], ...o })
+
+function fakes(over: Partial<PlanPorts> = {}) {
+  const state = { form: { ctaHeadline: 'old', callToAction: '' } as Record<string, string>, layers: { headline: 'old layer' } as Record<string, string>, lib: [] as string[], colors: { primary: '#111111', accent: undefined as string | undefined }, endCard: false }
+  const ports: PlanPorts = {
+    client: state.form,
+    updateClientForm: (p) => { Object.assign(state.form, p) },
+    getLayerText: (l) => state.layers[l],
+    setLayerText: (l, t) => { state.layers[l] = t },
+    importAsset: async (id) => { const lib = `lib-${id}`; state.lib.push(lib); return [lib] },
+    removeLibraryAsset: (id) => { state.lib = state.lib.filter((x) => x !== id) },
+    brandColors: state.colors,
+    setBrandColors: (p) => { Object.assign(state.colors, p) },
+    showEndCard: false,
+    setShowEndCard: (on) => { state.endCard = on },
+    ...over,
+  }
+  return { state, ports }
+}
+
+describe('applyPlanItems', () => {
+  it('applies each kind of change through the manual controls', async () => {
+    const { state, ports } = fakes()
+    const r = await applyPlanItems([
+      item({ id: 'h', action: { type: 'client', patch: { ctaHeadline: 'Explore Green tea' }, layer: 'headline' } }),
+      item({ id: 'p', action: { type: 'asset', assetId: 'g1', section: 'products' } }),
+      item({ id: 'c', action: { type: 'brandColors', primary: '#8b272d', accent: '#dfbf87' } }),
+      item({ id: 'e', action: { type: 'endCard' } }),
+    ], ports)
+    expect(r.applied).toEqual(['h', 'p', 'c', 'e'])
+    expect(state.form.ctaHeadline).toBe('Explore Green tea')
+    expect(state.layers.headline).toBe('Explore Green tea')
+    expect(state.lib).toEqual(['lib-g1'])
+    expect(state.colors).toEqual({ primary: '#8b272d', accent: '#dfbf87' })
+    expect(state.endCard).toBe(true)
+  })
+
+  it('undo puts back the text, layer, colours and end screen, and removes the photos it added', async () => {
+    const { state, ports } = fakes()
+    const r = await applyPlanItems([
+      item({ id: 'h', action: { type: 'client', patch: { ctaHeadline: 'New' }, layer: 'headline' } }),
+      item({ id: 'p', action: { type: 'asset', assetId: 'g1', section: 'products' } }),
+      item({ id: 'c', action: { type: 'brandColors', primary: '#8b272d' } }),
+      item({ id: 'e', action: { type: 'endCard' } }),
+    ], ports)
+    r.undo()
+    expect(state.form.ctaHeadline).toBe('old')
+    expect(state.layers.headline).toBe('old layer')
+    expect(state.lib).toEqual([])
+    expect(state.colors.primary).toBe('#111111')
+    expect(state.endCard).toBe(false)
+    r.undo() // a second undo does nothing
+    expect(state.form.ctaHeadline).toBe('old')
+  })
+
+  it('copy and none items change nothing and are not counted as applied', async () => {
+    const { state, ports } = fakes()
+    const r = await applyPlanItems([item({ id: 's', action: { type: 'copy', text: 'x' } }), item({ id: 'n', action: { type: 'none' } })], ports)
+    expect(r.applied).toEqual([])
+    expect(state.form.ctaHeadline).toBe('old')
+  })
+
+  it('one failing item does not stop the others, and is reported', async () => {
+    const { state, ports } = fakes({ importAsset: async () => { throw new Error('download blocked') } })
+    const r = await applyPlanItems([
+      item({ id: 'p', action: { type: 'asset', assetId: 'g1', section: 'products' } }),
+      item({ id: 'h', action: { type: 'client', patch: { ctaHeadline: 'Hi' } } }),
+    ], ports)
+    expect(r.failed).toEqual([{ id: 'p', message: 'download blocked' }])
+    expect(r.applied).toEqual(['h'])
+    expect(state.form.ctaHeadline).toBe('Hi')
+  })
+
+  it('does not change a layer text when the item is not tied to a layer', async () => {
+    const { state, ports } = fakes()
+    await applyPlanItems([item({ id: 'c', action: { type: 'client', patch: { callToAction: 'Order online' } } })], ports)
+    expect(state.layers.headline).toBe('old layer')
+  })
+})
+
+describe('withAlternative', () => {
+  it('swaps the photo or the line the item would apply', () => {
+    const photo = item({ id: 'p', assetId: 'a', action: { type: 'asset', assetId: 'a', section: 'products' }, alternatives: [{ label: 'detail', assetId: 'b' }] })
+    expect(withAlternative(photo, photo.alternatives[0]).action).toEqual({ type: 'asset', assetId: 'b', section: 'products' })
+    const line = item({ id: 'h', action: { type: 'client', patch: { ctaHeadline: 'A' }, layer: 'headline' }, alternatives: [{ label: 'B', text: 'B' }] })
+    expect(withAlternative(line, line.alternatives[0]).action).toEqual({ type: 'client', patch: { ctaHeadline: 'B' }, layer: 'headline' })
+  })
+})

@@ -1,0 +1,97 @@
+/**
+ * Applies the ticked items of a personalization plan through the same operations the manual controls use, and
+ * returns an undo. Pure with respect to React: everything it can change is a "port" passed in, so it is tested
+ * with fakes and the panel wires the real provider functions.
+ *
+ * Undo puts back the text, colours and end screen the plan changed, and removes the library photos the plan added.
+ * Text the user typed after applying is not touched by an undo of something else: each item remembers its own
+ * previous value.
+ */
+import type { PlanAction, PlanAlternative, PlanClient, PlanItem } from './personalizationPlan'
+import type { SuggestedSection } from './profileSuggestions'
+
+export type LayerKey = 'headline' | 'offer' | 'cta' | 'tagline'
+
+export interface PlanPorts {
+  client: PlanClient
+  updateClientForm: (patch: Partial<PlanClient>) => void
+  getLayerText: (layer: LayerKey) => string | undefined
+  setLayerText: (layer: LayerKey, text: string) => void
+  /** Imports one discovered photo into a section. Resolves to the library ids it created. */
+  importAsset: (assetId: string, section: SuggestedSection) => Promise<string[]>
+  removeLibraryAsset: (libraryId: string) => void
+  brandColors: { primary?: string; accent?: string } | null | undefined
+  setBrandColors: (patch: { primary?: string; accent?: string }) => void
+  showEndCard: boolean
+  setShowEndCard: (on: boolean) => void
+}
+
+export interface PlanApplyResult {
+  applied: string[]
+  failed: Array<{ id: string; message: string }>
+  /** Reverts everything this call changed. Safe to call once. */
+  undo: () => void
+}
+
+/** The same item with one of its alternatives chosen in place of the proposal. */
+export function withAlternative(item: PlanItem, alt: PlanAlternative): PlanItem {
+  const a = item.action
+  if (a.type === 'asset' && alt.assetId) return { ...item, assetId: alt.assetId, proposed: alt.label, sourceUrl: alt.sourceUrl ?? item.sourceUrl, action: { ...a, assetId: alt.assetId } }
+  if (a.type === 'client' && alt.text) {
+    const key = Object.keys(a.patch)[0]
+    return { ...item, proposed: alt.text, sourceUrl: alt.sourceUrl ?? item.sourceUrl, action: { ...a, patch: { [key]: alt.text } } }
+  }
+  return item
+}
+
+export async function applyPlanItems(items: readonly PlanItem[], ports: PlanPorts): Promise<PlanApplyResult> {
+  const applied: string[] = []
+  const failed: PlanApplyResult['failed'] = []
+  const undos: Array<() => void> = []
+
+  for (const item of items) {
+    const action: PlanAction = item.action
+    try {
+      switch (action.type) {
+        case 'client': {
+          const prev: Partial<PlanClient> = {}
+          for (const k of Object.keys(action.patch) as Array<keyof PlanClient>) prev[k] = ports.client[k] ?? ''
+          const prevLayer = action.layer ? ports.getLayerText(action.layer) : undefined
+          ports.updateClientForm(action.patch)
+          if (action.layer) { const text = Object.values(action.patch)[0]; if (text) ports.setLayerText(action.layer, text) }
+          undos.push(() => {
+            ports.updateClientForm(prev)
+            if (action.layer && prevLayer !== undefined) ports.setLayerText(action.layer, prevLayer)
+          })
+          break
+        }
+        case 'asset': {
+          const ids = await ports.importAsset(action.assetId, action.section)
+          undos.push(() => ids.forEach((id) => ports.removeLibraryAsset(id)))
+          break
+        }
+        case 'brandColors': {
+          const prev = { primary: ports.brandColors?.primary, accent: ports.brandColors?.accent }
+          ports.setBrandColors({ ...(action.primary ? { primary: action.primary } : {}), ...(action.accent ? { accent: action.accent } : {}) })
+          undos.push(() => ports.setBrandColors(Object.fromEntries(Object.entries(prev).filter(([, v]) => v)) as { primary?: string; accent?: string }))
+          break
+        }
+        case 'endCard': {
+          const was = ports.showEndCard
+          ports.setShowEndCard(true)
+          undos.push(() => ports.setShowEndCard(was))
+          break
+        }
+        case 'copy':
+        case 'none':
+          continue // reviewable text and notes change nothing
+      }
+      applied.push(item.id)
+    } catch (e) {
+      failed.push({ id: item.id, message: e instanceof Error ? e.message : 'Could not apply' })
+    }
+  }
+
+  let undone = false
+  return { applied, failed, undo: () => { if (undone) return; undone = true; undos.reverse().forEach((u) => { try { u() } catch { /* best effort */ } }) } }
+}

@@ -13,11 +13,14 @@
  *   POST          /api/personalization/research-business
  *   GET|POST      /api/personalization/discover-assets
  *   GET           /api/personalization/discover-assets/status
+ *   POST          /api/personalization/discover-assets/cancel
  *   POST          /api/personalization/image-analyze | image-edit | image-smart-edit | download-image
  *   GET|POST|DELETE /api/personalization/project
  *   POST          /api/personalization/record
  *   POST          /api/personalization/persist-edited-asset
  *   GET|POST|DELETE /api/personalization/saved-searches  (Lead Finder: remembered searches; needs the finder_continuity migration)
+ *   GET|POST|DELETE /api/personalization/business-profiles  (saved businesses + their discovery profiles, per signed-in user; needs the personalization_business_profiles migration)
+ *   GET|POST|DELETE /api/personalization/bulk-campaigns  (server-side bulk discovery queue, 30/100/250/500; needs the personalization_bulk_campaigns migration and the bulk-campaign-drain scheduled function)
  *   GET|POST|DELETE /api/personalization/lead-feedback   (Lead Finder: "not a fit" feedback that keeps leads out of later results)
  *   GET           /api/personalization/provider-status   (which discovery providers are configured)
  *   POST          /api/personalization/enrich-business (contact details from a business's own website)
@@ -47,6 +50,7 @@ import * as leadById from './_personalization/app/api/personalization/leads/[id]
 import * as researchBusiness from './_personalization/app/api/personalization/research-business/route'
 import * as discoverAssets from './_personalization/app/api/personalization/discover-assets/route'
 import * as discoverAssetsStatus from './_personalization/app/api/personalization/discover-assets/status/route'
+import * as discoverAssetsCancel from './_personalization/app/api/personalization/discover-assets/cancel/route'
 import * as imageAnalyze from './_personalization/app/api/personalization/image-analyze/route'
 import * as imageEdit from './_personalization/app/api/personalization/image-edit/route'
 import * as imageSmartEdit from './_personalization/app/api/personalization/image-smart-edit/route'
@@ -57,6 +61,8 @@ import * as demoDiscover from './_personalization/app/api/demo/discover/route'
 import * as demoDownloadImage from './_personalization/app/api/demo/download-image/route'
 import * as persistEditedAsset from './_personalization/app/api/personalization/persist-edited-asset/route'
 import * as leadFeedback from './_personalization/app/api/personalization/lead-feedback/route'
+import * as businessProfiles from './_personalization/app/api/personalization/business-profiles/route'
+import * as bulkCampaigns from './_personalization/app/api/personalization/bulk-campaigns/route'
 import * as savedSearches from './_personalization/app/api/personalization/saved-searches/route'
 import * as providerStatus from './_personalization/app/api/personalization/provider-status/route'
 import * as openaiEnhance from './_personalization/extra/openaiEnhance'
@@ -84,6 +90,7 @@ const STATIC_ROUTES: Record<string, RouteModule> = {
   '/api/personalization/research-business': researchBusiness as RouteModule,
   '/api/personalization/discover-assets': discoverAssets as RouteModule,
   '/api/personalization/discover-assets/status': discoverAssetsStatus as RouteModule,
+  '/api/personalization/discover-assets/cancel': discoverAssetsCancel as RouteModule,
   '/api/personalization/image-analyze': imageAnalyze as RouteModule,
   '/api/personalization/image-edit': imageEdit as RouteModule,
   '/api/personalization/image-smart-edit': imageSmartEdit as RouteModule,
@@ -93,6 +100,8 @@ const STATIC_ROUTES: Record<string, RouteModule> = {
   '/api/personalization/persist-edited-asset': persistEditedAsset as unknown as RouteModule,
   '/api/personalization/lead-feedback': leadFeedback as unknown as RouteModule,
   '/api/personalization/saved-searches': savedSearches as unknown as RouteModule,
+  '/api/personalization/business-profiles': businessProfiles as unknown as RouteModule,
+  '/api/personalization/bulk-campaigns': bulkCampaigns as unknown as RouteModule,
   '/api/personalization/provider-status': providerStatus as unknown as RouteModule,
   '/api/personalization/resolve-website': resolveWebsite as RouteModule,
   '/api/personalization/enrich-business': enrichBusiness as RouteModule,

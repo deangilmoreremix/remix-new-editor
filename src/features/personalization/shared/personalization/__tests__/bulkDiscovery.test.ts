@@ -1,0 +1,110 @@
+import { describe, expect, it, vi } from 'vitest'
+import { BULK_MAX_BATCH, bulkSummary, planBulk, retryFailed, runBulk, type BulkApi, type BulkTarget } from '../bulkDiscovery'
+import { snapshotProfile } from '../savedProfile'
+
+const t = (n: number, website = `https://biz${n}.example`): BulkTarget => ({ id: `b${n}`, name: `Biz ${n}`, website })
+const prof: any = { name: 'X', products: [{ name: 'P', source_url: 'https://biz1.example/p' }] }
+const noSleep = async () => {}
+
+function fakeApi(over: Partial<BulkApi> = {}): BulkApi & { starts: string[]; cancels: string[] } {
+  const starts: string[] = []; const cancels: string[] = []
+  return {
+    starts, cancels,
+    start: async (url) => { starts.push(url); return { jobId: `job-${starts.length}` } },
+    poll: async () => ({ status: 'complete', pages: 5, profile: prof, assetCount: 3 }),
+    cancel: async (id) => { cancels.push(id) },
+    ...over,
+  }
+}
+
+describe('planBulk', () => {
+  it('drops duplicates and sites with no address before any worker is used', () => {
+    const { items } = planBulk([t(1), t(2, 'https://www.biz1.example/about'), { id: 'x', name: 'No site', website: '' }, t(3)])
+    expect(items.map((i) => i.status)).toEqual(['queued', 'skipped', 'skipped', 'queued'])
+    expect(items[1].error).toMatch(/Same website/)
+  })
+  it('caps the batch and says how many were left out', () => {
+    const many = Array.from({ length: BULK_MAX_BATCH + 5 }, (_, i) => t(i))
+    const { items, overLimit } = planBulk(many)
+    expect(items.filter((i) => i.status === 'queued')).toHaveLength(BULK_MAX_BATCH)
+    expect(overLimit).toBe(5)
+  })
+  it('reuses a fresh saved profile and refreshes a stale one or on request', () => {
+    const now = new Date('2026-12-09T00:00:00Z')
+    const fresh = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-12-08T00:00:00Z'))!
+    const stale = snapshotProfile(prof, 'deep', 'biz1.example', new Date('2026-11-01T00:00:00Z'))!
+    expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: fresh }], { now }).items[0].status).toBe('cached')
+    expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: stale }], { now }).items[0].status).toBe('queued')
+    expect(planBulk([t(1)], [{ website: 'biz1.example', savedProfile: fresh }], { now, refresh: true }).items[0].status).toBe('queued')
+    expect(planBulk([t(2)], [{ website: 'biz1.example', savedProfile: fresh }], { now }).items[0].status).toBe('queued')
+  })
+})
+
+describe('runBulk', () => {
+  it('never runs more jobs at once than the concurrency limit', async () => {
+    let live = 0; let peak = 0
+    const api = fakeApi({
+      start: async () => { live += 1; peak = Math.max(peak, live); await Promise.resolve(); return { jobId: 'j' } },
+      poll: async () => { live -= 1; return { status: 'complete', profile: prof } },
+    })
+    const items = planBulk(Array.from({ length: 8 }, (_, i) => t(i))).items
+    const out = await runBulk({ items, depth: 'deep', api, concurrency: 2, sleep: noSleep })
+    expect(out.every((i) => i.status === 'done')).toBe(true)
+    expect(peak).toBeLessThanOrEqual(2)
+  })
+  it('saves each finished business and isolates one failure from the rest', async () => {
+    const saved: string[] = []
+    let n = 0
+    const api = fakeApi({ poll: async () => (++n === 2 ? { status: 'error', error: 'blocked' } : { status: 'complete', profile: prof }) })
+    const out = await runBulk({ items: planBulk([t(1), t(2), t(3)]).items, depth: 'deep', api, concurrency: 1, sleep: noSleep, onFinish: (i) => { saved.push(i.target.id) } })
+    expect(out.map((i) => i.status)).toEqual(['done', 'failed', 'done'])
+    expect(out[1].error).toBe('blocked')
+    expect(saved).toEqual(['b1', 'b3'])
+    expect(bulkSummary(out)).toMatchObject({ done: 2, failed: 1 })
+  })
+  it('a failing save fails only that business', async () => {
+    const out = await runBulk({ items: planBulk([t(1), t(2)]).items, depth: 'deep', api: fakeApi(), concurrency: 1, sleep: noSleep, onFinish: (i) => { if (i.target.id === 'b1') throw new Error('storage full') } })
+    expect(out.map((i) => i.status)).toEqual(['failed', 'done'])
+  })
+  it('cancel stops the running worker jobs and never starts the rest', async () => {
+    const signal = { cancelled: false }
+    const api = fakeApi({ poll: async () => { signal.cancelled = true; return { status: 'running' } } })
+    const out = await runBulk({ items: planBulk([t(1), t(2), t(3)]).items, depth: 'deep', api, concurrency: 1, signal, sleep: noSleep })
+    expect(out.map((i) => i.status)).toEqual(['cancelled', 'cancelled', 'cancelled'])
+    expect(api.starts).toHaveLength(1)
+    expect(api.cancels).toEqual(['job-1'])
+  })
+  it('times out a job that never finishes', async () => {
+    const api = fakeApi({ poll: async () => ({ status: 'running' }) })
+    const out = await runBulk({ items: planBulk([t(1)]).items, depth: 'deep', api, sleep: noSleep, maxPolls: 3 })
+    expect(out[0]).toMatchObject({ status: 'failed', error: 'Took too long' })
+  })
+  it('skips cached and skipped items without touching the worker', async () => {
+    const api = fakeApi()
+    const items = planBulk([t(1), { id: 'x', name: 'n', website: '' }]).items
+    items[0].status = 'cached'
+    await runBulk({ items, depth: 'deep', api, sleep: noSleep })
+    expect(api.starts).toHaveLength(0)
+  })
+  it('retryFailed re-runs only failed/cancelled businesses', async () => {
+    const calls = vi.fn()
+    let n = 0
+    const api = fakeApi({ start: async (u) => { calls(u); return { jobId: 'j' } }, poll: async () => (++n === 1 ? { status: 'error', error: 'x' } : { status: 'complete', profile: prof }) })
+    const first = await runBulk({ items: planBulk([t(1), t(2)]).items, depth: 'deep', api, concurrency: 1, sleep: noSleep })
+    expect(first.map((i) => i.status)).toEqual(['failed', 'done'])
+    calls.mockClear()
+    const second = await runBulk({ items: retryFailed(first), depth: 'deep', api, concurrency: 1, sleep: noSleep })
+    expect(calls).toHaveBeenCalledTimes(1)
+    expect(second.map((i) => i.status)).toEqual(['done', 'done'])
+  })
+})
+
+describe('bulkReadiness', () => {
+  it('counts only what each business published and names what is missing', async () => {
+    const { bulkReadiness } = await import('../bulkDiscovery')
+    const a = bulkReadiness({ name: 'A', brand: { logo_variants: ['https://a/l.png'] }, products: [{ name: 'x', source_url: 'https://a' }] })
+    expect(a).toMatchObject({ found: 3, of: 7 })
+    expect(a.missing).toContain('a published offer')
+    expect(bulkReadiness(null).found).toBe(0)
+  })
+})

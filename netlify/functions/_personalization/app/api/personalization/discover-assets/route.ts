@@ -13,6 +13,14 @@ import { loadJobForCaller } from '../../../../src/server/discoveryJobAccess'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '../../../../src/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '../../../../src/server/discoveryJobResponse'
 import { assertSafeUrlString } from '../../../../src/lib/networkSafety'
+import {
+  startBeamDiscovery,
+  getBeamJobStatus,
+  isBeamTransportError,
+  isBeamConfigured,
+  type BeamDiscoveryRequest,
+} from '../../../../src/server/discoveryBeamClient'
+import { normalizeBeamResult } from '../../../../src/server/discoveryBeamPoll'
 
 export const dynamic = "force-dynamic";
 
@@ -252,6 +260,26 @@ export async function POST(req: NextRequest) {
     const requestedTestMode = typeof body?.testMode === 'boolean' ? body.testMode : false
     const testMode = isTestModeAllowed ? requestedTestMode : false
 
+    // Optional Scrapling/Beam discovery fields (backward-compatible: defaults
+    // preserve the existing quick-discovery behavior).
+    const rawDepth = typeof body?.depth === 'string' ? body.depth : 'quick'
+    const depth = rawDepth === 'quick' || rawDepth === 'deep' || rawDepth === 'complete_profile' ? rawDepth : 'quick'
+    const rawMaxPages = typeof body?.maxPages === 'number' ? body.maxPages : undefined
+    const rawMaxAssets = typeof body?.maxAssets === 'number' ? body.maxAssets : undefined
+    const sectionList = (v: unknown): string[] | undefined => Array.isArray(v)
+      ? v.filter((x): x is string => typeof x === 'string' && /^\/?[a-z0-9_-]{1,40}$/i.test(x)).slice(0, 10)
+      : undefined
+    const rawInclude = sectionList(body?.includeSections)
+    const rawExclude = sectionList(body?.excludeSections)
+    const rawCategories = Array.isArray(body?.categories) ? body.categories.filter((c) => typeof c === 'string') : undefined
+    const PROFILE_SECTIONS = new Set(['brand', 'messaging', 'products', 'services', 'locations', 'videos', 'offers', 'testimonials', 'ctas', 'info', 'contact'])
+    const rawProfileSections = Array.isArray(body?.profileSections)
+      ? body.profileSections.filter((x): x is string => typeof x === 'string' && PROFILE_SECTIONS.has(x))
+      : undefined
+    const rawIncludeAssets = body?.includeAssets === false ? false : undefined
+    const cacheReuse = body?.cacheReuse !== false
+    const clientJobId = typeof body?.jobId === 'string' ? body.jobId : undefined
+
     if (!rawWebsiteUrl) {
       logPersonalization({
         route: '/api/personalization/discover-assets',
@@ -389,29 +417,85 @@ export async function POST(req: NextRequest) {
       console.error('[discover-assets] Failed to persist job state:', persistErr)
     })
 
-    // Discovery always runs in the background worker. The HTTP handler never
-    // runs the crawl synchronously: a slow site would hold this serverless
-    // function open past Netlify's 30s limit and return 504 before the caller
-    // ever receives a job id. The worker performs the full pipeline — static
-    // HTTP, sitemap, Crawlee/Cheerio, and browser escalation when enabled —
-    // and writes the result back to the job row for the status endpoint.
+    // ── Provider selection ────────────────────────────────────────────────
+    // Quick discovery uses the existing background worker (unchanged).
+    // Deep / complete-profile discovery uses the Scrapling Beam worker when
+    // configured, falling back to the existing worker when Beam is unavailable.
+    const useBeam = depth !== 'quick' && isBeamConfigured()
+
+    if (useBeam) {
+      const beamReq: BeamDiscoveryRequest = {
+        website_url: websiteUrl,
+        depth,
+        max_pages: rawMaxPages,
+        max_assets: rawMaxAssets,
+        categories: rawCategories,
+        profile_sections: rawProfileSections,
+        include_assets: rawIncludeAssets,
+        cache_reuse: cacheReuse,
+        // Always the server-issued job id: a client-chosen id must never address a worker job.
+        job_id: job.id,
+        include_sections: rawInclude,
+        exclude_sections: rawExclude,
+      }
+      const beamResult = await startBeamDiscovery(beamReq, correlationId)
+      if (beamResult.jobId) {
+        // Store the Beam job id in telemetry so the status endpoint can poll it.
+        await withDbTimeout(updateDiscoveryJob(job.id, {
+          telemetry: {
+            provider: 'scrapling_beam',
+            beamJobId: beamResult.jobId,
+            depth,
+            maxPages: rawMaxPages,
+            maxAssets: rawMaxAssets,
+            categories: rawCategories,
+            profileSections: rawProfileSections,
+            includeAssets: rawIncludeAssets,
+          },
+        })).catch((persistErr) => {
+          console.error('[discover-assets] Failed to persist Beam job id:', persistErr)
+        })
+
+        logPersonalization({
+          route: '/api/personalization/discover-assets',
+          stage: 'discovery',
+          httpStatus: 202,
+          correlationId,
+          durationMs: Date.now() - startTime,
+        })
+
+        return NextResponse.json(
+          {
+            ok: true,
+            cached: false,
+            status: 'pending',
+            providerUsed: 'scrapling_beam',
+            providerAttempted: 'scrapling_beam',
+            discoveredAssets: [],
+            candidates: [],
+            count: 0,
+            pagesCrawled: 0,
+            rawCandidates: 0,
+            duration: 0,
+            socialProfiles: [],
+            jobId: job.id,
+            beamJobId: beamResult.jobId,
+            browserQueued: false,
+          },
+          { status: 202 },
+        )
+      }
+      // Beam dispatch failed — fall through to the existing background worker.
+      console.error('[discover-assets] Beam dispatch failed:', beamResult.error)
+    }
+
+    // ── Existing background worker dispatch (quick discovery + Beam fallback) ──
     const priorityPages = Array.from(
       new Set([
         websiteUrl,
       ]),
     ).slice(0, 4)
 
-    // Durably dispatch discovery to the background worker. `after()` keeps the
-    // serverless function alive until the dispatch settles, so a slow network
-    // or cold-starting worker cannot lose the job. If this function dies before
-    // the dispatch settles, the stale-job watchdog on the status endpoint
-    // recovers the job on the next poll.
-    // `after()` throws outside a Next.js request scope (e.g. unit tests),
-    // so we fall back to fire-and-forget there.
-    // A dispatch the worker refused (or never received) is recorded on the job
-    // straight away, so the caller's next poll reports the real reason instead
-    // of waiting for the watchdog. `expectedStatus` keeps it from overwriting a
-    // result the worker already wrote.
     const dispatchAndRecord = () =>
       dispatchBackgroundJob(req, job.id, websiteUrl, priorityPages, jobOwnerId)
         .then(async (dispatch) => {
@@ -429,7 +513,6 @@ export async function POST(req: NextRequest) {
           console.error('[discover-assets] Background dispatch failed:', dispatchErr instanceof Error ? dispatchErr.message : String(dispatchErr))
         })
     try {
-      // The callback returns the promise so `after()` waits for it.
       after(dispatchAndRecord)
     } catch {
       void dispatchAndRecord()
@@ -504,6 +587,58 @@ export async function GET(req: NextRequest) {
   const job = await loadJobForCaller(jobId, jobOwnerId)
   if (!job) {
     return NextResponse.json({ error: 'Job not found' }, { status: 404 })
+  }
+
+  // ── Beam job polling ────────────────────────────────────────────────────
+  // When the job was dispatched to the Scrapling Beam worker, poll Beam for
+  // the status and return its result. The Beam job id is stored in telemetry.
+  const telemetry = job.telemetry_json && typeof job.telemetry_json === 'object'
+    ? (job.telemetry_json as Record<string, unknown>)
+    : null
+  const beamJobId = telemetry?.['beamJobId'] as string | undefined
+  if (beamJobId && isBeamConfigured()) {
+    const beamStatus = await getBeamJobStatus(beamJobId, correlationId)
+    if (isBeamTransportError(beamStatus)) {
+      // Beam unreachable: fall back to the stored job row (may be stale).
+      console.error('[discover-assets] Beam status poll failed:', beamStatus.error)
+    } else {
+      // Update the local job row to reflect Beam progress.
+      if (beamStatus.status === 'complete' || beamStatus.status === 'error') {
+        await withDbTimeout(updateDiscoveryJob(job.id, {
+          status: beamStatus.status as 'complete' | 'error',
+          completedAt: new Date().toISOString(),
+          finalResult: normalizeBeamResult(beamStatus.result) ?? undefined,
+          telemetry: {
+            ...telemetry,
+            beamStatus: beamStatus.status,
+            pagesCrawled: beamStatus.pages_discovered,
+          },
+          errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
+          errorMessage: beamStatus.error || undefined,
+          expectedStatus: job.status as 'queued' | 'running',
+        })).catch(() => undefined)
+      }
+
+      return NextResponse.json({
+        id: job.id,
+        status: beamStatus.status,
+        websiteUrl: job.website_url,
+        providerAttempts: ['scrapling_beam'],
+        pagesCrawled: beamStatus.pages_discovered,
+        created_at: job.created_at,
+        started_at: job.started_at,
+        completed_at: beamStatus.status === 'complete' || beamStatus.status === 'error' ? new Date().toISOString() : job.completed_at,
+        browserQueued: false,
+        result: normalizeBeamResult(beamStatus.result),
+        telemetry: {
+          ...telemetry,
+          beamStatus: beamStatus.status,
+          provider: 'scrapling_beam',
+        },
+        errorCode: beamStatus.error ? 'BEAM_ERROR' : undefined,
+        errorMessage: beamStatus.error || undefined,
+      })
+    }
   }
 
   return NextResponse.json(buildDiscoveryJobResponse(job))

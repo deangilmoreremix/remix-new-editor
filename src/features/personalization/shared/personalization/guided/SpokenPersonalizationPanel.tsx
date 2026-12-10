@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Mic } from 'lucide-react'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
 import { C, badgeStyle, hintStyle, panelStyle, primaryButtonStyle, secondaryButtonStyle } from './tokens'
 import { profileFromClient } from '../registry/variableRegistry'
 import { TranscriptVariableEditor } from './TranscriptVariableEditor'
 import { useSpokenLine } from './useSpokenLine'
+import { discoveredVariables } from '../profileSuggestions'
 
 export { CURRENT_BUSINESS_ID, type SpeechRequest } from './useSpokenLine'
 
@@ -14,11 +15,25 @@ export { CURRENT_BUSINESS_ID, type SpeechRequest } from './useSpokenLine'
  * the free Local voice (in-browser, no key) next to the existing MiniMax and OpenAI voices (your own keys, unchanged).
  * Provider choice stays with the person: nothing falls back from local to a paid voice.
  */
+/**
+ * Puts a reviewed line into Smart Speech. Text only: nothing is spoken or generated until the person presses Generate there.
+ * The mounted panel listens for this and opens the speech window with the text.
+ */
+export function setSpokenScriptDraft(text: string): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('spoken-script-draft', { detail: text }))
+}
+
 export function SpokenPersonalizationPanel({ defaultOpen = false }: { defaultOpen?: boolean } = {}): React.JSX.Element {
-  const { clientForm = {} } = useDemoPersonalize()
+  const { clientForm = {}, discoveredProfile = null } = useDemoPersonalize()
   const [open, setOpen] = useState(defaultOpen)
   const { openSpeech, status } = useSpokenLine()
-  const profile = useMemo(() => profileFromClient(clientForm), [clientForm])
+  // Business details found on the website (product, service, offer, call to action, location) join the variables, never overriding what was typed.
+  const profile = useMemo(() => profileFromClient(clientForm as never, discoveredVariables(discoveredProfile, clientForm as never)), [clientForm, discoveredProfile])
+  useEffect(() => {
+    const on = (e: Event) => { const t = (e as CustomEvent<string>).detail; if (typeof t === 'string') { setOpen(true); openSpeech(t) } }
+    window.addEventListener('spoken-script-draft', on)
+    return () => window.removeEventListener('spoken-script-draft', on)
+  }, [openSpeech])
   const businessName = String((clientForm as { businessName?: string }).businessName ?? '').trim()
 
   return (

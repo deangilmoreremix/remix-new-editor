@@ -174,6 +174,8 @@ export interface ClientProfile {
   brandDescription: string
   /** The business's own brand colors (researched from its site, or chosen); lets the timeline editor tint designs per contact. */
   brandColors?: { primary?: string; accent?: string }
+  /** Saved Deep / Complete discovery result for this business (item 24). Optional so older saved clients still load. */
+  savedProfile?: import('./savedProfile').SavedBusinessProfile
   createdAt: string
   updatedAt: string
 }
@@ -525,6 +527,9 @@ export type SourceType =
   | 'MANUAL_UPLOAD'
   | 'FIRECRAWL'
 
+/** How deep website discovery goes. `quick` is the existing engine and the default. */
+export type DiscoveryDepth = 'quick' | 'deep' | 'complete_profile'
+
 export type DiscoveredAssetCategory =
   | 'person'
   | 'logo'
@@ -632,6 +637,25 @@ export interface DiscoveredAsset {
   showOriginal?: boolean
   visionAnalysis?: PersonalizationVisionAnalysis
   visionValidation?: PersonalizationVisionValidation
+  /** Deep discovery provenance: the page the image was found on, how, and when. */
+  sourcePage?: string
+  altText?: string
+  extractionMethod?: string
+  extractedAt?: string
+  /** The product / service this image belongs to, when the site says so (exact catalog-image match). */
+  relatedName?: string
+  relatedKind?: 'product' | 'service' | 'team'
+  /** Finer kind from the worker: e.g. a logo that is `icon` / `horizontal` / `light_on_dark`, a product photo that is `packaging`. */
+  subtype?: string
+  /** Size the page declared (not measured), its ratio and shape. */
+  width?: number
+  height?: number
+  aspectRatio?: number
+  orientation?: 'landscape' | 'portrait' | 'square'
+  /** A guess from the file type and name that the image has a see-through background. Not a pixel check. */
+  transparencyHint?: 'likely' | 'possible' | 'unlikely'
+  /** One readable line on why it was classified this way. */
+  reason?: string
 }
 
 export interface DiscoveredAssetBgRemoval {

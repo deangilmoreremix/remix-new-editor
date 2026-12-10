@@ -76,3 +76,68 @@ export function mapRpcError(error: { code?: string; message?: string } | null | 
     default: return { status: 502, code: 'DB_FAILED', message: 'Could not reach saved data right now. Try again shortly.' }
   }
 }
+
+// ---------------------------------------------------------------- saved business profiles
+/** Text fields of a saved client that are kept. Anything else in the body is dropped, never stored. */
+const CLIENT_TEXT_FIELDS = [
+  'name', 'businessName', 'industry', 'location', 'productService', 'offer', 'ctaHeadline', 'callToAction',
+  'phone', 'website', 'email', 'facebook', 'instagram', 'linkedin', 'youtube', 'tiktok', 'brandDescription',
+] as const
+const AUDIENCES = ['me', 'my-business', 'customer'] as const
+
+export interface BusinessProfileInput {
+  clientId: string
+  host: string
+  client: Record<string, string>
+  savedProfile: Record<string, unknown> | null
+  clientUpdatedAt: string
+}
+
+export function validateBusinessProfile(body: unknown): Result<BusinessProfileInput> {
+  if (!isRecord(body)) return { ok: false, error: 'Body must be a JSON object' }
+  const clientId = text(body.clientId, 1, 80)
+  if (!clientId) return { ok: false, error: 'clientId must be 1-80 characters' }
+  if (!isRecord(body.client)) return { ok: false, error: 'client must be an object' }
+  const raw = body.client
+  const client: Record<string, string> = {}
+  for (const key of CLIENT_TEXT_FIELDS) {
+    const v = raw[key]
+    if (v === undefined || v === null || v === '') continue
+    if (typeof v !== 'string' || v.length > 2000) return { ok: false, error: `${key} must be text of at most 2000 characters` }
+    client[key] = v
+  }
+  client.audience = typeof raw.audience === 'string' && (AUDIENCES as readonly string[]).includes(raw.audience) ? raw.audience : 'me'
+  const website = client.website ?? ''
+  const host = hostOf(website)
+  const stamp = typeof body.clientUpdatedAt === 'string' ? Date.parse(body.clientUpdatedAt) : NaN
+  if (!Number.isFinite(stamp)) return { ok: false, error: 'clientUpdatedAt must be an ISO date' }
+  // A clock far in the future would win every later save; clamp it to now.
+  const clientUpdatedAt = new Date(Math.min(stamp, Date.now())).toISOString()
+
+  let savedProfile: Record<string, unknown> | null = null
+  if (body.savedProfile !== undefined && body.savedProfile !== null) {
+    if (!isRecord(body.savedProfile)) return { ok: false, error: 'savedProfile must be an object' }
+    const sp = body.savedProfile
+    if (sp.schemaVersion !== SAVED_PROFILE_SCHEMA_VERSION) return { ok: false, error: 'Unsupported savedProfile version' }
+    if (!host || sp.host !== host) return { ok: false, error: 'savedProfile belongs to a different website' }
+    if (typeof sp.savedAt !== 'string' || !Number.isFinite(Date.parse(sp.savedAt))) return { ok: false, error: 'savedProfile.savedAt must be an ISO date' }
+    if (sp.depth !== 'deep' && sp.depth !== 'complete_profile') return { ok: false, error: 'savedProfile.depth is not valid' }
+    // Same rule as the browser: a fact without an http(s) source page is dropped, never repaired.
+    const profile = sanitizeProfile(sp.profile)
+    if (!profile) return { ok: false, error: 'savedProfile.profile is not valid' }
+    savedProfile = { schemaVersion: SAVED_PROFILE_SCHEMA_VERSION, savedAt: sp.savedAt, depth: sp.depth, host, profile }
+  }
+  return { ok: true, value: { clientId, host, client, savedProfile, clientUpdatedAt } }
+}
+
+/** Public shape of a stored row: what the browser needs to rebuild the saved client. */
+export function businessProfileFromRow(row: Record<string, unknown>) {
+  const client = (row.client && typeof row.client === 'object' ? row.client : {}) as Record<string, unknown>
+  return {
+    clientId: String(row.client_id ?? ''),
+    host: String(row.host ?? ''),
+    client,
+    savedProfile: (row.saved_profile ?? null) as Record<string, unknown> | null,
+    clientUpdatedAt: String(row.client_updated_at ?? ''),
+  }
+}

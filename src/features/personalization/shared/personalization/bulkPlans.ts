@@ -1,0 +1,111 @@
+/**
+ * One plan per business, from one approved source video. For each business that was read in a bulk run, the
+ * same plan engine the single-business panel uses proposes a headline, call to action, offer and contact line
+ * from that business's own saved profile and nothing else, so a profile never borrows another business's facts.
+ *
+ * Preparation only: nothing is applied, no video is rendered, no paid generation starts. Photos are proposed from
+ * the photos that business's own profile names (its logo, each product's and service's own picture); the person still
+ * approves them when the business is opened.
+ */
+import type { BeamBusinessProfile } from './beamProfileContent'
+import { bulkReadiness, type BulkReadiness } from './bulkDiscovery'
+import { buildPlan, catalogChoices, type PlanItem } from './personalizationPlan'
+import type { VideoRole } from './roleSuggestions'
+
+export interface BusinessPlanSummary {
+  name: string
+  website: string
+  readiness: BulkReadiness
+  headline?: string
+  support?: string
+  cta?: string
+  offer?: string
+  phone?: string
+  product?: string
+  service?: string
+  /** Products whose own page or listing gave a photo. */
+  productsWithPhoto: number
+  /** Photos chosen for this business from its own profile only: a logo, one photo per proposed product scene, one for the service. Each keeps its source page. */
+  picks: PhotoPick[]
+  /** What stops this business being ready, in plain words. Empty when nothing is missing. */
+  problems: string[]
+  sources: string[]
+}
+
+export interface PhotoPick { role: 'logo' | 'product' | 'service'; label: string; url: string; sourceUrl: string }
+
+const https = (u: unknown): string | undefined => (typeof u === 'string' && /^https:\/\//i.test(u.trim()) ? u.trim() : undefined)
+const photoOf = (p: { image_url?: string | null; image_urls?: string[] | null }): string | undefined => https(p.image_url) ?? (p.image_urls ?? []).map(https).find(Boolean)
+
+/** Picks use only photos this business's own profile names. They are proposals: the person still approves them. */
+function choosePhotos(profile: BeamBusinessProfile | null | undefined, products: ReadonlyArray<ProfileProductLike>, service: ProfileProductLike | undefined): PhotoPick[] {
+  const picks: PhotoPick[] = []
+  const logo = (profile?.brand?.logo_variants ?? []).map(https).find(Boolean)
+  if (logo) picks.push({ role: 'logo', label: 'Logo', url: logo, sourceUrl: profile?.about_source_url || logo })
+  for (const p of products.slice(0, 3)) {
+    const url = photoOf(p)
+    if (url) picks.push({ role: 'product', label: p.name, url, sourceUrl: p.source_url })
+  }
+  if (service) {
+    const url = photoOf(service)
+    if (url) picks.push({ role: 'service', label: service.name, url, sourceUrl: service.source_url })
+  }
+  return picks
+}
+type ProfileProductLike = NonNullable<BeamBusinessProfile['products']>[number]
+
+function findProblems(profile: BeamBusinessProfile | null | undefined, picks: readonly PhotoPick[], plan: { cta?: string; headline?: string }, wantsProduct: boolean): string[] {
+  const out: string[] = []
+  if (!picks.some((p) => p.role === 'logo')) out.push('No logo found')
+  if (wantsProduct && !picks.some((p) => p.role === 'product')) out.push('No product photo found')
+  if (!plan.headline) out.push('No headline found')
+  if (!plan.cta) out.push('No call to action found')
+  if (!profile?.phone?.value && !(profile?.ctas ?? []).length) out.push('No contact found')
+  return out
+}
+
+/** Campaign-level exception list: only businesses with something missing, with what to fix first. */
+export function campaignExceptions(plans: readonly BusinessPlanSummary[]): Array<{ name: string; website: string; problems: string[] }> {
+  return plans.filter((p) => p.problems.length > 0).map((p) => ({ name: p.name, website: p.website, problems: p.problems }))
+}
+
+const text = (items: readonly PlanItem[], id: string): PlanItem | undefined => items.find((i) => i.id === id && i.proposed)
+
+export function summarizeBusinessPlan(
+  target: { name: string; website: string },
+  profile: BeamBusinessProfile | null | undefined,
+  roles: readonly VideoRole[],
+  now: Date = new Date(),
+): BusinessPlanSummary {
+  const { products, services } = catalogChoices(profile)
+  const product = products[0]?.name
+  const service = !product ? services[0]?.name : undefined
+  const items = buildPlan({
+    assets: [], profile, client: { businessName: target.name }, roles,
+    slots: { product: Math.max(1, Math.min(3, products.length)), service: 1 }, placed: {}, showEndCard: false,
+    selection: { products: product ? [product] : [], services: service ? [service] : [] }, now,
+  })
+  const pick = (id: string) => text(items, id)
+  const used = [pick('text.headline'), pick('text.support'), pick('cta.text'), pick('text.offer'), pick('cta.phone')].filter(Boolean) as PlanItem[]
+  const picks = choosePhotos(profile, products, service ? services[0] : undefined)
+  const plan = { headline: pick('text.headline')?.proposed, cta: pick('cta.text')?.proposed }
+  return {
+    picks, problems: findProblems(profile, picks, plan, products.length > 0),
+    name: target.name, website: target.website, readiness: bulkReadiness(profile),
+    headline: pick('text.headline')?.proposed, support: pick('text.support')?.proposed,
+    cta: pick('cta.text')?.proposed, offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed,
+    product, service, productsWithPhoto: products.filter((p) => p.image_url).length,
+    sources: [...new Set(used.map((i) => i.sourceUrl).filter(Boolean) as string[])],
+  }
+}
+
+const cell = (v: unknown): string => {
+  const s = String(v ?? '')
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+}
+
+export function plansToCsv(plans: readonly BusinessPlanSummary[]): string {
+  const head = ['business', 'website', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'problems', 'sources']
+  const rows = plans.map((p) => [p.name, p.website, `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, p.problems.join('; '), p.sources.join(' ')].map(cell).join(','))
+  return [head.join(','), ...rows].join('\r\n') + '\r\n'
+}

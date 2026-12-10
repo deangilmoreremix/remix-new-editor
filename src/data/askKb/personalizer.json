@@ -44,7 +44,10 @@
     "Follow the subject: tracks the main person or object so the crop follows it and overlays move out of its way, with Undo and approval for layers you placed or locked.",
     "One-click fixes and Final checks (Step 4): fixes for placement, readability, cropping, audio and assets, a checklist that says what was verified, safe-zone guides for social apps, and a block on unfilled {{tokens}}.",
     "Captions tools: translate captions keeping their timing and the original, find words, suggested chapters, highlights and cuts, with captions that stay off the subject.",
-    "Speak this script: the video script written in Step 3 can be voiced in one click with Smart Speech (free local voice first) and added to the audio mix as a voiceover."
+    "Speak this script: the video script written in Step 3 can be voiced in one click with Smart Speech (free local voice first) and added to the audio mix as a voiceover.",
+    "Business discovery in the personalization modal: Quick, Deep or Complete profile, a 12-category checklist, and a review panel where every fact shows its source page and nothing is used until you click it",
+    "Prepare from the website: tick the products or services a video is about and apply their own photos, headline, call to action, offer and brand colors in one step, with undo",
+    "Bulk business plans: one sourced plan per business for the video you picked (photos from that business's own pages, what is missing), exportable as CSV; nothing is applied or generated"
   ],
   "featureExplanations": [
     {
@@ -204,6 +207,14 @@
       "feature": "Speak this script (voiceover)",
       "explanation": "In Step 3, 'Generate free content' writes a short video script from your business details. 'Speak this script' opens Smart Speech with that text already in it, using exactly what is in the box (including your edits). Pick the free local voice (a one-time download that asks first) or one of your own MiniMax/OpenAI voices; nothing switches to a paid voice by itself. When you add it, it is saved to the audio mix as a voiceover and you can set its volume, start time and fades under Audio in Step 4. This is the same Smart Speech and the same 'Spoken personalization' option as before; there is no extra step.",
       "whyToUse": "Turn the script into a spoken voiceover without retyping it."
+    },
+    {
+      "feature": "Business discovery depth",
+      "explanation": "In the personalization modal, Find My Brand and the Business Finder offer Quick, Deep and Complete profile discovery. Deep and Complete use a shared cloud crawler to read more pages and return products, services, offers, testimonials, FAQs, opening hours and brand details, each with the page it came from. Facts that are expired or have no end date are flagged. The crawler is free software; hosting it still has a cost."
+    },
+    {
+      "feature": "Prepare from the website",
+      "explanation": "After a business is found, the Personalize step can propose what to place on the video: the photo for each selected product or service, a headline, a call to action, the offer, brand colors and the end screen. Each line says why it was proposed and links its source. You choose what to apply, and you can undo it. Spokesperson photos are only listed for review and are never selected for you."
     }
   ],
   "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself. 6. Under Personalization choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",
@@ -220,34 +231,98 @@
     "Create or pick a contact in the Personalization hub so previews have data.",
     "Save Canvas early; storage is local to your browser."
   ],
-  "inputs": ["Elements", "Tokens", "Contact profiles", "Images", "Canvas size", "Website URL (hub discovery)"],
+  "inputs": [
+    "Elements",
+    "Tokens",
+    "Contact profiles",
+    "Images",
+    "Canvas size",
+    "Website URL (hub discovery)"
+  ],
   "requiredInputs": [],
-  "optionalInputs": ["Active Contact", "Uploaded images", "Website URL", "Client profile", "AI Assist instruction"],
+  "optionalInputs": [
+    "Active Contact",
+    "Uploaded images",
+    "Website URL",
+    "Client profile",
+    "AI Assist instruction"
+  ],
   "inputDetails": [
-    {"name": "Active Contact", "description": "Which saved profile fills the tokens.", "required": false, "whenToUse": "When previewing or exporting for one person.", "restrictions": "Default is - None -, which shows base content."},
-    {"name": "Canvas size", "description": "Width and height in pixels.", "required": false, "whenToUse": "At the start.", "restrictions": "Defaults to 1280 x 720."},
-    {"name": "Tokens", "description": "Placeholders like {{company}} in text or URL fields.", "required": false, "whenToUse": "Where content should change per contact.", "restrictions": "Only some element types support tokens."},
-    {"name": "Image file", "description": "Uploaded to your Asset Library from an Image element.", "required": false, "whenToUse": "For logos and photos.", "restrictions": "Upload errors are shown on the button."},
-    {"name": "Website URL", "description": "Used by Discover from website to import images.", "required": false, "whenToUse": "To pull a brand's images.", "restrictions": "Requires sign-in."}
+    {
+      "name": "Active Contact",
+      "description": "Which saved profile fills the tokens.",
+      "required": false,
+      "whenToUse": "When previewing or exporting for one person.",
+      "restrictions": "Default is - None -, which shows base content."
+    },
+    {
+      "name": "Canvas size",
+      "description": "Width and height in pixels.",
+      "required": false,
+      "whenToUse": "At the start.",
+      "restrictions": "Defaults to 1280 x 720."
+    },
+    {
+      "name": "Tokens",
+      "description": "Placeholders like {{company}} in text or URL fields.",
+      "required": false,
+      "whenToUse": "Where content should change per contact.",
+      "restrictions": "Only some element types support tokens."
+    },
+    {
+      "name": "Image file",
+      "description": "Uploaded to your Asset Library from an Image element.",
+      "required": false,
+      "whenToUse": "For logos and photos.",
+      "restrictions": "Upload errors are shown on the button."
+    },
+    {
+      "name": "Website URL",
+      "description": "Used by Discover from website to import images.",
+      "required": false,
+      "whenToUse": "To pull a brand's images.",
+      "restrictions": "Requires sign-in."
+    }
   ],
   "generationModes": [],
   "modeExplanations": [
-    {"mode": "Canvas editor", "description": "Free-form page building with tokens.", "useCase": "Personalized landing pages and creatives."},
-    {"mode": "Personalization modal (other studios)", "description": "Prompt and asset personalization for generated images and videos.", "useCase": "Client-specific versions of demos."}
+    {
+      "mode": "Canvas editor",
+      "description": "Free-form page building with tokens.",
+      "useCase": "Personalized landing pages and creatives."
+    },
+    {
+      "mode": "Personalization modal (other studios)",
+      "description": "Prompt and asset personalization for generated images and videos.",
+      "useCase": "Client-specific versions of demos."
+    }
   ],
   "modelCapabilities": "",
-  "outputs": ["Standalone HTML page (Export HTML)", "Saved canvas in the browser", "Personalized prompts, images or videos (from the personalization modal in generative studios)"],
+  "outputs": [
+    "Standalone HTML page (Export HTML)",
+    "Saved canvas in the browser",
+    "Personalized prompts, images or videos (from the personalization modal in generative studios)"
+  ],
   "limitations": [
     "Saved canvases live in this browser only.",
     "Token resolution needs a contact with data.",
     "Website discovery needs sign-in.",
     "Pop-up blockers can stop Export HTML.",
     "The on-device tools estimate; they can miss a subject, misread text or hear speech only partly, so check the preview.",
-    "Silent pauses and suggested cuts are lists only: the personalization window does not cut your video."
+    "Silent pauses and suggested cuts are lists only: the personalization window does not cut your video.",
+    "Deep and Complete discovery, bulk campaigns and saved business profiles depend on a shared cloud worker and database tables; they are built but not yet verified live, and a site that publishes no price, quote or photo simply returns none of it."
   ],
   "limitationDetails": [
-    {"limitation": "Local-only save", "impact": "Clearing browser data loses the canvas.", "workaround": "Export HTML when finished."},
-    {"limitation": "Popup blocked", "impact": "Export HTML window does not open.", "workaround": "Allow popups for this site and click again."}
+    {
+      "limitation": "Local-only save",
+      "impact": "Clearing browser data loses the canvas.",
+      "workaround": "Export HTML when finished."
+    },
+    {
+      "limitation": "Popup blocked",
+      "impact": "Export HTML window does not open.",
+      "workaround": "Allow popups for this site and click again."
+    }
   ],
   "troubleshooting": [
     "Select an element first: click an element on the canvas before inserting a token.",
@@ -259,25 +334,86 @@
     "Discovery asks you to sign in: sign in, then paste the website URL again."
   ],
   "troubleshootingSteps": [
-    {"issue": "Tokens show as raw {{text}}", "steps": ["Choose an Active Contact.", "Check the token name matches a chip (for example firstName).", "Click Preview Personalized."]},
-    {"issue": "Cannot load a saved canvas", "steps": ["Click Load Canvas.", "If you see No saved canvas found, it was never saved in this browser.", "If corrupted, rebuild the page."]}
+    {
+      "issue": "Tokens show as raw {{text}}",
+      "steps": [
+        "Choose an Active Contact.",
+        "Check the token name matches a chip (for example firstName).",
+        "Click Preview Personalized."
+      ]
+    },
+    {
+      "issue": "Cannot load a saved canvas",
+      "steps": [
+        "Click Load Canvas.",
+        "If you see No saved canvas found, it was never saved in this browser.",
+        "If corrupted, rebuild the page."
+      ]
+    }
   ],
   "commonProblems": [
-    {"problem": "Preview shows no personal details", "whyItHappens": "No contact is selected or the profile lacks that field.", "howToFix": "Pick a contact and fill in the missing field."},
-    {"problem": "Element cannot be moved off the edge", "whyItHappens": "X and Y are limited to 0-95 percent.", "howToFix": "Use width and height to resize instead."}
+    {
+      "problem": "Preview shows no personal details",
+      "whyItHappens": "No contact is selected or the profile lacks that field.",
+      "howToFix": "Pick a contact and fill in the missing field."
+    },
+    {
+      "problem": "Element cannot be moved off the edge",
+      "whyItHappens": "X and Y are limited to 0-95 percent.",
+      "howToFix": "Use width and height to resize instead."
+    }
   ],
   "exampleWorkflows": [
-    {"title": "Personalized landing page", "steps": ["Choose the Landing Page preset.", "Add a Heading with 'Hi {{firstName}}'.", "Add Text mentioning {{company}}.", "Add a Button linking to your offer.", "Pick an Active Contact and click Preview Personalized.", "Click Export HTML."]},
-    {"title": "Brand-based personalization", "steps": ["Open the Personalization hub.", "Use Discover from website with the client's URL.", "Import the logo and photos.", "Drop the logo into an Image element and export."]}
+    {
+      "title": "Personalized landing page",
+      "steps": [
+        "Choose the Landing Page preset.",
+        "Add a Heading with 'Hi {{firstName}}'.",
+        "Add Text mentioning {{company}}.",
+        "Add a Button linking to your offer.",
+        "Pick an Active Contact and click Preview Personalized.",
+        "Click Export HTML."
+      ]
+    },
+    {
+      "title": "Brand-based personalization",
+      "steps": [
+        "Open the Personalization hub.",
+        "Use Discover from website with the client's URL.",
+        "Import the logo and photos.",
+        "Drop the logo into an Image element and export."
+      ]
+    }
   ],
   "useCases": [
-    {"title": "Cold outreach page", "description": "A page per prospect with their company and pain point.", "steps": ["Create tokens for company and painPoint.", "Preview each contact.", "Export HTML."], "expectedOutput": "One HTML page per contact."}
+    {
+      "title": "Cold outreach page",
+      "description": "A page per prospect with their company and pain point.",
+      "steps": [
+        "Create tokens for company and painPoint.",
+        "Preview each contact.",
+        "Export HTML."
+      ],
+      "expectedOutput": "One HTML page per contact."
+    }
   ],
   "faqs": [
-    {"question": "What are tokens?", "answer": "Placeholders written like {{firstName}} that are replaced with a contact's real details when you preview or export."},
-    {"question": "Where is my canvas saved?", "answer": "Save Canvas stores it in your browser. It is not synced to other devices."},
-    {"question": "How do I delete an element?", "answer": "Select it and press Delete or Backspace; you will see 'Element deleted'."},
-    {"question": "What canvas sizes are available?", "answer": "Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920 and Banner 728x90, or any custom size."}
+    {
+      "question": "What are tokens?",
+      "answer": "Placeholders written like {{firstName}} that are replaced with a contact's real details when you preview or export."
+    },
+    {
+      "question": "Where is my canvas saved?",
+      "answer": "Save Canvas stores it in your browser. It is not synced to other devices."
+    },
+    {
+      "question": "How do I delete an element?",
+      "answer": "Select it and press Delete or Backspace; you will see 'Element deleted'."
+    },
+    {
+      "question": "What canvas sizes are available?",
+      "answer": "Blank 1280x720, Landing Page 1280x800, Email 600x800, Social Post 1080x1080, Story 1080x1920 and Banner 728x90, or any custom size."
+    }
   ],
   "glossary": {
     "Token": "A placeholder in double curly braces that is replaced with a contact detail.",
@@ -295,17 +431,40 @@
     "Export HTML as your backup copy.",
     "Reuse uploaded images through the Asset Library."
   ],
-  "relatedStudios": ["leadfinder", "find-my-brand", "website-builder", "timeline", "viral", "library"],
+  "relatedStudios": [
+    "leadfinder",
+    "find-my-brand",
+    "website-builder",
+    "timeline",
+    "viral",
+    "library"
+  ],
   "relatedStudioGuidance": [
-    {"studio": "leadfinder", "relationship": "Finds the businesses to personalize for", "whenToMove": "You do not yet have prospects.", "why": "It searches by niche and location."},
-    {"studio": "find-my-brand", "relationship": "Pulls brand assets from a website", "whenToMove": "You only need logos and photos.", "why": "It is free and needs no sign-in."},
-    {"studio": "website-builder", "relationship": "Full site building", "whenToMove": "You need multiple pages.", "why": "Personalizer builds one canvas."}
+    {
+      "studio": "leadfinder",
+      "relationship": "Finds the businesses to personalize for",
+      "whenToMove": "You do not yet have prospects.",
+      "why": "It searches by niche and location."
+    },
+    {
+      "studio": "find-my-brand",
+      "relationship": "Pulls brand assets from a website",
+      "whenToMove": "You only need logos and photos.",
+      "why": "It is free and needs no sign-in."
+    },
+    {
+      "studio": "website-builder",
+      "relationship": "Full site building",
+      "whenToMove": "You need multiple pages.",
+      "why": "Personalizer builds one canvas."
+    }
   ],
   "notConfirmed": [
     "Whether Export HTML includes uploaded images as hosted links or embedded data.",
     "How form submissions from exported pages are handled.",
     "Credit costs of generation in the personalization modal.",
-    "Exact token behavior when a contact field is empty."
+    "Exact token behavior when a contact field is empty.",
+    "Live results of Deep and Complete discovery against real sites (the shared worker has not been run end to end from this repository)."
   ],
   "sourceFiles": [
     "src/components/Personalizer.js",
