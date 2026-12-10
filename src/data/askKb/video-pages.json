@@ -25,7 +25,8 @@
     "Customer panel: personalise the page for one customer with tokens such as first name and company.",
     "Public link at /p/<slug> and an embed code.",
     "Page statistics and a contacts list (CSV import).",
-    "AI copy rewrite for page sections with accept or reject."
+    "AI copy rewrite for page sections with accept or reject.",
+    "Create from a website: reads a business website with the free quick scan (or reuses saved research) and prepares an editable draft page from only what the site publishes, with a recommended design, approvals for pictures and quotes, and checks before publishing."
   ],
   "featureExplanations": [
     {
@@ -45,6 +46,12 @@
       "explanation": "Visitors can leave their details next to the video; they show up in your contacts.",
       "whyToUse": "Collect leads from a video.",
       "inputRequired": "None."
+    },
+    {
+      "feature": "Create from a website",
+      "explanation": "+ From a website reads the business’s public pages and builds an editable draft. It adds only the sections the website supports, uses a picture only after you tick it, and shows a quote only if you confirm you have permission. It recommends designs with reasons, and lists problems to fix before you publish.",
+      "whyToUse": "Start a page for a business without typing its details in.",
+      "inputRequired": "The business website and a permanent https link to your video."
     }
   ],
   "howToUse": "1. Press the Video Pages button in the action row of a studio that has one (or open a video in your Library and choose Create landing page); or open My Video Pages from Library (the #/video-pages link now just opens Library) and press + New page. 2. Choose a video if none is attached: from your library, a generated video, or upload one. 3. Pick a page design. 4. Edit the sections, add your call to action and lead form, and apply a brand if you want one. 5. Optionally attach a customer to personalise the page. 6. Publish, then copy the page link (/p/<slug>) or the embed code. 7. Open the page statistics and contacts to see views and leads.",
@@ -107,7 +114,8 @@
   ],
   "limitations": [
     "Uploaded video files have a maximum size.",
-    "Statistics depend on visitors loading the public page."
+    "Statistics depend on visitors loading the public page.",
+    "Create from a website uses the quick scan, so a business with little on its website gets a short page; sections the site does not support are left out and listed."
   ],
   "limitationDetails": [
     {
@@ -168,6 +176,10 @@
     {
       "question": "Can I personalise a page for one customer?",
       "answer": "Yes, attach a customer and tokens such as first name and company are filled in."
+    },
+    {
+      "question": "Does Create from a website publish the page?",
+      "answer": "No. It creates a draft. Open it, review it, and publish when you are ready."
     }
   ],
   "glossary": {
@@ -198,7 +210,12 @@
       "whenToMove": "When the video needs changes.",
       "why": "The page uses the finished video."
     },
-    {"studio": "video-analytics-retarget", "relationship": "Viewer analytics and follow-up for a page's video", "whenToMove": "You want to see who watched the page's video and what to follow up on.", "why": "A Video Page's video also records viewing and can be followed up with Retarget."}
+    {
+      "studio": "video-analytics-retarget",
+      "relationship": "Viewer analytics and follow-up for a page's video",
+      "whenToMove": "You want to see who watched the page's video and what to follow up on.",
+      "why": "A Video Page's video also records viewing and can be followed up with Retarget."
+    }
   ],
   "notConfirmed": [
     "Maximum upload size.",
@@ -208,7 +225,11 @@
     "src/components/LandingPagesStudio.js",
     "src/lib/landingPages/ingest.js",
     "src/lib/landingPages/client.js",
-    "src/pages/VideoPage.jsx"
+    "src/pages/VideoPage.jsx",
+    "src/lib/landingPages/businessPage.js",
+    "src/lib/landingPages/businessPageModal.js",
+    "src/lib/landingPages/templateMatch.js",
+    "src/lib/landingPages/pageChecks.js"
   ],
   "verification": {
     "status": "code-review",
