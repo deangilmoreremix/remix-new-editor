@@ -190,6 +190,7 @@ export default async function PartnersPage() {
       L('HookSection', 'hook', 1),
       P('WhySection', 'partner-why', 2), // ★
       L('PersonalizedReelsSection', 'personalized-reels', 9),
+      L('FreeStylesSection', 'free-styles', 9),
       L('ProductDemoSection', 'product-demo', 1),
       P('BriefVideoSection', 'partner-brief', 2), // ★
       L('TimelineEditorShowcase', 'timeline-editor-demos', 2),
