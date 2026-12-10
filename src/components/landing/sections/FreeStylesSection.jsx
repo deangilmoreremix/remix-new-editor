@@ -13,18 +13,14 @@ import designClips from '../../../data/designClips.json';
 import styleClips from '../../../data/styleClips.json';
 import soundClips from '../../../data/soundClips.json';
 import libraryDesigns from '../../../data/libraryDesigns.json';
+import libraryGroupLabels from '../../../data/libraryGroupLabels.json';
 import { createMediaFrame, cleanupFrames, revealOnScroll } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, escapeHtml } from './minimax/ui.js';
 
 const INITIAL = 12;
 // A filtered group up to this size shows in full; a bigger one (the library's charts, for instance) starts at INITIAL like the rest.
 const GROUP_FULL_MAX = 40;
-const DESIGN_GROUP_LABELS = {
-  'animated-headline': 'Headlines', 'logo-reveal': 'Logo reveals', 'lower-third': 'Lower thirds', callout: 'Callouts & highlights',
-  social: 'Social pop-ups', 'talking-head': 'Talking-head overlays', 'promo-cta': 'Promo & CTA', 'visual-effect': 'Effects',
-  'data-visualization': 'Charts', 'motion-preset': 'Motion presets', background: 'Backgrounds', code: 'Code', 'ui-mockup': 'App & UI',
-  other: 'More', scene: 'Scenes', transition: 'Transitions',
-};
+const DESIGN_GROUP_LABELS = libraryGroupLabels;
 const libraryGroupLabel = (g) => DESIGN_GROUP_LABELS[g] || g;
 // What the card says it is: where it lives and, for the full-frame ones, that it plays without footage behind it.
 const libraryBadge = (look) => `${look.groupLabel}${look.mode === 'standalone' ? ' · plays on its own' : ''}`;

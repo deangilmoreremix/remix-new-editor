@@ -1142,10 +1142,10 @@ export type DemoPersonalizeContextValue = {
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
    addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
    removeAudioTrack: (id: string) => void
-   /** Adds an animation from the Timeline Editor's library over the video (see preview/libraryAnimations.ts). */
-   addLibraryAnimation: (blockId: string) => Promise<void>
+   /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
+   addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
    removeLibraryAnimation: (id: string) => void
-   updateLibraryAnimation: (id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames'>>) => void
+   updateLibraryAnimation: (id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => void
    removePreviewAudio: () => void
    previewAudioError: string | null
   /** Set when the prompt was filled in without the AI (the AI call failed). */
@@ -6711,10 +6711,9 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
-  const addLibraryAnimation = useCallback(async (blockId: string) => {
-    const { hyperframesItem } = await import('../../../../cinegen/lib/hyperframes/overlay')
-    const { brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
-    const item = hyperframesItem(blockId)
+  const addLibraryAnimation = useCallback(async (blockId: string, placement: import('./preview/libraryAnimations').LibraryPlacement = 'overlay') => {
+    const { resolveLibraryItem, brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
+    const item = await resolveLibraryItem(blockId)
     if (!item) return
     markSessionStarted()
     setPreviewSettings((prev) => {
@@ -6727,9 +6726,8 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         offer: clientForm.offer || '',
         cta: '',
       }
-      const startFrame = 0
-      const length = Math.max(1, Math.round(item.duration * fps))
-      const added = { id: `lib_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, blockId, title: item.title, startFrame, durationInFrames: length, props: brandPropsFor(item.editables, brand) }
+      const length = Math.max(1, Math.round(item.seconds * fps))
+      const added = { id: `lib_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`, blockId, placement, title: item.title, startFrame: 0, durationInFrames: length, props: brandPropsFor(item.editables, brand) }
       return { ...prev, libraryAnimations: [...current, added] }
     })
   }, [clientForm.businessName, clientForm.name, clientForm.offer])
@@ -6743,7 +6741,7 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     })
   }, [])
 
-  const updateLibraryAnimation = useCallback((id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames'>>) => {
+  const updateLibraryAnimation = useCallback((id: string, patch: Partial<Pick<import('./preview/libraryAnimations').LibraryAnimation, 'props' | 'startFrame' | 'durationInFrames' | 'placement'>>) => {
     setPreviewSettings((prev) => ({
       ...prev,
       libraryAnimations: (prev.libraryAnimations ?? []).map((a) => (a.id === id ? { ...a, ...patch, props: patch.props ? { ...a.props, ...patch.props } : a.props } : a)),
