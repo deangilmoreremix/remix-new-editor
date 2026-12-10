@@ -51,7 +51,7 @@
     "Analytics tab with Analytics, Audience, Retarget and Alerts views.",
     "Settings page: API keys, ElevenLabs, preferences and new-timeline defaults.",
     "Library with Animations, Effects, Looks, Overlays & forms, Sounds, Stock & AI media, Template videos and Transitions.",
-    "Advanced clip tools: Sync Audio, Follow subject, Speed curve, color scopes and personalisation.",
+    "Advanced clip tools: Sync Audio, Follow subject, Speed curve, color scopes and personalization.",
     "Add to timeline window and Library cards: click a card or its + button to add it at the playhead; Pause, Skip and Loop cards show a caption instead of a picture.",
     "Animations library: verified animations, components and scene templates (including Decision Tree and NYT Graph) with category, type and aspect filters.",
     "Publish > Social: choose a video from Your exports, Media pool or Template videos and open the Publish to social window (Write, Thumbnail, Destinations, Review & Publish).",
@@ -106,7 +106,7 @@
     },
     {
       "feature": "Snap and Markers",
-      "explanation": "The bar above the tracks has a Snap button and a Marker button (Add Marker, shortcut M). With Snap on, clips you drag click into place against neighbouring clip edges and the playhead; turn it off to place a clip freely. Marker adds a flag on the ruler at the playhead (or press M); drag a marker to move it, and remove it with its x.",
+      "explanation": "The bar above the tracks has a Snap button and a Marker button (Add Marker, shortcut M). With Snap on, clips you drag click into place against neighboring clip edges and the playhead; turn it off to place a clip freely. Marker adds a flag on the ruler at the playhead (or press M); drag a marker to move it, and remove it with its x.",
       "whyToUse": "Keeps clips aligned with no accidental gaps; markers flag beats or notes.",
       "inputRequired": "None.",
       "restrictions": "Click the Snap button to toggle it (the S in its tooltip is not a working shortcut). Markers have no names."
@@ -184,7 +184,7 @@
     {
       "feature": "Elements tab (production library)",
       "explanation": "The Elements tab ('Your creative library') holds the characters, locations, props and vehicles of your film. The filter buttons are All, Characters, Locations, Props and Vehicles, plus List Builder and Lead Generator. These last two are web forms you can place in the video. '+ New' on them adds the form at the start of the timeline and opens it in Edit.\n\nA folder bar creates, renames and deletes folders, and the right-click menu has 'Move to folder'. Drag over the grid to select several cards. Delete or Backspace removes them after a confirmation, and Escape clears the selection.\n\n'New Element' opens a four-step window. Step 01 is Creative brief (production name, department, casting or design brief). Step 02 is Build reference. You can Generate from the brief, Guide with images, or Use my images, with a provider and image model choice and 'Regenerate with notes'. Step 03 is Continuity looks. 'Add scripted look' covers Wardrobe, Condition, Time / Scene or Custom states, with 'Make default' and 'Remove'. Step 04 is Approve element.\n\nCharacters also get a 'Character voice' box ('How does this character sound?') with sample dialogue, a voice design language and an ElevenLabs voice you can create or choose.",
-      "whyToUse": "Keep one recognisable identity per character, place or object so Spaces and Director reuse it consistently.",
+      "whyToUse": "Keep one recognizable identity per character, place or object so Spaces and Director reuse it consistently.",
       "inputRequired": "A name and a description; images are optional for the 'Use my images' route.",
       "restrictions": "The default look is the one Director uses; Spaces can pick any look. The empty state reads 'Add your first element to get started'. Which generation providers are available depends on the keys set in Settings."
     },
@@ -221,7 +221,7 @@
       "explanation": "The LLM tab ('Your AI workspace') is a chat Copilot that knows your project. Clips, transcripts, visual summaries and timelines are counted on its start page. You pick a model, type in 'Ask anything', or start from suggested prompts. A cloud model needs your OpenAI key ('Add your OpenAI key in Settings to use chat.'). Depending on the deployment, the tab can offer other backends. These are a local Ollama model ('Local Runtime') and the Claude, Codex or Gemini command-line tools.\n\nThe Copilot can propose cuts. Each plan shows its timeline name and summary with three views: Paper Edit, Visual Preview and Raw Plan. Buttons such as 'Create Timeline' (or create a combined timeline from several parts), 'Open in Edit' and 'Open Combined' follow.\n\nSeveral things can steer the result. These are an editorial brief with Piece Type, Audience, Tone and Pacing, a Reference Timeline, and personas. The personas are Documentary Editor, Brand Storyteller, Interview Producer, Promo / Trailer Editor and Social Shortform Editor. The sidebar keeps chat history ('Delete chat'). A tab indicator shows when Copilot is thinking or a response is ready. The Skills button opens the Skill Builder.",
       "whyToUse": "Ask questions about your footage and get rough cuts, selects and shot lists as timelines.",
       "inputRequired": "A model key (or a local model) and project media.",
-      "restrictions": "Quality depends on the project being analysed (transcripts and visual summaries). The older classic editor and its Ask, Search, Cut and Timeline chat are no longer reachable."
+      "restrictions": "Quality depends on the project being analyzed (transcripts and visual summaries). The older classic editor and its Ask, Search, Cut and Timeline chat are no longer reachable."
     },
     {
       "feature": "Skill Builder",
@@ -274,14 +274,14 @@
     },
     {
       "feature": "Social window: Animated text",
-      "explanation": "The 'Animated text' section adds titles that move. Type the Text, pick an Animation (Fade, Slide up, Scale, Pop, Typewriter, Bounce or Reveal), a Position (Top, Middle or Bottom), Start and End seconds, a colour and a size. 'Replay preview' shows it; 'Add to video' puts it in the list, and 'Burn text into video' renders a new video with every text in the list.",
+      "explanation": "The 'Animated text' section adds titles that move. Type the Text, pick an Animation (Fade, Slide up, Scale, Pop, Typewriter, Bounce or Reveal), a Position (Top, Middle or Bottom), Start and End seconds, a color and a size. 'Replay preview' shows it; 'Add to video' puts it in the list, and 'Burn text into video' renders a new video with every text in the list.",
       "whyToUse": "Add a hook or call to action to a clip without opening a full editor.",
       "inputRequired": "A video and the text.",
       "restrictions": "Rendering needs WebCodecs; without it the preview still works. Cancel stops a render."
     },
     {
       "feature": "Social window: Background removal",
-      "explanation": "The 'Background removal' section is for pictures. 'Remove background' runs on your device (nothing is uploaded) and makes a transparent PNG. After that, 'Put on colour' (choose a Background colour) or 'Put on picture...' puts the cut-out on a new background. The image model is downloaded once, only after you agree.",
+      "explanation": "The 'Background removal' section is for pictures. 'Remove background' runs on your device (nothing is uploaded) and makes a transparent PNG. After that, 'Put on colour' (choose a Background color) or 'Put on picture...' puts the cut-out on a new background. The image model is downloaded once, only after you agree.",
       "whyToUse": "Make a clean product or profile image for a post.",
       "inputRequired": "An image.",
       "restrictions": "It does not work on video here: for a video it says to cut out a still frame or use the Timeline editor's background removal. It needs WebGPU or WebAssembly in the browser."
@@ -305,7 +305,7 @@
       "explanation": "Caption Studio is the free on-device captions window opened by the Captions buttons in the studios. It is not a button inside this editor's tabs. A finished Timeline export is listed in its 'Your videos' for as long as the page is open.\n\nIn Caption Studio you generate captions with a speech model in your browser. You fix words by clicking a word to jump to it or double-clicking to fix its spelling. You also pick a caption look.\n\nNewer controls include a Weight menu and a 'Weight motion' menu (None, Light > bold (spoken word) or Bold > light (spoken word)), so the spoken word changes weight. There are 'Frame' buttons (Back one frame, Forward one frame), and the , and . keys or the arrow keys also step. An 'Original' and 'Captioned' switch appears once a render exists. A step strip shows Read audio, Speech model, Transcribe and Finish while transcribing. It shows Prepare, Render and Finalize while rendering.",
       "whyToUse": "Add burned-in captions to a finished video without credits.",
       "inputRequired": "A video.",
-      "restrictions": "Frame stepping assumes 30 fps. The window also has a light colour scheme, but no screen in this app was found to turn it on. This editor's own clip captions section is a separate feature."
+      "restrictions": "Frame stepping assumes 30 fps. The window also has a light color scheme, but no screen in this app was found to turn it on. This editor's own clip captions section is a separate feature."
     },
     {
       "feature": "Analytics tab and Retarget",
@@ -338,7 +338,7 @@
     {
       "feature": "Advanced clip tools",
       "explanation": "Several tools open as dialogs from the Edit tab. The clip right-click menu has 'Sync Audio'. There you choose Video (source) and Audio (target), plus optional scratch audio. The media pool has a batch version that matches videos to audio files ('Keep (muted)', Replace).\n\nIn the clip properties, the Zoom section has 'Follow subject'. You drag a box around a subject, set Minimum confidence and Zoom amount, and then press 'Apply follow zoom'. It can also pin the subject to the center. Speed ramps open a 'Speed curve' editor with presets, points and 'Apply curve'. The Effects section has a color scopes toggle and a plugin pack library ('Install from URL'). Keyframe easing opens a curve editor.\n\nFor personalized videos, 'Preview as' picks a contact. The Personalization panel offers 'Add at playhead', 'Check contacts' and 'Make all Video Ready'.",
-      "whyToUse": "Fine control for syncing sound, following subjects, retiming and personalising.",
+      "whyToUse": "Fine control for syncing sound, following subjects, retiming and personalizing.",
       "inputRequired": "Clips on the timeline.",
       "restrictions": "Follow subject only works on video clips. 'Make all Video Ready' uses your OpenAI key. Exact menu placement of each tool was not verified."
     },
@@ -386,7 +386,7 @@
     },
     {
       "feature": "Library",
-      "explanation": "The Library tab on the left holds Animations (titles, lower thirds and call-outs), Effects, Transitions, Looks (colour LUTs), Overlays and forms, Template videos, Sounds and Stock and AI media. Clicking a category opens the Add to timeline window on it: hover a card to preview it and click it to place it at the playhead.",
+      "explanation": "The Library tab on the left holds Animations (titles, lower thirds and call-outs), Effects, Transitions, Looks (color LUTs), Overlays and forms, Template videos, Sounds and Stock and AI media. Clicking a category opens the Add to timeline window on it: hover a card to preview it and click it to place it at the playhead.",
       "whyToUse": "Add polish quickly from ready-made animations, effects, looks and sounds.",
       "inputRequired": "None. Search is optional.",
       "restrictions": "Template videos and stock media need an internet connection, and AI generation needs a MuAPI key."
@@ -502,7 +502,7 @@
     },
     {
       "mode": "Roll Trim (N)",
-      "description": "Move the cut point between two neighbouring clips.",
+      "description": "Move the cut point between two neighboring clips.",
       "useCase": "Adjust where one shot hands over to the next without changing total length."
     },
     {
@@ -512,7 +512,7 @@
     },
     {
       "mode": "Slide (U)",
-      "description": "Move a clip while its neighbours adjust.",
+      "description": "Move a clip while its neighbors adjust.",
       "useCase": "Reorder timing between two clips."
     },
     {
@@ -571,7 +571,7 @@
     }
   ],
   "troubleshooting": [
-    "Render button is greyed out: add clips to the timeline in the Edit tab first.",
+    "Render button is grayed out: add clips to the timeline in the Edit tab first.",
     "Fill Gap says to enter a prompt: type a description of what should happen in the gap, then generate.",
     "Extend says it could not extract a reference frame: scrub the source clip first, then try again.",
     "AI chat says it uses your own OpenAI key: add the OpenAI API Key in Settings -> API keys.",
@@ -660,7 +660,7 @@
     {
       "title": "Rough cut with the LLM tab Copilot",
       "steps": [
-        "Open the LLM tab in a project whose media has been analysed.",
+        "Open the LLM tab in a project whose media has been analyzed.",
         "Ask for a 30 second highlight cut.",
         "Look at the plan in Paper Edit or Visual Preview.",
         "Press Create Timeline, then Open in Edit to review the result."
@@ -750,9 +750,9 @@
     "Playhead": "The marker showing the current moment in the edit.",
     "Blade": "A tool that cuts a clip in two.",
     "Ripple": "A trim that also shifts later clips to close or open gaps.",
-    "Roll": "A trim that moves the cut between two neighbouring clips.",
+    "Roll": "A trim that moves the cut between two neighboring clips.",
     "Slip": "Changes which part of a clip is visible without moving it.",
-    "Slide": "Moves a clip between its neighbours.",
+    "Slide": "Moves a clip between its neighbors.",
     "Proxy": "A light copy of media used for smoother playback.",
     "FCPXML": "An exchange file that other editors can open.",
     "Keyframe": "A saved value at a point in time, used to animate opacity or volume.",
@@ -824,7 +824,7 @@
     "Where exactly the finished MP4 is stored and how long a download link stays valid.",
     "Whether a push alert reaches you when the app is closed after an automatic social post (the Plan tab says its alerts only fire while the app is open).",
     "Whether a custom YouTube thumbnail was set on an automatic post: the publishing history does not show it.",
-    "Whether the Caption Studio light colour scheme can be reached by a user; no host in this app turns it on."
+    "Whether the Caption Studio light color scheme can be reached by a user; no host in this app turns it on."
   ],
   "sourceFiles": [
     "src/cinegen/mount.tsx",

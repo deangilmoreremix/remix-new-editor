@@ -70,7 +70,7 @@
     },
     {
       "feature": "Aspect Ratio and Resolution",
-      "explanation": "The Aspect Ratio button lists the ratios the current model supports. The Resolution button (labelled with a value such as 1k, 2k, 4k, low, medium, high, basic or high) only appears for models that expose a resolution or quality field.",
+      "explanation": "The Aspect Ratio button lists the ratios the current model supports. The Resolution button (labeled with a value such as 1k, 2k, 4k, low, medium, high, basic or high) only appears for models that expose a resolution or quality field.",
       "whyToUse": "Match the picture to where it will be used (9:16 for stories, 16:9 for banners, 1:1 for posts) and trade quality for speed.",
       "inputRequired": "None.",
       "restrictions": "Available values differ by model. For example GPT Image 1.5 offers 1:1, 2:3, 3:2 and quality low/medium/high; Nano Banana Pro offers resolution 1k/2k/4k."

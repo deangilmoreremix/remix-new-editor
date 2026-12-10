@@ -386,7 +386,8 @@ export function renderGuideHtml(g, allCount, groups = []) {
   add('overview', 'Overview', section('overview', `What is ${g.name}?`, '', `<div class="sg-overview">
     <p>${escP(g.fullDescription || g.description)}</p>
     ${g.whenToUse.length ? `<h3 style="margin-top:24px">When to use it</h3><ul class="sg-ul">${g.whenToUse.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-    ${g.keyFeatures.length ? `<ul class="sg-chips" aria-label="Key features">${g.keyFeatures.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}</div>`));
+    ${g.keyFeatures.some((k) => k.length <= 160) ? `<ul class="sg-chips" aria-label="Key features">${g.keyFeatures.filter((k) => k.length <= 160).map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
+    ${g.keyFeatures.filter((k) => k.length > 160).map((k) => `<p>${escP(k)}</p>`).join('')}</div>`));
 
   add('features', `Features (${g.features.length})`, g.features.length && section('features', `Every ${g.name} feature, explained`,
     `${g.features.length} features, each with a definition, why you would use it, what it needs and its limits.`,

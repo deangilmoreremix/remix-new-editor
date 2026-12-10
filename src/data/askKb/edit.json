@@ -265,7 +265,7 @@
   "inputDetails": [
     {
       "name": "Source image",
-      "description": "The photo to edit. Labelled 'Reference image' in Character & Reference. Hint: 'Upload the image to edit'.",
+      "description": "The photo to edit. Labeled 'Reference image' in Character & Reference. Hint: 'Upload the image to edit'.",
       "required": true,
       "whenToUse": "Always.",
       "restrictions": "Images only (no video or documents). Up to 10MB per image. You can also pick a stock photo with the Pexels button, or send an image here from the Library."
@@ -336,7 +336,7 @@
     },
     {
       "mode": "Compare / Before / After",
-      "description": "Toggle buttons above the preview. Compare shows a draggable divider labelled BEFORE and AFTER.",
+      "description": "Toggle buttons above the preview. Compare shows a draggable divider labeled BEFORE and AFTER.",
       "useCase": "Judge exactly what changed."
     }
   ],
