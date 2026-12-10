@@ -4,6 +4,7 @@
  * changed on the video.
  */
 
+import groupLabels from '../../../../../data/libraryGroupLabels.json'
 import { getRemotionDesignTemplate } from '../templates'
 import type { RemotionDesignCategory } from '../templates/types'
 import type { PersonalizationPreviewSettings, PreviewLayer, PreviewLayerKind } from '../preview/types'
@@ -22,17 +23,19 @@ export const LAYER_LABELS: Record<PreviewLayerKind, string> = {
   design: 'Design',
 }
 
-/** Chip-row group names for the design catalog, in display order. */
+const GL = groupLabels as Record<string, string>
+
+/** Chip-row group names for the design catalog, in display order (the shared category names). */
 export const DESIGN_CATEGORY_LABELS: Record<RemotionDesignCategory, string> = {
   'animated-headline': 'Headlines',
   'logo-reveal': 'Logo reveals',
   'lower-third': 'Lower thirds',
-  'promo-cta': 'Calls to action',
+  'promo-cta': GL['promo-cta'],
   'visual-effect': 'Effects',
   transition: 'Transitions',
-  'data-visualization': 'Charts and data',
-  'full-scene': 'Full scenes',
-  other: 'More',
+  'data-visualization': GL['data-visualization'],
+  'full-scene': GL['scene'],
+  other: GL['other'],
 }
 
 /** Short label for a layer: scenes are named by where they play. */
