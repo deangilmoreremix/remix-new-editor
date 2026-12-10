@@ -7,6 +7,9 @@
 --
 -- Now: signed-in users read, add and delete only rows whose uploaded_by is their verified Clerk id (the JWT sub,
 -- which the app already writes, see src/lib/contentLibrary.js); signed-out users get nothing.
+-- There is no update policy on purpose: the app only adds and deletes rows (src/lib/contentLibrary.js), so update is
+-- revoked. Row security is enabled, not forced, so table-owner jobs such as the uploads retention check
+-- (20261014200000) still see every row.
 
 alter table public.content_library enable row level security;
 
