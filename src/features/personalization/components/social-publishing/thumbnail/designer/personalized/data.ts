@@ -55,10 +55,10 @@ export const domainOf = (url: string): string => {
   try { return new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.replace(/^www\./, '') } catch { return '' }
 }
 
-/** Only http(s) pictures and data: images are accepted; javascript:, file: and the like are dropped. */
+/** Only https pictures, data: images and blob: pictures are accepted; javascript:, file: and the like are dropped. */
 export const safeImageUrl = (u: unknown): string => {
   const s = clean(u)
-  return /^(https:\/\/|http:\/\/|data:image\/(png|jpe?g|webp|gif);|blob:)/i.test(s) ? s : ''
+  return /^(https:\/\/|data:image\/(png|jpe?g|webp|gif);|blob:)/i.test(s) ? s : ''
 }
 
 export function industryOf(raw: string): Industry {

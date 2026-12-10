@@ -1,6 +1,6 @@
 /**
  * The email and sharing snippets for a personalized video: a linked picture (never an embedded player), a plain-text link,
- * and alt text. Every value is escaped; every URL must be http(s) (checked with the app's sanitizeUrl).
+ * and alt text. Every value is escaped; every URL must be https (checked with the app's sanitizeUrl).
  */
 // @ts-expect-error plain JS module
 import { sanitizeUrl } from '../../../../../../../lib/security.js'
@@ -8,7 +8,7 @@ import { sanitizeUrl } from '../../../../../../../lib/security.js'
 export const escapeAttr = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 const httpUrl = (u: string): string | null => {
-  const clean = sanitizeUrl(String(u || '').trim(), { allowedProtocols: ['https:', 'http:'] }) as string | null
+  const clean = sanitizeUrl(String(u || '').trim(), { allowedProtocols: ['https:'] }) as string | null
   return clean
 }
 
