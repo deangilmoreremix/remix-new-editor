@@ -350,15 +350,6 @@
     "video": "/landing/library-clips/mg-7c576ae9-ee31-4727-ad3b-b71891bc3e21.mp4"
   },
   {
-    "id": "mg:9d2bedfe-7840-4bfa-80d4-7e27074071bc",
-    "group": "animated-headline",
-    "source": "Motion graphics",
-    "name": "Community Welcome Screen",
-    "description": "Warm, organic intro with grain texture.",
-    "poster": "/occ-templates/thumbs/9d2bedfe-7840-4bfa-80d4-7e27074071bc.jpg",
-    "mode": "overlay"
-  },
-  {
     "id": "mg:47caa17c-0e24-4447-b549-766163e8efe0",
     "group": "animated-headline",
     "source": "Motion graphics",
@@ -476,15 +467,6 @@
     "poster": "/landing/library-clips/mg-cc793049-2b5e-4e06-b952-9834524bb169.jpg",
     "mode": "overlay",
     "video": "/landing/library-clips/mg-cc793049-2b5e-4e06-b952-9834524bb169.mp4"
-  },
-  {
-    "id": "mg:935cd0e3-39a1-4b7d-bc0e-90145cc98cd2",
-    "group": "animated-headline",
-    "source": "Motion graphics",
-    "name": "Gradient Layered Text Page",
-    "description": "Warm, organic intro with grain texture.",
-    "poster": "/occ-templates/thumbs/935cd0e3-39a1-4b7d-bc0e-90145cc98cd2.jpg",
-    "mode": "overlay"
   },
   {
     "id": "mg:2c38ab81-0d44-485f-9981-a3e36ef785b6",
@@ -813,15 +795,6 @@
     "poster": "/landing/library-clips/mg-874f586e-280e-4ea1-b224-a2213ca3c25e.jpg",
     "mode": "overlay",
     "video": "/landing/library-clips/mg-874f586e-280e-4ea1-b224-a2213ca3c25e.mp4"
-  },
-  {
-    "id": "mg:f11ec59a-6c28-4b03-8dae-e9e98516547d",
-    "group": "animated-headline",
-    "source": "Motion graphics",
-    "name": "Vibe Effects Title Card",
-    "description": "A bold full-screen title opener with a staggered column wipe-in, italic layered text, and a fast split-exit animation — perfect for high-…",
-    "poster": "/occ-templates/thumbs/f11ec59a-6c28-4b03-8dae-e9e98516547d.jpg",
-    "mode": "overlay"
   },
   {
     "id": "mg:988db173-b9f1-484e-bbed-9e33c238ff4a",

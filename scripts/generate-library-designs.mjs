@@ -102,8 +102,12 @@ for (const f of ['src/lib/templates/catalog.json', 'src/lib/remotionui/catalog.j
     add({ id: i.id, group: remotionGroup(i), source: 'Remotion', name: clean(i.title), description: short(i.description), poster: `/hyperframes/thumbs/${i.id.replace(/:/g, '-')}.jpg` });
   }
 }
+// Motion graphics the animation code gate rejects (browser globals in their code): the library cannot add them, so the gallery and the
+// Step 4 panel would offer an Add button that does nothing. `src/cinegen/__tests__/library-mg-usable.test.ts` fails if this list is wrong.
+const MG_GATE_REJECTED = new Set(['9d2bedfe-7840-4bfa-80d4-7e27074071bc', '935cd0e3-39a1-4b7d-bc0e-90145cc98cd2', 'f11ec59a-6c28-4b03-8dae-e9e98516547d']);
 for (const pack of ['social-shorts', 'koubo-scenes', 'openchatcut']) {
   for (const t of read(`public/occ-templates/${pack}-templates.json`)) {
+    if (MG_GATE_REJECTED.has(t.id)) continue;
     const named = { ...t, name: en(t.name), category: String(t.category) };
     add({ id: `mg:${t.id}`, group: mgGroup(named, pack), source: 'Motion graphics', name: clean(named.name), description: short(en(t.description)), poster: `/occ-templates/thumbs/${t.id}.jpg` });
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, libraryAnimationLayers, libraryPreviewModel, libraryStillModel, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem } from '../libraryAnimations'
+import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, hasLibraryOverlays, libraryAnimationLayers, libraryPreviewModel, libraryStillModel, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem } from '../libraryAnimations'
 
 const exportModel = vi.fn()
 vi.mock('../../../../../../lib/editor/remotion/exportClient.js', () => ({ exportModel: (...a: unknown[]) => exportModel(...a) }))
@@ -121,6 +121,12 @@ describe('intros, outros and the other library catalogs', () => {
 describe('library animations on a captured frame', () => {
   const overlay = { id: 'o1', blockId: 'lt-clean-bar', placement: 'overlay' as const, title: 'Clean bar', startFrame: 30, durationInFrames: 90, props: { t1: 'Acme Roofing' } }
   const intro = { id: 'i1', blockId: 'lt-clean-bar', placement: 'intro' as const, title: 'Intro', startFrame: 0, durationInFrames: 60, props: {} }
+
+  it('only overlays are drawn on a frame, so intros and outros alone need no compositing pass', () => {
+    expect(hasLibraryOverlays({ libraryAnimations: [intro] })).toBe(false)
+    expect(hasLibraryOverlays({ libraryAnimations: [intro, overlay] })).toBe(true)
+    expect(hasLibraryOverlays({})).toBe(false)
+  })
 
   it('puts the captured frame under the overlay animations and leaves intros and outros out', async () => {
     const model = (await libraryStillModel('blob:frame', { libraryAnimations: [overlay, intro], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 })) as { width: number; height: number; layers: Array<{ id: string; kind: string; src?: string; from: number }> }

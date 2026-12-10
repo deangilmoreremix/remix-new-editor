@@ -13,7 +13,7 @@ import type { PreviewInputProps } from './types'
 import { ensureMasks } from './cutout/maskStore'
 import { claimRenderSlot, friendlyRenderError, rasterizeSvgImages } from '../webExport'
 import { PERSONALIZATION_COMPOSITION_ID } from '../finalOutput'
-import { compositeLibraryOverStill, hasLibraryAnimations } from './libraryAnimations'
+import { compositeLibraryOverStill, hasLibraryOverlays } from './libraryAnimations'
 
 export type StillFailureReason = 'busy' | 'cancelled' | 'unsupported-browser' | 'render-failed'
 export type StillResult = { ok: true; blob: Blob; width: number; height: number; frame: number } | { ok: false; reason: StillFailureReason; error: string }
@@ -82,7 +82,8 @@ export async function captureCompositionFrame(options: CaptureCompositionOptions
       return { ok: false, reason: 'unsupported-browser', error: `Could not load the in-browser renderer: ${error instanceof Error ? error.message : String(error)}` }
     }
 
-    const withLibrary = !!settings && hasLibraryAnimations(settings)
+    // Only overlays are drawn on a frame (and only then is the full-size frame needed); intros and outros are separate scenes.
+    const withLibrary = !!settings && hasLibraryOverlays(settings)
     const result = await renderStill({
       composition: { id: PERSONALIZATION_COMPOSITION_ID, component: PersonalizationComposition, width: settings?.width ?? width, height: settings?.height ?? height, fps, durationInFrames, defaultProps: inputProps },
       inputProps,

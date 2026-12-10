@@ -54,6 +54,11 @@ export function normalizeLibraryAnimations(raw: unknown): LibraryAnimation[] | u
   return out.length ? out : undefined
 }
 
+/** Are there animations that are drawn OVER the video (as opposed to intros and outros, which are separate scenes)? */
+export function hasLibraryOverlays(settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations'> | undefined | null): boolean {
+  return (settings?.libraryAnimations ?? []).some((a) => (a.placement ?? 'overlay') === 'overlay')
+}
+
 export function hasLibraryAnimations(settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations'> | undefined | null): boolean {
   return (settings?.libraryAnimations?.length ?? 0) > 0
 }
