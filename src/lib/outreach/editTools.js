@@ -16,7 +16,8 @@
 //     are never burned in; they ride on the published campaign (personalTracks) and are filled in for
 //     each prospect when their link plays.
 import { buildSegments, keptRanges, normalizeCuts } from './videoEdit.jsx';
-import { framingOffset } from './faceFrame.js';
+import { framingOffset, fillScale } from './faceFrame.js';
+import { cleanTrack, trackPlan, segmentKeyframes } from './reframe.js';
 // Registers the overlay add-ons (text, image, sticker, lower third, transitions) the timeline renderer looks up.
 import '../editor/addons/index.js';
 
@@ -33,7 +34,7 @@ export const STICKERS = ['wave', 'thumbs up', 'clap', 'rocket', 'fire', 'party p
   .map((name) => ({ name, src: `/assets/sticker/animated-emoji/${name.replace(/ /g, '-')}.json` }));
 export const LOWER_THIRD_TEMPLATE = 'classic-bar';
 
-export const LOOK = Object.freeze({ aspect: 'auto', rotate: 0, flipH: false, flipV: false, faceFrame: false, focal: null, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 });
+export const LOOK = Object.freeze({ aspect: 'auto', rotate: 0, flipH: false, flipV: false, faceFrame: false, focal: null, follow: false, followHands: false, autoZoom: false, track: null, zoom: 1, brightness: 0, contrast: 1, saturation: 1, warmth: 0, vignette: 0 });
 export const AUDIO = Object.freeze({ volume: 1, louder: false, music: null });
 export const CAPTIONS = Object.freeze({ burn: false, preset: 'classic', position: 'bottom', color: '#FFFFFF', size: 5.5 });
 export const BACKGROUND = Object.freeze({ mode: 'none', blur: 0.6, image: 'office', color: '#20232a' });
@@ -69,6 +70,9 @@ export function normalizeEdit(e = {}) {
       // Face-aware framing: where the face is in the recording (0..1), found in the browser; used only while faceFrame is on.
       faceFrame: !!look.faceFrame,
       focal: look.focal && Number.isFinite(look.focal.x) && Number.isFinite(look.focal.y) ? { x: clamp(look.focal.x, 0, 1, 0.5), y: clamp(look.focal.y, 0, 1, 0.5) } : null,
+      // Dynamic tracking: where the speaker was over the recording (see reframe.js); the keyframes are built from it.
+      follow: !!look.follow, followHands: !!look.followHands, autoZoom: !!look.autoZoom,
+      track: cleanTrack(look.track),
       zoom: clamp(look.zoom, 1, 3, 1),
       brightness: clamp(look.brightness, -1, 1, 0),
       contrast: clamp(look.contrast, 0.5, 1.5, 1),
@@ -341,6 +345,16 @@ export function lookEffects(look) {
 }
 
 /** The look's transform, plus the face offset on clips from the recording itself (an intro or outro clip has its own faces). */
+/**
+ * Dynamic face tracking: the framing at each sampled moment, for the shape chosen. Null unless it is on, there is a track,
+ * and the shape is not "Same as recording" (nothing to crop to) and the picture is not turned.
+ */
+export function followPlan(look, aspect, srcAspect) {
+  if (!look.follow || !look.track || look.aspect === 'auto' || look.rotate) return null;
+  const dst = aspect;
+  return trackPlan(look.track, { srcAspect, dstAspect: dst, zoom: look.zoom, flipH: look.flipH, flipV: look.flipV, hands: look.followHands, autoZoom: look.autoZoom });
+}
+
 const clipTransform = (transform, framed, isMain) => {
   if (!framed || !isMain) return transform ? { transform } : {};
   return { transform: { rotation: 0, ...(transform || {}), x: framed.x, y: framed.y, scale: framed.scale, fit: framed.fit } };
@@ -380,7 +394,9 @@ export function editProject({ main, edit, lines = [] }) {
   const aspect = resolveAspect(e.look.aspect, main);
   const transform = lookTransform(e.look, aspectRatio(aspect));
   const srcAspect = Number(main.width) > 0 && Number(main.height) > 0 ? Number(main.width) / Number(main.height) : 16 / 9;
-  const framed = faceOffset(e.look, aspectRatio(aspect), srcAspect);
+  const plan = followPlan(e.look, aspectRatio(aspect), srcAspect);
+  // Tracking shows the picture whole, scaled to fill the frame, and the keyframes move and zoom it from there.
+  const framed = plan ? { x: 0, y: 0, scale: round(fillScale(srcAspect, aspectRatio(aspect)), 1000), fit: 'contain' } : faceOffset(e.look, aspectRatio(aspect), srcAspect);
   const flip = { ...(e.look.flipH ? { flipH: true } : {}), ...(e.look.flipV ? { flipV: true } : {}) };
   let at = 0;
   const videoItems = segs.map((s, i) => {
@@ -388,6 +404,9 @@ export function editProject({ main, edit, lines = [] }) {
     // Same as recording: the frame is the recording's shape, so the whole picture fills it (clips before/after of
     // another shape fit inside). A chosen shape fills the frame, cropping the middle.
     const item = { id: `seg-${i}`, type: 'video', src: s.src, trimIn: s.from, start: round(at), end: round(at + len), volume: e.audio.volume, fit: e.look.aspect === 'auto' ? 'contain' : 'cover', effects: fx, ...flip, ...clipTransform(transform, framed, s.src === main.src) };
+    // The keyframes of the moving crop, for the piece of the recording this clip plays (seconds from the clip's start).
+    const kf = plan && s.src === main.src ? segmentKeyframes(plan, s.from, s.to) : null;
+    if (kf) item.keyframes = kf;
     at += len;
     return item;
   });

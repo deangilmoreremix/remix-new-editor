@@ -32,6 +32,8 @@ import { preflight, summarizePreflight, lookupFacts } from '../lib/outreach/pref
 import { chosenModel, chooseModel, modelStates, clearSpeechModel } from '../lib/outreach/modelManager.js';
 import { createCallWindow, showIncomingCall } from './outreach/LiveCallPanel.js';
 import { createResearchPanel } from './outreach/ResearchPanel.js';
+import { createPresenterCheck, arrowGlyph } from './outreach/PresenterCheck.js';
+import { cleanTrack } from '../lib/outreach/reframe.js';
 import { renderBrandCard } from '../lib/outreach/brandCardImage.js';
 import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
@@ -325,7 +327,7 @@ export function OutreachStudio() {
   // ---- Step 1: Record ----------------------------------------------------
   // A new recording (or upload, or a video picked from the library) becomes the original that every edit is made
   // from (draft.sourceVideo) and, until edits are applied, the campaign video itself (draft.video).
-  async function addVideo(blob, { duration, hasAudio = true, type = 'upload', name = 'outreach.webm' } = {}) {
+  async function addVideo(blob, { duration, hasAudio = true, type = 'upload', name = 'outreach.webm', marks = [] } = {}) {
     if (!(await gate('Video Outreach'))) return;
     notice = '';
     setBusy('Uploading your video…');
@@ -336,6 +338,9 @@ export function OutreachStudio() {
       const meta = await videoMeta(url);
       const seconds = duration || meta.duration;
       draft.video = { url, duration: Math.round(seconds), hasAudio, type };
+      // Parts marked by hand gesture while recording (seconds into this video): kept so the Cut tab can jump to them.
+      const cleanMarks = (Array.isArray(marks) ? marks : []).filter((m) => m && Number.isFinite(m.t) && m.t >= 0 && (m.kind === 'good' || m.kind === 'edit')).slice(0, 100).map((m) => ({ t: Math.round(m.t * 10) / 10, kind: m.kind }));
+      if (cleanMarks.length) draft.video.marks = cleanMarks;
       draft.video = { ...draft.video, width: meta.width, height: meta.height };
       draft.sourceVideo = { ...draft.video };
       draft.videoSegs = null; draft.appliedKey = null; draft.bgCache = null;
@@ -361,7 +366,7 @@ export function OutreachStudio() {
       notes: research.recordingNotesFor(),
       onComplete: (result) => {
         if (result?.type === 'audio') return voiceSampleFrom(result.blob);
-        addVideo(result.blob, { duration: result.duration, hasAudio: result.hasAudio, type: result.type });
+        addVideo(result.blob, { duration: result.duration, hasAudio: result.hasAudio, type: result.type, marks: result.marks });
       },
     });
     modal.recordingType = type;
@@ -437,6 +442,26 @@ export function OutreachStudio() {
     });
     cutRow.append(el('span', 'w-24 text-secondary', 'Cut a section'), from, to, addCut);
     box.appendChild(cutRow);
+    // Parts marked by hand gesture while recording.
+    const marks = source().marks || [];
+    if (marks.length) {
+      const list = el('div', 'flex flex-col gap-1 text-xs'); list.setAttribute('data-recording-marks', '');
+      list.appendChild(el('div', 'font-bold text-white/80', 'Marked while you recorded'));
+      marks.forEach((m) => {
+        const r = el('div', 'flex flex-wrap items-center gap-2 text-white/70');
+        r.appendChild(el('span', m.kind === 'edit' ? 'text-amber-300' : 'text-emerald-300', `${fmtS(m.t)} · ${m.kind === 'edit' ? 'to edit' : 'good part'}`));
+        const go = button('Go there', { small: true }); go.setAttribute('data-mark-go', String(m.t));
+        go.addEventListener('click', () => seekPreview(m.t));
+        r.appendChild(go);
+        if (m.kind === 'edit') {
+          const cut = button('Cut the next 3 seconds', { small: true }); cut.setAttribute('data-mark-cut', String(m.t));
+          cut.addEventListener('click', () => { edit.cuts = [...edit.cuts, [m.t, Math.min(m.t + 3, dur)]]; persist(); render(); });
+          r.appendChild(cut);
+        }
+        list.appendChild(r);
+      });
+      box.appendChild(list);
+    }
     edit.cuts.forEach(([a, b], i) => {
       const r = el('div', 'flex items-center gap-2 text-xs text-white/70');
       const rm = button('Undo', { small: true });
@@ -489,6 +514,14 @@ export function OutreachStudio() {
     const key = tools?.backgroundKey(main.src, edit.background);
     return key && draft.bgCache?.key === key ? { ...main, src: draft.bgCache.url } : main;
   };
+  // The edit tools load the first time they are needed. The presenter check can ask for them before the Edit tool was ever opened.
+  async function ensureEditTools() {
+    if (tools && editModule) return true;
+    const [m, t, ui] = await Promise.all([import('../lib/outreach/videoEdit.jsx'), import('../lib/outreach/editTools.js'), import('./outreach/EditorTools.js')]);
+    editModule = m; toolsUi = ui;
+    if (!tools) { tools = t; edit = { ...t.normalizeEdit(edit), before: edit.before, after: edit.after }; }
+    return true;
+  }
   function editSegmentsInfo() {
     if (!editModule || !tools) {
       Promise.all([import('../lib/outreach/videoEdit.jsx'), import('../lib/outreach/editTools.js'), import('./outreach/EditorTools.js')]).then(([m, t, ui]) => {
@@ -708,6 +741,37 @@ export function OutreachStudio() {
         notice = `Found your face in ${focal.found} of ${focal.total} frames. The crop now follows it (one position for the whole video).`;
         persist(); render();
       } catch (err) { abort = null; if (err?.name === 'AbortError') { busy = ''; notice = 'Stopped.'; render(); return; } fail(err); }
+    },
+    // Keep the presenter in a tall or square picture as they move: the crop glides along the face track found by the presenter check.
+    followFace: async ({ track, hands = false, autoZoom = false } = {}) => {
+      await ensureEditTools();
+      const t = cleanTrack(track);
+      if (!t) { notice = 'Your face was not clear in enough of the video to follow it.'; render(); return; }
+      let change = '';
+      if (edit.look.aspect === 'auto') { edit.look.aspect = '9:16'; change = ' The shape is now tall (9:16); change it under Shape.'; }
+      Object.assign(edit.look, { track: t, follow: true, followHands: !!hands, autoZoom: !!autoZoom, faceFrame: false, focal: null });
+      notice = `The crop now follows you${hands ? ' and your hands' : ''}${autoZoom ? ', zooming in when you sit back' : ''}.${change}${edit.look.rotate ? ' Rotation is on, so the crop stays still until you turn it off.' : ''}`;
+      persist(); render();
+    },
+    // Use a moment the presenter check liked as the thumbnail picture, with the face kept inside the crop.
+    thumbAt: (seconds) => {
+      const row = (cleanTrack(presenter.state()?.result?.track) || []).reduce((best, r) => (!best || Math.abs(r[0] - seconds) < Math.abs(best[0] - seconds) ? r : best), null);
+      const next = { ...draft.email.thumb, start: Math.round(seconds * 10) / 10 };
+      if (row) next.focal = { x: row[1], y: row[2] };
+      draft.email = { ...draft.email, thumb: next };
+      notice = `The thumbnail now uses ${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}${row ? ', cropped around your face' : ''}. Adjust it under Thumbnail.`;
+      persist(); render();
+    },
+    // Put an arrow on the screen where the presenter pointed.
+    arrowAt: async (p) => {
+      await ensureEditTools();
+      const start = tools.toOutputTime(p.start, draft.videoSegs, 'source');
+      if (start === null) { notice = 'That moment is cut from the video, so there is nowhere to put the arrow.'; render(); return; }
+      const end = Math.max(start + 1.5, start + (p.end - p.start));
+      const left = Math.max(0, Math.min(90, p.toward.x * 100 - 5)); const top = Math.max(0, Math.min(88, p.toward.y * 100 - 6));
+      edit.overlays.push(tools.newOverlay('text', { start, end, text: arrowGlyph(p.angle), left, top, width: 10, height: 12, size: 6, background: false }));
+      notice = 'Added an arrow where you pointed. Move or resize it under Text and graphics.';
+      persist(); render();
     },
     makeCaptions: () => makeCaptions(),
     captionsFile: async (fmt) => {
@@ -1262,12 +1326,23 @@ export function OutreachStudio() {
     return box;
   }
 
+  // How you look on camera: face, hands and posture from one pass over the recording, in this browser (nothing is uploaded).
+  const presenter = createPresenterCheck({
+    el, button,
+    getUrl: () => source()?.url,
+    getDuration: () => source()?.duration,
+    scan: async (url, o) => (await import('../lib/outreach/vision/scan.js')).scanVideo(url, o),
+    ask: async (o) => (await import('./outreach/AskDialog.js')).askConfirm({ ...o, confirmLabel: 'Download', cancelLabel: 'Not now' }),
+    rerender: () => render(),
+    actions: { follow: (o) => editActions.followFace(o), thumbAt: (t) => editActions.thumbAt(t), arrowAt: (p) => editActions.arrowAt(p) },
+  });
+
   function renderChecks() {
     const items = detectCapabilities();
     const sum = summarizeCapabilities(items);
     const box = el('div', 'flex flex-col gap-3 rounded-xl border border-white/10 p-4');
     box.setAttribute('data-editor-checks', '');
-    box.append(renderPreflight(), renderSoundCheck(), renderEyeCheck());
+    box.append(renderPreflight(), renderSoundCheck(), renderEyeCheck(), presenter.render());
     box.appendChild(el('div', 'text-sm font-bold', 'What this browser can do'));
     box.appendChild(el('p', 'text-xs text-white/55', `${sum.supported} ready, ${sum.permission} need your OK first, ${sum.unavailable} not available here. Nothing is requested by this check.`));
     const LOOK = { supported: ['Ready', 'bg-emerald-400'], permission: ['Needs permission', 'bg-amber-400'], unavailable: ['Not available', 'bg-red-400'], unknown: ['Unknown', 'bg-white/40'] };
@@ -3565,7 +3640,7 @@ export function OutreachStudio() {
       const settings = T.thumbSettings(t());
       // A GIF previews its 3 seconds as they'll loop.
       const progress = settings.type === 'gif' && video ? Math.max(0, Math.min(1, (video.currentTime - loopStart) / T.GIF_SECONDS)) : 0;
-      T.drawThumbnail(canvas.getContext('2d'), { frame: video, site: siteImg, logo: settings.logo ? logoImg : null, text: T.thumbnailText(draft.email.thumbText, sample, draft.fallbacks), play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds: draft.video?.duration || 0 });
+      T.drawThumbnail(canvas.getContext('2d'), { frame: video, site: siteImg, logo: settings.logo ? logoImg : null, text: T.thumbnailText(draft.email.thumbText, sample, draft.fallbacks), play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds: draft.video?.duration || 0, focal: settings.focal });
     };
     const updateEmail = () => {
       const l = draft.campaign.links.find((x) => x.contactId === sample.id) || draft.campaign.links[0];

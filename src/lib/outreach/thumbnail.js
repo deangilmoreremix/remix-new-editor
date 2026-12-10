@@ -3,6 +3,7 @@
 // Email thumbnails: a still of the video (or the contact's website with the camera bubble, when
 // the campaign uses website backgrounds), a play button, and a short personalized line such as
 // "Hi Mike, this is for you". Drawn on a canvas in the browser, saved as JPEG.
+import { googleFontName, loadWebFont } from './webFonts.js';
 import { fillTemplate, contactValues } from './draft.js';
 
 export const THUMB_W = 960;
@@ -38,6 +39,8 @@ export function thumbSettings(t = {}) {
   return {
     type: t.type === 'static' ? 'static' : 'gif',
     start: Math.max(0, Number(t.start) || 0),
+    // Where the face is in the frame (0..1), so the crop to the thumbnail's shape keeps it. null = the middle.
+    focal: t.focal && Number.isFinite(t.focal.x) && Number.isFinite(t.focal.y) ? { x: Math.max(0, Math.min(1, t.focal.x)), y: Math.max(0, Math.min(1, t.focal.y)) } : null,
     // What is behind the camera bubble: 'auto' (as in the video: their website when it uses one), 'video'
     // (just your recording, full frame) or 'image' (your own picture, `image`, behind the bubble).
     background: ['auto', 'video', 'image'].includes(t.background) ? (t.background === 'image' && !/^https:\/\/\S+$/i.test(t.image || '') ? 'auto' : t.background) : 'auto',
@@ -112,13 +115,21 @@ export function wrapLines(measure, text, maxWidth, maxLines = 2) {
   return lines;
 }
 
-const cover = (ctx, img, x, y, w, h, alignTop = false) => {
+/** Draw `img` to fill the box. `focal` (0..1) keeps that spot of the picture as near the middle of the box as the edges allow. */
+export const coverPlacement = (iw, ih, x, y, w, h, alignTop = false, focal = null) => {
+  const s = Math.max(w / iw, h / ih);
+  const dw = iw * s; const dh = ih * s;
+  const clampMove = (want, room) => Math.max(-room, Math.min(0, want));
+  const ox = focal ? clampMove(w / 2 - focal.x * dw, dw - w) : -(dw - w) / 2;
+  const oy = alignTop ? 0 : focal ? clampMove(h / 2 - focal.y * dh, dh - h) : -(dh - h) / 2;
+  return { x: x + ox, y: y + oy, w: dw, h: dh };
+};
+const cover = (ctx, img, x, y, w, h, alignTop = false, focal = null) => {
   const iw = img.videoWidth || img.naturalWidth || img.width;
   const ih = img.videoHeight || img.naturalHeight || img.height;
   if (!iw || !ih) return;
-  const s = Math.max(w / iw, h / ih);
-  const dw = iw * s; const dh = ih * s;
-  ctx.drawImage(img, x + (w - dw) / 2, alignTop ? y : y + (h - dh) / 2, dw, dh);
+  const p = coverPlacement(iw, ih, x, y, w, h, alignTop, focal);
+  ctx.drawImage(img, p.x, p.y, p.w, p.h);
 };
 
 /**
@@ -130,8 +141,10 @@ const cover = (ctx, img, x, y, w, h, alignTop = false) => {
 /** Fonts every computer already has. A prospect's own font is used only when it is one of these; any other would need a font file we do not have the right to load. */
 export const SAFE_FONTS = Object.freeze(['Arial', 'Helvetica', 'Georgia', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Tahoma', 'Courier New', 'Palatino', 'Impact']);
 export const safeFontFamily = (name) => { const n = String(name || '').trim().toLowerCase(); return SAFE_FONTS.find((f) => f.toLowerCase() === n) || ''; };
+/** A font the thumbnail may use: one every computer has, or a listed Google Font (loaded by `renderThumbnailSet`). */
+export const thumbFontFamily = (name) => safeFontFamily(name) || googleFontName(name);
 
-export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '' }) {
+export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '', width = THUMB_W, height = THUMB_H, play = thumbSettings().play, progress = 0, textColor = '#ffffff', bannerColor = '#000000', duration = null, seconds = 0, fontFamily = '', focal = null }) {
   ctx.fillStyle = '#0b0b0f';
   ctx.fillRect(0, 0, width, height);
   if (site) {
@@ -145,12 +158,12 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
     const cy = height - Math.round(height * 0.05) - d / 2;
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
-    if (frame) cover(ctx, frame, cx - d / 2, cy - d / 2, d, d);
+    if (frame) cover(ctx, frame, cx - d / 2, cy - d / 2, d, d, false, focal);
     ctx.restore();
     ctx.lineWidth = Math.max(2, height / 90); ctx.strokeStyle = '#fff';
     ctx.beginPath(); ctx.arc(cx, cy, d / 2, 0, Math.PI * 2); ctx.stroke();
   } else if (frame) {
-    cover(ctx, frame, 0, 0, width, height);
+    cover(ctx, frame, 0, 0, width, height, false, focal);
   }
   // Darken the top for the text.
   const g = ctx.createLinearGradient(0, 0, 0, height * 0.55);
@@ -161,7 +174,7 @@ export function drawThumbnail(ctx, { frame, site = null, logo = null, text = '',
   const logoBox = logo ? drawLogo(ctx, logo, width, height) : 0;
   if (text) {
     const size = Math.round(height * 0.085);
-    ctx.font = `800 ${size}px ${safeFontFamily(fontFamily) ? `"${safeFontFamily(fontFamily)}", ` : ''}Inter, system-ui, -apple-system, sans-serif`;
+    ctx.font = `800 ${size}px ${thumbFontFamily(fontFamily) ? `"${thumbFontFamily(fontFamily)}", ` : ''}Inter, system-ui, -apple-system, sans-serif`;
     ctx.fillStyle = textColor;
     ctx.textBaseline = 'top';
     const lines = wrapLines((t) => ctx.measureText(t).width, text, width * 0.84 - logoBox, 2);
@@ -337,6 +350,7 @@ export async function renderThumbnailSet({ frames, siteUrl, logoUrl, text, setti
 }
 
 export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings = thumbSettings(), seconds = 0, signal }) {
+  if (googleFontName(settings.fontFamily)) await loadWebFont(settings.fontFamily); // a failed load keeps the normal font
   const [site, logo] = await Promise.all([
     siteUrl ? loadImage(siteUrl).catch(() => null) : null,
     settings.logo && logoUrl ? loadImage(logoUrl).catch(() => null) : null,
@@ -347,7 +361,7 @@ export async function renderThumbnail({ frames, siteUrl, logoUrl, text, settings
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d', { willReadFrequently: !still });
-  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily });
+  const draw = (frame, progress) => drawThumbnail(ctx, { frame, site, logo, text, width, height, play: settings.play, progress, textColor: settings.textColor, bannerColor: settings.bannerColor, duration: settings.duration, seconds, fontFamily: settings.fontFamily, focal: settings.focal });
   if (still) {
     draw(frames[0], 0);
     return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Could not make the thumbnail.'))), 'image/jpeg', 0.86));

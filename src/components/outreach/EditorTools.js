@@ -169,6 +169,18 @@ function look(body, o) {
     ? 'Choose another shape above first: the recording\'s own shape crops nothing.'
     : l.faceFrame && l.focal ? 'The crop is centred on your face (one position for the whole video, not a moving track). It is found in this browser; nothing is uploaded.'
       : 'Finds your face in a few frames of the recording, in this browser, so a tall or square shape does not cut through it. The first time downloads a face model of about 4 MB, which your browser then keeps.'));
+  // A moving crop: it follows the presenter along a track found by the presenter check (Browser check), not one fixed spot.
+  const follow = el('div', 'flex flex-wrap items-center gap-2 text-xs');
+  follow.setAttribute('data-look-follow-row', '');
+  if (l.follow && l.track) {
+    follow.appendChild(el('span', 'font-bold text-emerald-300', `Following you${l.followHands ? ' and your hands' : ''}${l.autoZoom ? ', zooming when you sit back' : ''}`));
+    const stop = btn('Stop following'); stop.setAttribute('data-look-follow-off', '');
+    stop.addEventListener('click', () => o.update((e) => { e.look.follow = false; e.look.followHands = false; e.look.autoZoom = false; e.look.track = null; }));
+    follow.appendChild(stop);
+    body.append(follow, note('The crop glides along your face. It needs a tall or square shape, and holds still while the picture is rotated.'));
+  } else {
+    body.appendChild(note('Want the crop to move with you? Run "How you look on camera" under "Browser check", then choose "Follow my face".'));
+  }
   const turn = el('div', 'flex flex-wrap items-center gap-2 text-xs');
   turn.appendChild(el('span', 'w-28 text-white/55', 'Rotate and flip'));
   const rot = btn(`Rotate 90° (${l.rotate}°)`); rot.setAttribute('data-look-rotate', '');

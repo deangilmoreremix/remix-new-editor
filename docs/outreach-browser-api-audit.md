@@ -15,7 +15,7 @@ Status key: **PRESENT** (exists, covered by tests or by reading the code), **PAR
 | 4 | One-click dead-air removal | PRESENT | `OutreachStudio.js` `editActions.removeSilences`, `outreach/editTools.js` `silencesToCuts`, `videoEdit.jsx` | Energy-based detector (see 3) | done |
 | 5 | Face-aware auto framing | PARTIAL | `editTools.js` `ASPECTS`, `resolveAspect`; the face model already used by the image editor (`freeImageEdit/ai/faceLandmarker.js`, Apache-2.0 model fetched once from Google's bucket and cached; no file added to the repo) | One fixed face position for the whole video, not a moving track | **added in this PR** (4:5 earlier; face-aware now) |
 | 6 | Eye-contact coaching | ABSENT | the same face model (478 landmarks, with irises) | Needs a gaze estimate and a summary | **added in this PR** (an estimate, not a judgment) |
-| 7 | Camera gesture controls | ABSENT | none | Needs Gesture Recognizer model; default off | blocked: model file |
+| 7 | Camera gesture controls | PRESENT | `lib/outreach/vision/*`, `gestureControls.js`, `lib/recorder/presenterAssist.js`, `RecorderModal.jsx` ("Presenter help (optional)") | The Gesture Recognizer model's licence could not be verified (the download question says so); hold times and score limits are not calibrated on many people | **added** (off by default, sustained hold, every gesture-to-action mapping changeable) |
 | 8 | Record-quality preflight | PARTIAL | `permissions.js`, `devices.js`, `recordMicTest`, `codec.js`, `wakeLock.js` | No single checklist | **added in this PR** |
 | 9 | Floating recording monitor (PiP) | PARTIAL | `RecorderModal.jsx` document PiP for the teleprompter | Shows the script, not timer/level/stop | **added in this PR** |
 | 10 | Insertable streams / WebCodecs live path | PARTIAL | WebCodecs for export (`captionStudio/burn.js`, `recorder/convert.js`) | Recording stays on MediaRecorder; assess only | assessed: not used (see section 5) |
@@ -101,7 +101,7 @@ Record (camera, screen or both) -> silence cuts and trim -> local captions (Whis
 
 | Item | Why blocked | Free fallback | Next action |
 |---|---|---|---|
-| 7 Gestures | The Hand Landmarker and Gesture Recognizer model cards (and so their licences) could not be found, so no model is added | Buttons and keys | Find and read both model cards; if Apache-2.0 or similar, load the model like the face model (fetched once, cached), off by default |
+| 7 Gestures (licence only) | Built, but the Hand Landmarker and Gesture Recognizer model cards (so their licences) could not be found. The model is not in the repo; it is fetched once at runtime, after the studio asks, and the question says the licence could not be verified | Buttons and keys | Find and read both model cards; if the licence does not allow it, remove the model address in `vision/models.js` |
 | 10 Real-time path | Insertable streams are Chromium only | MediaRecorder (kept) | Assessed: detected and reported in the Browser check, not used |
 | Closed-browser notifications | Needs the existing push backend; cannot be client-only | In-app alerts | Already built (42); expose the toggle inside the studio |
 
@@ -143,4 +143,20 @@ Record (camera, screen or both) -> silence cuts and trim -> local captions (Whis
 
 Assessed, nothing built (10, 25, 47): the live capture path stays on MediaRecorder (insertable streams are detected and reported, not used); the WebM VP9 recording format is detected, but whether transparency survives recording and playback is not tested; a worker for the sound check is not needed (a 30 minute recording is measured in about 0.1 s on the main thread).
 
-Not done (still **next** or **blocked** above): gestures (7, the hand and gesture model licences are not verified), per-text button totals (34), and a full accessibility audit of the recorder (12, 51).
+Not done (still **next** or **blocked** above): per-text button totals (34, needs a server) and the unverified licence of the hand and gesture model (7).
+
+## 6. Presenter check, follow my face, presenter help, fonts and axe-core (added after the table above)
+
+These use free models that run in the browser; nothing is uploaded. The models are not in the repo: each is fetched once from Google's model bucket after the studio asks, size-checked and cached. Face and posture model cards are Apache-2.0 (verified); the gesture model card was not found.
+
+| What | Where | Evidence |
+|---|---|---|
+| Presenter check: face in view, head tilt and direction, smile, blinks, more than one person, hands in view or cut off with a timeline and Relaxed/Normal/Strict limits, pointing moments with "Add an arrow here", posture and shoulders, best thumbnail moments | `components/outreach/PresenterCheck.js`, `lib/outreach/{faceCoach,handCoach,poseCoach}.js`, `vision/*` | Unit tests; real Chromium with the real models through the real studio (`tests/e2e/outreach-scale/outreach-presenter.spec.js`): asks first, "Not now" downloads nothing, each model fetched once, nothing leaves localhost, no browser dialog, no page errors |
+| Follow my face (smooth crop along the face track, optional hands and zoom) and face-centred thumbnails | `lib/outreach/reframe.js`, `editTools.js` (`look.track`), `thumbnail.js` (`focal`) | Unit tests; the same e2e run: 9:16 chosen, 34 track rows, the real face moved from x 0.335 to 0.652 |
+| Presenter help while recording: live hints, and gesture controls (open palm pauses or resumes, thumbs up and down mark moments, closed fist stops, victory starts a countdown, pointing up advances the teleprompter, I love you is yours to set) | `lib/recorder/presenterAssist.js`, `lib/outreach/gestureControls.js`, `liveCoach.js`, `RecorderModal.jsx` | Unit tests; real Chromium with the real models and a fake camera showing still images: a held Victory recorded a mark, a held Closed fist stopped the take, an empty camera triggered nothing. Not tried with a real camera and person |
+| Thumbnail fonts: 46 listed Google Fonts and system fonts (CSS Font Loading API, fails soft) | `lib/outreach/webFonts.js`, `thumbnail.js` | Unit tests with a fake font loader. The real Google endpoint was not called from here. A business's own unlisted font is still not drawn (needs the font file and its licence) |
+| Accessibility audit | `components/outreach/__tests__/PresenterAccessibility.test.js` (axe-core, test-only dependency, MPL-2.0) | 7 tests, including one proving axe flags a bad snippet. This covers the new cards and the recorder's presenter help, not the whole app |
+
+Found while testing in the real studio: "Follow my face" and "Add an arrow here" did nothing if the Edit tool had never been opened (the edit tools load on first use). Both now load them first.
+
+Not built, on purpose: the Holistic Landmarker (the face, hand and pose models above already cover it) and TensorFlow.js (no gap it would fill). Thresholds were tuned on one face in Chromium; Safari and Firefox were not tried.

@@ -66,6 +66,9 @@ export function faceFocal(perFrame = []) {
   return { x: round(median(boxes.map((b) => b.cx))), y: round(median(boxes.map((b) => b.cy))), found: boxes.length, total, share: round(boxes.length / total, 100) };
 }
 
+/** The scale that makes a picture shown whole ("contain") inside a frame of another shape fill that frame. */
+export const fillScale = (srcAspect, dstAspect) => Math.max(srcAspect / dstAspect, dstAspect / srcAspect);
+
 /**
  * The clip transform that crops to a frame of another shape with the face in the middle, as far as the picture reaches.
  *
@@ -81,8 +84,7 @@ export function framingOffset(focal, { srcAspect, dstAspect, zoom = 1, flipH = f
   const z = Math.max(1, Number(zoom) || 1);
   if (!focal || !(srcAspect > 0) || !(dstAspect > 0)) return { x: 0, y: 0, scale: z };
   // Scale that makes the contained picture fill the frame (one of the two ratios is 1 or more, the other 1 or less).
-  const fill = Math.max(srcAspect / dstAspect, dstAspect / srcAspect);
-  const scale = fill * z;
+  const scale = fillScale(srcAspect, dstAspect) * z;
   // The picture as a share of the frame's width and height once scaled.
   const coverW = Math.max(1, srcAspect / dstAspect) * z;
   const coverH = Math.max(1, dstAspect / srcAspect) * z;
@@ -108,6 +110,21 @@ export function framingOffset(focal, { srcAspect, dstAspect, zoom = 1, flipH = f
  * @returns {{ looking:boolean, gaze:number, turn:number } | null}
  */
 export function gazeOf(p) {
+  const v = gazeVector(p);
+  if (!v) return null;
+  const looking = Math.abs(v.gaze) <= 0.14 && Math.abs(v.turn) <= 0.12 && Math.abs(v.down) <= 0.22;
+  return { looking, gaze: round(v.gaze), turn: round(v.turn) };
+}
+
+/**
+ * Where the eyes and the head point, in the picture (not mirrored). All three are 0 for "straight at the camera":
+ *  - `gaze`  irises inside the eyes: positive = toward the right of the picture
+ *  - `turn`  the head: positive = the nose is toward the right of the picture
+ *  - `down`  irises inside the eyes: positive = lower
+ * @param {{x:number,y:number}[]} p  478 normalised landmarks of one face
+ * @returns {{ gaze:number, turn:number, down:number } | null}  null without irises, so it is never a guess
+ */
+export function gazeVector(p) {
   if (!Array.isArray(p) || p.length < 478) return null;
   const ratio = (eye, iris) => {
     const a = p[eye.a]; const b = p[eye.b]; const c = p[iris]; const up = p[eye.up]; const down = p[eye.down];
@@ -120,11 +137,11 @@ export function gazeOf(p) {
   if (!r || !l) return null;
   const n = p[NOSE]; const ca = p[CHEEK.a]; const cb = p[CHEEK.b];
   if (!n || !ca || !cb || Math.abs(cb.x - ca.x) < 1e-6) return null;
-  const turn = (n.x - ca.x) / (cb.x - ca.x) - 0.5; // 0 = facing the camera
-  const gaze = ((r.h + l.h) / 2) - 0.5; // 0 = irises centred in the eyes
-  const down = ((r.v + l.v) / 2) - 0.5;
-  const looking = Math.abs(gaze) <= 0.14 && Math.abs(turn) <= 0.12 && Math.abs(down) <= 0.22;
-  return { looking, gaze: round(gaze), turn: round(turn) };
+  return {
+    turn: (n.x - ca.x) / (cb.x - ca.x) - 0.5, // 0 = facing the camera
+    gaze: ((r.h + l.h) / 2) - 0.5, // 0 = irises centred in the eyes
+    down: ((r.v + l.v) / 2) - 0.5,
+  };
 }
 
 /**

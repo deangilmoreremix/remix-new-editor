@@ -14,7 +14,8 @@ import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PIT
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
 import { registerTokenSource, registerVariableSource, backgroundNote, GREETING_LIMIT } from '../../lib/outreach/draft.js';
 import { picturesFor, itemForPicture, categoryLabel, logoFormat } from '../../lib/outreach/research/pictures.js';
-import { safeFontFamily } from '../../lib/outreach/thumbnail.js';
+import { thumbFontFamily } from '../../lib/outreach/thumbnail.js';
+import { googleFontName } from '../../lib/outreach/webFonts.js';
 import { SLOTS, slotKey, chosenSlots, sceneValues, suggestSlots } from '../../lib/outreach/research/scenes.js';
 import { createScenesPanel } from './ScenesPanel.js';
 import { followUpTopics } from '../../lib/outreach/research/followup.js';
@@ -175,9 +176,10 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     if (bd.fonts.length) {
       const fl = el('div', 'flex flex-col gap-1'); fl.setAttribute('data-outreach-research-fonts', ''); fl.appendChild(el('p', 'text-xs font-semibold text-white/70', 'Fonts seen on their site'));
       for (const f of bd.fonts.slice(0, 6)) {
-        const ok = safeFontFamily(f.name); const row = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); row.appendChild(el('span', '', f.name));
+        const ok = thumbFontFamily(f.name); const row = el('div', 'flex flex-wrap items-center gap-2 text-xs text-white/70'); row.appendChild(el('span', '', f.name));
         if (ok) { const on = r.overrides?.font === ok; const b = button(on ? 'On thumbnail text' : 'Use on thumbnail text', { small: true, selected: on }); b.setAttribute('data-outreach-research-font', ok); b.addEventListener('click', () => update((all) => setOverride(all, c.id, 'font', on ? '' : ok))); row.appendChild(b); }
-        else row.appendChild(el('span', 'text-white/40', 'Not on most computers, so not used (a custom font needs a font file we do not load)'));
+        else row.appendChild(el('span', 'text-white/40', 'A custom font: not used, because it needs a font file and licence we do not have'));
+        if (ok && googleFontName(f.name)) row.appendChild(el('span', 'text-white/40', 'A Google Font: loaded from Google (only its name is sent) when the thumbnails are made'));
         fl.appendChild(row);
       }
       brand.appendChild(fl);
