@@ -1,6 +1,6 @@
 // Ask SmartVideo — pure helpers for the panel (no DOM, unit-testable).
 import { getStudioLabel, getNavItemForRoute } from '../../lib/studioRoutes.js';
-import { STUDIO_ACADEMY, TRACK_TITLES } from '../../data/askAcademyMap.js';
+import { STUDIO_ACADEMY, TRACK_TITLES, STUDIO_TRACK_TITLES } from '../../data/askAcademyMap.js';
 import JOURNEYS from '../../data/askJourneyList.json';
 import GUIDE_INDEX from '../../data/studioGuideIndex.json';
 
@@ -108,6 +108,8 @@ export const journeyPrompts = () => JOURNEYS.map((j) => ({ id: j.id, title: j.ti
 export function starterPrompts(studioId) {
   if (!studioId || studioId === 'apps') return GENERIC;
   if (studioId === 'academy') return ['How do the Academy tracks work?', 'Which Academy track should I start with?', 'How do I save my progress in a lesson?'];
+  // The Timeline Editor has a demo clip per feature, so suggest questions that match them.
+  if (studioId === 'timeline') return ['How do I use Timeline Editor step by step?', 'How do I add a lower third to my video?', 'How do I collect leads with a form in my video?'];
   const label = studioLabel(studioId);
   if (label === studioId) return GENERIC;
   const out = [`How do I use ${label} step by step?`, `What inputs does ${label} need?`];
@@ -151,7 +153,7 @@ export function pickChips(answer, sources) {
     const g = s.studioId && STUDIO_ACADEMY[s.studioId]?.lessons?.[0];
     if (s.kind === 'studio' && g) {
       const url = '#/academy/track/' + g.track;
-      if (!seen.has(url)) { seen.add(url); chips.push({ label: 'Academy: ' + (TRACK_TITLES[g.track] || 'course'), url, academy: true }); }
+      if (!seen.has(url)) { seen.add(url); chips.push({ label: 'Academy: ' + (TRACK_TITLES[g.track] || STUDIO_TRACK_TITLES[g.track] || 'course'), url, academy: true }); }
     }
   }
   return { cited: picked.length > 0, chips };

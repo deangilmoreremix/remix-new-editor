@@ -12,6 +12,7 @@
 // navigation in-app.
 import { navigate } from "../../../lib/router.js";
 import { guideHrefFor } from '../guideLinks.js';
+import { createSmartVidLogo } from '../../brand/SmartVidLogo.js';
 
 // The standalone landing route never calls initRouter() (src/main.js returns
 // early before the app shell is built), so the in-app navigate() is a no-op
@@ -61,17 +62,13 @@ const NAV_ITEMS = [
   { label: 'Upscale',       route: 'upscale' },
   { label: 'Audio',         route: 'audio' },
   { label: 'Avatar',        route: 'avatar' },
-  { label: 'Training',      route: 'training' },
   { label: 'Video Tools',   route: 'videotools' },
   { label: 'Render',        route: 'render' },
   { label: 'Director',      route: 'director' },
   { label: 'Timeline',      route: 'timeline' },
-  { label: 'Chat',          route: 'chat' },
   { label: 'Commercial',    route: 'commercial' },
   { label: 'Templates',     route: 'templates' },
   { label: 'Library',       route: 'library' },
-  { label: 'Community',     route: 'community' },
-  { label: 'Assist',        route: 'assist' },
   { label: 'AI VFX',        route: 'ai-vfx' },
   { label: 'Apps',          route: 'apps', isNew: true },
 ];
@@ -140,7 +137,13 @@ export function LandingHeader() {
     e.preventDefault();
     navigateOrReload('apps');
   });
-  nav.appendChild(logo);
+  // The animated SmartVid logo sits first on the left, before "Timeline Editor"
+  // (plays on load and again on hover).
+  const leftGroup = document.createElement('div');
+  leftGroup.className = 'shrink-0 flex items-center gap-3';
+  leftGroup.appendChild(createSmartVidLogo({ href: '/', size: 32 }));
+  leftGroup.appendChild(logo);
+  nav.appendChild(leftGroup);
 
   // Primary navigation (hash-routed, in-app)
   const navList = document.createElement('div');

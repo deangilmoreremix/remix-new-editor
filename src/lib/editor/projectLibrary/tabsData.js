@@ -37,7 +37,12 @@ export function seedInterestMap(projectState, existing = []) {
   for (const t of tracks) for (const c of (t.items || t.clips || [])) {
     if (c && (c.type === 'click-to-call' || c.type === 'lead-form') && c.id != null) cta.push({ id: String(c.id), ...clipTimeRange(c, dur) });
   }
-  return projectSections({ timelineSeconds: dur, tracks }).slice(0, MAX_MAP_ENTRIES).map((s) => {
+  const fromTracks = projectSections({ timelineSeconds: dur, tracks });
+  // A video with no scenes to read (made elsewhere, one clip) keeps the sections the owner typed in.
+  if (!fromTracks.length && Array.isArray(existing) && existing.length) {
+    return existing.slice(0, MAX_MAP_ENTRIES).map((e) => ({ id: String(e.id), title: e.title, start: Number(e.start), end: Number(e.end), interest: e.interest || null, clipIds: [] }));
+  }
+  return fromTracks.slice(0, MAX_MAP_ENTRIES).map((s) => {
     const prev = saved.get(s.id);
     return {
       id: s.id, title: s.title, start: s.start, end: s.end,
@@ -45,6 +50,12 @@ export function seedInterestMap(projectState, existing = []) {
       clipIds: cta.filter((c) => c.start < s.end && c.end > s.start).map((c) => c.id), // CTAs shown during this section
     };
   });
+}
+
+/** True when the owner's saved mapping differs from the one in the published video, so viewers still see the old one until it is published again. */
+export function mappingIsStale(saved, published) {
+  const key = (m) => JSON.stringify((Array.isArray(m) ? m : []).filter((e) => e?.interest?.label).map((e) => [String(e.id), Number(e.start), Number(e.end), e.interest.type, e.interest.label]));
+  return key(saved) !== key(published);
 }
 
 /** Validate/normalise what the owner entered before saving it. */
@@ -66,6 +77,22 @@ export async function saveInterestMap(client, projectId, settings, entries) {
   const { error } = await client.from('timeline_projects').update({ settings: { ...(settings || {}), interestMap: map } }).eq('id', projectId);
   if (error) throw new Error(error.message || 'Could not save the interest map');
   return map;
+}
+
+/**
+ * Put the owner's saved mapping into the published copy itself. Viewer interest is scored from the published video's own
+ * `interestMap`, and a video made elsewhere has no editor to republish from, so the mapping is applied directly. Resolves to the
+ * updated project.
+ */
+export async function applyMappingToPublished(client, videoId, map) {
+  const { data, error } = await client.from('published_videos').select('project').eq('id', videoId).maybeSingle();
+  if (error) throw new Error(error.message || 'Could not read the published video');
+  if (!data?.project) throw new Error('The published video was not found');
+  const project = { ...data.project };
+  if (map.length) project.interestMap = map; else delete project.interestMap;
+  const res = await client.from('published_videos').update({ project }).eq('id', videoId);
+  if (res.error) throw new Error(res.error.message || 'Could not apply the mapping to the published video');
+  return project;
 }
 
 export async function loadFollowupComparison(client, original, followups, now = new Date()) {
@@ -177,7 +204,7 @@ export function setAlertType(enabledTypes, pushTypes, type, on) {
 }
 
 export const DEFAULT_PREFERENCES = Object.freeze({
-  enabled_types: NOTIFICATION_TYPES.map(([k]) => k), in_app: true, email: false, digest_frequency: 'daily', interest_threshold: 60, quiet_hours: null, push: false, push_types: null,
+  enabled_types: NOTIFICATION_TYPES.map(([k]) => k), in_app: true, email: false, digest_frequency: 'daily', interest_threshold: 60, hot_prospect_threshold: 100, quiet_hours: null, push: false, push_types: null,
 });
 
 export async function loadPreferences(client) {
@@ -194,6 +221,7 @@ export function cleanPreferences(p) {
     in_app: !!p.in_app, email: !!p.email,
     digest_frequency: ['off', 'daily', 'weekly'].includes(p.digest_frequency) ? p.digest_frequency : 'daily',
     interest_threshold: Math.min(500, Math.max(10, Math.round(Number(p.interest_threshold) || 60))),
+    hot_prospect_threshold: Math.min(1000, Math.max(20, Math.round(Number(p.hot_prospect_threshold) || 100))), // the score a prospect must reach to count as hot
     quiet_hours: cleanQuietHours(p.quiet_hours),
     push: !!p.push,
     push_types: effectivePushTypes({ enabled_types: enabled, push_types: p.push_types }), // always an explicit array; null is resolved to its legacy meaning
@@ -207,14 +235,25 @@ export const isMissingPushTypes = (err) => !!err && (/push_types/i.test(String(e
  * Upsert the preferences. If the database predates the push_types column, retry without it and call
  * `onPushTypesMissing()` so the UI can say per-type push choices need a database update.
  */
-export async function savePreferences(client, prefs, { onPushTypesMissing } = {}) {
+/** Same, for the hot-prospect score column (the engagement-scores migration is not applied yet). */
+export const isMissingHotThreshold = (err) => !!err && (/hot_prospect_threshold/i.test(String(err.message || err.details || '')) || err.code === 'PGRST204' || err.code === '42703');
+
+export async function savePreferences(client, prefs, { onPushTypesMissing, onHotThresholdMissing } = {}) {
   const row = cleanPreferences(prefs);
-  let { error } = await client.from('retarget_preferences').upsert(row, { onConflict: 'clerk_user_id' });
+  const upsert = (r) => client.from('retarget_preferences').upsert(r, { onConflict: 'clerk_user_id' });
+  let { error } = await upsert(row);
+  // A column the database does not have yet is dropped from the write (and reported), one at a time, so every other preference still saves.
+  let saved = row;
+  if (error && /hot_prospect_threshold/i.test(String(error.message || error.details || ''))) {
+    const { hot_prospect_threshold: _omit, ...rest } = saved; saved = rest;
+    ({ error } = await upsert(saved));
+    if (!error) onHotThresholdMissing?.();
+  }
   if (error && isMissingPushTypes(error)) {
-    const { push_types: _omit, ...legacy } = row;
-    ({ error } = await client.from('retarget_preferences').upsert(legacy, { onConflict: 'clerk_user_id' }));
-    if (!error) { onPushTypesMissing?.(); return legacy; }
+    const { push_types: _omit, ...legacy } = saved; saved = legacy;
+    ({ error } = await upsert(saved));
+    if (!error) onPushTypesMissing?.();
   }
   if (error) throw new Error(error.message || 'Could not save preferences');
-  return row;
+  return saved;
 }

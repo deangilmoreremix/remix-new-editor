@@ -1,8 +1,12 @@
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { muapi } from '../lib/muapi.js';
 import { createNotificationsBell } from '../lib/notificationsBell.js';
+import { initNotifications } from '../lib/notifications/index.js';
+import { createNotificationCenter } from './notifications/NotificationCenter.js';
+import { showToast } from '../lib/loading.js';
 import { supabase, rawClient, primeSupabaseIdentity, getSupabaseAccessToken, getClerkUserId } from '../lib/supabase.js';
-import { createVideoPagesButton } from './VideoPagesButton.js';
+import { createChecklistChip } from './ChecklistChip.js';
+import { createSmartVidLogo } from './brand/SmartVidLogo.js';
 
 // App top bar: logo, credit balance, API key and account.
 // Studio navigation lives only in the left side menu (src/components/Sidebar.js),
@@ -30,9 +34,12 @@ export function Header(navigate) {
     </div>
   `;
   logoContainer.onclick = () => navigate('apps');
+  logoContainer.setAttribute('data-tour', 'logo'); // guided tours (src/lib/tours)
   logoContainer.setAttribute('role', 'link');
   logoContainer.setAttribute('aria-label', 'All apps');
 
+  // The animated SmartVid logo comes first on the left (plays on load and again on hover); it opens the home page.
+  leftPart.appendChild(createSmartVidLogo({ href: '/', size: 28 }));
   leftPart.appendChild(logoContainer);
 
   const rightPart = document.createElement('div');
@@ -72,9 +79,25 @@ export function Header(navigate) {
   window.addEventListener('muapi:job-finished', refreshBalance);
   window.addEventListener('focus', refreshBalanceOnFocus);
 
-  // Unread video alerts (owner-only; hidden when signed out).
+  // Notifications: one place raises, stores and presents them (toast, sound, desktop, badge, cross-tab, offline).
+  const getNotifyClient = async () => { await primeSupabaseIdentity(); return supabase; };
+  let center = null;
+  const notifications = initNotifications({
+    getClient: getNotifyClient, getUserId: () => getClerkUserId() || '', showToast, navigate,
+    viewing: () => !!center?.isOpen(), // the list is open and updating live: no toast on top of it
+  });
+  center = createNotificationCenter({ store: notifications.store, notifications, navigate, getClient: getNotifyClient, getUserId: () => getClerkUserId() || '' });
+
+  // Unread alerts (owner-only; hidden when signed out). The bell opens the notification center.
   const bell = createNotificationsBell({
     navigate,
+    onOpen: (btn) => center.toggle(btn),
+    // A new alert arrived live (this or another device / a server event): refresh the counts and present it once.
+    onInsertRow: (row) => {
+      notifications.store.refresh();
+      if (notifications.isShownHere(row.dedupe_key)) return; // this browser already presented it when it raised it
+      notifications.notify({ type: row.type, category: row.category || 'system', priority: row.priority, title: row.title || row.summary || 'New alert', message: row.title ? row.summary : '', url: row.action_url, dedupe: row.dedupe_key || row.id, persist: false });
+    },
     getClient: async () => { await primeSupabaseIdentity(); return supabase; },
     // The signed-in owner's id, read synchronously, so the bell drops alerts for a previous account immediately.
     getCurrentUserId: getClerkUserId,
@@ -87,13 +110,27 @@ export function Header(navigate) {
       return { client: rawClient, userId, token };
     },
   });
-  rightPart.appendChild(createVideoPagesButton());
+  notifications.store.subscribe(({ total }) => bell.setCount(total));
+  // Replay the guided tour for the page you are on (src/lib/tours).
+  const tourBtn = document.createElement('button');
+  tourBtn.type = 'button';
+  tourBtn.className = 'grid h-8 w-8 place-items-center rounded-full border border-white/10 text-sm font-bold text-secondary hover:text-white hover:border-white/30 transition-colors';
+  tourBtn.textContent = '?';
+  tourBtn.title = 'Replay the guided tour for this page';
+  tourBtn.setAttribute('aria-label', 'Replay guided tour');
+  tourBtn.setAttribute('data-tour', 'replay');
+  tourBtn.onclick = () => window.dispatchEvent(new CustomEvent('tour:replay', { detail: {} }));
+
+  // "Get started 2/4": the first steps after onboarding (hidden when done or dismissed).
+  rightPart.appendChild(createChecklistChip(navigate).element);
+  rightPart.appendChild(tourBtn);
   rightPart.appendChild(bell.element);
   rightPart.appendChild(balanceChip);
   rightPart.appendChild(keyBtn);
 
   const headerAuthSlot = document.createElement('div');
   headerAuthSlot.className = 'flex items-center';
+  headerAuthSlot.setAttribute('data-tour', 'account'); // guided tours (src/lib/tours)
   rightPart.appendChild(headerAuthSlot);
 
   navBar.appendChild(leftPart);

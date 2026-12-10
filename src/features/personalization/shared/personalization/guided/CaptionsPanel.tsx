@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Captions, Copy, Download, Trash2 } from 'lucide-react'
 import { downloadBlob } from '../preview/capite/subtitleExport'
 import { useDemoPersonalize } from '../DemoPersonalizeProvider'
@@ -7,7 +7,14 @@ import { DEFAULT_CAPTION_STYLE, MAX_CUES, captionPreset, cuesToSrt, cuesToVtt, t
 import { captionsToStudioInput, studioToCaptionSettings } from '../preview/captionsFromStudio'
 import { cleanStudioCaptions, withPositionY } from '../captions/studioCaptions'
 import { transcriptText } from '../captions/textTools'
-import { captionAvoid, clearOf, coveredNow } from './captionAvoid'
+import { captionAvoid, clearOf, coveredNow, coversSubject } from './captionAvoid'
+import { CAPTION_LANGUAGES, applyTranslation, switchCaptionLanguage, translatableUnits, variantLabel } from '../captions/captionTranslate'
+import { translateTexts } from '../localAI/engine'
+import { useLocalAI } from '../localAI/useLocalAI'
+import { LocalAINotice } from './LocalAINotice'
+import { translateOnDevice } from '../intelligence/localAvailability'
+import { useTracking } from '../intelligence/trackStore'
+import { captionSubjectRect, trackFromStored } from '../intelligence/trackQuality'
 import { captionsToAss } from '../preview/captionAss'
 import type { PreviewInputProps } from '../preview/types'
 
@@ -17,6 +24,56 @@ import type { PreviewInputProps } from '../preview/types'
  * captions cover other text, and downloads the lines. Drawn live and in the exported video by the same code.
  */
 const smallButton = { ...secondaryButtonStyle, minHeight: 28, fontSize: 10, padding: '0 10px', display: 'inline-flex', alignItems: 'center', gap: 5 } as const
+
+/** Translate the captions (same timing, original kept) and switch between versions. */
+export function CaptionTranslateControls({ caps, set }: { caps: CaptionSettings; set: (c: CaptionSettings) => void }): React.JSX.Element {
+  const ai = useLocalAI('translate')
+  const [lang, setLang] = useState('es')
+  const [note, setNote] = useState<string | null>(null)
+  const names = Object.fromEntries(CAPTION_LANGUAGES)
+  const from = caps.language ?? 'en'
+  const run = async () => {
+    setNote(null)
+    const units = translatableUnits(caps)
+    if (!units.length) return
+    const texts = units.map((u) => u.text)
+    // The browser's own translator when it has one; otherwise the free on-device model (asks before its one-time download).
+    const first = await translateOnDevice(texts[0]!, from, lang)
+    let out: string[] | undefined
+    let kept = 0
+    if (first != null) {
+      out = [first]
+      for (let i = 1; i < texts.length; i++) { const t = await translateOnDevice(texts[i]!, from, lang); if (!t) kept++; out.push(t ?? texts[i]!) }
+    } else {
+      out = await ai.request(({ signal, onProgress }) => translateTexts(texts, from, lang, { signal, onProgress }))
+    }
+    if (!out) return
+    kept += out.filter((t, i) => !t.trim() || t === texts[i]).length
+    set(applyTranslation(caps, out, lang))
+    setNote(`Translated ${units.length} caption${units.length === 1 ? '' : 's'} to ${names[lang] ?? lang}. Each one keeps its original timing, and the original is kept. Machine translation: please read it before you publish.${kept ? ` ${kept} line${kept === 1 ? ' was' : 's were'} left as written.` : ''}`)
+  }
+  const keys = Object.keys(caps.variants ?? {})
+  const current = caps.language ?? 'original'
+  return (
+    <div data-testid="caption-translate" style={{ display: 'grid', gap: 6 }}>
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+        <span style={{ ...hintStyle, margin: 0 }}>Translate captions to</span>
+        <select aria-label="Translate captions to" data-testid="caption-translate-lang" value={lang} onChange={(e) => setLang(e.target.value)} style={{ background: C.field, color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, minHeight: 28, fontSize: 11 }}>
+          {CAPTION_LANGUAGES.filter(([c]) => c !== from).map(([c, n]) => <option key={c} value={c}>{n}</option>)}
+        </select>
+        <button type="button" data-testid="caption-translate-go" disabled={ai.phase === 'running'} onClick={() => void run()} style={smallButton}>Translate</button>
+      </div>
+      <LocalAINotice ai={ai} doing="translates your captions" />
+      {keys.length > 1 && (
+        <div data-testid="caption-versions" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+          <span style={{ ...hintStyle, margin: 0 }}>Show:</span>
+          {keys.map((k) => <button key={k} type="button" data-testid="caption-version" aria-pressed={k === current} onClick={() => set(switchCaptionLanguage(caps, k))} style={{ ...smallButton, borderColor: k === current ? C.cyan : undefined }}>{variantLabel(k, names)}</button>)}
+        </div>
+      )}
+      {note && <p data-testid="caption-translate-note" style={{ ...hintStyle, margin: 0, color: C.text }}>{note}</p>}
+    </div>
+  )
+}
 
 export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps }): React.JSX.Element {
   const { previewSettings, updatePreviewComposition } = useDemoPersonalize()
@@ -28,9 +85,19 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
   const set = (c: CaptionSettings | undefined) => updatePreviewComposition({ captions: c })
 
   // What the captions cover: other layers that are on screen while a caption is.
-  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps }, inputProps.brand) : null
+  const stored = useTracking(videoUrl)
+  const track = useMemo(() => trackFromStored(stored), [stored])
+  // The subject, while captions are on screen (only when it has been followed through the video).
+  const subject = useMemo(() => {
+    const studio = caps?.enabled ? caps.studio : undefined
+    if (!track || !studio || studio.pages.length === 0) return null
+    return captionSubjectRect(track, previewSettings, studio.pages.map((p) => ({ startMs: p.startMs, endMs: p.startMs + p.durationMs })))
+  }, [track, caps, previewSettings])
+  // What the captions cover: other layers that are on screen while a caption is, and the followed subject.
+  const avoid = caps ? captionAvoid({ layers: previewSettings.layers, width: previewSettings.width, height: previewSettings.height, fps: previewSettings.fps, captions: caps }, inputProps.brand, subject) : null
   const covered = avoid ? coveredNow(avoid) : 0
-  const clear = avoid && covered > 0 ? clearOf(avoid) : null
+  const onSubject = avoid ? coversSubject(avoid) : false
+  const clear = avoid && (covered > 0 || onSubject) ? clearOf(avoid) : null
 
   /** Opens the Caption Studio on this video; what it makes becomes the captions (its pages and style, plus lines with exact word times). */
   const openStudio = async () => {
@@ -46,6 +113,9 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
         captions: start.words.map((w, i) => ({ text: (i ? ' ' : '') + w.text, startMs: w.startMs, endMs: w.endMs })),
         style: start.style,
         accentColor: C.cyan,
+        // The modal wears this app's own surfaces, so it looks like the Personalization modal it opens from.
+        theme: { bg: C.modal, card: C.panel, field: C.field, bezel: C.panel, line: C.border, ink: C.text, mute: C.muted },
+        lookImage: (key: string) => `/caption-looks/${key}.webp`,
         applyLabel: 'Use these captions in the video',
         onApply: ({ captions, captionStyle }: { captions: unknown[]; captionStyle: Record<string, unknown> }) => {
           const payload = studioPayload(captions, captionStyle)
@@ -88,13 +158,14 @@ export function CaptionsPanel({ inputProps }: { inputProps: PreviewInputProps })
           <p data-testid="captions-summary" style={{ ...hintStyle, margin: 0 }}>
             {caps.cues.length} lines{caps.studio ? ' · drawn as designed in the Caption Studio (look, font, motion and height included)' : ' · open the Caption Studio to restyle or fix these'}.
           </p>
-          {covered > 0 && (
+          {(covered > 0 || onSubject) && (
             <p data-testid="captions-overlap" role="status" style={{ ...hintStyle, margin: 0, color: C.text }}>
-              The captions cover {covered === 1 ? 'a text layer' : `${covered} text layers`} while they are on screen.
+              The captions cover {[covered > 0 ? (covered === 1 ? 'a text layer' : `${covered} text layers`) : '', onSubject ? 'the subject' : ''].filter(Boolean).join(' and ')} while they are on screen.
               {clear && !clear.cleared ? ' There is no clear spot on this frame: shorten the lines or move the other text.' : ' '}
               {clear?.cleared && caps.studio && <button type="button" data-testid="captions-clear-now" onClick={() => set({ ...caps, studio: withPositionY(caps.studio!, clear.positionY) })} style={smallButton}>Move them clear</button>}
             </p>
           )}
+          <CaptionTranslateControls caps={caps} set={set} />
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button type="button" data-testid="captions-srt" onClick={() => downloadBlob(cuesToSrt(caps.cues), 'captions.srt', 'application/x-subrip')} style={smallButton}><Download size={11} /> Download .srt</button>
             <button type="button" data-testid="captions-vtt" onClick={() => downloadBlob(cuesToVtt(caps.cues), 'captions.vtt', 'text/vtt')} style={smallButton}><Download size={11} /> Download .vtt</button>

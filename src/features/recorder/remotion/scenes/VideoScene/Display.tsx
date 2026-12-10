@@ -90,8 +90,8 @@ export const Display: React.FC<{
               width: displayLayout.width,
               height: displayLayout.height,
               borderRadius: displayLayout.borderRadius,
-              objectFit: "cover",
             }}
+            objectFit="cover"
           />
         </ScaleDownIfBRollRequiresIt>
       </div>

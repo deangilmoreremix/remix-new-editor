@@ -2,11 +2,17 @@ import { navigate } from '../lib/router.js';
 import { showToast } from '../lib/loading.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { createEditorBanner, demoteBannerHeading } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { supabase } from '../lib/supabase.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { requireEntitlement } from '../lib/clerkEntitlements.js';
+import { clearDirectorPass, directorPassHeaders } from '../lib/directorPass.js';
 import { createIcons, icons } from 'lucide';
 import { escapeHtml } from '../lib/security.js';
+
+// Director needs nothing from Clerk to show its screen; actions wait for Clerk in requireEntitlement. So the first page load shows it
+// without waiting for Clerk (see appOpensBeforeClerk in lib/router.js).
+export const opensBeforeClerk = true;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  DIRECTOR AGENTS — 45 production-ready agents wired to the real backend.
@@ -97,6 +103,16 @@ function getBackendBase() {
     return '';
 }
 
+// Every agent route on the videoagent backend is for buyers: each request carries a Director pass (src/lib/directorPass.js).
+async function agentHeaders(extra = {}) {
+    return { ...extra, ...(await directorPassHeaders()) };
+}
+
+// The backend refused the pass (expired or revoked): drop it so the next attempt asks Netlify for a fresh one.
+function forgetPassOn401(res) {
+    if (res.status === 401) clearDirectorPass();
+}
+
 function getUserKeys() {
     return {
         openai:   apiKeyManager.getOpenAIKey?.()   || apiKeyManager.getKey?.('openai')   || '',
@@ -139,7 +155,7 @@ async function submitVideoAgentJob(tool, payload, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/videoagent/process`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       // Note: Director dispatches via 'process-tool' only.
       // The 'process-usecase' branch on /videoagent/process is owned by
       // src/components/VideoAgentPage.js and must stay intact (covered by
@@ -154,6 +170,7 @@ async function submitVideoAgentJob(tool, payload, signal) {
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.text().catch(() => '');
       const e = new Error(`Video Agent job submission failed (${res.status}): ${err.slice(0, 200)}`);
       e.status = res.status;
@@ -179,8 +196,9 @@ async function pollVideoAgentJob(jobId, { onProgress, signal } = {}) {
   async function pollOnce() {
     while (Date.now() - start < timeout) {
       if (signal?.aborted) throw new Error('Job cancelled');
-      const res = await fetch(`${base}/videoagent/job/${encodeURIComponent(jobId)}`, { signal });
+      const res = await fetch(`${base}/videoagent/job/${encodeURIComponent(jobId)}`, { headers: await agentHeaders(), signal });
       if (!res.ok) {
+        forgetPassOn401(res);
         const e = new Error(`Poll failed (${res.status})`);
         e.status = res.status;
         throw e;
@@ -216,7 +234,7 @@ async function runAgentAction(action, payload, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/api/agents/agent/${encodeURIComponent(action)}`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         ...payload,
         apiKey: payload.apiKey || keys.openai,
@@ -226,6 +244,7 @@ async function runAgentAction(action, payload, signal) {
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.text().catch(() => '');
       const e = new Error(`Agent action failed (${res.status}): ${err.slice(0, 200)}`);
       e.status = res.status;
@@ -247,11 +266,12 @@ async function callVideoDb(endpoint, { method = 'POST', body } = {}, signal) {
   return withRetry(async () => {
     const res = await fetch(`${base}/api/videodb/proxy`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await agentHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ endpoint, method, body, videoDbKey: keys.videoDb }),
       signal,
     });
     if (!res.ok) {
+      forgetPassOn401(res);
       const err = await res.json().catch(() => ({}));
       const e = new Error(err.error || err.message || `VideoDB call failed (${res.status})`);
       e.status = res.status;
@@ -479,7 +499,7 @@ const AGENT_STEPS = {
 export function DirectorPage() {
   const container = document.createElement('div');
   // flex column so the banner sits above the page and the main panels take the rest of the height
-  container.className = 'w-full h-full flex flex-col overflow-hidden bg-[#08090b]';
+  container.className = 'studio-short-scroll w-full h-full flex flex-col overflow-hidden bg-[#08090b]';
   mountStudioChrome(container, { currentRoute: 'director' });
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -528,10 +548,10 @@ export function DirectorPage() {
         </div>
 
         <!-- Main Content -->
-        <div class="flex-1 flex overflow-hidden">
+        <div class="studio-short-body flex-1 min-h-0 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
             <!-- Left: Agents Panel -->
-            <div class="w-72 border-r border-white/5 overflow-hidden bg-black/30 flex flex-col">
-                <div class="p-4 overflow-auto flex-1">
+            <div class="w-full md:w-72 shrink-0 md:min-h-0 border-b md:border-b-0 md:border-r border-white/5 overflow-hidden bg-black/30 flex flex-col">
+                <div class="p-4 overflow-auto flex-1 max-h-[50vh] md:max-h-none">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="font-bold text-white text-sm uppercase tracking-wider">AI AGENTS</h3>
                         <select id="category-filter" data-testid="category-filter" class="bg-white/5 text-xs text-secondary rounded px-2 py-1 border border-white/10">
@@ -573,7 +593,7 @@ export function DirectorPage() {
             </div>
 
             <!-- Center: Video + Chat -->
-            <div class="flex-1 flex flex-col overflow-hidden">
+            <div class="md:flex-1 min-w-0 md:min-h-0 flex flex-col md:overflow-y-auto">
                 <!-- Video Preview -->
                 <div class="p-4 border-b border-white/5">
                     <div class="bg-black rounded-2xl overflow-hidden">
@@ -608,7 +628,7 @@ export function DirectorPage() {
                 </div>
 
                 <!-- Chat Interface -->
-                <div class="flex-1 flex flex-col overflow-hidden p-4">
+                <div class="flex-1 flex flex-col shrink-0 p-4">
                     <h3 class="font-bold text-white mb-3 text-sm flex items-center gap-2">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
@@ -640,7 +660,7 @@ export function DirectorPage() {
             </div>
 
             <!-- Right: Tools Panel -->
-            <div class="w-80 border-l border-white/5 p-4 overflow-auto bg-black/30">
+            <div class="w-full md:w-80 shrink-0 md:min-h-0 border-t md:border-t-0 md:border-l border-white/5 p-4 md:overflow-auto bg-black/30">
                 <!-- Processing Status -->
                 <div id="processing-status" data-testid="processing-status" class="hidden mb-6">
                     <h4 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
@@ -744,6 +764,8 @@ export function DirectorPage() {
     const resultPreview = container.querySelector('#result-preview');
     const activeAgentsEl = container.querySelector('#active-agents');
     const actionHistoryEl = container.querySelector('#action-history');
+
+    container.querySelector('#clear-chat-btn').after(createStudioVideoPagesButton({ studioId: 'director', getAsset: () => ({ type: 'video' }) }));
 
     // ── Event Handlers ────────────────────────────────────────────────
     container.querySelector('#back-btn').onclick = () => {
@@ -1347,14 +1369,29 @@ export function DirectorPage() {
     // ── Main command processor ────────────────────────────────────────
     // `forcedAgentId` is passed by the agent buttons and suggestion chips so a click always runs the agent that was
     // clicked; only free-typed commands are matched by keyword.
+    // One command at a time, counted from the click: the checks before a job starts can wait (for Clerk, up to 8 s, on a
+    // first page load, or for the extra-input form), and a second click in that window must not start a second job.
+    let commandPending = false;
     async function processCommand(command, forcedAgentId) {
-        if (!command.trim() || isProcessing) return;
+        if (!command.trim() || isProcessing || commandPending) return;
+        commandPending = true;
+        try {
+            await runCommand(command, forcedAgentId);
+        } finally {
+            commandPending = false;
+        }
+    }
 
+    // Still on Director? A command that waited (for Clerk or the input form) must not start a job after the user left.
+    const stillOpen = () => container.isConnected;
+
+    async function runCommand(command, forcedAgentId) {
         // Entitlement gate — every agent run checks the user's plan/credits.
         if (!(await requireEntitlement())) {
-            addMessage('This feature requires an active subscription. Please check your plan in Settings.', { isError: true });
+            if (stillOpen()) addMessage('This feature requires an active subscription. Please check your plan in Settings.', { isError: true });
             return;
         }
+        if (!stillOpen()) return;
 
         const agentId = forcedAgentId || inferAgentId(command);
         if (!agentId) {
@@ -1386,6 +1423,7 @@ export function DirectorPage() {
             addMessage(`${agent.name} cancelled.`, { isError: true });
             return;
         }
+        if (!stillOpen()) return;
 
         // ── Visual disabled state while a job is in flight ─────────────
         const allBtns = container.querySelectorAll('.agent-btn, .action-btn, #send-command-btn');

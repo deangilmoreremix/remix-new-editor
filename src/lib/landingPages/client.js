@@ -6,7 +6,10 @@
  * Viewer calls use the REST API with the anon key and no SDK, like
  * src/lib/editor/publish/publishClient.js, so the public page stays light.
  */
+import { sanitizeFormSettings } from './formSettings.js';
+import { safeLeadKind } from './leadPipeline.js';
 import { makeSlug } from '../editor/publish/publishClient.js';
+import { mirrorPublished, refreshPageVideo } from './retargetLink.js';
 import { sanitizeConfig, safeImageUrl } from './templates.js';
 
 export const PAGE_ID_RE = /^[A-Za-z0-9_-]{8,32}$/;
@@ -31,15 +34,17 @@ const PAGE_COLUMNS = 'id, title, video_url, poster_url, duration, source, config
 
 // ------------------------------------------------------------------ owner API
 
-export async function createPage(client, { title, videoUrl, posterUrl = null, duration = null, source = {}, config }) {
+export async function createPage(client, { title, videoUrl, posterUrl = null, duration = null, source = {}, config }, { linkVideo = true } = {}) {
   if (!/^https:\/\//i.test(String(videoUrl || ''))) throw new Error('The video needs a permanent https link before it can be published');
+  // Give the page's video analytics and Retarget (best effort; the page is created either way).
+  const videoId = linkVideo ? await (await import('./retargetLink.js')).publishPageVideo(client, { videoUrl, title, duration }) : null;
   const row = {
     id: makeSlug(10),
     title: String(title || 'Untitled page').slice(0, 200),
     video_url: videoUrl,
     poster_url: safeImageUrl(posterUrl) || null,
     duration: Number.isFinite(Number(duration)) ? Number(duration) : null,
-    source: source && typeof source === 'object' ? source : {},
+    source: { ...(source && typeof source === 'object' ? source : {}), ...(videoId ? { videoId } : {}) },
     config: sanitizeConfig(config),
     published: false,
   };
@@ -61,13 +66,23 @@ export async function updatePage(client, id, patch = {}) {
   if ('published' in patch) row.published = !!patch.published;
   const { data, error } = await client.from('landing_pages').update(row).eq('id', id).select(PAGE_COLUMNS).single();
   fail(error, 'Could not save the page');
+  // The page's video record follows the page: published and hidden with it, and refreshed when the page's video is replaced.
+  // Done here, not in the callers, so the editor's own Save / Publish buttons are covered too.
+  if ('published' in patch) await mirrorPublished(client, data, data.published);
+  if (row.video_url) await refreshPageVideo(client, data);
   return data;
 }
 
 export const setPagePublished = (client, id, published) => updatePage(client, id, { published });
 
-export async function listPages(client) {
-  const { data, error } = await client.from('landing_pages').select(PAGE_COLUMNS).order('updated_at', { ascending: false });
+/**
+ * The signed-in owner's pages. Filtered by owner, not left to row security alone: anyone may read a published page
+ * (that is what makes its public link work), so an unfiltered list would show everyone's published pages as "My pages".
+ */
+export async function listPages(client, ownerId) {
+  if (!ownerId) return [];
+  const { data, error } = await client.from('landing_pages').select(PAGE_COLUMNS).eq('clerk_user_id', ownerId)
+    .order('updated_at', { ascending: false });
   fail(error, 'Could not load your pages');
   return Array.isArray(data) ? data : [];
 }
@@ -144,7 +159,7 @@ const anonHeaders = (key, extra = {}) => ({ apikey: key, Authorization: `Bearer 
 export async function fetchPublicPage(id, { url, key, fetchImpl = fetch } = env()) {
   if (!PAGE_ID_RE.test(String(id || ''))) return null;
   if (!url || !key) throw new Error('Page service is not configured');
-  const res = await fetchImpl(`${url}/rest/v1/landing_pages?id=eq.${encodeURIComponent(id)}&published=eq.true&select=id,title,video_url,poster_url,duration,config,updated_at`, {
+  const res = await fetchImpl(`${url}/rest/v1/landing_pages?id=eq.${encodeURIComponent(id)}&published=eq.true&select=id,title,video_url,poster_url,duration,source,config,updated_at`, {
     headers: anonHeaders(key, { Accept: 'application/json' }),
   });
   if (!res.ok) throw new Error(`Could not load the page (HTTP ${res.status})`);
@@ -186,14 +201,14 @@ export async function recordPageEvent(pageId, { kind, contactId = null } = {}, {
 }
 
 /** Send a lead-form submission to the page owner (lead-capture edge function). */
-export async function submitPageLead({ pageId, contactId = null, data }, { url, key, fetchImpl = fetch } = env()) {
+export async function submitPageLead({ pageId, contactId = null, data, kind = 'lead-form' }, { url, key, fetchImpl = fetch } = env()) {
   if (!url || !key) return { stored: false, error: 'Lead service is not configured' };
   try {
     const res = await fetchImpl(`${url}/functions/v1/lead-capture`, {
       method: 'POST',
       headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({
-        pageId, contactId, kind: 'lead-form', data,
+        pageId, contactId, kind: safeLeadKind(kind), data,
         source: { page: globalThis.location?.href || null, userAgent: globalThis.navigator?.userAgent || null },
       }),
     });
@@ -202,4 +217,59 @@ export async function submitPageLead({ pageId, contactId = null, data }, { url, 
   } catch (err) {
     return { stored: false, error: err?.message || String(err) };
   }
+}
+
+// -------------------------------------------------------------------- form delivery settings (owner only)
+
+export async function loadFormSettings(client, pageId) {
+  const { data, error } = await client.from('landing_page_form_settings').select('settings').eq('page_id', pageId).maybeSingle();
+  if (error) throw error;
+  return sanitizeFormSettings(data?.settings);
+}
+
+export async function saveFormSettings(client, pageId, settings) {
+  const clean = sanitizeFormSettings(settings);
+  const { error } = await client.from('landing_page_form_settings')
+    .upsert({ page_id: pageId, settings: clean, updated_at: new Date().toISOString() }, { onConflict: 'page_id' });
+  if (error) throw error;
+  return clean;
+}
+
+// -------------------------------------------------------------------- heat maps
+
+/** Best-effort heat samples from the public page (record_page_heat); a failed send is dropped. */
+export async function recordPageHeat(pageId, { session, events, contactId = null } = {}, { url, key, fetchImpl = fetch } = env()) {
+  if (!url || !key || !Array.isArray(events) || !events.length || !/^[A-Za-z0-9_-]{8,40}$/.test(String(session || ''))) return;
+  try {
+    await fetchImpl(`${url}/rest/v1/rpc/record_page_heat`, {
+      method: 'POST',
+      keepalive: true,
+      headers: anonHeaders(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({
+        p_page_id: pageId, p_session: String(session), p_events: events.slice(0, 40),
+        p_contact_id: contactId && /^[A-Za-z0-9_-]{1,80}$/.test(String(contactId)) ? String(contactId) : null,
+      }),
+    });
+  } catch { /* analytics is best-effort */ }
+}
+
+const rpcRows = async (client, name, args) => {
+  const { data, error } = await client.rpc(name, args);
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+/** Everything behind the page's heat maps; rows below 3 sessions are never returned by the database. */
+export async function fetchPageHeat(client, pageId, { from, to, viewport = 'all' } = {}) {
+  const range = { ...(from ? { p_from: from } : {}), ...(to ? { p_to: to } : {}), p_viewport: viewport === 'all' ? null : viewport };
+  const [clicks, scroll, watch, contacts] = await Promise.all([
+    rpcRows(client, 'page_heat_clicks', { p_page_id: pageId, ...range }),
+    rpcRows(client, 'page_heat_scroll', { p_page_id: pageId, ...range }),
+    rpcRows(client, 'page_heat_watch', { p_page_id: pageId, ...range }),
+    rpcRows(client, 'page_heat_by_contact', { p_page_id: pageId }),
+  ]);
+  return {
+    clicks, scroll, watch,
+    contacts: contacts.map((r) => ({ contactId: r.contact_id, sessions: num(r.sessions), clicks: num(r.clicks), maxScroll: num(r.max_scroll), watchedSeconds: num(r.watched_seconds), lastSeen: r.last_seen || null })),
+  };
 }

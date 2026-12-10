@@ -171,7 +171,10 @@ export function OverlaySettingsPanel({ overlay, duration, onUpdate, onRemove, on
   return (
     <aside className="clip-properties-panel addon-panel">
       <div className="clip-properties-panel__header">
-        <span className="clip-properties-panel__title cg-title-ellipsis">{overlay.name} overlay</span>
+        <span
+          className="clip-properties-panel__title cg-title-ellipsis"
+          data-help={overlay.type === 'overlay-lower-third' ? 'lower thirds settings' : overlay.type === 'lead-form' ? 'lead generator settings' : overlay.type === 'list-builder' ? 'list builder settings' : undefined}
+        >{overlay.name} overlay</span>
         <span style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
           <button type="button" className="cg-btn cg-btn--sm" onClick={onRemove}>Delete</button>
           <button type="button" className="cg-btn cg-btn--sm" onClick={onClose} aria-label="Close">✕</button>

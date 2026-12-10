@@ -148,7 +148,7 @@ export const BRAND_TARGETS = {
   video: { label: 'Video Studio', route: 'video' },
   cinema: { label: 'Cinema Studio', route: 'cinema' },
   storyboard: { label: 'Storyboard Studio', route: 'storyboard' },
-  'video-agent': { label: 'Video Agent', route: 'video-agent' },
+  'video-agent': { label: 'Animation Agent', route: 'video-agent' },
 };
 
 const brandFacts = (brand) => {
@@ -158,26 +158,27 @@ const brandFacts = (brand) => {
 
 /**
  * The brief for one studio, built only from the kit. Video: the ad brief. Cinema: one hero shot.
- * Storyboard: a short scene outline. Video Agent: an on-brand motion-graphics brief (colors, fonts, logo, copy).
+ * Storyboard: a short scene outline. Animation Agent: an on-brand motion-graphics brief (colors, fonts, logo, copy).
  */
 export function buildBrandBrief(brand, target = 'video', options = {}) {
   const facts = brandFacts(brand);
   if (!facts) return null;
   const base = buildBrandAdPlan(brand, options);
   const { name } = facts;
-  const what = str(brand.productService) || str(brand.industry) || 'the business';
+  const what = str(brand.productService) || str(brand.industry);
+  const withWhat = what ? `, ${what}` : '';
   const colors = uniq([...(brand.primaryColors || []), ...(brand.secondaryColors || [])]).slice(0, 4);
   const tone = brand.toneOfVoice?.length ? ` The feeling is ${brand.toneOfVoice.join(', ')}.` : '';
   const offer = str(brand.offer) || str(brand.keyMessages?.[0]);
   const cta = str(brand.callToAction) || (brand.website ? `Visit ${hostOf(brand.website)}` : '');
   if (target === 'cinema') {
-    return { ...base, prompt: `A cinematic hero shot for ${name}, ${what}. Real camera, shallow depth of field, natural light, premium commercial look; the subject true to the supplied brand image.${colors.length ? ` Color palette inspired by ${colors.join(', ')}.` : ''}${tone}`, duration: undefined };
+    return { ...base, prompt: `A cinematic hero shot for ${name}${withWhat}. Real camera, shallow depth of field, natural light, premium commercial look; the subject true to the supplied brand image.${colors.length ? ` Color palette inspired by ${colors.join(', ')}.` : ''}${tone}`, duration: undefined };
   }
   if (target === 'storyboard') {
     const feature = (brand.offerings || []).slice(0, 2);
     const proof = str(brand.testimonials?.[0]);
     return { ...base, prompt: [
-      `A ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} promo for ${name} (${what}) in 5 scenes:`,
+      `A ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} promo for ${name}${what ? ` (${what})` : ''} in 5 scenes:`,
       `1) A hook that shows the problem or desire. 2) ${feature[0] ? `Show ${feature[0]}.` : 'Show the product or service in action.'} 3) ${feature[1] ? `Show ${feature[1]}.` : 'Show the result.'}`,
       proof ? `4) A customer moment: "${proof.slice(0, 120)}".` : '4) A happy customer moment.',
       `5) ${offer ? `${offer}. ` : ''}End on the logo and "${cta || name}".${tone}`,
@@ -185,7 +186,7 @@ export function buildBrandBrief(brand, target = 'video', options = {}) {
   }
   if (target === 'video-agent') {
     return { ...base, prompt: [
-      `Create a ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} animated promo for ${name} (${what}).`,
+      `Create a ${base.duration}-second ${base.aspectRatio === '9:16' ? 'vertical' : 'widescreen'} animated promo for ${name}${what ? ` (${what})` : ''}.`,
       colors.length && `Use exactly these brand colors: ${colors.join(', ')}.`,
       brand.fonts?.length && `Use ${brand.fonts.slice(0, 2).join(' and ')} for text.`,
       offer && `Headline: ${offer}.`,
@@ -196,7 +197,7 @@ export function buildBrandBrief(brand, target = 'video', options = {}) {
   return base;
 }
 
-/** Open a studio with the brand's brief filled in. The user still presses Generate (Video Agent starts writing at once). */
+/** Open a studio with the brand's brief filled in. The user still presses Generate (Animation Agent starts writing at once). */
 export function makeBrandProject(brand, target = 'video', options = {}) {
   const dest = BRAND_TARGETS[target];
   const plan = dest && buildBrandBrief(brand, target, options);
@@ -221,6 +222,19 @@ export const makeBrandAd = (brand, options = {}) => makeBrandProject(brand, 'vid
 const unionList = (a, b, max) => [...new Set([...(a || []), ...(b || [])].filter(Boolean))].slice(0, max);
 
 /** Pure: fold a deep-scan profile (from /api/brand-kit) into a brand record. Empty results never wipe what is there. */
+/** Public details the site declares about itself (socials, phone, email, address); anything unsafe is dropped. */
+function cleanOrg(o) {
+  if (!o || typeof o !== 'object') return null;
+  const out = {
+    socials: (Array.isArray(o.socials) ? o.socials : []).map(httpUrl).filter(Boolean).slice(0, 8),
+    phone: str(o.phone).slice(0, 30),
+    email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(str(o.email)) ? str(o.email).slice(0, 80) : '',
+    address: str(o.address).slice(0, 160),
+    foundedYear: /^\d{4}$/.test(str(o.foundedYear)) ? str(o.foundedYear) : '',
+  };
+  return out.socials.length || out.phone || out.email || out.address || out.foundedYear ? out : null;
+}
+
 export function mergeBrandProfile(brand, profile) {
   if (!brand || !profile) return brand;
   const pick = (cur, next) => (Array.isArray(next) && next.length ? next : cur);
@@ -235,6 +249,8 @@ export function mergeBrandProfile(brand, profile) {
     siteImages: unionList(brand.siteImages, (profile.images || []).map(httpUrl), 40),
     scannedPages: Array.isArray(profile.pages) ? profile.pages.map((p) => ({ url: p.url, kind: p.kind })) : brand.scannedPages,
     inferredFields: Array.isArray(profile.inferred) ? profile.inferred : brand.inferredFields || [],
+    jsRendered: profile.jsRendered === true,
+    org: cleanOrg(profile.org) || brand.org,
     deepScannedAt: new Date().toISOString(),
   };
 }
@@ -260,7 +276,8 @@ export async function scanAndSaveBrandKit(kit, fetchImpl) {
   return putBrandKit(await enrichBrandKit(saved, fetchImpl));
 }
 
-const DEMO_KIND_TO_CATEGORY = { logo: 'logo', product: 'product', photo: 'person', brand: 'brand' };
+// A generic site photo is not known to show a person: file it with the place/brand images, not under people.
+const DEMO_KIND_TO_CATEGORY = { logo: 'logo', product: 'product', photo: 'brand', brand: 'brand' };
 
 /**
  * Pure: turn the free `/api/demo/discover` response into the research and asset lists `buildBrandKit` reads.

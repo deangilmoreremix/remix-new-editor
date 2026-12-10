@@ -3,6 +3,7 @@
 // the studio guides in src/data/askKb (v1 registry removed).
 
 export const STUDIO_INTENTS = {
+  'agentsdr': ['find sales leads and enrich them', 'run cold email, LinkedIn and WhatsApp outreach', 'manage replies and deals in an AI CRM', 'set up SmartAgentSDR', 'add leads from a CSV file'],
   'media-hub': ['download a video from a link', 'save just the audio from a video as mp3', 'download a whole youtube playlist', 'automatically download new videos from a channel', 'get a transcript of a video with who said what', 'make subtitles (srt) for a downloaded video'],
   'muapi-studio': ['try many different AI models in one place', 'compare two image models on the same prompt', 'use a model that has no page of its own', 'generate images, video and audio with my own MuAPI key', 'connect my MuAPI key to start generating', 'browse every model in the MuAPI catalog', 'compare many AI models in one place', 'see what a generation will cost before I run it', 'use my own MuAPI key', 'upload a reference image by dragging it in', 'run several versions at once', 'use a ready-made app like camera angles or face swap', 'generate a 3D model from a picture', 'find an earlier result and run it again'],
   'smartwarmupai': ['warm up my email inbox', 'connect my Gmail or Outlook mailbox for cold email', 'send a cold email sequence with follow-ups', 'see all my prospect replies in one inbox', 'check if my emails are landing in spam', 'automate what happens when a prospect books a meeting'],
@@ -41,6 +42,7 @@ export const STUDIO_INTENTS = {
   'video-agent': ['make a video just by describing it', 'create an animated explainer from a prompt', 'make motion graphics with text and shapes', 'preview my video then download an mp4', 'make a promo with animated text', 'make an animated intro or title video'],
   'motion-director': ['make a promo video from my website link', 'plan a product film from a brief', 'pick shot ideas for my video', 'chat with an AI to plan a video', 'edit the planned shots afterwards', 'turn my website into a promo film', 'add a customer landing page to a video', 'use a landing page in my video', 'capture a website for my film'],
   director: ['let AI edit my footage', 'cut my raw clips automatically', 'get an AI helper to direct my video', 'make a rough edit from lots of clips', 'ask AI to improve my edit', 'let AI pick the best parts of my footage'],
+  'video-analytics-retarget': ['see who watched my published video', 'check how much of my video people watched', 'turn on Retarget for my video', 'get an alert when a viewer is interested', 'find out which part of my video viewers replay', 'get a follow-up video suggestion from what people watched', 'get a video to publish with Retarget', 'what do I need before I publish a video', 'split my video into scenes for Retarget'],
   timeline: ['edit my video clips together', 'put video, music and voice on a timeline', 'find a moment in my video', 'get an AI rough cut', 'ask questions about my video project', 'export my finished video', 'trim and arrange clips'],
   workbench: ['chain several AI steps together', 'build a workflow of generations', 'connect an image step to a video step', 'reuse the same steps again and again', 'ask AI to change my workflow', 'build a repeatable multi-step pipeline'],
   viral: ['make a video for TikTok', 'make a short that could go viral', 'make social videos quickly', 'generate a short-form video for Reels', 'make attention-grabbing shorts', 'make a quick vertical video from an idea'],
@@ -75,6 +77,7 @@ export const TRACK_INTENTS = {
   '13-ai-tools-mastery': ['choose the right image model', 'choose the right video model', 'choose a voice or audio model', 'decide between API and local models'],
   '14-ai-freelancing-and-agency-business': ['price my AI services', 'write a client contract', 'find and close clients', 'grow from freelancer to agency', 'build a portfolio that sells'],
   '15-ai-agents-and-vibe-coding': ['understand what coding agents do', 'build a small tool I can sell', 'build apps by describing them', 'price and sell my tools'],
+  '16-studio-tours': ['see how the personalization modal works', 'watch a walkthrough of making a personalized video', 'turn a business website into a personalized video', 'learn the personalization steps in order'],
 };
 
 // Words people use interchangeably. Lowercase; multi-word entries are phrases.

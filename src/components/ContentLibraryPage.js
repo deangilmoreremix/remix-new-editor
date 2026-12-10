@@ -4,10 +4,11 @@ import { createSafeVideo, createSafeImage, safeSetText } from '../lib/security.j
 import { listContentLibrary, saveContentLibraryEntry, deleteFromContentLibrary } from '../lib/contentLibrary.js';
 import { showToast } from '../lib/loading.js';
 import { createStudioHeader } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 export function ContentLibraryPage() {
   const container = document.createElement('div');
-  container.className = 'w-full h-full flex flex-col bg-app-bg overflow-hidden';
+  container.className = 'studio-short-scroll w-full h-full flex flex-col bg-app-bg overflow-hidden';
 
   let activeFilter = 'all';
   let searchQuery = '';
@@ -54,6 +55,7 @@ export function ContentLibraryPage() {
     });
   };
   controls.appendChild(pexelsBtn);
+  controls.appendChild(createStudioVideoPagesButton({ studioId: 'content-library' }));
 
   topBar.appendChild(controls);
   container.appendChild(topBar);
@@ -70,6 +72,7 @@ export function ContentLibraryPage() {
   filters.forEach(f => {
     const btn = document.createElement('button');
     btn.className = 'px-4 py-2 rounded-full text-xs font-bold transition-all';
+    if (f === 'all') btn.dataset.tour = 'content-filters'; // guided tours (src/lib/tours)
     safeSetText(btn, f === 'pdfs' ? 'PDFs' : f.charAt(0).toUpperCase() + f.slice(1));
     btn.dataset.helpText = { all: 'Show every item in your library.', saved: 'Show only items you saved.', images: 'Show only images.', videos: 'Show only videos.', audio: 'Show only audio.', pdfs: 'Show only PDF files.' }[f];
     btn.onclick = () => { activeFilter = f; updateFilters(); renderGrid(); };
@@ -95,7 +98,7 @@ export function ContentLibraryPage() {
 
   // Grid area
   const gridArea = document.createElement('div');
-  gridArea.className = 'flex-1 overflow-y-auto px-4 md:px-8 pb-8';
+  gridArea.className = 'studio-short-body flex-1 overflow-y-auto px-4 md:px-8 pb-8';
   container.appendChild(gridArea);
 
   // Preview overlay

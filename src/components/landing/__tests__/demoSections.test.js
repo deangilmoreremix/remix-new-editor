@@ -1,9 +1,9 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { createDemoPlayer, tourFor, formatDuration } from '../common/demoPlayer.js';
+import { createDemoPlayer, tourFor, reelFor, formatDuration } from '../common/demoPlayer.js';
 import { ProductDemoSection } from '../sections/ProductDemoSection.jsx';
 import { PromoVideosSection } from '../sections/PromoVideosSection.jsx';
 import { StudioDemosSection } from '../sections/StudioDemosSection.jsx';
-import { StudioGuidesSection } from '../sections/StudioGuidesSection.jsx';
+import { FeaturesSection } from '../sections/FeaturesSection.jsx';
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
 
 afterEach(() => { document.body.innerHTML = ''; });
@@ -87,6 +87,28 @@ describe('landing demo sections', () => {
     expect(s.querySelector('[data-demo-player] video')).toBeNull();
   });
 
+  it('builds reel URLs and returns null for a studio with no reel', () => {
+    expect(reelFor('cinema-studio').mp4).toBe('/guide-reels/cinema-studio.mp4');
+    expect(reelFor('cinema-studio').poster).toBe('/guide-reels/cinema-studio.poster.webp');
+    expect(reelFor('smartagentsdr')).toBeNull();
+  });
+
+  it('Studio Demos plays the reel first and lets the visitor switch to the narrated tour', () => {
+    const s = StudioDemosSection();
+    const modeBox = s.querySelector('[data-demo-mode]');
+    expect(modeBox.hidden).toBe(false);
+    const btn = (m) => s.querySelector(`[data-demo-mode-btn="${m}"]`);
+    expect(btn('reel').getAttribute('aria-pressed')).toBe('true');
+    s.querySelector('[data-demo-player] button').click();
+    expect(s.querySelector('[data-demo-player] video').getAttribute('src')).toMatch(/^\/guide-reels\/.+\.mp4$/);
+    btn('tour').click();
+    expect(btn('tour').getAttribute('aria-pressed')).toBe('true');
+    s.querySelector('[data-demo-player] button').click();
+    const v = s.querySelector('[data-demo-player] video');
+    expect(v.getAttribute('src')).toMatch(/\/tour\.mp4$/);
+    expect(v.querySelector('track[kind="captions"]')).not.toBeNull();
+  });
+
   it('Studio Demos makes every tour reachable through the All and category tabs', () => {
     const s = StudioDemosSection();
     const total = Object.keys(GUIDE_VIDEOS.studios).length;
@@ -105,10 +127,19 @@ describe('landing demo sections', () => {
     expect(s.querySelector('[data-demo-guide]').getAttribute('href')).toBe(`/studios/${last.getAttribute('data-demo-slug')}/`);
   });
 
-  it('Studio Guides keeps every link and adds tour lengths', () => {
-    const s = StudioGuidesSection();
+  it('Features section keeps every studio guide link and shows tour lengths', () => {
+    const s = FeaturesSection();
+    expect(s.querySelector('#features-heading').textContent).toMatch(/60\+ AI Features/);
     expect(s.querySelectorAll('a[href^="/studios/"]').length).toBeGreaterThan(40);
-    expect(s.textContent).toMatch(/▶ \d+:\d\d tour/);
-    expect(s.textContent).toMatch(/Browse all studio guides/);
+    expect(s.textContent).toMatch(/▶\s*\d+:\d\d/);
+    expect(s.textContent).toMatch(/Browse all \d+ guides/);
+  });
+
+  it('Features cards are never left hidden: the hidden state is only armed with a reveal observer', () => {
+    const s = FeaturesSection();
+    const cards = Array.from(s.querySelectorAll('.fg-card'));
+    expect(cards.length).toBe(7);
+    // jsdom has no IntersectionObserver, so nothing may be left in the hidden state.
+    expect(cards.some((c) => c.classList.contains('fg-pending'))).toBe(false);
   });
 });

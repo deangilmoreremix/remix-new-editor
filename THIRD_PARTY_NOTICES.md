@@ -16,6 +16,14 @@ BG0's own documentation lists additional third-party components (for example HEI
 other BG0 packages. Version 0.1.1 of `@bg0/browser` does not include them; if a later version is adopted,
 re-check its notices and keep any required attribution and distribution terms.
 
+## AgentSDR (shown in the app as SmartAgentSDR)
+
+`apps/agentsdr/` contains AgentSDR from https://github.com/Kandid-ai/AgentSDR, licensed under the MIT License (copy in `apps/agentsdr/LICENSE`). See `apps/agentsdr/UPSTREAM.md`.
+
+## Beam (backend hosting)
+
+The Director backend (`apps/director/beam/`) and AgentSDR (`apps/agentsdr/beam/`) run as Beam Pods — serverless containers on https://beam.cloud. Beam is a proprietary platform; its use is governed by Beam's Terms of Service. The container images are built from each app's `beam/Dockerfile` and deployed with `beam deploy <app.py>:pod`.
+
 ## Warmbly dashboard
 
 `apps/warmbly-web/` contains the dashboard from https://github.com/warmbly/warmbly, licensed under the Apache License 2.0 (copy in `apps/warmbly-web/LICENSE`). See `apps/warmbly-web/UPSTREAM.md` for the source commit and the local changes.
@@ -41,3 +49,14 @@ re-check its notices and keep any required attribution and distribution terms.
   Media tools > Local AI (name, size, licence and source URL are shown there). Verified licences: Whisper (Apache-2.0 on the model card of
   `openai/whisper-*`), CLIP ViT-B/32 (`Xenova/clip-vit-base-patch32`, MIT), SmolVLM-256M-Instruct (Apache-2.0). FreeCut's LFM2.5-VL captioner
   (LFM Open License v1.0, revenue-limited commercial use) is listed but disabled. Details: `docs/stage-11/PORT_I1_REPORT.md`.
+
+## Email provider merge-tag list (Email tab / Share panel)
+
+Providers marked "More providers (not checked)" in the email picker were imported from the provider list in
+`lib/constants/campaigns/email-providers.js` of the upstream editor, <https://github.com/strategic-limited/remix-new-editor>
+(author "Digital Strategies"; its `package.json` declares the ISC license, and the repository has no LICENSE file).
+Only provider names and merge-tag syntax (opening/closing characters and the first name / last name / email fields) were
+used. These entries have not been checked against the vendors' own documentation. The providers marked as checked were
+written from vendor documentation instead.
+
+The ISC license requires this notice to be kept with copies of the covered material.

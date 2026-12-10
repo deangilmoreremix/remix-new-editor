@@ -1,5 +1,5 @@
 import { muapi } from '../lib/muapi.js';
-import { saveGeneration, confirmDeleteGeneration } from '../lib/generationHistory.js';
+import { saveGeneration, confirmDeleteGeneration, readStudioHistory, refillStudioHistory } from '../lib/generationHistory.js';
 import { createPendingJobTracker, resumePendingJobs } from '../lib/pendingJobs.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
@@ -38,6 +38,7 @@ import { resolveTemplate, loadTemplatePrompt } from '../lib/showcaseTemplateReso
 import { getAcademyCreateTarget } from '../data/academyStudioAdapters.js';
 import { downloadMedia } from '../lib/resultActions/download.js';
 import { createResultBar } from './studio/resultBar.js';
+import { upgradeResultVideo, releaseResultViewer } from './studio/resultViewer.js';
 import { openPromptGallery } from '../lib/promptGalleryIntegration.js';
 import { openRecipeModal } from '../lib/recipeIntegration.js';
 import { getCharacterReference, saveCharacterReference } from '../lib/characterConsistency.js';
@@ -110,8 +111,6 @@ export function VideoStudio() {
     // Style presets
     let selectedStyle = 'None';
 
-    // Guidance scale / CFG
-    let guidanceScale = 7.5;
 
     // Read gallery / deep-link params and apply them as studio defaults.
     // This lets "Create This Style" from ExampleGallery pre-fill the studio.
@@ -191,7 +190,8 @@ export function VideoStudio() {
     bar.className = 'w-full bg-card-bg/90 backdrop-blur-xl border border-white/10 rounded-[1.5rem] md:rounded-[2.5rem] p-3 md:p-5 flex flex-col gap-3 md:gap-5 shadow-3xl';
 
     const topRow = document.createElement('div');
-    topRow.className = 'flex items-start gap-5 px-2';
+    // Phones and tablets: let the attachment buttons wrap and give the prompt its own full-width line; xl (1280px) and up stay one row; at 1024px the row is too wide for one line.
+    topRow.className = 'flex flex-wrap xl:flex-nowrap items-start gap-3 xl:gap-5 px-2';
 
     // --- Image Upload Picker (Image-to-Video) ---
     // Video-to-video models that also take a character image (Motion transfer).
@@ -244,6 +244,9 @@ export function VideoStudio() {
       browsePexelsImages({
         title: 'Select Reference Image for Video',
         studioName: 'Video Studio',
+        button: pexelsImageBtn,
+        attribution: 'pexels-video-image-attribution',
+        onRemove: () => picker.clear(),
         onSelect: (asset) => {
           uploadedImageUrl = asset.src?.large || asset.url || asset.original;
           if (v2vMode) {
@@ -516,6 +519,9 @@ export function VideoStudio() {
       browsePexelsVideos({
         title: 'Select Source Video',
         studioName: 'Video Studio',
+        button: pexelsVideoBtn,
+        attribution: 'pexels-video-video-attribution',
+        onRemove: () => clearVideoUpload(),
         onSelect: (asset) => {
           uploadedVideoUrl = asset.video_files?.[0]?.link || asset.url || asset.original;
           if (imageMode) {
@@ -557,7 +563,7 @@ export function VideoStudio() {
     textarea.setAttribute('data-studio-prompt', '');
     textarea.id = 'v-v-prompt-textarea';
     textarea.placeholder = 'Describe the video you want to create';
-    textarea.className = 'flex-1 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
+    textarea.className = 'flex-1 min-w-0 basis-full xl:basis-0 bg-transparent border-none text-white text-base md:text-xl placeholder:text-muted focus:outline-none resize-none pt-2.5 leading-relaxed min-h-[40px] max-h-[150px] md:max-h-[250px] overflow-y-auto custom-scrollbar';
     textarea.rows = 1;
     textarea.setAttribute('aria-label', 'Video prompt');
     textarea.oninput = () => {
@@ -896,6 +902,7 @@ export function VideoStudio() {
           generationHistory,
         });
       },
+      getResult: () => { const el = document.querySelector('#v-result-video'); return el ? (el.currentSrc || el.src || '') : ''; },
       getProject: () => ({}),
       getPersonalizableFields: () => {
         const textarea = document.getElementById('v-v-prompt-textarea');
@@ -1125,13 +1132,6 @@ generateBtn.type = 'button';
                     <input id="v-camera-speed-slider" type="range" min="1" max="10" value="${cameraSpeed}" class="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary">
                 </div>
 
-                <div class="flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
-                        <label class="text-xs font-medium text-white/70">Guidance Scale</label>
-                        <span id="v-guidance-value" class="text-xs font-bold text-primary">${guidanceScale}</span>
-                    </div>
-                    <input id="v-guidance-slider" type="range" min="1" max="20" step="0.5" value="${guidanceScale}" class="w-full h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-primary">
-                </div>
 
                 <div class="flex flex-col gap-2">
                     <label class="text-xs font-medium text-white/70">Style Preset</label>
@@ -1171,15 +1171,6 @@ generateBtn.type = 'button';
         };
     }
 
-    // Guidance scale slider
-    const vGuidanceSlider = motionStylePanel.querySelector('#v-guidance-slider');
-    const vGuidanceValue = motionStylePanel.querySelector('#v-guidance-value');
-    if (vGuidanceSlider && vGuidanceValue) {
-        vGuidanceSlider.oninput = (e) => {
-            guidanceScale = parseFloat(e.target.value);
-            vGuidanceValue.textContent = guidanceScale;
-        };
-    }
 
     // Style preset buttons
     const vStylePresetBtns = motionStylePanel.querySelectorAll('.v-style-preset-btn');
@@ -1571,7 +1562,11 @@ generateBtn.type = 'button';
     const videoContainer = document.createElement('div');
     videoContainer.className = 'relative group';
 
-    const resultVideo = document.createElement('video');
+    // `plainVideo` is the studio's own element; `resultVideo` is whichever element shows the result (the shared viewer's <video>
+    // once it is up, the plain one if the viewer cannot start), so the caption, Render and scrubber code below keeps working.
+    const plainVideo = document.createElement('video');
+    let resultVideo = plainVideo;
+    let resultViewerHandle = null;
     resultVideo.className = 'max-h-[60vh] max-w-[80vw] rounded-3xl shadow-3xl border border-white/10 interactive-glow object-contain';
     resultVideo.controls = true;
     resultVideo.loop = true;
@@ -1698,6 +1693,14 @@ generateBtn.type = 'button';
         extendBtn.classList.toggle('hidden', continuationTargets.length === 0);
         extendBtn.textContent = continuationTargets.length === 1 ? `↗ ${continuationLabel(continuationTargets[0])}` : '↗ Extend / 4K';
 
+        // The finished video plays in the shared viewer (its own seek bar and frame stepping replace the plain scrubber).
+        releaseResultViewer(resultViewerHandle);
+        resultViewerHandle = null;
+        if (plainVideo.parentNode !== videoContainer) { videoContainer.querySelectorAll('.video-studio-result-viewer').forEach((h) => h.remove()); videoContainer.insertBefore(plainVideo, videoContainer.firstChild); }
+        resultVideo = plainVideo;
+        scrubberRow.classList.remove('hidden');
+        resultViewerHandle = upgradeResultVideo(plainVideo, { url: videoUrl, label: 'Generated video', holderClass: 'video-studio-result-viewer' });
+        if (resultViewerHandle) { resultVideo = resultViewerHandle.media; scrubberRow.classList.add('hidden'); }
         resultVideo.onloadeddata = () => {
             if (token !== canvasLoadToken) return;
             canvas.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-10', 'scale-95');
@@ -1706,7 +1709,7 @@ generateBtn.type = 'button';
             canvasControls.classList.remove('opacity-0');
             canvasControls.classList.add('opacity-100');
         };
-        resultVideo.src = videoUrl; // after onloadeddata is attached (load-token guard)
+        if (!resultViewerHandle) resultVideo.src = videoUrl; // after onloadeddata is attached (load-token guard); the viewer already set it
         captionSourceUrl = videoUrl;
         const shownEntry = generationHistory.find((e) => e.url === videoUrl);
         resultBar.setUrl(videoUrl, {
@@ -1808,14 +1811,21 @@ generateBtn.type = 'button';
     };
 
     // --- Load history from localStorage ---
+    const showSavedHistory = (saved) => {
+        if (!saved.length) return;
+        // Saved entries keep aspect_ratio / duration under parameters; Open in Render reads them at the top level.
+        saved.forEach(e => generationHistory.push({ ...e, aspect_ratio: e.aspect_ratio ?? e.parameters?.aspect_ratio, duration: e.duration ?? e.parameters?.duration }));
+        historySidebar.classList.remove('translate-x-full', 'opacity-0');
+        historySidebar.classList.add('translate-x-0', 'opacity-100');
+        renderHistory();
+    };
     try {
-        const saved = JSON.parse(localStorage.getItem('video_history') || '[]');
-        if (saved.length > 0) {
-            saved.forEach(e => generationHistory.push(e));
-            historySidebar.classList.remove('translate-x-full', 'opacity-0');
-            historySidebar.classList.add('translate-x-0', 'opacity-100');
-            renderHistory();
-        }
+        // Only this person's list: another account's is cleared, and signed out an account's list is not shown.
+        const saved = readStudioHistory('video_history');
+        if (saved.length > 0) showSavedHistory(saved);
+        // Empty in this browser (another browser, or another account used it): show the signed-in account's results.
+        else refillStudioHistory('video_history')
+            .then((list) => { if (list && !generationHistory.length) showSavedHistory(list); }).catch(() => {});
     } catch (e) { /* ignore */ }
 
     // --- Button Handlers ---
@@ -1979,7 +1989,7 @@ generateBtn.type = 'button';
             const intensity = motionStrength <= 30 ? 'subtle' : motionStrength <= 70 ? 'moderate' : 'intense';
             motionModifiers.push(`${intensity} motion intensity (${motionStrength}%)`);
         }
-        if (cameraSpeed > 0 && cameraMovement !== 'Static') {
+        if (cameraSpeed !== 5) { // 5 is the default: only describe the speed when the user changed it
             const speedDesc = cameraSpeed <= 3 ? 'slow' : cameraSpeed <= 7 ? 'medium' : 'fast';
             motionModifiers.push(`${speedDesc} camera speed (${cameraSpeed}/10)`);
         }
@@ -2290,7 +2300,7 @@ generateBtn.type = 'button';
         },
     });
 
-    const galleryAssets = getAssetsForStudio('video');
+    const galleryAssets = getAssetsForStudio('video', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'video', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);
@@ -2337,6 +2347,8 @@ generateBtn.type = 'button';
     }
 
     container.cleanup = () => {
+      releaseResultViewer(resultViewerHandle); // the result viewer's listeners and mini-player must not outlive the studio
+      resultViewerHandle = null;
       window.removeEventListener('click', closeEnhanceMenu);
       if (_videoStudioOutsideClickHandler) {
         window.removeEventListener('click', _videoStudioOutsideClickHandler);

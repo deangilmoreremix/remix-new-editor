@@ -5,6 +5,7 @@ import { uploadFileToStorage } from './supabase.js';
 import { validateMuAPIUpload, uploadImageToMuAPI, uploadVideoToMuAPI, uploadFileToMuapi } from './muapiUpload.js';
 import { analytics } from './analytics.js';
 import { rateLimiter } from './services/RateLimiter.js';
+import { getVideoToolOptionDefinitions } from './videoToolCapabilities.js';
 import {
   validateEffectParams,
   validateEffectName,
@@ -43,6 +44,12 @@ function schemaForModel(modelInfo) {
       : base,
   };
 }
+
+// Second images some edit tools take next to the source: the outfit (Change
+// Dress), a mask (Remove Object), a logo (Add Watermark). Those models list no
+// such input, so they are forwarded by name whenever a studio provides them.
+// (The new face of Face Swap goes through the model's `swapField` instead.)
+const AUX_IMAGE_PARAMS = ['mask_image_url', 'garment_image_url', 'watermark_image_url'];
 
 async function acquireRateLimitToken() {
     try {
@@ -185,6 +192,30 @@ export class MuapiClient {
         const data = await response.json();
         const balance = Number(data?.balance ?? data?.data?.balance);
         return Number.isFinite(balance) ? balance : null;
+    }
+
+    /**
+     * Probes the stored key with the (free) balance call and says what happened:
+     * { status: 'valid', balance } | { status: 'invalid' } (401/403) | { status: 'unknown' } (network, server, odd reply)
+     * | { status: 'missing' }. Used by the onboarding "Test" so a typo is caught before the first generation.
+     */
+    async checkKey(signal) {
+        if (!this.apiKeyManager.getMuapiKey()) return { status: 'missing' };
+        try {
+            const response = await fetch(this.proxyUrl, {
+                method: 'POST',
+                headers: this._getMuapiHeaders(),
+                body: JSON.stringify({ endpoint: 'account/balance', params: {}, generationType: 'list', studioType: 'image' }),
+                signal,
+            });
+            if (response.status === 401 || response.status === 403) return { status: 'invalid' };
+            if (!response.ok) return { status: 'unknown' };
+            const data = await response.json();
+            const balance = Number(data?.balance ?? data?.data?.balance);
+            return Number.isFinite(balance) ? { status: 'valid', balance } : { status: 'unknown' };
+        } catch {
+            return { status: 'unknown' };
+        }
     }
 
     // ─── Calls ported from upstream Open-Generative-AI's muapi.js ────────────
@@ -878,6 +909,9 @@ export class MuapiClient {
             if (!modelInputKeys.has(key)) continue;
             if (value === undefined || value === null || value === '') continue;
             finalPayload[key] = value;
+        }
+        for (const key of AUX_IMAGE_PARAMS) {
+            if (typeof params[key] === 'string' && params[key]) finalPayload[key] = params[key];
         }
 
         mergeExtraParams(finalPayload, params.extraParams);
@@ -2043,6 +2077,9 @@ export class MuapiClient {
         const modelInputKeys = new Set(
             Object.keys(modelInfo?.inputs || {}).map(k => k.trim())
         );
+        // Options the video-tool capability table declares (e.g. translate's target `language`)
+        // are not always listed in the model's own `inputs`, so allow them too.
+        for (const def of getVideoToolOptionDefinitions(modelInfo)) modelInputKeys.add(def.key);
         const alreadyForwarded = new Set([
             'model', 'video_url', 'image_url', 'prompt', 'thumbnail_url', 'webhook_url',
             'native_audio', 'reference_images', 'reference_videos', 'reference_audios',

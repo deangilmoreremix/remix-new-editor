@@ -10,12 +10,104 @@
  */
 
 import { io } from 'socket.io-client';
+import { clerkAuthHeaders, hasPaidAccess, isUpgradeResponse, openUpgradePrompt } from './clerkEntitlements.js';
 
 const DIRECTOR_BASE = '/director-api'; // Vite proxy -> Director backend (localhost:8000 / Render)
-const DIRECTOR_SOCKET_URL =
+const DIRECTOR_SOCKET_URL_OVERRIDE =
   (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_DIRECTOR_SOCKET_URL) ||
   (typeof process !== 'undefined' && process.env && process.env.VITE_DIRECTOR_SOCKET_URL) ||
-  `${DIRECTOR_BASE}/chat`;
+  '';
+
+const NEEDS_PURCHASE = 'Director needs SmartVideo full access. Sign in with your SmartVideo account or upgrade to use it.';
+
+const IS_DEV = Boolean(typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV);
+
+// A scaled-to-zero Beam service takes about a minute to start; the proxy answers 503 {starting:true} meanwhile.
+const DIRECTOR_WAKE_MS = 90_000;
+const sleep = (ms, signal) => new Promise((resolve, reject) => {
+  const t = setTimeout(resolve, ms);
+  signal?.addEventListener?.('abort', () => { clearTimeout(t); reject(new Error('aborted')); }, { once: true });
+});
+
+/** Paid access as Clerk reports it right now: true/false once Clerk has loaded, null before (then the server decides). */
+function paidAccessNow() {
+  const clerk = globalThis.window?.Clerk;
+  return clerk?.loaded || clerk?.user ? hasPaidAccess(clerk) : null;
+}
+
+const upgradeResponse = (signedIn) => new Response(
+  JSON.stringify({ error: signedIn ? 'PAYMENT_REQUIRED' : 'SIGN_IN_REQUIRED', upgrade: true }),
+  { status: signedIn ? 403 : 401, headers: { 'content-type': 'application/json' } },
+);
+
+/**
+ * fetch through the proxy, waiting while the backend reports that it is starting. onWaking(true|false) drives a "starting" UI.
+ * A request with a body (an agent run) is not safe to send twice, so the backend is woken first with GET /health and the
+ * request itself is retried only when the proxy says it never reached the backend.
+ *
+ * Director is for buyers: every request carries the viewer's Clerk session token, and when the proxy answers 401/403
+ * { upgrade: true } (or Clerk already says this viewer has not bought) the upgrade screen opens via onUpgrade, which signs
+ * them in with their SmartVideo account and lets them buy. A non-buyer's action is answered here without waking the backend.
+ */
+export async function directorFetch(path, init = {}, {
+  signal, onWaking, wakeMs = DIRECTOR_WAKE_MS, fetchImpl = globalThis.fetch,
+  authHeaders = clerkAuthHeaders, paidNow = paidAccessNow, onUpgrade = () => openUpgradePrompt('Director'),
+} = {}) {
+  const until = Date.now() + wakeMs;
+  let waking = false;
+  const method = String(init.method || 'GET').toUpperCase();
+  const reads = ['GET', 'HEAD'].includes(method);
+  if (!reads && paidNow() === false) {
+    onUpgrade();
+    return upgradeResponse(!!globalThis.window?.Clerk?.user);
+  }
+  // Clerk session tokens last about a minute and the warm-up can take up to 90 s, so a fresh token is fetched for every
+  // send (after the warm-up, and again on each retry), never once up front.
+  const withAuth = async () => {
+    const headers = new Headers(init.headers || {});
+    if (!headers.has('authorization')) for (const [k, v] of Object.entries(await authHeaders())) headers.set(k, v);
+    return headers;
+  };
+  try {
+    if (!reads) {
+      // The warm-up carries the buyer's token too: the proxy answers a tokenless /health itself and never wakes Beam for it.
+      const warm = await directorFetch('/health', { method: 'GET', cache: 'no-store' }, {
+        signal, wakeMs, fetchImpl, authHeaders, paidNow, onUpgrade,
+        onWaking: (on) => { if (on && !waking) { waking = true; onWaking?.(true); } },
+      });
+      if (warm.status === 503) return warm; // still starting after wakeMs, or no address registered
+    }
+    for (;;) {
+      const res = await fetchImpl(`${DIRECTOR_BASE}${path}`, { ...init, headers: await withAuth(), signal });
+      if (await isUpgradeResponse(res)) { onUpgrade(); return res; }
+      if (res.status !== 503 || Date.now() >= until) return res;
+      const body = await res.clone().json().catch(() => ({}));
+      if (!body.starting) return res;
+      if (!waking) { waking = true; onWaking?.(true); }
+      const retryAfter = Number(res.headers.get('Retry-After')) || 5;
+      await sleep(Math.min(retryAfter * 1000, Math.max(0, until - Date.now())), signal);
+    }
+  } finally {
+    if (waking) onWaking?.(false);
+  }
+}
+
+/**
+ * Where the chat socket connects: an explicit VITE_DIRECTOR_SOCKET_URL (local development), else the proxy's /_endpoint.
+ * In production the proxy answers /_endpoint with 410: the backend only accepts requests signed by the Netlify gate,
+ * which a browser socket cannot be, so the socket path (invokeDirectorAgent, no production caller) is local-only.
+ */
+export async function resolveDirectorSocketUrl({ signal, fetchImpl, dev = IS_DEV } = {}) {
+  if (DIRECTOR_SOCKET_URL_OVERRIDE) return DIRECTOR_SOCKET_URL_OVERRIDE;
+  // Vite's dev proxy forwards /director-api (and its socket) straight to the local backend, which has no /_endpoint.
+  if (dev) return DIRECTOR_BASE;
+  const res = await directorFetch('/_endpoint', { method: 'GET', cache: 'no-store' }, { signal, fetchImpl });
+  if (res.status === 401 || res.status === 403) throw new Error(NEEDS_PURCHASE);
+  if (!res.ok) throw new Error(`Director is not available (${res.status})`);
+  const { url } = await res.json();
+  if (!url) throw new Error('Director address is not registered');
+  return url;
+}
 const DEFAULT_COLLECTION_ID = 'default';
 const AGENT_TIMEOUT_MS = 180000; // 3 min
 
@@ -78,15 +170,15 @@ export function normalizeDirectorResult(raw, agent) {
 async function postJson(path, body, { signal } = {}) {
   let res;
   try {
-    res = await fetch(`${DIRECTOR_BASE}${path}`, {
+    res = await directorFetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
-      signal,
-    });
+    }, { signal });
   } catch (err) {
     throw new Error(`Director request to ${path} failed: ${err.message}`);
   }
+  if (await isUpgradeResponse(res)) throw new Error(NEEDS_PURCHASE);
   if (!res.ok) {
     let detail = '';
     try {
@@ -101,10 +193,11 @@ async function postJson(path, body, { signal } = {}) {
 async function getJson(path, { signal } = {}) {
   let res;
   try {
-    res = await fetch(`${DIRECTOR_BASE}${path}`, { method: 'GET', signal });
+    res = await directorFetch(path, { method: 'GET' }, { signal });
   } catch (err) {
     throw new Error(`Director request to ${path} failed: ${err.message}`);
   }
+  if (await isUpgradeResponse(res)) throw new Error(NEEDS_PURCHASE);
   if (!res.ok) {
     throw new Error(`Director ${path} returned ${res.status}`);
   }
@@ -201,8 +294,10 @@ export function invokeDirectorAgent({
     ...params,
   };
 
-  return new Promise((resolve, reject) => {
-    const socket = io(DIRECTOR_SOCKET_URL, {
+  // The chat namespace is /chat on the backend's own address (Netlify functions cannot hold a websocket).
+  return resolveDirectorSocketUrl({ signal }).then((socketBase) => new Promise((resolve, reject) => {
+    const socketUrl = DIRECTOR_SOCKET_URL_OVERRIDE ? socketBase : `${socketBase.replace(/\/$/, '')}/chat`;
+    const socket = io(socketUrl, {
       transports: ['websocket', 'polling'],
       reconnection: false,
       timeout: 15000,
@@ -256,7 +351,7 @@ export function invokeDirectorAgent({
         finish(reject, new Error(`Director agent "${agent}" disconnected before completing`));
       }
     });
-  });
+  }));
 }
 
 /**

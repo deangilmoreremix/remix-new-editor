@@ -76,6 +76,11 @@ async function call(body, { fetchImpl = fetch, signal, keyManager = apiKeyManage
  * @returns {Promise<string>} audio URL from the provider
  */
 export async function generateAudio(kind, params, { fetchImpl, signal, pollMs = 3000, timeoutMs = 6 * 60_000, onProgress, keyManager = apiKeyManager } = {}) {
+  // Free local voice: runs in the browser, needs no key and calls no endpoint (localSpeech.js).
+  if (kind === 'tts' && params?.provider === 'local') {
+    const { generateLocalSpeech } = await import('./localSpeech.js');
+    return generateLocalSpeech(params, { signal });
+  }
   const missing = missingKeyMessage(kind, params, keyManager);
   if (missing) throw new Error(missing);
   const first = await call({ action: 'submit', kind, ...params }, { fetchImpl, signal, keyManager });

@@ -104,6 +104,7 @@ export function CharacterStudio() {
 
   const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const provider = selectedModel.provider || 'muapi';
@@ -209,6 +210,9 @@ const pexelsBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Character Studio',
+      button: pexelsBtn,
+      attribution: 'pexels-character-attribution',
+      onRemove: () => picker.clear(),
       onSelect: (asset) => {
         uploadedUrl = asset.src?.large || asset.url || asset.original;
         const attrContainer = document.getElementById('pexels-character-attribution');
@@ -526,7 +530,7 @@ const pexelsBtn = document.createElement('button');
   };
 
 
-    const galleryAssets = getAssetsForStudio('character');
+    const galleryAssets = getAssetsForStudio('character', { limit: Infinity });
     if (galleryAssets.length > 0) {
       const gallery = ExampleGallery({ studioId: 'character', assets: galleryAssets, maxCards: 28 });
       container.appendChild(gallery);

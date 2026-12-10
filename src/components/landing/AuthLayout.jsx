@@ -2,8 +2,11 @@
 // forgot password, reset password). Keeps the custom design consistent
 // across every authentication surface while each page owns its own form.
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { navigate } from '../../lib/router.js';
+import { createSmartVidLogo } from '../brand/SmartVidLogo.js';
+import { createHeroWallVideo } from './common/heroWallVideo.js';
+import { HISTORY_OWNER_KEY, HISTORY_UNSENT_PREFIX, keepOwedHistory } from '../../lib/accountHistory.js';
 
 // In-app nav handler used by every <a> in the auth header. We keep the
 // hrefs as `href="/<route>"` so the links remain valid and bookmarkable,
@@ -24,10 +27,48 @@ export function handleNavClick(e, route) {
 
 // The exact top navigation chrome used by SignInPage / SignUpPage, reused
 // here so the auth pages never drift in appearance.
+// The animated SmartVid logo (plays on load and again on hover). It goes first on the left of the header.
+export function AuthLogo() {
+  const hostRef = useRef(null);
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const logo = createSmartVidLogo({ href: '/', size: 32 });
+    host.appendChild(logo);
+    return () => { try { logo.remove(); } catch { /* already detached */ } };
+  }, []);
+  return <div ref={hostRef} className="shrink-0 flex items-center" />;
+}
+
+// The video-wall background (same as the landing page hero), behind the page content.
+// Put it first inside a `relative isolate` container.
+export function AuthWall() {
+  const hostRef = useRef(null);
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return undefined;
+    const wall = createHeroWallVideo();
+    host.appendChild(wall.el);
+    return () => {
+      wall.cleanup();
+      try { wall.el.remove(); } catch { /* already detached */ }
+    };
+  }, []);
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+      <div ref={hostRef} className="absolute inset-0" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_65%_60%_at_50%_42%,rgba(2,2,5,0.82),rgba(2,2,5,0.45)_75%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-b from-transparent to-[#020205]" />
+    </div>
+  );
+}
+
 export function AuthHeader() {
   return (
     <header className="sticky top-0 z-50 w-full h-16 backdrop-blur-md bg-[#0a0b0f] border-b border-white/10">
       <nav className="grid grid-cols-[1fr_auto_1fr] md:grid-cols-[auto_1fr_auto] pr-4 h-full items-center relative container">
+        <div className="shrink-0 flex items-center gap-3">
+          <AuthLogo />
         <a href="/" onClick={(e) => { e.preventDefault(); window.location.href = '/'; }} className="shrink-0 flex items-center gap-2 transition hover:text-[#22d3ee] active:opacity-60">
           <div className="w-10 h-10 rounded-xl flex items-center justify-center border border-cyan-400/30 bg-cyan-400/10" style={{ boxShadow: '0 0 16px rgba(56,189,248,0.12)' }}>
             <svg width="24" height="24" viewBox="0 0 80 80" fill="none">
@@ -37,6 +78,7 @@ export function AuthHeader() {
           </div>
           <span className="hidden md:block text-lg font-bold text-white">Timeline Editor</span>
         </a>
+        </div>
 
         <div className="hidden md:flex items-center gap-6">
           <a href="/explore" onClick={(e) => handleNavClick(e, 'explore')} className="py-1 px-3 text-[#e4e4e7] font-medium transition hover:text-[#22d3ee] text-sm">Explore</a>
@@ -206,9 +248,19 @@ export async function clearClerkSession({ reload = true } = {}) {
     const preserved = {};
     const preservedSession = {};
     try {
+      // A history list that belongs to an account (sv_history_owner, src/lib/accountHistory.js) is in that account's
+      // history: drop it, so the next person to sign in on this browser never gets it. What that account still has to
+      // upload is kept in its retry queue (moved there first if needed), which the reset keeps.
+      keepOwedHistory(localStorage);
+      const historyOwned = !!localStorage.getItem(HISTORY_OWNER_KEY);
       for (const key of preservedLocalKeys) {
+        if (key === 'muapi_history' && historyOwned) continue;
         const value = localStorage.getItem(key);
         if (value !== null) preserved[key] = value;
+      }
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(HISTORY_UNSENT_PREFIX)) preserved[key] = localStorage.getItem(key);
       }
     } catch {}
     try {
@@ -310,9 +362,10 @@ export function PasswordInput(props) {
 export function AuthPage({ title, subtitle, children }) {
   return (
     <div
-      className="auth-page min-h-screen bg-[#020205] flex flex-col"
+      className="auth-page relative isolate min-h-screen bg-[#020205] flex flex-col"
       lang={document.documentElement.lang || 'en'}
     >
+      <AuthWall />
       <AuthHeader />
       <AuthCard title={title} subtitle={subtitle}>
         {children}

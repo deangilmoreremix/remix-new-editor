@@ -49,6 +49,7 @@ const ICONS = {
   'content-library': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>',
   'studios/product-photo-studio': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
   'studios/fashion-studio': '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  agentsdr: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></svg>',
   smartwarmupai: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>',
   workbench: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="13" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/><line x1="7" y1="18" x2="7" y2="22"/><line x1="15" y1="18" x2="15" y2="22"/><path d="M10 7.5l4 2.5-4 2.5z" fill="currentColor"/></svg>',
    openthorn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>',
@@ -102,13 +103,14 @@ export const STUDIO_ROUTES = {
   videotools: { label: 'Video Tools', category: 'Video' },
   avatar: { label: 'Avatar Studio', category: 'Video' },
   audio: { label: 'Audio Studio', category: 'Video' },
-  'video-agent': { label: 'Video Agent', category: 'Agents' },
+  'video-agent': { label: 'Animation Agent', category: 'Agents' },
   zackd: { label: 'Zack D Studio', category: 'Agents' },
   'motion-director': { label: 'Motion Director', category: 'Agents' },
   director: { label: 'Director', category: 'Agents' },
   timeline: { label: 'Timeline Editor', category: 'Agents' },
   workbench: { label: 'Workbench', category: 'Agents' },
   smartwarmupai: { label: 'SmartWarmupAI', category: 'Agents' },
+  agentsdr: { label: 'SmartAgentSDR', category: 'Agents' },
   viral: { label: 'Smart Video Viral', category: 'Agents' },
   personalizer: { label: 'Personalizer', category: 'Agents' },
   // Features of other apps, not menu entries: reached from Video Outreach / Library (see NAV_ALIASES).
@@ -144,6 +146,7 @@ export const STUDIO_ROUTES = {
   'studios/product-photo-studio': { label: 'Product Photo Studio', category: 'Pages' },
   'studios/fashion-studio': { label: 'Fashion Studio', category: 'Pages' },
   openthorn: { label: 'Smart Website Builder', category: 'Pages' },
+  onboarding: { label: 'Onboarding', category: 'Pages' },
 };
 
 // Ordered category groups for the drawer. 'Generate', 'Pages' and 'Brand'
@@ -209,7 +212,7 @@ export const NAV_GROUPS = [
     { id: 'zackd', label: 'Zack D' },
   ] },
   { title: 'AI Agents', items: [
-    { id: 'video-agent', label: 'Video Agent' },
+    { id: 'video-agent', label: 'Animation Agent' },
     { id: 'motion-director', label: 'Motion Director' },
     { id: 'director', label: 'Director' },
   ] },
@@ -221,6 +224,7 @@ export const NAV_GROUPS = [
     { id: 'personalizer', label: 'Personalizer' },
     { id: 'outreach', label: 'Video Outreach' },
     { id: 'smartwarmupai', label: 'SmartWarmupAI' },
+    { id: 'agentsdr', label: 'SmartAgentSDR' },
     { id: 'website-builder', label: 'Website' },
   ] },
   { title: 'Utilities', items: [
@@ -269,6 +273,22 @@ export function getNavItemForRoute(route) {
   if (page.startsWith('smartwarmupai/')) return 'smartwarmupai';
   const id = NAV_ALIASES[page] || page;
   return NAV_GROUPS.some((g) => g.items.some((it) => it.id === id)) ? id : null;
+}
+
+// Menu entries that are hubs or reading pages, not working studios: they keep the banner and the app chrome.
+const FOCUS_EXCLUDED = new Set(['explore', 'apps', 'academy', 'templates', 'library', 'content-library', 'guide']);
+
+/**
+ * True when `page` is a working studio, which opens full screen (no banner, top bar or side menu).
+ * Nested routes (smartwarmupai/<view>) follow their menu entry; hubs, Library and Content do not.
+ */
+export function isFocusRoute(page) {
+  if (!page) return false;
+  const clean = String(page).replace(/^#?\/?/, '').split('?')[0];
+  // Old and nested routes: 'timeline-classic', 'motion-director/workbench' follow their studio.
+  const base = clean === 'timeline-classic' ? 'timeline' : clean;
+  const id = getNavItemForRoute(base) || getNavItemForRoute(base.split('/')[0]);
+  return !!id && !FOCUS_EXCLUDED.has(id);
 }
 
 export default STUDIO_ROUTES;

@@ -4,9 +4,8 @@
 //   node scripts/generate-template-video-library.mjs
 //
 // scripts/template-video-allowlist.json lists the {set, slug} pairs that were reviewed and found to
-// carry no logo / watermark / caption overlay. Remote clips (https://media.beatapi.io/...) are rewritten
-// to the same-origin /cdn/beatapi/... path only in --local mode (the CDN sends no CORS headers and the editor loads media with
-// crossOrigin="anonymous"); by default everything is hosted in the demo-template-videos bucket (public, CORS *).
+// carry no logo / watermark / caption overlay. Every clip is hosted in the demo-template-videos bucket (public, CORS *); the
+// third-party CDN (https://media.beatapi.io/...) is only the upload source and never appears in the library.
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
@@ -21,10 +20,9 @@ const SETS = {
 };
 // Hosting: clips and posters are served from the Supabase Storage bucket `demo-template-videos` (a public bucket dedicated to this
 // library inside a project shared by many apps; layout clips/<set>/<slug>.<ext>, posters/<set>/<slug>.<ext>, see
-// scripts/upload-template-videos.mjs). Override with --base-url=<url> / TEMPLATE_VIDEO_BASE_URL, or pass --local to point at the repo's
-// /media files and the same-origin /cdn/beatapi proxy instead (development fallback).
+// scripts/upload-template-videos.mjs). Override with --base-url=<url> / TEMPLATE_VIDEO_BASE_URL.
 const DEFAULT_BASE_URL = 'https://bzxohkrxcwodllketcpz.supabase.co/storage/v1/object/public/demo-template-videos';
-const baseUrl = process.argv.includes('--local') ? '' : (process.argv.find((a) => a.startsWith('--base-url='))?.slice(11) ?? process.env.TEMPLATE_VIDEO_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/$/, '');
+const baseUrl = (process.argv.find((a) => a.startsWith('--base-url='))?.slice(11) ?? process.env.TEMPLATE_VIDEO_BASE_URL ?? DEFAULT_BASE_URL).replace(/\/$/, '');
 const extOf = (u) => (u.match(/\.[a-z0-9]+$/i) || [''])[0];
 const CDN = 'https://media.beatapi.io/';
 const PROXY = '/cdn/beatapi/';
@@ -113,7 +111,6 @@ const GROUP_OF = {
 const groupOf = (category, subcategory) => GROUP_OF[`${category}/${subcategory}`] ?? 'More';
 
 // Hosting: the 184 hand-reviewed clips (and every CDN clip) are in the bucket; clips already in this repo under /media keep their local path.
-const isCdn = (u) => typeof u === 'string' && u.startsWith(CDN);
 const usableLocalPoster = (p) => typeof p === 'string' && p.startsWith('/media/') && existsSync(resolve(root, 'public' + p)) && statSync(resolve(root, 'public' + p)).size > 500;
 
 const allowIds = allow.map(({ set, slug }) => `${set}:${slug}`);
@@ -215,7 +212,7 @@ console.log(`wrote ${rows.length} clips (${JSON.stringify(bc)}), ${rows.filter((
 
 // catalog.json: the machine-readable index of the hosted library, uploaded to the bucket root (scripts/upload-template-videos.mjs) so
 // another app, or a Claude without this repo, can discover the templates by name, category and branding from one public URL. Only written
-// for the hosted form (not --local) and without a timestamp, so regenerating does not create noise.
+// for the hosted form and without a timestamp, so regenerating does not create noise.
 if (baseUrl) {
   const catalog = {
     name: 'Demo template videos',

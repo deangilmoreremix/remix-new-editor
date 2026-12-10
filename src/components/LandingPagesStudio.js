@@ -16,6 +16,7 @@ import { AFTER_SUBMIT_OPTIONS } from '../lib/landingPages/afterSubmit.js';
 import { contactLabel } from '../lib/landingPages/csv.js';
 import { sampleSections } from '../lib/landingPages/sampleContent.js';
 import { ownPages } from '../lib/outreach/landingPage.js';
+import { pageVideoId, linkExistingPage } from '../lib/landingPages/retargetLink.js';
 import { createAiRewritePanel } from '../lib/landingPages/aiRewritePanel.js';
 import {
   listPages, updatePage, deletePage, pageUrl, embedCode, fetchPageStats, listContacts,
@@ -99,7 +100,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     inner.replaceChildren(el('p', 'text-sm text-secondary', 'Loading your pages…'));
     try {
       // A Video Outreach campaign's page belongs to that video (edited in Video Outreach), so it is not listed here.
-      state.pages = ownPages(await listPages(await ownerClient()));
+      state.pages = ownPages(await listPages(await ownerClient(), getClerkUserId()));
     } catch (err) {
       inner.replaceChildren(el('p', 'text-sm text-red-300', err.message || 'Could not load your pages.'));
       return;
@@ -113,6 +114,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     );
     const newBtn = el('button', BTN_PRIMARY, '+ New page');
     newBtn.type = 'button';
+    newBtn.dataset.tour = 'new-page'; // guided tours (src/lib/tours)
     // Pages are made from a video: the shared picker lets you upload one, pick one you made, or paste a link.
     newBtn.addEventListener('click', async () => {
       const { openLandingPagePicker } = await import('../lib/landingPages/pickerModal.js');
@@ -186,7 +188,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     const tabs = el('div', 'flex gap-1 border-b border-white/10');
     const body = el('div', '');
     const tabBtns = {};
-    const TAB_LABELS = { design: 'Design', contacts: 'Contacts', analytics: 'Analytics' };
+    const TAB_LABELS = { design: 'Design', contacts: 'Contacts', leads: 'Leads', analytics: 'Analytics' };
     Object.keys(TAB_LABELS).forEach((id) => {
       const b = el('button', 'px-4 py-2 text-sm font-bold border-b-2 -mb-px', TAB_LABELS[id]);
       b.type = 'button';
@@ -196,9 +198,29 @@ export function LandingPagesStudio({ embedded = false } = {}) {
     });
 
     const shareRow = el('div', 'flex flex-wrap items-center gap-2 text-xs text-secondary');
+    // Retarget for this page's video: on, or a button to turn it on for a page made before it was linked.
+    const retargetEl = () => {
+      if (current.source?.kind === 'outreach' || /\.(png|jpe?g|webp|gif|avif)(?:[?#]|$)/i.test(String(current.video_url || ''))) return null;
+      if (pageVideoId(current)) return el('span', 'text-xs text-secondary', '↻ Retarget is on for this page\u2019s video');
+      const b = el('button', BTN, '↻ Turn on Retarget');
+      b.type = 'button';
+      b.title = 'Track plays of this page\u2019s video in Analytics and get follow-up suggestions';
+      b.addEventListener('click', async () => {
+        b.disabled = true; b.textContent = 'Setting up…';
+        try {
+          current = { ...current, ...(await linkExistingPage(await ownerClient(), current)) };
+          showToast('Retarget is on for this page\u2019s video', 'success', 3500);
+        } catch (err) {
+          showToast(err.message || 'Could not turn on Retarget', 'error', 4500);
+        }
+        drawShare();
+      });
+      return b;
+    };
     const drawShare = () => {
       shareRow.replaceChildren();
-      if (!current.published) { shareRow.textContent = 'Draft: only you can see it. Publish to get a shareable link.'; return; }
+      const rt = retargetEl();
+      if (!current.published) { shareRow.textContent = 'Draft: only you can see it. Publish to get a shareable link.'; if (rt) shareRow.append(rt); return; }
       const url = pageUrl(current.id);
       const a = el('a', 'text-primary hover:underline break-all', url);
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
@@ -208,6 +230,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       copyBtn.addEventListener('click', () => copy(url, 'Link'));
       embedBtn.addEventListener('click', () => copy(embedCode(current.id), 'Embed code'));
       shareRow.append(a, copyBtn, embedBtn);
+      if (rt) shareRow.append(rt);
     };
 
     const markDirty = () => { dirty = true; dirtyTag.textContent = 'Unsaved changes'; };
@@ -225,6 +248,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
         dirtyTag.textContent = newer ? 'Unsaved changes' : 'Saved';
         publishBtn.textContent = current.published ? 'Unpublish' : 'Publish';
         drawShare();
+        if (current.published) { try { window.dispatchEvent(new CustomEvent('landing:published', { detail: { id: current.id } })); } catch { /* never block a save */ } }
       } catch (err) {
         showToast(err.message || 'Could not save', 'error', 4000);
       } finally {
@@ -862,6 +886,7 @@ export function LandingPagesStudio({ embedded = false } = {}) {
           });
           box.replaceChildren(grid);
           if (!current.published) box.appendChild(el('p', 'text-xs text-secondary', 'Publish the page to start collecting views.'));
+          import('./landingPages/heatPanel.js').then(({ heatPanel }) => box.appendChild(heatPanel({ page: current, getClient: ownerClient }))).catch(() => { /* heat maps are optional */ });
         } catch (err) {
           box.replaceChildren(el('p', 'text-sm text-red-300', err.message || 'Could not load analytics.'));
         }
@@ -878,7 +903,17 @@ export function LandingPagesStudio({ embedded = false } = {}) {
       });
       if (tab === 'design') body.replaceChildren(designTab());
       else if (tab === 'analytics') body.replaceChildren(analyticsTab());
+      else if (tab === 'leads') body.replaceChildren(leadsTab());
       else body.replaceChildren(contactsTab());
+    }
+
+    function leadsTab() {
+      const holder = el('div');
+      holder.appendChild(el('p', 'text-sm text-secondary', 'Loading…'));
+      import('./landingPages/leadsPanel.js').then(({ leadsPanel }) => {
+        holder.replaceChildren(leadsPanel({ page: current, getClient: ownerClient, toast: showToast }));
+      }).catch((err) => holder.replaceChildren(el('p', 'text-sm text-red-300', err?.message || 'Could not load leads.')));
+      return holder;
     }
 
     function contactsTab() {

@@ -17,6 +17,9 @@ describe('interest mapping', () => {
     expect(map[0].interest).toEqual({ type: 'service', label: 'Roof repair' });
     expect(map[1].interest).toBeNull();
     expect(seedInterestMap({ timelineSeconds: 10, tracks: [] })).toEqual([]);
+    // no scenes to read: the sections the owner typed in are kept
+    expect(seedInterestMap({ timelineSeconds: 100, tracks: [] }, [{ id: 'm0', title: 'Intro', start: 0, end: 40, interest: { type: 'topic', label: 'Intro' } }]))
+      .toEqual([{ id: 'm0', title: 'Intro', start: 0, end: 40, interest: { type: 'topic', label: 'Intro' }, clipIds: [] }]);
   });
   it('cleans owner input (types, labels, lengths) and drops unmapped/invalid rows from what is saved', async () => {
     const cleaned = cleanInterestMap([
@@ -35,7 +38,7 @@ describe('interest mapping', () => {
   });
   it('cleans notification preferences', () => {
     expect(cleanPreferences({ enabled_types: ['new_lead', 'hack'], in_app: 1, email: 1, digest_frequency: 'hourly', interest_threshold: '9999', quiet_hours: { start: '22:00', end: 'x' } }))
-      .toEqual({ enabled_types: ['new_lead'], in_app: true, email: true, digest_frequency: 'daily', interest_threshold: 500, quiet_hours: null, push: false, push_types: ['new_lead'] });
+      .toEqual({ enabled_types: ['new_lead'], in_app: true, email: true, digest_frequency: 'daily', interest_threshold: 500, hot_prospect_threshold: 100, quiet_hours: null, push: false, push_types: ['new_lead'] });
     expect(cleanPreferences({ ...DEFAULT_PREFERENCES, quiet_hours: { start: '22:00', end: '07:00' } }).quiet_hours).toEqual({ start: '22:00', end: '07:00' });
   });
 });
@@ -149,6 +152,63 @@ describe('Retarget tab', () => {
     expect(upd).toHaveBeenCalledTimes(1);
     expect(upd.mock.calls[0][0].settings.interestMap).toEqual([{ id: 'a', title: 'Roof repair', start: 0, end: 50, interest: { type: 'service', label: 'Roof repair' }, clipIds: ['cta1'] }]);
     expect(panel.querySelector('[data-map-msg]').textContent).toContain('Publish again');
+  });
+  it('for a video with no scenes, lets the owner type sections by time, saves them as interests, and then lists them for editing', async () => {
+    const c = client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } });
+    let settings = {};
+    const upd = vi.fn((patch) => ({ eq: vi.fn(async () => { settings = patch.settings; return { error: null }; }) }));
+    const base = c.from;
+    const tp = { select: () => tp, eq: () => tp, is: () => tp, or: () => tp, order: () => tp, limit: () => tp, update: upd, then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'orig', name: 'Webinar', data: { timelineSeconds: 100, tracks: [{ type: 'video', items: [{ id: 'a', left: 0, width: 100 }] }] }, tags: [], settings }, error: null }) };
+    c.from = (t) => (t === 'timeline_projects' ? tp : base(t));
+    const { panel } = mount(retargetTab, c);
+    await tick(10);
+    expect(panel.querySelectorAll('[data-row]')).toHaveLength(0);
+    expect(panel.textContent).toContain('type the sections by time');
+    panel.querySelector('[data-sections-text]').value = '0:45 Pricing';
+    panel.querySelector('[data-save-sections]').click();
+    await tick(15);
+    expect(upd.mock.calls[0][0].settings.interestMap).toEqual([
+      { id: 'm0', title: 'Intro', start: 0, end: 45, interest: { type: 'topic', label: 'Intro' }, clipIds: [] },
+      { id: 'm1', title: 'Pricing', start: 45, end: 100, interest: { type: 'topic', label: 'Pricing' }, clipIds: [] },
+    ]);
+    expect(panel.querySelectorAll('[data-row]')).toHaveLength(2); // now editable like any other mapping
+  });
+  it('for a video made elsewhere, applies a saved mapping to the published copy so viewers are scored with it', async () => {
+    const c = client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } });
+    const projectUpdates = [];
+    let settings = { source: 'external' };
+    let published = { timelineSeconds: 100, tracks: [{ type: 'video', items: [{ id: 'a', left: 0, width: 100 }] }] };
+    const base = c.from;
+    const tp = { select: () => tp, eq: () => tp, is: () => tp, or: () => tp, order: () => tp, limit: () => tp, update: (patch) => ({ eq: async () => { settings = patch.settings; return { error: null }; } }), then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'orig', name: 'Webinar', data: published, tags: [], settings }, error: null }) };
+    const pv = { select: () => pv, eq: () => pv, is: () => pv, order: () => pv, limit: () => pv, then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'vid-1', title: 'Webinar', published: true, slug: 'w', project: published }, error: null }),
+      update: (patch) => ({ eq: async () => { projectUpdates.push(patch.project); published = patch.project; return { error: null }; } }) };
+    c.from = (t) => (t === 'timeline_projects' ? tp : t === 'published_videos' ? pv : base(t));
+    const { panel } = mount(retargetTab, c);
+    await tick(10);
+    panel.querySelector('[data-sections-text]').value = '0:45 Pricing';
+    panel.querySelector('[data-save-sections]').click();
+    await tick(20);
+    expect(projectUpdates).toHaveLength(1);
+    expect(projectUpdates[0].interestMap.map((m) => m.interest.label)).toEqual(['Intro', 'Pricing']);
+    expect(panel.querySelector('[data-map-stale]').hidden).toBe(true);
+  });
+  it('shows a clear message for sections that cannot be saved, and saves nothing', async () => {
+    const c = client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } });
+    const upd = vi.fn(() => ({ eq: vi.fn(async () => ({ error: null })) }));
+    const base = c.from;
+    const tp = { select: () => tp, eq: () => tp, is: () => tp, or: () => tp, order: () => tp, limit: () => tp, update: upd, then: (res, rej) => Promise.resolve({ data: [], error: null }).then(res, rej),
+      maybeSingle: async () => ({ data: { id: 'orig', name: 'Webinar', data: { timelineSeconds: 100, tracks: [] }, tags: [], settings: {} }, error: null }) };
+    c.from = (t) => (t === 'timeline_projects' ? tp : base(t));
+    const { panel } = mount(retargetTab, c);
+    await tick(10);
+    panel.querySelector('[data-sections-text]').value = 'hello';
+    panel.querySelector('[data-save-sections]').click();
+    await tick();
+    expect(panel.querySelector('[data-sections-msg]').textContent).toMatch(/does not start with a time/);
+    expect(upd).not.toHaveBeenCalled();
   });
   it('without evidence it recommends nothing', async () => {
     const { panel } = mount(retargetTab, client({ rpcs: { video_audience_segments: [], video_interest_summary: [] } }));
@@ -324,6 +384,29 @@ describe('Notifications preferences: per-type push and quiet hours', () => {
     expect(ups).toHaveLength(2);
     expect('push_types' in ups[1][2]).toBe(false);
     expect(panel.querySelector('[data-prefs-msg]').textContent).toMatch(/per-type push choices need a database update/i);
+  });
+  it('the Hot-prospect score is shown, saved, and kept within 20 to 1000', async () => {
+    expect(cleanPreferences({ enabled_types: [], hot_prospect_threshold: 5 }).hot_prospect_threshold).toBe(20);
+    expect(cleanPreferences({ enabled_types: [], hot_prospect_threshold: 99999 }).hot_prospect_threshold).toBe(1000);
+    expect(cleanPreferences({ enabled_types: [] }).hot_prospect_threshold).toBe(100);
+    const c = client({ prefs: { ...DEFAULT_PREFERENCES, hot_prospect_threshold: 150 } });
+    const { panel } = mount(notificationsTab, c, usable());
+    await tick(12);
+    expect(panel.querySelector('[name=hot-threshold]').value).toBe('150');
+    panel.querySelector('[name=hot-threshold]').value = '80';
+    await submit(panel);
+    expect(c.calls.find((x) => x[0] === 'upsert')[2]).toMatchObject({ hot_prospect_threshold: 80 });
+  });
+  it('retries without the Hot-prospect score when its column is missing, saves everything else, and says so', async () => {
+    const c = client({ prefs: { ...DEFAULT_PREFERENCES }, upsertError: (r) => ('hot_prospect_threshold' in r ? { code: 'PGRST204', message: "Could not find the 'hot_prospect_threshold' column of 'retarget_preferences' in the schema cache" } : null) });
+    const { panel } = mount(notificationsTab, c, usable());
+    await tick(12);
+    await submit(panel);
+    const ups = c.calls.filter((x) => x[0] === 'upsert');
+    expect(ups).toHaveLength(2);
+    expect('hot_prospect_threshold' in ups[1][2]).toBe(false);
+    expect(ups[1][2]).toHaveProperty('interest_threshold');
+    expect(panel.querySelector('[data-prefs-msg]').textContent).toMatch(/hot-prospect score needs a database update/i);
   });
   it('with In-app alerts off the Push boxes are disabled and the form says no push or e-mail will be sent', async () => {
     const { panel } = mount(notificationsTab, client({ prefs: { ...DEFAULT_PREFERENCES, push: true, in_app: true } }), usable());

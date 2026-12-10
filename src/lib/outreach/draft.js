@@ -19,7 +19,9 @@
  * server.
  */
 
-import { cardDetails, cardKey, cardSideFor } from './profileCard.js';
+import { cardDetails, cardKey, cardSideFor, cardThemeId } from './profileCard.js';
+import { normalizeScenes, sceneTokens, sceneTracks } from './scenes.js';
+import { normalizePage, pageTokens, pageForProject } from './pageProfile.js';
 
 export const DRAFT_KEY = 'outreach-draft-v1';
 // Sendspark-style: record, the AI intro (voice + greeting), the page, prospects, then generate and
@@ -61,7 +63,7 @@ export function defaultDraft() {
     message: 'Excited to show how we can help {{company}}.',
     fallbacks: { firstname: 'there', company: 'your company' },
     // live: "Talk live" on the landing page (src/lib/outreach/liveCall.js) while you're available in the studio.
-    cta: { enabled: true, label: 'Schedule a demo', url: '', live: false },
+    cta: { enabled: true, label: 'Schedule a demo', url: '', live: false, abTest: false, labelB: '' },
     // Who sent it (Customize step): shown on the landing page and in the page's menu bar.
     sender: { name: '', title: '', company: '', logo: '', photo: '' },
     // The landing page of this dynamic video (like Sendspark, the page belongs to the video): null = the plain
@@ -91,6 +93,10 @@ export function defaultDraft() {
     siteErrors: {},
     // Company logos found while capturing websites: { [site home page]: image URL }.
     siteLogos: {},
+    // Prospect research (src/lib/outreach/research/): { [contact id]: record }. The public results live in a separate store, shared across campaigns.
+    research: {},
+    // Pictures inside the video (opening and closing frames, product / service / location scenes, brand overlay) and what the video page shows (scenes.js, pageProfile.js).
+    scenes: normalizeScenes({}), pageSettings: normalizePage({}), pageProfiles: [], brandProfiles: [],
     email: { ...DEFAULT_EMAIL },
     // The recording script (Script card, AI writer), shown in the recorder's teleprompter.
     script: '',
@@ -135,6 +141,11 @@ export function loadDraft(storage = globalThis.localStorage) {
       profileShots: saved.profileShots && typeof saved.profileShots === 'object' ? saved.profileShots : {},
       siteLogos: saved.siteLogos && typeof saved.siteLogos === 'object' ? saved.siteLogos : {},
       lipsyncCache: saved.lipsyncCache && typeof saved.lipsyncCache === 'object' ? saved.lipsyncCache : {},
+      research: saved.research && typeof saved.research === 'object' && !Array.isArray(saved.research) ? saved.research : {},
+      scenes: normalizeScenes(saved.scenes), pageSettings: normalizePage(saved.pageSettings),
+      pageProfiles: Array.isArray(saved.pageProfiles) ? saved.pageProfiles.filter((p) => p && typeof p.name === 'string').slice(0, 30) : [],
+      brandProfiles: Array.isArray(saved.brandProfiles) ? saved.brandProfiles.filter((p) => p && typeof p.name === 'string' && p.values && typeof p.values === 'object').slice(0, 30) : [],
+      voiceCache: saved.voiceCache && typeof saved.voiceCache === 'object' ? saved.voiceCache : {},
       chapters: Array.isArray(saved.chapters) ? saved.chapters : [],
       email: { ...base.email, ...(saved.email || {}), thumb: { ...base.email.thumb, ...(saved.email?.thumb || {}) } },
       ...pageOf(saved),
@@ -142,6 +153,28 @@ export function loadDraft(storage = globalThis.localStorage) {
   } catch {
     return base;
   }
+}
+
+/**
+ * A greeting that was already voiced is reused, not paid for again. The key is the exact request sent to the voice
+ * service (voice, language, speed, text), so changing any of those makes a new greeting. Because the audio keeps
+ * the same URL, the lip-sync cache (keyed by that URL) also hits on the next run.
+ * `make(line)` generates and uploads one greeting -> { url, duration }; the caller saves the draft afterwards.
+ */
+export async function voiceFromCache(draft, line, make, { max = MAX_CONTACTS + 100 } = {}) { // room for every greeting of the largest campaign
+  const key = JSON.stringify(speakRequest(draft, line));
+  const hit = draft.voiceCache?.[key];
+  if (hit && typeof hit.url === 'string' && hit.url && !hit.url.startsWith('blob:')) return { url: hit.url, duration: hit.duration, reused: true };
+  const made = await make(line);
+  const entries = Object.entries(draft.voiceCache && typeof draft.voiceCache === 'object' ? draft.voiceCache : {}).slice(-(max - 1));
+  draft.voiceCache = { ...Object.fromEntries(entries), [key]: { url: made.url, duration: made.duration } };
+  return { ...made, reused: false };
+}
+
+/** A greeting voiced earlier (same voice, language and words) -> { url, duration }, or null. Never makes a request. */
+export function cachedVoice(draft, line) {
+  const hit = draft.voiceCache?.[JSON.stringify(speakRequest(draft, line))];
+  return hit && typeof hit.url === 'string' && hit.url && !hit.url.startsWith('blob:') ? { url: hit.url, duration: hit.duration } : null;
 }
 
 /** The three kinds of dynamic video (Create Dynamic Videos), with the greeting each starts with. */
@@ -251,6 +284,12 @@ export function stepErrors(draft, step) {
       const label = String(draft.cta.label || '').trim();
       if (!label) errors.push('Give the button a label.');
       else if (label.length > CTA_LIMIT) errors.push(`The button label can be up to ${CTA_LIMIT} characters.`);
+      if (draft.cta.abTest) {
+        const b = String(draft.cta.labelB || '').trim();
+        if (!b) errors.push('Write the second button text, or turn the button test off.');
+        else if (b.length > CTA_LIMIT) errors.push(`The second button text can be up to ${CTA_LIMIT} characters.`);
+        else if (b.toLowerCase() === label.toLowerCase()) errors.push('The second button text is the same as the first, so there is nothing to compare.');
+      }
       if (!isHttpsUrl(draft.cta.url)) errors.push('The booking link must be an https:// address.');
       else if (draft.cta.embed && !calendarEmbedUrl(draft.cta.url)) errors.push('Only Calendly, Cal.com, Google Calendar appointment, HubSpot, SavvyCal and TidyCal booking pages can be shown on the page. Turn off "Show the calendar" or use one of those links.');
     }
@@ -493,9 +532,15 @@ export function siteKey(raw) {
   }
 }
 
-/** Every website a campaign needs a screenshot of: each contact's site, then the fallback. */
+/** The storage key of a captured PAGE of a prospect's site (a product, service or offer page chosen from research). */
+export const pageKey = (url) => (/^https:\/\/\S+$/i.test(String(url || '')) ? `page:${url}` : null);
+
+/** Every website a campaign needs a screenshot of: each contact's site (or the chosen page of it), then the fallback. */
 export function sitesToCapture(draft) {
-  const sites = new Set((draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => siteKey(c.website)).filter(Boolean));
+  const keys = (draft.contacts || []).filter((c) => !c.backgroundShot).map((c) => (c.backgroundPage && siteKey(c.website) ? pageKey(c.backgroundPage) : null) || siteKey(c.website)).filter(Boolean);
+  const sites = new Set(keys);
+  // A prospect whose chosen page cannot be captured falls back to their home page, so that is captured too.
+  for (const c of draft.contacts || []) if (!c.backgroundShot && c.backgroundPage && siteKey(c.website)) sites.add(siteKey(c.website));
   const fallback = siteKey(draft.background?.fallbackSite);
   if (fallback) sites.add(fallback);
   return [...sites];
@@ -543,6 +588,8 @@ export function bubblePip(draft) {
 
 /** Which side of the frame a profile card goes, away from the bubble. */
 export const cardSide = (draft) => cardSideFor(bubbleOf(draft));
+/** The named look chosen for the profile card (the original look when none is chosen). */
+export const cardTheme = (draft) => cardThemeId(draft?.background?.cardTheme);
 export const usesBackground = (draft) => ['website', 'image', 'map', 'profile'].includes(draft.background?.mode);
 
 /** A contact's address as a cache key (lower-case, single spaces). '' when there is none. */
@@ -557,11 +604,26 @@ export function addressesToCapture(draft) {
 export function backgroundShotFor(draft, c) {
   const mode = draft.background?.mode;
   // An uploaded screenshot (Prospects → Upload screenshot) wins over the captured one.
-  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || draft.siteShots?.[siteKey(c.website)] || '';
+  if (mode === 'website') return (/^https:\/\//i.test(String(c.backgroundShot || '')) ? c.backgroundShot : '') || (c.backgroundPage ? draft.siteShots?.[pageKey(c.backgroundPage)] : '') || draft.siteShots?.[siteKey(c.website)] || '';
   if (mode === 'image') return c.backgroundImage || '';
   if (mode === 'map') return draft.mapShots?.[mapKey(c.address)] || '';
-  if (mode === 'profile') return draft.profileShots?.[cardKey(cardDetails(c, draft.fallbacks), cardSide(draft))] || '';
+  if (mode === 'profile') return draft.profileShots?.[cardKey(cardDetails(c, draft.fallbacks), cardSide(draft), cardTheme(draft))] || '';
   return '';
+}
+
+/**
+ * What this prospect's video will show behind the camera, in words, so a failed capture is never a surprise. state: 'off' | 'own' | 'uploaded' | 'fallback' | 'error' | 'none'.
+ * 'error' means the campaign is set to stop for this prospect; 'fallback' means your fallback picture is used instead.
+ */
+export function backgroundNote(draft, c) {
+  if (!usesBackground(draft)) return { state: 'off', text: '' };
+  if (draft.background?.mode !== 'website') return backgroundShotFor(draft, c) ? { state: 'own', text: 'Their background picture is ready.' } : fallbackShotFor(draft) ? { state: 'fallback', text: 'No picture of their own: your fallback picture is used.' } : { state: 'none', text: 'No background picture for this prospect.' };
+  const s = siteStatus(draft, c);
+  if (s === 'uploaded') return { state: 'uploaded', text: 'Using the screenshot you uploaded.' };
+  if (s === 'own') return { state: 'own', text: 'Their website picture is ready.' };
+  const why = s === 'error' ? `Their website could not be captured (${siteErrorFor(draft, c)})` : s === 'none' ? 'No website for this prospect' : 'Their website has not been captured yet';
+  if (onMissingOf(draft) === 'error' && (s === 'error' || s === 'none')) return { state: 'error', text: `${why}. The campaign will stop for this prospect until it is fixed.` };
+  return fallbackShotFor(draft) ? { state: 'fallback', text: `${why}. Your fallback picture is used instead.` } : { state: 'none', text: `${why}, and there is no fallback picture yet.` };
 }
 
 /** The picture for contacts without their own. */
@@ -569,7 +631,7 @@ export function fallbackShotFor(draft) {
   const mode = draft.background?.mode;
   if (mode === 'website') return draft.siteShots?.[siteKey(draft.background.fallbackSite)] || '';
   if (mode === 'image' || mode === 'map') return /^https:\/\//i.test(String(draft.background.image || '')) ? draft.background.image : '';
-  if (mode === 'profile') return draft.profileShots?.[cardKey(cardDetails({}, draft.fallbacks), cardSide(draft))] || '';
+  if (mode === 'profile') return draft.profileShots?.[cardKey(cardDetails({}, draft.fallbacks), cardSide(draft), cardTheme(draft))] || '';
   return '';
 }
 
@@ -589,12 +651,30 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
       firstName: c.firstName, lastName: c.lastName, fullName, email: c.email, company: c.company, website: c.website,
       ...(c.jobTitle ? { jobTitle: c.jobTitle } : {}),
       ...(shot ? { websiteShotUrl: shot } : {}),
+      ...extraVariables(c),
     },
   };
 }
 
+// Researched facts the user has approved reach every {{token}} (greeting, header, message, email, thumbnail) through one registered source, so the
+// text and the spoken voice always agree. With no source registered (or no approved fact) the values are exactly the contact's own fields.
+let tokenSource = null;
+/** Register `(contact) => ({ product: '...', ... })` (keys lower-cased); pass null to remove it. */
+export const registerTokenSource = (fn) => { tokenSource = typeof fn === 'function' ? fn : null; };
+
+// Pictures and colours the user chose per prospect (research card) travel in that prospect's link as extra values. Register `(contact) => ({ productImageUrl: 'https://...', ... })`.
+let variableSource = null;
+export const registerVariableSource = (fn) => { variableSource = typeof fn === 'function' ? fn : null; };
+const extraVariables = (c) => { try { return (variableSource && variableSource(c)) || {}; } catch { return {}; } };
+
 /** Values for the studio's {{tokens}} (keys lower-cased, as fillTemplate reads them). */
-export const contactValues = (c = {}) => ({ firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' });
+export const contactValues = (c = {}) => {
+  const base = { firstname: c.firstName || '', lastname: c.lastName || '', email: c.email || '', company: c.company || '', jobtitle: c.jobTitle || '', website: c.website || '' };
+  let extra = null;
+  try { extra = tokenSource ? tokenSource(c) : null; } catch { extra = null; }
+  // The contact's own fields always win over a researched value of the same name.
+  return extra ? { ...extra, ...Object.fromEntries(Object.entries(base).filter(([, v]) => v)), ...Object.fromEntries(Object.entries(base).filter(([k]) => !(k in extra))) } : base;
+};
 
 // ---------------------------------------------------------------- campaign
 
@@ -677,6 +757,8 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
   // Personal additions from the editor (src/lib/outreach/editTools.js personalTracks): text with {{tokens}} and the
   // prospect's website as B-roll, on top of everything, filled in for each prospect.
   if (typeof extraTracks === 'function') tracks.push(...extraTracks(T));
+  // Their pictures (opening / closing frame, scenes, logo overlay): clips whose picture is each prospect's own link value; a prospect without one just does not get that clip.
+  tracks.push(...sceneTracks(draft.scenes, T));
   const chapters = (draft.chapters || []).filter((c) => Number.isFinite(c?.startMs) && c.title).slice(0, 20).map((c) => ({ startMs: Math.max(0, Math.round(c.startMs)), title: String(c.title).slice(0, 80) }));
   return {
     title: name.slice(0, 200),
@@ -694,9 +776,10 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
     landing: {
       header: String(draft.header || '').trim(),
       message: String(draft.message || '').trim(),
+      ...(pageForProject(draft.pageSettings) ? { page: pageForProject(draft.pageSettings) } : {}),
       fallbacks: { ...draft.fallbacks },
       cta: draft.cta?.enabled
-        ? { label: String(draft.cta.label).trim(), url: draft.cta.url, ...(draft.cta.embed && calendarEmbedUrl(draft.cta.url) ? { embed: true } : {}) }
+        ? { label: String(draft.cta.label).trim(), url: draft.cta.url, ...(draft.cta.embed && calendarEmbedUrl(draft.cta.url) ? { embed: true } : {}), ...(draft.cta.abTest && String(draft.cta.labelB || '').trim() ? { labelB: String(draft.cta.labelB).trim() } : {}) }
         : null,
       // "Talk live with Sam now" on the page while Sam is available (just the first name is shown).
       ...(draft.cta?.live ? { live: { host: String(draft.sender?.name || '').trim().split(/\s+/)[0].slice(0, 40) } } : {}),
@@ -707,7 +790,7 @@ export function buildCampaignProject(draft, { variants = {}, lipsync = null, ext
 /** Each contact's link, given the campaign's watch URL and the personalLink helper. */
 export function campaignLinks(draft, watchUrl, personalLink, variants = {}) {
   const website = usesBackground(draft);
-  const tokens = ['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : [])];
+  const tokens = [...new Set(['firstName', 'lastName', 'company', 'email', 'website', 'jobTitle', ...(website ? ['websiteShotUrl'] : []), ...sceneTokens(draft.scenes), ...pageTokens(draft.pageSettings)])];
   return (draft.contacts || []).map((c) => ({
     contactId: c.id,
     name: [c.firstName, c.lastName].filter(Boolean).join(' ') || c.email,

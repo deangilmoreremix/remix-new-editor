@@ -232,3 +232,26 @@ describe('getLink', () => {
     expect(pageErrorMessage(new Error('weird'))).toMatch(/could not be created/);
   });
 });
+
+describe('getLink with chapters', () => {
+  const CH = [{ startMs: 0, title: 'Video' }, { startMs: 8000, title: 'End card' }];
+  it('puts real chapters on the published page', async () => {
+    const o = base();
+    const res = await getLink({ ...o, chapters: CH });
+    expect(res.pageError).toBeNull();
+    const client = await o.deps.getClient.mock.results[0].value;
+    expect(client.rows[0].row.project.chapters).toEqual(CH);
+  });
+  it('adds none when there are not at least two (nothing invented)', async () => {
+    const o = base();
+    await getLink({ ...o, chapters: [{ startMs: 0, title: 'Video' }] });
+    const client = await o.deps.getClient.mock.results[0].value;
+    expect(client.rows[0].row.project.chapters).toBeUndefined();
+  });
+  it('is unchanged without chapters', async () => {
+    const o = base();
+    await getLink(o);
+    const client = await o.deps.getClient.mock.results[0].value;
+    expect(client.rows[0].row.project.chapters).toBeUndefined();
+  });
+});

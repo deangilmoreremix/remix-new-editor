@@ -1,11 +1,12 @@
 import { guideHrefFor } from '../guideLinks.js';
-// Scrolling App Strip - 34 apps + 60+ features
+import { ALL_APPS, APP_COUNT } from '../appsData.js';
+// Scrolling App Strip - every app + 60+ features
 // Re-adds the original larger two-row app-strip plus a third row
 // of smaller feature chips sourced from landing page feature data.
 
 const FEATURE_CATEGORIES = {
   'Core Platform': [
-    '34 AI Creative Apps Access',
+    `${APP_COUNT} AI Creative Apps Access`,
     '60+ AI Features & Tools',
     '200+ AI Models Library',
     'Professional Timeline Editor',
@@ -100,42 +101,7 @@ const FEATURE_CATEGORIES = {
   ]
 };
 
-const APPS = [
-  { name: 'Image', icon: '🖼️', color: 'cyan' },
-  { name: 'Video', icon: '🎬', color: 'purple' },
-  { name: 'Cinema Studio', icon: '🎥', color: 'cyan' },
-  { name: 'Character', icon: '🧑', color: 'emerald' },
-  { name: 'AI-VFX', icon: '✨', color: 'pink' },
-  { name: 'Influencer', icon: '🌟', color: 'yellow' },
-  { name: 'Storyboard', icon: '📋', color: 'purple' },
-  { name: 'Effects', icon: '🎭', color: 'cyan' },
-  { name: 'VFX', icon: '💥', color: 'pink' },
-  { name: 'Edit', icon: '✂️', color: 'emerald' },
-  { name: 'Upscale', icon: '🔍', color: 'cyan' },
-  { name: 'Audio', icon: '🎵', color: 'purple' },
-  { name: 'Avatar', icon: '👤', color: 'yellow' },
-  { name: 'Training', icon: '🏋️', color: 'emerald' },
-  { name: 'Video Tools', icon: '🔧', color: 'cyan' },
-  { name: 'Render', icon: '🚀', color: 'pink' },
-  { name: 'Director', icon: '🎬', color: 'cyan' },
-  { name: 'Timeline', icon: '⏱️', color: 'emerald' },
-  { name: 'Motion', icon: '🎪', color: 'pink' },
-  { name: 'TikTok', icon: '📱', color: 'yellow' },
-  { name: 'Dubbing', icon: '🎙️', color: 'purple' },
-  { name: 'Chat', icon: '💬', color: 'cyan' },
-  { name: 'Commercial', icon: '💼', color: 'emerald' },
-  { name: 'Templates', icon: '📁', color: 'pink' },
-  { name: 'Explore', icon: '🔍', color: 'yellow' },
-  { name: 'Library', icon: '📚', color: 'cyan' },
-  { name: 'Community', icon: '👥', color: 'purple' },
-  { name: 'Assist', icon: '🧠', color: 'emerald' },
-  { name: 'Lip Sync', icon: '🎭', color: 'pink' },
-  { name: 'Video Agent', icon: '🤖', color: 'cyan' },
-  { name: 'Agents', icon: '🤖', color: 'yellow' },
-  { name: 'Workflows', icon: '⚙️', color: 'emerald' },
-  { name: 'MCP & CLI', icon: '💻', color: 'pink' },
-  { name: 'Academy', icon: '🎓', color: 'purple' },
-];
+const COLORS = ['cyan', 'purple', 'emerald', 'pink', 'yellow'];
 
 const DOT_COLORS = {
   cyan: '#22d3ee',
@@ -153,9 +119,13 @@ const ALL_FEATURES = Object.entries(FEATURE_CATEGORIES).flatMap(([category, feat
 export function ScrollingAppStrip() {
   const section = document.createElement('section');
   section.className = 'py-12 md:py-16 bg-gradient-to-b from-[#020205] via-[#050810] to-[#020205] border-y border-cyan-400/20 overflow-hidden relative';
-  section.setAttribute('aria-label', '34 AI Creative Apps + 60+ features');
+  section.setAttribute('aria-label', `${APP_COUNT} AI Creative Apps + 60+ features`);
   section.setAttribute('data-testid', 'scrolling-app-strip');
 
+  // Built when the section is created, from the shared app list. Keep this inside the function: building it at
+  // module scope (const APPS = ALL_APPS.map(...)) made the Netlify build fail (cause not found; lint, tests and a
+  // local build all passed), and moving it here fixed that.
+  const APPS = ALL_APPS.map((app, i) => ({ name: app.title, icon: app.icon, color: COLORS[i % COLORS.length] }));
   const appStrip = APPS;
   const appStripClone = APPS;
   const featureStrip = ALL_FEATURES;
@@ -202,7 +172,7 @@ export function ScrollingAppStrip() {
           <span class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse shadow-lg shadow-cyan-400/50"></span>
         </div>
         <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2">
-           <span class="text-cyan-400 italic">34</span> AI Creative Apps
+           <span class="text-cyan-400 italic">${APP_COUNT}</span> AI Creative Apps
         </h2>
         <p class="text-base text-gray-400 max-w-2xl mx-auto">
           One platform. Every creative tool. Build anything from cinematic videos to AI agents.
@@ -215,7 +185,7 @@ export function ScrollingAppStrip() {
       <div class="absolute left-0 top-0 bottom-0 w-40 bg-gradient-to-r from-[#020205] via-[#020205]/80 to-transparent z-20 pointer-events-none"></div>
       <div class="absolute right-0 top-0 bottom-0 w-40 bg-gradient-to-l from-[#020205] via-[#020205]/80 to-transparent z-20 pointer-events-none"></div>
 
-      <!-- Row 1: 34 app chips (forward, original + clone) -->
+      <!-- Row 1: app chips (forward, original + clone) -->
       <div class="app-strip-wrapper overflow-hidden py-3">
         <div class="app-strip flex gap-4 animate-scroll will-change-transform">
           ${appStrip.map(app => appChip(app, false)).join('')}
@@ -223,7 +193,7 @@ export function ScrollingAppStrip() {
         </div>
       </div>
 
-      <!-- Row 2: 34 app chips (reverse, original reversed + clone reversed) -->
+      <!-- Row 2: app chips (reverse, original reversed + clone reversed) -->
       <div class="app-strip-wrapper-reverse overflow-hidden py-3 mt-1">
         <div class="app-strip-reverse flex gap-4 animate-scroll-reverse will-change-transform">
           ${appStrip.slice().reverse().map(app => appChip(app, false)).join('')}

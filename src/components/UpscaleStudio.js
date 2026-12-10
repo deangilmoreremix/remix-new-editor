@@ -1,6 +1,7 @@
 import { muapi } from '../lib/muapi.js';
 import { registerGeneration } from '../lib/generationHistory.js';
 import { openSocialPublish } from '../lib/socialPublishHelpers.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 import { apiKeyManager } from '../lib/apiKeyManager.js';
 import { mountStudioChrome } from '../lib/studioChrome.js';
 import { AuthModal } from './AuthModal.js';
@@ -52,6 +53,7 @@ export function UpscaleStudio() {
 
 const triggerBtn = document.createElement('button');
   triggerBtn.type = 'button';
+  triggerBtn.dataset.tour = 'model'; // guided tours (src/lib/tours)
   triggerBtn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all border bg-white/5 text-secondary border-white/10 hover:bg-white/10';
   const updateTrigger = () => {
     const provider = selectedMethod.provider || 'muapi';
@@ -161,13 +163,36 @@ const triggerBtn = document.createElement('button');
     browsePexelsImages({
       title: 'Select Reference Photo',
       studioName: 'Upscale Suite',
-      onSelect: (asset) => {
-        uploadedUrl = asset.src?.large || asset.url || asset.original;
+      button: pexelsBtn,
+      attribution: 'pexels-upscale-attribution',
+      onRemove: () => picker.clear(),
+      onSelect: async (asset) => {
+        const sourceUrl = asset.src?.large || asset.url || asset.original;
+        if (!sourceUrl) { showToast('Could not use that item — no image URL', 'error'); return; }
+        if (asset.type && asset.type !== 'image') { showToast('Pick a photo, not a video', 'error'); return; }
+        // Show it in the studio right away (also sets uploadedUrl via the picker's onSelect).
+        picker.setImage(sourceUrl, asset.thumbnail);
+        uploadedUrl = sourceUrl;
         uploadedAssetId = null;
         const attrContainer = document.getElementById('pexels-upscale-attribution');
         if (attrContainer) {
           attrContainer.innerHTML = '';
           import('../lib/attributionChip.js').then(mod => mod.renderAttributionChip(asset, attrContainer));
+        }
+        // Save a permanent copy to the Asset Library, like an upload. If the copy
+        // fails the stock URL above still works for upscaling.
+        try {
+          const res = await fetch(sourceUrl);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const blob = await res.blob();
+          const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+          const file = new File([blob], `${asset.provider || 'stock'}-${String(asset.id).replace(/[^\w-]/g, '')}.${ext}`, { type: blob.type || 'image/jpeg' });
+          const { ingestStudioUpload } = await import('../lib/muapiStudioMedia.js');
+          const stored = await ingestStudioUpload(file, { studioId: 'upscale-studio', uploadToMuapi: false });
+          if (uploadedUrl === sourceUrl) { uploadedUrl = stored.url; uploadedAssetId = stored.assetId || null; }
+          showToast('Saved to your Asset Library', 'success');
+        } catch (err) {
+          console.warn('[UpscaleStudio] Could not save stock photo to library:', err);
         }
       }
     });
@@ -246,6 +271,7 @@ const triggerBtn = document.createElement('button');
   // Action row — unified Image Studio layout (Thumbnail · Advanced · Tools · Personalize)
   const advanced = createAdvancedPanel({ id: 'upscale-advanced-btn', elements: [factorGroup] });
   arrangeActionRow(actionRow, { thumbnail: thumbBtn, advanced: advanced.button });
+  actionRow.appendChild(createStudioVideoPagesButton({ studioId: 'upscale', getResult: () => lastOutputUrl || '', getAsset: () => ({ type: 'image' }) }));
 
   const genBtn = document.createElement('button');
 genBtn.type = 'button';

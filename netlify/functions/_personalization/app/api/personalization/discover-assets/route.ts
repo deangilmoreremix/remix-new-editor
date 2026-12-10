@@ -6,10 +6,10 @@ import { logPersonalization, createCorrelationId, sanitizeForLog } from '../../.
 import { validatePersonalizationEnv } from '../../../../src/server/envValidation'
 import {
   createDiscoveryJob,
-  getDiscoveryJobForUser,
   updateDiscoveryJob,
   type DiscoveryJobRow,
 } from '../../../../src/server/discoveryJobs'
+import { loadJobForCaller } from '../../../../src/server/discoveryJobAccess'
 import { withDbTimeout, DiscoveryDbTimeoutError, DISCOVERY_BUSY_MESSAGE } from '../../../../src/server/dbTimeout'
 import { buildDiscoveryJobResponse } from '../../../../src/server/discoveryJobResponse'
 import { assertSafeUrlString } from '../../../../src/lib/networkSafety'
@@ -326,7 +326,7 @@ export async function POST(req: NextRequest) {
         stage: 'job-create',
         httpStatus: 500,
         safeErrorCode: 'JOB_CREATE_FAILED',
-        safeMessage: 'Failed to create discovery job',
+        safeMessage: err instanceof Error ? err.message : 'Failed to create discovery job',
         correlationId,
         durationMs: Date.now() - startTime,
       })
@@ -495,14 +495,13 @@ export async function GET(req: NextRequest) {
   }
 
   const { userId } = await auth()
-  // Same per-caller scope as the POST: signed-in users read their own jobs,
-  // anonymous callers read the jobs scoped to their IP (never one shared
-  // 'anon' bucket — see the POST handler).
+  // Signed-in users read their own jobs; an anonymous job is found by its id
+  // (see loadJobForCaller for why an IP match is not required).
   const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || undefined
   const jobOwnerId = userId || (clientIp ? `anon-${clientIp}` : 'anon')
 
-  // Owner-scoped lookup: a job that belongs to somebody else is not found.
-  const job = await getDiscoveryJobForUser(jobId, jobOwnerId)
+  // A job that belongs to another signed-in user is not found.
+  const job = await loadJobForCaller(jobId, jobOwnerId)
   if (!job) {
     return NextResponse.json({ error: 'Job not found' }, { status: 404 })
   }

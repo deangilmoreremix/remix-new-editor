@@ -9,6 +9,7 @@
 
 import { PAID_FEATURE } from '../lib/clerkEntitlements.js';
 import { createEditorBanner } from '../lib/thumbnails.js';
+import { createStudioVideoPagesButton } from './studio/studioVideoPagesButton.js';
 
 const isDev = import.meta.env.DEV;
 const OPENTHORN_DEV_URL = 'http://localhost:5173/dashboard';
@@ -87,6 +88,11 @@ export function OpenThornStudio() {
   container.style.cssText = 'width:100%;height:100%;display:flex;flex-direction:column;background:#050505;';
   // The banner replaces the old thin title row (same title and "bring your own key" note).
   container.appendChild(createEditorBanner('website-builder', 'Smart Website Builder', 'Build a full website from a prompt. Bring your own AI key.'));
+  // Action row above the builder: Video Pages.
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:8px 24px;flex-shrink:0;';
+  actions.appendChild(createStudioVideoPagesButton({ studioId: 'website-builder' }));
+  container.appendChild(actions);
 
   // Local dev talks to the standalone sub-app dev server; no Clerk gate.
   if (isDev) {

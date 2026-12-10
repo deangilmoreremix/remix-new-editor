@@ -4,6 +4,7 @@ import {
   speakRequest, buildCampaignProject, campaignLinks, isHttpsUrl,
   parseCsv, guessMapping, contactsFromRows, makeContact, mergeContacts, contactProfile, siteKey, sitesToCapture,
 } from '../draft.js';
+import { preparePublishProject } from '../../editor/publish/publishClient.js';
 import { personalLink, resolveLineFor } from '../../editor/personalize/perContact.js';
 import { encodeWav, encodeWavBuffer, mixToMono } from '../voiceSample.js';
 
@@ -28,7 +29,7 @@ describe('outreach draft', () => {
     store.setItem(DRAFT_KEY, JSON.stringify({ header: 'Yo {{firstname}}', cta: { label: 'Call me' } }));
     const d = loadDraft(store);
     expect(d.header).toBe('Yo {{firstname}}');
-    expect(d.cta).toEqual({ enabled: true, label: 'Call me', url: '', live: false });
+    expect(d.cta).toEqual({ enabled: true, label: 'Call me', url: '', live: false, abTest: false, labelB: '' });
     expect(d.voice.mode).toBe('clone');
     saveDraft({ ...d, header: 'Saved' }, store);
     expect(loadDraft(store).header).toBe('Saved');
@@ -280,6 +281,14 @@ describe('the landing page belongs to the dynamic video (like Sendspark)', async
   it('starts on the plain video page', () => {
     expect(defaultDraft().page).toBeNull();
   });
+  it('keeps the page settings (pictures on their page) apart from the landing page design', () => {
+    expect(defaultDraft().pageSettings.on).toBe(false);
+    const editor = { content: [{ type: 'Hero', props: { id: 'h', headline: 'Hi {{firstname}}' } }], root: { props: {} } };
+    const back = loadDraft(mem({ page: { template: 'editable-enterprise', editor }, pageSettings: { on: true, brand: true, intro: 'Hello' } }));
+    expect(back.page).toEqual({ template: 'editable-enterprise', editor });
+    expect(back.pageSettings).toMatchObject({ on: true, brand: true, intro: 'Hello' });
+    expect(loadDraft(mem({ pageSettings: { on: true } })).page).toBeNull();
+  });
   it('keeps your edited page with the video, and drops anything that is not a design', () => {
     const editor = { content: [{ type: 'Hero', props: { id: 'h', headline: 'Hi {{firstname}}' } }], root: { props: {} } };
     expect(loadDraft(mem({ page: { template: 'editable-enterprise', editor } })).page).toEqual({ template: 'editable-enterprise', editor });
@@ -326,5 +335,32 @@ describe('transcript switch', () => {
   it('the page shows the transcript unless it is switched off', () => {
     expect(buildCampaignProject(readyDraft({ captions })).transcript).toEqual(captions);
     expect(buildCampaignProject(readyDraft({ captions, showTranscript: false })).transcript).toBeUndefined();
+  });
+});
+
+describe('button text test', () => {
+  const base = { cta: { enabled: true, label: 'Book a call', url: 'https://cal.com/me/intro' } };
+  it('needs a second text, not the same one, within the limit', () => {
+    expect(stepErrors(readyDraft({ cta: { ...base.cta, abTest: true, labelB: '' } }), 3)[0]).toMatch(/second button text/);
+    expect(stepErrors(readyDraft({ cta: { ...base.cta, abTest: true, labelB: 'book a CALL' } }), 3)[0]).toMatch(/same/);
+    expect(stepErrors(readyDraft({ cta: { ...base.cta, abTest: true, labelB: 'x'.repeat(41) } }), 3)[0]).toMatch(/up to 40/);
+    expect(stepErrors(readyDraft({ cta: { ...base.cta, abTest: true, labelB: 'Get my demo' } }), 3)).toEqual([]);
+  });
+  it('is ignored while the test is off', () => {
+    expect(stepErrors(readyDraft({ cta: { ...base.cta, abTest: false, labelB: '' } }), 3)).toEqual([]);
+  });
+  it('puts the second text on the page only when the test is on', () => {
+    expect(buildCampaignProject(readyDraft({ cta: { ...base.cta, abTest: true, labelB: ' Get my demo ' } })).landing.cta.labelB).toBe('Get my demo');
+    expect(buildCampaignProject(readyDraft({ cta: { ...base.cta, abTest: false, labelB: 'Get my demo' } })).landing.cta).not.toHaveProperty('labelB');
+  });
+});
+
+describe('button text test, built to published', () => {
+  it('the second text is still on the page after the project is prepared for publishing', () => {
+    const d = readyDraft({ cta: { enabled: true, label: 'Book a call', url: 'https://cal.com/me/intro', abTest: true, labelB: 'Get my demo' } });
+    const published = preparePublishProject(buildCampaignProject(d), { title: 'Campaign' });
+    expect(published.landing.cta).toMatchObject({ label: 'Book a call', labelB: 'Get my demo' });
+    const off = preparePublishProject(buildCampaignProject(readyDraft({ cta: { enabled: true, label: 'Book a call', url: 'https://cal.com/me/intro', abTest: false, labelB: 'Get my demo' } })), { title: 'Campaign' });
+    expect(off.landing.cta).not.toHaveProperty('labelB');
   });
 });

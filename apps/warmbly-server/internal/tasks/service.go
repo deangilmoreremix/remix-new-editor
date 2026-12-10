@@ -195,6 +195,10 @@ type tasksService struct {
 
 	// placementRepo backs the placement probe handler (SetPlacement).
 	placementRepo repository.PlacementRepository
+
+	// entitlement holds tasks of workspaces without SmartVideo paid access
+	// (SetEntitlement). Nil only when the gate is off (development).
+	entitlement MailboxGate
 }
 
 // SetUnsubscribeLinks wires the unsubscribe link signer and ticket store.
