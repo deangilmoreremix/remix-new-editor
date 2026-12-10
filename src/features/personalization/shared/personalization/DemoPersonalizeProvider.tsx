@@ -1140,7 +1140,8 @@ export type DemoPersonalizeContextValue = {
    apiKey: string
    setPreviewAudio: (file: File) => Promise<void>
    /** Adds a track to the audio mix (music or voiceover). Optimistic with a local URL, then swapped for the durable upload. */
-   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<void>
+   /** Resolves false (and adds nothing) when the video already has the most audio tracks it can hold. */
+   addAudioTrack: (file: File, kind: AudioTrackKind) => Promise<boolean>
    removeAudioTrack: (id: string) => void
    /** Adds an animation from the library: over the video, or as an intro/outro for full-frame ones (see preview/libraryAnimations.ts). */
    addLibraryAnimation: (blockId: string, placement?: import('./preview/libraryAnimations').LibraryPlacement) => Promise<void>
@@ -1840,6 +1841,12 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
   useEffect(() => {
     loadedProjectIdRef.current = loadedProject?.id
   }, [loadedProject])
+  /** Changes whenever the open source video, the open/closed state or the restored project changes, so a slow async addition (a library
+   *  animation whose catalog is still downloading) can tell it belongs to a session that has ended. */
+  const sessionEpochRef = useRef(0)
+  useEffect(() => {
+    sessionEpochRef.current += 1
+  }, [source?.id, isOpen, loadedProject?.id])
 
   // Guided Simple Mode + free Remotion preview
   const [viewMode, setViewMode] = useState<PersonalizationViewMode>('simple')
@@ -6673,7 +6680,17 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
     }
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
-  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind) => {
+  // Counts the tracks synchronously, so two adds that overlap (a sound fetch and an uploaded file) cannot both take the last slot.
+  const audioTrackCountRef = useRef(0)
+  useEffect(() => {
+    audioTrackCountRef.current = (previewSettings.audioTracks ?? []).length
+  }, [previewSettings.audioTracks])
+  const addAudioTrack = useCallback(async (file: File, kind: AudioTrackKind): Promise<boolean> => {
+    if (audioTrackCountRef.current >= MAX_AUDIO_TRACKS) {
+      setPreviewAudioError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add another.`)
+      return false
+    }
+    audioTrackCountRef.current += 1
     markSessionStarted()
     setPreviewAudioError(null)
     const blobUrl = URL.createObjectURL(file)
@@ -6709,12 +6726,15 @@ export function DemoPersonalizeProvider({ children, testMode, access: accessProp
         audio: prev.audio.map((a) => (a.id === audioAsset.id ? { ...a, uploadStatus: 'error' as const, uploadError: message } : a)),
       }))
     }
+    return true
   }, [apiKey, registerOwnedBlobUrl, releaseJobBlobUrls])
 
   const addLibraryAnimation = useCallback(async (blockId: string, placement: import('./preview/libraryAnimations').LibraryPlacement = 'overlay') => {
+    // Remember which session the click belongs to: closing or replacing the project while the catalog downloads must drop the addition.
+    const epoch = sessionEpochRef.current
     const { resolveLibraryItem, brandPropsFor, MAX_LIBRARY_ANIMATIONS } = await import('./preview/libraryAnimations')
     const item = await resolveLibraryItem(blockId)
-    if (!item) return
+    if (!item || epoch !== sessionEpochRef.current) return
     markSessionStarted()
     setPreviewSettings((prev) => {
       const current = prev.libraryAnimations ?? []

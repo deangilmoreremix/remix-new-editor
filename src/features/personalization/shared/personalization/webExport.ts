@@ -512,6 +512,8 @@ export async function exportPersonalizedVideo(
         // Same container and codec as the first pass, so a browser without H.264 still works.
         container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
         videoCodec: plan.profile.videoCodec,
+        audioCodec: plan.audioCodec,
+        muted: plan.muted,
         signal: controller.signal,
         onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
       })

@@ -46,4 +46,12 @@ describe('SoundEffectsPicker', () => {
     await waitFor(() => expect(screen.getByTestId('sound-error')).toBeTruthy())
     expect(addAudioTrack).not.toHaveBeenCalled()
   })
+
+  it('says so when the provider refuses the track because another add took the last slot', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(['x'], { type: 'audio/mpeg' }) }))
+    addAudioTrack.mockResolvedValueOnce(false)
+    render(<SoundEffectsPicker />)
+    fireEvent.click(screen.getByTestId(`sound-add-${availableSounds()[0].id}`))
+    await waitFor(() => expect(screen.getByTestId('sound-error').textContent).toMatch(/up to/))
+  })
 })

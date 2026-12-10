@@ -145,7 +145,8 @@ function createSoundCard(sound) {
     playing = { audio, button };
     button.textContent = 'Stop';
     button.setAttribute('aria-pressed', 'true');
-    audio.play?.().catch(() => stopSound());
+    // A rejection of a sound that is no longer the active one (it was paused for another) must not stop the new sound.
+    audio.play?.().catch(() => { if (playing && playing.audio === audio) stopSound(); });
   });
   card.appendChild(button);
   return card;
@@ -333,6 +334,7 @@ export function FreeStylesSection() {
   function render() {
     disposeReveal();
     cleanupFrames(grid);
+    stopSound(); // the cards (and their Stop buttons) are replaced below, so a sound still playing would have no button
     grid.replaceChildren();
     renderChrome();
 

@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { Thumbnail } from '@remotion/player'
 import { LIBRARY_DESIGN_TEMPLATES, LIBRARY_DESIGN_LICENSE } from '../libraryEntries'
 import { listRemotionDesignTemplates } from '../registry'
+import { fitFontSize } from '../designs/libraryLowerThirds'
 import '../index'
 import type { RemotionDesignComponentProps } from '../types'
 
@@ -97,5 +98,18 @@ describe('library lower thirds (HyperFrames, redrawn natively)', () => {
       expect(host.textContent, t.id).not.toContain(long)
       expect(host.textContent, t.id).toContain('…')
     }
+  })
+})
+
+describe('long names fit the lower third', () => {
+  it('keeps the design size for a normal name and shrinks a very wide one to fit', () => {
+    expect(fitFontSize('Han River Kitchen', 92, 1500, true, 800)).toBe(92)
+    const shrunk = fitFontSize('W'.repeat(26), 92, 1500, true, 800)
+    expect(shrunk).toBeLessThan(92)
+    // 26 wide capitals at that size must fit the width it was fitted to.
+    expect(26 * 1.0 * shrunk * 1.06).toBeLessThanOrEqual(1500)
+  })
+  it('never shrinks below a readable size', () => {
+    expect(fitFontSize('W'.repeat(400), 92, 1500, true, 800)).toBeGreaterThanOrEqual(24)
   })
 })

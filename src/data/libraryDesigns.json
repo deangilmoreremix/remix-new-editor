@@ -345,9 +345,8 @@
     "source": "Motion graphics",
     "name": "Cinematic Welcome Screen",
     "description": "Elegant cinematic welcome screen with dark charcoal background, drifting diagonal text texture, and refined serif typography.",
-    "poster": "/landing/library-clips/mg-7c576ae9-ee31-4727-ad3b-b71891bc3e21.jpg",
-    "mode": "overlay",
-    "video": "/landing/library-clips/mg-7c576ae9-ee31-4727-ad3b-b71891bc3e21.mp4"
+    "poster": "/occ-templates/thumbs/7c576ae9-ee31-4727-ad3b-b71891bc3e21.jpg",
+    "mode": "standalone"
   },
   {
     "id": "mg:47caa17c-0e24-4447-b549-766163e8efe0",

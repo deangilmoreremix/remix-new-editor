@@ -130,6 +130,30 @@ describe('Made free in your browser landing section', () => {
     expect(first.textContent).toBe('Play');
   });
 
+  it('switching sound keeps the new one playing when the old one\'s play() rejects late, and a group change stops the sound', async () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    const audios = [];
+    let rejectFirst;
+    globalThis.Audio = class {
+      constructor(src) { this.src = src; this.paused = false; audios.push(this); }
+      addEventListener() {}
+      pause() { this.paused = true; }
+      play() { return audios.length === 1 ? new Promise((_, reject) => { rejectFirst = reject; }) : Promise.resolve(); }
+    };
+    s.querySelector('[data-tab="sounds"]').click();
+    const [a, b] = [...s.querySelectorAll('article[data-look] button')];
+    a.click();
+    b.click(); // pauses the first sound, whose pending play() now rejects
+    rejectFirst(Object.assign(new Error('interrupted'), { name: 'AbortError' }));
+    await Promise.resolve(); await Promise.resolve();
+    expect(b.textContent).toBe('Stop');
+    expect(audios[1].paused).toBe(false);
+    const group = [...s.querySelectorAll('[data-group]')].find((g) => g.getAttribute('data-group') !== 'all');
+    group.click();
+    expect(audios[1].paused).toBe(true);
+  });
+
   it('shows 12 caption looks first, all after "Show all", and filters by group', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);

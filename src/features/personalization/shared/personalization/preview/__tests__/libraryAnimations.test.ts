@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, clipOverlaysToVideo, hasLibraryOverlays, libraryAnimationLayers, libraryPreviewModel, libraryStillModel, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem } from '../libraryAnimations'
+import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, clipOverlaysToVideo, hasLibraryOverlays, libraryAnimationLayers, libraryPreviewModel, libraryStillModel, compositeLibraryOverStill, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem, toVideoFrame } from '../libraryAnimations'
 
 const exportModel = vi.fn()
-vi.mock('../../../../../../lib/editor/remotion/exportClient.js', () => ({ exportModel: (...a: unknown[]) => exportModel(...a) }))
+const renderStill = vi.fn()
+vi.mock('../../../../../../lib/editor/remotion/exportClient.js', () => ({ exportModel: (...a: unknown[]) => exportModel(...a), renderStill: (...a: unknown[]) => renderStill(...a) }))
 
 describe('library animations data', () => {
   it('drops malformed saved entries and keeps good ones', () => {
@@ -53,6 +54,22 @@ describe('library animation layers and export pass', () => {
     expect(result).toMatchObject({ ok: true, mimeType: 'video/webm', extension: 'webm' })
   })
 
+  it('keeps the first pass\'s silent-video fallback: passes the audio codec and muted flag to the export', async () => {
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/mp4' }))
+    await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 }, { audioCodec: null, muted: true })
+    const options = exportModel.mock.calls.at(-1)![1] as { audioCodec?: string | null; muted?: boolean }
+    expect(options.audioCodec).toBeNull()
+    expect(options.muted).toBe(true)
+  })
+
+  it('leaves the audio choice to the renderer when the caller gives none', async () => {
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/mp4' }))
+    await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 })
+    const options = exportModel.mock.calls.at(-1)![1] as Record<string, unknown>
+    expect('audioCodec' in options).toBe(false)
+    expect('muted' in options).toBe(false)
+  })
+
   it('reports a cancelled export as cancelled', async () => {
     const c = new AbortController()
     c.abort()
@@ -99,9 +116,19 @@ describe('intros, outros and the other library catalogs', () => {
     expect(by).toMatchObject({ 'personalized-video': 90, i: 0, o: 120, u: 390 })
   })
 
-  it('previews only the overlays: intros and outros play outside the video', async () => {
-    const model = (await libraryPreviewModel([overlay, intro, outro], { width: 1280, height: 720, fps: 30 })) as { layers: Array<{ id: string }> }
-    expect(model.layers.map((l) => l.id)).toEqual(['o'])
+  it('previews intros and outros on the same timeline as the export: intro, then the video, then the outro', async () => {
+    const model = (await libraryPreviewModel([overlay, intro, outro], { width: 1280, height: 720, fps: 30, durationInFrames: 300 })) as { durationInFrames: number; layers: Array<{ id: string; from: number }> }
+    const by = Object.fromEntries(model.layers.map((l) => [l.id, l.from]))
+    expect(by).toMatchObject({ i: 0, o: 120, u: 390 })
+    expect(model.durationInFrames).toBe(435)
+  })
+
+  it('maps a position on the preview timeline to a frame of the personalized video', () => {
+    expect(toVideoFrame(0, 90, 300)).toBe(0) // inside the intro: the video's first frame
+    expect(toVideoFrame(90, 90, 300)).toBe(0)
+    expect(toVideoFrame(190, 90, 300)).toBe(100)
+    expect(toVideoFrame(420, 90, 300)).toBe(299) // inside the outro: the video's last frame
+    expect(toVideoFrame(50, 0, 300)).toBe(50)
   })
 
   it('finds HyperFrames blocks and Remotion items, and nothing for an unknown id', async () => {
@@ -160,7 +187,39 @@ describe('overlays stay inside the personalized video', () => {
   it('the preview model lasts as long as the video, so the preview can move past the last overlay', async () => {
     const model = (await libraryPreviewModel([overlay('a', 0, 30)], { width: 1280, height: 720, fps: 30, durationInFrames: 300 })) as { durationInFrames: number }
     expect(model.durationInFrames).toBe(300)
-    const short = (await libraryPreviewModel([overlay('a', 0, 90)], { width: 1280, height: 720, fps: 30, durationInFrames: 30 })) as { durationInFrames: number }
-    expect(short.durationInFrames).toBe(90)
+  })
+
+  it('an overlay that runs past the video is cut at the video\'s end in the preview, as in the export', async () => {
+    const model = (await libraryPreviewModel([overlay('a', 0, 90)], { width: 1280, height: 720, fps: 30, durationInFrames: 30 })) as { durationInFrames: number; layers: Array<{ from: number; durationInFrames: number }> }
+    expect(model.durationInFrames).toBe(30)
+    expect(model.layers[0].from + model.layers[0].durationInFrames).toBeLessThanOrEqual(30)
+  })
+
+  describe('cancelling and failing safely', () => {
+    const settings = { libraryAnimations: [{ id: 'a', blockId: 'lt-clean-bar', placement: 'overlay' as const, title: 'a', startFrame: 0, durationInFrames: 30, props: {} }], fps: 30 }
+    const size = { width: 1280, height: 720, durationInFrames: 150 }
+
+    it('does not hand back a finished video when the export was cancelled while it ran', async () => {
+      const controller = new AbortController()
+      exportModel.mockImplementationOnce(async () => { controller.abort(); return new Blob(['x'], { type: 'video/mp4' }) })
+      const result = await addLibraryAnimationsToVideo(new Blob(['v']), settings, size, { signal: controller.signal })
+      expect(result).toMatchObject({ ok: false, reason: 'cancelled' })
+    })
+
+    it('does not save an image without its animation when a block failed to load', async () => {
+      renderStill.mockResolvedValueOnce({ blob: new Blob(['j'], { type: 'image/jpeg' }), codeErrors: { a: '[hyperframes:error] The block file could not be loaded.' } })
+      const result = await compositeLibraryOverStill(new Blob(['p'], { type: 'image/png' }), settings, size, 0)
+      expect(result).toMatchObject({ ok: false })
+      expect((result as { error: string }).error).toMatch(/could not be loaded/)
+    })
+
+    it('stops before drawing when the capture was cancelled', async () => {
+      renderStill.mockClear()
+      const controller = new AbortController()
+      controller.abort()
+      const result = await compositeLibraryOverStill(new Blob(['p']), settings, size, 0, 1, controller.signal)
+      expect(result).toMatchObject({ ok: false, cancelled: true })
+      expect(renderStill).not.toHaveBeenCalled()
+    })
   })
 })

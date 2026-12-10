@@ -94,8 +94,8 @@ export async function captureCompositionFrame(options: CaptureCompositionOptions
     })
     let blob = await result.blob()
     if (withLibrary && settings) {
-      const drawn = await compositeLibraryOverStill(blob, settings, { width: settings.width, height: settings.height, durationInFrames }, frame, scale)
-      if (!drawn.ok) return { ok: false, reason: 'render-failed', error: drawn.error }
+      const drawn = await compositeLibraryOverStill(blob, settings, { width: settings.width, height: settings.height, durationInFrames }, frame, scale, slot.controller.signal)
+      if (!drawn.ok) return { ok: false, reason: drawn.cancelled ? 'cancelled' : 'render-failed', error: drawn.error }
       blob = drawn.blob
     }
     return { ok: true, blob, width, height, frame }

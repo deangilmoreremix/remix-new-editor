@@ -4,7 +4,7 @@
  *
  * Protocol (postMessage, parent ⇄ this frame):
  *   ← { type: 'runner-ready' }
- *   → { type: 'render', id, model, options: { container, videoCodec?, quality } }
+ *   → { type: 'render', id, model, options: { container, videoCodec?, audioCodec?, muted?, quality } }
  *   ← { type: 'progress', id, progress (0..1), encodedFrames }
  *   ← { type: 'done', id, blob, mimeType }
  *   ← { type: 'error', id, message }
@@ -75,6 +75,9 @@ async function render(id, rawModel, options = {}) {
       inputProps: { model },
       container,
       videoCodec: audioOnly ? undefined : (options.videoCodec || (container === 'webm' ? 'vp9' : 'h264')),
+      // [personalization] second pass: keep the first pass's audio negotiation (null codec + muted = silent-video fallback)
+      ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
+      ...(typeof options.muted === 'boolean' ? { muted: options.muted } : {}),
       // [remix] explicit bitrate (OpenChatCut export/bitrate.ts) overrides the quality preset
       videoBitrate: Number.isFinite(options.videoBitrate) ? options.videoBitrate : (BITRATE[options.quality] || 'high'),
       signal: controller.signal,

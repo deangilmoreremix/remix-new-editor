@@ -1,8 +1,9 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Player, Thumbnail } from '@remotion/player'
 import type { PlayerRef } from '@remotion/player'
+import { Sequence } from 'remotion'
 import { AlertTriangle, ChevronLeft, ChevronRight, Pause, Play, Repeat, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react'
 import {
   clampFrame, frameLabel, isEditableTarget, loadPrefs, savePrefs, stepFrame, validateFrameRange,
@@ -10,9 +11,9 @@ import {
 import { attachMediaSession } from '../../../../../lib/playback/mediaSession.js'
 import { PersonalizationComposition } from './PersonalizationComposition'
 import { LibraryAnimationsLayer } from './LibraryAnimationsLayer'
-import { hasLibraryAnimations } from './libraryAnimations'
+import { hasLibraryAnimations, planLibraryTimeline, toVideoFrame } from './libraryAnimations'
 import { totalDurationInFrames } from './presets'
-import { previewPlayerRef } from './PreviewControls'
+import { previewPlayerRef, setPreviewFrameOffset } from './PreviewControls'
 import {
   isFailureForVideo,
   previewMediaLabel,
@@ -93,7 +94,18 @@ export function PersonalizationPlayer(
 
   const settings = inputProps.settings
   // Opening scene + the video itself + closing scene.
-  const durationInFrames = Math.max(1, totalDurationInFrames(settings))
+  const baseFrames = Math.max(1, totalDurationInFrames(settings))
+  // Library intros come before all of that and library outros after it: the same order the export uses.
+  const libraryPlan = useMemo(() => planLibraryTimeline(settings.libraryAnimations ?? [], baseFrames), [settings.libraryAnimations, baseFrames])
+  const { introFrames } = libraryPlan
+  const durationInFrames = libraryPlan.totalFrames
+  // External seeks (smart tools, quality checks) speak in frames of the personalized video: tell them where it starts. Only the
+  // main player publishes this, not the follower or the mini copies.
+  useEffect(() => {
+    if (hideTransport) return undefined
+    setPreviewFrameOffset(introFrames)
+    return () => setPreviewFrameOffset(0)
+  }, [introFrames, hideTransport])
   const compositionWidth = settings.width
   const compositionHeight = settings.height
   const fps = settings.fps
@@ -168,7 +180,7 @@ export function PersonalizationPlayer(
     captureAbort.current = controller
     setCapture({ busy: true, message: 'Capturing the finished frame…' })
     // The project's own inputProps, never the viewing-only adjustments: the capture matches the download.
-    const result = await captureCompositionFrame({ inputProps: captureProps(), applyViewerAdjustments: includedNow(), frame: ref.current?.getCurrentFrame?.() ?? frame, signal: controller.signal })
+    const result = await captureCompositionFrame({ inputProps: captureProps(), applyViewerAdjustments: includedNow(), frame: toVideoFrame(ref.current?.getCurrentFrame?.() ?? frame, introFrames, baseFrames), signal: controller.signal })
     if (!result.ok) { setCapture({ busy: false, message: result.error }); return }
     try {
       if (mode === 'copy') {
@@ -199,9 +211,9 @@ export function PersonalizationPlayer(
     if (gif.busy || capture.busy) return
     const controller = new AbortController()
     gifAbort.current = controller
-    const startFrame = ref.current?.getCurrentFrame?.() ?? frame
+    const startFrame = toVideoFrame(ref.current?.getCurrentFrame?.() ?? frame, introFrames, baseFrames)
     // Each frame is a real render (about a second), so the player's GIF is short and light: 2 s at 8 frames a second.
-    const plan = planGifFrames(durationInFrames / (fps || 30), startFrame / (fps || 30), { seconds: 2, fps: 8 })
+    const plan = planGifFrames(baseFrames / (fps || 30), startFrame / (fps || 30), { seconds: 2, fps: 8 })
     setGif({ busy: true, message: 'Making the GIF… 0%' })
     try {
       const frames: Uint8ClampedArray[] = []
@@ -216,6 +228,8 @@ export function PersonalizationPlayer(
         frames.push(px.rgba)
         setGif({ busy: true, message: `Making the GIF… ${Math.round(((i + 1) / plan.times.length) * 90)}%` })
       }
+      // A cancel during the last frame must not still produce a download.
+      if (controller.signal.aborted) throw new GifError('cancelled', 'GIF cancelled.')
       const blob = await encodeFrames(frames, size.width, size.height, plan.fps)
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
@@ -496,9 +510,21 @@ export function PersonalizationPlayer(
 
   // `Player` infers loose component/inputProps types; the composition's props
   // are an interface (no implicit index signature), so both are widened here.
-  const PreviewComposition = PersonalizationComposition as unknown as React.ComponentType<
+  const BasePreviewComposition = PersonalizationComposition as unknown as React.ComponentType<
     Record<string, unknown>
   >
+  // With library intros or outros the personalized video plays inside its own window of the longer timeline: it starts after the
+  // intros and is cut at its own end, so the outros follow it. Without them the composition is used as it is.
+  const hasExtraScenes = libraryPlan.totalFrames !== baseFrames
+  const PreviewComposition = useMemo<React.ComponentType<Record<string, unknown>>>(() => {
+    if (!hasExtraScenes) return BasePreviewComposition
+    const Shifted = (props: Record<string, unknown>) => (
+      <Sequence from={introFrames} durationInFrames={baseFrames} layout="none" name="Your personalized video">
+        <BasePreviewComposition {...props} />
+      </Sequence>
+    )
+    return Shifted
+  }, [BasePreviewComposition, hasExtraScenes, introFrames, baseFrames])
   const pictureCss = comparing ? undefined : pictureOverrideCss(picture)
   const hasViewerCaptions = Object.keys(viewerCaptions).length > 0
   const hasCover = !!viewerCover.on
@@ -823,7 +849,7 @@ export function PersonalizationPlayer(
           playbackRate={clampPlaybackRate(playbackRate)}
         />
         {hasLibraryAnimations(settings) ? (
-          <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} durationInFrames={durationInFrames} />
+          <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} durationInFrames={baseFrames} />
         ) : null}
         </div>
         {miniOn ? (

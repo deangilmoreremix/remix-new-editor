@@ -29,6 +29,8 @@ export function LibraryAnimationsLayer({ animations, width, height, fps, frame, 
   const previewRef = useRef<CodePreviewHandle | null>(null)
   const frameRef = useRef(frame)
   frameRef.current = frame
+  // The latest model that could not be sent yet because the sandboxed frame was still loading; sent as soon as the frame exists.
+  const pendingModelRef = useRef<Record<string, unknown> | null>(null)
 
   // Create the frame once; it is torn down with the layer.
   useEffect(() => {
@@ -38,6 +40,11 @@ export function LibraryAnimationsLayer({ animations, width, height, fps, frame, 
     void import('../../../../../lib/editor/remotion/codePreviewClient.js').then(({ createCodePreview }) => {
       if (cancelled || !hostRef.current) return
       previewRef.current = createCodePreview(hostRef.current, { onError: () => {} }) as CodePreviewHandle
+      if (pendingModelRef.current) {
+        previewRef.current.update(pendingModelRef.current)
+        previewRef.current.frame(frameRef.current)
+        pendingModelRef.current = null
+      }
     })
     return () => {
       cancelled = true
@@ -52,9 +59,12 @@ export function LibraryAnimationsLayer({ animations, width, height, fps, frame, 
     void (async () => {
       const model = await libraryPreviewModel(animations, { width, height, fps, durationInFrames })
       if (cancelled) return
-      // The frame may still be loading: wait for it briefly rather than dropping the update.
-      for (let i = 0; i < 50 && !previewRef.current && !cancelled; i++) await new Promise((r) => setTimeout(r, 100))
-      if (cancelled || !previewRef.current) return
+      // The frame may still be loading, however long that takes: keep the latest model and it is sent the moment the frame exists.
+      if (!previewRef.current) {
+        pendingModelRef.current = model
+        return
+      }
+      pendingModelRef.current = null
       previewRef.current.update(model)
       previewRef.current.frame(frameRef.current)
     })()

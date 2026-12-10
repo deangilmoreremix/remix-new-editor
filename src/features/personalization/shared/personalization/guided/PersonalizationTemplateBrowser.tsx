@@ -78,6 +78,13 @@ const CATEGORIES: Array<{ key: PersonalizationCategoryKey; label: string; icon: 
   { key: 'other', label: GL['other'], icon: Layers },
 ]
 
+/** Names these tabs used before they took the shared labels, so a search for the old name still finds the same designs. */
+const CATEGORY_SEARCH_ALIASES: Partial<Record<PersonalizationCategoryKey, string>> = {
+  'promo-cta': 'calls to action',
+  'data-visualization': 'charts & data charts and data',
+  'full-scene': 'full scenes',
+}
+
 /** How many cards are rendered before "Show more". */
 const PAGE_SIZE = 24
 
@@ -274,7 +281,7 @@ export function PersonalizationTemplateBrowser({
     return items.filter((item) => {
       if (activeCategory !== 'all' && item.category !== activeCategory) return false
       if (!trimmed) return true
-      const haystack = `${item.name} ${item.description} ${categoryLabel(item.category)}`.toLowerCase()
+      const haystack = `${item.name} ${item.description} ${categoryLabel(item.category)} ${CATEGORY_SEARCH_ALIASES[item.category] ?? ''}`.toLowerCase()
       return haystack.includes(trimmed)
     })
   }, [items, query, activeCategory])

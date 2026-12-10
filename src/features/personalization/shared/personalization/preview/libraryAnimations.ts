@@ -218,13 +218,24 @@ export async function libraryAnimationLayers(
 }
 
 /**
- * The model shown in the sandboxed preview frame: the overlay animations only, on a transparent background. Intros and outros play
- * before and after the video, so they are not laid over it; they appear in the exported file.
+ * The model shown in the sandboxed preview frame, on a transparent background. It follows the same timeline as the export: intros
+ * first, then the personalized video (`size.durationInFrames` long), then outros, with each overlay cut at the video's end. The
+ * player shifts the personalized video by the intros' length, so the frame number it sends here is the position on this timeline.
  */
 export async function libraryPreviewModel(animations: readonly LibraryAnimation[], size: LibraryModelSize): Promise<Record<string, unknown>> {
-  const layers = await libraryAnimationLayers(animations.filter((a) => placementOf(a) === 'overlay'), size.fps)
-  const last = Math.max(1, size.durationInFrames ?? 0, ...layers.map((l) => Number(l.from) + Number(l.durationInFrames)))
+  const videoFrames = Math.max(1, size.durationInFrames ?? 0)
+  const plan = planLibraryTimeline(animations, videoFrames)
+  const layers = await libraryAnimationLayers(clipOverlaysToVideo(animations, videoFrames), size.fps, plan.startOf)
+  const last = Math.max(1, plan.totalFrames, ...layers.map((l) => Number(l.from) + Number(l.durationInFrames)))
   return { version: 1, fps: size.fps, width: size.width, height: size.height, durationInFrames: last, background: 'transparent', layers, audio: [], transitions: [], fonts: [] }
+}
+
+/**
+ * The frame of the personalized video itself that a position on the preview timeline shows. Inside an intro it is the video's first
+ * frame and inside an outro its last, so a capture there still shows the video.
+ */
+export function toVideoFrame(timelineFrame: number, introFrames: number, videoFrames: number): number {
+  return Math.min(Math.max(0, videoFrames - 1), Math.max(0, Math.round(timelineFrame) - introFrames))
 }
 
 export interface LibraryPassOptions {
@@ -232,6 +243,10 @@ export interface LibraryPassOptions {
    *  can only encode VP8/VP9 is not asked for H.264. Defaults to MP4 / H.264. */
   container?: 'mp4' | 'webm' | 'mkv' | 'mov'
   videoCodec?: string
+  /** The audio codec the first pass negotiated (null when no audio codec could be encoded), and whether it fell back to a silent
+   *  video. Passing them on keeps that fallback; otherwise the renderer would pick its own audio codec and could reject the export. */
+  audioCodec?: string | null
+  muted?: boolean
   /** Called with 0..1 for this pass only. */
   onProgress?: (progress: number) => void
   signal?: AbortSignal
@@ -262,6 +277,8 @@ export async function addLibraryAnimationsToVideo(
     const { exportModel } = await import('../../../../../lib/editor/remotion/exportClient.js')
     const plan = planLibraryTimeline(animations, size.durationInFrames)
     const layers = await libraryAnimationLayers(clipOverlaysToVideo(animations, size.durationInFrames), fps, plan.startOf, true)
+    // The loading above can take a while: a cancel that arrived meanwhile must not start the render.
+    if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     const model = {
       fps,
       width: size.width,
@@ -279,10 +296,14 @@ export async function addLibraryAnimationsToVideo(
     const blob: Blob = await exportModel(model, {
       container,
       ...(options.videoCodec ? { videoCodec: options.videoCodec } : {}),
+      ...(options.audioCodec !== undefined ? { audioCodec: options.audioCodec } : {}),
+      ...(options.muted !== undefined ? { muted: options.muted } : {}),
       quality: size.height > 1200 ? '4k' : '1080p',
       onProgress: (p: number) => options.onProgress?.(Math.min(1, Math.max(0, Number(p) || 0))),
       signal: options.signal,
     })
+    // A cancel that arrived too late for the runner to stop must not hand back a finished download.
+    if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     return { ok: true, blob, mimeType: CONTAINER_MIME[container] ?? 'video/mp4', extension: container }
   } catch (error) {
     if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
@@ -317,7 +338,7 @@ export async function libraryStillModel(
   }
 }
 
-export type LibraryStillResult = { ok: true; blob: Blob } | { ok: false; error: string }
+export type LibraryStillResult = { ok: true; blob: Blob } | { ok: false; error: string; cancelled?: boolean }
 
 /**
  * Draws the overlay animations over a captured frame (PNG in, PNG out) with the timeline's sandboxed engine, so "Capture complete
@@ -329,13 +350,21 @@ export async function compositeLibraryOverStill(
   size: { width: number; height: number; durationInFrames: number },
   frame: number,
   scale = 1,
+  signal?: AbortSignal,
 ): Promise<LibraryStillResult> {
   if (!(settings.libraryAnimations ?? []).some((a) => placementOf(a) === 'overlay')) return { ok: true, blob: still }
+  const cancelled: LibraryStillResult = { ok: false, error: 'Capture cancelled.', cancelled: true }
+  if (signal?.aborted) return cancelled
   const url = URL.createObjectURL(still)
   try {
     const { renderStill } = await import('../../../../../lib/editor/remotion/exportClient.js')
     const model = await libraryStillModel(url, settings, size)
-    const { blob: jpeg } = (await renderStill(model, frame)) as { blob: Blob }
+    if (signal?.aborted) return cancelled
+    const { blob: jpeg, codeErrors } = (await renderStill(model, frame)) as { blob: Blob; codeErrors?: Record<string, unknown> }
+    if (signal?.aborted) return cancelled
+    // A block that could not load (a missing file, a failed script) is reported here, not thrown: never save an image without its animation.
+    const fatal = Object.values(codeErrors ?? {}).map(String).filter((m) => m.startsWith('[hyperframes:error] ')).map((m) => m.replace('[hyperframes:error] ', ''))
+    if (fatal.length) return { ok: false, error: `The animations could not be drawn on the frame: ${fatal.join(' ')}` }
     const bitmap = await createImageBitmap(jpeg)
     const w = Math.max(2, Math.round((size.width * scale) / 2) * 2)
     const h = Math.max(2, Math.round((size.height * scale) / 2) * 2)

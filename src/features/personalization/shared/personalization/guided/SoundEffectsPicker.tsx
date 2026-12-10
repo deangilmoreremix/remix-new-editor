@@ -31,7 +31,10 @@ export function SoundEffectsPicker(): React.JSX.Element {
       const res = await fetch(soundEffectSrc(id))
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const blob = await res.blob()
-      await addAudioTrack(new File([blob], `${name}.mp3`, { type: 'audio/mpeg' }), 'music')
+      // Another add can take the last slot while this sound downloads: the provider refuses it, and the picker says so.
+      if ((await addAudioTrack(new File([blob], `${name}.mp3`, { type: 'audio/mpeg' }), 'music')) === false) {
+        setError(`A video holds up to ${MAX_AUDIO_TRACKS} audio tracks. Remove one to add "${name}".`)
+      }
     } catch {
       setError(`Could not add "${name}". Check your connection and try again.`)
     } finally {

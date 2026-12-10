@@ -812,7 +812,7 @@
   "mg:7c576ae9-ee31-4727-ad3b-b71891bc3e21": {
     "group": "animated-headline",
     "name": "Cinematic Welcome Screen",
-    "mode": "overlay"
+    "mode": "standalone"
   },
   "mg:7c8eb54a-f237-4334-b6ba-c55421c3d35a": {
     "group": "data-visualization",
