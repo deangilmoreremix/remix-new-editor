@@ -34,7 +34,7 @@ const lowerThirds: RemotionDesignTemplate[] = LIBRARY_LOWER_THIRD_SPECS.map((spe
   colors: [{ role: 'accent', label: 'Accent colour' }, { role: 'text', label: 'Text colour' }],
   media: [],
   animation: { durationInFrames: 36, delayInFrames: 0, easing: 'ease-out' },
-  placement: { x: 0, y: 0, scale: 1, opacity: 1 },
+  placement: { x: 0.5, y: 0.5, scale: 1, opacity: 1, animation: 'none' },
   aspectRatios: ['16:9', '9:16', '1:1', '4:5'],
   requiredMedia: [],
   capabilities: {
