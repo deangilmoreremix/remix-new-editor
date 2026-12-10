@@ -115,7 +115,7 @@ export function validateBusinessProfile(body: unknown): Result<BusinessProfileIn
     if (primary || accent) client.brandColors = { ...(primary ? { primary } : {}), ...(accent ? { accent } : {}) }
   }
   client.audience = typeof raw.audience === 'string' && (AUDIENCES as readonly string[]).includes(raw.audience) ? raw.audience : 'me'
-  const website = client.website ?? ''
+  const website = typeof client.website === 'string' ? client.website : ''
   const host = hostOf(website)
   const stamp = typeof body.clientUpdatedAt === 'string' ? Date.parse(body.clientUpdatedAt) : NaN
   if (!Number.isFinite(stamp)) return { ok: false, error: 'clientUpdatedAt must be an ISO date' }

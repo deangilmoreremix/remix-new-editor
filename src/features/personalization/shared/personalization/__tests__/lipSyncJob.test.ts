@@ -59,7 +59,7 @@ describe('runLipSync', () => {
     expect(processLipSync).toHaveBeenCalledWith('k', { model: 'vid-a', video_url: 'https://cdn.test/v.mp4', audio_url: 'https://cdn.test/a.wav', resolution: '480p' })
   })
   it('falls back to the default resolution when the chosen one is not offered', async () => {
-    const processLipSync = vi.fn(async () => ({ url: 'https://cdn.test/o.mp4' }))
+    const processLipSync = vi.fn(async (_apiKey: string, _params: Record<string, unknown>) => ({ url: 'https://cdn.test/o.mp4' }))
     await runLipSync({ uploadFile: async () => 'https://cdn.test/a.wav', processLipSync }, { ...base, resolution: '4k' })
     expect(processLipSync.mock.calls[0][1]).toMatchObject({ resolution: '720p' })
   })
