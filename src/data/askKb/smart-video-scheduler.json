@@ -17,10 +17,10 @@
     "Use Library (#/library) to find content you already made."
   ],
   "keyFeatures": [
-    "Calendar tab: your scheduled posts grouped by day with status, errors and links",
-    "Schedule tab: opens the Publish to Social window in schedule mode",
-    "Analytics tab: counts of scheduled, published and failed posts",
-    "Cancel a post that has not started publishing",
+    "Calendar tab: your scheduled posts grouped by day with status, errors and links.",
+    "Schedule tab: opens the Publish to Social window in schedule mode.",
+    "Analytics tab: counts of scheduled, published and failed posts.",
+    "Cancel a post that has not started publishing.",
     "The AI thumbnail you pick is applied to the post (Instagram cover, or the YouTube thumbnail after upload)"
   ],
   "featureExplanations": [
@@ -154,8 +154,8 @@
       "title": "Queue posts ahead",
       "description": "Line up posts for the week without publishing them one by one.",
       "steps": [
-        "Schedule each post with its own time",
-        "Check them on the Calendar"
+        "Schedule each post with its own time.",
+        "Check them on the Calendar."
       ],
       "expectedOutput": "Posts publish at their times and show Published, or Failed with a reason."
     }

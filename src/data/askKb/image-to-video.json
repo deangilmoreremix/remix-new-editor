@@ -175,7 +175,7 @@
       "description": "Find a motion idea and open Video Studio ready to animate.",
       "steps": [
         "Pick an example",
-        "Attach image in Video Studio",
+        "Attach image in Video Studio.",
         "Generate"
       ],
       "expectedOutput": "Video Studio with the motion prompt filled in."

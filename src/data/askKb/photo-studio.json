@@ -18,15 +18,15 @@
     "Use Animate Studio (#/animate) to turn a photo into a video."
   ],
   "keyFeatures": [
-    "Product image from upload, URL or Library",
+    "Product image from upload, URL or Library.",
     "Brand selector (logo and colours) or 'No brand logo'",
     "Optional Direction text",
-    "Resolution 1k, 2k or 4k",
-    "30 presets in 6 categories with aspect ratio, and 'Select all' per category",
-    "Generation Mode: Brand API or Direct MuAPI with a model picker and advanced settings",
-    "One photo per preset, two at a time",
+    "Resolution 1k, 2k or 4k.",
+    "30 presets in 6 categories with aspect ratio, and 'Select all' per category.",
+    "Generation Mode: Brand API or Direct MuAPI with a model picker and advanced settings.",
+    "One photo per preset, two at a time.",
     "Results with Download, Personalize and Animate →",
-    "Video Pages button to put the newest result on a landing page"
+    "Video Pages button to put the newest result on a landing page."
   ],
   "featureExplanations": [
     {

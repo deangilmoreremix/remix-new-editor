@@ -16,10 +16,10 @@
     "Use Video Tools (#/videotools) for other video clean-up and conversion tools."
   ],
   "keyFeatures": [
-    "'Remove Watermarks Free' and 'Get Started Free' buttons open Video Studio",
-    "'Powerful Removal Tools' and 'How It Works' overview sections",
-    "Available Tools cards: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover, Video Background Remover",
-    "The actual removal in Video Studio: upload a video and Generate with the AI Video Watermark Remover model"
+    "'Remove Watermarks Free' and 'Get Started Free' buttons open Video Studio.",
+    "'Powerful Removal Tools' and 'How It Works' overview sections.",
+    "Available Tools cards: AI Video Watermark Remover, AI Video Logo Remover, Seedance 2 Watermark Remover, Video Background Remover.",
+    "The actual removal in Video Studio: upload a video and Generate with the AI Video Watermark Remover model."
   ],
   "featureExplanations": [
     {
@@ -171,7 +171,7 @@
       "title": "Clean up your own footage",
       "description": "Remove a watermark or logo from a clip you have rights to.",
       "steps": [
-        "Open Video Studio from this page",
+        "Open Video Studio from this page.",
         "Upload the clip",
         "Generate"
       ],

@@ -194,7 +194,7 @@
       "description": "See model names and families in one grid, then start Image Studio on one.",
       "steps": [
         "Click a model card",
-        "Write a prompt in Image Studio",
+        "Write a prompt in Image Studio.",
         "Generate"
       ],
       "expectedOutput": "Image Studio opened on the chosen model (when the name matches)."

@@ -18,20 +18,20 @@
     "Use Lead Finder (#/leadfinder) to find local businesses."
   ],
   "keyFeatures": [
-    "Analytics: Open Analytics from the side menu",
-    "Action required queue: Open CRM, then Actions",
-    "Pipeline board: Open CRM, then Pipeline",
-    "Follow-up sequences: Open CRM, then Sequences",
+    "Analytics: Open Analytics from the side menu.",
+    "Action required queue: Open CRM, then Actions.",
+    "Pipeline board: Open CRM, then Pipeline.",
+    "Follow-up sequences: Open CRM, then Sequences.",
     "Leads database: Open Leads",
-    "Companies: Open Leads, then the Companies tab",
-    "Email campaigns: Open Outreach, then Campaigns",
-    "Email inbox: Open Outreach, then Inbox",
-    "LinkedIn campaigns: Open LinkedIn, then Campaigns",
-    "WhatsApp campaigns: Open WhatsApp, then Campaigns",
-    "Tasks: Open Outreach, then Tasks",
-    "Knowledge base: Open Settings, then Knowledge",
-    "Connect your mailboxes: Open Settings, then Email accounts",
-    "Tables and enrichment: Open Tables"
+    "Companies: Open Leads, then the Companies tab.",
+    "Email campaigns: Open Outreach, then Campaigns.",
+    "Email inbox: Open Outreach, then Inbox.",
+    "LinkedIn campaigns: Open LinkedIn, then Campaigns.",
+    "WhatsApp campaigns: Open WhatsApp, then Campaigns.",
+    "Tasks: Open Outreach, then Tasks.",
+    "Knowledge base: Open Settings, then Knowledge.",
+    "Connect your mailboxes: Open Settings, then Email accounts.",
+    "Tables and enrichment: Open Tables."
   ],
   "featureExplanations": [
     {

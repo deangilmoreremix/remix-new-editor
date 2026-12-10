@@ -189,8 +189,8 @@
       "description": "Compare editing models and AI tools before you start.",
       "steps": [
         "Browse the grid",
-        "Open Edit Studio or Image Studio",
-        "Pick the tool or model"
+        "Open Edit Studio or Image Studio.",
+        "Pick the tool or model."
       ],
       "expectedOutput": "The right studio opened, ready for your image."
     }
