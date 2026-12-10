@@ -12,7 +12,7 @@ import { buildText, researchValues, readiness, readinessCounts, SCRIPT_TEMPLATES
 import { INTRO_EMAIL, prepareDrafts, draftCounts } from '../../lib/outreach/research/messages.js';
 import { rankAssets, backgroundOptions, logoChoices, brandCard, brandColors, PITCHES } from '../../lib/outreach/research/recommend.js';
 import { approve, setOverride, rejectAsset, selectBackground, statusCounts, dismissChanges } from '../../lib/outreach/research/state.js';
-import { registerTokenSource, registerVariableSource, backgroundNote } from '../../lib/outreach/draft.js';
+import { registerTokenSource, registerVariableSource, backgroundNote, GREETING_LIMIT } from '../../lib/outreach/draft.js';
 import { picturesFor, itemForPicture, categoryLabel, logoFormat } from '../../lib/outreach/research/pictures.js';
 import { safeFontFamily } from '../../lib/outreach/thumbnail.js';
 import { SLOTS, slotKey, chosenSlots, sceneValues, suggestSlots } from '../../lib/outreach/research/scenes.js';
@@ -264,8 +264,11 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
       const scene = brandCard({ name: o0.businessName || r0.approved?.businessName || p0.businessName?.value || c0.company || '', logoUrl: /^https:/i.test(logo || '') ? logo : '', colors: brandColors(p0, { manual: o0.color || '' }), message: details.slogan?.text || details.headline?.text || '' });
       state.message = 'Drawing the brand card…'; rerender();
       try {
-        const url = await makeBrandCard(scene); const res = applyBrandCard(c0, url);
-        if (res.applied) { setContact(c0.id, () => res.contact); state.message = 'The brand card is now this prospect\u2019s background.'; } else state.message = `Not applied: ${res.reason}.`;
+        const url = await makeBrandCard(scene);
+        // The prospect may have changed while the card uploaded: it is applied to their CURRENT details, and a screenshot they uploaded meanwhile is kept.
+        const cur = (draft().contacts || []).find((x) => String(x.id) === String(c0.id));
+        const res = cur ? applyBrandCard(cur, url) : { applied: false, reason: 'that prospect is no longer in the list' };
+        if (res.applied) { setContact(c0.id, (x) => applyBrandCard(x, url).contact); state.message = 'The brand card is now this prospect\u2019s background.'; } else state.message = `Not applied: ${res.reason}.`;
       } catch (e) { state.message = `The brand card could not be made: ${e?.message || 'try again'}.`; }
       rerender();
     };
@@ -295,8 +298,14 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     const csel = el('select', 'rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1.5 text-sm text-white'); csel.setAttribute('aria-label', 'Closing');
     for (const cl of CLOSINGS) { const o = el('option', '', cl.text); o.value = cl.id; o.selected = cl.id === state.closing; csel.appendChild(o); } csel.addEventListener('change', () => { state.closing = csel.value; });
     sc.appendChild(field('Closing line', csel));
-    const use = button('Use as my greeting', { small: true }); use.setAttribute('data-outreach-research-use-greeting', '');
-    use.addEventListener('click', () => { draft().greeting = tpl.text; persist(); state.message = 'The greeting now uses this script. Each prospect hears it with their own approved details; anything missing uses your fallback.'; rerender(); });
+    const tooLong = tpl.text.length > GREETING_LIMIT;
+    const use = button(tooLong ? 'Use as my recording script' : 'Use as my greeting', { small: true }); use.setAttribute('data-outreach-research-use-greeting', '');
+    use.addEventListener('click', () => {
+      // The spoken greeting is limited to GREETING_LIMIT characters; a longer script goes to the recording script (the teleprompter) instead of breaking Generate.
+      if (tooLong) { draft().script = tpl.text; state.message = `This script is ${tpl.text.length} characters and the spoken greeting is limited to ${GREETING_LIMIT}, so it is your recording script now (the teleprompter). Your greeting is unchanged.`; }
+      else { draft().greeting = tpl.text; state.message = 'The greeting now uses this script. Each prospect hears it with their own approved details; anything missing uses your fallback.'; }
+      persist(); rerender();
+    });
     sc.appendChild(use);
     const subs = subjectSuggestions(c, r, { now: now(), fallbacks: draft().fallbacks }); sc.appendChild(el('p', 'text-xs text-white/60', `Subject ideas: ${subs.join(' · ')}`));
     const cta = ctaSuggestions({ ctaUrl: draft().cta?.url, ctaLabel: draft().cta?.label }); sc.appendChild(el('p', 'text-xs text-white/50', cta.primary ? `Your call to action stays “${cta.primary.label}” to your own link.` : cta.note));
@@ -338,7 +347,7 @@ export function createResearchPanel({ getDraft, persist, rerender, ui, client = 
     dash.setAttribute('data-outreach-research-counts', ''); root.appendChild(dash);
     // Preview every prospect's message (nothing is sent, nothing is changed): lines that need a missing detail are left out for that prospect.
     const prev = button(state.drafts ? 'Hide message preview' : 'Preview all messages', { small: true }); prev.setAttribute('data-outreach-research-drafts', ''); prev.addEventListener('click', () => { state.drafts = !state.drafts; rerender(); }); root.appendChild(prev);
-    if (state.drafts) { const links = new Map((d.campaign?.links || []).map((l) => [String(l.contactId), l.link])); const rows = prepareDrafts({ draft: d, linkFor: (c) => links.get(String(c.id)) || '', template: state.intro ? INTRO_EMAIL : null }); const cnt = draftCounts(rows);
+    if (state.drafts) { const links = new Map((d.campaign?.links || []).map((l) => [String(l.contactId), l.pageLink || l.link])); const rows = prepareDrafts({ draft: d, linkFor: (c) => links.get(String(c.id)) || '', template: state.intro ? INTRO_EMAIL : null }); const cnt = draftCounts(rows);
       const box = el('div', 'flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-xs'); box.setAttribute('data-outreach-research-drafts-box', '');
       box.appendChild(el('p', 'text-white/70', `${cnt.total} messages: ${cnt.ready} could be sent now · ${cnt.blocked} missing an address or link · ${cnt.withLeftOut} with a line left out because a detail is unknown. Nothing is sent from here.`));
       const useIntro = button(state.intro ? 'Previewing the introduction email' : 'Preview the introduction email', { small: true }); useIntro.setAttribute('data-outreach-research-intro-email', ''); useIntro.addEventListener('click', () => { state.intro = !state.intro; rerender(); }); box.appendChild(useIntro);

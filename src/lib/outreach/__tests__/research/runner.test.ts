@@ -106,10 +106,10 @@ describe('running research for prospects', () => {
     await t.runner.run({ depth: 'deep' })
     expect(t.research['1']).toMatchObject({ status: 'partial', snapshot: { degraded: expect.stringMatching(/quick scan was used/), ref: 'a.example' } })
   })
-  it('shows a retryable start problem as resumable and a refusal as failed, and one failure never stops the others', async () => {
+  it('shows a start the service did not accept as failed (there is no job to resume), and one failure never stops the others', async () => {
     const t = setup([contact('1', 'https://busy.example'), contact('2', 'https://bad.example'), contact('3', 'https://fine.example')], { start: (w: string) => (w.includes('busy') ? { ok: false, retryable: true, error: 'the research service is busy' } : w.includes('bad') ? { ok: false, retryable: false, error: 'refused' } : { ok: true, jobId: 'x' }) })
     await t.runner.run({})
-    expect(t.research['1']).toMatchObject({ status: 'resumable', error: 'the research service is busy' })
+    expect(t.research['1']).toMatchObject({ status: 'failed', error: 'the research service is busy' }) // retry starts it again; Resume would poll a job that does not exist
     expect(t.research['2']).toMatchObject({ status: 'failed', error: 'refused' })
     expect(t.research['3'].status).toBe('complete')
   })

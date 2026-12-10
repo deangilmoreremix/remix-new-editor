@@ -16,21 +16,24 @@ export const MAX_PARALLEL = 3;
  *          newJobId?:()=>string, now?:()=>number, maxParallel?:number, onChange?:()=>void }} o
  */
 export function createRunner({ client, getResearch, setResearch, getContacts, cache, newJobId = () => `job_${Math.random().toString(36).slice(2, 10)}`, now = () => Date.now(), maxParallel = MAX_PARALLEL, onChange = () => {} }) {
-  const live = new Map(); // identity -> { controller, jobId }
+  const live = new Map(); // identity -> { controller, jobId, serviceJobId }
+  let epoch = 0; const stoppedIds = new Set(); // Stop: a run in progress starts no further crawls
   const contactById = (id) => getContacts().find((c) => String(c.id) === String(id));
   const write = (fn) => { setResearch(fn(getResearch() || {})); onChange(); };
   const set = (update) => { const c = contactById(update.contactId); const r = applyUpdate(getResearch(), { ...update, currentWebsite: c?.website || '' }); if (r.applied) { setResearch(r.research); onChange(); } return r.applied; };
 
   // One stored public result per business, keyed by its identity: the deepest one wins, so a shallow result never replaces a deeper one.
   const cacheLookup = (identity, website, depth) => { const e = cache.get(identity); return e && cacheSatisfies(e, { website, depth }, { now: now() }).ok ? e : null; };
-  const remember = (identity, entry) => { const e = cache.get(identity); if (!e || cacheSatisfies(entry, { website: entry.website, depth: e.depth }, { now: now() }).ok) cache.set(identity, entry); };
+  const remember = (identity, entry) => { const e = cache.get(identity); const now0 = now(); const keepOld = e && cacheSatisfies(e, { website: e.website, depth: e.depth }, { now: now0 }).ok && !cacheSatisfies(entry, { website: entry.website, depth: e.depth }, { now: now0 }).ok; if (!keepOld) cache.set(identity, entry); };
 
   /** What a run would do, before anything starts. */
   const plan = ({ selectedIds = null, depth = 'quick', maxBatch, refresh = false } = {}) => planBatch({ refresh, contacts: getContacts(), selectedIds, research: getResearch(), depth, cache: (identity) => { const c = getContacts().find((x) => eligibility(x).identity === identity); return c ? cacheLookup(identity, c.website, depth) : null; }, now: now(), maxBatch });
 
   async function runGroup(group, depth, refresh = false) {
     const website = group.website; const identity = group.identity;
-    const ids = group.contactIds;
+    // A contact whose website changed since this group was planned is a different business now: it is not started from this crawl.
+    const ids = group.contactIds.filter((id) => { const c = contactById(id); const el = c ? eligibility(c) : null; return !!el?.ok && el.identity === identity; });
+    if (!ids.length) return;
     const jobId = newJobId();
     // Start a record for every contact at this business; they all share the one crawl.
     write((r) => { let out = r; for (const id of ids) out = begin(out, contactById(id), { jobId, depth, now: new Date(now()).toISOString() }).research; return out; });
@@ -42,9 +45,12 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     const controller = new AbortController(); live.set(identity, { controller, jobId });
     try {
       const started = await client.start({ website, depth, jobId, signal: controller.signal });
-      if (!started.ok) { for (const id of mine) set({ contactId: id, jobId, status: started.retryable ? 'resumable' : 'failed', error: started.error }); return; }
-      for (const id of mine) set({ contactId: id, jobId, status: 'running' });
-      const done = started.immediate ? { state: 'complete', body: started.immediate } : await client.follow(started.jobId || jobId, { signal: controller.signal, onUpdate: (u) => { for (const id of mine) set({ contactId: id, jobId, status: u.status === 'queued' ? 'running' : u.status, progress: { pagesDiscovered: u.pagesCrawled, pagesCompleted: u.pagesCrawled } }); } });
+      // A start the service did not accept has no job to resume, so it is "failed" (Retry failed starts it again) with the wait the service asked for.
+      if (!started.ok) { const wait = started.retryAfter ? ` (try again in about ${started.retryAfter} seconds)` : ''; for (const id of mine) set({ contactId: id, jobId, status: 'failed', error: `${started.error}${wait}` }); return; }
+      const serviceJobId = started.jobId || jobId; live.set(identity, { controller, jobId, serviceJobId });
+      for (const id of mine) set({ contactId: id, jobId, status: 'running', serviceJobId });
+      const done = started.immediate ? { state: 'complete', body: started.immediate } : await client.follow(serviceJobId, { signal: controller.signal, onUpdate: (u) => { for (const id of mine) set({ contactId: id, jobId, status: 'running', // a progress note is never the end: the final answer is installed below
+         progress: { pagesDiscovered: u.pagesCrawled, pagesCompleted: u.pagesCrawled } }); } });
       if (done.state === 'complete') {
         // Quick scans read the discovery service's images only; the existing quick enrichment route adds contact details and the pages it read (best effort).
         const quick = depth === 'quick' && typeof client.enrich === 'function' ? await Promise.resolve().then(() => client.enrich(website, { signal: controller.signal })).catch(() => null) : null;
@@ -63,21 +69,29 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
   async function run({ selectedIds = null, depth = 'quick', maxBatch, refresh = false } = {}) {
     const p = plan({ selectedIds, depth, maxBatch, refresh });
     if (p.overLimit) return { ...p, ran: false, reason: 'over the batch limit' };
-    const queue = [...p.groups];
-    const workers = Array.from({ length: Math.max(1, maxParallel) }, async () => { for (let g = queue.shift(); g; g = queue.shift()) await runGroup(g, depth, refresh); });
+    const queue = [...p.groups]; const myEpoch = epoch;
+    for (const g of queue) for (const id of g.contactIds) stoppedIds.delete(String(id)); // a new run clears an older Stop for these prospects
+    const workers = Array.from({ length: Math.max(1, maxParallel) }, async () => {
+      for (let g = queue.shift(); g; g = queue.shift()) {
+        if (epoch !== myEpoch) break; // Stop was pressed: nothing further is started
+        const left = g.contactIds.filter((id) => !stoppedIds.has(String(id)));
+        if (left.length) await runGroup({ ...g, contactIds: left }, depth, refresh);
+      }
+    });
     await Promise.all(workers);
     return { ...p, ran: true };
   }
 
   /** Stop pending work. Queued prospects stop; a finished record is never overwritten; what was already found is kept. */
   async function stop(contactIds = null) {
+    if (contactIds) for (const id of contactIds) stoppedIds.add(String(id)); else epoch += 1;
     const research = getResearch() || {};
     const ids = (contactIds || Object.keys(research)).map(String);
     const active = ids.filter((id) => research[id] && !TERMINAL.has(research[id].status));
     write((r) => cancelState(r, active).research);
     for (const [identity, job] of [...live.entries()]) {
       const stillWanted = Object.values(getResearch()).some((r) => r.identity === identity && ['queued', 'running'].includes(r.status));
-      if (!stillWanted) { job.controller.abort(); await client.cancel(job.jobId); live.delete(identity); }
+      if (!stillWanted) { job.controller.abort(); await client.cancel(job.serviceJobId || job.jobId); live.delete(identity); }
     }
     return { stopped: active };
   }
@@ -91,7 +105,7 @@ export function createRunner({ client, getResearch, setResearch, getContacts, ca
     for (const [jobId, recs] of byJob) {
       const c = contactById(recs[0].contactId); if (!c) continue;
       for (const r of recs) set({ contactId: r.contactId, jobId, status: 'running' });
-      const done = await client.follow(jobId, {});
+      const done = await client.follow(recs[0].serviceJobId || jobId, {});
       for (const r of recs) {
         if (done.state === 'complete') { const { profile, degraded } = resultToProfile(done.body, { website: c.website, depth: r.depth || depth }); remember(r.identity, { website: c.website, depth: r.depth || depth, categories: [], fetchedAt: new Date(now()).toISOString(), profile, degraded }); set({ contactId: r.contactId, jobId, status: degraded ? 'partial' : 'complete', snapshot: { ref: r.identity, degraded, fromCache: false, at: new Date(now()).toISOString() } }); }
         else set({ contactId: r.contactId, jobId, status: done.state === 'cancelled' ? 'cancelled' : done.state === 'resumable' ? 'resumable' : 'failed', error: done.error });

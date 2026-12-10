@@ -263,7 +263,12 @@ export function OutreachStudio() {
   const research = createResearchPanel({
     getDraft: () => draft, persist, rerender: () => render(), ui: { el, button, card, field, textInput },
     // A brand card is drawn in this browser and uploaded like any other background picture (uploadWithRetry is defined further down, used only when a card is made).
-    makeBrandCard: async (scene) => { const blob = await renderBrandCard(scene); return uploadWithRetry(new File([blob], 'brand-card.jpg', { type: 'image/jpeg' })); },
+    makeBrandCard: async (scene) => {
+      // The retry notice uses the studio's busy line; put it back as it was so Continue and Save stay usable afterwards.
+      const before = busy;
+      try { const blob = await renderBrandCard(scene); return await uploadWithRetry(new File([blob], 'brand-card.jpg', { type: 'image/jpeg' })); }
+      finally { busy = before; render(); }
+    },
   });
   // Run when the studio is left (src/lib/router.js calls container.cleanup).
   const cleanups = [() => guard.destroy(), () => clearTimeout(backupTimer), () => pushCardHandle?.destroy?.()];
@@ -2533,8 +2538,11 @@ export function OutreachStudio() {
       try {
         // A "page:" key is a page of the prospect's own site chosen from research: the server captures it only if it is on that same site.
         const pageUrl = todo[i].startsWith('page:') ? todo[i].slice(5) : '';
+        // The site is the prospect's own website, so the server can refuse a page that is on another host.
+        const pageSite = pageUrl ? ((draft.contacts || []).find((c) => c.backgroundPage === pageUrl && c.website)?.website || '') : '';
+        if (pageUrl && !pageSite) throw Object.assign(new Error('That page has no website to check it against'), { code: 'PAGE_NOT_ON_SITE' });
         const res = await fetch('/api/outreach/site-shot', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pageUrl ? { url: pageUrl, page: pageUrl } : { url: todo[i] }), signal: abort?.signal,
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pageUrl ? { url: pageSite, page: pageUrl } : { url: todo[i] }), signal: abort?.signal,
         });
         const body = await res.json().catch(() => ({}));
         if (!res.ok || !body.imageUrl) throw Object.assign(new Error(body.error || `HTTP ${res.status}`), { code: body.code });
@@ -3226,7 +3234,7 @@ export function OutreachStudio() {
         const extras = research.thumbExtrasFor(c, settings); // a colour and/or product or service picture you chose for this prospect
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}`;
+        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}|${extras.settings.fontFamily || ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).

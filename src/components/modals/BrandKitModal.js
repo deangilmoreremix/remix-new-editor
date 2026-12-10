@@ -97,8 +97,12 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     state.error = '';
     state.status = 'finding';
     render();
+    const prevSite = state.input?.research?.canonicalUrl;
     try {
       state.input = await discoverBrand(state.url);
+      // A new brand replaces the old one: a logo picked for the old brand, and a deeper read still running for it, must not carry over.
+      state.gen = (state.gen || 0) + 1;
+      if (state.input?.research?.canonicalUrl !== prevSite) { state.logoPick = ''; state.deep = { status: 'idle', message: '' }; }
       state.excluded = new Set();
       state.saved = null;
       state.scan = { status: 'idle', message: '' };
@@ -133,10 +137,12 @@ export function openBrandKitModal({ url = '', researchClient = null } = {}) {
     const kit = currentKit();
     if (!kit) return;
     state.deep = { status: 'reading', message: '' };
+    const gen = state.gen || 0; // a result for a brand that has since been replaced is not shown for the new one
     render();
     let saved = null;
     try { saved = saveBrandKit(kit); } catch (e) { state.deep = { status: 'error', message: e?.message || "Couldn't save your Brand Kit." }; render(); return; }
-    const r = await deepenBrandKit(saved, { client: researchClient || undefined, onUpdate: (u) => { state.deep = { status: 'reading', message: u.pagesCrawled ? `Read ${u.pagesCrawled} pages so far` : '' }; render(); } });
+    const r = await deepenBrandKit(saved, { client: researchClient || undefined, onUpdate: (u) => { if (gen !== (state.gen || 0)) return; state.deep = { status: 'reading', message: u.pagesCrawled ? `Read ${u.pagesCrawled} pages so far` : '' }; render(); } });
+    if (gen !== (state.gen || 0)) { if (r.ok) putBrandKit(r.brand); return; } // still saved for the brand it was read for
     if (!r.ok) state.deep = { status: 'error', message: r.error };
     else {
       state.saved = putBrandKit(r.brand);

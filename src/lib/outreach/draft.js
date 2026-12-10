@@ -558,6 +558,7 @@ export const onMissingOf = (draft) => (draft.background?.onMissing === 'error' ?
 /** A contact's website background: 'uploaded' (their own screenshot), 'own' (captured), 'error' (could not be captured), 'none' (no website), 'pending' (not checked yet). */
 export function siteStatus(draft, c) {
   if (/^https:\/\//i.test(String(c?.backgroundShot || ''))) return 'uploaded';
+  if (c?.backgroundPage && draft.siteShots?.[pageKey(c.backgroundPage)]) return 'own'; // the page they chose was captured, whatever happened to the home page
   const key = siteKey(c?.website);
   if (!key) return 'none';
   if (draft.siteShots?.[key]) return 'own';
@@ -648,6 +649,7 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
     contact: { firstName: c.firstName, lastName: c.lastName, name: fullName, email: c.email, company: c.company, ...(c.jobTitle ? { title: c.jobTitle } : {}) },
     social: { website: c.website },
     variables: {
+      ...tokenVariables(c), // the contact's own fields below always win over a researched value of the same name
       firstName: c.firstName, lastName: c.lastName, fullName, email: c.email, company: c.company, website: c.website,
       ...(c.jobTitle ? { jobTitle: c.jobTitle } : {}),
       ...(shot ? { websiteShotUrl: shot } : {}),
@@ -661,6 +663,8 @@ export function contactProfile(c, siteShots = {}, backgroundUrl = '') {
 let tokenSource = null;
 /** Register `(contact) => ({ product: '...', ... })` (keys lower-cased); pass null to remove it. */
 export const registerTokenSource = (fn) => { tokenSource = typeof fn === 'function' ? fn : null; };
+/** The approved research values for a contact, for the voiced greeting (the same values the written text uses). */
+const tokenVariables = (c) => { try { return (tokenSource && tokenSource(c)) || {}; } catch { return {}; } };
 
 // Pictures and colours the user chose per prospect (research card) travel in that prospect's link as extra values. Register `(contact) => ({ productImageUrl: 'https://...', ... })`.
 let variableSource = null;

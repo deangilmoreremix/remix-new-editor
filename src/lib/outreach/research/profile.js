@@ -164,6 +164,7 @@ export function normalizeBeam(resp, { website = '', now = new Date().toISOString
   p.listings = keep((bp.listings || []).map(offering));
   p.credentials = keep((bp.credentials || []).map((c) => (!cleanText(c?.text, 200) ? null : m({ kind: ['award', 'credential', 'membership', 'rating'].includes(c.kind) ? c.kind : 'other', text: cleanText(c.text, 200) }, c.source_url))));
   const b = bp.brand;
+  let brandOffers = [];
   if (b) {
     const bs = b.source_url;
     p.brand.logos = keep((b.logo_variants || []).map((u) => (safeUrl(u) ? m({ url: safeUrl(u) }, bs) : null)));
@@ -171,8 +172,12 @@ export function normalizeBeam(resp, { website = '', now = new Date().toISOString
     p.brand.fonts = keep([b.typography].map((f) => m(cleanText(f, 80), bs)));
     p.brand.messaging = keep([['slogan', b.slogan], ['headline', b.headline], ['messaging', b.messaging]].map(([kind, t]) => (cleanText(t, 200) ? m({ kind, text: cleanText(t, 200) }, bs, undefined, b.confidence) : null)));
     // Offers arrive as bare strings with no terms and no dates: they are recorded as UNREVIEWED and can never be asserted as current.
-    p.offers = keep((b.offers || []).map((o) => (!cleanText(o, 200) ? null : m({ title: cleanText(o, 200), terms: undefined, expiresAt: undefined, freshness: 'unknown' }, bs))));
+    brandOffers = keep((b.offers || []).map((o) => (!cleanText(o, 200) ? null : m({ title: cleanText(o, 200), terms: undefined, expiresAt: undefined, freshness: 'unknown' }, bs))));
   }
+  // The worker's own offers (a promotion read from a page) keep their page, how they were read, how sure the worker is and the end date the page states.
+  const datedOffers = keep((bp.offers || []).map((o) => { const t = cleanText(o?.text, 200); if (!t) return null; const end = o.valid_until ?? o.validUntil; return m({ title: t, terms: undefined, expiresAt: end && Number.isFinite(Date.parse(end)) ? end : undefined, freshness: 'unknown' }, o.source_url ?? o.sourceUrl, o.method, o.confidence); }));
+  const seenOffer = new Set(datedOffers.map((f) => f.value.title.toLowerCase()));
+  p.offers = [...datedOffers, ...brandOffers.filter((f) => !seenOffer.has(f.value.title.toLowerCase()))];
   return p;
 }
 

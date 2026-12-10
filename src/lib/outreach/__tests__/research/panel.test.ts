@@ -185,8 +185,12 @@ describe('after research', () => {
     expect($('[data-outreach-research-script]').textContent).toBe('Hi P1, I made this short video for Co1.') // no product approved: that sentence is left out
     const input = $('[data-outreach-research-field="product"]') as HTMLInputElement; input.value = 'tankless heaters'; input.dispatchEvent(new Event('change')); redraw()
     expect($('[data-outreach-research-script]').textContent).toMatch(/I noticed tankless heaters/)
+    // This script is longer than the spoken greeting allows, so it becomes the recording script and the greeting is left alone (Generate would refuse it).
+    const before = draft.greeting
     click($('[data-outreach-research-use-greeting]')); redraw()
-    expect(draft.greeting).toMatch(/\{\{product\}\}/)
+    expect(draft.greeting).toBe(before)
+    expect(draft.script).toMatch(/\{\{product\}\}/)
+    expect($('[data-outreach-research-use-greeting]').textContent).toBe('Use as my recording script')
     expect(contactValues(draft.contacts[0] as never).product).toBe('tankless heaters') // the spoken greeting resolves from the same approved value
     expect(contactValues(draft.contacts[3] as never)).not.toHaveProperty('product') // another prospect is untouched
   })

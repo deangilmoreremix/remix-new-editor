@@ -2,7 +2,7 @@
 //
 // Talking points for a follow-up, from research the user has REVIEWED. They sit next to the measured follow-up score and never change it:
 // the score comes only from what the prospect actually did (views, plays, clicks), as in followUp.js.
-import { offerUsable } from './personalize.js';
+import { researchValues } from './personalize.js';
 import { suggestOpportunities } from './opportunities.js';
 
 const text = (v) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
@@ -16,9 +16,9 @@ export function followUpTopics(rec, profile, { now = Date.now(), max = 3 } = {})
   if (!rec) return [];
   const a = rec.approved || {}; const o = rec.overrides || {};
   const out = [];
-  const typedOffer = text(o.offer);
-  if (typedOffer) out.push({ label: 'Their offer', text: typedOffer });
-  else if (offerUsable(rec, now).ok) out.push({ label: 'Their offer', text: text(a.offer) });
+  // The same rule as the written text: an ended offer is never suggested, a typed one without an end date is.
+  const offer = text(researchValues(rec, { now }).values.offer);
+  if (offer) out.push({ label: 'Their offer', text: offer });
   for (const [label, key] of [['A service they sell', 'service'], ['A product they sell', 'product']]) {
     const v = text(o[key]) || text(a[key]); if (v) out.push({ label, text: v });
   }
