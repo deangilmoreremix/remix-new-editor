@@ -33,7 +33,7 @@ export function PublishCard({ pub, leadCount }: { pub: ReturnType<typeof usePubl
   const activeTl = state.timelines.find((t) => t.id === state.activeTimelineId) ?? state.timelines[0];
   const scenes = countScenes(activeTl);
   // Same test the Publish action makes, so the warning shows before the click.
-  const empty = !!activeTl && !publishHasContent(buildPublishState(activeTl, state.assets ?? [], state.overlays ?? [], pub.title));
+  const empty = !activeTl || !publishHasContent(buildPublishState(activeTl, state.assets ?? [], state.overlays ?? [], pub.title));
   // The readable /v/<business>/<slug> link once set, else /watch/<id>.
   const shareLink = pub.info ? canonicalUrl({ ...pub.info, id: pub.id }) : '';
   const domainLink = pub.info ? customDomainUrl(pub.info) : null;

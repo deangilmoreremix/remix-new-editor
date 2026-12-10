@@ -402,6 +402,25 @@ describe('personalizing for a customer', () => {
     expect(addContacts).not.toHaveBeenCalled();
   });
 
+  it('while a publish is still pending, a second editor cannot save a different page over it', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    let release; const gate = new Promise((r) => { release = r; });
+    let editorOpts;
+    const mountPageEditor = vi.fn((_h, o) => { editorOpts = o; return { destroy() {} }; });
+    const createPageFromVideo = vi.fn(async (_c, v, o) => ({ id: `pg${createPageFromVideo.mock.calls.length}12345678`, config: { template: o.template, editor: TEMPLATES.find((t) => t.id === o.template).editorData }, video_url: v.url }));
+    const updatePage = vi.fn(async (_c, id, patch) => { if (patch.published) await gate; return { id, published: !!patch.published, config: patch.config ?? { editor: {} } }; });
+    openLandingPagePicker({ video: VIDEO, deps: { loadCustomers, mountPageEditor, addContacts: vi.fn(async () => []), createPageFromVideo, updatePage, mountEditablePage: () => ({ destroy() {} }) } });
+    await flushAll();
+    pickDesign(); await flushAll();
+    editorOpts.onPublish(); await flushAll();            // saved, now waiting on the publish request
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Use the plain design').click(); await flushAll();
+    editorOpts.onPublish(); await flushAll();            // second editor: must be ignored while the first publish runs
+    expect(createPageFromVideo).toHaveBeenCalledTimes(1);
+    release(); await flushAll();
+    expect(document.body.textContent).toContain('and published');
+  });
+
   it('"Use the plain design" re-opens the editor without their brand', async () => {
     const { mountPageEditor } = open(); await flushAll();
     pickDesign(); await flushAll();

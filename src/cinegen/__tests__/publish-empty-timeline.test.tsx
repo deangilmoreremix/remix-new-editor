@@ -8,11 +8,12 @@ const ws = vi.hoisted(() => ({ none: false, tl: { id: 't', duration: 0, tracks: 
 const net = vi.hoisted(() => ({
   publishVideo: vi.fn(async (_c: unknown, p: { id: string }) => ({ id: p.id, title: 'T', published: true, view_count: 0 })),
   uploadLocalMedia: vi.fn(async () => {}),
+  getClient: vi.fn(async () => ({ who: 'guest' })),
 }));
 vi.mock('@cinegen/components/workspace/workspace-shell', () => ({
   useWorkspace: () => ({ state: { timelines: ws.none ? [] : [ws.tl], activeTimelineId: 't', assets: ws.assets, overlays: ws.overlays }, projectId: 'p1' }),
 }));
-vi.mock('../../lib/guestIdentity.js', () => ({ getGuestOwnerClient: vi.fn(async () => ({ who: 'guest' })), hasGuestIdentity: vi.fn(() => false), claimGuestContent: vi.fn() }));
+vi.mock('../../lib/guestIdentity.js', () => ({ getGuestOwnerClient: net.getClient, hasGuestIdentity: vi.fn(() => false), claimGuestContent: vi.fn() }));
 vi.mock('../../lib/hybrid-supabase.js', () => ({ supabase: {}, uploadFileToStorage: vi.fn() }));
 vi.mock('../../lib/supabase.js', () => ({ getSupabaseAccessToken: vi.fn(), getTokenExchangeFailure: vi.fn(), primeSupabaseIdentity: vi.fn() }));
 vi.mock('../../lib/editor/publish/publishClient.js', () => ({
@@ -32,7 +33,7 @@ import { buildPublishState, publishHasContent } from '@cinegen/lib/leads/publish
 const clip = { id: 'c1', trackId: 'tv', assetId: 'a1', startTime: 0, trimStart: 0, speed: 1, volume: 1, duration: 3, trimEnd: 0 };
 const asset = { id: 'a1', type: 'video', url: 'https://cdn.test/a.mp4' };
 
-beforeEach(() => { ws.none = false; localStorage.clear(); ws.tl.clips = []; ws.assets = []; ws.overlays = []; net.publishVideo.mockClear(); net.uploadLocalMedia.mockClear(); });
+beforeEach(() => { ws.none = false; localStorage.clear(); ws.tl.clips = []; ws.assets = []; ws.overlays = []; net.publishVideo.mockClear(); net.uploadLocalMedia.mockClear(); net.getClient.mockReset(); net.getClient.mockImplementation(async () => ({ who: 'guest' })); });
 afterEach(() => cleanup());
 
 describe('publishHasContent', () => {
@@ -52,6 +53,14 @@ describe('publishHasContent', () => {
 });
 
 describe('Publish video on an empty timeline', () => {
+  it('gives the plain message even when the sign-in service is down', async () => {
+    net.getClient.mockRejectedValue(new Error('429 too many requests'));
+    const { result } = renderHook(() => usePublished());
+    await act(async () => { expect(await result.current.publish('Empty')).toBe(false); });
+    expect(result.current.error).toBe('Add a clip to the timeline before publishing.');
+    expect(net.getClient).not.toHaveBeenCalled();
+  });
+
   it('shows the same plain message when the project has no timeline at all', async () => {
     ws.none = true;
     const { result } = renderHook(() => usePublished());

@@ -559,7 +559,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
         if (contactRows.length) {
           try { saved.contacts = await (deps.addContacts || addContacts)(supabase, row.id, contactRows); } catch (err) { saved.contactError = err?.message || 'Could not make the personal links'; }
         }
-        busy = false;
+        // Stay locked until publishing settles, so a second save can't swap the page this one is publishing.
         if (publishAfterSave) {
           publishAfterSave = false;
           const tpl = chosen || getTemplate(saved.page?.config?.template);
@@ -573,6 +573,7 @@ export function openLandingPagePicker({ video = null, items = [], template = nul
             } catch (err) { saved.mediaWarning = `${saved.mediaWarning ? `${saved.mediaWarning} ` : ''}The page is saved as a draft, but could not be published: ${err?.message || 'try Publish and copy link'}.`; }
           }
         }
+        busy = false;
         try { onPick?.(saved); } catch { /* caller bug */ }
         showDone();
       } catch (err) {

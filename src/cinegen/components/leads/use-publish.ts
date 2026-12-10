@@ -94,13 +94,14 @@ export function usePublished() {
   /** Runs an action, showing its error on failure. Resolves to whether it succeeded (it never throws). */
   const run = async (fn: () => Promise<void>): Promise<boolean> => { setBusy(true); setError(''); try { await fn(); return true; } catch (e) { setError(friendlyPublishError(e)); return false; } finally { setBusy(false); } };
   const publish = (title: string) => run(async () => {
-    const c = await getClient();
     const { tl: t, state: s } = latest.current;
+    // Check locally first so the plain message never depends on the sign-in service being up.
     // A project with no timeline at all has nothing to play either.
     if (!t) throw new Error('Add a clip to the timeline before publishing.');
     const built = buildPublishState(t, s.assets, s.overlays ?? [], title);
     // Nothing to play: publishing would hand out a link to a blank video.
     if (!publishHasContent(built)) throw new Error('Add a clip to the timeline before publishing.');
+    const c = await getClient();
     await pub.uploadLocalMedia(built, { getBlob: () => null, upload: uploadFileToStorage });
     // Tie the video to its project (same id) so Analytics / Retarget / Alerts can find it; keep the owner's saved
     // interest mapping on republish. Linking is best-effort: publishing itself must never fail because of it.
