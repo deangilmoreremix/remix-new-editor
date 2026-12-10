@@ -26,6 +26,7 @@ export const AGENTSDR_UPGRADE = {
   title: 'Unlock SmartAgentSDR',
   pitch: 'You can look around freely. SmartAgentSDR is sold on its own, separate from SmartVideo full access: pick the SmartAgentSDR plan below. After you buy, you connect your own Unipile (LinkedIn and WhatsApp), Google Workspace and enrichment accounts in its Settings.',
 };
+export const HELP_URL = '/smartagentsdr-help/';
 const SESSION_ENDPOINT = '/.netlify/functions/smartagentsdr-session';
 const PREVIEW_LINE = 'Preview — unlock SmartAgentSDR to use it';
 const OPENING_LINE = 'Opening your SmartAgentSDR workspace…';
@@ -268,6 +269,19 @@ export function AgentSDRPage() {
   const container = document.createElement('div');
   container.className = 'w-full h-full flex flex-col overflow-hidden bg-app-bg';
   mountStudioChrome(container, { currentRoute: 'agentsdr' });
+
+  // Help: the rebranded AgentSDR documentation (apps/smartagentsdr-help, built to public/smartagentsdr-help), open to everyone.
+  const helpBar = document.createElement('div');
+  helpBar.style.cssText = 'flex:none;display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:6px 14px;background:#09090b;border-bottom:1px solid #27272a;font-size:13px;';
+  const helpLink = document.createElement('a');
+  helpLink.href = HELP_URL;
+  helpLink.target = '_blank';
+  helpLink.rel = 'noopener';
+  helpLink.textContent = 'SmartAgentSDR Help';
+  helpLink.setAttribute('data-agentsdr-help', '');
+  helpLink.style.cssText = 'color:#d9ff00;text-decoration:none;font-weight:600;';
+  helpBar.append(helpLink);
+  container.appendChild(helpBar);
 
   // The preview and (for a buyer) the frame share one stage; the frame sits under the preview until its first page has loaded.
   const stage = document.createElement('div');

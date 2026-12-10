@@ -887,6 +887,7 @@ Each folder here is an app that a menu entry loads. Apps that nothing in the men
 | `apps/motion-agent` | Prompt-to-motion-graphics agent (port of Remotion's prompt-to-motion-graphics), built to `public/motion-agent` | Video Agent (`#/video-agent`) |
 | `apps/openthorn` | OpenThorn: bring-your-own-key AI website builder, built to `public/openthorn` | Website Builder (`#/website-builder`) |
 | `apps/shotcraft` | ShotCraft: shot-card library, demos and the Motion Workbench editor, built to `public/workbench-app` | Workbench (`#/workbench`), Motion Director |
+| `apps/smartagentsdr-help` | SmartAgentSDR Help site: the vendored AgentSDR docs (`apps/agentsdr/docs`), rebranded at build time and built to `public/smartagentsdr-help` | SmartAgentSDR (`#/agentsdr`, "SmartAgentSDR Help" link) |
 | `apps/smartwarmupai-brand` | Brand config and rebrand plugin applied to the vendored SmartWarmupAI dashboard and Help site | SmartWarmupAI |
 | `apps/smartwarmupai-help` | SmartWarmupAI Help site and agent docs, built to `public/smartwarmupai-help` | SmartWarmupAI (`#/smartwarmupai/help`) |
 | `apps/warmbly-web` | Vendored Warmbly dashboard (React), rebranded at build time and built to `public/smartwarmupai-app` | SmartWarmupAI (`#/smartwarmupai`) |
