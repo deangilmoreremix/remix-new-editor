@@ -5,7 +5,8 @@
 - The vendored dashboard (`apps/warmbly-web`) and the vendored docs (`apps/smartwarmupai-help/content`, `upstream/`) stay exactly as upstream wrote them.
 - At build time `rebrand-plugin.mjs` (dashboard) and `apps/smartwarmupai-help/build.mjs` + `agent-docs.mjs` (Help site and agent documents) replace the upstream product name in **user-facing prose only**.
 - Technical identifiers are never rewritten: commands and binary names, `WARMBLY_*` settings, API paths and headers, storage keys, `data-warmbly-*` attributes, the `.warmbly.zip` export extension and anything in a code block. Rewriting those would break connections to a real upstream-compatible backend and make the documented instructions fail.
-- Links to the original product's website, hosted app and community channels are removed or pointed at the in-app Help site. Links to its source repositories are kept as attribution.
+- Links to the original product's website, hosted app and community channels are removed or pointed at the in-app Help site. Links to its source repositories are shown as plain text, with no link.
+- Plan prices are not shown: `rebrand-plugin.mjs` sets the paid plans' prices in `src/lib/plans.ts` and in the demo data to null, so price areas read "—" and "Billed outside the dashboard", and the annual discount is not advertised. `rebrand-plugin.test.mjs` (`npm run test:smartwarmupai-brand`) guards this.
 
 ## Changing the name
 

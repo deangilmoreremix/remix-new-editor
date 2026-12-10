@@ -12,11 +12,26 @@ const UP = brand.upstream.name;
 const HELP = brand.paths.help.replace(/\/$/, "");
 const word = new RegExp(`\\b${UP}\\b`, "g");
 
-// Links to the original docs become the in-app Help site; its marketing site, hosted app and community become the About page.
+// Links to the original docs become the in-app Help site; its marketing site, hosted app and community become the Help home.
 const docsUrl = /https?:\/\/docs\.warmbly\.com/g;
 const serviceUrl = /https?:\/\/(?:www\.|app\.|dc\.)?warmbly\.com[^"'`\s)<>\\]*/g;
 
 const LOGO_PATH = /<path d="M222\.805 644\.772[^"]*" fill="currentColor" \/>/;
+
+/** The upstream plan prices are not shown. Paid plans keep their names and daily send limits; the price areas read "—"
+ *  and "Billed outside the dashboard", because plans are bought outside the dashboard. */
+const PRICE_COPY = {
+  "/lib/plans.ts": [[/(priceMonthly|priceAnnual): [1-9][\d.]*/g, "$1: null"]],
+  "/components/app/billing/PlanCard.tsx": [[">Custom</span>", ">—</span>"], ['"Sized to your volume"', '"Billed outside the dashboard"']],
+  "/components/app/tour/PlanSlides.tsx": [[">Custom</span>", ">—</span>"], ["Yearly billing is 20% off.", "Pick monthly or yearly billing."], ['"Yearly billing is 20% off"', '"Monthly or yearly billing"']],
+  "/components/app/billing/BillingIntervalToggle.tsx": [["−20%", ""]],
+  "/components/layout/LockedSurface.tsx": [['"Custom pricing"', '"Upgrade your plan"']],
+  "/app/app/settings/billing/OverviewTab.tsx": [['? "Custom"', '? "—"'], ['? "contact sales"', '? "billed outside the dashboard"']],
+};
+const hidePrices = (file, text) => {
+  for (const [suffix, rules] of Object.entries(PRICE_COPY)) if (file.endsWith(suffix)) for (const [from, to] of rules) text = text.replace(from, to);
+  return text;
+};
 
 /** Demo data: present the workspace as the hosted product under the new name. */
 function brandFixtures(text) {
@@ -31,6 +46,10 @@ function brandFixtures(text) {
   walk(json);
   const cfg = json["GET /v1/auth/config"]?.b;
   if (cfg) cfg.billing_enabled = true;
+  // No plan prices in the demo data.
+  for (const p of json["GET /v1/plans"]?.b?.plans ?? []) { p.price = null; p.discounted_price = null; }
+  const sub = json["GET /v1/subscription"]?.b;
+  if (sub?.plan) { sub.plan.price = null; sub.plan.discounted_price = null; }
   // The hosted workspace lists no linked self-hosted instances.
   json["GET /v1/pool-link/instances"] = { s: 200, b: { data: [], plan: { tier: "paid", enrolled: 0, subscription_required: false } } };
   if (cfg) cfg.brand = { ...(cfg.brand ?? {}), name: NAME, website_url: "", website_label: "", support_email: "", terms_url: "", privacy_url: "" };
@@ -52,7 +71,8 @@ export default function rebrand() {
       if (file.endsWith("/lib/demo/fixtures.json")) out = brandFixtures(out);
       // SmartVideo default: dark until the viewer picks otherwise (their own saved choice still wins).
       if (file.endsWith("/lib/theme.ts")) out = out.replace('DEFAULT_THEME: Theme = "light"', 'DEFAULT_THEME: Theme = "dark"');
-      out = out.replace(docsUrl, `${HELP}`).replace(serviceUrl, `${HELP}/about/`).replace(word, NAME);
+      out = hidePrices(file, out);
+      out = out.replace(docsUrl, `${HELP}`).replace(serviceUrl, `${HELP}/`).replace(word, NAME);
       return out === code ? null : { code: out, map: null };
     },
     transformIndexHtml(html) {

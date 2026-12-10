@@ -1,0 +1,34 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import rebrand from "./rebrand-plugin.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const src = path.join(here, "../warmbly-web/src");
+const plugin = rebrand();
+const run = (rel) => { const f = path.join(src, rel); return plugin.transform(fs.readFileSync(f, "utf8"), f)?.code ?? fs.readFileSync(f, "utf8"); };
+
+test("the upstream plan prices are not in the dashboard plan catalog (the free plan's 0 stays)", () => {
+  const out = run("lib/plans.ts");
+  assert.ok(!/(priceMonthly|priceAnnual): [1-9]/.test(out));
+  assert.match(out, /priceMonthly: 0,/);
+});
+
+test("the demo data carries no plan prices", () => {
+  const json = JSON.parse(run("lib/demo/fixtures.json"));
+  for (const p of json["GET /v1/plans"].b.plans) { assert.equal(p.price, null); assert.equal(p.discounted_price, null); }
+  assert.equal(json["GET /v1/subscription"].b.plan.price, null);
+});
+
+test("price areas read as billed outside the dashboard, and the annual discount is not advertised", () => {
+  assert.match(run("components/app/billing/PlanCard.tsx"), /Billed outside the dashboard/);
+  assert.ok(!/−20%/.test(run("components/app/billing/BillingIntervalToggle.tsx")));
+  assert.ok(!/20% off/.test(run("components/app/tour/PlanSlides.tsx")));
+});
+
+test("links to the original product's site go to the Help home, which exists", () => {
+  const out = plugin.transform('const u = "https://warmbly.com/pricing";', path.join(src, "lib/x.ts"))?.code ?? "";
+  assert.ok(out.includes("/smartwarmupai-help/") && !out.includes("/about/"));
+});

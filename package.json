@@ -58,6 +58,7 @@
     "build:smartwarmupai": "npm run build:smartwarmupai-app && npm run build:smartwarmupai-help",
     "build:smartwarmupai-app": "npx --yes pnpm@10.28.0 --dir apps/warmbly-web install --frozen-lockfile && cd apps/warmbly-web && VITE_DEMO=1 VITE_BASE=/smartwarmupai-app/ npx --yes pnpm@10.28.0 exec vite build && rm -rf ../../public/smartwarmupai-app && cp -r dist ../../public/smartwarmupai-app && rm -f ../../public/smartwarmupai-app/_headers ../../public/smartwarmupai-app/_redirects ../../public/smartwarmupai-app/404.html && cp ../smartwarmupai-brand/live-config.js ../../public/smartwarmupai-app/config.js",
     "build:smartwarmupai-help": "npm --prefix apps/smartwarmupai-help ci --no-audit --no-fund && node apps/smartwarmupai-help/build.mjs public/smartwarmupai-help",
+    "test:smartwarmupai-brand": "node --test apps/smartwarmupai-brand/rebrand-plugin.test.mjs",
     "test:smartwarmupai-help": "npm --prefix apps/smartwarmupai-help test",
     "test:smartwarmupai-beam": "node --test apps/smartwarmupai-brand/beam/boot-lib.nodetest.mjs",
     "server:build": "cd apps/warmbly-server && go build -o ../../bin/ ./cmd/backend ./cmd/consumer ./cmd/worker ./cmd/migrate ./cmd/seed ./cmd/warmblyctl ./cmd/forms ./cmd/sandbox",
