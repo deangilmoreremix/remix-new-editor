@@ -207,13 +207,19 @@ export async function libraryPreviewModel(animations: readonly LibraryAnimation[
 }
 
 export interface LibraryPassOptions {
+  /** The container and video codec the first pass was encoded with. The second pass uses the same ones, so a browser that
+   *  can only encode VP8/VP9 is not asked for H.264. Defaults to MP4 / H.264. */
+  container?: 'mp4' | 'webm' | 'mkv' | 'mov'
+  videoCodec?: string
   /** Called with 0..1 for this pass only. */
   onProgress?: (progress: number) => void
   signal?: AbortSignal
 }
 
+const CONTAINER_MIME: Record<string, string> = { mp4: 'video/mp4', webm: 'video/webm', mkv: 'video/x-matroska', mov: 'video/quicktime' }
+
 export type LibraryPassResult =
-  | { ok: true; blob: Blob; mimeType: 'video/mp4'; extension: 'mp4' }
+  | { ok: true; blob: Blob; mimeType: string; extension: string }
   | { ok: false; reason: 'cancelled' | 'render-failed'; error: string }
 
 /**
@@ -228,6 +234,7 @@ export async function addLibraryAnimationsToVideo(
 ): Promise<LibraryPassResult> {
   const animations = settings.libraryAnimations ?? []
   const fps = settings.fps > 0 ? settings.fps : 30
+  const container = options.container ?? 'mp4'
   if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
   const url = URL.createObjectURL(video)
   try {
@@ -249,16 +256,77 @@ export async function addLibraryAnimationsToVideo(
       fonts: [],
     }
     const blob: Blob = await exportModel(model, {
-      container: 'mp4',
+      container,
+      ...(options.videoCodec ? { videoCodec: options.videoCodec } : {}),
       quality: size.height > 1200 ? '4k' : '1080p',
       onProgress: (p: number) => options.onProgress?.(Math.min(1, Math.max(0, Number(p) || 0))),
       signal: options.signal,
     })
-    return { ok: true, blob, mimeType: 'video/mp4', extension: 'mp4' }
+    return { ok: true, blob, mimeType: CONTAINER_MIME[container] ?? 'video/mp4', extension: container }
   } catch (error) {
     if (options.signal?.aborted) return { ok: false, reason: 'cancelled', error: 'Render cancelled.' }
     const message = error instanceof Error ? error.message : String(error)
     return { ok: false, reason: 'render-failed', error: `The animations could not be added: ${message}` }
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/**
+ * The timeline model for ONE captured frame: the finished frame is the picture, and the overlay animations are drawn over it.
+ * Intros and outros are separate scenes before and after the video, so a still of the video never includes them.
+ */
+export async function libraryStillModel(
+  stillUrl: string,
+  settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations' | 'fps'>,
+  size: { width: number; height: number; durationInFrames: number },
+): Promise<Record<string, unknown>> {
+  const fps = settings.fps > 0 ? settings.fps : 30
+  const overlays = (settings.libraryAnimations ?? []).filter((a) => placementOf(a) === 'overlay')
+  const layers = await libraryAnimationLayers(overlays, fps, (a) => a.startFrame, true)
+  return {
+    fps,
+    width: size.width,
+    height: size.height,
+    durationInFrames: size.durationInFrames,
+    durationInSeconds: size.durationInFrames / fps,
+    background: '#0b0b0b',
+    layers: [{ id: 'personalized-frame', kind: 'image', trackIndex: 0, from: 0, durationInFrames: size.durationInFrames, effects: [], keyframes: null, src: stillUrl }, ...layers],
+    fonts: [],
+  }
+}
+
+export type LibraryStillResult = { ok: true; blob: Blob } | { ok: false; error: string }
+
+/**
+ * Draws the overlay animations over a captured frame (PNG in, PNG out) with the timeline's sandboxed engine, so "Capture complete
+ * composition", the clipboard copy and the GIF match what the player and the MP4 show. `scale` resizes the result (the GIF is small).
+ */
+export async function compositeLibraryOverStill(
+  still: Blob,
+  settings: Pick<PersonalizationPreviewSettings, 'libraryAnimations' | 'fps'>,
+  size: { width: number; height: number; durationInFrames: number },
+  frame: number,
+  scale = 1,
+): Promise<LibraryStillResult> {
+  if (!(settings.libraryAnimations ?? []).some((a) => placementOf(a) === 'overlay')) return { ok: true, blob: still }
+  const url = URL.createObjectURL(still)
+  try {
+    const { renderStill } = await import('../../../../../lib/editor/remotion/exportClient.js')
+    const model = await libraryStillModel(url, settings, size)
+    const { blob: jpeg } = (await renderStill(model, frame)) as { blob: Blob }
+    const bitmap = await createImageBitmap(jpeg)
+    const w = Math.max(2, Math.round((size.width * scale) / 2) * 2)
+    const h = Math.max(2, Math.round((size.height * scale) / 2) * 2)
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, w, h)
+    bitmap.close?.()
+    const png: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+    return png ? { ok: true, blob: png } : { ok: false, error: 'The animations could not be drawn on the frame.' }
+  } catch (error) {
+    return { ok: false, error: `The animations could not be drawn on the frame: ${error instanceof Error ? error.message : String(error)}` }
   } finally {
     URL.revokeObjectURL(url)
   }

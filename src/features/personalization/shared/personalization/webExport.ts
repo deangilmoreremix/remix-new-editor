@@ -509,6 +509,9 @@ export async function exportPersonalizedVideo(
     if (withLibrary) {
       // The animations come from the Timeline Editor's library and run in its sandboxed export frame: render them over the finished video.
       const second = await addLibraryAnimationsToVideo(blob, settings, { width, height, durationInFrames }, {
+        // Same container and codec as the first pass, so a browser without H.264 still works.
+        container: plan.profile.container as 'mp4' | 'webm' | 'mkv' | 'mov',
+        videoCodec: plan.profile.videoCodec,
         signal: controller.signal,
         onProgress: (p) => onProgress?.(clampProgress(0.7 + p * 0.3)),
       })

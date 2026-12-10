@@ -1,5 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { FreeStylesSection } from '../sections/FreeStylesSection.jsx';
 import COUNTS from '../../../data/freeStyleCounts.json';
@@ -162,5 +163,18 @@ describe('Made free in your browser landing section', () => {
     const s = FreeStylesSection();
     document.body.appendChild(s);
     expect(() => s.cleanup()).not.toThrow();
+  });
+});
+
+describe('style clips are not duplicates', () => {
+  it('every photo-style clip is a different video, so each card shows its own style', () => {
+    const photo = STYLE_CLIPS.filter((c) => c.id.startsWith('photo-'));
+    expect(photo.length).toBeGreaterThan(1);
+    const seen = new Map();
+    for (const c of photo) {
+      const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(process.cwd(), 'public', c.video))).digest('hex');
+      expect(seen.has(hash), `${c.id} plays the same clip as ${seen.get(hash)}`).toBe(false);
+      seen.set(hash, c.id);
+    }
   });
 });

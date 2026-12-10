@@ -93,7 +93,7 @@ window.setupStyle = async (spec) => {
   const layoutId = spec.kind === 'layout' ? spec.key : spec.kind === 'photo' ? 'product-showcase' : 'business-introduction';
   settings = applyLayoutPreset(settings, layoutId, ctx);
   if (spec.kind === 'looks') settings = { ...settings, look: applyLookPreset(spec.key) };
-  if (spec.kind === 'photo') settings = { ...settings, layers: settings.layers.map((l) => (l.kind === 'productImage' ? { ...l, imageUrl: '${PHOTO}', imageStyle: presetStyle(spec.key, '16:9') } : l)) };
+  if (spec.kind === 'photo') settings = { ...settings, layers: settings.layers.map((l) => (l.kind === 'productImage' ? { ...l, imageUrl: '${PHOTO}', imageStyle: presetStyle(spec.key, '16:9', false), ...(spec.key === 'multi-image-collage' ? { imageUrls: ['${PHOTO}', '${PHOTO}', '${PHOTO}'] } : {}) } : l)) };
   const props = { videoUrl: '${SAMPLE}', posterUrl: null, isImageSource: false, settings, brand: { ...BRAND, productUrl: '${PHOTO}', serviceUrl: '${PHOTO}' }, audioUrl: null };
   // Fit the shape into the 16:9 clip: a tall or square video sits centred on black.
   const fit = Math.min(${W} / settings.width, ${H} / settings.height);

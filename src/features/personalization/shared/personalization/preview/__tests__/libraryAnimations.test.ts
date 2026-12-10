@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, libraryAnimationLayers, libraryPreviewModel, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem } from '../libraryAnimations'
+import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, libraryAnimationLayers, libraryPreviewModel, libraryStillModel, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem } from '../libraryAnimations'
 
 const exportModel = vi.fn()
 vi.mock('../../../../../../lib/editor/remotion/exportClient.js', () => ({ exportModel: (...a: unknown[]) => exportModel(...a) }))
@@ -42,6 +42,15 @@ describe('library animation layers and export pass', () => {
     const model = exportModel.mock.calls[0][0] as { layers: Array<{ id: string; kind: string; src?: string }> }
     expect(model.layers[0]).toMatchObject({ id: 'personalized-video', kind: 'video', src: 'blob:video' })
     expect(model.layers).toHaveLength(2)
+  })
+
+  it('exports with the container and codec it is given, so a browser without H.264 still works', async () => {
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/webm' }))
+    const result = await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [anim], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 }, { container: 'webm', videoCodec: 'vp9' })
+    const options = exportModel.mock.calls.at(-1)![1] as { container: string; videoCodec?: string }
+    expect(options.container).toBe('webm')
+    expect(options.videoCodec).toBe('vp9')
+    expect(result).toMatchObject({ ok: true, mimeType: 'video/webm', extension: 'webm' })
   })
 
   it('reports a cancelled export as cancelled', async () => {
@@ -106,5 +115,19 @@ describe('intros, outros and the other library catalogs', () => {
     await expect(libraryAnimationLayers([{ ...overlay, blockId: 'mg:missing', title: 'Gone' }], 30, undefined, true)).rejects.toThrow(/Gone/)
     expect(await libraryAnimationLayers([{ ...overlay, blockId: 'mg:missing' }], 30)).toEqual([])
     vi.unstubAllGlobals()
+  })
+})
+
+describe('library animations on a captured frame', () => {
+  const overlay = { id: 'o1', blockId: 'lt-clean-bar', placement: 'overlay' as const, title: 'Clean bar', startFrame: 30, durationInFrames: 90, props: { t1: 'Acme Roofing' } }
+  const intro = { id: 'i1', blockId: 'lt-clean-bar', placement: 'intro' as const, title: 'Intro', startFrame: 0, durationInFrames: 60, props: {} }
+
+  it('puts the captured frame under the overlay animations and leaves intros and outros out', async () => {
+    const model = (await libraryStillModel('blob:frame', { libraryAnimations: [overlay, intro], fps: 30 }, { width: 1280, height: 720, durationInFrames: 150 })) as { width: number; height: number; layers: Array<{ id: string; kind: string; src?: string; from: number }> }
+    expect(model.width).toBe(1280)
+    expect(model.layers[0]).toMatchObject({ kind: 'image', src: 'blob:frame', from: 0 })
+    expect(model.layers).toHaveLength(2)
+    expect(model.layers[1].from).toBe(30)
+    expect(JSON.stringify(model)).toContain('Acme Roofing')
   })
 })
