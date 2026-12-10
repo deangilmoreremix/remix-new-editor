@@ -160,6 +160,21 @@ describe('personalize sidebar on template cards', () => {
     expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(2);
   });
 
+  it('disconnects the auto-demo observers of removed frames, and all of them on stop', async () => {
+    const made = [];
+    globalThis.IntersectionObserver = class { constructor() { this.disconnect = vi.fn(); made.push(this); } observe() {} unobserve() {} };
+    document.body.innerHTML = CARD() + CARD();
+    startPersonalizeRails({ store });
+    await tick();
+    expect(made.length).toBeGreaterThan(0);
+    document.querySelector('.mmx-card').remove();
+    document.body.appendChild(document.createElement('div')); // a mutation, so the rails rescan
+    await tick();
+    expect(made.some((io) => io.disconnect.mock.calls.length > 0)).toBe(true);
+    stopPersonalizeRails();
+    for (const io of made) expect(io.disconnect).toHaveBeenCalled();
+  });
+
   it('is idempotent', () => {
     document.body.innerHTML = CARD();
     startPersonalizeRails({ store });

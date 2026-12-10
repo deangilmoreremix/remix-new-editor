@@ -71,6 +71,9 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
   const rails = new Map(); // frame -> rail
   let timer = 0;
 
+  const observers = new Map(); // one auto-demo observer per frame, so none outlives its frame
+  const dropObserver = (frame) => { const o = observers.get(frame); if (o) { o.disconnect(); observers.delete(frame); } };
+  const dropAllObservers = () => { for (const o of observers.values()) o.disconnect(); observers.clear(); };
   const scan = () => {
     for (const frame of eligibleFrames(root)) {
       if (!rails.has(frame)) {
@@ -80,7 +83,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
     }
     chip?.sync();
     for (const [frame, rail] of rails) {
-      if (!frame.isConnected || !inLandingScope(frame) || frame.closest('[data-no-personalize]')) { rail.destroy(); rails.delete(frame); }
+      if (!frame.isConnected || !inLandingScope(frame) || frame.closest('[data-no-personalize]')) { rail.destroy(); rails.delete(frame); dropObserver(frame); }
     }
   };
   // First time a card is mostly on screen, show the effect once without the visitor doing anything.
@@ -89,9 +92,10 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting) || autoDemoDone) return;
       autoDemoDone = true;
-      io.disconnect();
+      dropAllObservers(); // the demo plays once, so every other frame's observer is finished
       setTimeout(() => store.startDemo?.(), 1000);
     }, { threshold: 0.6 });
+    observers.set(frame, io);
     io.observe(frame);
   }
   const schedule = () => { clearTimeout(timer); timer = setTimeout(scan, 100); };
@@ -110,7 +114,7 @@ export function startPersonalizeRails({ root = document, store = personalizeStor
     setTimeout(() => { if (running && !root.querySelector(CARD_FRAME_SELECTOR)) stopPersonalizeRails(); }, 300);
   });
 
-  running = { chip, manager, rails, observer, unsubscribe, stopRoute, cancel: () => clearTimeout(timer) };
+  running = { chip, manager, rails, observer, unsubscribe, stopRoute, cancel: () => { clearTimeout(timer); dropAllObservers(); } };
 }
 
 export function stopPersonalizeRails() {
