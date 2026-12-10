@@ -1,0 +1,194 @@
+[
+  {
+    "id": "lower-third-bild",
+    "group": "lower-third",
+    "source": "HyperFrames",
+    "name": "Lower Third — BILD Style",
+    "description": "News-style lower third with tight-fit text boxes: white headline bar with red drop-shadow, red sub-line with white drop-shadow.",
+    "poster": "/hyperframes/thumbs/lower-third-bild.jpg"
+  },
+  {
+    "id": "lt-mask-reveal",
+    "group": "lower-third",
+    "source": "HyperFrames",
+    "name": "Lower Third — Mask Reveal",
+    "description": "Cardless lower third: an accent sweep crosses and clip-path-reveals a heavy name, role fades up; for footage",
+    "poster": "/hyperframes/thumbs/lt-mask-reveal.jpg"
+  },
+  {
+    "id": "lt-neon-border",
+    "group": "lower-third",
+    "source": "HyperFrames",
+    "name": "Neon Border",
+    "description": "Two arcs of light travel the edge of a rounded panel and snap corner to corner, trailing a soft three-layer bloom.",
+    "poster": "/hyperframes/thumbs/lt-neon-border.jpg"
+  },
+  {
+    "id": "news-ticker",
+    "group": "lower-third",
+    "source": "HyperFrames",
+    "name": "News Ticker",
+    "description": "Premium broadcast-style lower-third ticker with live label, headline ribbon, and scrolling news crawl.",
+    "poster": "/hyperframes/thumbs/news-ticker.jpg"
+  },
+  {
+    "id": "mg:10d5638b-dc0f-4362-8cf8-f6bb14340331",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Distressed Paper Lower Third",
+    "description": "A newspaper-style textured identity card with rough edges, ink spots, and a stop-motion jitter effect.",
+    "poster": "/occ-templates/thumbs/10d5638b-dc0f-4362-8cf8-f6bb14340331.jpg"
+  },
+  {
+    "id": "mg:b6ed6fcb-f11c-4209-8f45-9217ccb9d03c",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Divided Name Lower Third",
+    "description": "A warm, minimalist lower third featuring a bold serif name, connecting line, and subtle portrait silhouette.",
+    "poster": "/occ-templates/thumbs/b6ed6fcb-f11c-4209-8f45-9217ccb9d03c.jpg"
+  },
+  {
+    "id": "mg:a8881761-23dc-4cb7-ac6e-11aa29aa6df7",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Editorial Lower Third Card",
+    "description": "Elegant magazine-style lower third with staggered text reveal, animated line separator, and subtle ghost portrait background.",
+    "poster": "/occ-templates/thumbs/a8881761-23dc-4cb7-ac6e-11aa29aa6df7.jpg"
+  },
+  {
+    "id": "mg:63ea06e3-3c00-4a22-920d-5b7e8df2b21b",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Hand-Drawn Paper Lower Third",
+    "description": "Hand-drawn paper lower third with editable name, title, and intro copy.",
+    "poster": "/occ-templates/thumbs/63ea06e3-3c00-4a22-920d-5b7e8df2b21b.jpg"
+  },
+  {
+    "id": "mg:b30d07d4-30ba-4db6-8970-093b1cfcecf7",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Lower Third - Ball Swipe Typewriter Reveal",
+    "description": "A dynamic lower third sequence where a suspended ball sweeps right, triggering an expanding background and character-by-character typewri…",
+    "poster": "/occ-templates/thumbs/b30d07d4-30ba-4db6-8970-093b1cfcecf7.jpg"
+  },
+  {
+    "id": "mg:b820ad1e-f2e5-4a49-93de-28add26db506",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Lower Third - Minimal Flat",
+    "description": "A clean geometric lower third with a pure white strip and flat cobalt blue diamond accent.",
+    "poster": "/occ-templates/thumbs/b820ad1e-f2e5-4a49-93de-28add26db506.jpg"
+  },
+  {
+    "id": "mg:8963b40a-b5b0-4076-8831-e1e227a9a777",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Lower Third - Warm Editorial",
+    "description": "An elegant, magazine-style lower third featuring a soft drop entrance, elegant serif typography, a terracotta logo blob, and an expanding…",
+    "poster": "/occ-templates/thumbs/8963b40a-b5b0-4076-8831-e1e227a9a777.jpg"
+  },
+  {
+    "id": "mg:08aeec62-dffe-4973-b1da-b9bddd492d63",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Lower Third 01 - Pill Badge",
+    "description": "A modern sequential lower third featuring a sliding name, an animated horizontal accent line, and a popping pill-shaped role badge.",
+    "poster": "/occ-templates/thumbs/08aeec62-dffe-4973-b1da-b9bddd492d63.jpg"
+  },
+  {
+    "id": "mg:5a14be9d-3155-4519-b2c3-0974ee1e7006",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Lower Third 03 - Vertical Bar",
+    "description": "A modern lower third featuring a vertical accent bar that drops down, followed by the name and subtitle fading and sliding in from the left.",
+    "poster": "/occ-templates/thumbs/5a14be9d-3155-4519-b2c3-0974ee1e7006.jpg"
+  },
+  {
+    "id": "mg:ec5bfc1f-7826-40ad-9657-46b33ab730e6",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Lower-third subtitle pop with gradient slide-up and keyword highlight",
+    "description": "A two-line subtitle that slides a dark gradient up from the bottom before popping the text into place with a specific keyword highlight.",
+    "poster": "/occ-templates/thumbs/ec5bfc1f-7826-40ad-9657-46b33ab730e6.jpg"
+  },
+  {
+    "id": "mg:1b06459e-b43f-4a46-9e0f-dd3f67202373",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Photo Lower Third",
+    "description": "A retro-inspired wide horizontal card with offset solid borders and stacked paper shadows.",
+    "poster": "/occ-templates/thumbs/1b06459e-b43f-4a46-9e0f-dd3f67202373.jpg"
+  },
+  {
+    "id": "mg:dbbdb754-7b3f-49c9-afd6-c4fea2afeec3",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Reconstruction Era — Lower Third Name Tag",
+    "description": "An elegant Victorian-style lower-third with an aged parchment texture, ornate corner flourishes, and classic serif typography.",
+    "poster": "/occ-templates/thumbs/dbbdb754-7b3f-49c9-afd6-c4fea2afeec3.jpg"
+  },
+  {
+    "id": "mg:a2abdfc4-c794-4224-b89a-07c0f4009129",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Speaker Intro Card",
+    "description": "A premium, magazine-style full screen introduction with large serif typography and a blended ghost portrait.",
+    "poster": "/occ-templates/thumbs/a2abdfc4-c794-4224-b89a-07c0f4009129.jpg"
+  },
+  {
+    "id": "mg:e7d1fceb-4526-42bc-b8a7-fec4407e5a51",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Stock Market lower-third banner animation",
+    "description": "A broadcast-style lower third where bold text slides up, followed by a solid color block sliding in from the left to highlight it, finish…",
+    "poster": "/occ-templates/thumbs/e7d1fceb-4526-42bc-b8a7-fec4407e5a51.jpg"
+  },
+  {
+    "id": "mg:dde936b2-bdc0-411d-800e-9fbfc34e3827",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Takeaway lower-third overlay",
+    "description": "A broadcast-style lower third featuring a bold title, an animated accent underline, and typewriter-style staggered word reveals for body …",
+    "poster": "/occ-templates/thumbs/dde936b2-bdc0-411d-800e-9fbfc34e3827.jpg"
+  },
+  {
+    "id": "mg:30ff329c-f4cc-49cf-afae-8c98299039f5",
+    "group": "lower-third",
+    "source": "Motion graphics",
+    "name": "Takeaway lower-third overlay (baked)",
+    "description": "Animated lower-third overlay with glow text reveal, per-letter stagger entrance, and a sweeping accent slash — all fading out smoothly at…",
+    "poster": "/occ-templates/thumbs/30ff329c-f4cc-49cf-afae-8c98299039f5.jpg"
+  },
+  {
+    "id": "rui:lower-third",
+    "group": "lower-third",
+    "source": "Remotion",
+    "name": "Lower third",
+    "description": "Name plate that plays its whole life: wipes out from the frame edge, settles, holds, then retreats the way it came",
+    "poster": "/hyperframes/thumbs/rui-lower-third.jpg"
+  },
+  {
+    "id": "tpl:rve:lower-third",
+    "group": "lower-third",
+    "source": "Remotion",
+    "name": "Lower Third",
+    "description": "News-style name/title bar",
+    "poster": "/hyperframes/thumbs/tpl-rve-lower-third.jpg"
+  },
+  {
+    "id": "tpl:free:lower-third-glass-card",
+    "group": "lower-third",
+    "source": "Remotion",
+    "name": "Lower third glass card",
+    "description": "Lower third glass card template (free)",
+    "poster": "/hyperframes/thumbs/tpl-free-lower-third-glass-card.jpg"
+  },
+  {
+    "id": "tpl:video:LowerThirds",
+    "group": "lower-third",
+    "source": "Remotion",
+    "name": "Lower Thirds",
+    "description": "Lower Thirds template (video)",
+    "poster": "/hyperframes/thumbs/tpl-video-LowerThirds.jpg"
+  }
+]

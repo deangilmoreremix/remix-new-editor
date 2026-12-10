@@ -12,6 +12,7 @@ import designLooks from '../../../data/designLooks.json';
 import designClips from '../../../data/designClips.json';
 import styleClips from '../../../data/styleClips.json';
 import soundClips from '../../../data/soundClips.json';
+import libraryDesigns from '../../../data/libraryDesigns.json';
 import { createMediaFrame, cleanupFrames, revealOnScroll } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, escapeHtml } from './minimax/ui.js';
 
@@ -33,8 +34,12 @@ const DESIGN_GROUPS = [
   ['transition', 'Transitions'],
 ];
 const designLabel = (g) => DESIGN_GROUPS.find(([id]) => id === g)?.[1] || g;
+// The Timeline Editor library's own animations (lower thirds so far). They are shown as still posters: they run in the Timeline Editor,
+// which is what the badge on each card says. src/data/libraryDesigns.json is written by scripts/generate-library-designs.mjs.
+const libraryItems = libraryDesigns.map((d) => ({ ...d, group: d.group, groupLabel: designLabel(d.group), library: true }));
 const allDesigns = [
   ...designClips.map((c) => ({ ...c, group: c.category, groupLabel: designLabel(c.category) })),
+  ...libraryItems,
   ...scenes,
   ...transitions,
 ];
@@ -147,11 +152,39 @@ function createSoundCard(sound) {
   return card;
 }
 
+// A Timeline Editor library animation: a still poster plus where it runs, since these are not drawn by the Personalization modal.
+function fillLibraryCard(card, look) {
+  const figure = document.createElement('div');
+  figure.className = 'relative aspect-video w-full overflow-hidden bg-black';
+  const img = document.createElement('img');
+  img.src = look.poster;
+  img.alt = `${look.name}, a Timeline Editor ${look.groupLabel.toLowerCase()} animation`;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.className = 'h-full w-full object-cover';
+  figure.appendChild(img);
+  card.appendChild(figure);
+
+  const body = document.createElement('div');
+  body.className = 'flex flex-1 flex-col p-4';
+  body.innerHTML = `
+    <div class="flex items-baseline justify-between gap-3">
+      <h3 class="text-base font-bold text-white">${escapeHtml(look.name)}</h3>
+      <span class="shrink-0 text-xs text-white/65">${escapeHtml(look.groupLabel)}</span>
+    </div>
+    ${look.description ? `<p class="mt-1 text-sm text-white/75">${escapeHtml(look.description)}</p>` : ''}
+    <p class="mt-3 text-xs font-semibold text-cyan-300">Timeline Editor library · ${escapeHtml(look.source)}</p>
+  `;
+  card.appendChild(body);
+  return card;
+}
+
 function createLookCard(look, tab) {
   const card = document.createElement('article');
   card.className =
     'mmx-card mmx-reveal flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]';
   card.setAttribute('data-look', look.id);
+  if (look.library) return fillLibraryCard(card, look);
 
   const frame = createMediaFrame(
     { slug: `free-style-${look.id}`, title: look.name, videoSrc: look.video, posterSrc: look.poster },

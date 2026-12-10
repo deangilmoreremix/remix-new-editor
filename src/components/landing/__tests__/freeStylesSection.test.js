@@ -8,6 +8,7 @@ import DESIGNS from '../../../data/designLooks.json';
 import DESIGN_CLIPS from '../../../data/designClips.json';
 import STYLE_CLIPS from '../../../data/styleClips.json';
 import SOUNDS from '../../../data/soundClips.json';
+import LIBRARY from '../../../data/libraryDesigns.json';
 import { untrackedPublicFiles } from './landingAssetsTracked.js';
 
 afterEach(() => { document.body.innerHTML = ''; });
@@ -19,10 +20,11 @@ describe('Made free in your browser landing section', () => {
       expect(fs.existsSync(path.join(process.cwd(), 'public', l.poster)), l.poster).toBe(true);
     }
     for (const sound of SOUNDS) expect(fs.existsSync(path.join(process.cwd(), 'public', sound.audio)), sound.audio).toBe(true);
+    for (const l of LIBRARY) expect(fs.existsSync(path.join(process.cwd(), 'public', l.poster)), l.poster).toBe(true);
   });
 
   it('every caption, scene and transition clip and poster is tracked by git', () => {
-    const missing = untrackedPublicFiles([...CAPTIONS, ...DESIGNS, ...DESIGN_CLIPS, ...STYLE_CLIPS].flatMap((l) => [l.video, l.poster]));
+    const missing = untrackedPublicFiles([...CAPTIONS, ...DESIGNS, ...DESIGN_CLIPS, ...STYLE_CLIPS].flatMap((l) => [l.video, l.poster]).concat(LIBRARY.map((l) => l.poster)));
     if (missing) expect(missing).toEqual([]);
   });
 
@@ -33,7 +35,7 @@ describe('Made free in your browser landing section', () => {
     expect(s.querySelector('h2').textContent).toBe('Endless ways to make one video yours.');
     expect(s.textContent).toMatch(/no sign-up, no upload to a server and no render credits/);
     expect(s.querySelectorAll('ul[aria-label="What you can mix"] > li')).toHaveLength(COUNTS.length);
-    expect(s.textContent).toMatch(/146\s*Animated designs/);
+    expect(s.textContent).toMatch(/170\s*Animated designs/);
     expect(s.textContent).toMatch(/29\s*Full-screen scenes/);
     expect(s.textContent).toMatch(/32\s*Caption looks/);
   });
@@ -45,7 +47,7 @@ describe('Made free in your browser landing section', () => {
     expect(DESIGNS.filter((d) => d.group === 'transition')).toHaveLength(n('transitions'));
     expect(DESIGN_CLIPS.filter((d) => d.category === 'animated-headline')).toHaveLength(n('headlines'));
     expect(DESIGN_CLIPS.filter((d) => d.category === 'logo-reveal')).toHaveLength(n('logos'));
-    expect(DESIGN_CLIPS.length + DESIGNS.length).toBe(n('designs'));
+    expect(DESIGN_CLIPS.length + DESIGNS.length + LIBRARY.length).toBe(n('designs'));
     expect(STYLE_CLIPS.filter((c) => c.group === 'looks')).toHaveLength(n('looks'));
     expect(STYLE_CLIPS.filter((c) => c.group === 'photo')).toHaveLength(n('imageStyles'));
     expect(STYLE_CLIPS.filter((c) => c.group === 'layout')).toHaveLength(n('layouts'));
@@ -78,6 +80,21 @@ describe('Made free in your browser landing section', () => {
     expect(s.querySelectorAll('article[data-look]')).toHaveLength(n('headlines'));
     s.querySelector('[data-open-group="logo-reveal"]').click();
     expect(s.querySelectorAll('article[data-look]')).toHaveLength(n('logos'));
+  });
+
+  it('the Lower thirds filter shows the modal designs and more than ten from the Timeline Editor library', () => {
+    const s = FreeStylesSection();
+    document.body.appendChild(s);
+    s.querySelector('[data-tab="designs"]').click();
+    s.querySelector('[data-group="lower-third"]').click();
+    const cards = [...s.querySelectorAll('article[data-look]')];
+    const modal = DESIGN_CLIPS.filter((d) => d.category === 'lower-third');
+    expect(LIBRARY.filter((l) => l.group === 'lower-third').length).toBeGreaterThan(10);
+    expect(cards).toHaveLength(modal.length + LIBRARY.length);
+    const fromLibrary = cards.filter((c) => /Timeline Editor library/.test(c.textContent));
+    expect(fromLibrary).toHaveLength(LIBRARY.length);
+    expect(fromLibrary.every((c) => c.querySelector('img') && !c.querySelector('video'))).toBe(true);
+    expect(fromLibrary[0].textContent).toMatch(/HyperFrames|Remotion|Motion graphics/);
   });
 
   it('sound effects play and stop from their card', () => {
