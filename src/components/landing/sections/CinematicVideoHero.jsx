@@ -8,20 +8,14 @@
 // <video> element is only created during an idle callback after first paint, so
 // hero media never blocks FMP. The frame reserves its box, so there is no CLS.
 
-import { requireDemo } from '../../../data/minimaxH3Demos.js';
 import { APP_COUNT } from '../appsData.js';
-import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
+import { prefersReducedMotion } from './minimax/mediaFrame.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
 import { onAnchorClick } from '../common/scrollToSection.js';
 import { openDemoReelModal } from './DemoReelModal.js';
 
-const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
-
 export function CinematicVideoHero() {
   injectMinimaxStyles();
-
-  const demo = requireDemo(HERO_SLUG);
-  const reduced = prefersReducedMotion();
 
   const section = document.createElement('section');
   section.className = 'relative isolate flex min-h-[100svh] items-center overflow-hidden bg-[#020205]';
@@ -122,33 +116,63 @@ export function CinematicVideoHero() {
 
   const mediaHost = section.querySelector('[data-mmx-hero-media]');
 
-  // Decorative background: aria-hidden, no controls, muted+loop+playsInline.
-  // On reduced-motion the frame renders the poster only and never creates a video.
-  const frame = createMediaFrame(demo, {
-    mode: reduced ? 'poster' : 'inview',
-    className: 'h-full w-full',
-    priority: true,
-    ariaLabel: null,
-    noPersonalize: true, // decorative background, not a demo card
-  });
+  // Decorative background: the same personalized-business video wall as go.smartvid.app.
+  // The poster paints first; sources are added after load + idle so the loop never
+  // competes with the headline. Reduced motion keeps the still poster only.
+  const video = document.createElement('video');
+  video.className = 'h-full w-full object-cover opacity-55';
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  video.autoplay = true;
+  video.playsInline = true;
+  video.preload = 'none';
+  video.poster = '/landing/hero-bg-poster.jpg';
+  video.tabIndex = -1;
+  video.setAttribute('muted', '');
+  video.setAttribute('playsinline', '');
+  video.setAttribute('aria-hidden', 'true');
+  mediaHost.appendChild(video);
 
-  // Bias the composition to the right half on desktop so the subject is not
-  // hidden behind the copy rail; centred on mobile.
-  const poster = frame.querySelector('.mmx-poster');
-  if (poster) poster.classList.add('object-center', 'md:object-[70%_center]');
-  frame.classList.add('mmx-hero-frame');
+  const motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  let sourcesAdded = false;
+  let idleId = 0;
+  let loadHandler = null;
+  const idle = window.requestIdleCallback || ((cb) => window.setTimeout(cb, 200));
+  const cancelIdle = window.cancelIdleCallback || window.clearTimeout;
 
-  mediaHost.appendChild(frame);
-
-  // Keep the video's object-position in sync once it exists.
-  const positionObserver = new MutationObserver(() => {
-    const video = frame.querySelector('video');
-    if (video && !video.dataset.mmxPositioned) {
-      video.dataset.mmxPositioned = 'true';
-      video.classList.add('object-center', 'md:object-[70%_center]');
+  const addSources = () => {
+    idleId = 0;
+    if (sourcesAdded || motionQuery?.matches) return;
+    sourcesAdded = true;
+    [['/landing/hero-bg-sm.mp4', '(max-width: 767px)'], ['/landing/hero-bg.mp4', '']].forEach(([src, media]) => {
+      const source = document.createElement('source');
+      source.src = src;
+      source.type = 'video/mp4';
+      if (media) source.media = media;
+      video.appendChild(source);
+    });
+    video.load();
+    video.play?.()?.catch?.(() => {});
+  };
+  const scheduleSources = () => {
+    if (sourcesAdded || idleId || motionQuery?.matches) return;
+    idleId = idle(addSources, { timeout: 1500 });
+  };
+  const start = () => {
+    if (document.readyState === 'complete') scheduleSources();
+    else {
+      loadHandler = () => scheduleSources();
+      window.addEventListener('load', loadHandler, { once: true });
     }
-  });
-  positionObserver.observe(frame, { childList: true });
+  };
+  const onMotionChange = () => {
+    if (motionQuery.matches) video.pause();
+    else if (sourcesAdded) video.play?.()?.catch?.(() => {});
+    else start();
+  };
+  motionQuery?.addEventListener?.('change', onMotionChange);
+  start();
 
   /* ------------------------------------------------------------------ primary + secondary CTAs */
 
@@ -192,8 +216,10 @@ export function CinematicVideoHero() {
   });
 
   section.cleanup = () => {
-    positionObserver.disconnect();
-    cleanupFrames(section);
+    if (loadHandler) window.removeEventListener('load', loadHandler);
+    if (idleId) cancelIdle(idleId);
+    motionQuery?.removeEventListener?.('change', onMotionChange);
+    video.pause();
   };
 
   return section;
