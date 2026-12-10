@@ -6,6 +6,7 @@
 // Studio Demos sections.
 import GUIDE_VIDEOS from '../../../data/guideVideos.json';
 
+
 export function formatDuration(seconds) {
   const s = Math.max(0, Math.round(Number(seconds) || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -22,6 +23,14 @@ export function tourFor(slug) {
   if (!t) return null;
   const base = `${GUIDE_VIDEOS.base}/${key}`;
   return { seconds: t.seconds, mp4: `${base}/tour.mp4`, poster: `${base}/poster.webp`, captions: `${base}/captions.vtt` };
+}
+
+/** The step-by-step reel for a studio slug (src/data/guideVideos.json, `reel`), or null when it has none. */
+export function reelFor(slug) {
+  const key = GUIDE_VIDEOS.studios?.[slug] ? slug : TOUR_ALIASES[slug];
+  const r = GUIDE_VIDEOS.studios?.[key]?.reel;
+  if (!r) return null;
+  return { seconds: r.seconds, mp4: r.src, poster: r.poster };
 }
 
 const PLAY_ICON = '<svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';

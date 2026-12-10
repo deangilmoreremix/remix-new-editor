@@ -569,8 +569,7 @@
       "import-media-files": "/guides/timeline-editor/import-media-files.webp",
       "export-tab": "/guides/timeline-editor/export-tab.webp",
       "export-fcpxml": "/guides/timeline-editor/export-fcpxml.webp",
-      "leads-tab": "/guides/timeline-editor/leads-tab.webp",
-      "classic-editor-ai-assistant-chat": "/guides/timeline-editor/classic-editor-ai-assistant-chat.webp"
+      "leads-tab": "/guides/timeline-editor/leads-tab.webp"
     },
     "overview": "/guides/timeline-editor/overview.webp"
   },
@@ -727,5 +726,37 @@
       "lead-form": "/guides/video-pages/lead-form.webp"
     },
     "overview": "/guides/video-pages/overview.webp"
+  },
+  "video-analytics-retarget": {
+    "features": {
+      "get-a-video-to-publish-the-timeline-editor": "/guides/video-analytics-retarget/get-a-video-to-publish-the-timeline-editor.webp",
+      "get-a-video-to-publish-from-the-library-or-a-studio": "/guides/video-analytics-retarget/get-a-video-to-publish-from-the-library-or-a-studio.webp",
+      "get-a-video-to-publish-from-a-video-page": "/guides/video-analytics-retarget/get-a-video-to-publish-from-a-video-page.webp",
+      "publish-with-retarget-on": "/guides/video-analytics-retarget/publish-with-retarget-on.webp",
+      "choose-when-you-are-alerted": "/guides/video-analytics-retarget/choose-when-you-are-alerted.webp",
+      "what-a-viewer-sees-and-what-is-recorded": "/guides/video-analytics-retarget/what-a-viewer-sees-and-what-is-recorded.webp",
+      "analytics-and-retarget-recommendations": "/guides/video-analytics-retarget/analytics-and-retarget-recommendations.webp",
+      "alerts-and-audience-insights": "/guides/video-analytics-retarget/alerts-and-audience-insights.webp"
+    },
+    "overview": "/guides/video-analytics-retarget/overview.webp"
+  },
+  "smartagentsdr": {
+    "features": {
+      "action-required-queue": "/guides/smartagentsdr/action-required-queue.webp",
+      "analytics": "/guides/smartagentsdr/analytics.webp",
+      "companies": "/guides/smartagentsdr/companies.webp",
+      "connect-your-mailboxes": "/guides/smartagentsdr/connect-your-mailboxes.webp",
+      "email-campaigns": "/guides/smartagentsdr/email-campaigns.webp",
+      "email-inbox": "/guides/smartagentsdr/email-inbox.webp",
+      "follow-up-sequences": "/guides/smartagentsdr/follow-up-sequences.webp",
+      "knowledge-base": "/guides/smartagentsdr/knowledge-base.webp",
+      "leads-database": "/guides/smartagentsdr/leads-database.webp",
+      "linkedin-campaigns": "/guides/smartagentsdr/linkedin-campaigns.webp",
+      "pipeline-board": "/guides/smartagentsdr/pipeline-board.webp",
+      "tables-and-enrichment": "/guides/smartagentsdr/tables-and-enrichment.webp",
+      "tasks": "/guides/smartagentsdr/tasks.webp",
+      "whatsapp-campaigns": "/guides/smartagentsdr/whatsapp-campaigns.webp"
+    },
+    "overview": "/guides/smartagentsdr/overview.webp"
   }
 }

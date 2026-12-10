@@ -36,10 +36,19 @@ export function outreachPlayerSrc(videoUrl, search = globalThis.location?.search
  * A contact's link to the landing page: the player's personal link parameters (contact id,
  * tokens, website screenshot) plus the page's own lowercase tokens.
  */
-export function landingLink(pageUrl, watchLink, contact = {}) {
+/**
+ * The researched tokens a page can read from a link today. `offer` is deliberately NOT here: a page's offer token is the sender's offer to that person, and the prospect's own advertised
+ * promotion must never be shown as if the sender were making it. Product and service need a database change (they are not viewer-visible tokens).
+ */
+export const RESEARCH_PAGE_TOKENS = Object.freeze(['city', 'industry']);
+
+export function landingLink(pageUrl, watchLink, contact = {}, research = {}) {
   const url = new URL(pageUrl);
   try { for (const [k, v] of new URL(watchLink).searchParams) url.searchParams.set(k, v); } catch { /* no player params */ }
-  const tokens = { firstname: contact.firstName, lastname: contact.lastName, company: contact.company, role: contact.jobTitle };
+  // The contact's own details win: a researched value only fills a token the contact record does not already carry.
+  const own = { city: contact.city, industry: contact.industry };
+  const researched = {}; for (const k of RESEARCH_PAGE_TOKENS) if (!String(own[k] ?? '').trim() && research?.[k]) researched[k] = research[k];
+  const tokens = { firstname: contact.firstName, lastname: contact.lastName, company: contact.company, role: contact.jobTitle, ...researched };
   for (const [k, v] of Object.entries(tokens)) if (v && String(v).trim()) url.searchParams.set(k, String(v).trim().slice(0, 80));
   return url.toString();
 }

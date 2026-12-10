@@ -8,18 +8,15 @@
 // <video> element is only created during an idle callback after first paint, so
 // hero media never blocks FMP. The frame reserves its box, so there is no CLS.
 
-import { requireDemo } from '../../../data/minimaxH3Demos.js';
 import { APP_COUNT } from '../appsData.js';
-import { createMediaFrame, cleanupFrames, prefersReducedMotion } from './minimax/mediaFrame.js';
+import { prefersReducedMotion } from './minimax/mediaFrame.js';
+import { createHeroWallVideo } from '../common/heroWallVideo.js';
 import { injectMinimaxStyles, goToRoute } from './minimax/ui.js';
-
-const HERO_SLUG = 'nighttime-motorcycle-chase-synced-to-music';
+import { onAnchorClick } from '../common/scrollToSection.js';
+import { openDemoReelModal } from './DemoReelModal.js';
 
 export function CinematicVideoHero() {
   injectMinimaxStyles();
-
-  const demo = requireDemo(HERO_SLUG);
-  const reduced = prefersReducedMotion();
 
   const section = document.createElement('section');
   section.className = 'relative isolate flex min-h-[100svh] items-center overflow-hidden bg-[#020205]';
@@ -84,6 +81,10 @@ export function CinematicVideoHero() {
           </button>
         </div>
 
+        <p class="mmx-reveal mt-5 text-sm text-gray-300">
+          <a href="#timeline-editor-demos" data-mmx-hero-demos class="font-semibold text-cyan-300 underline decoration-cyan-300/40 underline-offset-4 hover:text-cyan-200">Watch the Timeline Editor feature demos ↓</a>
+        </p>
+
         <dl class="mmx-reveal mt-12 flex flex-wrap items-center gap-x-10 gap-y-5">
           <div>
             <dt class="sr-only">AI models available</dt>
@@ -116,32 +117,9 @@ export function CinematicVideoHero() {
 
   const mediaHost = section.querySelector('[data-mmx-hero-media]');
 
-  // Decorative background: aria-hidden, no controls, muted+loop+playsInline.
-  // On reduced-motion the frame renders the poster only and never creates a video.
-  const frame = createMediaFrame(demo, {
-    mode: reduced ? 'poster' : 'inview',
-    className: 'h-full w-full',
-    priority: true,
-    ariaLabel: null,
-  });
-
-  // Bias the composition to the right half on desktop so the subject is not
-  // hidden behind the copy rail; centred on mobile.
-  const poster = frame.querySelector('.mmx-poster');
-  if (poster) poster.classList.add('object-center', 'md:object-[70%_center]');
-  frame.classList.add('mmx-hero-frame');
-
-  mediaHost.appendChild(frame);
-
-  // Keep the video's object-position in sync once it exists.
-  const positionObserver = new MutationObserver(() => {
-    const video = frame.querySelector('video');
-    if (video && !video.dataset.mmxPositioned) {
-      video.dataset.mmxPositioned = 'true';
-      video.classList.add('object-center', 'md:object-[70%_center]');
-    }
-  });
-  positionObserver.observe(frame, { childList: true });
+  // Decorative background: the same personalized-business video wall as go.smartvid.app.
+  const wall = createHeroWallVideo();
+  mediaHost.appendChild(wall.el);
 
   /* ------------------------------------------------------------------ primary + secondary CTAs */
 
@@ -153,10 +131,13 @@ export function CinematicVideoHero() {
     });
   }
 
+  const demosLink = section.querySelector('[data-mmx-hero-demos]');
+  if (demosLink) demosLink.addEventListener('click', onAnchorClick('timeline-editor-demos'));
+
   const secondary = section.querySelector('[data-mmx-hero-secondary]');
 
-  secondary.addEventListener('click', () => {
-    // Stay on the page — jump to the showcase reel.
+  // Fallback if the reel cannot be loaded: jump to the showcase section instead.
+  const scrollToShowcase = () => {
     const target = document.getElementById('made-with-smartvideo');
     if (target) {
       target.scrollIntoView({
@@ -166,6 +147,10 @@ export function CinematicVideoHero() {
     } else {
       goToRoute('explore');
     }
+  };
+
+  secondary.addEventListener('click', () => {
+    openDemoReelModal(secondary, { onUnavailable: scrollToShowcase });
   });
 
   /* ---------------------------------------------------------------- reveal in */
@@ -178,8 +163,7 @@ export function CinematicVideoHero() {
   });
 
   section.cleanup = () => {
-    positionObserver.disconnect();
-    cleanupFrames(section);
+    wall.cleanup();
   };
 
   return section;

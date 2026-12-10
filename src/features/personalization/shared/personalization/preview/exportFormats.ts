@@ -6,6 +6,7 @@
  * `reflowLayersForAspect` re-seats the default-layout layers the customer has not moved by hand.
  */
 import { getCompositionDimensions, reflowLayersForAspect } from './presets'
+import { retargetFocusTrack } from './focusTrack'
 import type { PersonalizationPreviewSettings, PreviewAspectRatio, PreviewInputProps } from './types'
 import type { WebExportOptions, WebExportResult } from '../webExport'
 
@@ -21,7 +22,9 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = Object.freeze([
 export function settingsForAspect(settings: PersonalizationPreviewSettings, aspect: PreviewAspectRatio): PersonalizationPreviewSettings {
   if (settings.aspectRatio === aspect) return settings
   const reflowed = reflowLayersForAspect(settings, settings.aspectRatio, aspect)
-  return { ...reflowed, aspectRatio: aspect, ...getCompositionDimensions(aspect) }
+  const dims = getCompositionDimensions(aspect)
+  // The subject-following crop is planned for ONE shape; every other shape gets its own anchors (or a centred crop, never a wrong one).
+  return retargetFocusTrack({ ...reflowed, aspectRatio: aspect, ...dims }, { w: dims.width, h: dims.height })
 }
 
 /** "personalized-abc" + 9:16 -> "personalized-abc-9x16" (a colon is not safe in a file name). */

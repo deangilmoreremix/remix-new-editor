@@ -170,7 +170,7 @@
     {
       "id": "pricing-offer",
       "title": "The Lifetime and Whitelabel offers as shown on the landing page",
-      "text": "The landing page offer is \"Get Lifetime Access Today\" with the line \"Pay once, own forever. No subscriptions, no hidden fees.\" Two plans: \"Lifetime Access\" at $199, \"One-time payment • Forever yours\", which lists full access to all 34 AI Creative Apps, all 60+ AI Features & Capabilities, a 200+ AI Models Library, Commercial Usage Rights, Priority Support Access and Lifetime Updates, with a \"7 to 10 day money-back guarantee\". \"Whitelabel Pro\" at $997, \"One-time payment • Full ownership\", labelled \"Most Popular\" and \"Everything in Lifetime, plus\": Your Own Branding (remove all watermarks and use custom logos), Resell Rights, Whitelabel Domain, Priority GPU+ (10x faster rendering speeds), Unlimited Clients, API Access, Custom Workflows and Dedicated Support (24/7 priority assistance), with \"7 to 10 day money-back guarantee • Instant delivery\". Checkout buttons read \"Get Lifetime Access — $199\" and \"Get Whitelabel Pro — $997\". This is marketing copy from the page; it does not describe credits, usage limits or team seats.",
+      "text": "The landing page offer is \"Get Lifetime Access Today\" with the line \"Pay once, own forever. No subscriptions, no hidden fees.\" Two plans: \"Lifetime Access\" at $199, \"One-time payment • Forever yours\", which lists full access to all 34 AI Creative Apps, all 60+ AI Features & Capabilities, a 200+ AI Models Library, Commercial Usage Rights, Priority Support Access and Lifetime Updates, with a \"7-day money-back guarantee\". \"Whitelabel Pro\" at $997, \"One-time payment • Full ownership\", labelled \"Most Popular\" and \"Everything in Lifetime, plus\": Your Own Branding (remove all watermarks and use custom logos), Resell Rights, Whitelabel Domain, Priority GPU+ (10x faster rendering speeds), Unlimited Clients, API Access, Custom Workflows and Dedicated Support (24/7 priority assistance), with \"7-day money-back guarantee • Instant delivery\". Checkout buttons read \"Get Lifetime Access — $199\" and \"Get Whitelabel Pro — $997\". This is marketing copy from the page; it does not describe credits, usage limits or team seats.",
       "route": "",
       "intents": [
         "how much does it cost",
@@ -188,9 +188,25 @@
       ]
     },
     {
+      "id": "refunds",
+      "title": "Refunds",
+      "text": "Refunds are covered in the Terms of Service at /terms/. Orders of $197 or more, which includes the Lifetime plan ($199) and the Whitelabel Pro plan ($997), can be refunded in full if you ask within 7 days of purchase. Orders of less than $197 can be refunded if you ask within 10 days. To request a refund, email support@smartvid.app from the address on your account, with your order details.",
+      "route": "",
+      "intents": [
+        "refund",
+        "money back",
+        "refund policy",
+        "guarantee",
+        "cancel purchase"
+      ],
+      "sources": [
+        "src/components/landing/sections/OfferSection.jsx"
+      ]
+    },
+    {
       "id": "side-menu-navigation",
       "title": "The side menu and how to navigate",
-      "text": "The left side menu is the main way to move around (on phones it opens with the menu button at the top left). It has five groups. Top, with no heading: Apps, Explore, Templates, Academy (courses and guides). Image: Image, Edit, Upscale, Character, AI Influencer, Product Shot, Brand. Video: Video, Cinema, Cinema Templates, Storyboard, Effects, AI VFX, Animate, Lip Sync, Video Tools, Avatar, Audio. Agents: Video Agent, Zack D, Motion Director, Director, Timeline, Workbench, Viral, Personalizer, Video Pages, Lead Finder, Video Outreach, Recorder, Find My Brand, Website. My Work: Library, Content. The current page is highlighted. The Apps page lists the same tools as cards with a search box, and clicking the logo at the top left of the header opens Apps. Pages use addresses like #/image. Some routes are part of a menu entry: for example Brand DNA, Campaign and Photo Studio belong to Brand, and text-to-image or image-to-image belong to Image.",
+      "text": "The left side menu is the main way to move around (on phones it opens with the menu button at the top left; the whole menu can be expanded to show names or collapsed to icons, and each group heading can be folded). It has these groups. Top, with no heading: Explore, Apps, Smart Video Studio, Academy. Image: Image, Edit, Upscale, Product Shot, Brand. Video: Video, Cinema, Templates, Cinema Templates, Storyboard, Animate, Effects, AI VFX, Video Tools. Audio & Avatars: Audio, Lip Sync, Avatar, Character, AI Influencer, Zack D. AI Agents: Animation Agent, Motion Director, Director. Editors: Timeline, Workbench. Marketing & Outreach: Personalizer, Video Outreach, SmartWarmupAI, Website. Utilities: Viral, SmartVidDownloader. My Work: Library, Content. Video Pages, Lead Finder, Recorder and Find My Brand are not menu entries: Video Pages is a window opened from any studio's Video Pages button or from Library (My Video Pages), and Lead Finder, Recorder and Find My Brand are reached from Video Outreach. The current page is highlighted. The Apps page lists the same tools as cards with a search box, and clicking the logo at the top left of the header opens Apps. Pages use addresses like #/image. Some routes are part of a menu entry: for example Brand DNA, Campaign and Photo Studio belong to Brand, and text-to-image or image-to-image belong to Image.",
       "route": "apps",
       "intents": [
         "how do I navigate",
@@ -214,7 +230,7 @@
     {
       "id": "retired-routes",
       "title": "Chat, Assist, Training and Community pages were retired",
-      "text": "Several older pages no longer exist and old links redirect to the closest live page: Training, Chat and Assist open the Apps hub; Community opens Explore; and the old pexels-media page opens Library. If you were looking for a chat assistant, use Ask SmartVideo (the floating help button) for questions about the app, or the Video Agent and Director apps for AI-driven video work. Stock photos and videos from Pexels are now reached through \"Browse Stock Media\" on the Content page.",
+      "text": "Several older pages no longer exist and old links redirect to the closest live page: Training, Chat and Assist open the Apps hub; Community opens Explore; and the old pexels-media page opens Library. If you were looking for a chat assistant, use Ask SmartVideo (the floating help button) for questions about the app, or the Video Agent and Director apps for AI-driven video work. Stock photos and videos from Pexels are reached through \"Browse Stock Media\" on the Content page and through the round compass button (tooltip \"Browse stock photos from Pexels\", or \"Browse stock videos from Pexels\") beside the upload boxes of many studios; Pixabay and AI-generated media are in the Timeline editor's \"Add media to timeline\" window.",
       "route": "apps",
       "intents": [
         "where did chat go",
@@ -333,7 +349,7 @@
     {
       "id": "not-covered",
       "title": "What the help content does not cover",
-      "text": "The documentation in this app does not describe: how credits are priced per generation or per model, how to buy or top up credits, refund or billing procedures beyond the \"7 to 10 day money-back guarantee\" line on the offer, team or multi-seat features (the Whitelabel offer mentions \"Unlimited Clients\" and \"Resell Rights\" only as marketing lines), usage limits per plan, or the data-retention period for generated files. If you ask about these, the honest answer is that it is not documented here and you should check your account or contact support through the channel you purchased from. Ask SmartVideo can only explain what is in the app and its help content.",
+      "text": "The documentation in this app does not describe: how credits are priced per generation or per model, how to buy or top up credits, billing procedures, team or multi-seat features (the Whitelabel offer mentions \"Unlimited Clients\" and \"Resell Rights\" only as marketing lines), usage limits per plan, or the data-retention period for generated files. If you ask about these, the honest answer is that it is not documented here and you should check your account or contact support through the channel you purchased from. Ask SmartVideo can only explain what is in the app and its help content.",
       "route": "",
       "intents": [
         "how much does each generation cost",

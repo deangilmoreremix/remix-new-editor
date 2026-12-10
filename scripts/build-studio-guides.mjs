@@ -32,7 +32,9 @@ for (const f of fs.readdirSync(kbDir)) {
 const shots = JSON.parse(fs.readFileSync(path.join(root, 'src/data/guideScreenshots.json'), 'utf8'));
 const videos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/guideVideos.json'), 'utf8'));
 const appsMap = JSON.parse(fs.readFileSync(path.join(root, 'src/data/muapiStudioAppsMap.json'), 'utf8'));
-const guides = buildGuides(kb, shots, {}, videos, appsMap);
+const featureVideos = JSON.parse(fs.readFileSync(path.join(root, 'src/data/featureVideos.json'), 'utf8'));
+const clipsManifest = JSON.parse(fs.readFileSync(path.join(root, 'src/data/timelineClips.json'), 'utf8'));
+const guides = buildGuides(kb, shots, {}, videos, appsMap, featureVideos, clipsManifest);
 const groups = groupByCategory(guides);
 const featuresTotal = guides.reduce((n, g) => n + g.features.length, 0);
 
@@ -89,7 +91,11 @@ for (const g of guides) write(`studios/${g.slug}`, page(guideHead(g, origin, gro
 // skip JavaScript would see none of the footer guide links. Add them as <noscript>
 // (no flash for users; the SPA renders the same footer itself). The head also gets a
 // real title/description/canonical/Open Graph and JSON-LD (index.html's are generic).
-if (!template.includes('data-studio-guides-static')) {
+{
+  // Idempotent: a rerun (for example with another SITE_URL) drops the blocks added last time and writes fresh ones.
+  const base = template
+    .replace(/<noscript data-studio-guides-static>[\s\S]*?<\/noscript>\s*/i, '')
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '');
   const goals = `<section ${STUDIO_GOALS_ATTRS}>${studioGoalsInner(index, STUDIO_GOALS, videos.studios)}</section>`;
   // The page's real message for crawlers that skip JS (wording from CinematicVideoHero.jsx).
   const intro = '<header class="py-16 px-4 text-center bg-[#020205]"><h1 class="text-4xl font-black text-white">Create Anything. Personalize Everything.</h1><p class="mt-4 text-lg text-gray-300">Create personalized cinematic images, videos, ads, characters, commercials and viral social media content with AI.</p></header>';
@@ -108,7 +114,7 @@ if (!template.includes('data-studio-guides-static')) {
         itemListElement: featured.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.name, url: `${origin}/studios/${g.slug}/` })) },
     ],
   };
-  const stripped = template
+  const stripped = base
     .replace(/<title>[\s\S]*?<\/title>\s*/i, '')
     .replace(/<meta\s+name="(title|description|keywords)"[^>]*>\s*/gi, '')
     .replace(/<meta\s+(property|name)="(og|twitter):[^"]*"[^>]*>\s*/gi, '')
@@ -128,10 +134,11 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'),
 
 // Video sitemap: one entry per guide page, listing its tour video so it can appear in video results.
 const xml = (v) => String(v ?? '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+const absUrl = (u) => (/^https?:/.test(u) ? u : origin + u);
 const videoGuides = guides.filter((g) => g.tour);
 fs.writeFileSync(path.join(dist, 'sitemap-video.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">\n${videoGuides
-    .map((g) => `  <url><loc>${origin}/studios/${g.slug}/</loc><video:video><video:thumbnail_loc>${xml(/^\/guides\//.test(g.overview || '') ? origin + g.overview : g.tour.poster)}</video:thumbnail_loc><video:title>${xml(`${g.name} tour`)}</video:title><video:description>${xml(`A captioned walkthrough of ${g.name}: ${g.shortDescription || g.description}`)}</video:description><video:content_loc>${xml(g.tour.video)}</video:content_loc><video:duration>${g.tour.seconds}</video:duration><video:publication_date>${videoUploadDate()}</video:publication_date></video:video></url>`)
+    .map((g) => `  <url><loc>${origin}/studios/${g.slug}/</loc><video:video><video:thumbnail_loc>${xml(/^\/guides\//.test(g.overview || '') ? origin + g.overview : absUrl(g.tour.poster))}</video:thumbnail_loc><video:title>${xml(`${g.name} tour`)}</video:title><video:description>${xml(`A captioned walkthrough of ${g.name}: ${g.shortDescription || g.description}`)}</video:description><video:content_loc>${xml(absUrl(g.tour.video))}</video:content_loc><video:duration>${g.tour.seconds}</video:duration><video:publication_date>${videoUploadDate()}</video:publication_date></video:video></url>`)
     .join('\n')}\n</urlset>\n`);
 
 // llms.txt / llms-full.txt: a plain-text map of every studio guide for AI search and answer engines.

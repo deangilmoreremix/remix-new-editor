@@ -21,5 +21,10 @@ export function scrollToLazySection(sectionId, lazyId) {
 /** Make an in-page link (a[href="#id"]) scroll to a lazy section instead of jumping to a missing target. */
 export function wireLazyAnchor(link, sectionId, lazyId) {
   if (!link) return;
-  link.addEventListener('click', (e) => { e.preventDefault(); scrollToLazySection(sectionId, lazyId); });
+  link.addEventListener('click', (e) => {
+    // Leave Ctrl/Cmd/Shift/Alt-clicks and non-primary buttons to the browser (open in a new tab or window).
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    scrollToLazySection(sectionId, lazyId);
+  });
 }

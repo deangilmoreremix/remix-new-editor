@@ -1,21 +1,24 @@
 import { videoSlot, mountLandingVideos } from '../common/landingVideo.js';
+import { attachClipPreviews } from '../common/clipPreview.js';
 // Apps Grid Section - one card per studio on the product's Apps page
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const APP_CLIPS = {
-  video: ['c01-hero-prompt', 'Typing a prompt in Video Studio'],
-  image: ['c04-image-studio', 'Image Studio with a typed prompt and the Advanced panel'],
-  cinema: ['c05-cinema-studio', 'Cinema Studio with the camera and lens prompt builder'],
-  director: ['c06-director', 'The Director studio'],
-  edit: ['c07-edit-tools', 'Edit Studio before and after examples'],
-  character: ['c08-character', 'Character Studio'],
-  avatar: ['c09-avatar', 'Avatar Studio'],
-  'lip-sync': ['c10-lip-sync', 'Lip Sync Studio'],
-  lipsync: ['c10-lip-sync', 'Lip Sync Studio'],
-  'ai-vfx': ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  vfx: ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  effects: ['c11-vfx-effects', 'AI VFX and Effects studios'],
-  templates: ['c12-templates', 'The template library']
+  video: ['loop-video-studio', 'Video Studio: a step-by-step walkthrough'],
+  image: ['loop-image-studio', 'Image Studio: a step-by-step walkthrough'],
+  cinema: ['loop-cinema-studio', 'Cinema Studio: a step-by-step walkthrough'],
+  director: ['loop-director', 'The Director studio: a step-by-step walkthrough'],
+  edit: ['loop-edit-studio', 'Edit Studio: a step-by-step walkthrough'],
+  character: ['loop-character-studio', 'Character Studio: a step-by-step walkthrough'],
+  avatar: ['loop-avatar-studio', 'Avatar Studio: a step-by-step walkthrough'],
+  'lip-sync': ['loop-lip-sync-studio', 'Lip Sync Studio: a step-by-step walkthrough'],
+  lipsync: ['loop-lip-sync-studio', 'Lip Sync Studio: a step-by-step walkthrough'],
+  'ai-vfx': ['loop-ai-vfx-studio', 'AI VFX Studio: a step-by-step walkthrough'],
+  vfx: ['loop-ai-vfx-studio', 'AI VFX Studio: a step-by-step walkthrough'],
+  effects: ['loop-effects-studio', 'Effects Studio: a step-by-step walkthrough'],
+  'video-agent': ['loop-video-agent', 'The Video Agent: a step-by-step walkthrough'],
+  'website-builder': ['c14-website-builder', 'Website Builder studio prompt screen'],
+  templates: ['loop-templates', 'Templates: a step-by-step walkthrough']
 };
 
 export function AppsGridSection({ apps }) {
@@ -73,10 +76,13 @@ export function AppsGridSection({ apps }) {
       <!-- Apps Grid -->
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12" id="apps-grid">
         ${apps.map((app, index) => `
-          <a href="${esc(app.href)}" class="app-card group block p-6 bg-gradient-to-br from-white/5 to-white/2 border border-white/10 rounded-xl hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-400/20 opacity-0 translate-y-4" data-app-id="${esc(app.id)}" data-index="${index}" data-testid="app-card">
+          <a href="${esc(app.href)}" class="app-card group block p-6 bg-gradient-to-br from-white/5 to-white/2 border border-white/10 rounded-xl hover:border-cyan-400/50 hover:bg-cyan-400/5 transition-all duration-300 hover:transform hover:scale-105 hover:shadow-2xl hover:shadow-cyan-400/20 opacity-0 translate-y-4" data-app-id="${esc(app.id)}"${!APP_CLIPS[app.id] && app.slug ? ` data-demo-slug="${esc(app.slug)}"` : ''} data-index="${index}" data-testid="app-card">
             ${APP_CLIPS[app.id]
               ? videoSlot(APP_CLIPS[app.id][0], APP_CLIPS[app.id][1], { className: 'aspect-video rounded-lg border border-white/10 mb-4' })
-              : (app.thumbnail ? `<img src="${esc(app.thumbnail)}" alt="${esc(app.title)} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="app-thumb aspect-video w-full rounded-lg border border-white/10 mb-4 object-cover object-top bg-black/40">` : '')}
+              : (app.thumbnail ? `<div class="app-media relative aspect-video w-full rounded-lg border border-white/10 mb-4 overflow-hidden bg-black/40">
+                  <img src="${esc(app.thumbnail)}" alt="${esc(app.title)} screenshot" width="1440" height="900" loading="lazy" decoding="async" class="app-thumb absolute inset-0 w-full h-full object-cover object-top">
+                  <span data-clip-frame class="absolute inset-0 block"></span>
+                </div>` : '')}
             <div class="flex items-start gap-4">
               <div class="w-12 h-12 bg-cyan-400/20 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-cyan-400/30 transition-colors">
                 <span class="text-2xl">${esc(app.icon)}</span>
@@ -202,6 +208,9 @@ export function AppsGridSection({ apps }) {
       observer.observe(card);
     });
   }, 0);
+
+  // Studios without a landing loop play their Studio Demos preview clip on hover or focus; the still stays if there is none.
+  attachClipPreviews(section.querySelector('#apps-grid'));
 
   mountLandingVideos(section);
   return section;

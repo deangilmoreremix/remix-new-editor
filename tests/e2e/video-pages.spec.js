@@ -11,8 +11,8 @@ import { mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// Every studio has a Video Pages button: its own in its action row, or the shared one in its banner
-// (components/studio/videoPagesFallback.js).
+// Every studio listed has a Video Pages button: its own in its action row, or the shared one in a studio's own slot
+// (components/studio/videoPagesFallback.js). There is no banner or page-corner button.
 const STUDIOS = [
   'explore', 'apps', 'smart-video-studio', 'academy', 'image', 'edit', 'upscale', 'commercial', 'brand', 'video', 'cinema',
   'templates', 'cinema-template', 'storyboard', 'animate', 'effects', 'ai-vfx', 'videotools', 'audio', 'lipsync', 'avatar',
@@ -31,15 +31,27 @@ test.skip(!process.env.VIDEO_PAGES_STORAGE_STATE, 'needs VIDEO_PAGES_STORAGE_STA
 test.skip(!existsSync(clip), 'needs ffmpeg to make the test clip');
 
 async function openStudio(page, route) {
+  if (route === 'outreach') {
+    await page.addInitScript(({ prefix, done }) => {
+      const get = Storage.prototype.getItem;
+      Storage.prototype.getItem = function (key) { return String(key).startsWith(prefix) ? done : get.call(this, key); };
+    }, { prefix: 'smartvideo-outreach-onboarding-v1:', done: JSON.stringify({ step: 6, completedAt: new Date().toISOString(), firstVideo: 'later' }) });
+  }
   await page.goto(`/#/${route}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-  // Video Outreach opens on a first-visit welcome that covers the studio.
+  // The "add your API key" window can open on top of anything, so close it before each click.
+  const keys = page.locator('[data-api-keys-modal] [aria-label="Close"]');
+  const closeKeys = async () => { if (await keys.count()) await keys.first().click().catch(() => {}); };
+  // Video Outreach opens on a first-visit welcome (questions, then "Your first video") that covers the studio.
+  // Its finished state is kept in this browser per account (lib/outreach/onboarding.js), so report it as
+  // finished for whichever account is signed in. The Skip click stays as a fallback.
   if (route === 'outreach') {
     const skip = page.getByRole('button', { name: /^Skip$/ }).first();
-    if (await skip.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)) await skip.click();
+    if (await skip.waitFor({ state: 'visible', timeout: 10_000 }).then(() => true, () => false)) {
+      await expect(async () => { await closeKeys(); if (await skip.isVisible()) await skip.click({ timeout: 2_000 }); }).toPass({ timeout: 30_000 });
+    }
   }
   await page.locator(BUTTON).filter({ visible: true }).first().waitFor({ state: 'visible', timeout: 30_000 });
-  const keys = page.locator('[data-api-keys-modal] [aria-label="Close"]');
-  if (await keys.count()) await keys.first().click().catch(() => {});
+  await closeKeys();
 }
 
 /** Click Video Pages, upload the clip, open the "Editable landing page" design. Returns the picker locator. */

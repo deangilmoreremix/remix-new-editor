@@ -1,0 +1,288 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { createPersonalizeStore } from '../personalizeStore.js';
+import { startPersonalizeRails, stopPersonalizeRails } from '../personalizeRails.js';
+import { defaultDraft } from '../personalizeDraft.js';
+import { isApprovalStale } from '../personalizeStore.js';
+
+const CARD = (extra = '', frameExtra = '') => `
+  <article class="mmx-card" ${extra}>
+    <div data-mmx-card-media><div class="mmx-frame" ${frameExtra} style="width:380px;height:214px"><video></video></div></div>
+    <h3>Title</h3>
+    <div data-mmx-card-actions><button class="view">View prompt</button><button class="pz">Personalize</button></div>
+  </article>`;
+
+let store;
+const tick = (ms = 200) => vi.advanceTimersByTimeAsync(ms);
+
+beforeEach(() => {
+    document.body.className = 'landing-page';
+  vi.useFakeTimers();
+  globalThis.IntersectionObserver = class {
+    constructor(cb) { this.cb = cb; }
+    observe(el) { this.cb([{ target: el, isIntersecting: true }]); }
+    unobserve() {}
+    disconnect() {}
+  };
+  globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
+  store = createPersonalizeStore({ load: defaultDraft, save: () => {} });
+});
+
+afterEach(() => {
+  stopPersonalizeRails();
+  vi.useRealTimers();
+  document.body.innerHTML = '';
+});
+
+describe('personalize sidebar on template cards', () => {
+  it('only the landing page gets rails: studio and guide pages never do', async () => {
+    document.body.className = 'studio-page';
+    document.body.innerHTML = CARD() + '<div class="sg-tour" data-pz-frame><video></video></div>';
+    startPersonalizeRails({ store, onPreviewApprove: vi.fn(), onPractice: vi.fn() });
+    await tick();
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
+    document.body.className = 'landing-page';
+  });
+
+  it('adds one collapsed sidebar inside each template card frame', async () => {
+    document.body.innerHTML = CARD() + CARD();
+    startPersonalizeRails({ store });
+    expect(document.querySelectorAll('.mmx-frame > [data-pz-rail]')).toHaveLength(2);
+    const tab = document.querySelector('[data-pz-rail] button');
+    expect(tab.getAttribute('aria-expanded')).toBe('false');
+    expect(document.querySelector('[data-pz-rail] [role=group]').style.display).toBe('none');
+  });
+
+  it('does not touch the card\'s buttons, title or any markup outside the video frame', () => {
+    document.body.innerHTML = CARD();
+    const card = document.querySelector('.mmx-card');
+    const before = [...card.children].map((c) => c.querySelector('.mmx-frame') ? '' : c.outerHTML).join('|');
+    startPersonalizeRails({ store });
+    const after = [...card.children].map((c) => c.querySelector('.mmx-frame') ? '' : c.outerHTML).join('|');
+    expect(after).toBe(before);
+    expect(card.querySelector('[data-mmx-card-actions]').outerHTML).toContain('View prompt');
+  });
+
+  it('skips opted-out frames (before/after, decorative) and non-demo videos', () => {
+    document.body.innerHTML = CARD('data-no-personalize') + CARD('', 'data-no-personalize') +
+      '<div class="mmx-frame" data-no-personalize id="hero"></div><div class="landing-video"></div>';
+    startPersonalizeRails({ store });
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(0);
+  });
+
+  it('only the video frame of a template card (.mmx-card .mmx-frame) gets a rail', () => {
+    document.body.innerHTML = '<div class="mmx-frame" id="loose"></div><div data-pz-frame id="marked"></div>' + CARD();
+    startPersonalizeRails({ store });
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
+    expect(document.querySelector('#loose [data-pz-rail], #marked [data-pz-rail]')).toBeNull();
+  });
+
+  it('slides out as a column beside the video instead of covering it, and keeps the Before/After bar', () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail] button').click();
+    const root = document.querySelector('[data-pz-rail]');
+    expect(root.style.width).toBe('200px');   // a bounded column, not the whole frame
+    expect(root.style.maxWidth).toBe('52%');
+    expect(root.style.right).toBe('auto');
+    expect(root.style.left).toBe('0px');
+    expect(document.querySelector('[data-pz-viewbar]').style.display).toBe('flex');
+  });
+
+  it('expands on click, focuses the first input, closes on Escape and returns focus', () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    const tab = document.querySelector('[data-pz-rail] button');
+    tab.click();
+    const panel = document.querySelector('[data-pz-rail] [role=group]');
+    expect(panel.style.display).toBe('block');
+    expect(tab.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement.id).toMatch(/-firstName$/);
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(panel.style.display).toBe('none');
+    expect(document.activeElement).toBe(tab);
+  });
+
+  it('typing in one card personalizes every card (shared state, live overlays)', async () => {
+    document.body.innerHTML = CARD() + CARD();
+    startPersonalizeRails({ store });
+    document.querySelector('[data-pz-rail] button').click();
+    const input = document.querySelector('[data-pz-rail] input[id$="-firstName"]');
+    input.value = 'Jordan';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await tick();
+    const frames = [...document.querySelectorAll('.mmx-frame')];
+    expect(frames.every((f) => f.querySelector('[data-pz-overlay]')?.textContent.includes('Jordan'))).toBe(true);
+    const otherInput = document.querySelectorAll('[data-pz-rail] input[id$="-firstName"]')[1];
+    expect(otherInput.value).toBe('Jordan');
+  });
+
+  it('keeps clicks and keys inside the sidebar from reaching a clickable card', () => {
+    document.body.innerHTML = CARD();
+    const card = document.querySelector('.mmx-card');
+    const seen = [];
+    ['click', 'keydown'].forEach((t) => card.addEventListener(t, () => seen.push(t)));
+    startPersonalizeRails({ store });
+    const tab = document.querySelector('[data-pz-rail] button');
+    tab.click();
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    expect(seen).toEqual([]);
+  });
+
+  it('Clear removes the overlays; later frames still get a sidebar', async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    store.useSample();
+    await tick();
+    expect(document.querySelector('[data-pz-overlay]')).not.toBeNull();
+    store.clear();
+    await tick();
+    expect(document.querySelector('[data-pz-overlay]')).toBeNull();
+    document.body.insertAdjacentHTML('beforeend', CARD());
+    await tick();
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(2);
+  });
+
+  it('is idempotent', () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    startPersonalizeRails({ store });
+    expect(document.querySelectorAll('[data-pz-rail]')).toHaveLength(1);
+  });
+});
+
+describe('Before / After / Split preview and approve', () => {
+  const setup = async () => {
+    document.body.innerHTML = CARD();
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    return document.querySelector('.mmx-frame');
+  };
+  const layer = (f) => f.querySelector('[data-pz-overlay]');
+
+  it('shows a compare bar on the video once details exist, and hides the overlays on Before', async () => {
+    const frame = await setup();
+    const bar = frame.querySelector('[data-pz-viewbar]');
+    expect(bar.style.display).toBe('flex');
+    expect(layer(frame).style.visibility).toBe('visible');
+    [...bar.querySelectorAll('button')].find((b) => b.textContent === 'Before').click();
+    await tick(10);
+    expect(layer(frame).style.visibility).toBe('hidden');
+    [...bar.querySelectorAll('button')].find((b) => b.textContent === 'After').click();
+    await tick(10);
+    expect(layer(frame).style.visibility).toBe('visible');
+  });
+
+  it('Split clips the overlays at the divider and the divider moves from the keyboard', async () => {
+    const frame = await setup();
+    store.setView('split');
+    await tick(10);
+    expect(layer(frame).style.clipPath).toBe('inset(0 0 0 50%)');
+    const handle = frame.querySelector('[data-pz-divider] [role=slider]');
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    await tick(10);
+    expect(store.get().splitPos).toBe(55);
+    expect(layer(frame).style.clipPath).toBe('inset(0 0 0 55%)');
+    store.setView('after');
+    await tick(10);
+    expect(frame.querySelector('[data-pz-divider]')).toBeNull();
+  });
+
+  it('approve pins the details and flags a later change', async () => {
+    await setup();
+    store.approve();
+    expect(store.get().approved).toBe(true);
+    expect(isApprovalStale(store.get())).toBe(false);
+    store.setInput('company', 'Globex');
+    expect(isApprovalStale(store.get())).toBe(true);
+  });
+
+  it('the compare bar leaves the card buttons alone', async () => {
+    const before = document.body.innerHTML = CARD();
+    const actions = document.querySelector('[data-mmx-card-actions]').outerHTML;
+    startPersonalizeRails({ store });
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    expect(document.querySelector('[data-mmx-card-actions]').outerHTML).toBe(actions);
+    expect(before).toBeTruthy();
+  });
+});
+
+describe('first-touch demo, one-field start and status chip', () => {
+  it('cycles sample people without saving, then restores; a real action stops it', async () => {
+    const saves = [];
+    store = createPersonalizeStore({ load: () => ({ ...defaultDraft(), enabled: null }), save: (s) => saves.push(s) });
+    store.startDemo();
+    expect(store.get().demoing).toBe(true);
+    const first = store.get().inputs.firstName;
+    await tick(1600);
+    expect(store.get().inputs.firstName).not.toBe(first);
+    expect(saves).toHaveLength(0);
+    store.setInput('firstName', 'Dana');
+    expect(store.get().demoing).toBe(false);
+    expect(store.get().inputs.firstName).toBe('Dana');
+    await tick(5000);
+    expect(store.get().inputs.firstName).toBe('Dana');
+  });
+
+  it('does not run when the visitor already chose', () => {
+    store = createPersonalizeStore({ load: () => ({ ...defaultDraft(), enabled: false }), save: () => {} });
+    store.startDemo();
+    expect(store.get().demoing).toBeUndefined();
+  });
+
+  it('opens with website + first name only, and shows a chip counting the demos', async () => {
+    document.body.innerHTML = CARD() + CARD();
+    startPersonalizeRails({ store });
+    const panel = document.querySelector('[data-pz-rail] [role=group]');
+    const more = [...panel.children].find((c) => c.style.display === 'none' && c.querySelector('input[placeholder="Acme Co"]'));
+    expect(more).toBeTruthy();
+    expect(panel.querySelector(':scope > div input[placeholder="Alex"]')).not.toBeNull();
+    store.setInput('firstName', 'Dana');
+    await tick(300);
+    const chip = document.querySelector('[data-pz-chip]');
+    expect(chip.style.display).toBe('flex');
+    expect(chip.textContent).toContain('2 demos');
+    chip.querySelector('button').click();
+    expect(chip.style.display).toBe('none');
+  });
+});
+
+describe('Preview and approve hand-off', () => {
+  it('shows the button and passes this card and the typed details to the handler', async () => {
+    document.body.innerHTML = CARD();
+    const onPreviewApprove = vi.fn().mockResolvedValue(true);
+    startPersonalizeRails({ store, onPreviewApprove });
+    store.setInput('firstName', 'Dana');
+    store.setInput('company', 'Globex');
+    const btn = [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve'));
+    btn.click();
+    expect(onPreviewApprove).toHaveBeenCalledTimes(1);
+    const [frame, state] = onPreviewApprove.mock.calls[0];
+    expect(frame.classList.contains('mmx-frame')).toBe(true);
+    expect(state.inputs.firstName).toBe('Dana');
+  });
+
+  it('shows that it is opening, ignores repeat clicks, then restores the button', async () => {
+    document.body.innerHTML = CARD();
+    let finish;
+    const onPreviewApprove = vi.fn(() => new Promise((r) => { finish = r; }));
+    startPersonalizeRails({ store, onPreviewApprove });
+    const btn = [...document.querySelectorAll('[data-pz-rail] button')].find((b) => b.textContent.startsWith('Preview and approve'));
+    btn.click();
+    btn.click();
+    expect(onPreviewApprove).toHaveBeenCalledTimes(1);
+    expect(btn.textContent).toBe('Opening…');
+    expect(btn.getAttribute('aria-busy')).toBe('true');
+    finish(true);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(btn.textContent).toBe('Preview and approve →');
+    expect(btn.disabled).toBe(false);
+  });
+
+  it('maps details to the modal client profile', async () => {
+    const { clientFromDetails } = await import('../personalizeHandoff.js');
+    expect(clientFromDetails({ inputs: { firstName: 'Dana', company: 'Globex', title: 'CEO', painPoint: 'Book more demos' }, website: 'https://globex.com/' }))
+      .toEqual({ name: 'Dana', businessName: 'Globex', productService: 'CEO', callToAction: 'Book more demos', offer: 'Book more demos', website: 'https://globex.com/' });
+  });
+});

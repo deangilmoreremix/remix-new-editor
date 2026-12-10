@@ -54,8 +54,8 @@ export function FinalCTASection() {
               <span class="text-emerald-400 text-lg">✓</span>
             </div>
             <div class="text-left">
-              <div class="text-white font-bold">7 to 10 Day Money Back Guarantee</div>
-              <div class="text-sm text-gray-400">Refund window depends on your order size. See the Terms</div>
+              <div class="text-white font-bold">7-Day Money Back Guarantee</div>
+              <div class="text-sm text-gray-400">Full refund within 7 days. See the Terms for details</div>
             </div>
           </div>
         </div>
@@ -118,7 +118,7 @@ export function FinalCTASection() {
         price: '$199',
       },
       providers: ['visa', 'mastercard', 'amex', 'discover', 'jcb', 'affirm', 'klarna', 'afterpay'],
-      subtext: 'Secure checkout • 7 to 10 day money-back guarantee',
+      subtext: 'Secure checkout • 7-day money-back guarantee',
       onCheckout: () => {
         window.location.href = 'https://buy.stripe.com/dRmbJ02OoeaAeKx8Mo5Rm07';
       },

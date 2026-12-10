@@ -707,17 +707,35 @@ export class YtDlpExecutor implements Executor {
     }
     void this.opts.prepareSettings(ctx.input).then(
       (prepared) => {
-        if (cancelRequested || settled) {
+        if (settled) {
+          return
+        }
+        if (cancelRequested) {
+          // Cancelled or paused before the child started: still finish the attempt, or the queue keeps its slot.
+          finishOnce({
+            taskId: ctx.taskId,
+            attemptId: ctx.attemptId,
+            result: { type: 'cancelled' },
+            closedAt: this.opts.clock(),
+            stdoutTail: '',
+            stderrTail: ''
+          })
           return
         }
         launched = launch(prepared ?? undefined)
       },
       (err) => {
         const message = String(err instanceof Error ? err.message : err)
+        // A host error may name its task-queue category (e.g. 'disk-full', which is not retried).
+        const category = (err as { category?: unknown } | null)?.category
         finishOnce({
           taskId: ctx.taskId,
           attemptId: ctx.attemptId,
-          result: { type: 'error', error: virtualError('unknown', message), exitCode: null },
+          result: {
+            type: 'error',
+            error: virtualError(category === 'disk-full' ? 'disk-full' : 'unknown', message),
+            exitCode: null
+          },
           closedAt: this.opts.clock(),
           stdoutTail: '',
           stderrTail: message

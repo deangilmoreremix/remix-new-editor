@@ -1,6 +1,7 @@
-import { supabase, isSupabaseConfigured } from './supabase.js';
+// getUserKey here is the shared-database identity: the verified Clerk id when signed in, else 'anonymous'
+// (not the offline per-MuAPI-key hash from userKey.js), so rows are owned by the account.
+import { supabase, isSupabaseConfigured, getUserKey, getClerkUserId } from './supabase.js';
 import { uploadFileToStorage } from '../lib/uploadService.js';
-import { getUserKey } from './userKey.js';
 import { formatErrorMessage } from './errorMessages.js';
 
 // ── Saved content (local store) ──────────────────────────────────────────
@@ -61,10 +62,14 @@ export function removeSavedContent(idOrUrl) {
 
 export async function listContentLibrary() {
   const saved = readSaved();
+  // Only the signed-in account's own rows: the table's read policy lets anyone read every row.
   if (!isSupabaseConfigured()) return saved;
+  const ownerId = getClerkUserId();
+  if (!ownerId) return saved;
   const { data, error } = await supabase
     .from('content_library')
     .select('*')
+    .eq('uploaded_by', ownerId)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -180,7 +185,9 @@ export async function saveContentLibraryEntry(url, meta = {}) {
 
     if (meta.attribution !== undefined) record.attribution = meta.attribution;
     if (meta.pexelsId !== undefined) record.pexels_id = meta.pexelsId;
-    if (meta.source !== undefined) record.source = meta.source;
+    // Always send a source: the column's old default was 'pexels', which tagged
+    // every plain upload as stock media. Pexels picks pass source: 'pexels'.
+    record.source = meta.source || 'upload';
     if (meta.thumb !== undefined) record.thumb = meta.thumb;
     if (meta.width !== undefined) record.width = meta.width;
     if (meta.height !== undefined) record.height = meta.height;

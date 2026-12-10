@@ -129,7 +129,7 @@ const PRIVACY = {
           list: [
             'Account and content data: kept while your account is active, and deleted or de-identified within a reasonable time after you ask us to delete it, except where we must keep it for legal, tax, fraud-prevention or dispute reasons.',
             'Raw viewer session and event data for published videos: deleted after 90 days. Daily aggregate statistics are kept, and daily viewer records for 400 days.',
-            'Lead Finder discovery jobs: expire after 7 days.',
+            'Lead Finder discovery jobs: each job is set to expire after 7 days. Until an expired job is cleaned up it can stay in storage, and you can ask us to delete it at any time.',
             'Payment records: kept as long as needed for accounting and legal obligations, by us and by Stripe.',
             'Backups and logs may keep data for a short additional period before they are overwritten.',
           ],

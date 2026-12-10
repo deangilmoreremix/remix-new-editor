@@ -30,7 +30,7 @@ export { decideAutoDownloads } from './auto-download'
 export type { AutoDownloadInputs } from './auto-download'
 
 export { RssParserFeedFetcher } from './feed-parser'
-export type { FeedFetcher } from './feed-parser'
+export type { FeedFetcher, FeedHttpGet } from './feed-parser'
 
 export { LeaderElection } from './leader'
 export type { LeaderElectionOptions, MetaStore } from './leader'

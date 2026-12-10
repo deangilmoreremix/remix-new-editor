@@ -45,6 +45,12 @@ function schemaForModel(modelInfo) {
   };
 }
 
+// Second images some edit tools take next to the source: the outfit (Change
+// Dress), a mask (Remove Object), a logo (Add Watermark). Those models list no
+// such input, so they are forwarded by name whenever a studio provides them.
+// (The new face of Face Swap goes through the model's `swapField` instead.)
+const AUX_IMAGE_PARAMS = ['mask_image_url', 'garment_image_url', 'watermark_image_url'];
+
 async function acquireRateLimitToken() {
     try {
         await rateLimiter.acquire(1, 10000);
@@ -186,6 +192,30 @@ export class MuapiClient {
         const data = await response.json();
         const balance = Number(data?.balance ?? data?.data?.balance);
         return Number.isFinite(balance) ? balance : null;
+    }
+
+    /**
+     * Probes the stored key with the (free) balance call and says what happened:
+     * { status: 'valid', balance } | { status: 'invalid' } (401/403) | { status: 'unknown' } (network, server, odd reply)
+     * | { status: 'missing' }. Used by the onboarding "Test" so a typo is caught before the first generation.
+     */
+    async checkKey(signal) {
+        if (!this.apiKeyManager.getMuapiKey()) return { status: 'missing' };
+        try {
+            const response = await fetch(this.proxyUrl, {
+                method: 'POST',
+                headers: this._getMuapiHeaders(),
+                body: JSON.stringify({ endpoint: 'account/balance', params: {}, generationType: 'list', studioType: 'image' }),
+                signal,
+            });
+            if (response.status === 401 || response.status === 403) return { status: 'invalid' };
+            if (!response.ok) return { status: 'unknown' };
+            const data = await response.json();
+            const balance = Number(data?.balance ?? data?.data?.balance);
+            return Number.isFinite(balance) ? { status: 'valid', balance } : { status: 'unknown' };
+        } catch {
+            return { status: 'unknown' };
+        }
     }
 
     // ─── Calls ported from upstream Open-Generative-AI's muapi.js ────────────
@@ -879,6 +909,9 @@ export class MuapiClient {
             if (!modelInputKeys.has(key)) continue;
             if (value === undefined || value === null || value === '') continue;
             finalPayload[key] = value;
+        }
+        for (const key of AUX_IMAGE_PARAMS) {
+            if (typeof params[key] === 'string' && params[key]) finalPayload[key] = params[key];
         }
 
         mergeExtraParams(finalPayload, params.extraParams);

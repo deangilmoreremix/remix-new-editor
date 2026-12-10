@@ -33,7 +33,7 @@ import {
   NetworkSafetyError,
   safeRequestConfig,
 } from '../../src/lib/networkSafety'
-import { researchBusiness } from '../../src/server/businessDiscovery/researchProvider'
+import { decodeHtmlText, researchBusiness } from '../../src/server/businessDiscovery/researchProvider'
 import { createServerClient } from '../../src/lib/supabase'
 
 // ---------------------------------------------------------------------------
@@ -93,6 +93,8 @@ export interface DemoAsset {
 export interface DemoBrandColors {
   primary?: string
   accent?: string
+  /** Up to six brand colours, strongest first (primary and accent included). */
+  palette?: string[]
 }
 
 export interface DemoDiscoveryPayload {
@@ -666,7 +668,13 @@ function brandColorsField(value: unknown): { brandColors?: DemoBrandColors } {
     const color = record[key]
     if (typeof color === 'string' && HEX_COLOR.test(color.toLowerCase())) colors[key] = color.toLowerCase()
   }
-  return colors.primary || colors.accent ? { brandColors: colors } : {}
+  if (Array.isArray(record.palette)) {
+    const palette = [...new Set(record.palette
+      .filter((c): c is string => typeof c === 'string' && HEX_COLOR.test(c.toLowerCase()))
+      .map((c) => c.toLowerCase()))].slice(0, 6)
+    if (palette.length) colors.palette = palette
+  }
+  return colors.primary || colors.accent || colors.palette ? { brandColors: colors } : {}
 }
 
 // ---------------------------------------------------------------------------
@@ -709,8 +717,9 @@ export function sanitizeDemoDiscoveryPayload(value: unknown): DemoDiscoveryPaylo
     assets.push({ kind, url, source })
   }
 
-  const title = typeof record.title === 'string' ? record.title.trim() || null : null
-  const description = typeof record.description === 'string' ? record.description.trim() || null : null
+  // Decoded again here so an entry cached before the entity fix (up to DEMO_CACHE_TTL_MS old) is shown correctly too.
+  const title = typeof record.title === 'string' ? decodeHtmlText(record.title).trim() || null : null
+  const description = typeof record.description === 'string' ? decodeHtmlText(record.description).trim() || null : null
   const logo = typeof record.logo === 'string' ? safeAssetUrl(record.logo, 'https://demo.invalid/') : null
   const url = typeof record.url === 'string' ? safeAssetUrl(record.url, 'https://demo.invalid/') : null
   if (!url) return null

@@ -1,23 +1,27 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from director.entrypoint.api import create_app
+from gate_helpers import TestConfig, signed
 
 
-class TestConfig:
-    DEBUG = True
-    TESTING = True
-    SECRET_KEY = "test-secret"
-    LOGGING_CONFIG = {"version": 1, "disable_existing_loggers": False}
-    DB_TYPE = "sqlite"
-    ENV_PREFIX = "SERVER"
+class _SignedClient:
+    """Every request is signed for one user, as the Netlify gate signs it; the gate itself is tested in test_gate.py."""
+
+    def __init__(self, client):
+        self._client = client
+
+    def post(self, path, **kwargs):
+        headers = {**signed("POST", path.split("?")[0]), **kwargs.pop("headers", {})}
+        return self._client.post(path, headers=headers, **kwargs)
 
 
 @pytest.fixture
-def client():
+def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("SQLITE_DB_PATH", str(tmp_path / "director.db"))
     app = create_app(app_config=TestConfig)
     app.config["TESTING"] = True
     with app.test_client() as client:
-        yield client
+        yield _SignedClient(client)
 
 
 def test_render_agent_rejects_invalid_agent_name(client):

@@ -3,10 +3,10 @@
 const SHOWCASE_CONFIG = { getStudioThumbnail: () => '/thumbnails/studios/video.webp', getToolThumbnail: () => null, getTemplateThumbnail: () => null, getEffectPreview: () => null };
 
 const FULL_SCENE_SCREENSHOTS = [
-  { src: '/screenshots/full-desktop.png', alt: 'Full desktop studio view' },
-  { src: '/screenshots/hero-desktop.png', alt: 'Hero desktop view' },
-  { src: '/screenshots/workflow-desktop.png', alt: 'Workflow desktop view' },
-  { src: '/screenshots/gallery-desktop.png', alt: 'Gallery desktop view' },
+  { src: '/landing-previews/app-window.jpg', alt: 'Full desktop studio view' },
+  { src: '/thumbnails/studios/video-agent.webp', alt: 'Hero desktop view' },
+  { src: '/thumbnails/studios/motion-director.webp', alt: 'Workflow desktop view' },
+  { src: '/thumbnails/studios/content-library.webp', alt: 'Gallery desktop view' },
 ];
 
 const SMALL_SCREENSHOTS = [
@@ -25,12 +25,12 @@ const SMALL_SCREENSHOTS = [
 ];
 
 const LONG_SCREENSHOTS = [
-  { src: '/screenshots/full-mobile.png', alt: 'Full mobile view' },
-  { src: '/screenshots/hero-mobile.png', alt: 'Hero mobile view' },
-  { src: '/screenshots/workflow-mobile.png', alt: 'Workflow mobile view' },
-  { src: '/screenshots/gallery-mobile.png', alt: 'Gallery mobile view' },
-  { src: '/screenshots/reel-mobile.png', alt: 'Reel mobile view' },
-  { src: '/screenshots/ugc-mobile.png', alt: 'UGC mobile view' },
+  { src: '/landing-previews/app-window.jpg', alt: 'Full mobile view' },
+  { src: '/thumbnails/studios/avatar.webp', alt: 'Hero mobile view' },
+  { src: '/thumbnails/studios/lipsync.webp', alt: 'Workflow mobile view' },
+  { src: '/thumbnails/studios/library.webp', alt: 'Gallery mobile view' },
+  { src: '/thumbnails/studios/influencer.webp', alt: 'Reel mobile view' },
+  { src: '/thumbnails/studios/personalizer.webp', alt: 'UGC mobile view' },
 ];
 
 function screenshotCard(item) {
@@ -58,7 +58,7 @@ export function ValueStackSection() {
   section.innerHTML = `
     <div class="container mx-auto max-w-7xl">
       <div class="text-center mb-16">
-        <h2 id="value-heading" class="value-headline text-3xl md:text-4xl lg:text-5xl font-black text-white mb-6 opacity-0">
+        <h2 id="value-heading" class="value-headline text-3xl md:text-4xl lg:text-5xl font-black text-white mb-6">
           You're Not Getting One AI Tool — You're Getting A <span class="text-cyan-400 italic">Full AI Creative Personalization Production Suite</span>
         </h2>
         <p class="text-xl text-gray-300 max-w-4xl mx-auto">

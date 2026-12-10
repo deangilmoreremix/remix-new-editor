@@ -9,13 +9,14 @@
 
 # SmartWarmupAI backend (Beam): the dashboard calls /smartwarmupai-api/v1/..., Netlify forwards it. After a new `beam deploy`,
 # update this host (find it with `beam deployment list --format json`: the stub_id, then https://<stub_id>-8080.app.beam.cloud).
-/smartwarmupai-api/*  https://87049234-4344-4617-8c64-99e77a8cf105-8080.app.beam.cloud/:splat  200
+/smartwarmupai-api/*  https://2a5e8fff-4d28-4cde-a137-cfd282783fb0-8080.app.beam.cloud/:splat  200
 
-# SmartVidDownloader (Beam): the gate (backend/beam-gate) does the sign-in check and the allowlist, then forwards to the downloader pod.
+# SmartVidDownloader (Beam): the gate (backend/beam-gate) does the sign-in check (any signed-in account), then forwards to the downloader pod.
+# netlify/edge-functions/vidbee-guard.js runs first and answers requests without credentials (401) or with DOWNLOADER_DISABLED=1 (503).
 # The browser only ever talks to smartvid.app, so the session cookie stays first-party. After a new `beam deploy` of the gate
 # (`beam deployment list --format json`: its stub_id, then https://<stub_id>-8080.app.beam.cloud) update both lines.
-/api/vidbee/*  https://d7bedcad-9589-4d9f-8913-f81657ab5657-8080.app.beam.cloud/api/vidbee/:splat  200
-/vidbee/*  https://d7bedcad-9589-4d9f-8913-f81657ab5657-8080.app.beam.cloud/vidbee/:splat  200
+/api/vidbee/*  https://b1bf5055-444e-4bdc-aa2d-d71de5969101-8080.app.beam.cloud/api/vidbee/:splat  200
+/vidbee/*  https://b1bf5055-444e-4bdc-aa2d-d71de5969101-8080.app.beam.cloud/vidbee/:splat  200
 
 # SmartWarmupAI studio (embedded dashboard): client-side routes fall back to its index.html. Real files win (non-forced).
 /smartwarmupai-app/*  /smartwarmupai-app/index.html  200

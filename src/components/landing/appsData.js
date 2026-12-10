@@ -34,7 +34,7 @@ const ICONS = {
   video: '🎬', cinema: '🎥', templates: '📁', 'cinema-template': '🎞️', storyboard: '📋', animate: '🌀', effects: '🎭',
   'ai-vfx': '✨', videotools: '🔧', audio: '🎵', lipsync: '👄', avatar: '👤', character: '🧑', influencer: '🌟',
   zackd: '🧊', 'video-agent': '🤖', 'motion-director': '🎯', director: '🎬', timeline: '⏱️', workbench: '🧪',
-  personalizer: '💌', outreach: '📨', smartwarmupai: '🔥', 'website-builder': '🌐', viral: '📈', 'media-hub': '⬇️',
+  personalizer: '💌', outreach: '📨', smartwarmupai: '🔥', agentsdr: '🎯', 'website-builder': '🌐', viral: '📈', 'media-hub': '⬇️',
   library: '📚', 'content-library': '🗂️',
 };
 
@@ -59,6 +59,8 @@ export const ALL_APPS = NAV_GROUPS.flatMap((group) => group.items
       icon: ICONS[item.id] || '🔧',
       // The guide's overview screenshot (a studio thumbnail when the guide has none).
       thumbnail: guide?.thumbnail || '',
+      // The guide slug; the same key the Studio Demos hover clips are stored under.
+      slug: guide?.slug || '',
       group: group.title || 'Start here',
     };
   }));

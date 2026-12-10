@@ -3,7 +3,7 @@
  * path used by push-dispatch. Both go through the same queue + drainEmailQueue, so retries, backoff, attempts,
  * quiet-hours delay and dedupe (unique notification_id) behave the same everywhere. Never logs addresses.
  */
-import { drainEmailQueue } from './emailAdapter.js';
+import { drainEmailQueue, inDnd } from './emailAdapter.js';
 import { inList } from './supabaseRest.js';
 
 export function emailDb(call) {
@@ -11,7 +11,8 @@ export function emailDb(call) {
     recentNotifications: (since) => call(`owner_notifications?select=id,clerk_user_id,type,title,summary,suggestion,created_at&created_at=gte.${encodeURIComponent(since)}&limit=500`),
     preferences: async (ids) => {
       if (!ids.length) return {};
-      const rows = await call(`retarget_preferences?select=clerk_user_id,email,enabled_types,digest_frequency,quiet_hours&clerk_user_id=${inList(ids)}`);
+      // select=* on purpose: dnd_until only exists once the notifications migration is applied; an absent column reads as not paused.
+      const rows = await call(`retarget_preferences?select=*&clerk_user_id=${inList(ids)}`);
       return Object.fromEntries((rows || []).map((r) => [r.clerk_user_id, r]));
     },
     queuedIds: async (ids) => (ids.length ? (await call(`notification_email_queue?select=notification_id&notification_id=${inList(ids)}`)).map((r) => r.notification_id) : []),
@@ -33,7 +34,7 @@ const OUTCOME_STATUS = Object.freeze({
 
 /**
  * Enqueue and immediately attempt one notification's e-mail. Returns a status string, never an address:
- * not_configured | skipped_email_off | skipped_digest | skipped_type_disabled | skipped_duplicate |
+ * not_configured | skipped_email_off | skipped_digest | skipped_type_disabled | skipped_dnd | skipped_duplicate |
  * sent | queued_quiet_hours | queued_retry | queued | failed | skipped_no_recipient.
  * A second call for the same notification inserts nothing (unique notification_id) and so never sends again.
  */
@@ -42,6 +43,7 @@ export async function sendAlertEmailNow({ adapter, call, note, prefs, now = new 
   if (prefs?.email !== true) return 'skipped_email_off';
   if (note.type === 'daily_digest') return 'skipped_digest';
   if (!Array.isArray(prefs.enabled_types) || !prefs.enabled_types.includes(note.type)) return 'skipped_type_disabled';
+  if (inDnd(prefs, now)) return 'skipped_dnd'; // Do Not Disturb pauses e-mail too; nothing is queued for later
   const inserted = await call('notification_email_queue?on_conflict=notification_id', {
     method: 'POST',
     body: [{ notification_id: note.id, clerk_user_id: note.clerk_user_id, next_attempt_at: now.toISOString() }],
