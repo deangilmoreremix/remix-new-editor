@@ -1,1 +1,34 @@
-[]
+[
+  {
+    "id": "look-teal-orange",
+    "group": "looks",
+    "name": "Teal and orange",
+    "description": "",
+    "video": "/landing/style-clips/look-teal-orange.mp4",
+    "poster": "/landing/style-clips/look-teal-orange.jpg"
+  },
+  {
+    "id": "photo-polaroid",
+    "group": "photo",
+    "name": "Polaroid",
+    "description": "A white photo frame with a clear tilt, a hand-drawn heart and sparkles.",
+    "video": "/landing/style-clips/photo-polaroid.mp4",
+    "poster": "/landing/style-clips/photo-polaroid.jpg"
+  },
+  {
+    "id": "layout-product-showcase",
+    "group": "layout",
+    "name": "Product Showcase",
+    "description": "Product image with a title and promotional text.",
+    "video": "/landing/style-clips/layout-product-showcase.mp4",
+    "poster": "/landing/style-clips/layout-product-showcase.jpg"
+  },
+  {
+    "id": "shape-9x16",
+    "group": "shape",
+    "name": "9:16",
+    "description": "",
+    "video": "/landing/style-clips/shape-9x16.mp4",
+    "poster": "/landing/style-clips/shape-9x16.jpg"
+  }
+]
