@@ -7,6 +7,9 @@ import { SITE_NAME, GUIDE_CATEGORIES } from '../../data/studioGuides.core.js';
 export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Prose from the knowledge files: a blank line in the text starts a new paragraph. Only use inside a <p>.
+export const escP = (s) => esc(String(s ?? '').trim()).replace(/\s*\n\s*\n\s*/g, '</p><p>');
+
 // Slugs and routes are URL-safe by construction (see studioGuides.test.js); escaped anyway.
 const guideHref = (slug) => esc(`/studios/${encodeURIComponent(slug)}/`);
 const studioHref = (route) => esc(`/${route}`);
@@ -16,6 +19,13 @@ export const GUIDE_CSS = `
   background:var(--bg);color:var(--text);min-height:100vh;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
 .sg *{box-sizing:border-box}
 .sg a{color:inherit}
+.sg{text-align:left;overflow-wrap:break-word;hyphens:manual}
+.sg p,.sg dd,.sg li{text-align:left;text-wrap:pretty;max-width:72ch}
+.sg-dl dd,.sg-gloss dd,.sg-table td,.sg-ul li,.sg-steps li,.sg-small li,.sg-chips li{white-space:pre-line}
+.sg-card p,.sg-gloss dd,.sg-dl dd,.sg-faq details p,.sg-tile p,.sg-def,.sg-steps li,.sg-small li{max-width:none}
+.sg p+p{margin-top:.85em}
+.sg h1,.sg h2,.sg h3{text-wrap:balance;text-align:left}
+.sg-band,.sg-band h2,.sg-band p{text-align:center;text-wrap:balance}
 .sg-wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .sg-top{position:sticky;top:0;z-index:20;background:rgba(5,5,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .sg-top .sg-wrap{display:flex;align-items:center;gap:16px;height:60px}
@@ -235,7 +245,7 @@ function featureCard(g, f, i) {
   return `<article class="sg-feature" id="feature-${esc(f.id)}">
   <figure class="sg-shot" style="margin:0"><a href="${esc(f.screenshot)}" target="_blank" rel="noopener" title="Open full-size screenshot">${img(f.screenshot, `${f.name} in ${g.name}`)}</a><figcaption class="sg-cap">${esc(f.name)}${f.hasOwnScreenshot ? '' : ` · ${esc(g.name)}`}</figcaption></figure>
   <div><div class="sg-num">FEATURE ${String(i + 1).padStart(2, '0')}</div><h3>${esc(f.name)}</h3>
-  <p class="sg-def"><strong>What it is:</strong> ${esc(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
+  <p class="sg-def"><strong>What it is:</strong> ${escP(f.definition)}</p><dl class="sg-dl">${rows}</dl>${f.clips && f.clips.length ? `<div class="sg-fclips" aria-label="${esc(f.name)} demo videos">${f.clips.map(clipCard).join('')}</div>` : ''}</div></article>`;
 }
 
 /** The Edit Studio's apps: filterable cards (plain HTML so it prerenders) plus the preview dialog the page script opens. */
@@ -374,7 +384,7 @@ export function renderGuideHtml(g, allCount, groups = []) {
   add('walkthroughs', `Video walkthroughs (${vids.length})`, vids.length && section('walkthroughs', `${g.name} in video`, 'Screen recordings of this feature in the real app. Each clip is captioned on screen, and the written steps are further down this page.', vidsHtml));
 
   add('overview', 'Overview', section('overview', `What is ${g.name}?`, '', `<div class="sg-overview">
-    <p>${esc(g.fullDescription || g.description)}</p>
+    <p>${escP(g.fullDescription || g.description)}</p>
     ${g.whenToUse.length ? `<h3 style="margin-top:24px">When to use it</h3><ul class="sg-ul">${g.whenToUse.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${g.keyFeatures.length ? `<ul class="sg-chips" aria-label="Key features">${g.keyFeatures.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}</div>`));
 
@@ -388,27 +398,27 @@ export function renderGuideHtml(g, allCount, groups = []) {
     `<ol class="sg-steps">${g.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`));
 
   add('modes', 'Modes', g.modes.length && section('modes', 'Generation modes', 'The ways this studio can work, and when to pick each one.',
-    `<div class="sg-grid">${g.modes.map((m) => `<div class="sg-card"><h3>${esc(m.mode)}</h3><p>${esc(m.description)}</p>${m.useCase ? `<div class="meta">Best for: ${esc(m.useCase)}</div>` : ''}</div>`).join('')}</div>`));
+    `<div class="sg-grid">${g.modes.map((m) => `<div class="sg-card"><h3>${esc(m.mode)}</h3><p>${escP(m.description)}</p>${m.useCase ? `<div class="meta">Best for: ${esc(m.useCase)}</div>` : ''}</div>`).join('')}</div>`));
 
   add('inputs', 'Inputs & outputs', (g.inputs.length || g.outputs.length) && section('inputs', 'Inputs and outputs', 'What you give the studio, and what you get back.',
     `${g.inputs.length ? `<div class="sg-scroll"><table class="sg-table"><thead><tr><th>Input</th><th>Description</th><th>When to use</th><th>Rules</th></tr></thead><tbody>${g.inputs.map((x) => `<tr><td><strong>${esc(x.name)}</strong><br>${x.required ? '<span class="sg-req">Required</span>' : '<span class="sg-opt">Optional</span>'}</td><td>${esc(x.description)}</td><td>${esc(x.whenToUse)}</td><td>${esc(x.restrictions)}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${g.outputs.length ? `<h3 style="margin-top:28px">What you get</h3><ul class="sg-ul">${g.outputs.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>` : ''}`));
 
   add('use-cases', 'Use cases', (g.useCases.length || g.workflows.length) && section('use-cases', 'Use cases and example workflows', 'Real jobs you can do, step by step.',
-    `<div class="sg-grid">${g.useCases.map((u) => `<div class="sg-card"><h3>${esc(u.title)}</h3>${u.description ? `<p>${esc(u.description)}</p>` : ''}${arr(u.steps).length ? `<ol class="sg-small">${u.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}${u.expectedOutput ? `<div class="meta">Result: ${esc(u.expectedOutput)}</div>` : ''}</div>`).join('')}
+    `<div class="sg-grid">${g.useCases.map((u) => `<div class="sg-card"><h3>${esc(u.title)}</h3>${u.description ? `<p>${escP(u.description)}</p>` : ''}${arr(u.steps).length ? `<ol class="sg-small">${u.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}${u.expectedOutput ? `<div class="meta">Result: ${esc(u.expectedOutput)}</div>` : ''}</div>`).join('')}
     ${g.workflows.map((w) => `<div class="sg-card"><h3>${esc(w.title)}</h3>${arr(w.steps).length ? `<ol class="sg-small">${w.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`));
 
   add('tips', 'Tips', g.tips.length && section('tips', 'Tips and best practices', '', `<ul class="sg-ul">${g.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`));
 
   add('limitations', 'Limitations', (g.limitations.length || g.problems.length) && section('limitations', 'Limitations and troubleshooting', 'Know the limits before you start, and how to fix common problems.',
     `${g.limitations.length ? `<div class="sg-scroll"><table class="sg-table"><thead><tr><th>Limitation</th><th>What it means</th><th>Workaround</th></tr></thead><tbody>${g.limitations.map((l) => `<tr><td><strong>${esc(l.limitation)}</strong></td><td>${esc(l.impact)}</td><td>${esc(l.workaround)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-    ${g.problems.length ? `<div class="sg-grid" style="margin-top:20px">${g.problems.map((p) => `<div class="sg-card"><h3>${esc(p.problem)}</h3>${p.whyItHappens ? `<p><strong>Why:</strong> ${esc(p.whyItHappens)}</p>` : ''}${p.howToFix ? `<div class="meta"><strong>Fix:</strong> ${esc(p.howToFix)}</div>` : ''}</div>`).join('')}</div>` : ''}`));
+    ${g.problems.length ? `<div class="sg-grid" style="margin-top:20px">${g.problems.map((p) => `<div class="sg-card"><h3>${esc(p.problem)}</h3>${p.whyItHappens ? `<p><strong>Why:</strong> ${escP(p.whyItHappens)}</p>` : ''}${p.howToFix ? `<div class="meta"><strong>Fix:</strong> ${esc(p.howToFix)}</div>` : ''}</div>`).join('')}</div>` : ''}`));
 
   add('glossary', 'Glossary', g.glossary.length && section('glossary', 'Glossary', `Terms used in ${g.name}.`,
     `<dl class="sg-gloss">${g.glossary.map((x) => `<div><dt>${esc(x.term)}</dt><dd>${esc(x.definition)}</dd></div>`).join('')}</dl>`));
 
   add('faq', 'FAQ', g.faqs.length && section('faq', 'Frequently asked questions', '',
-    `<div class="sg-faq">${g.faqs.map((q) => `<details><summary>${esc(q.question)}</summary><p>${esc(q.answer)}</p></details>`).join('')}</div>`));
+    `<div class="sg-faq">${g.faqs.map((q) => `<details><summary>${esc(q.question)}</summary><p>${escP(q.answer)}</p></details>`).join('')}</div>`));
 
   add('related', 'Related studios', g.related.length && section('related', 'Related studios', 'Studios that work well alongside this one.',
     `<div class="sg-rel">${g.related.map((r) => `<a class="sg-tile" href="${guideHref(r.slug)}">${img(r.thumbnail, r.name)}<div><strong>${esc(r.name)}</strong><p>${esc(r.why || r.shortDescription)}</p></div></a>`).join('')}</div>`));
@@ -419,7 +429,7 @@ export function renderGuideHtml(g, allCount, groups = []) {
     <span class="sg-eyebrow">${esc(categoryTitle(g.category))} · Feature guide</span>
     <h1>${esc(g.name)} <em>Feature Guide</em></h1>
     ${g.shortDescription ? `<p class="sg-tag">${esc(g.shortDescription)}</p>` : ''}
-    <p class="sg-lead">${esc(g.description)}</p>
+    <p class="sg-lead">${escP(g.description)}</p>
     ${g.bestFor ? `<p class="sg-best"><strong>Best for:</strong> ${esc(g.bestFor)}</p>` : ''}
     <div class="sg-cta"><a class="sg-btn primary" href="${studioHref(g.openRoute || g.route)}">Open ${esc(g.name)} →</a>${g.tour ? `<a class="sg-btn ghost" href="#tour"><span aria-hidden="true">▶</span> Watch the tour · ${Math.floor(g.tour.seconds / 60)}:${String(g.tour.seconds % 60).padStart(2, '0')}</a>` : ''}<a class="sg-btn ghost" href="#features">See all ${g.features.length} features</a>${g.slug === 'smartwarmupai' ? '<a class="sg-btn ghost" href="/email-warmup/">Feature pages</a>' : ''}</div>
   </div>${tourHero || `<figure class="sg-shot" style="margin:0">${img(g.overview, `${g.name} screenshot`, true)}</figure>`}</section>
