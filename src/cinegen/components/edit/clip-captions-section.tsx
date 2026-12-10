@@ -90,7 +90,7 @@ export function ClipCaptionsSection({ clip, asset, onUpdate, onSeek }: { clip: C
   return (
     <div className="clip-properties-panel__section" data-testid="clip-captions">
       <div className="clip-properties-panel__section-title">Captions</div>
-      <input ref={srtRef} type="file" accept=".srt,text/plain" hidden data-testid="caption-srt-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; const words = parseSrt(await f.text()); if (!words.length) { setMsg('No cues found in that .srt file.'); return; } const off = Math.round(clip.startTime * 1000); onUpdate({ captions: { ...(c ?? { enabled: true, template: 'tiktok', pacing: 'phrase', motionPreset: 'pop', offsetFrames: 0 }), words: backfillCueIdentities(words.map((w) => ({ ...w, start: w.start + off, end: w.end + off })), clip.id), wordOverrides: undefined, translation: undefined, bilingual: undefined } as CaptionsData }); setMsg(`${words.length} cue${words.length === 1 ? '' : 's'} imported from ${f.name}.`); }} />
+      <input data-help="edit caption import srt" ref={srtRef} type="file" accept=".srt,text/plain" hidden data-testid="caption-srt-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; const words = parseSrt(await f.text()); if (!words.length) { setMsg('No cues found in that .srt file.'); return; } const off = Math.round(clip.startTime * 1000); onUpdate({ captions: { ...(c ?? { enabled: true, template: 'tiktok', pacing: 'phrase', motionPreset: 'pop', offsetFrames: 0 }), words: backfillCueIdentities(words.map((w) => ({ ...w, start: w.start + off, end: w.end + off })), clip.id), wordOverrides: undefined, translation: undefined, bilingual: undefined } as CaptionsData }); setMsg(`${words.length} cue${words.length === 1 ? '' : 's'} imported from ${f.name}.`); }} />
       {!c ? (
         <>
         <div className="clip-properties-panel__row">
@@ -131,7 +131,7 @@ export function ClipCaptionsSection({ clip, asset, onUpdate, onSeek }: { clip: C
           </div>
           <div className="clip-properties-panel__row">
             <select aria-label="Bilingual language" style={selectStyle} value={lang} onChange={(e) => setLang(e.target.value)}>{TRANSLATION_LANGUAGES.map((l) => <option key={l} value={l}>{l}</option>)}</select>
-            <button className="clip-properties-panel__toggle-btn" disabled={busy} onClick={bilingual}>Add translation</button>
+            <button data-help="edit caption add translation" className="clip-properties-panel__toggle-btn" disabled={busy} onClick={bilingual}>Add translation</button>
             <button className="clip-properties-panel__toggle-btn" data-testid="caption-translate-srt" disabled={busy} title="Translate captions" onClick={translateSrt}>Translated .srt</button>
           </div>
           <div className="clip-properties-panel__row">
@@ -139,16 +139,16 @@ export function ClipCaptionsSection({ clip, asset, onUpdate, onSeek }: { clip: C
               <option value="">My presets…</option>
               {presets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-            <button className="clip-properties-panel__toggle-btn" data-testid="caption-preset-save" onClick={async () => { const name = window.prompt('Name this caption look'); if (!name?.trim() || !c) return; await saveCaptionPreset({ id: `cp_${Date.now().toString(36)}`, name: name.trim(), template: c.template, styleOverride: c.styleOverride, pacing: c.pacing, motionPreset: c.motionPreset, createdAt: Date.now() }); setPresets(await listCaptionPresets()); }}>Save look</button>
+            <button data-help="edit caption save look" className="clip-properties-panel__toggle-btn" data-testid="caption-preset-save" onClick={async () => { const name = window.prompt('Name this caption look'); if (!name?.trim() || !c) return; await saveCaptionPreset({ id: `cp_${Date.now().toString(36)}`, name: name.trim(), template: c.template, styleOverride: c.styleOverride, pacing: c.pacing, motionPreset: c.motionPreset, createdAt: Date.now() }); setPresets(await listCaptionPresets()); }}>Save look</button>
             <button className="clip-properties-panel__toggle-btn" aria-label="Delete a saved look" disabled={!presets.length} onClick={async () => { const name = window.prompt(`Delete which look?\n${presets.map((p) => p.name).join(', ')}`); const hit = presets.find((p) => p.name === name?.trim()); if (hit) { await deleteCaptionPreset(hit.id); setPresets(await listCaptionPresets()); } }}>Delete…</button>
           </div>
           <div className="clip-properties-panel__row">
-            <input ref={fontRef} type="file" accept=".ttf,.otf,.woff,.woff2" hidden data-testid="caption-font-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { const fam = await importFontFile(f); bumpFonts((n) => n + 1); patch({ styleOverride: { ...c.styleOverride, fontFamily: fam } }); setMsg(`Font “${fam}” imported.`); } catch (err) { setMsg(err instanceof Error ? err.message : String(err)); } }} />
-            <button className="clip-properties-panel__toggle-btn" onClick={() => fontRef.current?.click()}>Import font…</button>
+            <input data-help="edit caption import font" ref={fontRef} type="file" accept=".ttf,.otf,.woff,.woff2" hidden data-testid="caption-font-file" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { const fam = await importFontFile(f); bumpFonts((n) => n + 1); patch({ styleOverride: { ...c.styleOverride, fontFamily: fam } }); setMsg(`Font “${fam}” imported.`); } catch (err) { setMsg(err instanceof Error ? err.message : String(err)); } }} />
+            <button data-help="edit caption import font" className="clip-properties-panel__toggle-btn" onClick={() => fontRef.current?.click()}>Import font…</button>
             <button className="clip-properties-panel__toggle-btn" onClick={() => srtRef.current?.click()}>Import .srt</button>
-            <button className="clip-properties-panel__toggle-btn" data-testid="caption-export-srt" onClick={() => download(`${clip.name || 'captions'}.srt`, captionsToSrt(c, noItems, 30), 'application/x-subrip')}>Export .srt</button>
-            <button className="clip-properties-panel__toggle-btn" data-testid="caption-export-vtt" onClick={() => download(`${clip.name || 'captions'}.vtt`, captionsToVtt(c, noItems, 30), 'text/vtt')}>.vtt</button>
-            <button className="clip-properties-panel__toggle-btn" onClick={() => download(`${clip.name || 'captions'}.txt`, captionsToTxt(c, noItems, 30), 'text/plain')}>.txt</button>
+            <button data-help="edit caption export srt" className="clip-properties-panel__toggle-btn" data-testid="caption-export-srt" onClick={() => download(`${clip.name || 'captions'}.srt`, captionsToSrt(c, noItems, 30), 'application/x-subrip')}>Export .srt</button>
+            <button data-help="edit caption export vtt" className="clip-properties-panel__toggle-btn" data-testid="caption-export-vtt" onClick={() => download(`${clip.name || 'captions'}.vtt`, captionsToVtt(c, noItems, 30), 'text/vtt')}>.vtt</button>
+            <button data-help="edit caption export txt" className="clip-properties-panel__toggle-btn" onClick={() => download(`${clip.name || 'captions'}.txt`, captionsToTxt(c, noItems, 30), 'text/plain')}>.txt</button>
           </div>
           <div className="cc-cap-host" data-testid="caption-cue-editor"><CaptionCueEditor captions={c} items={noItems} fps={30} onUpdate={patch} onSeekMs={onSeek ? (ms) => onSeek(ms / 1000) : undefined} /></div>
           <div className="clip-properties-panel__row">

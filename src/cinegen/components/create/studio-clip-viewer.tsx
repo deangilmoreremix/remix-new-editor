@@ -321,7 +321,7 @@ export function StudioClipViewer({
                 <button data-help="spaces clip extend pill" type="button" onClick={onExtend}>{Icon.extend}<span>Extend</span></button>
               </>
             )}
-            <button
+            <button data-help="spaces clip hide pill"
               type="button"
               className="clip-viewer__pill-hide"
               aria-label={pillHidden ? 'Show the Edit and Extend controls' : 'Hide the Edit and Extend controls'}
@@ -347,7 +347,7 @@ export function StudioClipViewer({
               />
             </div>
             <div className="clip-viewer__controls">
-              <button type="button" aria-label={playing ? 'Pause video' : 'Play video'} onClick={togglePlay}>
+              <button data-help="spaces clip play" type="button" aria-label={playing ? 'Pause video' : 'Play video'} onClick={togglePlay}>
                 {playing ? Icon.pause : Icon.play}
               </button>
               <div className="clip-viewer__menu-host">
@@ -362,7 +362,7 @@ export function StudioClipViewer({
                   </div>
                 )}
               </div>
-              <button type="button" aria-label={muted ? 'Unmute video' : 'Mute video'} aria-pressed={muted} onClick={() => setMuted((current) => !current)}>
+              <button data-help="spaces clip mute" type="button" aria-label={muted ? 'Unmute video' : 'Mute video'} aria-pressed={muted} onClick={() => setMuted((current) => !current)}>
                 {muted ? Icon.muted : Icon.sound}
               </button>
 
@@ -380,7 +380,7 @@ export function StudioClipViewer({
               </div>
 
               <div className="clip-viewer__menu-host">
-                <button type="button" className={`clip-viewer__status${review ? ' is-set' : ''}`} data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'status'} onClick={() => toggleMenu('status')}>
+                <button data-help="spaces clip status" type="button" className={`clip-viewer__status${review ? ' is-set' : ''}`} data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'status'} onClick={() => toggleMenu('status')}>
                   <i aria-hidden="true" style={review ? { background: review.color, borderColor: review.color } : undefined} />
                   <span>{review ? review.label : 'Status'}</span>
                 </button>
@@ -388,7 +388,7 @@ export function StudioClipViewer({
                   <div className="clip-viewer__menu clip-viewer__menu--up" role="menu" aria-label="Status">
                     <div className="clip-viewer__menu-title">Status</div>
                     {CLIP_REVIEW_STATUSES.map((status) => (
-                      <button key={status.id} type="button" role="menuitemradio" aria-checked={item.review === status.id} onClick={() => { onReview(status.id); setMenu(null); }}>
+                      <button data-help="spaces clip status choice" key={status.id} type="button" role="menuitemradio" aria-checked={item.review === status.id} onClick={() => { onReview(status.id); setMenu(null); }}>
                         <i aria-hidden="true" style={{ background: status.color }} />{status.label}
                       </button>
                     ))}
@@ -415,7 +415,7 @@ export function StudioClipViewer({
 
         <div className="clip-viewer__tabs" role="tablist" aria-label="Clip details">
           {([['info', 'Info', Icon.info], ['edit', 'Edit', Icon.pen], ['comments', 'Comments', Icon.bubble]] as const).map(([id, label, icon]) => (
-            <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-active' : undefined} onClick={() => setTab(id)}>
+            <button data-help="spaces clip tab" key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'is-active' : undefined} onClick={() => setTab(id)}>
               {icon}<span>{label}</span>
             </button>
           ))}
@@ -427,13 +427,13 @@ export function StudioClipViewer({
               <section className="clip-viewer__card">
                 <div className="clip-viewer__card-head">
                   <span>{Icon.prompt}Prompt</span>
-                  <button type="button" className="clip-viewer__chip" onClick={copyPrompt} disabled={!item.prompt}>
+                  <button data-help="spaces clip copy prompt" type="button" className="clip-viewer__chip" onClick={copyPrompt} disabled={!item.prompt}>
                     {Icon.copy}{copied ? 'Copied' : 'Copy'}
                   </button>
                 </div>
                 <p className="clip-viewer__prompt" data-testid="space-studio-clip-prompt">{shownPrompt || 'No prompt was stored for this generation.'}</p>
                 {longPrompt && (
-                  <button type="button" className="clip-viewer__seeall" aria-expanded={promptExpanded} onClick={() => setPromptExpanded((current) => !current)}>
+                  <button data-help="spaces clip see all" type="button" className="clip-viewer__seeall" aria-expanded={promptExpanded} onClick={() => setPromptExpanded((current) => !current)}>
                     {promptExpanded ? 'See less' : 'See all'}{Icon.chevron}
                   </button>
                 )}
@@ -497,7 +497,7 @@ export function StudioClipViewer({
                       <div className="clip-viewer__comment-meta">
                         <strong>{comment.author}</strong>
                         {typeof comment.timeSec === 'number' && (
-                          <button type="button" className="clip-viewer__stamp" onClick={() => seekTo(comment.timeSec ?? 0)}>{formatClipTime(comment.timeSec)}</button>
+                          <button data-help="spaces clip comment time" type="button" className="clip-viewer__stamp" onClick={() => seekTo(comment.timeSec ?? 0)}>{formatClipTime(comment.timeSec)}</button>
                         )}
                         <time dateTime={comment.at}>{formatCreated(Date.parse(comment.at))}</time>
                       </div>
@@ -531,7 +531,7 @@ export function StudioClipViewer({
             </div>
             <div className="clip-viewer__actions-row clip-viewer__actions-row--tools">
               <button data-help="spaces clip download" type="button" className="clip-viewer__secondary clip-viewer__download" disabled={!item.url} onClick={onDownload}>{Icon.download}Download</button>
-              <button type="button" className={`clip-viewer__iconbtn${item.liked ? ' is-on' : ''}`} aria-label={item.liked ? 'Unlike' : 'Like'} aria-pressed={item.liked} onClick={onLike}>{Icon.heart}</button>
+              <button data-help="spaces clip like" type="button" className={`clip-viewer__iconbtn${item.liked ? ' is-on' : ''}`} aria-label={item.liked ? 'Unlike' : 'Like'} aria-pressed={item.liked} onClick={onLike}>{Icon.heart}</button>
               <div className="clip-viewer__menu-host">
                 <button data-help="spaces clip share" type="button" className="clip-viewer__iconbtn" aria-label="Share" data-menu-trigger aria-haspopup="menu" aria-expanded={menu === 'share'} onClick={() => toggleMenu('share')}>{Icon.share}</button>
                 {menu === 'share' && (

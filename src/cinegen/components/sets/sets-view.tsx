@@ -172,7 +172,7 @@ export function SetsView({ target, onSent }: { target?: ShapeShotTarget | null; 
       </div> : sets.length === 0 ? <div className="sets-view__empty"><h3>Start with a location</h3>
         <p>Import a splat scan, frame an angle, and send the shot to Studio.</p></div>
         : <ul className="sets-view__gallery" aria-label="Sets">
-          {sets.map(entry => <li key={entry.id}><button type="button" className="sets-view__card"
+          {sets.map(entry => <li key={entry.id}><button data-help="sets card" type="button" className="sets-view__card"
             data-testid={`sets-card-${entry.id}`} onClick={() => setSelectedId(entry.id)}>
             <div className="sets-view__preview">{entry.thumbnailUrl
               ? <img src={entry.thumbnailUrl} alt={`Preview of ${entry.name}`} />

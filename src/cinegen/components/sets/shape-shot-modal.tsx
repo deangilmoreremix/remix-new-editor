@@ -138,7 +138,7 @@ export function ShapeShotModal({
             {passesWithinBudget(maxReferences).length} references + camera description
           </span>
           <button type="button" className="shape-shot__cancel" onClick={onClose} disabled={busy}>Cancel</button>
-          <button
+          <button data-help="sets shape shot attach"
             type="button"
             className="shape-shot__attach"
             data-testid="shape-shot-attach"

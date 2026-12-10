@@ -117,7 +117,7 @@ export function GenerationTabs({
       </button>
       <div ref={tabListRef} className="model-node__media-generation-tabs" role="tablist" aria-label={`${label} versions`}>
         {Array.from({ length: count }, (_, index) => (
-          <button
+          <button data-help="spaces node version tab"
             key={index}
             type="button"
             role="tab"
@@ -667,7 +667,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
             </div>
             <div className="model-node__media-actions nodrag">
               {elementField && elementCount < elementMax && (
-                <button
+                <button data-help="spaces node add input"
                   type="button"
                   className="model-node__media-action"
                   onClick={addElement}
@@ -732,7 +732,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
               {status === 'error' && data.result?.error && (
                 <span className="model-node__media-state-message">{data.result.error}</span>
               )}
-              <button
+              <button data-help="spaces node run action"
                 type="button"
                 className="model-node__media-run"
                 onClick={runVisualAction}
@@ -875,7 +875,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                   </div>
                 )}
                 <div className="audio-player__row">
-                  <button
+                  <button data-help="spaces node audio play"
                     type="button"
                     className="audio-player__play-btn"
                     onClick={() => {
@@ -965,7 +965,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                   </div>
                   <div className="layer-gallery__strip">
                     {data.result.layers.map((layer: { url: string; name: string }, idx: number) => (
-                      <button
+                      <button data-help="spaces node layer thumb"
                         key={idx}
                         className={`layer-gallery__thumb ${idx === (data.result?.selectedLayerIndex ?? 0) ? 'layer-gallery__thumb--active' : ''}`}
                         onClick={(e) => {
@@ -1088,7 +1088,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                   <span className="model-node__progress-text">
                     {isRunpodLtxSession ? `${formatTime(runpodElapsedSeconds)} elapsed` : `${Math.round(progress)}%`}
                   </span>
-                  <button
+                  <button data-help="spaces progress cancel"
                     type="button"
                     className="model-node__progress-cancel"
                     onClick={() => {}}
@@ -1128,7 +1128,7 @@ function ModelNodeInner({ id, data, selected, width, height }: ModelNodeProps) {
                 ✂ Track
               </button>
             ) : (
-              <button
+              <button data-help="spaces node run model"
                 type="button"
                 className="model-node__run-btn nodrag"
                 onClick={() => runNode(id)}

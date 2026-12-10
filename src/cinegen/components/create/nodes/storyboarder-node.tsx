@@ -785,7 +785,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
 
                 {/* Flip button */}
                 {mode === 'video' && (
-                  <button
+                  <button data-help="spaces node story flip"
                     className="storyboarder-node__flip-btn"
                     onClick={(e) => { e.stopPropagation(); updateShot(i, { flipped: !shot.flipped }); }}
                     title={shot.flipped ? 'Show preview' : 'Shot settings'}
@@ -795,7 +795,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
                 )}
 
                 {/* Regen button */}
-                <button
+                <button data-help="spaces node story regen"
                   className="storyboarder-node__cell-regen"
                   onClick={(e) => { e.stopPropagation(); mode === 'video' && shot.url ? generateVideo(i) : generateImage(i); }}
                   disabled={shot.status === 'running' || shot.videoStatus === 'running' || planningStatus === 'planning' || planningStatus === 'generating'}
@@ -845,7 +845,7 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
                         <span style={{ fontSize: 10, color: 'var(--text-tertiary)' }}>{i + 1}</span>
                       )}
                       {shot.videoUrl && (
-                        <button className="storyboarder-node__timeline-play" onClick={() => togglePlay(i)}>
+                        <button data-help="spaces node story play" className="storyboarder-node__timeline-play" onClick={() => togglePlay(i)}>
                           {playingIndex === i ? '\u23F8' : '\u25B6'}
                         </button>
                       )}
@@ -865,11 +865,11 @@ function StoryboarderNodeInner({ id, data, selected }: StoryboarderNodeProps) {
 
           {/* Action buttons */}
           <div className="storyboarder-node__actions">
-            <button onClick={generateAll} disabled={anyRunning}>
+            <button data-help="spaces node story generate" onClick={generateAll} disabled={anyRunning}>
               {planningStatus === 'planning' ? 'Planning...' : planningStatus === 'generating' ? 'Generating...' : rawShots.length > 0 ? '\u2192 Regenerate All' : '\u2192 Storyboard'}
             </button>
             {mode === 'video' && hasAnyImages && (
-              <button onClick={generateAllVideos} disabled={anyVideoRunning || anyRunning}>
+              <button data-help="spaces node story videos" onClick={generateAllVideos} disabled={anyVideoRunning || anyRunning}>
                 {anyVideoRunning ? 'Generating Videos...' : '\u2192 Generate Videos'}
               </button>
             )}

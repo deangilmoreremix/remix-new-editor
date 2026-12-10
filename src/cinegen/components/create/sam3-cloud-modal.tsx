@@ -967,7 +967,7 @@ function ImageSegmentationPane({
                 autoFocus
               />
             </div>
-            <button className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
+            <button data-help="spaces sam3 run text" className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
               {autoSegmenting ? 'Scanning…' : 'Segment'}
             </button>
           </div>
@@ -1032,7 +1032,7 @@ function ImageSegmentationPane({
 
         <div className="sam3__view-tabs">
           {(['overlay', 'cutout', 'compare'] as ImageViewMode[]).map((mode) => (
-            <button key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
+            <button data-help="spaces sam3 view tab" key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
               {mode === 'overlay' ? 'Original + Mask' : mode === 'cutout' ? 'Cutout' : 'Compare'}
             </button>
           ))}
@@ -1567,7 +1567,7 @@ function VideoSegmentationPane({
               <IconBox />
               <span>Box</span>
             </button>
-            <button className="sam3__tool-btn" onClick={() => void handleAutoSegment()} disabled={loading || running || autoSegmenting}>
+            <button data-help="spaces sam3 tool auto" className="sam3__tool-btn" onClick={() => void handleAutoSegment()} disabled={loading || running || autoSegmenting}>
               <IconAuto />
               <span>{autoSegmenting ? 'Scanning' : 'Auto'}</span>
             </button>
@@ -1592,7 +1592,7 @@ function VideoSegmentationPane({
           <div className="sam3__toolbar-spacer" />
 
           <div className="sam3__tool-group">
-            <button className="sam3__icon-btn" onClick={togglePlayback} title={playing ? 'Pause' : 'Play'} disabled={loading}>
+            <button data-help="spaces sam3 play" className="sam3__icon-btn" onClick={togglePlayback} title={playing ? 'Pause' : 'Play'} disabled={loading}>
               {playing ? '❚❚' : '▶'}
             </button>
             <button data-help="spaces sam3 undo" className="sam3__icon-btn" onClick={() => void handleUndo()} title="Undo last prompt" disabled={promptHistory.length === 0 || running || autoSegmenting}>
@@ -1617,7 +1617,7 @@ function VideoSegmentationPane({
                 autoFocus
               />
             </div>
-            <button className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
+            <button data-help="spaces sam3 run text" className="sam3__btn sam3__btn--accent" onClick={() => void handleTextSubmit()} disabled={running || autoSegmenting || !textPrompt.trim()}>
               {autoSegmenting ? 'Scanning…' : 'Track'}
             </button>
           </div>
@@ -1673,7 +1673,7 @@ function VideoSegmentationPane({
         </div>
 
         <div className="sam3__video-controls">
-          <button className="sam3__btn sam3__btn--ghost" onClick={togglePlayback} disabled={loading}>
+          <button data-help="spaces sam3 play" className="sam3__btn sam3__btn--ghost" onClick={togglePlayback} disabled={loading}>
             {playing ? 'Pause' : 'Play'}
           </button>
           <input data-help="spaces sam3 video seek"
@@ -1695,7 +1695,7 @@ function VideoSegmentationPane({
 
         <div className="sam3__view-tabs">
           {(['source', 'segmented'] as VideoViewMode[]).map((mode) => (
-            <button
+            <button data-help="spaces sam3 view tab"
               key={mode}
               className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`}
               onClick={() => setViewMode(mode)}

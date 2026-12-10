@@ -165,7 +165,7 @@ export function MentionTextarea({
           style={{ top: dropdownPos.top, left: dropdownPos.left }}
         >
           {filtered.map((el, i) => (
-            <button
+            <button data-help="spaces node mention option"
               key={el.id}
               type="button"
               className={`mention-textarea__option${i === selectedIdx ? ' mention-textarea__option--active' : ''}`}

@@ -58,7 +58,7 @@ export function SetSendDialog({ target, options, onOptions, destination, onDesti
     </fieldset>
     {(error || unavailable) && <p role="alert" className="sets-view__error">{error || unavailable}</p>}
     <footer className="set-send__footer"><button type="button" className="sets-view__back" disabled={busy} onClick={onClose}>Cancel</button>
-      <button type="button" className="sets-view__import" disabled={busy || !!unavailable} onClick={onSend}>
+      <button data-help="sets send go" type="button" className="sets-view__import" disabled={busy || !!unavailable} onClick={onSend}>
         {busy ? 'Preparing references…' : destination === 'canvas' ? 'Send to Canvas' : 'Send to Studio'}</button></footer>
   </dialog>;
 }

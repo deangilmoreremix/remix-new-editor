@@ -391,7 +391,7 @@ export function NodeInspector({ nodeId, data }: NodeInspectorProps) {
                   ? `${Math.floor(runpodElapsedSeconds / 60)}:${String(runpodElapsedSeconds % 60).padStart(2, '0')} elapsed`
                   : `${Math.round(progress)}%`}
               </span>
-              <button
+              <button data-help="spaces progress cancel"
                 type="button"
                 className="model-node__progress-cancel"
                 onClick={() => {}}

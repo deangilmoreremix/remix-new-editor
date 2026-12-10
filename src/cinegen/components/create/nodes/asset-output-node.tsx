@@ -46,7 +46,7 @@ function AssetOutputNodeInner({ id, data, selected }: AssetOutputNodeProps) {
         <img src={url} alt={name} className="cinegen-node__thumbnail asset-output-node__preview" />
       )}
 
-      <button type="button" className="cinegen-node__send-btn nodrag">
+      <button data-help="spaces node send to edit" type="button" className="cinegen-node__send-btn nodrag">
         <span>→</span> Send to Edit
       </button>
     </BaseNode>

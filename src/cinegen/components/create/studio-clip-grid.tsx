@@ -194,7 +194,7 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
       onPointerEnter={onEnter}
       onPointerLeave={onLeave}
     >
-      <button
+      <button data-help="spaces clip open tile"
         type="button"
         className="clip-tile__open"
         aria-label={`Open ${item.model.name} ${item.kind}`}
@@ -228,7 +228,7 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
       </button>
 
       {onToggleSelect && (
-        <button
+        <button data-help="spaces clip select"
           type="button"
           role="checkbox"
           aria-checked={selected}
@@ -247,7 +247,7 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
       {item.status === 'error' && <span className="clip-tile__failed">Failed</span>}
 
       <div className="clip-tile__stack">
-        <button type="button" className={`clip-tile__icon${item.liked ? ' is-on' : ''}`} data-tip={item.liked ? 'Unlike' : 'Like'} aria-label={item.liked ? 'Unlike' : 'Like'} aria-pressed={item.liked} onClick={run(() => actions.onLike(item.id))}>{HEART}</button>
+        <button data-help="spaces clip like" type="button" className={`clip-tile__icon${item.liked ? ' is-on' : ''}`} data-tip={item.liked ? 'Unlike' : 'Like'} aria-label={item.liked ? 'Unlike' : 'Like'} aria-pressed={item.liked} onClick={run(() => actions.onLike(item.id))}>{HEART}</button>
         <button data-help="spaces clip download" type="button" className="clip-tile__icon" data-tip="Download" aria-label="Download" disabled={!item.url} onClick={run(() => actions.onDownload(item.id))}>{DOWNLOAD}</button>
         {!isStudioMedia(item.node, item.model) && <button data-help="spaces clip recreate" type="button" className="clip-tile__icon" data-tip="Recreate" aria-label="Recreate" onClick={run(() => actions.onRecreate(item.id))}>{RECREATE}</button>}
         <button data-help="spaces clip reference" type="button" className="clip-tile__icon" data-tip="Reference" aria-label="Reference" disabled={!item.url} onClick={run(() => actions.onReference(item.id))}>{REFERENCE}</button>
@@ -269,7 +269,7 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
         </button>
       </div>
 
-      <button
+      <button data-help="spaces clip status"
         type="button"
         className={`clip-tile__status${review ? ' is-set' : ''}`}
         aria-haspopup="menu"
@@ -289,7 +289,7 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
         <div ref={statusRef} className="clip-menu" role="menu" aria-label="Status" style={statusStyle}>
           <div className="clip-menu__title">Status</div>
           {CLIP_REVIEW_STATUSES.map((status) => (
-            <button key={status.id} type="button" role="menuitemradio" aria-checked={item.review === status.id} onClick={run(() => actions.onReview(item.id, status.id))}>
+            <button data-help="spaces clip status choice" key={status.id} type="button" role="menuitemradio" aria-checked={item.review === status.id} onClick={run(() => actions.onReview(item.id, status.id))}>
               <i aria-hidden="true" style={{ background: status.color }} />{status.label}
             </button>
           ))}
@@ -303,7 +303,7 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
         <div ref={menuRef} className="clip-menu" role="menu" aria-label="Clip actions" style={menuStyle}>
           <button data-help="spaces clip open" type="button" role="menuitem" onClick={run(() => actions.onOpen(item.id))}>Open</button>
           {onToggleSelect && (
-            <button type="button" role="menuitem" onClick={run(() => onToggleSelect(item.id))}>
+            <button data-help="spaces clip select menu" type="button" role="menuitem" onClick={run(() => onToggleSelect(item.id))}>
               {selected ? 'Deselect' : 'Select'}
             </button>
           )}
@@ -319,7 +319,7 @@ function ClipTile({ item, selected, selectionActive, onToggleSelect, ...actions 
           {!isStudioMedia(item.node, item.model) && <button data-help="spaces clip recreate" type="button" role="menuitem" onClick={run(() => actions.onRecreate(item.id))}>Recreate</button>}
           {item.url && <button data-help="spaces clip reference" type="button" role="menuitem" onClick={run(() => actions.onReference(item.id))}>Reference</button>}
           <div className="clip-menu__rule" role="separator" />
-          <button type="button" role="menuitem" onClick={run(() => actions.onLike(item.id))}>{item.liked ? 'Unlike' : 'Like'}</button>
+          <button data-help="spaces clip like" type="button" role="menuitem" onClick={run(() => actions.onLike(item.id))}>{item.liked ? 'Unlike' : 'Like'}</button>
           {item.url && <button data-help="spaces clip download" type="button" role="menuitem" onClick={run(() => actions.onDownload(item.id))}>Download</button>}
           {actions.onOpenInCanvas && !onCanvas && (
             <button data-help="spaces clip open canvas" type="button" role="menuitem" onClick={run(() => actions.onOpenInCanvas?.(item.id))}>Open in Canvas</button>

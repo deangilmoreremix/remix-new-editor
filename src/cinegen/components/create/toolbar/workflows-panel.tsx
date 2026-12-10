@@ -146,7 +146,7 @@ export function WorkflowsPanel() {
     <div className="toolbar-panel">
       <div className="toolbar-panel__list">
         {/* Save current button */}
-        <button
+        <button data-help="spaces workflow save"
           className="wf-panel__save-btn"
           onClick={handleSaveCurrent}
           disabled={state.nodes.length === 0}

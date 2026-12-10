@@ -19,9 +19,9 @@ const COMPONENTS = path.join(ROOT, 'src/cinegen/components');
 const args = new Set(process.argv.slice(2));
 
 // Areas = top-level folders of the components dir, in the order the user asked for them to be fixed.
-const AREAS = ['analytics', 'publish', 'leads', 'llm', 'director', 'elements', 'export', 'edit', 'create', 'workspace', 'settings', 'home'];
+const AREAS = ['analytics', 'publish', 'leads', 'llm', 'director', 'elements', 'export', 'edit', 'create', 'sets', 'assistant', 'workspace', 'settings', 'home'];
 // Minimum share of labelled controls that must have a card, per area, once the tooltip work has landed. Raise as areas are finished.
-const AREA_FLOOR = { analytics: 0.9, publish: 0.9, leads: 0.9 };
+const AREA_FLOOR = Object.fromEntries(['analytics', 'publish', 'leads', 'llm', 'director', 'elements', 'export', 'edit', 'create', 'sets', 'assistant', 'workspace', 'settings', 'home'].map((a) => [a, 0.95]));
 
 async function loadHelp() {
   const out = await esbuild.build({
@@ -94,10 +94,11 @@ if (args.has('--write')) {
     for (const r of missing.filter((x) => x.file === f)) md.push(`- line ${r.line}: \`<${r.tag}>\` ${r.label ? `"${r.label}"` : '(no label)'}`);
     md.push('');
   }
-  md.push('## Videos still to record', '', 'See the "Needs a new clip" section below (kept by hand; the script does not overwrite it).', '');
+  md.push('## Videos still to record', '', 'Features with a hover card but no recording of their own. Each line is a 20-30 second outline for the `capture:timeline-demo` pipeline. Source: `docs/help-audit-needs-clip/*.md`.', '');
+  const clipDir = path.join(ROOT, 'docs/help-audit-needs-clip');
+  if (fs.existsSync(clipDir)) for (const f of fs.readdirSync(clipDir).filter((n) => n.endsWith('.md')).sort()) md.push(`### ${f.replace(/\.md$/, '')}`, '', fs.readFileSync(path.join(clipDir, f), 'utf8').trim(), '');
   const out = path.join(ROOT, 'docs/TIMELINE_EDITOR_HELP_AUDIT.md');
-  const keep = fs.existsSync(out) ? (fs.readFileSync(out, 'utf8').split('<!-- needs-new-clip -->')[1] ?? '') : '';
-  fs.writeFileSync(out, md.join('\n') + '\n<!-- needs-new-clip -->' + keep);
+  fs.writeFileSync(out, md.join('\n') + '\n');
   console.log(`\nwrote ${path.relative(ROOT, out)}`);
 }
 

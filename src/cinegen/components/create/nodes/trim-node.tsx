@@ -214,7 +214,7 @@ function TrimNodeInner({ id, data, selected }: TrimNodeProps) {
 
           {error && <p className="trim-node__error">{error}</p>}
 
-          <button
+          <button data-help="spaces node trim apply"
             type="button"
             className="trim-node__apply"
             data-testid="trim-node-apply"

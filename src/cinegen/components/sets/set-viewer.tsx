@@ -716,13 +716,13 @@ export function SetViewer({
             : placementMode === 'pick-floor' ? 'Click a visible floor surface'
               : 'Stand-in'}</span>
           {placementMode === 'floor' && <div className="set-viewer__floor-modes" role="group" aria-label="Floor adjustment mode">
-            {(['move', 'tilt', 'size'] as const).map(mode => <button type="button" key={mode}
+            {(['move', 'tilt', 'size'] as const).map(mode => <button data-help="sets floor mode" type="button" key={mode}
               aria-pressed={floorGizmoMode === mode} onClick={() => setFloorGizmoMode(mode)}>
               {mode === 'move' ? 'Move' : mode === 'tilt' ? 'Tilt' : 'Size'}
             </button>)}
           </div>}
           {placementMode === 'standin' && <div className="set-viewer__floor-modes" role="group" aria-label="Stand-in adjustment mode">
-            {(['move', 'rotate', 'size'] as const).map(mode => <button type="button" key={mode}
+            {(['move', 'rotate', 'size'] as const).map(mode => <button data-help="sets standin mode" type="button" key={mode}
               aria-pressed={standInGizmoMode === mode} onClick={() => setStandInGizmoMode(mode)}>
               {mode === 'move' ? 'Move' : mode === 'rotate' ? 'Rotate' : 'Size'}
             </button>)}
@@ -737,7 +737,7 @@ export function SetViewer({
             }} />
             <div className="set-viewer__nav-modes" role="group" aria-label="Navigation mode">
               {(['look', 'pan', 'orbit'] as const).map((mode) => (
-                <button
+                <button data-help="sets nav mode"
                   key={mode}
                   type="button"
                   className={`set-viewer__lens${navMode === mode ? ' is-active' : ''}`}
@@ -806,7 +806,7 @@ export function SetViewer({
           <details className="set-viewer__section">
             <summary data-help="sets saved angles">Saved angles <span>{set.cameras.length}</span></summary>
             {set.cameras.length === 0 && <p className="set-viewer__hint">Sending a shot to Studio saves its camera here.</p>}
-            {set.cameras.map(camera => <button key={camera.id} type="button" className="set-viewer__add" disabled={status !== 'ready'}
+            {set.cameras.map(camera => <button data-help="sets saved angle" key={camera.id} type="button" className="set-viewer__add" disabled={status !== 'ready'}
               onClick={() => {
                 const live = ctxRef.current, orbit = controlsRef.current;
                 if (!live || !orbit) return;
@@ -824,13 +824,13 @@ export function SetViewer({
               <div className={`set-viewer__standin${selectedStandIn === entry.id ? ' is-selected' : ''}`} key={entry.id}>
                 <div className="set-viewer__standin-head">
                   <span>{entry.label ?? 'Stand-in'}{entry.visible === false ? ' · Hidden' : ''}</span>
-                  <button type="button" className="set-viewer__remove" disabled={!onStandInsChange}
+                  <button data-help="sets standin hide" type="button" className="set-viewer__remove" disabled={!onStandInsChange}
                     aria-label={`${entry.visible === false ? 'Show' : 'Hide'} ${entry.label ?? 'stand-in'}`}
                     onClick={() => {
                       updateStandIn(entry.id, { visible: entry.visible === false });
                       if (entry.visible !== false && selectedStandIn === entry.id) { setSelectedStandIn(null); setPlacementMode(null); }
                     }}>{entry.visible === false ? 'Show' : 'Hide'}</button>
-                  <button
+                  <button data-help="sets standin remove"
                     type="button"
                     className="set-viewer__remove"
                     aria-label={`Remove ${entry.label ?? 'stand-in'}`}
@@ -844,35 +844,35 @@ export function SetViewer({
                 </div>
                 <div className="set-viewer__standin-controls" hidden={entry.visible === false}>
                 <div className="set-viewer__buttons">
-                <button type="button" className="set-viewer__add" disabled={!onStandInsChange || status !== 'ready'}
+                <button data-help="sets standin move" type="button" className="set-viewer__add" disabled={!onStandInsChange || status !== 'ready'}
                   aria-label={`Move ${entry.label ?? 'stand-in'}`}
                   aria-pressed={placementMode === 'standin' && selectedStandIn === entry.id}
                   onClick={() => { setSelectedStandIn(entry.id); setStandInGizmoMode('move'); setPlacementMode('standin'); }}>Move</button>
-                <button type="button" className="set-viewer__add" disabled={status !== 'ready'} aria-label={`Focus ${entry.label ?? 'stand-in'}`}
+                <button data-help="sets standin focus" type="button" className="set-viewer__add" disabled={status !== 'ready'} aria-label={`Focus ${entry.label ?? 'stand-in'}`}
                   onClick={() => {
                     setSelectedStandIn(entry.id); setPlacementMode('standin');
                     if (ctx && controlsRef.current) frameStandIn(ctx, controlsRef.current, entry.id);
                   }}>Focus</button>
                 </div>
-                <button type="button" className="set-viewer__add" disabled={!onStandInsChange || status !== 'ready'}
+                <button data-help="sets standin center" type="button" className="set-viewer__add" disabled={!onStandInsChange || status !== 'ready'}
                   aria-label={`Center ${entry.label ?? 'stand-in'} on floor`} onClick={() => {
                     updateStandIn(entry.id, standInPlacement(floorOrigin, floor));
                     setSelectedStandIn(entry.id); setPlacementMode('standin');
                   }}>Center on floor</button>
                 <div className="set-viewer__nudge" role="group" aria-label={`Move ${entry.label ?? 'stand-in'} in 10 cm steps`}>
-                  {([['Left', -1, 0], ['Forward', 0, 1], ['Back', 0, -1], ['Right', 1, 0]] as const).map(([label, dx, dz]) => <button
+                  {([['Left', -1, 0], ['Forward', 0, 1], ['Back', 0, -1], ['Right', 1, 0]] as const).map(([label, dx, dz]) => <button data-help="sets standin nudge"
                     key={label} type="button" className="set-viewer__add" disabled={!onStandInsChange || status !== 'ready'}
                     aria-label={`${entry.label ?? 'Stand-in'} ${label.toLowerCase()}`} onClick={() => nudgeStandIn(entry, dx, dz)}>{label}</button>)}
                 </div>
                 <div className="set-viewer__buttons">
                   {(['x', 'z'] as const).map(axis => <label className="set-viewer__row" key={axis}>{axis.toUpperCase()}
-                    <input type="number" step={.1} value={Number(entry[axis].toFixed(3))} aria-label={`${entry.label ?? 'Stand-in'} ${axis} position`}
+                    <input data-help="sets standin position" type="number" step={.1} value={Number(entry[axis].toFixed(3))} aria-label={`${entry.label ?? 'Stand-in'} ${axis} position`}
                       onChange={event => { const value = Number(event.target.value); if (event.target.value && Number.isFinite(value)) updateStandIn(entry.id, { [axis]: value }); }} />
                   </label>)}
                 </div>
                 <label className="set-viewer__row">
                   Height
-                  <input
+                  <input data-help="sets standin height"
                     type="number" min={0.01} max={10} step={0.01} value={entry.heightM}
                     aria-label={`${entry.label ?? 'Stand-in'} height in metres`}
                     onChange={(event) => { const height = Number(event.target.value); if (Number.isFinite(height) && height > 0) updateStandIn(entry.id, { heightM: THREE.MathUtils.clamp(height, .01, 10) }); }}
@@ -886,7 +886,7 @@ export function SetViewer({
                 </div>
                 <label className="set-viewer__row">
                   Pose
-                  <select
+                  <select data-help="sets standin pose"
                     value={entry.pose}
                     aria-label={`${entry.label ?? 'Stand-in'} pose`}
                     onChange={(event) => updateStandIn(entry.id, { pose: event.target.value as StandIn['pose'] })}
@@ -896,7 +896,7 @@ export function SetViewer({
                 </label>
                 <label className="set-viewer__row">
                   Facing
-                  <input
+                  <input data-help="sets standin facing"
                     type="range" min={0} max={360} step={1}
                     value={Math.round((entry.facing * 180) / Math.PI)}
                     aria-label={`${entry.label ?? 'Stand-in'} facing`}
@@ -906,7 +906,7 @@ export function SetViewer({
                 {set.marks.length > 0 && (
                   <label className="set-viewer__row">
                     Mark
-                    <select
+                    <select data-help="sets standin snap"
                       aria-label={`Snap ${entry.label ?? 'stand-in'} to a mark`}
                       value=""
                       onChange={(event) => {
@@ -960,7 +960,7 @@ export function SetViewer({
               <button data-help="sets pick floor point" type="button" className="set-viewer__add" disabled={!ctx?.splat} aria-pressed={placementMode === 'pick-floor'} onClick={() => setPlacementMode(placementMode === 'pick-floor' ? 'floor' : 'pick-floor')}>Pick floor point</button>
               {(['height', 'pitch', 'roll'] as const).map(key => <label className="set-viewer__row" key={key}>
                 {key === 'height' ? 'Height' : key === 'pitch' ? 'Tilt forward' : 'Tilt sideways'}
-                <input type="number" aria-label={`Floor ${key}`} step={key === 'height' ? .01 : .5}
+                <input data-help="sets floor value" type="number" aria-label={`Floor ${key}`} step={key === 'height' ? .01 : .5}
                   min={key === 'height' ? undefined : -89.9} max={key === 'height' ? undefined : 89.9}
                   value={Number(floorValues[key].toFixed(3))}
                   onChange={event => {
@@ -1052,7 +1052,7 @@ export function SetViewer({
                 return (
                   <label className="set-viewer__row" key={label}>
                     {label}
-                    <input
+                    <input data-help="sets scan rotation"
                       type="range"
                       min={-180}
                       max={180}
@@ -1109,7 +1109,7 @@ export function SetViewer({
             ] as const).map(([label, key, min, max, step, hint]) => (
               <label className="set-viewer__row" key={key} title={hint}>
                 {label}
-                <input
+                <input data-help="sets detail slider"
                   type="range" min={min} max={max} step={step}
                   value={tuning[key]}
                   aria-label={`${label}: ${hint}`}

@@ -218,7 +218,7 @@ function MusicPromptNodeInner({ id, data, selected }: MusicPromptNodeProps) {
         </>
       )}
 
-      <button
+      <button data-help="spaces node music write"
         type="button"
         className="music-prompt-node__generate-btn nodrag"
         onClick={handleGenerate}

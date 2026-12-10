@@ -145,7 +145,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                 value={settings.falKey}
                 onChange={(e) => update({ falKey: e.target.value })}
               />
-              <button
+              <button data-help="spaces settings show key"
                 className="settings-modal__toggle-btn"
                 onClick={() => setShowFalKey((v) => !v)}
               >
@@ -162,7 +162,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                 value={settings.openaiKey}
                 onChange={(e) => update({ openaiKey: e.target.value })}
               />
-              <button
+              <button data-help="spaces settings show key"
                 className="settings-modal__toggle-btn"
                 onClick={() => setShowOpenAiKey((v) => !v)}
               >
@@ -179,7 +179,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                 value={settings.kieKey}
                 onChange={(e) => update({ kieKey: e.target.value })}
               />
-              <button
+              <button data-help="spaces settings show key"
                 className="settings-modal__toggle-btn"
                 onClick={() => setShowKieKey((v) => !v)}
               >
@@ -195,7 +195,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
                 value={settings.runpodKey}
                 onChange={(e) => update({ runpodKey: e.target.value })}
               />
-              <button
+              <button data-help="spaces settings show key"
                 className="settings-modal__toggle-btn"
                 onClick={() => setShowRunpodKey((v) => !v)}
               >
@@ -251,7 +251,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             />
             {podError && <p className="settings-modal__hint" style={{ color: '#f87171', marginTop: 4 }}>{podError}</p>}
             <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-              <button
+              <button data-help="spaces settings pod start"
                 className="settings-modal__provider-btn"
                 disabled={!settings.podId || !settings.runpodKey || podStatus === 'starting'}
                 onClick={async () => {
@@ -280,7 +280,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
               >
                 {podStatus === 'starting' ? 'Starting…' : '▶ Start Pod'}
               </button>
-              <button
+              <button data-help="spaces settings pod stop"
                 className="settings-modal__provider-btn"
                 disabled={!settings.podId || !settings.runpodKey || podStatus === 'stopping'}
                 onClick={async () => {
@@ -341,7 +341,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             </p>
             <div className="settings-modal__pref-row">
               <span className="settings-modal__pref-label">Auto visual indexing</span>
-              <button
+              <button data-help="spaces settings visual indexing"
                 className={`model-node__toggle${settings.autoVisualIndexing ? ' model-node__toggle--on' : ''}`}
                 onClick={() => update({ autoVisualIndexing: !settings.autoVisualIndexing })}
               >
@@ -350,7 +350,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             </div>
             <div className="settings-modal__pref-row">
               <span className="settings-modal__pref-label">Analyze new imports automatically</span>
-              <button
+              <button data-help="spaces settings analyze imports"
                 className={`model-node__toggle${settings.analyzeVisionOnImport ? ' model-node__toggle--on' : ''}`}
                 onClick={() => update({ analyzeVisionOnImport: !settings.analyzeVisionOnImport })}
               >
@@ -399,7 +399,7 @@ export function SettingsModal({ onClose }: SettingsModalProps) {
             </p>
             <div className="settings-modal__pref-row">
               <span className="settings-modal__pref-label">Reduce animations</span>
-              <button
+              <button data-help="spaces settings reduce motion"
                 className={`model-node__toggle${settings.reduceMotion ? ' model-node__toggle--on' : ''}`}
                 onClick={() => update({ reduceMotion: !settings.reduceMotion })}
               >

@@ -112,7 +112,7 @@ export function StudioPromptAssistant({ prompt, kind, onApply }: Props) {
             placeholder={kind === 'video' ? 'Make the camera move slower, keep the same four shots, and use softer morning light…' : 'Keep the character and framing, but make the lighting warmer and the background simpler…'}
             onChange={event => setFeedback(event.target.value)} />
           {!notice && <div className="studio-prompt-editor__suggestions" aria-label="Suggested changes">
-            {['Make it more cinematic', 'Simplify the wording'].map(suggestion => <button key={suggestion} type="button" disabled={busy} onClick={() => { setFeedback(suggestion); field.current?.focus(); }}>{suggestion}</button>)}
+            {['Make it more cinematic', 'Simplify the wording'].map(suggestion => <button data-help="spaces prompt ai suggestion" key={suggestion} type="button" disabled={busy} onClick={() => { setFeedback(suggestion); field.current?.focus(); }}>{suggestion}</button>)}
           </div>}
           <div className="studio-prompt-editor__status" aria-live="polite">
             {busy ? <span><ReloadIcon className="studio-prompt-editor__spin" aria-hidden="true" />Updating your prompt…</span>
@@ -126,7 +126,7 @@ export function StudioPromptAssistant({ prompt, kind, onApply }: Props) {
         </div>
         <footer className="studio-prompt-editor__footer">
           <button type="button" className="studio-prompt-editor__secondary" disabled={!canUndo} onClick={undoChange}><ResetIcon aria-hidden="true" />Undo</button>
-          <button type="button" className="studio-prompt-editor__apply" disabled={busy || !feedback.trim()} onClick={() => void updatePrompt()}>
+          <button data-help="spaces prompt ai update" type="button" className="studio-prompt-editor__apply" disabled={busy || !feedback.trim()} onClick={() => void updatePrompt()}>
             {busy ? 'Updating…' : 'Update prompt'}<ArrowRightIcon aria-hidden="true" />
           </button>
         </footer>

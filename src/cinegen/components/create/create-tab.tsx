@@ -119,7 +119,7 @@ function ProviderBudgetCard() {
           <span className={`cs-provider-budget__status${usage?.connected === false ? ' is-offline' : usage?.connected === undefined ? ' is-unknown' : ''}`} aria-hidden="true" />
           <div>
             <span>Current provider</span>
-            <button
+            <button data-help="spaces provider switch"
               type="button"
               className="cs-provider-budget__switch"
               data-testid="cs-provider-switch"
@@ -385,7 +385,7 @@ export function CreateTab() {
               </button>
               <div className="cs-sidebar__tool-sep" />
               {tools.map((tool) => (
-                <button
+                <button data-help="spaces sidebar tool"
                   key={tool.id}
                   className={`cs-sidebar__tool-btn${activePanel === tool.id ? ' cs-sidebar__tool-btn--active' : ''}`}
                   onClick={() => togglePanel(tool.id)}
@@ -498,7 +498,7 @@ export function CreateTab() {
             </button>
             <div className="cs-sidebar__rail-sep" />
             {tools.map((tool) => (
-              <button
+              <button data-help="spaces sidebar tool"
                 key={tool.id}
                 className={`cs-sidebar__rail-btn${activePanel === tool.id ? ' cs-sidebar__rail-btn--active' : ''}`}
                 onClick={() => { setSidebarOpen(true); togglePanel(tool.id); }}
@@ -556,7 +556,7 @@ export function CreateTab() {
               const isActive = space.id === state.activeSpaceId;
               const isTabRenaming = renamingId === space.id;
               return (
-                <button
+                <button data-help="spaces space tab"
                   key={space.id}
                   className={`cs-tabs__tab${isActive ? ' cs-tabs__tab--active' : ''}`}
                   onClick={() => dispatch({ type: 'SET_ACTIVE_SPACE', spaceId: space.id })}

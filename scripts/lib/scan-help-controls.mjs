@@ -31,7 +31,9 @@ export function controls(file, src, root = process.cwd()) {
     const end = tagEnd(src, m.index + m[0].length);
     if (end < 0) continue;
     const open = src.slice(m.index, end + 1);
-    if (/\btype=["']hidden["']/.test(open)) continue;
+    if (/\btype=["']hidden["']/.test(open) || /\shidden(\s|=|\/|>)/.test(open)) continue;
+    const lineStart = src.lastIndexOf('\n', m.index) + 1;
+    if (/^\s*(\/\/|\*|\/\*)/.test(src.slice(lineStart, m.index + 1))) continue; // inside a comment
     const line = src.slice(0, m.index).split('\n').length;
     let label = '';
     let dynamic = false;

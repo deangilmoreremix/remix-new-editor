@@ -81,7 +81,7 @@ export function StudioSelectionBar({
       ) : (
         <>
           <button data-help="spaces clip download" type="button" className="clip-selection__action" onClick={onDownload}>{Icon.download}<span>Download</span></button>
-          <button type="button" className={`clip-selection__icon${allLiked ? ' is-on' : ''}`} aria-label={allLiked ? 'Unlike selected' : 'Like selected'} aria-pressed={allLiked} onClick={onLike}>{Icon.heart}</button>
+          <button data-help="spaces clip like" type="button" className={`clip-selection__icon${allLiked ? ' is-on' : ''}`} aria-label={allLiked ? 'Unlike selected' : 'Like selected'} aria-pressed={allLiked} onClick={onLike}>{Icon.heart}</button>
           <button type="button" className="clip-selection__icon" aria-label="Remove selected" onClick={() => setConfirming(true)}>{Icon.trash}</button>
           <div className="clip-selection__menu-host">
             <button data-help="spaces clip more" type="button" className="clip-selection__icon" aria-label="More actions" data-selection-menu aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{Icon.more}</button>
@@ -93,7 +93,7 @@ export function StudioSelectionBar({
                 )}
                 <div className="clip-selection__menu-title">Status</div>
                 {CLIP_REVIEW_STATUSES.map((status) => (
-                  <button key={status.id} type="button" role="menuitem" onClick={() => { onReview(status.id); setMenuOpen(false); }}>
+                  <button data-help="spaces clip status choice" key={status.id} type="button" role="menuitem" onClick={() => { onReview(status.id); setMenuOpen(false); }}>
                     <i aria-hidden="true" style={{ background: status.color }} />{status.label}
                   </button>
                 ))}

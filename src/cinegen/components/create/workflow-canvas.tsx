@@ -1070,7 +1070,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
           {selectedNodes.some((node) => node.type === 'group') && (
             <button type="button" onClick={handleUngroupSelected}>Ungroup</button>
           )}
-          <button
+          <button data-help="spaces canvas delete selection"
             type="button"
             className={`canvas-touch-actions__delete${confirmMobileDelete ? ' is-confirming' : ''}`}
             onClick={() => {
@@ -1164,7 +1164,7 @@ function WorkflowCanvasInner({ onSendToStudio }: WorkflowCanvasProps) {
               Ungroup
             </button>
           )}
-          <button
+          <button data-help="spaces canvas delete selection"
             type="button"
             className={`workflow-context-menu__item${selectionHidesOnly ? '' : ' workflow-context-menu__item--danger'}`}
             onClick={deleteSelection}

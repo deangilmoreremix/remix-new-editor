@@ -71,6 +71,7 @@
     "predev": "npm run gen:motion-sources && npm run sync:mg-thumbs",
     "build:studio-guides": "node scripts/build-studio-guides.mjs",
     "docs:studios": "node scripts/generate-studio-docs.mjs",
+    "audit:timeline-help": "node scripts/audit-timeline-help.mjs --write --check",
     "check:docs": "node scripts/generate-studio-docs.mjs --check",
     "capture:videos": "playwright test --config=playwright.guide-videos.config.js --trace off --output=node_modules/.cache/guide-video-capture",
     "capture:timeline-demo": "playwright test --config=playwright.timeline-demo.config.js",

@@ -61,7 +61,7 @@ export function ModelsPanel({ onSelect }: ModelsPanelProps) {
             <div className="models-panel__category">{group.label}</div>
             <div className="models-panel__grid">
               {group.models.map((model) => (
-                <button
+                <button data-help="spaces panel model card"
                   key={model.nodeType}
                   className="models-panel__card"
                   onClick={() => onSelect(model.nodeType)}

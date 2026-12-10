@@ -886,7 +886,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
                   autoFocus
                 />
               </div>
-              <button className="sam3__btn sam3__btn--accent" onClick={handleTextSubmit} disabled={autoSegmenting || !textPrompt.trim()}>
+              <button data-help="spaces sam3 run text" className="sam3__btn sam3__btn--accent" onClick={handleTextSubmit} disabled={autoSegmenting || !textPrompt.trim()}>
                 {autoSegmenting ? 'Scanning…' : 'Segment'}
               </button>
             </div>
@@ -900,7 +900,7 @@ export function Sam3Modal({ imageUrl, onAcceptSelected, onAcceptAll, onClose }: 
           {/* View mode tabs */}
           <div className="sam3__view-tabs">
             {(['overlay', 'cutout', 'compare'] as ViewMode[]).map((mode) => (
-              <button key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
+              <button data-help="spaces sam3 view tab" key={mode} className={`sam3__view-tab ${viewMode === mode ? 'is-active' : ''}`} onClick={() => setViewMode(mode)}>
                 {mode === 'overlay' ? 'Original + Mask' : mode === 'cutout' ? 'Cutout' : 'Compare'}
               </button>
             ))}

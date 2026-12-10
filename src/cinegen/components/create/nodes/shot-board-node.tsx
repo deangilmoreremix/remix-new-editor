@@ -256,7 +256,7 @@ function ShotBoardNodeInner({ id, data, selected }: ShotBoardNodeProps) {
 
           {/* Action buttons */}
           <div className="shot-board-node__actions">
-            <button onClick={generateAll} disabled={anyRunning}>
+            <button data-help="spaces node board generate all" onClick={generateAll} disabled={anyRunning}>
               {anyRunning ? 'Generating...' : '\u2192 Generate All'}
             </button>
             <button onClick={clearAll} disabled={anyRunning}>
