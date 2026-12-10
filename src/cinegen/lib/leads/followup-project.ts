@@ -1,15 +1,28 @@
 // [remix] "Create follow-up" in Retarget, for a CineGen video: the follow-up becomes a real CineGen project (a copy of the
 // original timeline with its media), linked to the original (parent_project_id + the brief) and opened in the timeline editor.
-// The classic editor keeps its own flow (the Personalizer handoff in retarget/followup.js).
+// The copy is then edited to follow the brief (followup-brief.ts). The classic editor keeps its own flow (the Personalizer handoff in retarget/followup.js).
 import { createAvailableProject, loadAvailableProject, saveAvailableProject } from '@cinegen/lib/cloud/projects';
 import { linkedProjectId } from './project-link';
+import { applyBriefToTimeline } from './followup-brief';
+import type { OverlayClip } from '@cinegen/types/workspace';
+import type { Timeline } from '@cinegen/types/timeline';
 import { OPEN_PROJECT_EVENT } from './overview-deps';
 // @ts-expect-error plain JS project store (Supabase timeline_projects)
 import { createFollowupProject } from '../../../lib/editor/projectLibrary/projectStore.js';
 
 interface OriginalRow { id: string; name?: string; settings?: Record<string, unknown> | null }
 interface FollowupBrief { interest?: string | null; [key: string]: unknown }
-interface SavedProject { project: Record<string, unknown>; timelines?: Array<Record<string, unknown>>; exports?: unknown[] }
+interface SavedProject { project: Record<string, unknown>; timelines?: Array<Record<string, unknown>>; exports?: unknown[]; overlays?: unknown[] }
+
+/** Make the copy say what the brief says: only the sections mapped to the interest, a call-to-action card, the brief as a marker. */
+function applyBrief(state: SavedProject, timelineId: string, original: OriginalRow, followup: FollowupBrief): void {
+  const list = state.timelines ?? [];
+  const at = list.findIndex((t) => t.id === timelineId);
+  if (at < 0 || !Array.isArray(list[at].clips)) return;
+  const done = applyBriefToTimeline(list[at] as unknown as Timeline, (state.overlays ?? []) as OverlayClip[], followup, original.settings?.interestMap);
+  list[at] = done.timeline as unknown as Record<string, unknown>;
+  state.overlays = done.overlays;
+}
 
 /** The CineGen project and timeline a published row was mirrored from (set when it was published or opened in Analytics). */
 export function cinegenSource(original: OriginalRow): { cinegenProjectId: string; timelineId: string } | null {
@@ -37,6 +50,7 @@ async function openExternalFollowup({ client, original, followup }: { client: un
   state.assets = [...(state.assets ?? []), { id: assetId, name: original.name || 'Original video', type: 'video', url: src, duration, createdAt: now }];
   timeline.clips = [{ id: `clip-${newId}`, assetId, trackId: track.id, name: original.name || 'Original video', startTime: 0, duration, trimStart: 0, trimEnd: 0, speed: 1, opacity: 1, volume: 1, flipH: false, flipV: false, keyframes: [] }];
   timeline.duration = duration;
+  applyBrief(state, timeline.id, original, followup);
   await saveAvailableProject(newId, state, true);
   // From here on it is an ordinary CineGen video: it publishes, links and shows analytics like any other.
   const rowId = await linkedProjectId(newId, timeline.id);
@@ -64,6 +78,7 @@ export async function openCinegenFollowup({ client, original, followup }: { clie
     timelines: (saved.timelines ?? []).map((t) => ({ ...t, project_id: newId })),
     exports: [], // nothing rendered or published yet
   };
+  applyBrief(copy, source.timelineId, original, followup);
   await saveAvailableProject(newId, copy, true);
 
   // The follow-up's own record is the new project's row, so its analytics, mapping and "Original vs follow-ups" line up.
