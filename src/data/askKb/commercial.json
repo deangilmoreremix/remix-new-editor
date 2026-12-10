@@ -114,7 +114,7 @@
     },
     {
       "feature": "Ad video checks and messages",
-      "explanation": "Before an ad video is made, the studio checks the form and shows a red toast if something is missing. The toasts are 'Please enter an ad script.' (empty script), 'Please upload a product image.' (no product) and 'Ad video needs a product image, not a video.'\n\nWhile it works, the button reads 'Making your ad...'. On success, a toast says 'Ad video generated successfully!'. Product shots show 'Generating...' and 'Product shot generated successfully!'.",
+      "explanation": "Before an ad video is made, the studio checks the form and shows a red toast if something is missing. The toasts are 'Please enter an ad script.' (empty script) and 'Please upload a product image.' (no product). A third toast says 'Ad video needs a product image, not a video.'\n\nWhile it works, the button reads 'Making your ad...'. On success, a toast says 'Ad video generated successfully!'. Product shots show 'Generating...' and 'Product shot generated successfully!'.",
       "whyToUse": "Know why a click did nothing and what to fix.",
       "inputRequired": "None.",
       "restrictions": "Checks run before sign-in and plan checks. If you are not signed in or have no API key, the sign-in window opens instead."

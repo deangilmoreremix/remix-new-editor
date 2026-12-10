@@ -202,7 +202,7 @@
       "useCase": "Putting the same person in new scenes and outfits."
     }
   ],
-  "modelCapabilities": "The studio offers exactly two models. 'Flux PuLID' (id flux-pulid, provider Black Forest Labs) has the catalog description 'Flux-based identity-preserving image generation from a reference face.' 'Subject Reference' (id minimax-image-01-subject-reference, provider MiniMax) has the catalog description 'MiniMax Image 01 subject-reference driven editing.'\n\nIn the studio list they are labelled 'Face ID preservation with text prompt' and 'Maintain subject consistency across images'.\n\nThe model files list per-model options such as aspect ratio, render speed, style and image count. This studio does not state prices, speeds or quality rankings for either model, so none are given here. Model comparison data does not include these two ids.",
+  "modelCapabilities": "The studio offers exactly two models. 'Flux PuLID' has the id flux-pulid and the provider Black Forest Labs. Its catalog description is 'Flux-based identity-preserving image generation from a reference face.' 'Subject Reference' has the id minimax-image-01-subject-reference and the provider MiniMax. Its catalog description is 'MiniMax Image 01 subject-reference driven editing.'\n\nIn the studio list they are labelled 'Face ID preservation with text prompt' and 'Maintain subject consistency across images'.\n\nThe model files list per-model options such as aspect ratio, render speed, style and image count. This studio does not state prices, speeds or quality rankings for either model, so none are given here. Model comparison data does not include these two ids.",
   "outputs": [
     "One generated image per click (shown in the result card)",
     "Downloadable image file",

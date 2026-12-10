@@ -4,7 +4,7 @@
   "route": "#/cinema",
   "description": "Cinema Studio makes cinematic video shots (or still images) by combining your scene description with real camera, lens, focal length, aperture, camera movement and film look settings.",
   "shortDescription": "Cinematic shots with real camera, lens and movement controls.",
-  "fullDescription": "Cinema Studio is a prompt bar plus a set of cinematography controls. You describe your scene, choose a camera body, lens, focal length and aperture (from the summary card or the camera overlay), then choose a camera movement and film look (in the Quick camera builder). When you press the generate button the studio writes all of those choices into one long cinematic prompt and sends it to the video model you picked. You can start from text only (text-to-video), from a start-frame image (image-to-video), or from a start and end frame (first/last-frame video). A Video / Image switch lets you render a cinematic still instead of a video. Results appear on a result screen with Regenerate, Download, Copy Prompt, Copy Link/Image, + New Shot and Publish to Social, plus a History rail.",
+  "fullDescription": "Cinema Studio is a prompt bar plus a set of cinematography controls. You describe your scene and choose a camera body, lens, focal length and aperture. You can do this from the summary card or the camera overlay. Then choose a camera movement and film look in the Quick camera builder.\n\nWhen you press the generate button, the studio writes all of those choices into one long cinematic prompt. It sends the prompt to the video model you picked. You can start from text only (text-to-video), from a start-frame image (image-to-video), or from a start and end frame (first/last-frame video). A Video / Image switch lets you render a cinematic still instead of a video.\n\nResults appear on a result screen with Regenerate, Download, Copy Prompt, Copy Link/Image, + New Shot and Publish to Social. A History rail is also shown.",
   "bestFor": "Creators who want film-style shots with a specific camera and lens look, and who prefer picking cinematography options from lists rather than writing technical prompt wording by hand.",
   "whenToUse": [
     "You want a single cinematic shot with a chosen camera body and lens look (for example Grand Format 70mm Film with Classic Anamorphic).",
@@ -42,8 +42,8 @@
   "featureExplanations": [
     {
       "feature": "Camera and lens controls",
-      "explanation": "Click the summary card to open the camera overlay. Choose a Camera (Modular 8K Digital, Full-Frame Cine Digital, Grand Format 70mm Film, Studio Digital S35, Classic 16mm Film, Premium Large Format Digital), a Lens (Creative Tilt Lens, Compact Anamorphic, Extreme Macro, 70s Cinema Prime, Classic Anamorphic, Premium Modern Prime, Warm Cinema Prime, Swirl Bokeh Portrait, Vintage Prime, Halation Diffusion, Clinical Sharp Prime), a Focal Length (8, 14, 24, 35, 50, 85) and an Aperture (f/1.4, f/4, f/11). Defaults are the first camera, the first lens, 35mm and f/1.4.",
-      "whyToUse": "Each choice is turned into plain-English camera wording in the prompt (for example 'shot on a grand format 70mm film camera', 'using a classic anamorphic lens at 35mm (natural cinematic perspective)', 'aperture f/1.4, shallow depth of field, creamy bokeh').",
+      "explanation": "Click the summary card to open the camera overlay. Choose a Camera, a Lens, a Focal Length and an Aperture.\n\nThe Camera choices are Modular 8K Digital, Full-Frame Cine Digital, Grand Format 70mm Film, Studio Digital S35, Classic 16mm Film and Premium Large Format Digital. The Lens choices are Creative Tilt Lens, Compact Anamorphic, Extreme Macro, 70s Cinema Prime, Classic Anamorphic and Premium Modern Prime. The lens list continues with Warm Cinema Prime, Swirl Bokeh Portrait, Vintage Prime, Halation Diffusion and Clinical Sharp Prime. The Focal Length choices are 8, 14, 24, 35, 50 and 85. The Aperture choices are f/1.4, f/4 and f/11.\n\nDefaults are the first camera, the first lens, 35mm and f/1.4.",
+      "whyToUse": "Each choice is turned into plain-English camera wording in the prompt. Examples are 'shot on a grand format 70mm film camera' and 'using a classic anamorphic lens at 35mm (natural cinematic perspective)'. Another is 'aperture f/1.4, shallow depth of field, creamy bokeh'.",
       "inputRequired": "None. Defaults are filled in.",
       "restrictions": "These work by adding words to the prompt; they do not change the model's real optics, and results vary by model."
     },
@@ -98,7 +98,7 @@
     },
     {
       "feature": "Result screen",
-      "explanation": "↻ Regenerate runs again, ↓ Download saves the file, ⧉ Copy Prompt copies your prompt text, ⧉ Copy Link (videos) or ⧉ Copy Image (stills) copies the media link or image, + New Shot returns to the prompt bar, Add AI Captions captions a video, Publish to Social opens publishing.",
+      "explanation": "The result screen has these actions. ↻ Regenerate runs again. ↓ Download saves the file. ⧉ Copy Prompt copies your prompt text. ⧉ Copy Link (videos) or ⧉ Copy Image (stills) copies the media link or image. + New Shot returns to the prompt bar. Add AI Captions captions a video. Publish to Social opens publishing.",
       "whyToUse": "Finish and share your shot.",
       "inputRequired": "A finished result.",
       "restrictions": "Copy buttons can fail with 'Could not copy the prompt' or 'Could not copy' if the browser blocks the clipboard."
@@ -126,7 +126,7 @@
     },
     {
       "feature": "Personalize",
-      "explanation": "The 'Personalize' button opens the Personalization and Lead Finder window. When you apply it, the studio shows 'Personalization assets ready for Cinema Studio' (or a warning message), and the personalization's first frame, last frame, reference images and reference audio are used at generation time when the selected model accepts them. Prompt tokens are also replaced from your active contact profile on generate.",
+      "explanation": "The 'Personalize' button opens the Personalization and Lead Finder window. When you apply it, the studio shows 'Personalization assets ready for Cinema Studio' (or a warning message). The personalization's first frame, last frame, reference images and reference audio are used at generation time when the selected model accepts them. Prompt tokens are also replaced from your active contact profile on generate.",
       "whyToUse": "Make shots for a specific person or lead.",
       "inputRequired": "A contact or personalization set from the window.",
       "restrictions": "Assets the selected model cannot use are skipped and reported in the toast."
@@ -147,14 +147,14 @@
     },
     {
       "feature": "History rail and reload recovery",
-      "explanation": "After your first result a History rail appears at the right edge with a thumbnail per result (up to 50 are kept in the browser). Click one to reload its prompt, camera settings, aspect ratio and resolution and show it again; hover shows 'Load' and a red Delete button (title 'Delete') that asks for confirmation. Results are also added to the shared library. A generation still running when you reload the page is picked up again and added to History with the toast 'Recovered a generation that finished while you were away'.",
+      "explanation": "After your first result, a History rail appears at the right edge with a thumbnail per result. Up to 50 are kept in the browser. Click one to reload its prompt, camera settings, aspect ratio and resolution and show it again. Hover shows 'Load' and a red Delete button (title 'Delete') that asks for confirmation.\n\nResults are also added to the shared library. A generation still running when you reload the page is picked up again. It is added to History with the toast 'Recovered a generation that finished while you were away'.",
       "whyToUse": "Go back to an earlier shot or get a finished result back after a reload.",
       "inputRequired": "A previous generation.",
       "restrictions": "History is stored in this browser only."
     },
     {
       "feature": "Retarget and Create landing page",
-      "explanation": "On the result screen, videos also show a 'Retarget' button and every result shows a 'Create landing page' button. Retarget turns the finished video into a tracked video with a shareable link, switches Retarget on for it and opens its Retarget view in Analytics (you must be signed in); Create landing page builds a landing page from the shot. A video also gets '💬 Add AI Captions', which replaces the preview with the captioned version.",
+      "explanation": "On the result screen, videos also show a 'Retarget' button, and every result shows a 'Create landing page' button. Retarget turns the finished video into a tracked video with a shareable link. It switches Retarget on for it and opens its Retarget view in Analytics. You must be signed in. Create landing page builds a landing page from the shot.\n\nA video also gets '💬 Add AI Captions', which replaces the preview with the captioned version.",
       "whyToUse": "Repurpose or publish the shot elsewhere.",
       "inputRequired": "A finished result.",
       "restrictions": "Retarget is hidden for still images."
@@ -167,7 +167,7 @@
       "restrictions": "Only these two panels react to Escape."
     }
   ],
-  "howToUse": "1. Open Cinema Studio from the side menu (#/cinema). 2. Decide Video or Image with the switch at the left of the toolbar. 3. Type your scene in the prompt box ('Describe your scene - use @ to add characters & props'). 4. Optional: attach a Start frame (and End frame) to start from pictures. 5. Click the summary card (tooltip 'Open camera settings') and choose Camera, Lens, Focal Length and Aperture. 6. Click the camera builder button (tooltip 'Quick camera builder'), choose Movement and Film Look, then press 'Use This Setup'. 7. Choose the model button, aspect ratio and resolution. 8. Optional: Advanced, Character Lock, Personalize, Thumbnail. 9. Click the generate button (tooltip 'Generate cinema shot'; the button reads 'SHOOTING...' while it works). 10. On the result screen use Regenerate, Download, Copy Prompt, Copy Link / Copy Image, + New Shot or Publish to Social.",
+  "howToUse": "1. Open Cinema Studio from the side menu (#/cinema). 2. Decide Video or Image with the switch at the left of the toolbar. 3. Type your scene in the prompt box ('Describe your scene - use @ to add characters & props'). 4. Optional: attach a Start frame (and End frame) to start from pictures.\n\n5. Click the summary card (tooltip 'Open camera settings') and choose Camera, Lens, Focal Length and Aperture. 6. Click the camera builder button (tooltip 'Quick camera builder'), choose Movement and Film Look, then press 'Use This Setup'. 7. Choose the model button, aspect ratio and resolution. 8. Optional: Advanced, Character Lock, Personalize, Thumbnail.\n\n9. Click the generate button (tooltip 'Generate cinema shot'). The button reads 'SHOOTING...' while it works. 10. On the result screen use Regenerate, Download, Copy Prompt, Copy Link / Copy Image, + New Shot or Publish to Social.",
   "howToSteps": [
     "Open Cinema Studio (#/cinema).",
     "Write the scene in the prompt box.",
@@ -244,7 +244,7 @@
     },
     {
       "name": "Aperture",
-      "description": "f/1.4 (shallow depth of field), f/4 (balanced), f/11 (deep focus). Default f/1.4.",
+      "description": "The options are f/1.4 (shallow depth of field), f/4 (balanced) and f/11 (deep focus). The default is f/1.4.",
       "required": false,
       "whenToUse": "Control how much of the frame is sharp.",
       "restrictions": "Wording only."
@@ -299,7 +299,7 @@
       "useCase": "Preview a look or make a cinematic still."
     }
   ],
-  "modelCapabilities": "Cinema Studio uses the same catalog as Video Studio. The model picker has two tabs, 'Text to Video' (115 catalog entries) and 'Image to Video' (188 entries), covering families such as Seedance (Lite, Pro, v1.5, v2.0, 2.5), Kling (v2.1 to v3.0 and O1), Google Veo (3, 3.1, 4), OpenAI Sora 2, Wan, Hunyuan, Runway, Pixverse, MiniMax Hailuo, Vidu, LTX, OVI, Grok Imagine and Flux 3 video. App descriptions are one-liners (for example Kling V3.0 Pro 'cinematic text-to-video', Seedance 2.0 'latest', Wan 2.2 Fast 'fast'). The comparison table gives only relative scores (price, speed, quality) not real prices. Special models used by the code: seedance-2.5-first-last-frame (start + end frame), nano-banana-pro and nano-banana-pro-edit (Image mode). If the chosen id is missing from the catalog the code falls back to kling-v2.6-pro-t2v or kling-v2.6-pro-i2v.",
+  "modelCapabilities": "Cinema Studio uses the same catalog as Video Studio. The model picker has two tabs, 'Text to Video' (115 catalog entries) and 'Image to Video' (188 entries). They cover families such as Seedance (Lite, Pro, v1.5, v2.0, 2.5), Kling (v2.1 to v3.0 and O1) and Google Veo (3, 3.1, 4). They also cover OpenAI Sora 2, Wan, Hunyuan, Runway, Pixverse, MiniMax Hailuo, Vidu, LTX, OVI, Grok Imagine and Flux 3 video.\n\nApp descriptions are one-liners, for example Kling V3.0 Pro 'cinematic text-to-video', Seedance 2.0 'latest' and Wan 2.2 Fast 'fast'. The comparison table gives only relative scores for price, speed and quality, not real prices.\n\nSpecial models used by the code are seedance-2.5-first-last-frame (start + end frame), nano-banana-pro and nano-banana-pro-edit (Image mode). If the chosen id is missing from the catalog, the code falls back to kling-v2.6-pro-t2v or kling-v2.6-pro-i2v.",
   "outputs": [
     "A cinematic video clip or a cinematic still image",
     "Downloadable file",
@@ -333,8 +333,8 @@
   "troubleshooting": [
     "Nothing happens when I press generate: the prompt box is empty. Type a scene description.",
     "A sign-in window appears: you are not signed in or have no API key. Sign in and add credits, then press generate again.",
-    "Toast 'Generation Failed: ...': the text after the colon is the reason from the service (for example 'No Data' when no video came back). Try again or pick another model.",
-    "Toast 'Upload failed: ...': the start frame did not upload; check file type and size and try again.",
+    "Toast 'Generation Failed:' is followed by the reason from the service (for example 'No Data' when no video came back). Try again or pick another model.",
+    "Toast 'Upload failed:' means the start frame did not upload. Check file type and size and try again.",
     "'Drop an image to use as the start frame.': you dropped something that is not an image.",
     "The camera or movement did not change the shot: movement and look are only prompt words; also make sure you pressed 'Use This Setup' in the Quick camera builder.",
     "'Could not copy the prompt' or 'Could not copy': your browser blocked clipboard access; allow clipboard permission or copy by hand.",
