@@ -33,8 +33,10 @@ export const rebrand = (s) => String(s ?? "").replace(new RegExp(`\\b${UP}\\b`, 
 const upstreamHost = /^https?:\/\/([a-z0-9-]+\.)*warmbly\.com(?=[/:?#]|$)/i;
 const dropHosts = [/^https?:\/\/(www\.)?x\.com\/WarmblyHQ/i, /^https?:\/\/github\.com\/sponsors\/warmbly/i, /^https?:\/\/dc\.warmbly\.com/i, /^https?:\/\/github\.com\/warmbly(\/|$)/i];
 // Pages that are about the project's source repository, its CI and its release process rather than using the product. They are not built, and links to them become plain text.
-const OMITTED = ["install", "deployment-guide", "aws-fargate", "coolify", "bare-metal", "split-deployment", "local-development", "updates", "architecture"].map((n) => `development/${n}/`);
+// The whole self-hosting section (development/) is not published: SmartWarmupAI is a hosted service.
+const isOmitted = (url) => url.startsWith("development/") || url === "guides/warmbly-cloud/"; // the cloud-link guide is only for self-hosted instances
 // Exact sentences in the vendored source that point at the project's repository or community channels. Applied at build time; the source is not edited.
+import { dropSelfHosting } from "./selfhost.mjs";
 const SCRUB = [
   ["Ask in [Discord](https://dc.warmbly.com) or open a [GitHub issue](https://github.com/warmbly/warmbly/issues) with the output of `make doctor` and the first 50 lines of the failing service's log.", "Collect the output of `make doctor` and the first 50 lines of the failing service's log before you contact support."],
   ["Warmbly does not provide support for self-hosted instances. The community helps on [Discord](https://dc.warmbly.com).", "Warmbly does not provide support for self-hosted instances."],
@@ -54,7 +56,7 @@ const SCRUB = [
   ["and CI runs the same check on every pull request.", "and the same check runs in CI."],
 ];
 const scrub = (md) => SCRUB.reduce((t, [from, to]) => t.split(from).join(to), md);
-const SECTIONS = ["guides", "learn", "api", "development", "contributing"];
+const SECTIONS = ["guides", "learn", "api", "contributing"];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // ---------- navigation from meta.json ----------
@@ -84,7 +86,7 @@ function walkDir(dir, rel = "") {
     if (files.has(item)) {
       const { fm } = frontmatterOf(files.get(item));
       const url = (item === "index" ? rel : `${rel}${item}/`) || "";
-      if (OMITTED.includes(url)) continue;
+      if (isOmitted(url)) continue;
       const page = { url, file: files.get(item), title: fm.title ?? titleCase(item), description: fm.description ?? "", index: item === "index" };
       pages.set(url, page); node.items.push({ page });
     } else if (dirs.has(item)) node.items.push({ group: walkDir(dirs.get(item), `${rel}${item}/`), url: `${rel}${item}/` });
@@ -138,7 +140,7 @@ function resolveHref(href, fromUrl) {
   const key = abs.replace(/^\/+|\/+$/g, "");
   let url = key ? `${key}/` : "";
   if (ALIASES[url]) url = ALIASES[url];
-  if (OMITTED.includes(url)) return { drop: true };
+  if (isOmitted(url)) return { drop: true };
   if (url === "" || pages.has(url) || SECTIONS.includes(key)) return { href: `${HELP}${SECTIONS.includes(key) ? tree[key].items.find((i) => i.page?.index)?.page.url ?? url : url}${hash || tail}` };
   if (/\.(png|jpe?g|webp|svg|gif|json|ya?ml)$/i.test(target)) return { href: `${HELP}${key}${hash}`, asset: true };
   broken.push(`${fromUrl} -> ${href}`);
@@ -213,7 +215,7 @@ function jsxHandler(state, node) {
 
 function render(page) {
   const { body: rawBody, fm } = frontmatterOf(page.file);
-  const body = scrub(rawBody);
+  const body = dropSelfHosting(scrub(rawBody));
   const ctx = { url: page.url, toc: [] };
   const base = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm);
   const processor = (page.md ? base : base.use(remarkMdx)).use(remarkBrand, ctx)
@@ -236,7 +238,7 @@ const navHtml = (section, currentUrl) => {
   return `<ul>${tree[section].items.map(li).join("")}</ul>`;
 };
 const sectionOf = (url) => SECTIONS.find((s) => url.startsWith(`${s}/`)) ?? "guides";
-const SECTION_LABEL = { guides: "Guides", learn: "Learn", api: "API", development: "Self-hosting & engineering", contributing: "Agent skills" };
+const SECTION_LABEL = { guides: "Guides", learn: "Learn", api: "API", contributing: "Agent skills" };
 
 function shell({ title, description, section, url, body, toc = [], prev, next }) {
   const tabs = SECTIONS.map((s) => `<a href="${HELP}${(tree[s].items.find((i) => i.page?.index) ?? tree[s].items.find((i) => i.page))?.page.url ?? `${s}/`}"${s === section ? ' aria-current="true"' : ""}>${SECTION_LABEL[s]}</a>`).join("");
@@ -267,7 +269,7 @@ order.forEach((page, i) => {
 });
 
 // landing page
-const landing = `<section class="hero"><h2>${NAME} documentation</h2><p>${esc(brand.tagline)}. Guides, fundamentals, the API reference and self-hosting notes.</p></section>
+const landing = `<section class="hero"><h2>${NAME} documentation</h2><p>${esc(brand.tagline)}. Guides, fundamentals and the API reference.</p></section>
 <div class="cards">${SECTIONS.map((s) => { const first = tree[s].items.find((i) => i.page?.index)?.page ?? tree[s].items.find((i) => i.page)?.page; return `<a class="card" href="${HELP}${first?.url ?? `${s}/`}"><strong>${SECTION_LABEL[s]}</strong><span>${esc(rebrand(first?.description ?? ""))}</span></a>`; }).join("")}</div>`;
 fs.writeFileSync(path.join(OUT, "index.html"), shell({ title: "Documentation", description: "", section: null, url: null, body: landing }));
 
