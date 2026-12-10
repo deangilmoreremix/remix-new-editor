@@ -5,6 +5,12 @@ const clip = { videoUrl: '/media/demo.mp4', poster: '/p.jpg', title: 'Demo', wid
 const state = { inputs: { firstName: ' Dana ', company: 'Globex', painPoint: '20% off' }, brand: { accent: '#ff3366', logo: '/logo.png' }, website: 'globex.com' };
 
 describe('buildPracticeInput', () => {
+  it('keeps a 4:3 clip at its own size, and applies a preset size only when a shape is picked', () => {
+    const wide = buildPracticeInput({ ...clip, width: 1440, height: 1080 }, state);
+    expect(wide.settings.width / wide.settings.height).toBeCloseTo(4 / 3, 2);
+    const square = buildPracticeInput({ ...clip, width: 1440, height: 1080 }, state, { aspect: '1:1' });
+    expect(square.settings.width).toBe(square.settings.height);
+  });
   it('maps the sidebar details to the modal client profile', () => {
     expect(clientProfileFrom(state)).toMatchObject({ name: 'Dana', businessName: 'Globex', offer: '20% off', website: 'globex.com' });
   });

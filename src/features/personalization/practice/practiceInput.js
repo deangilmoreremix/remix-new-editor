@@ -69,6 +69,13 @@ export function buildPracticeInput(clip, state, options = {}) {
   const clipAspect = clip.width > 0 && clip.height > 0 ? closestAspectRatio(clip.width, clip.height) : null;
   const aspect = options.aspect || clipAspect;
   if (aspect) settings = settingsForAspect(settings, aspect);
+  // No shape picked: the frame takes the clip's exact size (a 4:3 clip stays 4:3), the nearest preset only names it,
+  // so nothing is cropped. Same sizing as fitSettingsToClip: the shorter side is 1080.
+  if (!options.aspect && clip.width > 0 && clip.height > 0) {
+    const scale = 1080 / Math.min(clip.width, clip.height);
+    const even = (value) => Math.max(2, Math.round(value / 2) * 2);
+    settings = { ...settings, width: even(clip.width * scale), height: even(clip.height * scale) };
+  }
   if (options.look && options.look !== 'none') {
     const look = applyLookPreset(options.look);
     if (look) settings = { ...settings, look };
