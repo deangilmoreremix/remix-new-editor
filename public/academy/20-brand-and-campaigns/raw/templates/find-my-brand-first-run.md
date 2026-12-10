@@ -11,13 +11,16 @@
 ## Steps
 
 - [ ] Open #/find-my-brand.
-- [ ] Paste the website address.
-- [ ] Click Find My Brand.
-- [ ] Review and arrange the results.
+- [ ] Paste the website address and press Find brand.
+- [ ] Review, edit and drop images you do not want.
+- [ ] Optionally Scan more pages and Save Brand Kit.
+- [ ] Pick Make with, Length and Shape, then press the make button.
 
 ## What you should see
 
-- Found logo, photos, products and branding shown for review
+- Found logo, colors, description and images shown for review
+- A saved Brand Kit
+- A prefilled Video, Cinema, Storyboard or Animation Agent project
 
 ## Notes for next time
 

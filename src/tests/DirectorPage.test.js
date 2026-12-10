@@ -11,12 +11,31 @@ vi.mock('../lib/router.js', () => ({ navigate: vi.fn() }));
 vi.mock('../lib/loading.js', () => ({ showToast: vi.fn() }));
 vi.mock('../lib/security.js', () => ({ escapeHtml: (s) => s }));
 vi.mock('../lib/clerkEntitlements.js', () => ({ requireEntitlement: vi.fn() }));
+// The videoagent backend takes buyers only; the page sends the Director pass (src/lib/directorPass.js) on every call.
+vi.mock('../lib/directorPass.js', () => ({
+    directorPassHeaders: vi.fn(async () => ({ Authorization: 'Bearer test-pass' })),
+    clearDirectorPass: vi.fn(),
+}));
 
 import { runAgentById, DIRECTOR_AGENTS, inferAgentId, KEYWORD_TO_AGENT, agentNeedsVideo } from '../components/DirectorPage.js';
 
 beforeEach(() => {
     vi.clearAllMocks();
     global.fetch = vi.fn();
+});
+
+describe('runAgentById: buyers only', () => {
+    test('every call to the videoagent backend carries the Director pass', async () => {
+        const seen = [];
+        global.fetch = vi.fn().mockImplementation((url, init = {}) => {
+            seen.push({ url: String(url), auth: init.headers?.Authorization });
+            if (String(url).includes('/videoagent/process')) return Promise.resolve({ ok: true, json: () => Promise.resolve({ jobId: 'j1' }) });
+            return Promise.resolve({ ok: true, json: () => Promise.resolve({ status: 'completed', result: {} }) });
+        });
+        await runAgentById('summarizer', { videoId: 'v1', videoUrl: 'https://example.com/a.mp4' }).catch(() => {});
+        expect(seen.length).toBeGreaterThan(0);
+        for (const call of seen) expect(call.auth).toBe('Bearer test-pass');
+    });
 });
 
 describe('runAgentById', () => {
@@ -128,5 +147,43 @@ describe('agentNeedsVideo', () => {
     test('every id in the no-video set is a real agent', () => {
         const ids = new Set(DIRECTOR_AGENTS.map((a) => a.id));
         for (const id of ['compiler', 'meme', 'slack_agent', 'dynamic_ads']) expect(ids.has(id)).toBe(true);
+    });
+});
+
+describe('DirectorPage commands while Clerk is still loading', () => {
+    const mount = async () => {
+        const { DirectorPage } = await import('../components/DirectorPage.js');
+        const page = DirectorPage();
+        document.body.appendChild(page);
+        const input = page.querySelector('#command-input');
+        const send = page.querySelector('#send-command-btn');
+        return { page, run: (text) => { input.value = text; send.click(); } };
+    };
+
+    test('a second click while the first waits for Clerk starts nothing', async () => {
+        const { requireEntitlement } = await import('../lib/clerkEntitlements.js');
+        let release;
+        requireEntitlement.mockImplementation(() => new Promise((r) => { release = r; }));
+        const { page, run } = await mount();
+        run('summarize this video');
+        run('summarize this video');
+        expect(requireEntitlement).toHaveBeenCalledTimes(1);
+        release(false);
+        await new Promise((r) => setTimeout(r, 0));
+        page.remove();
+    });
+
+    test('a command is dropped when the user left Director during the wait', async () => {
+        const { requireEntitlement } = await import('../lib/clerkEntitlements.js');
+        let release;
+        requireEntitlement.mockImplementation(() => new Promise((r) => { release = r; }));
+        const { page, run } = await mount();
+        run('summarize this video');
+        page.remove();
+        release(true);
+        await new Promise((r) => setTimeout(r, 0));
+        expect(global.fetch).not.toHaveBeenCalled();
+        // Without the check the command would carry on and answer in the page it left (here: "needs a video").
+        expect(page.textContent).not.toContain('works on a video');
     });
 });

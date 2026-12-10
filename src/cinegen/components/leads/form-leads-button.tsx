@@ -18,9 +18,9 @@ export function FormLeadsButton({ overlayId, type }: { overlayId: string; type: 
   return (
     <div className="form-leads" data-testid="form-leads" style={{ margin: '0 12px 10px', padding: 8, border: '1px solid var(--border-medium,rgba(255,255,255,.18))', borderRadius: 8, fontSize: 11, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
       {pub.info ? (
-        <><span>{n} {n === 1 ? 'lead' : 'leads'} from this form{insights.formStats && <><br /><span data-testid="form-conversion" style={{ opacity: 0.7 }}>{formStatLine(insights.formStats.byKey[key], insights.formStats.minCohort)}</span></>}</span><button type="button" className="mini-btn" onClick={() => go(key)}>Leads ({n}) →</button></>
+        <><span>{n} {n === 1 ? 'lead' : 'leads'} from this form{insights.formStats && <><br /><span data-testid="form-conversion" style={{ opacity: 0.7 }}>{formStatLine(insights.formStats.byKey[key], insights.formStats.minCohort)}</span></>}</span><button type="button" className="mini-btn" data-help="leads open form" onClick={() => go(key)}>Leads ({n}) →</button></>
       ) : (
-        <><span>Publish this video to start collecting leads. Editor submissions are tests.</span><button type="button" className="mini-btn" onClick={() => go('all')}>Publish…</button></>
+        <><span>Publish this video to start collecting leads. Editor submissions are tests.</span><button type="button" className="mini-btn" data-help="leads open form" onClick={() => go('all')}>Publish…</button></>
       )}
     </div>
   );

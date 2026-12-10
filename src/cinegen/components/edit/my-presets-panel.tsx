@@ -23,7 +23,7 @@ export function MyPresetsPanel({ onPick }: { onPick: (preset: OverlayPreset) => 
             <div className="cg-row__title cg-row__title--ellipsis">{p.name}</div>
             <div className="cg-row__desc">{p.items.length} overlay{p.items.length > 1 ? 's' : ''} · {p.items.map((i) => i.type.replace(/^overlay-/, '')).join(', ')}</div>
           </div>
-          <button type="button" className="cg-btn" data-testid={`preset-add-${p.id}`} onClick={() => onPick(p)}>Add at playhead</button>
+          <button data-help="edit preset add" type="button" className="cg-btn" data-testid={`preset-add-${p.id}`} onClick={() => onPick(p)}>Add at playhead</button>
           <button type="button" className="cg-btn" aria-label={`Delete preset ${p.name}`} onClick={() => { setError(''); if (!deleteOverlayPreset(p.id)) setError('That preset could not be deleted (browser storage refused the change).'); setPresets(listOverlayPresets()); }}>Delete</button>
         </div>
       ))}

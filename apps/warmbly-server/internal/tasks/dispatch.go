@@ -8,6 +8,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/warmbly/warmbly/internal/errx"
 	"github.com/warmbly/warmbly/internal/observability/errs"
+	"github.com/warmbly/warmbly/internal/repository"
 	"github.com/warmbly/warmbly/internal/tasks/proto"
 )
 
@@ -32,8 +33,11 @@ func (s *tasksService) HandleTask(task *proto.ProcessTask) *errx.Error {
 	if rec == nil {
 		return errx.ErrNotFound
 	}
-	if rec.Status != "pending" || rec.ScheduledAt != nil && rec.ScheduledAt.After(time.Now()) {
+	if rec.Status != "pending" || (rec.ScheduledAt != nil && rec.ScheduledAt.After(time.Now())) {
 		return nil
+	}
+	if deferred, xerr := s.deferUnentitled(rec); deferred || xerr != nil {
+		return xerr
 	}
 
 	switch rec.TaskType {
@@ -52,4 +56,40 @@ func (s *tasksService) HandleTask(task *proto.ProcessTask) *errx.Error {
 		log.Warn().Str("task_id", taskID.String()).Str("task_type", rec.TaskType).Msg("task dispatch: unknown task type")
 		return errx.New(errx.BadRequest, "unknown task type")
 	}
+}
+
+// MailboxGate is the SmartVideo paid-access gate for background work
+// (*entitlement.Gate), local to this deployment; see UPSTREAM.md.
+type MailboxGate interface {
+	MailboxAllowed(ctx context.Context, mailboxID uuid.UUID) (bool, error)
+}
+
+// SetEntitlement makes HandleTask hold the tasks of workspaces whose owner
+// no longer has SmartVideo full access.
+func (s *tasksService) SetEntitlement(g MailboxGate) {
+	s.entitlement = g
+}
+
+// deferUnentitled holds a due task whose mailbox's workspace owner lacks paid
+// access. The task stays pending: the local dispatcher records the attempt
+// and offers it again after its retry delay, so it runs once access is back
+// and never runs while it is not. An unknown answer is a failed attempt, so
+// nothing is sent on a guess.
+func (s *tasksService) deferUnentitled(rec *repository.Task) (bool, *errx.Error) {
+	if s.entitlement == nil {
+		return false, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	allowed, err := s.entitlement.MailboxAllowed(ctx, rec.EmailAccountID)
+	if err != nil {
+		errs.CaptureException(err)
+		return true, errx.InternalError()
+	}
+	if !allowed {
+		log.Debug().Str("task_id", rec.ID.String()).Str("email_account_id", rec.EmailAccountID.String()).
+			Msg("task dispatch: held, the workspace owner has no SmartVideo full access")
+		return true, nil
+	}
+	return false, nil
 }

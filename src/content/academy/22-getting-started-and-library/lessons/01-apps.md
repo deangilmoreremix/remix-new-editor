@@ -5,7 +5,7 @@
 ## What this lesson covers
 
 - Search apps box (placeholder "Search apps...") that filters cards by name and description and hides empty sections.
-- Four sections: Image apps, Video apps, Agents apps, My Work, each with a count.
+- Sections that follow the side menu: Image apps, Video apps, Audio & Avatars, AI Agents, Editors, Marketing & Outreach, Utilities, My Work (plus an unnamed first row), each with a count.
 - Each card shows a thumbnail, icon, name, one-line description and a small badge.
 - Recently Used row of up to 8 chips (shown only after you have opened a tool from this page).
 - Same tool list as the left side menu (the hub is generated from it).

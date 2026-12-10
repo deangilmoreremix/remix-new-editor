@@ -43,7 +43,8 @@
     "Check my video (Step 2): scene changes, sharpness, brightness, loudness, clipping and silent pauses, plus one-click Fix audio, Voice clarity, Improve video and background looks.",
     "Follow the subject: tracks the main person or object so the crop follows it and overlays move out of its way, with Undo and approval for layers you placed or locked.",
     "One-click fixes and Final checks (Step 4): fixes for placement, readability, cropping, audio and assets, a checklist that says what was verified, safe-zone guides for social apps, and a block on unfilled {{tokens}}.",
-    "Captions tools: translate captions keeping their timing and the original, find words, suggested chapters, highlights and cuts, with captions that stay off the subject."
+    "Captions tools: translate captions keeping their timing and the original, find words, suggested chapters, highlights and cuts, with captions that stay off the subject.",
+    "Speak this script: the video script written in Step 3 can be voiced in one click with Smart Speech (free local voice first) and added to the audio mix as a voiceover."
   ],
   "featureExplanations": [
     {
@@ -198,6 +199,11 @@
       "feature": "One-click fixes, final checks and safe zones",
       "explanation": "Step 4 has 'One-click fixes' for placement, readability, cropping, audio and assets with 'Fix all safe issues', 'Review all' and one Undo; a fix whose check was not run says 'not checked'. 'Final checks' lists what was verified, flags overlays that cover the subject or text inside a picture, and blocks Approve and export while a raw placeholder such as {{firstname}} remains; you choose the replacement text. 'Show guides for' draws a social app's covered area on the preview, as an estimate, and Advanced lets you adjust the margins.",
       "whyToUse": "Publish with nothing hidden under app buttons and no raw placeholders."
+    },
+    {
+      "feature": "Speak this script (voiceover)",
+      "explanation": "In Step 3, 'Generate free content' writes a short video script from your business details. 'Speak this script' opens Smart Speech with that text already in it, using exactly what is in the box (including your edits). Pick the free local voice (a one-time download that asks first) or one of your own MiniMax/OpenAI voices; nothing switches to a paid voice by itself. When you add it, it is saved to the audio mix as a voiceover and you can set its volume, start time and fades under Audio in Step 4. This is the same Smart Speech and the same 'Spoken personalization' option as before; there is no extra step.",
+      "whyToUse": "Turn the script into a spoken voiceover without retyping it."
     }
   ],
   "howToUse": "1. Open Personalizer from the Apps hub or go to #/personalizer. 2. Choose a canvas size (for example Landing Page) or type W and H and click Apply Size. 3. Click Heading, Text, Image, Button, Form or Video in the sidebar to add elements. 4. Click an element and edit it in the Properties panel (text, Source URL, Link URL, colors, fonts, position). 5. Click a token chip such as {{firstName}} to insert it into the selected element, or type the token yourself. 6. Under Personalization choose an Active Contact. 7. Click Preview Personalized to check the result. 8. Click Save Canvas to keep your work in this browser. 9. Click Export HTML to open the finished page. 10. Press Delete to remove a selected element.",
@@ -316,7 +322,7 @@
   "verification": {
     "status": "code-review",
     "evidence": "Read Personalizer.js sidebar, actions and properties code, tokenSchema.js, hub panel strings and the modal source. Added the on-device tools from SmartTools.tsx and FixCenter.tsx.",
-    "verifiedAt": "2026-12-04",
+    "verifiedAt": "2026-12-09",
     "verifiedBy": "Code review (LLM-assisted)"
   }
 }

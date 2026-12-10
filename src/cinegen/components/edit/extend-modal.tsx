@@ -283,7 +283,7 @@ export function ExtendModal({
 
         <div className="em__field">
           <label className="em__label">Model</label>
-          <select
+          <select data-help="edit extend model"
             className="em__select"
             value={modelId}
             onChange={(e) => setModelId(e.target.value)}
@@ -295,7 +295,7 @@ export function ExtendModal({
           </select>
         </div>
 
-        <textarea
+        <textarea data-help="edit extend prompt"
           className="em__prompt"
           rows={3}
           placeholder="Describe what the extension should show..."

@@ -38,6 +38,18 @@ const RSS_FETCH_HEADERS: Record<string, string> = {
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 }
 
+/**
+ * The HTTP GET a fetcher uses. Defaults to global `fetch`; a host may pass its own (the hosted API passes one that checks
+ * every redirect hop and the connected address against private networks).
+ */
+export type FeedHttpGet = (
+  url: string,
+  init: { headers: Record<string, string>; signal: AbortSignal }
+) => Promise<Response>
+
+const defaultHttpGet: FeedHttpGet = (url, init) =>
+  fetch(url, { method: 'GET', redirect: 'follow', headers: init.headers, signal: init.signal })
+
 /** Large podcast feeds (e.g. Ximalaya ~4MB) need more than rss-parser's 60s. */
 const RSS_FETCH_TIMEOUT_MS = 180_000
 
@@ -86,7 +98,8 @@ const toHttpsUrl = (feedUrl: string): string | null => {
  */
 const fetchFeedBody = async (
   feedUrl: string,
-  signal?: AbortSignal
+  signal: AbortSignal | undefined,
+  httpGet: FeedHttpGet
 ): Promise<{ body: string; url: string }> => {
   signal?.throwIfAborted()
   const controller = new AbortController()
@@ -94,9 +107,7 @@ const fetchFeedBody = async (
     controller.abort()
   }, RSS_FETCH_TIMEOUT_MS)
   try {
-    const response = await fetch(feedUrl, {
-      method: 'GET',
-      redirect: 'follow',
+    const response = await httpGet(feedUrl, {
       headers: RSS_FETCH_HEADERS,
       signal: signal ? AbortSignal.any([controller.signal, signal]) : controller.signal
     })
@@ -122,17 +133,18 @@ const fetchFeedBody = async (
  */
 const fetchFeedXml = async (
   feedUrl: string,
-  signal?: AbortSignal
+  signal: AbortSignal | undefined,
+  httpGet: FeedHttpGet
 ): Promise<{ body: string; url: string }> => {
   try {
-    return await fetchFeedBody(feedUrl, signal)
+    return await fetchFeedBody(feedUrl, signal, httpGet)
   } catch (error) {
     signal?.throwIfAborted()
     const httpsUrl = toHttpsUrl(feedUrl)
     if (!httpsUrl) {
       throw error
     }
-    return await fetchFeedBody(httpsUrl, signal)
+    return await fetchFeedBody(httpsUrl, signal, httpGet)
   }
 }
 
@@ -179,6 +191,12 @@ export function discoverFeedUrls(html: string, pageUrl: string): string[] {
  */
 export class RssParserFeedFetcher implements FeedFetcher {
   private parser: Parser<Record<string, never>, ParsedFeedItem> | null = null
+  private readonly httpGet: FeedHttpGet
+
+  /** @param options.httpGet The GET used for feeds (default: global `fetch`, following redirects). */
+  constructor(options: { httpGet?: FeedHttpGet } = {}) {
+    this.httpGet = options.httpGet ?? defaultHttpGet
+  }
 
   /**
    * Download and parse one RSS/Atom feed URL.
@@ -186,7 +204,7 @@ export class RssParserFeedFetcher implements FeedFetcher {
    * @param feedUrl Absolute HTTP(S) feed URL
    */
   async fetch(feedUrl: string, signal?: AbortSignal): Promise<ParsedFeed> {
-    const { body } = await fetchFeedXml(feedUrl, signal)
+    const { body } = await fetchFeedXml(feedUrl, signal, this.httpGet)
     const feed = await this.parse(body)
     signal?.throwIfAborted()
     return feed
@@ -197,7 +215,7 @@ export class RssParserFeedFetcher implements FeedFetcher {
     feedUrl: string,
     signal?: AbortSignal
   ): Promise<{ feed: ParsedFeed; feedUrl: string; discovered: boolean }> {
-    const { body, url } = await fetchFeedXml(feedUrl, signal)
+    const { body, url } = await fetchFeedXml(feedUrl, signal, this.httpGet)
     try {
       const feed = await this.parse(body)
       signal?.throwIfAborted()

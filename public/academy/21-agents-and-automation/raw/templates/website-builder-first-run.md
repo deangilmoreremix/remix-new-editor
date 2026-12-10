@@ -21,7 +21,7 @@
 
 - A website project with source code
 - A live in-browser preview
-- A public deployed address (URL)
+- A public deployed address (URL) on your Cloudflare Pages account
 - A downloadable ZIP of the source code
 - Optional community-published project
 

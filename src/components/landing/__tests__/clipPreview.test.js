@@ -19,10 +19,16 @@ const tile = (slug) => {
 
 describe('studio clip previews', () => {
   it('only studios listed in the manifest have a clip url', () => {
-    expect(CLIPS.slugs.length).toBe(41);
+    expect(CLIPS.slugs.length).toBe(44);
+    expect(new Set(CLIPS.slugs).size).toBe(CLIPS.slugs.length);
     expect(clipUrl(CLIPS.slugs[0])).toBe(`${CLIPS.base}/${CLIPS.slugs[0]}.mp4`);
     expect(clipUrl('no-such-studio')).toBeNull();
     // The Timeline Editor's loop ships with the site rather than coming from the bucket.
+    expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
+  });
+
+  it('serves the clips listed under local in the manifest from the site, next to the Timeline Editor one', () => {
+    expect(clipUrl('smartagentsdr')).toBe('/guides/smartagentsdr/clip.mp4');
     expect(clipUrl('timeline-editor')).toBe('/timeline-demo/timeline-editor-preview.mp4');
   });
 
@@ -51,6 +57,18 @@ describe('studio clip previews', () => {
     window.matchMedia = vi.fn().mockImplementation((q) => ({ matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }));
     const t = tile(CLIPS.slugs[0]); startClip(t);
     expect(t.querySelector('video')).toBeNull();
+  });
+
+  it('keeps previews as stills when the visitor has data saver on', () => {
+    Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true });
+    try {
+      const t = tile(CLIPS.slugs[0]); startClip(t);
+      expect(t.querySelector('video')).toBeNull();
+    } finally {
+      delete navigator.connection;
+    }
+    const t2 = tile(CLIPS.slugs[0]); startClip(t2);
+    expect(t2.querySelector('video')).not.toBeNull();
   });
 
   it('the picker plays the selected tile and a hovered tile, and downloads nothing for the rest', () => {

@@ -78,7 +78,7 @@ Click Open in Motion Workbench, change the headline with the Edit agent, then cl
 
 ## What it is
 
-Motion Director is an AI film director for product and launch videos. You describe the film (and usually give your website address); the director captures your real web pages, proposes a storyboard built from motion shot recipes (title cards, product-page shots, camera moves, data shots, transitions, outros), builds an editable film, and lets you play it in the chat. You can then click Open in Motion Workbench to fine-tune the timeline, text, colors and music with an Edit agent, and export an MP4. It has two views on the same route family: the chat at #/motion-director and the editor (Motion Workbench) at #/motion-director/workbench. It is not listed in the side menu; you reach it by its address. It needs your own OpenAI key for the director AI and a plan that includes SmartVideo GO to start a film.
+Motion Director is an AI film director for product and launch videos. You describe the film (and usually give your website address); the director captures your real web pages, proposes a storyboard built from motion shot recipes (title cards, product-page shots, camera moves, data shots, transitions, outros), builds an editable film, and lets you play it in the chat. You can then click Open in Motion Workbench to fine-tune the timeline, text, colors and music with an Edit agent, and export an MP4. It has two views on the same route family: the chat at #/motion-director and the editor (Motion Workbench) at #/motion-director/workbench. It is in the AI Agents group of the side menu, and also opens by its address. It needs your own OpenAI key for the director AI and a plan that includes SmartVideo GO to start a film.
 
 **Best for:** Founders, marketers and agencies who want a polished launch or promo film made from their own website pages without building a timeline by hand, and who want to edit the result afterwards.
 
@@ -104,6 +104,13 @@ Motion Director is an AI film director for product and launch videos. You descri
 - Export video to MP4 in your browser with Fast draft (720p) and Without music options.
 - Undo and redo, Export JSON, Import and Reset to sample for projects.
 - Interface languages English, Chinese and Russian in the editor.
+- Example prompts under the box and a Recent Projects grid with Continue editing and saved films.
+- Film progress steps: Product, Capture, Storyboard, Animate, Beat sync, Frame QA, Deliver.
+- Storyboard card with Approve & build film, Revise, Stop and New film.
+- Finished film card: Render MP4, Fast draft, Render without music, Download MP4 and Design spec.
+- Edit agent panel: change the film by typing commands or asking the AI director.
+- Workbench library: Templates, My Motion Recipes, Media and Sound with search and Save to My Recipes.
+- Workbench timeline, live preview, Properties and Film theme tabs, and resizable panels.
 
 ## Modes
 
@@ -167,7 +174,7 @@ The attach button (label 'Attach image / video / audio') adds local files from y
 
 ### Use My Brand
 
-Connects your brand kit (business name, colors, logos, images and reference frames) through the shared personalization modal. A chip shows the Brand Kit company in use; clicking it clears it.
+The Brand Kit button at the top left (it reads 'Brand Kit - On' once a company is chosen) opens the shared personalization modal for your brand kit: business name, colors, logos, images and reference frames. A chip then shows the Brand Kit company in use (with Logo, Frames or Assets noted); clicking the chip clears it.
 
 **Why use it:** To make the film follow your brand colors and logo, especially if you have no site address.
 
@@ -204,6 +211,76 @@ The Workbench top bar also offers Undo, Redo, Export JSON (saves the project as 
 **You need:** A project JSON for Import.
 
 **Watch out:** Bad files show 'Import failed: not a valid project JSON'.
+
+### Example prompts and Recent Projects
+
+Before you start chatting, four one-click example prompts sit under the box (for example 'Make a launch film for https://your-product.com with the Ink Press template.'); clicking one fills the box. Below the chat is a Recent Projects grid with a New project tile (jumps to the box), a 'Continue editing' tile for the film currently loaded in the Workbench, and your saved film conversations (up to 7, each showing its message count and date, with a delete button).
+
+**Why use it:** Get an idea of what to type, and return to earlier films.
+
+**You need:** None.
+
+**Watch out:** The 'Continue editing' tile appears only after you have opened the Workbench once and it contains clips. Examples are suggestions only and are not sent until you press Generate.
+
+### Film progress steps
+
+Once the director starts, a row of seven steps stays pinned above the chat: Product, Capture, Storyboard, Animate, Beat sync, Frame QA and Deliver. Each box shows its state (Waiting, Working..., Done, Skipped or Problem) and a one-line detail. A list of what the director is doing is shown as it works, and the site logo and images it captured appear as small pictures labelled 'From <site>'.
+
+**Why use it:** See where the film is and what the director found on your site.
+
+**You need:** None, it appears after you send a request.
+
+**Watch out:** Steps only show after the first request. If your prompt has no site address, the capture step has nothing from a site to show.
+
+### Approve, revise, stop or start over
+
+The storyboard card ('MOTION DIRECTOR STORYBOARD' or 'INK PRESS STORYBOARD') lists each scene with a preview that plays on hover, and shows the scene count and length. Its buttons are 'Approve & build film' (shows 'Building...' while working) and 'Revise' to change it. During planning or building a red 'Stop' button halts the work. 'New film' clears the conversation. In the guided flow you can also use You decide, Use A / B / C (for the look options, shown with styleframes), and Choose shot cards... to open the Templates picker.
+
+**Why use it:** Stay in control before time is spent building, and recover from a wrong direction.
+
+**You need:** A storyboard to approve; revisions are typed in the chat box.
+
+**Watch out:** The film is only built after you approve. 'Work it out together' proposes a product check, a look and a shot plan that you confirm step by step.
+
+### Finished film card and render options
+
+The finished film appears as a 'FINAL FILM' card with a player, its size and frame rate. Buttons: 'Render MP4' (renders in your browser tab, shows 'Rendering... N%' with a Cancel button and a time left note), 'Fast draft' (the same film at two thirds size), and 'Render without music' (only if the film has music). When done, 'Download MP4' appears, a 'Design spec' link downloads the film's plan as a Markdown file, and a draft can be re-rendered at full size. A short audio check is shown after rendering. An estimate '~N min to render' is shown before you start.
+
+**Why use it:** Get a file straight from the chat without opening the editor.
+
+**You need:** A built film.
+
+**Watch out:** Keep the tab open while rendering; leaving the page asks 'The MP4 is still rendering and leaving will cancel it. Open the workbench anyway?'. On failure the button reads 'Render failed - retry'.
+
+### Edit agent commands
+
+In the Workbench the 'Edit agent' button in the top bar opens a left panel titled Motion Agent, with a box 'Tell the agent what to change' and a Send button. Simple commands are handled directly, such as 'make the text bigger', 'set the title to Hello', 'increase the duration to 8s', 'slow down by 0.5x', 'change the background to red', 'move the logo to the right', 'add a caption clip', 'render the MP4', 'open this in the Motion Workbench' and removing the music. Other requests are sent to the AI director to edit the film. Starting a film request here runs the same storyboard flow as the chat. Suggestion chips fill the box, and every turn is saved in the film's session.
+
+**Why use it:** Change the film by describing it instead of clicking through panels.
+
+**You need:** A typed instruction.
+
+**Watch out:** If the AI director cannot be reached it says so and shows the list of supported commands. Edits can be undone with Ctrl/Cmd+Z.
+
+### Workbench library: Templates, My Motion Recipes, Media, Sound
+
+The Workbench library has four pills: Templates (the shot cards, grouped, with category filters and a 'Search recipes...' box), My Motion Recipes, Media ('Search media...') and Sound ('Search sound...', BGM plus sound effects by category). On a shot card, click to use it in the chat, drag it onto the timeline, or press the plus 'Add to timeline'; the options menu offers 'Save to My Recipes' and 'Add to timeline'. Cards with several shot versions can be expanded, each version having Use and Add buttons. In My Motion Recipes the menu offers Rename and Delete. Media and Sound items preview on click and can be dragged to the timeline.
+
+**Why use it:** Add or swap shots, pictures and sounds after the film is built.
+
+**You need:** None.
+
+**Watch out:** My Motion Recipes shows 'No saved recipes yet - save a shot from Templates to pin it here.' until you save one; saved recipes live in this browser.
+
+### Workbench timeline, preview and Properties
+
+The Workbench has a live preview with a go-to-start button, Play / Pause (Space), timecode and a Loop checkbox; clicking a library item previews it alone. The multi-track timeline toolbar has Split (S), Duplicate (Ctrl/Cmd+D), Delete, + Track, Fit and a Zoom slider; track headers can be dragged to reorder, hidden or deleted, and clips can be dragged, trimmed from both ends and snapped. The right panel has two tabs: Properties (Content & style, Timing & speed with Start, Duration, Speed and In point, and Layer with Opacity, Scale, Offset X and Offset Y) and 'Film theme' (presets and a Replace colors palette editor with Save, Import and Export palette). A 'Back to chat' button returns to the chat, and the dividers between panels can be dragged. The language selector offers English, Chinese and Russian.
+
+**Why use it:** Precise manual editing of the generated film.
+
+**You need:** A selected clip for Properties.
+
+**Watch out:** Speed is a constant change (no curves). The Film theme tab only has presets when the film provides themes.
 
 ## How to use it
 
@@ -307,7 +384,7 @@ Paste the page's full web address into 'Describe your motion video', for example
 
 **Where is Motion Director in the menu?**
 
-It is not in the side menu. Open it at #/motion-director. The editor is at #/motion-director/workbench.
+It is in the AI Agents group of the side menu. Open it there or at #/motion-director. The editor is at #/motion-director/workbench.
 
 **Do I need an OpenAI key?**
 

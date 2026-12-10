@@ -75,6 +75,7 @@ import (
 	"github.com/warmbly/warmbly/internal/app/email"
 	"github.com/warmbly/warmbly/internal/app/emailsend"
 	emailverifyapp "github.com/warmbly/warmbly/internal/app/emailverify"
+	"github.com/warmbly/warmbly/internal/app/entitlement"
 	"github.com/warmbly/warmbly/internal/app/eventschemas"
 	"github.com/warmbly/warmbly/internal/app/feature"
 	"github.com/warmbly/warmbly/internal/app/fleet"
@@ -203,6 +204,13 @@ func main() {
 	// accepted by the realtime service.
 	insecureDefaultsInUse := checkSecrets()
 	checkPortalEdgeToken()
+	// SmartVideo paid access (local to this deployment, see UPSTREAM.md):
+	// required unless explicitly switched off in development.
+	entitlementMode, entitlementErr := entitlement.ModeFromEnv(os.Getenv("APP_ENV"))
+	if entitlementErr != nil {
+		log.Fatalf("Refusing to start: %v", entitlementErr)
+	}
+	var smartvideoGate *entitlement.Gate
 
 	var addr string
 	var ginMode string
@@ -567,6 +575,13 @@ func main() {
 				log.Fatal(err)
 			}
 		}
+		if entitlementMode == entitlement.ModeRequired {
+			maxAge, backgroundAge := entitlement.MaxAgesFromEnv()
+			smartvideoGate = entitlement.NewGate(entitlement.NewPGStore(primaryDB.Pool), maxAge, backgroundAge)
+			log.Printf("SmartVideo entitlement: required (interactive max age %s, background max age %s)", maxAge, backgroundAge)
+		} else {
+			log.Printf("WARNING: SmartVideo entitlement is OFF (SMARTVIDEO_ENTITLEMENT=off, development only)")
+		}
 		// Once, not per warmup tick: the pools are fixed rows, and their absence
 		// (a data-only restore, a manual delete) otherwise fails every tick quietly.
 		if n, perr := instancecheck.CountSeededWarmupPools(ctx, primaryDB.Pool); perr == nil && n != 2 {
@@ -828,6 +843,21 @@ func main() {
 		// Reader services (Crawl4AI, Jina Reader, DDGS) fetch pages a site turned
 		// a direct visit away from, for the lead finder and fetch_url.
 		webReader = webread.FromConfig(cfg.Lookup(ctx))
+		// userKeyCfg is what a user's own OpenAI key runs on: the public OpenAI
+		// endpoint, with the operator's model choice only when the operator is on
+		// OpenAI too (another vendor's model id means nothing to OpenAI).
+		userKeyModel := ""
+		if aiProviderName == "" || aiProviderName == "openai" {
+			userKeyModel = cfg.GetStringOptional(ctx, "AI_MODEL", "ai_model", "")
+		}
+		userKeyCfg := generation.ProviderConfig{
+			OpenAIModelTrial: firstNonEmptyStr(cfg.GetStringOptional(ctx, "AI_MODEL_TRIAL", "ai_model_trial", ""), userKeyModel),
+			OpenAIModelPaid:  firstNonEmptyStr(cfg.GetStringOptional(ctx, "AI_MODEL_PAID", "ai_model_paid", ""), userKeyModel),
+			Search:           aiSearch,
+		}
+		if aiProviderName != "" && aiProviderName != "openai" {
+			userKeyCfg.OpenAIModelTrial, userKeyCfg.OpenAIModelPaid = "", ""
+		}
 		if cfgAI, rerr := generation.Resolve(generation.ProviderSettings{
 			Provider:   aiProviderName,
 			APIKey:     aiKey,
@@ -865,6 +895,14 @@ func main() {
 		} else if aiProviderName == "anthropic" && aiKey != "" {
 			writingGenerator = generation.NewAnthropicClient(aiKey)
 		}
+		// Bring-your-own key: a request that carries the user's OpenAI key (the
+		// X-OpenAI-Key header, see middleware.UserAIKey) runs on that key; any
+		// other request keeps using the operator's provider, if there is one.
+		// The wrapper is never nil, so the AI features stay on even with no
+		// operator key, and ask the user for theirs instead.
+		baseAI, baseWriter := aiProvider, writingGenerator
+		aiProvider = generation.NewUserKeyProvider(baseAI, baseWriter, userKeyCfg)
+		writingGenerator = generation.NewUserKeyWriter(baseAI, baseWriter, userKeyCfg)
 		creditRepository = repository.NewCreditRepository(primaryDB)
 		savedCardChargeRepository := repository.NewSavedCardChargeRepository(primaryDB)
 		aiSettingsRepository = repository.NewAISettingsRepository(primaryDB)
@@ -1154,6 +1192,9 @@ func main() {
 		if authCfg.ClerkIssuer != "" {
 			authService.WireClerk(idtoken.NewClerkVerifier(authCfg.ClerkIssuer, authCfg.ClerkSecretKey, authCfg.ClerkAuthorizedParties...))
 		}
+		if smartvideoGate != nil {
+			authService.WireEntitlement(smartvideoGate)
+		}
 
 		// Federated identities keyed on (issuer, subject). Without this,
 		// external sign-in resolves accounts by email alone, which is only safe
@@ -1423,6 +1464,11 @@ func main() {
 		emailSyncStateRepository = repository.NewEmailSyncStateRepository(primaryDB)
 		emailService.WireSyncState(emailSyncStateRepository)
 		emailService.WireMailboxes(repository.NewMailboxRepository(primaryDB))
+		if g, ok := emailService.(interface{ WireEntitlement(email.MailboxGate) }); ok && smartvideoGate != nil {
+			g.WireEntitlement(smartvideoGate)
+		} else if smartvideoGate != nil {
+			log.Fatal("Refusing to start: the mailbox loader cannot take the SmartVideo entitlement gate")
+		}
 		// A folder excluded from sync has its already-stored mail dropped at
 		// the moment of the change, not a pass later.
 		emailService.WireUnibox(repository.NewUniboxRepository(primaryDB))
@@ -2296,6 +2342,13 @@ func main() {
 		// Local task dispatcher (TASKS_PROVIDER=local): the in-process poller
 		// that fires due tasks by id. Started here, once tasksService exists to
 		// handle them. Under gcloud this stays nil (the webhook drives dispatch).
+		if smartvideoGate != nil {
+			g, ok := tasksService.(interface{ SetEntitlement(tasks.MailboxGate) })
+			if !ok {
+				log.Fatal("Refusing to start: task dispatch cannot take the SmartVideo entitlement gate")
+			}
+			g.SetEntitlement(smartvideoGate)
+		}
 		if localTasks != nil {
 			go localTasks.Run(ctx, func(taskID string) error {
 				if xerr := tasksService.HandleTask(&proto.ProcessTask{TaskId: taskID}); xerr != nil {
@@ -2988,6 +3041,11 @@ func main() {
 	if fleetNodeService != nil {
 		m.NodeCredentials = fleetNodeService
 	}
+	if smartvideoGate != nil {
+		m.Entitlement = smartvideoGate
+	} else if entitlementMode == entitlement.ModeRequired {
+		log.Fatal("Refusing to start: SmartVideo entitlement is required but no gate was built")
+	}
 
 	oidcH := &middleware.OidcHandler{
 		ServiceAccount: serviceAccount,
@@ -3239,4 +3297,14 @@ func dangerZoneBilling(svc stripe.StripeService) dangerzone.BillingLookup {
 		return nil
 	}
 	return svc
+}
+
+// firstNonEmptyStr returns the first value that is not blank.
+func firstNonEmptyStr(vals ...string) string {
+	for _, v := range vals {
+		if strings.TrimSpace(v) != "" {
+			return v
+		}
+	}
+	return ""
 }

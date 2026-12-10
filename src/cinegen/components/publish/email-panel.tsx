@@ -70,15 +70,15 @@ export function EmailPanel() {
       <PanelHead title="Email your contacts" sub="Add your contacts and your video link to your MailerLite account, then send your campaign from there. We don't send the emails." />
 
       <section className="pub-step" data-testid="email-step-connect">
-        <div className="pub-step__title"><span className="pub-step__num">1</span> Connect MailerLite</div>
+        <div className="pub-step__title" data-help="publish email step connect"><span className="pub-step__num">1</span> Connect MailerLite</div>
         {conn === 'ok' ? (
-          <div className="pub-row"><span className="pub-pill pub-pill--ok" data-testid="email-connected">Connected</span><button type="button" className="pub-btn" onClick={disconnect}>Disconnect</button></div>
+          <div className="pub-row"><span className="pub-pill pub-pill--ok" data-testid="email-connected">Connected</span><button type="button" className="pub-btn" data-help="publish email disconnect" onClick={disconnect}>Disconnect</button></div>
         ) : (
           <>
             <div className="pub-row">
-              <input className="pub-input" type="password" autoComplete="off" placeholder="Paste your MailerLite API token" aria-label="MailerLite API token" data-testid="email-key" value={keyInput} onChange={(e) => setKeyInput(e.target.value)} style={{ maxWidth: 420 }} />
-              <button type="button" className="pub-btn pub-btn--primary" data-testid="email-connect" disabled={!keyInput.trim() || conn === 'checking'} onClick={() => void connect()}>{conn === 'checking' ? 'Checking…' : 'Connect'}</button>
-              {hasKey && conn === 'bad' && <button type="button" className="pub-btn" onClick={disconnect}>Remove saved token</button>}
+              <input className="pub-input" type="password" autoComplete="off" placeholder="Paste your MailerLite API token" aria-label="MailerLite API token" data-help="publish email token" data-testid="email-key" value={keyInput} onChange={(e) => setKeyInput(e.target.value)} style={{ maxWidth: 420 }} />
+              <button type="button" className="pub-btn pub-btn--primary" data-help="publish email connect" data-testid="email-connect" disabled={!keyInput.trim() || conn === 'checking'} onClick={() => void connect()}>{conn === 'checking' ? 'Checking…' : 'Connect'}</button>
+              {hasKey && conn === 'bad' && <button type="button" className="pub-btn" data-help="publish email remove token" onClick={disconnect}>Remove saved token</button>}
             </div>
             {conn === 'bad' && <p className="pub-error" role="alert" data-testid="email-conn-error">{connError}</p>}
             <p className="pub-hint">The token stays in this browser and is sent only when you press a button here. Get one in MailerLite under Integrations › API.</p>
@@ -88,32 +88,32 @@ export function EmailPanel() {
       </section>
 
       <section className="pub-step" data-testid="email-step-who">
-        <div className="pub-step__title"><span className="pub-step__num">2</span> Who should get it?</div>
-        <ChipRow label="Contacts to send" active={source} onPick={(id) => setSource(id as SourceFilter)} chips={CHIPS.map((c) => ({ ...c, count: counts[c.id] }))} />
+        <div className="pub-step__title" data-help="publish email step who"><span className="pub-step__num">2</span> Who should get it?</div>
+        <ChipRow help="publish email audience" label="Contacts to send" active={source} onPick={(id) => setSource(id as SourceFilter)} chips={CHIPS.map((c) => ({ ...c, count: counts[c.id] }))} />
         <p className="pub-hint" data-testid="email-audience">{audience.length} contact{audience.length === 1 ? '' : 's'} with an email address{data.contacts.length > audience.length && source === 'all' ? ` (${data.contacts.length - audience.length} without an email are left out)` : ''}. Manage the list in the Contacts section.</p>
       </section>
 
       <section className="pub-step" data-testid="email-step-link">
-        <div className="pub-step__title"><span className="pub-step__num">3</span> Which video link?</div>
+        <div className="pub-step__title" data-help="publish email step link"><span className="pub-step__num">3</span> Which video link?</div>
         <FilterField label="Video link">
-          <input className="pub-input" type="url" placeholder="https://…" aria-label="Video link" data-testid="email-link" value={link} onChange={(e) => { setLink(e.target.value); setTouched(true); }} />
+          <input className="pub-input" type="url" placeholder="https://…" aria-label="Video link" data-help="publish email link" data-testid="email-link" value={link} onChange={(e) => { setLink(e.target.value); setTouched(true); }} />
         </FilterField>
         {!live && <p className="pub-hint" data-testid="email-not-published">Your video is not published yet. Publish it in Share & Leads and its link fills in here, or paste any https link.</p>}
         {link && !cleanLink(link) && <p className="pub-warn">That link needs to start with https://</p>}
       </section>
 
       <section className="pub-step" data-testid="email-step-send">
-        <div className="pub-step__title"><span className="pub-step__num">4</span> Add them to MailerLite</div>
+        <div className="pub-step__title" data-help="publish email step send"><span className="pub-step__num">4</span> Add them to MailerLite</div>
         {groups.length > 0 && (
           <FilterField label="Add to group (optional)">
-            <select className="pub-input" aria-label="MailerLite group" value={groupId} onChange={(e) => setGroupId(e.target.value)} style={{ maxWidth: 420 }}>
+            <select className="pub-input" aria-label="MailerLite group" data-help="publish email group" value={groupId} onChange={(e) => setGroupId(e.target.value)} style={{ maxWidth: 420 }}>
               <option value="">No group</option>{groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
             </select>
           </FilterField>
         )}
         <p className="pub-summary" data-testid="email-summary">{rows.length} contact{rows.length === 1 ? '' : 's'} will be added to your MailerLite account{groupId ? ` in the “${groups.find((g) => g.id === groupId)?.name}” group` : ''}, each with the video link saved in a “video page url” field. No email is sent.</p>
         <div className="pub-row">
-          <button type="button" className="pub-btn pub-btn--primary" data-testid="email-send" disabled={!!block || sending} onClick={() => void send()}>{sending ? progress || 'Sending…' : 'Add to MailerLite'}</button>
+          <button type="button" className="pub-btn pub-btn--primary" data-help="publish email send" data-testid="email-send" disabled={!!block || sending} onClick={() => void send()}>{sending ? progress || 'Sending…' : 'Add to MailerLite'}</button>
           {block && <span className="pub-hint" data-testid="email-blocker">{BLOCK_TEXT[block]}</span>}
         </div>
         {result && <p className="pub-note" role="status" data-testid="email-result">{result}</p>}

@@ -35,35 +35,35 @@ export function ClipTransformSection({ clip, currentTime = 0, onUpdate }: { clip
       {ROWS.map((r) => (
         <div className="clip-properties-panel__row" key={r.key}>
           <span className="clip-properties-panel__label">{r.label}</span>
-          <input type="range" className="clip-properties-panel__slider" data-testid={`transform-${r.key}`} min={r.min} max={r.max} step={r.step} value={cur[r.key]} onChange={(e) => set({ [r.key]: parseFloat(e.target.value) })} />
+          <input data-help="edit transform slider" type="range" className="clip-properties-panel__slider" data-testid={`transform-${r.key}`} min={r.min} max={r.max} step={r.step} value={cur[r.key]} onChange={(e) => set({ [r.key]: parseFloat(e.target.value) })} />
           <span className="clip-properties-panel__value">{cur[r.key].toFixed(r.key === 'scale' ? 2 : 1)}{r.unit}</span>
         </div>
       ))}
       <div className="clip-properties-panel__row">
         <span className="clip-properties-panel__label">Fit</span>
-        <select className="clip-properties-panel__select" data-testid="transform-fit" value={tr.fit ?? 'contain'} onChange={(e) => commit({ ...tr, fit: e.target.value as 'contain' | 'cover' })}>
+        <select data-help="edit transform fit" className="clip-properties-panel__select" data-testid="transform-fit" value={tr.fit ?? 'contain'} onChange={(e) => commit({ ...tr, fit: e.target.value as 'contain' | 'cover' })}>
           <option value="contain">Contain (whole picture)</option>
           <option value="cover">Cover (fill frame)</option>
         </select>
       </div>
       <div className="clip-properties-panel__row">
         <button className="clip-properties-panel__toggle-btn" data-testid="transform-fill" title="Fill the bars with a blurred copy of the clip" onClick={() => commit({ ...tr, fill: tr.fill === undefined ? DEFAULT_BACKGROUND_FILL_STRENGTH : undefined })}>{tr.fill === undefined ? 'Background fill: off' : 'Background fill: on'}</button>
-        {tr.fill !== undefined && <input type="range" className="clip-properties-panel__slider" data-testid="transform-fill-strength" min={0} max={100} step={1} value={tr.fill} onChange={(e) => commit({ ...tr, fill: parseInt(e.target.value, 10) })} />}
+        {tr.fill !== undefined && <input data-help="edit transform fill strength" type="range" className="clip-properties-panel__slider" data-testid="transform-fill-strength" min={0} max={100} step={1} value={tr.fill} onChange={(e) => commit({ ...tr, fill: parseInt(e.target.value, 10) })} />}
       </div>
       {FLEX_CROP_EDGES.map((edge) => (
         <div className="clip-properties-panel__row" key={edge}>
           <span className="clip-properties-panel__label">Crop {edge}</span>
-          <input type="range" className="clip-properties-panel__slider" data-testid={`transform-crop-${edge}`} min={0} max={flexCropEdgeMax(tr.crop, edge)} step={0.005} value={readProp(clip, `crop${edge[0].toUpperCase()}${edge.slice(1)}`, t)} onChange={(e) => set({ [`crop${edge[0].toUpperCase()}${edge.slice(1)}`]: flexCropInsetPatch(tr.crop, edge, parseFloat(e.target.value)).crop?.[edge] ?? 0 } as never)} />
+          <input data-help="edit transform crop" type="range" className="clip-properties-panel__slider" data-testid={`transform-crop-${edge}`} min={0} max={flexCropEdgeMax(tr.crop, edge)} step={0.005} value={readProp(clip, `crop${edge[0].toUpperCase()}${edge.slice(1)}`, t)} onChange={(e) => set({ [`crop${edge[0].toUpperCase()}${edge.slice(1)}`]: flexCropInsetPatch(tr.crop, edge, parseFloat(e.target.value)).crop?.[edge] ?? 0 } as never)} />
           <span className="clip-properties-panel__value">{Math.round(readProp(clip, `crop${edge[0].toUpperCase()}${edge.slice(1)}`, t) * 100)}%</span>
         </div>
       ))}
       <div className="clip-properties-panel__row">
         <button className="clip-properties-panel__toggle-btn" data-testid="transform-key" title="Record the current values as a keyframe at the playhead" onClick={() => onUpdate(editProps(clip, cur, t, true))}>{atKey ? '◆ Update keyframe' : '◇ Add keyframe'}</button>
-        {keyed && <button className="clip-properties-panel__toggle-btn" onClick={() => { const c = { ...clip, ...u } as Clip; let anim = c.anim; for (const id of TR_IDS) anim = clearProp(anim, id); const base = { ...c, anim, transform: { ...(c.transform ?? IDENTITY_TRANSFORM), keys: undefined } } as Clip; onUpdate({ anim, transform: base.transform, ...editProps(base, cur, t, false) }); }}>Clear {keyCount} key{keyCount === 1 ? '' : 's'}</button>}
+        {keyed && <button data-help="edit transform clear keys" className="clip-properties-panel__toggle-btn" onClick={() => { const c = { ...clip, ...u } as Clip; let anim = c.anim; for (const id of TR_IDS) anim = clearProp(anim, id); const base = { ...c, anim, transform: { ...(c.transform ?? IDENTITY_TRANSFORM), keys: undefined } } as Clip; onUpdate({ anim, transform: base.transform, ...editProps(base, cur, t, false) }); }}>Clear {keyCount} key{keyCount === 1 ? '' : 's'}</button>}
       </div>
       <div className="clip-properties-panel__row">
         {tr.path?.length ? <span style={{ fontSize: 11, opacity: 0.75, flex: 1 }}>Tracked path: {tr.path.length} keys</span> : <span style={{ flex: 1 }} />}
-        {tr.path?.length ? <button className="clip-properties-panel__toggle-btn" onClick={() => commit({ ...tr, path: undefined, scale: 1 })}>Clear track</button> : null}
+        {tr.path?.length ? <button data-help="edit transform clear track" className="clip-properties-panel__toggle-btn" onClick={() => commit({ ...tr, path: undefined, scale: 1 })}>Clear track</button> : null}
         <button className="clip-properties-panel__toggle-btn" disabled={!hasTransform(clip.transform)} onClick={() => onUpdate({ transform: undefined })}>Reset</button>
       </div>
     </div>
