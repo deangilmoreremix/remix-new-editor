@@ -1609,6 +1609,8 @@ describe('DemoPersonalizeProvider asset import / durable upload', () => {
     imageProbe.loads.mockResolvedValue(false)
     let calls = 0
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      // The signed-in saved-businesses sync runs on mount; it is not one of the image batches this test counts.
+      if (String(_url).includes('/api/personalization/business-profiles')) return { ok: false, status: 401, json: async () => ({}) } as Response
       calls += 1
       if (calls > 1) return { ok: false, status: 503, json: async () => ({ error: 'Service unavailable' }) } as Response
       const urls: string[] = JSON.parse(String(init?.body)).urls
