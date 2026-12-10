@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global window, fetch */
 /**
  * Clips + posters for the "Made free in your browser" landing galleries (src/components/landing/sections/FreeStylesSection.jsx):
  * each Personalization design drawn over one sample clip, so the designs can be compared like for like.
