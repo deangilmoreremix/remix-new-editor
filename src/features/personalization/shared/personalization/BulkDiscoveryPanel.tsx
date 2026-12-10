@@ -255,6 +255,7 @@ export function BulkDiscoveryPanel({ results, clients, saveClient, colors, onCam
                   </div>
                 )}
                 {p.problems.length > 0 && <div data-testid="bulk-problems" style={{ fontSize: 10, color: colors.muted }}>Needs attention: {p.problems.join(' · ')}</div>}
+                <div data-testid="bulk-landing" style={{ fontSize: 10, color: colors.muted }}>Landing page: {p.landingPage.ready ? `can start with ${p.landingPage.includes.join(', ')}` : 'not enough published detail yet'}{p.landingPage.heldBack.length > 0 ? `. Held back until you confirm: ${p.landingPage.heldBack.join('; ')}` : ''}</div>
                 <div style={{ color: colors.muted, overflowWrap: 'anywhere' }}>
                   {[p.headline && `Headline: ${p.headline}`, p.cta && `CTA: ${p.cta}`, p.offer && `Offer: ${p.offer}`, p.phone && `Phone: ${p.phone}`].filter(Boolean).join(' · ') || 'Nothing sourced to propose yet.'}
                 </div>

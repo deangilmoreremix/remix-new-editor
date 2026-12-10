@@ -29,7 +29,17 @@ export interface BusinessPlanSummary {
   picks: PhotoPick[]
   /** What stops this business being ready, in plain words. Empty when nothing is missing. */
   problems: string[]
+  /** What a landing page for this business could start with. Nothing is created here. Quotes and hours are held back until someone confirms each one. */
+  landingPage: LandingPagePrep
   sources: string[]
+}
+
+export interface LandingPagePrep {
+  /** Enough published detail to start a draft page: a headline or offer, and a way to contact them. */
+  ready: boolean
+  includes: string[]
+  /** Published but not used until a person confirms it: customer quotes (permission) and opening hours (still current). */
+  heldBack: string[]
 }
 
 export interface PhotoPick { role: 'logo' | 'product' | 'service'; label: string; url: string; sourceUrl: string }
@@ -69,6 +79,16 @@ export function campaignExceptions(plans: readonly BusinessPlanSummary[]): Array
   return plans.filter((p) => p.problems.length > 0).map((p) => ({ name: p.name, website: p.website, problems: p.problems }))
 }
 
+function prepareLandingPage(profile: BeamBusinessProfile | null | undefined, plan: { offer?: string; phone?: string }, picks: readonly PhotoPick[]): LandingPagePrep {
+  // Only what the site published counts. Template headlines and call-to-action text are not facts about the business.
+  const hasProducts = (profile?.products ?? []).length > 0
+  const hasServices = (profile?.services ?? []).length > 0
+  const hasCtas = (profile?.ctas ?? []).length > 0
+  const includes = [plan.offer && 'offer', hasProducts && 'products', hasServices && 'services', hasCtas && 'call to action', plan.phone && 'phone', picks.some((p) => p.role === 'logo') && 'logo'].filter(Boolean) as string[]
+  const heldBack = [(profile?.testimonials ?? []).length > 0 && 'customer quotes (need permission)', (profile?.opening_hours ?? []).length > 0 && 'opening hours (need to be confirmed current)'].filter(Boolean) as string[]
+  return { ready: Boolean(plan.offer || hasProducts || hasServices) && Boolean(plan.phone || hasCtas), includes, heldBack }
+}
+
 const text = (items: readonly PlanItem[], id: string): PlanItem | undefined => items.find((i) => i.id === id && i.proposed)
 
 export function summarizeBusinessPlan(
@@ -89,8 +109,9 @@ export function summarizeBusinessPlan(
   const used = [pick('text.headline'), pick('text.support'), pick('cta.text'), pick('text.offer'), pick('cta.phone')].filter(Boolean) as PlanItem[]
   const picks = choosePhotos(profile, products, service ? services[0] : undefined)
   const plan = { headline: pick('text.headline')?.proposed, cta: pick('cta.text')?.proposed }
+  const landingPage = prepareLandingPage(profile, { offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed }, picks)
   return {
-    picks, problems: findProblems(profile, picks, plan, products.length > 0),
+    picks, landingPage, problems: findProblems(profile, picks, plan, products.length > 0),
     name: target.name, website: target.website, readiness: bulkReadiness(profile),
     headline: pick('text.headline')?.proposed, support: pick('text.support')?.proposed,
     cta: pick('cta.text')?.proposed, offer: pick('text.offer')?.proposed, phone: pick('cta.phone')?.proposed,
@@ -105,7 +126,7 @@ const cell = (v: unknown): string => {
 }
 
 export function plansToCsv(plans: readonly BusinessPlanSummary[]): string {
-  const head = ['business', 'website', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'problems', 'sources']
-  const rows = plans.map((p) => [p.name, p.website, `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, p.problems.join('; '), p.sources.join(' ')].map(cell).join(','))
+  const head = ['business', 'website', 'details_found', 'headline', 'supporting_line', 'call_to_action', 'offer', 'phone', 'product', 'service', 'products_with_photo', 'logo', 'problems', 'landing_page', 'sources']
+  const rows = plans.map((p) => [p.name, p.website, `${p.readiness.found}/${p.readiness.of}`, p.headline, p.support, p.cta, p.offer, p.phone, p.product, p.service, p.productsWithPhoto, p.picks.find((x) => x.role === 'logo')?.url, p.problems.join('; '), p.landingPage.ready ? `ready: ${p.landingPage.includes.join(', ')}` : 'not enough yet', p.sources.join(' ')].map(cell).join(','))
   return [head.join(','), ...rows].join('\r\n') + '\r\n'
 }

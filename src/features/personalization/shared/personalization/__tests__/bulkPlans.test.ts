@@ -58,3 +58,22 @@ describe('photo picks and exceptions', () => {
     expect(plansToCsv([a, b])).toMatch(/No logo found/)
   })
 })
+
+describe('landing page preparation', () => {
+  it('says what a page could start with, holds quotes and hours back, and creates nothing', () => {
+    const withExtras: BeamBusinessProfile = {
+      ...A,
+      testimonials: [{ text: 'Great tea', author: 'Sam', source_url: 'https://alpha.test/' }] as never,
+      opening_hours: [{ day: 'monday', open: '09:00', close: '17:00', source_url: 'https://alpha.test/' }] as never,
+    }
+    const a = summarizeBusinessPlan({ name: 'Alpha Tea', website: 'https://alpha.test' }, withExtras, roles)
+    expect(a.landingPage.ready).toBe(true)
+    expect(a.landingPage.includes).toEqual(expect.arrayContaining(['offer', 'products', 'call to action', 'phone']))
+    expect(a.landingPage.heldBack).toEqual(['customer quotes (need permission)', 'opening hours (need to be confirmed current)'])
+    expect(plansToCsv([a])).toContain('ready: ')
+  })
+  it('a business with nothing published is not ready and holds nothing back', () => {
+    const g = summarizeBusinessPlan({ name: 'Gamma', website: 'https://gamma.test' }, null, roles)
+    expect(g.landingPage).toEqual({ ready: false, includes: [], heldBack: [] })
+  })
+})
