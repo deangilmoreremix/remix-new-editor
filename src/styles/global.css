@@ -630,6 +630,13 @@ html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
     html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 104px; } /* after the 32px logo at left 64px */
 }
 
+/* SmartWarmupAI's own tab bar starts at the very corner; leave room for the Menu tab (desktop, full screen). */
+@media (min-width: 768px) {
+    html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) [data-swai-bar] {
+        padding-left: 40px !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .studio-focus-toggle { transition: none; }
 }

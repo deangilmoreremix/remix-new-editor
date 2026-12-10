@@ -161,6 +161,7 @@ export function SmartWarmupAIStudio() {
   window.addEventListener('sv:chrome-changed', fit); // full-screen studio mode hides or restores the top bar
 
   const bar = document.createElement('div');
+  bar.dataset.swaiBar = ''; // full-screen mode nudges this bar right so the Menu tab in the corner covers nothing (global.css)
   Object.assign(bar.style, { display: 'flex', gap: '4px', padding: '6px 10px', borderBottom: '1px solid rgba(128,128,128,.25)', background: 'rgba(128,128,128,.06)' });
   const mkTab = (label, key) => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.dataset.tab = key;
