@@ -134,6 +134,36 @@ export async function addContacts(client, pageId, contacts, { chunk = 200 } = {}
   return stored;
 }
 
+/**
+ * Give each contact's personal link its own cover picture. A contact row's `image` is what the page's player shows as its
+ * poster for that link (?c=<id>); the address bar can never supply it. Rows are keyed by the contact's own id, so saving
+ * again replaces the picture. Only the picture is stored (no name, no email), and only for the owner's own page.
+ * A row that cannot be saved (an id already used by someone else's page) is skipped and counted, never fatal.
+ * @param {Array<{id:string, image:string}>} rows
+ * @returns {Promise<{saved:number, skipped:number}>}
+ */
+export async function setContactPosters(client, pageId, rows, { chunk = 100 } = {}) {
+  const clean = [];
+  let skipped = 0;
+  for (const r of Array.isArray(rows) ? rows : []) {
+    const image = safeImageUrl(r?.image);
+    if (!CONTACT_ID_RE.test(String(r?.id || '')) || !image || !/^https:\/\//i.test(image)) { skipped += 1; continue; }
+    const fields = { image };
+    clean.push({ id: r.id, page_id: pageId, fields });
+  }
+  let saved = 0;
+  for (let i = 0; i < clean.length; i += chunk) {
+    const part = clean.slice(i, i + chunk);
+    const { error } = await client.from('landing_page_contacts').upsert(part, { onConflict: 'id' });
+    if (!error) { saved += part.length; continue; }
+    for (const row of part) {
+      const one = await client.from('landing_page_contacts').upsert(row, { onConflict: 'id' });
+      if (one.error) skipped += 1; else saved += 1;
+    }
+  }
+  return { saved, skipped };
+}
+
 export async function listContacts(client, pageId) {
   const { data, error } = await client.from('landing_page_contacts')
     .select('id, fields, external, created_at').eq('page_id', pageId).order('created_at', { ascending: true });

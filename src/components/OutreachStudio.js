@@ -3178,6 +3178,7 @@ export function OutreachStudio() {
         links: draft.campaign.links.map((l) => ({ ...l, pageLink: landingLink(url, l.link, contactOf(l), research.landingTokensFor(contactOf(l))) })),
       };
       persist();
+      await syncPagePosters();
       if (!quiet) { busy = ''; notice = 'Updated: every prospect’s link shows the new page.'; render(); }
       return true;
     } catch (err) { fail(err); return false; }
@@ -3187,6 +3188,21 @@ export function OutreachStudio() {
   // The link a contact is sent: their page on the chosen landing page design, else the player page.
   const linkOf = (l) => l.pageLink || l.link;
   const contactOf = (l) => draft.contacts.find((c) => c.id === l.contactId) || { email: l.email, company: l.company };
+  // Each prospect's link opens a page whose player shows THEIR thumbnail as its cover (the contact row's `image`; see setContactPosters).
+  // Quiet and best-effort: a failure leaves the page's shared cover in place.
+  async function syncPagePosters() {
+    const page = draft.campaign?.page;
+    if (!page?.id) return;
+    const rows = (draft.campaign.links || []).map((l) => {
+      const image = l.stillUrl && /^https:/i.test(l.stillUrl) ? l.stillUrl : (/^https:/i.test(l.thumbnailUrl || '') && !/\.gif(\?|$)/i.test(l.thumbnailUrl) ? l.thumbnailUrl : '');
+      return { id: String(l.contactId || ''), image };
+    }).filter((r) => r.image);
+    if (!rows.length) return;
+    try {
+      const { setContactPosters } = await import('../lib/landingPages/client.js');
+      await setContactPosters(await ownerClient(), page.id, rows);
+    } catch { /* the page keeps its shared cover */ }
+  }
   const emailOf = (l) => emailFor({ email: draft.email, fallbacks: draft.fallbacks, contact: contactOf(l), link: linkOf(l), thumbnailUrl: l.thumbnailUrl });
 
   let prospectFilter = 'all';
@@ -3281,6 +3297,7 @@ export function OutreachStudio() {
         }
       }
       persist();
+      await syncPagePosters();
       busy = ''; abort = null;
       notice = `Thumbnails ready: ${made.size} ${still ? 'image' : 'GIF'}${made.size === 1 ? '' : 's'} for ${links.length - failedThumbs.length} of ${links.length} contact${links.length === 1 ? '' : 's'}.${failedThumbs.length ? ` ${failedThumbs.length} could not be made: use Retry failed.` : ''}`;
       render();
