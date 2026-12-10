@@ -78,7 +78,7 @@ const LivePreview = forwardRef(function LivePreview({ project, snapshot, thumbna
         ? <img src={thumbnailUrl} alt={`${project.projectName} video thumbnail`} />
         : <div className="sv-video-placeholder">Video preview<br /><small>No thumbnail saved for this project yet</small></div>)}
       {state !== 'ready' && (
-        <button type="button" className="sv-preview-play" onClick={() => ensure().then((p) => p?.play())} aria-label={state === 'loading' ? 'Loading preview' : 'Play preview'} disabled={state === 'loading'}>
+        <button type="button" className="sv-preview-play" data-help="analytics preview play" onClick={() => ensure().then((p) => p?.play())} aria-label={state === 'loading' ? 'Loading preview' : 'Play preview'} disabled={state === 'loading'}>
           {state === 'loading' ? '…' : '▶'}
         </button>
       )}

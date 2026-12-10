@@ -38,7 +38,7 @@ describe('interest mapping', () => {
   });
   it('cleans notification preferences', () => {
     expect(cleanPreferences({ enabled_types: ['new_lead', 'hack'], in_app: 1, email: 1, digest_frequency: 'hourly', interest_threshold: '9999', quiet_hours: { start: '22:00', end: 'x' } }))
-      .toEqual({ enabled_types: ['new_lead'], in_app: true, email: true, digest_frequency: 'daily', interest_threshold: 500, quiet_hours: null, push: false, push_types: ['new_lead'] });
+      .toEqual({ enabled_types: ['new_lead'], in_app: true, email: true, digest_frequency: 'daily', interest_threshold: 500, hot_prospect_threshold: 100, quiet_hours: null, push: false, push_types: ['new_lead'] });
     expect(cleanPreferences({ ...DEFAULT_PREFERENCES, quiet_hours: { start: '22:00', end: '07:00' } }).quiet_hours).toEqual({ start: '22:00', end: '07:00' });
   });
 });
@@ -384,6 +384,29 @@ describe('Notifications preferences: per-type push and quiet hours', () => {
     expect(ups).toHaveLength(2);
     expect('push_types' in ups[1][2]).toBe(false);
     expect(panel.querySelector('[data-prefs-msg]').textContent).toMatch(/per-type push choices need a database update/i);
+  });
+  it('the Hot-prospect score is shown, saved, and kept within 20 to 1000', async () => {
+    expect(cleanPreferences({ enabled_types: [], hot_prospect_threshold: 5 }).hot_prospect_threshold).toBe(20);
+    expect(cleanPreferences({ enabled_types: [], hot_prospect_threshold: 99999 }).hot_prospect_threshold).toBe(1000);
+    expect(cleanPreferences({ enabled_types: [] }).hot_prospect_threshold).toBe(100);
+    const c = client({ prefs: { ...DEFAULT_PREFERENCES, hot_prospect_threshold: 150 } });
+    const { panel } = mount(notificationsTab, c, usable());
+    await tick(12);
+    expect(panel.querySelector('[name=hot-threshold]').value).toBe('150');
+    panel.querySelector('[name=hot-threshold]').value = '80';
+    await submit(panel);
+    expect(c.calls.find((x) => x[0] === 'upsert')[2]).toMatchObject({ hot_prospect_threshold: 80 });
+  });
+  it('retries without the Hot-prospect score when its column is missing, saves everything else, and says so', async () => {
+    const c = client({ prefs: { ...DEFAULT_PREFERENCES }, upsertError: (r) => ('hot_prospect_threshold' in r ? { code: 'PGRST204', message: "Could not find the 'hot_prospect_threshold' column of 'retarget_preferences' in the schema cache" } : null) });
+    const { panel } = mount(notificationsTab, c, usable());
+    await tick(12);
+    await submit(panel);
+    const ups = c.calls.filter((x) => x[0] === 'upsert');
+    expect(ups).toHaveLength(2);
+    expect('hot_prospect_threshold' in ups[1][2]).toBe(false);
+    expect(ups[1][2]).toHaveProperty('interest_threshold');
+    expect(panel.querySelector('[data-prefs-msg]').textContent).toMatch(/hot-prospect score needs a database update/i);
   });
   it('with In-app alerts off the Push boxes are disabled and the form says no push or e-mail will be sent', async () => {
     const { panel } = mount(notificationsTab, client({ prefs: { ...DEFAULT_PREFERENCES, push: true, in_app: true } }), usable());

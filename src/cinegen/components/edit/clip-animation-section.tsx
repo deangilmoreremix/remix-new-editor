@@ -72,7 +72,7 @@ export function ClipAnimationSection({ clip, currentTime = 0, onUpdate, onSeek }
       </div>
       {ANIM_PROPS.filter((p) => !p.id.startsWith('crop')).map((p) => row({ ...p, dflt: p.default }))}
       <details>
-        <summary style={{ fontSize: 11, cursor: 'pointer', margin: '4px 0' }}>Animated crop</summary>
+        <summary data-help="edit clip animated crop" style={{ fontSize: 11, cursor: 'pointer', margin: '4px 0' }}>Animated crop</summary>
         {ANIM_PROPS.filter((p) => p.id.startsWith('crop')).map((p) => row({ ...p, dflt: p.default }))}
       </details>
       {fxRows.map((r) => row(r))}
@@ -91,8 +91,8 @@ export function ClipAnimationSection({ clip, currentTime = 0, onUpdate, onSeek }
       {selKey && (
         <div className="clip-properties-panel__row" data-testid="key-actions">
           <span style={{ fontSize: 11, flex: 1 }}>Key {sel!.index + 1} at {selKey.t.toFixed(2)}s</span>
-          <button className="clip-properties-panel__toggle-btn" data-testid="curve-open" aria-expanded={curve} onClick={() => setCurve(!curve)}>Curve…</button>
-          <button className="clip-properties-panel__toggle-btn" data-testid="key-delete" onClick={() => { commitAnim(clip, removeKey(unifyLegacy(clip).anim ?? clip.anim, sel!.prop, sel!.index)); setSel(null); setCurve(false); }}>Delete key</button>
+          <button data-help="edit clip key curve" className="clip-properties-panel__toggle-btn" data-testid="curve-open" aria-expanded={curve} onClick={() => setCurve(!curve)}>Curve…</button>
+          <button data-help="edit clip key delete" className="clip-properties-panel__toggle-btn" data-testid="key-delete" onClick={() => { commitAnim(clip, removeKey(unifyLegacy(clip).anim ?? clip.anim, sel!.prop, sel!.index)); setSel(null); setCurve(false); }}>Delete key</button>
         </div>
       )}
       {selKey && curve && <CurveEditor ease={selKey.ease} onClose={() => setCurve(false)} onChange={(e) => commitAnim(latest.current, setKeyEase(unifyLegacy(latest.current).anim ?? latest.current.anim, sel!.prop, sel!.index, e))} />}

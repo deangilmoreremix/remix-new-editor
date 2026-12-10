@@ -10,7 +10,7 @@ interface CollapsiblePanelProps {
 export function CollapsiblePanel({ side, open, onToggle, children }: CollapsiblePanelProps) {
   return (
     <aside className={`dse-panel dse-panel--${side}`} aria-hidden={!open}>
-      <button
+      <button data-help="director collapse panel"
         type="button"
         className={`dse-notch dse-notch--${side}`}
         title="Collapse panel"

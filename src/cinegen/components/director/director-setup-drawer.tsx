@@ -39,7 +39,7 @@ export function DirectorSetupDrawer({ show, onChange }: DirectorSetupDrawerProps
         onChange={(resolution) => onChange({ ...show, resolution })}
       />
       <label className="dsetup-field--audio dtog" title="Include audio on generated clips">
-        <input
+        <input data-help="director generate audio"
           type="checkbox"
           checked={show.generateAudio}
           onChange={(event) => onChange({ ...show, generateAudio: event.target.checked })}
@@ -69,7 +69,7 @@ function Seg({
       <span className="director-tab__label">{label}</span>
       <div className="dgen-seg" role="group" aria-label={label}>
         {options.map((option) => (
-          <button
+          <button data-help="director setup option"
             key={option.id}
             type="button"
             className={`dgen-seg-btn${option.id === value ? ' dgen-seg-btn--on' : ''}`}

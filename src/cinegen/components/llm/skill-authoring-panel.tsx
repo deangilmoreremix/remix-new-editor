@@ -183,7 +183,7 @@ export function SkillAuthoringPanel({
           <div className="copilot__skill-author-draft-head">
             <span className="copilot__skill-author-draft-title">Draft ready: {draft.name}</span>
             {showSaveButton && onSave && (
-              <button type="button" className="copilot__btn copilot__btn--accent copilot__btn--sm" onClick={() => onSave(draft)}>
+              <button data-help="llm save skill draft" type="button" className="copilot__btn copilot__btn--accent copilot__btn--sm" onClick={() => onSave(draft)}>
                 Save skill
               </button>
             )}
@@ -195,7 +195,7 @@ export function SkillAuthoringPanel({
       {error && <div className="copilot__alert copilot__alert--error copilot__alert--inline">{error}</div>}
 
       <div className="copilot__skill-author-composer">
-        <textarea
+        <textarea data-help="llm skill assistant message"
           className="copilot__skill-author-input"
           value={input}
           onChange={(event) => setInput(event.target.value)}

@@ -21,7 +21,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { DEMO_LIBRARY_REGISTRY } from '@ohb/data/demoLibraryRegistry'
 import { countDemosByCategory, DEMO_CATEGORIES } from '../demoCategories'
 
@@ -381,6 +381,57 @@ describe('Demos tab — selection', () => {
     if (stillSelected) {
       expect(stillSelected.getAttribute('aria-pressed')).toBe('true')
     }
+  })
+
+  it('keeps the Selected and branding badges off the player so they cannot cover its controls', () => {
+    const demo = DEMO_LIBRARY_REGISTRY[0]
+    ctx.previewVideo = { url: demo.videoSrc, poster: demo.posterSrc, title: demo.title, kind: 'demo', demoId: demo.id }
+    const { container } = render(<StepChooseVideo />)
+    fireEvent.click(screen.getByRole('tab', { name: /AI Demos/i }))
+    const card = container.querySelector(`[data-demo-id="${demo.id}"]`) as HTMLElement
+    const selected = Array.from(card.querySelectorAll<HTMLElement>('span')).find((node) => /Selected/.test(node.textContent || ''))!
+    expect(selected).toBeTruthy()
+    expect(selected.style.position).not.toBe('absolute')
+    expect(card.querySelector('[data-branding]')).toBeTruthy()
+    expect((card.querySelector('[data-branding]') as HTMLElement).style.position).not.toBe('absolute')
+    // The corner play overlay is gone too: the viewer has its own play control.
+    expect(card.querySelector(`button[aria-label="Play ${demo.title}"]`)).toBeNull()
+  })
+
+  it('still shows "Still loading…" when the viewer was minimized before the clip loaded', () => {
+    vi.useFakeTimers()
+    try {
+      const demo = DEMO_LIBRARY_REGISTRY[0]
+      ctx.previewVideo = { url: demo.videoSrc, poster: demo.posterSrc, title: demo.title, kind: 'demo', demoId: demo.id }
+      const { container } = render(<StepChooseVideo />)
+      fireEvent.click(screen.getByRole('tab', { name: /AI Demos/i }))
+      const video = container.querySelector('video[data-testid="demo-player"]') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      // Minimizing moves the element out of the card (into the floating mini-player on <body>).
+      document.body.appendChild(video)
+      act(() => { vi.advanceTimersByTime(8500) })
+      expect(screen.getByText('Still loading…')).toBeTruthy()
+      video.remove()
+    } finally { vi.useRealTimers() }
+  })
+
+  it('still shows "Still loading…" after a failed load, Retry, then minimizing', () => {
+    vi.useFakeTimers()
+    try {
+      const demo = DEMO_LIBRARY_REGISTRY[0]
+      ctx.previewVideo = { url: demo.videoSrc, poster: demo.posterSrc, title: demo.title, kind: 'demo', demoId: demo.id }
+      const { container } = render(<StepChooseVideo />)
+      fireEvent.click(screen.getByRole('tab', { name: /AI Demos/i }))
+      const first = container.querySelector('video[data-testid="demo-player"]') as HTMLVideoElement
+      act(() => { first.dispatchEvent(new Event('error')) })
+      fireEvent.click(screen.getByTestId('demo-player-retry'))
+      const video = container.querySelector('video[data-testid="demo-player"]') as HTMLVideoElement
+      expect(video).toBeTruthy()
+      document.body.appendChild(video)
+      act(() => { vi.advanceTimersByTime(8500) })
+      expect(screen.getByText('Still loading…')).toBeTruthy()
+      video.remove()
+    } finally { vi.useRealTimers() }
   })
 
   it('records the picked demo by its stable source-qualified id', () => {

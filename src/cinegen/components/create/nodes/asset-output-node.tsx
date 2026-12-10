@@ -33,7 +33,7 @@ function AssetOutputNodeInner({ id, data, selected }: AssetOutputNodeProps) {
         {url ? 'Asset received' : 'Connect an image or video'}
       </div>
       <label className="cinegen-node__label">Output name</label>
-      <input
+      <input data-help="spaces node asset name"
         type="text"
         className="asset-output-node__name nodrag"
         value={name}
@@ -46,7 +46,7 @@ function AssetOutputNodeInner({ id, data, selected }: AssetOutputNodeProps) {
         <img src={url} alt={name} className="cinegen-node__thumbnail asset-output-node__preview" />
       )}
 
-      <button type="button" className="cinegen-node__send-btn nodrag">
+      <button data-help="spaces node send to edit" type="button" className="cinegen-node__send-btn nodrag">
         <span>→</span> Send to Edit
       </button>
     </BaseNode>

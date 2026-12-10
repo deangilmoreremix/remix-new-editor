@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest'
 
-vi.mock('../discoverAssets', () => ({ fetchPageWithFinalUrl: vi.fn(), fetchStylesheet: vi.fn(async () => null) }))
+vi.mock('../discoverAssets', () => ({ fetchPageWithFinalUrl: vi.fn(), fetchStylesheet: vi.fn(async () => null), fetchTextFile: vi.fn(async () => ({ status: 404, body: '' })) }))
 
 import { fetchPageWithFinalUrl, fetchStylesheet } from '../discoverAssets'
-import { pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
+import { extractContactFacts, looksLikeOffering, extractJsonLdFacts, pickSubpageLinks, extractPageFacts, inferTone, buildBrandProfile, crawlBrandSite, fontsFromCss, pickStylesheets } from '../brandKitCrawl'
 
 const HOME = `<html><head><title>Acme Plumbing | Austin</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400&family=Lora" rel="stylesheet">
@@ -144,5 +144,87 @@ describe('real-world cleanup', () => {
     const profile = await crawlBrandSite('https://shop.example/', Date.now() + 5000)
     expect(profile!.fonts).toEqual(['Brand Serif', 'Open Sans'])
     expect(fetchStylesheet).toHaveBeenCalledWith('https://shop.example/themes/site.css', expect.any(Number))
+  })
+})
+
+
+describe('extractJsonLdFacts', () => {
+  const ld = (o: unknown) => `<html><head><script type="application/ld+json">${JSON.stringify(o)}</script></head><body></body></html>`
+  it('reads offerings, reviews and organisation details from the site\'s own JSON-LD', () => {
+    const f = extractJsonLdFacts(ld({ '@graph': [
+      { '@type': 'Organization', name: 'Acme', telephone: '+1 512 555 0100', email: 'mailto:hi@acme.com', foundingDate: '2009-04-01',
+        address: { streetAddress: '1 Main St', addressLocality: 'Austin', addressRegion: 'TX' },
+        sameAs: ['https://www.instagram.com/acme', 'https://acme.com/blog', 'javascript:alert(1)'] },
+      { '@type': 'Service', name: 'Drain cleaning' },
+      { '@type': 'Product', name: 'Pipe kit', review: { '@type': 'Review', author: { name: 'Sam' }, reviewBody: 'They fixed our leak in under an hour and cleaned up after.' } },
+    ] }))
+    expect(f.offerings).toEqual(['Drain cleaning', 'Pipe kit'])
+    expect(f.testimonials[0]).toMatch(/fixed our leak.*— Sam/)
+    expect(f.org).toEqual({ socials: ['https://www.instagram.com/acme'], phone: '+1 512 555 0100', email: 'hi@acme.com', address: '1 Main St, Austin, TX', foundedYear: '2009' })
+  })
+  it('ignores invalid JSON-LD and business self-talk', () => {
+    expect(extractJsonLdFacts('<script type="application/ld+json">{nope</script>').offerings).toEqual([])
+    const f = extractJsonLdFacts(ld({ '@type': 'Review', reviewBody: 'We believe in doing the best job for every customer.' }))
+    expect(f.testimonials).toEqual([])
+  })
+  it('flows into the profile', () => {
+    const page = ld({ '@type': 'Organization', sameAs: ['https://x.com/acme'], telephone: '123' })
+    const profile = buildBrandProfile([extractPageFacts(page, 'https://acme.com/', 'home')])
+    expect(profile.org.socials).toEqual(['https://x.com/acme'])
+    expect(profile.org.phone).toBe('123')
+  })
+})
+
+describe('framework data images', () => {
+  it('reads images a Next.js page keeps in __NEXT_DATA__', () => {
+    const html = `<html><body><div id="__next"></div><script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { hero: { src: 'https://cdn.acme.com/hero-photo.jpg' } } })}</script></body></html>`
+    const facts = extractPageFacts(html, 'https://acme.com/', 'home')
+    expect(facts.images).toContain('https://cdn.acme.com/hero-photo.jpg')
+  })
+})
+
+describe('looksLikeOffering', () => {
+  it('keeps names of products and services', () => {
+    for (const ok of ['Drain cleaning', 'Water heater repair', 'Mailchimp Email and SMS Marketing Platform', 'Sourdough loaf', 'Wool Runners', 'Outdoor', 'Living room', 'Meerkat and Prairie Dog exhibit', 'Website design & hosting']) expect(looksLikeOffering(ok)).toBe(true)
+  })
+  it('drops cart and error messages, sentences, claims, questions and plan tiers', () => {
+    for (const bad of ['Added to Cart', 'Uh-Oh, Nothing To See Here!', 'The same core features are included with every package', 'A stable, well-run company is part of the deal, too',
+      'Risk-free, cancel anytime, no long-term lock-in', 'A big boost for bootstrappers & small businesses', 'Save 15% on the ultimate expert-assisted platform for growth',
+      'Standard', 'Premium', 'Why choose us?', 'Basecamp eliminates the Hassle Tax', 'I have pricing questions…', 'Here are your results', 'Work with a trusted industry leader', 'Customize plans & offers', 'Lookup Safety Recalls & Service Campaigns', 'Important Takata Airbag Recall Information', 'Guest Services', 'Parking lot', 'Main Gate', 'FAQs', 'Free shipping on all orders', 'Page not found', '']) expect(looksLikeOffering(bad), bad).toBe(false)
+  })
+  it('is applied to the profile', () => {
+    const page = { url: 'https://s.com/shop', kind: 'products' as const, title: '', headings: ['Wool Runners', 'Added to Cart', 'Standard'], quotes: [], text: '', images: [], fonts: [], styleLinks: [], ld: { offerings: ['Gift cards', 'Sign up for our newsletter'], testimonials: [], org: { socials: [], phone: '', email: '', address: '', foundedYear: '' } } }
+    expect(buildBrandProfile([page]).offerings).toEqual(['Gift cards', 'Wool Runners'])
+  })
+})
+
+describe('contact points and contact pages', () => {
+  it('reads a phone number from a ContactPoint inside an Organization', () => {
+    const html = `<script type="application/ld+json">${JSON.stringify({ '@type': 'Organization', name: 'Ikea', contactPoint: { '@type': 'ContactPoint', telephone: '+1 888-888-4532', email: 'mailto:help@ikea.com' } })}</script>`
+    const f = extractJsonLdFacts(html)
+    expect(f.org.phone).toBe('+1 888-888-4532')
+    expect(f.org.email).toBe('help@ikea.com')
+  })
+  it('follows a contact page link', () => {
+    const links = pickSubpageLinks('<a href="/contact-us">Contact</a><a href="/about">About</a>', 'https://acme.com/')
+    expect(links.map((l) => l.kind)).toEqual(expect.arrayContaining(['about', 'contact']))
+  })
+})
+
+describe('extractContactFacts', () => {
+  const html = `<footer><a href="tel:+1-512-555-0100">Call us</a><a href="mailto:Hello@acme.com?subject=Hi">Email</a>
+    <address>1 Main St, Austin, TX 78701</address></footer>`
+  it('reads phone, email and address from plain links and markup', () => {
+    expect(extractContactFacts(html, 'https://www.acme.com/')).toEqual({ phone: '+1-512-555-0100', email: 'hello@acme.com', address: '1 Main St, Austin, TX 78701' })
+  })
+  it('ignores other domains, no-reply and image-like addresses, and short phone numbers', () => {
+    const f = extractContactFacts('<a href="mailto:help@partner.com">x</a><a href="mailto:noreply@acme.com">y</a><a href="mailto:logo@2x.png">z</a><a href="tel:123">t</a>', 'https://acme.com/')
+    expect(f).toEqual({})
+  })
+  it('reads microdata and flows into the profile when the JSON-LD said nothing', () => {
+    const page = `<div itemprop="address"><span itemprop="streetAddress">9 Oak Ave</span><span itemprop="addressLocality">Dallas</span></div><span itemprop="telephone">214 555 0199</span>`
+    const profile = buildBrandProfile([extractPageFacts(page, 'https://oak.com/', 'home')])
+    expect(profile.org.phone).toBe('214 555 0199')
+    expect(profile.org.address).toBe('9 Oak Ave, Dallas')
   })
 })

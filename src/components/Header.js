@@ -5,6 +5,7 @@ import { initNotifications } from '../lib/notifications/index.js';
 import { createNotificationCenter } from './notifications/NotificationCenter.js';
 import { showToast } from '../lib/loading.js';
 import { supabase, rawClient, primeSupabaseIdentity, getSupabaseAccessToken, getClerkUserId } from '../lib/supabase.js';
+import { createChecklistChip } from './ChecklistChip.js';
 import { createSmartVidLogo } from './brand/SmartVidLogo.js';
 
 // App top bar: logo, credit balance, API key and account.
@@ -33,9 +34,12 @@ export function Header(navigate) {
     </div>
   `;
   logoContainer.onclick = () => navigate('apps');
+  logoContainer.setAttribute('data-tour', 'logo'); // guided tours (src/lib/tours)
   logoContainer.setAttribute('role', 'link');
   logoContainer.setAttribute('aria-label', 'All apps');
 
+  // The animated SmartVid logo comes first on the left (plays on load and again on hover); it opens the home page.
+  leftPart.appendChild(createSmartVidLogo({ href: '/', size: 28 }));
   leftPart.appendChild(logoContainer);
 
   const rightPart = document.createElement('div');
@@ -107,18 +111,27 @@ export function Header(navigate) {
     },
   });
   notifications.store.subscribe(({ total }) => bell.setCount(total));
+  // Replay the guided tour for the page you are on (src/lib/tours).
+  const tourBtn = document.createElement('button');
+  tourBtn.type = 'button';
+  tourBtn.className = 'grid h-8 w-8 place-items-center rounded-full border border-white/10 text-sm font-bold text-secondary hover:text-white hover:border-white/30 transition-colors';
+  tourBtn.textContent = '?';
+  tourBtn.title = 'Replay the guided tour for this page';
+  tourBtn.setAttribute('aria-label', 'Replay guided tour');
+  tourBtn.setAttribute('data-tour', 'replay');
+  tourBtn.onclick = () => window.dispatchEvent(new CustomEvent('tour:replay', { detail: {} }));
+
+  // "Get started 2/4": the first steps after onboarding (hidden when done or dismissed).
+  rightPart.appendChild(createChecklistChip(navigate).element);
+  rightPart.appendChild(tourBtn);
   rightPart.appendChild(bell.element);
   rightPart.appendChild(balanceChip);
   rightPart.appendChild(keyBtn);
 
   const headerAuthSlot = document.createElement('div');
   headerAuthSlot.className = 'flex items-center';
+  headerAuthSlot.setAttribute('data-tour', 'account'); // guided tours (src/lib/tours)
   rightPart.appendChild(headerAuthSlot);
-
-  // The animated SmartVid logo in the top-right corner (plays on load and again on hover); it opens the home page.
-  const brandLogo = createSmartVidLogo({ href: '/', size: 28 });
-  brandLogo.classList.add('ml-1');
-  rightPart.appendChild(brandLogo);
 
   navBar.appendChild(leftPart);
   navBar.appendChild(rightPart);

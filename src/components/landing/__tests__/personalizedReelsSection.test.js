@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PersonalizedReelsSection } from '../sections/PersonalizedReelsSection.jsx';
@@ -62,6 +62,87 @@ describe('Personalized reels landing section', () => {
     const cards = s.querySelectorAll('article[data-reel]');
     expect(s.querySelectorAll('article[data-reel] [data-sound-toggle]')).toHaveLength(cards.length);
     expect(s.querySelector('[data-sound-toggle]').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('the speaker works before the clip has loaded: it makes the video and plays it with sound', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const card = s.querySelector('article[data-reel]');
+    const button = card.querySelector('[data-sound-toggle]');
+    expect(card.querySelector('video')).toBeNull();
+    button.click();
+    const video = card.querySelector('video');
+    expect(video).not.toBeNull();
+    expect(video.muted).toBe(false);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    button.click();
+    expect(video.muted).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('only one card plays with sound: turning it on in a second card mutes the first', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const [first, second] = [...s.querySelectorAll('article[data-reel]')];
+    const [firstButton, secondButton] = [first, second].map((c) => c.querySelector('[data-sound-toggle]'));
+    firstButton.click();
+    secondButton.click();
+    expect(first.querySelector('video').muted).toBe(true);
+    expect(firstButton.getAttribute('aria-pressed')).toBe('false');
+    expect(second.querySelector('video').muted).toBe(false);
+    expect(secondButton.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('the speaker goes back to off when the browser refuses to start the clip', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('blocked'));
+    try {
+      const s = PersonalizedReelsSection();
+      document.body.appendChild(s);
+      const card = s.querySelector('article[data-reel]');
+      const button = card.querySelector('[data-sound-toggle]');
+      button.click();
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(card.querySelector('video').muted).toBe(true);
+      expect(button.getAttribute('aria-pressed')).toBe('false');
+      // The refused card no longer holds the sound, so the next card can take it.
+      const next = s.querySelectorAll('article[data-reel]')[1];
+      play.mockRestore();
+      next.querySelector('[data-sound-toggle]').click();
+      expect(next.querySelector('video').muted).toBe(false);
+    } finally {
+      play.mockRestore();
+    }
+  });
+
+  it('the speaker goes back to off when the clip fails to load', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const card = s.querySelector('article[data-reel]');
+    const button = card.querySelector('[data-sound-toggle]');
+    button.click();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    card.querySelector('video').dispatchEvent(new Event('error'));
+    expect(card.querySelector('video')).toBeNull();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    // A card whose clip failed has nothing to play, so the speaker stays off.
+    button.click();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('puts the feature chips in a closed dropdown on every card', () => {
+    const s = PersonalizedReelsSection();
+    document.body.appendChild(s);
+    const cards = [...s.querySelectorAll('article[data-reel]')];
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      const reel = REELS.find((r) => r.id === card.getAttribute('data-reel'));
+      const details = card.querySelector('details[data-reel-features]');
+      expect(details).toBeTruthy();
+      expect(details.open).toBe(false);
+      expect(details.querySelectorAll('ul li')).toHaveLength(reel.features.length);
+      expect(details.querySelector('summary').textContent).toContain(`${reel.features.length} features`);
+    }
   });
 
   it('switches to the industry reels and back', () => {

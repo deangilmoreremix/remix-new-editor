@@ -126,7 +126,7 @@ export function ExportTab() {
             <PersonalizedOutput renderRef={renderRef} busy={!!activeJob} hasClips={hasClips} />
         {/* [remix] OpenChatCut FCPXML export (Final Cut Pro / Premiere / DaVinci Resolve) */}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, alignItems: 'center' }}>
-          <button type="button" disabled={!hasClips} data-testid="export-fcpxml" onClick={() => {
+          <button type="button" disabled={!hasClips} data-help="export fcpxml" data-testid="export-fcpxml" onClick={() => {
             const xml = cinegenFcpxml(exportTimeline, state.assets, { title: activeTimeline.name });
             const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
             const a = document.createElement('a'); a.href = url; a.download = `${activeTimeline.name || 'timeline'}.fcpxml`; a.click();
@@ -137,7 +137,7 @@ export function ExportTab() {
 
         {/* [remix] sharing, social posting and leads live in the Publish tab (tab id `leads`) */}
         <p className="export-tab__hint" style={{ marginTop: 16 }}>
-          Publish an interactive version (forms, buttons), post to social networks and collect leads in the <button type="button" className="mini-btn" data-testid="export-to-leads" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Publish</button> tab. A plain MP4 can't hold a form, so add a QR end card there to send MP4 viewers to your published link.
+          Publish an interactive version (forms, buttons), post to social networks and collect leads in the <button type="button" className="mini-btn" data-help="export go to publish" data-testid="export-to-leads" onClick={() => dispatch({ type: 'SET_TAB', tab: 'leads' })}>Publish</button> tab. A plain MP4 can't hold a form, so add a QR end card there to send MP4 viewers to your published link.
         </p>
 
           </div>

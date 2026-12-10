@@ -73,7 +73,7 @@ function CompositionPlanNodeInner({ id, data, selected }: CompositionPlanNodePro
       <div className="comp-plan-node__globals">
         <div className="comp-plan-node__field">
           <label className="comp-plan-node__label">Global Styles</label>
-          <input
+          <input data-help="spaces node plan global styles"
             type="text"
             className="comp-plan-node__input nodrag"
             placeholder="orchestral, cinematic, epic..."
@@ -83,7 +83,7 @@ function CompositionPlanNodeInner({ id, data, selected }: CompositionPlanNodePro
         </div>
         <div className="comp-plan-node__field">
           <label className="comp-plan-node__label">Exclude Styles</label>
-          <input
+          <input data-help="spaces node plan avoid styles"
             type="text"
             className="comp-plan-node__input nodrag"
             placeholder="electronic, pop..."
@@ -98,7 +98,7 @@ function CompositionPlanNodeInner({ id, data, selected }: CompositionPlanNodePro
           <div key={i} className="comp-plan-node__section">
             <div className="comp-plan-node__section-header">
               <span className="comp-plan-node__section-index">{String(i + 1).padStart(2, '0')}</span>
-              <input
+              <input data-help="spaces node plan section name"
                 type="text"
                 className="comp-plan-node__name-input nodrag"
                 value={section.name}
@@ -106,7 +106,7 @@ function CompositionPlanNodeInner({ id, data, selected }: CompositionPlanNodePro
                 placeholder="Section name"
               />
               <div className="comp-plan-node__section-controls">
-                <select
+                <select data-help="spaces node plan section length"
                   className="comp-plan-node__duration nodrag nowheel"
                   value={section.durationMs}
                   onChange={(e) => updateSection(i, { durationMs: Number(e.target.value) })}
@@ -116,7 +116,7 @@ function CompositionPlanNodeInner({ id, data, selected }: CompositionPlanNodePro
                   ))}
                 </select>
                 {sections.length > 1 && (
-                  <button
+                  <button data-help="spaces node plan remove section"
                     type="button"
                     className="comp-plan-node__remove-btn nodrag"
                     onClick={() => removeSection(i)}
@@ -126,14 +126,14 @@ function CompositionPlanNodeInner({ id, data, selected }: CompositionPlanNodePro
                 )}
               </div>
             </div>
-            <input
+            <input data-help="spaces node plan section styles"
               type="text"
               className="comp-plan-node__input nodrag"
               placeholder="Styles: quiet, mysterious..."
               value={section.positiveStyles}
               onChange={(e) => updateSection(i, { positiveStyles: e.target.value })}
             />
-            <textarea
+            <textarea data-help="spaces node plan lyrics"
               className="comp-plan-node__textarea nodrag nowheel"
               rows={2}
               placeholder="Lyrics (empty for instrumental)..."
@@ -143,7 +143,7 @@ function CompositionPlanNodeInner({ id, data, selected }: CompositionPlanNodePro
           </div>
         ))}
       </div>
-      <button
+      <button data-help="spaces node plan add section"
         type="button"
         className="comp-plan-node__add-btn nodrag"
         onClick={addSection}

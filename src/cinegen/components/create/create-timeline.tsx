@@ -409,7 +409,7 @@ export function CreateTimeline({ open, onToggle, previewMode, onPreviewModeChang
   return (
     <div className={`create-timeline ${open ? 'create-timeline--open' : ''}`}>
       <div className="create-timeline__nubs">
-        <button className="create-timeline__toggle" onClick={onToggle}>
+        <button data-help="spaces timeline toggle" className="create-timeline__toggle" onClick={onToggle}>
           <svg
             width="14"
             height="14"
@@ -427,7 +427,7 @@ export function CreateTimeline({ open, onToggle, previewMode, onPreviewModeChang
           )}
         </button>
         {open && previewMode === 'minimized' && (
-          <button
+          <button data-help="spaces timeline preview"
             className="create-timeline__preview-nub"
             onClick={() => onPreviewModeChange('pip')}
           >
@@ -458,7 +458,7 @@ export function CreateTimeline({ open, onToggle, previewMode, onPreviewModeChang
               {formatTimecode(currentTime)} / {formatTimecode(timelineDuration)}
             </span>
             <div className="create-timeline__toolbar-controls">
-              <button
+              <button data-help="spaces timeline skip start"
                 type="button"
                 className="create-timeline__skip-btn"
                 onClick={handleSkipToStart}
@@ -486,7 +486,7 @@ export function CreateTimeline({ open, onToggle, previewMode, onPreviewModeChang
                   </svg>
                 )}
               </button>
-              <button
+              <button data-help="spaces timeline skip end"
                 type="button"
                 className="create-timeline__skip-btn"
                 onClick={handleSkipToEnd}
@@ -499,7 +499,7 @@ export function CreateTimeline({ open, onToggle, previewMode, onPreviewModeChang
               </button>
             </div>
             <div className="create-timeline__tool-controls">
-              <button
+              <button data-help="spaces timeline select tool"
                 type="button"
                 className={`create-timeline__tool-btn ${activeTool === 'select' ? 'create-timeline__tool-btn--active' : ''}`}
                 onClick={() => setActiveTool('select')}
@@ -514,7 +514,7 @@ export function CreateTimeline({ open, onToggle, previewMode, onPreviewModeChang
                   <path d="m23.3662 8.6343a2.1333 2.1333 0 0 0 -2.293-.49l-18.6855 7.1179a2.1559 2.1559 0 0 0 .1484 4.08l7.7061 2.312a.1551.1551 0 0 1 .1045.104l2.3115 7.7061a2.129 2.129 0 0 0 1.9863 1.5346 2.1654 2.1654 0 0 0 2.0938-1.3867l7.1181-18.686a2.13 2.13 0 0 0 -.4902-2.2919z" />
                 </svg>
               </button>
-              <button
+              <button data-help="spaces timeline blade tool"
                 type="button"
                 className={`create-timeline__tool-btn ${activeTool === 'blade' ? 'create-timeline__tool-btn--active' : ''}`}
                 onClick={() => setActiveTool('blade')}
