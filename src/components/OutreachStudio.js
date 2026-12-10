@@ -2916,9 +2916,10 @@ export function OutreachStudio() {
     import('../lib/outreach/thumbnail.js').then((T) => T.templateBridge()).then((B) => {
       const names = Object.fromEntries(B.outreachTemplates().map((t) => [t.id, t.name]));
       const group = (id) => links.filter((l) => l.thumbVariant === id);
-      const stat = (id) => { const g = group(id); return { id: `${id}: ${names[g[0]?.thumbLook] || 'Classic'}`, sent: g.length, clicks: g.filter((l) => (stats[l.contactId]?.views || 0) > 0).length }; };
+      const stat = (id) => { const g = group(id); const n = (f) => g.filter((l) => (stats[l.contactId]?.[f] || 0) > 0).length; return { id: `${id}: ${names[g[0]?.thumbLook] || 'Classic'}`, sent: g.length, clicks: n('views'), played: n('plays'), buttonClicks: n('ctaClicks'), leads: n('leads') }; };
       const rep = B.reportAb([stat('A'), stat('B')]);
       rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-sm text-white/80', `${v.id}: ${v.sent} prospect${v.sent === 1 ? '' : 's'}, ${v.clicks} opened their page${v.rate === null ? '' : ` (${Math.round(v.rate * 100)}%${v.low === null ? '' : `, range ${Math.round(v.low * 100)}-${Math.round(v.high * 100)}%`})`}`)));
+      rep.variants.forEach((v) => card_el.appendChild(el('p', 'text-[11px] text-white/60', `${v.id}: ${v.played ?? 0} played the video, ${v.buttonClicks ?? 0} clicked the button, ${v.leads ?? 0} left details (out of ${v.sent}).`)));
       card_el.appendChild(el('p', 'text-[11px] text-white/50', `${rep.note} A page open can also come from a link preview, so treat small differences with care.`));
     }).catch(() => {});
     box.appendChild(card_el);
@@ -3261,11 +3262,11 @@ export function OutreachStudio() {
         extras.settings = { ...extras.settings, template: look };
         const site = extras.image || T.thumbBackground(settings, siteShotFor(c));
         const logo = T.thumbLogo(settings, logoFor(c));
-        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.company].join('~')}` : ''}`;
+        const key = `${T.thumbnailKey(text, site, logo)}|${extras.settings.bannerColor}|${extras.settings.textColor}${extras.settings.template ? `|${extras.settings.template}|${[c.firstName, c.lastName, c.company, research.landingTokensFor(c).industry, research.landingTokensFor(c).city].join('~')}` : ''}`;
         if (!made.has(key)) {
           setBusy(`Making ${still ? 'thumbnails' : 'GIF thumbnails'} ${i + 1} of ${links.length}…`);
           // A GIF also gets its first frame as a still, for Outlook on Windows (which shows only that frame).
-          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, contact: c });
+          const set = await T.renderThumbnailSet({ frames, siteUrl: site, logoUrl: logo, text, settings: extras.settings, seconds: duration, signal, contact: { ...c, ...research.landingTokensFor(c) } });
           const stamp = `${Date.now().toString(36)}-${(globalThis.crypto?.randomUUID?.() || String(Math.random()).slice(2)).replace(/-/g, "").slice(0, 16)}`; // random: a public thumbnail address must not be guessable
           const mainUrl = await uploadWithRetry(new File([set.main], `thumb-${stamp}.${still ? 'jpg' : 'gif'}`, { type: set.main.type }));
           const stillUrl = set.still ? await uploadWithRetry(new File([set.still], `thumb-${stamp}-still.jpg`, { type: 'image/jpeg' })) : mainUrl;

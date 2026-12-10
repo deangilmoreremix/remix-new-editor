@@ -42,6 +42,9 @@ The same project is previewed, edited (Layers tab) and exported, so preview and 
 - **Pictures in the designer**: frame shape (square, rounded, circle), drop shadow, border, and brightness, contrast, saturation and blur sliders, all drawn by the same renderer for preview and export.
 - **Export history**: the last 50 GIF and still downloads are listed by size and time in this browser's IndexedDB (metadata only, memory fallback); it is per browser, not a server record.
 - **Email and landing page**: the copied linked picture now has per-contact alt text, and updating a landing page refreshes its cover picture when a new still exists.
+- **Saved designs**: name and save a design in this browser, reopen earlier versions (up to 10 revisions per name, 30 in all). Per browser, not shared across devices.
+- **Lead Finder and research data**: saved Lead Finder prospects are already importable in the Outreach contact step; each contact's website, logo, and approved industry and city now feed the template (a missing value leaves that element out).
+- **Look comparison**: per look, how many opened their page, played the video, clicked the button and left details, with the sample size. Counts only.
 - Reused, not rebuilt: the Canvas renderer, `gifenc` worker encoder, `tokenSchema` resolver, the MediaPipe cutout tool, `zipStore`, the email/ShareModal builders, landing pages and per-contact engagement stats.
 
 ## Measured in real Chromium (headless, this container)
@@ -71,7 +74,9 @@ Production build (`vite build`) passes. The wider test run has two failures that
 
 ## Known limits
 
-- Firefox, Safari, Edge and mobile devices were not tested. Chromium only.
+- Firefox, Safari, Edge and mobile devices were not tested. Chromium only. A phone-width layout check against the real stylesheet was not run.
+- OPFS, WebCodecs and OpenCV.js were not added: canvas, `requestVideoFrameCallback`-free seeking and MediaPipe cover the need, and the spec says to use them only where required.
+- Saved designs and export history live in this browser only; there is no server-side thumbnail library, which would need a new table and storage policy.
 - The landing page keeps one shared poster; each prospect's thumbnail is used in the email, share and download paths, not as that prospect's landing-page poster.
 - `video-events` accepts only a fixed list of fields, so the thumbnail look is not sent with page events. The A/B comparison joins each prospect's look to that prospect's recorded views instead.
 - Direct thumbnail publishing exists only where the existing integration supports it (YouTube thumbnail, Instagram video cover); others are download and manual.

@@ -15,7 +15,7 @@ export function assignVariant(campaignId: string, contactKey: string, variants: 
   return hash32(`${campaignId}\u0000${contactKey}`) % variants
 }
 
-export interface VariantStats { id: string; sent: number; clicks: number }
+export interface VariantStats { id: string; sent: number; clicks: number; played?: number; buttonClicks?: number; leads?: number }
 export interface VariantResult extends VariantStats { rate: number | null; low: number | null; high: number | null }
 export interface AbReport { variants: VariantResult[]; verdict: 'not-enough-data' | 'no-clear-difference' | 'difference-observed'; note: string }
 

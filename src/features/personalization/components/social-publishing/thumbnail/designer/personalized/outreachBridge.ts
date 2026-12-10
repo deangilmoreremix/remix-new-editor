@@ -9,7 +9,7 @@ import { animationFrames, compileThumbnail, type Compiled } from './compile'
 import { domainOf, type ThumbData } from './data'
 import { getTemplate, TEMPLATES } from './templates'
 
-export interface OutreachContact { firstName?: string; lastName?: string; company?: string; website?: string; jobTitle?: string }
+export interface OutreachContact { firstName?: string; lastName?: string; company?: string; website?: string; jobTitle?: string; industry?: string; city?: string }
 export interface OutreachDraw {
   templateId: string
   contact: OutreachContact
@@ -37,7 +37,7 @@ export function outreachData(i: OutreachDraw): ThumbData {
   const website = (i.contact.website || '').trim()
   return {
     firstName: first, lastName: last, fullName: [first, last].filter(Boolean).join(' '), businessName: (i.contact.company || '').trim(),
-    website, domain: domainOf(website), industry: '', location: '', headline: '', subtitle: '', greeting: '', offer: '', cta: '', landingUrl: '', durationSeconds: i.durationSeconds ?? null,
+    website, domain: domainOf(website), industry: (i.contact.industry || '').trim(), location: (i.contact.city || '').trim(), headline: '', subtitle: '', greeting: '', offer: '', cta: '', landingUrl: '', durationSeconds: i.durationSeconds ?? null,
     brandColor: /^#[0-9a-f]{6}$/i.test(i.brandColor || '') ? (i.brandColor as string) : '', accentColor: '', brandFont: '',
     logoUrl: i.logo ? KEYS.logo : '', screenshotUrl: i.site ? KEYS.site : '', presenterUrl: i.frame ? KEYS.frame : '', contactPhotoUrl: '',
     photoUrls: [], productUrls: [], serviceUrls: [], beforeUrl: '', afterUrl: '', qrUrl: '', isSample: false, custom: {},
