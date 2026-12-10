@@ -7,7 +7,7 @@ import { renderProject } from './render';
 import { fileToDataUrl, loadImage, naturalSize } from './designerAssets';
 import { chip, inputStyle } from './designerUi';
 import {
-  CATEGORIES, SAMPLE_DATA, compileThumbnail, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
+  CATEGORIES, SAMPLE_DATA, applyBrandFont, compileThumbnail, loadBrandFont, makeQrDataUrl, recommendTemplates, searchTemplates, type Category, type ThumbData, type ThumbTemplate,
 } from './personalized';
 
 type PicKey = 'logoUrl' | 'screenshotUrl' | 'presenterUrl' | 'contactPhotoUrl' | 'photo';
@@ -42,7 +42,19 @@ function Preview({ tpl, data, width, height, measure, sizes }: { tpl: ThumbTempl
 }
 
 export default function PersonalizePanel({ width, height, measure, initialData, onApply }: PersonalizePanelProps) {
-  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '' });
+  const [form, setForm] = useState({ firstName: initialData?.firstName ?? '', businessName: initialData?.businessName ?? '', website: initialData?.website ?? '', industry: initialData?.industry ?? '', offer: initialData?.offer ?? '', cta: initialData?.cta ?? '', brandColor: initialData?.brandColor ?? '', landingUrl: '' });
+  const [qr, setQr] = useState('');
+  const [fontFamily, setFontFamily] = useState('');
+  useEffect(() => {
+    let live = true;
+    if (!form.landingUrl.trim()) { setQr(''); return undefined; }
+    void makeQrDataUrl(form.landingUrl).then((u) => { if (live) setQr(u ?? ''); }).catch(() => { if (live) setQr(''); });
+    return () => { live = false; };
+  }, [form.landingUrl]);
+  const uploadFont = async (file: File) => {
+    setError(null);
+    try { setFontFamily(await loadBrandFont(file)); } catch (e) { setError(e instanceof Error ? e.message : 'That font could not be loaded.'); }
+  };
   const [pics, setPics] = useState<Partial<Record<PicKey, Pic>>>({});
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | 'All'>('All');
@@ -60,10 +72,10 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
       ...base, firstName: form.firstName.trim(), fullName: form.firstName.trim(), businessName: form.businessName.trim(), website: form.website.trim(), domain,
       industry: form.industry.trim(), offer: form.offer.trim(), cta: form.cta.trim(), brandColor: hex,
       logoUrl: pics.logoUrl?.src ?? '', screenshotUrl: pics.screenshotUrl?.src ?? '', presenterUrl: pics.presenterUrl?.src ?? '', contactPhotoUrl: pics.contactPhotoUrl?.src ?? '',
-      photoUrls: pics.photo ? [pics.photo.src] : [],
+      photoUrls: pics.photo ? [pics.photo.src] : [], qrUrl: qr,
     };
-  }, [form, pics]);
-  const sizes = useMemo(() => Object.fromEntries(Object.values(pics).filter(Boolean).map((p) => [p!.src, { w: p!.w, h: p!.h }])), [pics]);
+  }, [form, pics, qr]);
+  const sizes = useMemo(() => ({ ...Object.fromEntries(Object.values(pics).filter(Boolean).map((p) => [p!.src, { w: p!.w, h: p!.h }])), ...(qr ? { [qr]: { w: 480, h: 480 } } : {}) }), [pics, qr]);
 
   const list = useMemo(() => searchTemplates(query, { category }), [query, category]);
   const suggestions = useMemo(() => recommendTemplates(data, { aspect: width / height > 1.2 ? 'wide' : width / height < 0.8 ? 'tall' : 'square', channel: 'email' }, 4), [data, width, height]);
@@ -82,7 +94,7 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
   const apply = (tpl: ThumbTemplate) => {
     if (!form.firstName.trim() && !form.businessName.trim()) { setNotice('Add a first name or business name to personalize this. Without them the thumbnail keeps a general wording.'); } else setNotice(null);
     const c = compileThumbnail(tpl, { ...data, isSample: false }, { width, height, measure, assetSizes: sizes });
-    onApply(c.project, { template: tpl, missing: c.missing, data: { ...data, isSample: false }, sizes });
+    onApply(applyBrandFont(c.project, fontFamily), { template: tpl, missing: c.missing, data: { ...data, isSample: false }, sizes });
     setApplied(`${tpl.name} applied.${c.missing.length ? ` Not on it yet: ${c.missing.map((m) => (m === 'screenshot' ? 'website screenshot' : m === 'contact' ? 'contact photo' : m)).join(', ')} (upload one above and apply again).` : ''}`);
   };
 
@@ -109,12 +121,17 @@ export default function PersonalizePanel({ width, height, measure, initialData, 
         {field('Industry', 'industry', 'e.g. dental, restaurant')}
         {field('Offer', 'offer', 'e.g. Free first consult')}
         {field('Call to action', 'cta', 'e.g. Watch your video')}
+        {field('Landing page link (makes a QR code)', 'landingUrl', 'https://…')}
         <label className="block text-[10px] text-white/50">Brand colour
           <input type="color" value={/^#[0-9a-f]{6}$/i.test(form.brandColor) ? form.brandColor : '#2563eb'} onChange={(e) => setForm((f) => ({ ...f, brandColor: e.target.value }))} aria-label="Brand colour" className="mt-0.5 h-7 w-full rounded-lg" />
         </label>
         {form.brandColor && <button type="button" onClick={() => setForm((f) => ({ ...f, brandColor: '' }))} className="self-end rounded-lg px-2 py-1.5 text-[10px] text-white/60 hover:bg-white/10">Use each template&rsquo;s own colours</button>}
       </div>
       <div className="flex flex-wrap gap-1.5">
+        <label className="flex cursor-pointer items-center gap-1.5 self-end rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${fontFamily ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
+          <Upload size={11} />{fontFamily ? 'Brand font ✓' : 'Brand font'}
+          <input type="file" accept=".woff,.woff2,.ttf,.otf" className="sr-only" aria-label="Upload brand font" onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadFont(file); e.target.value = ''; }} />
+        </label>
         {PIC_FIELDS.map((f) => (
           <label key={f.key} className="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[10px] text-white/70 hover:bg-white/10 focus-within:ring-2 focus-within:ring-[#d9ff00]" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pics[f.key] ? 'rgba(217,255,0,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
             <Upload size={11} />{pics[f.key] ? `${f.label} ✓` : f.label}

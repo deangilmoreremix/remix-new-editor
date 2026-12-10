@@ -23,6 +23,7 @@ import PersonalizePanel from './PersonalizePanel';
 import QualityPanel from './QualityPanel';
 import ExportPanel from './ExportPanel';
 import VideoFramesPanel from './VideoFramesPanel';
+import PlayButtonPanel from './PlayButtonPanel';
 import { compileThumbnail, sameShape, scaleProject, type ThumbData, type ThumbTemplate } from './personalized';
 import type { ThumbData } from './personalized';
 import ThumbnailPlatformPreview from '../ThumbnailPlatformPreview';
@@ -449,6 +450,7 @@ export default function ThumbnailDesigner({ personalization, videoUrl, initialPr
           )}
           {tab === 'layers' && (
             <div role="tabpanel" id="designer-panel-layers" aria-labelledby="designer-tab-layers" className="space-y-3">
+              <PlayButtonPanel project={project} brand={applied.current?.data.brandColor} onChange={(n) => commit(n, 'play-button')} />
               <LayerPanel project={project} selectedId={selectedId} onSelect={setSelectedId} onToggle={onToggle} onMove={onMove} onDuplicate={onDuplicate} onDelete={onDelete} />
               {selected && (
                 <div className="pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
