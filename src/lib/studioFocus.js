@@ -8,12 +8,17 @@ const STORAGE_KEY = 'sv:studioFocus'; // 'off' = the user wants the app chrome b
 
 const root = () => (typeof document === 'undefined' ? null : document.documentElement);
 
+// Kept in memory too, so the choice holds for this visit when storage is blocked (private mode, sandboxed frames).
+let memoryPref = null;
+
 export function readFullScreenPreference() {
+  if (memoryPref !== null) return memoryPref;
   try { return localStorage.getItem(STORAGE_KEY) !== 'off'; } catch { return true; }
 }
 
 export function setFullScreenPreference(on) {
-  try { localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off'); } catch { /* private mode: applies to this visit only */ }
+  memoryPref = !!on;
+  try { localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off'); } catch { /* storage blocked: the in-memory value above applies to this visit */ }
   syncChrome(on);
 }
 

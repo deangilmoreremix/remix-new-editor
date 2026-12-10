@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { isFocusRoute, NAV_GROUPS } from '../lib/studioRoutes.js';
 import { applyStudioFocus, setFullScreenPreference, readFullScreenPreference } from '../lib/studioFocus.js';
 
@@ -17,6 +17,8 @@ describe('isFocusRoute', () => {
     expect(isFocusRoute('smartwarmupai/inbox')).toBe(true);
     expect(isFocusRoute('text-to-image')).toBe(true);
     expect(isFocusRoute('render')).toBe(false); // part of Library
+    expect(isFocusRoute('motion-director/workbench')).toBe(true);
+    expect(isFocusRoute('timeline-classic')).toBe(true);
     expect(isFocusRoute('nope')).toBe(false);
     expect(isFocusRoute(null)).toBe(false);
   });
@@ -36,6 +38,14 @@ describe('applyStudioFocus', () => {
     applyStudioFocus('video');
     applyStudioFocus(null);
     expect(html.dataset.studioFocus).toBeUndefined();
+  });
+  it('keeps the choice in memory when storage throws', () => {
+    const spy = vi.spyOn(window.Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    setFullScreenPreference(false);
+    expect(readFullScreenPreference()).toBe(false);
+    setFullScreenPreference(true);
+    expect(readFullScreenPreference()).toBe(true);
+    spy.mockRestore();
   });
   it('is full screen by default and remembers when the user brings the chrome back', () => {
     expect(readFullScreenPreference()).toBe(true);

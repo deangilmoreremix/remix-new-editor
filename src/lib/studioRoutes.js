@@ -283,7 +283,11 @@ const FOCUS_EXCLUDED = new Set(['explore', 'apps', 'academy', 'templates', 'libr
  * Nested routes (smartwarmupai/<view>) follow their menu entry; hubs, Library and Content do not.
  */
 export function isFocusRoute(page) {
-  const id = getNavItemForRoute(page);
+  if (!page) return false;
+  const clean = String(page).replace(/^#?\/?/, '').split('?')[0];
+  // Old and nested routes: 'timeline-classic', 'motion-director/workbench' follow their studio.
+  const base = clean === 'timeline-classic' ? 'timeline' : clean;
+  const id = getNavItemForRoute(base) || getNavItemForRoute(base.split('/')[0]);
   return !!id && !FOCUS_EXCLUDED.has(id);
 }
 

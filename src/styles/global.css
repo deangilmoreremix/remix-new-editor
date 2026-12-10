@@ -567,7 +567,7 @@ html[data-studio-focus="on"]:not([data-studio-chrome="shown"]) #content-area :ha
 .studio-focus-toggle {
     display: none;
     position: fixed;
-    top: 12px;
+    bottom: 12px; /* bottom-left: clear of each studio's own top-left controls (Ask SmartVideo is bottom-right) */
     left: 12px;
     z-index: 55;
     align-items: center;
@@ -598,13 +598,14 @@ html[data-studio-focus="on"] .studio-focus-toggle {
 /* With the top bar showing, sit just right of the logo (the side menu is ~68px wide). */
 html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle {
     top: 12px;
+    bottom: auto;
     left: 84px;
 }
 
 /* Phones: the menu hamburger keeps the top-left corner. */
 @media (max-width: 767px) {
-    .studio-focus-toggle { left: 60px; }
-    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 60px; top: 12px; }
+    .studio-focus-toggle { top: 12px; bottom: auto; left: 60px; }
+    html[data-studio-focus="on"][data-studio-chrome="shown"] .studio-focus-toggle { left: 60px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

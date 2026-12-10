@@ -21,6 +21,9 @@ const defaultDeps = () => ({
  * initTours({ getPage, ...deps }) -> { schedule, replay, start, list, destroy }
  * `getPage` returns the current route (src/lib/router.js getCurrentPage).
  */
+const chromeHidden = () => typeof document !== 'undefined'
+  && document.documentElement.dataset.studioFocus === 'on' && !('studioChrome' in document.documentElement.dataset);
+
 export function initTours({ getPage = () => '', pollMs = 700, maxWaitMs = 40000, ...overrides } = {}) {
   const deps = { ...defaultDeps(), ...overrides };
   let state = null;
@@ -60,6 +63,8 @@ export function initTours({ getPage = () => '', pollMs = 700, maxWaitMs = 40000,
     const pageTour = tourForPage(page);
     if (pageTour && !hasSeen(s, pageTour.id, pageTour.version)) queue.push(pageTour);
     for (const def of queue) {
+      // The app tour points at the top bar and side menu: in full-screen studio mode they are hidden, so it waits for a page that shows them.
+      if (def === shell && chromeHidden()) continue;
       if (!(await waitUntilClear(page, my))) return;
       const res = await run(def);
       if (!res.started) continue; // nothing to point at: try the next tour

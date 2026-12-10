@@ -25,7 +25,7 @@ export function mountStudioFocusToggle() {
 
   btn.addEventListener('click', toggle);
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'F' || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code !== 'KeyF' || e.repeat || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
     if (isTyping(e.target) || document.documentElement.dataset.studioFocus !== 'on') return;
     if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
     e.preventDefault();
