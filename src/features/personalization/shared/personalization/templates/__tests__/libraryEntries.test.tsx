@@ -63,6 +63,18 @@ describe('library lower thirds (HyperFrames, redrawn natively)', () => {
     }
   })
 
+  it('scales the layout with the composition width, so a long name fits a portrait or small picture', async () => {
+    const Component = LIBRARY_DESIGN_TEMPLATES[0].component as React.ComponentType<RemotionDesignComponentProps>
+    const canvasScale = async (over: Partial<RemotionDesignComponentProps>) => {
+      const host = await renderAt(Component, 60, over)
+      const canvas = host.querySelector('[data-library-lower-third-canvas]') as HTMLElement
+      return Number(/scale\(([\d.]+)\)/.exec(canvas.style.transform)?.[1])
+    }
+    expect(await canvasScale({})).toBe(1)
+    expect(await canvasScale({ width: 1080, height: 1920, box: { leftPx: 0, topPx: 0, widthPx: 1080, heightPx: 1920 } })).toBeCloseTo(0.5625, 4)
+    expect(await canvasScale({ width: 1280, height: 720, box: { leftPx: 0, topPx: 0, widthPx: 1280, heightPx: 720 } })).toBeCloseTo(0.6667, 3)
+  })
+
   it('animates: the name is invisible at frame 0 and visible at frame 60', async () => {
     for (const t of LIBRARY_DESIGN_TEMPLATES) {
       const Component = t.component as React.ComponentType<RemotionDesignComponentProps>

@@ -29,6 +29,9 @@ type Look = {
   t: number
 }
 
+/** The width these layouts are drawn for; other compositions scale from it. */
+const DESIGN_WIDTH = 1920
+
 const NAME_MAX = 26
 const ROLE_MAX = 40
 
@@ -186,11 +189,21 @@ export const LIBRARY_LOWER_THIRD_SPECS: LibraryLowerThirdSpec[] = [
 
 /** Builds the component for one spec: a composition-sized stage scaled into the design box, like every other design. */
 export function makeLibraryLowerThird(spec: LibraryLowerThirdSpec): React.FC<DesignAdapterProps> {
-  const Component: React.FC<DesignAdapterProps> = (props) => (
-    <DesignStage designId={spec.id} props={props} credit="Animation: HyperFrames (Apache-2.0)">
-      <div style={{ position: 'absolute', inset: 0, fontFamily: 'inherit' }}>{spec.render(look(props, spec.accent))}</div>
-    </DesignStage>
-  )
+  const Component: React.FC<DesignAdapterProps> = (props) => {
+    // The layouts are drawn in pixels for a 1920-wide picture (like the HyperFrames originals). On a narrower or lower-resolution
+    // composition they are scaled by the width ratio, so a long business name still fits instead of running off the canvas.
+    const scale = Math.max(0.05, props.width / DESIGN_WIDTH)
+    return (
+      <DesignStage designId={spec.id} props={props} credit="Animation: HyperFrames (Apache-2.0)">
+        <div
+          data-library-lower-third-canvas
+          style={{ position: 'absolute', left: 0, top: 0, width: DESIGN_WIDTH, height: props.height / scale, transform: `scale(${scale})`, transformOrigin: '0 0', fontFamily: 'inherit' }}
+        >
+          {spec.render(look(props, spec.accent))}
+        </div>
+      </DesignStage>
+    )
+  }
   Component.displayName = `LibraryLowerThird(${spec.id})`
   return Component
 }
