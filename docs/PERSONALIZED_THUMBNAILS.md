@@ -77,7 +77,9 @@ Production build (`vite build`) passes. The wider test run has two failures that
 - Firefox, Safari, Edge and mobile devices were not tested. Chromium only. A phone-width layout check against the real stylesheet was not run.
 - OPFS, WebCodecs and OpenCV.js were not added: canvas, `requestVideoFrameCallback`-free seeking and MediaPipe cover the need, and the spec says to use them only where required.
 - Saved designs and export history live in this browser only; there is no server-side thumbnail library, which would need a new table and storage policy.
-- The landing page keeps one shared poster; each prospect's thumbnail is used in the email, share and download paths, not as that prospect's landing-page poster.
+- Each prospect's link shows their own thumbnail as the landing page's video cover. This reuses the existing per-contact `image` value (stored on the contact's own row, picture only, no name or email), so no database change was needed. The page's social-share preview (page-meta) stays generic for personal links by design.
+- Saved designs, revisions and export history are stored per browser (IndexedDB). A server-side library with tenant policies was not added.
+- OpenHiggsBolt received the same engine (designer and bundled Video Outreach app); see its `docs/features/personalization/personalized-thumbnails.md`.
 - `video-events` accepts only a fixed list of fields, so the thumbnail look is not sent with page events. The A/B comparison joins each prospect's look to that prospect's recorded views instead.
 - Direct thumbnail publishing exists only where the existing integration supports it (YouTube thumbnail, Instagram video cover); others are download and manual.
 - Face detection uses the browser's own detector when present, otherwise the app's MediaPipe model after the usual download prompt; if neither is available frames are ranked without faces and the panel says so.
