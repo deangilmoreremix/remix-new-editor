@@ -61,7 +61,7 @@ describe('buildPageFromBusiness', () => {
     expect(types(without.editorData)).not.toContain('QuoteCard');
     expect(without.skipped.find((s) => s.section === 'testimonials').reason).toMatch(/permission/);
     expect(types(buildPageFromBusiness(p, { approved: { testimonials: [0] }, now: NOW }).editorData)).toContain('QuoteCard');
-    const granted = structuredClone(p); granted.testimonials[0].value.permission = 'granted';
+    const granted = JSON.parse(JSON.stringify(p)); granted.testimonials[0].value.permission = 'granted';
     expect(types(buildPageFromBusiness(granted, { now: NOW }).editorData)).toContain('QuoteCard');
   });
 
