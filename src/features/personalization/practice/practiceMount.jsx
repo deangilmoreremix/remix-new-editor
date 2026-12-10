@@ -307,7 +307,7 @@ function PracticeOverlay({ clip, store, onClose, onFullEditor }) {
   const owned = useRef({})
   useEffect(() => { owned.current = { music: opts.music?.url, voice: opts.voice?.url, photo: photoUrl } })
   useEffect(() => () => { for (const u of Object.values(owned.current)) if (u) URL.revokeObjectURL(u) }, [])
-  const choosePhoto = (url) => { setPhotoUrl((old) => { if (old) URL.revokeObjectURL(old); return url }) }
+  const choosePhoto = (url) => { if (photoUrl) URL.revokeObjectURL(photoUrl); setPhotoUrl(url) }
   const after = useMemo(() => buildPracticeInput(clip, state, { ...opts, photoUrl }), [clip, state.inputs, state.brand, state.website, opts, photoUrl])
   const inputProps = after
   useEffect(() => {
