@@ -82,6 +82,9 @@ export interface LibraryModelSize {
   width: number
   height: number
   fps: number
+  /** The personalized video's length. The preview model lasts at least this long, because the preview frame cannot seek past the
+   *  model's end: a shorter model would freeze on the last overlay's final frame instead of showing the video without it. */
+  durationInFrames?: number
 }
 
 export interface LibraryEditable {
@@ -147,6 +150,19 @@ export async function resolveLibraryItem(blockId: string): Promise<ResolvedLibra
   }
 }
 
+/**
+ * An overlay belongs over the personalized video only. With an outro after the video, one that runs past the video's end would
+ * otherwise keep playing over the outro, so each overlay is cut at the video's end and one that starts after it is left out.
+ */
+export function clipOverlaysToVideo(animations: readonly LibraryAnimation[], videoFrames: number): LibraryAnimation[] {
+  return animations.flatMap((a) => {
+    if (placementOf(a) !== 'overlay') return [a]
+    const room = videoFrames - a.startFrame
+    if (room <= 0) return []
+    return [room >= a.durationInFrames ? a : { ...a, durationInFrames: room }]
+  })
+}
+
 export const placementOf = (a: Pick<LibraryAnimation, 'placement'>): LibraryPlacement => a.placement ?? 'overlay'
 
 export interface LibraryTimelinePlan {
@@ -207,7 +223,7 @@ export async function libraryAnimationLayers(
  */
 export async function libraryPreviewModel(animations: readonly LibraryAnimation[], size: LibraryModelSize): Promise<Record<string, unknown>> {
   const layers = await libraryAnimationLayers(animations.filter((a) => placementOf(a) === 'overlay'), size.fps)
-  const last = Math.max(1, ...layers.map((l) => Number(l.from) + Number(l.durationInFrames)))
+  const last = Math.max(1, size.durationInFrames ?? 0, ...layers.map((l) => Number(l.from) + Number(l.durationInFrames)))
   return { version: 1, fps: size.fps, width: size.width, height: size.height, durationInFrames: last, background: 'transparent', layers, audio: [], transitions: [], fonts: [] }
 }
 
@@ -245,7 +261,7 @@ export async function addLibraryAnimationsToVideo(
   try {
     const { exportModel } = await import('../../../../../lib/editor/remotion/exportClient.js')
     const plan = planLibraryTimeline(animations, size.durationInFrames)
-    const layers = await libraryAnimationLayers(animations, fps, plan.startOf, true)
+    const layers = await libraryAnimationLayers(clipOverlaysToVideo(animations, size.durationInFrames), fps, plan.startOf, true)
     const model = {
       fps,
       width: size.width,

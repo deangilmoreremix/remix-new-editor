@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, hasLibraryOverlays, libraryAnimationLayers, libraryPreviewModel, libraryStillModel, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem } from '../libraryAnimations'
+import { addLibraryAnimationsToVideo, brandPropsFor, hasLibraryAnimations, clipOverlaysToVideo, hasLibraryOverlays, libraryAnimationLayers, libraryPreviewModel, libraryStillModel, normalizeLibraryAnimations, planLibraryTimeline, resolveLibraryItem } from '../libraryAnimations'
 
 const exportModel = vi.fn()
 vi.mock('../../../../../../lib/editor/remotion/exportClient.js', () => ({ exportModel: (...a: unknown[]) => exportModel(...a) }))
@@ -135,5 +135,32 @@ describe('library animations on a captured frame', () => {
     expect(model.layers).toHaveLength(2)
     expect(model.layers[1].from).toBe(30)
     expect(JSON.stringify(model)).toContain('Acme Roofing')
+  })
+})
+
+describe('overlays stay inside the personalized video', () => {
+  const overlay = (id: string, startFrame: number, durationInFrames: number) => ({ id, blockId: 'lt-clean-bar', placement: 'overlay' as const, title: id, startFrame, durationInFrames, props: {} })
+  const outro = { id: 'u1', blockId: 'lt-clean-bar', placement: 'outro' as const, title: 'Outro', startFrame: 0, durationInFrames: 60, props: {} }
+
+  it('cuts an overlay at the video end and drops one that starts after it; intros and outros are untouched', () => {
+    const out = clipOverlaysToVideo([overlay('a', 30, 120), overlay('b', 150, 30), overlay('c', 0, 40), outro], 60)
+    expect(out.map((a) => [a.id, a.durationInFrames])).toEqual([['a', 30], ['c', 40], ['u1', 60]])
+  })
+
+  it('an overlay that runs past the video does not play over the outro in the export', async () => {
+    URL.createObjectURL = vi.fn(() => 'blob:video')
+    URL.revokeObjectURL = vi.fn()
+    exportModel.mockResolvedValueOnce(new Blob(['x'], { type: 'video/mp4' }))
+    await addLibraryAnimationsToVideo(new Blob(['v']), { libraryAnimations: [overlay('a', 0, 120), outro], fps: 30 }, { width: 1280, height: 720, durationInFrames: 60 })
+    const model = exportModel.mock.calls.at(-1)![0] as { layers: Array<{ from: number; durationInFrames: number }> }
+    const [, over] = model.layers
+    expect(over.from + over.durationInFrames).toBeLessThanOrEqual(60)
+  })
+
+  it('the preview model lasts as long as the video, so the preview can move past the last overlay', async () => {
+    const model = (await libraryPreviewModel([overlay('a', 0, 30)], { width: 1280, height: 720, fps: 30, durationInFrames: 300 })) as { durationInFrames: number }
+    expect(model.durationInFrames).toBe(300)
+    const short = (await libraryPreviewModel([overlay('a', 0, 90)], { width: 1280, height: 720, fps: 30, durationInFrames: 30 })) as { durationInFrames: number }
+    expect(short.durationInFrames).toBe(90)
   })
 })

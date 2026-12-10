@@ -823,7 +823,7 @@ export function PersonalizationPlayer(
           playbackRate={clampPlaybackRate(playbackRate)}
         />
         {hasLibraryAnimations(settings) ? (
-          <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} />
+          <LibraryAnimationsLayer animations={settings.libraryAnimations ?? []} width={compositionWidth} height={compositionHeight} fps={fps} frame={frame} durationInFrames={durationInFrames} />
         ) : null}
         </div>
         {miniOn ? (

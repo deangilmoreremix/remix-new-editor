@@ -7,6 +7,7 @@ import { createDefaultPreviewSettings } from '../../preview/presets'
 vi.mock('../../DemoPersonalizeProvider', () => ({ useDemoPersonalize: vi.fn() }))
 import { useDemoPersonalize } from '../../DemoPersonalizeProvider'
 import { LibraryAnimationsPanel } from '../LibraryAnimationsPanel'
+import LIBRARY from '../../../../../../data/libraryDesigns.json'
 
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
 
@@ -27,7 +28,7 @@ describe('LibraryAnimationsPanel', () => {
     const { container } = setup().root
     await waitFor(() => expect(screen.getAllByTestId('library-card').length).toBeGreaterThan(40))
     const groups = screen.getAllByTestId('library-group').map((g) => g.textContent ?? '')
-    expect(groups[0]).toMatch(/^All \(546\)/)
+    expect(groups[0]).toMatch(new RegExp(`^All \\(${LIBRARY.length}\\)`))
     expect(groups.join(' ')).toMatch(/Lower thirds/)
     expect(groups.join(' ')).toMatch(/Charts/)
     expect(container.textContent).not.toMatch(/Timeline Editor|HyperFrames|Remotion|Motion graphics/)

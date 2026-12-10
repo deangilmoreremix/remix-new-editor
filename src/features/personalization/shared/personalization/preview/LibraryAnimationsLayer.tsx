@@ -20,9 +20,11 @@ interface Props {
   height: number
   fps: number
   frame: number
+  /** The personalized video's length in frames, so the preview can show the video without the overlays after they end. */
+  durationInFrames?: number
 }
 
-export function LibraryAnimationsLayer({ animations, width, height, fps, frame }: Props) {
+export function LibraryAnimationsLayer({ animations, width, height, fps, frame, durationInFrames }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null)
   const previewRef = useRef<CodePreviewHandle | null>(null)
   const frameRef = useRef(frame)
@@ -48,7 +50,7 @@ export function LibraryAnimationsLayer({ animations, width, height, fps, frame }
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      const model = await libraryPreviewModel(animations, { width, height, fps })
+      const model = await libraryPreviewModel(animations, { width, height, fps, durationInFrames })
       if (cancelled) return
       // The frame may still be loading: wait for it briefly rather than dropping the update.
       for (let i = 0; i < 50 && !previewRef.current && !cancelled; i++) await new Promise((r) => setTimeout(r, 100))
@@ -59,7 +61,7 @@ export function LibraryAnimationsLayer({ animations, width, height, fps, frame }
     return () => {
       cancelled = true
     }
-  }, [animations, width, height, fps])
+  }, [animations, width, height, fps, durationInFrames])
 
   useEffect(() => {
     previewRef.current?.frame(frame)
