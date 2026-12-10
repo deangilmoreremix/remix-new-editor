@@ -7,18 +7,16 @@ pr: deangilmoreremix/OpenHiggsBolt#339
 route: Personalization window > Find business > Bulk > Review personalization plans
 code:
   - supabase/migrations/20261211000000_personalization_bulk_approvals.sql
-  - app/api/personalization/bulk-approvals/route.ts
-  - src/server/finderContinuity/bulkApprovals.ts
-  - src/shared/personalization/bulkApprovalsSync.ts
-  - src/shared/personalization/useBulkApprovals.ts
-  - src/shared/personalization/ApprovalSyncStatus.tsx
-  - src/shared/personalization/BulkDiscoveryPanel.tsx
+  - netlify/functions/_personalization/app/api/personalization/bulk-approvals/route.ts
+  - netlify/functions/_personalization/src/server/finderContinuity/bulkApprovals.ts
+  - src/features/personalization/shared/personalization/bulkApprovalsSync.ts
+  - src/features/personalization/shared/personalization/useBulkApprovals.ts
+  - src/features/personalization/shared/personalization/ApprovalSyncStatus.tsx
+  - src/features/personalization/shared/personalization/BulkDiscoveryPanel.tsx
 tests:
   - supabase/tests/62_bulk_approvals_assertions.sql
-  - src/shared/personalization/__tests__/bulkApprovalsSync.test.ts
-  - src/shared/personalization/__tests__/bulkApprovalsPanel.test.tsx
-  - src/server/finderContinuity/__tests__/bulkApprovals.test.ts
-  - src/server/finderContinuity/__tests__/bulkApprovalsRoute.test.ts
+  - src/features/personalization/shared/personalization/__tests__/bulkApprovalsSync.test.ts
+  - src/features/personalization/shared/personalization/__tests__/bulkApprovalsPanel.test.tsx
 ---
 
 ## What it does

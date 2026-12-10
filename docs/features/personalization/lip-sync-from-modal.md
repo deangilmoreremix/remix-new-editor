@@ -1,0 +1,37 @@
+---
+name: Match lips to the spoken line
+area: personalization
+status: beta
+added: 2026-12-11
+pr: deangilmoreremix/OpenHiggsBolt#339
+route: Personalization window > Personalize > Spoken personalization > Match lips to this speech
+code:
+  - src/features/personalization/shared/personalization/lipSyncJob.ts
+  - src/features/personalization/shared/personalization/guided/LipSyncPanel.tsx
+  - src/features/personalization/shared/personalization/guided/SpokenPersonalizationPanel.tsx
+tests:
+  - src/features/personalization/shared/personalization/__tests__/lipSyncJob.test.ts
+  - src/features/personalization/shared/personalization/guided/__tests__/lipSyncPanel.test.tsx
+  - src/features/personalization/shared/personalization/guided/__tests__/spokenPersonalization.test.tsx
+---
+
+## What it does
+After you preview a spoken line, "Match lips to this speech" sends that speech and your video to the premium lip-sync model on your MuAPI account. The result replaces the video in the preview, and "Use the original video" puts the old one back.
+
+## What it costs and uploads
+It uses credits on your MuAPI account; the provider sets the price and no price is shown here. Your speech audio is uploaded to the provider and a copy is kept in your Asset Library. Nothing starts until you read the note, tick the confirmation and press Start.
+
+## When it will not start
+- the speech used sample data, or the script or business details changed after it was made
+- the video only exists in your browser (upload it to the Asset Library first; the provider has to fetch it)
+- no MuAPI key is set
+
+If the speech is longer than the video it says so, because only the part that fits can be matched.
+
+## Limits
+"Stop waiting" stops this page waiting; a job the provider already accepted may still finish and be charged. Only video-to-video models are offered here. Dubbing into another language is not offered: the local voices are English only. The synthetic voice is not a clone of anyone.
+
+## How to test
+With a hosted video chosen and a previewed line, open the panel, confirm and press Start; the preview should show the new video. Press "Use the original video" to go back.
+
+Status: the flow is unit-tested with a stand-in provider. It has not been run against the real MuAPI models or in a browser, so the real result and price are unverified.
