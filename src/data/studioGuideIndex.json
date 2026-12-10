@@ -374,7 +374,7 @@
         "route": "video-pages",
         "shortDescription": "Turn any video into a branded landing page with a CTA, lead form and analytics.",
         "features": 3,
-        "thumbnail": "/thumbnails/pages/placeholder.webp"
+        "thumbnail": "/guides/video-pages/overview.webp"
       },
       {
         "slug": "video-render",

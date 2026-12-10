@@ -719,5 +719,13 @@
       "burn-captions": "/guides/zack-d-studio/burn-captions.webp"
     },
     "overview": "/guides/zack-d-studio/overview.webp"
+  },
+  "video-pages": {
+    "features": {
+      "page-design": "/guides/video-pages/page-design.webp",
+      "customer-personalisation": "/guides/video-pages/customer-personalisation.webp",
+      "lead-form": "/guides/video-pages/lead-form.webp"
+    },
+    "overview": "/guides/video-pages/overview.webp"
   }
 }
